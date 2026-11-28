@@ -91,6 +91,9 @@ export interface QuestsInput {
   kind: 'quests';
   globalEventId: string | null;
   questIds: string[] | null;
+  // The activity the User asked 파티 for, in their words ("배드민턴"), which a no-plan answer offers to recruit for.
+  // Absent when they named none, and from an app before it.
+  activity?: string;
 }
 
 // A recruiting Quest the asker would make: for a Global Event at its Place, or for an activity at a Place.
@@ -199,6 +202,7 @@ const questsInputSchema = z
     kind: z.literal('quests'),
     globalEventId: z.uuid().nullable(),
     questIds: z.array(z.uuid()).max(QUEST_IDS_MAX).nullable(),
+    activity: z.string().trim().min(1).max(TITLE_MAX).optional(),
   })
   .refine(
     ({ globalEventId, questIds }) => (globalEventId === null) !== (questIds === null),

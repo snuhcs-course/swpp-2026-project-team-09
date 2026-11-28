@@ -163,7 +163,8 @@ export function eventAnswer(args: EventAnswerArgs): AnswerReply {
   const plans = withListedCandidates(planning.plans.map((plan) => planOf(plan, naming)));
   const day = input.date === koreaDate(now) ? '오늘은' : '그날은';
   // Asked for a kind of event, and the search found none that fit.
-  const words = input.eventIds?.length === 0 ? `${day} 찾는 행사가 없어요` : `${day} 다녀올 만한 행사가 없어요`;
+  // With no day: the search may have covered several ("이번 주 공연").
+  const words = input.eventIds?.length === 0 ? '찾는 행사가 없어요' : `${day} 다녀올 만한 행사가 없어요`;
   return {
     input,
     chips: chipsOf(planning.first, naming),

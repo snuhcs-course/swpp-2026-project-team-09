@@ -40,6 +40,9 @@ function planWords({ title, place, startAt, togetherMinutes, parts, quest, frien
   };
 }
 
+// The longest activity a 파티 is asked for by, as a new 파티's title.
+const ACTIVITY_MAX = 50;
+
 const questsInput = z
   .object({
     globalEventId: z
@@ -56,6 +59,17 @@ const questsInput = z
         'These 파티, as searchRecruitingQuests returned them in this message; none when the search found none that fit, so that the app shows that none does. Left out with globalEventId.',
       ),
   })
+  .extend({
+    activity: z
+      .string()
+      .trim()
+      .min(1)
+      .max(ACTIVITY_MAX)
+      .optional()
+      .describe(
+        'The activity the User asked 파티 for, in their words (배드민턴, 탁구), when they named one: the app offers to recruit for it when none fits.',
+      ),
+  })
   .refine(({ globalEventId, questIds }) => (globalEventId === undefined) !== (questIds === undefined), {
     message: 'Give globalEventId or questIds, not both',
   });
@@ -65,12 +79,13 @@ export function planQuests(plans: QuestsPlanService): Tool {
     description:
       "Plans the recruiting 파티 (Quests) the User could join: those going to a Global Event, or those a search returned. The server decides which the User can reach before they start, when they set out, and how long they can stay, those a Friend is in first, and the app draws the plans on the map. Answers result 'planned' with the plans in order, each with its title, place, start, setOut, stayMinutes, leaveBy, holderCount, capacity, join, and the Friends in it, or result 'none' with the reason.",
     input: questsInput,
-    run: async ({ globalEventId, questIds }, { userId, now, context, found, presented }) => {
+    run: async ({ globalEventId, questIds, activity }, { userId, now, context, found, presented }) => {
       found.refuseUnfound('quest', questIds ?? []);
       const planInput: QuestsInput = {
         kind: 'quests',
         globalEventId: globalEventId ?? null,
         questIds: questIds ?? null,
+        ...(activity === undefined ? {} : { activity }),
       };
       const skipped = leftOutNow({ context, presented });
       const answer = await plans.plan(userId, planInput, { now, location: context.location, skipped });
@@ -91,7 +106,7 @@ const NOT_CARDS = ' Do not show them with showQuests and do not propose a 파티
 // What a search for 파티 to join that ends with none says: in an app that draws 파티 and meets, the one rule of it.
 const NONE_CARDS = 'When planQuests answers none, say plainly that no 파티 can be reached in time.';
 const NONE_FRAMED =
-  'When planQuests answers none, say plainly in a sentence that no 파티 fits or can be reached in time, such as "지금 갈 수 있는 배드민턴 파티가 없어요": the app offers 새로 모집. Never plan a new 파티 for it: only a request to make or recruit one goes to planNewQuest.';
+  'When planQuests answers none, say plainly in a sentence that no 파티 fits or can be reached in time, such as "지금 갈 수 있는 배드민턴 파티가 없어요": the app offers 새로 모집 for the activity given to planQuests as activity. Never plan a new 파티 for it: only a request to make or recruit one goes to planNewQuest.';
 
 export const recruitingRules = (
   framed: boolean,

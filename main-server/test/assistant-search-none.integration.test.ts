@@ -70,14 +70,14 @@ describe('A search for events that finds none that fit', () => {
     expect(reply.answer?.input).toEqual({ ...shown, eventIds: [] });
     expect(reply.answers?.map(({ key }) => key)).toEqual([requestKey(shown)]);
     expect(reply.answer?.plans).toEqual([]);
-    expect(linesOf(reply.answer)).toEqual(['오늘은 찾는 행사가 없어요']);
+    expect(linesOf(reply.answer)).toEqual(['찾는 행사가 없어요']);
   });
 });
 
 // "배드민턴 칠 사람" with no badminton 파티: the search, planQuests with none, and the sentence.
 const NO_PARTY: Step[] = [
   { tool: 'searchRecruitingQuests', input: { words: ['배드민턴'] } },
-  { tool: 'planQuests', input: { questIds: [] } },
+  { tool: 'planQuests', input: { questIds: [], activity: '배드민턴' } },
   { text: '지금 갈 수 있는 배드민턴 파티가 없어요.' },
 ];
 
@@ -94,7 +94,8 @@ describe('A search for 파티 that finds none that fit', () => {
 
     expect(reply.answers?.map(({ key }) => key)).toEqual([requestKey(shown)]);
     expect(reply.answer?.plans).toEqual([]);
-    expect(linesOf(reply.answer)).toEqual(['맞는 파티가 없어요']);
+    expect(linesOf(reply.answer)).toEqual(['지금 갈 수 있는 배드민턴 파티가 없어요']);
+    expect(reply.answer?.noPlan?.recruit).toEqual({ title: '배드민턴' });
   });
 
   it('leaves a meal answer on screen, which is another request', async () => {

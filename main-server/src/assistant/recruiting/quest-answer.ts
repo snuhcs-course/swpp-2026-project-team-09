@@ -104,9 +104,21 @@ function droppedOf({ quest, event, reason }: QuestDrop, naming: Naming): Dropped
   return { place: naming.eventPoint(event), reason: reasonOf(reason, event.start), title: quest.title };
 }
 
-// The search found none that fit, or none of those it found can be reached in time.
-const noneWords = ({ questIds }: QuestsInput): string =>
-  questIds?.length === 0 ? '맞는 파티가 없어요' : '제시간에 갈 수 있는 파티가 없어요';
+// The search found none that fit, of the activity asked for when there is one, or none of those it found can be
+// reached in time.
+function noneWords({ questIds, activity }: QuestsInput): string {
+  if (questIds?.length !== 0) {
+    return '제시간에 갈 수 있는 파티가 없어요';
+  }
+  return activity === undefined ? '맞는 파티가 없어요' : `지금 갈 수 있는 ${activity} 파티가 없어요`;
+}
+
+// No plan: why, and for an activity, what 새로 모집 would recruit for.
+const noPlanOf = (input: QuestsInput): NonNullable<AnswerReply['noPlan']> => ({
+  reason: 'no-fit',
+  lines: [plain(noneWords(input))],
+  ...(input.activity === undefined ? {} : { recruit: { title: input.activity } }),
+});
 
 export function questAnswer(args: QuestAnswerArgs): AnswerReply {
   const naming = new EventNaming(args);
@@ -117,6 +129,6 @@ export function questAnswer(args: QuestAnswerArgs): AnswerReply {
     chips: chipsOf(planning.first, naming),
     plans,
     dropped: planning.dropped.map((drop) => droppedOf(drop, naming)),
-    noPlan: plans.length > 0 ? null : { reason: 'no-fit', lines: [plain(noneWords(input))] },
+    noPlan: plans.length > 0 ? null : noPlanOf(input),
   };
 }
