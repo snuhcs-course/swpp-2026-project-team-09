@@ -21,7 +21,7 @@ import { CLIENT_CAPABILITIES } from '../feature.js';
 import { type RecruitingQuestDto } from '../../quests/dto/quest.dto.js';
 import type { LocationMissing, WithMark, WithMissing } from '../refusals/refusal.dto.js';
 import { type RelaxOffer } from '../refusals/relax.dto.js';
-import { type PlanInput, planInputSchema } from './plan-input.dto.js';
+import { type NewQuestInput, type PlanInput, planInputSchema } from './plan-input.dto.js';
 import { replyStepsSchema, STEPS_MAX } from './reply-step.dto.js';
 
 // The contract of an answer drawn on the map, declared with the same shape in the app's Assistant types. Times are
@@ -89,9 +89,10 @@ export interface AnswerReply extends WithMissing {
     lines: AnswerLine[];
     relax?: RelaxOffer[];
     band?: TimeBand;
-    // A 파티 answer's for an activity: what the app's 새로 모집 makes a 파티 for, with no Plan to build it from. Absent
-    // from every other.
-    recruit?: { title: string };
+    // A 파티 answer's: what the app's 새로 모집 makes a 파티 for, with no Plan to build it from. For an activity, its
+    // title, which the app says to the Assistant; for a Global Event, also the new 파티's input, which the app
+    // recalculates as it is. Absent from every other.
+    recruit?: { title: string; input?: NewQuestInput };
   } | null;
   // A meal's: the other meal of the day and when it starts ("HH:MM", now when it is under way), which the app's bar
   // offers; null when it is over or no Restaurant serves it that day. Absent from other answers.

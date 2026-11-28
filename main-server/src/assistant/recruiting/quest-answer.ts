@@ -11,6 +11,7 @@ import {
   type AnswerLine,
   type AnswerReply,
   type DroppedPlace,
+  type NewQuestInput,
   type Plan,
   type QuestsInput,
 } from '../dto/answer.dto.js';
@@ -31,6 +32,8 @@ export interface QuestAnswerArgs extends NamingArgs {
   planning: QuestPlanning;
   // Each Quest as the recruiting list gives it, by its id.
   listed: ReadonlyMap<string, RecruitingQuestDto>;
+  // The Global Event of the input, published and not ended, and the day a new 파티 for it is planned on.
+  event?: { title: string; date: string };
 }
 
 type Naming = EventNaming<QuestAnswerArgs>;
@@ -113,12 +116,30 @@ function noneWords({ questIds, activity }: QuestsInput): string {
   return activity === undefined ? '맞는 파티가 없어요' : `갈 수 있는 ${activity} 파티가 없어요`;
 }
 
-// No plan: why, and for an activity, what 새로 모집 would recruit for.
-const noPlanOf = (input: QuestsInput): NonNullable<AnswerReply['noPlan']> => ({
-  reason: 'no-fit',
-  lines: [plain(noneWords(input))],
-  ...(input.activity === undefined ? {} : { recruit: { title: input.activity } }),
-});
+// What 새로 모집 would recruit for: an activity by its words, a Global Event with the new 파티's input.
+function recruitOf(input: QuestsInput, { args }: Naming): NonNullable<AnswerReply['noPlan']>['recruit'] {
+  const { event, asker } = args;
+  if (input.globalEventId !== null && event !== undefined) {
+    const people = [{ userId: asker.userId, constraints: [] }];
+    const newQuest: NewQuestInput = {
+      kind: 'new-quest',
+      date: event.date,
+      globalEventId: input.globalEventId,
+      title: null,
+      placeId: null,
+      time: null,
+      people,
+    };
+    return { title: event.title, input: newQuest };
+  }
+  return input.activity === undefined ? undefined : { title: input.activity };
+}
+
+// No plan: why, and what 새로 모집 would recruit for.
+function noPlanOf(input: QuestsInput, naming: Naming): NonNullable<AnswerReply['noPlan']> {
+  const recruit = recruitOf(input, naming);
+  return { reason: 'no-fit', lines: [plain(noneWords(input))], ...(recruit === undefined ? {} : { recruit }) };
+}
 
 export function questAnswer(args: QuestAnswerArgs): AnswerReply {
   const naming = new EventNaming(args);
@@ -129,6 +150,6 @@ export function questAnswer(args: QuestAnswerArgs): AnswerReply {
     chips: chipsOf(planning.first, naming),
     plans,
     dropped: planning.dropped.map((drop) => droppedOf(drop, naming)),
-    noPlan: plans.length > 0 ? null : noPlanOf(input),
+    noPlan: plans.length > 0 ? null : noPlanOf(input, naming),
   };
 }

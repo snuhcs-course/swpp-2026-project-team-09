@@ -17,7 +17,10 @@ beforeAll(() => readExample());
 
 const asker = { userId: 'me', name: '유상', me: true, items: [], position: null };
 
-const noneOf = (input: QuestsInput): ReturnType<typeof questAnswer>['noPlan'] =>
+const noneOf = (
+  input: QuestsInput,
+  event?: { title: string; date: string },
+): ReturnType<typeof questAnswer>['noPlan'] =>
   questAnswer({
     input,
     now: NOW,
@@ -25,6 +28,7 @@ const noneOf = (input: QuestsInput): ReturnType<typeof questAnswer>['noPlan'] =>
     planning: { first: null, plans: [], dropped: [] },
     placeOf,
     listed: new Map(),
+    ...(event === undefined ? {} : { event }),
   }).noPlan;
 
 const text = (noPlan: ReturnType<typeof noneOf>): string[] =>
@@ -50,6 +54,32 @@ describe('A 파티 answer with no plan', () => {
 
     expect(text(none)).toEqual(['맞는 파티가 없어요']);
     expect(none).not.toHaveProperty('recruit');
+  });
+});
+
+describe('A 파티 answer with no plan for a Global Event', () => {
+  it('offers to recruit for the event, with the new 파티’s input the app recalculates as it is', () => {
+    const none = noneOf(
+      { kind: 'quests', globalEventId: 'job-fair', questIds: null },
+      { title: '채용박람회', date: DATE },
+    );
+
+    expect(none?.recruit).toEqual({
+      title: '채용박람회',
+      input: {
+        kind: 'new-quest',
+        date: DATE,
+        globalEventId: 'job-fair',
+        title: null,
+        placeId: null,
+        time: null,
+        people: [{ userId: 'me', constraints: [] }],
+      },
+    });
+  });
+
+  it('offers nothing when the event is not known (ended, or not published)', () => {
+    expect(noneOf({ kind: 'quests', globalEventId: 'job-fair', questIds: null })).not.toHaveProperty('recruit');
   });
 });
 

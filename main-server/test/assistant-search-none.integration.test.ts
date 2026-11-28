@@ -8,7 +8,9 @@ import { z } from 'zod';
 import { type AnswerReply, type PlanInput } from '../src/assistant/dto/answer.dto.js';
 import { requestKey } from '../src/assistant/presented.js';
 import { readExample, travel } from './events-example.js';
+import { type PrismaClient } from '../src/generated/prisma/client.js';
 import { MealPlanStage } from './meal-plan.js';
+import { connectToDatabase, storeEvent } from './quests.js';
 import { type Step } from './scripted-model.js';
 
 // A search for events or 파티 that finds none that fit ("공연 있어?" with no 공연, "배드민턴 칠 사람" with no party) still
@@ -18,12 +20,20 @@ import { type Step } from './scripted-model.js';
 
 const stage = new MealPlanStage(travel);
 
+let prisma: PrismaClient;
+const stored: string[] = [];
+
 beforeAll(async () => {
   await readExample();
   await stage.start();
+  prisma = connectToDatabase();
 });
 
-afterAll(() => stage.stop());
+afterAll(async () => {
+  await prisma.globalEvent.deleteMany({ where: { id: { in: stored } } });
+  await prisma.$disconnect();
+  await stage.stop();
+});
 
 const FRAMED_APP = ['library', 'answer', 'events', 'meet', 'answers'];
 
@@ -115,5 +125,42 @@ describe('A search for 파티 that finds none that fit', () => {
     expect(reply.withdrawn ?? []).not.toContain(requestKey(lunch));
     expect(reply.clears).toBeUndefined();
     expect(reply.answers?.map(({ input }) => input.kind)).toEqual(['quests']);
+  });
+});
+
+describe('A search for the 파티 of an event that finds none', () => {
+  it('offers to recruit for the event with the new 파티’s input, on the event’s day', async () => {
+    const date = '2089-06-23';
+    await stage.asking(date, '10:00');
+    const { latitude, longitude } = await stage.numbered('73');
+    const event = await storeEvent(prisma, {
+      title: '채용박람회',
+      startsAt: new Date(`${date}T13:00:00+09:00`),
+      endsAt: new Date(`${date}T17:00:00+09:00`),
+      place: '문화관',
+      latitude,
+      longitude,
+    });
+    stored.push(event.id);
+    const shown: PlanInput = { kind: 'quests', globalEventId: event.id, questIds: null };
+
+    const reply = await askedOver(
+      shown,
+      [{ tool: 'planQuests', input: { globalEventId: event.id } }, { text: '채용박람회에 같이 갈 파티가 없어요.' }],
+      '채용박람회 같이 갈 사람 있어?',
+    );
+
+    expect(reply.answer?.noPlan?.recruit).toEqual({
+      title: '채용박람회',
+      input: {
+        kind: 'new-quest',
+        date,
+        globalEventId: event.id,
+        title: null,
+        placeId: null,
+        time: null,
+        people: [{ userId: stage.asker.id, constraints: [] }],
+      },
+    });
   });
 });
