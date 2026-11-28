@@ -9,7 +9,8 @@
 # 내일로 and 오늘 지금부터, under the reply. A bare hour keeps the Bare hours line, and a time still to come today, a
 # request with no time, or another day named asks nothing. The answers to the question plan the message before it. The
 # P6 world from the app that says `study-plan` (`capabilities: study-app`) on Wednesday 2026-11-04, and the P4 world
-# from the current app on Monday 2026-11-02. Written, and not run.
+# from the current app on Monday 2026-11-02. Written, and not run. Events and a 파티 named for a morning that has passed
+# ask as a meal does (events ahead, slice 4).
 
 - id: past-times-library-then-lunch
   category: past-times
@@ -142,3 +143,35 @@
       forbidden: [askPastTime]
     args:
       planStudy: { date: '2026-11-04' }
+
+- id: past-times-events-this-morning
+  category: past-times
+  world: p4-answer
+  capabilities: app
+  now: '2026-11-02T11:13:00+09:00'
+  repeat: 3
+  turns:
+    - user: 오늘 아침 9시에 갈 만한 행사 있어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [askPastTime]
+      forbidden: [planEvents, searchGlobalEvents, showGlobalEvents]
+    args:
+      askPastTime: { at: '09:00' }
+
+- id: past-times-party-this-morning
+  category: past-times
+  world: p4-answer
+  capabilities: app
+  now: '2026-11-02T11:13:00+09:00'
+  repeat: 3
+  turns:
+    - user: 오늘 아침 8시에 배드민턴 칠 사람
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [askPastTime]
+      forbidden: [planQuests, planNewQuest, searchRecruitingQuests]
+    args:
+      askPastTime: { at: '08:00' }
