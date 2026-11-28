@@ -82,6 +82,9 @@ export const plusMinutes = (at: Date, count: number): Date => new Date(at.getTim
 // An event with no end is taken as the 공강 cards take a candidate with none: the asker stays the shortest stay.
 const endOf = ({ start, end }: DayEvent): Date => end ?? plusMinutes(start, SHORTEST_STAY_MINUTES);
 
+// Whether the event is over at `now`, which no plan can then attend.
+export const hasEnded = (event: DayEvent, now: Date): boolean => endOf(event) <= now;
+
 export function wayAt(from: string, to: string, departure: Date, travel: TravelProvider): Way {
   if (from === to) {
     return { minutes: 0, mode: 'walk' };
@@ -216,7 +219,7 @@ function byOrder(a: EventPlan, b: EventPlan): number {
 export function fitEvents(day: EventDay, travel: TravelProvider): EventPlanning {
   const stretches = freeTimeOf(day.items, day.date, day.now);
   const fitted = day.events
-    .filter((event): event is PlacedEvent => event.placeId !== null && endOf(event) > day.now)
+    .filter((event): event is PlacedEvent => event.placeId !== null && !hasEnded(event, day.now))
     .map((event) => fitOne(event, stretches, day, travel));
   const [stretch] = stretches;
   return {

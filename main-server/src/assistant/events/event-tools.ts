@@ -15,12 +15,18 @@ import { clockOf, type DayItem } from '../free-time/free-time.js';
 import { skipFor, skipParameters } from '../free-time/left-out-classes.js';
 import { dateInput, outOfReach } from '../free-time/tool-parts.js';
 import { outOfReachDay } from '../taken-off.js';
+import { overToday } from '../over-today.js';
+import { type PastAsk } from '../past-time.js';
 import { othersText } from '../others-text.js';
 import { type EventsPlanService } from './events-plan.service.js';
 
 // The Global Events of a day planned on the map, for an app that draws them (ADR 0009): the server decides which the
 // User can attend and how, the model passes the day and writes one sentence. Coordinates, ids of Places, course names,
 // and rooms stay here.
+
+// What the reply offers when every event of today has ended: tomorrow's events, as a meal over for today offers
+// tomorrow's meal.
+const EVENTS_ASK: PastAsk = { named: '행사', tomorrow: '내일 행사 보여 줘', today: null };
 
 const clock = (time: string | null): string | null => (time === null ? null : time.slice(11, 16));
 
@@ -66,8 +72,11 @@ export function planEvents(plans: EventsPlanService): Tool {
       }
       const planInput: EventsInput = { kind: 'events', date, eventIds: eventIds ?? null };
       const at = { now, location: context.location, skipped: skip.skipped };
-      const { answer, planning } = await plans.planned(userId, planInput, at);
+      const { answer, planning, overToday: over } = await plans.planned(userId, planInput, at);
       presentAnswer(presented, answer);
+      if (answer.noPlan !== null && over) {
+        return { ...overToday(presented, planInput, context, { ask: EVENTS_ASK, named: false }), ...skip.said };
+      }
       if (answer.noPlan !== null) {
         return {
           ...noneFound('No event of that day can be attended between the User’s Classes and Quests.'),

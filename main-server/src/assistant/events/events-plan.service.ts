@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -17,9 +18,11 @@ import { type AnswerReply, type EventsInput, type LeftOutClass } from '../dto/an
 import { dateOf, type DayItem, endOfDay, startOfDay } from '../free-time/free-time.js';
 import { idsOn, skippedOut } from '../free-time/left-out-classes.js';
 import { UserDayService } from '../free-time/user-day.service.js';
+import { earliest } from '../free-time/meal-fit.js';
 import { MINUTE_MS } from '../gathering/gathering.js';
+import { koreaDate } from '../korea-time.js';
 import { eventAnswer } from './event-answer.js';
-import { type DayEvent, type EventPlanning, fitEvents } from './event-fit.js';
+import { type DayEvent, type EventPlanning, fitEvents, hasEnded } from './event-fit.js';
 
 interface PlanAt {
   now: Date;
@@ -52,23 +55,28 @@ export class EventsPlanService {
     askerId: string,
     input: EventsInput,
     at: PlanAt,
-  ): Promise<{ answer: AnswerReply; planning: EventPlanning }> {
+  ): Promise<{ answer: AnswerReply; planning: EventPlanning; overToday: boolean }> {
     const now = new Date(Math.ceil(at.now.getTime() / MINUTE_MS) * MINUTE_MS);
     const { date, eventIds } = input;
     const [asker, day, published] = await Promise.all([
       this.users.findById(askerId),
       this.days.itemsOn(askerId, date),
-      this.globalEvents.searchPublished({ period: { from: startOfDay(date), to: endOfDay(date) } }, now),
+      // From the day's start, so that an event of today already over is known, and then left out by the fit.
+      this.globalEvents.searchPublished(
+        { period: { from: startOfDay(date), to: endOfDay(date) } },
+        earliest([now, startOfDay(date)]),
+      ),
     ]);
     const { items, skipped } = skippedOut(day, idsOn(at.skipped ?? [], date));
     const wanted = eventIds === null ? published : published.filter(({ id }) => eventIds.includes(id));
+    const dayEvents = wanted.flatMap((event) => this.dayEvent(event) ?? []);
     const planning = fitEvents(
       {
         items,
         date,
         now,
         locationPlaceId: at.location === null ? null : (this.places.at(at.location)?.place.id ?? null),
-        events: wanted.flatMap((event) => this.dayEvent(event) ?? []),
+        events: dayEvents,
       },
       this.travel,
     );
@@ -86,7 +94,9 @@ export class EventsPlanService {
       planning,
       placeOf: (placeId) => this.placeOf(placeId),
     });
-    return { answer, planning };
+    // Today's events asked for once every one of them has ended.
+    const ended = date === koreaDate(now) && dayEvents.length > 0 && dayEvents.every((event) => hasEnded(event, now));
+    return { answer, planning, overToday: ended };
   }
 
   // A published event has a start; the search leaves out any without one.
