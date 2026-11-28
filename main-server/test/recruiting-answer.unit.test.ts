@@ -191,10 +191,16 @@ describe('Row 5: the badminton parties', () => {
 });
 
 describe('No party to join', () => {
-  it('answers no plan and says that no party can be reached', () => {
+  it('for an event with no party at all, answers no plan and says there is none to go with', () => {
     const { plans, noPlan } = answerOf([], myDay(), NOW);
 
     expect(plans).toEqual([]);
+    expect(noPlan).toEqual({ reason: 'no-fit', lines: [plain('같이 갈 파티가 없어요')] });
+  });
+
+  it('for an event whose parties have all started, says that none can be reached in time', () => {
+    const { noPlan } = answerOf([partyAt(DATE, '13:30 파티', ['13:30', '문화관'])], myDay(), NOW);
+
     expect(noPlan).toEqual({ reason: 'no-fit', lines: [plain('제시간에 갈 수 있는 파티가 없어요')] });
   });
 });

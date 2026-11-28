@@ -64,6 +64,7 @@ describe('A 파티 answer with no plan for a Global Event', () => {
       { title: '채용박람회', date: DATE },
     );
 
+    expect(text(none)).toEqual(['같이 갈 파티가 없어요']);
     expect(none?.recruit).toEqual({
       title: '채용박람회',
       input: {
