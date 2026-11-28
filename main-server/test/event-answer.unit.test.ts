@@ -250,8 +250,8 @@ describe('What was dropped', () => {
     const { dropped } = answerOf(myDay(), [event('짧은 행사', '13:00', '14:20'), event('공연', '13:52', null)]);
 
     expect(dropped).toEqual([
-      { place: point('문화관'), reason: '짧은 행사 · 26분밖에 못 있어요' },
-      { place: point('문화관'), reason: '공연 · 13:54에야 도착해요' },
+      { place: point('문화관'), reason: '짧은 행사 · 26분밖에 못 있어요', title: '짧은 행사' },
+      { place: point('문화관'), reason: '공연 · 13:54에야 도착해요', title: '공연' },
     ]);
   });
 });

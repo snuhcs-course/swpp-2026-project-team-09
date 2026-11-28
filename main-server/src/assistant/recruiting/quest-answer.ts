@@ -100,8 +100,8 @@ function reasonOf(reason: QuestDropReason, start: Date): string {
     : `${clock} 파티 · ${reason.minutes}분밖에 못 있어요`;
 }
 
-function droppedOf({ event, reason }: QuestDrop, naming: Naming): DroppedPlace {
-  return { place: naming.eventPoint(event), reason: reasonOf(reason, event.start) };
+function droppedOf({ quest, event, reason }: QuestDrop, naming: Naming): DroppedPlace {
+  return { place: naming.eventPoint(event), reason: reasonOf(reason, event.start), title: quest.title };
 }
 
 export function questAnswer(args: QuestAnswerArgs): AnswerReply {

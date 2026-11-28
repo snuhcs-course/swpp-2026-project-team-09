@@ -172,6 +172,9 @@ export interface DroppedPlace {
   reason: string;
   // Each person's part there, given for the Place the input fixed.
   parts?: PlanPart[];
+  // What was left out there, when it is not the place itself: the event's title in an answer of events, the 파티's in an
+  // answer of 파티 to join, so that two at one building are told apart. Absent from every other answer.
+  title?: string;
 }
 
 export interface Plan {

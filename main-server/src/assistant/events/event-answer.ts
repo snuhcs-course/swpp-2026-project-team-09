@@ -154,7 +154,7 @@ function planOf(plan: EventPlan, naming: EventNaming): Plan {
 
 function droppedOf({ event, reason }: EventDrop, naming: EventNaming): DroppedPlace {
   const why = reason.kind === 'late' ? `${clockOf(reason.arriveAt)}에야 도착해요` : `${reason.minutes}분밖에 못 있어요`;
-  return { place: naming.eventPoint(event), reason: `${event.title} · ${why}` };
+  return { place: naming.eventPoint(event), reason: `${event.title} · ${why}`, title: event.title };
 }
 
 export function eventAnswer(args: EventAnswerArgs): AnswerReply {
