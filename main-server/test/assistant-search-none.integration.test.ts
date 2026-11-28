@@ -1,0 +1,118 @@
+/*******************************************************************************
+ * AI-generated with Claude
+ *
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
+ ******************************************************************************/
+
+import { z } from 'zod';
+import { type AnswerReply, type PlanInput } from '../src/assistant/dto/answer.dto.js';
+import { requestKey } from '../src/assistant/presented.js';
+import { readExample, travel } from './events-example.js';
+import { MealPlanStage } from './meal-plan.js';
+import { type Step } from './scripted-model.js';
+
+// A search for events or 파티 that finds none that fit ("공연 있어?" with no 공연, "배드민턴 칠 사람" with no party) still
+// plans, with no ids, so the reply draws that request's answer with no plan in the place of the one on screen, as a
+// meal that finds none does (the fault of 2026-11-26: the old plan stayed under the "none" sentence). The answer of
+// another request on screen, such as a meal's, stays.
+
+const stage = new MealPlanStage(travel);
+
+beforeAll(async () => {
+  await readExample();
+  await stage.start();
+});
+
+afterAll(() => stage.stop());
+
+const FRAMED_APP = ['library', 'answer', 'events', 'meet', 'answers'];
+
+const replySchema = z.object({
+  text: z.string(),
+  answer: z.custom<AnswerReply | null>(),
+  answers: z.custom<AnswerReply[]>().optional(),
+  withdrawn: z.array(z.string()).optional(),
+  clears: z.literal(true).optional(),
+});
+
+const linesOf = (answer: AnswerReply | null | undefined): string[] =>
+  (answer?.noPlan?.lines ?? []).map((line) => line.map(({ text }) => text).join(''));
+
+async function askedOver(onScreen: PlanInput, steps: Step[], text: string): Promise<z.infer<typeof replySchema>> {
+  const response = await stage.send(
+    steps,
+    {
+      clientCapabilities: FRAMED_APP,
+      context: { conditions: onScreen, answers: [onScreen] },
+    },
+    text,
+  );
+  expect(response.status).toBe(200);
+  return replySchema.parse(response.body);
+}
+
+describe('A search for events that finds none that fit', () => {
+  it('draws the day’s events answer with no plan, in the place of the events answer on screen', async () => {
+    const date = '2089-06-02';
+    await stage.asking(date, '10:00');
+    const shown: PlanInput = { kind: 'events', date, eventIds: null };
+
+    const reply = await askedOver(
+      shown,
+      [
+        { tool: 'searchGlobalEvents', input: { from: date, to: date, words: ['오페라'] } },
+        { tool: 'planEvents', input: { date, eventIds: [] } },
+        { text: '오늘은 오페라가 없어요.' },
+      ],
+      '오페라 있어?',
+    );
+
+    expect(reply.answer?.input).toEqual({ ...shown, eventIds: [] });
+    expect(reply.answers?.map(({ key }) => key)).toEqual([requestKey(shown)]);
+    expect(reply.answer?.plans).toEqual([]);
+    expect(linesOf(reply.answer)).toEqual(['오늘은 찾는 행사가 없어요']);
+  });
+});
+
+// "배드민턴 칠 사람" with no badminton 파티: the search, planQuests with none, and the sentence.
+const NO_PARTY: Step[] = [
+  { tool: 'searchRecruitingQuests', input: { words: ['배드민턴'] } },
+  { tool: 'planQuests', input: { questIds: [] } },
+  { text: '지금 갈 수 있는 배드민턴 파티가 없어요.' },
+];
+
+describe('A search for 파티 that finds none that fit', () => {
+  it('draws the 파티 answer with no plan, in the place of the 파티 answer on screen', async () => {
+    await stage.asking('2089-06-09', '10:00');
+    const shown: PlanInput = {
+      kind: 'quests',
+      globalEventId: null,
+      questIds: ['9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d'],
+    };
+
+    const reply = await askedOver(shown, NO_PARTY, '배드민턴 칠 사람');
+
+    expect(reply.answers?.map(({ key }) => key)).toEqual([requestKey(shown)]);
+    expect(reply.answer?.plans).toEqual([]);
+    expect(linesOf(reply.answer)).toEqual(['맞는 파티가 없어요']);
+  });
+
+  it('leaves a meal answer on screen, which is another request', async () => {
+    const date = '2089-06-16';
+    await stage.asking(date, '10:00');
+    const lunch: PlanInput = {
+      kind: 'meal',
+      date,
+      meal: 'lunch',
+      people: [{ userId: stage.asker.id, constraints: [] }],
+      window: { from: null, until: null },
+      placeId: null,
+    };
+
+    const reply = await askedOver(lunch, NO_PARTY, '배드민턴 칠 사람');
+
+    expect(reply.withdrawn ?? []).not.toContain(requestKey(lunch));
+    expect(reply.clears).toBeUndefined();
+    expect(reply.answers?.map(({ input }) => input.kind)).toEqual(['quests']);
+  });
+});

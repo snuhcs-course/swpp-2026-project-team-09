@@ -223,3 +223,27 @@ describe('An app that shows events and 파티 as cards', () => {
     expect(MEET_RULES).toContain('proposeQuest');
   });
 });
+
+describe('What a framed app is told of a search that ends with none', () => {
+  const lines = (): string[] => chatAssistant(SERVICES, FRAMED[0]).instructions.split('\n');
+
+  it('has one rule for 파티 to join that find none, which never plans a new 파티', () => {
+    const none = lines().filter((line) => line.includes('planQuests answers none'));
+
+    expect(none).toHaveLength(1);
+    expect(none[0]).toContain('Never plan a new 파티 for it');
+    expect(none[0]).toContain('새로 모집');
+  });
+
+  it('still plans with no ids when a search finds none that fit, so the app shows it', () => {
+    const still = lines().filter((line) => line.includes('When a search finds none that fit'));
+
+    expect(still).toHaveLength(1);
+    expect(still[0]).toContain('planEvents with the day and eventIds []');
+    expect(still[0]).toContain('planQuests with questIds []');
+  });
+
+  it('sends a change of a 파티 made from the map to 수정 in its room', () => {
+    expect(lines().filter((line) => line.includes('수정 in its room'))).toHaveLength(1);
+  });
+});

@@ -198,7 +198,7 @@ const questsInputSchema = z
   .strictObject({
     kind: z.literal('quests'),
     globalEventId: z.uuid().nullable(),
-    questIds: z.array(z.uuid()).min(1).max(QUEST_IDS_MAX).nullable(),
+    questIds: z.array(z.uuid()).max(QUEST_IDS_MAX).nullable(),
   })
   .refine(
     ({ globalEventId, questIds }) => (globalEventId === null) !== (questIds === null),

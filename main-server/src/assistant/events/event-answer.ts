@@ -162,11 +162,13 @@ export function eventAnswer(args: EventAnswerArgs): AnswerReply {
   const { input, now, planning } = args;
   const plans = withListedCandidates(planning.plans.map((plan) => planOf(plan, naming)));
   const day = input.date === koreaDate(now) ? '오늘은' : '그날은';
+  // Asked for a kind of event, and the search found none that fit.
+  const words = input.eventIds?.length === 0 ? `${day} 찾는 행사가 없어요` : `${day} 다녀올 만한 행사가 없어요`;
   return {
     input,
     chips: chipsOf(planning.first, naming),
     plans,
     dropped: planning.dropped.map((drop) => droppedOf(drop, naming)),
-    noPlan: plans.length > 0 ? null : { reason: 'no-fit', lines: [plain(`${day} 다녀올 만한 행사가 없어요`)] },
+    noPlan: plans.length > 0 ? null : { reason: 'no-fit', lines: [plain(words)] },
   };
 }

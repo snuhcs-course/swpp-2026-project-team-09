@@ -50,7 +50,7 @@ const input = z.object({
     .max(EVENT_IDS_MAX)
     .optional()
     .describe(
-      'Only these Global Events, as searchGlobalEvents returned them in this message, when the User asked for a kind of event. Left out for every event of the day.',
+      'Only these Global Events, as searchGlobalEvents returned them in this message, when the User asked for a kind of event; none when the search found none that fit, so that the app shows that none does. Left out for every event of the day.',
     ),
   ...skipParameters,
 });

@@ -104,6 +104,10 @@ function droppedOf({ quest, event, reason }: QuestDrop, naming: Naming): Dropped
   return { place: naming.eventPoint(event), reason: reasonOf(reason, event.start), title: quest.title };
 }
 
+// The search found none that fit, or none of those it found can be reached in time.
+const noneWords = ({ questIds }: QuestsInput): string =>
+  questIds?.length === 0 ? '맞는 파티가 없어요' : '제시간에 갈 수 있는 파티가 없어요';
+
 export function questAnswer(args: QuestAnswerArgs): AnswerReply {
   const naming = new EventNaming(args);
   const { input, planning } = args;
@@ -113,6 +117,6 @@ export function questAnswer(args: QuestAnswerArgs): AnswerReply {
     chips: chipsOf(planning.first, naming),
     plans,
     dropped: planning.dropped.map((drop) => droppedOf(drop, naming)),
-    noPlan: plans.length > 0 ? null : { reason: 'no-fit', lines: [plain('제시간에 갈 수 있는 파티가 없어요')] },
+    noPlan: plans.length > 0 ? null : { reason: 'no-fit', lines: [plain(noneWords(input))] },
   };
 }
