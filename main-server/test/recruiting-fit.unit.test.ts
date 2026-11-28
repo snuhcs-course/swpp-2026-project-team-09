@@ -230,14 +230,18 @@ describe('The order', () => {
     expect(plans.map(({ quest: { id: questId } }) => questId)).toEqual(['friend', 'early', 'a', 'b']);
   });
 
-  // A full 파티 is shown faded at the list's end, unnumbered, as a clashing event is: the others keep 1..n.
-  it('puts a full 파티 last, one a Friend holds too, after every one the asker can join', () => {
-    const { plans } = fit([
+  // A full 파티 is no plan to join: it is dropped, as one out of reach is, on every path.
+  it('drops a full 파티, one a Friend holds too, and keeps the others in order', () => {
+    const { plans, dropped } = fit([
       quest('full-early', [step(DATE, '14:10', 'B')], { full: true }),
       quest('later', [step(DATE, '15:00', 'B')]),
       quest('full-friend', [step(DATE, '14:30', 'B')], { full: true, friendNames: ['민수'] }),
     ]);
 
-    expect(plans.map(({ quest: { id: questId } }) => questId)).toEqual(['later', 'full-friend', 'full-early']);
+    expect(plans.map(({ quest: { id: questId } }) => questId)).toEqual(['later']);
+    expect(dropped.map(({ quest: { id: questId }, reason }) => [questId, reason.kind])).toEqual([
+      ['full-early', 'full'],
+      ['full-friend', 'full'],
+    ]);
   });
 });

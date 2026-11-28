@@ -32,7 +32,7 @@ export interface DayQuest {
   eventEnd: Date | null;
   // The asker's Friends among its Holders, in the order they entered.
   friendNames: string[];
-  // Every place taken: shown, but not one to join, so it comes last. Absent when a place is left.
+  // Every place taken: no 파티 to join, so it is dropped. Absent when a place is left.
   full?: boolean;
 }
 
@@ -40,7 +40,7 @@ export interface DayQuest {
 export type QuestPlan = EventPlan & { quest: DayQuest };
 
 export type QuestDropReason =
-  { kind: 'started' } | { kind: 'late'; arriveAt: Date } | { kind: 'short'; minutes: number };
+  { kind: 'started' } | { kind: 'late'; arriveAt: Date } | { kind: 'short'; minutes: number } | { kind: 'full' };
 
 export interface QuestDrop {
   quest: DayQuest;
@@ -106,6 +106,9 @@ function fitOne(quest: DayQuest, day: QuestDay, travel: TravelProvider): QuestPl
     return null;
   }
   const event = eventOf(quest, step);
+  if (quest.full === true) {
+    return { quest, event, reason: { kind: 'full' } };
+  }
   if (step.start < day.now) {
     return { quest, event, reason: { kind: 'started' } };
   }
@@ -132,10 +135,8 @@ function fitOne(quest: DayQuest, day: QuestDay, travel: TravelProvider): QuestPl
 const byTitle = (a: QuestPlan, b: QuestPlan): number =>
   a.quest.title < b.quest.title ? -1 : Number(a.quest.title > b.quest.title);
 
-// Those the asker can join first, a full one last; then a Quest a Friend holds first, then the earlier start, then
-// the title.
+// A Quest a Friend holds first, then the earlier start, then the title.
 const byOrder = (a: QuestPlan, b: QuestPlan): number =>
-  Number(a.quest.full === true) - Number(b.quest.full === true) ||
   Number(b.quest.friendNames.length > 0) - Number(a.quest.friendNames.length > 0) ||
   a.start.getTime() - b.start.getTime() ||
   byTitle(a, b);

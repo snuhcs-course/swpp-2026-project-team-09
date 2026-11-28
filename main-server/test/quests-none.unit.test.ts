@@ -57,6 +57,28 @@ describe('A 파티 answer with no plan', () => {
   });
 });
 
+describe('A 파티 answer whose 파티 are all full', () => {
+  it('says that none has a place left, and offers to recruit', () => {
+    const full = {
+      quest: { id: 'q1', title: '박람회 둘이 돌아요', steps: [], eventEnd: null, friendNames: [], full: true },
+      event: { id: 'q1', title: '박람회 둘이 돌아요', start: NOW, end: null, placeId: 'p', place: null },
+      reason: { kind: 'full' as const },
+    };
+    const { noPlan, dropped } = questAnswer({
+      input: { kind: 'quests', globalEventId: null, questIds: ['q1'], activity: '배드민턴' },
+      now: NOW,
+      asker,
+      planning: { first: null, plans: [], dropped: [full] },
+      placeOf: () => ({ id: 'p', name: '문화관', number: '73', latitude: 37.46, longitude: 126.95 }),
+      listed: new Map(),
+    });
+
+    expect(text(noPlan)).toEqual(['자리가 남은 파티가 없어요']);
+    expect(noPlan?.recruit).toEqual({ title: '배드민턴' });
+    expect(dropped).toMatchObject([{ title: '박람회 둘이 돌아요', reason: '자리가 다 찼어요' }]);
+  });
+});
+
 describe('A 파티 answer with no plan for a Global Event', () => {
   it('offers to recruit for the event, with the new 파티’s input the app recalculates as it is', () => {
     const none = noneOf(
