@@ -210,6 +210,7 @@ function dayQuestOf(quest: StoredQuest, friendIds: ReadonlySet<string>, placeIdO
     steps: stepsOf(quest, placeIdOf),
     eventEnd: quest.globalEvent?.endsAt ?? null,
     friendNames: quest.holders.filter(({ userId }) => friendIds.has(userId)).map(({ user }) => user.name),
+    full: quest.holders.length >= quest.capacity,
   };
 }
 

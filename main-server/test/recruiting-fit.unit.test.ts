@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { clockOf, type DayItem, onDay } from '../src/assistant/free-time/free-time.js';
@@ -227,5 +228,16 @@ describe('The order', () => {
     ]);
 
     expect(plans.map(({ quest: { id: questId } }) => questId)).toEqual(['friend', 'early', 'a', 'b']);
+  });
+
+  // A full 파티 is shown faded at the list's end, unnumbered, as a clashing event is: the others keep 1..n.
+  it('puts a full 파티 last, one a Friend holds too, after every one the asker can join', () => {
+    const { plans } = fit([
+      quest('full-early', [step(DATE, '14:10', 'B')], { full: true }),
+      quest('later', [step(DATE, '15:00', 'B')]),
+      quest('full-friend', [step(DATE, '14:30', 'B')], { full: true, friendNames: ['민수'] }),
+    ]);
+
+    expect(plans.map(({ quest: { id: questId } }) => questId)).toEqual(['later', 'full-friend', 'full-early']);
   });
 });

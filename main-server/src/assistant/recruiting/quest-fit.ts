@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type TravelProvider } from '../../travel/travel.js';
@@ -31,6 +32,8 @@ export interface DayQuest {
   eventEnd: Date | null;
   // The asker's Friends among its Holders, in the order they entered.
   friendNames: string[];
+  // Every place taken: shown, but not one to join, so it comes last. Absent when a place is left.
+  full?: boolean;
 }
 
 // The plan of a Quest is that of an event at its step: one that has not started when the asker gets there.
@@ -129,8 +132,10 @@ function fitOne(quest: DayQuest, day: QuestDay, travel: TravelProvider): QuestPl
 const byTitle = (a: QuestPlan, b: QuestPlan): number =>
   a.quest.title < b.quest.title ? -1 : Number(a.quest.title > b.quest.title);
 
-// A Quest a Friend holds first, then the earlier start, then the title.
+// Those the asker can join first, a full one last; then a Quest a Friend holds first, then the earlier start, then
+// the title.
 const byOrder = (a: QuestPlan, b: QuestPlan): number =>
+  Number(a.quest.full === true) - Number(b.quest.full === true) ||
   Number(b.quest.friendNames.length > 0) - Number(a.quest.friendNames.length > 0) ||
   a.start.getTime() - b.start.getTime() ||
   byTitle(a, b);
