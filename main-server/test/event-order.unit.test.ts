@@ -32,14 +32,15 @@ const titlesOf = (items: DayItem[], dayEvents: DayEvent[]): string[] =>
     ({ event: { title } }) => title,
   );
 
-describe('The events of a day the asker is free all afternoon', () => {
-  const day = (): DayEvent[] => [
-    exhibition(),
-    event('공연', '두레문예관', at('18:00'), at('20:00')),
-    event('설명회', '38동', at('15:00'), at('16:00')),
-    event('특강', '24동', at('14:10'), at('14:40')),
-  ];
+// An afternoon's events and an exhibition of weeks.
+const day = (): DayEvent[] => [
+  exhibition(),
+  event('공연', '두레문예관', at('18:00'), at('20:00')),
+  event('설명회', '38동', at('15:00'), at('16:00')),
+  event('특강', '24동', at('14:10'), at('14:40')),
+];
 
+describe('The events of a day the asker is free all afternoon', () => {
   it('come soonest first, and the exhibition of weeks after them, though it is the longest stay', () => {
     expect(titlesOf([], day())).toEqual(['특강', '설명회', '공연', '사진전']);
   });
