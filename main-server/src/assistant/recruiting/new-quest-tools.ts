@@ -36,7 +36,8 @@ const TITLE_MAX = 50;
 const clock = (time: string | null | undefined): string | null =>
   time === null || time === undefined ? null : time.slice(11, 16);
 
-const input = z
+// What the model gives planNewQuest.
+export const newQuestToolInput = z
   .object({
     date: dateInput,
     globalEventId: z
@@ -87,7 +88,7 @@ const input = z
       .max(NEW_QUEST_CAPACITY.max)
       .optional()
       .describe(
-        'How many people in all, the User included, when the User said a number (4명 → 4). Left out for as many as the plan has, at least 4.',
+        'How many people in all, the User included, when the User said a number (4명 → 4), from 2 to 8: a 파티 holds at most 8, so for more give 8 and say so. Left out for as many as the plan has, at least 4.',
       ),
     joinPolicy: z
       .enum(['open', 'approval'])
@@ -99,7 +100,7 @@ const input = z
     message: 'Give globalEventId, or title for an activity',
   });
 
-type Given = z.output<typeof input>;
+type Given = z.output<typeof newQuestToolInput>;
 
 // An id is taken when a tool returned it in this message, or when it is on screen or tapped.
 function refuseUnseen({ found, context }: ToolContext, { friendIds = [], placeId, questIds = [] }: Given): void {
@@ -151,7 +152,7 @@ export function planNewQuest(plans: PlanAnswersService, days: Pick<UserDayServic
   return defineTool({
     description:
       "Plans a new recruiting 파티 (an Open Quest) the User would make: for a Global Event at its Place, or for an activity at the Place the User named or where the 파티 a search returned for it all meet. The server decides the time (the one named, or the earliest everyone can be there rounded up to 10 minutes), each person's way, and the Friends free then, and the app draws the plan with its button to make it. Answers result 'planned' with the plan's title, place, start, stayMinutes, people, capacity, and the Friends who could come; 'needs-place' or 'needs-time' when the User must say where or when; or 'none' with the reason.",
-    input,
+    input: newQuestToolInput,
     run: async (given, context) => {
       const { userId, now, context: request, presented } = context;
       if (outOfReach(given.date, now)) {
