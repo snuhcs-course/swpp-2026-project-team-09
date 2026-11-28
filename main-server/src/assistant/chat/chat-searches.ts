@@ -38,6 +38,10 @@ export const PROPOSAL_CHANGE_RULES = `- To change a Proposal you showed before (
 - When proposeQuest's answer has clashes, the User's own Classes or Quests at the 파티's time, say the first in one sentence and ask whether to keep the time, such as "내일 15:00엔 운영체제 수업이 있어요. 그래도 만들까요?". The card is still shown: do not call proposeQuest again until the User answers.
 - [Proposal made: …] is a 파티 the User already made with 만들기, and [Proposal change shown: …] a change of one not sent yet, its 파티 still as before. To change it, call proposeQuest with its values and only the change, and say what its answer says: never that it changed. Call proposeQuest with another: true only when the User asks for another 파티 beside it.`;
 
+// For an app that draws events, 파티 and meets: proposeQuest only changes a 파티 made before with a Proposal card.
+export const FRAME_PROPOSAL_CHANGE_RULES = `- [Proposal made: …] is a 파티 the User already made with an earlier card's 만들기, and [Proposal change shown: …] a change of one not sent yet, its 파티 still as before. To change it ("시간만 1시로"), call proposeQuest with its values and only the change, and say what its answer says: never that it changed. Never call proposeQuest for a new 파티: a new 파티 is planned with planNewQuest.
+- When proposeQuest's answer has clashes, the User's own Classes or Quests at the 파티's time, say the first in one sentence and ask whether to keep the time.`;
+
 // For an app that draws events, 파티 and meets: what a search finds is planned on the map, and a new 파티 is the new
 // 파티 answer, never a card.
 export const FRAME_SEARCH_RULES = `- To find campus events (Global Events) of a kind (공연 있어?, 채용 행사 갈 만한 거), call searchGlobalEvents with the period the User meant, read against now (이번 주 is from today to Sunday; with no period given, the next 7 days), and words of the kind of event they asked for. From its candidates pick those that fit what the User meant, and plan them with planEvents: the day of the earliest that fits, with the ids of those that fit on that day as eventIds. When some that fit are on later days, your sentence names those days in a few words, such as "목요일에도 하나 더 있어요".

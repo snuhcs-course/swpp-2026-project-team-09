@@ -10,7 +10,16 @@ import {
   type ChatAssistantOptions,
   type ChatAssistantServices,
 } from '../src/assistant/chat/chat-assistant.js';
-import { CARD_SEARCH_RULES, FRAME_SEARCH_RULES, PROPOSAL_CHANGE_RULES } from '../src/assistant/chat/chat-searches.js';
+import {
+  CARD_SEARCH_RULES,
+  FRAME_PROPOSAL_CHANGE_RULES,
+  FRAME_SEARCH_RULES,
+  PROPOSAL_CHANGE_RULES,
+} from '../src/assistant/chat/chat-searches.js';
+import { NO_CONTEXT } from '../src/assistant/dto/answer.dto.js';
+import { type ClientCapability, type ToolContext } from '../src/assistant/feature.js';
+import { FoundIds } from '../src/assistant/found-ids.js';
+import { NOT_A_CHANGE } from '../src/assistant/tools/propose-quest-change.js';
 import { EVENT_RULES } from '../src/assistant/events/event-tools.js';
 import { FREE_TIME_EVENT_RULES } from '../src/assistant/free-time/free-time-rules.js';
 import { MEET_RULES } from '../src/assistant/gathering/meet-tools.js';
@@ -18,8 +27,9 @@ import { RECRUITING_RULES } from '../src/assistant/recruiting/recruiting-tools.j
 import { chatServicesWithoutData } from './chat-services.js';
 
 // An app that draws events, 파티 and meets on the map (events in the frame) is given no tool of a chat card of an event
-// or a 파티 and no Proposal, and no rule or tool description names one: whatever the User types about events and 파티
-// can reach only the tools that draw on the map. Every other app keeps its prompt and tools as they were. Without the
+// or a 파티, and no rule or tool description names one: whatever the User types about events and 파티 can reach only
+// the tools that draw on the map. proposeQuest stays only to change a 파티 made before with a Proposal card, so that
+// nothing the User could do yesterday is lost, and it refuses a new one. Every other app keeps its prompt and tools as they were. Without the
 // model, the tests pin which tool the prompt sends each sentence to.
 
 let SERVICES: ChatAssistantServices;
@@ -29,6 +39,23 @@ beforeAll(async () => {
 });
 
 const CARD_TOOLS = new Set(['showGlobalEvents', 'showQuests', 'proposeQuest']);
+
+// The cards a framed app is never given.
+const SHOWN_CARDS = new Set(['showGlobalEvents', 'showQuests']);
+
+function contextOf(): ToolContext {
+  return {
+    userId: '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d',
+    now: new Date('2026-11-04T10:00:00+09:00'),
+    context: NO_CONTEXT,
+    capabilities: new Set<ClientCapability>(['answer', 'events', 'meet', 'party-change']),
+    found: new FoundIds(),
+    shown: null,
+    presented: { mapButtons: [], cards: [], proposal: null, answer: null, lookup: null, refusal: null },
+    judged: new Map(),
+    restaurants: new Map(),
+  };
+}
 
 // The tools of events and 파티, of the cards and of the map.
 const EVENT_AND_PARTY_TOOLS = new Set([
@@ -87,13 +114,23 @@ function everythingRead(options: ChatAssistantOptions): string {
 }
 
 describe('An app that draws events, 파티 and meets', () => {
-  it('is given no tool of an event card, a 파티 card or a Proposal', () => {
+  it('is given no tool of an event card or a 파티 card, and proposeQuest only to change a 파티 made with one', () => {
     for (const options of FRAMED) {
-      const tools = toolsOf(options);
+      const { tools } = chatAssistant(SERVICES, options);
+      const names = Object.keys(tools);
 
-      expect(tools.filter((name) => CARD_TOOLS.has(name))).toEqual([]);
-      expect(tools).toEqual(expect.arrayContaining(['planEvents', 'planQuests', 'planNewQuest', 'planMeet']));
+      expect(names.filter((name) => SHOWN_CARDS.has(name))).toEqual([]);
+      expect(names).toEqual(expect.arrayContaining(['planEvents', 'planQuests', 'planNewQuest', 'planMeet']));
+      expect(tools.proposeQuest?.description).toMatch(/^Changes a 파티 the User already made/u);
+      expect(tools.proposeQuest?.description).toContain('Never for a new 파티');
     }
+  });
+
+  it('has proposeQuest refuse a new 파티, with no 파티 made before in the conversation', async () => {
+    const { proposeQuest } = chatAssistant(SERVICES, FRAMED[0]).tools;
+    const asked = { title: '배드민턴', board: 'hobby', capacity: 4, joinPolicy: 'open', startsAt: '18:00' };
+
+    await expect(proposeQuest?.run(asked, contextOf())).resolves.toEqual({ result: 'refused', reason: NOT_A_CHANGE });
   });
 
   it('reads no name of an event or 파티 tool it is not given, in the prompt or in any tool', () => {
@@ -105,14 +142,19 @@ describe('An app that draws events, 파티 and meets', () => {
     }
   });
 
-  it('reads no Proposal of the old card', () => {
+  it('reads proposeQuest only beside a 파티 made before, never as the way to a new one', () => {
     for (const options of FRAMED) {
       const { instructions } = chatAssistant(SERVICES, options);
+      const proposing = instructions.split('\n').filter((line) => line.includes('proposeQuest'));
 
-      expect(instructions).not.toContain('[Proposal');
-      expect(instructions).not.toContain('만들기');
+      expect(proposing.length).toBeGreaterThan(0);
+      for (const line of proposing) {
+        expect(line).toMatch(/\[Proposal made: …\]|proposeQuest's answer has clashes/u);
+      }
       expect(instructions).toContain(FRAME_SEARCH_RULES);
+      expect(instructions).toContain(FRAME_PROPOSAL_CHANGE_RULES);
       expect(instructions).not.toContain(CARD_SEARCH_RULES);
+      expect(instructions).not.toContain(PROPOSAL_CHANGE_RULES);
     }
   });
 });
