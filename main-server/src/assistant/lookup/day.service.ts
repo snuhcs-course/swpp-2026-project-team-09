@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -98,7 +99,39 @@ export class DayLookupService {
         })),
     ].toSorted((one, other) => one.start.getTime() - other.start.getTime());
     const shown = entries.map(({ words }) => words);
-    return shown.length === 0 ? [] : [`[Ahead: ${shown.join('; ')}]`];
+    const party = await this.partyLine(userId, now, label);
+    return [...(shown.length === 0 ? [] : [`[Ahead: ${shown.join('; ')}]`]), ...party];
+  }
+
+  // The Party the User is in, which has no time or place of its own: its Quest's ref and that Quest's next step, the
+  // first that has not ended, so that "내 파티 일정" is shown as any Quest of the User's is. Nothing for a User in no
+  // Party.
+  private async partyLine(
+    userId: string,
+    now: Date,
+    label: (placeId: string | null, words?: string | null) => string,
+  ): Promise<string[]> {
+    const member = await this.prisma.partyMember.findUnique({
+      where: { userId },
+      include: {
+        party: { include: { quest: { include: { subQuests: { orderBy: [{ startsAt: 'asc' }, { id: 'asc' }] } } } } },
+      },
+    });
+    if (member === null) {
+      return [];
+    }
+    const { title, quest } = member.party;
+    const name = othersText('party.title', title);
+    if (quest === null) {
+      return [`[In a 파티: ${name}, with no Quest]`];
+    }
+    const ref = `ref ${quest.id.slice(0, 8)}`;
+    const next = quest.subQuests.find(({ startsAt, endsAt }) => startsAt !== null && (endsAt ?? startsAt) > now);
+    if (next?.startsAt === null || next?.startsAt === undefined) {
+      return [`[In a 파티: ${name} (${ref}), with no step ahead]`];
+    }
+    const at = label(next.placeId, next.placeLabel);
+    return [`[In a 파티: ${name} (${ref}), next ${dayOf(next.startsAt, now)}${clockOf(next.startsAt)} at ${at}]`];
   }
 
   private placeOf(placeId: string): PlaceDto {
