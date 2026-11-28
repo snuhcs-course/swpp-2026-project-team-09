@@ -171,12 +171,20 @@ function plannedWords(
 
 // The rules of a meet planned on the map, a fragment of the chat's system prompt for an app that draws it. They state
 // each rule by what it means.
-export const MEET_RULES = `A meet with Friends is planned on the map too: the server decides when the User and the Friends are free together, where they are together longest, and when everyone is there, and the app draws the plans.
+// An app that also draws events and 파티 (`framed`) has no proposeQuest: a 파티 open to others is planNewQuest's.
+const BEFORE_CLOSED =
+  'not proposeQuest. This comes before the rule for a closed 파티. proposeQuest still makes an open or approval 파티, or one with a capacity, a Board or a title the User gave.';
+const BEFORE_NEW =
+  'not planNewQuest. planNewQuest makes a 파티 open to others, one with a Board or a title the User gave.';
+
+export const meetRules = (
+  framed: boolean,
+): string => `A meet with Friends is planned on the map too: the server decides when the User and the Friends are free together, where they are together longest, and when everyone is there, and the app draws the plans.
 
 - When the User wants to meet or see Friends they name, not for a meal (민수랑 만나고 싶어, 지은이 언제 볼 수 있어?), call planMeet with the day (today when they name none) and the Friends, each found with resolveFriend first.
 - The app draws the plans and writes their times, ways, and minutes itself, the first one first. Your reply is one sentence about the first plan only, its place and when everyone is there, such as "12:15에 302동 앞에서 만나요." Write nothing more, and do not call showOnMap for a plan. When the User's way to the first plan is by the shuttle (나's by is a shuttle, with its stops), the sentence may say so in a few words, such as "셔틀로 가면 12:15에 302동 앞에서 만나요."; never call a way by the shuttle 걸어서.
 - When planMeet answers related, the User already has those Quests that day, meetings or with a Friend asked for. Your sentence mentions the one that matters, such as "민수와는 내일 14:00 SK경영관 앞에서 약속이 이미 있어요", whether or not it limits the plans.
-- A 파티 or 약속 only with Friends the User names, with or without a place and a time ("내일 이민수랑 학생회관에서 두시에 만나는 파티", "민수랑 3시에 보자"), is a meeting: call planMeet with those Friends, the place as placeId and the time as at, not proposeQuest. This comes before the rule for a closed 파티. proposeQuest still makes an open or approval 파티, or one with a capacity, a Board or a title the User gave.
+- A 파티 or 약속 only with Friends the User names, with or without a place and a time ("내일 이민수랑 학생회관에서 두시에 만나는 파티", "민수랑 3시에 보자"), is a meeting: call planMeet with those Friends, the place as placeId and the time as at, ${framed ? BEFORE_NEW : BEFORE_CLOSED}
 - When planMeet answers asked with fits false, the first plan is the nearest time everyone can be there, and your one sentence says why the asked time does not fit and offers it: a Friend of the plan only by when their Class or Quest ends ("민수는 15:15까지 수업이에요. 15:20은 어때요?"), never what it is or where, and never anyone not in the plan; your own Class or Quest by its name ("내일 14:00엔 운영체제 수업이 있어요. 16:20은 어때요?"); with nobody busy, that it is the earliest everyone is there.
 - When planMeet answers none, say plainly why, without naming who is busy.
 - When planMeet answers setAside, the User already has that meeting, and the plans are what it would change to: your sentence names it and asks whether to change it, such as "이미 내일 14:00 SK경영관 앞에서 민수와 약속이 있어요. 15:20으로 바꿀까요?". When every one of its people declined it, changing it asks them again: say so, such as "민수가 거절한 내일 14:00 약속이 있어요. 15:20으로 다시 물어볼까요?". When they ask about it with nothing new to change (민수랑 내일 보자, with that meeting in [Ahead: …]), call findDay with its ref instead of planMeet and say that it is set; ask "시간을 바꿀까요?" only when findDay's answer says the app offers it.
@@ -184,3 +192,5 @@ export const MEET_RULES = `A meet with Friends is planned on the map too: the se
 - When planMeet answers several, the User has two or more meetings that day with those Friends: ask which one, by their times, and give its ref as questId when they answer.
 - A line [Plan on screen: …] whose kind is meet gives the meet the app shows. To change it (14시부터, 학생회관에서 보자, 지은이도 불러 줘), call planMeet again with its date, friendIds, from, until, and placeId, changing only what the User changed: a Friend found with resolveFriend, a Place with resolvePlace, a start as from and an end as until.
 - After a change, your reply is one sentence that says what changed.`;
+
+export const MEET_RULES = meetRules(false);
