@@ -34,7 +34,7 @@ describe('A 파티 answer with no plan', () => {
   it('for an activity the search found none of, names it and offers to recruit for it', () => {
     const none = noneOf({ kind: 'quests', globalEventId: null, questIds: [], activity: '배드민턴' });
 
-    expect(text(none)).toEqual(['지금 갈 수 있는 배드민턴 파티가 없어요']);
+    expect(text(none)).toEqual(['갈 수 있는 배드민턴 파티가 없어요']);
     expect(none?.recruit).toEqual({ title: '배드민턴' });
   });
 

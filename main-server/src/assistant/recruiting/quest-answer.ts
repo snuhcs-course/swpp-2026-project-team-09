@@ -110,7 +110,7 @@ function noneWords({ questIds, activity }: QuestsInput): string {
   if (questIds?.length !== 0) {
     return '제시간에 갈 수 있는 파티가 없어요';
   }
-  return activity === undefined ? '맞는 파티가 없어요' : `지금 갈 수 있는 ${activity} 파티가 없어요`;
+  return activity === undefined ? '맞는 파티가 없어요' : `갈 수 있는 ${activity} 파티가 없어요`;
 }
 
 // No plan: why, and for an activity, what 새로 모집 would recruit for.

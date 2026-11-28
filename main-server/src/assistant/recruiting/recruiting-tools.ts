@@ -106,7 +106,7 @@ const NOT_CARDS = ' Do not show them with showQuests and do not propose a 파티
 // What a search for 파티 to join that ends with none says: in an app that draws 파티 and meets, the one rule of it.
 const NONE_CARDS = 'When planQuests answers none, say plainly that no 파티 can be reached in time.';
 const NONE_FRAMED =
-  'When planQuests answers none, say plainly in a sentence that no 파티 fits or can be reached in time, such as "지금 갈 수 있는 배드민턴 파티가 없어요": the app offers 새로 모집 for the activity given to planQuests as activity. Never plan a new 파티 for it: only a request to make or recruit one goes to planNewQuest.';
+  'When planQuests answers none, say plainly in a sentence that no 파티 fits or can be reached in time, such as "갈 수 있는 배드민턴 파티가 없어요": the app offers 새로 모집 for the activity given to planQuests as activity. Never plan a new 파티 for it: only a request to make or recruit one goes to planNewQuest.';
 
 export const recruitingRules = (
   framed: boolean,

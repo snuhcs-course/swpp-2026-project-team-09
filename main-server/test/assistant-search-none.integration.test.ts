@@ -78,7 +78,7 @@ describe('A search for events that finds none that fit', () => {
 const NO_PARTY: Step[] = [
   { tool: 'searchRecruitingQuests', input: { words: ['배드민턴'] } },
   { tool: 'planQuests', input: { questIds: [], activity: '배드민턴' } },
-  { text: '지금 갈 수 있는 배드민턴 파티가 없어요.' },
+  { text: '갈 수 있는 배드민턴 파티가 없어요.' },
 ];
 
 describe('A search for 파티 that finds none that fit', () => {
@@ -94,7 +94,7 @@ describe('A search for 파티 that finds none that fit', () => {
 
     expect(reply.answers?.map(({ key }) => key)).toEqual([requestKey(shown)]);
     expect(reply.answer?.plans).toEqual([]);
-    expect(linesOf(reply.answer)).toEqual(['지금 갈 수 있는 배드민턴 파티가 없어요']);
+    expect(linesOf(reply.answer)).toEqual(['갈 수 있는 배드민턴 파티가 없어요']);
     expect(reply.answer?.noPlan?.recruit).toEqual({ title: '배드민턴' });
   });
 
