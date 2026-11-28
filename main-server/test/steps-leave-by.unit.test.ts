@@ -1,0 +1,182 @@
+/*******************************************************************************
+ * AI-generated with Claude
+ *
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
+ ******************************************************************************/
+
+import { type PersonConstraint, type PlanInput } from '../src/assistant/dto/answer.dto.js';
+import { type DayItem } from '../src/assistant/free-time/free-time.js';
+import { conditionsOf } from '../src/assistant/gathering/plan-conditions.js';
+import { requestKey } from '../src/assistant/presented.js';
+import { type AllStepsServices, presentAllSteps } from '../src/assistant/steps/all-steps.js';
+import { movedStepSentence } from '../src/assistant/steps/plan-steps.js';
+import { aroundOf, withStepAhead } from '../src/assistant/steps/step-ahead.js';
+import {
+  answerOf,
+  answerStepAt,
+  ASKER,
+  at,
+  contextWith,
+  DATE,
+  events,
+  HALL,
+  KWANJEONG,
+  meal,
+  quests,
+  services,
+  stepOf,
+  study,
+} from './steps-fixtures.js';
+
+// A step that can move (a meal, a meet, a study place) right before a step at a fixed time (an event, a 파티, a new 파티)
+// on the same day ends in time for it: it takes a leave-by from that step, its start at its Place, set by the steps
+// (source `step`), which every planner reads as an item of the asker's day there, as a Class, so the walk between them
+// counts and nothing is planned after it. When no plan fits before it, the step that moves is the one that says so.
+
+const GYM = { placeId: 'gym', label: '체육관', latitude: 37.4676, longitude: 126.95238 };
+
+const leaveByAt = (time: string, placeId: string): PersonConstraint => ({
+  kind: 'leaveBy',
+  time,
+  placeId,
+  source: 'step',
+});
+
+const lunch = meal('lunch');
+const lunchStep = answerStepAt(requestKey(lunch), '12:00', '13:00', { kind: 'meal', place: KWANJEONG });
+const studyAlone = study([ASKER]);
+const studyStep = (start: string, end: string): ReturnType<typeof answerStepAt> =>
+  answerStepAt(requestKey(studyAlone), start, end, { kind: 'study', place: KWANJEONG });
+const eventStep = (start: string, end: string): ReturnType<typeof answerStepAt> =>
+  answerStepAt(requestKey(events), start, end);
+const partyStep = answerStepAt(requestKey(quests), '18:00', '19:30', { kind: 'quests', place: GYM });
+
+// The conditions each planned again step was given, by kind, in the order planned.
+async function replannedWith(
+  answers: PlanInput[],
+  steps: ReturnType<typeof stepOf>[],
+): Promise<[string, PersonConstraint[]][]> {
+  const replan = vi.fn<AllStepsServices['replan']>((input) => Promise.resolve(answerOf(input)));
+  await presentAllSteps(contextWith({ answers, steps }), services(replan));
+  return replan.mock.calls.map(([input]) => [input.kind, input.people[0]?.constraints ?? []]);
+}
+
+// Each case: what it is, the answers and the steps on screen, and the conditions of each step planned again.
+const CASES: [string, PlanInput[], ReturnType<typeof stepOf>[], [string, PersonConstraint[]][]][] = [
+  [
+    'lunch → event: the lunch leaves for the event',
+    [lunch, events],
+    [lunchStep, eventStep('13:30', '15:00')],
+    [['meal', [leaveByAt('13:30', HALL.placeId)]]],
+  ],
+  [
+    'study → party: the study ends for the party',
+    [studyAlone, quests],
+    [studyStep('15:00', '17:50'), partyStep],
+    [['study', [leaveByAt('18:00', GYM.placeId)]]],
+  ],
+  [
+    'lunch → event → study: the lunch leaves for the event, the study sets out from it',
+    [lunch, events, studyAlone],
+    [lunchStep, eventStep('13:30', '15:00'), studyStep('15:10', '18:00')],
+    [
+      ['meal', [leaveByAt('13:30', HALL.placeId)]],
+      [
+        'study',
+        [
+          { kind: 'from', placeId: HALL.placeId, source: 'step' },
+          { kind: 'notBefore', time: '15:00', source: 'step' },
+        ],
+      ],
+    ],
+  ],
+  ['two fixed steps: nothing is planned again', [events, quests], [eventStep('13:30', '15:00'), partyStep], []],
+  [
+    'a fixed step first: the lunch after it sets out from it, with no leave-by',
+    [events, lunch],
+    [
+      eventStep('11:00', '12:00'),
+      answerStepAt(requestKey(lunch), '12:10', '13:00', { kind: 'meal', place: KWANJEONG }),
+    ],
+    [
+      [
+        'meal',
+        [
+          { kind: 'from', placeId: HALL.placeId, source: 'step' },
+          { kind: 'notBefore', time: '12:00', source: 'step' },
+        ],
+      ],
+    ],
+  ],
+];
+
+describe('A step that can move before one at a fixed time', () => {
+  it.each(CASES)('%s', async (_case, answers, steps, expected) => {
+    expect(await replannedWith(answers, steps)).toEqual(expected);
+  });
+
+  it('is not planned again once it already leaves for that step', async () => {
+    const chained = meal('lunch', [leaveByAt('13:30', HALL.placeId)]);
+    const back = [
+      answerStepAt(requestKey(chained), '12:00', '13:00', { kind: 'meal', place: KWANJEONG }),
+      eventStep('13:30', '15:00'),
+    ];
+
+    expect(await replannedWith([chained, events], back)).toEqual([]);
+  });
+
+  it('takes the leave-by of the step now after it, and keeps the one the User said', async () => {
+    const asked: PersonConstraint = { kind: 'leaveBy', time: '19:00', source: 'asker' };
+    const chained = meal('dinner', [leaveByAt('13:30', HALL.placeId), asked]);
+    const back = [answerStepAt(requestKey(chained), '17:00', '17:50', { kind: 'meal', place: KWANJEONG }), partyStep];
+
+    expect(await replannedWith([chained, quests], back)).toEqual([['meal', [asked, leaveByAt('18:00', GYM.placeId)]]]);
+  });
+});
+
+describe('A leave-by of a step, as the planners read it', () => {
+  const event: PersonConstraint = leaveByAt('13:30', HALL.placeId);
+
+  it('is an item of the asker’s day at the step’s Place, from its start to the end of the day', () => {
+    const own: DayItem[] = [];
+    const [item] = withStepAhead(own, [event], DATE);
+
+    expect(item).toMatchObject({ placeId: HALL.placeId, isClass: false, start: new Date(at('13:30')) });
+    expect(item?.end.getTime()).toBeGreaterThan(new Date(at('23:00')).getTime());
+  });
+
+  it('is no leave-by of the place itself, which would leave no time to walk', () => {
+    expect(conditionsOf([event], DATE)).toEqual({});
+    expect(conditionsOf([{ kind: 'leaveBy', time: '14:00', source: 'asker' }], DATE).leaveBy).toEqual(
+      new Date(at('14:00')),
+    );
+  });
+
+  it('leaves a day with none as it is', () => {
+    const own: DayItem[] = [];
+
+    expect(withStepAhead(own, [{ kind: 'notBefore', time: '12:00', source: 'step' }], DATE)).toBe(own);
+  });
+});
+
+describe('The sentence of a step planned again', () => {
+  const none = stepOf({
+    kind: 'meal',
+    title: '점심',
+    place: null,
+    status: 'not-done',
+    reason: '시간 안에 다녀올 수 있는 식당이 없어요',
+  });
+  const now = new Date(at('09:00'));
+
+  it.each([
+    [[], '점심은 앞 일정에 맞춰 다시 짜 보니 시간 안에 다녀올 수 있는 식당이 없어요.'],
+    [[leaveByAt('13:30', HALL.placeId)], '점심은 뒤 일정에 맞춰 다시 짜 보니 시간 안에 다녀올 수 있는 식당이 없어요.'],
+    [
+      [{ kind: 'from', placeId: KWANJEONG.placeId, source: 'step' } as const, leaveByAt('13:30', HALL.placeId)],
+      '점심은 앞뒤 일정에 맞춰 다시 짜 보니 시간 안에 다녀올 수 있는 식당이 없어요.',
+    ],
+  ])('fitted to %j reads "%s"', (constraints, sentence) => {
+    expect(movedStepSentence(none, now, aroundOf(constraints))).toBe(sentence);
+  });
+});

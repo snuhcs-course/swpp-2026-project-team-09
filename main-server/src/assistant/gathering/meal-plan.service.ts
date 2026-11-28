@@ -10,6 +10,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
@@ -40,7 +41,7 @@ import { type DayItem, freeTimeOf, onDay } from '../free-time/free-time.js';
 import { mealWindow } from '../free-time/meal-fit.js';
 import { openRestaurants } from '../free-time/meal-tools.js';
 import { type OpenRestaurant } from '../free-time/restaurant-card.js';
-import { idsOn, skippedOut } from '../free-time/left-out-classes.js';
+import { type AskerDay, askerDayOf, askerItems, NO_ASKER_DAY } from '../steps/step-ahead.js';
 import { UserDayService } from '../free-time/user-day.service.js';
 import { keptDto } from '../lookup/day-quests.js';
 import { type GatheringPerson, MINUTE_MS } from './gathering.js';
@@ -124,7 +125,7 @@ export class MealPlanService {
     const now = new Date(Math.ceil(at.now.getTime() / MINUTE_MS) * MINUTE_MS);
     const { date, meal } = given;
     const [people, others, collected, missing, held] = await Promise.all([
-      this.peopleOf(askerId, friends, date, at.location, [...(given.skipped ?? []), ...idsOn(at.skipped ?? [], date)]),
+      this.peopleOf(askerId, friends, date, at.location, askerDayOf(given, at.skipped)),
       otherFriendsOf(notInPlan, date, { days: this.days, travel: this.travel }),
       this.menus.findByDate(date),
       this.missingOf(askerId, at),
@@ -257,7 +258,7 @@ export class MealPlanService {
     friends: readonly FriendView[],
     date: string,
     location: Position | null,
-    skippedIds: readonly string[] = [],
+    day: AskerDay = NO_ASKER_DAY,
   ): Promise<[AnswerPerson, ...AnswerPerson[]]> {
     const [asker, mine, ...theirs] = await Promise.all([
       this.users.findById(askerId),
@@ -265,7 +266,7 @@ export class MealPlanService {
       ...friends.map(({ id }) => this.days.itemsOn(id, date)),
     ]);
     return [
-      { userId: askerId, name: asker.name, me: true, ...skippedOut(mine, skippedIds), position: location },
+      { userId: askerId, name: asker.name, me: true, ...askerItems(mine, day, date), position: location },
       ...friends.map(({ id, name, level, position }, index) => ({
         userId: id,
         name,

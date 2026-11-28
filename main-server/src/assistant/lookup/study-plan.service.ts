@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
@@ -10,7 +11,7 @@ import { PlaceLookup } from '../../places/place-lookup.js';
 import { StudySpacesService } from '../../study-spaces/study-spaces.service.js';
 import { type AnswerReply, type LeftOutClass, type LocationMissing, type StudyInput } from '../dto/answer.dto.js';
 import { type DayItem } from '../free-time/free-time.js';
-import { idsOn, skippedOut } from '../free-time/left-out-classes.js';
+import { askerDayOf, askerItems } from '../steps/step-ahead.js';
 import { UserDayService } from '../free-time/user-day.service.js';
 import { MINUTE_MS } from '../gathering/gathering.js';
 import { type Catalogue, LIBRARY_CATALOGUE } from '../library/catalogue.js';
@@ -70,7 +71,10 @@ export class StudyPlanService {
       this.studySpaces.listFor(askerId),
       this.groups.othersOf(askerId, input),
     ]);
-    const way = { ...read, me: { ...read.me, ...skippedOut(read.me.items, idsOn(at.skipped ?? [], input.date)) } };
+    const way = {
+      ...read,
+      me: { ...read.me, ...askerItems(read.me.items, askerDayOf(input, at.skipped), input.date) },
+    };
     return studyPlanAnswer({
       input,
       way,

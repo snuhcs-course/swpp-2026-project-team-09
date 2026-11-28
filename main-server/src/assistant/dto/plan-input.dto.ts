@@ -127,7 +127,9 @@ export type ConstraintSource = 'asker' | 'person' | 'step';
 export type PersonConstraint =
   | { kind: 'from'; placeId: string; source: ConstraintSource }
   | { kind: 'notBefore'; time: string; source: ConstraintSource }
-  | { kind: 'leaveBy'; time: string; source: ConstraintSource };
+  // `placeId`: the leave-by of a step at a fixed time that follows, at its Place (source `step`), which the planners read
+  // as an item of the asker's day there (steps/step-ahead.ts). Absent for a leave-by the User said.
+  | { kind: 'leaveBy'; time: string; placeId?: string; source: ConstraintSource };
 
 // The most people of a plan, and the most constraints on each.
 const PEOPLE_MAX = 8;
@@ -148,7 +150,12 @@ const constraintSource = z.enum(['asker', 'person', 'step']);
 const personConstraintSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('from'), placeId: z.uuid(), source: constraintSource }),
   z.strictObject({ kind: z.literal('notBefore'), time: clockTime, source: constraintSource }),
-  z.strictObject({ kind: z.literal('leaveBy'), time: clockTime, source: constraintSource }),
+  z.strictObject({
+    kind: z.literal('leaveBy'),
+    time: clockTime,
+    placeId: z.uuid().optional(),
+    source: constraintSource,
+  }),
 ]);
 
 const planPeopleSchema = z

@@ -26,19 +26,23 @@ import {
   bookingSteps,
   chainedInput,
   isBookCard,
-  movedStepSentence,
   planChanged,
   pointOf,
   stepBeforeMeal,
   stepOrder,
   withoutChain,
 } from './plan-steps.js';
+import { endsBefore, movedSentences } from './step-ahead.js';
 import { keyFor, keyOf, onScreen, withScreenKeys } from './steps-on-screen.js';
 
 // The steps of a conversation for an app that says `answers` (P05 ticket 74): the steps on screen as the app sends them
 // back (`context.steps`, with each answer's conditions in `context.answers`), this message's answers and bookings in the
 // place of those of the same request and the new ones after them, in time order, whenever there are two or more. Each
 // answer's step names its answer by its request's key.
+//
+// A step that can move right before a step at a fixed time on its day ends in time for it: a leave-by at that step's
+// Place (steps/step-ahead.ts), which every planner reads as an item of the asker's day there, so the walk counts. When
+// no plan fits before it, the moving step answers none, and the fixed step stays as it is.
 //
 // A step that can move (a meal, a meet, a study place) sets out from the step before it, not before that step ends:
 // constraints whose source is `step`, which the server sets again whenever that step changes, while a start the User
@@ -289,7 +293,9 @@ async function settled(
   if (slot?.input === null || slot === undefined || slot.key === null) {
     return { slots: [...slots], moved: [] };
   }
-  const input = await startAfter(slot.input, stepBeforeSlot(slots, at), context, services);
+  const after = slots[at + 1]?.step;
+  const fixed = after !== undefined && isFixed(after) && dayOf(after) === slot.input.date ? after : null;
+  const input = endsBefore(await startAfter(slot.input, stepBeforeSlot(slots, at), context, services), fixed);
   if (sameConstraints(input, slot.input)) {
     return { slots: [...slots], moved: [] };
   }
@@ -354,7 +360,7 @@ export async function presentAllSteps(context: ToolContext, services: AllStepsSe
       .map((step) => fittedStep(step));
     const added = presented.steps.filter((step) => done.moved.includes(keyOf(step) ?? ''));
     if (added.length > 0) {
-      presented.addedWords = added.map((step) => movedStepSentence(step, context.now)).join(' ');
+      presented.addedWords = movedSentences(added, done.slots, context.now);
     }
   }
   Object.assign(presented, withScreenKeys(onScreen(context.context), presented));
