@@ -22,7 +22,13 @@ import { earliest } from '../free-time/meal-fit.js';
 import { MINUTE_MS } from '../gathering/gathering.js';
 import { koreaDate } from '../korea-time.js';
 import { eventAnswer } from './event-answer.js';
-import { type DayEvent, type EventPlanning, fitEvents, hasEnded } from './event-fit.js';
+import { type DayEvent, type EventPlanning, fitEvents, hasEnded, openOn } from './event-fit.js';
+
+// Whether the event is over for the day: ended, or past its hours of that day.
+function overOn(event: DayEvent, date: string, now: Date): boolean {
+  const open = openOn(event, date);
+  return open === null || hasEnded(open, now);
+}
 
 interface PlanAt {
   now: Date;
@@ -95,7 +101,7 @@ export class EventsPlanService {
       placeOf: (placeId) => this.placeOf(placeId),
     });
     // Today's events asked for once every one of them has ended.
-    const ended = date === koreaDate(now) && dayEvents.length > 0 && dayEvents.every((event) => hasEnded(event, now));
+    const ended = date === koreaDate(now) && dayEvents.length > 0 && dayEvents.every((one) => overOn(one, date, now));
     return { answer, planning, overToday: ended };
   }
 

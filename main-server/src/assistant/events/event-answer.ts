@@ -148,7 +148,7 @@ function planOf(plan: EventPlan, naming: EventNaming): Plan {
     basis: basisOf(plan, naming),
     scene: sceneOf(plan, naming),
     band: bandOf(plan, naming),
-    event: { startAt: koreaTime(event.start), endAt: timeOf(event.end) },
+    event: { startAt: koreaTime((event.span ?? event).start), endAt: timeOf((event.span ?? event).end) },
   };
 }
 

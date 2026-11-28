@@ -7,7 +7,7 @@
 
 import { SHORTEST_STAY_SECONDS } from '../../travel/judgement-constants.js';
 import { shownMinutes, type TravelMode, type TravelProvider } from '../../travel/travel.js';
-import { byStart, type DayItem, type FreeInterval, freeTimeOf } from '../free-time/free-time.js';
+import { byStart, clockOf, type DayItem, type FreeInterval, freeTimeOf, onDay } from '../free-time/free-time.js';
 import { earliest, latest } from '../free-time/meal-fit.js';
 import { MINUTE_MS, minutesBetween, originOf, type PersonPart } from '../gathering/gathering.js';
 import { koreaDate } from '../korea-time.js';
@@ -24,6 +24,8 @@ export interface DayEvent {
   placeId: string | null;
   // The event's own words for its place.
   place: string | null;
+  // An event over several days on one of them (`openOn`): its whole span, while start and end are that day's hours.
+  span?: { start: Date; end: Date | null };
 }
 
 export type PlacedEvent = DayEvent & { placeId: string };
@@ -201,9 +203,25 @@ function fitOne(
 const byTitle = (a: EventPlan, b: EventPlan): number =>
   a.event.title < b.event.title ? -1 : Number(a.event.title > b.event.title);
 
-// An event that runs over more than one day, such as an exhibition of weeks: it can be seen at any time of the day, so
-// it comes after the events of the day, which have their own time.
-const runsOver = ({ start, end }: PlacedEvent): boolean => end !== null && koreaDate(start) !== koreaDate(end);
+// An event that runs over more than one day, such as an exhibition of weeks: it can be seen at any time of its hours,
+// so it comes after the events of the day, which have their own time.
+const runsOver = (event: DayEvent): boolean => {
+  const { start, end } = event.span ?? event;
+  return end !== null && koreaDate(start) !== koreaDate(end);
+};
+
+// The event as it is open on that day. One over several days is open each day within its hours, read from its start's
+// and its end's clock (an exhibition published 11/06 10:00 to 11/27 18:00 is open 10:00 to 18:00), and keeps its whole
+// span; one whose hours cross midnight, or of one day, is as it is. Null when it is not open that day at all.
+export function openOn(event: DayEvent, date: string): DayEvent | null {
+  const { start, end } = event;
+  if (end === null || !runsOver(event) || clockOf(end) <= clockOf(start)) {
+    return event;
+  }
+  const from = latest([start, onDay(date, clockOf(start))]);
+  const until = earliest([end, onDay(date, clockOf(end))]);
+  return until > from ? { ...event, start: from, end: until, span: { start, end } } : null;
+}
 
 // The plans that fit, read as a day is read: the events of the day by when the asker is there, soonest first, then
 // those that run over several days the same way; at one time the longer stay first, then the title. Those that clash
@@ -219,6 +237,7 @@ function byOrder(a: EventPlan, b: EventPlan): number {
 export function fitEvents(day: EventDay, travel: TravelProvider): EventPlanning {
   const stretches = freeTimeOf(day.items, day.date, day.now);
   const fitted = day.events
+    .flatMap((event) => openOn(event, day.date) ?? [])
     .filter((event): event is PlacedEvent => event.placeId !== null && !hasEnded(event, day.now))
     .map((event) => fitOne(event, stretches, day, travel));
   const [stretch] = stretches;

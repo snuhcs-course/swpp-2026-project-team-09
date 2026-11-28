@@ -79,6 +79,29 @@ describe('The events of today asked for when every one is over', () => {
   });
 });
 
+describe('The events of today asked for after the hours of an exhibition of weeks', () => {
+  it('draw no plan and offer 내일로, as every event of today is over', async () => {
+    const date = '2089-02-25';
+    await stage.asking(date, '23:00');
+    const { latitude, longitude } = await stage.numbered('73');
+    const exhibition = await storeEvent(prisma, {
+      title: '여름 사진전',
+      startsAt: new Date('2089-02-24T10:00:00+09:00'),
+      endsAt: new Date('2089-02-26T18:00:00+09:00'),
+      place: '문화관',
+      latitude,
+      longitude,
+    });
+    stored.push(exhibition.id);
+
+    const response = await stage.send([planEvents(date), { text: '…' }], EVENTS_APP, ASKED);
+
+    const reply = replySchema.parse(response.body);
+    expect(reply.answer).toBeNull();
+    expect(reply.offers).toEqual([{ kind: 'ask', label: '내일로', text: '내일 행사 보여 줘' }]);
+  });
+});
+
 describe('The events of today asked for', () => {
   it('on a day with no event at all answer no plan, with no button', async () => {
     const date = '2089-02-11';

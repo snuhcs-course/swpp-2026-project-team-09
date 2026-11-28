@@ -6,7 +6,7 @@
 
 import { type Plan } from '../src/assistant/dto/answer.dto.js';
 import { eventAnswer } from '../src/assistant/events/event-answer.js';
-import { type DayEvent, fitEvents } from '../src/assistant/events/event-fit.js';
+import { type DayEvent, fitEvents, openOn } from '../src/assistant/events/event-fit.js';
 import { onDay } from '../src/assistant/free-time/free-time.js';
 import { at, DATE, id, NOW, placeOf, readExample, travel } from './events-example.js';
 
@@ -65,5 +65,34 @@ describe('The span of an event in its Plan', () => {
 
     expect(plan?.startAt).not.toBe(plan?.event?.startAt);
     expect(plan?.endAt).toBe(`${DATE}T15:00:00+09:00`);
+  });
+});
+
+// An event over several days is open each day within its hours, read from its start's and its end's clock: an
+// exhibition published 11/06 10:00 to 11/27 18:00 is open 10:00 to 18:00 on 11/20, never at 23:00.
+const exhibition = (): DayEvent => event('사진전', onDay('2026-11-06', '10:00'), onDay('2026-11-27', '18:00'));
+
+describe('An event that runs over several days, on one of its days', () => {
+  it('is a stay that ends at its hours’ end, with the real span kept', () => {
+    const plan = planOf(exhibition());
+
+    expect(plan?.endAt).toBe(`${DATE}T18:00:00+09:00`);
+    expect(plan?.event).toEqual({ startAt: '2026-11-06T10:00:00+09:00', endAt: '2026-11-27T18:00:00+09:00' });
+  });
+
+  it('is not planned once its hours of the day are over', () => {
+    const late = fitEvents(
+      { items: [], date: DATE, now: at('18:30'), locationPlaceId: null, events: [exhibition()] },
+      travel,
+    );
+
+    expect(late.plans).toEqual([]);
+    expect(openOn(exhibition(), DATE)).toMatchObject({ start: at('10:00'), end: at('18:00') });
+  });
+
+  it('keeps an event whose hours cross midnight as it is', () => {
+    const night = event('밤샘 상영', onDay('2026-11-19', '22:00'), onDay('2026-11-21', '02:00'));
+
+    expect(openOn(night, DATE)).toEqual(night);
   });
 });
