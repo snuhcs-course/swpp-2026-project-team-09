@@ -11,6 +11,7 @@
 import { z } from 'zod';
 import { QuestBoard } from '../../generated/prisma/client.js';
 import { type NewQuestInput, type Plan, QUEST_IDS_MAX } from '../dto/answer.dto.js';
+import { NEW_QUEST_CAPACITY } from '../dto/plan-input.dto.js';
 import { defineTool, noneFound, type Tool, type ToolContext } from '../feature.js';
 import { presentAnswer } from '../presented.js';
 import { clockTime, dateInput, outOfReach } from '../free-time/tool-parts.js';
@@ -21,7 +22,7 @@ import { skipFor, skipParameters } from '../free-time/left-out-classes.js';
 import { type UserDayService } from '../free-time/user-day.service.js';
 import { type PlanAnswersService } from '../plan-answers.service.js';
 import { offerPicks, PICK_NOTE, PICK_PLACE, pickTime } from '../tools/pick-offers.js';
-import { CAPACITY_MIN } from './new-quest-answer.js';
+import { CAPACITY_MIN, newQuestSettings } from './new-quest-answer.js';
 
 // A new recruiting Quest planned on the map, for an app that draws it (ADR 0009): the server decides its Place when the
 // User named none, its time, who of the Friends comes, and each way; the model passes what the User said and writes one
@@ -80,6 +81,18 @@ const input = z
       .describe(
         'The Board it is posted on: meal (식사), career (커리어), hobby (취미, 운동 among them) or show (공연·전시). Left out for hobby.',
       ),
+    capacity: z
+      .int()
+      .min(NEW_QUEST_CAPACITY.min)
+      .max(NEW_QUEST_CAPACITY.max)
+      .optional()
+      .describe(
+        'How many people in all, the User included, when the User said a number (4명 → 4). Left out for as many as the plan has, at least 4.',
+      ),
+    joinPolicy: z
+      .enum(['open', 'approval'])
+      .optional()
+      .describe('approval when the User wants to approve each member (승인제로, 승인하고 받을래). Left out for open.'),
     ...skipParameters,
   })
   .refine(({ globalEventId, title }) => globalEventId !== undefined || title !== undefined, {
@@ -109,7 +122,12 @@ function refuseUnseen({ found, context }: ToolContext, { friendIds = [], placeId
 }
 
 // What the model is told of the plan, in words and minutes, with no coordinates.
-function planWords({ title, place, startAt, togetherMinutes, parts, candidates }: Plan, forEvent: boolean): object {
+function planWords(
+  { title, place, startAt, togetherMinutes, parts, candidates }: Plan,
+  forEvent: boolean,
+  said: Pick<NewQuestInput, 'capacity' | 'joinPolicy'>,
+): object {
+  const { capacity, joinPolicy } = newQuestSettings(said, parts.length);
   return {
     title: forEvent ? othersText('globalEvent.title', title) : title,
     place: forEvent ? othersText('globalEvent.place', place.label) : place.label,
@@ -122,7 +140,8 @@ function planWords({ title, place, startAt, togetherMinutes, parts, candidates }
       minutes: walkMinutes,
       by: mode ?? 'walk',
     })),
-    capacity: Math.max(CAPACITY_MIN, parts.length),
+    capacity,
+    join: joinPolicy,
     couldCome: (candidates ?? []).map(({ name }) => name),
   };
 }
@@ -171,7 +190,7 @@ export function planNewQuest(plans: PlanAnswersService, days: Pick<UserDayServic
       if (plan === undefined) {
         return { ...noneFound('Not everyone of the 파티 can be there then.'), ...skip.said };
       }
-      return { result: 'planned', plan: planWords(plan, given.globalEventId !== undefined), ...skip.said };
+      return { result: 'planned', plan: planWords(plan, given.globalEventId !== undefined, given), ...skip.said };
     },
   });
 }
@@ -186,6 +205,8 @@ function inputOf(userId: string, given: Given, placeId: string | null, friendIds
     time: given.time ?? null,
     people: [userId, ...new Set(friendIds)].map((id) => ({ userId: id, constraints: [] })),
     ...(given.board === undefined ? {} : { board: given.board }),
+    ...(given.capacity === undefined ? {} : { capacity: given.capacity }),
+    ...(given.joinPolicy === undefined ? {} : { joinPolicy: given.joinPolicy }),
   };
 }
 

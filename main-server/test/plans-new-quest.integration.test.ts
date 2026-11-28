@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { randomUUID } from 'node:crypto';
@@ -233,6 +234,17 @@ describe('Row 5: badminton with 서준', () => {
       { ...step, title: '배드민턴' },
     ]);
     expect(invitations).toEqual([{ id: ANY_STRING, userId: seojun.id }]);
+  });
+
+  it('posts the number and the Join Policy the User said', async () => {
+    const date = '2089-05-12';
+    await rowFive(date);
+    const input = { ...(await badmintonInput(date, [])), capacity: 6, joinPolicy: 'approval' as const };
+
+    const response = await makePlanQuest(await makingOf(input));
+
+    expect(response.status).toBe(201);
+    expect(replySchema.parse(response.body).quest).toMatchObject({ capacity: 6, joinPolicy: 'approval' });
   });
 
   it('alone is posted with no invitation', async () => {

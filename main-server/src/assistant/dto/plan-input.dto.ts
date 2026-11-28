@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -107,6 +108,11 @@ export interface NewQuestInput {
   people: PlanPerson[];
   // The Board it is posted on; Hobby when left out.
   board?: QuestBoard;
+  // How many people in all, the asker included, as the User said it ("4명"): at least the plan's people. Left out, as
+  // many as the plan has and at least CAPACITY_MIN (new-quest-answer.ts).
+  capacity?: number;
+  // `approval` when the User approves each member ("승인제로"); open when left out.
+  joinPolicy?: 'open' | 'approval';
 }
 
 export interface PlanPerson {
@@ -193,6 +199,10 @@ const questsInputSchema = z
   );
 
 // A new Quest's people carry no constraints.
+// The number of people a new recruiting Quest may be posted for, as a Quest's capacity is checked (2 for an open or an
+// approval Quest).
+export const NEW_QUEST_CAPACITY = { min: 2, max: 8 } as const;
+
 const newQuestInputSchema = z
   .strictObject({
     kind: z.literal('new-quest'),
@@ -206,6 +216,8 @@ const newQuestInputSchema = z
       .min(1)
       .max(PEOPLE_MAX),
     board: z.enum(QuestBoard).optional(),
+    capacity: z.int().min(NEW_QUEST_CAPACITY.min).max(NEW_QUEST_CAPACITY.max).optional(),
+    joinPolicy: z.enum(['open', 'approval']).optional(),
   })
   .refine(
     ({ globalEventId, title, placeId }) =>
