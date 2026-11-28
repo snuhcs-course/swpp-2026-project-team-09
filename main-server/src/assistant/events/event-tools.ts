@@ -108,7 +108,7 @@ export const eventRules = (
 
 - When the User asks what is on or worth seeing today or on a day (오늘 볼 만한 거 있어?, 내일 뭐 해?), call planEvents with the day (today when they name none).
 - When they ask for a kind of event (공연 있어?, 채용 행사 갈 만한 거), ${framed ? KIND_FRAMED : KIND_SEARCHED}.
-- The app draws the plans and writes their times, ways, and minutes itself, the first one first. Your reply is one sentence about the first plan only, such as "채용박람회에 13:54에 도착해서 78분 볼 수 있어요." ${framed ? NOT_FRAMED : NOT_CARDS}
+- The app draws the plans and writes their times, ways, and minutes itself, the first one first. Your reply is one sentence about the first plan only, such as ${framed ? '"18:00 AI 커리어 설명회가 가장 가까워요."' : '"채용박람회에 13:54에 도착해서 78분 볼 수 있어요."'} ${framed ? NOT_FRAMED : NOT_CARDS}
 - When planEvents answers none, say plainly that there is no event the User can attend that day.`;
 
 export const EVENT_RULES = eventRules(false);

@@ -243,6 +243,11 @@ describe('What a framed app is told of a search that ends with none', () => {
     expect(still[0]).toContain('planQuests with questIds []');
   });
 
+  it('gives the soonest event as the sentence’s example, not an arrival with two 에', () => {
+    expect(lines().join('\n')).toContain('"18:00 AI 커리어 설명회가 가장 가까워요."');
+    expect(lines().join('\n')).not.toContain('채용박람회에 13:54에 도착해서');
+  });
+
   it('sends a change of a 파티 made from the map to 수정 in its room', () => {
     expect(lines().filter((line) => line.includes('수정 in its room'))).toHaveLength(1);
   });
