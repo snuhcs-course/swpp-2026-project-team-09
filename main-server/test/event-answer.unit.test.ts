@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerLine, type EventsInput } from '../src/assistant/dto/answer.dto.js';
@@ -61,11 +62,14 @@ describe('The worked example', () => {
   });
 });
 
-// The map of the job fair: the asker in 24동, the fair, the way there, and the way on to the 15:30 Class.
+// The map of the job fair: the asker in 24동, the fair, the day's other events numbered as candidates, the way there,
+// and the way on to the 15:30 Class.
 const jobFairScene = (): object => ({
   people: [{ userId: 'me', name: '유상', me: true, at: position('24동'), source: 'timetable', tag: '나 · 4분' }],
   places: [
-    { place: point('문화관'), role: 'pick', tag: '채용박람회' },
+    { place: point('문화관'), role: 'pick', tag: '채용박람회', order: 1, planId: 'job-fair' },
+    { place: point('두레문예관'), role: 'candidate', tag: '동아리 정기공연', order: 2, planId: 'concert' },
+    { place: point('문화관'), role: 'candidate', tag: '기업 설명회', order: 3, planId: 'company-session' },
     { place: point('301동'), role: 'next', tag: '15:30 수업 · 301동' },
   ],
   routes: [

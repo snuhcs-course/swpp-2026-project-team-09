@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -14,6 +15,7 @@ import {
   type PlanPart,
 } from '../dto/answer.dto.js';
 import { clockOf, type DayItem } from '../free-time/free-time.js';
+import { withListedCandidates } from '../listed-candidates.js';
 import { withAnd } from '../gathering/answer-words.js';
 import { clockWithDay, koreaDate, koreaTime } from '../korea-time.js';
 import { type EventDrop, type EventPlan, type EventPlanning } from './event-fit.js';
@@ -158,7 +160,7 @@ function droppedOf({ event, reason }: EventDrop, naming: EventNaming): DroppedPl
 export function eventAnswer(args: EventAnswerArgs): AnswerReply {
   const naming = new EventNaming(args);
   const { input, now, planning } = args;
-  const plans = planning.plans.map((plan) => planOf(plan, naming));
+  const plans = withListedCandidates(planning.plans.map((plan) => planOf(plan, naming)));
   const day = input.date === koreaDate(now) ? '오늘은' : '그날은';
   return {
     input,

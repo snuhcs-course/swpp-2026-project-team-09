@@ -272,7 +272,9 @@ export interface MapScene {
     tag: string | null;
   }[];
   // `order`: the number a place carries in a list (1, 2, 3), as a day's Classes or the Tutorial Quests in order.
-  places: { place: PlacePoint; role: PlaceRole; tag: string | null; order?: number }[];
+  // `planId`: the Plan a pick or a candidate stands for, where its place alone cannot say it (two events at one
+  // building); given by an answer of events and of 파티 to join, absent from every other.
+  places: { place: PlacePoint; role: PlaceRole; tag: string | null; order?: number; planId?: string }[];
   // `mode` is absent for a walk.
   routes: {
     userId: string;
