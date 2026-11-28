@@ -52,7 +52,7 @@ const input = z.object({
 export function planEvents(plans: EventsPlanService): Tool {
   return defineTool({
     description:
-      "Plans the campus events (Global Events) of a day the User can attend between their Classes and Quests, from today to a week ahead. The server decides when they arrive, how long they can stay, and when they must leave, the longest stay first and those that clash with a Class last, and the app draws the plans on the map. Answers result 'planned' with the plans in order, each with its title, place, arrive, stayMinutes, leaveBy, and clash, or result 'none' with the reason.",
+      "Plans the campus events (Global Events) of a day the User can attend between their Classes and Quests, from today to a week ahead. The server decides when they arrive, how long they can stay, and when they must leave, soonest first, those that run over several days, such as an exhibition, after the events of the day, and those that clash with a Class last, and the app draws the plans on the map. Answers result 'planned' with the plans in order, each with its title, place, arrive, stayMinutes, leaveBy, and clash, or result 'none' with the reason.",
     input,
     run: async (args, { userId, now, context, found, presented }) => {
       const { date, eventIds } = args;

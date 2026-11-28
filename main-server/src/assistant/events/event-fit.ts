@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { SHORTEST_STAY_SECONDS } from '../../travel/judgement-constants.js';
@@ -9,6 +10,7 @@ import { shownMinutes, type TravelMode, type TravelProvider } from '../../travel
 import { byStart, type DayItem, type FreeInterval, freeTimeOf } from '../free-time/free-time.js';
 import { earliest, latest } from '../free-time/meal-fit.js';
 import { MINUTE_MS, minutesBetween, originOf, type PersonPart } from '../gathering/gathering.js';
+import { koreaDate } from '../korea-time.js';
 
 // Which Global Events of a day the asker can attend between their items, and how. A way counts its shown minutes, as
 // a meal's plan does, so every time of a plan is a whole minute when the event's are.
@@ -196,11 +198,19 @@ function fitOne(
 const byTitle = (a: EventPlan, b: EventPlan): number =>
   a.event.title < b.event.title ? -1 : Number(a.event.title > b.event.title);
 
-// The plans that fit, the longer stay first, then the earlier start, then the title; then those that clash, by start.
+// An event that runs over more than one day, such as an exhibition of weeks: it can be seen at any time of the day, so
+// it comes after the events of the day, which have their own time.
+const runsOver = ({ start, end }: PlacedEvent): boolean => end !== null && koreaDate(start) !== koreaDate(end);
+
+// The plans that fit, read as a day is read: the events of the day by when the asker is there, soonest first, then
+// those that run over several days the same way; at one time the longer stay first, then the title. Those that clash
+// come last, by start.
 function byOrder(a: EventPlan, b: EventPlan): number {
   const clashing = Number(a.state === 'clash') - Number(b.state === 'clash');
+  const over = a.state === 'clash' ? 0 : Number(runsOver(a.event)) - Number(runsOver(b.event));
+  const sooner = a.start.getTime() - b.start.getTime();
   const longer = a.state === 'clash' ? 0 : b.stayMinutes - a.stayMinutes;
-  return clashing || longer || a.start.getTime() - b.start.getTime() || byTitle(a, b);
+  return clashing || over || sooner || longer || byTitle(a, b);
 }
 
 export function fitEvents(day: EventDay, travel: TravelProvider): EventPlanning {
