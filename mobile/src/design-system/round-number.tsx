@@ -10,7 +10,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { type TextStyle } from 'react-native';
 import { Text } from './scaled-text';
 
-// A number or one glyph in a round or a pill of a fixed height (P04 ticket 88, P06 ticket 86): the count of a tab or of
+// A number or one glyph in a round or a pill of a fixed height (P04 ticket 88, P06 ticket 93): the count of a tab or of
 // the bottom bar, a step's number, a person's initials. The round keeps its size at any font size, so the glyph does
 // too: grown with the font, its line grew taller than the round, and on a phone at 1.3 it sat about 2 points low. Its
 // line is as high as the round's inside, centred both ways without Android's font padding. `width` for a round of a

@@ -11,13 +11,15 @@ import { BottomNav } from '@/design-system/bottom-nav';
 import { OFFICIAL_RECRUITING } from '@/api/mock/data/finding';
 import type { OfficialRecruiting } from '@/api/quest-parts-types';
 import { MapStudyCluster } from '@/design-system/map-study-cluster';
+import { MapPerson } from '@/design-system/map-person';
 import { MapCount } from '@/design-system/map-tag';
 import { MapTutorialStep } from '@/design-system/map-tutorial-pin';
 import { SegmentedTabs } from '@/design-system/segmented-tabs';
 import { QuestSteps } from '@/screens/main/answer/quest-steps';
+import { ReplySteps } from '@/screens/main/answer/reply-steps';
 import { OfficialBanner } from '@/screens/party/official-banner';
 
-// P06 ticket 86: on the user's phone (Samsung, font size capped at 1.3) the digit in a round sat a little below its
+// P06 ticket 93: on the user's phone (Samsung, font size capped at 1.3) the digit in a round sat a little below its
 // middle: the 파티 tab's "초대 1" and "내 파티 9", and the bottom bar's "1" on 오늘. A number or one glyph in a round or
 // pill of a fixed size is drawn as `RoundNumber` already drew the map's numbers (P04 ticket 88): not grown with the
 // font, which would make its line taller than the round, and centred both ways without Android's font padding, which
@@ -42,8 +44,9 @@ function expectCentredIn(glyph: Shown, inside: number): void {
 }
 
 // Partitions: a tab's grey count and its red one; the bottom bar's count and the round tab's ringed one; the map's
-// count badge and a study cluster's count; a step's number; a tutorial step's number on the map; the official banner's
-// place in a pill; a person's initials. Expected values: each round's height less its ring.
+// count badge and a study cluster's count; a step's number; a reply's step number; the "+" of a person who can be
+// added; a tutorial step's number on the map; the official banner's place in a pill; a person's initials. Expected
+// values: each round's height less its ring.
 describe('a count in a round', () => {
   it('is centred in the 파티 tab’s counts, "내 파티 9" and "초대 1"', async () => {
     const segments = [
@@ -88,6 +91,33 @@ describe('a number or initials in a round', () => {
     expectCentredIn(screen.getByText('2'), 22);
   });
 
+  it('is centred in a reply’s step number', async () => {
+    const step = {
+      place: null,
+      from: null,
+      startAt: null,
+      endAt: null,
+      status: 'shown',
+      reason: null,
+      shows: null,
+    } as const;
+    const steps = [
+      { ...step, kind: 'seat', title: '7층 7A 열람실 2 구역' },
+      { ...step, kind: 'room', title: '스터디룸 3' },
+    ] as const;
+    await render(<ReplySteps steps={steps} />);
+
+    expectCentredIn(screen.getByText('2'), 20);
+  });
+
+  it('is centred in the "+" of a person who can be added', async () => {
+    await render(<MapPerson addable name="김민준" tone="free" />);
+
+    expectCentredIn(screen.getByText('+'), 14);
+  });
+});
+
+describe('a number or a mark in a round of a map or a banner', () => {
   it('is centred in a tutorial step’s number on the map', async () => {
     await render(<MapTutorialStep ink="#123456" shape="step" words="2" />);
 

@@ -1,4 +1,4 @@
-# 86: A number or one glyph in a round is centred at any font size
+# 93: A number or one glyph in a round is centred at any font size
 
 Status: ready-for-human
 Blocked by: nothing.
@@ -32,6 +32,8 @@ Native files: none. Migrations: none. Releases: the app only.
 | `Avatar` initials                                                                                      | grew with the font                                       | `RoundGlyph`, the avatar's diameter                                                |
 | An answer's face initials and its "?"/"✓" badge (`map-answer-face.tsx`, moved out of `map-answer.tsx`) | grew with the font                                       | `RoundGlyph`, 32 and 14                                                            |
 | An answer's numbered dots, meal candidates' rounds                                                     | `RoundNumber`                                            | unchanged, now through `RoundGlyph`                                                |
+| A reply's step number (`reply-steps.tsx`, several requests in one message)                             | grew with the font                                       | `RoundGlyph`, 20                                                                   |
+| The "+" of a person who can be added (`map-person.tsx`, also in the captured marker picture)           | grew with the font                                       | `RoundGlyph`, 14                                                                   |
 | `QuestSteps` step number                                                                               | grew with the font                                       | `RoundGlyph`, 22                                                                   |
 | 파티 card's waiting count (`mine-card.tsx`)                                                            | grew with the font, own line height                      | `RoundGlyph`, 22                                                                   |
 | Tutorial numbers (`guide-panel`, `guide-parts`, `guide-bubble`)                                        | grew with the font, own line height                      | `RoundGlyph`, 20, 22, 26                                                           |
@@ -45,7 +47,7 @@ Native files: none. Migrations: none. Releases: the app only.
 
 ## Acceptance criteria
 
-- [x] `round-glyph.unit` (new): the 파티 tab's counts, the bottom bar's count and the round tab's ringed one, the map's count badge, a study cluster's count, a step's number, a tutorial step's number on the map, the official banner's "1 / 3" and a person's initials each draw unscaled, as high as their round's inside, centred both ways, with no font padding. Each failed before its fix: 6 cases, then the tutorial step's and the banner's.
+- [x] `round-glyph.unit` (new): the 파티 tab's counts, the bottom bar's count and the round tab's ringed one, the map's count badge, a study cluster's count, a step's number, a reply's step number, the "+" of a person who can be added, a tutorial step's number on the map, the official banner's "1 / 3" and a person's initials each draw unscaled, as high as their round's inside, centred both ways, with no font padding. Each failed before its fix: 6 cases, then the tutorial step's and the banner's, then the reply's step number and the "+" (from review).
 - [x] The unit tests of every changed component pass (48 files).
 - [ ] After pictures on the sessions emulator at 1.0 and 1.3: the emulator could not start the app under the Mac's load when the PR was opened; they follow in the PR.
 - [ ] Checked on the phone at 1.3 after the Release.
