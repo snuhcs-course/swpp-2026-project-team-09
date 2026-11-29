@@ -7,7 +7,7 @@
 import { within } from '@testing-library/react-native';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
-import type { HolderNote, MyParty, Position, Quest } from '@/api/types';
+import type { MyParty, Position, Quest } from '@/api/types';
 import type { FakeServer } from './support/fake-server';
 import { pass, screen } from './support/app';
 import { sockets } from './support/fake-socket';
@@ -21,6 +21,8 @@ import {
   ME_HOLDER,
   MIN_JUN_HOLDER,
   myPicnicParty,
+  note,
+  noted,
   openRoom,
   PICNIC,
   SEO_YEON_HOLDER,
@@ -69,21 +71,6 @@ afterEach(() => {
   jest.useRealTimers();
   jest.restoreAllMocks();
 });
-
-function note(text: string, minutesAgo: number): HolderNote {
-  return { text, notedAt: new Date(PHONE_NOW.getTime() - minutesAgo * 60_000).toISOString() };
-}
-
-// The Quest, whose Holders wrote what is given, by their id.
-function noted(quest: Quest, written: Record<string, HolderNote>): Quest {
-  const members = quest.holders.map((user) => ({
-    user,
-    state: 'accepted' as const,
-    lateMinutes: null,
-    holderNote: written[user.id] ?? null,
-  }));
-  return { ...quest, members };
-}
 
 function answerQuests(...quests: Quest[]): void {
   server.on('GET /quests', { status: 200, body: quests });

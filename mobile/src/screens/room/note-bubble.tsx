@@ -37,6 +37,7 @@ export function NoteBubble({ note, onEdit }: NoteBubbleProps): ReactElement {
         accessibilityLabel="내 한마디 고치기"
         accessibilityRole="button"
         accessibilityValue={{ text: `${note.text} · ${ago}` }}
+        hitSlop={NOTE_SLOP}
         onPress={onEdit}
         style={[styles.bubble, styles.own]}
       >
@@ -47,6 +48,9 @@ export function NoteBubble({ note, onEdit }: NoteBubbleProps): ReactElement {
     </View>
   );
 }
+
+// Takes what the User presses, 36 high, to the least height of a touch.
+export const NOTE_SLOP = { top: 6, bottom: 6 };
 
 // The face's 40 and its gap of 12.
 export const WORDS_START = 52;

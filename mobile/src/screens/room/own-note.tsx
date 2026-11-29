@@ -4,12 +4,12 @@
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
-import { type ReactElement, useState } from 'react';
+import { type Dispatch, type ReactElement, type SetStateAction, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { HolderNote } from '@/api/types';
 import { Button, color, font, Icon, radius, size, space, text, TextEntry } from '@/design-system';
 import { lengthOf } from '@/design-system/length';
-import { NoteBubble, WORDS_START } from './note-bubble';
+import { NOTE_SLOP, NoteBubble, WORDS_START } from './note-bubble';
 
 // The main server takes at most this many.
 const NOTE_MOST = 40;
@@ -19,7 +19,7 @@ const FOOT = space[3] + 40 + 14 + 1;
 interface FormProps {
   typed: string;
   // Null closes the form.
-  onType: (words: string | null) => void;
+  onType: Dispatch<SetStateAction<string | null>>;
   // True once the main server took it.
   onSave: (words: string) => Promise<boolean>;
 }
@@ -33,7 +33,8 @@ function NoteForm({ typed, onType, onSave }: FormProps): ReactElement {
     void onSave(typed).then((saved) => {
       setSaving(false);
       if (saved) {
-        onType(null);
+        // What was typed meanwhile stays.
+        onType((now) => (now === typed ? null : now));
       }
     });
   };
@@ -93,7 +94,7 @@ export function OwnNote({ note, typed, onType, onSave }: OwnNoteProps): ReactEle
     return <NoteBubble note={note} onEdit={open} />;
   }
   return (
-    <Pressable accessibilityRole="button" onPress={open} style={styles.pill}>
+    <Pressable accessibilityRole="button" hitSlop={NOTE_SLOP} onPress={open} style={styles.pill}>
       <Icon color={color.snuBlue} name="edit" size={14} />
       <Text style={styles.pillWords}>한마디 남기기</Text>
     </Pressable>

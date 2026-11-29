@@ -14,7 +14,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { type ReactElement, type ReactNode, useState } from 'react';
+import { type Dispatch, type ReactElement, type ReactNode, type SetStateAction, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { joinRequestsQuery, sentInvitationsQuery } from '@/api/queries';
 import type { JoinRequest } from '@/api/waiting-types';
@@ -229,7 +229,7 @@ function AskDialog({
 }
 
 // What the User types of their 한마디, null while its form is closed, as the screen's state.
-export type Typing = readonly [typed: string | null, onType: (words: string | null) => void];
+export type Typing = readonly [typed: string | null, onType: Dispatch<SetStateAction<string | null>>];
 
 // `멤버 {n}`: the Holders, the Leader marked, with what the User sees of each while in the Party and how far each who
 // shares is on foot (`walks`, by id), and the rows' icons, each of which asks first. An Open or Approval Quest shows

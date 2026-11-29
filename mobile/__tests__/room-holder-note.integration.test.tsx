@@ -7,7 +7,7 @@
 import { within } from '@testing-library/react-native';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
-import type { HolderNote, Person, Quest } from '@/api/types';
+import type { HolderNote, Person } from '@/api/types';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { pass, screen } from './support/app';
@@ -19,6 +19,8 @@ import {
   answerRoom,
   ME_HOLDER,
   MIN_JUN_HOLDER,
+  note,
+  noted,
   openRoom,
   PICNIC,
   SEO_YEON_HOLDER,
@@ -64,24 +66,6 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-function note(text: string, minutesAgo: number): HolderNote {
-  return { text, notedAt: new Date(PHONE_NOW.getTime() - minutesAgo * 60_000).toISOString() };
-}
-
-// The picnic, whose Holders wrote what is given, by their id.
-function noted(notes: Record<string, HolderNote>, more: Partial<Quest> = {}): Quest {
-  return {
-    ...PICNIC,
-    members: PICNIC.holders.map((user) => ({
-      user,
-      state: 'accepted',
-      lateMinutes: null,
-      holderNote: notes[user.id] ?? null,
-    })),
-    ...more,
-  };
-}
-
 function rows(): ReturnType<typeof screen.getAllByTestId> {
   return within(screen.getByLabelText('멤버')).getAllByTestId('person-row');
 }
@@ -109,18 +93,18 @@ function sent(): unknown[] {
 
 // The room read again once the User wrote, as the main server then holds it.
 function answerWriting(before: Record<string, HolderNote>, after: Record<string, HolderNote>): void {
-  let held = noted(before);
+  let held = noted(PICNIC, before);
   answerRoom(server, held);
   server.on(`GET /quests/${PICNIC.id}`, () => ({ status: 200, body: held }));
   server.on(NOTE, () => {
-    held = noted(after);
+    held = noted(PICNIC, after);
     return { status: 204 };
   });
 }
 
 describe("another member's 한마디", () => {
   it('is under their row with its time, and a member without one has none, in the order as before', async () => {
-    answerRoom(server, noted({ [MIN_JUN_HOLDER.id]: note(HIS_WORDS, 2) }));
+    answerRoom(server, noted(PICNIC, { [MIN_JUN_HOLDER.id]: note(HIS_WORDS, 2) }));
 
     await openRoom();
 
@@ -139,7 +123,7 @@ describe("another member's 한마디", () => {
 
   it('reads "방금" and then "1분 전" on a room left open', async () => {
     // Without a step the walking times, which draw the room again every 15 seconds, stand still.
-    answerRoom(server, noted({ [MIN_JUN_HOLDER.id]: note(HIS_WORDS, 0) }, { subQuests: [] }));
+    answerRoom(server, noted({ ...PICNIC, subQuests: [] }, { [MIN_JUN_HOLDER.id]: note(HIS_WORDS, 0) }));
     await openRoom();
     expect(rowOf(MIN_JUN_HOLDER).getByText('방금')).toBeVisible();
 
@@ -174,7 +158,7 @@ describe("the User's first 한마디", () => {
   });
 
   it('takes 40 characters, an emoji as one, and drops what is pasted beyond', async () => {
-    answerRoom(server, noted({}));
+    answerRoom(server, noted(PICNIC, {}));
     const user = await openRoom();
     await user.press(rowOf(ME_HOLDER).getByRole('button', { name: LEAVE_ONE }));
 
@@ -187,7 +171,7 @@ describe("the User's first 한마디", () => {
 
 describe('the 한마디 the User left', () => {
   it('has a pencil, which opens the form with its words, and 취소 keeps what was saved', async () => {
-    answerRoom(server, noted({ [ME_HOLDER.id]: note(MY_WORDS, 1) }));
+    answerRoom(server, noted(PICNIC, { [ME_HOLDER.id]: note(MY_WORDS, 1) }));
     const user = await openRoom();
     const own = rowOf(ME_HOLDER).getByRole('button', { name: CHANGE_MINE });
     expect(own).toHaveAccessibilityValue({ text: `${MY_WORDS} · 1분 전` });
@@ -221,7 +205,7 @@ describe('the 한마디 the User left', () => {
 
 describe('a 한마디 being written', () => {
   it('stays in the form when the save is refused, which says why, and 남기기 waits only while the save runs', async () => {
-    answerRoom(server, noted({}));
+    answerRoom(server, noted(PICNIC, {}));
     server.on(NOTE, {
       status: 404,
       body: { statusCode: 404, code: 'QUEST_NOT_FOUND', message: 'Gone' },
@@ -242,7 +226,7 @@ describe('a 한마디 being written', () => {
   });
 
   it('is kept while a change shows another member’s new one', async () => {
-    answerRoom(server, noted({}));
+    answerRoom(server, noted(PICNIC, {}));
     const user = await openRoom();
     await socketServer((socket) => {
       socket.accept();
@@ -250,7 +234,10 @@ describe('a 한마디 being written', () => {
     await user.press(rowOf(ME_HOLDER).getByRole('button', { name: LEAVE_ONE }));
     await user.type(field(), MY_WORDS);
 
-    answerRoom(server, noted({ [MIN_JUN_HOLDER.id]: note(HIS_WORDS, 0), [ME_HOLDER.id]: note('5분 늦어요', 0) }));
+    answerRoom(
+      server,
+      noted(PICNIC, { [MIN_JUN_HOLDER.id]: note(HIS_WORDS, 0), [ME_HOLDER.id]: note('5분 늦어요', 0) }),
+    );
     await socketServer((socket) => {
       socket.send('quests-changed');
     });
@@ -261,9 +248,27 @@ describe('a 한마디 being written', () => {
   });
 });
 
+describe('a 한마디 changed while its save runs', () => {
+  it('stays in the form with what was typed since, once the save is taken', async () => {
+    answerRoom(server, noted(PICNIC, {}));
+    server.on(NOTE, { status: 204, afterMs: 1000 });
+    const user = await openRoom();
+    await user.press(rowOf(ME_HOLDER).getByRole('button', { name: LEAVE_ONE }));
+    await user.type(field(), MY_WORDS);
+
+    await answer(user, '남기기');
+    await user.type(field(), '!');
+    await pass(1000);
+
+    expect(sent()).toEqual([{ holderNote: MY_WORDS }]);
+    expect(field()).toHaveDisplayValue(`${MY_WORDS}!`);
+    expect(screen.getByRole('button', { name: '남기기' })).toBeEnabled();
+  });
+});
+
 describe('a 한마디 being written in a room that fails', () => {
   it('is back in the form once the room is read again', async () => {
-    answerRoom(server, noted({}));
+    answerRoom(server, noted(PICNIC, {}));
     const user = await openRoom();
     await user.press(rowOf(ME_HOLDER).getByRole('button', { name: LEAVE_ONE }));
     await user.type(field(), MY_WORDS);
@@ -274,7 +279,7 @@ describe('a 한마디 being written in a room that fails', () => {
     await answer(user, '남기기');
     await pass(10_000);
     expect(findField()).toBeNull();
-    answerRoom(server, noted({}));
+    answerRoom(server, noted(PICNIC, {}));
     await answer(user, '다시 시도');
 
     expect(field()).toHaveDisplayValue(MY_WORDS);
@@ -295,7 +300,7 @@ describe('a room without 한마디', () => {
 
   it('is that of a Quest taken alone, which has no 멤버', async () => {
     const alone = { capacity: 1, joinPolicy: 'closed' as const, holders: [ME_HOLDER], takenAlone: true };
-    answerRoom(server, noted({ [ME_HOLDER.id]: note(MY_WORDS, 1) }, alone));
+    answerRoom(server, noted({ ...PICNIC, ...alone }, { [ME_HOLDER.id]: note(MY_WORDS, 1) }));
 
     await openRoom();
 
