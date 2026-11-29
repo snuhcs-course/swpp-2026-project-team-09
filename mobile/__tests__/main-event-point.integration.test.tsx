@@ -5,8 +5,10 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { within } from '@testing-library/react-native';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import type { ListedGlobalEvent } from '@/api/types';
@@ -70,8 +72,9 @@ afterEach(() => {
 });
 
 // A row of the card of the merged marker, a Favorite Event's with ★.
+// An event's tab on the place's card (P06 ticket 92), apart from the bottom bar's tabs.
 function listed(title: string): ReturnType<typeof screen.queryByRole> {
-  return screen.queryByRole('button', { name: `즐겨찾기 · ${title}` });
+  return within(screen.getByTestId('map-card')).queryByRole('tab', { name: title });
 }
 
 describe('Global Events at one point', () => {
@@ -99,20 +102,14 @@ describe('Global Events at one point', () => {
 });
 
 describe("the merged marker's card", () => {
-  it('lists the events at the point, and one chosen opens its own card with its actions', async () => {
+  it('has a tab for each event at the point, the first chosen with its own lines and actions', async () => {
     answerEvents(server, { events: [STARRED, TALK] });
     const user = await openMain();
 
     await press(user, TWO_AT_ONE_POINT);
 
-    expect(screen.getByRole('header', { name: '301동 대강당' })).toBeVisible();
-    expect(screen.getByText('공식 행사 2개')).toBeVisible();
-    expect(listed('AI 커리어 설명회')).toBeVisible();
-    expect(listed('컴퓨터공학부 취업 특강')).toBeVisible();
-
-    await press(user, '즐겨찾기 · AI 커리어 설명회');
-
-    expect(screen.getByRole('header', { name: 'AI 커리어 설명회' })).toBeVisible();
+    expect(listed('AI 커리어 설명회')).toBeSelected();
+    expect(listed('컴퓨터공학부 취업 특강')).not.toBeSelected();
     expect(screen.getByText('오늘 18:00–20:00')).toBeVisible();
     expect(screen.getAllByTestId('map-card')).toHaveLength(1);
     // The merged marker stands for the chosen event, and looks selected.
@@ -142,9 +139,8 @@ describe('the merged marker, as events come and go', () => {
       socket.send('global-events-changed');
     });
 
-    // The same marker: its card stays open, and lists the new event.
+    // The same marker: its card stays open, with a tab for the new event.
     expect(lookOf(THREE_AT_ONE_POINT)).toBe('official:pin:3:starred:selected');
-    expect(screen.getByText('공식 행사 3개')).toBeVisible();
     expect(listed('딥러닝 세미나')).toBeVisible();
 
     server.on('GET /global-events', { status: 200, body: [TALK, SEMINAR] });
@@ -152,8 +148,10 @@ describe('the merged marker, as events come and go', () => {
       socket.send('global-events-changed');
     });
 
+    // The chosen event left: the card stays on the place's first event that is left.
     expect(lookOf(TWO_AT_ONE_POINT)).toBe('official:pin:2:starred:selected');
     expect(listed('AI 커리어 설명회')).toBeNull();
+    expect(listed('컴퓨터공학부 취업 특강')).toBeSelected();
 
     server.on('GET /global-events', { status: 200, body: [STARRED] });
     await socketServer((socket) => {
