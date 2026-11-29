@@ -145,7 +145,7 @@ export function useFramedRoom(
   const invitation = useReceivedInvitation(selection, cards, me, chat.framed);
   const madeCard = useMadeQuestCard(selection, made, me, chat.framed);
   const scene = useQuestScene(selection, chat.framed);
-  const framed = chat.framed || invitation.shown || madeCard.shown !== null || scene.shown;
+  const framed = chat.framed || invitation.shown || madeCard.shown !== null || scene.shown || chat.recruiting.shown;
   useHideTabBarOnMain(framed || guided);
   const madeLine = madeCard.first !== null;
   const pastChats = mapChipOf(chat) !== null;

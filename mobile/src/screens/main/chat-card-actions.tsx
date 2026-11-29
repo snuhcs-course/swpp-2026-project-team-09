@@ -9,8 +9,10 @@
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import type { RecruitingQuest } from '@/api/party-types';
 import { useQuery } from '@tanstack/react-query';
 import { type ReactElement, useMemo, useState } from 'react';
 import type { PlacePoint, QuestProposal } from '@/api/assistant-types';
@@ -44,13 +46,19 @@ function useEventCards(onOpenEvent: (globalEventId: string) => void): {
 
 // What the Quest cards of the answers do. Their join button opens 찾기's join confirmation over the chat, which stays
 // open under it, and joining an Open Quest shows 내 파티 over the main screen, as it does from 찾기.
-function useQuestCards(onOpenPost: (questId: string) => void): {
+function useQuestCards(
+  onOpenPost: (questId: string) => void,
+  onOpenScene: ((quest: RecruitingQuest) => void) | undefined,
+): {
   actions: QuestCardActions;
   sheet: ReactElement;
 } {
   const [joining, setJoining] = useState<PostView | null>(null);
   const partyActions = usePartyActions();
-  const actions = useMemo(() => ({ open: onOpenPost, join: setJoining }), [onOpenPost]);
+  const actions = useMemo(
+    () => ({ open: onOpenPost, join: setJoining, ...(onOpenScene === undefined ? {} : { scene: onOpenScene }) }),
+    [onOpenPost, onOpenScene],
+  );
   const sheet = (
     <JoinSheet
       onClose={() => {
@@ -67,6 +75,8 @@ function useQuestCards(onOpenPost: (questId: string) => void): {
 export interface CardLeaving {
   openEvent: (globalEventId: string) => void;
   openQuestPost: (questId: string) => void;
+  // A recruiting 파티's card opens its party scene over the map. Left out, its post.
+  openQuestScene?: (quest: RecruitingQuest) => void;
   openPartyForm: (proposal: QuestProposal) => void;
   proposals: ProposalActions;
   // The seat card whose booking the map draws, by its place, and how it tells what it offers (P04 ticket 07).
@@ -100,9 +110,9 @@ function bookingActionsOf(booking: LeavingBooking): Pick<LibraryCardActions, 'on
 
 // What the cards of the conversation's answers do, and the sheets their buttons open over the chat.
 export function useCardActions(chat: Chat, leaving: CardLeaving): { actions: CardActions; sheets: ReactElement } {
-  const { openEvent, openQuestPost, openPartyForm, proposals, booking, act } = leaving;
+  const { openEvent, openQuestPost, openQuestScene, openPartyForm, proposals, booking, act } = leaving;
   const eventCards = useEventCards(openEvent);
-  const questCards = useQuestCards(openQuestPost);
+  const questCards = useQuestCards(openQuestPost, openQuestScene);
   const { addOwn, outcomes, finish, unfinish, rooms, showRoom, bubbles } = chat;
   const actions: CardActions = useMemo(
     () => ({

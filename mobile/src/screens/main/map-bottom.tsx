@@ -42,7 +42,7 @@ import { AnswerActionButton, answerActionOf } from './answer/plan-action';
 import { AskedExamples } from './answer/asked-examples';
 import { MadeQuestFrame } from './answer/made-quest-frame';
 import { InvitationFrame } from './answer/invitation-frame';
-import { QuestSceneFrame } from './answer/quest-scene-frame';
+import { QuestSceneFrame, RecruitingSceneFrame } from './answer/quest-scene-frame';
 import { RowFourProvider } from './answer/row-four-actions';
 import { BottomControls } from './bottom-controls';
 import type { ChatSheetControl } from './chat-sheet';
@@ -230,7 +230,7 @@ export function MapBottom(props: MapBottomProps): ReactElement {
   const guided = tutorial.guide !== null;
   // What the AI has ready, which the bar's middle counts while these lines are out of sight (A04 ticket 12).
   useTellReady((mapChipOf(chat)?.kind === 'continue' ? 1 : 0) + unasked.made.waiting);
-  const cardShown = invitation.shown || made.shown !== null || scene.shown;
+  const cardShown = invitation.shown || made.shown !== null || scene.shown || chat.recruiting.shown;
   const { listOpen, inputGone, inputShown } = inputStateOf(chat);
   const inputTop = inputGone ? lift : aiInputTop(room) + lift;
   // On the main map a message always starts a new conversation; in the answer it goes on with the one on screen.
@@ -311,6 +311,14 @@ function FramedParts(props: FramedProps): ReactElement {
       ) : null}
       {scene.shown ? (
         <QuestSceneFrame onBarHeight={onTimeBarHeight} onHeight={onAnswerHeight} room={room} scene={scene} />
+      ) : null}
+      {chat.recruiting.shown ? (
+        <RecruitingSceneFrame
+          onBarHeight={onTimeBarHeight}
+          onHeight={onAnswerHeight}
+          room={room}
+          scene={chat.recruiting}
+        />
       ) : null}
       {made.shown === null ? null : (
         <MadeQuestFrame made={made.shown} onClose={made.closeCard} onHeight={onAnswerHeight} room={room} />

@@ -4,6 +4,7 @@
  * 2026-10-18  Opus 5.5   prompted by Jaehyun0320
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -21,6 +22,8 @@ import { ChatTravelBox } from './chat-travel-box';
 export interface QuestCardActions {
   open: (questId: string) => void;
   join: (post: PostView) => void;
+  // A press opens the 파티's scene instead of its post (the 파티 decisions of 2026-11-29). Left out, its post.
+  scene?: (quest: ShownQuestCard['quest']) => void;
 }
 
 interface ChatQuestCardsProps {
@@ -43,7 +46,11 @@ export function ChatQuestCards({ cards, actions }: ChatQuestCardsProps): ReactEl
           key={quest.id}
           onJoin={actions.join}
           onOpen={({ questId }) => {
-            actions.open(questId);
+            if (actions.scene === undefined) {
+              actions.open(questId);
+            } else {
+              actions.scene(quest);
+            }
           }}
           post={entryPost(quest, requests, friends, removedIds)}
         >

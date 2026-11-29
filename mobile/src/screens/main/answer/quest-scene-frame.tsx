@@ -13,7 +13,9 @@ import { Text } from '@/design-system/scaled-text';
 import { heldAlone } from '@/features/quests/adapter';
 import { PartyOnButton } from '../../me/party-on-button';
 import type { Room } from '../layout';
+import { joinLabel, openPost } from '../../party/post-card';
 import type { QuestScene } from '../use-quest-scene';
+import { type RecruitingScene, recruitingStepsOf } from '../use-recruiting-scene';
 import { PartySteps, Together } from './party-steps';
 import { SceneFrame } from './scene-frame';
 
@@ -103,6 +105,58 @@ export function QuestSceneFrame({ scene, room, onHeight, onBarHeight }: QuestSce
         <Text style={styles.title}>{quest.title}</Text>
         <PartySteps focused={step} steps={quest.subQuests} title={quest.title} />
         <Together capacity={quest.capacity} holders={quest.holders} />
+      </View>
+    </SceneFrame>
+  );
+}
+
+// What a screen reader says for a recruiting scene's ✕.
+const CLOSE_RECRUITING = '파티 닫기';
+
+interface RecruitingSceneFrameProps {
+  scene: RecruitingScene;
+  room: Room;
+  onHeight: (height: number) => void;
+  onBarHeight: (height: number) => void;
+}
+
+// A recruiting 파티 from the Assistant's answer as its party scene: its steps, its Leader and how many are in, and
+// 참여하기 (참여 신청 for an Approval Quest), which opens its post to join as the answer's card did; joining in place is
+// its own ticket.
+export function RecruitingSceneFrame(props: RecruitingSceneFrameProps): ReactElement | null {
+  const { scene, room, onHeight, onBarHeight } = props;
+  const { quest, step, close } = scene;
+  if (quest === null) {
+    return null;
+  }
+  const steps = recruitingStepsOf(quest);
+  return (
+    <SceneFrame
+      actions={
+        <Button
+          full
+          onPress={() => {
+            openPost(quest.id);
+          }}
+        >
+          {joinLabel(quest)}
+        </Button>
+      }
+      closeLabel={CLOSE_RECRUITING}
+      gatheringAt={null}
+      kicker={`${quest.leader.name}의 파티`}
+      onBarHeight={onBarHeight}
+      onClose={close}
+      onHeight={onHeight}
+      room={room}
+      sceneId={quest.id}
+      steps={steps}
+      testID="recruiting-scene"
+    >
+      <View style={styles.card} testID="recruiting-scene-card">
+        <Text style={styles.title}>{quest.title}</Text>
+        <PartySteps focused={step} steps={steps} title={quest.title} />
+        <Together capacity={quest.capacity} count={quest.holderCount} holders={[quest.leader]} />
       </View>
     </SceneFrame>
   );

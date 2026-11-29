@@ -8,6 +8,7 @@
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -20,7 +21,12 @@ import { call } from './http';
 // The operations of the 파티 tab, each from its route of the main server.
 
 export function isRecruitingQuest(value: unknown): value is RecruitingQuest {
-  return isQuestSummary(value) && isNextSubQuest(field(value, 'nextSubQuest'));
+  const steps = field(value, 'steps');
+  return (
+    isQuestSummary(value) &&
+    isNextSubQuest(field(value, 'nextSubQuest')) &&
+    (steps === undefined || (Array.isArray(steps) && steps.every((step) => isNextSubQuest(step))))
+  );
 }
 
 function path(...parts: string[]): string {
