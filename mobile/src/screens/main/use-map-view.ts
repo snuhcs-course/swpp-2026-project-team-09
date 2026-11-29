@@ -14,6 +14,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useMemo } from 'react';
@@ -179,7 +180,7 @@ export function useMapView(
   useLooksAhead(everyday);
   const { target, picking } = pressTarget(chat, unasked, selection);
   const tapClears = everyday ? clearRoute : undefined;
-  const pressed = usePressedPlace(map.camera, target, chat.setTapped, everyday || picking, tapClears);
+  const pressed = usePressedPlace(map.camera, target, chat.setTapped, everyday || picking, things.markers, tapClears);
   const around = pressed.touches;
   if (guide !== null && !chat.framed) {
     return guidedView(guide, me, around);
@@ -194,7 +195,7 @@ export function useMapView(
   const mine = pressableMe(me.avatars, avatars, map.camera, room.stage);
   const markers = [...things.markers, ...pressed.markers];
   return {
-    contents: { markers, avatars: [...avatars, ...mine], lines },
+    contents: { markers, avatars: [...avatars, ...mine], lines, asking: things.asking },
     onPress:
       chat.framed || unasked
         ? ignorePress

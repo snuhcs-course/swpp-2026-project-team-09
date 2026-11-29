@@ -2,6 +2,8 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { clockOf, type DayItem, onDay } from '../src/assistant/free-time/free-time.js';
@@ -215,6 +217,20 @@ describe('The stay', () => {
 
     expect(plans.map((plan) => summary(plan))).toEqual(['event 14:00–16:00 (120)', 'plain 14:10–14:40 (30)']);
   });
+
+  // A step with a start has an end since P06 ticket 86: a 파티's 모이기 before its event ends an hour later, yet the
+  // 파티 runs on with the event (PR 838 review).
+  it('of a 파티 for an event runs to the event’s end when its step ends before it', () => {
+    const { plans } = fit([
+      quest('meets-before', [step(DATE, '14:00', 'B', '15:00')], { eventEnd: time('16:00') }),
+      quest('ends-after', [step(DATE, '14:10', 'B', '16:30')], { eventEnd: time('16:00') }),
+    ]);
+
+    expect(plans.map((plan) => summary(plan))).toEqual([
+      'meets-before 14:00–16:00 (120)',
+      'ends-after 14:10–16:30 (140)',
+    ]);
+  });
 });
 
 describe('The order', () => {
@@ -227,5 +243,20 @@ describe('The order', () => {
     ]);
 
     expect(plans.map(({ quest: { id: questId } }) => questId)).toEqual(['friend', 'early', 'a', 'b']);
+  });
+
+  // A full 파티 is no plan to join: it is dropped, as one out of reach is, on every path.
+  it('drops a full 파티, one a Friend holds too, and keeps the others in order', () => {
+    const { plans, dropped } = fit([
+      quest('full-early', [step(DATE, '14:10', 'B')], { full: true }),
+      quest('later', [step(DATE, '15:00', 'B')]),
+      quest('full-friend', [step(DATE, '14:30', 'B')], { full: true, friendNames: ['민수'] }),
+    ]);
+
+    expect(plans.map(({ quest: { id: questId } }) => questId)).toEqual(['later']);
+    expect(dropped.map(({ quest: { id: questId }, reason }) => [questId, reason.kind])).toEqual([
+      ['full-early', 'full'],
+      ['full-friend', 'full'],
+    ]);
   });
 });

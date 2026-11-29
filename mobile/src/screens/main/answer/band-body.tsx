@@ -8,6 +8,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useMemo } from 'react';
@@ -64,7 +65,7 @@ export function wordsOf(band: TimeBand, moving: Stretch | null, held: HeldBand):
   return clash === null ? shownWordsOf(band, moving, null) : [{ text: clash.text, strong: false }];
 }
 
-// The track's drag, which moves the band whole by the finger's distance onto the clock's ten minutes and says where the
+// The track's drag, which moves the band whole by the finger's distance onto the clock's five minutes and says where the
 // band is while it is dragged, and where it is let go. It starts anywhere on the lanes, the body included, outside the
 // handles' touch areas, which block it: a band narrower than the two touch areas is moved from beside it. Without
 // `onMove` it takes nothing, as for a Lookup's band.

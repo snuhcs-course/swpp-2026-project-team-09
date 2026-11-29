@@ -2,6 +2,8 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type TravelProvider } from '../../travel/travel.js';
@@ -31,13 +33,15 @@ export interface DayQuest {
   eventEnd: Date | null;
   // The asker's Friends among its Holders, in the order they entered.
   friendNames: string[];
+  // Every place taken: no 파티 to join, so it is dropped. Absent when a place is left.
+  full?: boolean;
 }
 
 // The plan of a Quest is that of an event at its step: one that has not started when the asker gets there.
 export type QuestPlan = EventPlan & { quest: DayQuest };
 
 export type QuestDropReason =
-  { kind: 'started' } | { kind: 'late'; arriveAt: Date } | { kind: 'short'; minutes: number };
+  { kind: 'started' } | { kind: 'late'; arriveAt: Date } | { kind: 'short'; minutes: number } | { kind: 'full' };
 
 export interface QuestDrop {
   quest: DayQuest;
@@ -82,12 +86,22 @@ export function meetingPlaceOf(quests: readonly DayQuest[], now: Date): string |
   return placeIds.size === 1 ? placeId : null;
 }
 
-// The step as an event: a step with no end lasts until its Global Event ends, and otherwise as an event with no end.
+// The later of a step's end and its Global Event's: a 파티 for an event runs on with it, though its 모이기 before it ends
+// an hour after its start (P06 ticket 86).
+function laterEnd(end: Date | null, eventEnd: Date | null): Date | null {
+  if (end === null || eventEnd === null) {
+    return end ?? eventEnd;
+  }
+  return end > eventEnd ? end : eventEnd;
+}
+
+// The step as an event: it lasts until the later of its end and its Global Event's, and otherwise as an event with no
+// end.
 const eventOf = (quest: DayQuest, { start, end, placeId, place }: TimedStep): PlacedEvent => ({
   id: quest.id,
   title: quest.title,
   start,
-  end: end ?? quest.eventEnd,
+  end: laterEnd(end, quest.eventEnd),
   placeId,
   place,
 });
@@ -103,6 +117,9 @@ function fitOne(quest: DayQuest, day: QuestDay, travel: TravelProvider): QuestPl
     return null;
   }
   const event = eventOf(quest, step);
+  if (quest.full === true) {
+    return { quest, event, reason: { kind: 'full' } };
+  }
   if (step.start < day.now) {
     return { quest, event, reason: { kind: 'started' } };
   }

@@ -5,6 +5,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -14,6 +15,7 @@ import { color, Dialog, Icon, radius, shadow, space, text } from '@/design-syste
 import { type QuestionRow, questionRows } from '@/features/assistant/turn-outcome';
 import { turnOf } from '@/features/assistant/turn';
 import type { ChatSheetControl } from '../chat-sheet';
+import { AskedLine } from '../kind-square';
 
 const TITLE = '이전 질문';
 // What a screen reader hears of the question on screen, which the row's tint shows.
@@ -85,7 +87,7 @@ function conversationLine({ count, last }: ConversationRow): string {
     : [`질문 ${String(count)}개`, last.outcome].filter((part) => part !== '').join(' · ');
 }
 
-// A row's time, its two lines, and what stands at its right.
+// A row's time, its two lines, and what stands at its right; a question about a card has its kind's square (P06 ticket 85).
 function RowWords({ time, first, second }: { time: string; first: string; second: string }): ReactElement {
   return (
     <>
@@ -93,9 +95,7 @@ function RowWords({ time, first, second }: { time: string; first: string; second
         {time}
       </Text>
       <View style={styles.words}>
-        <Text numberOfLines={1} style={styles.asked}>
-          {first}
-        </Text>
+        <AskedLine asked={first} style={styles.asked} />
         {second === '' ? null : (
           <Text numberOfLines={1} style={styles.outcome}>
             {second}

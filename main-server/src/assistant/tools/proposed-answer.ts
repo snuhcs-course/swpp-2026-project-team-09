@@ -2,11 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReplyOffer } from '../dto/assistant-messages.dto.js';
 import { type Presented } from '../feature.js';
-import { busyEnd, clockOf } from '../free-time/free-time.js';
+import { defaultEndOf } from '../../quests/step-end.js';
+import { clockOf } from '../free-time/free-time.js';
 import { itemName } from '../free-time/tool-parts.js';
 import { type UserDayService } from '../free-time/user-day.service.js';
 import { koreaDate } from '../korea-time.js';
@@ -15,8 +17,8 @@ import { type ChangedParty } from './made-party-change.js';
 import { type FieldFailures } from './propose-quest-input.js';
 
 // What proposeQuest answers of a Proposal it made: its values as the model reads them, and what of the asker's own day it
-// overlaps. That is their Classes and the Sub Quests of the Quests they hold, over the 파티's first 30 minutes, as a Sub
-// Quest with no end fills a day (busyEnd). Only the asker's day is read, never an invited Friend's.
+// overlaps. That is their Classes and the Sub Quests of the Quests they hold, over the 파티's own time: its start to the
+// end its step is made with, an hour later (P06 ticket 86). Only the asker's day is read, never an invited Friend's.
 
 const CLASHES_MAX = 3;
 
@@ -39,7 +41,7 @@ async function clashesOf(
   exceptStepIds: readonly string[],
 ): Promise<Clash[]> {
   const start = new Date(startsAt);
-  const end = busyEnd(start, null);
+  const end = defaultEndOf(start);
   const items = await days.itemsOn(userId, koreaDate(start));
   return items
     .filter((item) => item.start < end && start < item.end && !exceptStepIds.includes(item.id))

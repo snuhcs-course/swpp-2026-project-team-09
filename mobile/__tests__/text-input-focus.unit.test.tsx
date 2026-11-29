@@ -78,7 +78,7 @@ const FIELDS: [string, string, () => ReactElement][] = [
   [
     "a 파티's text typed in place",
     '본문',
-    () => <TextInPlace alone={false} frameRef={null} marked={false} onChange={noop} required value="" />,
+    () => <TextInPlace frameRef={null} marked={false} onChange={noop} required value="" />,
   ],
 ];
 

@@ -4,6 +4,7 @@
  * 2026-10-18  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -116,10 +117,10 @@ function candidateOf({ quest, ...why }: Omit<Hit, 'id'> & { quest: RecruitingQue
 // that fit what the User meant, those holding more of the words first and then the soonest to start, or "none" with the
 // reason. Their text was written by other Users, so it reaches the model inside delimiters. showQuests accepts the ids it
 // returned.
-export function searchRecruitingQuests(recruiting: RecruitingService, places: PlacesService): Tool {
+// An app that draws 파티 (`framed`) plans them with planQuests.
+export function searchRecruitingQuests(recruiting: RecruitingService, places: PlacesService, framed = false): Tool {
   return defineTool({
-    description:
-      "Searches the recruiting 파티 (Quests) on the Boards that the User can enter, optionally of one Board, in a time window, whether it is whole days (from, to) or times (after, before), going to a Global Event, or at or near a Place. The server already leaves out 파티 that are full, already started (a 파티 for a Global Event stays until the event ends), or that the User already asked to join or cannot enter. A 파티 for a Global Event is in the window while the event overlaps it; any other 파티 when it starts in it. Answers candidates, those holding more of the words first, then the soonest to start, with the time in Korean time and place, the Join Policy, the places left and the number of Holders, or result 'none' with the reason. Words only rank, so a candidate may hold none of them and still fit, and may be something else: read each one. Each candidate gives matched, the words it holds, and window: starts if it starts in the window, underWay if it began before it and is still on. With more: true, total and narrowBy count every 파티 found by Board, day and word, to search again by one of them. Pick those that fit what the User asked for, then show them with showQuests.",
+    description: `Searches the recruiting 파티 (Quests) on the Boards that the User can enter, optionally of one Board, in a time window, whether it is whole days (from, to) or times (after, before), going to a Global Event, or at or near a Place. The server already leaves out 파티 that are full, already started (a 파티 for a Global Event stays until the event ends), or that the User already asked to join or cannot enter. A 파티 for a Global Event is in the window while the event overlaps it; any other 파티 when it starts in it. Answers candidates, those holding more of the words first, then the soonest to start, with the time in Korean time and place, the Join Policy, the places left and the number of Holders, or result 'none' with the reason. Words only rank, so a candidate may hold none of them and still fit, and may be something else: read each one. Each candidate gives matched, the words it holds, and window: starts if it starts in the window, underWay if it began before it and is still on. With more: true, total and narrowBy count every 파티 found by Board, day and word, to search again by one of them. Pick those that fit what the User asked for, then ${framed ? 'plan them with planQuests' : 'show them with showQuests'}.`,
     input,
     run: async (conditions, { userId, found }) => {
       const { board, globalEventId, minPlacesLeft, capacity, words, placeId, radius = RADIUS_METRES } = conditions;

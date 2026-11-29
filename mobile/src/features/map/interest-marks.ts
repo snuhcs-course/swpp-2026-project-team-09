@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { PlanInput } from '@/api/assistant-types';
@@ -10,7 +11,7 @@ import type { InterestMatches } from '@/api/interest-types';
 import type { RecruitingQuest } from '@/api/party-types';
 import type { GlobalEvent, LatLng } from '@/api/types';
 import type { KeptNotification } from '@/api/waiting-types';
-import { koreaClock, koreaDateKey, koreaDay, koreaDaysAfter } from '@/korea-time';
+import { koreaDateKey, koreaDaysAfter, stepWhen } from '@/korea-time';
 import type { MarkerLook } from '@/map';
 import { readCardAddress } from '@/push/card-address';
 import { type CardView, cardId, line } from './adapter';
@@ -18,7 +19,7 @@ import { placeGroupId } from './place-groups';
 import { shortTitle } from './short-name';
 
 // The marks of the everyday map (P05 ticket 13): only what matches the User's interests stands on it, what stands at
-// one place shares one mark, and a mark carries "!" while one of its items is newly posted for the User.
+// one place shares one mark, and a mark carries the red dot and a halo while one of its items is newly posted for the User.
 
 // Why items stand on the map, each named by its card's id ("event:<id>", "party:<id>"). `interest`: the matches of the
 // profile's hashtags and the watched interests, with whether a watched interest matched. `today`: a few of today's
@@ -31,7 +32,7 @@ export type MarkSource =
 const LOOKS = ['fresh', 'plain', 'faded'] as const;
 export type MarkLook = (typeof LOOKS)[number];
 
-// An item of a mark: its card's id, the event's or the Quest's own id, its start, and whether it carries "!".
+// An item of a mark: its card's id, the event's or the Quest's own id, its start, and whether it carries the red dot.
 export interface MarkItem {
   id: string;
   ownId: string;
@@ -137,7 +138,7 @@ function located(id: string, { events, recruiting }: MarkInputs): Found | null {
   return { id, type: 'party', ownId: quest.id, title: quest.title, position, start: quest.nextSubQuest.startsAt };
 }
 
-// "!" only for a match of a watched interest told as newly posted and not opened on this phone.
+// The red dot only for a match of a watched interest told as newly posted and not opened on this phone.
 function sourceLooks(source: MarkSource, { told, opened }: MarkInputs): { id: string; look: MarkLook }[] {
   if (source.kind === 'today') {
     return source.items.map(({ id }) => ({ id, look: 'faded' }));
@@ -221,7 +222,7 @@ export function marksAlone(marks: readonly InterestMark[], cards: readonly CardV
   return new Map(alone.map((mark) => [mark.id, mark]));
 }
 
-// What a tap on the mark asks, as asking would, and the items its answer shows, which then lose "!".
+// What a tap on the mark asks, as asking would, and the items its answer shows, which then lose the red dot.
 export interface MarkAsk {
   input: PlanInput;
   shown: readonly string[];
@@ -233,7 +234,7 @@ function askedDay(start: string | null, now: Date): string {
 }
 
 // The events of one day, that of the earliest new event, else of the earliest event; or the Quests, for a mark of
-// parties only or one whose new items are all parties. So the answer of a mark with "!" holds what is new.
+// parties only or one whose new items are all parties. So the answer of a mark with the red dot holds what is new.
 export function askOf({ events, parties }: InterestMark, now: Date): MarkAsk {
   const newEvent = events.find(({ fresh }) => fresh);
   const first = newEvent ?? (parties.some(({ fresh }) => fresh) ? undefined : events[0]);
@@ -254,7 +255,7 @@ export function askOf({ events, parties }: InterestMark, now: Date): MarkAsk {
 // its post, where a User who does not hold it joins.
 function partyCards(quest: RecruitingQuest, now: Date): CardView[] {
   const { id, title, holderCount, capacity, joinPolicy } = quest;
-  const { startsAt, place } = quest.nextSubQuest;
+  const { startsAt, endsAt, place } = quest.nextSubQuest;
   if (place === null || place.latitude === null || place.longitude === null) {
     return [];
   }
@@ -265,10 +266,7 @@ function partyCards(quest: RecruitingQuest, now: Date): CardView[] {
     marker: { name: `파티 · ${title}`, short: shortTitle(title), count: holderCount, minutesOld: null },
     subLabel: `파티 · ${holderCount}/${capacity}명`,
     title,
-    lines: [
-      ...(startsAt === null ? [] : [line('clock', `${koreaDay(startsAt, now)} ${koreaClock(startsAt)}`)]),
-      line('pin', place.label),
-    ],
+    lines: [...(startsAt === null ? [] : [line('clock', stepWhen(startsAt, endsAt, now))]), line('pin', place.label)],
     primary: { label: joinPolicy === 'approval' ? '참여 신청' : '참여하기', action: 'post', questId: id },
     secondary: null,
     position: { latitude: place.latitude, longitude: place.longitude },
@@ -297,7 +295,7 @@ export function cardsWithMarks(
   return [...kept, ...parties];
 }
 
-// A place's or a group's look with its mark's "!" or fade; any other look, and a plain mark's, as it is.
+// A place's or a group's look with its mark's red dot or fade; any other look, and a plain mark's, as it is.
 export function markedLook(look: MarkerLook, mark: InterestMark | undefined): MarkerLook {
   if (mark === undefined || mark.look === 'plain' || !('form' in look)) {
     return look;

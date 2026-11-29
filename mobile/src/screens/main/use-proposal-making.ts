@@ -6,6 +6,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -19,7 +20,7 @@ import { holdProposal } from '@/features/party/held-proposal';
 import { isReady, type PartyForm, proposalForm } from '@/features/party/making';
 import type { ChatBubble } from '@/features/assistant/use-chat';
 import { sendingIcon, useSendParty } from '../party/form/use-send';
-import { showMade } from '../party/use-party-actions';
+import { showMine } from '../party/use-party-actions';
 import type { ProposalActions } from './chat-cards';
 import type { ProposalMaking } from './chat-proposal-card';
 import { useStepBaselines, withChanges } from './party-change';
@@ -114,7 +115,7 @@ export function useProposalMaking(onMade: Made, { latest, bubbles }: Kept = EVER
       if (sent.sent === 'room') {
         router.navigate(`/room/${sent.questId}`);
       } else {
-        showMade(sent.alone === true);
+        showMine();
       }
     });
   };

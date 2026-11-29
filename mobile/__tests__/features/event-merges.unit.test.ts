@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: events' pins that overlap at the zoom or stand apart, or no zoom; an event's own pin, a place's pin of
@@ -111,14 +112,14 @@ function interestMark(id: string, look: MarkLook): InterestMark {
   return { id, title: id, name: id, look, items: [id], events: [], parties: [] };
 }
 
-// Partitions: a merged pin over a member with "!", over faded members only, over a plain and a faded one, and over
-// members without a mark. Expected values: the design's one look per mark, "!" first, then plain, then faded.
+// Partitions: a merged pin over a member with the red dot, over faded members only, over a plain and a faded one, and over
+// members without a mark. Expected values: the design's one look per mark, the red dot first, then plain, then faded.
 describe('withClusterMarks', () => {
   const cards = merged([eventCard('a', HALL), eventCard('b', FRONT)]);
   const cluster = eventClusterId(eventCard('a', HALL));
 
   it.each<[string, MarkLook, MarkLook, MarkLook]>([
-    ['a member with "!"', 'plain', 'fresh', 'fresh'],
+    ['a member with the red dot', 'plain', 'fresh', 'fresh'],
     ['faded members only', 'faded', 'faded', 'faded'],
     ['a plain and a faded member', 'plain', 'faded', 'plain'],
   ])('gives the merged pin of %s one look', (_, a, b, look) => {

@@ -7,6 +7,7 @@
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -100,9 +101,10 @@ describe('searchRecruitingQuests, by period', () => {
   it('gives the Quests that start in the period only, the soonest first', async () => {
     const late = await questAt('2097-02-11T21:00:00');
     const early = await questAt('2097-02-10T00:00:00');
-    // It runs into the period, but starts before it.
+    // It runs until the period begins, 24:00 of its own day (a step ends on its start's day, P06 ticket 86), but starts
+    // before it.
     await questAt('2097-02-09T23:00:00', {
-      subQuest: { title: '밤샘', startsAt: '2097-02-09T14:00:00Z', endsAt: '2097-02-10T16:00:00Z' },
+      subQuest: { title: '밤샘', startsAt: '2097-02-09T14:00:00Z', endsAt: '2097-02-09T15:00:00Z' },
     });
     await questAt('2097-02-09T20:00:00');
     await questAt('2097-02-12T00:00:00');

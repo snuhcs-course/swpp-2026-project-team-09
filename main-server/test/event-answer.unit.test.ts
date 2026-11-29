@@ -3,6 +3,9 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerLine, type EventsInput } from '../src/assistant/dto/answer.dto.js';
@@ -61,7 +64,8 @@ describe('The worked example', () => {
   });
 });
 
-// The map of the job fair: the asker in 24동, the fair, the way there, and the way on to the 15:30 Class.
+// The map of the job fair: the asker in 24동, the fair, the way there, and the way on to the 15:30 Class. Two events
+// are at 문화관, so no candidates are named (listed-candidates.unit).
 const jobFairScene = (): object => ({
   people: [{ userId: 'me', name: '유상', me: true, at: position('24동'), source: 'timetable', tag: '나 · 4분' }],
   places: [
@@ -246,8 +250,8 @@ describe('What was dropped', () => {
     const { dropped } = answerOf(myDay(), [event('짧은 행사', '13:00', '14:20'), event('공연', '13:52', null)]);
 
     expect(dropped).toEqual([
-      { place: point('문화관'), reason: '짧은 행사 · 26분밖에 못 있어요' },
-      { place: point('문화관'), reason: '공연 · 13:54에야 도착해요' },
+      { place: point('문화관'), reason: '짧은 행사 · 26분밖에 못 있어요', title: '짧은 행사' },
+      { place: point('문화관'), reason: '공연 · 13:54에야 도착해요', title: '공연' },
     ]);
   });
 });
@@ -260,10 +264,11 @@ describe('A day with no event to attend', () => {
     expect(noPlan).toEqual({ reason: 'no-fit', lines: [plain('오늘은 다녀올 만한 행사가 없어요')] });
   });
 
-  it('says 그날 for another day', () => {
-    const { noPlan } = answerOf(myDay(), [], '2026-11-21');
-
-    expect(noPlan?.lines).toEqual([plain('그날은 다녀올 만한 행사가 없어요')]);
+  it('names another day as the app writes it: 내일 for tomorrow, else its date', () => {
+    expect(answerOf(myDay(), [], '2026-11-21').noPlan?.lines).toEqual([plain('내일은 다녀올 만한 행사가 없어요')]);
+    expect(answerOf(myDay(), [], '2026-11-25').noPlan?.lines).toEqual([
+      plain('11/25(수)에는 다녀올 만한 행사가 없어요'),
+    ]);
   });
 
   it('is not one whose only event clashes: that event is still a plan', () => {
