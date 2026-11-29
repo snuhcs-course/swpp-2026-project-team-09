@@ -14,7 +14,7 @@ PR 853's review (TaeHyun79, both read, not run):
 
 ## What changes
 
-- `shownWhileOn` (`features/quests/kept-step.ts`): the step a Quest shows, or, once every step ended and while its Party is on, its last step that is not cancelled. The map's marks and cards, 내 파티's card and the room's time and place box use it.
+- `shownWhileOn` (`features/quests/kept-step.ts`): the step a Quest shows, or, once every step ended and while its Party is on, its last step by start that is not cancelled (the server lists the attending step first, PR 856 review). The map's marks and cards, 내 파티's card and the room's time and place box use it.
 - `party-changed` also makes the app read its Quests again (`live/live-updates.tsx`), so every way a Party ends (turned off, the last member leaving, its Quest dropped) reaches every Holder. The app was chosen over a server signal because each end path sends its own `party-changed` after its own transaction.
 
 ## Acceptance criteria

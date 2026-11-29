@@ -53,6 +53,18 @@ describe('The step a Quest shows once every step ended', () => {
     expect(shownWhileOn(ended, true)?.id).toBe('play');
   });
 
+  // The main server gives the attending step first, then the others as they were made (PR 856 review): the last in time
+  // is meant, not the last in the list, and a step with no time is no later one.
+  it('is the last by its start, not the last in the list', () => {
+    const forEvent = quest([
+      step('concert', '2026-11-30T18:00:00+09:00', { attending: true }),
+      step('meet', '2026-11-30T17:40:00+09:00'),
+      { ...step('after', '2026-11-30T18:00:00+09:00'), startsAt: null },
+    ]);
+
+    expect(shownWhileOn(forEvent, true)?.id).toBe('concert');
+  });
+
   it('is none once the Party is off, as before', () => {
     expect(shownWhileOn(ended, false)).toBeNull();
   });
