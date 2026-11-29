@@ -1,0 +1,34 @@
+# 89: A received invitation opens as the 파티's scene
+
+Parent: [P06 spec](../spec.md)
+Status: in-progress
+Blocked by: None.
+
+Native files: none. Releases: an app OTA update only; the main server's invitation card already carries every step. No migration.
+
+## What happens now
+
+A received invitation's card draws the invitee's own way: the route from where they are, their own dot with its minutes, the way's lines ("12:15에 수업이 끝나면 바로 나서면 돼요. 걸어서 18분."), and the caption "초대장에는 내 길만 보여요…". Who comes reads as one line ("유상과 함께"). A step's place is not said, and a step with no time shows no time at all.
+
+## What to build
+
+The party scene, as the 파티 decisions of 2026-11-29 settle it (`.scratch/iteration-5/notes-ko/handoff/party-decisions/index.html`), opened from an invitation:
+
+- **Map.** The 파티's steps, numbered as its list numbers them, each tagged with its time and title. No route, no own position, no other people. A step with no place is not drawn; when no step has a place, the everyday map stays, since nothing is to be fitted.
+- **Time bar on top.** Read-only (no handles), from the first timed step to the last end, half an hour each side; the User's own Classes and Quests of that day as grey stretches with no words. None when no step has a time.
+- **Card.** Whose invitation, with ✕; the title; who is in as read-only chips with "N / capacity명"; the steps with time, title and place, "시간 미정" / "장소 미정" where a step has none; 거절 on the left and 수락 on the right, of one width. No way lines and no caption.
+
+## Acceptance
+
+- [ ] The scene's places and band from a 파티's steps (`party-scene.unit`).
+- [ ] Numbered places on the map, one symbol per point (`answer-marks-scene.unit`).
+- [ ] The card's chips, count, steps with places and missing values, and button order (`received-invitation-card.unit`).
+- [ ] The opened invitation draws the steps with no way, the bar on top, and the everyday map when no step has a place (`invitation-card.integration`, `invitation-card-answers.integration`).
+
+## Left for a follow-up
+
+- The band's red tint where a step overlaps the User's own day, and the 파티's steps inside the band.
+- GET /quests holds today's Classes only, so a 파티 on another day shows that day's Quests but not its Classes.
+- After 수락, the header "내 파티" and the buttons "길찾기 · 파티 열기" (today 수락 closes the card with a toast, as before).
+
+## Comments

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INVITATION_CARD } from '@/api/mock/data/invitation-card';
@@ -82,5 +83,25 @@ describe("the lines and people of an invitee's own way", () => {
     ]);
     expect(drawing.things.map(({ id }) => id).toSorted()).toEqual(['answer:me', 'answer:meeting:1', 'answer:pick']);
     expect(drawing.userIds).toEqual([MINSU_ID]);
+  });
+});
+
+// The party scene: a 파티's steps numbered as its list numbers them (`order`), two at one Place kept apart.
+describe('the marks of a scene that numbers its places', () => {
+  const HALL = { placeId: 'hall', label: '학생회관', latitude: 37.4598, longitude: 126.9505 };
+  const drawing = drawingOfScene({
+    people: [],
+    places: [
+      { place: HALL, role: 'next', tag: '17:30 모이기', order: 1 },
+      { place: HALL, role: 'next', tag: '18:00 배드민턴', order: 2 },
+    ],
+    routes: [],
+    flags: [],
+  });
+
+  it('draws the first in a round with its number, and keeps the second apart by its number', () => {
+    expect(seen(drawing, 'answer:next:1:hall').symbol).toEqual({ type: 'dot', role: 'candidate', number: 1 });
+    // One symbol at each point, as for every scene: the second at the same Place keeps its words.
+    expect(seen(drawing, 'answer:next:2:hall')).toMatchObject({ name: '18:00 배드민턴', symbol: null });
   });
 });
