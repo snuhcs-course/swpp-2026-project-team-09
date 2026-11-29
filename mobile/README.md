@@ -844,8 +844,10 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   camera. The signals of an answer count at once, after which the Quests' members do; the flag and its card go when
   the Quests come again without it or with its meal ended. The mock lists the Quest its `POST /plans` made, with the mock's User as its asker.
 - **A received invitation** (`use-received-invitation.ts`, `answer/received-invitation-card.tsx`). Each invitation of
-  `GET /quest-invitations` is a card of the main screen, `invitation:<invitationId>`, with no marker, so
-  `/main?card=invitation:<id>` opens it once the list is read. The address moves no camera. While its card is open (and no answer frame is),
+  `GET /quest-invitations` is a card of the main screen, `invitation:<invitationId>`, so
+  `/main?card=invitation:<id>` opens it once the list is read. One whose next step has a place is marked there on the
+  everyday map as a 파티's mark with a red dot at its upper right, and a halo in the mark's colour breathes around it
+  while the map rests (`AskingLayer`); a press on it opens the card. One without a place has no marker. The address moves no camera. While its card is open (and no answer frame is),
   the app reads `GET /quest-invitations/:id` with the User's position on campus (`invitationCardQuery`, under the
   invitations' key, so `quests-changed` reads it again), draws the invitee's own way by the marks and the camera of
   an answer (`drawingOfScene`) and no one else's Avatar, and the lists, the bottom controls, the zoom control, the AI

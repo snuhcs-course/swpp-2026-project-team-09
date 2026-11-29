@@ -39,3 +39,8 @@ The user's decisions of 2026-11-29 ("파티 화면 결정 정리", 3 가 and 4 �
 - [x] No native file changes; lint, format and types pass for all of `mobile`.
 
 ## Comments
+
+### Agent usage (2026-11-30)
+
+- Agent time: about 80 minutes in one session, an estimate from its turn timestamps between 2026-11-29 23:30 and 2026-11-30 02:20 KST. It includes a few minutes of the menu-head gap (ticket 23) done in between.
+- Tokens: input 98.8 M, of which cache reads 98.49 M and cache writes 0.31 M (uncached 478); output 0.13 M. No subagents.
