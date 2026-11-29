@@ -11,7 +11,7 @@ import { markLibraryLoggedIn } from '@/library/flag';
 import { keepSeatStay } from '@/library/seat-stays';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
-import { pass, screen } from './support/app';
+import { pass, screen, shownAddress } from './support/app';
 import { AI_INPUT } from './support/lists';
 import type { FakeServer } from './support/fake-server';
 import type { FakeLibrary } from './support/kwanjeong/fake-library';
@@ -174,8 +174,9 @@ describe('예약 after its 로그인', () => {
     const user = await openToday({ loggedIn: false });
 
     await user.press(bookings().getByRole('button', { name: '로그인' }));
-    await navigate(LIBRARY_MAIN);
-    await navigate('https://nsso.snu.ac.kr/sso/login');
+    // The login view opens once the session asks for it, and the login ends on the site's main page as soon as a read
+    // of the User's bookings works there, which the fake library answers at once.
+    await pass(0);
     await navigate(LIBRARY_MAIN);
     await pass(500);
 
@@ -216,7 +217,8 @@ describe('a press in 예약', () => {
     await user.press(bookings().getByRole('button', { name: SEAT_TICKET }));
     await pass(500);
 
-    expect(screen.getByRole('tab', { name: /^지도/u, includeHiddenElements: true })).toBeSelected();
+    // The map's tab, whose bar the open answer hides: read by the address, as 오늘's other rows are.
+    expect(shownAddress()).toMatch(/^\/main/u);
     expect(screen.getByTestId(/^library-myBookings-/u)).toBeVisible();
     expect(server.received('POST /assistant/messages')).toHaveLength(0);
     expectNoWrite(library);
