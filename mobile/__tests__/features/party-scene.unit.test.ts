@@ -4,13 +4,14 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { partyBandOf, partySceneOf, type PartyStep, stepOfMark } from '@/features/party/party-scene';
+import { bandDayOf, partyBandOf, partySceneOf, type PartyStep, stepOfMark } from '@/features/party/party-scene';
 
 // The party scene (the 파티 decisions of 2026-11-29): a 파티's steps drawn on the map, numbered as its list numbers
 // them, with no person and no way; and a read-only time band of its span over the User's own day, whose stretches
 // carry no words. A step with no place is not on the map; one with no time is not on the band.
 
-const at = (clock: string, date = '2026-12-01'): string => `${date}T${clock}:00+09:00`;
+const DAY = '2026-12-01';
+const at = (clock: string, date = DAY): string => `${date}T${clock}:00+09:00`;
 
 const HALL = { placeId: 'hall', label: '학생회관', latitude: 37.4598, longitude: 126.9505 };
 const GYM = { placeId: 'gym', label: '체육관', latitude: 37.4676, longitude: 126.9524 };
@@ -58,7 +59,7 @@ describe('The time band of a 파티', () => {
   const now = new Date(at('09:00'));
 
   it('spans its timed steps, half an hour on each side, over the User’s own day as stretches with no words', () => {
-    const band = partyBandOf(STEPS, [{ startAt: at('17:00'), endAt: at('18:15') }], now);
+    const band = partyBandOf(STEPS, [{ startAt: at('17:00'), endAt: at('18:15') }], now, DAY);
 
     expect(band).toMatchObject({
       range: { startAt: at('17:00'), endAt: at('20:00') },
@@ -76,11 +77,36 @@ describe('The time band of a 파티', () => {
       { startAt: at('19:00'), endAt: at('21:00') },
     ];
 
-    expect(partyBandOf(STEPS, mine, now)?.lanes[0]?.busy).toEqual([{ startAt: at('19:00'), endAt: at('20:00') }]);
+    expect(partyBandOf(STEPS, mine, now, DAY)?.lanes[0]?.busy).toEqual([{ startAt: at('19:00'), endAt: at('20:00') }]);
   });
 
   it('is none for a 파티 with no step at a time', () => {
-    expect(partyBandOf([step('s3', '저녁', null, null)], [], now)).toBeNull();
+    expect(partyBandOf([step('s3', '저녁', null, null)], [], now, DAY)).toBeNull();
+  });
+});
+
+// PR 840's review: an event 파티's attending step runs over the event's weeks. Partitions: a gathering, none with a
+// step ahead, and every step over; then the band of one day. Expected values: the review's exhibition of 11/06–12/27
+// with a 모이기 on 12/01 at 13:00.
+describe('The day of a 파티’s band', () => {
+  const EXHIBITION = step('e', '전시', at('10:00', '2026-11-06'), HALL, at('18:00', '2026-12-27'));
+  const MEET = step('m', '모이기', at('13:00'), GYM, at('13:30'));
+
+  it('is the gathering’s day when there is one', () => {
+    expect(bandDayOf([EXHIBITION, MEET], at('13:00'), new Date(at('09:00', '2026-11-01')))).toBe(DAY);
+  });
+
+  it('is the first step’s not yet over, with no gathering, else the first timed step’s', () => {
+    expect(bandDayOf([MEET, step('n', '뒤풀이', at('18:00', '2026-12-02'), null)], null, new Date(at('20:00')))).toBe(
+      '2026-12-02',
+    );
+    expect(bandDayOf([MEET], null, new Date(at('20:00', '2026-12-05')))).toBe(DAY);
+  });
+
+  it('spans only the steps that start on that day, not the event’s weeks', () => {
+    const band = partyBandOf([EXHIBITION, MEET], [], new Date(at('09:00')), DAY);
+
+    expect(band).toMatchObject({ startAt: at('13:00'), endAt: at('13:30'), text: '13:00–13:30' });
   });
 });
 

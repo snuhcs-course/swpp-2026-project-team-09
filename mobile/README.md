@@ -843,20 +843,27 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   was at the press or first was after it, and no Avatar. Its drawing is kept by what it draws, so a signal moves no
   camera. The signals of an answer count at once, after which the Quests' members do; the flag and its card go when
   the Quests come again without it or with its meal ended. The mock lists the Quest its `POST /plans` made, with the mock's User as its asker.
-- **A received invitation** (`use-received-invitation.ts`, `answer/received-invitation-card.tsx`). Each invitation of
+- **A received invitation** (`use-received-invitation.ts`, `answer/invitation-frame.tsx`,
+  `answer/received-invitation-card.tsx`, `features/party/party-scene.ts`, P06 ticket 89). Each invitation of
   `GET /quest-invitations` is a card of the main screen, `invitation:<invitationId>`, with no marker, so
-  `/main?card=invitation:<id>` opens it once the list is read. The address moves no camera. While its card is open (and no answer frame is),
-  the app reads `GET /quest-invitations/:id` with the User's position on campus (`invitationCardQuery`, under the
-  invitations' key, so `quests-changed` reads it again), draws the invitee's own way by the marks and the camera of
-  an answer (`drawingOfScene`) and no one else's Avatar, and the lists, the bottom controls, the zoom control, the AI
-  input, and the tab bar give way, without a pill. The card in the frame's card container shows "유상의 파티 초대"
-  with ✕, the destination step's start and title, "유상과 함께", the way's lines in body text after the route arrow
-  (off campus, where the server cannot tell the way, its words "캠퍼스 밖이라 길은 그리지 못해요."), the steps, "수락"
-  and "거절", and that only the User's own way is shown. 수락 and 거절 use the 파티 tab's endpoints, toasts, and
-  fetches again ("파티에 참여했어요", or "초대를 거절했어요"), once for each invitation at a time, and close the card
-  while it is still shown. "이미 끝난 초대예요" closes it after a 404 read (which reads the list again) or when the
-  list comes back without it, and an address of an invitation the known list does not hold says it on the map;
-  another failure offers "다시 시도". Android's back button closes it as ✕ does.
+  `/main?card=invitation:<id>` opens it once the list is read. The address moves no camera. While its card is open (and
+  no answer frame is), the app reads `GET /quest-invitations/:id` with the User's position on campus
+  (`invitationCardQuery`, under the invitations' key, so `quests-changed` reads it again) and opens the 파티's scene:
+  the lists, the bottom controls, the zoom control, the AI input, and the tab bar give way, without a pill. The map draws
+  the steps that have a Place as numbered rounds tagged "HH:MM title" (`partySceneOf`), with no way and no Avatar, framed
+  between the two cards; a press on a round brings out that step's row. With no step at a Place the everyday map stays.
+  On top stands the shared time card, read-only and folded, over one day (`bandDayOf`: the gathering's, else the first
+  step not over), spanning that day's steps with half an hour each side and the User's own Classes and Quests of the day
+  as stretches with no words (`partyBandOf`; GET /quests holds today's Classes only); none when no step has a time.
+  Under it, the answer frame's sheet (`FrameCard` with `fit`, so a short column has one height): its head says
+  "유상의 파티 초대" with ✕, then one column at every height, the title, each step as "① 자료 조사 · 15:00–16:00 ·
+  제2공학관" (no name when the step says the title again, "시간 미정" and "장소 미정" where it has none), and "같이"
+  with the people as read-only chips and "1 / 4명"; 거절 and 수락, of one width, stand under it above the screen's
+  bottom. 수락 and 거절 use the 파티 tab's endpoints, toasts, and fetches again ("파티에 참여했어요", or "초대를
+  거절했어요"), once for each invitation at a time, and close the card while it is still shown. "이미 끝난 초대예요"
+  closes it after a 404 read (which reads the list again) or when the list comes back without it, and an address of an
+  invitation the known list does not hold says it on the map; another failure offers "다시 시도". Android's back button
+  and a drag down close it as ✕ does.
 - While a card at the bottom is open, the row of buttons with "활성 파티", the 편의기능 button and its stack
   are not shown, as the zoom control is not; both lists, the AI input and the navigation stay. A 식당's card sits at
   the top instead (52 from the top, 16 from the sides): the two lists give way to it, and the zoom control, the row

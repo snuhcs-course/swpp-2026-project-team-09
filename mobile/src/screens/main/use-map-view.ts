@@ -36,12 +36,12 @@ import {
   ignorePress,
   useAnswerMap,
   useEverydayLimits,
-  useInvitationMap,
 } from './use-answer-map';
 import { useWalksHeldWhile } from './use-answer-walks';
 import { useLookupMap } from './use-lookup-map';
 import { useMadeSceneMap } from './use-made-scene-map';
 import { pressOnMap } from './use-main-layers';
+import { useInvitationMap } from './use-invitation-map';
 import type { MainMap } from './use-main-map';
 import type { MadeQuestCard } from './use-made-quest-card';
 import { type Me, pressableMe } from './use-me';

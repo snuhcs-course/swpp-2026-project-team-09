@@ -13,8 +13,7 @@ import { questsQuery } from '@/api/queries';
 import { color, space, text } from '@/design-system';
 import { Text } from '@/design-system/scaled-text';
 import { fixedOnDay } from '@/features/assistant/booking-day';
-import { type OwnSpan, partyBandOf } from '@/features/party/party-scene';
-import { koreaDateKey } from '@/korea-time';
+import { bandDayOf, type OwnSpan, partyBandOf } from '@/features/party/party-scene';
 import type { Room } from '../layout';
 import type { ReceivedInvitation } from '../use-received-invitation';
 import type { Level } from './card-levels';
@@ -35,12 +34,10 @@ const clock = (minutes: number): string =>
 const NO_SPAN = { start: -1, end: -1 };
 
 // The User's own day on the 파티's day, its Classes and Quests, as spans with no words.
-function ownDayOf(card: InvitationCard | null, quests: Parameters<typeof fixedOnDay>[0] | undefined): OwnSpan[] {
-  const first = card?.steps.find(({ startsAt }) => startsAt !== null)?.startsAt ?? null;
-  if (first === null || quests === undefined) {
+function ownDayOf(date: string | null, quests: Parameters<typeof fixedOnDay>[0] | undefined): OwnSpan[] {
+  if (date === null || quests === undefined) {
     return [];
   }
-  const date = koreaDateKey(new Date(first));
   return fixedOnDay(quests, date, NO_SPAN).map(({ start, end }) => ({
     startAt: `${date}T${clock(start)}:00+09:00`,
     endAt: `${date}T${clock(Math.min(end, 24 * 60 - 1))}:00+09:00`,
@@ -50,10 +47,14 @@ function ownDayOf(card: InvitationCard | null, quests: Parameters<typeof fixedOn
 // The 파티's band over the User's own day, made again only when the card or the User's Quests change.
 function usePartyBand(card: InvitationCard | null): ReturnType<typeof partyBandOf> {
   const { data: quests } = useQuery(questsQuery);
-  return useMemo(
-    () => (card === null ? null : partyBandOf(card.steps, ownDayOf(card, quests), new Date())),
-    [card, quests],
-  );
+  return useMemo(() => {
+    if (card === null) {
+      return null;
+    }
+    const now = new Date();
+    const day = bandDayOf(card.steps, card.gathering?.startAt ?? null, now);
+    return partyBandOf(card.steps, ownDayOf(day, quests), now, day);
+  }, [card, quests]);
 }
 
 // The panel's step, low when the scene opens (the scene's heights, 2026-11-30: the map comes first), and low again for
@@ -82,6 +83,22 @@ function Footer({ onHeight, ...buttons }: ButtonsProps & { onHeight: (height: nu
   );
 }
 
+// The map keeps no room for a bar that is not there, nor once the scene goes (PR 840's review), so that a made Quest's
+// map opened next keeps none.
+function useBarRoom(shown: boolean, onBarHeight: (height: number) => void): void {
+  useEffect(() => {
+    if (!shown) {
+      onBarHeight(0);
+    }
+  }, [shown, onBarHeight]);
+  useEffect(
+    () => (): void => {
+      onBarHeight(0);
+    },
+    [onBarHeight],
+  );
+}
+
 interface InvitationFrameProps {
   invitation: ReceivedInvitation;
   room: Room;
@@ -101,11 +118,7 @@ export function InvitationFrame({ invitation, room, onHeight, onBarHeight }: Inv
   const raising = useSceneRaising(card?.id ?? null, closeCard);
   const link = useSheetLink(raising);
   const [footer, setFooter] = useState(0);
-  useEffect(() => {
-    if (band === null) {
-      onBarHeight(0);
-    }
-  }, [band, onBarHeight]);
+  useBarRoom(band !== null, onBarHeight);
   const shown = card !== null;
   return (
     <SheetLinkContext value={link}>
