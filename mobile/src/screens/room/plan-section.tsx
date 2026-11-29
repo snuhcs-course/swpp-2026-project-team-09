@@ -15,8 +15,20 @@ import { type ReactElement, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { newIdempotencyKey } from '@/api/idempotency-key';
+import type { SubQuestContent } from '@/api/room-types';
 import type { SubQuest } from '@/api/types';
-import { BottomSheet, color, font, Icon, SheetTitle, space, StepRound, type StepStand } from '@/design-system';
+import { useIsFocused } from 'expo-router';
+import {
+  BottomSheet,
+  color,
+  font,
+  Icon,
+  SheetScroll,
+  SheetTitle,
+  space,
+  StepRound,
+  type StepStand,
+} from '@/design-system';
 import { type PointOnMap, pointOnMap } from '@/features/places/point-on-map';
 import { ownTitle, type PlanStepView, type RoomView, stepLine } from '@/features/quests/room-adapter';
 import { PlaceWords, usePlaceOnMap } from '../place-map/place-on-map-sheet';
@@ -110,50 +122,64 @@ interface SheetProps extends PlanSectionProps {
   onClose: () => void;
 }
 
+// Adds the new step, with its key kept for the retries of that one add, or changes the one edited.
+function saveStep(
+  actions: RoomActions,
+  questId: string,
+  editing: NonNullable<Editing>,
+  content: SubQuestContent,
+): Promise<boolean> {
+  return editing.kind === 'add'
+    ? actions.addSubQuest(questId, content, editing.key)
+    : actions.editSubQuest(questId, editing.subQuest.id, content);
+}
+
 // 일정 추가 or 일정 수정 in the shared bottom sheet: the form, what saving does, and a quiet 일정 삭제 at its foot. A step
 // is deleted at once, without a question, as before.
 function StepSheet({ room, actions, editing, onClose }: SheetProps): ReactElement {
   const questId = room.quest.id;
-  const shared = room.quest.holders.length > 1;
+  // The map that 어디서 opens is pushed over the room: the sheet gives way to it and keeps what was typed.
+  const inFront = useIsFocused();
+  const name = editing?.kind === 'edit' ? '일정 수정' : '일정 추가';
   return (
     <BottomSheet
-      head={<SheetTitle>{editing?.kind === 'edit' ? '일정 수정' : '일정 추가'}</SheetTitle>}
-      label={editing?.kind === 'edit' ? '일정 수정' : '일정 추가'}
+      head={<SheetTitle>{name}</SheetTitle>}
+      hidden={!inFront}
+      label={name}
       onClose={onClose}
       open={editing !== null}
       testID="step-sheet"
     >
       {editing === null ? null : (
-        <View style={styles.sheet}>
-          <PlanForm
-            editing={editing.kind === 'edit' ? editing.subQuest : null}
-            key={editing.kind === 'edit' ? editing.subQuest.id : editing.key}
-            onCancel={onClose}
-            onSave={async (content) => {
-              const saved =
-                editing.kind === 'add'
-                  ? await actions.addSubQuest(questId, content, editing.key)
-                  : await actions.editSubQuest(questId, editing.subQuest.id, content);
-              if (saved) {
-                onClose();
-              }
-              return saved;
-            }}
-          />
-          {shared ? <Text style={styles.caption}>{NOTIFIES}</Text> : null}
-          {editing.kind === 'edit' ? (
-            <TextRow
-              onPress={() => {
-                onClose();
-                void actions.cancelSubQuest(questId, editing.subQuest);
+        <SheetScroll keyboardShouldPersistTaps="handled" style={styles.scroll}>
+          <View style={styles.sheet}>
+            <PlanForm
+              editing={editing.kind === 'edit' ? editing.subQuest : null}
+              key={editing.kind === 'edit' ? editing.subQuest.id : editing.key}
+              onCancel={onClose}
+              onSave={async (content) => {
+                const saved = await saveStep(actions, questId, editing, content);
+                if (saved) {
+                  onClose();
+                }
+                return saved;
               }}
-              icon="trash"
-              tone="danger"
-            >
-              일정 삭제
-            </TextRow>
-          ) : null}
-        </View>
+            />
+            {room.quest.holders.length > 1 ? <Text style={styles.caption}>{NOTIFIES}</Text> : null}
+            {editing.kind === 'edit' ? (
+              <TextRow
+                onPress={() => {
+                  onClose();
+                  void actions.cancelSubQuest(questId, editing.subQuest);
+                }}
+                icon="trash"
+                tone="danger"
+              >
+                일정 삭제
+              </TextRow>
+            ) : null}
+          </View>
+        </SheetScroll>
       )}
     </BottomSheet>
   );
@@ -222,4 +248,5 @@ const styles = StyleSheet.create({
   link: { color: color.blue600 },
   caption: { fontFamily: font.regular, fontSize: 12, lineHeight: 16, color: color.inkFaint },
   sheet: { gap: space[2], paddingHorizontal: space[5] },
+  scroll: { flexShrink: 1 },
 });

@@ -12,14 +12,14 @@ import type { Friend } from '@/api/types';
 import { friendsQuery, QUESTS_KEY, SENT_INVITATIONS_KEY, sentInvitationsQuery } from '@/api/queries';
 import { color, font, useToast } from '@/design-system';
 import { MAX_CAPACITY } from '@/features/party/making';
-import { heldAlone } from '@/features/quests/adapter';
 import type { RoomView } from '@/features/quests/room-adapter';
 import { useAskForPush } from '@/push/push-ask-host';
 import { FriendSheet } from '../party/form/friend-sheet';
 import { FULL_TO_INVITE, invite, type InviteRefusals } from '../party/form/use-send';
 import { TextRow } from './text-row';
+import { useQuestChange } from './use-quest-change';
 
-export const ROOM_FULL = '자리가 다 찼어요 · 수정에서 인원을 늘릴 수 있어요';
+export const ROOM_FULL = '자리가 다 찼어요 · 파티 설정에서 인원을 늘릴 수 있어요';
 
 // Whoever may invite: the Leader, also of a Quest taken alone, which an invitation gathers, but not of a seat's stay,
 // which takes nobody (P06 ticket 67).
@@ -27,11 +27,19 @@ export function invites(room: RoomView): boolean {
   return room.leads && room.quest.seatStay !== true;
 }
 
-// The places a Friend may still take: a Quest taken alone gathers to the most a Quest holds.
+// The places a Friend may still take. Under 비공개, a Quest taken alone included, 인원 rises with the Friends chosen, up
+// to the most a Quest holds, as on the 파티 form (P06 ticket 74); under 공개 they take the places 인원 leaves.
 export function placesLeft(room: RoomView): number {
   const { quest } = room;
-  const capacity = heldAlone(quest) ? MAX_CAPACITY : quest.capacity;
+  const capacity = quest.joinPolicy === 'closed' ? MAX_CAPACITY : quest.capacity;
   return Math.max(0, capacity - quest.holders.length);
+}
+
+// The 인원 to set before inviting, so that every Friend chosen has a place: the main server refuses an invitation into
+// a Quest its Holders fill, and gathers one taken alone to 4 only (PR 843's review). Null when it has room already.
+export function raisedCapacity(quest: RoomView['quest'], chosen: number): number | null {
+  const wanted = Math.min(quest.holders.length + chosen, MAX_CAPACITY);
+  return quest.joinPolicy !== 'closed' || wanted <= quest.capacity ? null : wanted;
 }
 
 function toastOf(sent: number, refused: InviteRefusals): string {
@@ -57,12 +65,17 @@ function useInvite(
   const queryClient = useQueryClient();
   const showToast = useToast();
   const askForPush = useAskForPush();
+  const changeQuest = useQuestChange();
   const invited = useQuery({ ...sentInvitationsQuery(quest.id), enabled: allowed }).data ?? [];
   const friends = (useQuery({ ...friendsQuery, enabled: allowed }).data ?? []).filter(
     ({ id }) => !quest.holders.some((holder) => holder.id === id) && !invited.some(({ user }) => user.id === id),
   );
   const send = async (chosen: readonly string[]): Promise<void> => {
     if (chosen.length === 0) {
+      return;
+    }
+    const capacity = raisedCapacity(quest, chosen.length);
+    if (capacity !== null && !(await changeQuest(quest.id, { capacity }))) {
       return;
     }
     const refused = await invite(quest.id, chosen);

@@ -57,7 +57,10 @@ export function NoteLine({ note }: { note: HolderNote }): ReactElement {
   const ago = agoWords(note.notedAt, new Date(useNow(MINUTE_MS)));
   return (
     <View accessibilityLabel={`${note.text} · ${ago}`} accessible style={styles.noteLine}>
-      <Text style={styles.quote}>{`“${note.text}”`}</Text>
+      {/* The words their own Text, in the quotes. */}
+      <Text style={styles.quote}>
+        “<Text>{note.text}</Text>”
+      </Text>
       <Text style={styles.ago}>{ago}</Text>
     </View>
   );

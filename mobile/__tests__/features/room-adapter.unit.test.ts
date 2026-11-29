@@ -76,6 +76,16 @@ describe('toRoom summary line', () => {
     });
   });
 
+  it('a step without an end greyed by a later one that ended → still ahead for the main server, so 활성화 stays', () => {
+    const subQuests = [
+      step('모이기', '2026-10-06T08:00:00+09:00'),
+      step('저녁', '2026-10-06T08:30:00+09:00', { endsAt: '2026-10-06T09:00:00+09:00', ended: true }),
+    ];
+    const view = room({ quest: quest({ subQuests }) });
+    expect(view.plan.map(({ over }) => over)).toEqual([true, true]);
+    expect(view.stepAhead).toBe(true);
+  });
+
   it('several steps, every one grey → no summary line', () => {
     const subQuests = [
       step('모이기', '2026-10-06T08:00:00+09:00', { cancelled: true }),

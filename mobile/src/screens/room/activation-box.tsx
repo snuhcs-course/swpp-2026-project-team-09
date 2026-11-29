@@ -144,6 +144,7 @@ function runningState(props: ActivationBarProps & { entry: PartyEntry; activatio
           </Button>
         </View>
         <Caption warn>{NOT_SEEN}</Caption>
+        <People people={activation.people} />
       </View>
     );
   }

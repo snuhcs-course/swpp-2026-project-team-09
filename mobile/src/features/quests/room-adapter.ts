@@ -107,7 +107,9 @@ export interface RoomView {
   // one's, "오늘 15:00–16:00 · 제2공학관", with its number and its name unless the name only repeats the title. Null
   // with one step or none, which 일정's row alone says (the user's phone, 2026-11-30), and with none ahead.
   summary: RoomSummary | null;
-  // A step not grey yet: without one, 파티 활성화 cannot be turned on (the main server's QUEST_ENDED).
+  // A step that has not passed, by the main server's own rule (`hasSubQuestsAhead`: its end is ahead or it has none):
+  // without one, 파티 활성화 cannot be turned on (QUEST_ENDED). Not the room's grey, which also greys a step without
+  // an end once a later one starts (PR 843's review).
   stepAhead: boolean;
   destination: RoomDestination | null;
   editsPlan: boolean;
@@ -293,7 +295,9 @@ export function toRoom(sources: RoomSources): RoomView {
     time: start === null ? '시간 미정' : dayAndClock(start, now),
     place: orange === undefined || orange.place === '' ? '장소 미정' : orange.place,
     summary: summaryOf(plan, quest.title),
-    stepAhead: plan.some(({ over }) => !over),
+    stepAhead: quest.subQuests.some(
+      ({ cancelled, ended, endsAt }) => !cancelled && !ended && (endsAt === null || Date.parse(endsAt) > now.getTime()),
+    ),
     destination: destinationOf(plan),
     editsPlan: editsSubQuests(quest, meId),
     activation,
