@@ -6,6 +6,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type DayItem, freeTimeOf, type FreeInterval, startOfDay } from '../free-time/free-time.js';
@@ -78,7 +79,7 @@ function arrivalOf(
 ): Arrival {
   const first: FreeInterval = freeTimeOf(items, date, now)[0] ?? { start: now, end: now, previous: null, next: null };
   const ready = minutesOfDay(date, first.start);
-  const origin = originOf({ locationPlaceId }, first, now);
+  const origin = originOf({ locationPlaceId, ownQuests: true }, first, now);
   if (origin === null || kwanjeongPlaceId === null) {
     return { at: clockOfMinutes(ready), opensAt, fromPlaceId: null, walkMinutes: null };
   }
