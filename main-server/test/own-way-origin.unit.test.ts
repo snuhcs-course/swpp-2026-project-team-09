@@ -2,9 +2,11 @@
  * AI-generated with Claude
  *
  * 2026-11-14  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type DayItem } from '../src/assistant/free-time/free-time.js';
+import { gatheringOf } from '../src/plans/own-way.js';
 import { at, item, walks } from './gathering-fixtures.js';
 import { HAND, mealAtP, step, wayOf } from './own-way-fixtures.js';
 
@@ -128,13 +130,9 @@ describe('What follows', () => {
   });
 });
 
-describe('A gathering without an end', () => {
-  it('still has a way', () => {
-    const steps = [step('P관에서 식사', at('12:10'), null, 'P')];
-
-    expect(wayOf(steps, classBefore(), { ...HAND, travel })).toMatchObject({
-      status: 'ok',
-      leaveAt: '2026-11-17T12:00:00+09:00',
-    });
+// A step with a start has an end since P06 ticket 86: one without is no gathering, as a step with no start is not.
+describe('A step with a start and no end', () => {
+  it('is no gathering', () => {
+    expect(gatheringOf([step('P관에서 식사', at('12:10'), null, 'P')], walks())).toBeNull();
   });
 });

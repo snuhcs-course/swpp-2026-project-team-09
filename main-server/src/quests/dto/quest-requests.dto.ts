@@ -10,10 +10,12 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
 import { JoinPolicy, QuestBoard } from '../../generated/prisma/client.js';
+import { defaultEndOf, endOfStartsDay } from '../step-end.js';
 
 export const titleSchema = z.string().trim().min(1).max(50);
 
@@ -47,7 +49,10 @@ export const placeSchema = z.union([
 // A Sub Quest's place may also be words alone, which name no Place and have no point, such as 서울대입구역.
 const subQuestPlaceSchema = z.union([...placeSchema.options, z.strictObject({ label: labelSchema })]);
 
-// What a Holder writes when adding or editing a Sub Quest. Left out is the same as null.
+// What a Holder writes when adding or editing a Sub Quest. Left out is the same as null. A step with a start has an end
+// on the start's day in Korea, after it (P06 ticket 86): with a start alone, as the app before it sends, it ends an hour
+// later, stopped at 23:55. An end with no start is refused, not dropped: no app sends one, and one that did would lose
+// the time it showed without a word.
 export const subQuestContentSchema = z
   .strictObject({
     title: titleSchema,
@@ -55,10 +60,24 @@ export const subQuestContentSchema = z
     endsAt: z.iso.datetime({ offset: true }).nullable().default(null),
     place: subQuestPlaceSchema.nullable().default(null),
   })
+  .refine(({ startsAt, endsAt }) => startsAt !== null || endsAt === null, {
+    path: ['endsAt'],
+    message: 'An end needs a start',
+  })
   .refine(({ startsAt, endsAt }) => startsAt === null || endsAt === null || new Date(endsAt) > new Date(startsAt), {
     path: ['endsAt'],
     message: 'The end must be after the start',
-  });
+  })
+  .refine(
+    ({ startsAt, endsAt }) =>
+      startsAt === null || endsAt === null || new Date(endsAt) <= endOfStartsDay(new Date(startsAt)),
+    { path: ['endsAt'], message: "The end must be on the start's day in Korea" },
+  )
+  .transform((content) =>
+    content.startsAt === null || content.endsAt !== null
+      ? content
+      : { ...content, endsAt: defaultEndOf(new Date(content.startsAt)).toISOString() },
+  );
 
 export type SubQuestContentDto = z.infer<typeof subQuestContentSchema>;
 

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { clockOf, type DayItem, onDay } from '../src/assistant/free-time/free-time.js';
@@ -99,7 +100,7 @@ describe('Row 5: a new badminton party at the gymnasium, Thursday 16:45', () => 
       travel,
     );
 
-    expect(summary(planning)).toBe('17:10–17:40 (30)');
+    expect(summary(planning)).toBe('17:10–18:10 (60)');
     expect(planning.decidedBy).toEqual({ userId: 'me', arriveAt: onDay(thursday, '17:02') });
     expect(planning.ways).toMatchObject([
       { userId: 'me', there: { minutes: 17, mode: 'shuttle' }, leaveAt: onDay(thursday, '16:53'), leaveBy: null },
@@ -141,11 +142,11 @@ function fit({
 
 describe('The time', () => {
   it('stays on a ten-minute mark the last arrival falls on', () => {
-    expect(summary(fit())).toBe('14:00–14:30 (30)');
+    expect(summary(fit())).toBe('14:00–15:00 (60)');
   });
 
   it('a minute after a mark is the next mark', () => {
-    expect(summary(fit({ ends: '13:51' }))).toBe('14:10–14:40 (30)');
+    expect(summary(fit({ ends: '13:51' }))).toBe('14:10–15:10 (60)');
   });
 
   it('follows a Friend who arrives later than the asker', () => {
@@ -156,14 +157,14 @@ describe('The time', () => {
       ],
     });
 
-    expect(summary(planning)).toBe('14:10–14:40 (30)');
+    expect(summary(planning)).toBe('14:10–15:10 (60)');
     expect(planning.decidedBy).toEqual({ userId: 'friend', arriveAt: time('14:10') });
   });
 
   it('is the time said, as said, though everyone could be there earlier', () => {
     const planning = fit({ time: time('19:00') });
 
-    expect(summary(planning)).toBe('19:00–19:30 (30)');
+    expect(summary(planning)).toBe('19:00–20:00 (60)');
     expect(planning.decidedBy).toBeNull();
     expect(planning.ways[0]).toMatchObject({ leaveAt: time('18:50') });
   });
@@ -176,7 +177,23 @@ describe('The time', () => {
   });
 });
 
+// A step with a start always has an end on the start's day (P06 ticket 86): an activity's is an hour after its start.
 describe('The end', () => {
+  it('of an activity is an hour after its start, stopped at 23:55', () => {
+    expect(summary(fit({ time: time('23:30') }))).toBe('23:30–23:55 (25)');
+  });
+
+  it('of a Global Event with no end is an hour after the start', () => {
+    expect(summary(fit({ event: { start: time('13:00'), end: null } }))).toBe('14:00–15:00 (60)');
+  });
+
+  it('of a Global Event that runs on for days is 23:55 of the start’s day', () => {
+    const planning = fit({ event: { start: time('13:00'), end: onDay('2026-12-31', '18:00') } });
+
+    expect(summary(planning)).toBe('14:00–23:55 (595)');
+    expect(planning.end).toEqual(time('23:55'));
+  });
+
   it('is when the first must leave for their next item, before the Global Event ends', () => {
     const planning = fit({
       event: { start: time('13:00'), end: time('17:00') },

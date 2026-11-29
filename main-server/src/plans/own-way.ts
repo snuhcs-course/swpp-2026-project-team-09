@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerLine, type MapScene, type PlacePoint } from '../assistant/dto/answer.dto.js';
@@ -34,7 +35,8 @@ export interface CardStep {
   ended: boolean;
 }
 
-export type TimedStep = CardStep & { start: Date; placeId: string };
+// A step with a start has an end since P06 ticket 86.
+export type TimedStep = CardStep & { start: Date; end: Date; placeId: string };
 
 export interface Gathered {
   destination: TimedStep;
@@ -61,7 +63,8 @@ function minutes(from: string, to: string, travel: Walking): number {
   return from === to ? 0 : shownMinutes(travel.walkingSeconds(from, to));
 }
 
-const isTimed = (step: CardStep): step is TimedStep => step.start !== null && step.placeId !== null;
+const isTimed = (step: CardStep): step is TimedStep =>
+  step.start !== null && step.end !== null && step.placeId !== null;
 
 // What making a Quest from a Plan writes for a meeting: it ends where the next step starts, and its start plus the walk
 // to the next step's Place is that start.
@@ -113,7 +116,7 @@ const NO_WAY = { origin: null, leaveAt: null, arriveAt: null, legs: [], meeting:
 
 function wayOf({ gathered, invitee, items, location, now, travel }: OwnWayArgs, late?: number): Way {
   const { destination } = gathered;
-  const window = { start: destination.start, end: destination.end ?? plusMinutes(destination.start, 1) };
+  const window = { start: destination.start, end: destination.end };
   const person = {
     id: invitee.id,
     free: freeTimeOf(items, koreaDate(destination.start), now),

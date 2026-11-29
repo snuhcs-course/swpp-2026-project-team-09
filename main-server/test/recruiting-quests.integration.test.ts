@@ -3,6 +3,7 @@
  *
  * 2026-10-05  Opus 5.5   prompted by fyoon46
  * 2026-10-06  Fable 5.1  prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -10,6 +11,7 @@ import { Server } from 'node:http';
 import { inject } from 'vitest';
 import { z } from 'zod';
 import { JoinPolicy, PrismaClient } from '../src/generated/prisma/client.js';
+import { defaultEndOf } from '../src/quests/step-end.js';
 import { signInUser, TestUser } from './friends.js';
 import {
   connectToDatabase,
@@ -18,6 +20,7 @@ import {
   ownQuest,
   place132,
   questFor,
+  stepEndingAt,
   storeEvent,
   subQuestIn,
 } from './quests.js';
@@ -98,6 +101,8 @@ describe('The list of recruiting Quests', () => {
         id: expect.any(String) as unknown,
         attending: false,
         ...subQuest,
+        // Given a start alone, the step ends an hour later, stopped at 23:55 (P06 ticket 86).
+        endsAt: defaultEndOf(new Date(startsAt)).toISOString(),
         place: { placeId: null, ...subQuest.place },
       },
     });
@@ -116,7 +121,7 @@ describe('What the list of recruiting Quests leaves out and shows', () => {
   it('leaves out a Quest whose Sub Quests have all passed, and keeps one a Holder marked done', async () => {
     const [user, reader] = await Promise.all([signInUser(app), signInUser(app)]);
     const ended = new Date(Date.now() - HOUR).toISOString();
-    const passed = await ownQuest(app, user, { joinPolicy: 'open', subQuest: { title: '점심', endsAt: ended } });
+    const passed = await ownQuest(app, user, { joinPolicy: 'open', subQuest: stepEndingAt('점심', ended) });
     const done = await ownQuest(app, user, { joinPolicy: 'open', subQuest: { title: '산책' } });
     const [only] = await prisma.subQuest.findMany({ where: { questId: done } });
     await markDone(app, user, { questId: done, subQuestId: only?.id ?? '' });
@@ -127,7 +132,7 @@ describe('What the list of recruiting Quests leaves out and shows', () => {
   it('shows the first Sub Quest ahead', async () => {
     const [user, reader] = await Promise.all([signInUser(app), signInUser(app)]);
     const ended = new Date(Date.now() - HOUR).toISOString();
-    const questId = await ownQuest(app, user, { joinPolicy: 'open', subQuest: { title: '점심', endsAt: ended } });
+    const questId = await ownQuest(app, user, { joinPolicy: 'open', subQuest: stepEndingAt('점심', ended) });
     const ahead = await subQuestIn(app, user, questId, { title: '카페' });
 
     expect(await recruitingAmong(reader, [questId])).toMatchObject([{ nextSubQuest: { id: ahead, title: '카페' } }]);

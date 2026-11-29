@@ -3,9 +3,10 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { OPEN_SUB_QUEST_SECONDS } from '../../travel/judgement-constants.js';
+import { defaultEndOf, endOnStartsDay } from '../../quests/step-end.js';
 import { type TravelProvider } from '../../travel/travel.js';
 import { type EventPlan, plusMinutes, type Way, wayAt, wayBy } from '../events/event-fit.js';
 import { type DayItem, type FreeInterval, freeTimeOf } from '../free-time/free-time.js';
@@ -67,7 +68,6 @@ export interface NewQuestPlanning {
 }
 
 const STEP_MS = 10 * MINUTE_MS;
-const OPEN_MINUTES = OPEN_SUB_QUEST_SECONDS / 60;
 
 const roundedUp = (at: Date): Date => new Date(Math.ceil(at.getTime() / STEP_MS) * STEP_MS);
 
@@ -142,10 +142,11 @@ function wayOf(person: NewQuestPerson, start: Date, day: NewQuestDay, travel: Tr
   };
 }
 
-// The Global Event's end, or an activity's, which has none of its own, after the shortest stay; earlier when someone
-// must leave for their next item.
+// The Global Event's end on the start's day, or, for an activity or an event with no end, a step's own an hour after
+// the start (P06 ticket 86); earlier when someone must leave for their next item. An event that runs on for days ends
+// the step at 23:55 of its start's day, never on a later one.
 function endOf(start: Date, ways: readonly PersonWay[], { event }: NewQuestDay): Date {
-  const own = event === null ? plusMinutes(start, OPEN_MINUTES) : (event.end ?? plusMinutes(event.start, OPEN_MINUTES));
+  const own = event === null || event.end === null ? defaultEndOf(start) : endOnStartsDay(start, event.end);
   return earliest([own, ...ways.flatMap(({ leaveBy }) => leaveBy ?? [])]);
 }
 

@@ -4,6 +4,7 @@
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -56,7 +57,7 @@ export class InvitationCardService {
     const gathering = {
       place: placePoint(destination.placeId, this.ways.placeOf),
       startAt: koreaTime(destination.start),
-      endAt: destination.end === null ? null : koreaTime(destination.end),
+      endAt: koreaTime(destination.end),
     };
     const way = await this.ways.way(gathered, userId, quest.leader.name, { now, position });
     return { ...card, gathering, way };

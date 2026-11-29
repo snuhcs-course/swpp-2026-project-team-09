@@ -7,9 +7,10 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { OPEN_SUB_QUEST_SECONDS } from '../../travel/judgement-constants.js';
+import { defaultEndOf } from '../../quests/step-end.js';
 import {
   type AnswerLine,
   type AnswerReply,
@@ -203,10 +204,11 @@ function sceneWithFriends(plan: EventPlan, naming: Naming): Plan['scene'] {
   return scene;
 }
 
-// An activity has no end of its own: the plan gives it the shortest stay, which the band would show as "19:00–19:30 ·
-// 30분". Unless someone's next item ends it, the band says its start alone.
+// An activity has no end of its own: the plan gives it a step's own, an hour after its start (P06 ticket 86), which the
+// band would show as "19:00–20:00 · 60분", a length no one gave. Unless someone's next item ends it, the band says its
+// start alone.
 function openBand(band: TimeBand, plan: EventPlan, { args }: Naming): TimeBand {
-  const open = args.event === null && plan.end.getTime() - plan.start.getTime() === OPEN_SUB_QUEST_SECONDS * 1000;
+  const open = args.event === null && plan.end.getTime() === defaultEndOf(plan.start).getTime();
   return open ? { ...band, text: `${clockOf(plan.start)}부터` } : band;
 }
 
