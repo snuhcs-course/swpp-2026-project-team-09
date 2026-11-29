@@ -5,7 +5,8 @@
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { type StyleProp, StyleSheet, Text, type TextStyle, View } from 'react-native';
+import { type StyleProp, StyleSheet, type TextStyle, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { color, Icon, type IconName, kindTone, radius, space } from '@/design-system';
 import { type ContextKind, readAsked } from '@/features/assistant/card-context';
 
