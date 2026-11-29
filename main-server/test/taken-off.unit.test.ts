@@ -6,6 +6,7 @@
 
 import {
   type AnswerReply,
+  type EventsInput,
   type MealInput,
   NO_CONTEXT,
   type PlanInput,
@@ -56,6 +57,8 @@ const LUNCH = meal('lunch');
 const DINNER = meal('dinner');
 const LUNCH_KEY = requestKey(LUNCH);
 const DINNER_KEY = requestKey(DINNER);
+const EVENTS: EventsInput = { kind: 'events', date: TOMORROW, eventIds: null };
+const EVENTS_KEY = requestKey(EVENTS);
 
 // The answers on screen, under the keys the server gave them.
 const screen = (...inputs: PlanInput[]): ReadonlyMap<string, PlanInput> =>
@@ -80,14 +83,30 @@ const STEPS: Pick<RequestContext, 'conditions' | 'answers' | 'steps'> = {
   steps: [stepOf(LUNCH_KEY), stepOf(DINNER_KEY)],
 };
 
+// Lunch and tomorrow's events as steps (events ahead, slice 4).
+const LUNCH_AND_EVENTS: Pick<RequestContext, 'conditions' | 'answers' | 'steps'> = {
+  conditions: EVENTS,
+  answers: [LUNCH, EVENTS],
+  steps: [stepOf(LUNCH_KEY), { ...stepOf(EVENTS_KEY), kind: 'events' }],
+};
+
 // Partitions: the same request, its day as it may be; another meal; another kind (a study, events);
 // breakfast, which no answer is; a study alone or together; a step among others; a refusal plainly not about the plans.
+// Events as a meal is: on any day over events, and as one of two steps (events ahead, slice 4).
 describe('The answers on screen a request that ends with none takes off', () => {
   it.each<[string, Parameters<typeof takenOff>[0], ReadonlyMap<string, PlanInput>, string[]]>([
     ["lunch, on any day, over tomorrow's lunch (A)", { kind: 'meal', meal: 'lunch' }, screen(LUNCH), [LUNCH_KEY]],
     ["dinner, over tomorrow's lunch (B)", { kind: 'meal', meal: 'dinner' }, screen(LUNCH), []],
     ["a study, over tomorrow's lunch", { kind: 'study', together: false }, screen(LUNCH), []],
     ["events, over tomorrow's lunch", { kind: 'events' }, screen(LUNCH), []],
+    ["events, on any day, over tomorrow's events", { kind: 'events' }, screen(EVENTS), [EVENTS_KEY]],
+    ['events, over lunch and events as steps', { kind: 'events' }, answersOnScreen(LUNCH_AND_EVENTS), [EVENTS_KEY]],
+    [
+      'lunch, over lunch and events as steps',
+      { kind: 'meal', meal: 'lunch' },
+      answersOnScreen(LUNCH_AND_EVENTS),
+      [LUNCH_KEY],
+    ],
     ["breakfast, over tomorrow's lunch", { kind: 'meal', meal: 'breakfast' }, screen(LUNCH), []],
     ['a study together, over a study alone', { kind: 'study', together: true }, screen(study(false)), []],
     [

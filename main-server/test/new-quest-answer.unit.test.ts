@@ -5,14 +5,23 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type AnswerLine, type NewQuestInput } from '../src/assistant/dto/answer.dto.js';
-import { type DayItem, onDay } from '../src/assistant/free-time/free-time.js';
-import { type AnswerPerson } from '../src/assistant/gathering/answer-words.js';
+import { onDay } from '../src/assistant/free-time/free-time.js';
 import { newQuestAnswer } from '../src/assistant/recruiting/new-quest-answer.js';
-import { fitNewQuest } from '../src/assistant/recruiting/new-quest-fit.js';
-import { DATE, id, myDay, NOW, placeOf, readExample, travel } from './events-example.js';
+import { DATE, id, NOW, readExample } from './events-example.js';
+import {
+  answerOf,
+  classOn,
+  fridayAsker,
+  fridayJieun,
+  person,
+  plain,
+  point,
+  THURSDAY,
+  time,
+} from './new-quest-answer-fixtures.js';
 import { withoutBand } from './no-plan.js';
 
 // The words of a new recruiting Quest: the design's examples (section 6.3 Together 8 to 11, section 6.4 Recruit 4) and
@@ -20,99 +29,8 @@ import { withoutBand } from './no-plan.js';
 
 beforeAll(() => readExample());
 
-const THURSDAY = '2026-11-19';
-
-const time = (date: string, clock: string): string => `${date}T${clock}:00+09:00`;
-
-const point = (building: string, label = building): object => {
-  const { latitude, longitude } = placeOf(id(building));
-  return { placeId: id(building), label, latitude, longitude };
-};
-
-const plain = (text: string): AnswerLine => [{ text, strong: false }];
-
-const classOn = (date: string, [start, end]: [string, string], building: string): DayItem => ({
-  id: `${building} ${start}`,
-  name: 'Class',
-  start: onDay(date, start),
-  end: onDay(date, end),
-  placeId: id(building),
-  isClass: true,
-});
-
-const person = (userId: string, name: string, items: DayItem[]): AnswerPerson => ({
-  userId,
-  name,
-  me: userId === 'me',
-  items,
-  position: null,
-});
-
-const fridayAsker = (): AnswerPerson => person('me', '유상', myDay());
-const fridayJieun = (): AnswerPerson => person('jieun', '지은', [classOn(DATE, ['13:00', '13:50'], '38동')]);
-
-interface Asked {
-  date: string;
-  now: Date;
-  // The building, and the words it is called by.
-  at: [string, string];
-  title: string;
-  event: { start: Date; end: Date | null } | null;
-  time: string | null;
-  people: AnswerPerson[];
-  others: AnswerPerson[];
-}
-
-function answerOf({
-  date,
-  now,
-  at: [building, words],
-  title,
-  event,
-  time: said,
-  people,
-  others,
-}: Asked): ReturnType<typeof newQuestAnswer> {
-  const input: NewQuestInput = {
-    kind: 'new-quest',
-    date,
-    globalEventId: event === null ? null : 'job-fair',
-    title: event === null ? title : null,
-    placeId: event === null ? id(building) : null,
-    time: said,
-    people: people.map(({ userId }) => ({ userId, constraints: [] })),
-  };
-  const planning = fitNewQuest(
-    {
-      date,
-      now,
-      placeId: id(building),
-      event,
-      time: said === null ? null : onDay(date, said),
-      people: people.map(({ userId, items }) => ({ userId, items, locationPlaceId: null })),
-      others,
-    },
-    travel,
-  );
-  const [asker = fridayAsker()] = people;
-  const placeId = id(building);
-  return newQuestAnswer({
-    input,
-    now,
-    asker,
-    people,
-    others,
-    planning,
-    title,
-    placeId,
-    placeWords: words,
-    placeOf,
-    event,
-  });
-}
-
 // Row 4: the job fair in 문화관 from 10:00 to 17:00, asked on Friday at 13:50, alone or with 지은.
-const jobFair = (withJieun: boolean): ReturnType<typeof newQuestAnswer> =>
+const jobFair = (withJieun: boolean, jieun = fridayJieun()): ReturnType<typeof newQuestAnswer> =>
   answerOf({
     date: DATE,
     now: NOW,
@@ -120,8 +38,8 @@ const jobFair = (withJieun: boolean): ReturnType<typeof newQuestAnswer> =>
     title: '채용박람회',
     event: { start: onDay(DATE, '10:00'), end: onDay(DATE, '17:00') },
     time: null,
-    people: withJieun ? [fridayAsker(), fridayJieun()] : [fridayAsker()],
-    others: withJieun ? [] : [fridayJieun()],
+    people: withJieun ? [fridayAsker(), jieun] : [fridayAsker()],
+    others: withJieun ? [] : [jieun],
   });
 
 describe('Row 4: a new party for the job fair, alone', () => {
@@ -152,6 +70,10 @@ describe('Row 4: a new party for the job fair, alone', () => {
       ],
       candidates: [{ userId: 'jieun', name: '지은', line: '지은 · 13:50 38동 수업 끝' }],
     });
+  });
+  it('offers 지은 after a step of her own Quest as "일정 끝", without its place, which is hers', () => {
+    const jieun = person('jieun', '지은', [{ ...classOn(DATE, ['13:00', '13:50'], '38동'), isClass: false }]);
+    expect(jobFair(false, jieun).plans[0]?.candidates?.[0]?.line).toBe('지은 · 13:50 일정 끝');
   });
 });
 
@@ -271,7 +193,8 @@ describe('Row 5: a new badminton party with 서준', () => {
         ],
         plain('17:02에 도착해서 17:10에 모여요'),
       ],
-      // An activity has no end: "17:10–17:40 · 30분" was a length no one gave.
+      // An activity's step ends an hour later (P06 ticket 86), a length no one gave: the band says the start alone.
+      endAt: time(THURSDAY, '18:10'),
       band: { text: '17:10부터' },
     });
   });

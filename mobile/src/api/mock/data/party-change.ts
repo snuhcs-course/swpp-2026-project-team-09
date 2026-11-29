@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AssistantReply } from '@/api/assistant-types';
@@ -39,7 +40,12 @@ export function partyChangeReplyTo(asked: string): AssistantReply | null {
       place: { id: 'mock-place-63', name: '학생회관 (63동)' },
       globalEvent: null,
       invitees: [],
-      change: { questId: 'q-dinner', subQuestId: 'q-dinner-1', step: { title: '저녁 약속', startsAt, place }, told: 1 },
+      change: {
+        questId: 'q-dinner',
+        subQuestId: 'q-dinner-1',
+        step: { title: '저녁 약속', startsAt, endsAt: frameTime('20:00'), place },
+        told: 1,
+      },
     },
   };
 }

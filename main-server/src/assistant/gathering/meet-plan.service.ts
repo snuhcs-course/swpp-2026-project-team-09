@@ -6,8 +6,11 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { askerDayOf } from '../steps/step-ahead.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { type Position } from '../../common/geometry.js';
 import { PrismaService } from '../../common/prisma.service.js';
@@ -20,7 +23,6 @@ import { StudySpacesService } from '../../study-spaces/study-spaces.service.js';
 import { TRAVEL_PROVIDER, type TravelProvider } from '../../travel/travel.js';
 import { type AnswerReply, type LeftOutClass, type MeetInput } from '../dto/answer.dto.js';
 import { type DayItem, freeTimeOf, onDay } from '../free-time/free-time.js';
-import { idsOn } from '../free-time/left-out-classes.js';
 import { UserDayService } from '../free-time/user-day.service.js';
 import { keptWords } from '../lookup/day-quests.js';
 import { openRestaurants } from '../free-time/meal-tools.js';
@@ -120,7 +122,7 @@ export class MeetPlanService {
     const now = new Date(Math.ceil(at.now.getTime() / MINUTE_MS) * MINUTE_MS);
     const { date } = input;
     const [people, otherFriends, collected, buildings, held] = await Promise.all([
-      this.meals.peopleOf(askerId, friends, date, at.location, idsOn(at.skipped ?? [], date)),
+      this.meals.peopleOf(askerId, friends, date, at.location, askerDayOf(input, at.skipped)),
       otherFriendsOf(notInPlan, date, { days: this.days, travel: this.travel }),
       this.menus.findByDate(date),
       this.studySpaces.listFor(askerId),
@@ -135,6 +137,7 @@ export class MeetPlanService {
       id: userId,
       free: freeTimeOf(items, date, now),
       locationPlaceId: index === 0 ? this.meals.placeIdAt(position) : locationPlaceOf(friends[index - 1]),
+      ...(index === 0 ? { ownQuests: true as const } : {}),
       ...conditionsOf(input.people[index]?.constraints ?? [], date),
     }));
     if (asker === undefined) {

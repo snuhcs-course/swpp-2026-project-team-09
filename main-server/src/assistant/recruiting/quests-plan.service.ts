@@ -4,6 +4,9 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -28,6 +31,8 @@ import { idsOn, skippedOut } from '../free-time/left-out-classes.js';
 import { UserDayService } from '../free-time/user-day.service.js';
 import { MINUTE_MS } from '../gathering/gathering.js';
 import { koreaDate } from '../korea-time.js';
+import { outOfReach } from '../free-time/tool-parts.js';
+import { GlobalEventState } from '../../generated/prisma/client.js';
 import { questAnswer } from './quest-answer.js';
 import {
   type DayQuest,
@@ -104,8 +109,55 @@ export class QuestsPlanService {
       planning,
       placeOf: (placeId) => this.placeOf(placeId),
       listed: new Map(listed.map((quest) => [quest.id, quest])),
+      ...(planning.plans.length > 0 ? {} : await this.noneFor(askerId, input, now)),
     });
     return { answer, planning };
+  }
+
+  // With no plan: the asker's Shared Quest for the input's event, which leaves no 파티 to join or make for it, else the
+  // event a new 파티 is recruited for (PR 849's review).
+  private async noneFor(
+    askerId: string,
+    input: QuestsInput,
+    now: Date,
+  ): Promise<{ event?: { title: string; date: string }; inEventParty?: true }> {
+    const { globalEventId } = input;
+    if (globalEventId !== null) {
+      const held = await this.prisma.questHolder.findFirst({
+        where: { userId: askerId, globalEventId },
+        select: { quest: { select: { holders: { select: { userId: true } } } } },
+      });
+      if (held !== null && held.quest.holders.length > 1) {
+        return { inEventParty: true };
+      }
+    }
+    return this.eventFor(input, now);
+  }
+
+  // The input's Global Event, published and not ended, and the day a new 파티 for it is planned on: today when it is
+  // under way, else its first day; nothing when that is out of reach.
+  private async eventFor(
+    { globalEventId }: QuestsInput,
+    now: Date,
+  ): Promise<{ event?: { title: string; date: string } }> {
+    if (globalEventId === null) {
+      return {};
+    }
+    const event = await this.prisma.globalEvent.findFirst({
+      where: { id: globalEventId, state: GlobalEventState.published },
+      select: { title: true, startsAt: true, endsAt: true, place: true, latitude: true, longitude: true },
+    });
+    const start = event?.startsAt ?? null;
+    if (event === null || start === null || (event.endsAt ?? start) <= now) {
+      return {};
+    }
+    // A new 파티 for it is planned at its Place: one at none would be refused (PR 828's review).
+    const { place, latitude, longitude } = event;
+    if (this.places.placeIdOf({ placeId: null, label: place ?? '', latitude, longitude }) === null) {
+      return {};
+    }
+    const date = koreaDate(start > now ? start : now);
+    return outOfReach(date, now) ? {} : { event: { title: event.title, date } };
   }
 
   // The Quests among these that the recruiting list gives the asker, each with its steps and the Friends who hold it.
@@ -127,12 +179,38 @@ export class QuestsPlanService {
     return meetingPlaceOf(await this.dayQuests(askerId, await this.recruiting.listedAmong(askerId, questIds)), now);
   }
 
-  listedFor(askerId: string, { globalEventId, questIds }: QuestsInput): Promise<RecruitingQuestDto[]> {
-    if (globalEventId === null) {
-      return this.recruiting.listedAmong(askerId, questIds ?? []);
+  // The 파티 of the input the asker can join, as the search leaves them (recruiting-search.ts): not one they already
+  // asked to join, nor one for an event they hold a Shared Quest for, which joining refuses. The recruiting list keeps
+  // them, as the 파티 tab shows them with their state.
+  async listedFor(askerId: string, { globalEventId, questIds }: QuestsInput): Promise<RecruitingQuestDto[]> {
+    const listed =
+      globalEventId === null
+        ? await this.recruiting.listedAmong(askerId, questIds ?? [])
+        : // oxlint-disable-next-line unicorn/no-useless-undefined -- the list takes its Board, here any, by position
+          await this.recruiting.list(askerId, globalEventId, undefined);
+    if (listed.length === 0) {
+      return listed;
     }
-    // oxlint-disable-next-line unicorn/no-useless-undefined -- the list takes its Board, here any, by position
-    return this.recruiting.list(askerId, globalEventId, undefined);
+    const eventIds = [...new Set(listed.flatMap(({ globalEvent }) => (globalEvent === null ? [] : [globalEvent.id])))];
+    const [asked, held] = await Promise.all([
+      this.prisma.questJoinRequest.findMany({
+        where: { userId: askerId, questId: { in: listed.map(({ id }) => id) } },
+        select: { questId: true },
+      }),
+      eventIds.length === 0
+        ? []
+        : this.prisma.questHolder.findMany({
+            where: { userId: askerId, globalEventId: { in: eventIds } },
+            select: { globalEventId: true, quest: { select: { holders: { select: { userId: true } } } } },
+          }),
+    ]);
+    const askedIds = new Set(asked.map(({ questId }) => questId));
+    const sharedEventIds = new Set(
+      held.flatMap(({ globalEventId: id, quest }) => (id !== null && quest.holders.length > 1 ? [id] : [])),
+    );
+    return listed.filter(
+      ({ id, globalEvent }) => !askedIds.has(id) && (globalEvent === null || !sharedEventIds.has(globalEvent.id)),
+    );
   }
 
   private placeOf(placeId: string): PlaceDto {
@@ -185,6 +263,7 @@ function dayQuestOf(quest: StoredQuest, friendIds: ReadonlySet<string>, placeIdO
     steps: stepsOf(quest, placeIdOf),
     eventEnd: quest.globalEvent?.endsAt ?? null,
     friendNames: quest.holders.filter(({ userId }) => friendIds.has(userId)).map(({ user }) => user.name),
+    full: quest.holders.length >= quest.capacity,
   };
 }
 

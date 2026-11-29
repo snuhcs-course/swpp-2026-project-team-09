@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -9,7 +10,7 @@ import { Server } from 'node:http';
 import { inject } from 'vitest';
 import { signInUser } from './friends.js';
 import { askToJoin, getJoinRequests, getSentJoinRequests } from './quest-recruiting.js';
-import { ownQuest } from './quests.js';
+import { ownQuest, stepEndingAt } from './quests.js';
 import { startApp } from './start-app.js';
 
 // Requests to join a Quest with no Sub Quest ahead, which stay stored but are listed neither to the User who asked nor
@@ -28,7 +29,7 @@ afterAll(async () => {
 // The only Sub Quest passed a second before the test file started, so the Quest has none ahead.
 const ENDED = {
   joinPolicy: 'approval',
-  subQuest: { title: '점심', endsAt: new Date(Date.now() - 1000).toISOString() },
+  subQuest: stepEndingAt('점심', new Date(Date.now() - 1000)),
 };
 
 describe('A request to join a Quest with no Sub Quest ahead', () => {

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerReply, type PlanPerson, type StudyInput } from '../dto/answer.dto.js';
@@ -170,7 +171,14 @@ function constraintItems(date: string, constraints: PlanPerson['constraints']): 
     }
     if (one.kind === 'leaveBy') {
       return [
-        { id: 'leaveBy', name: '', start: onDay(date, one.time), end: endOfDay(date), placeId: null, isClass: false },
+        {
+          id: 'leaveBy',
+          name: '',
+          start: onDay(date, one.time),
+          end: endOfDay(date),
+          placeId: one.placeId ?? null,
+          isClass: false,
+        },
       ];
     }
     return [];

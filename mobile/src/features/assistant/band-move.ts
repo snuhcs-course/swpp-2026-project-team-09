@@ -5,6 +5,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerLine, ConditionChip, TimeBand } from '@/api/assistant-types';
@@ -35,17 +36,17 @@ function movedBy(band: Band, distance: number): Stretch {
   return { startAt: bandTimeAt(moved), endAt: bandTimeAt(moved + width) };
 }
 
-// A whole move stands the band's start on the clock's ten minutes (P01 ticket 44), so that a far time such as 07:00 is
-// reached exactly on a range from now to the place's closing, or on its rules' own steps when they are longer, as a
-// seat's half hours.
-export const MOVE_STEP_MINUTES = 10;
+// A whole move stands the band's start on the clock's five minutes (P01 ticket 44; P06 ticket 88, the unit of the 언제
+// sheet and of the band's edges), so that a far time such as 07:00 is reached exactly on a range from now to the place's
+// closing, or on its rules' own steps when they are longer, as a seat's half hours.
+export const MOVE_STEP_MINUTES = 5;
 
 function moveStepMs(band: Band): number {
   return Math.max(stepMsOf(band), MOVE_STEP_MINUTES * 60_000);
 }
 
 // `share` is the distance dragged as a share of the range's width; less than half a step moves nothing. Halfway between
-// two ten minutes, as 12:25 is from a start at 12:15, the one nearer the band's own place is taken, so that the band
+// two five minutes, as 12:22:30 is from a start at 12:15, the one nearer the band's own place is taken, so that the band
 // never moves further than the finger.
 export function bandMoved(band: Band, share: number): Stretch {
   const distance = share * (msOf(band.range.endAt) - msOf(band.range.startAt));

@@ -70,7 +70,7 @@ function madeOf({
       attending: false,
       title: step.title,
       startsAt: step.startsAt ?? null,
-      endsAt: null,
+      endsAt: step.endsAt ?? null,
       place: storedPlace(step.place),
       completion: 'by_hand',
       cancelled: false,

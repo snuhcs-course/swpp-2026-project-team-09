@@ -4,6 +4,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -86,7 +87,7 @@ describe('a Quest asked to be cancelled, while the User types', () => {
     await showKeyboard(KEYBOARD);
 
     expect(screen.getByTestId('typing-words')).toHaveTextContent(QUESTION, { exact: true });
-    expect(screen.getByRole('button', { name: '취소하기, 저녁 약속 · 오늘(화) 18:00' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '취소하기, 저녁 약속 · 오늘 18:00' })).toBeEnabled();
   });
 });
 
@@ -96,7 +97,7 @@ describe('a Quest asked to be cancelled', () => {
     await askOnMap(server, replyWith(DINNER));
 
     expect(dock().getByText(QUESTION)).toBeVisible();
-    const row = screen.getByRole('button', { name: '취소하기, 저녁 약속 · 오늘(화) 18:00' });
+    const row = screen.getByRole('button', { name: '취소하기, 저녁 약속 · 오늘 18:00' });
     expect(row).toBeEnabled();
     expect(within(row).getByText('저녁 약속')).toBeVisible();
     expect(within(row).getByText('취소하기')).toBeVisible();
@@ -113,7 +114,7 @@ describe('a Quest asked to be cancelled', () => {
     };
     await askOnMap(server, replyWith(lunch, '민수와의 점심에서 나갈까요?'));
 
-    expect(screen.getByRole('button', { name: '나가기, 민수와 점심 · 내일(수) 12:30' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '나가기, 민수와 점심 · 내일 12:30' })).toBeEnabled();
   });
 });
 

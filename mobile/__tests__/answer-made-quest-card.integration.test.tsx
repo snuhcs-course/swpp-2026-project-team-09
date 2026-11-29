@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import * as projection from '@/map/projection';
@@ -54,8 +55,8 @@ jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>(
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
 
 // The destination's mark while the card is open: its Place, with its day, start, and meal.
-const DESTINATION = '제2공학관 · 11월 17일 (화) 12:15 점심';
-const ACCEPTED = '11월 17일 (화) 12:15 점심 · 수락 1/1';
+const DESTINATION = '제2공학관 · 11/17(화) 12:15 점심';
+const ACCEPTED = '11/17(화) 12:15 점심 · 수락 1/1';
 const [MEAL] = MADE.subQuests;
 
 let server: FakeServer;

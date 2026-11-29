@@ -8,13 +8,14 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BadRequestException, Inject, Injectable, Logger } from '@nestjs/common';
 import { type MealInput, type NewQuestInput, type Plan, type PlanInput } from '../assistant/dto/answer.dto.js';
 import { outOfReach } from '../assistant/free-time/tool-parts.js';
 import { PlanAnswersService } from '../assistant/plan-answers.service.js';
-import { CAPACITY_MIN } from '../assistant/recruiting/new-quest-answer.js';
+import { CAPACITY_MIN, newQuestSettings } from '../assistant/recruiting/new-quest-answer.js';
 import { PrismaService } from '../common/prisma.service.js';
 import { SignalsService } from '../common/signals.service.js';
 import { FriendAsksService } from '../friends/friend-asks.service.js';
@@ -131,7 +132,7 @@ export class PlansService {
     return planNamed(plans, planId, startAt);
   }
 
-  // Plans the new recruiting Quest again, and posts it Open on its Board, inviting the Friends of the Plan. For a Global
+  // Plans the new recruiting Quest again, and posts it on its Board, Open unless the User said approval, for as many as said, inviting the Friends of the Plan. For a Global
   // Event it is the asker's Quest of the event, in place of one they held alone.
   private async makeNewQuest(userId: string, making: PlanQuestBody, input: NewQuestInput): Promise<PlanQuestDto> {
     const now = this.clock.now();
@@ -140,9 +141,10 @@ export class PlansService {
     }
     const { plans } = await this.answers.plan(userId, input, { now, location: making.location });
     const plan = planNamed(plans, making.planId, making.startAt);
+    const { capacity, joinPolicy } = newQuestSettings(input, plan.parts.length);
     const settings = {
-      capacity: Math.max(CAPACITY_MIN, plan.parts.length),
-      joinPolicy: JoinPolicy.open,
+      capacity,
+      joinPolicy: joinPolicy === 'approval' ? JoinPolicy.approval : JoinPolicy.open,
       board: input.board ?? QuestBoard.hobby,
     };
     const steps = newQuestStepsOf(plan);
