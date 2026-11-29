@@ -7,6 +7,7 @@
 
 import { DAY_RULES } from '../src/assistant/lookup/day-tools.js';
 import { MealPlanStage } from './meal-plan.js';
+import { z } from 'zod';
 import { type PrismaClient } from '../src/generated/prisma/client.js';
 import { enter, partyOf } from './parties.js';
 import { attend, connectToDatabase, ownQuest, storeEvent } from './quests.js';
@@ -113,7 +114,7 @@ describe('The Party the User is in, by what they may read', () => {
     });
     events.push(event.id);
     const made = await attend(stage.app, stage.asker, event.id).expect(201);
-    const questId = (made.body as { id: string }).id;
+    const { id: questId } = z.object({ id: z.string() }).parse(made.body);
     await partyOf(stage.app, stage.asker, { questId, title: '박람회 파티' });
 
     await stage.send([{ text: '…' }], ANSWER_APP, '우리 파티 언제 만나?');
