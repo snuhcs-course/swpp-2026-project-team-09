@@ -5,12 +5,14 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma.service.js';
 import { type PlaceDto } from '../../places/dto/place.dto.js';
 import { PlaceLookup } from '../../places/place-lookup.js';
+import { QUEST_INCLUDE, subQuestContentsOf } from '../../quests/dto/quest.dto.js';
 import { type KeptQuest, keptQuestsOf } from '../../quests/kept-quests.js';
 import { TRAVEL_PROVIDER, type TravelProvider } from '../../travel/travel.js';
 import { clockOf } from '../free-time/free-time.js';
@@ -103,35 +105,41 @@ export class DayLookupService {
     return [...(shown.length === 0 ? [] : [`[Ahead: ${shown.join('; ')}]`]), ...party];
   }
 
-  // The Party the User is in, which has no time or place of its own: its Quest's ref and that Quest's next step, the
-  // first that has not ended, so that "내 파티 일정" is shown as any Quest of the User's is. Nothing for a User in no
-  // Party.
+  // The Party the User is in, which has no time or place of its own: to a Holder of its Quest, the Quest's ref and its
+  // next step not cancelled nor ended, read as the Quest's screens read it (an attending step from its Global Event), so
+  // that "내 파티 일정" is shown as any Quest of the User's is. A member who does not hold it is told its name alone:
+  // the Quest may be closed to them. Nothing for a User in no Party.
   private async partyLine(
     userId: string,
     now: Date,
     label: (placeId: string | null, words?: string | null) => string,
   ): Promise<string[]> {
-    const member = await this.prisma.partyMember.findUnique({
-      where: { userId },
-      include: {
-        party: { include: { quest: { include: { subQuests: { orderBy: [{ startsAt: 'asc' }, { id: 'asc' }] } } } } },
-      },
-    });
+    const member = await this.prisma.partyMember.findUnique({ where: { userId }, include: { party: true } });
     if (member === null) {
       return [];
     }
-    const { title, quest } = member.party;
+    const { title, questId } = member.party;
     const name = othersText('party.title', title);
-    if (quest === null) {
+    if (questId === null) {
       return [`[In a 파티: ${name}, with no Quest]`];
     }
+    const quest = await this.prisma.quest.findFirst({
+      where: { id: questId, holders: { some: { userId } } },
+      include: QUEST_INCLUDE,
+    });
+    if (quest === null) {
+      return [`[In a 파티: ${name}]`];
+    }
     const ref = `ref ${quest.id.slice(0, 8)}`;
-    const next = quest.subQuests.find(({ startsAt, endsAt }) => startsAt !== null && (endsAt ?? startsAt) > now);
+    const next = subQuestContentsOf(quest).find(
+      ({ startsAt, endsAt, cancelled }) => !cancelled && startsAt !== null && new Date(endsAt ?? startsAt) > now,
+    );
     if (next?.startsAt === null || next?.startsAt === undefined) {
       return [`[In a 파티: ${name} (${ref}), with no step ahead]`];
     }
-    const at = label(next.placeId, next.placeLabel);
-    return [`[In a 파티: ${name} (${ref}), next ${dayOf(next.startsAt, now)}${clockOf(next.startsAt)} at ${at}]`];
+    const start = new Date(next.startsAt);
+    const at = label(next.place?.placeId ?? null, next.place?.label ?? null);
+    return [`[In a 파티: ${name} (${ref}), next ${dayOf(start, now)}${clockOf(start)} at ${at}]`];
   }
 
   private placeOf(placeId: string): PlaceDto {
