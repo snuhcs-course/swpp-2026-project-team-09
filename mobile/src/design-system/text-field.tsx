@@ -5,16 +5,14 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, type ReactNode, useState } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Icon } from './icon';
-import { TextEntry } from './text-entry';
-import { color, radius, size, space, text } from './tokens';
-
-// A second point of outline drawn outside the border, so that focus moves nothing.
-const FOCUS_RING = `0 0 0 1px ${color.focusRing}`;
+import { InputBox } from './input-box';
+import { color, space, text } from './tokens';
 
 interface TextFieldProps {
   // Always visible. A placeholder is an example, not a label.
@@ -50,34 +48,19 @@ export function TextField({
   disabled = false,
   maxLength,
 }: TextFieldProps): ReactElement {
-  const [focused, setFocused] = useState(false);
   const help = error ?? helper;
   return (
     <View style={styles.field}>
       <Label icon={labelIcon} label={label} />
-      <TextEntry
+      <InputBox
         accessibilityHint={help}
         accessibilityLabel={accessibilityLabel}
-        accessibilityState={{ disabled }}
-        editable={!disabled}
+        disabled={disabled}
+        invalid={error !== undefined}
         maxLength={maxLength}
         multiline={multiline}
-        onBlur={() => {
-          setFocused(false);
-        }}
         onChangeText={onChangeText}
-        onFocus={() => {
-          setFocused(true);
-        }}
         placeholder={placeholder}
-        placeholderTextColor={color.inkMuted}
-        style={[
-          styles.input,
-          multiline && styles.multiline,
-          error !== undefined && styles.invalid,
-          focused && styles.focused,
-          disabled && styles.disabled,
-        ]}
         value={value}
       />
       {help === undefined ? null : <Help error={error !== undefined} help={help} />}
@@ -107,27 +90,10 @@ function Help({ help, error }: { help: string; error: boolean }): ReactElement {
   );
 }
 
-const MULTILINE_HEIGHT = 96;
-
 const styles = StyleSheet.create({
   field: { gap: space[1] },
   label: { ...text.label, color: color.ink },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  input: {
-    ...text.bodyLg,
-    minHeight: size.touchMin,
-    paddingVertical: space[3],
-    paddingHorizontal: space[4],
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-    color: color.ink,
-    backgroundColor: color.surface,
-  },
-  multiline: { minHeight: MULTILINE_HEIGHT, textAlignVertical: 'top' },
-  focused: { borderColor: color.focusRing, boxShadow: FOCUS_RING },
-  invalid: { borderColor: color.danger },
-  disabled: { color: color.inkMuted, backgroundColor: color.surfaceSunken },
   help: {
     flexDirection: 'row',
     alignItems: 'center',
