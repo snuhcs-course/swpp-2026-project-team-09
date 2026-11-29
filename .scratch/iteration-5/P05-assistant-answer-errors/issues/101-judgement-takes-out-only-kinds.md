@@ -18,6 +18,6 @@ P05 ticket 100 (PR 861) made `test/free-time-judgement.integration.test.ts` comp
 
 ## Acceptance
 
-- [ ] `free-time-judgement.integration.test.ts` passes 34 of 34, and any field other than those kinds is compared exactly.
+- [x] `free-time-judgement.integration.test.ts` passes 34 of 34, and any field other than those kinds is compared exactly.
 
 ## Comments
