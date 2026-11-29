@@ -14,6 +14,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useMemo } from 'react';
@@ -172,7 +173,7 @@ export function useMapView(
   const answer = useDrawnAnswer(chat, map, room, people, me);
   const unasked = invitation.shown || made.shown !== null;
   const cardScene = invitation.shown ? invitation.scene : made.scene;
-  const way = useInvitationMap(cardScene, map, room);
+  const way = useInvitationMap(cardScene, map, room, invitation.shown ? invitation.showStep : null);
   useWalksHeldWhile(chat.framed ? (chat.answer.source ?? chat.lookup.reply) : null, cardScene);
   const limits = useEverydayLimits(map, drawsItsOwnMap({ answer, way, guide }));
   const everyday = answer === null && way === null && !chat.framed && !unasked && guide === null;

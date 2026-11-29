@@ -41,7 +41,7 @@ import { AnswerFrame } from './answer/answer-frame';
 import { AnswerActionButton, answerActionOf } from './answer/plan-action';
 import { AskedExamples } from './answer/asked-examples';
 import { MadeQuestFrame } from './answer/made-quest-frame';
-import { InvitationFrame } from './answer/received-invitation-card';
+import { InvitationFrame } from './answer/invitation-frame';
 import { RowFourProvider } from './answer/row-four-actions';
 import { BottomControls } from './bottom-controls';
 import type { ChatSheetControl } from './chat-sheet';

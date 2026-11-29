@@ -141,6 +141,48 @@ describe('a step the 파티 has not settled', () => {
   });
 });
 
+// The scene's heights (2026-11-30): the panel opens low. Partitions: low, and the buttons drawn apart. Expected values:
+// the decided line for the stored card's first step, ahead of now.
+describe('the card at the low step', () => {
+  // The morning of the stored card's day, before its steps.
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date('2026-11-17T00:00:00.000Z') });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('names the next step in one line, and leaves out who comes and the steps', async () => {
+    await show({ level: 'low' });
+
+    expect(screen.getByTestId('invitation-next')).toHaveTextContent(
+      '다음 · 1 유상, 민수: 301동 앞에서 만나기 12:18 · 제1공학관',
+      { exact: true },
+    );
+    expect(screen.queryByTestId('invitation-together')).toBeNull();
+    expect(screen.queryByTestId('quest-steps')).toBeNull();
+  });
+
+  it('names the last step with no 다음 once every step is over', async () => {
+    jest.setSystemTime(new Date('2026-11-18T00:00:00.000Z'));
+    await show({ level: 'low' });
+
+    expect(screen.getByTestId('invitation-next')).toHaveTextContent('2 학생회관식당에서 식사 12:33 · 학생회관', {
+      exact: true,
+    });
+  });
+
+  it('has no head, ✕, 수락 or 거절 of its own in the scene, whose sheet and footer have them', async () => {
+    await show({ framed: true });
+
+    expect(screen.queryByText('유상의 파티 초대')).toBeNull();
+    expect(screen.queryByRole('button', { name: '초대 닫기' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '수락' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '거절' })).toBeNull();
+  });
+});
+
 // Partitions of the read: on its way, and failed.
 describe('the card while it is read', () => {
   it('says the invitation is being read', async () => {
@@ -207,6 +249,19 @@ describe('the steps of a received invitation', () => {
     await show();
 
     expect(within(screen.getByTestId('quest-steps')).getByText('유상, 민수: 301동 앞에서 만나기')).toBeVisible();
+  });
+
+  // The user's phone on 2026-11-30: "19:00 파초" listed under the title "파초", with no gathering.
+  it('are left out when the one step has the title’s name, with no gathering', async () => {
+    const [first] = INVITATION_CARD.steps;
+    if (first === undefined) {
+      throw new Error('The stored card has a step');
+    }
+
+    await show({ card: { ...INVITATION_CARD, gathering: null, steps: [{ ...first, title: '점심' }] } });
+
+    expect(screen.getByTestId('invitation-title')).toHaveTextContent('점심', { exact: true });
+    expect(screen.queryByTestId('quest-steps')).toBeNull();
   });
 
   it('are left out when the one step only says the title again', async () => {

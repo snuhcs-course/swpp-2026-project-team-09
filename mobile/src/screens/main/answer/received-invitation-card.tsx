@@ -10,24 +10,17 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { useQuery } from '@tanstack/react-query';
-import { type ReactElement, useEffect, useMemo } from 'react';
+import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { InvitationCard } from '@/api/invitation-card-types';
 import { Button, color, font, radius, space, text } from '@/design-system';
-import { questsQuery } from '@/api/queries';
-import { fixedOnDay } from '@/features/assistant/booking-day';
-import { type OwnSpan, partyBandOf } from '@/features/party/party-scene';
-import { koreaClock, koreaDateKey } from '@/korea-time';
-import type { Room } from '../layout';
-import type { ReceivedInvitation } from '../use-received-invitation';
-import { FrameCard } from './frame-card';
+import { lowLineOf } from '@/features/party/party-scene';
+import { koreaClock } from '@/korea-time';
+import type { Level } from './card-levels';
 import { CloseButton } from './close-button';
 import { ReadOnlyChip } from './condition-chips';
 import { onlyRepeats, QuestSteps } from './quest-steps';
-import { FixedBar } from './time-bar';
 import { FAILURE } from './line-types';
 
 interface ReceivedInvitationCardProps {
@@ -40,6 +33,28 @@ interface ReceivedInvitationCardProps {
   onDecline: () => void;
   onClose: () => void;
   onRetry: () => void;
+  // The panel's step: low names the next step alone. Left out, high: everything.
+  level?: Level;
+  // The step whose mark was pressed. Left out, none: the low line names the next step.
+  step?: number | null;
+  // In the scene's frame, whose sheet head says whose invitation it is with ✕, and whose footer holds 거절 · 수락: the
+  // card has neither. Left out, false: the card has both.
+  framed?: boolean;
+}
+
+// Whose invitation it is, the head's words.
+export function whoseOf(card: InvitationCard | null): string {
+  return card === null ? '파티 초대' : `${card.invitedBy.name}의 파티 초대`;
+}
+
+// Whether the list of steps says no more than the title over it (the user's phone, 2026-11-28 and 2026-11-30): one step
+// that names what the title names, or the destination step alone at the title's time and Place.
+function onlyTheTitle(card: InvitationCard, title: string): boolean {
+  const [only, ...rest] = card.steps;
+  if (only !== undefined && rest.length === 0 && only.title === title) {
+    return true;
+  }
+  return card.gathering !== null && onlyRepeats(card.steps, card.gathering.startAt, title);
 }
 
 // The destination step is the one that starts when everyone is together, at that Place.
@@ -66,6 +81,11 @@ function Heading({ words, onClose }: { words: string; onClose: () => void }): Re
 
 interface InvitationProps extends ButtonsProps {
   card: InvitationCard;
+  // Low, the panel names the next step in one line; raised, who comes and every step (the scene's heights).
+  level: Level;
+  // The step whose mark was pressed, which the low line names.
+  step: number | null;
+  framed: boolean;
 }
 
 // Who is in so far, as read-only "같이" chips, the Leader first, and how many of how many (the 파티 decisions).
@@ -83,32 +103,41 @@ function Together({ card }: { card: InvitationCard }): ReactElement {
 // The party scene of an invitation (the 파티 decisions of 2026-11-29): what it is and when, who comes, its steps in
 // order with their times and places, "시간 미정" and "장소 미정" where it has none, and 거절 · 수락. No way of the
 // User's own is said or drawn: the map shows the steps alone.
-function Invitation({ card, busy, onAccept, onDecline }: InvitationProps): ReactElement {
+function Invitation({ card, level, step, framed, busy, onAccept, onDecline }: InvitationProps): ReactElement {
   const { time, title } = titleOf(card);
+  const next = level === 'low' ? lowLineOf(card.steps, new Date(), step) : null;
   return (
     <>
       <Text style={styles.title} testID="invitation-title">
         {time === null ? null : <Text style={styles.time}>{`${time} `}</Text>}
         {title}
       </Text>
-      <Together card={card} />
-      {card.gathering !== null && onlyRepeats(card.steps, card.gathering.startAt, title) ? null : (
-        <View style={styles.steps}>
-          <QuestSteps details steps={card.steps} />
-        </View>
+      {next === null ? (
+        <>
+          <Together card={card} />
+          {onlyTheTitle(card, title) ? null : (
+            <View style={styles.steps}>
+              <QuestSteps details steps={card.steps} />
+            </View>
+          )}
+        </>
+      ) : (
+        <Text numberOfLines={1} style={styles.next} testID="invitation-next">
+          {next}
+        </Text>
       )}
-      <Buttons busy={busy} onAccept={onAccept} onDecline={onDecline} />
+      {framed ? null : <InvitationButtons busy={busy} onAccept={onAccept} onDecline={onDecline} />}
     </>
   );
 }
 
-interface ButtonsProps {
+export interface ButtonsProps {
   busy: boolean;
   onAccept: () => void;
   onDecline: () => void;
 }
 
-function Buttons({ busy, onAccept, onDecline }: ButtonsProps): ReactElement {
+export function InvitationButtons({ busy, onAccept, onDecline }: ButtonsProps): ReactElement {
   return (
     // The one that backs out on the left, both of one width (the 파티 decisions).
     <View style={styles.buttons}>
@@ -128,11 +157,22 @@ function Buttons({ busy, onAccept, onDecline }: ButtonsProps): ReactElement {
 
 // The card of an invitation the User received, nobody having asked: whose it is with ✕, then its party scene.
 export function ReceivedInvitationCard(props: ReceivedInvitationCardProps): ReactElement {
-  const { card, failed, busy, onAccept, onDecline, onClose, onRetry } = props;
+  const {
+    card,
+    failed,
+    busy,
+    onAccept,
+    onDecline,
+    onClose,
+    onRetry,
+    level = 'high',
+    step = null,
+    framed = false,
+  } = props;
   if (card === null) {
     return (
       <View style={styles.card} testID="invitation-card">
-        <Heading onClose={onClose} words="파티 초대" />
+        {framed ? null : <Heading onClose={onClose} words={whoseOf(null)} />}
         {failed ? (
           <>
             <Text style={styles.failed}>초대를 불러오지 못했어요</Text>
@@ -150,79 +190,17 @@ export function ReceivedInvitationCard(props: ReceivedInvitationCardProps): Reac
   }
   return (
     <View style={styles.card} testID="invitation-card">
-      <Heading onClose={onClose} words={`${card.invitedBy.name}의 파티 초대`} />
-      <Invitation busy={busy} card={card} onAccept={onAccept} onDecline={onDecline} />
+      {framed ? null : <Heading onClose={onClose} words={whoseOf(card)} />}
+      <Invitation
+        busy={busy}
+        framed={framed}
+        card={card}
+        level={level}
+        step={step}
+        onAccept={onAccept}
+        onDecline={onDecline}
+      />
     </View>
-  );
-}
-
-interface InvitationFrameProps {
-  invitation: ReceivedInvitation;
-  room: Room;
-  onHeight: (height: number) => void;
-  // The time bar's height, which the map keeps clear at its top.
-  onBarHeight: (height: number) => void;
-}
-
-const clock = (minutes: number): string =>
-  `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-
-// No booking of the User's own is left out of their day.
-const NO_SPAN = { start: -1, end: -1 };
-
-// The User's own day on the 파티's day, its Classes and Quests, as spans with no words.
-function ownDayOf(card: InvitationCard | null, quests: Parameters<typeof fixedOnDay>[0] | undefined): OwnSpan[] {
-  const first = card?.steps.find(({ startsAt }) => startsAt !== null)?.startsAt ?? null;
-  if (first === null || quests === undefined) {
-    return [];
-  }
-  const date = koreaDateKey(new Date(first));
-  return fixedOnDay(quests, date, NO_SPAN).map(({ start, end }) => ({
-    startAt: `${date}T${clock(start)}:00+09:00`,
-    endAt: `${date}T${clock(Math.min(end, 24 * 60 - 1))}:00+09:00`,
-  }));
-}
-
-// The 파티's band over the User's own day, made again only when the card or the User's Quests change.
-function usePartyBand(card: InvitationCard | null): ReturnType<typeof partyBandOf> {
-  const { data: quests } = useQuery(questsQuery);
-  return useMemo(
-    () => (card === null ? null : partyBandOf(card.steps, ownDayOf(card, quests), new Date())),
-    [card, quests],
-  );
-}
-
-// The received invitation as its party scene in the answer frame: the read-only time bar on top, and its card, without
-// a pill, the input, or the tab bar under it.
-export function InvitationFrame({ invitation, room, onHeight, onBarHeight }: InvitationFrameProps): ReactElement {
-  const { bottom } = useSafeAreaInsets();
-  const { card, failed, busy, accept, decline, closeCard, retry } = invitation;
-  const band = usePartyBand(card);
-  useEffect(() => {
-    if (band === null) {
-      onBarHeight(0);
-    }
-  }, [band, onBarHeight]);
-  return (
-    <>
-      <View style={styles.top}>{band === null ? null : <FixedBar band={band} onHeight={onBarHeight} />}</View>
-      <FrameCard
-        barRoom={bottom + space[4]}
-        onHeight={onHeight}
-        stageHeight={room.stage?.height ?? null}
-        testID="invitation-frame"
-      >
-        <ReceivedInvitationCard
-          busy={busy}
-          card={card}
-          failed={failed}
-          onAccept={accept}
-          onClose={closeCard}
-          onDecline={decline}
-          onRetry={retry}
-        />
-      </FrameCard>
-    </>
   );
 }
 
@@ -240,5 +218,5 @@ const styles = StyleSheet.create({
   button: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2] },
   count: { ...text.caption, color: color.inkMuted },
-  top: { ...StyleSheet.absoluteFill, pointerEvents: 'box-none' },
+  next: { ...text.body, color: color.ink },
 });

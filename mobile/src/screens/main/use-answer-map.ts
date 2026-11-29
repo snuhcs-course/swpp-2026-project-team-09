@@ -10,8 +10,10 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { stepOfMark } from '@/features/party/party-scene';
 import { useEffect, useEffectEvent, useMemo } from 'react';
 import type { AnswerReply, MapScene } from '@/api/assistant-types';
 import type { LatLng } from '@/api/types';
@@ -242,6 +244,15 @@ export function ignorePress(): void {
 
 const NO_AVATARS: readonly MapAvatar[] = [];
 
+const isStepMark = (id: string): boolean => stepOfMark(id) !== null;
+
+function pressStep(id: string, onStep: (step: number) => void): void {
+  const step = stepOfMark(id);
+  if (step !== null) {
+    onStep(step);
+  }
+}
+
 // What a way's camera frames: its places, where they are. A poll that brings the same way again frames nothing.
 function sceneKeyOf(scene: MapScene | null): string | null {
   return scene === null
@@ -249,21 +260,33 @@ function sceneKeyOf(scene: MapScene | null): string | null {
     : scene.places.map(({ place, role }) => `${role}:${String(place.latitude)},${String(place.longitude)}`).join('|');
 }
 
-// The invitee's own way of a received invitation drawn as a Plan is, with no Avatar of anyone else: the card says
-// that others are shown once the Party is on. Null while there is none to draw.
-export function useInvitationMap(scene: MapScene | null, map: MainMap, room: Room): AnswerMap | null {
+// A card's scene drawn as a Plan is, with no Avatar of anyone else. Null while there is none to draw. A party scene
+// (`onStep`) is framed under its time card, and a press on a numbered step's mark gives that step's number.
+export function useInvitationMap(
+  scene: MapScene | null,
+  map: MainMap,
+  room: Room,
+  onStep: ((step: number) => void) | null = null,
+): AnswerMap | null {
   const draw = useMemo(
     () => (scene === null ? null : (view: LabelView | null): AnswerDrawing => drawingOfScene(scene, view)),
     [scene],
   );
-  const framing = useFraming(map, room, false);
+  const framing = useFraming(map, room, onStep !== null);
   const frame = { key: { reply: sceneKeyOf(scene), chosen: [] }, from: scene };
-  const drawn = useDrawnMap(draw, useBase(draw), frame, NO_LOOKS, map, framing, scene?.routes);
+  const steps = onStep === null ? takesNoPress : isStepMark;
+  const drawn = useDrawnMap(draw, useBase(draw), frame, NO_LOOKS, map, framing, scene?.routes, steps);
   if (drawn === null) {
     return null;
   }
   const { markers, lines } = drawn;
-  return { contents: { markers, lines, avatars: NO_AVATARS }, onPress: ignorePress, ...ANSWER_LIMITS };
+  const onPress =
+    onStep === null
+      ? ignorePress
+      : (id: string): void => {
+          pressStep(id, onStep);
+        };
+  return { contents: { markers, lines, avatars: NO_AVATARS }, onPress, ...ANSWER_LIMITS };
 }
 
 // A Plan's framing: for the reply, and again for the Plan chosen, its menu opened or closed, the Plan made or left as

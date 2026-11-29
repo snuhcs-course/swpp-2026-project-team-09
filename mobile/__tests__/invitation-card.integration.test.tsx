@@ -18,6 +18,7 @@ import { sockets } from './support/fake-socket';
 import { answerInvitation, CARD_ROUTE, invitationCard, openInvitation, PARTY_STEP_MARKS } from './support/invitation';
 import { AI_INPUT, FRIEND_PILL } from './support/lists';
 import { givePhone, ME, OFF_CAMPUS, ON_CAMPUS, openMain, placeOf } from './support/main';
+import { pressMarker } from './support/made-quest';
 import { DINNER } from './support/markers';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, LIBRARY_POSITION, PHONE_NOW } from './support/server';
@@ -25,6 +26,9 @@ import { answerMainScreen, askMainServer, LIBRARY_POSITION, PHONE_NOW } from './
 // The Avatar of the fake main server's Friend 김민준, and the stored card's last step on the map.
 const FRIEND = '김민준';
 const LAST_STEP = '12:33 학생회관식당에서 식사';
+
+// The low panel's line: the stored card's first step, ahead of the phone's time.
+const NEXT_LINE = '다음 · 1 유상, 민수: 301동 앞에서 만나기 12:18 · 제1공학관';
 
 // The stored card with no step at a Place: nothing to draw or fit.
 const NO_PLACES = {
@@ -70,17 +74,19 @@ afterEach(() => {
 
 // Partitions: the card's words, the map's marks and lines, and what gives way.
 describe('the address of a received invitation', () => {
-  it('opens its card: whose, when and where, with whom, the steps, and the buttons', async () => {
+  it('opens low: whose, when and where, the next step in one line, and the buttons under it', async () => {
     await openMain();
 
     await openInvitation();
 
     expect(invitationCard().getByText('유상의 파티 초대')).toBeVisible();
     expect(invitationCard().getByTestId('invitation-title')).toHaveTextContent('12:33 학생회관식당에서 식사');
-    expect(within(invitationCard().getByTestId('invitation-together')).getByText('1 / 4명')).toBeVisible();
+    expect(invitationCard().getByTestId('invitation-next')).toHaveTextContent(NEXT_LINE, { exact: true });
+    expect(invitationCard().queryByTestId('invitation-together')).toBeNull();
     expect(invitationCard().queryByText('12:15에 수업이 끝나면 바로 나서면 돼요.')).toBeNull();
-    expect(invitationCard().getByText('12:18')).toBeVisible();
-    expect(invitationCard().getByText('유상, 민수: 301동 앞에서 만나기')).toBeVisible();
+    expect(
+      within(invitationCard().getByTestId('invitation-footer')).getByRole('button', { name: '수락' }),
+    ).toBeEnabled();
     expect(invitationCard().getByRole('button', { name: '수락' })).toBeEnabled();
     expect(invitationCard().getByRole('button', { name: '거절' })).toBeEnabled();
   });
@@ -106,6 +112,49 @@ describe('the address of a received invitation', () => {
     expect(screen.queryByLabelText(AI_INPUT)).toBeNull();
     expect(screen.queryByRole('tab', { name: '지도' })).toBeNull();
     expect(screen.queryByTestId('map-card')).toBeNull();
+  });
+});
+
+// The user's phone on 2026-11-30 ("시트 형식도 아니네?", the buttons cut by the screen's edge). Partitions: the sheet's
+// head, and its footer.
+describe("the sheet of an invitation's scene", () => {
+  it('is the answer frame’s stepped sheet, with its grip and its head saying whose invitation it is', async () => {
+    await openMain();
+
+    await openInvitation();
+
+    expect(invitationCard().getByTestId('answer-card-handle')).toHaveAccessibilityValue({ text: '작게' });
+    expect(within(invitationCard().getByTestId('answer-card-header')).getByText('유상의 파티 초대')).toBeVisible();
+    expect(
+      within(invitationCard().getByTestId('answer-card-header')).getByRole('button', { name: '초대 닫기' }),
+    ).toBeEnabled();
+  });
+
+  it('stands 거절 · 수락 in a footer above the screen’s bottom, outside the sheet’s scrolling content', async () => {
+    await openMain();
+
+    await openInvitation();
+
+    // 16 over the navigation's inset, which the tests' safe area gives as 0.
+    expect(invitationCard().getByTestId('invitation-footer')).toHaveStyle({ bottom: 16 });
+    expect(within(invitationCard().getByTestId('invitation-card')).queryByRole('button', { name: '수락' })).toBeNull();
+  });
+});
+
+// Partitions: a press on a step's numbered mark.
+describe("the marks of an invitation's scene", () => {
+  it('names the step whose numbered mark is pressed in the low line', async () => {
+    const user = await openMain();
+    await openInvitation();
+
+    await pressMarker(user, '12:33 학생회관식당에서 식사');
+
+    expect(invitationCard().getByTestId('invitation-next')).toHaveTextContent(
+      '2 학생회관식당에서 식사 12:33 · 학생회관',
+      {
+        exact: true,
+      },
+    );
   });
 });
 
@@ -135,7 +184,10 @@ describe("the time bar of an invitation's scene", () => {
 
     await openInvitation();
 
-    expect(invitationCard().getAllByText('시간 미정')).toHaveLength(2);
+    expect(invitationCard().getByTestId('invitation-next')).toHaveTextContent(
+      '다음 · 1 유상, 민수: 301동 앞에서 만나기 시간 미정 · 제1공학관',
+      { exact: true },
+    );
     expect(screen.queryByTestId('time-bar')).toBeNull();
   });
 });
@@ -228,7 +280,10 @@ describe('a 파티 with nothing of my own way', () => {
 
     await openInvitation();
 
-    expect(invitationCard().getAllByText('장소 미정')).toHaveLength(2);
+    expect(invitationCard().getByTestId('invitation-next')).toHaveTextContent(
+      '다음 · 1 유상, 민수: 301동 앞에서 만나기 12:18 · 장소 미정',
+      { exact: true },
+    );
     expect(mapThings()).toContain(DINNER);
     expect(mapThings()).toContain(ME);
     expect(mapThings()).not.toContain(FRIEND);

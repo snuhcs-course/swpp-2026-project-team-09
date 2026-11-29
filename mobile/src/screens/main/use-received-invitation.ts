@@ -8,7 +8,7 @@
  ******************************************************************************/
 
 import { useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
-import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MapScene } from '@/api/assistant-types';
 import { ApiError } from '@/api/errors';
 import type { InvitationCard } from '@/api/invitation-card-types';
@@ -28,6 +28,9 @@ export interface ReceivedInvitation {
   card: InvitationCard | null;
   failed: boolean;
   retry: () => void;
+  // The step whose mark on the map was pressed, numbered from 1, until another invitation shows; null for none.
+  step: number | null;
+  showStep: (step: number) => void;
   // The party scene of the invitation: its steps numbered on the map, null while it is read.
   scene: MapScene | null;
   // 수락 or 거절 of this invitation is on its way: neither takes a press.
@@ -155,6 +158,16 @@ export function useReceivedInvitation(
   useEndedOnList(selectedInvitation === null ? null : selectedId, cards, answering);
   const card = invitationId === null ? null : (read.data ?? null);
   const scene = useMemo(() => sceneOf(card), [card]);
+  const [pressed, setPressed] = useState<{ id: string; step: number } | null>(null);
+  const step = pressed !== null && pressed.id === invitationId ? pressed.step : null;
+  const showStep = useCallback(
+    (shown: number): void => {
+      if (invitationId !== null) {
+        setPressed({ id: invitationId, step: shown });
+      }
+    },
+    [invitationId],
+  );
   const answers = useAnswers(card, selectedId, closeCard, answering);
   return {
     shown: invitationId !== null,
@@ -162,6 +175,8 @@ export function useReceivedInvitation(
     failed: read.isError && !gone,
     retry: () => void read.refetch(),
     scene,
+    step,
+    showStep,
     ...answers,
     closeCard,
   };

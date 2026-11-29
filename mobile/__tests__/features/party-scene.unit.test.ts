@@ -4,7 +4,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { partyBandOf, partySceneOf, type PartyStep } from '@/features/party/party-scene';
+import { lowLineOf, partyBandOf, partySceneOf, type PartyStep, stepOfMark } from '@/features/party/party-scene';
 
 // The party scene (the 파티 decisions of 2026-11-29): a 파티's steps drawn on the map, numbered as its list numbers
 // them, with no person and no way; and a read-only time band of its span over the User's own day, whose stretches
@@ -81,5 +81,45 @@ describe('The time band of a 파티', () => {
 
   it('is none for a 파티 with no step at a time', () => {
     expect(partyBandOf([step('s3', '저녁', null, null)], [], now)).toBeNull();
+  });
+});
+
+// The scene's heights (2026-11-30): the low panel names one step. Partitions of the phone's time: before every step,
+// during the second, after every step; of a press: a step's mark, and none. Expected values: the decided line,
+// "다음 · 1 자료 조사 15:00 · 제2공학관", with "시간 미정" and "장소 미정" for what a step lacks.
+describe('The low line of a 파티', () => {
+  it('names the first step after 다음 before any has begun', () => {
+    expect(lowLineOf(STEPS, new Date(at('09:00')))).toBe('다음 · 1 모이기 17:30 · 학생회관');
+  });
+
+  it('names the step under way, past the one that ended', () => {
+    expect(lowLineOf(STEPS, new Date(at('18:45')))).toBe('다음 · 2 배드민턴 18:00 · 체육관');
+  });
+
+  it('names a step with no time as not over, with what it lacks', () => {
+    expect(lowLineOf(STEPS, new Date(at('20:00')))).toBe('다음 · 3 저녁 시간 미정 · 장소 미정');
+  });
+
+  it('names the step whose mark was pressed, without 다음 when it is not the next one', () => {
+    expect(lowLineOf(STEPS, new Date(at('09:00')), 2)).toBe('2 배드민턴 18:00 · 체육관');
+    expect(lowLineOf(STEPS, new Date(at('09:00')), 1)).toBe('다음 · 1 모이기 17:30 · 학생회관');
+  });
+
+  it('names the last step with no 다음 once every step is over', () => {
+    const timed = STEPS.slice(0, 2);
+
+    expect(lowLineOf(timed, new Date(at('21:00')))).toBe('2 배드민턴 18:00 · 체육관');
+  });
+
+  it('is none for a 파티 with no step', () => {
+    expect(lowLineOf([], new Date(at('09:00')))).toBeNull();
+  });
+});
+
+// Partitions of a mark's id: a numbered step's, and another mark's.
+describe('The step of a mark', () => {
+  it('reads the number of a step’s mark, and none of another', () => {
+    expect(stepOfMark('answer:next:2:gym')).toBe(2);
+    expect(stepOfMark('answer:pick')).toBeNull();
   });
 });

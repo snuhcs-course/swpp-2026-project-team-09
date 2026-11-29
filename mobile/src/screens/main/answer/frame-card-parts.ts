@@ -5,6 +5,7 @@
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactNode } from 'react';
@@ -36,6 +37,8 @@ export interface FrameCardProps {
   raising?: Raising;
   // ✕ at the right end of the header's row, which closes the answer (P04 ticket 52). Left out, none.
   onClose?: () => void;
+  // What a screen reader says for ✕. Left out, "답 닫기".
+  closeLabel?: string;
   // "＋ 새 대화" just left of ✕. Left out, none.
   onAskNew?: () => void;
   // The history chip at the left of the header's row. Left out or null, none.

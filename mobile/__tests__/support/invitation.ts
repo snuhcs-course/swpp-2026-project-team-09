@@ -51,6 +51,7 @@ export async function openInvitation(invitationId = INVITATION_CARD.id): Promise
   await pass(500);
 }
 
+// The scene of the invitation: its card and the footer of 거절 · 수락 under it.
 export function invitationCard(): ReturnType<typeof within> {
-  return within(screen.getByTestId('invitation-card'));
+  return within(screen.getByTestId('invitation-scene'));
 }
