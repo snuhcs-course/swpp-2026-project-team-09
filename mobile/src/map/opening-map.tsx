@@ -12,9 +12,11 @@ import type { MapCamera, MapHandle, MapProps } from './types';
 
 // The longest a map stays covered after its move to where it opens: a move whose rest never comes shows the map anyway.
 const OPENING_MOST_MS = 1500;
-// The longest a map stays covered from its mount, the engine's start included: a map whose first rest never comes, as
-// one brought back inside its rules too often, which then reports nothing, shows anyway (#818's review).
-const STARTING_MOST_MS = 5000;
+// The longest a map stays covered from its mount: past the engine's own start, which may take 10 s (`waitTimeoutMillis`
+// on Android, `startTimeoutMs` on iOS), so that a slow start still opens at the place; a map whose first rest never
+// comes, as one brought back inside its rules too often, which then reports nothing, shows anyway (#818's and #822's
+// reviews).
+const STARTING_MOST_MS = 12_000;
 // A camera this close to where the map opens is there already, and a move to it would change nothing and send no rest.
 const SAME_DEGREES = 1e-6;
 const SAME_ZOOM = 0.01;
@@ -100,13 +102,17 @@ export function OpeningMap({ ref, openAt, onCameraIdle, style, ...props }: Openi
         }}
         ref={ref}
       />
-      {opening === 'open' ? null : <View style={styles.cover} testID="map-cover" />}
+      {opening === 'open' ? null : (
+        <View style={[styles.cover, opening === 'ready' && styles.through]} testID="map-cover" />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   box: { flex: 1 },
-  // It takes no touch: a pan under it still reaches the map.
-  cover: { ...StyleSheet.absoluteFill, backgroundColor: color.surfaceSubtle, pointerEvents: 'none' },
+  cover: { ...StyleSheet.absoluteFill, backgroundColor: color.surfaceSubtle },
+  // While the map starts the cover takes no touch, so that a pan reaches the map and brings a rest; while it moves to
+  // where it opens the cover takes them, so that no blind pan leaves it elsewhere.
+  through: { pointerEvents: 'none' },
 });
