@@ -4,6 +4,7 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -12,6 +13,7 @@ import {
   madeLineBottom,
   mapInset,
   type Room,
+  takenUnderToastOverCard,
   tutorialStartBottom,
 } from '@/screens/main/layout';
 
@@ -158,9 +160,29 @@ describe('the credit with the AI lowered', () => {
     expect(mapInset({ ...room, lowered: true })).toEqual({ bottom: 0, left: 8, right: 62 });
   });
 
-  it('stays on an open card, which the lowered AI does not move', () => {
-    expect(mapInset({ ...NO_PARTY, cardHeight: 200, lowered: true }).bottom).toBe(
-      mapInset({ ...NO_PARTY, cardHeight: 200 }).bottom,
-    );
+  // P06 ticket 81: an open card comes down with the input, from 72 to 10 above the navigation.
+  it('stays on an open card, which comes down with the lowered AI', () => {
+    expect(mapInset({ ...NO_PARTY, cardHeight: 200 }).bottom).toBe(272);
+    expect(mapInset({ ...NO_PARTY, cardHeight: 200, lowered: true }).bottom).toBe(210);
+  });
+});
+
+// P06 ticket 81: what stands over an open card comes down with it while the AI is lowered: the lists end 62 lower, and
+// the toast stands 62 lower.
+describe('an open card with the AI lowered', () => {
+  it('leaves the lists the room of a stage 62 higher, a row more on a low stage', () => {
+    const card = { ...NO_PARTY, cardHeight: 200 };
+    const rows = (height: number, lowered: boolean): number =>
+      listRows({ ...card, lowered, stage: { width: 360, height } }, 0).friends;
+    const heights = Array.from({ length: 40 }, (_, step) => 500 + 10 * step);
+
+    for (const height of heights) {
+      expect(rows(height, true)).toBe(rows(height + 62, false));
+    }
+    expect(heights.filter((height) => rows(height, true) > rows(height, false)).length).toBeGreaterThan(0);
+  });
+
+  it('has the toast stand 62 lower over it', () => {
+    expect(takenUnderToastOverCard(24, 200) - takenUnderToastOverCard(24, 200, true)).toBe(62);
   });
 });

@@ -2,13 +2,15 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, type ReactNode, useEffect, useState } from 'react';
+import { createContext, type ReactElement, type ReactNode, useContext, useEffect, useState } from 'react';
 import { StyleSheet, type ViewStyle } from 'react-native';
 import Animated, {
   type AnimatedStyle,
   Easing,
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -25,6 +27,8 @@ export interface Away {
   // The lines have slid out of sight: only now are they taken away, as they were at once before.
   gone: boolean;
   style: AnimatedStyle<ViewStyle>;
+  // The slide itself, from 0 in place to 1 out of sight, which what follows the input reads (`LoweredSlide`).
+  down: SharedValue<number>;
 }
 
 // The AI's input and the lines over it sliding down out of sight, fading as they go, while the bar's middle lowers the
@@ -58,7 +62,7 @@ export function useAway(lowered: boolean, drop: number): Away {
     opacity: 1 - down.value,
     transform: [{ translateY: drop * down.value }],
   }));
-  return { lowered, gone: lowered && (reduce || settled), style };
+  return { lowered, gone: lowered && (reduce || settled), style, down };
 }
 
 // The input and the lines over it while the room has the AI lowered (`useFramedRoom`, which the map's credit reads
@@ -74,6 +78,16 @@ export function AwayLayer({ away, children }: { away: Away; children: ReactNode 
       {children}
     </Animated.View>
   );
+}
+
+// The lowered AI's slide, for what comes down with its input rather than going out of sight: an open card on the map
+// (P06 ticket 81). Null where no input slides.
+export const LoweredSlide = createContext<SharedValue<number> | null>(null);
+
+// What follows the input's slide down by `drop`, on the same value, so that the two move as one.
+export function useFollowsLowered(drop: number): AnimatedStyle<ViewStyle> {
+  const slide = useContext(LoweredSlide);
+  return useAnimatedStyle(() => ({ transform: [{ translateY: slide === null ? 0 : drop * slide.value }] }));
 }
 
 const styles = StyleSheet.create({
