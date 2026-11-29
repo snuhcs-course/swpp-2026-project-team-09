@@ -11,7 +11,7 @@ import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { LIST, openAsFreshman, openGuide, PILL, pressAndWait, rowName } from './support/tutorial';
 
-// The 새내기 가이드 in the answer frame's two cards (the user's choice of 2026-11-30, P06 ticket 87): at the top, where
+// The 새내기 가이드 in the answer frame's two cards (the user's choice of 2026-11-30, P06 ticket 94): at the top, where
 // it is (the list's title and categories, or a quest's title and steps), folding to one line by its grip; at the
 // bottom, the frame's own card with what there is to read (the list's quests, or the step's place, facts and buttons);
 // the map between them.

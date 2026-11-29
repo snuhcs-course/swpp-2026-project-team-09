@@ -163,7 +163,7 @@ export interface Presented {
   // The question back of a time of today the User named that has passed, and its buttons (P05 ticket 80): the reply is
   // they alone and draws nothing. Only `past-time.ts` writes it.
   asks?: { text: string; offers: AskOffer[] };
-  // The 새내기 가이드's quest the reply opens, or its list (`questKey` null): an app from P06 ticket 87 opens it, and an
+  // The 새내기 가이드's quest the reply opens, or its list (`questKey` null): an app from P06 ticket 94 opens it, and an
   // older one leaves the field. Only getTutorial writes it.
   guide?: { questKey: string | null };
 }

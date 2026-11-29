@@ -58,7 +58,7 @@ function CardContent({
   return <ListBody flow={flow} list={list} tutorial={tutorial} />;
 }
 
-// The 새내기 가이드 in the answer frame's two cards (the user's choice of 2026-11-30, P06 ticket 87), the map between
+// The 새내기 가이드 in the answer frame's two cards (the user's choice of 2026-11-30, P06 ticket 94), the map between
 // them: at the top, where the User is, folding to one line by its grip (`GuideTopCard`); at the bottom, the frame's own
 // card (`FrameCard`, as a made Quest's card stands outside the chat) with what there is to read, lowered or raised as an
 // answer's is. The list has its title and categories at the top and the category's quests below; a quest has its title

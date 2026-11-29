@@ -37,7 +37,7 @@ export function useTutorial(): TutorialRead {
 const AWAY_MS = 4000;
 
 // Puts the map's pill away, on the account: the main server's answer, with the tutorial `stopped`, replaces the cached
-// one, and `away` holds for a few seconds the line that says where to see it again (P06 ticket 87). A failure says so
+// one, and `away` holds for a few seconds the line that says where to see it again (P06 ticket 94). A failure says so
 // in a toast, and the pill stays. While it is on its way, `hiding`, the ✕ takes no second press.
 export function useHidePill(): { hiding: boolean; hidePill: () => void; away: boolean } {
   const queryClient = useQueryClient();
@@ -76,7 +76,7 @@ export function useHidePill(): { hiding: boolean; hidePill: () => void; away: bo
   return { hiding, hidePill, away };
 }
 
-// Puts the pill back on the map, on the account, for 내 정보's 보기 (P06 ticket 87): the answer replaces the cached
+// Puts the pill back on the map, on the account, for 내 정보's 보기 (P06 ticket 94): the answer replaces the cached
 // tutorial. A failure leaves the pill as it was; the list opens all the same.
 export function useBringPillBack(): () => void {
   const queryClient = useQueryClient();

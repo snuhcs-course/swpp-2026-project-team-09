@@ -25,7 +25,7 @@ const SLOP = (size.touchMin - TUTORIAL_START.height) / 2;
 
 // "새내기 가이드" at the bottom left, above the row of buttons or in its place: a glass pill over the map with the flag
 // on its light blue round, which opens the list, and after a line its ✕, which puts the pill away, on the account,
-// saying in one line that 내 정보 shows the guide again, whose 보기 brings the pill back (P06 tickets 76 and 87). Whether
+// saying in one line that 내 정보 shows the guide again, whose 보기 brings the pill back (P06 tickets 76 and 94). Whether
 // it shows is the main screen's (`showsPill`, and no card, chat or guide open).
 export function TutorialPill({
   bottom,

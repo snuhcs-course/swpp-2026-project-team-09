@@ -9,7 +9,7 @@ import { lastReply } from '@/features/assistant/use-shown-answer';
 import type { ChatSheetControl } from '../chat-sheet';
 import type { TutorialFlow } from './use-tutorial-flow';
 
-// A reply that names the 새내기 가이드 (P06 ticket 87): the chat lowers and the quest's guide opens, or the list for
+// A reply that names the 새내기 가이드 (P06 ticket 94): the chat lowers and the quest's guide opens, or the list for
 // the guide itself or a quest the content does not have, once for that reply. Once what it opened closes, the chat
 // comes back. A reply already there when the map opens opens nothing.
 export function useAskedGuide(

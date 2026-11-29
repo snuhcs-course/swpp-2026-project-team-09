@@ -34,7 +34,7 @@ function stepOf(step: TutorialStep, positionOf: (place: TutorialGuidePlace) => L
   };
 }
 
-// What 퀘스트에 넣기 makes of a quest's guide (P06 ticket 87): a Quest of the User's own, taken alone, with a step for
+// What 퀘스트에 넣기 makes of a quest's guide (P06 ticket 94): a Quest of the User's own, taken alone, with a step for
 // each of the guide's (the chosen kind's, or the first kind's before one is chosen), or one step of the quest's title.
 export function questMakingOf(
   { quest, guide, view }: Pick<GuideShown, 'quest' | 'guide' | 'view'>,

@@ -26,7 +26,7 @@ interface GuideTopCardProps {
   children: ReactNode;
 }
 
-// The 새내기 가이드's top card (the user's choice of 2026-11-30, P06 ticket 87): where the User is, in the place, face
+// The 새내기 가이드's top card (the user's choice of 2026-11-30, P06 ticket 94): where the User is, in the place, face
 // and grip strip of the answer frame's time card (`time-bar.tsx`, `time-card-strip.tsx`). Its grip folds it to one
 // line and opens it again, by a press or a drag up or down, as the time card's grip tucks that card.
 export function GuideTopCard({ label, folded, onFold, onHeight, children }: GuideTopCardProps): ReactElement {

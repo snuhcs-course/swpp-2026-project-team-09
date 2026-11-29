@@ -171,7 +171,7 @@ const TOP_CARD = 160;
 const UNDER_CARD = 240;
 const CLEAR = 24;
 
-// The camera's fit: the places between the top card and the frame's card (P06 ticket 87), again once the card tells
+// The camera's fit: the places between the top card and the frame's card (P06 ticket 94), again once the card tells
 // its height.
 function useGuideCamera(
   guide: TutorialGuide | null,

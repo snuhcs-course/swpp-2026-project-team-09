@@ -211,7 +211,7 @@ function knownSkipped(skipped: unknown): Pick<AssistantReply, 'skipped'> {
   return listOf(isLeftOutClass)(skipped) ? { skipped } : {};
 }
 
-// The 새내기 가이드 the reply opens (P06 ticket 87), kept only as a quest's key or null for the list.
+// The 새내기 가이드 the reply opens (P06 ticket 94), kept only as a quest's key or null for the list.
 function knownGuide(guide: unknown): Pick<AssistantReply, 'guide'> {
   const questKey = field(guide, 'questKey');
   return questKey === null || isText(questKey) ? { guide: { questKey } } : {};

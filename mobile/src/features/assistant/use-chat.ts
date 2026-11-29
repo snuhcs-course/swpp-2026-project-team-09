@@ -83,7 +83,7 @@ export interface ChatBubble {
   lookup?: Lookup | null;
   refusal?: Refusal | null;
   offers?: ReplyOffer[];
-  // The 새내기 가이드's quest, or its list, the reply opens (P06 ticket 87). Not sent back.
+  // The 새내기 가이드's quest, or its list, the reply opens (P06 ticket 94). Not sent back.
   guide?: { questKey: string | null };
   // Each request of the message, in time order, when it asked for two or more (P03). They are not sent back.
   steps?: ReplyStep[];

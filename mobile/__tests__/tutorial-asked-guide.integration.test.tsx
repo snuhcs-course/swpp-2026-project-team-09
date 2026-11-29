@@ -14,7 +14,7 @@ import { apiClient } from '@/api/client';
 import type { AssistantReply } from '@/api/assistant-types';
 import type { ShownAssistantReply } from '@/api/quest-parts-types';
 
-// Asked for the 새내기 가이드 or what one of its quests answers (the user's choice of 2026-11-30, P06 ticket 87), the
+// Asked for the 새내기 가이드 or what one of its quests answers (the user's choice of 2026-11-30, P06 ticket 94), the
 // Assistant answers in a sentence and the app opens that quest's guide, or the list, with the chat lowered; closing
 // the guide brings the chat back.
 

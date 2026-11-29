@@ -257,7 +257,7 @@ export interface ApiClient extends KeptNotificationsClient {
   // (`stopTutorial`) is kept on the account, from any state, answers with the new tutorial, and is idempotent.
   getTutorial: () => Promise<Tutorial>;
   stopTutorial: () => Promise<Tutorial>;
-  // Puts the pill back on the map, kept on the account, and answers with the new tutorial: 내 정보's 보기 (P06 ticket 87).
+  // Puts the pill back on the map, kept on the account, and answers with the new tutorial: 내 정보's 보기 (P06 ticket 94).
   enableTutorial: () => Promise<Tutorial>;
   // The User's watched interests, the newest first. Null from a main server that does not keep them yet.
   listInterests: () => Promise<WatchedInterest[] | null>;

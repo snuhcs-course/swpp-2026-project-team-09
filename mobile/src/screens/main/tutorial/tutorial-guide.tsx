@@ -34,7 +34,7 @@ import { type GuideQuest, questMakingOf } from './use-guide-quest';
 import { WebLinks } from './web-links';
 
 // A quest's guide on the map, in place of its window (the canvas's `MainTutorialCard1`–`6`, `MainTutorialMeal` and
-// `MainTut*` boards), in the answer frame's two cards (`guide-frame.tsx`, P06 ticket 87): its bar and its steps' tabs in
+// `MainTut*` boards), in the answer frame's two cards (`guide-frame.tsx`, P06 ticket 94): its bar and its steps' tabs in
 // the top card, what the step says in the frame's card. The map between them draws the guide's places
 // (`use-guide-map.ts`).
 
@@ -122,7 +122,7 @@ export function GuideItemTop({ shown, folded }: { shown: Shown; folded: boolean 
 
 // What the step shown says, in the frame's card: 길찾기 draws the way to its place, or the spot's; AI로 예약
 // closes the guide and sends its words. Under it 퀘스트에 넣기 makes the quest a Quest of the User's own, and then says
-// it did (P06 ticket 87).
+// it did (P06 ticket 94).
 export function GuideItemBody({
   shown,
   onRoute,

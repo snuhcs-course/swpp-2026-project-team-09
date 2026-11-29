@@ -15,7 +15,7 @@ import { type TutorialService } from '../src/tutorial/tutorial.service.js';
 
 // Asked for the 새내기 가이드 or what one of its quests answers, the Assistant answers in a sentence and the app opens
 // that very quest's guide, or the list, as the map's pill would (the user's choice of 2026-11-30, P06
-// ticket 87).
+// ticket 94).
 
 const ME = '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d';
 

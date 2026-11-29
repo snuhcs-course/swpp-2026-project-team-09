@@ -1,10 +1,10 @@
-# P06-87: the 새내기 가이드 in the answer frame, found again, asked by the Assistant and put into 퀘스트
+# P06-94: the 새내기 가이드 in the answer frame, found again, asked by the Assistant and put into 퀘스트
 
 Status: ready-for-agent
 
 ## What to build
 
-Four decisions on the 새내기 가이드 (2026-11-30), built on P06-86:
+Four decisions on the 새내기 가이드 (2026-11-30), built on P06-91 (#842):
 
 1. **Where it sits.** The guide uses the answer frame's two cards, with the map between them. The top card folds to one line by its grip: on the list it holds the title and the category tabs, and on a quest the title and its steps 1·2·3. The bottom card is the frame's own card, lowered or raised the same way an answer's is. It uses the frame's parts and gestures rather than copies of them.
 2. **The way back.** The pill's ✕ shows one translucent line for a few seconds, "내 정보에서 다시 볼 수 있어요" (the shared hint line, with no button). 내 정보's 보기 goes to the map, opens the list and brings the pill back.

@@ -72,7 +72,7 @@ describe('the list', () => {
     await pressAndWait(user, PILL);
 
     expect(list().getByRole('header', { name: '새내기 가이드' })).toBeVisible();
-    // At the top: ✕, the categories, and the grip that folds the card (P06 ticket 87).
+    // At the top: ✕, the categories, and the grip that folds the card (P06 ticket 94).
     const top = within(screen.getByTestId('guide-top-card')).getAllByRole('button');
     expect(top.map((each) => String(each.props.accessibilityLabel))).toEqual([
       '닫기',
@@ -110,7 +110,7 @@ describe('the list', () => {
   });
 });
 
-// The list takes the map in the answer frame's two cards (P06 ticket 87): what floats over the map gives way, and
+// The list takes the map in the answer frame's two cards (P06 ticket 94): what floats over the map gives way, and
 // comes back as it closes.
 describe('the list over the map', () => {
   it("hides the map's lists and the AI input while it is open, and brings them back as it closes", async () => {

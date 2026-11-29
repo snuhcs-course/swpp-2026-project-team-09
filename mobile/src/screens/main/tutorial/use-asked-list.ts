@@ -12,7 +12,7 @@ import type { Selection } from '../use-selection';
 import type { TutorialFlow } from './use-tutorial-flow';
 
 // What 내 정보's 보기 asks of the map (P06 ticket 76): the 새내기 가이드's list, by the main screen's address. It also puts
-// the map's pill back, if ✕ put it away (P06 ticket 87).
+// the map's pill back, if ✕ put it away (P06 ticket 94).
 export const LIST_ADDRESS = { pathname: '/main', params: { tutorial: 'list' } } as const;
 
 // Opens the list over the everyday map: what was open over it closes, or a guide opened from the list would give way

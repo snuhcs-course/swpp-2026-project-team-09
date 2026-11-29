@@ -71,7 +71,7 @@ describe('the row', () => {
     expect(within(screen.getByLabelText(LIST)).getByRole('button', { name: '생활' })).toBeSelected();
     await user.press(within(screen.getByLabelText(LIST)).getByRole('button', { name: '닫기' }));
     expect(screen.getByLabelText(AI_INPUT)).toBeVisible();
-    // ✕ only put the pill away: 보기 brings it back, on the account (the user's choice of 2026-11-30, P06 ticket 87).
+    // ✕ only put the pill away: 보기 brings it back, on the account (the user's choice of 2026-11-30, P06 ticket 94).
     expect(button(PILL)).toBeVisible();
     expect((await answered(apiClient.getTutorial())).state).toBe('available');
   });

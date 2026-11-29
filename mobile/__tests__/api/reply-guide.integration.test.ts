@@ -11,7 +11,7 @@ import type { ChatMessage, RequestContext } from '@/api/assistant-types';
 import { apiClient } from '@/api/client';
 import { googleAvailable } from '@/auth/google';
 
-// The 새내기 가이드 a reply opens, from the main server (P06 ticket 87): believed as a quest's key or null for the list;
+// The 새내기 가이드 a reply opens, from the main server (P06 ticket 94): believed as a quest's key or null for the list;
 // any other shape is left out and the rest of the reply kept. Partitions: a key, null, a number, none.
 
 jest.mock('@/auth/google', () => ({

@@ -114,7 +114,7 @@ export interface AssistantReplyDto {
   refusal: Refusal | null;
   // Buttons under the text of a reply that draws nothing; left out when there are none.
   offers?: ReplyOffer[];
-  // The 새내기 가이드's quest the reply read, or its list (`questKey` null), which an app from P06 ticket 87 opens. Left
+  // The 새내기 가이드's quest the reply read, or its list (`questKey` null), which an app from P06 ticket 94 opens. Left
   // out when getTutorial did not run.
   guide?: { questKey: string | null };
   // Each request of a message that asked for two or more, in time order; left out otherwise (P03).

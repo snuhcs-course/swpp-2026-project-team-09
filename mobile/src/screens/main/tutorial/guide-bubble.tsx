@@ -140,7 +140,7 @@ function StepBody(props: BubbleProps & { step: TutorialStep; index: number }): R
   );
 }
 
-// What a quest's guide says in the frame's card (P06 ticket 87), which scrolls as the card does: the guide's or the
+// What a quest's guide says in the frame's card (P06 ticket 94), which scrolls as the card does: the guide's or the
 // step's paragraphs, then the kinds to choose from, or the step shown with its place, its link, its spots, its rows,
 // its facts and its buttons.
 export function GuideBody(props: BubbleProps): ReactElement | null {

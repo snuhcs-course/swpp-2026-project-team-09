@@ -293,7 +293,7 @@ function useMainParts(): MainParts {
   const party = useActivePartyRoom();
   useAskedByAddress(ready ? cards : null, map, selection, chat);
   const { tutorial, start } = useMainTutorial(selection, chat);
-  // The 새내기 가이드's list or a quest's guide takes the whole map, in the answer frame's two cards (P06 ticket 87).
+  // The 새내기 가이드's list or a quest's guide takes the whole map, in the answer frame's two cards (P06 ticket 94).
   const guided = tutorial.guide !== null || tutorial.list !== null;
   const framedRoom = useFramedRoom(selection, layers, me, {
     tutorialStart: start,

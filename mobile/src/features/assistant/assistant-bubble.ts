@@ -46,7 +46,7 @@ export async function answerTo(messages: ChatMessage[], context: RequestContext)
     const chosen = reply.select === undefined ? {} : { select: reply.select.planId, ...keyOf(reply.select) };
     const cleared = reply.clears === true && answer === null && lookup === null ? { clears: true as const } : {};
     const drawn = { answer, lookup, refusal, area: context.viewport, ...chosen, ...cleared };
-    // The guide a reply opens has the way there, which the reply then does not also offer (P06 ticket 87).
+    // The guide a reply opens has the way there, which the reply then does not also offer (P06 ticket 94).
     const guided = reply.guide === undefined ? {} : { guide: reply.guide };
     const offered = offers === undefined || offers.length === 0 || reply.guide !== undefined ? {} : { offers };
     const stepped = steps === undefined || steps.length < 2 ? {} : { steps };

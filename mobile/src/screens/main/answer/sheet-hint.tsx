@@ -74,7 +74,7 @@ export function SheetHint({ bottom }: { bottom: number }): ReactElement {
 }
 
 // A hint of the same look anywhere over the map, `bottom` from the stage's bottom: one translucent line with no button,
-// such as where the 새내기 가이드 is seen again after its pill's ✕ (P06 ticket 87).
+// such as where the 새내기 가이드 is seen again after its pill's ✕ (P06 ticket 94).
 export function HintLine({ words, bottom }: { words: string; bottom: number }): ReactElement {
   return (
     <Text numberOfLines={1} style={[styles.hint, { bottom }]} testID="hint-line">

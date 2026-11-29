@@ -11,7 +11,7 @@ import { startFresh } from './support/mocks';
 import { openGuide, rowName } from './support/tutorial';
 import { apiClient } from '@/api/client';
 
-// 퀘스트에 넣기 on a quest's guide (the user's choice of 2026-11-30, P06 ticket 87): the quest becomes a Quest of the
+// 퀘스트에 넣기 on a quest's guide (the user's choice of 2026-11-30, P06 ticket 94): the quest becomes a Quest of the
 // User's own, taken alone, with no time yet, at the guide's places, a step each; then the button says it is done.
 
 const ADD = '퀘스트에 넣기';

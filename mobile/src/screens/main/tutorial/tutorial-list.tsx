@@ -22,7 +22,7 @@ function shownOf(tutorial: Tutorial | undefined, list: ShownList | null): string
   return list?.category ?? tutorial?.categories[0]?.key ?? '';
 }
 
-// The list's top card (P06 ticket 87): its flag, its title and ✕, then the categories' tabs; folded, one line,
+// The list's top card (P06 ticket 94): its flag, its title and ✕, then the categories' tabs; folded, one line,
 // "새내기 가이드 · 생활", and ✕.
 export function ListTop({
   flow,

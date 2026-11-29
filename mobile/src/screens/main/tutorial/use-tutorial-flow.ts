@@ -35,7 +35,7 @@ export interface TutorialFlow extends TutorialGuideFlow, TutorialRead {
   hidePill: () => void;
   hiding: boolean;
   away: boolean;
-  // 내 정보's 보기 puts the pill back (P06 ticket 87).
+  // 내 정보's 보기 puts the pill back (P06 ticket 94).
   bringPillBack: () => void;
 }
 
