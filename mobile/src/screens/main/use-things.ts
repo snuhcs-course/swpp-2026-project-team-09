@@ -18,7 +18,7 @@
  ******************************************************************************/
 
 import { kindTone, MAP_MARK_ROOM } from '@/design-system';
-import type { CardView, PlaceKind } from '@/features/map/adapter';
+import { type CardView, invitationIdOf, type PlaceKind } from '@/features/map/adapter';
 import { withClusterMarks } from '@/features/map/event-merges';
 import { type InterestMark, markedLook } from '@/features/map/interest-marks';
 import { requestLook } from '@/features/quests/room-request-flag';
@@ -34,6 +34,7 @@ import {
 } from '@/map';
 import { POSITION_EVERY_MS } from '@/position';
 import type { AskingMark, ShownAskingMark } from './asking-layer';
+import { groupPillBox } from '@/design-system/map-group-pin';
 
 // What `<Map>` shows of the cards: the people and the shuttle's vehicles as Avatars, which glide, and the places as
 // markers. Each has its card's id, so a press on it gives the id of the card to open.
@@ -56,13 +57,26 @@ function isFlag({ kind, request }: CardView): boolean {
 
 const DETAILS: readonly ZoomDetail[] = ['overview', 'pins', 'names'];
 
+// A group's pill: a dot from far away, unless it has the star or the red dot of an invitation among its things.
+function groupLook(
+  mark: Extract<CardView['mark'], { type: 'group' }>,
+  far: boolean,
+  selected: boolean,
+  invited: boolean,
+): MarkerLook {
+  const starred = mark.starred === true;
+  const badge = { ...(starred ? { starred } : {}), ...(invited ? { asks: true } : {}) };
+  return { kind: 'group', kinds: mark.kinds, form: far && !starred && !invited ? 'dot' : 'pin', selected, ...badge };
+}
+
 // A card's look at a level of detail. A person is the frames' teardrop at every level, small while the whole campus is
 // in view, dimmed while their position is old, and with a green dot for a Friend seen at the exact level. A place is a
-// dot there, a pin with its count closer, and from the "names" level a 행사, a 파티, a 퀘스트 and a group have their
-// short name in their tag; a restaurant, a study building and the shuttle's stops and vehicles look
+// dot there, a pin with its count closer, and from the "names" level a 행사, a 파티 and a 퀘스트 have their short name
+// in their tag; a restaurant, a study building and the shuttle's stops and vehicles look
 // the same at every level: a stop a dot and a vehicle a pin, so that a vehicle standing at its stop is seen, and stops
 // at one place stay a dot. A study building none of whose spaces the User may use is grey, and study pins merged at the
-// overview level are their cluster. Things of several kinds at one place are a group's dot or pin. A Favorite Event,
+// overview level are their cluster. Things of several kinds at one place are a group's pill, with no name, and with the
+// red dot and the halo when a received invitation is among them (`groupAsks`). A Favorite Event,
 // and a place one of whose events is one, is a pin with the star at every level, so that the star is seen with the
 // whole campus in view. Events' pins merged at the overview level are an official pin with how many they are, and the
 // star when one is. A Quest made from a Plan is its flag at every level: the dot in the Quest colour with its two
@@ -71,6 +85,7 @@ function lookOf(
   { kind, mark, marker, muted, flag, request }: CardView,
   detail: ZoomDetail,
   selected: boolean,
+  groupAsks = false,
 ): MarkerLook {
   if (request !== undefined) {
     return requestLook(request);
@@ -92,9 +107,7 @@ function lookOf(
   }
   const starred = mark.starred === true;
   if (mark.type === 'group') {
-    return starred
-      ? { kind: 'group', kinds: mark.kinds, form: 'pin', selected, starred, ...named }
-      : { kind: 'group', kinds: mark.kinds, form: far ? 'dot' : 'pin', selected, ...named };
+    return groupLook(mark, far, selected, groupAsks);
   }
   if (kind === 'event-cluster') {
     return { kind: mark.place, form: 'pin', count: marker.count, selected, ...(starred ? { starred } : {}) };
@@ -119,8 +132,10 @@ function lookOf(
 
 // Every look the cards have at any level, unselected: asked for when the cards come, so that a change of level
 // never hands a native map an image whose picture is still to be made. A selected look is made when it is asked.
-function everyLook(cards: readonly CardView[], marks: Marks): MarkerLook[] {
-  return cards.flatMap((card) => DETAILS.map((detail) => markedLook(lookOf(card, detail, false), marks.get(card.id))));
+function everyLook(cards: readonly CardView[], marks: Marks, groups: ReadonlySet<string>): MarkerLook[] {
+  return cards.flatMap((card) =>
+    DETAILS.map((detail) => markedLook(lookOf(card, detail, false, groups.has(card.id)), marks.get(card.id))),
+  );
 }
 
 type Marks = ReadonlyMap<string, InterestMark>;
@@ -135,7 +150,11 @@ function wordsOf({ mark, marker }: CardView, detail: ZoomDetail): string | undef
   return marker.minutesOld === null ? mark.name : `${mark.name} · ${marker.minutesOld}분 전`;
 }
 
-function asks({ kind, mark }: CardView): boolean {
+function asks({ kind, mark, choices }: CardView): boolean {
+  // A place whose things take in a received invitation asks as the invitation's own mark did (P06 ticket 92).
+  if (kind === 'place-group') {
+    return choices?.some(({ id }) => invitationIdOf(id) !== null) === true;
+  }
   return kind === 'invitation' && mark.type === 'place' && mark.asks === true;
 }
 
@@ -168,11 +187,55 @@ export function askingMarks(
     .map((card) => ({ id: card.id, position: card.position, ink: inkOf(card) }));
 }
 
+// A group's pill stands on its tail, so its halo lies around the pill alone, lifted from the place by the tail and half
+// the pill (P06-96). The pill's size follows from its kinds, its level and whether it is selected.
+function pillHalo(
+  card: CardView,
+  detail: ZoomDetail,
+  selected: boolean,
+  asking: boolean,
+): (Size & { lift: number }) | null {
+  if (card.mark.type !== 'group') {
+    return null;
+  }
+  const far = detail === 'overview' && card.mark.starred !== true && !asking;
+  const { width, height, tail } = groupPillBox(card.mark.kinds.length, { far, selected });
+  return { width, height, lift: tail + height / 2 };
+}
+
+// The places whose pill stands for a received invitation among their things, which carries its red dot.
+function askingGroups(cards: readonly CardView[]): ReadonlySet<string> {
+  return new Set(cards.filter((card) => card.kind === 'place-group' && asks(card)).map(({ id }) => id));
+}
+
 // The box a mark's look is drawn in: its picture less the clear room around the look and the dot's room. Null until
 // the picture is made.
 export function markBox({ width, height }: MarkerImage): Size | null {
   const room = 2 * (IMAGE_MARGIN + MAP_MARK_ROOM);
   return width > 0 && height > 0 ? { width: width - room, height: height - room } : null;
+}
+
+interface Drawn {
+  pictures: ReadonlyMap<string, MarkerImage>;
+  groups: ReadonlySet<string>;
+  isSelected: (card: CardView) => boolean;
+}
+
+// The marks with a halo, each with the box its halo lies around: a group's pill from its size, any other from its
+// picture once it is made.
+function shownAsking(cards: readonly CardView[], marks: Marks, detail: ZoomDetail, drawn: Drawn): ShownAskingMark[] {
+  const byId = new Map(cards.map((card) => [card.id, card]));
+  return askingMarks(cards, marks, detail).flatMap((mark) => {
+    const card = byId.get(mark.id);
+    const pill = card === undefined ? null : pillHalo(card, detail, drawn.isSelected(card), drawn.groups.has(card.id));
+    if (pill !== null) {
+      const { lift, ...box } = pill;
+      return [{ ...mark, box, lift }];
+    }
+    const picture = drawn.pictures.get(mark.id);
+    const box = picture === undefined ? null : markBox(picture);
+    return box === null ? [] : [{ ...mark, box }];
+  });
 }
 
 // Turns the cards into what the map shows at a level of detail. A person has their full name under them from the
@@ -191,8 +254,11 @@ export function useThings(
   const marks = withClusterMarks(cards, given);
   const selectedWithin = cards.find(({ id }) => id === selectedId)?.within ?? selectedId;
   const isSelected = (card: CardView): boolean => card.id === selectedId || card.id === selectedWithin;
-  const shown = cards.map((card) => markedLook(lookOf(card, detail, isSelected(card)), marks.get(card.id)));
-  const images = useMarkerImages([...shown, ...everyLook(cards, marks)]);
+  const groups = askingGroups(cards);
+  const shown = cards.map((card) =>
+    markedLook(lookOf(card, detail, isSelected(card), groups.has(card.id)), marks.get(card.id)),
+  );
+  const images = useMarkerImages([...shown, ...everyLook(cards, marks, groups)]);
   const markers: MapMarker[] = [];
   const avatars: MapAvatar[] = [];
   for (const [index, card] of cards.entries()) {
@@ -216,10 +282,6 @@ export function useThings(
     }
   }
   const pictures = new Map(markers.map(({ id, image }) => [id, image]));
-  const asking = askingMarks(cards, marks, detail).flatMap((mark) => {
-    const picture = pictures.get(mark.id);
-    const box = picture === undefined ? null : markBox(picture);
-    return box === null ? [] : [{ ...mark, box }];
-  });
+  const asking = shownAsking(cards, marks, detail, { pictures, groups, isSelected });
   return { markers, avatars, asking };
 }
