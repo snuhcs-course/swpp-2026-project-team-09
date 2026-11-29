@@ -4546,6 +4546,25 @@ interest whose normalised words, or one of whose topics, equal the normalised wo
 shuttle, which `refuse` answers (`not-watched-friend`, `not-watched-shuttle`), nor for a free seat ("지켜봐 드리는 것은
 행사와 모집뿐이에요"), nor for words too vague to match, which are asked about.
 
+`showInterestMatches({ what })` (P05 ticket 94) shows what matches the User's hashtags and watched interests, the
+matches of `GET /interests/matches` with each event's start and end (`InterestsService.interestMatches`).
+
+- It asks for the same answers a press on an interest mark does, through the same path: `PlanAnswersService.plan`, as
+  `POST /assistant/answers` calls it. The Classes the conversation leaves out are left out of both.
+- `events`: the events answer (`kind: 'events'`) of the earliest day within a week with matching events the User can
+  attend, at most 20 ids. An event is asked on each day from its start's day, today for one under way, to its end's
+  day, as the mark asks it. A day whose events cannot be attended passes to the next day with matches.
+- `parties`: the Quests answer (`kind: 'quests'`, `questIds`) of the matching recruiting parties, at most 20 ids.
+- `both`: one answer, the events, with the parties counted (`partiesNotShown`); or the parties when no event can be
+  shown. The app opens a reply's second answer only through a step, and two steps of this tool would be judged as one
+  itinerary, so it never draws two.
+- It answers `{ result: 'shown', events?: { day, shown, onOtherDays, laterThanAWeek }, parties?: { shown },
+partiesNotShown? }`. Here `shown` counts the plans drawn, `onOtherDays` the matching events not shown on later days
+  within the week (and past the 20 of the day shown), and `laterThanAWeek` those later.
+- It answers result `none` in two ways: when the User has no hashtag and watches nothing, and the model offers to watch
+  one; and when nothing matches, or nothing that matches can be attended or reached within a week (with
+  `laterThanAWeek`). Only an answer with a plan is drawn.
+
 ## Requests from the worker server
 
 The worker server only collects. It hands what a Collection read to the main server as an HTTP request, and the main

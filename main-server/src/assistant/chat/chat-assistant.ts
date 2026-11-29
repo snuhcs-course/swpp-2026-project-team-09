@@ -18,6 +18,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { FriendViewService } from '../../friends/friend-view.service.js';
@@ -276,13 +277,13 @@ function withLookups(
 // An app that draws answers also keeps the interests the User asks it to watch, and tells of their matches.
 function withInterests(
   planned: { rules: string[]; tools: Record<string, Tool> },
-  interests: InterestsService,
+  { interests, plans }: Pick<ChatAssistantServices, 'interests' | 'plans'>,
   drawsAnswers: boolean,
 ): { rules: string[]; tools: Record<string, Tool> } {
   if (!drawsAnswers) {
     return planned;
   }
-  return { rules: [...planned.rules, INTEREST_RULES], tools: { ...planned.tools, ...interestTools(interests) } };
+  return { rules: [...planned.rules, INTEREST_RULES], tools: { ...planned.tools, ...interestTools(interests, plans) } };
 }
 
 // The chat Assistant of the main screen's input bar (P07): its system prompt and its tools.
@@ -298,7 +299,7 @@ export function chatAssistant(services: ChatAssistantServices, options?: ChatAss
     drawsAnswers,
   );
   const studies = studyDrawingOf(options);
-  const planned = withStudies(withInterests(onMap, services.interests, drawsAnswers), services, studies);
+  const planned = withStudies(withInterests(onMap, services, drawsAnswers), services, studies);
   // proposeStudyRoom is offered to an app that draws answers and not the answer together.
   const libraryOptions = {
     ...answeringOptions(drawsAnswers),
