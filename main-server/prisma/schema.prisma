@@ -599,7 +599,7 @@ model Quest {
   // The recruiting post, up to 200 characters, which the migration checks.
   description   String             @default("")
   // Written when a Quest is made taken alone, from a Plan for one person or a booked seat, and no longer read: whether
-  // a Quest is taken alone is read by rule from what it is now (`isTakenAlone`, P06 ticket 82).
+  // a Quest is taken alone is read by rule from what it is now (`isTakenAlone`, P06 ticket 84).
   takenAlone    Boolean            @default(false) @map("taken_alone")
   // A seat's stay at 관정관, taken alone: the User still eats, meets and goes out from a seat, so its Sub Quest is no
   // busy time for any planner (README.md: A seat's stay).

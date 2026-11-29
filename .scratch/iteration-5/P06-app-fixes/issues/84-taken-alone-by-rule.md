@@ -1,4 +1,4 @@
-# 82: Whether a Quest is taken alone is read by rule, from the Quest as it is
+# 84: Whether a Quest is taken alone is read by rule, from the Quest as it is
 
 Status: ready-for-human
 Blocked by: nothing.

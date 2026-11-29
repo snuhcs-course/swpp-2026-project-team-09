@@ -16,7 +16,7 @@ import { type QuestDto, type StoredQuest } from './dto/quest.dto.js';
 // A new Quest's capacity when none is given, as the schema's default.
 export const PARTY_CAPACITY = 4;
 
-// A Quest taken alone, read by rule from the Quest as it is (P06 ticket 82): Closed, held by one Holder, and with no
+// A Quest taken alone, read by rule from the Quest as it is (P06 ticket 84): Closed, held by one Holder, and with no
 // invitation waiting for an answer. It gathers nobody, so it is never a 파티. An Open or an Approval Quest of one
 // recruits, and a Class Quest, never stored, is none; its capacity plays no part. The stored `takenAlone` column, written
 // when a Quest is made alone, is no longer read: nothing set it when a Quest's 인원 was brought down to one later.
@@ -32,7 +32,7 @@ export function isTakenAlone({
   return joinPolicy === JoinPolicy.closed && holders === 1 && invitations === 0;
 }
 
-// Whether the Quest is taken alone, by rule from its Join Policy, Holders and invitations (P06 ticket 82), and a seat's
+// Whether the Quest is taken alone, by rule from its Join Policy, Holders and invitations (P06 ticket 84), and a seat's
 // stay, which never gathers (P05 ticket 89).
 export const aloneOf = ({
   joinPolicy,

@@ -84,7 +84,7 @@ function patch(questId: string, body: object): request.Test {
 // Partitions: the party form reaching the Quest taken alone. Expected values: the mark off, the usual capacity, the
 // leave-by gone, and the form's settings then taken.
 describe('the party form for an event the User took alone', () => {
-  // Whether it is taken alone is read by rule (P06 ticket 82): Closed with its one Holder and nobody invited yet, it
+  // Whether it is taken alone is read by rule (P06 ticket 84): Closed with its one Holder and nobody invited yet, it
   // still is, until a Friend is invited or it is posted.
   it('turns the Quest taken alone into one that gathers others, and its leave-by goes', async () => {
     const jobFair = await jobFairDay('2069-01-04');

@@ -41,7 +41,7 @@ function setClock(at: Date): void {
 }
 
 // A Quest for a new Global Event held by the User, with the event.
-// A Quest of the User's for a new event, posted so that it is no Quest taken alone (P06 ticket 82).
+// A Quest of the User's for a new event, posted so that it is no Quest taken alone (P06 ticket 84).
 async function questOf(user: TestUser): Promise<{ questId: string; attendingId: string; globalEventId: string }> {
   const event = await storeEvent(prisma);
   const quest = await questFor(app, user, event.id);

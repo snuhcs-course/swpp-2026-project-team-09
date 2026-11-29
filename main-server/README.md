@@ -1235,7 +1235,7 @@ A Quest reads:
   made.
 - `classQuest` is `true` for a Class Quest and `false` for every stored Quest. `leader` and `createdAt` are `null` for
   a Class Quest only.
-- `takenAlone` is `true` for a Quest taken alone, read by rule from the Quest as it is (P06 ticket 82): Closed, held by
+- `takenAlone` is `true` for a Quest taken alone, read by rule from the Quest as it is (P06 ticket 84): Closed, held by
   one Holder, and with no invitation waiting for an answer. Its capacity plays no part, and an Open or an Approval Quest
   of one recruits, so it is never taken alone; nor is a Class Quest. So a Quest made with `POST /quests/own` and
   `takenAlone`, from a Plan for one person or from a booked seat is taken alone, and so is a 비공개 Quest left with one

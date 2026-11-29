@@ -80,7 +80,7 @@ describe('A Quest of one’s own made alone', () => {
   });
 
   // Closed with its one Holder and nobody invited, it reads as taken alone by rule until a Friend is invited (P06 ticket
-  // 82), and it keeps its capacity.
+  // 84), and it keeps its capacity.
   it('is a 비공개 파티 of four, as before, when takenAlone is left out, taken alone until a Friend is invited', async () => {
     const user = await signInUser(app, { name: '박지민', department: '경제학부' });
 
@@ -125,7 +125,7 @@ describe('A Quest of one’s own made alone, a Friend invited later', () => {
     });
   });
 
-  // Its capacity plays no part in whether it is taken alone (P06 ticket 82): a raise keeps it alone, and opening it
+  // Its capacity plays no part in whether it is taken alone (P06 ticket 84): a raise keeps it alone, and opening it
   // gathers.
   it('stays alone for a change of its title or its capacity, and gathers once it is opened', async () => {
     const user = await signInUser(app, { name: '오세훈', department: '건축학과' });

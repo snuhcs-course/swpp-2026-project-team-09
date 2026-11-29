@@ -15,7 +15,7 @@ import { getQuest, getQuests, makeQuest, place132 } from './quests.js';
 import { withAccessToken } from './sign-in.js';
 import { startApp } from './start-app.js';
 
-// P06 ticket 82, the user (2026-11-29): "뿌리부터 고칠 수 있었으면 해", "룰 베이스로 하면 결함이 없었을텐데". Whether a Quest
+// P06 ticket 84, the user (2026-11-29): "뿌리부터 고칠 수 있었으면 해", "룰 베이스로 하면 결함이 없었을텐데". Whether a Quest
 // is taken alone was a flag stored when it was made, which nothing set when its 인원 was later brought down to one, so
 // his Quests of one did not read as alone. It is now read by rule from the Quest as it is: Closed, one Holder, and no
 // invitation waiting for an answer. Partitions: brought down to one with nobody invited; a Friend invited, who declines,

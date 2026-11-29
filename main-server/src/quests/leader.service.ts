@@ -101,7 +101,7 @@ export class LeaderService {
         throw conflict('BOARD_REQUIRED', 'An Open or an Approval Quest is on a board.');
       }
       // A Quest taken alone that opens gathers, as an invitation gathers it (P05 ticket 87); its capacity plays no part
-      // in whether it is taken alone (P06 ticket 82).
+      // in whether it is taken alone (P06 ticket 84).
       gathered = !closed && (await takenAloneNow(questId, tx));
       const data = { ...changes, ...(closed ? { board: null } : {}) };
       await tx.quest.update({ where: { id: questId }, data });

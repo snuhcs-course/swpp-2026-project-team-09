@@ -25,7 +25,7 @@ import { ANY_STRING, refused } from './signals.js';
 import { startApp } from './start-app.js';
 
 // Neither taken alone nor a seat's stay (P05 ticket 89).
-// A Quest of the User's for an event, Closed, its one Holder and nobody invited: taken alone, by rule (P06 ticket 82).
+// A Quest of the User's for an event, Closed, its one Holder and nobody invited: taken alone, by rule (P06 ticket 84).
 const ALONE = { takenAlone: true, seatStay: false };
 
 // A Quest with no room request and no room booked (P05 ticket 68).
