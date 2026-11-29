@@ -34,6 +34,7 @@
 // 2026-11-27  Opus 5.5   prompted by fyoon46
 // 2026-11-28  Opus 5.5   prompted by Jaehyun0320
 // 2026-11-29  Opus 5.5   prompted by TaeHyun79
+// 2026-11-30  Opus 5.5   prompted by fyoon46
 // *****************************************************************************
 
 // The main database's schema. Change it, then record the change as a migration (see README.md).
@@ -597,8 +598,9 @@ model Quest {
   board         QuestBoard?
   // The recruiting post, up to 200 characters, which the migration checks.
   description   String             @default("")
-  // A Quest taken alone, made from a Plan for one person or from a booked seat: it gathers nobody, so it is never a
-  // 파티 and is in no list or count of parties (README.md: Quests).
+  // Made alone, from a Plan for one person, a booked seat or the party form's "혼자", until it gathers others. A Quest for
+  // a Global Event is taken alone while this holds; any other is taken alone by rule from what it is now
+  // (`isTakenAlone`, P06 ticket 84).
   takenAlone    Boolean            @default(false) @map("taken_alone")
   // A seat's stay at 관정관, taken alone: the User still eats, meets and goes out from a seat, so its Sub Quest is no
   // busy time for any planner (README.md: A seat's stay).

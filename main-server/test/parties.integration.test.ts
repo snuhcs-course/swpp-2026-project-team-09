@@ -3,6 +3,7 @@
  *
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-10-05  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -13,7 +14,7 @@ import { PrismaClient } from '../src/generated/prisma/client.js';
 import { CLOCK, type Clock } from '../src/quests/clock.js';
 import { signInUser, TestUser } from './friends.js';
 import { getMyParty, openParty, partyOf, partyOfHolders, sharedQuest } from './parties.js';
-import { connectToDatabase, markDone, ownQuest, questFor, storeEvent } from './quests.js';
+import { connectToDatabase, markDone, ownQuest, posted, questFor, storeEvent } from './quests.js';
 import { ANY_STRING, refused } from './signals.js';
 import { startApp } from './start-app.js';
 
@@ -119,6 +120,7 @@ describe('Opening the Party of a Quest', () => {
   it('ties the Party to a Quest without a Global Event', async () => {
     const user = await signInUser(app);
     const questId = await ownQuest(app, user, { title: '저녁 같이 먹어요' });
+    await posted(app, user, questId);
 
     const response = await openParty(app, user, { questId });
 

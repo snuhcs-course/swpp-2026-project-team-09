@@ -1235,14 +1235,19 @@ A Quest reads:
   made.
 - `classQuest` is `true` for a Class Quest and `false` for every stored Quest. `leader` and `createdAt` are `null` for
   a Class Quest only.
-- `takenAlone` is `true` for a Quest taken alone: made with `POST /quests/own` and `takenAlone`, from a Plan for one
-  person, or from a booked seat. While taken alone it is no 파티: it is in no list or count of parties, its capacity is
-  1, and it switches no Party on (`QUEST_TAKEN_ALONE`). It gathers, its time and place as they are, when its Leader
-  invites a Friend (`POST /quests/:questId/invitations`) or changes its capacity to more than one (`PATCH
-/quests/:questId`). It is then no longer taken alone, takes capacity 4 for an invitation or the capacity given, and
-  its `leave-by` goes, as attending gathers it; an invitation also sends `party_creation_completed` (P05 ticket 87). A
-  seat's stay (`seatStay`), one person's booking, gathers nobody: an invitation and a change of its settings are
-  refused with 409 `QUEST_TAKEN_ALONE` (P03 ticket 17).
+- `takenAlone` is `true` for a Quest taken alone, which gathers nobody (P06 ticket 84). A Quest of the User's own,
+  without a Global Event, is one by rule from what it is now: Closed, held by one Holder, and with no invitation waiting
+  for an answer, whatever its capacity; so one whose 인원 was brought down to one is, and one whose invitation was
+  declined or cancelled is again. A Quest for a Global Event is one only while it was made alone (from a Plan for one,
+  the party form's "혼자", or a booked seat) and has not gathered: a 비공개 파티 for an event that nobody was invited
+  into yet is a 파티, so that the app warns before joining another's 파티 of the event removes it. An Open or an
+  Approval Quest of one recruits; a Class Quest is none. While taken alone it is no 파티: it is in no list or count of
+  parties, it switches no Party on and takes no Holder Note (`QUEST_TAKEN_ALONE`). One made alone gathers, its time and
+  place as they are, when its Leader invites a Friend (`POST /quests/:questId/invitations`) or changes its capacity to
+  more than one (`PATCH /quests/:questId`): it takes capacity 4 for an invitation or the capacity given, and its
+  `leave-by` goes, as attending gathers it; an invitation also sends `party_creation_completed` (P05 ticket 87). A
+  seat's stay (`seatStay`), one person's booking, gathers nobody: an invitation and a change of its settings are refused
+  with 409 `QUEST_TAKEN_ALONE` (P03 ticket 17).
 - `seatStay` is `true` for a booked seat's stay at 관정관 (`POST /library/seat-stays`), one person's booking, and
   `false` for every other Quest, a Class Quest's included (P05 ticket 89). It tells the one Quest taken alone that never
   gathers: its room offers no 수정 and no invitation.

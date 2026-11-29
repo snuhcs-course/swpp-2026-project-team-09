@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-06  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -19,7 +20,7 @@ import {
   joinRequestOf,
   partyOf,
 } from './parties.js';
-import { connectToDatabase, getQuest, getQuests, ownQuest } from './quests.js';
+import { connectToDatabase, getQuest, getQuests, ownQuest, posted } from './quests.js';
 import { refused, SignalWatcher } from './signals.js';
 import { startApp } from './start-app.js';
 
@@ -74,6 +75,7 @@ describe('The Leader accepting a request', () => {
   it('into a Party with a Quest leaves the Quests as they are', async () => {
     const [leader, user] = await Promise.all([signInUser(app), signInUser(app)]);
     const questId = await ownQuest(app, leader);
+    await posted(app, leader, questId);
     const [, requestId] = await asked(leader, user, { questId });
 
     expect((await answerJoinRequest(app, leader, requestId, 'accept')).status).toBe(204);
