@@ -23,6 +23,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { TestProject } from 'vitest/node';
@@ -76,7 +77,7 @@ const FIXED_SETTINGS = {
   ASSISTANT_MAX_OUTPUT_TOKENS: '1000',
   TIMETABLE_READING_DAILY: '10',
   TIMETABLE_READING_TIMEOUT_MS: '30000',
-  TIMETABLE_READING_MAX_OUTPUT_TOKENS: '6000',
+  TIMETABLE_READING_MAX_OUTPUT_TOKENS: '16000',
   AUTOMATIC_PUBLICATION: 'on',
   AUTOMATIC_JUDGEMENT: 'off',
   SAME_EVENT_TITLE_RULE: 'off',

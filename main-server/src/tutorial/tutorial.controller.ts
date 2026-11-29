@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-01  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
@@ -9,7 +10,8 @@ import { CurrentUser, type SignedInUser } from '../common/current-user.decorator
 import { type CompleteQuestDto, completeQuestSchema, TutorialDto } from './dto/tutorial.dto.js';
 import { TutorialService } from './tutorial.service.js';
 
-// The signed-in User's 새내기 튜토리얼. The routes name no User, so they never reach another User's progress. Every
+// The signed-in User's Tutorial, shown as 새내기 가이드. The new app only reads it; the POSTs are what apps from before P06
+// ticket 76 send. The routes name no User, so they never reach another User's progress. Every
 // POST is safe to repeat, so none takes an Idempotency-Key, and each answers as GET /tutorial does.
 @Controller('tutorial')
 export class TutorialController {
