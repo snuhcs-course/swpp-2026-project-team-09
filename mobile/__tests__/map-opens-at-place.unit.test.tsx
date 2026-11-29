@@ -78,6 +78,10 @@ beforeEach(() => {
   mockMap.moves = [];
 });
 
+afterEach(() => {
+  jest.useRealTimers();
+});
+
 describe("a place's small map", () => {
   it('shows nothing of the map until it rests at the place', async () => {
     await render(<Opener />);
@@ -151,9 +155,10 @@ describe('a map that opens at a camera of its own', () => {
     expect(heard.mock.calls).toEqual([[AT_PLACE]]);
   });
 
-  it('shows the map after 1.5 s when the move never comes to rest', async () => {
+  it('shows the map after 1.5 s when the move never comes to rest, and tells the rest it held back', async () => {
     jest.useFakeTimers();
-    await render(<OpeningStandIn at={AT_PLACE} onCameraIdle={jest.fn<undefined, [MapCamera]>()} />);
+    const heard = jest.fn<undefined, [MapCamera]>();
+    await render(<OpeningStandIn at={AT_PLACE} onCameraIdle={heard} />);
     await rest(CAMPUS);
 
     await act(() => {
@@ -165,6 +170,55 @@ describe('a map that opens at a camera of its own', () => {
     });
 
     expect(screen.queryByTestId('map-cover')).toBeNull();
-    jest.useRealTimers();
+    expect(heard.mock.calls).toEqual([[CAMPUS]]);
+  });
+});
+
+// #818's review (A04 ticket 17): a map whose first rest never comes, as one the native module brought back inside its
+// rules too often, which then reports nothing, stayed covered for good, and the cover took the touches that would
+// have moved it. #822's review: the limit must not end the opening of a slow start, which the engine allows up to 10 s.
+// Partitions: no first rest; a first rest after 6 s; a touch while the map starts and while it moves. Expected values:
+// shown after 12 s, with nothing told; a late first rest still moved to the place; a cover that lets touches through
+// while the map starts and takes them while it moves.
+describe('a map whose first rest is late or never comes', () => {
+  it('shows after 12 s from its mount, telling its owner nothing', async () => {
+    jest.useFakeTimers();
+    const heard = jest.fn<undefined, [MapCamera]>();
+    await render(<OpeningStandIn at={AT_PLACE} onCameraIdle={heard} />);
+
+    await act(() => {
+      jest.advanceTimersByTime(11_999);
+    });
+    expect(screen.getByTestId('map-cover')).toBeOnTheScreen();
+    await act(() => {
+      jest.advanceTimersByTime(1);
+    });
+
+    expect(screen.queryByTestId('map-cover')).toBeNull();
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it('still goes to the place on a first rest after 6 s', async () => {
+    jest.useFakeTimers();
+    await render(<OpeningStandIn at={AT_PLACE} onCameraIdle={jest.fn<undefined, [MapCamera]>()} />);
+    await act(() => {
+      jest.advanceTimersByTime(6000);
+    });
+
+    await rest(CAMPUS);
+    expect(mockMap.moves).toEqual([AT_PLACE]);
+    expect(screen.getByTestId('map-cover')).toBeOnTheScreen();
+    await rest(AT_PLACE);
+
+    expect(screen.queryByTestId('map-cover')).toBeNull();
+  });
+
+  it('lets a touch through the cover while the map starts, and takes it while the map moves', async () => {
+    await render(<OpeningStandIn at={AT_PLACE} onCameraIdle={jest.fn<undefined, [MapCamera]>()} />);
+    expect(screen.getByTestId('map-cover')).toHaveStyle({ pointerEvents: 'none' });
+
+    await rest(CAMPUS);
+
+    expect(screen.getByTestId('map-cover')).not.toHaveStyle({ pointerEvents: 'none' });
   });
 });
