@@ -22,7 +22,7 @@ import { router } from 'expo-router';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { myPartyQuery, questsQuery } from '@/api/queries';
 import { Avatar, Button, color, font, Icon, type IconName, radius, shadow, space, text } from '@/design-system';
 import { useFriendFacts } from '@/features/assistant/use-tap-answer';
@@ -211,15 +211,12 @@ function Lines({ card, onSeen }: Pick<CardProps, 'card' | 'onSeen'>): ReactEleme
 // A card over the map, as the `MapOverviewSelect` frame draws it: above the AI input's place, every kind alike (P06
 // ticket 77). While the bar's middle lowers the AI, it comes down to the navigation by the input's own slide, and goes
 // back up with it (P06 ticket 81).
-export function CardFrame({
-  onHeight,
-  children,
-  fits = false,
-}: Pick<CardProps, 'onHeight'> & { children: ReactNode; fits?: boolean }): ReactElement {
+// It takes its content's height at once: one frame serves every card, and a layout animation held over from one card
+// left the next one taller than its box (P06 ticket 98).
+export function CardFrame({ onHeight, children }: Pick<CardProps, 'onHeight'> & { children: ReactNode }): ReactElement {
   const follows = useFollowsLowered(CARD_DROP);
   return (
     <Animated.View
-      layout={fits ? LinearTransition : undefined}
       onLayout={({ nativeEvent: { layout } }) => {
         onHeight?.(layout.height);
       }}
@@ -236,7 +233,7 @@ export function CardFrame({
 export function Card(props: CardProps): ReactElement {
   const { card, onClose, onChoose, onHeight, tabs = null } = props;
   return (
-    <CardFrame fits={tabs !== null} onHeight={onHeight}>
+    <CardFrame onHeight={onHeight}>
       {tabs === null ? (
         <Head card={card} onClose={onClose} />
       ) : (
