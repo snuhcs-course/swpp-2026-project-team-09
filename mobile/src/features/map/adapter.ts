@@ -19,6 +19,8 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LibrarySpace } from '@/api/assistant-types';
@@ -33,9 +35,8 @@ import {
   type QuestParty,
   shownSubQuest,
 } from '@/features/quests/adapter';
-import { placeWithRoom } from '@/features/quests/booked-room';
 import { type RequestFlag, requestFlagOf, requestWords } from '@/features/quests/room-request-flag';
-import { dayAndClock } from '@/korea-time';
+import { type Shown, whenWhereWho } from './card-lines';
 import { eventCards } from './event-cards';
 import { placeGroupId } from './place-groups';
 import { givenName, shortTitle, withParticle } from './short-name';
@@ -57,7 +58,8 @@ type PersonSeen = { stale: boolean; exact?: boolean };
 // `starred` is a Favorite Event's star on a place's or a group's pin: the event, or one of the events at the place.
 export type CardMark =
   | ({ type: 'person'; id: string; name: string; photo: string | null; presence: Presence | null } & PersonSeen)
-  | { type: 'place'; place: PlaceKind; starred?: boolean }
+  // `asks`: a received invitation's mark, which carries a red dot and a halo (A04 ticket 22).
+  | { type: 'place'; place: PlaceKind; starred?: boolean; asks?: boolean }
   | { type: 'group'; kinds: readonly PlaceKind[]; starred?: boolean };
 
 // The kinds of a place in the design system.
@@ -85,8 +87,9 @@ export interface CardView {
   // of restaurants with menus today, `shuttle-stop` and `shuttle-vehicle` the shuttle's, while their layer is on.
   // `place-group` is a place on the map where two or more things stand, which its card lists. `study` is a building of
   // the 공부공간 layer, and `study-cluster` its buildings merged while the whole campus is in view. `invitation` is an
-  // invitation the User received: it has no marker, and its card is the invitee's own way. `made-quest` is the flag of
-  // a Quest made from a Plan, whose marker's name is the flag's words and whose card is the one after inviting.
+  // invitation the User received: marked at its next step's place when it has one, and its card is the invitee's own
+  // way. `made-quest` is the flag of a Quest made from a Plan, whose marker's name is the flag's words and whose card is
+  // the one after inviting.
   kind:
     | 'global-event'
     | 'place-group'
@@ -217,9 +220,9 @@ export interface MapSources {
 // A Party that others may join: its members and how to join, in the Quest's room. Its size is the 파티's, Holders over
 // the Quest's capacity, as the room shows it (P06 ticket 30).
 function openPartyCard(
-  quest: Pick<Quest, 'id' | 'holders' | 'capacity'>,
+  quest: Pick<Quest, 'id' | 'holders' | 'capacity' | 'takenAlone' | 'bookedRoom'>,
   party: QuestParty,
-  { start, label, now }: { start: string | null; label: string; now: Date },
+  shown: Shown,
 ): Omit<CardView, 'id' | 'position'> {
   return {
     kind: 'party',
@@ -232,7 +235,7 @@ function openPartyCard(
     },
     subLabel: `파티 · ${String(quest.holders.length)}/${String(quest.capacity)}명`,
     title: party.title,
-    lines: [line('clock', start === null ? label : `${dayAndClock(start, now)} ${label}에서 출발`)],
+    lines: whenWhereWho(quest, shown),
     primary: { label: party.mine ? '파티 열기' : '참여하기', action: 'room', questId: quest.id },
     secondary: null,
   };
@@ -245,13 +248,18 @@ function partyCard(
   quest: Quest,
   party: QuestParty | null,
   others: string,
-  now: Date,
+  { now, meId }: { now: Date; meId: string },
 ): Omit<CardView, 'id' | 'position'> {
   const subQuest = shownSubQuest(quest);
-  const start = subQuest?.startsAt ?? null;
-  const label = subQuest?.place?.label ?? '';
+  const shown = {
+    start: subQuest?.startsAt ?? null,
+    end: subQuest?.endsAt ?? null,
+    label: subQuest?.place?.label ?? '',
+    now,
+    meId,
+  };
   if (party !== null && quest.joinPolicy !== 'closed') {
-    return openPartyCard(quest, party, { start, label, now });
+    return openPartyCard(quest, party, shown);
   }
   const alone = party === null && others === '';
   // Worded as the Quest list words the same Quest, by its own Join Policy: "공개 파티 · 4명", or "비공개 파티" with
@@ -268,8 +276,7 @@ function partyCard(
     subLabel: heldAlone(quest) ? '퀘스트' : kindWords,
     title,
     lines: [
-      ...(start === null ? [] : [line('clock', dayAndClock(start, now))]),
-      line('pin', placeWithRoom(label, quest.bookedRoom)),
+      ...whenWhereWho(quest, shown),
       ...(party === null && !alone ? [line('info', '활성화에 참여하면 서로 위치가 공유돼요')] : []),
     ],
     primary: { label: '길찾기', action: 'route' },
@@ -285,7 +292,7 @@ function questCards({ quests, myParty, parties, meId, now }: MapSources): CardVi
     if (quest.classQuest || position === null) {
       return [];
     }
-    const card = partyCard(quest, partyOf(quest, myParty, parties), otherHolders(quest, meId), now);
+    const card = partyCard(quest, partyOf(quest, myParty, parties), otherHolders(quest, meId), { now, meId });
     const request = requestFlagOf(quest, shownSubQuest(quest)?.startsAt ?? null, now);
     if (request !== null) {
       const marker = { ...card.marker, name: `${requestWords(request)} · ${request.state}` };

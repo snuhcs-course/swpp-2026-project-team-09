@@ -3,6 +3,7 @@
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -54,7 +55,7 @@ const AT_THE_UNION: QuestProposal = {
   invitees: [{ id: MIN_JUN.id, name: MIN_JUN.name }],
 };
 
-const FLAG = '학생회관에서 만나요 › · 내일(수) 14:00 · 공개';
+const FLAG = '학생회관에서 만나요 › · 내일 14:00 · 공개';
 
 let server: FakeServer;
 

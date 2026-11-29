@@ -6,6 +6,7 @@
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -60,7 +61,7 @@ function madeOf({ title, description, capacity, joinPolicy, board, subQuest, tak
         attending: false,
         title: subQuest.title,
         startsAt: subQuest.startsAt ?? null,
-        endsAt: null,
+        endsAt: subQuest.endsAt ?? null,
         place: storedPlace(subQuest.place),
         completion: 'by_hand',
         cancelled: false,

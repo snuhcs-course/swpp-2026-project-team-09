@@ -161,10 +161,11 @@ function basisOf(plan: EventPlan, naming: Naming): string[] {
     : lines;
 }
 
-// What the screen shows of a Friend who could come: what of their day ends or starts around then.
+// What the screen shows of a Friend who could come: what of their day ends or starts around then. A Class names its
+// building; a step of their own Quest is 일정 alone, as busyLabel words it: its place is theirs, not the asker's.
 function dayWords({ previous, next }: FreeInterval, naming: Naming): string {
   if (previous !== null) {
-    const where = previous.placeId === null ? '' : `${naming.placeLabel(previous.placeId)} `;
+    const where = previous.placeId === null || !previous.isClass ? '' : `${naming.placeLabel(previous.placeId)} `;
     return `${clockOf(previous.end)} ${where}${itemWord(previous)} 끝`;
   }
   return next === null ? '일정이 없어요' : `${clockOf(next.start)} ${itemWord(next)} 전까지 비어 있어요`;

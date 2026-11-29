@@ -66,6 +66,16 @@ describe("The request's location", () => {
     });
   });
 
+  // PR 849's review: the reader's own day, so a step of their own Quest places them, as a Class does.
+  it('gives way to a step of the reader’s own Quest before, with no location', () => {
+    const ownStep: DayItem = { ...item('11:00', '11:50', 'O'), isClass: false };
+
+    expect(wayOf(mealAtP(), [ownStep], { ...HAND, travel })).toMatchObject({
+      status: 'ok',
+      origin: { place: { placeId: 'O' }, basis: 'timetable' },
+    });
+  });
+
   it('off campus leaves the Class before as the origin', () => {
     expect(wayOf(mealAtP(), classBefore(), { ...HAND, travel, location: offCampus })).toMatchObject({
       status: 'ok',

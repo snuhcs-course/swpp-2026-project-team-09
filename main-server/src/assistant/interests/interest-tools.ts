@@ -138,15 +138,25 @@ async function eventsShown(
   return { laterThanAWeek };
 }
 
-// The Quests answer of the matching recruiting parties, null when none can be drawn.
+// The Quests answer of the matching recruiting parties, the one "관심 파티 보여 줘" draws.
+const partiesPlanned = (plans: Plans, questIds: readonly string[], context: ToolContext): Promise<AnswerReply> =>
+  planned(plans, { kind: 'quests', globalEventId: null, questIds: questIds.slice(0, QUEST_IDS_MAX) }, context);
+
+// The recruiting parties drawn, null when none can be.
 async function partiesShown(
   plans: Plans,
   questIds: readonly string[],
   context: ToolContext,
 ): Promise<{ shown: number } | null> {
-  const input = { kind: 'quests' as const, globalEventId: null, questIds: questIds.slice(0, QUEST_IDS_MAX) };
-  const answer = await planned(plans, input, context);
+  const answer = await partiesPlanned(plans, questIds, context);
   return drawn(answer, context) ? { shown: answer.plans.length } : null;
+}
+
+// How many parties "관심 파티 보여 줘" would draw, planned and not drawn (PR 835's follow-up): those the User can reach
+// in time, not every match.
+async function partiesCounted(plans: Plans, questIds: readonly string[], context: ToolContext): Promise<number> {
+  const answer = await partiesPlanned(plans, questIds, context);
+  return answer.noPlan === null ? answer.plans.length : 0;
 }
 
 export function showInterestMatches(interests: Matches, plans: Plans): Tool {
@@ -176,6 +186,8 @@ export function showInterestMatches(interests: Matches, plans: Plans): Tool {
       // this tool would be judged as one itinerary. The parties are drawn when no event can be, else counted.
       const partiesDrawn = eventsDrawn === null && questIds.length > 0;
       const parties = partiesDrawn ? await partiesShown(plans, questIds, context) : null;
+      const partiesNotShown =
+        eventsDrawn !== null && questIds.length > 0 ? await partiesCounted(plans, questIds, context) : 0;
       if (eventsDrawn === null && parties === null) {
         return {
           ...noneFound('Nothing that matches the User’s interests can be attended or reached within a week.'),
@@ -186,7 +198,7 @@ export function showInterestMatches(interests: Matches, plans: Plans): Tool {
         result: 'shown',
         ...(eventsDrawn === null ? {} : { events: eventsDrawn }),
         ...(parties === null ? {} : { parties }),
-        ...(eventsDrawn !== null && questIds.length > 0 ? { partiesNotShown: questIds.length } : {}),
+        ...(partiesNotShown > 0 ? { partiesNotShown } : {}),
       };
     },
   });

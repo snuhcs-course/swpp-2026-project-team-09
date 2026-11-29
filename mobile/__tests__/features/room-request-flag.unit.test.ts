@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Quest, QuestRoomRequest } from '@/api/types';
@@ -146,7 +147,7 @@ describe("A booking party's card on the 파티 tab", () => {
     const row = mine(bookingParty(GATHERING, '2026-10-09T15:00:00+09:00'));
 
     expect(row?.group).toBe('이번 주');
-    expect(row?.time).toBe('10월 9일 (금) 15:00 · 동의 1/3 · 기다리는 중');
+    expect(row?.time).toBe('10/9(금) 15:00 · 동의 1/3 · 기다리는 중');
   });
 
   it('says when and where once booked, and opens its room', () => {

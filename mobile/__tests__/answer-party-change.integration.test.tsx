@@ -3,6 +3,7 @@
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -45,7 +46,7 @@ jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>(
 
 const QUEST_ID = '0b9a7c1e-1111-4a5b-8c9d-00000000aa01';
 const STEP_ID = '0b9a7c1e-1111-4a5b-8c9d-00000000aa02';
-const STEP = { title: '학식 같이 먹어요', startsAt: '2026-10-07T19:00:00+09:00' };
+const STEP = { title: '학식 같이 먹어요', startsAt: '2026-10-07T19:00:00+09:00', endsAt: '2026-10-07T20:00:00+09:00' };
 
 // Tomorrow's lunch made before, moved to 19:00.
 const CHANGED: QuestProposal = {
