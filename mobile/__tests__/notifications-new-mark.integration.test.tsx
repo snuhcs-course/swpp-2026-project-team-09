@@ -15,6 +15,7 @@ import { socketServer } from './support/live';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
 import { ACCEPTED, answerMainScreen, askMainServer, INVITATION, PHONE_NOW } from './support/server';
+import { toToday } from './support/today';
 
 // The red dot on a kept Notification that was unread when 알림 showed it: it tells the User which rows the bell
 // counted, and stays while 알림 is open, though opening it marks them read.
@@ -72,8 +73,7 @@ afterEach(() => {
 
 async function openNotifications(): Promise<Awaited<ReturnType<typeof openMain>>> {
   const user = await openMain();
-  await user.press(screen.getByRole('tab', { name: '오늘, 답할 것 2개' }));
-  await pass(500);
+  await toToday(user, '오늘, 답할 것 2개');
   return user;
 }
 
@@ -100,8 +100,7 @@ describe('the new mark in 알림', () => {
     await user.press(screen.getByRole('tab', { name: '내 정보' }));
     await pass(500);
 
-    await user.press(screen.getByRole('tab', { name: '오늘, 답할 것 1개' }));
-    await pass(500);
+    await toToday(user, '오늘, 답할 것 1개');
 
     expect(screen.getByRole('button', { name: UNREAD_ROW })).toBeVisible();
   });

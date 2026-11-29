@@ -17,6 +17,7 @@ import { socketServer } from './support/live';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
 import { ACCEPTED, answerMainScreen, askMainServer, INVITATION, LEAVE_BY, PHONE_NOW } from './support/server';
+import { toToday } from './support/today';
 
 // The Notifications the main server keeps, in 알림: their rows, where a press on one goes, and what counts them.
 
@@ -137,8 +138,7 @@ describe('an unread kept Notification', () => {
     expect(screen.getByRole('tab', { name: '오늘, 답할 것 2개' })).toBeVisible();
     expect(screen.getByRole('tab', { name: '파티', includeHiddenElements: true })).toBeOnTheScreen();
 
-    await user.press(screen.getByRole('tab', { name: '오늘, 답할 것 2개' }));
-    await pass(500);
+    await toToday(user, '오늘, 답할 것 2개');
     expect(screen.getByRole('button', { name: `새 알림 · ${ROW}` })).toBeVisible();
     expect(server.received('POST /notifications/read')).toHaveLength(1);
     await backToMe(user);
