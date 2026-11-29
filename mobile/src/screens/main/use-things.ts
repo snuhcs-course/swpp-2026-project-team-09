@@ -18,7 +18,7 @@
  ******************************************************************************/
 
 import { kindTone, MAP_MARK_ROOM } from '@/design-system';
-import type { CardView, PlaceKind } from '@/features/map/adapter';
+import { type CardView, invitationIdOf, type PlaceKind } from '@/features/map/adapter';
 import { withClusterMarks } from '@/features/map/event-merges';
 import { type InterestMark, markedLook } from '@/features/map/interest-marks';
 import { requestLook } from '@/features/quests/room-request-flag';
@@ -135,7 +135,11 @@ function wordsOf({ mark, marker }: CardView, detail: ZoomDetail): string | undef
   return marker.minutesOld === null ? mark.name : `${mark.name} · ${marker.minutesOld}분 전`;
 }
 
-function asks({ kind, mark }: CardView): boolean {
+function asks({ kind, mark, choices }: CardView): boolean {
+  // A place whose things take in a received invitation asks as the invitation's own mark did (P06 ticket 92).
+  if (kind === 'place-group') {
+    return choices?.some(({ id }) => invitationIdOf(id) !== null) === true;
+  }
   return kind === 'invitation' && mark.type === 'place' && mark.asks === true;
 }
 

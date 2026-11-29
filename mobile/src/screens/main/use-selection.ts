@@ -6,11 +6,13 @@
  * 2026-10-22  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useState } from 'react';
 import type { Place } from '@/api/types';
 import type { CardView } from '@/features/map/adapter';
+import { cardAtPlace, openingId, type PlaceTabs, shownCardOf } from '@/features/map/place-tabs';
 import { useBackToClose } from '@/hooks/use-back-to-close';
 import { ME_AVATAR_ID } from './use-me';
 
@@ -20,6 +22,10 @@ export interface Selection {
   // The open card, or null. A card that is no longer among the map's cards is closed for good: it does not open
   // again when its thing comes back, such as a Friend who turned their location off and on.
   selected: CardView | null;
+  // The card drawn for the selection: a place's first thing for the place's own card, else the selected one. With
+  // `tabs`, a tab for each thing at its place.
+  shown: CardView | null;
+  tabs: PlaceTabs | null;
   // The User's own card is open, which no thing of the map has: what each Friend sees of the User.
   mine: boolean;
   // The Place of a building pressed on the map, whose card is open, or null.
@@ -135,10 +141,15 @@ function useSelects(
   );
   const selectPlace = useCallback(
     (chosen: Place) => {
+      const at = cardAtPlace(cards, chosen);
+      if (at !== undefined) {
+        only(at.id);
+        return;
+      }
       setPressed(chosen);
       only(`${PLACE}${chosen.id}`);
     },
-    [only, setPressed],
+    [cards, only, setPressed],
   );
   return { select, selectOrWait, selectFriend, selectPlace };
 }
@@ -172,7 +183,7 @@ export function useSelection(
   if (wait !== null && wait.without !== cards) {
     setWait(null);
     if (has(cards, wait.id)) {
-      setSelectedId(wait.id);
+      setSelectedId(openingId(cards, wait.id));
     }
   }
   const open = selected !== null || mine || friend !== null || place !== null;
@@ -185,10 +196,11 @@ export function useSelection(
     (id: string) => {
       hideSeen();
       setWait(null);
-      setSelectedId(id);
+      setSelectedId(openingId(cards, id));
     },
-    [hideSeen],
+    [cards, hideSeen],
   );
   const selects = useSelects(cards, meShown, only, setWait, setPressed);
-  return { selected, mine, place, friend, open, ...selects, close, seen, showSeen, hideSeen };
+  const view = { selected, ...shownCardOf(cards, selected), mine, place, friend, open };
+  return { ...view, ...selects, close, seen, showSeen, hideSeen };
 }
