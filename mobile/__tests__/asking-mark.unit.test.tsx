@@ -115,6 +115,19 @@ describe('the marks that ask for an answer', () => {
     expect(ids('pins')).toEqual(['event:e1', 'place:p1', 'event-cluster:c1']);
     expect(ids('overview')).toEqual(['event:e1']);
   });
+
+  // P06-91: a received invitation at a place with other things is one of the pill's things; the pill carries its halo.
+  it("are a group's pill when a received invitation is among its things, at every level", () => {
+    const group = card('place:p1', 'place-group', { type: 'group', kinds: ['party', 'dining'] });
+    const invitation = {
+      ...card('invitation:i1', 'invitation', { type: 'place', place: 'party', asks: true }),
+      within: 'place:p1',
+    };
+
+    expect(askingMarks([group, invitation], new Map(), 'overview')).toEqual([
+      { id: 'place:p1', position: HALL, ink: kindTone.party.ink },
+    ]);
+  });
 });
 
 function fresh(id: string): InterestMark {
@@ -159,6 +172,14 @@ describe('the halos of the marks that ask', () => {
 
     expect(getAnimatedStyle(screen.getByTestId('asking-layer'))).toMatchObject({ opacity: 1 });
     jest.useRealTimers();
+  });
+
+  it('lie around a pill that stands on its tail, lifted from its place by the tail and half the pill', async () => {
+    const pill = [{ id: 'place:p1', position: HALL, ink: color.snuBlue, box: { width: 70, height: 32 }, lift: 22 }];
+    await render(<AskingLayer camera={CAMERA} marks={pill} moving={false} size={SIZE} />);
+    const at = inView(HALL, CAMERA, SIZE);
+
+    expect(screen.getByTestId('asking-halo-place:p1')).toHaveStyle({ left: at.x - 35, top: at.y - 22 - 16 });
   });
 
   it('draw nothing before the map has rested once', async () => {

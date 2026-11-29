@@ -5,11 +5,12 @@
  * 2026-10-22  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
 import type { MarkerLook } from '@/map';
-import { LookView, lookName } from '@/map/marker-looks';
+import { LookView, lookName, standsOnTip } from '@/map/marker-looks';
 
 const SEO_YEON: MarkerLook = {
   kind: 'person',
@@ -93,6 +94,7 @@ describe("a group's look on the map", () => {
       { kind: 'group', kinds: ['official', 'party'], form: 'dot' },
       { kind: 'group', kinds: ['official', 'party'], form: 'pin', selected: true },
       { kind: 'group', kinds: ['party', 'dining', 'shuttle'], form: 'pin' },
+      { kind: 'group', kinds: ['party', 'dining'], form: 'pin', asks: true },
     ];
     const names = looks.map((look) => lookName(look));
 
@@ -101,18 +103,22 @@ describe("a group's look on the map", () => {
       'group:official+party:dot',
       'group:official+party:pin:selected',
       'group:party+dining+shuttle:pin',
+      'group:party+dining:pin:asks',
     ]);
+  });
+
+  // P06-91: the pill stands on its white tail's tip, at every level.
+  it.each(['pin', 'dot'] as const)('stands on its tip as a %s', (form) => {
+    expect(standsOnTip({ kind: 'group', kinds: ['dining', 'library'], form })).toBe(true);
   });
 });
 
-// Partitions: a 행사's, a 파티's or a group's tag with its name and without, and a name that holds the separator.
+// Partitions: a 행사's or a 파티's tag with its name and without, and a name that holds the separator.
 describe("a tag's look with its name, from the map's closest level", () => {
   it('has a name of its own for each name, and draws the name in the tag', async () => {
     const party: MarkerLook = { kind: 'party', form: 'pin', label: '저녁 약속' };
-    const group: MarkerLook = { kind: 'group', kinds: ['official', 'party'], form: 'pin', label: '301동' };
 
     expect(lookName(party)).toBe('party:pin:label="저녁 약속"');
-    expect(lookName(group)).toBe('group:official+party:pin:label="301동"');
     expect(lookName({ kind: 'party', form: 'pin', label: 'a:selected' })).not.toBe(
       lookName({ kind: 'party', form: 'pin', label: 'a', selected: true }),
     );
