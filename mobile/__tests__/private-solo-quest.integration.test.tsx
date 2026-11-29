@@ -60,7 +60,7 @@ describe('파티 만들기 under 비공개 with nobody invited', () => {
     expect(screen.queryByText('퀘스트 설정')).toBeNull();
   });
 
-  it('makes a Quest taken alone at 1, Closed and for one, says so, and shows the Quest list', async () => {
+  it('makes a Quest taken alone at 1, Closed and for one, says so, and shows 내 파티', async () => {
     const making = jest.spyOn(apiClient, 'makeQuest');
     const user = await openAt('/party-form');
     await user.press(screen.getByRole('radio', { name: '비공개' }));
@@ -76,7 +76,8 @@ describe('파티 만들기 under 비공개 with nobody invited', () => {
       expect.any(String),
     );
     expect(toast()).toHaveTextContent('퀘스트를 만들었어요');
-    expect(shownAddress()).toBe('/quests');
+    // The user (2026-11-30): "여전히 파티에 남아야지". It lands in 내 파티, where a Quest taken alone shows too (#829).
+    expect(shownAddress()).toBe('/party?tab=mine');
   });
 });
 

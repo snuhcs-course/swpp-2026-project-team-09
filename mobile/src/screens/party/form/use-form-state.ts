@@ -13,6 +13,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -41,7 +42,7 @@ import {
   withEvent,
 } from '@/features/party/making';
 import { pickedOf } from '../../room/plan-form';
-import { showMade } from '../use-party-actions';
+import { showMine } from '../use-party-actions';
 import { eventWhere, type ProposalStart, type WhereStart } from './proposal-start';
 import { useSend } from './use-send';
 
@@ -195,7 +196,8 @@ function useSubmit(
         }
         if (sending.sent === 'taken') {
           if (quest === null) {
-            showMade(sending.alone === true);
+            // A Quest taken alone shows in 내 파티 too (#829), so every Quest made lands there (P06 ticket 83).
+            showMine();
           } else {
             router.back();
           }
