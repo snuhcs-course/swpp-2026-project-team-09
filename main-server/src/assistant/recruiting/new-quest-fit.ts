@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { OPEN_SUB_QUEST_SECONDS } from '../../travel/judgement-constants.js';
@@ -77,13 +78,22 @@ const stretchesOf = (items: readonly DayItem[], { date, now }: NewQuestDay): Fre
 const holding = (stretches: readonly FreeInterval[], at: Date): FreeInterval | undefined =>
   stretches.find(({ start, end }) => start <= at && at < end);
 
+// The person as originOf reads them: the asker, first, is placed by their own Quest steps too, a Friend by a Class only.
+const originPerson = (
+  person: NewQuestPerson,
+  day: NewQuestDay,
+): { locationPlaceId: string | null; ownQuests?: true } =>
+  day.people[0]?.userId === person.userId
+    ? { locationPlaceId: person.locationPlaceId, ownQuests: true }
+    : { locationPlaceId: person.locationPlaceId };
+
 // When the person can first be at the Place after `from`: from the first stretch of Free Time still on then.
 function arrivalOf(person: NewQuestPerson, from: Date, day: NewQuestDay, travel: TravelProvider): Date | null {
   const stretch = stretchesOf(person.items, day).find(({ end }) => end > from);
   if (stretch === undefined) {
     return null;
   }
-  const origin = originOf({ locationPlaceId: person.locationPlaceId }, stretch, day.now);
+  const origin = originOf(originPerson(person, day), stretch, day.now);
   const way = origin === null ? null : wayAt(origin.placeId, day.placeId, stretch.start, travel);
   return plusMinutes(stretch.start, way?.minutes ?? 0);
 }
@@ -122,7 +132,7 @@ function wayOf(person: NewQuestPerson, start: Date, day: NewQuestDay, travel: Tr
       leaveBy: null,
     };
   }
-  const origin = originOf({ locationPlaceId: person.locationPlaceId }, stretch, day.now);
+  const origin = originOf(originPerson(person, day), stretch, day.now);
   const there = origin === null ? null : wayBy(origin.placeId, day.placeId, start, travel);
   const item = stretch.next;
   const next =

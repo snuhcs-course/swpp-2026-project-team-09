@@ -10,16 +10,16 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MyParty, Party, Quest } from '@/api/types';
-import { koreaClock, koreaDaysAfter, koreaWeekday } from '@/korea-time';
-import { heldAlone, shownSubQuest, waitWords } from '@/features/quests/adapter';
+import { koreaDaysAfter, koreaWeekday, stepWhen } from '@/korea-time';
+import { heldAlone, shownSubQuest } from '@/features/quests/adapter';
 import { KIND_WORDS } from '@/features/quests/kind-words';
 import { placeWithRoom } from '@/features/quests/booked-room';
 import { requestFlagOf, requestLine } from '@/features/quests/room-request-flag';
 import { boardName } from './boards';
-import { whenOf } from './posts';
 
 // 내 파티, the frame's `PartyMine`: the User's Quests but the Class Quests, and the past ones, as cards in groups.
 
@@ -85,7 +85,6 @@ const GROUPS = [
   '시간 미정',
   PAST,
 ] as const;
-const MINUTE_MS = 60_000;
 
 // By the days to the start in Korea's time: this week runs to Sunday, the next week to the Sunday after. A Quest the
 // User holds now is still going even when its step started before today, so it stays under `오늘`; only the past
@@ -106,14 +105,6 @@ function dayGroup(start: string | null, now: Date): string {
     return '이번 주';
   }
   return days <= toSunday + 7 ? '다음 주' : '그 이후';
-}
-
-function whenWords(start: string, now: Date): string {
-  const minutes = Math.ceil((new Date(start).getTime() - now.getTime()) / MINUTE_MS);
-  if (koreaDaysAfter(now, new Date(start)) === 0 && minutes > 0) {
-    return `${koreaClock(start)} · ${waitWords(minutes)}`;
-  }
-  return whenOf(start);
 }
 
 export interface MineSources {
@@ -201,11 +192,10 @@ function cardOf(quest: Quest, sources: MineSources, past: boolean): MineCardView
     leads: quest.leader?.id === meId,
     count: countOf(quest, meId),
     // Under a heading that says the day (오늘, 내일) the request's line says none (#662's pictures).
+    // The step's range, as every card says it, with no wait words (A04 ticket 24, "깔끔하게 범위로 해").
     time:
       request === null
-        ? start === null
-          ? '시간 미정'
-          : whenWords(start, now)
+        ? stepWhen(start, next?.endsAt ?? null, now)
         : requestLine(request, group !== '오늘' && group !== '내일'),
     place: placeOf(placeWithRoom(next?.place?.label ?? '', quest.bookedRoom)),
     event: quest.globalEvent?.title ?? null,
