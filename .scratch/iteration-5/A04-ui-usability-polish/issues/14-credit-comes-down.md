@@ -1,7 +1,7 @@
 # 14: The map's credit comes down with the lowered AI
 
 Parent: [A04 spec](../spec.md)
-Status: ready-for-human (built; waits for review)
+Status: done
 Blocked by: none. It follows [13](13-bar-slides.md).
 
 Native files: none. Releases: an app OTA update only.
@@ -37,3 +37,8 @@ Asked by the user on 2026-11-29. Positions are as of `origin/5.0/Main` b5de562b.
 
 - Agent time: about 10 minutes in one session (`iter5-a04-09~12`), an estimate, the PR's opening included. It leaves out the waits for the shared heavy-job lock and for the user's answers.
 - Tokens (Opus 5.5, no subagents): input about 100 and output about 25,000; of the input, cache reads about 18,000,000 and cache writes about 50,000, an estimate with the PR's opening counted ahead.
+
+### Agent usage (2026-11-29, review fixes)
+
+- Agent time: about 3 minutes in the same session (`iter5-a04-09~12`), an estimate, for reading `room.lowered` in one place. It leaves out the waits for reviews.
+- Tokens (Opus 5.5): input about 20 and output about 5,000; of the input, cache reads about 4,000,000 and cache writes about 15,000, an estimate.
