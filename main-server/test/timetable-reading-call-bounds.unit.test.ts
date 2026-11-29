@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { MockLanguageModelV4 } from 'ai/test';
@@ -188,7 +189,8 @@ describe('an ordinary reading', () => {
 });
 
 describe('a further look that fails', () => {
-  it('keeps the first reading when the second look at near-miss names fails, the near misses left out and counted', async () => {
+  // P05 ticket 92: the near misses are kept as first read, rather than left out.
+  it('keeps the first reading when the second look at near-miss names fails, the near misses as read', async () => {
     const { model, calls } = modelFor((kind) =>
       kind === 'layout'
         ? LAYOUT
@@ -198,8 +200,12 @@ describe('a further look that fails', () => {
     );
     const { answer } = await readAnswer(model, IMAGE, { grid: GRID }, LIMITS);
     expect(calls.filter((kind) => kind === 'text')).toHaveLength(1);
-    expect(classesOf(answer)).toEqual([['논리설계', 1]]);
-    expect(reasonsOf(answer)).toEqual(['no-name', 'no-name']);
+    expect(classesOf(answer)).toEqual([
+      ['컴퓨터프로그래밍', 1],
+      ['논리설계', 1],
+      ['컴퓨터프로그레밍', 1],
+    ]);
+    expect(reasonsOf(answer)).toEqual([]);
   });
 
   it('keeps the first reading when the re-read of a block whose start did not agree fails, that block left out', async () => {

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { axisHours, blockTimes, clock, dayOf, LETTERS, minutesOf, tidy } from './labels.js';
@@ -167,16 +168,5 @@ export function withSecondLook(answer: ModelAnswer, indexes: readonly number[], 
       const read = place === -1 ? undefined : text.blocks.find(({ number }) => number === place + 1);
       return read === undefined ? block : { ...block, nameLines: read.nameLines, name: read.name, room: read.room };
     }),
-  };
-}
-
-// The answer with the blocks at `indexes` given no name, so that the checks leave them out and count them: what a
-// second look that failed leaves of a near miss.
-export function withoutNames(answer: ModelAnswer, indexes: readonly number[]): ModelAnswer {
-  return {
-    ...answer,
-    blocks: answer.blocks.map((block, index) =>
-      indexes.includes(index) ? { ...block, nameLines: [], name: '' } : block,
-    ),
   };
 }
