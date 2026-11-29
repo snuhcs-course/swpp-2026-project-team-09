@@ -24,11 +24,11 @@ Positions are as of `origin/5.0/Main` 99dd46786, checked again against 791e63add
 
 - **The kind `holder-note`**, kept for each other Holder when a 한마디 is written or changed, on the 파티's card and about its writer. A later one of the same person in the same 파티 replaces it, rings again and is unread again.
   - Title: `이서연님의 한마디`. Line, and the push's body: the words alone, such as `5분 늦어요. 파란 에코백 들고 갈게요`, with no full stop added and without the 파티's title.
-  - It rings and opens the 파티's room.
+  - It rings and opens the 파티's room: the kind joins `ROOM_KINDS`, or it would open the 파티's card on the map.
   - Its time is the server's when the words were written.
 - **Clearing** cancels it for the other Holders and rings nothing. Saving the same words does neither.
 - **Order.** The notices are kept or cancelled before 01's route answers, so that a save and a clear from one phone keep their order. A failure is logged as a warning, without the words, and never fails the save.
-- **Leaving.** Nothing is added where a Holder leaves or is removed or the 파티 ends: a notice already delivered stays, as a late report's does.
+- **Leaving.** Nothing is added where a Holder leaves or is removed or the 파티 ends: a notice already delivered stays, as a late report's does. So does that of a reader who left or was removed, also when its writer clears the words afterwards, since clearing cancels it for those who hold the Quest then.
 - **알림**, and with it 오늘's 지난 알림: the row has the chat icon on the navy tone.
 - **The log.** `/notifications` joins the routes without bodies, with its row in the README's table.
 - **The READMEs**: the main server's Notifications and Logging, the app's 알림.

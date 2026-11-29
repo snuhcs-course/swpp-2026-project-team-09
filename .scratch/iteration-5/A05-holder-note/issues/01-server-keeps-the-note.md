@@ -23,7 +23,7 @@ Positions are as of `origin/5.0/Main` 99dd46786.
 
 - **The migration.** `quest_holders` gains `note` and `noted_at`, both nullable, with a check that both are set or both empty and that the words are 1 to 40 characters. No default and no backfill. The schema and the migration are committed together.
 - **`PUT /quests/:questId/note`**, body `{ "holderNote": "<words>" }`, answering 204. It writes, replaces or, with the empty text, clears the caller's own.
-  - The words are trimmed and a line break or a run of spaces becomes one space. What is left is at most 40 characters, counted as Unicode numbers them, else 400.
+  - The words are trimmed, and a run of spaces, line breaks and other control characters becomes one space, U+0000 among them, which PostgreSQL refuses in a text and would answer 500. What is left is at most 40 characters, counted as Unicode numbers them, else 400.
   - Only a Holder: `404 QUEST_NOT_FOUND` otherwise, `409 CLASS_QUEST` for a Class Quest and `409 QUEST_TAKEN_ALONE` for a Quest taken alone, the refusals there are. It asks neither whether the Quest has ended nor whether its Party runs.
   - The same words as are stored change nothing: the time stays and no signal is sent. So a repeat is safe and takes no Idempotency-Key. Nothing limits how often it is called.
   - After a change every Holder gets `quests-changed`.
@@ -43,7 +43,7 @@ Positions are as of `origin/5.0/Main` 99dd46786.
 
 - [ ] A Holder's words are in the Quest's and the list's replies to another Holder with their time, replaced by a second write and gone after the empty text. (Main server integration test, which fails before the change.)
 - [ ] The same words again leave the time as it was and send no signal; a change sends `quests-changed` to every Holder. (Same test file.)
-- [ ] Words with line breaks and spaces around are kept as one trimmed line; 40 characters are taken, emoji counted as one each, and 41 refused with 400. (Same.)
+- [ ] Words with line breaks, a U+0000 and spaces around are kept as one trimmed line; 40 characters are taken, emoji counted as one each, and 41 refused with 400. (Same.)
 - [ ] An invited User and a stranger get 404, a Class Quest and a Quest taken alone 409. (Same.)
 - [ ] They are gone after the Holder leaves, is removed, and joins again; the list of recruiting Quests, an invitation and a request to join do not hold them. (Same.)
 - [ ] A body with `holderNote`, in a request or deep in a reply, is logged with the value masked. (The log body's unit test.)

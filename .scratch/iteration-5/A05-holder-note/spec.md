@@ -101,7 +101,7 @@ On the map
 
 Privacy
 
-47. As a member, I want nobody outside the 파티 to read it: not in the 모집글, 찾기 or an invitation, and not by asking the server.
+47. As a member, I want nobody outside the 파티 to read it: not in the 모집글, 찾기 or an invitation, and not by asking the server. A notice delivered while they were a member is all they keep ("The notice").
 48. As a member who leaves or is removed, I want my 한마디 gone from the room.
 49. As a member who leaves and joins again, I want to start without one.
 50. As a User, I want what I wrote kept out of the servers' logs, the crash reports and the usage records, as the app promises for what I type.
@@ -125,7 +125,7 @@ Not breaking what is there
 ### The server's interface
 
 - `PUT /quests/:questId/note` writes, replaces or clears the caller's own. Its body carries the words under the name `holderNote`, the empty text to clear. It answers 204, as handing the Quest over does.
-- The words are trimmed, and a line break or a run of spaces becomes one space, before they are counted: at most 40. The app's fields count characters as Unicode numbers them, so that an emoji is one and not two, and the server and the migration's check count them the same way. More is refused with 400.
+- The words are trimmed, and a run of spaces, line breaks and other control characters becomes one space, before they are counted: at most 40. U+0000 is among them, which PostgreSQL refuses in a text. The app's fields count characters as Unicode numbers them, so that an emoji is one and not two, and the server and the migration's check count them the same way. More is refused with 400.
 - Only a Holder may call it. Anyone else gets `404 QUEST_NOT_FOUND`; a Class Quest is refused with `409 CLASS_QUEST` and a Quest taken alone with `409 QUEST_TAKEN_ALONE`, as they are today. Neither the Quest's end nor its activation is asked.
 - The write runs under the Quest's lock, as every Holder's change does, so one that meets a removal runs before or after it. Saving the words that are stored changes nothing: not the time, no signal, no notice. It is safe to repeat, so it takes no Idempotency-Key. Nothing limits how often it is called.
 - After a change every Holder gets the signal `quests-changed`, which already refetches the open room.
@@ -167,7 +167,7 @@ Not breaking what is there
 - It rings and opens the room, as the other news of a 파티 does. In 알림 it has the chat icon and the navy tone.
 - Clearing cancels it for the other Holders and rings nothing.
 - The notices are kept or cancelled before the reply, so that a save and a clear from one phone keep their order. A failure is logged as a warning and never fails the save.
-- **A notice already delivered stays when its writer leaves or is removed, or the 파티 ends**, as a late report's and a changed step's do. (Decided on 2026-11-29.) It goes with a swipe, 모두 지우기 or the 30 days all notices are kept.
+- **A notice already delivered stays when its writer leaves or is removed, or the 파티 ends**, as a late report's and a changed step's do. (Decided on 2026-11-29.) The same holds for a reader who leaves or is removed: theirs stays, also when its writer clears the words afterwards, since clearing cancels it for the other Holders of that moment. It goes with a swipe, 모두 지우기 or the 30 days all notices are kept.
 - Adding a kind needs no migration. An app that does not know it shows it as an ordinary notice, and a server that does not know it leaves it out of the list.
 
 ### How it is built
@@ -189,7 +189,7 @@ A test says what a User or a client sees: what a request answers, what the room 
 
 - write, read by another Holder in the list and in the Quest, replace, clear with the empty text;
 - the same words again: the time stays, no signal, no notice;
-- trimming, line breaks made spaces, 40 taken and 41 refused;
+- trimming, line breaks and control characters made spaces, 40 taken and 41 refused;
 - refused: not a Holder, an invited User, a Class Quest, a Quest taken alone;
 - gone after leaving, after being removed and after joining again;
 - absent from 찾기, an invitation and a request to join;
