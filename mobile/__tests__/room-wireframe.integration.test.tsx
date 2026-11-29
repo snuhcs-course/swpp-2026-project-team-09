@@ -296,7 +296,7 @@ describe('파티 채팅', () => {
 });
 
 describe('what the frame does not draw, which the room keeps', () => {
-  it('keeps the edit (the title's pencil), handing over the role and a member who opens the map', async () => {
+  it('keeps the edit (the title pencil), handing over the role and a member who opens the map', async () => {
     answerMyParty(server, myPicnicParty(ME_ID));
 
     await openRoom();

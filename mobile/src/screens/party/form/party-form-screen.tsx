@@ -34,6 +34,7 @@ import type { Missing } from '@/features/party/making';
 import { heldAlone } from '@/features/quests/adapter';
 import { EventPicker } from './event-field';
 import { FriendSheet } from './friend-sheet';
+import { scrollTo, useOpenAtSettings } from './form-scroll';
 import { useKeptHeight } from './kept-height';
 import { BoardRow, CapacityRow, FriendsRow, VisibilityRows } from './party-form-fields';
 import { PlanBox } from './plan-box';
@@ -155,22 +156,6 @@ function Preview({ state, props, frames, onChooseEvent, onSettings }: PreviewPro
   );
 }
 
-// Scrolls the page to the first required field left empty, a little above it.
-function scrollTo(scroll: ScrollView | null, body: View | null, field: View | null | undefined): void {
-  if (scroll === null || body === null || field === null || field === undefined) {
-    return;
-  }
-  field.measureLayout(
-    body,
-    (_x, y) => {
-      scroll.scrollTo({ y: Math.max(y - space[4], 0) });
-    },
-    () => {
-      // The field is not on the page.
-    },
-  );
-}
-
 // The words of the app bar and of the button: an edit's, with its kind, or a new one's, 공개 or 비공개. They never turn
 // to a Quest's as 인원 changes (P06 ticket 83, the user on 2026-11-29); only the toast after making says what was made.
 function wordsOf(quest: FormProps['quest'], open: boolean): { title: string; submit: string } {
@@ -193,7 +178,7 @@ function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
   const scroll = useRef<ScrollView>(null);
   const body = useRef<View>(null);
   const frames: Frames = useRef({});
-  const scrolledToSettings = useRef(false);
+  const onSettings = useOpenAtSettings(props.at, scroll);
   const kept = useKeptHeight();
   useToastAbove(FOOTER, useIsFocused());
   const words = wordsOf(props.quest, state.form.visibility === 'public');
@@ -217,19 +202,7 @@ function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
       title={words.title}
     >
       <View onLayout={kept.onLayout} ref={body} style={{ minHeight: kept.minHeight }} testID="party-form-page">
-        <Preview
-          frames={frames}
-          onChooseEvent={onChooseEvent}
-          onSettings={(event) => {
-            // Opened at '파티 설정': scrolled there once, as it is first laid out.
-            if (props.at === 'settings' && !scrolledToSettings.current) {
-              scrolledToSettings.current = true;
-              scroll.current?.scrollTo({ y: Math.max(event.nativeEvent.layout.y - space[4], 0), animated: false });
-            }
-          }}
-          props={props}
-          state={state}
-        />
+        <Preview frames={frames} onChooseEvent={onChooseEvent} onSettings={onSettings} props={props} state={state} />
       </View>
     </FullScreenPanel>
   );
