@@ -24,19 +24,21 @@ The user on 2026-11-28: "왜 비공개로 하면 반드시 친구를 추가해�
 - A Quest taken alone offers 수정 in its room unless it is a seat's stay (`seatStay`, P05 ticket 89). Its edit is 퀘스트 수정; it opens at a 파티's 인원, shown once a Friend is chosen; and it keeps its 인원 of one while nobody is chosen.
 - The Assistant's Proposal card follows the same rule.
 
+Since ticket 74 (2026-11-29) 인원 always shows: a Quest taken alone is 비공개 with 인원 1 and nobody invited, so a new 비공개 form at its 4 makes a 비공개 파티 for four. See [74](74-capacity-row-stays.md).
+
 ## Checked
 
-| Place                                                | Was                                       | Now                                                                 |
-| ---------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------- |
-| 파티 만들기, 비공개, nobody, no event                | 친구 초대 \*, "초대할 친구를 골라 주세요" | no \*, no 인원, 퀘스트 만들기 → a Quest taken alone, the Quest list |
-| 파티 만들기, 비공개, a Friend chosen                 | 비공개 파티, 인원, 파티 만들기            | unchanged                                                           |
-| 파티 만들기, 비공개, nobody, an event chosen         | 친구 초대 required                        | a 비공개 파티 of one for the event (attending makes no solo Quest)  |
-| 파티 만들기, 공개                                    | 파티 올리기                               | unchanged                                                           |
-| The app bar's title of a new form                    | 파티 만들기                               | unchanged                                                           |
-| A Proposal card, 비공개, no invitee                  | "빠진 내용이 있어요"                      | a Quest taken alone, the Quest list                                 |
-| Room of a Quest taken alone (Plan-made, form-made)   | no 수정                                   | 수정 (퀘스트 수정)                                                  |
-| Room of a seat's stay                                | no 수정                                   | unchanged                                                           |
-| The answer card of a gathered Plan Quest (`gathers`) | reads `takenAlone === false`              | unchanged: shared once gathered                                     |
+| Place                                                | Was                                       | Now                                                                                                                                  |
+| ---------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 파티 만들기, 비공개, nobody, no event                | 친구 초대 \*, "초대할 친구를 골라 주세요" | no \*, no 인원, 퀘스트 만들기 → a Quest taken alone, the Quest list (since ticket 74: 인원 stays, and it is 1 that makes it a Quest) |
+| 파티 만들기, 비공개, a Friend chosen                 | 비공개 파티, 인원, 파티 만들기            | unchanged                                                                                                                            |
+| 파티 만들기, 비공개, nobody, an event chosen         | 친구 초대 required                        | a 비공개 파티 of one for the event (attending makes no solo Quest)                                                                   |
+| 파티 만들기, 공개                                    | 파티 올리기                               | unchanged                                                                                                                            |
+| The app bar's title of a new form                    | 파티 만들기                               | unchanged                                                                                                                            |
+| A Proposal card, 비공개, no invitee                  | "빠진 내용이 있어요"                      | a Quest taken alone, the Quest list                                                                                                  |
+| Room of a Quest taken alone (Plan-made, form-made)   | no 수정                                   | 수정 (퀘스트 수정)                                                                                                                   |
+| Room of a seat's stay                                | no 수정                                   | unchanged                                                                                                                            |
+| The answer card of a gathered Plan Quest (`gathers`) | reads `takenAlone === false`              | unchanged: shared once gathered                                                                                                      |
 
 ## Acceptance
 

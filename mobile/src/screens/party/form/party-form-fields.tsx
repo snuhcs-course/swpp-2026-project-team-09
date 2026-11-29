@@ -7,6 +7,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode, Ref } from 'react';
@@ -111,7 +112,7 @@ export function VisibilityRows({ form, onChange }: { form: PartyForm; onChange: 
           <SmallToggle
             label="공개 범위"
             onSelect={(visibility) => {
-              onChange(withVisibility(form, visibility));
+              onChange(withVisibility(visibility));
             }}
             options={VISIBILITY}
             selected={form.visibility}
