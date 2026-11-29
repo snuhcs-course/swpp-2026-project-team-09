@@ -1,0 +1,77 @@
+/*******************************************************************************
+ * AI-generated with Claude
+ *
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ ******************************************************************************/
+
+import type { Place } from '@/api/types';
+import type { CardView } from '@/features/map/adapter';
+
+// A card of the everyday map as the chat's context (the user, 2026-11-29: "진행해봐" on the card-to-AI proposal). While
+// it is open the input asks about it, and once the input takes the focus it folds into a chip over the input, like an
+// attached file. The question goes to the Assistant as plain words with the card named in front, which the Assistant
+// reads as if the User had typed the name; the screen shows the kind's square and the User's own words.
+
+export type ContextKind = 'study' | 'dining' | 'event' | 'party' | 'stop' | 'building';
+
+// What is attached: the kind, the name, and the card to open again from the chip.
+export interface CardContext {
+  kind: ContextKind;
+  name: string;
+  source: { card: string } | { place: Place };
+}
+
+// Each kind's word in the question sent, and the examples over the keyboard while it is attached: questions the
+// Assistant can already answer by the name.
+export const CONTEXT_KINDS: Record<ContextKind, { word: string; examples: readonly string[] }> = {
+  study: { word: '공부공간', examples: ['지금 자리 있어?', '몇 시까지 해?', '여기서 같이 공부할 사람'] },
+  dining: { word: '식당', examples: ['오늘 메뉴 뭐야?', '지금 열었어?'] },
+  event: { word: '행사', examples: ['같이 갈 파티 있어?', '언제 어디서 해?'] },
+  party: { word: '파티', examples: ['일정 알려줘'] },
+  stop: { word: '정류장', examples: ['다음 셔틀 언제 와?'] },
+  building: { word: '건물', examples: ['여기 가는 길', '이 건물 식당 있어?'] },
+};
+
+// The map's cards that attach, by their kind. A Friend's and a 파티 member's card do not: their names and places going
+// to the AI provider is a policy matter left for later. A shuttle on its way is no place to ask about.
+const KIND_OF_CARD: Partial<Record<CardView['kind'], ContextKind>> = {
+  study: 'study',
+  dining: 'dining',
+  'global-event': 'event',
+  party: 'party',
+  'shared-quest': 'party',
+  'shuttle-stop': 'stop',
+  'place-group': 'building',
+};
+
+export function contextOfCard({ id, kind, title }: Pick<CardView, 'id' | 'kind' | 'title'>): CardContext | null {
+  const contextKind = KIND_OF_CARD[kind];
+  return contextKind === undefined ? null : { kind: contextKind, name: title, source: { card: id } };
+}
+
+// A building pressed on the map, by the name its card heads with.
+export function contextOfPlace(place: Place, name: string): CardContext {
+  return { kind: 'building', name, source: { place } };
+}
+
+// What the input asks while a card is open or attached.
+export function contextPlaceholder({ name }: Pick<CardContext, 'name'>): string {
+  return `${name}에 대해 물어보세요`;
+}
+
+// The words sent: the User's own, with the attached card named in front, such as "관정관(공부공간)에 대해: 지금 자리 있어?".
+export function askedWith(context: Pick<CardContext, 'kind' | 'name'> | null, words: string): string {
+  return context === null ? words : `${context.name}(${CONTEXT_KINDS[context.kind].word})에 대해: ${words}`;
+}
+
+const KIND_OF_WORD = new Map(
+  Object.entries(CONTEXT_KINDS).map(([kind, { word }]) => [word, kind as ContextKind] as const),
+);
+const ASKED = /^(.+)\(([^()]+)\)에 대해: ([\s\S]*)$/u;
+
+// The words sent read back for the screen: the kind of the card they were asked with, and the User's own words.
+export function readAsked(text: string): { kind: ContextKind | null; words: string } {
+  const match = ASKED.exec(text);
+  const kind = match === null ? undefined : KIND_OF_WORD.get(match[2]);
+  return match === null || kind === undefined ? { kind: null, words: text } : { kind, words: match[3] };
+}
