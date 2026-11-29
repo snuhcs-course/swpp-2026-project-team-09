@@ -7,6 +7,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -40,6 +41,13 @@ jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>(
 
 const [MEET, PICNIC_STEP] = PICNIC.subQuests;
 const STEPS = `/quests/${PICNIC.id}/sub-quests`;
+// The step added tomorrow at 20:30, an hour long (P06 ticket 88).
+const ADDED = {
+  title: '카페에서 쉬기',
+  startsAt: '2026-10-07T11:30:00.000Z',
+  endsAt: '2026-10-07T12:30:00.000Z',
+  place: { placeId: 'p301' },
+};
 const ENGINEERING = { id: 'p301', number: '301', name: '제1공학관', latitude: 37.45016, longitude: 126.95259 };
 const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/u;
 
@@ -141,12 +149,13 @@ describe("the Leader's 일정 form, adding", () => {
     expect(screen.getByRole('button', { name: '추가' })).toBeDisabled();
     await user.type(screen.getByLabelText('내용'), '카페에서 쉬기');
     await user.press(screen.getByRole('button', { name: '언제 날짜·시간 선택' }));
-    expect(screen.getByText('오늘 19:00')).toBeVisible();
+    // It opens at the next whole hour, an hour long (P06 ticket 88).
+    expect(screen.getByText('오늘 14:00 – 15:00')).toBeVisible();
     await user.press(screen.getByRole('button', { name: '내일 7' }));
     await user.press(screen.getByRole('button', { name: '20시' }));
     await user.press(screen.getByRole('button', { name: '30분' }));
     await answer(user, '확인');
-    expect(screen.getByRole('button', { name: '언제 내일 20:30' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '언제 내일 20:30–21:30' })).toBeVisible();
 
     await user.press(screen.getByRole('button', { name: '어디서 장소 검색' }));
     await user.press(screen.getByRole('button', { name: '지도에서 직접 고르기' }));
@@ -164,10 +173,7 @@ describe("the Leader's 일정 form, adding", () => {
     await answer(user, '추가');
 
     const sent = server.received(`POST ${STEPS}`);
-    expect(sent.map(({ body }) => body)).toEqual([
-      { title: '카페에서 쉬기', startsAt: '2026-10-07T11:30:00.000Z', place: { placeId: 'p301' } },
-      { title: '카페에서 쉬기', startsAt: '2026-10-07T11:30:00.000Z', place: { placeId: 'p301' } },
-    ]);
+    expect(sent.map(({ body }) => body)).toEqual([ADDED, ADDED]);
     expect(sent[0]?.idempotencyKey).toMatch(UUID);
     expect(sent[1]?.idempotencyKey).toBe(sent[0]?.idempotencyKey);
     expect(screen.queryByLabelText('내용')).toBeNull();
@@ -187,7 +193,7 @@ describe("the Leader's 일정 form, 언제", () => {
     await user.press(screen.getByRole('button', { name: '언제 날짜·시간 선택' }));
 
     expect(sheetShownWhenDismissed).toEqual([false]);
-    expect(screen.getByText('오늘 19:00')).toBeVisible();
+    expect(screen.getByText('오늘 14:00 – 15:00')).toBeVisible();
   });
 });
 
@@ -214,7 +220,8 @@ describe('the map view', () => {
     expect(server.received(`POST ${STEPS}`).map(({ body }) => body)).toEqual([
       {
         title: '모이기',
-        startsAt: '2026-10-06T10:00:00.000Z',
+        startsAt: '2026-10-06T05:00:00.000Z',
+        endsAt: '2026-10-06T06:00:00.000Z',
         place: { latitude: Number(query.latitude), longitude: Number(query.longitude), label: '제1공학관 근처' },
       },
     ]);
@@ -236,6 +243,8 @@ describe("the Leader's 일정 form, editing and cancelling", () => {
       {
         title: '301동 로비',
         startsAt: MEET?.startsAt,
+        // 언제 left as it was: the step's own end, none, and none made up (PR 841's review).
+        endsAt: null,
         place: { latitude: 37.45091, longitude: 126.95289, label: '301동 앞' },
       },
     ]);

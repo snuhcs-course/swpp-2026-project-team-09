@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { TimeBand } from '@/api/assistant-types';
@@ -37,9 +38,10 @@ describe('A band wholly after midnight', () => {
     expect(droppedAt('from', share(next('01:00')), AFTER)).toBe('25:00');
   });
 
-  // A whole move stands the start on the clock's ten minutes (P01 ticket 44): 00:04 and 20 minutes is 00:20.
+  // A whole move stands the start on the clock's five minutes (P01 ticket 44; P06 ticket 88): 00:04 and 20 minutes is
+  // 00:25.
   it('moves whole', () => {
-    expect(ms(bandMoved(AFTER, (20 * 60_000) / (ms(RANGE.endAt) - ms(RANGE.startAt))).startAt)).toBe(ms(next('00:20')));
+    expect(ms(bandMoved(AFTER, (20 * 60_000) / (ms(RANGE.endAt) - ms(RANGE.startAt))).startAt)).toBe(ms(next('00:25')));
   });
 
   it("steps by a screen reader's step", () => {

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -76,7 +77,9 @@ describe("the room's 일정 with a step of words alone", () => {
     expect(screen.getByRole('button', { name: '추가' })).toBeEnabled();
     await answer(user, '추가');
 
-    expect(server.received(`POST ${STEPS}`).map(({ body }) => body)).toEqual([{ title: '장보기', startsAt: null }]);
+    expect(server.received(`POST ${STEPS}`).map(({ body }) => body)).toEqual([
+      { title: '장보기', startsAt: null, endsAt: null },
+    ]);
   });
 
   it('says 시간 미정 and 장소 미정 for a step without them', async () => {
