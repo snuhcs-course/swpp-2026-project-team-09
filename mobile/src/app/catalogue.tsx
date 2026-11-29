@@ -5,11 +5,13 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Redirect } from 'expo-router';
 import type { ReactElement } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatars, Badges, Buttons, Chips, Icons, MapPins } from '@/catalogue/basics';
 import { BottomNavs, ChatInputs, Dialogs, EventCards, TextFields, Toasts } from '@/catalogue/composites';

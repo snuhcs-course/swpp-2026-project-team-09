@@ -2,10 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import type { CompanionSeeker } from '@/api/quest-parts-types';
 import { Avatar, Button, cardStyles, color, font, space } from '@/design-system';
 import { useCompanionSeekers } from '@/features/party/use-party';

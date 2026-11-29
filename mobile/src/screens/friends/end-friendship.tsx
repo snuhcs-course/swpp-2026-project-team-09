@@ -3,10 +3,12 @@
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { Avatar, BottomSheet, Button, color, Dialog, SheetTitle, space, text } from '@/design-system';
 import type { FriendView } from '@/features/friends/adapter';
 

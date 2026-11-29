@@ -2,11 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-11-14  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { setStringAsync } from 'expo-clipboard';
 import { type ReactElement, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, color, space, text } from '@/design-system';
 import { askPushPermission, expoPushToken, type PushPermission, pushPermission } from '@/push/device';

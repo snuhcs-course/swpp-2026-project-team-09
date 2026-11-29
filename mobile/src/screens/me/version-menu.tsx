@@ -3,6 +3,7 @@
  *
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-22  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useRef, useState } from 'react';
@@ -12,12 +13,12 @@ import {
   Pressable,
   type StyleProp,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
   type ViewProps,
   type ViewStyle,
 } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { color, Dialog, font, Icon, type IconName, shadow, space, text } from '@/design-system';
 import type { VersionsView } from '@/features/timetable/versions';
 import type { TimetableVersions } from '@/features/timetable/use-versions';

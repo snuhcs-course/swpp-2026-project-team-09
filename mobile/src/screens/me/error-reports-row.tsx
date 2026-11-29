@@ -4,11 +4,13 @@
  * 2026-11-24  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-25  Fable 5.2  prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
-import { Pressable, type StyleProp, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { color, radius, space, SwitchRow, text } from '@/design-system';
 import { setSending, useSending } from '@/telemetry';
 import { ERROR_REPORTS_HEADING, ERROR_REPORTS_PART } from '../legal-documents';

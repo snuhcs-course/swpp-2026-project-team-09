@@ -8,7 +8,8 @@
 
 import { router, useLocalSearchParams } from 'expo-router';
 import { type ReactElement, type RefObject, useLayoutEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import type { Meal } from '@/api/menu-types';
 import { now } from '@/clock';
 import {

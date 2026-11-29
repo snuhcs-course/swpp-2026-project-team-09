@@ -2,10 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Pressable, type StyleProp, StyleSheet, Text, type ViewStyle } from 'react-native';
+import { Pressable, type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import type { AnswerOffer } from '@/api/refusal-types';
 import { color, Glass, radius, space, text } from '@/design-system';
 import { openScreen } from './refusal-reply';

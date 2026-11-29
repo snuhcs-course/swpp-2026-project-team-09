@@ -11,7 +11,8 @@
  ******************************************************************************/
 
 import type { ReactElement, ReactNode, Ref } from 'react';
-import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import type { Board } from '@/api/types';
 import { color, eventText, font, Icon, type IconName, radius, space } from '@/design-system';
 import { BOARDS } from '@/features/party/boards';

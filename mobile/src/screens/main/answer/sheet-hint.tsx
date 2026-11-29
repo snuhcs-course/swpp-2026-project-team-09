@@ -3,10 +3,12 @@
  *
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { color, font, radius, space, text } from '@/design-system';
 import { type HintName, hintSeen, keepHintSeen } from '@/storage/sheet-hint';
 

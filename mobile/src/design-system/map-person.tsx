@@ -5,10 +5,12 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { type ImageSourcePropType, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { type ImageSourcePropType, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Text } from './scaled-text';
 import { Avatar } from './avatar';
 import { color, mapText, presence, radius, shadow, text } from './tokens';
 

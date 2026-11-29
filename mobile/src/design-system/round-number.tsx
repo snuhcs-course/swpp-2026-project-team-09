@@ -2,10 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Text, type TextStyle } from 'react-native';
+import { type TextStyle } from 'react-native';
+import { Text } from './scaled-text';
 
 // A number in a round or a badge of a fixed size (P04 ticket 88), `inside` the round's inside, its size less its rings.
 // The round keeps its size at any font size, so the number does too; its box is the round's inside, its line as high,

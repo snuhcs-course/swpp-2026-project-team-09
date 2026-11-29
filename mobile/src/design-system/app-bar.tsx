@@ -10,7 +10,8 @@
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from './scaled-text';
 import { useInsets } from './insets';
 import { Icon, type IconName } from './icon';
 import { color, font, size, space, text } from './tokens';

@@ -5,11 +5,13 @@
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { openBrowserAsync } from 'expo-web-browser';
 import type { ReactElement } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import type { FacilityBooking, QuestProposal } from '@/api/assistant-types';
 import { Button, cardStyles, color, font, Icon, type IconName, kindTone, space, text } from '@/design-system';
 import { boardName } from '@/features/party/boards';

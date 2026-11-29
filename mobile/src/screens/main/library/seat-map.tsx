@@ -6,10 +6,12 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { memo, type ReactElement } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import type { LibrarySpace } from '@/api/assistant-types';
 import { color, font, radius, space } from '@/design-system';
 import { type SeatBox, seatBoxes, seatNumberSize, type SeatState } from '@/library/cards/seats';
