@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerReply, type Plan } from '../dto/answer.dto.js';
@@ -17,13 +18,16 @@ const LONG_ENOUGH_MINUTES = 3 * 60;
 const clockOf = (time: string): string => time.slice(11, 16);
 
 // Why the first plan comes first, as the words before its name: "13:00 수업까지 가장 오래 있을 수 있는 ", "열려 있는 곳 중
-// 가장 가까운 ", or, when no plan is known open, "여는 시간은 모르지만 가장 가까운 ".
+// 가장 가까운 ", or, when no plan is known open, "여는 시간은 모르지만 가장 가까운 "; never 가장 가까운 when the start is not
+// known.
 function whyFirst(first: Plan, { chips }: AnswerReply): string {
+  // Where the User sets out from is not known: no walk is known, and no place is the nearest (P05 ticket 96).
+  const nearest = first.parts[0]?.walkMinutes === null ? '' : '가장 가까운 ';
   if (first.study?.spaces[0]?.open !== 'open') {
-    return '여는 시간은 모르지만 가장 가까운 ';
+    return `여는 시간은 모르지만 ${nearest}`;
   }
   if (first.togetherMinutes >= LONG_ENOUGH_MINUTES) {
-    return '열려 있는 곳 중 가장 가까운 ';
+    return nearest === '' ? '어디서 출발하는지 몰라서 열려 있는 곳 중 ' : '열려 있는 곳 중 가장 가까운 ';
   }
   const until = chips.find(({ kind }) => kind === 'until')?.text;
   return until === undefined ? '가장 오래 있을 수 있는 ' : `${until} 가장 오래 있을 수 있는 `;

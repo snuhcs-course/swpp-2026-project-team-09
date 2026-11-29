@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type StudyBuildingDto, type StudySpaceDto } from '../../study-spaces/dto/study-spaces.dto.js';
@@ -128,6 +129,18 @@ function endOf(arrival: Date, limits: readonly [Date | null, EndsBy][]): { end: 
   return first ?? { end: new Date(arrival.getTime() + GUESSED_STAY_MINUTES * MINUTE_MS), endsBy: 'guess' };
 }
 
+const DAY_MS = 24 * 60 * MINUTE_MS;
+
+// The end the User set, on the day asked; a clock at or before when they are ready is the next day's: "새벽 1시까지"
+// asked at 23:30 ends at 01:00 after midnight, not before now (P05 ticket 96).
+function untilOf({ date, window: { until } }: StudyInput, ready: Date): Date | null {
+  if (until === null) {
+    return null;
+  }
+  const end = onDay(date, until);
+  return end <= ready ? new Date(end.getTime() + DAY_MS) : end;
+}
+
 function judge({ building, usable }: Fitting, day: StudyDay, args: StudyPlanArgs): Judged {
   const placeId = building.place.id;
   const stay = stayAt({ ...day, start: day.start ?? { placeId, basis: 'timetable' } }, placeId, args.way.travel);
@@ -140,7 +153,6 @@ function judge({ building, usable }: Fitting, day: StudyDay, args: StudyPlanArgs
   if (best === undefined) {
     return closedOf(building, spots, koreaDate(stay.arrival) === koreaDate(args.now));
   }
-  const { until } = args.input.window;
   const close = closesIn(best);
   const closes =
     open.length === 0 || close === Number.POSITIVE_INFINITY
@@ -148,7 +160,7 @@ function judge({ building, usable }: Fitting, day: StudyDay, args: StudyPlanArgs
       : new Date(stay.arrival.getTime() + close * MINUTE_MS);
   const { end, endsBy } = endOf(stay.arrival, [
     [stay.leaveBy, 'next'],
-    [until === null ? null : onDay(args.input.date, until), 'until'],
+    [untilOf(args.input, day.ready), 'until'],
     [closes, 'close'],
   ]);
   const minutes = (end.getTime() - stay.arrival.getTime()) / MINUTE_MS;
@@ -229,7 +241,7 @@ function byLongEnough(group: readonly Ranked[]): Ranked[] {
 // shows, else three hours on. No place is known, so the range is a time card's without hours (P01 ticket 43).
 function noPlanBand({ input, way, now, others }: StudyPlanArgs, { ready, next }: StudyDay): TimeBand {
   const guessed = new Date(ready.getTime() + GUESSED_STAY_MINUTES * MINUTE_MS);
-  const end = input.window.until === null ? (next?.start ?? guessed) : onDay(input.date, input.window.until);
+  const end = untilOf(input, ready) ?? next?.start ?? guessed;
   const naming = new WayNaming(way);
   const label = (placeId: string): string => naming.placeLabel(placeId);
   const rows = (from: Date, until: Date): BandRows => ({

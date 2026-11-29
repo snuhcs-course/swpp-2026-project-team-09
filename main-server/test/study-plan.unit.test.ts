@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { readFileSync } from 'node:fs';
@@ -81,6 +82,14 @@ describe('Study places at 23:30', () => {
     expect(late.plans.slice(2, 4).map(({ togetherMinutes }) => togetherMinutes)).toEqual([71, 69]);
     expect(late.plans[0]?.lines[0]?.[1]).toEqual({ text: ' · 24시간', strong: false });
     expect(closedOf(late)).toContainEqual(['관정관(62-1동)', ['오늘 23:00에 닫았어요']]);
+  });
+
+  it('takes an end at or before now as the next day\'s, "새벽 1시까지" at 23:30 (P05 ticket 96)', () => {
+    const late = asked({ clock: '23:30', window: { from: null, until: '01:00' } });
+
+    expect(late.noPlan ?? null).toBeNull();
+    expect(ids(late).slice(0, 2)).toEqual(['공대 신양학술정보관', '중앙도서관']);
+    expect(late.plans[0]?.endAt).toBe('2026-11-18T01:00:00+09:00');
   });
 
   it('with nothing open or unknown, says so and which opens first', () => {
