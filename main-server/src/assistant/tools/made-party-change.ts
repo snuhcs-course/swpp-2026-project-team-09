@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type SubQuest } from '../../generated/prisma/client.js';
@@ -26,6 +27,12 @@ const LED_BY_OTHER =
 const STARTED = 'The 파티 has started or is over, so it is not changed. Say 이미 시작한 파티예요.';
 const IN_ROOM =
   'Only the time and the place of a made 파티 are changed here. Say that the rest, such as its title, capacity, Join Policy, Board, description, event or invited Friends, is changed with 수정 in its room, which the button under your reply opens. Never propose a new card for it.';
+// A made 파티 whose time is not the one step a Holder added: it goes at its event's own time, or it has several steps
+// or none with a time, which only the room's 수정 tells apart.
+const EVENT_TIME =
+  "This 파티 goes at its event's own time and place, which follow the event, so they are not changed here. Say so in one sentence, never that it changed, and that a meeting before the event (모이기) is set with 수정 in its room, which the button under your reply opens. Never propose a new card for it.";
+const STEPS_IN_ROOM =
+  "This 파티's time and place are not one step that can be changed here: it has several steps, or none with a time. Say in one sentence that its 일정 is changed with 수정 in its room, which the button under your reply opens, never that it changed. Never propose a new card for it.";
 const UNCHANGED = 'Its time and place are already those given, so nothing changes. Ask the User what to change.';
 
 // The button under the reply that opens the 파티's room at its 수정.
@@ -56,10 +63,10 @@ function otherFieldChanged(given: Input, shown: SentProposal): boolean {
   );
 }
 
-function inRoom(questId: string, context: ToolContext): { answer: object } {
+function inRoom(questId: string, context: ToolContext, reason = IN_ROOM): { answer: object } {
   const offers = (context.presented.offers ?? []).filter((offer) => offer.kind !== 'quest');
   context.presented.offers = [...offers, { kind: 'quest', label: ROOM_LABEL, questId }];
-  return { answer: { result: 'in-room', questId, reason: IN_ROOM } };
+  return { answer: { result: 'in-room', questId, reason } };
 }
 
 // The made 파티 to change, or what proposeQuest answers when it is not changed here: gone (row 36), led by another
@@ -82,8 +89,12 @@ function madeTarget(
   if (step !== null && step.startsAt !== null && step.startsAt <= context.now) {
     return { answer: { result: 'started', questId, reason: STARTED } };
   }
-  if (step === null || step.startsAt === null || otherFieldChanged(given, shown)) {
+  if (otherFieldChanged(given, shown)) {
     return inRoom(questId, context);
+  }
+  if (step === null || step.startsAt === null) {
+    const atEvent = shown.globalEvent !== null && party.stepIds.length <= 1;
+    return inRoom(questId, context, atEvent ? EVENT_TIME : STEPS_IN_ROOM);
   }
   return { ...party, step };
 }

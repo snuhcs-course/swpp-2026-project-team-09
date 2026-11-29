@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type QuestsInput } from '../src/assistant/dto/answer.dto.js';
@@ -56,6 +57,25 @@ describe('A 파티 answer with no plan', () => {
 
     expect(text(none)).toEqual(['맞는 파티가 없어요']);
     expect(none).not.toHaveProperty('recruit');
+  });
+});
+
+// PR 849's review: one already in a 파티 for the event is told so, with no 새로 모집, which the server refuses for them.
+describe('A 파티 answer for an event the asker already holds a shared 파티 for', () => {
+  it('says they are in one, and offers no 새로 모집', () => {
+    const { noPlan } = questAnswer({
+      input: { kind: 'quests', globalEventId: 'job-fair', questIds: null },
+      now: NOW,
+      asker,
+      planning: { first: null, plans: [], dropped: [] },
+      placeOf,
+      listed: new Map(),
+      event: { title: '채용박람회', date: DATE },
+      inEventParty: true,
+    });
+
+    expect(text(noPlan)).toEqual(['이미 이 행사의 파티에 있어요']);
+    expect(noPlan).not.toHaveProperty('recruit');
   });
 });
 

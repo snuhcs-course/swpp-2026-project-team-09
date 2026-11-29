@@ -4,6 +4,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Quest } from '@/api/types';
@@ -30,7 +31,16 @@ function withPlace(place: 'kept' | 'none'): MineCardView | undefined {
 
 describe("A 파티 card's time and place", () => {
   it("has the next step's time and its place apart", () => {
-    expect(withPlace('kept')).toMatchObject({ time: '17:40 · 4시간 후', place: '301동 앞' });
+    expect(withPlace('kept')).toMatchObject({ time: '오늘 17:40', place: '301동 앞' });
+  });
+
+  // The user on his phone, 2026-11-30 (A04 ticket 24): "깔끔하게 범위로 해". The time is the step's range, as every card
+  // says it, with no "· N시간 후"; a step with no end, its start alone with its day.
+  it('is the range of a step with an end, with no wait words', () => {
+    const made = quest('made', { title: '저녁 약속' });
+    const subQuests = made.subQuests.map((step) => ({ ...step, endsAt: '2026-10-06T18:40:00+09:00' }));
+
+    expect(cardOf({ ...made, subQuests })?.time).toBe('오늘 17:40–18:40');
   });
 
   it('reads 장소 미정 without a place', () => {

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -15,7 +16,7 @@ import { MY_PARTY_KEY, PARTIES_KEY, QUESTS_KEY, SENT_INVITATIONS_KEY } from '@/a
 import { leavingOnPurpose } from '@/features/quests/leaving';
 import { outOfParty } from '@/features/quests/out-of-party';
 import { objectParticle } from '@/features/map/short-name';
-import { koreaClock, koreaDayWord, koreaWeekdayName } from '@/korea-time';
+import { dayAndClock } from '@/korea-time';
 import { turnsOf } from './turn';
 import type { ChatBubble } from './use-chat';
 
@@ -50,10 +51,9 @@ export function leaveOnScreen(bubbles: readonly ChatBubble[]): { bubbleId: numbe
   return null;
 }
 
-// "오늘(일) 18:00", "내일(월) 12:30": what the button says of the Quest's start.
+// "오늘 18:00", "내일 12:30", "12/3(목) 18:00": what the button says of the Quest's start, which is all the offer has.
 export function leaveWhen(startsAt: string, now: Date): string {
-  const day = koreaDayWord(startsAt, now);
-  return `${day === '' ? `오늘(${koreaWeekdayName(new Date(startsAt))})` : day} ${koreaClock(startsAt)}`;
+  return dayAndClock(startsAt, now);
 }
 
 function cancels({ label }: LeaveQuestOffer): boolean {

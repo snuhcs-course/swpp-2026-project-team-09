@@ -11,11 +11,12 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ShownQuest } from '@/api/quest-parts-types';
 import type { HolderNote, LatLng, MyParty, Party, SubQuest } from '@/api/types';
-import { dayAndClock, koreaClock } from '@/korea-time';
+import { stepWhen } from '@/korea-time';
 import { shownSubQuest } from './adapter';
 import { placeWithRoom } from './booked-room';
 import { standingsOf } from './plan-steps';
@@ -154,13 +155,9 @@ function activationOf({ quest, myParty, parties, declined, meId, masterOn }: Roo
     : { state: 'waiting', partyId: id, title, people };
 }
 
-// "오늘 17:40", "내일 18:00–20:00" or "10/8(목) 19:00": the start with its day, then the end's clock.
+// "오늘 17:40–18:40", "10/8(목) 19:00–21:00" (`stepWhen`), or nothing with no start.
 function timeOf({ startsAt, endsAt }: SubQuest, now: Date): string {
-  if (startsAt === null) {
-    return '';
-  }
-  const start = dayAndClock(startsAt, now);
-  return endsAt === null ? start : `${start}–${koreaClock(endsAt)}`;
+  return startsAt === null ? '' : stepWhen(startsAt, endsAt, now);
 }
 
 // By their start, those without one last, grey and orange by `plan-steps`. The room booked is on the shown step's
@@ -253,13 +250,14 @@ export function toRoom(sources: RoomSources): RoomView {
   const plan = planOf(quest, now);
   const orange = plan.find(({ next }) => next);
   const start = orange?.subQuest.startsAt ?? null;
+  const end = orange?.subQuest.endsAt ?? null;
   return {
     quest,
     leads: quest.leader?.id === meId,
     hasPost: !closed,
     host: hostOf(quest, now),
     text: quest.description,
-    time: start === null ? '시간 미정' : dayAndClock(start, now),
+    time: stepWhen(start, end, now),
     place: orange === undefined || orange.place === '' ? '장소 미정' : orange.place,
     destination: destinationOf(plan),
     editsPlan: editsSubQuests(quest, meId),
