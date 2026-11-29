@@ -7,7 +7,7 @@
 import type { MapMarker, MarkerImage } from '@/map';
 import { PLACE_MARK_ORDER, placeMarks } from '@/screens/main/use-pressed-place';
 
-// P06-91: the round of a pressed building was drawn over the marks that stand in it. It goes under every mark, and
+// P06-96: the round of a pressed building was drawn over the marks that stand in it. It goes under every mark, and
 // where a mark stands in the Place there is none.
 
 const GRADUATE_HALL = { id: 'p39', number: '39', name: '대학원연구동', latitude: 37.45465, longitude: 126.95157 };

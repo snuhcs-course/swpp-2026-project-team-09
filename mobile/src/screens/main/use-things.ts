@@ -194,7 +194,7 @@ export function askingMarks(
 }
 
 // A group's pill stands on its tail, so its halo lies around the pill alone, lifted from the place by the tail and half
-// the pill (P06-91). The pill's size follows from its kinds, its level and whether it is selected.
+// the pill (P06-96). The pill's size follows from its kinds, its level and whether it is selected.
 function pillHalo(
   card: CardView,
   detail: ZoomDetail,

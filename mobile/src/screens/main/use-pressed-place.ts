@@ -115,7 +115,7 @@ function samePlace(one: LatLng, other: LatLng): boolean {
 }
 
 // The pressed Place's round, under the marks, and none where a mark stands in it: the mark already shows the place
-// (P06-91: the round was drawn over it, a blank navy round over the mark).
+// (P06-96: the round was drawn over it, a blank navy round over the mark).
 export function placeMarks(
   place: Place | null,
   image: MapMarker['image'] | undefined,

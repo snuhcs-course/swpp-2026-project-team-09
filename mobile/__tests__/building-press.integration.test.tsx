@@ -232,7 +232,7 @@ describe("what a building's open card leaves to the map", () => {
     expect(mapThings()).toEqual([...before.things, '39동'].toSorted());
   });
 
-  // P06-91: the pressed building's round was drawn over the marks standing in it, a blank navy round over them.
+  // P06-96: the pressed building's round was drawn over the marks standing in it, a blank navy round over them.
   it('draws no round over the marks that stand in the pressed Place', async () => {
     await openMain();
     const before = mapThings();

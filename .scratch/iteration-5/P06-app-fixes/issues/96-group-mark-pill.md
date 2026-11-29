@@ -1,4 +1,4 @@
-# 91: Several kinds at one place are one pill split into their colours, on a white tail
+# 96: Several kinds at one place are one pill split into their colours, on a white tail
 
 Status: in-progress
 Blocked by: nothing.

@@ -123,7 +123,7 @@ export type MarkerLook =
   | { kind: 'study-cluster'; count: number; selected?: boolean }
   // The Place of restaurants with menus today, at every level of detail.
   | { kind: 'restaurant'; selected?: boolean }
-  // Things of several kinds at one place: a pill of a part for each kind, in the order given, on a white tail (P06-91).
+  // Things of several kinds at one place: a pill of a part for each kind, in the order given, on a white tail (P06-96).
   // `starred` draws the official part's star on a pin: a Favorite Event is among them. `asks` carries the red dot of a
   // received invitation among them. No name: the pill has none at any level.
   | ({

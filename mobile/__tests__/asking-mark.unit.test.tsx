@@ -116,7 +116,7 @@ describe('the marks that ask for an answer', () => {
     expect(ids('overview')).toEqual(['event:e1']);
   });
 
-  // P06-91: a received invitation at a place with other things is one of the pill's things; the pill carries its halo.
+  // P06-96: a received invitation at a place with other things is one of the pill's things; the pill carries its halo.
   it("are a group's pill when a received invitation is among its things, at every level", () => {
     const group = card('place:p1', 'place-group', { type: 'group', kinds: ['party', 'dining'] });
     const invitation = {

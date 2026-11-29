@@ -107,7 +107,7 @@ describe("a group's look on the map", () => {
     ]);
   });
 
-  // P06-91: the pill stands on its white tail's tip, at every level.
+  // P06-96: the pill stands on its white tail's tip, at every level.
   it.each(['pin', 'dot'] as const)('stands on its tip as a %s', (form) => {
     expect(standsOnTip({ kind: 'group', kinds: ['dining', 'library'], form })).toBe(true);
   });

@@ -71,14 +71,15 @@ function sizes(
   };
 }
 
-// The pill's box without its tail, and the tail's height, for what is drawn around it, such as an asking halo.
+// The pill's box without its tail, and how far the tail's tip reaches below it, for what is drawn around it, such as an
+// asking halo. The tail starts two points up, over the ring's foot, so its tip lies `TAIL_TUCK` short of its height.
 export function groupPillBox(
   count: number,
   { far = false, selected = false }: { far?: boolean; selected?: boolean } = {},
 ): { width: number; height: number; tail: number } {
   const { box, ring, tail } = sizes(far, selected);
   const parts = Math.min(count, PILL_PARTS + 1);
-  return { width: parts * box + (parts - 1) * SEAM + ring * 2, height: box + ring * 2, tail };
+  return { width: parts * box + (parts - 1) * SEAM + ring * 2, height: box + ring * 2, tail: tail - TAIL_TUCK };
 }
 
 interface GroupTagProps extends GroupProps {
@@ -105,7 +106,7 @@ function Tail({ half, high }: { half: number; high: number }): ReactElement {
   );
 }
 
-// Several kinds of things at one place (P06-91): a pill split into the kinds' own colours, each part with its icon in
+// Several kinds of things at one place (P06-96): a pill split into the kinds' own colours, each part with its icon in
 // white, in the app's order of kinds, parted by thin white seams, inside a white ring of 2 on the map dot's shadow, and
 // a white tail at its foot whose tip stands on the place. Four kinds or more: three coloured parts and a white end part
 // with "+N". No name at any level. A selected one is `SELECTED_SCALE` larger, with the selected pin's ring. A screen
@@ -168,6 +169,8 @@ const KIND = 16;
 const KIND_ICON = 10;
 const TAIL_HALF = 4;
 const TAIL = 6;
+// How far the tail starts above the pill's foot: a point for its shadow and a point into the ring.
+const TAIL_TUCK = 2;
 // The thin white line between two parts.
 const SEAM = 1;
 

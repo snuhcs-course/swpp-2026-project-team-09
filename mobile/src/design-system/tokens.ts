@@ -152,7 +152,7 @@ export const halo = {
   selectedTag: 'rgba(0, 26, 114, 0.16)',
 } as const;
 
-// The tail under a mark that stands on its tip (P06-91): white, as the group's pill draws it, so that it runs on from
+// The tail under a mark that stands on its tip (P06-96): white, as the group's pill draws it, so that it runs on from
 // the pill's white ring; its shadow, a little under it. One value, so that the single pins can follow it.
 export const markTail = { fill: color.surface, shadow: 'rgba(14, 19, 48, 0.22)' } as const;
 

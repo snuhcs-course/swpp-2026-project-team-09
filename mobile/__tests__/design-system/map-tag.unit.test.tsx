@@ -89,7 +89,7 @@ describe('the marker of a 퀘스트 held alone', () => {
   });
 });
 
-// P06-91: a pill split into the kinds' own colours, on a white tail, with no name.
+// P06-96: a pill split into the kinds' own colours, on a white tail, with no name.
 describe('the marker of several kinds at one place', () => {
   it("draws a part in each kind's own colour, in the order given, inside a white ring of 2 on the dot shadow", async () => {
     await render(<MapGroupPin kinds={['party', 'dining', 'library']} />);
@@ -136,6 +136,12 @@ describe('the marker of four kinds or more at one place, and its name', () => {
     expect(screen.getAllByTestId('group-pill-part')).toHaveLength(3);
     expect(screen.getByText('+2')).toBeVisible();
     expect(groupPillBox(5).width).toBe(4 * 28 + 3 + 4);
+  });
+
+  // PR 851's review: the halo stood two points too high, lifted by the tail's height where its tip reaches 2 less.
+  it("tells how far the tail's tip reaches below the pill, which the column draws two points short of its height", () => {
+    expect(groupPillBox(2)).toEqual({ width: 2 * 28 + 1 + 4, height: 32, tail: 6 - 2 });
+    expect(groupPillBox(2, { selected: true }).tail).toBe(7 - 2);
   });
 
   it('writes no name at any level', async () => {
