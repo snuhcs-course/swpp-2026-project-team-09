@@ -10,8 +10,10 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { itemKind } from '../free-time/item-words.js';
 import { type MapScene, type TimeBand } from '../dto/answer.dto.js';
 import { byStart, clockOf, type DayItem } from '../free-time/free-time.js';
 import { type Interval, mealWindow } from '../free-time/meal-fit.js';
@@ -144,10 +146,7 @@ export function sceneOf(fit: GatheringFit, naming: GatheringNaming, word: string
 
 // What a busy stretch is, never its name: a Class by its Place, a Class without one, or a Sub Quest.
 export function busyLabel({ isClass, placeId }: DayItem, placeLabel: (placeId: string) => string): string {
-  if (!isClass) {
-    return '일정';
-  }
-  return placeId === null ? '수업' : `${placeLabel(placeId)} 수업`;
+  return isClass && placeId !== null ? `${placeLabel(placeId)} ${itemKind({ isClass })}` : itemKind({ isClass });
 }
 
 // A lane's items in the range, cut to it, without their names. A Plan's band labels each by what it is.
