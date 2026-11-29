@@ -30,3 +30,8 @@ Native files: none. Migrations: none. Releases: the app (an EAS Update).
 - [x] `quest-rows.unit`: such Quests stand under 지난 일정 above today, oldest first, and today holds only today's; their time has the date. Fails before.
 
 ## Comments
+
+### Agent usage (2026-11-30)
+
+- Agent time: about 40 minutes in one session, the local test runs included (an estimate).
+- Tokens (no subagents): input 7,727,430, of which cache reads 7,612,188 and cache writes 115,122 (120 uncached); output 19,734.
