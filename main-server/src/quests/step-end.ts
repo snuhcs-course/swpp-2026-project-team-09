@@ -51,11 +51,13 @@ export function writtenEnd(start: Date | null, end: Date | null, stored?: Stored
   if (start === null || end !== null) {
     return end;
   }
-  if (stored?.startsAt != null && stored.endsAt != null) {
-    if (stored.startsAt.getTime() === start.getTime()) {
-      return stored.endsAt;
-    }
-    return endOnStartsDay(start, new Date(start.getTime() + stored.endsAt.getTime() - stored.startsAt.getTime()));
+  const was = stored?.startsAt ?? null;
+  const wasEnd = stored?.endsAt ?? null;
+  if (was === null || wasEnd === null) {
+    return defaultEndOf(start);
   }
-  return defaultEndOf(start);
+  if (was.getTime() === start.getTime()) {
+    return wasEnd;
+  }
+  return endOnStartsDay(start, new Date(start.getTime() + wasEnd.getTime() - was.getTime()));
 }

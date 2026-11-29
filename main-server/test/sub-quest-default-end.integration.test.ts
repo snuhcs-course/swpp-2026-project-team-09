@@ -61,25 +61,6 @@ describe('A step written with a start alone', () => {
     expect(response.body).toMatchObject({ startsAt: start, endsAt: hourLater });
   });
 
-  // The released app's 일정 수정 sends a start alone whatever was changed (PR 838 review): a longer end, such as a
-  // group room's, is kept, and a moved start keeps the step's length.
-  it('is edited keeping the end it had when the start stays, and its length when the start moves', async () => {
-    const { user, questId } = await attendingUser();
-    const room = { title: '스터디', startsAt: start, endsAt: '2026-10-13T14:00:00.000Z' };
-    const subQuestId = await subQuestIn(app, user, questId, room);
-
-    const typo = await editSubQuest(app, user, { questId, subQuestId }, { title: '스터디 모임', startsAt: start });
-    const moved = await editSubQuest(
-      app,
-      user,
-      { questId, subQuestId },
-      { title: '스터디 모임', startsAt: '2026-10-13T11:00:00.000Z' },
-    );
-
-    expect(typo.body).toMatchObject({ startsAt: start, endsAt: room.endsAt });
-    expect(moved.body).toMatchObject({ endsAt: '2026-10-13T15:00:00.000Z' });
-  });
-
   it('stops at 23:55 in Korea', async () => {
     const { user, questId } = await attendingUser();
 
@@ -96,6 +77,29 @@ describe('A step written with a start alone', () => {
     expect(await prisma.subQuest.findMany({ where: { questId }, select: { endsAt: true } })).toEqual([
       { endsAt: new Date(hourLater) },
     ]);
+  });
+});
+
+// The released app's 일정 수정 sends a start alone whatever was changed (PR 838 review): a longer end, such as a group
+// room's, is kept, and a moved start keeps the step's length.
+describe('A step edited with a start alone', () => {
+  const start = '2026-10-13T10:00:00.000Z';
+
+  it('is edited keeping the end it had when the start stays, and its length when the start moves', async () => {
+    const { user, questId } = await attendingUser();
+    const room = { title: '스터디', startsAt: start, endsAt: '2026-10-13T14:00:00.000Z' };
+    const subQuestId = await subQuestIn(app, user, questId, room);
+
+    const typo = await editSubQuest(app, user, { questId, subQuestId }, { title: '스터디 모임', startsAt: start });
+    const moved = await editSubQuest(
+      app,
+      user,
+      { questId, subQuestId },
+      { title: '스터디 모임', startsAt: '2026-10-13T11:00:00.000Z' },
+    );
+
+    expect(typo.body).toMatchObject({ startsAt: start, endsAt: room.endsAt });
+    expect(moved.body).toMatchObject({ endsAt: '2026-10-13T15:00:00.000Z' });
   });
 });
 
