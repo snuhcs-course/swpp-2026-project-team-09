@@ -42,7 +42,7 @@ import { AnswerActionButton, answerActionOf } from './answer/plan-action';
 import { AskedExamples } from './answer/asked-examples';
 import { MadeQuestFrame } from './answer/made-quest-frame';
 import { InvitationFrame } from './answer/invitation-frame';
-import { QuestSceneFrame, RecruitingSceneFrame } from './answer/quest-scene-frame';
+import { SceneFrames } from './answer/quest-scene-frame';
 import { RowFourProvider } from './answer/row-four-actions';
 import { BottomControls } from './bottom-controls';
 import type { ChatSheetControl } from './chat-sheet';
@@ -315,17 +315,12 @@ function FramedParts(props: FramedProps): ReactElement {
       {invitation.shown ? (
         <InvitationFrame invitation={invitation} onBarHeight={onTimeBarHeight} onHeight={onAnswerHeight} room={room} />
       ) : null}
-      {scene.shown ? (
-        <QuestSceneFrame onBarHeight={onTimeBarHeight} onHeight={onAnswerHeight} room={room} scene={scene} />
-      ) : null}
-      {chat.recruiting.shown ? (
-        <RecruitingSceneFrame
-          onBarHeight={onTimeBarHeight}
-          onHeight={onAnswerHeight}
-          room={room}
-          scene={chat.recruiting}
-        />
-      ) : null}
+      <SceneFrames
+        {...{ room, scene }}
+        onBarHeight={onTimeBarHeight}
+        onHeight={onAnswerHeight}
+        recruiting={chat.recruiting}
+      />
       {made.shown === null ? null : (
         <MadeQuestFrame made={made.shown} onClose={made.closeCard} onHeight={onAnswerHeight} room={room} />
       )}

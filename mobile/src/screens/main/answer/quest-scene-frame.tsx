@@ -162,6 +162,22 @@ export function RecruitingSceneFrame(props: RecruitingSceneFrameProps): ReactEle
   );
 }
 
+interface SceneFramesProps {
+  scene: QuestScene;
+  recruiting: RecruitingScene;
+  room: Room;
+  onHeight: (height: number) => void;
+  onBarHeight: (height: number) => void;
+}
+
+// The scene of a Quest of the User's own or of a recruiting 파티, whichever is shown.
+export function SceneFrames({ scene, recruiting, ...frame }: SceneFramesProps): ReactElement | null {
+  if (scene.shown) {
+    return <QuestSceneFrame {...frame} scene={scene} />;
+  }
+  return recruiting.shown ? <RecruitingSceneFrame {...frame} scene={recruiting} /> : null;
+}
+
 const styles = StyleSheet.create({
   card: { gap: space[3] },
   title: { ...text.title, fontFamily: font.bold, color: color.ink },
