@@ -216,21 +216,16 @@ describe('completing a quest from its guide', () => {
   });
 });
 
-// A04 ticket 09: the bottom bar's middle lowers the AI, but not what the tutorial shows.
-describe('the tutorial with the AI lowered', () => {
-  it('shows the AI input with its list open as it does with the AI raised', async () => {
+// A04 ticket 12 (asked by the user on 2026-11-29): the start button goes with the AI input while it is lowered.
+describe('the start button with the AI lowered', () => {
+  it('goes with the AI input and comes back with it', async () => {
     const user = await openAsFreshman();
-    await user.press(button(START));
-    await pass(500);
-    const raised = screen.queryByLabelText(AI_INPUT) !== null;
-    await user.press(list().getAllByRole('button', { name: '닫기' }).at(-1) ?? button('닫기'));
-    await pass(500);
+    expect(button(START)).toBeVisible();
 
     await user.press(screen.getByRole('tab', { name: '지도' }));
-    expect(screen.queryByLabelText(AI_INPUT)).toBeNull();
-    await user.press(button(START));
-    await pass(500);
+    expect(findButton(START)).toBeNull();
 
-    expect(screen.queryByLabelText(AI_INPUT) !== null).toBe(raised);
+    await user.press(screen.getByRole('tab', { name: '지도' }));
+    expect(button(START)).toBeVisible();
   });
 });
