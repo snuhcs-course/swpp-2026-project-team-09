@@ -11,6 +11,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
@@ -31,11 +32,12 @@ import { useReceivedInvitation } from './use-received-invitation';
 import type { Selection } from './use-selection';
 import { mapChipOf } from './past-chats';
 
-// While the map is in front, a toast sits over the row of buttons or above an open card; while the answer frame is
-// shown, above its card once that is laid out, and where it sits without a card until then.
-function useToastOverMap({ cardHeight, answerHeight }: Room, framed: boolean): void {
+// While the map is in front, a toast sits over the row of buttons or above an open card, wherever the card stands;
+// while the answer frame is shown, above its card once that is laid out, and where it sits without a card until then.
+function useToastOverMap({ cardHeight, answerHeight, lowered }: Room, framed: boolean): void {
   const { bottom } = useSafeAreaInsets();
-  let taken = cardHeight === null ? takenUnderToast(bottom) : takenUnderToastOverCard(bottom, cardHeight);
+  let taken =
+    cardHeight === null ? takenUnderToast(bottom) : takenUnderToastOverCard(bottom, cardHeight, lowered === true);
   if (framed) {
     taken = answerHeight === null ? takenUnderToast(bottom) : takenUnderToastOverAnswer(bottom, answerHeight);
   }
@@ -63,7 +65,11 @@ export function useRoom(
   tutorialStart: boolean,
   framed: boolean,
   interestsHint = false,
-  { madeLine = false, pastChats = false }: { madeLine?: boolean; pastChats?: boolean } = {},
+  {
+    madeLine = false,
+    pastChats = false,
+    lowered = false,
+  }: { madeLine?: boolean; pastChats?: boolean; lowered?: boolean } = {},
 ): RoomParts {
   const atBottom = bottomCard;
   const party = useActiveParty();
@@ -86,6 +92,7 @@ export function useRoom(
     pastChats: pastChats && !atBottom,
     buttonRow: party !== null && !atBottom,
     inputHeight,
+    lowered,
   };
   useToastOverMap(room, framed);
   return {
@@ -111,7 +118,7 @@ export function useBottomRoom(
     tutorialStart,
     framed,
     ...lines
-  }: { tutorialStart: boolean; framed: boolean; madeLine: boolean; pastChats: boolean },
+  }: { tutorialStart: boolean; framed: boolean; madeLine: boolean; pastChats: boolean; lowered: boolean },
 ): ReturnType<typeof useRoom> & { taken: Taken; firstRun: FirstRun } {
   const asked = useFirstRun();
   const free = !selection.open && !framed;
@@ -124,9 +131,9 @@ export function useBottomRoom(
 // The cards nobody asked for, a received invitation's and a made Quest's card after inviting; whether the answer
 // frame or one of them is shown, which the tab bar gives way to, as it does to a 새내기 가이드 quest's guide
 // (`guided`); and what takes the bottom of the map then. Whether the bar's middle lowered the AI (A04 ticket 09),
-// which the input and the lines over it (`useLoweredAway`) and the map's credit (`mapInset`) read: only on the
-// everyday map, since an answer frame hides the bar and its card keeps its input; nor while the 새내기 가이드's list
-// or a quest's window is open, which keep the input as they show it.
+// which the input and the lines over it (`useLoweredAway`), an open card, the map's credit (`mapInset`) and the toast
+// read: only on the everyday map, since an answer frame hides the bar and its card keeps its input; nor while the
+// 새내기 가이드's list or a quest's window is open, which keep the input as they show it.
 export function useFramedRoom(
   selection: Selection,
   { cards, made, chat }: Pick<MainLayers, 'cards' | 'made' | 'chat'>,
@@ -139,7 +146,7 @@ export function useFramedRoom(
   useHideTabBarOnMain(framed || guided);
   const madeLine = madeCard.first !== null;
   const pastChats = mapChipOf(chat) !== null;
-  const bottom = useBottomRoom(selection, { tutorialStart, framed, madeLine, pastChats });
   const lowered = !useAiRaised().raised && !chat.framed && !tutorialOpen;
-  return { unasked: { invitation, made: madeCard }, framed, ...bottom, room: { ...bottom.room, lowered } };
+  const bottom = useBottomRoom(selection, { tutorialStart, framed, madeLine, pastChats, lowered });
+  return { unasked: { invitation, made: madeCard }, framed, ...bottom };
 }
