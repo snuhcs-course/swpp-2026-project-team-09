@@ -48,6 +48,7 @@ export { FLOATING_ACTION_ROOM, FloatingActionArea, useListEnd } from './floating
 export { Glass, GLASS_LEVELS, type GlassLevel } from './glass';
 export { Icon, ICON_NAMES, iconOrFlag, type IconName } from './icon';
 export { ListRow, RoundIcon, RowCard, SectionHeader } from './list-row';
+export { Trailing } from './trailing';
 export {
   ANSWER_SYMBOL_BOX,
   CAPSULE,

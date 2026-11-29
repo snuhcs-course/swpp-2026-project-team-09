@@ -3,8 +3,10 @@
  *
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { within } from '@testing-library/react-native';
 import { pass, screen } from './support/app';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
@@ -45,7 +47,10 @@ describe("내 정보's cards", () => {
       expect(screen.getByRole('button', { name })).not.toHaveStyle({ borderBottomWidth: 1 });
     }
     expect(screen.getByRole('button', { name: /^관심사/u })).not.toHaveStyle({ borderBottomWidth: 1 });
-    expect(screen.getByRole('button', { name: '로그인' }).parent).not.toHaveStyle({ borderBottomWidth: 1 });
+    const login = screen
+      .getAllByTestId('list-row')
+      .find((row) => within(row).queryByRole('button', { name: '로그인' }) !== null);
+    expect(login).not.toHaveStyle({ borderBottomWidth: 1 });
     expect(screen.getAllByTestId('row-card-line')).toHaveLength(3);
   });
 
