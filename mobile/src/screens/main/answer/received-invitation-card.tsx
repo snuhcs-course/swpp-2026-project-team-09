@@ -84,7 +84,7 @@ function Invitation({ card, step, framed, busy, onAccept, onDecline }: Invitatio
         {title}
       </Text>
       <PartySteps focused={step} steps={card.steps} title={title} />
-      <Together card={card} />
+      <Together capacity={card.quest.capacity} holders={card.holders} />
       {framed ? null : <InvitationButtons busy={busy} onAccept={onAccept} onDecline={onDecline} />}
     </>
   );

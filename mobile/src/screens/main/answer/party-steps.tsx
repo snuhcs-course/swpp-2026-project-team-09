@@ -7,7 +7,6 @@
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import type { InvitationCard } from '@/api/invitation-card-types';
 import { color, radius, space, text } from '@/design-system';
 import type { PartyStep } from '@/features/party/party-scene';
 import { koreaClock } from '@/korea-time';
@@ -69,8 +68,14 @@ const NO_FRIENDS: ReadonlySet<string> = new Set();
 
 // Who is in so far, as the answers' "같이" row with its adding switched off: "같이", the people as chips, and how many of
 // how many in grey.
-export function Together({ card }: { card: InvitationCard }): ReactElement {
-  const chips = card.holders.map(({ name }) => ({ kind: 'person' as const, text: name, userId: null }));
+export function Together({
+  holders,
+  capacity,
+}: {
+  holders: readonly { name: string }[];
+  capacity: number;
+}): ReactElement {
+  const chips = holders.map(({ name }) => ({ kind: 'person' as const, text: name, userId: null }));
   return (
     <View style={styles.together} testID="invitation-together">
       <Text style={styles.label}>같이</Text>
@@ -81,7 +86,7 @@ export function Together({ card }: { card: InvitationCard }): ReactElement {
           chips={chips}
           corner={null}
           disabled
-          extra={<Text style={styles.count}>{`${card.holders.length} / ${card.quest.capacity}명`}</Text>}
+          extra={<Text style={styles.count}>{`${holders.length} / ${capacity}명`}</Text>}
           friendIds={NO_FRIENDS}
           onAdd={ignore}
           onOrigin={ignore}

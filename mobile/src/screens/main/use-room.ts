@@ -12,6 +12,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
@@ -27,6 +28,7 @@ import { type Taken, takenBy } from './map-bottom';
 import type { MainLayers } from './use-main-layers';
 import { useMadeQuestCard } from './use-made-quest-card';
 import type { UnaskedCards } from './use-map-view';
+import { useQuestScene } from './use-quest-scene';
 import type { Me } from './use-me';
 import { useReceivedInvitation } from './use-received-invitation';
 import type { Selection } from './use-selection';
@@ -142,11 +144,12 @@ export function useFramedRoom(
 ): ReturnType<typeof useBottomRoom> & { unasked: UnaskedCards; framed: boolean } {
   const invitation = useReceivedInvitation(selection, cards, me, chat.framed);
   const madeCard = useMadeQuestCard(selection, made, me, chat.framed);
-  const framed = chat.framed || invitation.shown || madeCard.shown !== null;
+  const scene = useQuestScene(selection, chat.framed);
+  const framed = chat.framed || invitation.shown || madeCard.shown !== null || scene.shown;
   useHideTabBarOnMain(framed || guided);
   const madeLine = madeCard.first !== null;
   const pastChats = mapChipOf(chat) !== null;
   const lowered = !useAiRaised().raised && !chat.framed && !tutorialOpen;
   const bottom = useBottomRoom(selection, { tutorialStart, framed, madeLine, pastChats, lowered });
-  return { unasked: { invitation, made: madeCard }, framed, ...bottom };
+  return { unasked: { invitation, made: madeCard, scene }, framed, ...bottom };
 }

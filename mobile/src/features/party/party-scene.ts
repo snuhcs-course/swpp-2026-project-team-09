@@ -66,6 +66,12 @@ export function bandDayOf(steps: readonly PartyStep[], gatheringAt: string | nul
   return ahead === undefined ? null : koreaDateKey(new Date(ahead.startsAt));
 }
 
+// The scene of a 파티, or none when no step has a place: the everyday map then stays, as nothing is to be fitted.
+export function placedSceneOf(steps: readonly PartyStep[]): MapScene | null {
+  const scene = partySceneOf(steps);
+  return scene.places.length === 0 ? null : scene;
+}
+
 // The band of the 파티's steps that start on `day`, from the first start to the last end, or null for none.
 export function partyBandOf(
   steps: readonly PartyStep[],

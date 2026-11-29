@@ -25,6 +25,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useIsFocused } from 'expo-router';
@@ -46,6 +47,8 @@ import { MainMapView } from './main-map-view';
 import { type Away, LoweredSlide, useLoweredAway } from './lowered-away';
 import { MapBottom, openMenus, type Taken } from './map-bottom';
 import { withMeet } from './meet-button';
+import { withSceneLead } from './answer/quest-scene-frame';
+import type { QuestScene } from './use-quest-scene';
 import { MyCard } from './my-card';
 import { PlaceCard } from './place-card';
 import { QuestList } from './quest-list';
@@ -93,6 +96,8 @@ interface SelectedCardProps {
   // 좌석 현황 of 관정관's card asks the Assistant in the chat. No card is shown while the answer frame is.
   chat: ChatSheetControl;
   onHeight: (height: number) => void;
+  // The scene of a Quest of the User's own, which its card's "일정 보기" opens in the card's place.
+  scene: QuestScene;
 }
 
 // What floats over the map, between the phone's status bar and the navigation: each child places itself there, by
@@ -124,17 +129,17 @@ function OverMap({ children, onStage }: OverMapProps): ReactElement {
 // Friend's "파티 만들기" 파티 만들기 as 비공개 with the Friend invited. Every other button belongs to another task and says that it is not ready. A
 // choice, such as an event at a place, opens its own card.
 function ThingCard(props: SelectedCardProps): ReactElement | null {
-  const { selection, map, route, shuttleLine, onActiveParty, onEventParties, chat, onHeight } = props;
+  const { selection, map, route, shuttleLine, onActiveParty, onEventParties, chat, onHeight, scene } = props;
   const showNotReady = useNotReadyToast();
   const openPartyCreate = useOpenPartyCreate();
   const { selected: card, close: onClose } = selection;
-  if (card === null || chat.framed || card.kind === 'invitation' || card.kind === 'made-quest') {
+  if (card === null || chat.framed || card.kind === 'invitation' || card.kind === 'made-quest' || scene.shown) {
     return null;
   }
   const { primary } = card;
   return (
     <CardOrSeen
-      {...withMeet(card, chat)}
+      {...withSceneLead(withMeet(card, chat), scene)}
       onChoose={selection.select}
       onHeight={onHeight}
       onPrimary={() => {
@@ -306,11 +311,11 @@ function useMainParts(): MainParts {
   return { map, me, layers, selection, party, tutorial, guided, view, away, ...framedRoom };
 }
 
+// `eventSheets`: the sheet of the 파티 gathering for an event, which its card's "같이 갈 사람 찾기" opens over the map.
 export function MainScreen(): ReactElement {
   const { map, me, layers, selection, party, tutorial, guided, view, away, ...framedRoom } = useMainParts();
   const { stack, shuttle, chat, route } = layers;
   const { unasked, framed, taken, firstRun, room, ...bottom } = framedRoom;
-  // The sheet of the 파티 gathering for an event, which its card's "같이 갈 사람 찾기" opens over the map.
   const eventSheets = useEventSheetsOver();
   return (
     <View style={styles.screen}>
@@ -328,6 +333,7 @@ export function MainScreen(): ReactElement {
               onEventParties={eventSheets.open}
               onHeight={bottom.setCardHeight}
               route={route}
+              scene={unasked.scene}
               selection={selection}
               shuttleLine={shuttle.line}
             />
