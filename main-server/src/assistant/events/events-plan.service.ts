@@ -3,6 +3,9 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -14,12 +17,30 @@ import { PlaceLookup } from '../../places/place-lookup.js';
 import { TRAVEL_PROVIDER, type TravelProvider } from '../../travel/travel.js';
 import { UsersService } from '../../users/users.service.js';
 import { type AnswerReply, type EventsInput, type LeftOutClass } from '../dto/answer.dto.js';
-import { dateOf, type DayItem, endOfDay, startOfDay } from '../free-time/free-time.js';
+import { byStart, dateOf, type DayItem, endOfDay, onDay, startOfDay } from '../free-time/free-time.js';
 import { idsOn, skippedOut } from '../free-time/left-out-classes.js';
 import { UserDayService } from '../free-time/user-day.service.js';
+import { earliest } from '../free-time/meal-fit.js';
 import { MINUTE_MS } from '../gathering/gathering.js';
+import { koreaDate } from '../korea-time.js';
 import { eventAnswer } from './event-answer.js';
-import { type DayEvent, type EventPlanning, fitEvents } from './event-fit.js';
+import { type DayEvent, type EventPlanning, fitEvents, hasEnded, openOn } from './event-fit.js';
+
+// The step before the events, as an item of the day from its start to its end at its Place, so that the asker sets out
+// from there then (PR 828: an event open for hours planned after the meal before it).
+function withStepBefore(items: readonly DayItem[], { date, after }: EventsInput): readonly DayItem[] {
+  if (after === undefined) {
+    return items;
+  }
+  const before = { id: 'step-before', name: '', start: startOfDay(date), end: onDay(date, after.time) };
+  return [...items, { ...before, placeId: after.placeId, isClass: false }].toSorted(byStart);
+}
+
+// Whether the event is over for the day: ended, or past its hours of that day.
+function overOn(event: DayEvent, date: string, now: Date): boolean {
+  const open = openOn(event, date);
+  return open === null || hasEnded(open, now);
+}
 
 interface PlanAt {
   now: Date;
@@ -52,23 +73,29 @@ export class EventsPlanService {
     askerId: string,
     input: EventsInput,
     at: PlanAt,
-  ): Promise<{ answer: AnswerReply; planning: EventPlanning }> {
+  ): Promise<{ answer: AnswerReply; planning: EventPlanning; overToday: boolean }> {
     const now = new Date(Math.ceil(at.now.getTime() / MINUTE_MS) * MINUTE_MS);
     const { date, eventIds } = input;
     const [asker, day, published] = await Promise.all([
       this.users.findById(askerId),
       this.days.itemsOn(askerId, date),
-      this.globalEvents.searchPublished({ period: { from: startOfDay(date), to: endOfDay(date) } }, now),
+      // From the day's start, so that an event of today already over is known, and then left out by the fit.
+      this.globalEvents.searchPublished(
+        { period: { from: startOfDay(date), to: endOfDay(date) } },
+        earliest([now, startOfDay(date)]),
+      ),
     ]);
-    const { items, skipped } = skippedOut(day, idsOn(at.skipped ?? [], date));
+    const { items: own, skipped } = skippedOut(day, idsOn(at.skipped ?? [], date));
+    const items = withStepBefore(own, input);
     const wanted = eventIds === null ? published : published.filter(({ id }) => eventIds.includes(id));
+    const dayEvents = wanted.flatMap((event) => this.dayEvent(event) ?? []);
     const planning = fitEvents(
       {
         items,
         date,
         now,
         locationPlaceId: at.location === null ? null : (this.places.at(at.location)?.place.id ?? null),
-        events: wanted.flatMap((event) => this.dayEvent(event) ?? []),
+        events: dayEvents,
       },
       this.travel,
     );
@@ -86,7 +113,9 @@ export class EventsPlanService {
       planning,
       placeOf: (placeId) => this.placeOf(placeId),
     });
-    return { answer, planning };
+    // Today's events asked for once every one of them has ended.
+    const ended = date === koreaDate(now) && dayEvents.length > 0 && dayEvents.every((one) => overOn(one, date, now));
+    return { answer, planning, overToday: ended };
   }
 
   // A published event has a start; the search leaves out any without one.

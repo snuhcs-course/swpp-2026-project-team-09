@@ -8,6 +8,7 @@
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Injectable } from '@nestjs/common';
@@ -19,6 +20,7 @@ import { VisibilityService } from '../location-sharing/visibility.service.js';
 import { QuestParty } from '../quests/quest-party.js';
 import { QuestsService } from '../quests/quests.service.js';
 import { questNotFound, takenAloneRefused } from '../quests/refusals.js';
+import { takenAloneNow } from '../quests/taken-alone.js';
 import { UsersService } from '../users/users.service.js';
 import { type OpenPartyDto } from './dto/party-requests.dto.js';
 import {
@@ -201,7 +203,7 @@ export class PartiesService {
     if (!(await this.quests.holderIds(questId, tx)).includes(userId)) {
       throw questNotFound();
     }
-    if ((await tx.quest.findUnique({ where: { id: questId } }))?.takenAlone === true) {
+    if (await takenAloneNow(questId, tx)) {
       throw takenAloneRefused();
     }
     if ((await this.quests.withSubQuestsAhead([questId], tx)).length === 0) {

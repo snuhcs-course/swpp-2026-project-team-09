@@ -271,14 +271,19 @@ const ended = (line: string): string => (/[.!?]$/u.test(line) ? line : `${line}.
 // The sentence the reply adds to the model's words for a step the server planned into another plan than the one the
 // model worded (P05 ticket 74): its new time and title, with its day when that is not today, or why it has none now.
 // The model's words stay whole: what else it said (a shuttle's time, an invitation sent, a question back) is kept.
-export function movedStepSentence({ title, startAt, status, reason }: ReplyStep, now: Date): string {
+// `around`: the steps it was fitted to, the one before it (앞), the one at a fixed time after it (뒤), or both.
+export function movedStepSentence(
+  { title, startAt, status, reason }: ReplyStep,
+  now: Date,
+  around: '앞' | '뒤' | '앞뒤' = '앞',
+): string {
   if (status === 'not-done' || startAt === null) {
     const day = startAt === null ? '' : dayWordsFrom(koreaDate(new Date(startAt)), now);
     return ended(
-      `${day === '' ? '' : `${day} `}${withTopic(title)} 앞 일정에 맞춰 다시 짜 보니 ${reason ?? '맞는 계획이 없어요'}`,
+      `${day === '' ? '' : `${day} `}${withTopic(title)} ${around} 일정에 맞춰 다시 짜 보니 ${reason ?? '맞는 계획이 없어요'}`,
     );
   }
-  return `앞 일정에 맞춰 ${clockWithDay(new Date(startAt), now)} ${withToward(title)} 바꿨어요.`;
+  return `${around} 일정에 맞춰 ${clockWithDay(new Date(startAt), now)} ${withToward(title)} 바꿨어요.`;
 }
 
 // Puts the steps of the run in what it presented, when there are two or more. A meal the model planned before the

@@ -5,6 +5,7 @@
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import request from 'supertest';
@@ -112,6 +113,26 @@ describe('"여기로" on an event the User posted a 파티 for', () => {
     expect(response.status).toBe(409);
     expect(response.body).toMatchObject(refused(409, 'SHARED_QUEST_HELD'));
     expect((await getQuest(stage.app, stage.asker, id)).body).toMatchObject({ id, joinPolicy: 'open' });
+  });
+
+  // P06 ticket 84 (PR 834's review): a 비공개 파티 of the User's for the event, nobody invited into it, is the User's own
+  // as much: it reads as no Quest taken alone, and "여기로" leaves it.
+  it('is refused for a 비공개 파티 nobody was invited into, and the 파티 stays', async () => {
+    const date = '2069-01-12';
+    const jobFair = await jobFairDay(date);
+    const { id } = z.object({ id: z.string() }).parse((await attend(stage.app, stage.asker, jobFair.id)).body);
+    await patch(id, { description: '13:30 정문에서 모여요' }).expect(200);
+
+    const response = await takeAlone(date, jobFair);
+
+    expect(response.status).toBe(409);
+    expect(response.body).toMatchObject(refused(409, 'SHARED_QUEST_HELD'));
+    expect((await getQuest(stage.app, stage.asker, id)).body).toMatchObject({
+      id,
+      joinPolicy: 'closed',
+      description: '13:30 정문에서 모여요',
+      takenAlone: false,
+    });
   });
 });
 

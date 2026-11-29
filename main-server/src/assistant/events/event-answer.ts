@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -14,6 +15,7 @@ import {
   type PlanPart,
 } from '../dto/answer.dto.js';
 import { clockOf, type DayItem } from '../free-time/free-time.js';
+import { withListedCandidates } from '../listed-candidates.js';
 import { withAnd } from '../gathering/answer-words.js';
 import { clockWithDay, koreaDate, koreaTime } from '../korea-time.js';
 import { type EventDrop, type EventPlan, type EventPlanning } from './event-fit.js';
@@ -146,25 +148,28 @@ function planOf(plan: EventPlan, naming: EventNaming): Plan {
     basis: basisOf(plan, naming),
     scene: sceneOf(plan, naming),
     band: bandOf(plan, naming),
-    event: { startAt: koreaTime(event.start), endAt: timeOf(event.end) },
+    event: { startAt: koreaTime((event.span ?? event).start), endAt: timeOf((event.span ?? event).end) },
   };
 }
 
 function droppedOf({ event, reason }: EventDrop, naming: EventNaming): DroppedPlace {
   const why = reason.kind === 'late' ? `${clockOf(reason.arriveAt)}에야 도착해요` : `${reason.minutes}분밖에 못 있어요`;
-  return { place: naming.eventPoint(event), reason: `${event.title} · ${why}` };
+  return { place: naming.eventPoint(event), reason: `${event.title} · ${why}`, title: event.title };
 }
 
 export function eventAnswer(args: EventAnswerArgs): AnswerReply {
   const naming = new EventNaming(args);
   const { input, now, planning } = args;
-  const plans = planning.plans.map((plan) => planOf(plan, naming));
+  const plans = withListedCandidates(planning.plans.map((plan) => planOf(plan, naming)));
   const day = input.date === koreaDate(now) ? '오늘은' : '그날은';
+  // Asked for a kind of event, and the search found none that fit.
+  // With no day: the search may have covered several ("이번 주 공연").
+  const words = input.eventIds?.length === 0 ? '찾는 행사가 없어요' : `${day} 다녀올 만한 행사가 없어요`;
   return {
     input,
     chips: chipsOf(planning.first, naming),
     plans,
     dropped: planning.dropped.map((drop) => droppedOf(drop, naming)),
-    noPlan: plans.length > 0 ? null : { reason: 'no-fit', lines: [plain(`${day} 다녀올 만한 행사가 없어요`)] },
+    noPlan: plans.length > 0 ? null : { reason: 'no-fit', lines: [plain(words)] },
   };
 }

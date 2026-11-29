@@ -1235,14 +1235,19 @@ A Quest reads:
   made.
 - `classQuest` is `true` for a Class Quest and `false` for every stored Quest. `leader` and `createdAt` are `null` for
   a Class Quest only.
-- `takenAlone` is `true` for a Quest taken alone: made with `POST /quests/own` and `takenAlone`, from a Plan for one
-  person, or from a booked seat. While taken alone it is no 파티: it is in no list or count of parties, its capacity is
-  1, and it switches no Party on (`QUEST_TAKEN_ALONE`). It gathers, its time and place as they are, when its Leader
-  invites a Friend (`POST /quests/:questId/invitations`) or changes its capacity to more than one (`PATCH
-/quests/:questId`). It is then no longer taken alone, takes capacity 4 for an invitation or the capacity given, and
-  its `leave-by` goes, as attending gathers it; an invitation also sends `party_creation_completed` (P05 ticket 87). A
-  seat's stay (`seatStay`), one person's booking, gathers nobody: an invitation and a change of its settings are
-  refused with 409 `QUEST_TAKEN_ALONE` (P03 ticket 17).
+- `takenAlone` is `true` for a Quest taken alone, which gathers nobody (P06 ticket 84). A Quest of the User's own,
+  without a Global Event, is one by rule from what it is now: Closed, held by one Holder, and with no invitation waiting
+  for an answer, whatever its capacity; so one whose 인원 was brought down to one is, and one whose invitation was
+  declined or cancelled is again. A Quest for a Global Event is one only while it was made alone (from a Plan for one,
+  the party form's "혼자", or a booked seat) and has not gathered: a 비공개 파티 for an event that nobody was invited
+  into yet is a 파티, so that the app warns before joining another's 파티 of the event removes it. An Open or an
+  Approval Quest of one recruits; a Class Quest is none. While taken alone it is no 파티: it is in no list or count of
+  parties, it switches no Party on and takes no Holder Note (`QUEST_TAKEN_ALONE`). One made alone gathers, its time and
+  place as they are, when its Leader invites a Friend (`POST /quests/:questId/invitations`) or changes its capacity to
+  more than one (`PATCH /quests/:questId`): it takes capacity 4 for an invitation or the capacity given, and its
+  `leave-by` goes, as attending gathers it; an invitation also sends `party_creation_completed` (P05 ticket 87). A
+  seat's stay (`seatStay`), one person's booking, gathers nobody: an invitation and a change of its settings are refused
+  with 409 `QUEST_TAKEN_ALONE` (P03 ticket 17).
 - `seatStay` is `true` for a booked seat's stay at 관정관 (`POST /library/seat-stays`), one person's booking, and
   `false` for every other Quest, a Class Quest's included (P05 ticket 89). It tells the one Quest taken alone that never
   gathers: its room offers no 수정 and no invitation.
@@ -2673,6 +2678,15 @@ Anthropic API as the AI's key says
     key; one that cannot be is `not-done` ("앞 일정이 바뀌었는데 다시 짜지 못했어요").
   - A step at a fixed time (the events of a day, Quests, a new 파티) never moves. One that starts before a step done
     before it ends is `not-done` ("앞 일정이 HH:MM에 끝나 제때 갈 수 없어요").
+  - A step that can move right before a step at a fixed time on its day ends in time to walk there (P05 ticket 93):
+    the asker's `leaveBy` constraint with that step's start, its Place (`placeId`, new and optional) and `source:
+'step'`, set again whenever the steps change (`steps/step-ahead.ts`). A planner of a step reads it as an item of
+    the asker's day at that Place from its start to the end of the day, as a Class, so it bounds only a start of that
+    step's own: it is kept out of planMeet's constraints (`meetConstraintsOf`, `withoutChain`), a step under way or
+    with no plan is left as it is, and the constraint goes when its fixed step goes. When no plan fits before it, the moving
+    step is `not-done` with its planner's reason and the fixed step stays done; the reply's added sentence says "뒤
+    일정에 맞춰" ("앞뒤" when fitted to both). A leave-by the User said stays beside it. The main server goes first;
+    an app sends the constraint back as it came.
 
   For every app that draws answers, the steps hold one step per booking request: a refusal leaves once a seat or room of
   the same unit that day is booked, and of two refusals of one space the last stands. A meal follows a step that
@@ -3001,7 +3015,10 @@ The module (`src/assistant/`) has four parts. Only the adapter knows the SDK:
     `resolveGlobalEvent(words, from?, to?)` answers the published events still to come whose title holds the words,
     within the period when one is given.
   - `proposeQuest(title, description, joinPolicy, board, capacity, startsAt, placeId, globalEventId, inviteeIds)` is
-    the proposer. It checks the values against the main server's rules for making a Quest (`makeQuestSchema`, so a
+    the proposer, for an app that does not draw events, 파티 and meets. An app that sends `answer`, `events` and `meet`
+    gets `proposeQuest` only to change a 파티 made before with a Proposal card (`[Proposal made: …]` or
+    `[Proposal change shown: …]`); called with none in the conversation, or with `another`, it answers `refused` and
+    says a new 파티 is `planNewQuest`'s (`tools/propose-quest-change.ts`, P05 ticket 93). It checks the values against the main server's rules for making a Quest (`makeQuestSchema`, so a
     changed limit reaches it by itself), the party form's readiness rules (공개: a Board and a description; 비공개: no
     Board and at least one invited Friend, which the app's `isReady` also holds), a start after now, and that the
     User and the invitees fit the capacity. It takes an id only when a resolver returned it in this message or it is
@@ -3121,11 +3138,43 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
     - `planEvents(date, eventIds?)` and `EVENT_RULES` join for an app that sends both `answer` and `events` (`events/`).
       It plans the published Global Events of a day the asker can attend between their items (`EventsInput`, kind
       `events`): `EventsPlanService` reads the asker's day, the day's events, and the Places, and `fitEvents` keeps
-      those that fit, the longer stay first, then those that clash with an item, and drops those the asker cannot
-      reach in time or stay at for 30 minutes. `eventIds` are accepted only when `searchGlobalEvents` returned them in
+      those that fit, by when the asker can be there, soonest first, then those that run over several days, then those
+      that clash with an item, and drops those the asker cannot reach in time or stay at for 30 minutes. An event over
+      several days is open each day within its hours, read from its start's and its end's clock (`openOn`); one stored
+      by dates only, or whose hours cross midnight, stays open around the clock. `eventIds` are accepted only when `searchGlobalEvents` returned them in
       the message. It answers the model `planned` with each plan's title, place, arrival, stay, leave-by, and clash in
       words and minutes, or `none`. `POST /assistant/answers` recalculates either kind; `POST /plans` takes an events Plan
       alone and refuses a recruiting Quests' Plan with 400 `PLAN_KIND`.
+    - **Events and 파티 in the frame** (P05 ticket 93), for an app that sends `answer`, `events` and `meet`. Every field
+      below is optional and new, so the main server is released first; an app before it ignores them, and today's app
+      keeps working with it.
+      - An events or 파티 answer's every Plan names, in its scene, every Plan of the answer, in list order: its own as
+        `pick` and the others as `candidate`, each with `order` (1…n) and `planId` (`MapScene.places[].planId`), which
+        tells apart two Plans at one Place (`listed-candidates.ts`). The one exception: when two Plans share a place
+        and its words, no Plan names any candidate, since today's released app finds a candidate's Plan by its place
+        and words and would leave one of them out of reach. An events Plan's `event` is the event's own span,
+        `endAt` null for no end, whatever the asker's stay.
+      - A dropped event or 파티 carries its `title` (`DroppedPlace.title`). A full 파티 is never a Plan: it is dropped
+        with the reason `자리가 다 찼어요`.
+      - A search that finds none that fit still plans, with `eventIds: []` or `questIds: []` (both accepted), so that
+        the reply draws that request's answer with no plan ("찾는 행사가 없어요", "갈 수 있는 탁구 파티가 없어요") in
+        the place of the one on screen; another request's answer stays. `planQuests` takes `activity`, the activity in
+        the User's words (`QuestsInput.activity`). A 파티 answer with no plan carries `noPlan.recruit`: `{ title }` for
+        an activity, and for a Global Event also `input`, the `NewQuestInput` of a new 파티 for it, on today while it is
+        under way, else its first day (none once it ended, is not published, or is out of reach). Every 파티 full:
+        "자리가 남은 파티가 없어요".
+      - Today's events asked for once every one is over draw no plan and offer 내일로 ("내일 행사 보여 줘"), by the
+        same function as a meal over for today (`over-today.ts`).
+      - `planNewQuest` and `NewQuestInput` take `capacity` (2–8, the asker included, never below the plan's people)
+        and `joinPolicy` (`open` or `approval`), which `POST /plans` posts; left out, as many as the plan has, at least
+        4, and open (`newQuestSettings`).
+      - An event open for hours (four or more, or over several days: a fair, an exhibition) right after a step on its
+        day that ends after the asker would arrive is planned again from that step's Place at its end
+        (`EventsInput.after`, `{ placeId, time }`, new and optional), so it is never "제때 못 감" while it is still
+        open; a shorter event (a talk, a show) keeps its time, and the step before ends in time for it. The reply's
+        added sentence says the new time.
+      - "내 파티 일정": beside `[Ahead: …]` the model reads `[In a 파티: <title> (ref …), next <day> HH:MM at
+<place>]` for the Party the User is in, and shows its Quest with `findDay`; a User in no Party has no line.
     - `findStudyNearby(what)` and `STUDY_RULES` join for an app that sends both `answer` and `area` (`lookup/study-*`).
       `StudyAreaService` reads the 공부공간 layer for the asker and keeps the spaces of the kind asked (`quiet`,
       `group`, `pc`, `any`) whose building's Place lies in the request context's `viewport`. Of those the User may use
@@ -3250,7 +3299,9 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
     `showOnMap(dining | shuttle)` adds that map button; any other layer goes back to the model as an error. A reply
     that carries a Plan has no map button: the answer already takes the map.
     `showGlobalEvents(ids)` adds those events as cards, in the order given, and `showQuests(ids)` those Quests. Cards
-    of both kinds lie in one list in the order shown, at most 20 in a reply.
+    of both kinds lie in one list in the order shown, at most 20 in a reply. An app that sends `answer`, `events` and
+    `meet` is given neither, and no rule or tool description names them: what a search finds is planned on the map
+    with `planEvents` or `planQuests` (P05 ticket 93). Every other app's prompt and tools are unchanged.
   - **The presenters' guard** (`found-ids.ts`): a presenter accepts only ids that a lookup or a resolver returned in
     this message. Its kinds are the cards' (`quest`, `globalEvent`, `restaurant`) and the resolvers' `friend` and
     `place`, which are never cards. `findFreeFriends` adds its Friends, and `findMealRestaurants` its Restaurants and
@@ -4545,6 +4596,25 @@ interest whose normalised words, or one of whose topics, equal the normalised wo
 `{ result: 'removed', words }` with the words removed, or result `none`. The rules call neither for a Friend or the
 shuttle, which `refuse` answers (`not-watched-friend`, `not-watched-shuttle`), nor for a free seat ("지켜봐 드리는 것은
 행사와 모집뿐이에요"), nor for words too vague to match, which are asked about.
+
+`showInterestMatches({ what })` (P05 ticket 94) shows what matches the User's hashtags and watched interests, the
+matches of `GET /interests/matches` with each event's start and end (`InterestsService.interestMatches`).
+
+- It asks for the same answers a press on an interest mark does, through the same path: `PlanAnswersService.plan`, as
+  `POST /assistant/answers` calls it. The Classes the conversation leaves out are left out of both.
+- `events`: the events answer (`kind: 'events'`) of the earliest day within a week with matching events the User can
+  attend, at most 20 ids. An event is asked on each day from its start's day, today for one under way, to its end's
+  day, as the mark asks it. A day whose events cannot be attended passes to the next day with matches.
+- `parties`: the Quests answer (`kind: 'quests'`, `questIds`) of the matching recruiting parties, at most 20 ids.
+- `both`: one answer, the events, with the parties counted (`partiesNotShown`); or the parties when no event can be
+  shown. The app opens a reply's second answer only through a step, and two steps of this tool would be judged as one
+  itinerary, so it never draws two.
+- It answers `{ result: 'shown', events?: { day, shown, onOtherDays, laterThanAWeek }, parties?: { shown },
+partiesNotShown? }`. Here `shown` counts the plans drawn, `onOtherDays` the matching events not shown on later days
+  within the week (and past the 20 of the day shown), and `laterThanAWeek` those later.
+- It answers result `none` in two ways: when the User has no hashtag and watches nothing, and the model offers to watch
+  one; and when nothing matches, or nothing that matches can be attended or reached within a week (with
+  `laterThanAWeek`). Only an answer with a plan is drawn.
 
 ## Requests from the worker server
 

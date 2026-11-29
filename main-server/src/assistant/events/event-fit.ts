@@ -2,11 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { SHORTEST_STAY_SECONDS } from '../../travel/judgement-constants.js';
 import { shownMinutes, type TravelMode, type TravelProvider } from '../../travel/travel.js';
-import { byStart, type DayItem, type FreeInterval, freeTimeOf } from '../free-time/free-time.js';
+import { byStart, clockOf, type DayItem, type FreeInterval, freeTimeOf, onDay } from '../free-time/free-time.js';
 import { earliest, latest } from '../free-time/meal-fit.js';
 import { MINUTE_MS, minutesBetween, originOf, type PersonPart } from '../gathering/gathering.js';
 
@@ -22,6 +25,8 @@ export interface DayEvent {
   placeId: string | null;
   // The event's own words for its place.
   place: string | null;
+  // An event over several days on one of them (`openOn`): its whole span, while start and end are that day's hours.
+  span?: { start: Date; end: Date | null };
 }
 
 export type PlacedEvent = DayEvent & { placeId: string };
@@ -79,6 +84,9 @@ export const plusMinutes = (at: Date, count: number): Date => new Date(at.getTim
 
 // An event with no end is taken as the 공강 cards take a candidate with none: the asker stays the shortest stay.
 const endOf = ({ start, end }: DayEvent): Date => end ?? plusMinutes(start, SHORTEST_STAY_MINUTES);
+
+// Whether the event is over at `now`, which no plan can then attend.
+export const hasEnded = (event: DayEvent, now: Date): boolean => endOf(event) <= now;
 
 export function wayAt(from: string, to: string, departure: Date, travel: TravelProvider): Way {
   if (from === to) {
@@ -196,17 +204,50 @@ function fitOne(
 const byTitle = (a: EventPlan, b: EventPlan): number =>
   a.event.title < b.event.title ? -1 : Number(a.event.title > b.event.title);
 
-// The plans that fit, the longer stay first, then the earlier start, then the title; then those that clash, by start.
+// An event that runs over more than one day, such as an exhibition of weeks: it can be seen at any time of its hours,
+// so it comes after the events of the day, which have their own time.
+// It is over several days when it lasts a day or more: an evening event that ends after midnight is of its day
+// (PR 828's review).
+const runsOver = (event: DayEvent): boolean => {
+  const { start, end } = event.span ?? event;
+  return end !== null && end.getTime() - start.getTime() >= DAY_MS;
+};
+
+const DAY_MS = 24 * 60 * MINUTE_MS;
+
+// The event as it is open on that day. One over several days is open each day within its hours, read from its start's
+// and its end's clock (an exhibition published 11/06 10:00 to 11/27 18:00 is open 10:00 to 18:00), and keeps its whole
+// span; one whose hours cross midnight, or of one day, is as it is. Null when it is not open that day at all.
+// Daily hours hold for one that spans a working day, opening before noon (a fair 10:00 to 18:00 over two days); one that
+// opens later, such as a hackathon from 18:00 to 20:00 the next day, runs on through the night (PR 828's review).
+export function openOn(event: DayEvent, date: string): DayEvent | null {
+  const { start, end } = event;
+  // Beyond two days the length tells; up to two, only an opening before noon does (PR 828's review).
+  const long = end !== null && end.getTime() - start.getTime() > 2 * DAY_MS;
+  if (end === null || !runsOver(event) || (!long && clockOf(start) >= '12:00') || clockOf(end) <= clockOf(start)) {
+    return event;
+  }
+  const from = latest([start, onDay(date, clockOf(start))]);
+  const until = earliest([end, onDay(date, clockOf(end))]);
+  return until > from ? { ...event, start: from, end: until, span: { start, end } } : null;
+}
+
+// The plans that fit, read as a day is read: the events of the day by when the asker is there, soonest first, then
+// those that run over several days the same way; at one time the longer stay first, then the title. Those that clash
+// come last, by start.
 function byOrder(a: EventPlan, b: EventPlan): number {
   const clashing = Number(a.state === 'clash') - Number(b.state === 'clash');
+  const over = a.state === 'clash' ? 0 : Number(runsOver(a.event)) - Number(runsOver(b.event));
+  const sooner = a.start.getTime() - b.start.getTime();
   const longer = a.state === 'clash' ? 0 : b.stayMinutes - a.stayMinutes;
-  return clashing || longer || a.start.getTime() - b.start.getTime() || byTitle(a, b);
+  return clashing || over || sooner || longer || byTitle(a, b);
 }
 
 export function fitEvents(day: EventDay, travel: TravelProvider): EventPlanning {
   const stretches = freeTimeOf(day.items, day.date, day.now);
   const fitted = day.events
-    .filter((event): event is PlacedEvent => event.placeId !== null && endOf(event) > day.now)
+    .flatMap((event) => openOn(event, day.date) ?? [])
+    .filter((event): event is PlacedEvent => event.placeId !== null && !hasEnded(event, day.now))
     .map((event) => fitOne(event, stretches, day, travel));
   const [stretch] = stretches;
   return {
