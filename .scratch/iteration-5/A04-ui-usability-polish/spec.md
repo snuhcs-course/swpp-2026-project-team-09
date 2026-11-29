@@ -43,6 +43,7 @@ Added on 2026-11-29, asked by the user from their iPhone:
 
 13. [**The lowered AI slides.**](issues/13-bar-slides.md) When the bar's middle lowers the AI, its input and the lines over it slide down out of sight behind the bottom bar, and back up when it raises it, instead of vanishing at once.
 14. [**The credit comes down.**](issues/14-credit-comes-down.md) While the AI is lowered, the map's credit and Kakao's logo stand just above the bottom bar instead of over the empty place the lines left.
+18. [**The 메뉴 screen's meals swipe.**](issues/18-menu-meals-swipe.md) A sideways swipe moves between 아침, 점심 and 저녁 as it does between the 파티 tab's tabs, through the one `TabSwipe`, each meal keeping its scroll place.
 
 How the work runs:
 
