@@ -30,7 +30,12 @@ Asked by the user on 2026-11-29 from his phone (Samsung, system font above the d
 - [x] Every typed field keeps its own style as it takes the focus and as it is left: 14 kinds. (`text-input-focus`, new; the three `TextField` cases fail on Main.)
 - [x] The box marks the focus in both looks, and the mark goes when the field is left. (New.)
 - [x] Heights, radii, colours and the placeholders' colours as before: the box carries the border and the field the same padding.
-- [ ] The reported field focused, before and after, on the emulator or the phone.
+- [x] The reported field focused, before and after, on the emulator; the 친구 ID and an onboarding field after.
 - [x] No native file changes; lint, format and types pass for all of `mobile`.
 
 ## Comments
+
+### Agent usage (2026-11-29)
+
+- Agent time: about 55 min in this session (an estimate: 30 min of active turns, gaps over 5 minutes left out, and about 25 min waiting on test runs and the emulator), from the survey of every text field through the tests, the box, the PR and the four pictures.
+- Tokens: input 230 uncached, with 517,000 cache writes and 57,300,000 cache reads; output 67,000. No subagents.

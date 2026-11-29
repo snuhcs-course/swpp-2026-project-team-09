@@ -1632,6 +1632,10 @@ The app's look is the team's design system "SNU Now", the one the wireframes are
   - `TextEntry` is the one text input every typed field is drawn with: it is never autofilled (`NOT_AUTOFILLED`) and
     cannot be given `autoCorrect`, since on Android `autoCorrect={false}` makes Samsung Keyboard type Hangul as loose
     letters ("ㅋㅓㅁ" for 컴).
+  - `InputBox` is the box every boxed text field is drawn in (`TextField`, the 친구 ID, the onboarding's `Input`): the
+    border, the focus ring, the error and the disabled looks are the box's, and the `TextEntry` inside never changes
+    its own style. A new boxed field uses it and never styles its own field on focus: on Android a change of a text
+    field's own border or ring puts its side padding back to the platform's, and its words jump to the border.
   - `ListRow` (an Avatar or a `RoundIcon` of 40, the name in 15/600 or 16/600 for `large`, an aside, a kicker, one
     or two lines, a trailing slot, 56 to 72 high over a line of 1, one button when it has a press) and
     `SectionHeader` ("공강 · 4").
