@@ -38,12 +38,13 @@ const WAY = '12:15에 수업이 끝나면 바로 나서면 돼요. 걸어서 18�
 
 // Partitions of the stored card of 민수: whose invitation, the destination step's start and title, who is in, the
 // steps, and the buttons. Expected values: the stored copy, and the party scene of the 파티 decisions of 2026-11-29.
+// The title is the name alone (the user's phone on 2026-11-30: "17:00 …" over "1 17:00–18:00 · …" said the time
+// twice); the time stays in the step's row.
 describe('the card of a received invitation', () => {
   it('says whose invitation it is, its name alone with no time, and who is in so far', async () => {
     await show();
 
     expect(screen.getByText('유상의 파티 초대')).toBeVisible();
-    // The user's phone on 2026-11-30: "17:00 …" over "1 17:00–18:00 · …" said the time twice; it stays in the row.
     expect(screen.getByTestId('invitation-title')).toHaveTextContent('학생회관식당에서 식사', { exact: true });
     expect(screen.getByTestId('party-step-2')).toHaveTextContent('12:33–12:55', { exact: false });
     const together = within(screen.getByTestId('invitation-together'));
