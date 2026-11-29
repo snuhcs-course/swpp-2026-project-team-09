@@ -1,6 +1,6 @@
 # A04: The app's UI and usability polish
 
-Status: in progress (01, 03 to 07 and 09 to 12 are done; 08 waits for review; 02 waits for P04's work, see its ticket)
+Status: in progress (01, 03 to 07 and 09 to 12 are done; 08 waits for review; 02 waits for P04's work, see its ticket; 13, added 2026-11-29, is open)
 
 ## Problem Statement
 
@@ -38,6 +38,10 @@ Added on 2026-11-28, from the proposal's 권장 boards, in the proposal's order.
 10. [**오늘.**](issues/10-today-tab.md) 알림 grows into 오늘: 답할 것, 오늘 일정 (Quests and classes) and the newest 지난 알림, on one page with capped sections instead of inner tabs.
 11. [**관정도서관 bookings in 오늘.**](issues/11-kwanjeong-bookings-in-today.md) A 예약 section of seat and room tickets, as 내 예약 draws them; a press goes to the AI's 내 예약, where 취소 and 반납 are done with its red button.
 12. [**Two counts.**](issues/12-two-counts.md) 오늘 counts what the User must do; the middle counts what the AI has ready (a conversation to go on with, made Plans waiting for answers), while the AI is lowered.
+
+Added on 2026-11-29, asked by the user from their iPhone:
+
+13. [**The bar slides.**](issues/13-bar-slides.md) The bottom bar slides down out of sight when it gives way on the map, and back up when it returns, instead of vanishing at once.
 
 How the work runs:
 
