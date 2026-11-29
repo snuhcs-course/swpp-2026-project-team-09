@@ -236,8 +236,7 @@ export function MapBottom(props: MapBottomProps): ReactElement {
   const { onInputHeight, room, tutorial, chat, unasked, away, cardAsk } = props;
   const { invitation, made } = unasked;
   const { lift, keyboardUp } = useKeyboardLift(chat.framed);
-  // While the 새내기 가이드's list or a quest's guide is open it takes the whole map. The AI input stays mounted, hidden,
-  // so that a draft is kept.
+  // The 새내기 가이드's list or guide takes the whole map; the AI input stays mounted, hidden, and keeps its draft.
   const guided = tutorial.guide !== null || tutorial.list !== null;
   // What the AI has ready, which the bar's middle counts while these lines are out of sight (A04 ticket 12).
   useTellReady((mapChipOf(chat)?.kind === 'continue' ? 1 : 0) + unasked.made.waiting);
