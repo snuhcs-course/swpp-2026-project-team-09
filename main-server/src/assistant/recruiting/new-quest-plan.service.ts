@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
@@ -17,6 +18,7 @@ import { QuestsService } from '../../quests/quests.service.js';
 import { TRAVEL_PROVIDER, type TravelProvider } from '../../travel/travel.js';
 import { UsersService } from '../../users/users.service.js';
 import { type AnswerReply, type LeftOutClass, type NewQuestInput } from '../dto/answer.dto.js';
+import { openOn } from '../events/event-fit.js';
 import { dateOf, type DayItem, onDay } from '../free-time/free-time.js';
 import { idsOn, skippedOut } from '../free-time/left-out-classes.js';
 import { UserDayService } from '../free-time/user-day.service.js';
@@ -112,7 +114,7 @@ export class NewQuestPlanService {
     return { answer, planning };
   }
 
-  private async whereOf({ globalEventId, title, placeId }: NewQuestInput): Promise<Where> {
+  private async whereOf({ globalEventId, title, placeId, date }: NewQuestInput): Promise<Where> {
     if (globalEventId === null) {
       const place = placeId === null ? null : this.places.byId(placeId);
       if (place === null || title === null) {
@@ -135,11 +137,19 @@ export class NewQuestPlanService {
       throw refused('No such Global Event is published at a Place');
     }
     const words = event.place ?? this.placeOf(eventPlaceId).name;
+    // An event over several days, as it is open that day (PR 828's review: an exhibition closed at 18:00).
+    const open = openOn(
+      { id: event.id, title: event.title, start, end: dateOf(event.endsAt), placeId: eventPlaceId, place: event.place },
+      date,
+    );
+    if (open === null) {
+      throw refused('No such Global Event is open that day');
+    }
     return {
       placeId: eventPlaceId,
       placeWords: words,
       title: event.title,
-      event: { start, end: dateOf(event.endsAt) },
+      event: { start: open.start, end: open.end },
     };
   }
 

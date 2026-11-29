@@ -6,9 +6,11 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { OPEN_SUB_QUEST_SECONDS } from '../../travel/judgement-constants.js';
+import { defaultEndOf } from '../../quests/step-end.js';
 import {
   type AnswerLine,
   type AnswerReply,
@@ -49,6 +51,18 @@ type Naming = EventNaming<NewQuestAnswerArgs>;
 
 // A Quest has room for this many unless its plan has more people.
 export const CAPACITY_MIN = 4;
+
+// How many a new recruiting Quest is posted for, and who may join: as the User said them, its capacity never below the
+// plan's people; else as many as the plan has, at least CAPACITY_MIN, and open. One rule for the answer's words, the
+// model's words and the Quest POST /plans makes.
+export function newQuestSettings(
+  { capacity, joinPolicy }: Pick<NewQuestInput, 'capacity' | 'joinPolicy'>,
+  people: number,
+): { capacity: number; joinPolicy: 'open' | 'approval' } {
+  return { capacity: Math.max(capacity ?? CAPACITY_MIN, people), joinPolicy: joinPolicy ?? 'open' };
+}
+
+const POLICY_WORDS = { open: '공개', approval: '승인' } as const;
 
 // The asker's part of the plan, as an event's plan, to draw it as one.
 function askerPlan({ args }: Naming): EventPlan {
@@ -116,11 +130,11 @@ function subQuestsOf(plan: EventPlan, naming: Naming): Plan['subQuests'] {
 
 // Where and when, posted for how many; and whose arrival set the time, when it was not said.
 function linesOf(plan: EventPlan, naming: Naming): AnswerLine[] {
-  const { planning, people, placeWords } = naming.args;
-  const capacity = Math.max(CAPACITY_MIN, people.length);
+  const { planning, people, placeWords, input } = naming.args;
+  const { capacity, joinPolicy } = newQuestSettings(input, people.length);
   const first: AnswerLine = [
     { text: `${clockWithDay(plan.start, naming.args.now)} ${placeWords}`, strong: true },
-    { text: ` · ${capacity}명 공개 모집`, strong: false },
+    { text: ` · ${capacity}명 ${POLICY_WORDS[joinPolicy]} 모집`, strong: false },
   ];
   const { decidedBy } = planning;
   if (decidedBy === null) {
@@ -147,10 +161,11 @@ function basisOf(plan: EventPlan, naming: Naming): string[] {
     : lines;
 }
 
-// What the screen shows of a Friend who could come: what of their day ends or starts around then.
+// What the screen shows of a Friend who could come: what of their day ends or starts around then. A Class names its
+// building; a step of their own Quest is 일정 alone, as busyLabel words it: its place is theirs, not the asker's.
 function dayWords({ previous, next }: FreeInterval, naming: Naming): string {
   if (previous !== null) {
-    const where = previous.placeId === null ? '' : `${naming.placeLabel(previous.placeId)} `;
+    const where = previous.placeId === null || !previous.isClass ? '' : `${naming.placeLabel(previous.placeId)} `;
     return `${clockOf(previous.end)} ${where}${itemWord(previous)} 끝`;
   }
   return next === null ? '일정이 없어요' : `${clockOf(next.start)} ${itemWord(next)} 전까지 비어 있어요`;
@@ -190,10 +205,11 @@ function sceneWithFriends(plan: EventPlan, naming: Naming): Plan['scene'] {
   return scene;
 }
 
-// An activity has no end of its own: the plan gives it the shortest stay, which the band would show as "19:00–19:30 ·
-// 30분". Unless someone's next item ends it, the band says its start alone.
+// An activity has no end of its own: the plan gives it a step's own, an hour after its start (P06 ticket 86), which the
+// band would show as "19:00–20:00 · 60분", a length no one gave. Unless someone's next item ends it, the band says its
+// start alone.
 function openBand(band: TimeBand, plan: EventPlan, { args }: Naming): TimeBand {
-  const open = args.event === null && plan.end.getTime() - plan.start.getTime() === OPEN_SUB_QUEST_SECONDS * 1000;
+  const open = args.event === null && plan.end.getTime() === defaultEndOf(plan.start).getTime();
   return open ? { ...band, text: `${clockOf(plan.start)}부터` } : band;
 }
 

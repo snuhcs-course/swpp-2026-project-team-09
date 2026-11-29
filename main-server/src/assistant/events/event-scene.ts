@@ -5,8 +5,10 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { itemKind } from '../free-time/item-words.js';
 import { type Position } from '../../common/geometry.js';
 import { type PlaceDto } from '../../places/dto/place.dto.js';
 import { type EventsInput, type MapScene, type PlacePoint, type TimeBand } from '../dto/answer.dto.js';
@@ -32,7 +34,7 @@ export interface EventAnswerArgs extends NamingArgs {
   planning: EventPlanning;
 }
 
-export const itemWord = ({ isClass }: DayItem): string => (isClass ? '수업' : '일정');
+export const itemWord = (item: DayItem): string => itemKind(item);
 
 export const byWord = ({ mode }: Way): string => (mode === 'shuttle' ? '셔틀로' : '걸어서');
 

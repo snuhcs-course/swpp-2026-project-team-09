@@ -5,6 +5,7 @@
  * 2026-10-05  Opus 5.5   prompted by fyoon46
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -67,6 +68,15 @@ export function makeQuest(
 ): request.Test {
   const call = withAccessToken(request(app.getHttpServer()).post('/quests/own'), user.accessToken).send(body);
   return key === null ? call : call.set('Idempotency-Key', key);
+}
+
+// A step that ends at `endsAt`, starting a second before it: a step with an end has a start (P06 ticket 86).
+export function stepEndingAt(
+  title: string,
+  endsAt: Date | string,
+): { title: string; startsAt: string; endsAt: string } {
+  const end = new Date(endsAt);
+  return { title, startsAt: new Date(end.getTime() - 1000).toISOString(), endsAt: end.toISOString() };
 }
 
 // Makes a Quest of the User's own with one Sub Quest a day from now, and `body` over that, and answers its id. An Open
@@ -220,4 +230,13 @@ export async function storeSharedQuest(
     },
   });
   return quest.id;
+}
+
+// The Quest posted on a board, Open, so that it recruits and is no Quest taken alone, which switches no Party on: a
+// Closed Quest of the User's own, without a Global Event, its one Holder holding it with nobody invited, is one (P06
+// ticket 84).
+export async function posted(app: INestApplication<Server>, user: TestUser, questId: string): Promise<void> {
+  await withAccessToken(request(app.getHttpServer()).patch(`/quests/${questId}`), user.accessToken)
+    .send({ joinPolicy: 'open', board: 'meal', description: '같이 가요' })
+    .expect(200);
 }

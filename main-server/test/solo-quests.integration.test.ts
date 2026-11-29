@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -78,12 +79,14 @@ describe('A Quest of one’s own made alone', () => {
     expect(quests.find(({ id }) => id === idOf(made.body))).toMatchObject({ takenAlone: true });
   });
 
-  it('is a 파티 of four, as before, when takenAlone is left out', async () => {
+  // Closed with its one Holder and nobody invited, it reads as taken alone by rule until a Friend is invited (P06 ticket
+  // 84), and it keeps its capacity.
+  it('is a 비공개 파티 of four, as before, when takenAlone is left out, taken alone until a Friend is invited', async () => {
     const user = await signInUser(app, { name: '박지민', department: '경제학부' });
 
     const response = await makeQuest(app, user, { title: '저녁 같이', subQuest });
 
-    expect(response.body).toMatchObject({ takenAlone: false, capacity: 4 });
+    expect(response.body).toMatchObject({ takenAlone: true, capacity: 4, joinPolicy: 'closed' });
   });
 });
 
@@ -122,7 +125,9 @@ describe('A Quest of one’s own made alone, a Friend invited later', () => {
     });
   });
 
-  it('gathers by a change of its settings to more than one, and stays alone for a change of its title', async () => {
+  // Its capacity plays no part in whether it is taken alone (P06 ticket 84): a raise keeps it alone, and opening it
+  // gathers.
+  it('stays alone for a change of its title or its capacity, and gathers once it is opened', async () => {
     const user = await signInUser(app, { name: '오세훈', department: '건축학과' });
     const id = idOf((await makeQuest(app, user, alone)).body);
 
@@ -132,6 +137,10 @@ describe('A Quest of one’s own made alone, a Friend invited later', () => {
 
     const resized = await patchQuest(app, user, id, { capacity: 3 });
     expect(resized.status).toBe(200);
-    expect(resized.body).toMatchObject({ takenAlone: false, capacity: 3 });
+    expect(resized.body).toMatchObject({ takenAlone: true, capacity: 3 });
+
+    const opened = await patchQuest(app, user, id, { joinPolicy: 'open', board: 'hobby', description: '같이 해요' });
+    expect(opened.status).toBe(200);
+    expect(opened.body).toMatchObject({ takenAlone: false, joinPolicy: 'open' });
   });
 });

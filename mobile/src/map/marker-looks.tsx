@@ -19,6 +19,8 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -56,8 +58,8 @@ import type { Size } from './projection';
 //   an official pin also with a Favorite Event's star; from the "names" level, a 행사's, a 파티's and a 퀘스트's pin
 //   once for each place, with its short name in its tag;
 // - for each set of kinds that stand together at one place, the dot and the pin, and each of them selected; the pin
-//   also with the star, and from the "names" level once for each place, with its name;
-// - the same places and sets with the "!" of a mark newly posted or faded (`fresh`, `faded`);
+//   also with the star or the red dot of an invitation among them;
+// - the same places and sets with the red dot of a mark newly posted or faded (`fresh`, `faded`);
 // - one for each shape, colour and number of a guide's places.
 // No other look holds a name or a label: a person's name is the map's own text under the marker (`text` of
 // `MapMarker`).
@@ -74,7 +76,7 @@ import type { Size } from './projection';
 // A dot is the look from far away, a pin the look from close.
 export type MarkerForm = 'dot' | 'pin';
 
-// An interest mark's: `fresh` carries "!", something newly posted for the User; `faded` is drawn faint, shown for want
+// An interest mark's: `fresh` carries the red dot and a halo, something newly posted for the User; `faded` is drawn faint, shown for want
 // of anything the User watches.
 interface InterestLook {
   fresh?: boolean;
@@ -105,7 +107,8 @@ export type MarkerLook =
   // A place, of each kind the design system has. `count` is drawn on a pin, never on a dot; 0 or left out, none.
   // `muted` is translucent grey: a study building none of whose spaces the User may use. `starred` draws a pin's
   // icon as the filled star: a Favorite Event, or official events at one place of which one is. `label` is a 행사's,
-  // a 파티's or a 퀘스트's short name in its tag. `fresh` and `faded` are an interest mark's (`InterestLook`).
+  // a 파티's or a 퀘스트's short name in its tag. `fresh` and `faded` are an interest mark's (`InterestLook`). `asks`
+  // carries a red "!": a received invitation, which waits for the User's answer (A04 ticket 22).
   | ({
       kind: MapPlaceKind;
       form: MarkerForm;
@@ -113,21 +116,23 @@ export type MarkerLook =
       selected?: boolean;
       muted?: boolean;
       starred?: boolean;
+      asks?: boolean;
       label?: string;
     } & InterestLook)
   // Study pins merged while the whole campus is in view, with how many they are.
   | { kind: 'study-cluster'; count: number; selected?: boolean }
   // The Place of restaurants with menus today, at every level of detail.
   | { kind: 'restaurant'; selected?: boolean }
-  // Things of several kinds at one place: a small round for each kind, in the order given. `starred` draws the
-  // official round's star on a pin: a Favorite Event is among them. `label` is the place's short name in its tag.
+  // Things of several kinds at one place: a pill of a part for each kind, in the order given, on a white tail (P06-96).
+  // `starred` draws the official part's star on a pin: a Favorite Event is among them. `asks` carries the red dot of a
+  // received invitation among them. No name: the pill has none at any level.
   | ({
       kind: 'group';
       kinds: readonly MapPlaceKind[];
       form: MarkerForm;
       selected?: boolean;
       starred?: boolean;
-      label?: string;
+      asks?: boolean;
     } & InterestLook)
   // A place of a tutorial quest's guide, in its category's colour `ink`, with its step's number.
   | { kind: 'tutorialStep'; shape: TutorialStepShape; ink: string; words?: string }
@@ -159,9 +164,9 @@ export function lookName(look: MarkerLook): string {
       look.kinds.join('+'),
       look.form,
       look.starred === true && 'starred',
+      look.asks === true && 'asks',
       selected,
       ...interestParts(look),
-      labelPart(look.label),
     );
   }
   if (look.kind === 'study-cluster') {
@@ -188,6 +193,7 @@ function placeName(look: Extract<MarkerLook, { kind: MapPlaceKind }>, selected: 
     count,
     look.muted === true && 'muted',
     look.starred === true && 'starred',
+    look.asks === true && 'asks',
     selected,
     ...interestParts(look),
     labelPart(look.label),
@@ -204,18 +210,21 @@ function interestParts({ fresh, faded }: InterestLook): (string | false)[] {
   return [fresh === true && 'fresh', faded === true && 'faded'];
 }
 
-// A mark's "!" and fade around a place's or a group's view, which grows to hold the "!": below too for a look that sits
-// on its middle, so that its middle stays the box's.
+// A mark's red dot and fade around a place's or a group's view, which grows to hold the dot: below too for a look that
+// sits on its middle, so that its middle stays the box's.
 function withInterest(look: Extract<MarkerLook, { form: MarkerForm }>, view: ReactElement): ReactElement {
-  if (look.fresh !== true && look.faded !== true) {
+  const asks = 'asks' in look && look.asks === true;
+  if (look.fresh !== true && look.faded !== true && !asks) {
     return view;
   }
   return (
     <MapMarkBadge
+      asks={asks}
+      counted={'count' in look && look.form === 'pin' && (look.count ?? 0) > 0}
       faded={look.faded}
       form={standsOnTip(look) ? 'pin' : 'dot'}
       fresh={look.fresh}
-      named={look.label !== undefined}
+      named={'label' in look && look.label !== undefined}
     >
       {view}
     </MapMarkBadge>
@@ -227,10 +236,10 @@ export function hasPhoto(look: MarkerLook): boolean {
 }
 
 // The pins with a tail stand on their tip, the bottom of their view: a person's marker, a restaurant's, the tutorial's
-// place, and a 공부공간's and the shuttle's pin. Everything else sits on its middle: a round thing, and the tags of a
-// 행사, a 파티, a 퀘스트 and a group.
+// place, a group's pill, and a 공부공간's and the shuttle's pin. Everything else sits on its middle: a round thing, and
+// the tags of a 행사, a 파티 and a 퀘스트.
 export function standsOnTip(look: MarkerLook): boolean {
-  if (look.kind === 'person' || look.kind === 'restaurant') {
+  if (look.kind === 'person' || look.kind === 'restaurant' || look.kind === 'group') {
     return true;
   }
   return (look.kind === 'library' || look.kind === 'shuttle') && look.form === 'pin';
@@ -302,7 +311,7 @@ function PlainLookView({ look, onPhotoSettled, testID }: LookViewProps): ReactEl
     return look.form === 'dot' ? (
       <MapGroupDot kinds={look.kinds} selected={look.selected} />
     ) : (
-      <MapGroupPin kinds={look.kinds} label={look.label} selected={look.selected} starred={look.starred} />
+      <MapGroupPin kinds={look.kinds} selected={look.selected} starred={look.starred} />
     );
   }
   if (look.kind === 'study-cluster') {

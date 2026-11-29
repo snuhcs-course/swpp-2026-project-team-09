@@ -20,6 +20,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -53,8 +54,9 @@ import {
 import { questRoomsOf } from './quest-room-requests.js';
 import { notFound, questNotFound } from './refusals.js';
 import { columnsInOrder } from './sub-quest-columns.js';
-import { forgetLeaveBy, gatheringFrom } from './taken-alone.js';
+import { ALONE_SELECT, aloneByCount, forgetLeaveBy, gatheringFrom } from './taken-alone.js';
 import { inOrder } from './sub-quest-order.js';
+import { isListed, withPartyOn } from './listed-quest.js';
 
 // What a Sub Quest that a Holder writes stores.
 export type SubQuestColumns = Pick<
@@ -142,7 +144,7 @@ export class QuestsService {
   }
 
   // The stored Quests, then today's Class Quests. Leaves out the Quests whose Sub Quests are all cancelled or past
-  // their end; a mark of done does not count.
+  // their end, but one whose Party is still on (`isListed`); a mark of done does not count.
   async list(userId: string): Promise<QuestDto[]> {
     const quests = await this.prisma.quest.findMany({
       where: { holders: { some: { userId } } },
@@ -151,10 +153,11 @@ export class QuestsService {
     });
     const now = this.clock.now();
     const roomsOf = await questRoomsOf(this.prisma, quests);
+    const partyOn = await withPartyOn(this.prisma, quests);
     return [
       ...quests.map((quest) => toQuestDto(quest, userId, now, roomsOf(quest.id))),
       ...(await this.classQuests.todayFor(userId, now)),
-    ].filter(({ subQuests }) => subQuests.some(({ ended }) => !ended));
+    ].filter((quest) => isListed(quest, partyOn.has(quest.id)));
   }
 
   // Every Sub Quest of the stored Quests the User holds, whether it passed or not, but a seat's stay, which is no busy
@@ -198,12 +201,11 @@ export class QuestsService {
   // The Holders of every Quest for the Global Event, or of every 파티 for it: `alone` false leaves out the Holders of a
   // Quest taken alone.
   async holderIdsFor(globalEventId: string, alone = true): Promise<string[]> {
-    const party = alone ? {} : { quest: { takenAlone: false } };
     const holders = await this.prisma.questHolder.findMany({
-      where: { globalEventId, ...party },
-      select: { userId: true },
+      where: { globalEventId },
+      select: { userId: true, quest: { select: ALONE_SELECT } },
     });
-    return holders.map(({ userId }) => userId);
+    return holders.filter(({ quest }) => alone || !aloneByCount(quest)).map(({ userId }) => userId);
   }
 
   // A Quest for the Global Event, with the Holders and the Sub Quest for attending it, then these steps in the order

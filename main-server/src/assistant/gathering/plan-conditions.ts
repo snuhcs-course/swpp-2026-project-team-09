@@ -4,6 +4,7 @@
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type MealInput, type PersonConstraint } from '../dto/answer.dto.js';
@@ -36,7 +37,7 @@ export function windowOf({ date, meal, window }: MealInput): Interval {
 }
 
 // A person's constraints. Of several of a kind, the last origin, the latest "not before", and the earliest "leave by"
-// hold.
+// hold. A leave-by at a step's Place is no leave-by of the place itself: it is an item of the day (`withStepAhead`).
 export function conditionsOf(constraints: readonly PersonConstraint[], date: string): PersonConditions {
   const conditions: PersonConditions = {};
   for (const constraint of constraints) {
@@ -45,7 +46,7 @@ export function conditionsOf(constraints: readonly PersonConstraint[], date: str
     } else if (constraint.kind === 'notBefore') {
       const at = onDay(date, constraint.time);
       conditions.notBefore = conditions.notBefore === undefined ? at : latest([conditions.notBefore, at]);
-    } else {
+    } else if (constraint.placeId === undefined) {
       const at = onDay(date, constraint.time);
       conditions.leaveBy = conditions.leaveBy === undefined ? at : earliest([conditions.leaveBy, at]);
     }

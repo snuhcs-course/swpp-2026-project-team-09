@@ -4,6 +4,7 @@
  * 2026-10-05  Opus 5.5   prompted by fyoon46
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -20,6 +21,7 @@ import {
   markDone,
   ownQuest,
   questFor,
+  stepEndingAt,
   storeEvent,
   subQuestIn,
 } from './quests.js';
@@ -90,7 +92,7 @@ describe('Joining a Quest that does not take the User', () => {
     ['a Closed Quest', { joinPolicy: 'closed' }, 404, 'QUEST_NOT_FOUND'],
     [
       'a Quest whose Sub Quests have all passed',
-      { joinPolicy: 'open', subQuest: { title: '점심', endsAt: new Date(Date.now() - 1000).toISOString() } },
+      { joinPolicy: 'open', subQuest: stepEndingAt('점심', new Date(Date.now() - 1000)) },
       409,
       'QUEST_ENDED',
     ],

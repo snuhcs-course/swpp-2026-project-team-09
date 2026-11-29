@@ -5,61 +5,53 @@
  * 2026-10-07  Fable 5.1  prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, useState } from 'react';
+import { type ReactElement, type RefObject, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { BottomSheet, Button, color, font, radius, SheetTitle, space } from '@/design-system';
+import { BottomSheet, Button, color, DayTile, font, radius, SheetTitle, space } from '@/design-system';
 import { now } from '@/clock';
 import {
-  koreaClock,
-  koreaDay,
-  koreaDayOfMonth,
-  koreaDaysAfter,
-  koreaHourMinute,
-  koreaInstant,
-  koreaWeekdayName,
-} from '@/korea-time';
+  canChoose,
+  canChooseHour,
+  clockWords,
+  HOUR_MINUTES,
+  type RangeChoice,
+  rangeOf,
+  rangeWords,
+  STEP_MINUTES,
+  type Side,
+  type StoredTime,
+  type TimeRange,
+  choiceOf as openingChoice,
+  withEnd,
+  withStart,
+} from '@/features/party/time-range';
+import { koreaDayOfMonth, koreaInstant, koreaWeekday, koreaWeekdayName } from '@/korea-time';
 
 interface DateTimeSheetProps {
   open: boolean;
   // `언제` when left out.
   title?: string;
-  // The instant shown when it opens, or null for today at 19:00.
-  value: string | null;
+  // The step's time when it opens, or null for the next whole hour to an hour later.
+  value: StoredTime | null;
   onClose: () => void;
-  onPick: (instant: string) => void;
+  onPick: (range: TimeRange) => void;
 }
 
 const DAYS = 21;
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
-const MINUTES = [0, 10, 20, 30, 40, 50];
-const EVENING = 19;
-
-interface Choice {
-  day: number;
-  hour: number;
-  minute: number;
-}
-
-function choiceOf(value: string | null, today: Date): Choice {
-  if (value === null) {
-    return { day: 0, hour: EVENING, minute: 0 };
-  }
-  const instant = new Date(value);
-  const [hour, minute] = koreaHourMinute(instant);
-  const day = Math.min(Math.max(koreaDaysAfter(today, instant), 0), DAYS - 1);
-  return { day, hour, minute: Math.floor(minute / 10) * 10 };
-}
+const MINUTES = Array.from({ length: HOUR_MINUTES / STEP_MINUTES }, (_, step) => step * STEP_MINUTES);
 
 function twoDigits(value: number): string {
   return String(value).padStart(2, '0');
 }
 
-// "오늘 19:00", "내일 19:00", "10월 8일 (목) 19:00": what the sheet and a form's button show for an instant.
-export function whenWords(instant: string): string {
-  return `${koreaDay(instant, now())} ${koreaClock(instant)}`;
+// "오늘 15:00–16:00", "내일 15:00–16:00", "10월 8일 (목) 15:00–16:00": what a form's time row shows for a step.
+export function whenWords(range: TimeRange): string {
+  return rangeWords(range, now());
 }
 
 function dayTop(day: number, date: Date): string {
@@ -69,100 +61,152 @@ function dayTop(day: number, date: Date): string {
   return day === 1 ? '내일' : koreaWeekdayName(date);
 }
 
-function dayInk(date: Date, selected: boolean): string {
-  if (selected) {
-    return color.onPrimary;
-  }
-  const weekday = koreaWeekdayName(date);
-  if (weekday === '일') {
-    return color.danger;
-  }
-  return weekday === '토' ? color.blue600 : color.ink;
-}
-
 interface CellProps {
   label: string;
   selected: boolean;
+  // An end at or before the start: faint, and no press.
+  disabled: boolean;
   onPress: () => void;
 }
 
-function Cell({ label, selected, onPress }: CellProps): ReactElement {
+function Cell({ label, selected, disabled, onPress }: CellProps): ReactElement {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ selected }}
+      accessibilityState={{ selected, disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={[styles.cell, selected && styles.selected]}
     >
-      <Text style={[styles.cellWords, selected && styles.selectedWords]}>{label}</Text>
+      <Text style={[styles.cellWords, selected && styles.selectedWords, disabled && styles.faint]}>{label}</Text>
     </Pressable>
   );
 }
 
-interface PartsProps {
-  today: Date;
-  choice: Choice;
-  onChange: (part: Partial<Choice>) => void;
-}
-
-// The 21 days from today, in a row that scrolls.
-function Days({ today, choice, onChange }: PartsProps): ReactElement {
+// The 21 days from today, in a row that scrolls, as 메뉴's day strip draws them.
+function Days({ today, day, onDay }: { today: Date; day: number; onDay: (day: number) => void }): ReactElement {
   return (
     <ScrollView contentContainerStyle={styles.days} horizontal showsHorizontalScrollIndicator={false}>
-      {Array.from({ length: DAYS }, (_, day) => {
-        const date = koreaInstant(today, day, 12, 0);
-        const selected = day === choice.day;
-        const top = dayTop(day, date);
+      {Array.from({ length: DAYS }, (_, each) => {
+        const date = koreaInstant(today, each, 12, 0);
+        const top = dayTop(each, date);
         return (
-          <Pressable
-            accessibilityLabel={`${top} ${koreaDayOfMonth(date)}`}
-            accessibilityRole="button"
-            accessibilityState={{ selected }}
-            key={day}
+          <DayTile
+            date={koreaDayOfMonth(date)}
+            key={each}
+            label={`${top} ${String(koreaDayOfMonth(date))}`}
             onPress={() => {
-              onChange({ day });
+              onDay(each);
             }}
-            style={[styles.day, selected && styles.selected]}
-          >
-            <Text style={[styles.dayTop, { color: dayInk(date, selected) }]}>{top}</Text>
-            <Text style={[styles.dayNumber, { color: dayInk(date, selected) }]}>{koreaDayOfMonth(date)}</Text>
-          </Pressable>
+            selected={each === day}
+            top={top}
+            weekday={koreaWeekday(date)}
+          />
         );
       })}
     </ScrollView>
   );
 }
 
-// Where a list opens: its selected cell in the middle, as near as the list's ends allow.
-function openingAt(index: number): { x: number; y: number } {
+interface SidesProps {
+  choice: RangeChoice;
+  side: Side;
+  onSide: (side: Side) => void;
+}
+
+// "15:00 → 16:00": the side the lists set is the pale pill, and a press on the other moves it there.
+function Sides({ choice, side, onSide }: SidesProps): ReactElement {
+  const pill = (which: Side, minutes: number): ReactElement => (
+    <Pressable
+      accessibilityLabel={`${which === 'start' ? '시작' : '끝'} ${clockWords(minutes)}`}
+      accessibilityRole="button"
+      accessibilityState={{ selected: side === which }}
+      hitSlop={space[2]}
+      onPress={() => {
+        onSide(which);
+      }}
+      style={[styles.side, side === which && styles.sideOn]}
+      testID={`when-${which}`}
+    >
+      <Text style={[styles.sideWords, side === which && styles.sideWordsOn]}>{clockWords(minutes)}</Text>
+    </Pressable>
+  );
+  return (
+    <View style={styles.sides}>
+      {pill('start', choice.start)}
+      <Text style={styles.arrow}>→</Text>
+      {pill('end', choice.end)}
+    </View>
+  );
+}
+
+// Where a list stands: its selected cell in the middle, as near as the list's ends allow.
+function offsetAt(index: number): { x: number; y: number } {
   return { x: 0, y: Math.max(0, index * CELL_HEIGHT - (LIST_HEIGHT - CELL_HEIGHT) / 2) };
 }
 
-// The hours and the minutes, side by side, each list opening on the choice.
-function Times({ choice, onChange }: Omit<PartsProps, 'today'>): ReactElement {
+interface TimesProps {
+  choice: RangeChoice;
+  side: Side;
+  onSet: (minutes: number) => void;
+}
+
+// The two lists, which scroll smoothly to the other side's value when the pill moves.
+function useListsFollowSide(
+  side: Side,
+  hour: number,
+  minute: number,
+): { hours: RefObject<ScrollView | null>; minutes: RefObject<ScrollView | null> } {
+  const hours = useRef<ScrollView>(null);
+  const minutes = useRef<ScrollView>(null);
+  const shownSide = useRef(side);
+  useEffect(() => {
+    if (shownSide.current === side) {
+      return;
+    }
+    shownSide.current = side;
+    hours.current?.scrollTo({ ...offsetAt(hour), animated: true });
+    minutes.current?.scrollTo({ ...offsetAt(MINUTES.indexOf(minute)), animated: true });
+  }, [side, hour, minute]);
+  return { hours, minutes };
+}
+
+// The hours and the minutes of the side set, side by side. A move to the other side scrolls them to its value.
+function Times({ choice, side, onSet }: TimesProps): ReactElement {
+  const value = side === 'start' ? choice.start : choice.end;
+  const hour = Math.floor(value / HOUR_MINUTES);
+  const minute = value % HOUR_MINUTES;
+  const { hours, minutes } = useListsFollowSide(side, hour, minute);
   return (
     <View style={styles.lists}>
-      <ScrollView accessibilityLabel="시" contentOffset={openingAt(choice.hour)} style={styles.list}>
-        {HOURS.map((hour) => (
+      <ScrollView accessibilityLabel="시" contentOffset={offsetAt(hour)} ref={hours} style={styles.list}>
+        {HOURS.map((each) => (
           <Cell
-            key={hour}
-            label={`${twoDigits(hour)}시`}
+            disabled={!canChooseHour(choice, side, each)}
+            key={each}
+            label={`${twoDigits(each)}시`}
             onPress={() => {
-              onChange({ hour });
+              onSet(each * HOUR_MINUTES + minute);
             }}
-            selected={hour === choice.hour}
+            selected={each === hour}
           />
         ))}
       </ScrollView>
-      <ScrollView accessibilityLabel="분" contentOffset={openingAt(MINUTES.indexOf(choice.minute))} style={styles.list}>
-        {MINUTES.map((minute) => (
+      <ScrollView
+        accessibilityLabel="분"
+        contentOffset={offsetAt(MINUTES.indexOf(minute))}
+        ref={minutes}
+        style={styles.list}
+      >
+        {MINUTES.map((each) => (
           <Cell
-            key={minute}
-            label={`${twoDigits(minute)}분`}
+            disabled={!canChoose(choice, side, hour * HOUR_MINUTES + each)}
+            key={each}
+            label={`${twoDigits(each)}분`}
             onPress={() => {
-              onChange({ minute });
+              onSet(hour * HOUR_MINUTES + each);
             }}
-            selected={minute === choice.minute}
+            selected={each === minute}
           />
         ))}
       </ScrollView>
@@ -170,36 +214,53 @@ function Times({ choice, onChange }: Omit<PartsProps, 'today'>): ReactElement {
   );
 }
 
-// The choice, from `value` each time the sheet opens.
-function useChoice(open: boolean, value: string | null, today: Date): [Choice, (part: Partial<Choice>) => void] {
-  const [choice, setChoice] = useState(() => choiceOf(value, today));
+interface Choosing {
+  choice: RangeChoice;
+  side: Side;
+  setDay: (day: number) => void;
+  setSide: (side: Side) => void;
+  set: (minutes: number) => void;
+}
+
+// The choice, from `value` each time the sheet opens, with the start being set.
+function useChoosing(open: boolean, value: StoredTime | null, today: Date): Choosing {
+  const [choice, setChoice] = useState(() => openingChoice(value, today, DAYS));
+  const [side, setSide] = useState<Side>('start');
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
-      setChoice(choiceOf(value, today));
+      setChoice(openingChoice(value, today, DAYS));
+      setSide('start');
     }
   }
-  return [
+  return {
     choice,
-    (part) => {
-      setChoice({ ...choice, ...part });
+    side,
+    setDay: (day) => {
+      setChoice({ ...choice, day });
     },
-  ];
+    setSide,
+    set: (minutes) => {
+      setChoice(side === 'start' ? withStart(choice, minutes) : withEnd(choice, minutes));
+    },
+  };
 }
 
-// When something happens, in Korea's time: `언제` with the choice in words, 21 days from today, the hour and the
-// minute by tens, and `확인`. Shared by the forms that ask for a time.
+// When something happens, in Korea's time (P06 ticket 88): `언제` with the range in words, 21 days from today, the
+// start and the end with the side being set, its hour and its minute by fives, and `확인`. Changing the start keeps the
+// length, an hour until the User sets the end, and never past 23:55 of the day. Shared by the forms that ask for a
+// time.
 export function DateTimeSheet({ open, title = '언제', value, onClose, onPick }: DateTimeSheetProps): ReactElement {
   const today = now();
-  const [choice, change] = useChoice(open, value, today);
-  const picked = koreaInstant(today, choice.day, choice.hour, choice.minute).toISOString();
+  const { choice, side, setDay, setSide, set } = useChoosing(open, value, today);
+  const picked = rangeOf(choice, today);
   return (
     <BottomSheet
       head={
         <View style={styles.head}>
           <SheetTitle>{title}</SheetTitle>
-          <Text style={styles.preview}>{whenWords(picked)}</Text>
+          <Text style={styles.preview}>{rangeWords(picked, today, true)}</Text>
         </View>
       }
       label="날짜·시간"
@@ -208,8 +269,9 @@ export function DateTimeSheet({ open, title = '언제', value, onClose, onPick }
       pullBody={false}
     >
       <View style={styles.body}>
-        <Days choice={choice} onChange={change} today={today} />
-        <Times choice={choice} onChange={change} />
+        <Days day={choice.day} onDay={setDay} today={today} />
+        <Sides choice={choice} onSide={setSide} side={side} />
+        <Times choice={choice} onSet={set} side={side} />
         <Button
           full
           onPress={() => {
@@ -225,8 +287,6 @@ export function DateTimeSheet({ open, title = '언제', value, onClose, onPick }
   );
 }
 
-const DAY_WIDTH = 52;
-const DAY_HEIGHT = 60;
 const LIST_HEIGHT = 200;
 const CELL_HEIGHT = 44;
 
@@ -239,19 +299,12 @@ const styles = StyleSheet.create({
   },
   preview: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 20, color: color.snuBlue },
   days: { gap: space[2] },
-  day: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-    width: DAY_WIDTH,
-    height: DAY_HEIGHT,
-    borderWidth: 1,
-    borderColor: color.border,
-    borderRadius: 14,
-    backgroundColor: color.surface,
-  },
-  dayTop: { fontFamily: font.medium, fontSize: 12, lineHeight: 16 },
-  dayNumber: { fontFamily: font.bold, fontSize: 18, lineHeight: 24 },
+  sides: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[3] },
+  side: { paddingHorizontal: 14, paddingVertical: space[1], borderRadius: radius.full },
+  sideOn: { backgroundColor: color.chosenSoft },
+  sideWords: { fontFamily: font.semiBold, fontSize: 19, lineHeight: 26, color: color.ink },
+  sideWordsOn: { fontFamily: font.bold, color: color.snuBlue },
+  arrow: { fontFamily: font.medium, fontSize: 18, lineHeight: 26, color: color.inkSubtle },
   lists: { flexDirection: 'row', gap: 10, height: LIST_HEIGHT },
   list: { flex: 1, borderWidth: 1, borderColor: color.border, borderRadius: radius.md },
   cell: {
@@ -259,9 +312,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: CELL_HEIGHT,
     borderBottomWidth: 1,
-    borderColor: '#F0F1F5',
+    borderColor: color.surfaceSunken,
   },
   cellWords: { fontFamily: font.medium, fontSize: 16, lineHeight: 22, color: color.ink },
-  selected: { borderColor: color.snuBlue, backgroundColor: color.snuBlue },
-  selectedWords: { fontFamily: font.bold, color: color.onPrimary },
+  selected: { backgroundColor: color.chosenSoft },
+  selectedWords: { fontFamily: font.bold, color: color.snuBlue },
+  faint: { color: color.inkSubtle, opacity: 0.5 },
 });

@@ -11,6 +11,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Keyboard } from 'react-native';
@@ -128,7 +129,12 @@ describe('a public 파티', () => {
       capacity: 5,
       joinPolicy: 'approval',
       board: 'hobby',
-      subQuest: { title: '보드게임 카페 가실 분', startsAt: '2026-10-06T10:00:00.000Z' },
+      // The sheet's first time: the next whole hour, an hour long (P06 ticket 88).
+      subQuest: {
+        title: '보드게임 카페 가실 분',
+        startsAt: '2026-10-06T05:00:00.000Z',
+        endsAt: '2026-10-06T06:00:00.000Z',
+      },
     });
     expect(made?.idempotencyKey).toMatch(UUID);
     expect(server.received(`POST /quests/${MY_HIKE.id}/invitations`).map(({ body }) => body)).toEqual([

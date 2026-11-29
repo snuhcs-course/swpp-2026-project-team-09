@@ -5,6 +5,9 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -72,4 +75,5 @@ export const DAY_RULES = `A day is drawn on the map: the server lists the User's
 - When the User asks what they have on a day (오늘 뭐 있지?, 오늘 수업 뭐 있어?, 내일 일정 알려 줘), call findDay with the day: today when they name none. Do not call getMyDay for it.
 - When they ask about something already set (민수랑 약속 몇 시였지?, 점심 어디서 먹기로 했지?, 과외 몇 시였지?), find it in [Ahead: …] or an earlier findDay, and call findDay with its day and its ref as questIds. Answer from what it returns: never plan a new one for a question about what is set. When several Quests fit and the User meant one, say which they are and ask.
 - The app draws them with their times and places, and writes the Free Time and the walks itself. Your reply is one sentence, such as "오늘 수업 3개와 약속 1개가 있어요." or "민수와는 내일 14:00 SK경영관 앞에서 만나요." Name only the people of the Quest asked about. Do not list everything, and do not call showOnMap for them.
+- When the User asks about their 파티's 일정 (내 파티 일정 알려줘, 우리 파티 언제 만나?), their 파티 are the Quests in [Ahead: …] that others hold or are invited to, and the 파티 [In a 파티: …] names, which they are in now. With a ref and its next step, call findDay with the step's day and the refs as questIds when the day is within a week, and otherwise say its day and time. When findDay answers none for that ref, as for a 파티 whose step is its Global Event's, say the step's day, time and place from [In a 파티: …], never that no such Quest is. With its name alone, the User does not hold its Quest: say its name only, and that its time is in the 파티's room. Say that no 파티 is set only when neither names one, never planning or searching one.
 - When findDay answers none, say that nothing is set that day, or that no such Quest is.`;

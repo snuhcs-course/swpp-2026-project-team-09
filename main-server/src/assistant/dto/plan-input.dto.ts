@@ -6,6 +6,8 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -84,6 +86,9 @@ export interface EventsInput {
   date: string;
   // Only these, as a search or a mark gave them; null for every event of the day.
   eventIds: string[] | null;
+  // The step before them, set by the steps for an event open for hours that follows it: the asker sets out from its
+  // Place at its end (HH:MM), as from an item of the day. Absent otherwise.
+  after?: { placeId: string; time: string };
 }
 
 // Recruiting Quests the asker could join: those going to a Global Event, or those a search gave. One of the two.
@@ -91,6 +96,9 @@ export interface QuestsInput {
   kind: 'quests';
   globalEventId: string | null;
   questIds: string[] | null;
+  // The activity the User asked 파티 for, in their words ("배드민턴"), which a no-plan answer offers to recruit for.
+  // Absent when they named none, and from an app before it.
+  activity?: string;
 }
 
 // A recruiting Quest the asker would make: for a Global Event at its Place, or for an activity at a Place.
@@ -108,6 +116,11 @@ export interface NewQuestInput {
   people: PlanPerson[];
   // The Board it is posted on; Hobby when left out.
   board?: QuestBoard;
+  // How many people in all, the asker included, as the User said it ("4명"): at least the plan's people. Left out, as
+  // many as the plan has and at least CAPACITY_MIN (new-quest-answer.ts).
+  capacity?: number;
+  // `approval` when the User approves each member ("승인제로"); open when left out.
+  joinPolicy?: 'open' | 'approval';
 }
 
 export interface PlanPerson {
@@ -122,7 +135,9 @@ export type ConstraintSource = 'asker' | 'person' | 'step';
 export type PersonConstraint =
   | { kind: 'from'; placeId: string; source: ConstraintSource }
   | { kind: 'notBefore'; time: string; source: ConstraintSource }
-  | { kind: 'leaveBy'; time: string; source: ConstraintSource };
+  // `placeId`: the leave-by of a step at a fixed time that follows, at its Place (source `step`), which the planners read
+  // as an item of the asker's day there (steps/step-ahead.ts). Absent for a leave-by the User said.
+  | { kind: 'leaveBy'; time: string; placeId?: string; source: ConstraintSource };
 
 // The most people of a plan, and the most constraints on each.
 const PEOPLE_MAX = 8;
@@ -143,7 +158,12 @@ const constraintSource = z.enum(['asker', 'person', 'step']);
 const personConstraintSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('from'), placeId: z.uuid(), source: constraintSource }),
   z.strictObject({ kind: z.literal('notBefore'), time: clockTime, source: constraintSource }),
-  z.strictObject({ kind: z.literal('leaveBy'), time: clockTime, source: constraintSource }),
+  z.strictObject({
+    kind: z.literal('leaveBy'),
+    time: clockTime,
+    placeId: z.uuid().optional(),
+    source: constraintSource,
+  }),
 ]);
 
 const planPeopleSchema = z
@@ -180,13 +200,15 @@ const eventsInputSchema = z.strictObject({
   kind: z.literal('events'),
   date: z.iso.date(),
   eventIds: z.array(z.uuid()).max(EVENT_IDS_MAX).nullable(),
+  after: z.strictObject({ placeId: z.uuid(), time: clockTime }).optional(),
 });
 
 const questsInputSchema = z
   .strictObject({
     kind: z.literal('quests'),
     globalEventId: z.uuid().nullable(),
-    questIds: z.array(z.uuid()).min(1).max(QUEST_IDS_MAX).nullable(),
+    questIds: z.array(z.uuid()).max(QUEST_IDS_MAX).nullable(),
+    activity: z.string().trim().min(1).max(TITLE_MAX).optional(),
   })
   .refine(
     ({ globalEventId, questIds }) => (globalEventId === null) !== (questIds === null),
@@ -194,6 +216,10 @@ const questsInputSchema = z
   );
 
 // A new Quest's people carry no constraints.
+// The number of people a new recruiting Quest may be posted for, as a Quest's capacity is checked (2 for an open or an
+// approval Quest).
+export const NEW_QUEST_CAPACITY = { min: 2, max: 8 } as const;
+
 const newQuestInputSchema = z
   .strictObject({
     kind: z.literal('new-quest'),
@@ -207,6 +233,8 @@ const newQuestInputSchema = z
       .min(1)
       .max(PEOPLE_MAX),
     board: z.enum(QuestBoard).optional(),
+    capacity: z.int().min(NEW_QUEST_CAPACITY.min).max(NEW_QUEST_CAPACITY.max).optional(),
+    joinPolicy: z.enum(['open', 'approval']).optional(),
   })
   .refine(
     ({ globalEventId, title, placeId }) =>

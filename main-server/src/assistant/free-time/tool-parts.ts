@@ -5,6 +5,7 @@
  * 2026-11-01  Opus 5.5   prompted by TaeHyun79
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -55,6 +56,10 @@ export function itemName({ name }: DayItem): string {
   return othersText('item.name', name);
 }
 
+// What an item of the day is, beside its name in every tool result (P05 ticket 97): a Quest's title reads like a
+// Class's name, and a Quest is never a 수업.
+export const itemKind = ({ isClass }: Pick<DayItem, 'isClass'>): 'class' | 'quest' => (isClass ? 'class' : 'quest');
+
 // What a tool needs to know before it can judge, the earliest stretch's first and the before side first.
 export function neededOf(
   parts: readonly Pick<FreeInterval, 'previous' | 'next'>[],
@@ -62,10 +67,10 @@ export function neededOf(
 ): object | null {
   for (const { previous, next } of parts) {
     if (previous !== null && previous.placeId === null && departurePlace === undefined) {
-      return { result: 'needs', needs: { side: 'before', item: itemName(previous) } };
+      return { result: 'needs', needs: { side: 'before', item: itemName(previous), kind: itemKind(previous) } };
     }
     if (next !== null && next.placeId === null && leaveBy === undefined) {
-      return { result: 'needs', needs: { side: 'after', item: itemName(next) } };
+      return { result: 'needs', needs: { side: 'after', item: itemName(next), kind: itemKind(next) } };
     }
   }
   return null;

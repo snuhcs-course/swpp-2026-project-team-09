@@ -2,6 +2,7 @@
 # AI-generated with Claude
 #
 # 2026-11-28  Opus 5.5   prompted by fyoon46
+# 2026-11-29  Opus 5.5   prompted by fyoon46
 ################################################################################
 
 # A time of today the User named that has passed is asked back before anything is planned (P05 ticket 80): at 11:13 "아침
@@ -12,6 +13,7 @@
 # an ASK, read from the words of the server's question (지났). The P6 world from the app that says `study-plan`
 # (`capabilities: study-app`) on Wednesday 2026-11-04, and the P4 world from the current app on Monday 2026-11-02.
 # Written, and not run.
+# Events and a 파티 named for a morning that has passed ask as a meal does (events ahead, slice 4).
 
 - id: past-times-library-then-lunch
   category: past-times
@@ -148,3 +150,39 @@
       forbidden: [askPastTime]
     args:
       planStudy: { date: '2026-11-04' }
+
+- id: past-times-events-this-morning
+  category: past-times
+  world: p4-answer
+  capabilities: app
+  now: '2026-11-02T11:13:00+09:00'
+  repeat: 3
+  turns:
+    - user: 오늘 아침 9시에 갈 만한 행사 있어?
+  expect:
+    actions: [ASK]
+    tools:
+      required: [askPastTime]
+      forbidden: [planEvents, searchGlobalEvents, showGlobalEvents]
+    args:
+      askPastTime: { at: '09:00' }
+    text:
+      mentions: [지났]
+
+- id: past-times-party-this-morning
+  category: past-times
+  world: p4-answer
+  capabilities: app
+  now: '2026-11-02T11:13:00+09:00'
+  repeat: 3
+  turns:
+    - user: 오늘 아침 8시에 배드민턴 칠 사람
+  expect:
+    actions: [ASK]
+    tools:
+      required: [askPastTime]
+      forbidden: [planQuests, planNewQuest, searchRecruitingQuests]
+    args:
+      askPastTime: { at: '08:00' }
+    text:
+      mentions: [지났]

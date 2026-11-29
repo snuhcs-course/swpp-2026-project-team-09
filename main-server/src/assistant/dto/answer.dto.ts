@@ -21,7 +21,7 @@ import { CLIENT_CAPABILITIES } from '../feature.js';
 import { type RecruitingQuestDto } from '../../quests/dto/quest.dto.js';
 import type { LocationMissing, WithMark, WithMissing } from '../refusals/refusal.dto.js';
 import { type RelaxOffer } from '../refusals/relax.dto.js';
-import { type PlanInput, planInputSchema } from './plan-input.dto.js';
+import { type NewQuestInput, type PlanInput, planInputSchema } from './plan-input.dto.js';
 import { replyStepsSchema, STEPS_MAX } from './reply-step.dto.js';
 
 // The contract of an answer drawn on the map, declared with the same shape in the app's Assistant types. Times are
@@ -89,6 +89,10 @@ export interface AnswerReply extends WithMissing {
     lines: AnswerLine[];
     relax?: RelaxOffer[];
     band?: TimeBand;
+    // A 파티 answer's: what the app's 새로 모집 makes a 파티 for, with no Plan to build it from. For an activity, its
+    // title, which the app says to the Assistant; for a Global Event, also the new 파티's input, which the app
+    // recalculates as it is. Absent from every other.
+    recruit?: { title: string; input?: NewQuestInput };
   } | null;
   // A meal's: the other meal of the day and when it starts ("HH:MM", now when it is under way), which the app's bar
   // offers; null when it is over or no Restaurant serves it that day. Absent from other answers.
@@ -172,6 +176,9 @@ export interface DroppedPlace {
   reason: string;
   // Each person's part there, given for the Place the input fixed.
   parts?: PlanPart[];
+  // What was left out there, when it is not the place itself: the event's title in an answer of events, the 파티's in an
+  // answer of 파티 to join, so that two at one building are told apart. Absent from every other answer.
+  title?: string;
 }
 
 export interface Plan {
@@ -272,7 +279,9 @@ export interface MapScene {
     tag: string | null;
   }[];
   // `order`: the number a place carries in a list (1, 2, 3), as a day's Classes or the Tutorial Quests in order.
-  places: { place: PlacePoint; role: PlaceRole; tag: string | null; order?: number }[];
+  // `planId`: the Plan a pick or a candidate stands for, where its place alone cannot say it (two events at one
+  // building); given by an answer of events and of 파티 to join, absent from every other.
+  places: { place: PlacePoint; role: PlaceRole; tag: string | null; order?: number; planId?: string }[];
   // `mode` is absent for a walk.
   routes: {
     userId: string;

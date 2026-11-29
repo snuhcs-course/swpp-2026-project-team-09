@@ -7,6 +7,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type PlanInput, type RequestContext, type StudyInput } from './dto/answer.dto.js';
@@ -67,9 +68,11 @@ function allFacts(conditions: PlanInput, planId: string | null, planIds?: string
     return { plan: planId, kind: 'quests', globalEventId, questIds };
   }
   if (conditions.kind === 'new-quest') {
-    const { date, globalEventId, title, placeId, time, people, board } = conditions;
+    const { date, globalEventId, title, placeId, time, people, board, capacity, joinPolicy } = conditions;
     const friendIds = people.slice(1).map(({ userId }) => userId);
-    return { plan: planId, kind: 'new-quest', date, globalEventId, title, placeId, time, friendIds, board };
+    // The number and the Join Policy the User said, which a follow-up gives planNewQuest again (PR 828's review).
+    const said = { capacity: capacity ?? null, joinPolicy: joinPolicy ?? null };
+    return { plan: planId, kind: 'new-quest', date, globalEventId, title, placeId, time, friendIds, board, ...said };
   }
   if (conditions.kind === 'meet') {
     const { date, people, window, placeId } = conditions;

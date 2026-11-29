@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -97,7 +98,7 @@ describe('The chat', () => {
     await send(await signInUser(app), '네', [{ text: '네' }], more);
 
     expect(model.system()).toContain(INTEREST_RULES);
-    expect(toolNames()).toEqual(expect.arrayContaining(['watchInterest', 'unwatchInterest']));
+    expect(toolNames()).toEqual(expect.arrayContaining(['watchInterest', 'unwatchInterest', 'showInterestMatches']));
   });
 
   it('of an app that does not draw answers has neither', async () => {
@@ -106,5 +107,22 @@ describe('The chat', () => {
     expect(model.system()).not.toContain(INTEREST_RULES);
     expect(toolNames()).not.toContain('watchInterest');
     expect(toolNames()).not.toContain('unwatchInterest');
+    expect(toolNames()).not.toContain('showInterestMatches');
+  });
+});
+
+// P05 ticket 94: what matches the User's interests, read from the database at the Assistant's endpoint.
+describe('showInterestMatches', () => {
+  it('answers none, to offer to watch one, for a User with no hashtag who watches nothing, and draws nothing', async () => {
+    const response = await send(await signInUser(app), '내 관심 행사 뭐 있어?', [
+      { tool: 'showInterestMatches', input: { what: 'events' } },
+      { text: '관심사를 알려 주시면 지켜볼게요.' },
+    ]);
+
+    expect(response.status).toBe(200);
+    expect(model.toolResults()).toEqual([
+      { result: 'none', reason: expect.stringContaining('watches no interest') as unknown },
+    ]);
+    expect(response.body).toMatchObject({ answer: null });
   });
 });

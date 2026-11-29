@@ -6,6 +6,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -144,6 +145,34 @@ const FULL_CONTEXT: RequestContext = {
   planId: '학생회관식당',
   tapped: { kind: 'place', placeId: PLACE },
 };
+
+// PR 828's review: a follow-up planNewQuest is given the number and the Join Policy the User said, from the line.
+describe('The line of a new 파티 on screen', () => {
+  it('gives its number and Join Policy when the User said them, and neither when not', () => {
+    const newQuest: PlanInput = {
+      kind: 'new-quest',
+      date: '2026-11-04',
+      globalEventId: null,
+      title: '탁구',
+      placeId: PLACE,
+      time: '19:00',
+      people: [{ userId: ASKER, constraints: [] }],
+      capacity: 6,
+      joinPolicy: 'approval',
+    };
+    const said = contextLines({ ...NO_CONTEXT, conditions: newQuest, planId: 'p' });
+    const unsaid = contextLines({
+      ...NO_CONTEXT,
+      conditions: { ...newQuest, capacity: undefined, joinPolicy: undefined },
+      planId: 'p',
+    });
+
+    expect(said[0]).toContain('"capacity":6');
+    expect(said[0]).toContain('"joinPolicy":"approval"');
+    expect(unsaid[0]).not.toContain('capacity');
+    expect(unsaid[0]).not.toContain('joinPolicy');
+  });
+});
 
 describe("The User's last message, as the model reads it", () => {
   it('is their text followed by the lines of the context', async () => {

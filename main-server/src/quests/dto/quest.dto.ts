@@ -14,6 +14,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -26,6 +27,7 @@ import {
   RoomRequestStatus,
   SubQuest,
 } from '../../generated/prisma/client.js';
+import { aloneOf } from '../taken-alone.js';
 
 // A Place from the list, with its id, a point with the label the app showed, or the label alone without a position.
 // The attending Sub Quest's is the Global Event's position and place text.
@@ -146,6 +148,9 @@ export type NextSubQuestDto = Pick<SubQuestDto, 'id' | 'attending' | 'title' | '
 // A Quest in the list of recruiting Quests.
 export interface RecruitingQuestDto extends QuestSummaryDto {
   nextSubQuest: NextSubQuestDto;
+  // Its Sub Quests that have not passed, in order, `nextSubQuest` first: the steps the 파티's scene shows one who has not
+  // joined yet (P05 ticket 98), as a received invitation's card shows its invitee.
+  steps: NextSubQuestDto[];
 }
 
 // A Sub Quest's content, the attending one's read from its Global Event, with its Quest's title.
@@ -273,15 +278,6 @@ export function subQuestsAheadWhere(now: Date): Prisma.QuestWhereInput {
   };
 }
 
-// Whether the Quest is taken alone, and a seat's stay, which never gathers (P05 ticket 89).
-export const aloneOf = ({
-  takenAlone,
-  seatStay,
-}: Pick<StoredQuest, 'takenAlone' | 'seatStay'>): Pick<QuestDto, 'takenAlone' | 'seatStay'> => ({
-  takenAlone,
-  seatStay,
-});
-
 // What only a Holder has, in a member who is none.
 const NO_HOLDER = { lateMinutes: null, holderNote: null };
 
@@ -317,24 +313,32 @@ export function toQuestDto(quest: StoredQuest, userId: string, now: Date, rooms:
   };
 }
 
-// The first of the Quest's Sub Quests, in QUEST_INCLUDE's order, that has not passed at `now`; null when none is ahead.
-export function nextSubQuestOf(
+// The Quest's Sub Quests, in QUEST_INCLUDE's order, that have not passed at `now`.
+export function stepsAheadOf(
   { globalEvent, subQuests }: { globalEvent: GlobalEvent | null; subQuests: StoredSubQuest[] },
   now: Date,
-): NextSubQuestDto | null {
-  for (const subQuest of subQuests) {
+): NextSubQuestDto[] {
+  return subQuests.flatMap((subQuest) => {
     const { cancelled, ...content } = contentOf(subQuest, globalEvent);
-    if (!passed({ cancelled, endsAt: content.endsAt }, now)) {
-      return { id: subQuest.id, attending: subQuest.attending, ...content };
-    }
-  }
-  return null;
+    return passed({ cancelled, endsAt: content.endsAt }, now)
+      ? []
+      : [{ id: subQuest.id, attending: subQuest.attending, ...content }];
+  });
+}
+
+// The first of the Quest's Sub Quests, in QUEST_INCLUDE's order, that has not passed at `now`; null when none is ahead.
+export function nextSubQuestOf(
+  quest: { globalEvent: GlobalEvent | null; subQuests: StoredSubQuest[] },
+  now: Date,
+): NextSubQuestDto | null {
+  return stepsAheadOf(quest, now)[0] ?? null;
 }
 
 // Null for a Quest without a Sub Quest ahead, which is not in the list.
 export function toRecruitingQuestDto(quest: StoredQuest, now: Date): RecruitingQuestDto | null {
-  const nextSubQuest = nextSubQuestOf(quest, now);
-  return nextSubQuest === null ? null : { ...toQuestSummaryDto(quest), nextSubQuest };
+  const steps = stepsAheadOf(quest, now);
+  const [nextSubQuest] = steps;
+  return nextSubQuest === undefined ? null : { ...toQuestSummaryDto(quest), nextSubQuest, steps };
 }
 
 export function toQuestSummaryDto(

@@ -86,7 +86,9 @@ describe('Lunch and then dinner', () => {
 });
 
 describe('Dinner and then an event at a fixed time', () => {
-  it('keeps the event where it is, and says it cannot be reached when dinner ends after it starts', async () => {
+  // Before the leave-by of a step at a fixed time (steps-leave-by), this dinner ended at 18:50 and the event was "not
+  // done": the fault the rule removes. A step that cannot be reached is still marked, behind a step that does not move.
+  it('ends dinner in time to walk to the event, keeps the event where it is, and both are done', async () => {
     const id = await eventAt('동아리 정기공연', '18:30', '20:00');
 
     const reply = await asked(
@@ -94,12 +96,14 @@ describe('Dinner and then an event at a fixed time', () => {
       '18시에 저녁 먹고 공연 가자',
     );
 
-    const dinnerEnd = clock(reply.answers?.[0]?.plans[0]?.endAt);
+    const [dinner] = reply.answers?.[0]?.plans ?? [];
+    expect(clock(dinner?.startAt)).toBe('18:00');
+    expect(Date.parse(dinner?.endAt ?? '')).toBeLessThan(Date.parse(`${DATE}T18:30:00+09:00`));
     expect(reply.steps?.map(({ kind, status }) => ({ kind, status }))).toEqual([
       { kind: 'meal', status: 'shown' },
-      { kind: 'events', status: 'not-done' },
+      { kind: 'events', status: 'shown' },
     ]);
-    expect(reply.steps?.[1]?.reason).toBe(`앞 일정이 ${dinnerEnd}에 끝나 제때 갈 수 없어요`);
+    expect(reply.text).toContain('뒤 일정에 맞춰 18:00');
     expect(reply.steps?.[1]?.shows).toEqual({ kind: 'answer', key: reply.answers?.[1]?.key });
     expect(reply.answers?.[1]?.plans[0]?.id).toBe(id);
   });

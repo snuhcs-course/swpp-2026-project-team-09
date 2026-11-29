@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type DayEvent, type EventPlan, fitEvents } from '../src/assistant/events/event-fit.js';
@@ -210,7 +211,7 @@ describe('An event a Class lies over', () => {
 });
 
 describe('The order of the events that fit', () => {
-  it('is the longer stay first, then the earlier start, then the title', () => {
+  it('is the earlier start first, then the longer stay, then the title', () => {
     const { plans } = fit([
       event('b', '15:00', '16:00'),
       event('a', '15:00', '16:00'),
@@ -218,7 +219,7 @@ describe('The order of the events that fit', () => {
       event('long', '16:00', '18:00'),
     ]);
 
-    expect(plans.map(({ event: { id: eventId } }) => eventId)).toEqual(['long', 'early', 'a', 'b']);
+    expect(plans.map(({ event: { id: eventId } }) => eventId)).toEqual(['early', 'a', 'b', 'long']);
   });
 });
 

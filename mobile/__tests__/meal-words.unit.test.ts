@@ -4,9 +4,11 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { MEAL_ANSWER_MENUS } from '@/api/mock/data/meal-answer-menus';
+import { STUDY_PLAN_ANSWER } from '@/api/mock/data/study-plan-answer';
 import { mealWordsOf } from '@/screens/main/answer/meal-words';
 
 // The words over a meal answer's list, the first the low sheet shows (P04 ticket 61, the dock's rule of PR 477's
@@ -68,6 +70,18 @@ describe('the meal words', () => {
 
     expect(mealWordsOf('', { answer: kept, source: MEAL_ANSWER_MENUS, plan: first ?? null })).toMatch(
       /^김민수와 시간이 맞는 곳은 302동식당뿐이에요 · \d{2}:\d{2}/u,
+    );
+  });
+});
+
+describe('the words over a study answer’s list', () => {
+  it('never say a study place alone fits the time when the others were left out as open only to others (P05 ticket 97)', () => {
+    const [first] = STUDY_PLAN_ANSWER.plans;
+    const dropped = [{ place: first?.place ?? null, reason: '화학생물공학부 학생만 쓸 수 있어요' }];
+    const kept = { ...STUDY_PLAN_ANSWER, plans: first === undefined ? [] : [first], dropped };
+
+    expect(mealWordsOf('', { answer: kept, source: STUDY_PLAN_ANSWER, plan: first ?? null })).not.toMatch(
+      /시간이 맞는 곳은/u,
     );
   });
 });

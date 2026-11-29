@@ -5,6 +5,7 @@
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
  * 2026-10-17  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { JoinPolicy, Place } from './types';
@@ -22,6 +23,9 @@ export interface SubQuestContent {
   title: string;
   // Null for a step with no time yet, as a 파티 made without one has.
   startsAt: string | null;
+  // With every start, on its Korea day and after it; null with no start (P06 ticket 88). The main server erases an end
+  // left out.
+  endsAt: string | null;
   place?: SubQuestPlace;
 }
 
