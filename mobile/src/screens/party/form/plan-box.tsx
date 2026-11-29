@@ -4,6 +4,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useState } from 'react';
@@ -12,6 +13,7 @@ import { Text } from '@/design-system/scaled-text';
 import { color, font, Icon, type IconName, radius } from '@/design-system';
 import type { FormEvent } from '@/features/party/making';
 import type { PickedPlace } from '@/features/places/picked-place';
+import { rangeWithEnd, type StoredTime, type TimeRange } from '@/features/party/time-range';
 import { DateTimeSheet, whenWords } from '../../date-time-sheet';
 import { KindTag, usePlaceKind } from '../../place-sheet/place-kind';
 import { PlaceSheet } from '../../place-sheet/place-sheet';
@@ -26,7 +28,7 @@ function rowStyle({ pressed }: { pressed: boolean }): StyleProp<ViewStyle> {
 
 interface RowProps {
   icon: IconName;
-  // What a screen reader says: "언제 오늘 21:00".
+  // What a screen reader says: "언제 오늘 21:00–22:00".
   label: string;
   words: string;
   // Nothing chosen yet: the words are the grey hint.
@@ -59,9 +61,10 @@ function Row({ icon, label, words, unset, onPress, navy = false, badge }: RowPro
   );
 }
 
-function TimeRow({ startsAt, onPick }: { startsAt: string | null; onPick: (instant: string) => void }): ReactElement {
+// The step's time as a range, "오늘 15:00–16:00" (P06 ticket 88).
+function TimeRow({ time, onPick }: { time: StoredTime | null; onPick: (range: TimeRange) => void }): ReactElement {
   const [picking, setPicking] = useState(false);
-  const words = startsAt === null ? '날짜·시간 선택' : whenWords(startsAt);
+  const words = time === null ? '날짜·시간 선택' : whenWords(rangeWithEnd(time.startsAt, time.endsAt));
   return (
     <>
       <Row
@@ -70,7 +73,7 @@ function TimeRow({ startsAt, onPick }: { startsAt: string | null; onPick: (insta
         onPress={() => {
           setPicking(true);
         }}
-        unset={startsAt === null}
+        unset={time === null}
         words={words}
       />
       <DateTimeSheet
@@ -79,7 +82,7 @@ function TimeRow({ startsAt, onPick }: { startsAt: string | null; onPick: (insta
         }}
         onPick={onPick}
         open={picking}
-        value={startsAt}
+        value={time}
       />
     </>
   );
@@ -148,16 +151,16 @@ function EventRow({ event, locked, onChoose }: EventRowProps): ReactElement {
 }
 
 interface PlanBoxProps {
-  startsAt: string | null;
-  onTime: (instant: string) => void;
+  time: StoredTime | null;
+  onTime: (range: TimeRange) => void;
   place: PlaceRowProps;
   event: EventRowProps;
 }
 
-export function PlanBox({ startsAt, onTime, place, event }: PlanBoxProps): ReactElement {
+export function PlanBox({ time, onTime, place, event }: PlanBoxProps): ReactElement {
   return (
     <View style={styles.box} testID="plan-box">
-      <TimeRow onPick={onTime} startsAt={startsAt} />
+      <TimeRow onPick={onTime} time={time} />
       <View style={styles.rule} />
       <PlaceRow {...place} />
       <View style={styles.rule} />

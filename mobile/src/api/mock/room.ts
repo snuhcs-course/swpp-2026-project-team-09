@@ -9,6 +9,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -64,7 +65,7 @@ function subQuestOf(content: SubQuestContent): SubQuest {
     attending: false,
     title: content.title,
     startsAt: content.startsAt,
-    endsAt: null,
+    endsAt: content.endsAt ?? null,
     place: storedPlace(content.place),
     completion: 'by_hand',
     cancelled: false,

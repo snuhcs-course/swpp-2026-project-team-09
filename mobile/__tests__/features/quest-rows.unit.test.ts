@@ -11,7 +11,8 @@
  ******************************************************************************/
 
 import type { JoinPolicy, MyParty, Party, Person, Quest, SubQuest } from '@/api/types';
-import { type QuestRowView, toQuestGroups, toQuestRows } from '@/features/quests/adapter';
+import { type QuestRowView, toQuestRows } from '@/features/quests/adapter';
+import { toQuestGroups } from '@/features/quests/quest-groups';
 
 // The rows of the Quest list on the map and on `MainQuests`, by the `Main` frame: each Quest looks public or private
 // by its own Join Policy, keeps its own title, and goes last under 시간 미정 without a time (P06 ticket 42).
@@ -257,6 +258,66 @@ describe("a row's being over", () => {
       ['방금 퀘스트', false],
       ['저녁 퀘스트', false],
       ['끝난 퀘스트', true],
+    ]);
+  });
+});
+
+// P06 ticket 87: a step that started on an earlier day and has not ended, such as one with no end that its owner did
+// not remove, is no Quest of today.
+describe('a Quest whose next step started on an earlier day and has not ended', () => {
+  const lastNight = quest('보드게임', { startsAt: '2026-10-05T21:00:00+09:00' });
+  const lastEvening = quest('저녁', { startsAt: '2026-10-05T19:00:00+09:00' });
+  const twoDaysAgo = quest('산책', { startsAt: '2026-10-04T20:30:00+09:00' });
+  const morning = quest('강의', { startsAt: '2026-10-06T09:30:00+09:00', classQuest: true });
+
+  it('stands under 지난 일정 above today, the oldest first, and today holds only today', () => {
+    const groups = toQuestGroups(rowsOf([lastNight, morning, lastEvening, twoDaysAgo]), NOW);
+
+    expect(groups.map(({ title, rows }) => [title, rows.map(({ id }) => id)])).toEqual([
+      ['지난 일정', ['산책', '저녁', '보드게임']],
+      ['오늘 · 10월 6일 (화)', ['강의']],
+    ]);
+  });
+
+  it('writes its time with its date, and a time of today with none', () => {
+    const rows = rowsOf([lastEvening, twoDaysAgo, morning]);
+
+    expect(rows.map(({ id, time }) => [id, time])).toEqual([
+      ['산책', '10/4 20:30'],
+      ['저녁', '10/5 19:00'],
+      ['강의', '09:30'],
+    ]);
+  });
+});
+
+// #839's review: an exhibition of seven weeks and a step over midnight are going on now.
+describe('a Quest whose step started on an earlier day and is going on now', () => {
+  const lastEvening = quest('저녁', { startsAt: '2026-10-05T19:00:00+09:00' });
+  const morning = quest('강의', { startsAt: '2026-10-06T09:30:00+09:00', classQuest: true });
+
+  it('stays under today, its time with its date, while its step has an end still ahead', () => {
+    const exhibition = withStep(quest('전시', { startsAt: '2026-09-12T10:00:00+09:00' }), {
+      endsAt: '2026-10-27T18:00:00+09:00',
+    });
+    const overMidnight = withStep(quest('야간', { startsAt: '2026-10-05T22:00:00+09:00' }), {
+      endsAt: '2026-10-06T14:00:00+09:00',
+    });
+    const overYesterday = withStep(quest('지난', { startsAt: '2026-10-05T18:00:00+09:00' }), {
+      endsAt: '2026-10-05T20:00:00+09:00',
+    });
+    const rows = rowsOf([exhibition, overMidnight, overYesterday, lastEvening, morning]);
+    const groups = toQuestGroups(rows, NOW);
+
+    expect(groups.map(({ title, rows: shown }) => [title, shown.map(({ id }) => id)])).toEqual([
+      ['지난 일정', ['지난', '저녁']],
+      ['오늘 · 10월 6일 (화)', ['전시', '야간', '강의']],
+    ]);
+    expect(rows.map(({ id, time }) => [id, time])).toEqual([
+      ['전시', '9/12 10:00'],
+      ['지난', '10/5 18:00'],
+      ['저녁', '10/5 19:00'],
+      ['야간', '10/5 22:00'],
+      ['강의', '09:30'],
     ]);
   });
 });

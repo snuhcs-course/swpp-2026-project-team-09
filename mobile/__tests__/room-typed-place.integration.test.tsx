@@ -6,6 +6,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -47,6 +48,11 @@ function step(index: number): SubQuest {
 }
 
 const MEET = step(0);
+// 확인 keeps the sheet's first time, today 14:00 to 15:00 (P06 ticket 88), and an edit that leaves 언제 as it was keeps
+// the meeting's own end, none (PR 841's review).
+const STARTS_AT = '2026-10-06T05:00:00.000Z';
+const ENDS_AT = '2026-10-06T06:00:00.000Z';
+const MEET_ENDS_AT = null;
 const PICNIC_STEP = step(1);
 const STEPS = `/quests/${PICNIC.id}/sub-quests`;
 const ENGINEERING = { id: 'p301', number: '301', name: '제1공학관', latitude: 37.45016, longitude: 126.95259 };
@@ -98,7 +104,7 @@ describe('typed words that name a Place', () => {
 
       await answer(user, '추가');
 
-      expect(added()).toEqual([{ title: '모이기', startsAt: '2026-10-06T10:00:00.000Z', place: { placeId: 'p301' } }]);
+      expect(added()).toEqual([{ title: '모이기', startsAt: STARTS_AT, endsAt: ENDS_AT, place: { placeId: 'p301' } }]);
     },
   );
 });
@@ -113,7 +119,7 @@ describe('typed words that name no single Place', () => {
 
       await answer(user, '추가');
 
-      expect(added()).toEqual([{ title: '모이기', startsAt: '2026-10-06T10:00:00.000Z', place: { label: words } }]);
+      expect(added()).toEqual([{ title: '모이기', startsAt: STARTS_AT, endsAt: ENDS_AT, place: { label: words } }]);
     },
   );
 
@@ -124,7 +130,7 @@ describe('typed words that name no single Place', () => {
 
     await answer(user, '추가');
 
-    expect(added()).toEqual([{ title: '모이기', startsAt: '2026-10-06T10:00:00.000Z', place: { label: '제1공학관' } }]);
+    expect(added()).toEqual([{ title: '모이기', startsAt: STARTS_AT, endsAt: ENDS_AT, place: { label: '제1공학관' } }]);
   });
 });
 
@@ -145,8 +151,8 @@ describe('a Sub Quest whose place is words alone', () => {
     await answer(user, '수정');
 
     expect(edited()).toEqual([
-      { title: MEET.title, startsAt: MEET.startsAt, place: { label: '서울대입구역' } },
-      { title: MEET.title, startsAt: MEET.startsAt, place: { placeId: 'p301' } },
+      { title: MEET.title, startsAt: MEET.startsAt, endsAt: MEET_ENDS_AT, place: { label: '서울대입구역' } },
+      { title: MEET.title, startsAt: MEET.startsAt, endsAt: MEET_ENDS_AT, place: { placeId: 'p301' } },
     ]);
   });
 });
@@ -159,7 +165,9 @@ describe('a point picked on the map', () => {
     await setPlace(user, '301동 앞 로비');
     await answer(user, '수정');
 
-    expect(edited()).toEqual([{ title: MEET.title, startsAt: MEET.startsAt, place: { label: '301동 앞 로비' } }]);
+    expect(edited()).toEqual([
+      { title: MEET.title, startsAt: MEET.startsAt, endsAt: MEET_ENDS_AT, place: { label: '301동 앞 로비' } },
+    ]);
   });
 });
 

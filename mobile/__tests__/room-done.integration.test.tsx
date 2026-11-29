@@ -113,7 +113,8 @@ describe("일정's grey and orange", () => {
     await openAt(`/party-form?questId=${PICNIC.id}`);
 
     expect(screen.getByRole('header', { name: '모집글 수정' })).toBeVisible();
-    expect(screen.getByText('오늘 18:00')).toBeVisible();
+    // The form's row draws the step's range (P06 ticket 88).
+    expect(screen.getByText('오늘 18:00–20:00')).toBeVisible();
     expect(screen.queryByText('오늘 17:40')).toBeNull();
   });
 });
