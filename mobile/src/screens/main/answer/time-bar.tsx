@@ -9,6 +9,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, use, useState } from 'react';
@@ -17,6 +18,7 @@ import Reanimated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AnswerReply, Plan } from '@/api/assistant-types';
 import type { Lookup } from '@/api/lookup-types';
+import type { TimeBand as Band } from '@/api/time-band-types';
 import { radius, space } from '@/design-system';
 import { windowOf } from '@/features/assistant/plan-input';
 import { bandIsFixed } from '@/features/assistant/row-four-inputs';
@@ -248,8 +250,27 @@ export function PlanBar(props: PlanBarProps): ReactElement {
   );
 }
 
-// A Lookup's bar, whose band has no handles: a Lookup is not recalculated by a drag. Under the bar of several requests
-// it stands as the Plan's bar does (P03 ticket 23, rule 7).
+// A bar whose band has no handles and takes no drag: a Lookup's, which is not recalculated by one, and a 파티's in the
+// party scene, whose times are its Leader's. Under the bar of several requests it stands as the Plan's bar does (P03
+// ticket 23, rule 7).
+export function FixedBar({
+  band,
+  onHeight,
+  offset,
+}: {
+  band: Band;
+  onHeight: (height: number) => void;
+} & Pick<BarProps, 'offset'>): ReactElement {
+  return (
+    <Bar
+      band={{ band, disabled: true, fixed: NO_WINDOW, focus: null, handles: false, onDrop: ignoreDrop }}
+      offset={offset}
+      onHeight={onHeight}
+    />
+  );
+}
+
+// A Lookup's bar.
 export function LookupBar({
   lookup,
   onHeight,
@@ -258,20 +279,7 @@ export function LookupBar({
   lookup: Lookup;
   onHeight: (height: number) => void;
 } & Pick<BarProps, 'offset'>): ReactElement | null {
-  return lookup.band === null ? null : (
-    <Bar
-      band={{
-        band: lookup.band,
-        disabled: true,
-        fixed: NO_WINDOW,
-        focus: null,
-        handles: false,
-        onDrop: ignoreDrop,
-      }}
-      offset={offset}
-      onHeight={onHeight}
-    />
-  );
+  return lookup.band === null ? null : <FixedBar band={lookup.band} offset={offset} onHeight={onHeight} />;
 }
 
 const styles = StyleSheet.create({

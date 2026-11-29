@@ -10,16 +10,14 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, useState } from 'react';
+import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import type { ConditionChip } from '@/api/assistant-types';
 import type { LookupAction, LookupCard } from '@/api/lookup-types';
 import type { Place } from '@/api/types';
 import { Button, color, kindTone, RoundIcon, space, text, WaitingDots } from '@/design-system';
 import { useTapAnswer } from '@/features/assistant/use-tap-answer';
 import { cardId } from '@/features/map/adapter';
-import { Chips } from './answer/lookup-card';
 import { CardFacts } from './card-facts';
 import { CardFrame, CloseButton } from './card';
 import type { ChatSheetControl } from './chat-sheet';
@@ -114,37 +112,17 @@ function Buttons({ actions, plan, onGuide }: ButtonsProps): ReactElement {
 
 interface AnsweredProps extends ButtonsProps {
   card: LookupCard;
-  chips: readonly ConditionChip[];
-  basis: readonly string[];
   onFriend: (userId: string) => void;
 }
 
-// The card as the main server wrote it: the facts, the note in the Quest colour, the chips with the basis, and the
-// buttons. Only what the card gives is drawn.
-function Answered({ card, chips, basis, onFriend, ...buttons }: AnsweredProps): ReactElement {
-  const [basisOpen, setBasisOpen] = useState(false);
+// The card as the main server wrote it: the facts, the note in the Quest colour, and the buttons. Only what the card
+// gives is drawn. Its chips ("09:30 수업까지") and their basis are left out (P06 ticket 92): the Assistant's answers
+// carry them.
+function Answered({ card, onFriend, ...buttons }: AnsweredProps): ReactElement {
   return (
     <>
       <CardFacts facts={card.facts} onFriend={onFriend} />
       {card.note === null ? null : <Text style={styles.note}>{card.note}</Text>}
-      {chips.length === 0 && basis.length === 0 ? null : (
-        <Chips
-          basis={{
-            open: basisOpen,
-            toggle: () => {
-              setBasisOpen((open) => !open);
-            },
-          }}
-          chips={chips}
-        />
-      )}
-      {basisOpen
-        ? basis.map((line) => (
-            <Text key={line} style={styles.basis}>
-              {line}
-            </Text>
-          ))
-        : null}
       <Buttons {...buttons} />
     </>
   );
@@ -185,9 +163,7 @@ export function PlaceCard({ place, selection, chat, route, onHeight }: PlaceCard
       ) : (
         <Answered
           actions={tap.answer.actions}
-          basis={tap.answer.basis}
           card={tap.answer.card}
-          chips={tap.answer.chips}
           onFriend={(userId) => {
             selection.select(cardId.friend(userId));
           }}
@@ -213,7 +189,6 @@ const styles = StyleSheet.create({
   // A failure, as every failure line is (P01 ticket 19).
   failed: FAILURE,
   note: { ...text.body, color: kindTone.party.ink },
-  basis: { ...text.body, color: color.inkMuted },
   buttons: { flexDirection: 'row', gap: space[2] },
   cell: { flex: 1 },
 });
