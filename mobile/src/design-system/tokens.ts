@@ -21,6 +21,7 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { IconName } from './icon';
@@ -35,6 +36,10 @@ export const color = {
   blue600: '#2A4BA8',
   blue100: '#DDE4F6',
   blue50: '#EEF2FB',
+  // A chosen day, hour or minute: a pale navy with a navy line and navy words, calmer than a solid navy block (P06
+  // ticket 86).
+  chosenSoft: '#E8ECF8',
+  chosenLine: '#B9C4E6',
   surface: '#FFFFFF',
   surfaceSubtle: '#F5F6F9',
   surfaceSunken: '#ECEEF3',
@@ -146,6 +151,10 @@ export const halo = {
   // Around a chosen tag of the map, as the `Main` board rings it: the key colour at 16%.
   selectedTag: 'rgba(0, 26, 114, 0.16)',
 } as const;
+
+// The tail under a mark that stands on its tip (P06-96): white, as the group's pill draws it, so that it runs on from
+// the pill's white ring; its shadow, a little under it. One value, so that the single pins can follow it.
+export const markTail = { fill: color.surface, shadow: 'rgba(14, 19, 48, 0.22)' } as const;
 
 // The glass layer's surfaces, as the changelog of 11.24 (§ 5-1) sets their grounds and its Mf5Kit board draws the
 // rest: the shadows, the map chip's rim, and `line`, the thin light line along a surface's top. Only `Glass`

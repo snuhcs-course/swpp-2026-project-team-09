@@ -7,6 +7,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Times are shown in Korea's time wherever the phone is: the campus is there. Korea is nine hours ahead of UTC all
@@ -124,14 +125,29 @@ function koreaMonthDay(at: Date): string {
   return `${String(korea.getUTCMonth() + 1)}/${String(korea.getUTCDate())}(${koreaWeekdayName(at)})`;
 }
 
+// A step's day, as every step time says it (A04 ticket 24): "오늘", "내일", else "11/28(금)", with no year.
+export function stepDay(instant: string, now: Date): string {
+  const at = new Date(instant);
+  const days = koreaDaysAfter(now, at);
+  return days === 0 ? '오늘' : days === 1 ? '내일' : koreaMonthDay(at);
+}
+
 // A time with its day, as a 파티's times say it: "오늘 14:00", "내일 14:00", else "11/28(금) 14:00", with no year
 // (P06 ticket 26). The main server's Notifications, kept and read on later days, always say the date
 // (dateAndClock in its src/assistant/korea-time.ts).
 export function dayAndClock(instant: string, now: Date): string {
-  const at = new Date(instant);
-  const days = koreaDaysAfter(now, at);
-  const day = days === 0 ? '오늘' : days === 1 ? '내일' : koreaMonthDay(at);
-  return `${day} ${koreaClock(instant)}`;
+  return `${stepDay(instant, now)} ${koreaClock(instant)}`;
+}
+
+// A step's or a Quest's time, as every wide place says it (A04 ticket 24): "오늘 15:00–16:00", "12/3(목) 15:00–16:00".
+// A step's end is on its start's day; with no end, or one that breaks that, the start alone: "오늘 15:00".
+export function stepWhen(start: string | null, end: string | null, now: Date): string {
+  if (start === null) {
+    return '시간 미정';
+  }
+  const from = dayAndClock(start, now);
+  const ends = end !== null && Date.parse(end) > Date.parse(start) && sameKoreaDay(new Date(start), new Date(end));
+  return ends ? `${from}–${koreaClock(end)}` : from;
 }
 
 // The day of an answer's time beside its clock: nothing today, "내일(수)", "모레(목)", "어제(월)", else "11/23(월)".

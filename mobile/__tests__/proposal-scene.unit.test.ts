@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { QuestProposal } from '@/api/assistant-types';
@@ -64,12 +65,12 @@ describe("a Proposal's scene", () => {
     ]);
   });
 
-  it('draws the flag with its title, and its start with the day word and who sees it', () => {
+  it('draws the flag with its title, and its start with its day, as every step time writes it, and who sees it', () => {
     const scene = proposalScene({ proposal: PROPOSAL, place }, ME, new Map());
     const drawing = drawingOfScene(scene, null, proposalSetting(PROPOSAL, NOW));
     const flag = drawing.things.find(({ id }) => id === 'answer:pick');
 
-    expect(flag?.name).toBe('학생회관에서 만나요 › · 내일(화) 14:00 · 공개');
+    expect(flag?.name).toBe('학생회관에서 만나요 › · 내일 14:00 · 공개');
     expect(drawing.lines).toHaveLength(1);
   });
 

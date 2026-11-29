@@ -221,15 +221,27 @@ describe("what a building's open card leaves to the map", () => {
     expect(buildingCard().getByRole('header', { name: MIN_JUN.name })).toBeVisible();
   });
 
-  it("moves no camera, keeps every Friend's face, and marks the Place", async () => {
+  it("moves no camera, keeps every Friend's face, and marks a Place where nothing stands", async () => {
     await openMain();
     const before = { at: placeOf(ME), things: mapThings() };
+
+    await pressBuilding(server, GRADUATE_HALL, TAP_LOOKUPS.a3);
+
+    expect(buildingCard().getByRole('header', { name: '39동' })).toBeVisible();
+    expect(placeOf(ME)).toEqual(before.at);
+    expect(mapThings()).toEqual([...before.things, '39동'].toSorted());
+  });
+
+  // P06-96: the pressed building's round was drawn over the marks standing in it, a blank navy round over them.
+  it('draws no round over the marks that stand in the pressed Place', async () => {
+    await openMain();
+    const before = mapThings();
 
     await tapGround();
 
     expect(buildingCard().getByRole('header', { name: '63동' })).toBeVisible();
-    expect(placeOf(ME)).toEqual(before.at);
-    expect(mapThings()).toEqual([...before.things, '63동'].toSorted());
+    expect(mapThings()).toEqual(before);
+    expect(mapThings()).toContain(DINNER_MARK);
   });
 });
 

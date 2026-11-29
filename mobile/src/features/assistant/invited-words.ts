@@ -2,11 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerLine, ConditionChip } from '@/api/assistant-types';
 import type { SubQuest } from '@/api/types';
-import { koreaClock, koreaDayWord } from '@/korea-time';
+import { dayAndClock } from '@/korea-time';
 
 // The words once a Plan was made into a Quest with Friends invited (P04 ticket 23, the feedback of 2026-11-22): whom it
 // invited and to what, then when and where, and what comes next.
@@ -49,9 +50,10 @@ export function sentToastOf(chips: readonly ConditionChip[], title: string): str
   return sentLineOf(invitedNamesOf(chips), invitedWordOf(title));
 }
 
-// "모레(월) 14:00 학생회관식당 · 수락하면 알려 드려요": today's without its day word.
+// "오늘 14:00 학생회관식당 · 수락하면 알려 드려요", "12/2(수) 14:00 …": the start alone, as the line has no room for
+// the end (A04 ticket 24).
 export function nextLineOf(startAt: string, place: string | null, now: Date): AnswerLine {
-  const when = [koreaDayWord(startAt, now), koreaClock(startAt)].filter((part) => part !== '').join(' ');
+  const when = dayAndClock(startAt, now);
   const where = place === null ? '' : ` ${place}`;
   return [
     { text: when, strong: true },

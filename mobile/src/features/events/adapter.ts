@@ -11,6 +11,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { GlobalEvent, Quest } from '@/api/types';
@@ -18,7 +19,7 @@ import type { RecruitingQuest } from '@/api/party-types';
 import { heldAlone, shownSubQuest } from '@/features/quests/adapter';
 import { placeWithRoom } from '@/features/quests/booked-room';
 import { matchesWords } from '@/features/search/matches-words';
-import { koreaCalendar, koreaClock, koreaDay, koreaDaysAfter, koreaWeekday, WEEKDAYS } from '@/korea-time';
+import { koreaCalendar, koreaClock, koreaDay, koreaDaysAfter, koreaWeekday, stepDay, WEEKDAYS } from '@/korea-time';
 
 // What the 행사 tab and its sheet show of the Global Events.
 
@@ -176,12 +177,13 @@ export function toEventViews(
     }));
 }
 
-// "17:40" today, "내일 17:40" or "10월 7일 (수) 17:40" later.
+// "17:40" today, "내일 17:40" or "10/7(수) 17:40" later: the start alone, as a party row of the event sheet has no room
+// for the end at a large font (A04 ticket 24).
 function whenWords(startsAt: string | null, now: Date): string {
   if (startsAt === null) {
     return '';
   }
-  const day = koreaDay(startsAt, now);
+  const day = stepDay(startsAt, now);
   return day === '오늘' ? koreaClock(startsAt) : `${day} ${koreaClock(startsAt)}`;
 }
 

@@ -2,12 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { stepEnd } from '@/features/quests/step-end';
 import type { ConditionChip, MapScene } from '@/api/assistant-types';
 import type { LatLng, Person, Quest, SubQuest } from '@/api/types';
 import { pointOf } from '@/features/quests/adapter';
-import { koreaClock, koreaDay, koreaDaysAfter } from '@/korea-time';
+import { koreaClock, koreaDaysAfter, stepDay } from '@/korea-time';
 import type { Standing } from './invited-friends';
 
 // A Quest made from a Plan on this phone that the User waits on.
@@ -35,10 +37,10 @@ function startOf({ startsAt }: SubQuest): number {
 }
 
 function dayOf(startsAt: string, now: Date): string | null {
-  return koreaDaysAfter(now, new Date(startsAt)) === 0 ? null : koreaDay(startsAt, now);
+  return koreaDaysAfter(now, new Date(startsAt)) === 0 ? null : stepDay(startsAt, now);
 }
 
-// "12:33 점심", or "11월 17일 (화) 12:33 점심" on another day.
+// "12:33 점심", or "11/17(화) 12:33 점심" on another day.
 function destinationWords({ day, title }: MadeQuest['destination']): string {
   return day === null ? title : `${day} ${title}`;
 }
@@ -56,7 +58,7 @@ function destinationOf(quest: Quest, now: Date): MadeQuest['destination'] | null
     return step.cancelled || step.startsAt === null || at === null ? [] : [{ step, startsAt: step.startsAt, at }];
   });
   const last = timed.toSorted((one, other) => startOf(one.step) - startOf(other.step)).at(-1);
-  if (last === undefined || last.step.ended || Date.parse(last.step.endsAt ?? last.startsAt) <= now.getTime()) {
+  if (last === undefined || last.step.ended || (stepEnd(last.step) ?? 0) <= now.getTime()) {
     return null;
   }
   const title = `${koreaClock(last.startsAt)} ${stepWord(quest, last.step)}`;

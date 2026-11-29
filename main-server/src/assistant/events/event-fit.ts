@@ -115,7 +115,7 @@ function nextOf(event: PlacedEvent, item: DayItem | null, travel: TravelProvider
 
 // How the asker could attend the event from one stretch of Free Time.
 export function attempt(event: PlacedEvent, stretch: FreeInterval, day: EventDay, travel: TravelProvider): Attempt {
-  const origin = originOf({ locationPlaceId: day.locationPlaceId }, stretch, day.now);
+  const origin = originOf({ locationPlaceId: day.locationPlaceId, ownQuests: true }, stretch, day.now);
   const first = origin === null ? null : wayAt(origin.placeId, event.placeId, stretch.start, travel);
   const arriveAt = plusMinutes(stretch.start, first?.minutes ?? 0);
   const underWay = arriveAt > event.start;
@@ -157,7 +157,8 @@ function clashPlan(
   day: EventDay,
   travel: TravelProvider,
 ): EventPlan {
-  const origin = first === undefined ? null : originOf({ locationPlaceId: day.locationPlaceId }, first, day.now);
+  const origin =
+    first === undefined ? null : originOf({ locationPlaceId: day.locationPlaceId, ownQuests: true }, first, day.now);
   const start = latest([event.start, day.now]);
   const end = endOf(event);
   const there = origin === null ? null : wayBy(origin.placeId, event.placeId, start, travel);
@@ -254,7 +255,10 @@ export function fitEvents(day: EventDay, travel: TravelProvider): EventPlanning 
     first:
       stretch === undefined
         ? null
-        : { origin: originOf({ locationPlaceId: day.locationPlaceId }, stretch, day.now), next: stretch.next },
+        : {
+            origin: originOf({ locationPlaceId: day.locationPlaceId, ownQuests: true }, stretch, day.now),
+            next: stretch.next,
+          },
     plans: fitted.filter((each): each is EventPlan => 'state' in each).toSorted(byOrder),
     dropped: fitted.filter((each): each is EventDrop => !('state' in each)),
   };

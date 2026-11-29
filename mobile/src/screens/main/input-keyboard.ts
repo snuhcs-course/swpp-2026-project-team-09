@@ -2,11 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Keyboard } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Mention } from '@/api/mention-types';
+import type { Tapped } from '@/api/lookup-types';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { tabBarHeight } from '../shell/layout';
 import type { ChatSheetControl } from './chat-sheet';
@@ -23,12 +25,13 @@ export function useKeyboardLift(framed: boolean): { lift: number; keyboardUp: bo
   return { lift, keyboardUp: keyboard > 0 };
 }
 
-// A send puts the keyboard down, so that the frame's card shows the reply.
+// A send puts the keyboard down, so that the frame's card shows the reply. `tapped` is what it goes with as pressed,
+// such as the building of a card attached as the chat's context (P06 ticket 85).
 export function sendWithKeyboardDown(
   send: ChatSheetControl['chat']['send'],
-): (text: string, mentions?: readonly Mention[]) => void {
-  return (text, mentions) => {
+): (text: string, mentions?: readonly Mention[], tapped?: Tapped) => void {
+  return (text, mentions, tapped) => {
     Keyboard.dismiss();
-    send(text, undefined, mentions?.length === 0 ? undefined : mentions);
+    send(text, tapped, mentions?.length === 0 ? undefined : mentions);
   };
 }

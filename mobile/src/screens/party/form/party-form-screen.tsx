@@ -12,6 +12,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -137,11 +138,9 @@ function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactEl
       </View>
       <PlanBox
         event={{ event: form.event, locked: state.eventLocked, onChoose: onChooseEvent }}
-        onTime={(startsAt) => {
-          change({ startsAt });
-        }}
+        onTime={change}
         place={{ words: state.words, picked: state.picked, onWords: state.setWords, onPicked: state.setPicked }}
-        startsAt={form.startsAt}
+        time={form.startsAt === null ? null : { startsAt: form.startsAt, endsAt: form.endsAt }}
       />
       <Settings frames={frames} state={state} />
     </Pressable>

@@ -4,6 +4,7 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -12,11 +13,12 @@ import request from 'supertest';
 import { inject } from 'vitest';
 import { z } from 'zod';
 import { clockOf } from '../src/assistant/free-time/free-time.js';
+import { defaultEndOf } from '../src/quests/step-end.js';
 import { befriend, signInUser, TestUser } from './friends.js';
 import { expectStatus, ON_CAMPUS, setMasterSwitch, uploadPosition } from './location-sharing.js';
 import { joinParty, openParty } from './parties.js';
 import { answerInvitation, invitationOf } from './quest-recruiting.js';
-import { addSubQuest, cancelSubQuest, editSubQuest, getQuest, ownQuest } from './quests.js';
+import { addSubQuest, cancelSubQuest, editSubQuest, getQuest, ownQuest, stepEndingAt } from './quests.js';
 import { withAccessToken } from './sign-in.js';
 import { startApp } from './start-app.js';
 
@@ -47,11 +49,12 @@ interface Step {
   place: { latitude: number; longitude: number; label: string };
 }
 
-// A step to meet at the point the members' positions are uploaded at.
+// A step to meet at the point the members' positions are uploaded at, ending as a start alone would, on its start's day
+// whatever time the test runs (P06 ticket 86).
 const meeting = (startsIn: number): Step => ({
   title: '정문 앞에서 만나기',
   startsAt: minutesFromNow(startsIn),
-  endsAt: minutesFromNow(startsIn + 60),
+  endsAt: defaultEndOf(new Date(minutesFromNow(startsIn))).toISOString(),
   place: { ...ON_CAMPUS, label: '301동 정문 앞' },
 });
 
@@ -160,10 +163,7 @@ describe('A Holder changing a step', () => {
   it('tells nobody of a step that has already ended', async () => {
     const { leader, minsu, questId } = await twoHolders();
 
-    await expectStatus(
-      addSubQuest(app, minsu, questId, { title: '점심', startsAt: minutesFromNow(-120), endsAt: minutesFromNow(-60) }),
-      201,
-    );
+    await expectStatus(addSubQuest(app, minsu, questId, stepEndingAt('점심', minutesFromNow(-60))), 201);
     await settle();
 
     expect(await noticesOf(leader, 'step-changed')).toEqual([]);

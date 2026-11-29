@@ -6,6 +6,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, use, useCallback, useEffect, useState } from 'react';
@@ -17,7 +18,7 @@ import type { ReplyStep } from '@/api/assistant-types';
 import { now } from '@/clock';
 import { color, font, Icon, kindTone, radius, shadow, space, text } from '@/design-system';
 import { stepIcon, stepTone } from '@/features/assistant/answer-tone';
-import { stepClock } from '@/features/assistant/steps-scene';
+import { stepBarWords } from '@/features/assistant/steps-scene';
 import { koreaDayWord } from '@/korea-time';
 import { ANSWER_TOP } from '../layout';
 import type { ChatSheetControl } from '../chat-sheet';
@@ -35,22 +36,6 @@ const NO_END = 30 * MINUTE;
 const TRACK = 24;
 // A step's icon, as high as its words' letters.
 const WORD_ICON = 16;
-
-// What a step is, in a word: what the User does then. A seat, a room, and a study place all read "공부" (the user's
-// phone, 2026-11-28: "자리라는 텍스트 보다는 공부가 낫지 않을까?"); where, the step's flag and card say. Any other step
-// reads the last word of its title ("저녁").
-function wordOf(step: ReplyStep): string {
-  if (step.kind === 'seat' || step.kind === 'room') {
-    return '공부';
-  }
-  return step.title.split(' ').at(-1) ?? step.title;
-}
-
-// A step's word and its time ("공부 17:30–19:00").
-function wordsOf(step: ReplyStep): string {
-  const clock = stepClock(step);
-  return clock === null ? wordOf(step) : `${wordOf(step)} ${clock}`;
-}
 
 // A span's press is this high over its own width, so that a press on it chooses its step as its words do, and the gaps
 // between spans take none (P03 ticket 25). It is a box of its own, not a hit slop: Android sends no touch to a child
@@ -182,7 +167,7 @@ export function StepsBar({ steps, active, onStep, onHeight, stops }: StepsBarPro
       <View style={styles.words}>
         {spans.map(({ index, step }) => (
           <Pressable
-            accessibilityLabel={wordsOf(step)}
+            accessibilityLabel={stepBarWords(step, day, now())}
             accessibilityRole="button"
             accessibilityState={{ selected: index === active }}
             key={index}
@@ -194,7 +179,7 @@ export function StepsBar({ steps, active, onStep, onHeight, stops }: StepsBarPro
           >
             <Icon color={kindTone[stepTone(step)].ink} name={stepIcon(step.kind)} size={WORD_ICON} />
             <Text style={[styles.word, index === active && styles.wordActive, step.status !== 'shown' && styles.faint]}>
-              {wordsOf(step)}
+              {stepBarWords(step, day, now())}
             </Text>
           </Pressable>
         ))}

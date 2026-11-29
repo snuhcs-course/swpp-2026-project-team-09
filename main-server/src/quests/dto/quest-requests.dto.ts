@@ -10,10 +10,12 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
 import { JoinPolicy, QuestBoard } from '../../generated/prisma/client.js';
+import { endOfStartsDay } from '../step-end.js';
 
 export const titleSchema = z.string().trim().min(1).max(50);
 
@@ -47,18 +49,49 @@ export const placeSchema = z.union([
 // A Sub Quest's place may also be words alone, which name no Place and have no point, such as 서울대입구역.
 const subQuestPlaceSchema = z.union([...placeSchema.options, z.strictObject({ label: labelSchema })]);
 
-// What a Holder writes when adding or editing a Sub Quest. Left out is the same as null.
-export const subQuestContentSchema = z
-  .strictObject({
-    title: titleSchema,
-    startsAt: z.iso.datetime({ offset: true }).nullable().default(null),
-    endsAt: z.iso.datetime({ offset: true }).nullable().default(null),
-    place: subQuestPlaceSchema.nullable().default(null),
-  })
-  .refine(({ startsAt, endsAt }) => startsAt === null || endsAt === null || new Date(endsAt) > new Date(startsAt), {
+// A time as the schema reads it, or null for one that is no time, which `z.iso.datetime` refuses on its own: the
+// refines still run then, and must not throw.
+const timeOf = (time: string | null): Date | null => {
+  const at = time === null ? null : new Date(time);
+  return at === null || Number.isNaN(at.getTime()) ? null : at;
+};
+
+// `endsAt` left out stays undefined, apart from a null sent on purpose: only one left out is filled (`writtenEnd`).
+const subQuestFieldsSchema = z.strictObject({
+  title: titleSchema,
+  startsAt: z.iso.datetime({ offset: true }).nullable().default(null),
+  endsAt: z.iso.datetime({ offset: true }).nullable().optional(),
+  place: subQuestPlaceSchema.nullable().default(null),
+});
+
+type SubQuestFields = z.infer<typeof subQuestFieldsSchema>;
+
+const endsAfterStart = ({ startsAt, endsAt = null }: SubQuestFields): boolean =>
+  startsAt === null || endsAt === null || new Date(endsAt) > new Date(startsAt);
+
+const AFTER_START = { path: ['endsAt'], message: 'The end must be after the start' };
+
+// A step as it was shown before P06 ticket 86, by the rules of then: a Proposal's change sent back with the messages is
+// read by these, so that a change shown before the release refuses no conversation.
+export const shownSubQuestSchema = subQuestFieldsSchema.refine(endsAfterStart, AFTER_START);
+
+// What a Holder writes when adding or editing a Sub Quest. Left out is the same as null, but for `endsAt`. A step with a start has an end
+// on the start's day in Korea, after it (P06 ticket 86): a start alone, as the app before it sends, gets one where it is
+// written (`writtenEnd`). An end with no start is refused, not dropped: no app sends one, and one that did would lose
+// the time it showed without a word.
+export const subQuestContentSchema = subQuestFieldsSchema
+  .refine(({ startsAt, endsAt = null }) => startsAt !== null || endsAt === null, {
     path: ['endsAt'],
-    message: 'The end must be after the start',
-  });
+    message: 'An end needs a start',
+  })
+  .refine(endsAfterStart, AFTER_START)
+  .refine(
+    ({ startsAt, endsAt = null }) => {
+      const start = timeOf(startsAt);
+      return start === null || endsAt === null || new Date(endsAt) <= endOfStartsDay(start);
+    },
+    { path: ['endsAt'], message: "The end must be on the start's day in Korea" },
+  );
 
 export type SubQuestContentDto = z.infer<typeof subQuestContentSchema>;
 
