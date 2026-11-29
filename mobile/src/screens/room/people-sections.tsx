@@ -9,17 +9,20 @@
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { type ReactElement, useState } from 'react';
+import { type ReactElement, type ReactNode, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { joinRequestsQuery, sentInvitationsQuery } from '@/api/queries';
 import type { JoinRequest } from '@/api/waiting-types';
 import { Button, color, Dialog, font, space } from '@/design-system';
 import type { MemberView, RoomView } from '@/features/quests/room-adapter';
 import { MemberFriendButton, useFriendPresses } from './member-friend-button';
+import { NoteBubble } from './note-bubble';
+import { OwnNote } from './own-note';
 import { PersonRow } from './person-row';
 import { SectionTitle } from './section-title';
 import type { RoomActions } from './use-room-actions';
@@ -157,14 +160,17 @@ interface MemberRowProps {
   last: boolean;
   // `301동 앞까지 도보 8분` or `301동 앞에 있어요`, after the state of a member who shares.
   walk: string | undefined;
+  // Their 한마디, or the User's pill or form.
+  below: ReactNode;
   onAsk: (action: AskAction) => void;
 }
 
 // A Holder, with the icons on every other row. Only one the User sees takes a press.
-function MemberRow({ room, member, last, walk, onAsk }: MemberRowProps): ReactElement {
+function MemberRow({ room, member, last, walk, below, onAsk }: MemberRowProps): ReactElement {
   const words = [member.late, member.state?.words, walk].filter((part) => part !== null && part !== undefined);
   return (
     <PersonRow
+      below={below}
       department={member.department}
       last={last}
       leader={member.leader}
@@ -224,7 +230,8 @@ function AskDialog({
 
 // `멤버 {n}`: the Holders, the Leader marked, with what the User sees of each while in the Party and how far each who
 // shares is on foot (`walks`, by id), and the rows' icons, each of which asks first. An Open or Approval Quest shows
-// its fill at the right, as 찾기's card does.
+// its fill at the right, as 찾기's card does. What the User types of their 한마디 is held here, so that a refetch of the
+// room keeps it.
 export function MembersSection({
   room,
   actions,
@@ -233,6 +240,14 @@ export function MembersSection({
   const { members, fill } = room;
   const [ask, setAsk] = useState<Ask | null>(null);
   const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState<string | null>(null);
+  const noteOf = ({ me, note }: MemberView): ReactNode => {
+    if (me) {
+      const save = (words: string): Promise<boolean> => actions.writeNote(room.quest.id, words);
+      return <OwnNote note={note} onSave={save} onType={setTyped} typed={typed} />;
+    }
+    return note === null ? null : <NoteBubble note={note} />;
+  };
   return (
     <View accessibilityLabel="멤버" style={styles.section}>
       <SectionTitle end={fill === null ? null : <Text style={styles.fill}>{fill}</Text>} icon="users">
@@ -240,6 +255,7 @@ export function MembersSection({
       </SectionTitle>
       {members.map((member, index) => (
         <MemberRow
+          below={noteOf(member)}
           key={member.id}
           last={index === members.length - 1}
           member={member}

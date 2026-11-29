@@ -1203,7 +1203,12 @@ mark the Quest while they run, are not told; what happened before the app starte
   (`usersPlus`; dimmed once a request is sent, the words "수락" when the member sent one, none for a Friend) and,
   for the Leader, 파티장 넘기기 (`crown`) and 내보내기 (`userMinus`, red). Each asks first in a dialog with "취소".
   내보내기 is `DELETE /quests/:questId/holders/:userId` alone: the main server takes the Holder out of the Quest's
-  activation in the same change;
+  activation in the same change. Under a member's row stands their 한마디 (`note-bubble.tsx`), the one sentence they
+  left for the other members, with how long ago, worded anew each minute; a member without one, and every member of a
+  main server that sends no `holderNote`, has none. The User's own carries a pencil, and without one is the pill "한마디
+  남기기". Pressing either opens the form in its place (`own-note.tsx`): one line of at most 40 characters with their
+  count, 취소 and 남기기 (`PUT /quests/:questId/note`; the empty text clears it). It closes without a toast once the main
+  server took it, and what is typed lives in the section, so a refetch keeps it;
 - the footer's "나가기" (`DELETE /quests/:questId`, after leaving the Party when it is the Quest's) or, for the Leader,
   "파티 없애기" (`POST /quests/:questId/end`, after ending or leaving the Party).
 
@@ -1425,6 +1430,7 @@ Behind a hook are three layers:
 | `cancelSubQuest`, `markSubQuestDone`                                 | Nothing                                                      | `DELETE …/:subQuestId`, `POST …/:subQuestId/done`                       |
 | `unmarkSubQuestDone`                                                 | Nothing                                                      | `DELETE …/:subQuestId/done`                                             |
 | `handOverQuest`, `removeHolder`, `endQuest`                          | Nothing                                                      | `PUT /quests/:questId/leader`, `DELETE …/holders/:userId`, `POST …/end` |
+| `writeHolderNote`                                                    | Nothing                                                      | `PUT /quests/:questId/note`                                             |
 | `acceptJoinRequest`, `declineJoinRequest`                            | Nothing                                                      | `POST /quests/:questId/join-requests/:id/accept`, `/decline`            |
 | `listSentInvitations`, `cancelInvitation`                            | The Leader's invitations that wait; nothing                  | `GET`, `DELETE /quests/:questId/invitations…`                           |
 | `openParty`, `joinParty`                                             | The User's Party                                             | `POST /parties`, `POST /parties/:partyId/join`                          |

@@ -48,12 +48,12 @@ Positions are as of `origin/5.0/Main` 99dd46786.
 
 ## Acceptance criteria
 
-- [ ] Another member's 한마디 shows under their row with its time, a member without one has none, the order is as before, and nothing shows on a Quest taken alone. (App integration test, which fails before the change.)
-- [ ] The time reads "방금" and then "1분 전" on a room left open. (Same.)
-- [ ] The pill opens the form; the count follows the typing; 남기기 sends the words and closes it without a toast; 취소 sends nothing; the pencil opens it with the words; saving it empty sends the empty text. (Same.)
-- [ ] A failed save shows the toast and keeps the form and its words. (Same.)
-- [ ] A `quests-changed` while the form is open shows another's new 한마디 and keeps what is typed. (Same.)
-- [ ] A reply without `holderNote` opens the room as before. (Same.)
+- [x] Another member's 한마디 shows under their row with its time, a member without one has none, the order is as before, and nothing shows on a Quest taken alone. (App integration test, which fails before the change.)
+- [x] The time reads "방금" and then "1분 전" on a room left open. (Same.)
+- [x] The pill opens the form; the count follows the typing; 남기기 sends the words and closes it without a toast; 취소 sends nothing; the pencil opens it with the words; saving it empty sends the empty text. (Same.)
+- [x] A failed save shows the toast and keeps the form and its words. (Same.)
+- [x] A `quests-changed` while the form is open shows another's new 한마디 and keeps what is typed. (Same.)
+- [x] A reply without `holderNote` opens the room as before. (Same.)
 - [ ] The room on the emulator looks as ② to ⑤ of the mock-up, and the pull request carries before and after pictures. No native file changes; lint, format and types pass.
 
 ## Comments

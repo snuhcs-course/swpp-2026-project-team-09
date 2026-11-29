@@ -4,6 +4,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-14  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -44,6 +45,7 @@ type RoomClient = Pick<
   | 'unmarkSubQuestDone'
   | 'handOverQuest'
   | 'removeHolder'
+  | 'writeHolderNote'
   | 'endQuest'
   | 'acceptJoinRequest'
   | 'declineJoinRequest'
@@ -73,6 +75,7 @@ export const roomClient: RoomClient = {
   unmarkSubQuestDone: (questId, subQuestId) => send('DELETE', subQuestPath(questId, subQuestId, '/done')),
   handOverQuest: (questId, userId) => send('PUT', questPath(questId, '/leader'), { userId }),
   removeHolder: (questId, userId) => send('DELETE', questPath(questId, `/holders/${encodeURIComponent(userId)}`)),
+  writeHolderNote: (questId, words) => send('PUT', questPath(questId, '/note'), { holderNote: words }),
   endQuest: (questId) => send('POST', questPath(questId, '/end')),
   acceptJoinRequest: (questId, requestId) =>
     send('POST', questPath(questId, `/join-requests/${encodeURIComponent(requestId)}/accept`)),
