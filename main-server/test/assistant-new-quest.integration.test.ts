@@ -207,7 +207,6 @@ describe('What the model is given', () => {
       EVENTS_APP,
       '새로 모집',
     );
-
     const given = stage.model.toolResults()[1];
     expect(given).toEqual({
       result: 'planned',
