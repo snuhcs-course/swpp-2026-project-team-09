@@ -121,6 +121,7 @@ const LISTED: RecruitingQuestDto = {
   description: '',
   createdAt: `${DATE}T09:00:00+09:00`,
   nextSubQuest: { id: 'q1 step', attending: false, title: '모이기', startsAt: null, endsAt: null, place: null },
+  steps: [{ id: 'q1 step', attending: false, title: '모이기', startsAt: null, endsAt: null, place: null }],
 };
 
 describe('A 파티 answer for an event whose 파티 none can be judged', () => {

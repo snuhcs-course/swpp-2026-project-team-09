@@ -1386,11 +1386,15 @@ done does not count. A `closed` Quest is in no list. Each entry reads:
     "startsAt": "2026-10-13T09:00:00.000Z",
     "endsAt": null,
     "place": { "placeId": null, "label": "132동 앞", "latitude": 37.45487, "longitude": 126.95407 }
-  }
+  },
+  "steps": [{ "id": "…", "attending": false, "title": "저녁", "startsAt": "2026-10-13T09:00:00.000Z", "endsAt": null, "place": { … } }]
 }
 ```
 
-`nextSubQuest` is the first Sub Quest ahead, in the Quest's order.
+`nextSubQuest` is the first Sub Quest ahead, in the Quest's order. `steps` holds every Sub Quest ahead in that order,
+`nextSubQuest` first, each in its shape (P05 ticket 98): the steps the 파티's scene shows one who has not joined, as a
+received invitation's card shows its invitee. Passed and cancelled ones are left out. The field is new; an app before it
+ignores it, and the Assistant's 파티 cards carry it too, since they serve the Quest as this list does.
 
 **Joining** makes the User a Holder of an `open` Quest at once. Every way into a Quest, joining and those of later
 features, ends in `RecruitingService.enter`, which:

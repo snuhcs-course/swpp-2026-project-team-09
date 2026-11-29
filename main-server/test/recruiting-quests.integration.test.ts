@@ -85,6 +85,12 @@ describe('The list of recruiting Quests', () => {
     const entries = await recruitingAmong(reader, [open, approval]);
 
     expect(entries).toMatchObject([{ id: approval }, { id: open }]);
+    const next = {
+      id: expect.any(String) as unknown,
+      attending: false,
+      ...subQuest,
+      place: { placeId: null, ...subQuest.place },
+    };
     expect(entries[0]).toEqual({
       id: approval,
       title: '저녁 모임',
@@ -96,12 +102,8 @@ describe('The list of recruiting Quests', () => {
       board: 'meal',
       description: '학관에서 저녁',
       createdAt: expect.any(String) as unknown,
-      nextSubQuest: {
-        id: expect.any(String) as unknown,
-        attending: false,
-        ...subQuest,
-        place: { placeId: null, ...subQuest.place },
-      },
+      nextSubQuest: next,
+      steps: [next],
     });
   });
 });
