@@ -23,7 +23,7 @@ Native files: none. Migrations: none. Releases: the app (an EAS Update).
 | 퀘스트 screen (from the map and from 내 정보) | under 오늘, "19:00" | under 지난 일정 above 오늘, "11/29 19:00", oldest first |
 | The map's floating 퀘스트 list (no heads) | first rows, line "11/29(일) 19:00 · place" | unchanged: no heads to file under; its line already has the date |
 | 오늘 tab, 오늘 일정 | left out (only `daysAway === 0`) | unchanged |
-| 파티 tab, 내 파티 | under 오늘, "11/29(일) 19:00" | unchanged: the tab already has a 지난 일정 group, last, for ended Quests that have no room; a second group above 오늘 needs a look the picture does not cover. Raised with the orchestrator. |
+| 파티 tab, 내 파티 | under 오늘, "11/29(일) 19:00" | unchanged: the tab already has a 지난 일정 group, last, for ended Quests that have no room; no second group there (the orchestrator, 2026-11-30): once the server's end-rule PR fills old rows, these Quests end by themselves. |
 
 ## Acceptance criteria
 
