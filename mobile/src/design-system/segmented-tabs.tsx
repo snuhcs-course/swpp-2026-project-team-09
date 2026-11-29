@@ -6,7 +6,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, useState } from 'react';
+import { type ReactElement, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Icon, type IconName } from './icon';
 import { Text } from './scaled-text';
@@ -82,6 +82,14 @@ export function SegmentedTabs<Key extends string>({
   const [rowWidth, setRowWidth] = useState(0);
   const scrolls = fit !== undefined && segments.length > fit;
   const width = scrolls && rowWidth > 0 ? rowWidth / fit : null;
+  const scroller = useRef<ScrollView>(null);
+  const index = segments.findIndex(({ key }) => key === selected);
+  // A tab chosen from elsewhere, such as the fourth thing of a place opened from a list, scrolls into view.
+  useEffect(() => {
+    if (width !== null && index > 0) {
+      scroller.current?.scrollTo({ x: (index - 1) * width, animated: true });
+    }
+  }, [index, width]);
   const tabs = segments.map((segment) => (
     <Tab current={segment.key === selected} key={segment.key} onSelect={onSelect} segment={segment} width={width} />
   ));
@@ -100,7 +108,7 @@ export function SegmentedTabs<Key extends string>({
       }}
       style={styles.scrollRow}
     >
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      <ScrollView horizontal ref={scroller} showsHorizontalScrollIndicator={false}>
         {tabs}
       </ScrollView>
       <View pointerEvents="none" style={styles.fade}>

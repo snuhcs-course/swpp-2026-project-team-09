@@ -240,7 +240,12 @@ export function Card(props: CardProps): ReactElement {
       {tabs === null ? (
         <Head card={card} onClose={onClose} />
       ) : (
-        <PlaceTabsHead close={<CloseButton onClose={onClose} />} onChoose={(id) => onChoose?.(id)} tabs={tabs} />
+        <PlaceTabsHead
+          close={<CloseButton onClose={onClose} />}
+          event={card.event}
+          onChoose={(id) => onChoose?.(id)}
+          tabs={tabs}
+        />
       )}
       {tabs === null ? (
         <Body {...props} />

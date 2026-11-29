@@ -31,7 +31,7 @@ import { type FakeServer, refusal } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
-import { answerMainScreen, askMainServer, JI_WOO, LIBRARY_POSITION, MIN_JUN, PHONE_NOW } from './support/server';
+import { answerMainScreenAway, askMainServer, JI_WOO, LIBRARY_POSITION, MIN_JUN, PHONE_NOW } from './support/server';
 
 // The card of a pressed building (P02 ticket 22, boards a1, a3, a14, and a2), over the fake main server: the main
 // server's card of the Place, read while it is asked, after a failure, and once it came.
@@ -60,7 +60,7 @@ beforeEach(async () => {
   await startFresh();
   sockets.length = 0;
   server = await askMainServer({ signedIn: true });
-  answerMainScreen(server);
+  answerMainScreenAway(server);
   givePhone({ permission: 'granted', position: ON_CAMPUS });
 });
 

@@ -79,9 +79,9 @@ describe('a thing alone at its place', () => {
 });
 
 describe('a press on a building', () => {
-  it('finds the place’s card at the building’s point, and none for one thing or nothing', () => {
+  it('finds the place’s card at the building’s point, the one thing’s, or none', () => {
     expect(cardAtPlace(CARDS, HALL)?.id).toBe(GROUP?.id);
-    expect(cardAtPlace(CARDS, ELSEWHERE)).toBeUndefined();
+    expect(cardAtPlace(CARDS, ELSEWHERE)?.id).toBe(ALONE.id);
     expect(cardAtPlace(CARDS, { latitude: 37.4, longitude: 126.9 })).toBeUndefined();
   });
 });

@@ -7,6 +7,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { within } from '@testing-library/react-native';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import type { ListedGlobalEvent } from '@/api/types';
@@ -132,8 +133,13 @@ describe('things of several kinds at one place', () => {
   });
 });
 
+// The card's tabs, apart from the bottom bar's, which are tabs too.
+function card(): ReturnType<typeof within> {
+  return within(screen.getByTestId('map-card'));
+}
+
 function tab(name: string): ReturnType<typeof screen.getByRole> {
-  return screen.getByRole('tab', { name });
+  return card().getByRole('tab', { name });
 }
 
 // P06 ticket 92 (the user, 2026-11-30): the place's card has a tab for each thing, in the kinds' order; the tab row is
@@ -145,7 +151,7 @@ describe("the place's card", () => {
 
     await press(user, EVENT_AND_PARTY);
 
-    expect(screen.getAllByRole('tab')).toHaveLength(2);
+    expect(card().getAllByRole('tab')).toHaveLength(2);
     expect(tab('저녁 약속')).not.toBeSelected();
     expect(tab('동아리 박람회')).toBeSelected();
     expect(screen.queryByRole('header', { name: '학생회관' })).toBeNull();
@@ -154,7 +160,7 @@ describe("the place's card", () => {
     await user.press(tab('저녁 약속'));
 
     expect(tab('저녁 약속')).toBeSelected();
-    expect(screen.getByText('비공개 파티 · 김민준과')).toBeVisible();
+    expect(card().getByText('김민준 · 2/4명')).toBeVisible();
     expect(screen.getByRole('button', { name: '길찾기' })).toBeVisible();
     expect(screen.getAllByTestId('map-card')).toHaveLength(1);
     // The place's marker stands for the chosen thing, and looks selected.
