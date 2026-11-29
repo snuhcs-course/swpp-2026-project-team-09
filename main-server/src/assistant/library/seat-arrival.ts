@@ -6,8 +6,10 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { itemKind } from '../free-time/item-words.js';
 import { type DayItem, freeTimeOf, type FreeInterval, startOfDay } from '../free-time/free-time.js';
 import { MINUTE_MS, originOf } from '../gathering/gathering.js';
 import { clockOfMinutes, minutesOfClock } from './booking-rules.js';
@@ -144,7 +146,7 @@ export function leaveByOf(facts: SeatFacts, arrival: string, bookingEnd: string)
   }
   return {
     at: clockOfMinutes(next.minutes - walk),
-    for: next.isClass ? '수업' : '일정',
+    for: itemKind(next),
     start: clockOfMinutes(next.minutes),
   };
 }
