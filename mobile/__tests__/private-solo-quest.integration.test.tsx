@@ -96,7 +96,7 @@ describe('인원 1 as 공개 범위 changes', () => {
 
     await user.press(screen.getByRole('radio', { name: '비공개' }));
     expect(screen.getByText('1명')).toBeVisible();
-    expect(screen.getByRole('button', { name: '퀘스트 만들기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '파티 만들기' })).toBeVisible();
   });
 });
 
@@ -135,7 +135,7 @@ describe('인원 under 비공개 as Friends are chosen', () => {
     await user.press(screen.getByRole('button', { name: '완료' }));
 
     expect(screen.getByText('1명')).toBeVisible();
-    expect(screen.getByRole('button', { name: '퀘스트 만들기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '파티 만들기' })).toBeVisible();
   });
 });
 
