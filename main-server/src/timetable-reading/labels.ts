@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // P15-52: what a timetable's labels say, as code reads them from what the model read: a day label's weekday, an hour
@@ -114,7 +115,8 @@ export function axisHours(labels: readonly string[]): number[] | null {
 // A time read on the axis's clock, as the minutes after midnight it can be, on five minutes. Its hour is a label's
 // 24-hour hour where it is printed so ("1" on a 12-hour axis is 13), or the 24-hour hour itself when that is on the
 // axis ("13"); the hour after the last label counts, for a block that ends on the grid's bottom line. On a 12-hour axis
-// that runs past 12 hours one printed hour can be two (9 and 21); none for a time that is not "H:MM" or off the axis.
+// that runs past 12 hours one printed hour can be two (9 and 21); none for a time that is not "H:MM", or off the axis and
+// not one clock time only.
 export function minutesOf(time: string, labels: readonly string[], hours: readonly number[]): number[] {
   const match = /^\s*(\d{1,2}):(\d{2})\s*$/u.exec(time);
   if (match === null) {
@@ -131,6 +133,13 @@ export function minutesOf(time: string, labels: readonly string[], hours: readon
   const asPrinted = [...printed, twelveHour && next > 12 ? next - 12 : next];
   const as24 = [...hours, next];
   const found = as24.filter((hour, index) => asPrinted[index] === hourRead || hour === hourRead);
+  // Off the axis, a time that is one clock time only is that time (P05 ticket 92): a class before the first label or
+  // past the last, placed from the pixels ("08:00", "20:00") or read on a 24-hour axis. "8:00" on a 12-hour axis
+  // could be 8 or 20, and stays unread.
+  const only = hourText.length === 2 || hourRead >= 13 || !twelveHour;
+  if (found.length === 0 && only && hourRead <= 23) {
+    found.push(hourRead);
+  }
   return [...new Set(found)].map((hour) => Math.round((hour * 60 + minute) / 5) * 5);
 }
 

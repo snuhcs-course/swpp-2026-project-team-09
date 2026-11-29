@@ -2215,7 +2215,9 @@ Haiku 5.5), for `이미지로 불러오기` (P15-52,
 [ADR 0015](../docs/adr/0015-a-timetable-screenshot-is-read-by-the-ai-with-the-phones-blocks.md)). The body is the
 picture in base64 (PNG, JPEG, WebP or GIF, at most 5 MB; the route's JSON limit is 7 MB, every other route's 1 MB) and,
 when the phone found it from the pixels, the grid: how many day columns, and each class block's column (from 0 at the
-left), top and bottom in the picture's pixels, fill colour, and whether its bottom fades out. No label is in it.
+left), top and bottom in the picture's pixels, fill colour, whether its bottom fades out, and, for one of two classes
+drawn side by side in its column, its `side` (`left` or `right`, P05 ticket 92), which the model is told. No label is in
+it.
 
 ```json
 {
@@ -2235,9 +2237,11 @@ the times' median distance from it is over 4 minutes; gives each column the day 
 columns' days running on by one, so a hidden label is filled in); and takes every block's start and end from the pixels
 on that line (`grid-mapping.ts`). A block whose text was read at a start more than 20 minutes from its placed start is
 read again on its placed day and time. When the fit or the days do not hold, or no grid was sent, the model reads the whole
-picture instead, hour axis included. Code checks the answer (`reading-checks.ts`): a name must be its printed lines
-joined, a room must match the room pattern, a 12-hour axis becomes 24-hour, times snap to five minutes, and blocks
-whose names are equal after NFC and space normalisation are one class, each time with its own room. A block may have
+picture instead, hour axis included. Code checks the answer (`reading-checks.ts`): a name is the model's when it is
+its printed lines joined or differs from them only in spaces, else its lines joined with spaces; a room must match the
+room pattern; a 12-hour axis becomes 24-hour; a time off the hour labels is kept when it can be one clock time only
+("08:00", "20:00"); times snap to five minutes; and blocks whose names are equal after NFC and space normalisation are
+one class, each time with its own room, two crossing times of one class merged into one (P05 ticket 92). A block may have
 up to 12 name lines, and a name past 30 characters is cut to 30 without its `…`, as the phone's reader cuts it (P05
 ticket 90). Blocks whose names
 are one or two characters apart (and of one colour) are read once more on their own before they are grouped
@@ -2263,7 +2267,7 @@ with it within 5 minutes, with the layout or when asked once more about that blo
 ```
 
 `usedGrid` says whether the blocks were placed on the grid the phone sent. Only then does the phone add the blocks it
-kept back (side by side, or cut at the top) to what was left out; on the whole picture's reading the model saw those
+kept back (cut at the top) to what was left out; on the whole picture's reading the model saw those
 blocks itself.
 
 or `{ "kind": "none" }` for a picture with no timetable. Refused with 400 for a body of another shape, 413 above the
@@ -2276,9 +2280,10 @@ and end, the reason and the numbers behind it ("name lines 14, at most 12"); a W
 blocks out, with its cause and no message; and the count of classes and blocks left out, a WARN when any was. A
 reading makes at most 7 model calls
 (`MOST_MODEL_CALLS`: the layout and the text, at most 3 fading ends asked again, one re-read, one second look at
-near-miss names) and the grid at most 48 blocks; `TIMETABLE_READING_TIMEOUT_MS` (24 000) is one deadline over all of
+near-miss names) and the grid at most 80 blocks, as many as the checks read; `TIMETABLE_READING_TIMEOUT_MS` (24 000) is one deadline over all of
 a reading's calls, under the phone's 25 s, and `TIMETABLE_READING_MAX_OUTPUT_TOKENS` (6000) bounds each call. A
-further look that fails keeps the first reading, the blocks it was for left out and counted. The experiment that chose this design is
+re-read or an end asked again that fails leaves its blocks out, counted; a second look that fails keeps the near-miss
+names as first read. The experiment that chose this design is
 `pnpm eval:timetable` (`eval/timetable-reading/`, results in `.scratch/iteration-2/P13-timetable-ocr/accuracy.md`).
 
 ## Tutorial

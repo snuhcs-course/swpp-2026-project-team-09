@@ -57,9 +57,7 @@ export type LeftOutReason =
   | 'no-name'
   // More name lines, or longer ones, than a block holds.
   | 'too-long'
-  // The name is not its lines joined, with or without a space at each break.
-  | 'name-unchecked'
-  // One more time than a class may have, or a time crossing another of the same class.
+  // One more time than a class may have (a time crossing another of its class is merged with it).
   | 'too-many-times';
 
 export interface LeftOut {
@@ -96,20 +94,17 @@ export function isJoining(name: string, lines: readonly string[]): boolean {
   return kept.length > 0 && at === name.length;
 }
 
-// The name kept: the model's, once spaces are tidied, when it is its lines joined (`isJoining`); else null. The model
-// decides where a break fell inside a word (it reads the words), and the code only checks that nothing was added,
-// dropped or changed.
+// The name kept: the model's, once spaces are tidied, when it is its lines joined (`isJoining`) or differs from them
+// only in spaces; else its lines joined with a space at each break, as printed (P05 ticket 92: the class is kept rather
+// than left out when the model changed a letter). The model decides where a break fell inside a word (it reads the
+// words); the code keeps nothing that is not printed. Null with neither a name nor lines.
 export function checkedName(name: string, lines: readonly string[]): string | null {
   const tidied = tidy(name);
-  if (lines.length === 0) {
+  const printed = lines.map((line) => tidy(line)).filter((line) => line !== '');
+  if (printed.length === 0) {
     return tidied === '' ? null : tidied;
   }
-  return isJoining(
-    tidied,
-    lines.map((line) => tidy(line)),
-  )
-    ? tidied
-    : null;
+  return isJoining(tidied, printed) || bare(tidied) === bare(printed.join('')) ? tidied : printed.join(' ');
 }
 
 // The room as printed with spaces around its hyphens removed, when it is one; null for no room or text that is none.
@@ -149,11 +144,21 @@ function unread(weekday: Weekday | null, measure: string): LeftOut {
   return { weekday, name: '', start: null, end: null, reason: 'too-long', measure };
 }
 
-// A time its class cannot take: one past MOST_TIMES, or one crossing another of its times.
+// A time its class cannot take: one past MOST_TIMES, which the server refuses.
 function oneTimeTooMany(name: string, time: ReadTime, times: readonly ReadTime[]): LeftOut {
-  const crossing = times.some((other) => crosses(other, time));
-  const measure = `times ${times.length + 1}, at most ${MOST_TIMES}; crosses another ${crossing}`;
+  const measure = `times ${times.length + 1}, at most ${MOST_TIMES}`;
   return { weekday: time.weekday, name, start: time.start, end: time.end, reason: 'too-many-times', measure };
+}
+
+// Two crossing times of one class as one: from the earlier start to the later end, in the first one's room or else
+// the second's.
+function merged(one: ReadTime, other: ReadTime): ReadTime {
+  return {
+    weekday: one.weekday,
+    start: one.start < other.start ? one.start : other.start,
+    end: one.end > other.end ? one.end : other.end,
+    room: one.room ?? other.room,
+  };
 }
 
 // How far a block's text is past the bounds, in numbers alone.
@@ -206,7 +211,7 @@ function checkedBlock(
   }
   const lines = `name lines ${block.nameLines.length}, name ${Array.from(block.name.trim()).length} characters`;
   if (name === null) {
-    return leftOut(block.name.trim() === '' ? 'no-name' : 'name-unchecked', lines);
+    return leftOut('no-name', lines);
   }
   if (!/[\p{L}\p{N}]/u.test(name)) {
     return leftOut('no-name', lines);
@@ -268,7 +273,14 @@ export function checkedReading(answer: ModelAnswer): TimetableReading {
   const named = read.map((one, index) => ({ name: fittedName(names[index] ?? one.name), time: one.time }));
   for (const { name, time } of named.toSorted((one, other) => compareTimes(one.time, other.time))) {
     const times = classes.get(name) ?? [];
-    if (times.length >= MOST_TIMES || times.some((other) => crosses(other, time))) {
+    // One class read twice at one time, two blocks of one meeting or one block split in two, is that time once: the
+    // two merged (P05 ticket 92).
+    const crossed = times.findIndex((other) => crosses(other, time));
+    if (crossed !== -1) {
+      classes.set(name, times.with(crossed, merged(times[crossed] ?? time, time)));
+      continue;
+    }
+    if (times.length >= MOST_TIMES) {
       leftOut.push(oneTimeTooMany(name, time, times));
       continue;
     }

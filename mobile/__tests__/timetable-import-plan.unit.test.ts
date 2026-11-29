@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { lesson, read } from './support/timetable-import';
@@ -54,5 +55,49 @@ describe('the import plan', () => {
     ).toBe('새 시간표 2');
     expect(importPlan(read('x', []), [])).toBeNull();
     expect(importPlan({ kind: 'none', reason: 'no-hours' }, [])).toBeNull();
+  });
+});
+
+// P05 ticket 92: what a real timetable can print is kept, cut or merged rather than left out.
+describe('a class the main server would refuse as read', () => {
+  it('keeps a time whose room is past 20 characters, without its room', () => {
+    const room = '301-118, 302-106, 302-311-1';
+    const plan = importPlan(
+      read(null, [
+        { name: '공학수학 2', times: [{ weekday: 'monday', start: '11:00', end: '12:15', room, placeId: null }] },
+      ]),
+      [],
+    );
+
+    expect(plan?.leftOut).toBe(0);
+    expect(plan?.classes[0]?.times[0]?.room).toBeNull();
+  });
+
+  it('cuts a name past 30 characters to 30', () => {
+    const name = '인공지능특강 (멀티모달 인공지능을 위한 파운데이션 모델과 피지컬 월';
+    const plan = importPlan(read(null, [lesson(name, 'friday', '13:00', '15:50')]), []);
+
+    expect(plan?.leftOut).toBe(0);
+    expect(plan?.classes[0]?.courseName).toBe(Array.from(name).slice(0, 30).join('').trim());
+  });
+
+  it('merges two crossing times of one class into one', () => {
+    const plan = importPlan(
+      read(null, [
+        {
+          name: '공학수학 2',
+          times: [
+            { weekday: 'thursday', start: '11:00', end: '12:15', room: '301-118', placeId: null },
+            { weekday: 'thursday', start: '11:30', end: '12:30', room: null, placeId: null },
+          ],
+        },
+      ]),
+      [],
+    );
+
+    expect(plan?.leftOut).toBe(0);
+    expect(plan?.classes[0]?.times).toEqual([
+      { weekday: 'thursday', startTime: '11:00', endTime: '12:30', placeId: null, room: '301-118' },
+    ]);
   });
 });

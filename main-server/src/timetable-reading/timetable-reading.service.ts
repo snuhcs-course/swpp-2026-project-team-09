@@ -18,7 +18,7 @@ import { CLOCK, type Clock } from '../quests/clock.js';
 import { LETTERS, type Weekday } from './labels.js';
 import { checkedReading, servedLeftOut, type TimetableReading } from './reading-checks.js';
 import { leftOutLine, readingLogger } from './reading-log.js';
-import { blocksAnswer, listedBlocks, nearMissGroups, withoutNames, withSecondLook } from './second-look.js';
+import { blocksAnswer, listedBlocks, nearMissGroups, withSecondLook } from './second-look.js';
 import { UnreadableImageException } from './unreadable-image.exception.js';
 import { type GridFound } from './grid-mapping.js';
 import { DEFAULT_GRID_OPTIONS, type GridOptions, readGrid } from './grid-reading.js';
@@ -210,19 +210,19 @@ export async function readAnswer(
     const one = listed[index] ?? null;
     return one === null ? [] : [one];
   });
-  // A failed second look keeps the first reading, with the near-miss blocks left out and counted: neither merged nor
-  // split by a guess (P15-52 review).
+  // A failed second look keeps the first reading as read, the near-miss names as the first look read them: neither
+  // merged nor split by a guess, and not left out (P05 ticket 92).
   const second = await askForBlockText(model, image, again, limits).then(
     (call) => call.answer,
     (error: unknown) => {
       readingLogger.warn(
-        `A timetable reading's second look failed; blocks of near-equal names left out: ${again.length}. ${causeOf(error)}`,
+        `A timetable reading's second look failed; blocks of near-equal names kept as first read: ${again.length}. ${causeOf(error)}`,
       );
       return null;
     },
   );
   return {
-    answer: second === null ? withoutNames(answer, indexes) : withSecondLook(answer, indexes, second),
+    answer: second === null ? answer : withSecondLook(answer, indexes, second),
     mapped,
     raw,
   };

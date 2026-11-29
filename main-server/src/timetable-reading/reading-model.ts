@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { generateText, Output } from 'ai';
@@ -39,7 +40,7 @@ ${TEXT_RULES.replaceAll(/^- /gmu, '  - ')}
 
 If the picture is not a timetable, give an empty axis and no blocks.`;
 
-export const BLOCK_INSTRUCTIONS = `You read the text inside class blocks on a screenshot of a weekly university timetable. The blocks have been found already: each is listed with its number, its day and its time on a 24-hour clock (the picture's hour labels may use a 12-hour clock: 13:00 is the line labelled 1). For each listed block, read what is printed inside it. A block listed with an end and "?" (such as 19:00–20:50?) fades out at its bottom or runs under a bar, and its colour is last seen at that time: also read where it ends.
+export const BLOCK_INSTRUCTIONS = `You read the text inside class blocks on a screenshot of a weekly university timetable. The blocks have been found already: each is listed with its number, its day and its time on a 24-hour clock (the picture's hour labels may use a 12-hour clock: 13:00 is the line labelled 1). For each listed block, read what is printed inside it. A block listed with an end and "?" (such as 19:00–20:50?) fades out at its bottom or runs under a bar, and its colour is last seen at that time: also read where it ends. Two classes drawn side by side in one column, at the same time, are listed each with its side, "left" or "right": read each in its own half.
 
 ${GRID}
 
@@ -49,7 +50,7 @@ ${TEXT_RULES}
 - If no class block is at a listed place, give empty nameLines and an empty name.
 And title: the timetable's own name as printed above the grid, without a credit count or the app's own words; null when none can be read.`;
 
-export const GRID_INSTRUCTIONS = `You read the layout of a screenshot of a weekly university timetable: its hour labels, and where each class block is. The class blocks have been found already, by their colour: each is listed with its number as "column C, block K", the K-th block from the top in the C-th day column counted from the left (the hour labels' strip is not a column). Their text is read later; here report only where they are.
+export const GRID_INSTRUCTIONS = `You read the layout of a screenshot of a weekly university timetable: its hour labels, and where each class block is. The class blocks have been found already, by their colour: each is listed with its number as "column C, block K", the K-th block from the top in the C-th day column counted from the left (the hour labels' strip is not a column). Two classes drawn side by side in one column, at the same time, are listed each with its side, "left" or "right": read each in its own half. Their text is read later; here report only where they are.
 
 ${GRID}
 
@@ -156,6 +157,8 @@ export interface ListedBlock {
   end: string;
   // Its end is not seen: `end` is where its colour ends, and the model is asked for the true end.
   fades?: boolean;
+  // One of two classes side by side at that day and time, by its side (P05 ticket 92).
+  side?: 'left' | 'right';
 }
 
 export interface ModelCall<Answer> {
@@ -212,7 +215,10 @@ export function askForTimetable(
 
 export function blockList(blocks: readonly ListedBlock[]): string {
   return blocks
-    .map(({ day, start, end, fades }, index) => `${index + 1}. ${day} ${start}–${end}${fades === true ? '?' : ''}`)
+    .map(
+      ({ day, start, end, fades, side }, index) =>
+        `${index + 1}. ${day} ${start}–${end}${fades === true ? '?' : ''}${side === undefined ? '' : `, ${side}`}`,
+    )
     .join('\n');
 }
 
@@ -229,13 +235,13 @@ export function askForBlockText(
 // Found blocks as listed to the model: each one's day column, counted from 1 at the left, and its place among all the
 // column's blocks (`all`), counted from the top.
 export function gridList(
-  blocks: readonly { column: number; top: number }[],
+  blocks: readonly { column: number; top: number; side?: 'left' | 'right' }[],
   all: readonly { column: number; top: number }[] = blocks,
 ): string {
   return blocks
-    .map(({ column, top }, index) => {
+    .map(({ column, top, side }, index) => {
       const above = all.filter((other) => other.column === column && other.top < top).length;
-      return `${index + 1}. column ${column + 1}, block ${above + 1}`;
+      return `${index + 1}. column ${column + 1}, block ${above + 1}${side === undefined ? '' : `, ${side}`}`;
     })
     .join('\n');
 }
@@ -267,7 +273,7 @@ export function askForEnd(
   return ask(model, END_INSTRUCTIONS, image, `The block: ${block.day} from ${block.start}`, endSchema, limits);
 }
 
-export const ID_TEXT_INSTRUCTIONS = `You read the text inside class blocks on a screenshot of a weekly university timetable. The blocks have been found already, by their colour: each is listed with its number as "column C, block K", the K-th block from the top in the C-th day column counted from the left (the hour labels' strip is not a column). For each listed block, read what is printed inside it, and where it starts.
+export const ID_TEXT_INSTRUCTIONS = `You read the text inside class blocks on a screenshot of a weekly university timetable. The blocks have been found already, by their colour: each is listed with its number as "column C, block K", the K-th block from the top in the C-th day column counted from the left (the hour labels' strip is not a column). Two classes drawn side by side in one column, at the same time, are listed each with its side, "left" or "right": read each in its own half. For each listed block, read what is printed inside it, and where it starts.
 
 ${GRID}
 
