@@ -129,3 +129,12 @@ describe('An event of two days by its clocks', () => {
     });
   });
 });
+
+// PR 828's review: beyond two days the length tells, whatever the opening time.
+describe('An exhibition of weeks that opens at 13:00', () => {
+  it('is open 13:00–19:00 each day, never at 23:00', () => {
+    const late = event('사진전', onDay('2026-11-06', '13:00'), onDay('2026-11-27', '19:00'));
+
+    expect(openOn(late, DATE)).toMatchObject({ start: at('13:00'), end: at('19:00') });
+  });
+});

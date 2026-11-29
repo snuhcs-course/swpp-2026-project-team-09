@@ -9,7 +9,7 @@ import { type AnswerReply, type PlanInput, type ReplyStep } from '../dto/answer.
 import { type ToolContext } from '../feature.js';
 import { koreaDate, koreaTime } from '../korea-time.js';
 import { settleAnswer } from '../presented.js';
-import { answerStep } from './plan-steps.js';
+import { answerStep, planChanged } from './plan-steps.js';
 import { openForHours } from './step-ahead.js';
 
 // "점심 먹고 채용박람회 갈래" while the fair is open (PR 828's decision): an event open for hours that this message drew,
@@ -35,13 +35,15 @@ function stepToFollow(before: ReplyStep | undefined, plan: { startAt: string }):
   return sameDay && Date.parse(before.endAt) > Date.parse(plan.startAt) ? before : null;
 }
 
-// The slots, in their order, with each such event planned again after the step before it.
+// The slots, in their order, with each such event planned again after the step before it, and the keys of those whose
+// plan changed, which the reply's added sentence words (PR 828's review: the model worded the arrival before it).
 export async function eventsAfterSteps<Slot extends EventSlot>(
   slots: readonly Slot[],
   context: ToolContext,
   replan: (input: PlanInput, context: ToolContext) => Promise<AnswerReply>,
-): Promise<Slot[]> {
+): Promise<{ slots: Slot[]; moved: string[] }> {
   const settled = [...slots];
+  const moved: string[] = [];
   for (const [at, slot] of slots.entries()) {
     const plan = slot.answer?.plans[0];
     const input = slot.answer?.input;
@@ -58,7 +60,10 @@ export async function eventsAfterSteps<Slot extends EventSlot>(
     if (planned !== null) {
       settleAnswer(context.presented, planned);
       settled[at] = { ...slot, answer: planned, step: answerStep(planned, slot.key ?? undefined) };
+      if (slot.key !== null && slot.answer !== null && planChanged(slot.answer, planned)) {
+        moved.push(slot.key);
+      }
     }
   }
-  return settled;
+  return { slots: settled, moved };
 }

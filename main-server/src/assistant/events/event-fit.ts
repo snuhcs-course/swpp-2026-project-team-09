@@ -222,7 +222,9 @@ const DAY_MS = 24 * 60 * MINUTE_MS;
 // opens later, such as a hackathon from 18:00 to 20:00 the next day, runs on through the night (PR 828's review).
 export function openOn(event: DayEvent, date: string): DayEvent | null {
   const { start, end } = event;
-  if (end === null || !runsOver(event) || clockOf(start) >= '12:00' || clockOf(end) <= clockOf(start)) {
+  // Beyond two days the length tells; up to two, only an opening before noon does (PR 828's review).
+  const long = end !== null && end.getTime() - start.getTime() > 2 * DAY_MS;
+  if (end === null || !runsOver(event) || (!long && clockOf(start) >= '12:00') || clockOf(end) <= clockOf(start)) {
     return event;
   }
   const from = latest([start, onDay(date, clockOf(start))]);

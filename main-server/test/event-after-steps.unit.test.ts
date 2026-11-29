@@ -62,12 +62,12 @@ async function stepsOf(
   lunchAt: [string, string],
   drawn: AnswerReply,
   replanned: (input: PlanInput) => AnswerReply = answerOf,
-): Promise<{ calls: PlanInput[]; steps: { kind: string; status: string; startAt: string | null }[] }> {
+): Promise<{ calls: PlanInput[]; steps: { kind: string; status: string; startAt: string | null }[]; said?: string }> {
   const replan = vi.fn<AllStepsServices['replan']>((input) => Promise.resolve(replanned(input)));
   const context = contextWith({ answers: [], steps: [] }, { answers: [lunchAnswer(...lunchAt), drawn], answer: drawn });
   await presentAllSteps(context, services(replan));
   const steps = (context.presented.steps ?? []).map(({ kind, status, startAt }) => ({ kind, status, startAt }));
-  return { calls: replan.mock.calls.map(([input]) => input), steps };
+  return { calls: replan.mock.calls.map(([input]) => input), steps, said: context.presented.addedWords };
 }
 
 describe('"점심 먹고 채용박람회 갈래" with the fair open 10:00–17:00, reached at 11:05', () => {
@@ -76,13 +76,15 @@ describe('"점심 먹고 채용박람회 갈래" with the fair open 10:00–17:0
     const after = (input: PlanInput): AnswerReply =>
       input.kind === 'events' ? eventsAnswer(input, ['12:06', '17:00'], ['10:00', '17:00']) : answerOf(input);
 
-    const { calls, steps } = await stepsOf(['11:00', '12:00'], fair, after);
+    const { calls, steps, said } = await stepsOf(['11:00', '12:00'], fair, after);
 
     expect(calls).toEqual([{ ...events, after: { placeId: KWANJEONG.placeId, time: '12:00' } }]);
     expect(steps).toEqual([
       { kind: 'meal', status: 'shown', startAt: at('11:00') },
       { kind: 'events', status: 'shown', startAt: at('12:06') },
     ]);
+    // PR 828's review: the model worded the fair at 11:05; the reply says it moved.
+    expect(said).toBe('앞 일정에 맞춰 12:06 문화관 12:06으로 바꿨어요.');
   });
 });
 

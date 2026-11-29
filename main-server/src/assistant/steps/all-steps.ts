@@ -350,12 +350,13 @@ export async function presentAllSteps(context: ToolContext, services: AllStepsSe
       Promise.resolve({ slots, moved: [] }),
     );
     const followed = await eventsAfterSteps(done.slots, context, services.replan);
-    presented.steps = withReach(stepOrder(followed.map(({ step }) => step)))
+    presented.steps = withReach(stepOrder(followed.slots.map(({ step }) => step)))
       .slice(-STEPS_MAX)
       .map((step) => fittedStep(step));
-    const added = presented.steps.filter((step) => done.moved.includes(keyOf(step) ?? ''));
+    const movedKeys = new Set([...done.moved, ...followed.moved]);
+    const added = presented.steps.filter((step) => movedKeys.has(keyOf(step) ?? ''));
     if (added.length > 0) {
-      presented.addedWords = movedSentences(added, done.slots, context.now);
+      presented.addedWords = movedSentences(added, followed.slots, context.now);
     }
   }
   Object.assign(presented, withScreenKeys(onScreen(context.context), presented));

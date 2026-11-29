@@ -3157,6 +3157,11 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
       - `planNewQuest` and `NewQuestInput` take `capacity` (2–8, the asker included, never below the plan's people)
         and `joinPolicy` (`open` or `approval`), which `POST /plans` posts; left out, as many as the plan has, at least
         4, and open (`newQuestSettings`).
+      - An event open for hours (four or more, or over several days: a fair, an exhibition) right after a step on its
+        day that ends after the asker would arrive is planned again from that step's Place at its end
+        (`EventsInput.after`, `{ placeId, time }`, new and optional), so it is never "제때 못 감" while it is still
+        open; a shorter event (a talk, a show) keeps its time, and the step before ends in time for it. The reply's
+        added sentence says the new time.
       - "내 파티 일정": beside `[Ahead: …]` the model reads `[In a 파티: <title> (ref …), next <day> HH:MM at
 <place>]` for the Party the User is in, and shows its Quest with `findDay`; a User in no Party has no line.
     - `findStudyNearby(what)` and `STUDY_RULES` join for an app that sends both `answer` and `area` (`lookup/study-*`).
