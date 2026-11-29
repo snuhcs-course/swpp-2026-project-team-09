@@ -1,7 +1,7 @@
 # 01: The main server keeps a Holder's 한마디 and gives it to the 파티's members
 
 Parent: [A05 spec](../spec.md)
-Status: needs-triage
+Status: ready-for-human (built; waits for review)
 Owner: TaeHyun79
 Blocked by: None.
 
@@ -41,12 +41,19 @@ Positions are as of `origin/5.0/Main` 99dd46786.
 
 ## Acceptance criteria
 
-- [ ] A Holder's words are in the Quest's and the list's replies to another Holder with their time, replaced by a second write and gone after the empty text. (Main server integration test, which fails before the change.)
-- [ ] The same words again leave the time as it was and send no signal; a change sends `quests-changed` to every Holder. (Same test file.)
-- [ ] Words with line breaks, a U+0000 and spaces around are kept as one trimmed line; 40 characters are taken, emoji counted as one each, and 41 refused with 400. (Same.)
-- [ ] An invited User and a stranger get 404, a Class Quest and a Quest taken alone 409. (Same.)
-- [ ] They are gone after the Holder leaves, is removed, and joins again; the list of recruiting Quests, an invitation and a request to join do not hold them. (Same.)
-- [ ] A body with `holderNote`, in a request or deep in a reply, is logged with the value masked. (The log body's unit test.)
-- [ ] The migration runs on a database with rows; no native file changes; lint, format and types pass.
+- [x] A Holder's words are in the Quest's and the list's replies to another Holder with their time, replaced by a second write and gone after the empty text. (Main server integration test, which fails before the change.)
+- [x] The same words again leave the time as it was and send no signal; a change sends `quests-changed` to every Holder. (Same test file.)
+- [x] Words with line breaks, a U+0000 and spaces around are kept as one trimmed line; 40 characters are taken, emoji counted as one each, and 41 refused with 400. (Same.)
+- [x] An invited User and a stranger get 404, a Class Quest and a Quest taken alone 409. (Same.)
+- [x] They are gone after the Holder leaves, is removed, and joins again; the list of recruiting Quests, an invitation and a request to join do not hold them. (Same.)
+- [x] A body with `holderNote`, in a request or deep in a reply, is logged with the value masked. (The log body's unit test.)
+- [x] The migration runs on a database with rows; no native file changes; lint, format and types pass.
 
 ## Comments
+
+Built on 2026-11-29 in b91db6396. The notice's warning and two README lines were changed after the review, see 03.
+
+### Agent usage (2026-11-29)
+
+- Agent time: about 13 minutes in one subagent, an estimate. The orchestration, the reviews and the fixes are in 04.
+- Tokens (Opus 5.5): input 50 and output 39,000; of the input, cache reads 4,800,000 and cache writes 250,000.

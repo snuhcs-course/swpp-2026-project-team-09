@@ -4,6 +4,7 @@
  * 2026-10-06  Opus 5.5   prompted by fyoon46
  * 2026-11-01  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type { Place } from '@/api/types';
@@ -12,7 +13,7 @@ function place(number: string, name: string, latitude: number, longitude: number
   return { id: `place-${number}`, number, name, latitude, longitude };
 }
 
-// The Places of the mock's classes, restaurants and 새내기 튜토리얼 quests, at the campus map's points, in the main server's order: by number,
+// The Places of the mock's classes, restaurants and 새내기 가이드 quests, at the campus map's points, in the main server's order: by number,
 // then those without one.
 export const PLACES: Place[] = [
   place('4', '신양인문학술정보관', 37.46089, 126.95326),

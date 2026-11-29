@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -148,7 +149,7 @@ function PastRows({ items }: { items: readonly PastItem[] }): ReactElement | nul
 
 // 오늘 일정: today's Quests, classes included, in time order, the rows over folded above "지금 HH:MM", and one line for
 // tomorrow. The classes already over and tomorrow's classes come from the timetable (#800's review, decided
-// 2026-11-29). The 새내기 튜토리얼's quests are none of the User's Quests, so they are not here, as on the map. A seat's
+// 2026-11-29). The 새내기 가이드's quests are none of the User's Quests, so they are not here, as on the map. A seat's
 // stay whose booking 예약 lists is left out (`hidden`, A04 ticket 11).
 export function Day({ hidden }: { hidden: ReadonlySet<string> }): ReactElement {
   const { data: rows, isPending, refetch } = useQuestRows();

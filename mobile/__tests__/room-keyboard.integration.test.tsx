@@ -3,6 +3,7 @@
  *
  * 2026-10-22  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-20  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -15,7 +16,8 @@ import { startFresh } from './support/mocks';
 import { answerRoom, openRoom } from './support/room';
 import { askMainServer, PHONE_NOW } from './support/server';
 
-// The room while the User types a step: the form stands right above the phone's keyboard, the footer giving way.
+// The room while the User types a step or their 한마디: the form stands right above the phone's keyboard, the footer
+// giving way.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -61,5 +63,19 @@ describe('A step being typed with the keyboard up', () => {
     await hideKeyboard();
     expect(screen.getByTestId('full-screen-panel')).toHaveStyle({ paddingBottom: 0 });
     expect(screen.getByRole('button', { name: FOOTER })).toBeVisible();
+  });
+});
+
+describe('A 한마디 being typed with the keyboard up', () => {
+  it('stands right above the keyboard, the footer giving way', async () => {
+    const user = await openRoom();
+    await user.press(screen.getByRole('button', { name: '한마디 남기기' }));
+
+    await showKeyboard(KEYBOARD);
+
+    expect(screen.getByTestId('full-screen-panel')).toHaveStyle({ paddingBottom: KEYBOARD });
+    expect(screen.queryByRole('button', { name: FOOTER })).toBeNull();
+    expect(screen.getByLabelText('한마디')).toBeVisible();
+    expect(screen.getByRole('button', { name: '남기기' })).toBeVisible();
   });
 });

@@ -1,7 +1,7 @@
 # 04: The map's card of a member of the activated 파티 reads their 한마디
 
 Parent: [A05 spec](../spec.md)
-Status: needs-triage
+Status: ready-for-human (built; waits for review)
 Owner: TaeHyun79
 Blocked by: 02.
 
@@ -41,11 +41,23 @@ Positions are as of `origin/5.0/Main` e59844765.
 
 ## Acceptance criteria
 
-- [ ] With the 파티 activated, the card of a member who is no Friend and the card of a Friend who holds its Quest read their 한마디 with its time under the head. (App integration test, which fails before the change.)
-- [ ] The card of a Friend who does not hold the Quest, of a member without a 한마디, and any person's card without a Party show none, also when the two share another 파티 that has one. (Same.)
-- [ ] A `quests-changed` shows a changed 한마디 on the open card and takes a cleared one off it, and the time goes from "방금" to "1분 전" on a card left open. (Same.)
-- [ ] The card opened from the room's row and from the list of Friends reads it too, and "지금 친구에게 보이는 나" does not. (Same.)
-- [ ] A reply without `holderNote` opens the card as before. (Same.)
-- [ ] The map on the emulator looks as ⑧, ⑩ and ⑪ of the mock-up, and the pull request carries before and after pictures. No native file changes; lint, format and types pass.
+- [x] With the 파티 activated, the card of a member who is no Friend and the card of a Friend who holds its Quest read their 한마디 with its time under the head. (App integration test, which fails before the change.)
+- [x] The card of a Friend who does not hold the Quest, of a member without a 한마디, and any person's card without a Party show none, also when the two share another 파티 that has one. (Same.)
+- [x] A `quests-changed` shows a changed 한마디 on the open card and takes a cleared one off it, and the time goes from "방금" to "1분 전" on a card left open. (Same.)
+- [x] The card opened from the room's row and from the list of Friends reads it too, and "지금 친구에게 보이는 나" does not. (Same.)
+- [x] A reply without `holderNote` opens the card as before. (Same.)
+- [x] The map on the emulator looks as ⑧, ⑩ and ⑪ of the mock-up, and the pull request carries before and after pictures. No native file changes; lint, format and types pass.
 
 ## Comments
+
+Built on 2026-11-29 in a918c9cdb. The card reads the list of Quests and the User's Party with `enabled: false`, since a plain query asks again each time a card opens and the ticket adds no request. After the review (ef4dadaaa) a card that changes to another person words the time anew.
+
+### Agent usage (2026-11-29)
+
+- Agent time: about 27 minutes in one subagent, an estimate.
+- Tokens (Opus 5.5): input 64 and output 36,000; of the input, cache reads 5,900,000 and cache writes 200,000.
+
+### Agent usage (2026-11-29, shared by 01 to 04)
+
+- Agent time: about 110 minutes, an estimate: the main session about 95 (the orchestration, the emulator check with its pictures, the fixes after the review, the merge and the pull request) and two review subagents about 16. The waits for the builds and the test runs are partly in it.
+- Tokens (Opus 5.5): the main session input 250 and output 100,000, cache reads 32,000,000 and cache writes 450,000; the two reviews input 70 and output 55,000, cache reads 5,000,000 and cache writes 950,000. Rounded, with the pull request's opening counted ahead.

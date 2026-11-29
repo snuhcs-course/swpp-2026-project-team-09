@@ -6,6 +6,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import { cardAddress } from '../src/notifications/card-address.js';
@@ -145,6 +146,21 @@ describe('The words of a changed step', () => {
     ['a cancelled step, as before', { cancelled: true }, "저녁 같이 · '정문 앞에서 만나기' 취소"],
   ])('word %s', (_case, change, line) => {
     expect(wordsOf({ ...changed, ...change }, AT).line).toBe(line);
+  });
+});
+
+describe('The words of a Holder Note', () => {
+  it('name its writer, and are the words alone in the line and the push, about the writer; it rings', () => {
+    const words = '5분 늦어요. 파란 에코백 들고 갈게요';
+    expect(wordsOf({ kind: 'holder-note', questId: QUEST_ID, userId: FRIEND_ID, name: '이서연', words }, AT)).toEqual({
+      title: '이서연님의 한마디',
+      ahead: null,
+      line: words,
+      card: { kind: 'party', id: QUEST_ID },
+      about: FRIEND_ID,
+      rings: true,
+      body: words,
+    });
   });
 });
 

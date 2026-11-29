@@ -136,10 +136,7 @@ export function formOf(quest: ShownQuest, event: FormEvent | null): PartyForm {
     ...emptyForm(),
     title: quest.title,
     description: quest.description,
-    // A Quest taken alone opens at a 파티's 인원, which shows once a Friend is chosen.
-    capacity: heldAlone(quest)
-      ? emptyForm().capacity
-      : Math.min(Math.max(quest.capacity, leastOf(visibility)), MAX_CAPACITY),
+    capacity: Math.min(Math.max(quest.capacity, leastOf(visibility)), MAX_CAPACITY),
     visibility,
     policy: quest.joinPolicy === 'approval' ? 'approval' : 'open',
     board: quest.board,
@@ -175,11 +172,11 @@ export function isReady(form: PartyForm): boolean {
   return missingOf(form).length === 0;
 }
 
-// Whether the form makes, or keeps, a Quest taken alone, whose one Holder needs no 인원 (P06 ticket 67, the user on
-// 2026-11-28): a new one under 비공개 with nobody invited and no event, which attending would make a 파티; an edited one
-// already taken alone, its event too ("여기로" on an events Plan), until a Friend is invited or 공개 chosen.
+// Whether the form makes, or keeps, a Quest taken alone (P06 ticket 67, the user on 2026-11-28): 비공개 with 인원 1 and
+// nobody invited (ticket 74), for a new one with no event, which attending would make a 파티, or an edited one already
+// taken alone, its event too ("여기로" on an events Plan), until a Friend is invited, 인원 raised or 공개 chosen.
 export function staysAlone(form: PartyForm, friends: number, quest: Quest | null): boolean {
-  if (form.visibility !== 'private' || friends > 0) {
+  if (form.visibility !== 'private' || friends > 0 || form.capacity > 1) {
     return false;
   }
   return quest === null ? form.event === null : heldAlone(quest);

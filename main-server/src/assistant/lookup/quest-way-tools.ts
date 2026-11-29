@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -29,7 +30,7 @@ export const QUEST_FIELD = z
   .max(40)
   .optional()
   .describe(
-    'The key of a 새내기 튜토리얼 quest, when the User asks the way to it ("{title} 가는 길"): the way goes to its place, stays there, and goes on to the User\'s next item. to and by are then left out.',
+    'The key of a 새내기 가이드 quest, when the User asks the way to it ("{title} 가는 길"): the way goes to its place, stays there, and goes on to the User\'s next item. to and by are then left out.',
   );
 
 // The end of findWay's description: every quest done at a place, by key and title.
@@ -38,7 +39,7 @@ export function questsNamed(tutorial: TutorialOrderService): string {
     .placedQuests()
     .map(({ key, title }) => `${key} (${title})`)
     .join(', ');
-  return ` The 새내기 튜토리얼 quests done at a place, for quest: ${quests}.`;
+  return ` The 새내기 가이드 quests done at a place, for quest: ${quests}.`;
 }
 
 export const QUEST_NONE_REASONS = {
@@ -50,7 +51,7 @@ export const QUEST_NONE_REASONS = {
 } as const;
 
 // The rules of a quest's way, a fragment of the chat's system prompt for an app that draws answers.
-export const QUEST_WAY_RULES = `A question about one 새내기 튜토리얼 quest is answered in words first, and its way on the map only when asked.
+export const QUEST_WAY_RULES = `A question about one 새내기 가이드 quest is answered in words first, and its way on the map only when asked.
 
 - When the User asks where or how to do one quest, or when it is open (학생증 어디서 받아?, 보건진료소 몇 시까지 해?), call getTutorial with that quest's questKey and answer in words from it: the place, how to do it, and the hours. Do not call findWay or showOnMap for it: the app shows a 가는 길 보기 button under your reply.
 - The words "{quest title} 가는 길", which that button sends, ask the way to the quest's place, a stay there, and the way on to the User's next item: call findWay with quest, the quest's key, and from only when the User named where they set out from. Your reply is one sentence, such as "셔틀로 가면 12:08에 도착해 13:00 수업 전에 다녀올 수 있어요." When stay is null, say the place is closed then. Never say the quest is done.`;

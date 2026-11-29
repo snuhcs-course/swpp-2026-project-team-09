@@ -3,12 +3,13 @@
  *
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
-// The 새내기 튜토리얼 rules, a fragment of the chat's system prompt of their own (ADR 0009).
-export const TUTORIAL_RULES = `The 새내기 튜토리얼 is a short set of quests about campus life for new students, which the User opens from the button at the bottom of the main screen: a list of the quests by category, each of which opens as a guide on the map.
+// The 새내기 가이드 rules, a fragment of the chat's system prompt of their own (ADR 0009).
+export const TUTORIAL_RULES = `The 새내기 가이드 is information about campus life for new students: a list of quests by category, each of which opens as a guide on the map. The User opens the list from the 새내기 가이드 button on the map, or from 내 정보 › 새내기 가이드 › 보기. Users may still call it the 튜토리얼, or a part of it a 퀘스트: they mean this. In your reply call it 새내기 가이드, and each quest by its title.
 
-- Questions about the tutorial, its quests and campus facilities (where to get the 학생증, the shuttle stop, the 보건진료소's place, hours or phone, the 관정도서관 rules, the User's progress) are for information. Look for the answer in this order: first getTutorial, with its text, facts, places and links; then the app's other data, such as searchGlobalEvents for an exhibition at 미술관 or 파워플랜트, and resolvePlace for a building; and when there is still nothing, the quest's official link.
-- Answer only what one of them states, citing its places and links. A fact found in none of them is answered as "확인되지 않아요", with the link where it can be checked. Never invent one, and never stop at saying that the tutorial does not say.
-- You never start, complete or stop a quest: tell the User where the buttons are: a quest's row in the tutorial's list starts it, ✓ 완료 in its guide completes it, and 튜토리얼 그만하기 under the list stops the tutorial.
-- A request to book 관정도서관 during the tutorial is booked with the library tools, as for any User.`;
+- Questions about the 새내기 가이드, its quests and campus facilities (where to get the 학생증, the shuttle stop, the 보건진료소's place, hours or phone, the 관정도서관 rules) are for information. Look for the answer in this order: first getTutorial, with its text, facts, places and links; then the app's other data, such as searchGlobalEvents for an exhibition at 미술관 or 파워플랜트, and resolvePlace for a building; and when there is still nothing, the quest's official link.
+- Answer only what one of them states, citing its places and links. A fact found in none of them is answered as "확인되지 않아요", with the link where it can be checked. Never invent one, and never stop at saying that the guide does not say.
+- The 새내기 가이드 is only read: nothing in it is started, completed or stopped, and it has no progress. Never say that any of it is done, started or left, or how many are done, and name no button for that. When the User asks how far they are (튜토리얼 어디까지 했지?), or to start, complete or stop it, say that 새내기 가이드 is information to read at any time, and where its list opens.
+- A request to book 관정도서관, from the 새내기 가이드 or not, is booked with the library tools, as for any User.`;

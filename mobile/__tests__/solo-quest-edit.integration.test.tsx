@@ -77,7 +77,7 @@ async function editTitle(quest: Quest, title: string): Promise<void> {
   const user = await openAt(`/party-form?questId=${quest.id}`);
   expect(screen.getByRole('header', { name: '퀘스트 수정' })).toBeVisible();
   expect(screen.getByText('퀘스트 설정')).toBeVisible();
-  expect(screen.queryByRole('button', { name: '인원 늘리기' })).toBeNull();
+  expect(screen.getByText('1명')).toBeVisible();
   await user.clear(screen.getByLabelText('제목'));
   await user.type(screen.getByLabelText('제목'), title);
   await answer(user, '수정 완료');
@@ -96,11 +96,12 @@ describe('수정 of a Quest taken alone, its title alone changed', () => {
 });
 
 describe('수정 of a Quest taken alone, a Friend invited', () => {
-  it('shows 인원 and gathers it: the 인원 for the User and the Friend, then the invitation', async () => {
+  // P06 ticket 74: the Friend raises 인원 from 1 to 2, which gathers it.
+  it('raises 인원 for the Friend and gathers it: 2 for the User and the Friend, then the invitation', async () => {
     server.on(`GET /quests/${EVENT_PLAN.id}`, { status: 200, body: EVENT_PLAN });
     server.on(`PATCH /quests/${EVENT_PLAN.id}`, {
       status: 200,
-      body: { ...EVENT_PLAN, takenAlone: false, capacity: 4 },
+      body: { ...EVENT_PLAN, takenAlone: false, capacity: 2 },
     });
     server.on(`POST /quests/${EVENT_PLAN.id}/invitations`, { status: 204 });
     const user = await openAt(`/party-form?questId=${EVENT_PLAN.id}`);
@@ -109,7 +110,7 @@ describe('수정 of a Quest taken alone, a Friend invited', () => {
     expect(screen.getByRole('button', { name: '인원 늘리기' })).toBeVisible();
     await answer(user, '수정 완료');
 
-    expect(server.received(`PATCH /quests/${EVENT_PLAN.id}`).map(({ body }) => body)).toEqual([{ capacity: 4 }]);
+    expect(server.received(`PATCH /quests/${EVENT_PLAN.id}`).map(({ body }) => body)).toEqual([{ capacity: 2 }]);
     expect(server.received(`POST /quests/${EVENT_PLAN.id}/invitations`)).toHaveLength(1);
   });
 });

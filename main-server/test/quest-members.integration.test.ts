@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-14  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -23,7 +24,7 @@ afterAll(async () => {
 });
 
 function member(user: TestUser, name: string, state: string): object {
-  return { user: { id: user.id, name, department: '컴퓨터공학부' }, state, lateMinutes: null };
+  return { user: { id: user.id, name, department: '컴퓨터공학부' }, state, lateMinutes: null, holderNote: null };
 }
 
 interface Invited {
