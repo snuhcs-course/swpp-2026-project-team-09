@@ -1,7 +1,7 @@
 # 09: The bottom bar reads 파티, 행사, the map and AI in the middle, 알림, 내 정보, and the middle raises and lowers the AI
 
 Parent: [A04 spec](../spec.md)
-Status: ready-for-human (built; waits for review)
+Status: done
 Blocked by: None. P06 ticket 01 (the map's lists go) also changes `main-screen.tsx` and the main screen's tests; whichever goes second merges `5.0/Main` first.
 
 Native files: none. Releases: an app OTA update only.

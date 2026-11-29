@@ -1,7 +1,7 @@
 # 11: 오늘 shows the User's 관정도서관 bookings as seat tickets, which can be cancelled or returned
 
 Parent: [A04 spec](../spec.md)
-Status: ready-for-human (built; waits for review)
+Status: done
 Blocked by: [10](10-today-tab.md), which makes the 오늘 page.
 
 Native files: none. Server: none. Releases: an app OTA update only.
@@ -61,3 +61,8 @@ On 2026-11-28 the user chose: bookings in their own section, the tickets as 내 
 
 - Agent time: about 40 minutes in one session (`iter5-a04-09~12`), an estimate. It leaves out the waits for the shared heavy-job lock and for the user's answers.
 - Tokens (Opus 5.5, the two review subagents included): input 280 and output 80,838; of the input, cache reads 62,760,215 and cache writes 269,103.
+
+### Agent usage (2026-11-29, review fixes)
+
+- Agent time: about 6 minutes in the same session (`iter5-a04-09~12`), an estimate, for #801: merging #800's fixes and `5.0/Main` in, a conflict in `Page`, and the replies; fyoon46 pushed the `askOwn` and test fixes themselves. It leaves out the waits for reviews.
+- Tokens (Opus 5.5): input 83 and output 17,838; of the input, cache reads 10,813,787 and cache writes 46,966. These are about 20% of the session's review-fix work after 02:40 on 2026-11-29 (Korea time), split by the time each PR took, an estimate.
