@@ -28,6 +28,7 @@ The user asked on 2026-11-30 that the Assistant answer "내 관심 행사 뭐 �
 - [x] "관심사에 맞는 파티 보여 줘" plans the parties by their ids. "내 관심사에 맞는 거 다 보여 줘" draws both answers. (Unit test, `assistant-interest-matches`.)
 - [x] No hashtag and nothing watched: none, offering to watch one, and nothing planned. Nothing matching, or only events later than a week: none. (Unit test, `assistant-interest-matches`.)
 - [x] The rules send the three questions to the tool. (Unit test, `assistant-interest-matches`.)
+- [x] PR 835's review: the Classes the conversation leaves out are left out of both answers. `shown` counts the plans drawn, a day whose events cannot be attended passes to the next day with matches, and nothing that cannot be drawn is drawn. `both` is drawn as a list, never as the steps of one itinerary. (Unit test, `assistant-interest-matches`.) The main server's README gives the tool.
 - [x] At the Assistant's endpoint, the tool is offered only to an app that draws answers, and answers none for a User with no interests. (Integration test, `assistant-interests`.)
 
 ## Comments

@@ -4,8 +4,15 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { vi } from 'vitest';
-import { type AnswerReply, NO_CONTEXT, type Plan, type PlanInput } from '../src/assistant/dto/answer.dto.js';
+import { type Mock, vi } from 'vitest';
+import {
+  type AnswerReply,
+  NO_CONTEXT,
+  type Plan,
+  type PlanInput,
+  type RequestContext,
+} from '../src/assistant/dto/answer.dto.js';
+import { presentAllSteps } from '../src/assistant/steps/all-steps.js';
 import { type ClientCapability, type Presented, type ToolContext } from '../src/assistant/feature.js';
 import { FoundIds } from '../src/assistant/found-ids.js';
 import { INTEREST_RULES, showInterestMatches } from '../src/assistant/interests/interest-tools.js';
@@ -43,27 +50,40 @@ const PLAN = {
   },
 } satisfies Plan;
 
-// The answer the plan services give: one plan for each id asked.
-function answerOf(input: PlanInput): AnswerReply {
+const NO_PLAN: AnswerReply['noPlan'] = { reason: 'no-fit', lines: [] };
+
+// The answer the plan services give: one plan for each id asked, or none when `drawn` says the input draws nothing.
+function answerOf(input: PlanInput, drawn: (input: PlanInput) => boolean): AnswerReply {
   const ids = input.kind === 'events' ? (input.eventIds ?? []) : input.kind === 'quests' ? (input.questIds ?? []) : [];
   const plans: Plan[] = [];
-  for (const one of ids) {
+  for (const one of drawn(input) ? ids : []) {
     plans.push({ ...PLAN, id: one });
   }
-  return { input, chips: [], plans, dropped: [], noPlan: null };
+  return { input, chips: [], plans, dropped: [], noPlan: plans.length === 0 ? NO_PLAN : null };
 }
 
-function setUp(matches: InterestMatches): {
-  plan: ReturnType<typeof vi.fn>;
+type PlanAt = { skipped: unknown };
+
+type PlanFake = Mock<(userId: string, input: PlanInput, at: PlanAt) => Promise<AnswerReply>>;
+
+function planOf(drawn: (input: PlanInput) => boolean): PlanFake {
+  return vi.fn((_userId: string, input: PlanInput, _at: PlanAt) => Promise.resolve(answerOf(input, drawn)));
+}
+
+function setUp(
+  matches: InterestMatches,
+  { drawn = () => true, asked = NO_CONTEXT }: { drawn?: (input: PlanInput) => boolean; asked?: RequestContext } = {},
+): {
+  plan: PlanFake;
   context: ToolContext;
   run: (what: string) => Promise<unknown>;
 } {
-  const plan = vi.fn((_userId: string, input: PlanInput) => Promise.resolve(answerOf(input)));
+  const plan = planOf(drawn);
   const presented: Presented = { mapButtons: [], cards: [], proposal: null, answer: null, lookup: null, refusal: null };
   const context: ToolContext = {
     userId: ME,
     now: NOW,
-    context: NO_CONTEXT,
+    context: asked,
     capabilities: new Set<ClientCapability>(['answer', 'answers']),
     found: new FoundIds(),
     shown: null,
@@ -95,7 +115,7 @@ describe('내 관심 행사 뭐 있어?', () => {
     expect(context.presented.answer?.input).toEqual({ kind: 'events', date: '2026-11-30', eventIds: [id(1), id(2)] });
     expect(result).toEqual({
       result: 'shown',
-      events: { day: '2026-11-30', shown: 2, attendable: 2, onOtherDays: 1, laterThanAWeek: 1 },
+      events: { day: '2026-11-30', shown: 2, onOtherDays: 1, laterThanAWeek: 1 },
     });
   });
 
@@ -118,7 +138,7 @@ describe('관심사에 맞는 파티 보여 줘', () => {
       { kind: 'quests', globalEventId: null, questIds: QUESTS },
     ]);
     expect(context.presented.answer?.input).toMatchObject({ kind: 'quests', questIds: QUESTS });
-    expect(result).toEqual({ result: 'shown', parties: { shown: 2, reachable: 2 } });
+    expect(result).toEqual({ result: 'shown', parties: { shown: 2 } });
   });
 });
 
@@ -152,6 +172,66 @@ describe('a User without interests, or whose interests match nothing', () => {
     const later = setUp({ interested: true, events: [{ id: id(4), startsAt: at('12-20') }], questIds: [] });
     expect(await later.run('events')).toMatchObject({ result: 'none', laterThanAWeek: 1 });
     expect(later.plan).not.toHaveBeenCalled();
+  });
+});
+
+// The first matching day's events cannot be attended.
+const notOnTheFirstDay = (input: PlanInput): boolean => !(input.kind === 'events' && input.date === '2026-11-30');
+
+// PR 835's review.
+describe('what is drawn, and how', () => {
+  it('leaves out the Classes the conversation leaves out, in every answer it plans', async () => {
+    const skipped = [{ date: '2026-11-30', classId: 'class-1' }];
+    const { plan, run } = setUp(
+      { interested: true, events: EVENTS, questIds: QUESTS },
+      { asked: { ...NO_CONTEXT, skipped } },
+    );
+
+    await run('both');
+
+    expect(plan.mock.calls.map(([, , planned]) => planned.skipped)).toEqual([skipped, skipped]);
+  });
+
+  it('counts what is drawn, and goes on to the next day with matches when a day draws nothing', async () => {
+    const { plan, context, run } = setUp(
+      { interested: true, events: EVENTS, questIds: QUESTS },
+      { drawn: notOnTheFirstDay },
+    );
+
+    const result = await run('events');
+
+    expect(plan.mock.calls.map(([, input]) => (input.kind === 'events' ? input.date : ''))).toEqual([
+      '2026-11-30',
+      '2026-12-02',
+    ]);
+    expect(context.presented.answers?.map(({ input }) => input)).toEqual([
+      { kind: 'events', date: '2026-12-02', eventIds: [id(3)] },
+    ]);
+    expect(result).toEqual({
+      result: 'shown',
+      events: { day: '2026-12-02', shown: 1, onOtherDays: 2, laterThanAWeek: 1 },
+    });
+  });
+
+  it('answers none, drawing nothing, when nothing it plans can be drawn', async () => {
+    const { context, run } = setUp({ interested: true, events: EVENTS, questIds: QUESTS }, { drawn: () => false });
+
+    expect(await run('both')).toMatchObject({ result: 'none' });
+    expect(context.presented.answers ?? []).toEqual([]);
+  });
+});
+
+describe('both answers', () => {
+  it('are drawn as a list, never as the steps of one itinerary', async () => {
+    const { context, run } = setUp({ interested: true, events: EVENTS, questIds: QUESTS });
+    await run('both');
+    const replan = vi.fn();
+
+    await presentAllSteps(context, { kwanjeong: () => null, replan, itemsOn: () => Promise.resolve([]) });
+
+    expect(context.presented.steps).toBeUndefined();
+    expect(replan).not.toHaveBeenCalled();
+    expect(context.presented.answers?.map(({ input }) => input.kind)).toEqual(['events', 'quests']);
   });
 });
 

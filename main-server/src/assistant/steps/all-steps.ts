@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type PlaceDto } from '../../places/dto/place.dto.js';
@@ -34,6 +35,7 @@ import {
   withoutChain,
 } from './plan-steps.js';
 import { keyFor, keyOf, onScreen, withScreenKeys } from './steps-on-screen.js';
+import { isListed } from './listed-answers.js';
 
 // The steps of a conversation for an app that says `answers` (P05 ticket 74): the steps on screen as the app sends them
 // back (`context.steps`, with each answer's conditions in `context.answers`), this message's answers and bookings in the
@@ -158,12 +160,15 @@ function slotsOf({ context, presented }: Asking, kwanjeong: () => PlaceDto | nul
       ),
     shown,
   );
-  const drawn = (presented.answers ?? []).reduce((slots, answer) => {
-    const key = keyFor(screen, answer.input);
-    const input = isMovable(answer.input) ? answer.input : null;
-    const slot = { step: answerStep(answer, key), key, input, answer, onScreen: false, fresh: true };
-    return placed(slots, slot, (other) => other.key === key);
-  }, booked);
+  // Answers drawn as a list are no steps (`isListed`).
+  const drawn = (presented.answers ?? [])
+    .filter((answer) => !isListed(answer))
+    .reduce((slots, answer) => {
+      const key = keyFor(screen, answer.input);
+      const input = isMovable(answer.input) ? answer.input : null;
+      const slot = { step: answerStep(answer, key), key, input, answer, onScreen: false, fresh: true };
+      return placed(slots, slot, (other) => other.key === key);
+    }, booked);
   return inSlotOrder(drawn);
 }
 
