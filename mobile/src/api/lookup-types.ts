@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type {
@@ -93,7 +94,7 @@ export interface CardFact {
 }
 
 export type LookupAction =
-  // 길 안내
+  // 길찾기
   | { kind: 'guide'; to: PlacePoint }
   // A leave-by notification at `at`.
   | { kind: 'remind'; at: string; text: string }

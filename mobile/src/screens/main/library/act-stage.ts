@@ -2,11 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
-// The main button of a booking's ticket (P01 ticket 15), beside the input as a Plan's is: the done message's 가는 길,
+// The main button of a booking's ticket (P01 ticket 15), beside the input as a Plan's is: the done message's 길찾기,
 // or 예약 취소 once its "예약 취소 ›" was pressed; a return card's 반납하기; a cancel card's 예약 취소, drawn in red.
 // The card that offers it tells it at each render, with its bubble, and the screen draws it only for the bubble on
 // screen.

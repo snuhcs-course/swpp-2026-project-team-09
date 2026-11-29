@@ -7,6 +7,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -113,7 +114,7 @@ export interface MainLayers {
   chat: ChatSheetControl;
   // The Quests made from a Plan.
   made: readonly MadeQuestView[];
-  // The main screen's one route, whose guidance a Lookup's "길 안내" starts too.
+  // The main screen's one route, whose guidance a Lookup's "길찾기" starts too.
   route: MainRoute;
   // The everyday camera the answer frame's own way out goes back to (`useReturnedCamera`).
   back: CameraBack;
@@ -121,7 +122,7 @@ export interface MainLayers {
 
 // The 편의기능 stack and what its layers put on the map, with the map's own cards, and the conversation, which turns a
 // layer on from a map button and which a card's button may ask, and the main screen's route. The Assistant is told
-// where the User is (`me`), and a Lookup's "길 안내" starts the route's guidance. The frame's own way out brings the
+// where the User is (`me`), and a Lookup's "길찾기" starts the route's guidance. The frame's own way out brings the
 // camera back (`useCameraBack`).
 export function useMainLayers(inFront: boolean, map: MainMap, me: Me): MainLayers {
   const stack = useLayerStack(inFront);
