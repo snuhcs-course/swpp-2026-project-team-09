@@ -3,6 +3,7 @@
  *
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -15,6 +16,7 @@ import { useQuestRows } from '@/features/quests/use-quest-rows';
 import type { ClassBlockView } from '@/features/timetable/adapter';
 import { useWeek } from '@/features/timetable/use-week';
 import { koreaClock, koreaMinutes, koreaWeekday } from '@/korea-time';
+import { KIND_WORDS } from '@/features/quests/kind-words';
 
 // 오늘's 오늘 일정 (A04 ticket 10), moved out of `today-screen.tsx`.
 
@@ -61,7 +63,12 @@ function DayRow({ row }: { row: QuestRowView }): ReactElement {
   );
 }
 
-const KIND_WORDS: Record<QuestRowView['kind'], string> = { class: '강의', party: '파티', quest: '퀘스트' };
+// The kind words of 오늘 일정, the shared ones (`kind-words.ts`): a Quest taken alone reads "혼자" (A04 ticket 20).
+const DAY_KIND_WORDS: Record<QuestRowView['kind'], string> = {
+  class: KIND_WORDS.class,
+  party: KIND_WORDS.party,
+  quest: KIND_WORDS.alone,
+};
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -69,9 +76,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // server sends today's Class Quests only.
 function tomorrowWords(rows: readonly QuestRowView[], classes: number): string | null {
   const counts: [string, number][] = [
-    [KIND_WORDS.class, classes],
-    [KIND_WORDS.party, rows.filter(({ kind }) => kind === 'party').length],
-    [KIND_WORDS.quest, rows.filter(({ kind }) => kind === 'quest').length],
+    [DAY_KIND_WORDS.class, classes],
+    [DAY_KIND_WORDS.party, rows.filter(({ kind }) => kind === 'party').length],
+    [DAY_KIND_WORDS.quest, rows.filter(({ kind }) => kind === 'quest').length],
   ];
   const shown = counts.filter(([, count]) => count > 0);
   const total = shown.reduce((sum, [, count]) => sum + count, 0);
@@ -83,12 +90,12 @@ function tomorrowWords(rows: readonly QuestRowView[], classes: number): string |
 // Class Quest of it comes. It opens nothing.
 function ClassRow({ block }: { block: ClassBlockView }): ReactElement {
   const [start] = block.time.split('–');
-  const words = [start ?? '', KIND_WORDS.class, block.name, block.where].filter((part) => part !== '');
+  const words = [start ?? '', DAY_KIND_WORDS.class, block.name, block.where].filter((part) => part !== '');
   return (
     <View accessibilityLabel={words.join(' · ')} accessible style={styles.dayRow}>
       <Text style={[styles.dayTime, styles.over]}>{start}</Text>
       <View style={styles.dayWords}>
-        <Text style={styles.dayKind}>{KIND_WORDS.class}</Text>
+        <Text style={styles.dayKind}>{DAY_KIND_WORDS.class}</Text>
         <Text numberOfLines={1} style={[styles.dayTitle, styles.over]}>
           {block.name}
         </Text>
