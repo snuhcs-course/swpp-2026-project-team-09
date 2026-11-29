@@ -7,7 +7,7 @@
 import { act, render, renderHook, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { getAnimatedStyle } from 'react-native-reanimated';
-import { color, MapMarkBadge } from '@/design-system';
+import { AskingHalo, color, MapMarkBadge } from '@/design-system';
 import { invitationCards } from '@/features/map/invitation-cards';
 import { inView, type MapCamera } from '@/map';
 import { AskingLayer, useMapRest } from '@/screens/main/asking-layer';
@@ -23,10 +23,11 @@ import { GATE, HALL } from './support/map-sources';
 // invitation with a place, one without, and none left; the layer at rest, moving, and with no camera; the rest after an
 // idle and after a finger with no idle.
 
+let mockMotion = false;
 jest.mock('@/hooks/use-reduce-motion', () => ({
-  useReduceMotion: (): boolean => true,
-  useMotionAllowed: (): boolean => false,
-  useReduceMotionSetting: (): boolean => true,
+  useReduceMotion: (): boolean => !mockMotion,
+  useMotionAllowed: (): boolean => mockMotion,
+  useReduceMotionSetting: (): boolean => !mockMotion,
 }));
 
 const SIZE = { width: 390, height: 844 };
@@ -47,7 +48,7 @@ describe('the badge of a mark that asks for an answer', () => {
     );
 
     expect(screen.getByTestId('asks-dot')).toHaveStyle({
-      top: 0,
+      top: 4,
       right: 0,
       width: 13,
       height: 13,
@@ -102,6 +103,43 @@ describe('the halos of the marks that ask', () => {
     await render(<AskingLayer camera={null} marks={marks} moving={false} size={SIZE} />);
 
     expect(screen.queryByTestId('asking-halo-invitation:i1')).toBeNull();
+  });
+});
+
+// The emulator, 2026-11-30: a breath eased inside an interpolation of the native driver threw "Interpolation property
+// 'easing' is not supported". The breath runs on the UI thread with each half eased.
+describe('the breath of a halo', () => {
+  afterEach(() => {
+    mockMotion = false;
+    jest.useRealTimers();
+  });
+
+  it('grows from .82 to 1.06 and brightens from .55 to 1 in 1.3 s, and back', async () => {
+    mockMotion = true;
+    jest.useFakeTimers();
+    await render(<AskingHalo ink={color.snuBlue} testID="halo" />);
+
+    expect(getAnimatedStyle(screen.getByTestId('halo'))).toMatchObject({ opacity: 0.55, transform: [{ scale: 0.82 }] });
+    await act(() => {
+      jest.advanceTimersByTime(1300);
+    });
+    expect(getAnimatedStyle(screen.getByTestId('halo'))).toMatchObject({ opacity: 1, transform: [{ scale: 1.06 }] });
+    await act(() => {
+      jest.advanceTimersByTime(1300);
+    });
+
+    expect(getAnimatedStyle(screen.getByTestId('halo'))).toMatchObject({ opacity: 0.55, transform: [{ scale: 0.82 }] });
+  });
+
+  it('stands still while the phone asks for less motion', async () => {
+    jest.useFakeTimers();
+    await render(<AskingHalo ink={color.snuBlue} testID="halo" />);
+    const still = getAnimatedStyle(screen.getByTestId('halo'));
+    await act(() => {
+      jest.advanceTimersByTime(1300);
+    });
+
+    expect(getAnimatedStyle(screen.getByTestId('halo'))).toEqual(still);
   });
 });
 

@@ -29,6 +29,9 @@ interface MapMarkBadgeProps {
 
 const BADGE = 14;
 const DOT = 13;
+// Its centre on the round's edge at the upper right, as the picture of 2026-11-30 has it: a 32 dp 파티 tag's edge lies
+// this much below the box's top.
+const DOT_DROP = 4;
 // As the "+" of a person's marker: the box grows this much, so that the badge lies outside the glyph and whole inside
 // the box the picture is made from.
 const BADGE_ROOM = 6;
@@ -79,7 +82,7 @@ const styles = StyleSheet.create({
   },
   dot: {
     position: 'absolute',
-    top: 0,
+    top: DOT_DROP,
     right: 0,
     width: DOT,
     height: DOT,
