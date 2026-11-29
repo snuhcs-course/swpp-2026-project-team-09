@@ -150,17 +150,22 @@ function MadeLine({
 function EverydayBottom(props: EverydayProps): ReactElement {
   const { taken, onParty, onNoticeHeight, room, stack, tutorial, firstRun, keyboardUp, away } = props;
   const { bottomCard } = taken;
+  // Each layer keeps the place in the order it had, so that the 편의기능 stack's scrim covers 활성 파티 as before.
   return (
     <>
+      <AwayLayer away={away}>
+        <BottomControls cardOpen={bottomCard || away.gone} onActiveParty={onParty} />
+      </AwayLayer>
       {bottomCard ? null : <LayerControls stack={stack} />}
+      <AwayLayer away={away}>
+        {room.tutorialStart && !keyboardUp && !away.gone ? (
+          <TutorialStartButton bottom={tutorialStartBottom(room)} onPress={tutorial.openList} />
+        ) : null}
+      </AwayLayer>
       {firstRun.card === null || keyboardUp ? null : (
         <FirstRunAsk card={firstRun.card} onAnswer={firstRun.answer} onHeight={onNoticeHeight} />
       )}
       <AwayLayer away={away}>
-        <BottomControls cardOpen={bottomCard || away.gone} onActiveParty={onParty} />
-        {room.tutorialStart && !keyboardUp && !away.gone ? (
-          <TutorialStartButton bottom={tutorialStartBottom(room)} onPress={tutorial.openList} />
-        ) : null}
         {room.interestsHint && !keyboardUp && !away.gone ? (
           <InterestsHint bottom={interestsHintBottom(room)} onPress={firstRun.openInterests} />
         ) : null}
@@ -329,9 +334,12 @@ function examplesBottom(props: FramedProps): number {
 function MapQuestions(props: FramedProps): ReactElement | null {
   const bottom = pastChatsAt(props);
   const chip = mapChipOf(props.chat);
-  return bottom === null || chip === null ? null : (
+  // The layer stays while the chip goes, so that it keeps the style it is moved by (PR 807's review).
+  return (
     <AwayLayer away={props.away}>
-      <PastChats bottom={bottom} chip={chip} control={props.chat} stageHeight={props.room.stage?.height ?? null} />
+      {bottom === null || chip === null ? null : (
+        <PastChats bottom={bottom} chip={chip} control={props.chat} stageHeight={props.room.stage?.height ?? null} />
+      )}
     </AwayLayer>
   );
 }
