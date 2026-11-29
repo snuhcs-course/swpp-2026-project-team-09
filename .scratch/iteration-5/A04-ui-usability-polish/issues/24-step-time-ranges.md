@@ -37,9 +37,12 @@ The app's screens disagree with each other:
   - 초대 card;
   - the map's card of another's recruiting 파티 from an interest mark;
   - the room's head and its 일정 list;
-  - the map's Quest card, once #832's `card-lines.ts` is in.
+  - the map's Quest card;
+  - the 내 파티 card, by the user's word on his phone ("깔끔하게 범위로 해"): "오늘 11:00–12:00", without its "· 7시간 후".
 - **The start alone, as now; the day writes "12/3(목)":**
-  - **No room at font scale 1.3 on a 360 dp phone:** the 내 파티 card ("17:40 · 23분 후"), the event sheet's 파티 rows, and the Assistant's made-Quest card's line ("오늘 14:00 학생회관식당 · 수락하면 알려 드려요", which now writes 오늘).
+  - **No room at font scale 1.3 on a 360 dp phone, with no words to drop:**
+    - the event sheet's 파티 rows ("17:40 · 버들골 풍산마당", the leader's name before it on one's own);
+    - the Assistant's made-Quest card's line ("오늘 14:00 학생회관식당 · 수락하면 알려 드려요", which now writes 오늘). Its tail says what comes next.
   - **The data has no end:** the Assistant's 나가기/취소 button ("오늘 18:00", was "오늘(일) 18:00") and the Proposal card's 언제 row.
   - **Narrow columns, flags and sentences:**
     - the map's 퀘스트 list;
@@ -52,14 +55,14 @@ The app's screens disagree with each other:
 - **One end rule, `stepEnd`** (`features/quests/step-end.ts`): a step ends at its end, or an hour after its start when it has none, as it will once the backfill is out. It is used by:
   - 오늘's folding of rows that are over (`over`, which never ended a step with no end);
   - the map's next Quest (`aheadToday`, which ended it at its start);
-  - the room's orange step (`plan-steps`, where a last step with no end stayed orange for good);
   - the made-Quest card's end;
   - the booking day (`booking-day.ts`), which left such steps out against the main server's rule. This is a fault, fixed here.
 
 ## Acceptance criteria
 
 - [x] `stepWhen`: no start, a range today, tomorrow and on another day, no end, an end on a later day, an end at the start. (`step-when`, new.)
-- [x] A step with no end ends an hour after its start in 오늘's rows, the next Quest, the room's steps and the booking day. (`quest-rows`, `next-quest`, `plan-steps`, `booking-day`; fail before.)
+- [x] A step with no end ends an hour after its start in 오늘's rows, the next Quest and the booking day. (`quest-rows`, `next-quest`, `booking-day`; fail before.) The room's steps keep Main's rule: a last step with no end stays orange until the main server ends it. An attending step's event may have no end, and the main server never ends one (#844's review).
+- [x] The 내 파티 card says the range with no wait words. (`mine-card-line`; fails before.)
 - [x] The tests that read the old words are changed to the new ones.
 - [x] No native file changes; lint, format and types pass for all of `mobile`.
 

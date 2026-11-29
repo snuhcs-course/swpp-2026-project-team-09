@@ -2,10 +2,8 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
- * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { stepEnd } from './step-end';
 import type { SubQuest } from '@/api/types';
 
 // Where each step of a Quest's plan stands, the one rule for the room's grey and orange, the walk's destination and the
@@ -33,11 +31,11 @@ function started(subQuest: SubQuest, at: number): boolean {
   return !subQuest.cancelled && startOf(subQuest) <= at;
 }
 
-function endPassed(subQuest: SubQuest, at: number): boolean {
-  return subQuest.ended || (stepEnd(subQuest) ?? Infinity) <= at;
+function endPassed({ ended, endsAt }: SubQuest, at: number): boolean {
+  return ended || (endsAt !== null && new Date(endsAt).getTime() <= at);
 }
 
-// Grey: cancelled, its end passed (`stepEnd`), or a later step has started.
+// Grey: cancelled, its end passed, or a later step has started. A last step without an end stays orange.
 export function standingsOf(subQuests: readonly SubQuest[], now: Date): StandingStep[] {
   const at = now.getTime();
   const steps = inPlanOrder(subQuests);

@@ -2,7 +2,6 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
- * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: before, during and after a step with an end; a step without one before a later start and as the last;
@@ -72,16 +71,10 @@ describe('standingsOf, by time', () => {
     ]);
   });
 
-  // A04 ticket 24: a step with a start always has an end, by default an hour after it (the main server's default and its
-  // backfill). An old one with no end counts as ending then, here as everywhere a step's end matters.
-  it('the last step with a start, without an end → orange for an hour after its start, then grey', () => {
-    expect(stands([MEET, LUNCH], '2026-10-06T13:29:00+09:00')).toEqual([
+  it('the last step with a start, without an end → orange long after its start', () => {
+    expect(stands([MEET, LUNCH], '2026-10-07T09:00:00+09:00')).toEqual([
       ['모이기', 'past'],
       ['점심', 'now'],
-    ]);
-    expect(stands([MEET, LUNCH], '2026-10-06T13:30:00+09:00')).toEqual([
-      ['모이기', 'past'],
-      ['점심', 'past'],
     ]);
   });
 });
@@ -98,8 +91,7 @@ describe('standingsOf, cancelled, ended and marked steps', () => {
   });
 
   it('a cancelled later step that would have started → greys nothing before it', () => {
-    // 10:15: after the cancelled talk's start, within the hour 모이기 lasts with no end.
-    expect(stands([MEET, { ...TALK, cancelled: true }, LUNCH], '2026-10-06T10:15:00+09:00')).toEqual([
+    expect(stands([MEET, { ...TALK, cancelled: true }, LUNCH], '2026-10-06T11:00:00+09:00')).toEqual([
       ['모이기', 'now'],
       ['설명회', 'past'],
       ['점심', 'later'],
