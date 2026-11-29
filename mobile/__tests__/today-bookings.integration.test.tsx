@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -11,6 +12,7 @@ import { keepSeatStay } from '@/library/seat-stays';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass, screen } from './support/app';
+import { AI_INPUT } from './support/lists';
 import type { FakeServer } from './support/fake-server';
 import type { FakeLibrary } from './support/kwanjeong/fake-library';
 import { bookingRow, expectNoWrite, pressIn, startLibraryChat } from './support/library-chat';
@@ -237,5 +239,36 @@ describe('a press in 예약', () => {
     await user.press(screen.getByRole('tab', { name: /^오늘/u }));
     await pass(500);
     expect(screen.queryByTestId('today-bookings')).toBeNull();
+  });
+});
+
+// #801's review (TaeHyun79): a press from 예약 while a reply is on its way kept nothing of that question, as 새 대화
+// does. The User asked for no new conversation, so the question stays in 이전 대화; its late reply is dropped.
+describe('a press from 예약 while the AI is still answering', () => {
+  it('keeps the question on its way in 이전 대화', async () => {
+    const asked = '내일 7시 관정 좌석 예약해줘';
+    library.addBooking(SEAT);
+    server.on('POST /assistant/messages', {
+      status: 200,
+      body: { text: '좌석을 찾았어요.', mapButtons: [], cards: [], proposal: null },
+      afterMs: 60_000,
+    });
+    await markLibraryLoggedIn();
+    const user = await openMain();
+    await user.type(screen.getByLabelText(AI_INPUT), asked);
+    await user.press(screen.getByRole('button', { name: '보내기' }));
+    await pass(500);
+    await user.press(screen.getByRole('button', { name: '답 닫기' }));
+    await user.press(screen.getByRole('tab', { name: /^오늘/u }));
+    await pass(500);
+
+    await user.press(bookings().getByRole('button', { name: '예약 취소 ›' }));
+    await pass(500);
+    await user.press(screen.getByTestId('answer-caption'));
+
+    const list = within(screen.getByTestId('question-list'));
+    expect(list.getByText('이전 대화')).toBeVisible();
+    const rows = list.getAllByTestId('question-row').map((row) => String(row.props.accessibilityLabel));
+    expect(rows.some((row) => row.includes(asked))).toBe(true);
   });
 });

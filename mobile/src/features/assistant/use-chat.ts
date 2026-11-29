@@ -16,6 +16,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useRef, useState } from 'react';
@@ -383,7 +384,7 @@ export function useChat(readContext: () => RequestContext): Chat {
     [add, ask, takeBack],
   );
 
-  const conversations = useConversations(show, leave, send);
+  const { startOwn, ...conversations } = useConversations(show, leave, send);
 
   const retry = useCallback((): void => {
     if (said.current.at(-1)?.failure !== 'unavailable') {
@@ -393,7 +394,7 @@ export function useChat(readContext: () => RequestContext): Chat {
     ask();
   }, [ask, said, show]);
 
-  const own = { ...useAddOwn(add, takeBack, conversations.startNew), ...useLeftOut(said, show) };
+  const own = { ...useAddOwn(add, takeBack, startOwn), ...useLeftOut(said, show) };
   const appTurn = useAppTurn({ said, show, add }, conversation, setWaiting, takeBack);
   const proposalMade = useProposalMade(said, show);
 
