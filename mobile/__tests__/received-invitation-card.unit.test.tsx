@@ -45,8 +45,11 @@ describe('the card of a received invitation', () => {
     expect(screen.getByText('유상의 파티 초대')).toBeVisible();
     expect(screen.getByTestId('invitation-title')).toHaveTextContent('12:33 학생회관식당에서 식사');
     const together = within(screen.getByTestId('invitation-together'));
+    expect(together.getByText('같이')).toBeVisible();
     expect(together.getByText('유상')).toBeVisible();
     expect(together.getByText('1 / 4명')).toBeVisible();
+    expect(together.queryByText('＋ 같이')).toBeNull();
+    expect(together.queryByRole('button')).toBeNull();
   });
 
   it('names the Leader who sent it, who may no longer lead the 파티', async () => {
@@ -62,15 +65,14 @@ describe('the card of a received invitation', () => {
 
     expect(screen.queryByTestId('answer-lines')).toBeNull();
     expect(screen.queryByText(WAY)).toBeNull();
-    const steps = within(screen.getByTestId('quest-steps'));
-    expect(steps.getByText('1')).toBeVisible();
-    expect(steps.getByText('12:18')).toBeVisible();
-    expect(steps.getByText('유상, 민수: 301동 앞에서 만나기')).toBeVisible();
-    expect(steps.getByText('2')).toBeVisible();
-    expect(steps.getByText('12:33')).toBeVisible();
-    expect(steps.getByText('학생회관식당에서 식사')).toBeVisible();
-    expect(steps.getByText('제1공학관')).toBeVisible();
-    expect(steps.getByText('학생회관')).toBeVisible();
+    expect(screen.getByTestId('party-step-1')).toHaveTextContent(
+      '1유상, 민수: 301동 앞에서 만나기 · 12:18–12:33 · 제1공학관',
+      {
+        exact: true,
+      },
+    );
+    // The destination step says the title again: its row has no name of its own.
+    expect(screen.getByTestId('party-step-2')).toHaveTextContent('212:33–12:55 · 학생회관', { exact: true });
   });
 
   it('has ✕, then 거절 on the left and 수락 on the right, and no line about whose way is shown', async () => {
@@ -134,43 +136,27 @@ describe('a step the 파티 has not settled', () => {
       card: { ...INVITATION_CARD, steps: [first, { ...second, startsAt: null, endsAt: null, place: null }] },
     });
 
-    const steps = within(screen.getByTestId('quest-steps'));
-    expect(steps.getByText('시간 미정')).toHaveStyle({ color: color.inkMuted });
-    expect(steps.getByText('장소 미정')).toHaveStyle({ color: color.inkMuted });
-    expect(steps.getByText('제1공학관')).toBeVisible();
+    expect(screen.getByTestId('party-step-2')).toHaveTextContent('2학생회관식당에서 식사 · 시간 미정 · 장소 미정', {
+      exact: true,
+    });
   });
 });
 
-// The scene's heights (2026-11-30): the panel opens low. Partitions: low, and the buttons drawn apart. Expected values:
-// the decided line for the stored card's first step, ahead of now.
-describe('the card at the low step', () => {
-  // The morning of the stored card's day, before its steps.
-  beforeEach(() => {
-    jest.useFakeTimers({ now: new Date('2026-11-17T00:00:00.000Z') });
-  });
+// The test ids under a node, in the order they are drawn.
+const ids = (node: ReturnType<typeof screen.getByTestId>): string[] => [
+  ...(typeof node.props.testID === 'string' ? [node.props.testID] : []),
+  ...node.children.flatMap((child) => (typeof child === 'string' ? [] : ids(child))),
+];
 
-  afterEach(() => {
-    jest.useRealTimers();
-  });
+// The user's phone on 2026-11-30: one column, the same at every height of the sheet. Partitions: the column's order,
+// and the card in the scene's frame.
+describe('the column of the scene', () => {
+  it('reads the title, the steps, then the 같이 row, then 거절 · 수락', async () => {
+    await show();
 
-  it('names the next step in one line, and leaves out who comes and the steps', async () => {
-    await show({ level: 'low' });
-
-    expect(screen.getByTestId('invitation-next')).toHaveTextContent(
-      '다음 · 1 유상, 민수: 301동 앞에서 만나기 12:18 · 제1공학관',
-      { exact: true },
-    );
-    expect(screen.queryByTestId('invitation-together')).toBeNull();
-    expect(screen.queryByTestId('quest-steps')).toBeNull();
-  });
-
-  it('names the last step with no 다음 once every step is over', async () => {
-    jest.setSystemTime(new Date('2026-11-18T00:00:00.000Z'));
-    await show({ level: 'low' });
-
-    expect(screen.getByTestId('invitation-next')).toHaveTextContent('2 학생회관식당에서 식사 12:33 · 학생회관', {
-      exact: true,
-    });
+    const column = ['invitation-title', 'party-steps', 'invitation-together', 'invitation-buttons'];
+    const found = ids(screen.getByTestId('invitation-card')).filter((id) => column.includes(id));
+    expect([...new Set(found)]).toEqual(column);
   });
 
   it('has no head, ✕, 수락 or 거절 of its own in the scene, whose sheet and footer have them', async () => {
@@ -242,37 +228,24 @@ describe("the card's buttons", () => {
   });
 });
 
-// The user's phone on 2026-11-28: a step row that says the title again stood under it. Partitions: the destination step
-// alone (changed from the stored card, which has two); two steps.
-describe('the steps of a received invitation', () => {
-  it('stand under the title when there are two, the way there first', async () => {
-    await show();
+// The user's phone on 2026-11-30: a lone step that says the title again ("19:00 파초" under "파초") reads its time and
+// place alone. Partitions: two steps (above), one named as the title with no gathering, and the destination step alone.
+describe('a lone step of a received invitation', () => {
+  const [first, destination] = INVITATION_CARD.steps;
+  if (first === undefined || destination === undefined) {
+    throw new Error('The stored card has two steps');
+  }
 
-    expect(within(screen.getByTestId('quest-steps')).getByText('유상, 민수: 301동 앞에서 만나기')).toBeVisible();
-  });
-
-  // The user's phone on 2026-11-30: "19:00 파초" listed under the title "파초", with no gathering.
-  it('are left out when the one step has the title’s name, with no gathering', async () => {
-    const [first] = INVITATION_CARD.steps;
-    if (first === undefined) {
-      throw new Error('The stored card has a step');
-    }
-
+  it('reads its time and place alone when it has the title’s name, with no gathering', async () => {
     await show({ card: { ...INVITATION_CARD, gathering: null, steps: [{ ...first, title: '점심' }] } });
 
-    expect(screen.getByTestId('invitation-title')).toHaveTextContent('점심', { exact: true });
-    expect(screen.queryByTestId('quest-steps')).toBeNull();
+    expect(screen.getByTestId('party-step-1')).toHaveTextContent('112:18–12:33 · 제1공학관', { exact: true });
   });
 
-  it('are left out when the one step only says the title again', async () => {
-    const [, destination] = INVITATION_CARD.steps;
-    if (destination === undefined) {
-      throw new Error('The stored card has no destination step');
-    }
-
+  it('reads its time and place alone when it is the destination step', async () => {
     await show({ card: { ...INVITATION_CARD, steps: [destination] } });
 
     expect(screen.getByTestId('invitation-title')).toHaveTextContent('12:33 학생회관식당에서 식사');
-    expect(screen.queryByTestId('quest-steps')).toBeNull();
+    expect(screen.getByTestId('party-step-1')).toHaveTextContent('112:33–12:55 · 학생회관', { exact: true });
   });
 });

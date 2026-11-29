@@ -85,41 +85,6 @@ export function partyBandOf(steps: readonly PartyStep[], mine: readonly OwnSpan[
   };
 }
 
-// The step the low panel names after "다음": the first whose time is not over by `now`, a step with no time counting
-// as not over; the last step once all are over (`over`). Null for a 파티 with no step.
-export function nextStepOf(
-  steps: readonly PartyStep[],
-  now: Date,
-): { step: PartyStep; number: number; over: boolean } | null {
-  const at = now.getTime();
-  const index = steps.findIndex(({ startsAt, endsAt }) => {
-    if (startsAt === null) {
-      return true;
-    }
-    const end = endsAt === null ? Date.parse(startsAt) + STEP_MINUTES * MINUTE : Date.parse(endsAt);
-    return end > at;
-  });
-  const shown = index === -1 ? steps.length - 1 : index;
-  const step = steps[shown];
-  return step === undefined ? null : { step, number: shown + 1, over: index === -1 };
-}
-
-// The low panel's one line (the scene's heights, 2026-11-30): the step whose mark was pressed, numbered from 1, or else
-// the next one after "다음": "다음 · 1 자료 조사 15:00 · 제2공학관"; once every step is over, the last with no "다음".
-// Null for a 파티 with no step.
-export function lowLineOf(steps: readonly PartyStep[], now: Date, pressed: number | null = null): string | null {
-  const next = nextStepOf(steps, now);
-  const chosen = pressed === null ? undefined : steps[pressed - 1];
-  const shown = chosen === undefined ? next : { step: chosen, number: pressed ?? 0 };
-  if (shown === null) {
-    return null;
-  }
-  const { step, number } = shown;
-  const time = step.startsAt === null ? '시간 미정' : koreaClock(step.startsAt);
-  const line = `${number} ${step.title} ${time} · ${step.place?.label ?? '장소 미정'}`;
-  return number === next?.number && !next.over ? `다음 · ${line}` : line;
-}
-
 // The number of the step a mark of the scene stands for (`answer:next:<number>:<place>`), or null for another mark.
 export function stepOfMark(id: string): number | null {
   const number = /^answer:next:(\d+):/u.exec(id)?.[1];

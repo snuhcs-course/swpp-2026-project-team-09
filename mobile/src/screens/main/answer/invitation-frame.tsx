@@ -91,9 +91,9 @@ interface InvitationFrameProps {
 }
 
 // The received invitation as its party scene in the answer frame: the shared time card on top, read-only and folded as
-// it opens, and the answer frame's own stepped card, opening low with the title and the next step, raised to show who
-// comes and every step. 거절 · 수락 stand under it at every step, as the answer's main button does. No pill, input, or
-// tab bar.
+// it opens, and the answer frame's own sheet, one column the same at every height, which takes only the heights its
+// content needs (`fit`): a short one has one. 거절 · 수락 stand under it, above the screen's bottom, as the answer's
+// main button does. No pill, input, or tab bar.
 export function InvitationFrame({ invitation, room, onHeight, onBarHeight }: InvitationFrameProps): ReactElement {
   const { bottom } = useSafeAreaInsets();
   const { card, failed, busy, accept, decline, closeCard, retry, step } = invitation;
@@ -116,6 +116,7 @@ export function InvitationFrame({ invitation, room, onHeight, onBarHeight }: Inv
           chip={<Text style={styles.whose}>{whoseOf(card)}</Text>}
           closeLabel={CLOSE_INVITATION}
           onClose={closeCard}
+          fit
           onHeight={onHeight}
           raising={raising}
           stageHeight={room.stage?.height ?? null}
@@ -126,7 +127,6 @@ export function InvitationFrame({ invitation, room, onHeight, onBarHeight }: Inv
             framed
             card={card}
             failed={failed}
-            level={raising.level}
             step={step}
             onAccept={accept}
             onClose={closeCard}
