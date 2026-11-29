@@ -109,9 +109,29 @@ export class QuestsPlanService {
       planning,
       placeOf: (placeId) => this.placeOf(placeId),
       listed: new Map(listed.map((quest) => [quest.id, quest])),
-      ...(planning.plans.length > 0 ? {} : await this.eventFor(input, now)),
+      ...(planning.plans.length > 0 ? {} : await this.noneFor(askerId, input, now)),
     });
     return { answer, planning };
+  }
+
+  // With no plan: the asker's Shared Quest for the input's event, which leaves no 파티 to join or make for it, else the
+  // event a new 파티 is recruited for (PR 849's review).
+  private async noneFor(
+    askerId: string,
+    input: QuestsInput,
+    now: Date,
+  ): Promise<{ event?: { title: string; date: string }; inEventParty?: true }> {
+    const { globalEventId } = input;
+    if (globalEventId !== null) {
+      const held = await this.prisma.questHolder.findFirst({
+        where: { userId: askerId, globalEventId },
+        select: { quest: { select: { holders: { select: { userId: true } } } } },
+      });
+      if (held !== null && held.quest.holders.length > 1) {
+        return { inEventParty: true };
+      }
+    }
+    return this.eventFor(input, now);
   }
 
   // The input's Global Event, published and not ended, and the day a new 파티 for it is planned on: today when it is
