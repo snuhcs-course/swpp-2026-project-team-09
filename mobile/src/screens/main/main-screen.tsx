@@ -129,7 +129,7 @@ function ThingCard(props: SelectedCardProps): ReactElement | null {
   const { selection, map, route, shuttleLine, onActiveParty, onEventParties, chat, onHeight } = props;
   const showNotReady = useNotReadyToast();
   const openPartyCreate = useOpenPartyCreate();
-  const { selected: card, close: onClose } = selection;
+  const { shown: card, close: onClose } = selection;
   if (card === null || chat.framed || card.kind === 'invitation' || card.kind === 'made-quest') {
     return null;
   }
@@ -139,6 +139,7 @@ function ThingCard(props: SelectedCardProps): ReactElement | null {
       {...withMeet(card, chat)}
       onChoose={selection.select}
       onHeight={onHeight}
+      tabs={selection.tabs}
       onPrimary={() => {
         if (primary === null) {
           return;
