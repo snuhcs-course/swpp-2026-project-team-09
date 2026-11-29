@@ -20,6 +20,7 @@ import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'rea
 import { Text } from './scaled-text';
 import { cardStyles } from './card';
 import { Icon, type IconName } from './icon';
+import { Trailing } from './trailing';
 import { color, font, radius, space } from './tokens';
 
 interface RoundIconProps {
@@ -117,11 +118,15 @@ export function ListRow({ leading, trailing, last = false, onPress, label, ...wo
     <>
       {leading}
       <Words {...words} />
-      {trailing}
+      {trailing === undefined || trailing === null ? null : <Trailing>{trailing}</Trailing>}
     </>
   );
   if (onPress === undefined) {
-    return <View style={[styles.row, edge, { minHeight }]}>{content}</View>;
+    return (
+      <View style={[styles.row, edge, { minHeight }]} testID="list-row">
+        {content}
+      </View>
+    );
   }
   return (
     <Pressable
@@ -129,6 +134,7 @@ export function ListRow({ leading, trailing, last = false, onPress, label, ...wo
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [styles.row, edge, { minHeight }, pressed && styles.pressed]}
+      testID="list-row"
     >
       {content}
     </Pressable>

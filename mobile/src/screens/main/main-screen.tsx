@@ -24,6 +24,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useIsFocused } from 'expo-router';
@@ -39,7 +40,7 @@ import { type PickedEvent, useEventSheetsOver } from '@/screens/events/event-she
 import { useOpenPartyCreate } from '@/screens/events/use-party-create';
 import { FriendList } from './friend-list';
 import { OffMapFriendCard, useOffMapFriends } from './friend-profile';
-import { listsTop, ROUTE_PADDING, type Room } from './layout';
+import { ROUTE_PADDING, type Room } from './layout';
 import { LocationExplanation } from './location-explanation';
 import { MainMapView } from './main-map-view';
 import { MapBottom, openMenus, type Taken } from './map-bottom';
@@ -91,8 +92,6 @@ interface SelectedCardProps {
   // 좌석 현황 of 관정관's card asks the Assistant in the chat. No card is shown while the answer frame is.
   chat: ChatSheetControl;
   onHeight: (height: number) => void;
-  // A 식당's card sits at the top of the map.
-  top: boolean;
 }
 
 // What floats over the map, between the phone's status bar and the navigation: each child places itself there, by
@@ -124,10 +123,9 @@ function OverMap({ children, onStage }: OverMapProps): ReactElement {
 // Friend's "파티 만들기" 파티 만들기 as 비공개 with the Friend invited. Every other button belongs to another task and says that it is not ready. A
 // choice, such as an event at a place, opens its own card.
 function ThingCard(props: SelectedCardProps): ReactElement | null {
-  const { selection, map, route, shuttleLine, onActiveParty, onEventParties, chat, onHeight, top } = props;
+  const { selection, map, route, shuttleLine, onActiveParty, onEventParties, chat, onHeight } = props;
   const showNotReady = useNotReadyToast();
   const openPartyCreate = useOpenPartyCreate();
-  const { top: inset } = useSafeAreaInsets();
   const { selected: card, close: onClose } = selection;
   if (card === null || chat.framed || card.kind === 'invitation' || card.kind === 'made-quest') {
     return null;
@@ -167,7 +165,6 @@ function ThingCard(props: SelectedCardProps): ReactElement | null {
         }
       }}
       selection={selection}
-      top={top ? listsTop(inset) : undefined}
     />
   );
 }
@@ -198,9 +195,9 @@ function zoomShown({ bottomCard }: Taken, stackOpen: boolean, framed: boolean): 
   return !bottomCard && !stackOpen && !framed;
 }
 
-// The lists give way to a 식당's card at the top, and to the answer frame or a received invitation's card.
-function listsHidden({ topCard }: Taken, framed: boolean): boolean {
-  return topCard || framed;
+// The lists give way to the answer frame or a received invitation's card.
+function listsHidden(framed: boolean): boolean {
+  return framed;
 }
 
 function MainZoomControl({ map, me }: { map: MainMap; me: Me }): ReactElement {
@@ -315,7 +312,7 @@ export function MainScreen(): ReactElement {
       <View style={styles.stage}>
         <MainMapView {...view} map={map} room={room} />
         <OverMap onStage={bottom.setStage}>
-          <Lists hidden={listsHidden(taken, framed || guided)} map={map} room={room} selection={selection} />
+          <Lists hidden={listsHidden(framed || guided)} map={map} room={room} selection={selection} />
           {zoomShown(taken, stack.open, framed || guided) ? <MainZoomControl map={map} me={me} /> : null}
           <SelectedCard
             chat={chat}
@@ -327,7 +324,6 @@ export function MainScreen(): ReactElement {
             route={route}
             selection={selection}
             shuttleLine={shuttle.line}
-            top={taken.topCard}
           />
           <MapBottom
             {...bottom.heights}

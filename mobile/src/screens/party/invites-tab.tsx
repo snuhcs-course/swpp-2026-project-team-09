@@ -33,6 +33,7 @@ import {
   LoadingState,
   space,
   text,
+  Trailing,
   useListEnd,
 } from '@/design-system';
 import { planWords } from '@/features/party/posts';
@@ -140,9 +141,11 @@ function SentRequestRow({
         <Text numberOfLines={1} style={styles.meta}>{`${quest.leader.name} · ${agoWords(sentAt, now())} 신청`}</Text>
         {removed ? <Text style={styles.caption}>{REMOVED_CAPTION}</Text> : null}
       </Pressable>
-      <Button onPress={onWithdraw} variant="secondary">
-        신청 취소
-      </Button>
+      <Trailing>
+        <Button onPress={onWithdraw} variant="secondary">
+          신청 취소
+        </Button>
+      </Trailing>
     </View>
   );
 }

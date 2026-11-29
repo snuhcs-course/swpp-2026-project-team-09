@@ -8,7 +8,7 @@ import { render, renderHook, screen } from '@testing-library/react-native';
 import { Dimensions, Platform } from 'react-native';
 import { MAX_FONT_SCALE, Text, useFontScale } from '@/design-system/scaled-text';
 
-// P06 ticket 76: the app's words follow the phone's font size up to a cap, above which rows and columns would break.
+// P06 ticket 78: the app's words follow the phone's font size up to a cap, above which rows and columns would break.
 
 describe('the app’s Text', () => {
   it('caps the phone’s font scaling', async () => {

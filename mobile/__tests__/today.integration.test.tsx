@@ -203,7 +203,7 @@ describe('the read marks of 지난 알림', () => {
 });
 
 // The user (2026-11-29), on a phone whose font size is above the default: "19:00" wrapped to "19:0 / 0" in a column
-// fixed at 44 (P06 ticket 76). The column follows the words, as wide as the phone's scale (capped at 1.3) makes them.
+// fixed at 44 (P06 ticket 78). The column follows the words, as wide as the phone's scale (capped at 1.3) makes them.
 describe('오늘 일정 on a phone with larger words', () => {
   it('keeps each time on one line, in a column as wide as the scaled words', async () => {
     const window = Dimensions.get('window');

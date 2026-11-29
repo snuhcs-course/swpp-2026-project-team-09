@@ -7,7 +7,7 @@
 import type { ComponentProps, ReactElement } from 'react';
 import { Text as NativeText, PixelRatio, Platform, StyleSheet, useWindowDimensions } from 'react-native';
 
-// The most the phone's own font size scales the app's words (P06 ticket 76): above it the rows, columns and numbers
+// The most the phone's own font size scales the app's words (P06 ticket 78): above it the rows, columns and numbers
 // the screens were drawn for would wrap or be cut. Text set below the cap follows the phone as before.
 export const MAX_FONT_SCALE = 1.3;
 

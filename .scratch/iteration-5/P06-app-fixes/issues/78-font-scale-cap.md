@@ -1,4 +1,4 @@
-# 76: the app's words follow the phone's font size up to a cap, and 오늘's times stay on one line
+# 78: the app's words follow the phone's font size up to a cap, and 오늘's times stay on one line
 
 Parent: [P06 spec](../spec.md)
 Status: ready-for-human (built; waits for review)

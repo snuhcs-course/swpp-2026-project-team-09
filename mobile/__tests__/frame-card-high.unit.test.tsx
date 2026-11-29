@@ -108,7 +108,7 @@ describe('high’s top edge', () => {
     });
 
     expect(foldedTimeCardOf(1.5)).toBe(foldedTimeCardOf(1) + 8);
-    // P06 ticket 76: the words are drawn at most at MAX_FONT_SCALE, so the card is sized at it.
+    // P06 ticket 78: the words are drawn at most at MAX_FONT_SCALE, so the card is sized at it.
     expect(high()).toBeCloseTo(STAGE - listsTop(0) - foldedTimeCardOf(MAX_FONT_SCALE) - space[2] - BAR_ROOM);
   });
 });
