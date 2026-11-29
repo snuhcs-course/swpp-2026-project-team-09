@@ -10,7 +10,7 @@ import type { MainRoute } from '../use-route';
 
 // A guide's 길찾기 draws the everyday map's walking route, as a building card's does. The route a guide drew leaves with
 // the guide, whichever way it closes (✕, ‹, Android's back button, or giving way to a card or the Assistant), so that
-// nothing of a closed guide stays on the everyday map (P06 ticket 86). A route drawn outside a guide is left alone.
+// nothing of a closed guide stays on the everyday map (P06 ticket 91). A route drawn outside a guide is left alone.
 export function useGuideRoute(
   open: boolean,
   route: Pick<MainRoute, 'routeTo' | 'clear'>,
@@ -28,8 +28,9 @@ export function useGuideRoute(
   const { routeTo } = route;
   return useCallback(
     (place) => {
-      drawn.current = true;
-      routeTo(place);
+      // `routeTo` draws nothing while the phone's place is unknown, off campus or not allowed: a line drawn before,
+      // by a building card or the opening route, is then not the guide's (#842's review).
+      drawn.current = routeTo(place) || drawn.current;
     },
     [routeTo],
   );

@@ -104,7 +104,7 @@ function spotPins(guide: TutorialGuide, position: GuidePosition, ink: string, po
 
 // The way through the numbered steps' places, from the first to the last: the leg to the step shown in short dots, the
 // others in dashes. No leg starts at the User: a straight line from them is no way to walk, so the place's pin stands
-// alone until 길찾기 draws the walking route (P06 ticket 86).
+// alone until 길찾기 draws the walking route (P06 ticket 91).
 function wayOf(guide: TutorialGuide, position: GuidePosition, ink: string, positionOf: PositionOf): MapLine[] {
   if (guide.together === true || isChoosing(guide, position.kind)) {
     return [];

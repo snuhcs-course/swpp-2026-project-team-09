@@ -13,7 +13,7 @@ import { startFresh } from './support/mocks';
 import { LIST, openGuide, pressAndWait, rowName, TO_LIST } from './support/tutorial';
 
 // Every way out of a 새내기 가이드 quest's guide leaves nothing of it on the everyday map, and the guide draws no
-// straight line as the User's way (the persona test of 2026-11-30, P06 ticket 86).
+// straight line as the User's way (the persona test of 2026-11-30, P06 ticket 91).
 
 const WALKING_ROUTE = 'line:walking-route';
 // The guide's own lines: the way through its steps.

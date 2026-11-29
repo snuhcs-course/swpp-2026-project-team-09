@@ -120,7 +120,7 @@ function placeOfStep(
 function StepBody(props: BubbleProps & { step: TutorialStep; index: number }): ReactElement {
   const { guide, position, tone, onSpot, onRoute, onAsk, step, index } = props;
   const { name, sub, chips, actions } = placeOfStep(guide, step, position.spot);
-  // A place named as its step is named once, in the step's head (P06 ticket 86).
+  // A place named as its step is named once, in the step's head (P06 ticket 91).
   const placeName = name === step.title ? null : name;
   return (
     <>

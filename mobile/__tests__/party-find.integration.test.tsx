@@ -10,9 +10,10 @@
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { act, within } from '@testing-library/react-native';
+import { act, fireEvent, within } from '@testing-library/react-native';
 import { ScrollView } from 'react-native';
 import { color } from '@/design-system/tokens';
 import type * as SecureStoreFake from './support/secure-store';
@@ -133,10 +134,14 @@ describe('the board filters', () => {
   it('fades the row’s end over the chips that scroll under it, taking no press, with no magnifier in the row', async () => {
     await openAt('/party');
 
-    const fade = screen.getByTestId('find-filters-fade');
+    // The row's own fade shows while more chips lie past its end (#842's review, P06 ticket 91).
+    const row = screen.getByTestId('chip-row');
+    await fireEvent(row, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 60 } } });
+    await fireEvent(row, 'contentSizeChange', 480, 40);
+    const fade = screen.getByTestId('chip-row-fade');
     expect(fade).toBeOnTheScreen();
     expect(fade).toHaveProp('pointerEvents', 'none');
-    expect(within(screen.getByTestId('find-list')).queryByTestId('find-filters-fade')).toBeNull();
+    expect(within(screen.getByTestId('find-list')).queryByTestId('chip-row-fade')).toBeNull();
     expect(screen.getAllByRole('button', { name: '파티 검색' })).toHaveLength(1);
   });
 

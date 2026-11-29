@@ -6,8 +6,8 @@
  * 2026-11-25  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
- * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useId, useState } from 'react';
@@ -29,6 +29,9 @@ interface ChipRowProps<Key extends string> {
   onSelect: (key: Key) => void;
   // Hides a chip whose count is 0, unless it is the selected one.
   hideEmpty?: boolean;
+  // The colour of the ground the row lies on, which its end fades into: white unless the screen says otherwise, as
+  // the 파티 tab's grey does.
+  ground?: string;
 }
 
 // A row of filters that scrolls sideways, each with its count, "전체 12", "공강 4", or without one. The filters are
@@ -39,6 +42,7 @@ export function ChipRow<Key extends string>({
   selected,
   onSelect,
   hideEmpty = false,
+  ground = color.surface,
 }: ChipRowProps<Key>): ReactElement {
   const shown = hideEmpty ? chips.filter(({ key, count }) => count !== 0 || key === selected) : chips;
   const { more, watch } = useMorePast();
@@ -75,7 +79,7 @@ export function ChipRow<Key extends string>({
           );
         })}
       </ScrollView>
-      {more ? <RightFade /> : null}
+      {more ? <RightFade ground={ground} /> : null}
     </View>
   );
 }
@@ -111,17 +115,17 @@ function useMorePast(): {
 
 const FADE_WIDTH = space[8];
 
-// A fade to white over the row's right edge while more tabs lie past it, so that a tab cut there reads as one to
-// scroll to (P06 ticket 86, the 새내기 가이드's categories).
-function RightFade(): ReactElement {
+// A fade into the row's ground over its right edge while more tabs lie past it, so that a tab cut there reads as one
+// to scroll to (P06 ticket 91, the 새내기 가이드's categories).
+function RightFade({ ground }: { ground: string }): ReactElement {
   // Unique on the page, and only letters, digits, `_` and `-`, as an SVG `url(#…)` needs.
   const id = `chip-fade${useId().replaceAll(/[^\w-]/gu, '')}`;
   return (
     <Svg height="100%" pointerEvents="none" style={styles.fade} testID="chip-row-fade" width={FADE_WIDTH}>
       <Defs>
         <LinearGradient id={id} x1="1" x2="0" y1="0" y2="0">
-          <Stop offset="0" stopColor={color.surface} stopOpacity={1} />
-          <Stop offset="1" stopColor={color.surface} stopOpacity={0} />
+          <Stop offset="0" stopColor={ground} stopOpacity={1} />
+          <Stop offset="1" stopColor={ground} stopOpacity={0} />
         </LinearGradient>
       </Defs>
       <Rect fill={`url(#${id})`} height="100%" width={FADE_WIDTH} />

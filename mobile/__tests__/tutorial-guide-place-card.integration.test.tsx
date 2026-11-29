@@ -11,7 +11,7 @@ import { startFresh } from './support/mocks';
 import { openGuide } from './support/tutorial';
 
 // A guide's place card: its name once, and its facts as cells of one width with the app's own words (the persona test
-// of 2026-11-30, P06 ticket 86).
+// of 2026-11-30, P06 ticket 91).
 
 jest.mock('expo-location');
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(() => Promise.resolve({ type: 'opened' })) }));
