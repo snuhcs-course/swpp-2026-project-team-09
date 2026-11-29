@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerReply, type MapScene } from '../src/assistant/dto/answer.dto.js';
@@ -32,20 +33,22 @@ const brief = ({ role, tag, order, planId, place }: Place): object => ({
   placeId: place.placeId,
 });
 
-const eventsAnswer = (): AnswerReply => {
+// The worked example's events; without the company session, no two are at one place.
+const eventsAnswer = (apart = false): AnswerReply => {
   const items = myDay();
+  const dayEvents = apart ? events().filter(({ id: eventId }) => eventId !== 'company-session') : events();
   return eventAnswer({
     input: { kind: 'events', date: DATE, eventIds: null },
     now: NOW,
     asker: { userId: 'me', name: '유상', me: true, items, position: null },
-    planning: fitEvents({ items, date: DATE, now: NOW, locationPlaceId: null, events: events() }, travel),
+    planning: fitEvents({ items, date: DATE, now: NOW, locationPlaceId: null, events: dayEvents }, travel),
     placeOf,
   });
 };
 
 describe('An answer of events', () => {
   it('names in each Plan’s scene every Plan of the list, numbered, by its id, this one the pick', () => {
-    const { plans } = eventsAnswer();
+    const { plans } = eventsAnswer(true);
     const expected = plans.map((plan, index) => ({
       role: 'candidate',
       tag: plan.title,
@@ -62,13 +65,17 @@ describe('An answer of events', () => {
     }
   });
 
-  it('keeps two events at one building apart by their Plans’ ids', () => {
+  // PR 828's review: today's released app finds a candidate's Plan by its place and words, and hides its "‹ 1/3 ›" once a
+  // scene has candidates, so two Plans at one place and words would leave one of them out of reach. Such an answer
+  // sends no candidates; the app that reads planId lists them itself.
+  it('names no candidate when two of its Plans are at one place, called by the same words', () => {
     const { plans } = eventsAnswer();
     const atOne = plans.filter(({ place }) => place.placeId === id('문화관'));
-    const [first] = plans;
 
     expect(atOne.length).toBe(2);
-    expect(new Set(listedOf(first).map(({ planId }) => planId)).size).toBe(plans.length);
+    for (const plan of plans) {
+      expect(listedOf(plan).map(({ role }) => role)).toEqual(['pick']);
+    }
   });
 
   it('leaves the other places of a scene as they were', () => {
@@ -104,7 +111,7 @@ const partyAt = (questId: string, clock: string, building: string): DayQuest => 
 
 describe('An answer of 파티 to join', () => {
   it('names every 파티 of the list in each Plan’s scene, numbered, by its id', () => {
-    const quests = [partyAt('18:00 배드민턴', '18:00', '301동'), partyAt('20:00 배드민턴', '20:00', '301동')];
+    const quests = [partyAt('18:00 배드민턴', '18:00', '301동'), partyAt('20:00 배드민턴', '20:00', '38동')];
     const { plans } = questAnswer({
       input: { kind: 'quests', globalEventId: null, questIds: quests.map(({ id: questId }) => questId) },
       now: NOW,
@@ -117,7 +124,7 @@ describe('An answer of 파티 to join', () => {
     expect(plans.map(({ id: planId }) => planId)).toEqual(['18:00 배드민턴', '20:00 배드민턴']);
     expect(listedOf(plans[1]).map((place) => brief(place))).toEqual([
       { role: 'candidate', tag: '18:00 배드민턴', order: 1, planId: '18:00 배드민턴', placeId: id('301동') },
-      { role: 'pick', tag: '20:00 배드민턴', order: 2, planId: '20:00 배드민턴', placeId: id('301동') },
+      { role: 'pick', tag: '20:00 배드민턴', order: 2, planId: '20:00 배드민턴', placeId: id('38동') },
     ]);
   });
 });
