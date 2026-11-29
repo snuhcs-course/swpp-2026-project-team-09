@@ -15,7 +15,8 @@
 
 import type { MyParty, Party, Quest } from '@/api/types';
 import { koreaDaysAfter, koreaWeekday, stepWhen } from '@/korea-time';
-import { heldAlone, shownSubQuest } from '@/features/quests/adapter';
+import { heldAlone, partyOf } from '@/features/quests/adapter';
+import { shownWhileOn } from '@/features/quests/kept-step';
 import { KIND_WORDS } from '@/features/quests/kind-words';
 import { placeWithRoom } from '@/features/quests/booked-room';
 import { requestFlagOf, requestLine } from '@/features/quests/room-request-flag';
@@ -172,7 +173,7 @@ function tagOf(quest: Quest): string | null {
 function cardOf(quest: Quest, sources: MineSources, past: boolean): MineCardView {
   const { myParty, parties, declined, meId, now } = sources;
   // A past Quest's Sub Quests have all ended: its first tells when it was.
-  const next = past ? (quest.subQuests[0] ?? null) : shownSubQuest(quest);
+  const next = past ? (quest.subQuests[0] ?? null) : shownWhileOn(quest, partyOf(quest, myParty, parties) !== null);
   const start = next?.startsAt ?? null;
   const live = !past && myParty?.quest?.id === quest.id;
   const strip =
