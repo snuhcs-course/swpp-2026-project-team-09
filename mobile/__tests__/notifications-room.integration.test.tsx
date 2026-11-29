@@ -3,13 +3,16 @@
  *
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
-import { act } from '@testing-library/react-native';
+import { act, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { StyleSheet, type ViewStyle } from 'react-native';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import type { KeptNotification } from '@/api/waiting-types';
+import { color } from '@/design-system';
 import { type FakeServer, refusal } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { pass, screen, shownAddress } from './support/app';
@@ -46,6 +49,17 @@ const STEP_CHANGED: KeptNotification = {
   read: true,
 };
 const ROW = `${STEP_CHANGED.title} · ${STEP_CHANGED.line} · 12:58`;
+
+const HOLDER_NOTE: KeptNotification = {
+  id: `holder-note:party:${PICNIC.id}:u3`,
+  kind: 'holder-note',
+  title: '이서연님의 한마디',
+  line: '5분 늦어요. 파란 에코백 들고 갈게요',
+  at: '2026-10-06T12:58:00+09:00',
+  url: `/main?card=room:${PICNIC.id}`,
+  read: true,
+};
+const NOTE_ROW = '이서연님의 한마디 · 5분 늦어요. 파란 에코백 들고 갈게요 · 12:58';
 
 let server: FakeServer;
 
@@ -93,6 +107,51 @@ describe("a 파티's own news in 알림", () => {
 
     expect(shownAddress()).not.toBe(`/room/${PICNIC.id}`);
     expect(toast()).toHaveTextContent('이미 없는 파티예요');
+  });
+});
+
+// The row's round on the navy tone's ground, with the stroke of the design system's `chat` icon in it.
+function expectChatOnNavy(row: ReturnType<typeof screen.getByRole>): void {
+  const [round, ...more] = row.queryAll(
+    ({ props }) => StyleSheet.flatten<ViewStyle>([props.style]).backgroundColor === color.blue50,
+  );
+  expect(more).toEqual([]);
+  expect(round?.queryAll(({ props }) => props.d === 'M4 5h16v11H9l-5 4z')).toHaveLength(1);
+}
+
+describe("a member's 한마디 (A05 ticket 03)", () => {
+  beforeEach(() => {
+    server.on('GET /notifications', { status: 200, body: [HOLDER_NOTE] });
+  });
+
+  it("is a row of 알림 with the words and the chat icon, which opens the 파티's room", async () => {
+    const user = await openMain();
+    await user.press(screen.getByRole('tab', { name: /^오늘/u }));
+    await pass(500);
+    await user.press(screen.getByRole('button', { name: '알림 모두 보기' }));
+    await pass(500);
+
+    const row = within(screen.getByTestId('full-screen-panel')).getByRole('button', { name: NOTE_ROW });
+    expect(within(row).getByText('이서연님의 한마디')).toBeVisible();
+    expect(within(row).getByText('5분 늦어요. 파란 에코백 들고 갈게요')).toBeVisible();
+    expectChatOnNavy(row);
+    await user.press(row);
+    await pass(500);
+
+    expect(shownAddress()).toBe(`/room/${PICNIC.id}`);
+  });
+
+  it("is the same row in 오늘's 지난 알림", async () => {
+    const user = await openMain();
+    await user.press(screen.getByRole('tab', { name: /^오늘/u }));
+    await pass(500);
+
+    const row = within(screen.getByTestId('today-kept')).getByRole('button', { name: NOTE_ROW });
+    expectChatOnNavy(row);
+    await user.press(row);
+    await pass(500);
+
+    expect(shownAddress()).toBe(`/room/${PICNIC.id}`);
   });
 });
 

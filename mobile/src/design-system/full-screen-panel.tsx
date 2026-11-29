@@ -6,6 +6,7 @@
  * 2026-10-22  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, type Ref, useCallback, useRef } from 'react';
@@ -33,8 +34,9 @@ interface FullScreenPanelProps {
   footerHidesForKeyboard?: boolean;
   // A grey ground under the app bar, for a body of cards, as 프로필 편집 and 알림 have.
   subtle?: boolean;
-  // The body, for a screen that scrolls it to a part.
+  // The body, for a screen that scrolls it to a part, and how far it is scrolled, for one that keeps that place.
   scrollRef?: Ref<ScrollView>;
+  onScroll?: (y: number) => void;
   // On the glass layer's `screen` level instead of white, for a screen the stack shows over the map, which then shows through
   // (`app/(signed-in)/_layout.tsx`, A04 ticket 08). The app bar is clear on it, as the friend panel's is.
   glass?: boolean;
@@ -65,6 +67,33 @@ function useBothRefs(given: Ref<ScrollView> | undefined): {
   return { own, set };
 }
 
+type ScrollProps = ReturnType<typeof useRevealFocused>['scrollProps'];
+
+// The body's scroll, heard by the panel to keep a focused field in view, and by the screen when it listens.
+function usePanelScroll(
+  scrollRef: Ref<ScrollView> | undefined,
+  onScroll: ((y: number) => void) | undefined,
+  keyboardUp: boolean,
+): {
+  ref: (node: ScrollView | null) => void;
+  content: ReturnType<typeof useRevealFocused>['content'];
+  scrollProps: ScrollProps;
+} {
+  const scroll = useBothRefs(scrollRef);
+  const reveal = useRevealFocused(scroll.own, keyboardUp);
+  const scrollProps: ScrollProps =
+    onScroll === undefined
+      ? reveal.scrollProps
+      : {
+          ...reveal.scrollProps,
+          onScroll: (event) => {
+            reveal.scrollProps.onScroll(event);
+            onScroll(event.nativeEvent.contentOffset.y);
+          },
+        };
+  return { ref: scroll.set, content: reveal.content, scrollProps };
+}
+
 // A screen above the tabs, as the frames draw one: white, an app bar with a way out, a body that scrolls and an
 // optional footer, inside the phone's safe area. The stack slides it in (`app/(signed-in)/_layout.tsx`). While the
 // phone's keyboard is up the panel ends at its top, so that the footer stands right above it and the body, shorter,
@@ -79,6 +108,7 @@ export function FullScreenPanel({
   footerHidesForKeyboard = false,
   subtle = false,
   scrollRef,
+  onScroll,
   glass = false,
   inner = false,
   children,
@@ -86,8 +116,7 @@ export function FullScreenPanel({
   useBackToClose(inner, leave.onPress);
   const insets = useInsets();
   const keyboard = useKeyboardHeight(insets.bottom);
-  const scroll = useBothRefs(scrollRef);
-  const reveal = useRevealFocused(scroll.own, keyboard > 0);
+  const body = usePanelScroll(scrollRef, onScroll, keyboard > 0);
   // The keyboard covers the phone's own bar.
   const bottom = keyboard > 0 ? 0 : insets.bottom;
   const shown = footer !== undefined && !(footerHidesForKeyboard && keyboard > 0);
@@ -97,11 +126,11 @@ export function FullScreenPanel({
       {under}
       <ScrollView
         contentContainerStyle={shown ? undefined : { paddingBottom: bottom }}
-        ref={scroll.set}
-        {...reveal.scrollProps}
+        ref={body.ref}
+        {...body.scrollProps}
         style={[styles.body, subtle && styles.subtle]}
       >
-        <View ref={reveal.content}>{children}</View>
+        <View ref={body.content}>{children}</View>
       </ScrollView>
       {shown ? <View style={[styles.footer, { paddingBottom: space[4] + bottom }]}>{footer}</View> : null}
     </>

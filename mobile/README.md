@@ -447,7 +447,7 @@ for every route in it, the `PositionProvider` that every tab and every screen ab
   whose name, "지도", is not drawn; the map stays the first route, so Android's back and the edge swipe on another tab
   show it. On the map the middle raises and lowers the AI: lowered, the AI input and the lines over it ("이어서 · …"
   and a made Quest's line) are gone, the input mounted and hidden so that what was typed comes back; on another tab
-  it shows the map with the AI raised. "활성 파티" and the lines at the left (the tutorial's start, the line that asks
+  it shows the map with the AI raised. "활성 파티" and the lines at the left (the 새내기 가이드's pill, the line that asks
   for interests) go with the input while it is lowered; the 편의기능 button, the zoom control and the first run's card
   stay (A04 ticket 12). Raised, it is filled `snuBlue` with a white icon; lowered, or on another tab, white with a
   `snuBlue` ring and icon; on the map it has the selected tab's light ring and is `expanded` while
@@ -582,7 +582,10 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   markers leaves it open. A card whose thing leaves
   the map, such as a Friend who turns their location off, is closed for good: it does not open again on their return. The card shows the leading
   mark (a person's Avatar, or the place's icon on its kind's colour), the sub-label, the title, the lines and its
-  button; it has no "가까이 보기", and the User zooms by hand. On the card of a Party that others may join, "파티 열기" and "참여하기" open the Quest's room; on a Party
+  button; it has no "가까이 보기", and the User zooms by hand. A person's card shows, under the head and read only, the
+  한마디 they left in the activated 파티, the Quest of the User's Party, in the room's bubble (`note-bubble.tsx`), wherever
+  the card was opened from; it reads the list of Quests and the User's Party that the map holds and asks nothing
+  itself. Without one the card has none, and nor have "어디까지 보이나" and "지금 친구에게 보이는 나". On the card of a Party that others may join, "파티 열기" and "참여하기" open the Quest's room; on a Party
   member's card, "파티 열기" does what "활성 파티" does. "같이 갈 사람 찾기" opens 파티 만들기 with the Global Event
   chosen, as `+ 파티 모집` of the 행사 tab does; "파티 만들기" says "준비 중이에요". The
   room's member list shows a member by the main screen's address, `/main?person=<userId>`: the map goes to the
@@ -757,7 +760,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   requests up. A path is held only while the answer that draws it is on screen, in the running app's memory
   (`useWalksHeldWhile`), so a place of that answer chosen again asks nothing and draws its path at once; a new answer
   and a closed one drop the paths of the one before. The minutes shown stay the main server's. The markers of
-  events, Quests, Restaurants, Study Spaces, and the shuttle, the shuttle's line, a walking route, the tutorial's pin,
+  events, Quests, Restaurants, Study Spaces, and the shuttle, the shuttle's line, a walking route,
   the shuttle's vehicles, and the User's own Avatar give way; the Avatars of Friends and of the other people of the
   User's Party stay, but for those of the Plan's people, whom the marks draw, and those near one of the Plan's own
   marks, which they would lie over (`nearOwnMark`). A face shows two characters of the name, so its tag leaves out a
@@ -873,7 +876,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   The interests card is passed over for a main server that keeps no interests. A card gives way to a selected
   thing's card and the answer frame, and hides what a card at the bottom hides. A User of the first run
   who watches no interest sees "관심을 맡기면 맞는 행사를 알려 드려요" at the left, 8 above the row of buttons or the
-  tutorial's start button, or in the row's place for a User in no Party (`InterestsHint`), which opens the interests
+  새내기 가이드's pill, or in the row's place for a User in no Party (`InterestsHint`), which opens the interests
   card again; the friend list and the map's credit stand above it.
 - **The 편의기능 stack** (`layers.tsx`, the `MainLayers` frame). The button, "편의기능 (식당 · 셔틀버스)", opens and
   closes it and says whether it is open; it is navy with a white icon while the stack is open, and under its icon a
@@ -926,7 +929,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   `inset` of `<Map>`), counted from the navigation's top: at the bottom, the top of what stands at the left above
   the AI input, or the input's top where nothing does or the input is higher; 62 at the right, the zoom control. The
   row of buttons keeps its place only while it is drawn, for a User in a Party: its top is 126. With no row, the
-  tutorial's start button and the lines above the input come down into its place, 16 above the input's top, and
+  새내기 가이드's pill and the lines above the input come down into its place, 16 above the input's top, and
   with nothing there the credit is 8 above the input. The keyboard's lift does not count. So the credit is never
   over an empty place, 16 from the left, and Kakao's logo is at its height left of the zoom control and the 편의기능
   button. While a card is open the inset's bottom is the card's top, and the credit sits above the card. Nothing is
@@ -1126,7 +1129,9 @@ the requests to join, which also wait for the User. A new match of a watched int
 떴어요") is on the navy round too, a calendar for an event and people for a recruiting party, by its address. What a party's members would have said, for the room has no chat, is kept too: a step changed
 (`step-changed`, a calendar) as an acceptance's, a member arrived at the step's point (`arrived`, a pin) on the navy
 round, and a member late (`late`, a clock) in the colour of the requests to join; the room's row of a late member
-starts with "N분 늦어요". The Leader's answer to the User's request to join is kept as an acceptance's: accepted
+starts with "N분 늦어요". A member's 한마디 (`holder-note`, a chat bubble on the navy round, "이서연님의 한마디") has its
+words alone as the line, opens the room, and gives way to the same member's next one; one cleared leaves 알림. The
+Leader's answer to the User's request to join is kept as an acceptance's: accepted
 (`join-accepted`, a group), which opens the party's card, and declined (`join-declined`, a person, on a muted grey
 round), whose address `/main?card=find-parties:<questId>` ends at 파티's 찾기. Each leads with the answer, "참여 신청이
 수락됐어요", and names the 파티 in its line, so that a long title of the 파티 is what the row cuts. The Leader's own Notification of the requests
@@ -1203,7 +1208,13 @@ mark the Quest while they run, are not told; what happened before the app starte
   (`usersPlus`; dimmed once a request is sent, the words "수락" when the member sent one, none for a Friend) and,
   for the Leader, 파티장 넘기기 (`crown`) and 내보내기 (`userMinus`, red). Each asks first in a dialog with "취소".
   내보내기 is `DELETE /quests/:questId/holders/:userId` alone: the main server takes the Holder out of the Quest's
-  activation in the same change;
+  activation in the same change. Under a member's row stands their 한마디 (`note-bubble.tsx`), the one sentence they
+  left for the other members, with how long ago, worded anew each minute; a member without one, and every member of a
+  main server that sends no `holderNote`, has none. The User's own carries a pencil, and without one is the pill "한마디
+  남기기". Pressing either opens the form in its place (`own-note.tsx`): one line of at most 40 characters with their
+  count, 취소 and 남기기 (`PUT /quests/:questId/note`; the empty text clears it). It closes without a toast once the main
+  server took it, and what is typed lives in the screen, so a refetch keeps it, a failed one too. The field reaches
+  behind the buttons, so that the keyboard leaves the whole form in view;
 - the footer's "나가기" (`DELETE /quests/:questId`, after leaving the Party when it is the Quest's) or, for the Leader,
   "파티 없애기" (`POST /quests/:questId/end`, after ending or leaving the Party).
 
@@ -1425,6 +1436,7 @@ Behind a hook are three layers:
 | `cancelSubQuest`, `markSubQuestDone`                                 | Nothing                                                      | `DELETE …/:subQuestId`, `POST …/:subQuestId/done`                       |
 | `unmarkSubQuestDone`                                                 | Nothing                                                      | `DELETE …/:subQuestId/done`                                             |
 | `handOverQuest`, `removeHolder`, `endQuest`                          | Nothing                                                      | `PUT /quests/:questId/leader`, `DELETE …/holders/:userId`, `POST …/end` |
+| `writeHolderNote`                                                    | Nothing                                                      | `PUT /quests/:questId/note`                                             |
 | `acceptJoinRequest`, `declineJoinRequest`                            | Nothing                                                      | `POST /quests/:questId/join-requests/:id/accept`, `/decline`            |
 | `listSentInvitations`, `cancelInvitation`                            | The Leader's invitations that wait; nothing                  | `GET`, `DELETE /quests/:questId/invitations…`                           |
 | `openParty`, `joinParty`                                             | The User's Party                                             | `POST /parties`, `POST /parties/:partyId/join`                          |
@@ -1439,8 +1451,7 @@ Behind a hook are three layers:
 | `inviteToQuest`                                                      | Nothing                                                      | `POST /quests/:questId/invitations`                                     |
 | `acceptInvitation`, `declineInvitation`                              | The Quest; nothing                                           | `POST /quest-invitations/:id/accept`, `/decline`                        |
 | `askAssistant`                                                       | The Assistant's reply to the conversation                    | `POST /assistant/messages`                                              |
-| `getTutorial`, `enableTutorial`, `stopTutorial`, `hideTutorialRow`   | The 새내기 튜토리얼 with the User's progress, after each     | The mock until P06-02: `GET /tutorial`, `POST /tutorial/enable`, …      |
-| `startTutorialQuest`, `completeTutorialQuest`                        | The 새내기 튜토리얼 with the User's progress                 | The mock until P06-02: `POST /tutorial/quests/:key/start`, `/complete`  |
+| `getTutorial`, `stopTutorial`                                        | The 새내기 가이드; the same, its pill hidden                 | `GET /tutorial`, `POST /tutorial/stop`                                  |
 
 The mock keeps the Friends, the Friend Requests and the Invite Links in memory while the app runs
 (`src/api/mock/friendships.ts`), with Friend IDs for the frame's people, and refuses as the main server does. The
@@ -1632,6 +1643,10 @@ The app's look is the team's design system "SNU Now", the one the wireframes are
   - `TextEntry` is the one text input every typed field is drawn with: it is never autofilled (`NOT_AUTOFILLED`) and
     cannot be given `autoCorrect`, since on Android `autoCorrect={false}` makes Samsung Keyboard type Hangul as loose
     letters ("ㅋㅓㅁ" for 컴).
+  - `InputBox` is the box every boxed text field is drawn in (`TextField`, the 친구 ID, the onboarding's `Input`): the
+    border, the focus ring, the error and the disabled looks are the box's, and the `TextEntry` inside never changes
+    its own style. A new boxed field uses it and never styles its own field on focus: on Android a change of a text
+    field's own border or ring puts its side padding back to the platform's, and its words jump to the border.
   - `ListRow` (an Avatar or a `RoundIcon` of 40, the name in 15/600 or 16/600 for `large`, an aside, a kicker, one
     or two lines, a trailing slot, 56 to 72 high over a line of 1, one button when it has a press) and
     `SectionHeader` ("공강 · 4").

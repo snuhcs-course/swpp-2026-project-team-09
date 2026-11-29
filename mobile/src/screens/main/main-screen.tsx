@@ -22,6 +22,7 @@
  * 2026-11-18  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  ******************************************************************************/
 
@@ -31,10 +32,9 @@ import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { LatLng } from '@/api/types';
 import { color, useNotReadyToast } from '@/design-system';
-import type { CardView } from '@/features/map/adapter';
 import type { ShuttleLayer } from '@/features/shuttle/use-shuttle';
 import { LIVE_SEATS_WORDS } from '@/features/study/adapter';
-import { showsStartButton } from '@/features/tutorial/rules';
+import { showsPill } from '@/features/tutorial/rules';
 import { type PickedEvent, useEventSheetsOver } from '@/screens/events/event-sheets';
 import { useOpenPartyCreate } from '@/screens/events/use-party-create';
 import { FriendList } from './friend-list';
@@ -64,7 +64,7 @@ import { type Selection, useSelection } from './use-selection';
 import { type TutorialFlow, useTutorialFlow } from './tutorial/use-tutorial-flow';
 import { useGuideGivesWay } from './tutorial/use-guide-flow';
 import { useGuideMap } from './tutorial/use-guide-map';
-import { type TutorialPin, useTutorialPin } from './tutorial/use-tutorial-pin';
+import { useAskedList } from './tutorial/use-asked-list';
 import { ZoomControl } from './zoom-control';
 
 interface ListProps {
@@ -173,7 +173,7 @@ function ThingCard(props: SelectedCardProps): ReactElement | null {
 }
 
 // The open card: the User's own, a pressed building's, or that of a Friend whom the map does not show, each giving way
-// to the answer frame as a thing's does, or the selected thing's. None while a 새내기 튜토리얼 quest's guide is open.
+// to the answer frame as a thing's does, or the selected thing's. None while a 새내기 가이드 quest's guide is open.
 function SelectedCard(props: SelectedCardProps & { hidden: boolean }): ReactElement | null {
   const { selection, chat, onHeight, hidden } = props;
   if (hidden) {
@@ -237,17 +237,12 @@ function Lists({ hidden, map, room, selection }: { hidden: boolean } & Omit<List
   );
 }
 
-// The 새내기 튜토리얼 over the main screen, whether its start button shows (not while a card is open), and the pin
-// of its 지도에서 보기.
-function useMainTutorial(
-  selection: Selection,
-  cards: readonly CardView[],
-  map: MainMap,
-): { tutorial: TutorialFlow; start: boolean; pin: TutorialPin } {
+// The 새내기 가이드 over the main screen, and whether its pill shows (not while a card is open). 내 정보's 보기 opens its
+// list.
+function useMainTutorial(selection: Selection, chat: ChatSheetControl): { tutorial: TutorialFlow; start: boolean } {
   const tutorial = useTutorialFlow();
-  const pin = useTutorialPin({ cards, selection, goTo: map.goTo, tutorialState: tutorial.tutorial?.state });
-  const start = showsStartButton(tutorial.tutorial) && !selection.open && tutorial.guide === null;
-  return { tutorial, start, pin };
+  useAskedList(tutorial, selection, chat);
+  return { tutorial, start: showsPill(tutorial.tutorial) && !selection.open && tutorial.guide === null };
 }
 
 // The main screen, the `Main` frame: the map with the User's own Avatar, the people and places of the map's cards
@@ -276,13 +271,12 @@ type MainParts = {
   selection: Selection;
   party: ReturnType<typeof useActivePartyRoom>;
   tutorial: TutorialFlow;
-  pin: TutorialPin;
-  // A 새내기 튜토리얼 quest's guide is open: it takes the whole map.
+  // A 새내기 가이드 quest's guide is open: it takes the whole map.
   guided: boolean;
   view: MapView;
 } & ReturnType<typeof useFramedRoom>;
 
-// Everything the main screen holds, and what its map draws: the everyday map, an answer, or a 새내기 튜토리얼 quest's
+// Everything the main screen holds, and what its map draws: the everyday map, an answer, or a 새내기 가이드 quest's
 // guide.
 function useMainParts(): MainParts {
   const inFront = useIsFocused();
@@ -293,7 +287,7 @@ function useMainParts(): MainParts {
   const selection = useSelection(cards, inFront, me.position !== null, useOffMapFriends());
   const party = useActivePartyRoom();
   useAskedByAddress(ready ? cards : null, map, selection, chat);
-  const { tutorial, start, pin } = useMainTutorial(selection, cards, map);
+  const { tutorial, start } = useMainTutorial(selection, chat);
   const guided = tutorial.guide !== null;
   const framedRoom = useFramedRoom(selection, layers, me, {
     tutorialStart: start,
@@ -305,13 +299,13 @@ function useMainParts(): MainParts {
   const { room, unasked } = framedRoom;
   const routeLines = useRouteLines(shuttle, route);
   const guide = useGuideMap({ flow: tutorial, map, room, me: me.position, route: route.line, overMap });
-  const view = useMapView(chat, map, room, { me, pin, ...routeLines, cards, selection, guide }, unasked);
+  const view = useMapView(chat, map, room, { me, ...routeLines, cards, selection, guide }, unasked);
   useReturnedCamera(layers.back, chat.framed, map);
-  return { map, me, layers, selection, party, tutorial, pin, guided, view, ...framedRoom };
+  return { map, me, layers, selection, party, tutorial, guided, view, ...framedRoom };
 }
 
 export function MainScreen(): ReactElement {
-  const { map, me, layers, selection, party, tutorial, pin, guided, view, ...framedRoom } = useMainParts();
+  const { map, me, layers, selection, party, tutorial, guided, view, ...framedRoom } = useMainParts();
   const { stack, shuttle, chat, route } = layers;
   const { unasked, framed, taken, firstRun, room, ...bottom } = framedRoom;
   // The sheet of the 파티 gathering for an event, which its card's "같이 갈 사람 찾기" opens over the map.
@@ -343,7 +337,6 @@ export function MainScreen(): ReactElement {
             onRoute={(place) => {
               route.routeTo(place);
             }}
-            onShowOnMap={pin.showOnMap}
             room={room}
             stack={stack}
             taken={taken}

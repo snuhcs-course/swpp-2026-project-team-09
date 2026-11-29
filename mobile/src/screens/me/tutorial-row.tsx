@@ -3,89 +3,44 @@
  *
  * 2026-11-01  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { Button, color, font, Icon, radius, size, space, text, tutorialTone } from '@/design-system';
-import { rowOf, type TutorialRowView } from '@/features/tutorial/rules';
-import { useTutorial, useTutorialActions } from '@/features/tutorial/use-tutorial';
+import { tutorialQuery } from '@/api/queries';
+import { Button, color, font, Icon, radius, space, text, tutorialTone } from '@/design-system';
+import { LIST_ADDRESS } from '../main/tutorial/use-asked-list';
 
 const ROUND = 36;
-const HIDE = 28;
 
-// The ✕, while the tutorial is off: the row is not shown again.
-function HideButton({ disabled, onPress }: { disabled: boolean; onPress: () => Promise<unknown> }): ReactElement {
+// The 새내기 가이드 row of 내 정보, for every User whatever the map's pill does (P06 ticket 76): 보기 goes to the map and
+// opens the list. It shows nothing of the content, but reads it, so that opening 내 정보 asks again for what the map
+// could not read, and the pill comes.
+export function TutorialRow(): ReactElement {
+  useQuery(tutorialQuery);
   return (
-    <Pressable
-      accessibilityLabel="새내기 튜토리얼 안 보기"
-      accessibilityRole="button"
-      disabled={disabled}
-      hitSlop={(size.touchMin - HIDE) / 2}
-      onPress={() => {
-        void onPress();
-      }}
-      style={styles.hide}
-    >
-      <Icon color={color.inkFaint} name="x" size={16} />
-    </Pressable>
-  );
-}
-
-// 진행하기, 끄기 or 그만하기, and the ✕.
-function RowButtons({ row }: { row: TutorialRowView }): ReactElement {
-  const actions = useTutorialActions();
-  return (
-    <>
-      {row.enable ? (
-        <Button
-          disabled={actions.working}
-          onPress={() => {
-            void actions.enable();
-          }}
-        >
-          진행하기
-        </Button>
-      ) : null}
-      {row.stopLabel === null ? null : (
-        <Button
-          disabled={actions.working}
-          onPress={() => {
-            void actions.stop();
-          }}
-          variant="secondary"
-        >
-          {row.stopLabel}
-        </Button>
-      )}
-      {row.hide ? <HideButton disabled={actions.working} onPress={actions.hideRow} /> : null}
-    </>
-  );
-}
-
-// The 새내기 튜토리얼 row of 내 정보 (ProfileTutorial): its line by the tutorial's state, with 진행하기, 끄기 or
-// 그만하기, and the ✕ that hides the row while the tutorial is off. 진행하기 keeps the progress.
-export function TutorialRow(): ReactElement | null {
-  const tutorial = useTutorial();
-  if (tutorial === undefined) {
-    return null;
-  }
-  const row = rowOf(tutorial);
-  if (row === null) {
-    return null;
-  }
-  return (
-    <View accessibilityLabel="새내기 튜토리얼" style={styles.row}>
+    <View style={styles.row}>
       <View style={styles.round}>
         <Icon color={tutorialTone.ink} name="flag" size={18} />
       </View>
       <View style={styles.words}>
-        <Text style={styles.title}>새내기 튜토리얼</Text>
-        <Text style={styles.line}>{row.line}</Text>
+        <Text style={styles.title}>새내기 가이드</Text>
+        <Text style={styles.line}>학교생활에 필요한 정보를 모았어요</Text>
       </View>
-      <RowButtons row={row} />
+      <Button
+        label="새내기 가이드 보기"
+        onPress={() => {
+          router.navigate(LIST_ADDRESS);
+        }}
+        variant="secondary"
+      >
+        보기
+      </Button>
     </View>
   );
 }
@@ -113,12 +68,4 @@ const styles = StyleSheet.create({
   words: { flex: 1, gap: 2 },
   title: { fontFamily: font.bold, fontSize: 15, lineHeight: 22, color: color.ink },
   line: { ...text.caption, fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: color.inkMuted },
-  hide: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: HIDE,
-    height: HIDE,
-    marginRight: -6,
-    borderRadius: radius.full,
-  },
 });

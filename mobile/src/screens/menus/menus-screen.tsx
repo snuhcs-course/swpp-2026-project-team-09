@@ -6,7 +6,7 @@
  ******************************************************************************/
 
 import { router, useLocalSearchParams } from 'expo-router';
-import { type ReactElement, type RefObject, useRef, useState } from 'react';
+import { type ReactElement, type RefObject, useLayoutEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { Meal } from '@/api/menu-types';
@@ -34,6 +34,7 @@ import {
   type RestaurantView,
 } from '@/features/dining/adapter';
 import { useMenuDay } from '@/features/dining/use-dining';
+import { TabSwipe } from '@/navigation/tab-swipe';
 
 function isMeal(value: string | undefined): value is Meal {
   return MEALS.some((meal) => meal === value);
@@ -138,9 +139,25 @@ function useScrollOnce(): { scroll: RefObject<ScrollView | null>; scrollTo: (y: 
   };
 }
 
+// Each meal's place in the list: the scroll it was left at, given back when it is shown again; a meal not yet seen
+// opens at its top. It hears the list's scroll.
+function useMealPlaces(meal: Meal, scroll: RefObject<ScrollView | null>): (y: number) => void {
+  const places = useRef<Partial<Record<Meal, number>>>({});
+  const shown = useRef(meal);
+  useLayoutEffect(() => {
+    if (shown.current !== meal) {
+      shown.current = meal;
+      scroll.current?.scrollTo({ y: places.current[meal] ?? 0, animated: false });
+    }
+  }, [meal, scroll]);
+  return (y) => {
+    places.current[shown.current] = y;
+  };
+}
+
 // The menus of 7 days from today, by meal and restaurant: no frame draws it. It opens on the meal served next, or at
 // the day, the meal and the restaurant its address names (`/menus?date=2026-10-06&meal=lunch&restaurant=…`), with
-// that restaurant's section at the top.
+// that restaurant's section at the top. A sideways swipe moves between the meals as the 파티 tab's does (A04 ticket 18).
 export function MenusScreen(): ReactElement {
   const params = useLocalSearchParams<{ date?: string; meal?: string; restaurant?: string }>();
   const [days] = useState(() => menuDays(now()));
@@ -151,38 +168,42 @@ export function MenusScreen(): ReactElement {
   const [meal, setMeal] = useState<Meal>(() => (isMeal(params.meal) ? params.meal : nextMeal(now()).meal));
   const day = useMenuDay(date);
   const { scroll, scrollTo } = useScrollOnce();
+  const onScroll = useMealPlaces(meal, scroll);
   return (
-    <FullScreenPanel
-      leave={{ kind: 'close', onPress: router.back }}
-      scrollRef={scroll}
-      title="메뉴"
-      under={
-        <DayAndMeal
-          collected={day.data?.collected ?? ''}
-          date={date}
-          days={days}
-          meal={meal}
-          onDate={setDate}
-          onMeal={setMeal}
-        />
-      }
-    >
-      {day.data === undefined && day.isPending ? <LoadingState /> : null}
-      {day.data === undefined && !day.isPending ? <ErrorState onRetry={day.refetch} /> : null}
-      {day.data?.restaurants.length === 0 ? <EmptyState words="이날 올라온 메뉴가 없어요" /> : null}
-      {day.data === undefined || day.data.restaurants.length === 0 ? null : (
-        <View style={styles.list}>
-          {day.data.restaurants.map((restaurant) => (
-            <Restaurant
-              key={restaurant.name}
-              meal={meal}
-              onLayout={restaurant.name === params.restaurant ? scrollTo : undefined}
-              restaurant={restaurant}
-            />
-          ))}
-        </View>
-      )}
-    </FullScreenPanel>
+    <TabSwipe onTab={setMeal} tab={meal} tabs={MEALS} testID="menus-meal-swipe">
+      <FullScreenPanel
+        leave={{ kind: 'close', onPress: router.back }}
+        onScroll={onScroll}
+        scrollRef={scroll}
+        title="메뉴"
+        under={
+          <DayAndMeal
+            collected={day.data?.collected ?? ''}
+            date={date}
+            days={days}
+            meal={meal}
+            onDate={setDate}
+            onMeal={setMeal}
+          />
+        }
+      >
+        {day.data === undefined && day.isPending ? <LoadingState /> : null}
+        {day.data === undefined && !day.isPending ? <ErrorState onRetry={day.refetch} /> : null}
+        {day.data?.restaurants.length === 0 ? <EmptyState words="이날 올라온 메뉴가 없어요" /> : null}
+        {day.data === undefined || day.data.restaurants.length === 0 ? null : (
+          <View style={styles.list}>
+            {day.data.restaurants.map((restaurant) => (
+              <Restaurant
+                key={restaurant.name}
+                meal={meal}
+                onLayout={restaurant.name === params.restaurant ? scrollTo : undefined}
+                restaurant={restaurant}
+              />
+            ))}
+          </View>
+        )}
+      </FullScreenPanel>
+    </TabSwipe>
   );
 }
 

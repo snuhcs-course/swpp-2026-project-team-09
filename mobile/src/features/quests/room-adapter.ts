@@ -10,10 +10,11 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import type { ShownQuest } from '@/api/quest-parts-types';
-import type { LatLng, MyParty, Party, SubQuest } from '@/api/types';
+import type { HolderNote, LatLng, MyParty, Party, SubQuest } from '@/api/types';
 import { dayAndClock, koreaClock } from '@/korea-time';
 import { shownSubQuest } from './adapter';
 import { placeWithRoom } from './booked-room';
@@ -64,6 +65,7 @@ export interface MemberView {
   state: { words: string; tone: 'live' | 'muted' | 'waiting' } | null;
   // "5분 늦어요" for a member who reported being late, whether or not the User is in the Party. Null otherwise.
   late: string | null;
+  note: HolderNote | null;
   // The User sees the member on the map now.
   seen: boolean;
 }
@@ -194,6 +196,10 @@ function lateOf(quest: RoomSources['quest'], id: string): string | null {
   return minutes === null ? null : `${String(minutes)}분 늦어요`;
 }
 
+export function noteOf(quest: RoomSources['quest'], id: string): HolderNote | null {
+  return quest.members?.find(({ user }) => user.id === id)?.holderNote ?? null;
+}
+
 function membersOf(sources: RoomSources, inParty: boolean): MemberView[] {
   const { quest, myParty, seenFriends, meId } = sources;
   return quest.holders.map(({ id, name, department }) => ({
@@ -204,6 +210,7 @@ function membersOf(sources: RoomSources, inParty: boolean): MemberView[] {
     me: id === meId,
     state: inParty ? stateOf(id, myParty, sources) : null,
     late: lateOf(quest, id),
+    note: noteOf(quest, id),
     seen:
       id !== meId &&
       (seenFriends.includes(id) ||

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { renderHook } from '@testing-library/react-native';
@@ -12,7 +13,7 @@ import type { MainMap } from '@/screens/main/use-main-map';
 import { drawsItsOwnMap } from '@/screens/main/use-map-view';
 import type { GuideMap } from '@/screens/main/tutorial/use-guide-map';
 
-// A 새내기 튜토리얼 quest's guide on the map counts as drawn over the everyday map (P15 ticket 53, review of #359): the map fits
+// A 새내기 가이드 quest's guide on the map counts as drawn over the everyday map (P15 ticket 53, review of #359): the map fits
 // the guide's places into the band under its bubble, which may rest further out than the whole campus, and the
 // everyday map's glide back in must not undo that fit.
 
