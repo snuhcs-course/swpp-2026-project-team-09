@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type QuestsInput } from '../src/assistant/dto/answer.dto.js';
@@ -61,7 +62,14 @@ describe('A 파티 answer whose 파티 are all full', () => {
   it('says that none has a place left, and offers to recruit', () => {
     const full = {
       quest: { id: 'q1', title: '박람회 둘이 돌아요', steps: [], eventEnd: null, friendNames: [], full: true },
-      event: { id: 'q1', title: '박람회 둘이 돌아요', start: NOW, end: null, placeId: 'p', place: null },
+      event: {
+        id: 'q1',
+        title: '박람회 둘이 돌아요',
+        start: new Date(`${DATE}T14:30:00+09:00`),
+        end: null,
+        placeId: 'p',
+        place: null,
+      },
       reason: { kind: 'full' as const },
     };
     const { noPlan, dropped } = questAnswer({
@@ -75,7 +83,7 @@ describe('A 파티 answer whose 파티 are all full', () => {
 
     expect(text(noPlan)).toEqual(['자리가 남은 파티가 없어요']);
     expect(noPlan?.recruit).toEqual({ title: '배드민턴' });
-    expect(dropped).toMatchObject([{ title: '박람회 둘이 돌아요', reason: '자리가 다 찼어요' }]);
+    expect(dropped).toMatchObject([{ title: '박람회 둘이 돌아요', reason: '14:30 파티 · 자리가 다 찼어요' }]);
   });
 });
 

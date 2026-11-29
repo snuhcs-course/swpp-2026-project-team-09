@@ -6,6 +6,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -88,12 +89,14 @@ export const newQuestToolInput = z
       .max(NEW_QUEST_CAPACITY.max)
       .optional()
       .describe(
-        'How many people in all, the User included, when the User said a number (4명 → 4), from 2 to 8: a 파티 holds at most 8, so for more give 8 and say so. Left out for as many as the plan has, at least 4.',
+        'How many people in all, the User included, when the User said a number (4명 → 4), from 2 to 8: a 파티 holds at most 8, so for more give 8 and say so; or as [Plan on screen: …] gives it. Left out for as many as the plan has, at least 4.',
       ),
     joinPolicy: z
       .enum(['open', 'approval'])
       .optional()
-      .describe('approval when the User wants to approve each member (승인제로, 승인하고 받을래). Left out for open.'),
+      .describe(
+        'approval when the User wants to approve each member (승인제로, 승인하고 받을래), or as [Plan on screen: …] gives it. Left out for open.',
+      ),
     ...skipParameters,
   })
   .refine(({ globalEventId, title }) => globalEventId !== undefined || title !== undefined, {
@@ -182,8 +185,10 @@ export function planNewQuest(plans: PlanAnswersService, days: Pick<UserDayServic
       const first = inputOf(userId, given, placeId, given.friendIds ?? []);
       let answer = await plans.newQuests.plan(userId, first, at);
       const free = answer.plans[0]?.candidates ?? [];
-      if (given.globalEventId === undefined && given.friendIds === undefined && free.length > 0) {
-        const friendIds = free.slice(0, FREE_FRIENDS_MAX).map(({ userId: id }) => id);
+      // With a number said, only as many Friends as it leaves room for besides the asker (PR 828's review).
+      const room = given.capacity === undefined ? FREE_FRIENDS_MAX : Math.min(FREE_FRIENDS_MAX, given.capacity - 1);
+      if (given.globalEventId === undefined && given.friendIds === undefined && free.length > 0 && room > 0) {
+        const friendIds = free.slice(0, room).map(({ userId: id }) => id);
         answer = await plans.newQuests.plan(userId, inputOf(userId, given, placeId, friendIds), at);
       }
       presentAnswer(presented, answer);

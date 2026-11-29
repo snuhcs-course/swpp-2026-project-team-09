@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type RecruitingQuestDto } from '../../quests/dto/quest.dto.js';
@@ -94,10 +95,10 @@ function planOf(plan: QuestPlan, naming: Naming): Plan {
 }
 
 function reasonOf(reason: QuestDropReason, start: Date): string {
-  if (reason.kind === 'full') {
-    return '자리가 다 찼어요';
-  }
   const clock = clockOf(start);
+  if (reason.kind === 'full') {
+    return `${clock} 파티 · 자리가 다 찼어요`;
+  }
   if (reason.kind === 'started') {
     return `${clock} 파티 · 이미 시작했어요`;
   }
