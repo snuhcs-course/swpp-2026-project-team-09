@@ -2,32 +2,43 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { z } from 'zod';
 import { type AnswerReply, type Lookup } from '../src/assistant/dto/answer.dto.js';
 import { COURSE, MealPlanStage, ROOM } from './meal-plan.js';
-import { BUTTON_KEYS, completeAll } from './tutorial.js';
+import { changedTutorialFile, postTutorial, QUEST_KEYS, tutorialAfter } from './tutorial.js';
 
 // The Tutorial Quests in order before the next Class, drawn on the map as a Lookup, at the Assistant's endpoint with
 // the scripted model, the seed's walking table and Places, and content/tutorial.yaml: board q10 (a Tuesday at 13:50, as
-// the Class in 24동 ends, with the next at 17:00 in 58동, and three quests left), what the model is given, no order
-// when where the User sets out from is not known, and a start the User names.
+// the Class in 24동 ends, with the next at 17:00 in 58동, and a content of three quests), the same for a User who completed
+// them all, at most five of the whole content, what the model is given, no order when where the User sets out from is
+// not known, and a start the User names.
+
+// Board q10's three quests: the 보건진료소, the 학생증, and the 분실물센터.
+const BOARD_Q10 = ['health-clinic', 's-card', 'lost-and-found'];
 
 const stage = new MealPlanStage();
 
-beforeAll(() => stage.start());
+// With the whole content.
+const whole = new MealPlanStage();
 
-afterAll(() => stage.stop());
+beforeAll(async () => {
+  await stage.start({ tutorialFile: await changedTutorialFile({ only: BOARD_Q10 }) });
+  await whole.start();
+});
+
+afterAll(async () => {
+  await stage.stop();
+  await whole.stop();
+});
 
 const replySchema = z.object({
   text: z.string(),
   answer: z.custom<AnswerReply | null>(),
   lookup: z.custom<Lookup | null>(),
 });
-
-// Board q10's three quests left: the 보건진료소, the 학생증, and the 분실물센터.
-const BOARD_Q10 = new Set(['health-clinic', 's-card', 'lost-and-found']);
 
 const CLINIC = '서울대 보건진료소 이용';
 const LOST = '분실물센터 위치 알아두기';
@@ -87,12 +98,23 @@ const BOARD_Q10_WORDS = {
   online: [],
 };
 
-describe('The Tutorial Quests left before the 17:00 Class (board q10)', () => {
+// On Tuesday at 13:50, as the Class in 24동 ends, with the next at 17:00 in 58동.
+async function asBoardQ10(on: MealPlanStage): Promise<void> {
+  await on.asking('2093-01-27', '13:50');
+  await on.classAt(on.asker, '13:00', '13:50', '24');
+  await on.classAt(on.asker, '17:00', '18:15', '58');
+}
+
+// As an app from before 새내기 가이드 sends it.
+async function completeInOldApp(on: MealPlanStage, keys: readonly string[]): Promise<void> {
+  await Promise.all(
+    keys.map((key) => tutorialAfter(postTutorial(on.app, on.asker, `quests/${key}/complete`, { by: 'button' }))),
+  );
+}
+
+describe('The Tutorial Quests before the 17:00 Class (board q10)', () => {
   it('are drawn as a Lookup numbered with their times, and the model is given the order in words', async () => {
-    await stage.asking('2093-01-27', '13:50');
-    await stage.classAt(stage.asker, '13:00', '13:50', '24');
-    await stage.classAt(stage.asker, '17:00', '18:15', '58');
-    await completeAll(stage.app, stage.asker, { keys: BUTTON_KEYS.filter((key) => !BOARD_Q10.has(key)) });
+    await asBoardQ10(stage);
 
     const response = await stage.send(
       [{ tool: 'findTutorialOrder', input: {} }, { text: '17:00 수업 전에 세 곳을 가장 적게 걸어서 돌 수 있어요.' }],
@@ -113,6 +135,34 @@ describe('The Tutorial Quests left before the 17:00 Class (board q10)', () => {
     expect(stage.model.toolResults()[0]).toEqual(BOARD_Q10_WORDS);
     expect(JSON.stringify(response.body)).not.toContain(COURSE);
     expect(JSON.stringify(response.body)).not.toContain(ROOM);
+  });
+
+  it('are the same for a User who completed them in an app from before 새내기 가이드 (P06 ticket 75)', async () => {
+    await asBoardQ10(stage);
+    await completeInOldApp(stage, BOARD_Q10);
+
+    const response = await stage.send([{ tool: 'findTutorialOrder', input: {} }, { text: '…' }]);
+
+    expect(replySchema.parse(response.body).lookup).toMatchObject(BOARD_Q10_LOOKUP);
+    expect(stage.model.toolResults()[0]).toEqual(BOARD_Q10_WORDS);
+  });
+});
+
+const orderedSchema = z.object({
+  stops: z.array(z.object({ quest: z.string() })),
+  leftOut: z.array(z.object({ quest: z.string() })),
+});
+
+describe('The whole content, every quest of it completed', () => {
+  it('is still ordered, five at most, and every other quest is left out with why', async () => {
+    await asBoardQ10(whole);
+    await completeInOldApp(whole, QUEST_KEYS);
+
+    await whole.send([{ tool: 'findTutorialOrder', input: {} }, { text: '…' }]);
+
+    const { stops, leftOut } = orderedSchema.parse(whole.model.toolResults()[0]);
+    expect(stops).toHaveLength(5);
+    expect(stops.length + leftOut.length).toBe(QUEST_KEYS.length);
   });
 });
 

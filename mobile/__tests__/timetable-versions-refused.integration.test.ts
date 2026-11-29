@@ -3,6 +3,7 @@
  *
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -99,7 +100,9 @@ describe('a refusal that may pass later', () => {
 });
 
 describe('a new version that breaks the main server’s rules', () => {
-  it('leaves out the classes and times the main server would refuse, before anything on it changes', async () => {
+  // P05 ticket 92: a name past 30 characters is cut, crossing times of one class are merged, and a room past 20
+  // characters is left off its time, rather than the class or the time left out.
+  it('leaves out what the main server would refuse and keeps the rest as it can, before anything on it changes', async () => {
     const add = jest.spyOn(mockClient, 'addClass');
     const classes = [
       lesson('컴파일러'),
@@ -117,10 +120,10 @@ describe('a new version that breaks the main server’s rules', () => {
 
     const made = await answered(makeVersion('스크린샷', classes));
 
-    expect(made.dropped).toEqual({ classes: 3, times: 4 });
-    expect(add.mock.calls.map(([save]) => save.courseName)).toEqual(['컴파일러', '데이터베이스']);
-    expect(add.mock.calls[1]?.[0].times).toEqual([time()]);
-    expect(await classNames()).toEqual(['데이터베이스', '컴파일러']);
+    expect(made.dropped).toEqual({ classes: 2, times: 2 });
+    expect(add.mock.calls.map(([save]) => save.courseName)).toEqual(['컴파일러', '가'.repeat(30), '데이터베이스']);
+    expect(add.mock.calls[2]?.[0].times).toEqual([time('09:00', '11:00'), time('16:00', '17:00')]);
+    expect(await classNames()).toEqual(['가'.repeat(30), '데이터베이스', '컴파일러']);
   });
 
   it('keeps at most 15 classes and 10 times a class', async () => {
