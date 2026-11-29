@@ -48,6 +48,19 @@ export function timeOf(subQuest: SubQuest | null): TimeRange | null {
   return startsAt === null ? null : rangeWithEnd(startsAt, subQuest?.endsAt ?? null);
 }
 
+// The time 추가 or 수정 sends: the one set, or the step's own as stored when 언제 was left as it was, so that an edit of
+// the title alone makes up no end (PR 841's review).
+function timeToSave(
+  editing: SubQuest | null,
+  opened: TimeRange | null,
+  time: TimeRange | null,
+): Pick<SubQuestContent, 'startsAt' | 'endsAt'> {
+  if (time !== opened || editing === null) {
+    return { startsAt: time?.startsAt ?? null, endsAt: time?.endsAt ?? null };
+  }
+  return { startsAt: editing.startsAt, endsAt: editing.startsAt === null ? null : editing.endsAt };
+}
+
 // `언제`: a button with the range chosen, "오늘 15:00–16:00", which closes the keyboard and opens the date·time sheet.
 // `icon` goes before the label, as the 파티 form marks its fields.
 export function WhenField({
@@ -138,7 +151,8 @@ function PlaceField({ words, picked, onSet }: PlaceFieldProps): ReactElement {
 // or `수정`, which waits for the content alone: 언제 and 어디서 may be left out (P06 ticket 83).
 export function PlanForm({ editing, onCancel, onSave }: PlanFormProps): ReactElement {
   const [title, setTitle] = useState(editing?.title ?? '');
-  const [time, setTime] = useState(() => timeOf(editing));
+  const [opened] = useState(() => timeOf(editing));
+  const [time, setTime] = useState(opened);
   const [words, setWords] = useState(editing?.place?.label ?? '');
   const [picked, setPicked] = useState(() => pickedOf(editing));
   const [saving, setSaving] = useState(false);
@@ -149,8 +163,7 @@ export function PlanForm({ editing, onCancel, onSave }: PlanFormProps): ReactEle
       .then((place) =>
         onSave({
           title: title.trim(),
-          startsAt: time?.startsAt ?? null,
-          endsAt: time?.endsAt ?? null,
+          ...timeToSave(editing, opened, time),
           ...(place === undefined ? {} : { place }),
         }),
       )

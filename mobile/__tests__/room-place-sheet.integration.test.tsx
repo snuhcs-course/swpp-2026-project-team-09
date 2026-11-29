@@ -61,8 +61,8 @@ const CONFIRM = '이 장소로 정하기';
 // 확인 on the date·time sheet keeps its first time, the next whole hour, today 14:00 to 15:00 (P06 ticket 88).
 const STARTS_AT = '2026-10-06T05:00:00.000Z';
 const ENDS_AT = '2026-10-06T06:00:00.000Z';
-// The meeting's own start and no end, which 수정 saves an hour later.
-const MEET_ENDS_AT = '2026-10-06T09:40:00.000Z';
+// The meeting's own end, none, which an edit that leaves 언제 as it was keeps (PR 841's review).
+const MEET_ENDS_AT = null;
 
 let server: FakeServer;
 

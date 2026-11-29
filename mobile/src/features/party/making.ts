@@ -108,8 +108,10 @@ export function proposalForm(proposal: QuestProposal, announcers: readonly Annou
     visibility: joinPolicy === 'closed' ? 'private' : 'public',
     policy: joinPolicy === 'approval' ? 'approval' : 'open',
     board,
-    startsAt,
-    endsAt: rangeWithEnd(startsAt, null).endsAt,
+    // At the event's start, the event's own time, which makes no 모이기.
+    ...(event !== null && startsAt === event.startsAt
+      ? rangeWithEnd(event.startsAt, event.endsAt)
+      : rangeWithEnd(startsAt, null)),
     place: place === null ? (event === null ? undefined : eventPlace(event)) : { placeId: place.id },
     event,
   };
@@ -268,13 +270,20 @@ export function recruitingOf(attended: Quest, form: PartyForm): QuestChange {
   return title === attended.title ? { ...change, capacity } : { title, ...change, capacity };
 }
 
-// The Sub Quest `모이기`, when `언제` moved from the event's start to a meeting before it, or when the User set a place of
-// their own (`elsewhere`), which the attended Quest would otherwise lose: the event's own step keeps the event's.
+// The Sub Quest `모이기`, when `언제` moved from the event's time, its start or its end (PR 841's review), or when the User
+// set a place of their own (`elsewhere`), which the attended Quest would otherwise lose: the event's own step keeps the
+// event's. At the event's own time it goes without an end, as the one made up may have passed.
 export function meetingOf(form: PartyForm, elsewhere = false): SubQuestContent | null {
-  if (form.event === null || form.startsAt === null || (form.startsAt === form.event.startsAt && !elsewhere)) {
+  if (form.event === null || form.startsAt === null) {
     return null;
   }
-  return { title: '모이기', ...timeToSend(form), ...(form.place === undefined ? {} : { place: form.place }) };
+  const own = rangeWithEnd(form.event.startsAt, form.event.endsAt);
+  const timeSet = form.startsAt !== own.startsAt || form.endsAt !== own.endsAt;
+  if (!timeSet && !elsewhere) {
+    return null;
+  }
+  const time = timeSet ? timeToSend(form) : { startsAt: form.startsAt, endsAt: null };
+  return { title: '모이기', ...time, ...(form.place === undefined ? {} : { place: form.place }) };
 }
 
 // The change to the plan an edit makes: the time and place of the Sub Quest still to come, or a first one with them.
@@ -283,22 +292,25 @@ export interface PlanChange {
   content: SubQuestContent;
 }
 
-// What editing `언제` and `어디서` changes, or null when neither changed. A step with no time keeps none: a place added
-// to it is sent alone (the phone check of 2026-11-28). The end is always sent, as the main server erases one left out
-// (P06 ticket 88): an old step with no end gets the one the form showed. A Quest whose only step is its event gets `모이기` before it, as
-// making one does: the event's own time is the main server's.
+// What editing `언제` and `어디서` changes, or null when neither changed. A time the User set is sent with its end, as the
+// main server erases one left out (P06 ticket 88); a time left as it was is sent as stored, so that an edit of 어디서
+// alone makes up no end (PR 841's review). A step with no time keeps none: a place added to it is sent alone (the phone
+// check of 2026-11-28). A Quest whose only step is its event gets `모이기` before it, as making one does: the event's own
+// time is the main server's, and the meeting at it goes without an end.
 export function planChangeOf(quest: Quest, form: PartyForm, placeChanged: boolean): PlanChange | null {
   const shown = shownSubQuest(quest);
-  const stored = timeOf(shown);
-  const sameEnd = form.endsAt === stored.endsAt && (shown?.endsAt ?? null) !== null;
-  if (form.startsAt === stored.startsAt && (sameEnd || form.startsAt === null) && !placeChanged) {
+  const opened = timeOf(shown);
+  const timeSet = form.startsAt !== opened.startsAt || form.endsAt !== opened.endsAt;
+  if (!timeSet && !placeChanged) {
     return null;
   }
   const edited = editedSubQuest(quest);
   const title = edited?.title ?? (shown === null ? form.title.trim() : '모이기');
+  const kept = shown?.startsAt ?? null;
+  const asStored = { startsAt: kept, endsAt: kept === null || edited === null ? null : edited.endsAt };
   const content = {
     title,
-    ...timeToSend(form),
+    ...(timeSet ? timeToSend(form) : asStored),
     ...(form.place === undefined ? {} : { place: form.place }),
   };
   return { subQuestId: edited?.id ?? null, content };

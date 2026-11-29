@@ -212,7 +212,7 @@ describe('a place changed for an event, at the event’s own time', () => {
     await pass(500);
 
     expect(server.received(`POST /quests/${MY_CAREER.id}/sub-quests`).map(({ body }) => body)).toEqual([
-      { title: '모이기', startsAt: CAREER.startsAt, endsAt: CAREER.endsAt, place: { label: '정문' } },
+      { title: '모이기', startsAt: CAREER.startsAt, endsAt: null, place: { label: '정문' } },
     ]);
   });
 
@@ -223,7 +223,7 @@ describe('a place changed for an event, at the event’s own time', () => {
       'another building',
       '학생회관',
       '학생회관 63동',
-      [{ title: '모이기', startsAt: CAREER.startsAt, endsAt: CAREER.endsAt, place: { placeId: 'p63' } }],
+      [{ title: '모이기', startsAt: CAREER.startsAt, endsAt: null, place: { placeId: 'p63' } }],
     ],
   ])('meets with 모이기 at %s only if it is not the event’s', async (_, words, row, steps) => {
     server.on('GET /places/at', { status: 200, body: { place: ENGINEERING_1, relation: 'inside' } });
@@ -252,7 +252,7 @@ describe('a place changed in an edit for an event, at the event’s own time', (
     await answer(user, '수정 완료');
 
     expect(server.received(`POST /quests/${MY_CAREER.id}/sub-quests`).map(({ body }) => body)).toEqual([
-      { title: '모이기', startsAt: CAREER.startsAt, endsAt: CAREER.endsAt, place: { label: '정문' } },
+      { title: '모이기', startsAt: CAREER.startsAt, endsAt: null, place: { label: '정문' } },
     ]);
   });
 });

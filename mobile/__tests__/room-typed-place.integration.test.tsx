@@ -48,11 +48,11 @@ function step(index: number): SubQuest {
 }
 
 const MEET = step(0);
-// 확인 keeps the sheet's first time, today 14:00 to 15:00, and an edit saves the meeting's end an hour after its start
-// (P06 ticket 88).
+// 확인 keeps the sheet's first time, today 14:00 to 15:00 (P06 ticket 88), and an edit that leaves 언제 as it was keeps
+// the meeting's own end, none (PR 841's review).
 const STARTS_AT = '2026-10-06T05:00:00.000Z';
 const ENDS_AT = '2026-10-06T06:00:00.000Z';
-const MEET_ENDS_AT = '2026-10-06T09:40:00.000Z';
+const MEET_ENDS_AT = null;
 const PICNIC_STEP = step(1);
 const STEPS = `/quests/${PICNIC.id}/sub-quests`;
 const ENGINEERING = { id: 'p301', number: '301', name: '제1공학관', latitude: 37.45016, longitude: 126.95259 };

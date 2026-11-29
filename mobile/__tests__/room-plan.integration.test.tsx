@@ -243,8 +243,8 @@ describe("the Leader's 일정 form, editing and cancelling", () => {
       {
         title: '301동 로비',
         startsAt: MEET?.startsAt,
-        // An old step with no end saves the one the form showed, an hour after its start (P06 ticket 88).
-        endsAt: '2026-10-06T09:40:00.000Z',
+        // 언제 left as it was: the step's own end, none, and none made up (PR 841's review).
+        endsAt: null,
         place: { latitude: 37.45091, longitude: 126.95289, label: '301동 앞' },
       },
     ]);

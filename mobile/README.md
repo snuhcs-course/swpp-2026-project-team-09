@@ -1311,8 +1311,10 @@ User enters a Quest, `QUEST_ENDED` says "이미 끝난 파티예요".
   User already holds with others for the event, with "이 행사에 함께 가는 파티가 이미 있어요", and 파티 만들기 with the
   event chosen otherwise (`/party-form?eventId=<id>`, `use-party-create.ts`).
 
-**The date·time sheet** (`src/screens/date-time-sheet.tsx`) is shared: "언제" with the choice in words ("오늘 19:00"),
-21 days from today in Korea's time, the hours and the minutes by tens, and "확인". **The map view**
+**The date·time sheet** (`src/screens/date-time-sheet.tsx`) is shared: "언제" with the range in words ("오늘 15:00 –
+16:00"), 21 days from today in Korea's time, a start → end line whose pale pill is the side being set, the hours and the
+minutes by fives, and "확인". A new step opens at the next whole hour, an hour long; the end stays on the start's day,
+after it, and follows a moved start by its length, never past 23:55 (`src/features/party/time-range.ts`). **The map view**
 (`src/screens/place-map/`, `/place-map`) is the frame's `PlacePickerMap`: the map under a teal pin fixed at its
 middle, which lifts while the map moves. It opens on the User's position when it is known and on the campus, else on
 the campus; when the camera stops it asks `GET /places/at` and the sheet says the Place
