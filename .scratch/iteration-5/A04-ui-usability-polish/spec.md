@@ -43,6 +43,8 @@ Added on 2026-11-29, asked by the user from their iPhone:
 
 13. [**The lowered AI slides.**](issues/13-bar-slides.md) When the bar's middle lowers the AI, its input and the lines over it slide down out of sight behind the bottom bar, and back up when it raises it, instead of vanishing at once.
 14. [**The credit comes down.**](issues/14-credit-comes-down.md) While the AI is lowered, the map's credit and Kakao's logo stand just above the bottom bar instead of over the empty place the lines left.
+16. [**A small map opens at its place.**](issues/16-map-opens-at-place.md) A place's small map, the place picker and the private zones' map no longer show the whole campus for a moment before their place; they stay covered until they rest there.
+17. [**An opening map is never left hidden.**](issues/17-opening-map-limits.md) A map whose first rest never comes shows after 5 s, a move with no rest shows the map after 1.5 s and tells its owner where it is, and the cover takes no touch.
 
 How the work runs:
 

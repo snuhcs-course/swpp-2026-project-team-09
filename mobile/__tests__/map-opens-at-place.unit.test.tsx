@@ -78,6 +78,10 @@ beforeEach(() => {
   mockMap.moves = [];
 });
 
+afterEach(() => {
+  jest.useRealTimers();
+});
+
 describe("a place's small map", () => {
   it('shows nothing of the map until it rests at the place', async () => {
     await render(<Opener />);
@@ -151,9 +155,10 @@ describe('a map that opens at a camera of its own', () => {
     expect(heard.mock.calls).toEqual([[AT_PLACE]]);
   });
 
-  it('shows the map after 1.5 s when the move never comes to rest', async () => {
+  it('shows the map after 1.5 s when the move never comes to rest, and tells the rest it held back', async () => {
     jest.useFakeTimers();
-    await render(<OpeningStandIn at={AT_PLACE} onCameraIdle={jest.fn<undefined, [MapCamera]>()} />);
+    const heard = jest.fn<undefined, [MapCamera]>();
+    await render(<OpeningStandIn at={AT_PLACE} onCameraIdle={heard} />);
     await rest(CAMPUS);
 
     await act(() => {
@@ -165,6 +170,35 @@ describe('a map that opens at a camera of its own', () => {
     });
 
     expect(screen.queryByTestId('map-cover')).toBeNull();
-    jest.useRealTimers();
+    expect(heard.mock.calls).toEqual([[CAMPUS]]);
+  });
+});
+
+// #818's review (A04 ticket 17): a map whose first rest never comes, as one the native module brought back inside its
+// rules too often, which then reports nothing, stayed covered for good, and the cover took the touches that would
+// have moved it. Partitions: no first rest; a touch while covered. Expected values: shown after 5 s from the mount,
+// with nothing told; a cover that takes no touch.
+describe('a map whose first rest never comes', () => {
+  it('shows after 5 s from its mount, telling its owner nothing', async () => {
+    jest.useFakeTimers();
+    const heard = jest.fn<undefined, [MapCamera]>();
+    await render(<OpeningStandIn at={AT_PLACE} onCameraIdle={heard} />);
+
+    await act(() => {
+      jest.advanceTimersByTime(4999);
+    });
+    expect(screen.getByTestId('map-cover')).toBeOnTheScreen();
+    await act(() => {
+      jest.advanceTimersByTime(1);
+    });
+
+    expect(screen.queryByTestId('map-cover')).toBeNull();
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it('lets a touch through the cover to the map', async () => {
+    await render(<OpeningStandIn at={AT_PLACE} onCameraIdle={jest.fn<undefined, [MapCamera]>()} />);
+
+    expect(screen.getByTestId('map-cover')).toHaveStyle({ pointerEvents: 'none' });
   });
 });

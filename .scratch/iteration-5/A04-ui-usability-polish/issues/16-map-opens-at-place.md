@@ -31,3 +31,8 @@ Asked by the user on 2026-11-29 from his phone: 파티 → 초대 → a received
 - [x] No native file changes; lint, format and types pass for all of `mobile`.
 
 ## Comments
+
+### Agent usage (2026-11-29)
+
+- Agent time: about 35 min in this session (an estimate: 9 min of active turns, gaps over 5 minutes left out, and about 25 min waiting on the unit and integration runs), from the cause through the test, the fix, the sweep and the PR. The emulator check is counted in ticket 17's.
+- Tokens: input 60 uncached, with 32,000 cache writes and 18,300,000 cache reads; output 21,000. No subagents.
