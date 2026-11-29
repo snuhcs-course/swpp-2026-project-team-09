@@ -19,6 +19,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -61,11 +62,10 @@ import { mapChipOf, PastChats, placeholderOf } from './past-chats';
 import { type GuideActions, TutorialGuideOverlay } from './tutorial/tutorial-guide';
 import { TutorialList } from './tutorial/tutorial-list';
 import { TutorialSheet } from './tutorial/tutorial-sheet';
-import { TutorialStartButton } from './tutorial/tutorial-start-button';
+import { TutorialPill } from './tutorial/tutorial-pill';
 import type { UnaskedCards } from './use-map-view';
 import { useMentionFriends } from './use-mentions';
 import type { TutorialFlow } from './tutorial/use-tutorial-flow';
-import type { TutorialPinTarget } from './tutorial/use-tutorial-pin';
 
 // The menu panel at the meal served next, at a restaurant's section or at the top of the list.
 export function openMenus(restaurant?: string): void {
@@ -99,10 +99,8 @@ interface MapBottomProps {
   onParty: () => void;
   room: Room;
   stack: LayerStack;
-  // The 새내기 튜토리얼: its start button while `room.tutorialStart`, its list, its quests' guides and sheets.
+  // The 새내기 가이드: its pill while `room.tutorialStart`, its list, its quests' guides and windows.
   tutorial: TutorialFlow;
-  // A quest's 지도에서 보기.
-  onShowOnMap: (target: TutorialPinTarget) => void;
   // A guide's 길찾기: the walking route to its place.
   onRoute: GuideActions['onRoute'];
   // The conversation, which the main screen holds, so that a card's button can ask the Assistant.
@@ -150,8 +148,8 @@ function MadeLine({
 }
 
 // What the everyday map has at its bottom while no answer and no card nobody asked for is shown: the row of buttons,
-// the 편의기능 button, the tutorial's start, the first run's card and its line that asks for interests, and the line of a
-// made Quest. While the AI input has the keyboard, the tutorial's start, the first run's card and line, and the made
+// the 편의기능 button, the 새내기 가이드's pill, the first run's card and its line that asks for interests, and the line of a
+// made Quest. While the AI input has the keyboard, the 새내기 가이드's pill, the first run's card and line, and the made
 // Quest's line give way to the examples above it. While the AI is lowered, the row and the lines at the left go with
 // its input, out of sight, sliding down with it (A04 ticket 13), and the 편의기능 button stays (A04 ticket 12).
 function EverydayBottom(props: EverydayProps): ReactElement {
@@ -167,7 +165,7 @@ function EverydayBottom(props: EverydayProps): ReactElement {
       {bottomCard || !everyday ? null : <LayerControls stack={stack} />}
       <AwayLayer away={away}>
         {room.tutorialStart && !keyboardUp && !out ? (
-          <TutorialStartButton bottom={tutorialStartBottom(room)} onPress={tutorial.openList} />
+          <TutorialPill bottom={tutorialStartBottom(room)} flow={tutorial} />
         ) : null}
       </AwayLayer>
       {firstRun.card === null || keyboardUp || !everyday ? null : (
@@ -183,28 +181,17 @@ function EverydayBottom(props: EverydayProps): ReactElement {
   );
 }
 
-// The 새내기 튜토리얼's list, its quests' sheets, and the guide of a quest, which takes the whole map while it is open.
+// The 새내기 가이드's list, its quests' windows, and the guide of a quest, which takes the whole map while it is open.
 function TutorialParts({
   tutorial,
   chat,
-  onShowOnMap,
   onRoute,
-}: Pick<MapBottomProps, 'tutorial' | 'chat' | 'onShowOnMap' | 'onRoute'>): ReactElement {
+}: Pick<MapBottomProps, 'tutorial' | 'chat' | 'onRoute'>): ReactElement {
   return (
     <>
       <TutorialGuideOverlay flow={tutorial} onAsk={chat.chat.send} onRoute={onRoute} />
       <TutorialList flow={tutorial} />
-      <TutorialSheet
-        flow={tutorial}
-        onAskAssistant={(words) => {
-          tutorial.closeSheet();
-          chat.chat.send(words);
-        }}
-        onShowOnMap={(target) => {
-          tutorial.closeSheet();
-          onShowOnMap(target);
-        }}
-      />
+      <TutorialSheet flow={tutorial} />
     </>
   );
 }
@@ -230,7 +217,7 @@ function inputStateOf(chat: MapBottomProps['chat']): { listOpen: boolean; inputG
 // stands right above it, and a scrim under the frame, the examples and the input puts the keyboard down for a press
 // anywhere else (`KeyboardScrim`). The conversation is kept while the app runs: while the frame is hidden, the chip
 // "이어서 · …" over the input shows it again. A card nobody asked for, a received invitation's or a made Quest's, takes the bottom
-// without the input. A 새내기 튜토리얼 quest's guide takes the whole map while it is open, with no scrim: it has no field,
+// without the input. A 새내기 가이드 quest's guide takes the whole map while it is open, with no scrim: it has no field,
 // and the input is hidden under it.
 export function MapBottom(props: MapBottomProps): ReactElement {
   const { onInputHeight, room, tutorial, chat, unasked } = props;

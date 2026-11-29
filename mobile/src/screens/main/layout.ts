@@ -13,6 +13,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { space } from '@/design-system';
@@ -66,9 +67,9 @@ export interface Room {
   answerHeight: number | null;
   // The answer's time bar under its pill, 0 while there is none. Left out, none.
   timeBarHeight?: number;
-  // The 새내기 튜토리얼's start button is shown, the lowest of the three at the left.
+  // The 새내기 가이드's pill is shown, the lowest of the three at the left.
   tutorialStart: boolean;
-  // The first run's line that asks for interests is shown, above the start button.
+  // The first run's line that asks for interests is shown, above the 새내기 가이드's pill.
   interestsHint: boolean;
   // The line of a Quest made from a Plan is shown, above all of them. Left out, it is not.
   madeLine?: boolean;
@@ -140,8 +141,8 @@ export function aiInputTop({ inputHeight = AI_INPUT.height }: Room): number {
 // stood above it comes down into it, so that nothing stands over an empty place.
 export const BUTTON_ROW = { left: space[4], right: 70, bottom: 78, height: 48, gap: 6 } as const;
 
-// The 새내기 튜토리얼's start button, the first run's line that asks for interests, and the line of a Quest made from a
-// Plan stand at the left in that order, 16 from the left and 8 above the one under it: the start button a glass pill
+// The 새내기 가이드's pill, the first run's line that asks for interests, and the line of a Quest made from a
+// Plan stand at the left in that order, 16 from the left and 8 above the one under it: the pill of glass
 // 44 high (P06 ticket 60), the lines 34. The lowest stands 8 above the row of buttons while that is drawn, else in the
 // row's place: 16 above the AI input's top, in line with the 편의기능 button.
 export const TUTORIAL_START = { left: space[4], height: 44 } as const;

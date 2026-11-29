@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { openBrowserAsync } from 'expo-web-browser';
@@ -20,7 +21,7 @@ export function openSite(url: string): void {
   }
 }
 
-// 🌐 of a Tutorial Quest's sheet and of its guide's bar ("링크는 🌐"): a press opens a small card of the quest's links
+// 🌐 of a Tutorial Quest's guide's bar ("링크는 🌐"): a press opens a small card of the quest's links
 // under it, each opening its site; a second press closes it. Nothing for a quest without links.
 export function WebLinks({ links }: { links: readonly TutorialLink[] }): ReactElement | null {
   const [open, setOpen] = useState(false);

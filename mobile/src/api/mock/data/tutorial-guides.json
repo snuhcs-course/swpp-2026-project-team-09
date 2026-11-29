@@ -188,7 +188,6 @@
           "place": {
             "place": "63"
           },
-          "pinText": "🍚",
           "name": "학생회관",
           "sub": "63동",
           "chips": [
@@ -215,7 +214,6 @@
           "place": {
             "place": "301"
           },
-          "pinText": "🍚",
           "name": "제1공학관",
           "sub": "301동",
           "chips": [
@@ -462,7 +460,6 @@
               "longitude": 126.950312
             }
           },
-          "pinText": "🌙",
           "name": "행정관 앞",
           "sub": "서울대입구역 · 대학동",
           "chips": [
@@ -505,7 +502,6 @@
           "place": {
             "place": "302"
           },
-          "pinText": "🌙",
           "name": "302동 앞",
           "sub": "주말·공휴일 제외",
           "chips": [
@@ -587,7 +583,6 @@
           "place": {
             "place": "63"
           },
-          "pinText": "💬",
           "name": "대학생활문화원",
           "sub": "63동 학생회관 5층",
           "chips": [
@@ -621,7 +616,6 @@
           "place": {
             "place": "153"
           },
-          "pinText": "💬",
           "name": "인권센터",
           "sub": "153동 우정원 3층",
           "chips": [
@@ -801,7 +795,6 @@
           "place": {
             "place": "151"
           },
-          "pinText": "🖼",
           "name": "미술관",
           "sub": "151동",
           "actions": [
@@ -822,7 +815,6 @@
           "place": {
             "place": "68"
           },
-          "pinText": "🖼",
           "name": "파워플랜트",
           "sub": "68동",
           "actions": [

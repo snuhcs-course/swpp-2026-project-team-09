@@ -9,6 +9,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
@@ -119,7 +120,7 @@ export function useBottomRoom(
 }
 
 // The cards nobody asked for, a received invitation's and a made Quest's card after inviting; whether the answer
-// frame or one of them is shown, which the tab bar gives way to, as it does to a 새내기 튜토리얼 quest's guide
+// frame or one of them is shown, which the tab bar gives way to, as it does to a 새내기 가이드 quest's guide
 // (`guided`); and what takes the bottom of the map then.
 export function useFramedRoom(
   selection: Selection,

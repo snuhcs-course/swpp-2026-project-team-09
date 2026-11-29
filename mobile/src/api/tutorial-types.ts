@@ -5,24 +5,19 @@
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type { LatLng } from './types';
 
-// The 새내기 튜토리얼 as the main server serves it (`GET /tutorial`, P06 spec "Endpoints"): the content of
-// `main-server/content/tutorial.yaml` with the User's progress, as `TutorialDto` of `main-server/src/tutorial/dto`.
+// The 새내기 가이드 as the main server serves it (`GET /tutorial`, P06 spec "Endpoints"): the content of
+// `main-server/content/tutorial.yaml` and whether the User is shown it, the part of `TutorialDto` of `main-server/src/tutorial/dto`.
 // The app keeps no copy of the text: every word a screen shows of a quest comes from here.
 
-// Derived by the main server, the first that holds: `finished`, `stopped`, `off`, `active`, `available`.
+// Derived by the main server, the first that holds: `finished`, `stopped`, `off`, `active`, `available`. `active` and
+// `finished` are of a User who went through it with an app from before P06 ticket 76, which counted progress.
+// `stopped` is of one who hid the map's pill, or stopped it there.
 export type TutorialState = 'off' | 'available' | 'active' | 'stopped' | 'finished';
-
-export type TutorialQuestStatus = 'notStarted' | 'started' | 'completed';
-
-// How a quest was completed. `button` only for a quest served as a button quest; the other three only for the 관정
-// quest while the main server serves it as `kwanjeongCheck` (LIBRARY_BOOKING_ENABLED and TUTORIAL_KWANJEONG_CHECK on).
-export type TutorialCompletedBy = 'button' | 'checked' | 'forced' | 'skipped';
-
-export type TutorialCompletion = { kind: 'button' } | { kind: 'kwanjeongCheck'; skipLabel: string };
 
 // A Place of the shared seed by its number ("62-1"), with the floor, or a point with its words. `label`, on a Place,
 // is the words to show in place of its name: Place 4 is shown as "우리은행 (4동)".
@@ -80,7 +75,6 @@ export interface TutorialStep {
   name?: string;
   sub?: string;
   showName?: boolean;
-  pinText?: string;
   link?: { words: string; url: string };
   rows?: TutorialRow[];
   chips?: TutorialChip[];
@@ -98,8 +92,8 @@ export interface TutorialKind {
   steps: TutorialStep[];
 }
 
-// A quest's guide on the map, which the app opens in place of its sheet: `steps`, or `kinds` to choose first.
-// `together`: its steps are places side by side, any of which completes the quest.
+// A quest's guide on the map, which the app opens in place of its window: `steps`, or `kinds` to choose first.
+// `together`: its steps are places side by side, without an order.
 export interface TutorialGuide {
   together?: boolean;
   about?: string[];
@@ -118,28 +112,16 @@ export interface TutorialQuest {
   title: string;
   // The quest's line, which the Assistant reads.
   brief: string;
-  // The sheet's text, one paragraph each.
+  // The window's text, one paragraph each.
   body: string[];
-  // 완료 조건.
-  condition: string;
-  completion: TutorialCompletion;
-  // What the sheet's Assistant bubble says once the quest is completed.
-  completionMessage: string;
   places: TutorialPlace[];
   links: TutorialLink[];
-  // What 어시스턴트에게 예약 부탁하기 sends; the sheet shows the button only for a quest with it.
-  ask?: string;
-  // Left out by an older main server: the quest then opens its sheet.
+  // Left out of a quest without one, whose window opens then.
   guide?: TutorialGuide;
-  status: TutorialQuestStatus;
 }
 
 export interface Tutorial {
   state: TutorialState;
-  // The ✕ of the 내 정보 row was pressed while the tutorial was `off`; turning the tutorial on clears it.
-  rowHidden: boolean;
-  // The main server's rule, read now: admitted this year in Korea or later, or 소속 교환학생. The app has no copy of it.
-  eligibleByDefault: boolean;
   // In the order they are shown.
   categories: TutorialCategory[];
   // In `order`.

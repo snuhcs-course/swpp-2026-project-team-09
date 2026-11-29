@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useEffect, useState } from 'react';
@@ -65,7 +66,7 @@ export function useAway(lowered: boolean, drop: number): Away {
 
 // Whether the bar's middle lowered the AI (A04 ticket 09): the input, mounted so that a draft is kept, and the lines
 // over it go. Only on the everyday map: an answer frame hides the bar, and its card keeps its input; nor while the
-// 새내기 튜토리얼's list or a quest's sheet is open, which keep the input as they show it. They slide down by the top of
+// 새내기 가이드's list or a quest's window is open, which keep the input as they show it. They slide down by the top of
 // the highest of them over the screen's bottom.
 export function useLoweredAway(framed: boolean, tutorial: Pick<TutorialFlow, 'list' | 'sheet'>, room: Room): Away {
   const lowered = !useAiRaised().raised && !framed && tutorial.list === null && tutorial.sheet === null;

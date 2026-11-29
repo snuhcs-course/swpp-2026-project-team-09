@@ -3,15 +3,17 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { useEffect, useEffectEvent, useMemo, useRef } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { LatLng } from '@/api/types';
 import type { Tutorial, TutorialGuide, TutorialGuidePlace, TutorialStep } from '@/api/tutorial-types';
 import { type GuidePosition, isChoosing, placesOf, stepAt, stepsAtOnePlace, stepsOf } from '@/features/tutorial/guide';
 import { tutorialCategoryTone } from '@/design-system';
 import { type MapCamera, type MapLine, type MapMarker, type MarkerLook, useMarkerImages } from '@/map';
-import type { Room } from '../layout';
+import { listsTop, type Room } from '../layout';
 import type { MainMap } from '../use-main-map';
 import { useGuidePositions } from './guide-places';
 import type { GuideView } from './use-guide-flow';
@@ -54,12 +56,11 @@ function choicePins(guide: TutorialGuide, ink: string, positionOf: PositionOf): 
   );
 }
 
-// One pin for the steps at one place: the step shown large, a passed one with ✓, one still to come faint; a guide of
-// places side by side shows each step's sign and never ✓.
+// One pin for the steps at one place, with the step's number and name: the step shown large with a ring, every other one
+// alike, passed or to come (P06 ticket 76).
 function stepPins(guide: TutorialGuide, position: GuidePosition, ink: string, positionOf: PositionOf): Pin[] {
   const steps = stepsOf(guide, position.kind);
   const now = stepAt(guide, position)?.index ?? 0;
-  const together = guide.together === true;
   return stepsAtOnePlace(steps).flatMap((group): Pin[] => {
     const first = group[0] ?? 0;
     const shown = group.includes(now);
@@ -69,15 +70,12 @@ function stepPins(guide: TutorialGuide, position: GuidePosition, ink: string, po
     if (step === undefined || place === null) {
       return [];
     }
-    const past = !together && (group.at(-1) ?? 0) < now;
-    const words = step.pinText ?? String(at + 1);
-    const look: MarkerLook = { kind: 'tutorialStep', shape: shown ? 'now' : past ? 'past' : 'step', ink, words };
     return [
       {
         id: `${GUIDE_PIN}step:${String(at)}`,
-        look: !together && first > now ? { ...look, later: true } : look,
+        look: { kind: 'tutorialStep', shape: shown ? 'now' : 'step', ink, words: String(at + 1) },
         position: place,
-        ...(shown || step.name === undefined ? {} : { label: step.name }),
+        label: step.name,
         step: at,
       },
     ];
@@ -166,7 +164,11 @@ function pinsOf(
   return { pins, guide };
 }
 
-// The camera's fit: the places between the bubble and the panel.
+// The room the fit leaves at the bottom: the steps' tabs, 68 high and 16 above the edge, and a pin's name over them.
+const UNDER_TABS = 130;
+const UNDER_NOTHING = 70;
+
+// The camera's fit: the places between the bubble and the tabs, or the screen's bottom where there are none.
 function useGuideCamera(
   guide: TutorialGuide | null,
   view: GuideView | null,
@@ -174,8 +176,9 @@ function useGuideCamera(
   positionOf: PositionOf,
 ): void {
   const { map, room, me } = deps;
+  const { top: inset } = useSafeAreaInsets();
   const fit = useEffectEvent(() => {
-    if (guide === null) {
+    if (guide === null || view === null) {
       return;
     }
     const places = placesOf(guide).flatMap((place) => positionOf(place) ?? []);
@@ -184,9 +187,9 @@ function useGuideCamera(
     const together = guide.together === true;
     if (points.length > 0) {
       map.fitTo(points, {
-        top: Math.round(height * (together ? 0.44 : 0.48)),
+        top: Math.round(height * (together ? 0.44 : 0.48)) + listsTop(inset),
         right: 48,
-        bottom: together ? 150 : 180,
+        bottom: stepsOf(guide, view.kind).length > 1 ? UNDER_TABS : UNDER_NOTHING,
         left: 48,
       });
     }
@@ -247,7 +250,7 @@ export function useGuideMap(deps: GuideMapDeps): GuideMap | null {
       : [
           {
             id: pin.id,
-            name: pin.label ?? '튜토리얼 장소',
+            name: pin.label ?? '새내기 가이드 장소',
             position: pin.position,
             image,
             order: 3,
