@@ -4,6 +4,7 @@
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-10-06  Opus 5.5   prompted by fyoon46
  * 2026-10-06  Fable 5.1  prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -20,7 +21,7 @@ import {
   partyOf,
   sharedQuest,
 } from './parties.js';
-import { getQuest, getQuests, ownQuest } from './quests.js';
+import { getQuest, getQuests, ownQuest, posted } from './quests.js';
 import { ANY_STRING, refused, SignalWatcher } from './signals.js';
 import { startApp } from './start-app.js';
 
@@ -118,6 +119,7 @@ describe('Inviting is refused', () => {
     const [leader, member, user] = await Promise.all([signInUser(app), signInUser(app), signInUser(app)]);
     await befriend(app, member, user);
     const questId = await ownQuest(app, leader);
+    await posted(app, leader, questId);
     const partyId = await partyOf(app, leader, { questId, joinPolicy: 'open' });
     await befriend(app, leader, member);
     await enter(app, member, partyId);
@@ -196,6 +198,7 @@ describe('Accepting an invitation', () => {
   it('into a Party with a Quest leaves the Quests as they are', async () => {
     const [leader, friend] = await friends();
     const questId = await ownQuest(app, leader);
+    await posted(app, leader, questId);
     const [, invitationId] = await invited(leader, friend, { questId });
 
     expect((await answerInvitation(app, friend, invitationId, 'accept')).status).toBe(201);

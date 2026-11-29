@@ -10,6 +10,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useLocalSearchParams } from 'expo-router';
@@ -30,7 +31,8 @@ import {
   space,
   text,
 } from '@/design-system';
-import { type QuestRowView, toQuestGroups } from '@/features/quests/adapter';
+import type { QuestRowView } from '@/features/quests/adapter';
+import { toQuestGroups } from '@/features/quests/quest-groups';
 import { useQuestRows } from '@/features/quests/use-quest-rows';
 import { useCoverMap } from '@/screens/main/map-cover';
 import { now } from '@/clock';

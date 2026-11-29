@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -86,7 +87,7 @@ describe('a place added in an edit to a step that had none', () => {
     await answer(user, '수정 완료');
 
     expect(server.received(STEP_PATH).map(({ body }) => body)).toEqual([
-      { title: STEP?.title, startsAt, place: { label: '정문' } },
+      { title: STEP?.title, startsAt, endsAt: startsAt === null ? null : STEP?.endsAt, place: { label: '정문' } },
     ]);
   });
 });
@@ -117,13 +118,19 @@ describe('an edit that changes one thing', () => {
   it('saves the time alone, with the place as it was', async () => {
     const user = await openEdit();
 
-    await user.press(screen.getByRole('button', { name: '언제 오늘 20:10' }));
+    await user.press(screen.getByRole('button', { name: '언제 오늘 20:10–21:30' }));
     await user.press(screen.getByRole('button', { name: '21시' }));
     await user.press(screen.getByRole('button', { name: '확인' }));
     await answer(user, '수정 완료');
 
     expect(server.received(STEP_PATH).map(({ body }) => body)).toEqual([
-      { title: STEP?.title, startsAt: '2026-10-06T12:10:00.000Z', place: { placeId: 'p63' } },
+      // The start moved keeps the step's 80 minutes (P06 ticket 88).
+      {
+        title: STEP?.title,
+        startsAt: '2026-10-06T12:10:00.000Z',
+        endsAt: '2026-10-06T13:30:00.000Z',
+        place: { placeId: 'p63' },
+      },
     ]);
     expect(server.received(`PATCH /quests/${MY_HIKE.id}`)).toEqual([]);
   });
@@ -205,7 +212,7 @@ describe('a place changed for an event, at the event’s own time', () => {
     await pass(500);
 
     expect(server.received(`POST /quests/${MY_CAREER.id}/sub-quests`).map(({ body }) => body)).toEqual([
-      { title: '모이기', startsAt: CAREER.startsAt, place: { label: '정문' } },
+      { title: '모이기', startsAt: CAREER.startsAt, endsAt: null, place: { label: '정문' } },
     ]);
   });
 
@@ -216,7 +223,7 @@ describe('a place changed for an event, at the event’s own time', () => {
       'another building',
       '학생회관',
       '학생회관 63동',
-      [{ title: '모이기', startsAt: CAREER.startsAt, place: { placeId: 'p63' } }],
+      [{ title: '모이기', startsAt: CAREER.startsAt, endsAt: null, place: { placeId: 'p63' } }],
     ],
   ])('meets with 모이기 at %s only if it is not the event’s', async (_, words, row, steps) => {
     server.on('GET /places/at', { status: 200, body: { place: ENGINEERING_1, relation: 'inside' } });
@@ -245,7 +252,7 @@ describe('a place changed in an edit for an event, at the event’s own time', (
     await answer(user, '수정 완료');
 
     expect(server.received(`POST /quests/${MY_CAREER.id}/sub-quests`).map(({ body }) => body)).toEqual([
-      { title: '모이기', startsAt: CAREER.startsAt, place: { label: '정문' } },
+      { title: '모이기', startsAt: CAREER.startsAt, endsAt: null, place: { label: '정문' } },
     ]);
   });
 });

@@ -6,6 +6,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -31,8 +32,8 @@ import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 // main server, which answers the meet with 민수 with the stored real answer of board a5 (`meet-answer.json`): its first
 // Plan runs from 12:15 to 12:43; 민수 is busy until 12:15 and 나 from 13:00 ("24동 수업"). The time card's track runs
 // over the free time around the span, 12:00 to 13:15, open or not (P04 ticket 61), and is laid 300 wide, four points a
-// minute, so that a drag of 100 is the band at 12:40, over 나's class: a whole move stands on the clock's ten minutes
-// (P01 ticket 44), where board a12 had 12:45. Expected values: the ticket and board a12's layout, on a stretch inside
+// minute, so that a drag of 100 is the band at 12:40, over 나's class: a whole move stands on the clock's five minutes
+// (P01 ticket 44; P06 ticket 88), where board a12 had 12:45. Expected values: the ticket and board a12's layout, on a stretch inside
 // the track.
 
 jest.mock('expo-location');
@@ -147,11 +148,11 @@ describe('the bar while the band moves', () => {
 
 // Partitions: the band over nobody's stretch; past the track's end; less than half a step.
 describe('the band dragged elsewhere and held', () => {
-  // Ten minutes on from 12:15 is halfway between two ten minutes: the one nearer its own place (P01 ticket 44).
+  // 7½ minutes on from 12:15 is halfway between two five minutes: the one nearer its own place (P01 ticket 44).
   it("shows the times it is held at and no lines over nobody's stretch at 12:20, the Plan's place on the map", async () => {
     await meetMinSu();
 
-    await holdBody(40);
+    await holdBody(30);
 
     expect(body()).toHaveAccessibilityValue({ text: '12:20–12:48' });
     expect(screen.queryByTestId('time-band-clash')).toBeNull();

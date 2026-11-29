@@ -64,7 +64,9 @@ describe('A follow-up that moves the seat', () => {
 });
 
 describe('A follow-up that moves dinner later', () => {
-  it('brings the event on screen back as not done, without giving its answer again', async () => {
+  // Before the leave-by of a step at a fixed time (steps-leave-by), dinner at 18:30 ran past the 19:00 event, which
+  // came back not done. Dinner now ends in time to walk there.
+  it('ends dinner in time for the event on screen, which comes back done without its answer given again', async () => {
     const id = await eventAt('저녁 공연', '19:00', '20:30');
     const first = await asked(
       [meal('dinner', { from: '17:30' }), ...eventPlanned(id), said],
@@ -86,8 +88,9 @@ describe('A follow-up that moves dinner later', () => {
     expect(reply.answers?.map(({ key }) => key)).toEqual([dinner?.key]);
     expect(reply.steps?.map(({ kind, status, shows }) => ({ kind, status, shows }))).toEqual([
       { kind: 'meal', status: 'shown', shows: { kind: 'answer', key: dinner?.key } },
-      { kind: 'events', status: 'not-done', shows: { kind: 'answer', key: events?.key } },
+      { kind: 'events', status: 'shown', shows: { kind: 'answer', key: events?.key } },
     ]);
+    expect(Date.parse(reply.answers?.[0]?.plans[0]?.endAt ?? '')).toBeLessThan(Date.parse(`${DATE}T19:00:00+09:00`));
   });
 });
 

@@ -4,6 +4,8 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -28,6 +30,8 @@ import { idsOn, skippedOut } from '../free-time/left-out-classes.js';
 import { UserDayService } from '../free-time/user-day.service.js';
 import { MINUTE_MS } from '../gathering/gathering.js';
 import { koreaDate } from '../korea-time.js';
+import { outOfReach } from '../free-time/tool-parts.js';
+import { GlobalEventState } from '../../generated/prisma/client.js';
 import { questAnswer } from './quest-answer.js';
 import {
   type DayQuest,
@@ -104,8 +108,35 @@ export class QuestsPlanService {
       planning,
       placeOf: (placeId) => this.placeOf(placeId),
       listed: new Map(listed.map((quest) => [quest.id, quest])),
+      ...(planning.plans.length > 0 ? {} : await this.eventFor(input, now)),
     });
     return { answer, planning };
+  }
+
+  // The input's Global Event, published and not ended, and the day a new 파티 for it is planned on: today when it is
+  // under way, else its first day; nothing when that is out of reach.
+  private async eventFor(
+    { globalEventId }: QuestsInput,
+    now: Date,
+  ): Promise<{ event?: { title: string; date: string } }> {
+    if (globalEventId === null) {
+      return {};
+    }
+    const event = await this.prisma.globalEvent.findFirst({
+      where: { id: globalEventId, state: GlobalEventState.published },
+      select: { title: true, startsAt: true, endsAt: true, place: true, latitude: true, longitude: true },
+    });
+    const start = event?.startsAt ?? null;
+    if (event === null || start === null || (event.endsAt ?? start) <= now) {
+      return {};
+    }
+    // A new 파티 for it is planned at its Place: one at none would be refused (PR 828's review).
+    const { place, latitude, longitude } = event;
+    if (this.places.placeIdOf({ placeId: null, label: place ?? '', latitude, longitude }) === null) {
+      return {};
+    }
+    const date = koreaDate(start > now ? start : now);
+    return outOfReach(date, now) ? {} : { event: { title: event.title, date } };
   }
 
   // The Quests among these that the recruiting list gives the asker, each with its steps and the Friends who hold it.
@@ -185,6 +216,7 @@ function dayQuestOf(quest: StoredQuest, friendIds: ReadonlySet<string>, placeIdO
     steps: stepsOf(quest, placeIdOf),
     eventEnd: quest.globalEvent?.endsAt ?? null,
     friendNames: quest.holders.filter(({ userId }) => friendIds.has(userId)).map(({ user }) => user.name),
+    full: quest.holders.length >= quest.capacity,
   };
 }
 

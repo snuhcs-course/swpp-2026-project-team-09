@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerLine, type QuestsInput } from '../src/assistant/dto/answer.dto.js';
@@ -91,7 +92,7 @@ describe('Row 4: the job fair’s party with 민수', () => {
       { kind: 'origin', text: '24동에서', userId: null },
       { kind: 'until', text: '15:30 수업까지', userId: null },
     ]);
-    expect(dropped).toEqual([{ place: point('문화관'), reason: '13:30 파티 · 이미 시작했어요' }]);
+    expect(dropped).toEqual([{ place: point('문화관'), reason: '13:30 파티 · 이미 시작했어요', title: '13:30 파티' }]);
     expect(noPlan).toBeNull();
   });
 
@@ -183,15 +184,23 @@ describe('Row 5: the badminton parties', () => {
       scene: { routes: [{ role: 'me', minutes: 17, mode: 'shuttle' }] },
       friendNames: [],
     });
-    expect(dropped).toEqual([{ place: point('체육관'), reason: '17:00 파티는 17:02에야 도착해요' }]);
+    expect(dropped).toEqual([
+      { place: point('체육관'), reason: '17:00 파티는 17:02에야 도착해요', title: '17시 배드민턴' },
+    ]);
   });
 });
 
 describe('No party to join', () => {
-  it('answers no plan and says that no party can be reached', () => {
+  it('for an event with no party at all, answers no plan and says there is none to go with', () => {
     const { plans, noPlan } = answerOf([], myDay(), NOW);
 
     expect(plans).toEqual([]);
+    expect(noPlan).toEqual({ reason: 'no-fit', lines: [plain('같이 갈 파티가 없어요')] });
+  });
+
+  it('for an event whose parties have all started, says that none can be reached in time', () => {
+    const { noPlan } = answerOf([partyAt(DATE, '13:30 파티', ['13:30', '문화관'])], myDay(), NOW);
+
     expect(noPlan).toEqual({ reason: 'no-fit', lines: [plain('제시간에 갈 수 있는 파티가 없어요')] });
   });
 });

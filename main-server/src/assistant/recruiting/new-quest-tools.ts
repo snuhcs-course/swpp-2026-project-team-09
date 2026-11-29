@@ -6,11 +6,13 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
 import { QuestBoard } from '../../generated/prisma/client.js';
 import { type NewQuestInput, type Plan, QUEST_IDS_MAX } from '../dto/answer.dto.js';
+import { NEW_QUEST_CAPACITY } from '../dto/plan-input.dto.js';
 import { defineTool, noneFound, type Tool, type ToolContext } from '../feature.js';
 import { presentAnswer } from '../presented.js';
 import { clockTime, dateInput, outOfReach } from '../free-time/tool-parts.js';
@@ -21,7 +23,7 @@ import { skipFor, skipParameters } from '../free-time/left-out-classes.js';
 import { type UserDayService } from '../free-time/user-day.service.js';
 import { type PlanAnswersService } from '../plan-answers.service.js';
 import { offerPicks, PICK_NOTE, PICK_PLACE, pickTime } from '../tools/pick-offers.js';
-import { CAPACITY_MIN } from './new-quest-answer.js';
+import { CAPACITY_MIN, newQuestSettings } from './new-quest-answer.js';
 
 // A new recruiting Quest planned on the map, for an app that draws it (ADR 0009): the server decides its Place when the
 // User named none, its time, who of the Friends comes, and each way; the model passes what the User said and writes one
@@ -35,7 +37,8 @@ const TITLE_MAX = 50;
 const clock = (time: string | null | undefined): string | null =>
   time === null || time === undefined ? null : time.slice(11, 16);
 
-const input = z
+// What the model gives planNewQuest.
+export const newQuestToolInput = z
   .object({
     date: dateInput,
     globalEventId: z
@@ -80,13 +83,27 @@ const input = z
       .describe(
         'The Board it is posted on: meal (식사), career (커리어), hobby (취미, 운동 among them) or show (공연·전시). Left out for hobby.',
       ),
+    capacity: z
+      .int()
+      .min(NEW_QUEST_CAPACITY.min)
+      .max(NEW_QUEST_CAPACITY.max)
+      .optional()
+      .describe(
+        'How many people in all, the User included, when the User said a number (4명 → 4), from 2 to 8: a 파티 holds at most 8, so for more give 8 and say so; or as [Plan on screen: …] gives it. Left out for as many as the plan has, at least 4.',
+      ),
+    joinPolicy: z
+      .enum(['open', 'approval'])
+      .optional()
+      .describe(
+        'approval when the User wants to approve each member (승인제로, 승인하고 받을래), or as [Plan on screen: …] gives it. Left out for open.',
+      ),
     ...skipParameters,
   })
   .refine(({ globalEventId, title }) => globalEventId !== undefined || title !== undefined, {
     message: 'Give globalEventId, or title for an activity',
   });
 
-type Given = z.output<typeof input>;
+type Given = z.output<typeof newQuestToolInput>;
 
 // An id is taken when a tool returned it in this message, or when it is on screen or tapped.
 function refuseUnseen({ found, context }: ToolContext, { friendIds = [], placeId, questIds = [] }: Given): void {
@@ -109,7 +126,12 @@ function refuseUnseen({ found, context }: ToolContext, { friendIds = [], placeId
 }
 
 // What the model is told of the plan, in words and minutes, with no coordinates.
-function planWords({ title, place, startAt, togetherMinutes, parts, candidates }: Plan, forEvent: boolean): object {
+function planWords(
+  { title, place, startAt, togetherMinutes, parts, candidates }: Plan,
+  forEvent: boolean,
+  said: Pick<NewQuestInput, 'capacity' | 'joinPolicy'>,
+): object {
+  const { capacity, joinPolicy } = newQuestSettings(said, parts.length);
   return {
     title: forEvent ? othersText('globalEvent.title', title) : title,
     place: forEvent ? othersText('globalEvent.place', place.label) : place.label,
@@ -122,7 +144,8 @@ function planWords({ title, place, startAt, togetherMinutes, parts, candidates }
       minutes: walkMinutes,
       by: mode ?? 'walk',
     })),
-    capacity: Math.max(CAPACITY_MIN, parts.length),
+    capacity,
+    join: joinPolicy,
     couldCome: (candidates ?? []).map(({ name }) => name),
   };
 }
@@ -132,7 +155,7 @@ export function planNewQuest(plans: PlanAnswersService, days: Pick<UserDayServic
   return defineTool({
     description:
       "Plans a new recruiting 파티 (an Open Quest) the User would make: for a Global Event at its Place, or for an activity at the Place the User named or where the 파티 a search returned for it all meet. The server decides the time (the one named, or the earliest everyone can be there rounded up to 10 minutes), each person's way, and the Friends free then, and the app draws the plan with its button to make it. Answers result 'planned' with the plan's title, place, start, stayMinutes, people, capacity, and the Friends who could come; 'needs-place' or 'needs-time' when the User must say where or when; or 'none' with the reason.",
-    input,
+    input: newQuestToolInput,
     run: async (given, context) => {
       const { userId, now, context: request, presented } = context;
       if (outOfReach(given.date, now)) {
@@ -162,8 +185,10 @@ export function planNewQuest(plans: PlanAnswersService, days: Pick<UserDayServic
       const first = inputOf(userId, given, placeId, given.friendIds ?? []);
       let answer = await plans.newQuests.plan(userId, first, at);
       const free = answer.plans[0]?.candidates ?? [];
-      if (given.globalEventId === undefined && given.friendIds === undefined && free.length > 0) {
-        const friendIds = free.slice(0, FREE_FRIENDS_MAX).map(({ userId: id }) => id);
+      // With a number said, only as many Friends as it leaves room for besides the asker (PR 828's review).
+      const room = given.capacity === undefined ? FREE_FRIENDS_MAX : Math.min(FREE_FRIENDS_MAX, given.capacity - 1);
+      if (given.globalEventId === undefined && given.friendIds === undefined && free.length > 0 && room > 0) {
+        const friendIds = free.slice(0, room).map(({ userId: id }) => id);
         answer = await plans.newQuests.plan(userId, inputOf(userId, given, placeId, friendIds), at);
       }
       presentAnswer(presented, answer);
@@ -171,7 +196,7 @@ export function planNewQuest(plans: PlanAnswersService, days: Pick<UserDayServic
       if (plan === undefined) {
         return { ...noneFound('Not everyone of the 파티 can be there then.'), ...skip.said };
       }
-      return { result: 'planned', plan: planWords(plan, given.globalEventId !== undefined), ...skip.said };
+      return { result: 'planned', plan: planWords(plan, given.globalEventId !== undefined, given), ...skip.said };
     },
   });
 }
@@ -186,6 +211,8 @@ function inputOf(userId: string, given: Given, placeId: string | null, friendIds
     time: given.time ?? null,
     people: [userId, ...new Set(friendIds)].map((id) => ({ userId: id, constraints: [] })),
     ...(given.board === undefined ? {} : { board: given.board }),
+    ...(given.capacity === undefined ? {} : { capacity: given.capacity }),
+    ...(given.joinPolicy === undefined ? {} : { joinPolicy: given.joinPolicy }),
   };
 }
 

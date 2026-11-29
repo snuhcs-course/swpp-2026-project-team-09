@@ -3,6 +3,8 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import request from 'supertest';
@@ -191,6 +193,23 @@ describe('The input of the answer, posted back unchanged', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual(answer);
     expect(stage.model.received()).toEqual([]);
+  });
+
+  // PR 828: an event open for hours planned after the step before it, from its Place at its end.
+  it('with the step before it (`after`), sets out from that step’s Place at its end', async () => {
+    const date = '2089-01-28';
+    const ids = await workedExample(date);
+    const place = await stage.numbered('301');
+
+    const response = await recalculate({
+      input: { kind: 'events', date, eventIds: [ids.jobFair], after: { placeId: place.id, time: '14:00' } },
+      location: null,
+    });
+
+    expect(response.status).toBe(200);
+    const [fair] = z.custom<AnswerReply>().parse(response.body).plans;
+    expect(Date.parse(fair?.startAt ?? '')).toBeGreaterThan(Date.parse(`${date}T14:00:00+09:00`));
+    expect(fair?.parts[0]?.origin?.place.placeId).toBe(place.id);
   });
 
   it('is refused with 400 when it is of an unknown kind', async () => {

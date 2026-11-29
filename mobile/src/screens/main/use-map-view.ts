@@ -195,7 +195,7 @@ export function useMapView(
   const mine = pressableMe(me.avatars, avatars, map.camera, room.stage);
   const markers = [...things.markers, ...pressed.markers];
   return {
-    contents: { markers, avatars: [...avatars, ...mine], lines },
+    contents: { markers, avatars: [...avatars, ...mine], lines, asking: things.asking },
     onPress:
       chat.framed || unasked
         ? ignorePress

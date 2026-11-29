@@ -20,6 +20,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -53,7 +54,7 @@ import {
 import { questRoomsOf } from './quest-room-requests.js';
 import { notFound, questNotFound } from './refusals.js';
 import { columnsInOrder } from './sub-quest-columns.js';
-import { forgetLeaveBy, gatheringFrom } from './taken-alone.js';
+import { ALONE_SELECT, aloneByCount, forgetLeaveBy, gatheringFrom } from './taken-alone.js';
 import { inOrder } from './sub-quest-order.js';
 
 // What a Sub Quest that a Holder writes stores.
@@ -198,12 +199,11 @@ export class QuestsService {
   // The Holders of every Quest for the Global Event, or of every 파티 for it: `alone` false leaves out the Holders of a
   // Quest taken alone.
   async holderIdsFor(globalEventId: string, alone = true): Promise<string[]> {
-    const party = alone ? {} : { quest: { takenAlone: false } };
     const holders = await this.prisma.questHolder.findMany({
-      where: { globalEventId, ...party },
-      select: { userId: true },
+      where: { globalEventId },
+      select: { userId: true, quest: { select: ALONE_SELECT } },
     });
-    return holders.map(({ userId }) => userId);
+    return holders.filter(({ quest }) => alone || !aloneByCount(quest)).map(({ userId }) => userId);
   }
 
   // A Quest for the Global Event, with the Holders and the Sub Quest for attending it, then these steps in the order
