@@ -52,13 +52,32 @@ describe('A step written with a start alone', () => {
     expect(response.body).toMatchObject({ startsAt: start, endsAt: hourLater });
   });
 
-  it('is edited ending an hour after its new start, in place of the end it had', async () => {
+  it('is edited from a step with no time ending an hour after its start', async () => {
     const { user, questId } = await attendingUser();
-    const subQuestId = await subQuestIn(app, user, questId, cafe);
+    const subQuestId = await subQuestIn(app, user, questId, { title: '카페' });
 
     const response = await editSubQuest(app, user, { questId, subQuestId }, { title: '카페', startsAt: start });
 
     expect(response.body).toMatchObject({ startsAt: start, endsAt: hourLater });
+  });
+
+  // The released app's 일정 수정 sends a start alone whatever was changed (PR 838 review): a longer end, such as a
+  // group room's, is kept, and a moved start keeps the step's length.
+  it('is edited keeping the end it had when the start stays, and its length when the start moves', async () => {
+    const { user, questId } = await attendingUser();
+    const room = { title: '스터디', startsAt: start, endsAt: '2026-10-13T14:00:00.000Z' };
+    const subQuestId = await subQuestIn(app, user, questId, room);
+
+    const typo = await editSubQuest(app, user, { questId, subQuestId }, { title: '스터디 모임', startsAt: start });
+    const moved = await editSubQuest(
+      app,
+      user,
+      { questId, subQuestId },
+      { title: '스터디 모임', startsAt: '2026-10-13T11:00:00.000Z' },
+    );
+
+    expect(typo.body).toMatchObject({ startsAt: start, endsAt: room.endsAt });
+    expect(moved.body).toMatchObject({ endsAt: '2026-10-13T15:00:00.000Z' });
   });
 
   it('stops at 23:55 in Korea', async () => {
@@ -85,12 +104,14 @@ describe('A step whose end breaks the rule', () => {
     // 00:30 of the day after the start's in Korea.
     ['an end on a later day', { ...cafe, endsAt: '2026-10-14T15:30:00.000Z' }],
     ['an end and no start', { title: '카페', endsAt: cafe.endsAt }],
+    // Was a 500: the day's check read a time that is none (PR 838 review).
+    ['a start that is no time', { ...cafe, startsAt: 'x' }],
   ])('is refused with %s', async (_problem, content) => {
     const { user, questId } = await attendingUser();
 
     const response = await addSubQuest(app, user, questId, content);
 
     expect(response.status).toBe(400);
-    expect(z.object({ message: z.array(z.string()) }).parse(response.body).message[0]).toMatch(/^endsAt: /u);
+    expect(z.object({ message: z.array(z.string()) }).parse(response.body).message[0]).toMatch(/^(endsAt|startsAt): /u);
   });
 });

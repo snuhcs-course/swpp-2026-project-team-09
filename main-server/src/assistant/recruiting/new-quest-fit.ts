@@ -142,11 +142,22 @@ function wayOf(person: NewQuestPerson, start: Date, day: NewQuestDay, travel: Tr
   };
 }
 
-// The Global Event's end on the start's day, or, for an activity or an event with no end, a step's own an hour after
-// the start (P06 ticket 86); earlier when someone must leave for their next item. An event that runs on for days ends
-// the step at 23:55 of its start's day, never on a later one.
+// The Global Event's end on the start's day; for an activity a step's own, an hour after the start (P06 ticket 86); for
+// an event with no end an hour after the later of the start and the event's, so that a 파티 meeting before it lasts
+// into it. Earlier when someone must leave for their next item. An event that runs on for days ends the step at 23:55
+// of its start's day, never on a later one.
+function ownEnd(start: Date, event: NewQuestDay['event']): Date {
+  if (event === null) {
+    return defaultEndOf(start);
+  }
+  if (event.end === null) {
+    return endOnStartsDay(start, defaultEndOf(latest([start, event.start])));
+  }
+  return endOnStartsDay(start, event.end);
+}
+
 function endOf(start: Date, ways: readonly PersonWay[], { event }: NewQuestDay): Date {
-  const own = event === null || event.end === null ? defaultEndOf(start) : endOnStartsDay(start, event.end);
+  const own = ownEnd(start, event);
   return earliest([own, ...ways.flatMap(({ leaveBy }) => leaveBy ?? [])]);
 }
 

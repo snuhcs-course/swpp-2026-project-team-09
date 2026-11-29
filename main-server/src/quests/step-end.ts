@@ -7,8 +7,8 @@
 import { startOfSeoulDay } from '../common/seoul-day.js';
 
 // A Sub Quest with a start always has an end, on the start's day in Korea (P06 ticket 86). The app before it sends a
-// start alone, and the step then ends an hour later, stopped at 23:55 of that day. The attending Sub Quest is the
-// Global Event's, whose end it follows, and keeps none of its own.
+// start alone, and the step then ends an hour later, stopped at 23:55 of that day, or keeps the end it had when edited.
+// The attending Sub Quest is the Global Event's, whose end it follows, and keeps none of its own.
 
 export const STEP_LENGTH_SECONDS = 60 * 60;
 
@@ -36,4 +36,26 @@ export function defaultEndOf(start: Date): Date {
 // on it, else the last end of that day.
 export function endOnStartsDay(start: Date, end: Date): Date {
   return end <= endOfStartsDay(start) ? end : lastEndOf(start);
+}
+
+// The times a step had before an edit.
+export interface StoredTimes {
+  startsAt: Date | null;
+  endsAt: Date | null;
+}
+
+// The end a step is written with: the end given; for a start alone, an edit's stored end when the start stays, or the
+// stored length from a moved start, kept on its day (the app before P06 ticket 86 sends a start alone whatever was
+// changed); else an hour after the start. A step with no start has none.
+export function writtenEnd(start: Date | null, end: Date | null, stored?: StoredTimes): Date | null {
+  if (start === null || end !== null) {
+    return end;
+  }
+  if (stored?.startsAt != null && stored.endsAt != null) {
+    if (stored.startsAt.getTime() === start.getTime()) {
+      return stored.endsAt;
+    }
+    return endOnStartsDay(start, new Date(start.getTime() + stored.endsAt.getTime() - stored.startsAt.getTime()));
+  }
+  return defaultEndOf(start);
 }

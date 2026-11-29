@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -214,7 +215,8 @@ describe('What the model is given', () => {
         title: '배드민턴',
         place: '체육관',
         start: '17:10',
-        stayMinutes: 30,
+        // An activity's step ends an hour after its start (P06 ticket 86).
+        stayMinutes: 60,
         people: [
           { name: null, me: true, setOut: '16:53', minutes: 17, by: 'shuttle' },
           { name: '서준', me: false, setOut: '16:56', minutes: 14, by: 'walk' },

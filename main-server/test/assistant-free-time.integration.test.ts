@@ -3,10 +3,11 @@
  *
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-01  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { ownQuest } from './quests.js';
-import { FreeTimeStage, inKorea, ROOM, subQuestOf } from './free-time.js';
+import { FreeTimeStage, inKorea, keptWithoutEnd, ROOM, subQuestOf } from './free-time.js';
 
 // The 공강 tools at the Assistant's endpoint, with the scripted model in the model's place, for what the P4 world does
 // not reach: asking about an item without a Place, and what the model is given. The judgement suite checks the rest
@@ -173,7 +174,11 @@ describe('A day of the User', () => {
     await stage.asking(date);
     const { reader } = stage;
     const place = { placeId: here.id };
-    await ownQuest(app, reader, { subQuest: subQuestOf({ date, start: '11:00', place }) });
+    // Kept with no end, as an event's attending step or a row written before P06 ticket 86.
+    await keptWithoutEnd(
+      prisma,
+      await ownQuest(app, reader, { subQuest: subQuestOf({ date, start: '11:00', place }) }),
+    );
     const long = await ownQuest(app, reader, {
       subQuest: subQuestOf({ date: '2098-02-10', start: '23:00', place }),
     });

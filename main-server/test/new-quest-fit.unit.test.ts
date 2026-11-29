@@ -187,6 +187,11 @@ describe('The end', () => {
     expect(summary(fit({ event: { start: time('13:00'), end: null } }))).toBe('14:00–15:00 (60)');
   });
 
+  // "4시 반에 모여서 갈 사람": the 파티 meets before a concert with no end, and lasts into it (PR 838 review).
+  it('of a Global Event with no end, at a time said before it starts, is an hour after the event’s start', () => {
+    expect(summary(fit({ event: { start: time('18:00'), end: null }, time: time('16:30') }))).toBe('16:30–19:00 (150)');
+  });
+
   it('of a Global Event that runs on for days is 23:55 of the start’s day', () => {
     const planning = fit({ event: { start: time('13:00'), end: onDay('2026-12-31', '18:00') } });
 

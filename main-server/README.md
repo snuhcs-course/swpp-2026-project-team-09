@@ -1180,7 +1180,9 @@ Friend is a Closed Quest the User makes and invites the Friend into. The routes,
   `{ "placeId": "..." }`, or a point on the map with the label the app showed, `{ "latitude", "longitude", "label" }`,
   the label 1 to 50 characters.
 - `PUT /quests/:questId/sub-quests/:subQuestId` replaces what a Holder wrote with the same body and answers 200 with the
-  Sub Quest: a start sent alone ends an hour later, in place of the end the step had. `DELETE /quests/:questId/sub-quests/:subQuestId` cancels it, which removes it, and answers 204.
+  Sub Quest. The released app's 일정 수정 sends a start alone whatever was changed: the step keeps the end it had when
+  the start stays, and its length, kept on the start's day, when the start moves; a step that had no end ends an hour
+  later. `DELETE /quests/:questId/sub-quests/:subQuestId` cancels it, which removes it, and answers 204.
 - `POST /quests/:questId/sub-quests/:subQuestId/done` marks the Sub Quest done for the User alone and answers 204. A
   second mark changes nothing. `DELETE /quests/:questId/sub-quests/:subQuestId/done` removes the User's mark and answers
   204; without a mark it changes nothing. Neither touches another Holder's marks.

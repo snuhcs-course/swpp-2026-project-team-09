@@ -15,7 +15,7 @@
 
 import { z } from 'zod';
 import { JoinPolicy, QuestBoard } from '../../generated/prisma/client.js';
-import { defaultEndOf, endOfStartsDay } from '../step-end.js';
+import { endOfStartsDay } from '../step-end.js';
 
 export const titleSchema = z.string().trim().min(1).max(50);
 
@@ -49,34 +49,47 @@ export const placeSchema = z.union([
 // A Sub Quest's place may also be words alone, which name no Place and have no point, such as 서울대입구역.
 const subQuestPlaceSchema = z.union([...placeSchema.options, z.strictObject({ label: labelSchema })]);
 
+// A time as the schema reads it, or null for one that is no time, which `z.iso.datetime` refuses on its own: the
+// refines still run then, and must not throw.
+const timeOf = (time: string | null): Date | null => {
+  const at = time === null ? null : new Date(time);
+  return at === null || Number.isNaN(at.getTime()) ? null : at;
+};
+
+const subQuestFieldsSchema = z.strictObject({
+  title: titleSchema,
+  startsAt: z.iso.datetime({ offset: true }).nullable().default(null),
+  endsAt: z.iso.datetime({ offset: true }).nullable().default(null),
+  place: subQuestPlaceSchema.nullable().default(null),
+});
+
+type SubQuestFields = z.infer<typeof subQuestFieldsSchema>;
+
+const endsAfterStart = ({ startsAt, endsAt }: SubQuestFields): boolean =>
+  startsAt === null || endsAt === null || new Date(endsAt) > new Date(startsAt);
+
+const AFTER_START = { path: ['endsAt'], message: 'The end must be after the start' };
+
+// A step as it was shown before P06 ticket 86, by the rules of then: a Proposal's change sent back with the messages is
+// read by these, so that a change shown before the release refuses no conversation.
+export const shownSubQuestSchema = subQuestFieldsSchema.refine(endsAfterStart, AFTER_START);
+
 // What a Holder writes when adding or editing a Sub Quest. Left out is the same as null. A step with a start has an end
-// on the start's day in Korea, after it (P06 ticket 86): with a start alone, as the app before it sends, it ends an hour
-// later, stopped at 23:55. An end with no start is refused, not dropped: no app sends one, and one that did would lose
+// on the start's day in Korea, after it (P06 ticket 86): a start alone, as the app before it sends, gets one where it is
+// written (`writtenEnd`). An end with no start is refused, not dropped: no app sends one, and one that did would lose
 // the time it showed without a word.
-export const subQuestContentSchema = z
-  .strictObject({
-    title: titleSchema,
-    startsAt: z.iso.datetime({ offset: true }).nullable().default(null),
-    endsAt: z.iso.datetime({ offset: true }).nullable().default(null),
-    place: subQuestPlaceSchema.nullable().default(null),
-  })
+export const subQuestContentSchema = subQuestFieldsSchema
   .refine(({ startsAt, endsAt }) => startsAt !== null || endsAt === null, {
     path: ['endsAt'],
     message: 'An end needs a start',
   })
-  .refine(({ startsAt, endsAt }) => startsAt === null || endsAt === null || new Date(endsAt) > new Date(startsAt), {
-    path: ['endsAt'],
-    message: 'The end must be after the start',
-  })
+  .refine(endsAfterStart, AFTER_START)
   .refine(
-    ({ startsAt, endsAt }) =>
-      startsAt === null || endsAt === null || new Date(endsAt) <= endOfStartsDay(new Date(startsAt)),
+    ({ startsAt, endsAt }) => {
+      const start = timeOf(startsAt);
+      return start === null || endsAt === null || new Date(endsAt) <= endOfStartsDay(start);
+    },
     { path: ['endsAt'], message: "The end must be on the start's day in Korea" },
-  )
-  .transform((content) =>
-    content.startsAt === null || content.endsAt !== null
-      ? content
-      : { ...content, endsAt: defaultEndOf(new Date(content.startsAt)).toISOString() },
   );
 
 export type SubQuestContentDto = z.infer<typeof subQuestContentSchema>;
