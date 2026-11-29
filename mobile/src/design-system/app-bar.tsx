@@ -6,6 +6,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
@@ -57,6 +58,9 @@ interface AppBarProps {
   // A sub-screen's way out at the left: "뒤로" with a chevron for a screen pushed from the right, "닫기" with ✕ for
   // one that came up from the bottom or a panel. Without it the bar is a tab's.
   leave?: { kind: 'back' | 'close'; onPress: () => void };
+  // The bar is a tab's even with a way out, which then stands last at the right, where a tab has its buttons: the 메뉴
+  // screen's (A04 ticket 18).
+  leaveAtEnd?: boolean;
   // At the right: buttons, such as "+ 만들기" or the bell.
   actions?: ReactNode;
   // The line under the bar. A panel whose header runs into its content has none.
@@ -67,16 +71,23 @@ interface AppBarProps {
 
 // The bar at the top of a screen, under the phone's status bar, in the frames' two forms, both in the tab's row. A tab's
 // has its title in 25/700 from 20 at the left; a sub-screen's has the way out in 48 at the left and its title in 20/700.
-export function AppBar({ title, count, aside, leave, actions, line = true, clear = false }: AppBarProps): ReactElement {
+export function AppBar(props: AppBarProps): ReactElement {
+  const { title, count, aside, leave, leaveAtEnd = false, actions, line = true, clear = false } = props;
   const { top } = useInsets();
-  const titleStyle = leave === undefined ? styles.tabTitle : styles.subTitle;
+  const tab = leave === undefined || leaveAtEnd;
+  const way =
+    leave === undefined ? null : (
+      <IconButton icon={LEAVE[leave.kind].icon} label={LEAVE[leave.kind].label} onPress={leave.onPress} />
+    );
   return (
     <View style={[!clear && styles.bar, { paddingTop: top }, line && styles.lined]}>
-      <View style={[styles.row, leave === undefined ? styles.tab : styles.sub]}>
-        {leave === undefined ? null : (
-          <IconButton icon={LEAVE[leave.kind].icon} label={LEAVE[leave.kind].label} onPress={leave.onPress} />
-        )}
-        <Text accessibilityRole="header" numberOfLines={1} style={[titleStyle, aside !== undefined && styles.fit]}>
+      <View style={[styles.row, tab ? styles.tab : styles.sub]}>
+        {tab ? null : way}
+        <Text
+          accessibilityRole="header"
+          numberOfLines={1}
+          style={[tab ? styles.tabTitle : styles.subTitle, aside !== undefined && styles.fit]}
+        >
           {title}
           {count === undefined ? null : <Text style={styles.count}>{` ${count}`}</Text>}
         </Text>
@@ -86,6 +97,7 @@ export function AppBar({ title, count, aside, leave, actions, line = true, clear
           </Text>
         )}
         {actions}
+        {tab ? way : null}
       </View>
     </View>
   );

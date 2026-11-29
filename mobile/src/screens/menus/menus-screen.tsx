@@ -138,19 +138,38 @@ function useScrollOnce(): { scroll: RefObject<ScrollView | null>; scrollTo: (y: 
   };
 }
 
-// Each meal's place in the list: the scroll it was left at, given back when it is shown again; a meal not yet seen
-// opens at its top. It hears the list's scroll.
-function useMealPlaces(meal: Meal, scroll: RefObject<ScrollView | null>): (y: number) => void {
+// Each meal's place in the list on the day shown: the scroll it was left at, given back when it is shown again; a meal
+// not yet seen on that day opens at its top. It hears the list's scroll. The place is given back on the next frame,
+// once the meal's own list is laid out: given at once, Android scrolled the list still shown and cut the place to its
+// length, and that cut place was heard as the meal's (A04 ticket 19). Until then nothing is heard, a fling's last
+// report of the meal before included.
+function useMealPlaces(meal: Meal, date: string, scroll: RefObject<ScrollView | null>): (y: number) => void {
   const places = useRef<Partial<Record<Meal, number>>>({});
-  const shown = useRef(meal);
+  const shown = useRef({ meal, date });
+  const restoring = useRef(false);
   useLayoutEffect(() => {
-    if (shown.current !== meal) {
-      shown.current = meal;
-      scroll.current?.scrollTo({ y: places.current[meal] ?? 0, animated: false });
+    const moved = shown.current.meal !== meal;
+    if (shown.current.date !== date) {
+      places.current = {};
     }
-  }, [meal, scroll]);
+    shown.current = { meal, date };
+    const frame = moved
+      ? requestAnimationFrame(() => {
+          scroll.current?.scrollTo({ y: places.current[meal] ?? 0, animated: false });
+          restoring.current = false;
+        })
+      : null;
+    restoring.current = moved;
+    return (): void => {
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+      }
+    };
+  }, [meal, date, scroll]);
   return (y) => {
-    places.current[shown.current] = y;
+    if (!restoring.current) {
+      places.current[shown.current.meal] = y;
+    }
   };
 }
 
@@ -167,11 +186,12 @@ export function MenusScreen(): ReactElement {
   const [meal, setMeal] = useState<Meal>(() => (isMeal(params.meal) ? params.meal : nextMeal(now()).meal));
   const day = useMenuDay(date);
   const { scroll, scrollTo } = useScrollOnce();
-  const onScroll = useMealPlaces(meal, scroll);
+  const onScroll = useMealPlaces(meal, date, scroll);
   return (
     <TabSwipe onTab={setMeal} tab={meal} tabs={MEALS} testID="menus-meal-swipe">
       <FullScreenPanel
         leave={{ kind: 'close', onPress: router.back }}
+        tabHead
         onScroll={onScroll}
         scrollRef={scroll}
         title="메뉴"

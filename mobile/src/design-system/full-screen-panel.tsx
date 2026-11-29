@@ -24,6 +24,8 @@ interface FullScreenPanelProps {
   count?: number;
   // "뒤로" for a screen pushed from the right, "닫기" for one that came up from the bottom.
   leave: { kind: 'back' | 'close'; onPress: () => void };
+  // A head as a tab's: the title in the tabs' style at the left, the line under it, and the way out at the right.
+  tabHead?: boolean;
   actions?: ReactNode;
   // What stays under the app bar while the body scrolls, such as a row of chips.
   under?: ReactNode;
@@ -94,6 +96,27 @@ function usePanelScroll(
   return { ref: scroll.set, content: reveal.content, scrollProps };
 }
 
+interface PanelBodyProps {
+  body: ReturnType<typeof usePanelScroll>;
+  // Room under the content, above the phone's bar, when no footer stands there.
+  padding: number | null;
+  subtle: boolean;
+  children: ReactNode;
+}
+
+function PanelBody({ body, padding, subtle, children }: PanelBodyProps): ReactElement {
+  return (
+    <ScrollView
+      contentContainerStyle={padding === null ? undefined : { paddingBottom: padding }}
+      ref={body.ref}
+      {...body.scrollProps}
+      style={[styles.body, subtle && styles.subtle]}
+    >
+      <View ref={body.content}>{children}</View>
+    </ScrollView>
+  );
+}
+
 // A screen above the tabs, as the frames draw one: white, an app bar with a way out, a body that scrolls and an
 // optional footer, inside the phone's safe area. The stack slides it in (`app/(signed-in)/_layout.tsx`). While the
 // phone's keyboard is up the panel ends at its top, so that the footer stands right above it and the body, shorter,
@@ -102,6 +125,7 @@ export function FullScreenPanel({
   title,
   count,
   leave,
+  tabHead = false,
   actions,
   under,
   footer,
@@ -122,16 +146,11 @@ export function FullScreenPanel({
   const shown = footer !== undefined && !(footerHidesForKeyboard && keyboard > 0);
   const content = (
     <>
-      <AppBar actions={actions} clear={glass} count={count} leave={leave} line={false} title={title} />
+      <AppBar {...{ actions, count, leave, title }} clear={glass} leaveAtEnd={tabHead} line={tabHead} />
       {under}
-      <ScrollView
-        contentContainerStyle={shown ? undefined : { paddingBottom: bottom }}
-        ref={body.ref}
-        {...body.scrollProps}
-        style={[styles.body, subtle && styles.subtle]}
-      >
-        <View ref={body.content}>{children}</View>
-      </ScrollView>
+      <PanelBody body={body} padding={shown ? null : bottom} subtle={subtle}>
+        {children}
+      </PanelBody>
       {shown ? <View style={[styles.footer, { paddingBottom: space[4] + bottom }]}>{footer}</View> : null}
     </>
   );
