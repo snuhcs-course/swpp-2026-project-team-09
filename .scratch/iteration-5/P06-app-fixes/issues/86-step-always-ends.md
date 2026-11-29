@@ -29,3 +29,8 @@ Native files: none. Migrations: `20261130120000_fill_sub_quest_ends` (fills and 
 - [ ] Checked on the phone after the server is released.
 
 ## Comments
+
+### Agent usage (2026-11-30)
+
+- Agent time: about 1 hour 5 minutes in one session, waits on the loaded machine's test runs included (an estimate).
+- Tokens (to the PR's opening): input 0.3 k plus 28.3 M cache reads and 0.22 M cache writes; output 80 k. No subagents.
