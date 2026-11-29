@@ -38,12 +38,15 @@ const WAY = '12:15에 수업이 끝나면 바로 나서면 돼요. 걸어서 18�
 
 // Partitions of the stored card of 민수: whose invitation, the destination step's start and title, who is in, the
 // steps, and the buttons. Expected values: the stored copy, and the party scene of the 파티 decisions of 2026-11-29.
+// The title is the name alone (the user's phone on 2026-11-30: "17:00 …" over "1 17:00–18:00 · …" said the time
+// twice); the time stays in the step's row.
 describe('the card of a received invitation', () => {
-  it('says whose invitation it is, when and where everyone is together, and who is in so far', async () => {
+  it('says whose invitation it is, its name alone with no time, and who is in so far', async () => {
     await show();
 
     expect(screen.getByText('유상의 파티 초대')).toBeVisible();
-    expect(screen.getByTestId('invitation-title')).toHaveTextContent('12:33 학생회관식당에서 식사');
+    expect(screen.getByTestId('invitation-title')).toHaveTextContent('학생회관식당에서 식사', { exact: true });
+    expect(screen.getByTestId('party-step-2')).toHaveTextContent('12:33–12:55', { exact: false });
     const together = within(screen.getByTestId('invitation-together'));
     expect(together.getByText('같이')).toBeVisible();
     expect(together.getByText('유상')).toBeVisible();
@@ -108,7 +111,7 @@ describe('the lines of a card that differs from the stored one', () => {
     expect(screen.getByTestId('invitation-title')).toHaveTextContent('점심', { exact: true });
   });
 
-  it("says the gathering's start with the Quest's title when no step starts there then", async () => {
+  it("says the Quest's title when no step starts at the gathering", async () => {
     const { gathering } = INVITATION_CARD;
     if (gathering === null) {
       throw new Error('The stored card has a gathering');
@@ -118,7 +121,7 @@ describe('the lines of a card that differs from the stored one', () => {
       card: { ...INVITATION_CARD, gathering: { ...gathering, place: { ...gathering.place, placeId: 'p' } } },
     });
 
-    expect(screen.getByTestId('invitation-title')).toHaveTextContent('12:33 점심', { exact: true });
+    expect(screen.getByTestId('invitation-title')).toHaveTextContent('점심', { exact: true });
   });
 });
 
@@ -245,7 +248,7 @@ describe('a lone step of a received invitation', () => {
   it('reads its time and place alone when it is the destination step', async () => {
     await show({ card: { ...INVITATION_CARD, steps: [destination] } });
 
-    expect(screen.getByTestId('invitation-title')).toHaveTextContent('12:33 학생회관식당에서 식사');
+    expect(screen.getByTestId('invitation-title')).toHaveTextContent('학생회관식당에서 식사', { exact: true });
     expect(screen.getByTestId('party-step-1')).toHaveTextContent('112:33–12:55 · 학생회관', { exact: true });
   });
 });

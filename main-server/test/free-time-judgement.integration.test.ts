@@ -3,6 +3,7 @@
  *
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -115,6 +116,19 @@ function friendsInOneOrder(answer: unknown): unknown {
     : answer;
 }
 
+// What a tool answered, cut to the fields the label writes (P05 ticket 100): a field the server adds to describe an item,
+// such as an item's `kind` or a gap's `beforeKind` (P05 ticket 97), is no part of the judgement the labels review. Every
+// field the label writes is still compared, and a list keeps its length.
+function asLabelled(answer: unknown, label: unknown): unknown {
+  if (Array.isArray(answer) && Array.isArray(label)) {
+    return answer.map((entry, index) => asLabelled(entry, label[index]));
+  }
+  if (isRecord(answer) && isRecord(label)) {
+    return Object.fromEntries(Object.keys(label).map((field) => [field, asLabelled(answer[field], label[field])]));
+  }
+  return answer;
+}
+
 function accessTokenOf({ asker }: EvalCase): string {
   return asker === undefined ? world.accessToken : (world.askers[asker] ?? '');
 }
@@ -136,7 +150,9 @@ describe('The judgement of the 공강 tools, against the reviewed labels', () =>
       const response = await postAssistantMessages(app, accessTokenOf(evalCase), ask('…'));
 
       expect(response.status).toBe(200);
-      expect(friendsInOneOrder(normaliseResult(model.toolResults().at(-1), names))).toEqual(friendsInOneOrder(answer));
+      const answered = friendsInOneOrder(normaliseResult(model.toolResults().at(-1), names));
+      const labelled = friendsInOneOrder(answer);
+      expect(asLabelled(answered, labelled)).toEqual(labelled);
     },
   );
 });
