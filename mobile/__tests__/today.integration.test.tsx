@@ -5,7 +5,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { fireEvent, within } from '@testing-library/react-native';
+import { within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import type { TimetableClass } from '@/api/types';
 import type * as SecureStoreFake from './support/secure-store';
@@ -17,7 +17,7 @@ import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerParty } from './support/party';
 import { askMainServer, DINNER, FRIEND_REQUESTS, INVITATION, PHONE_NOW } from './support/server';
-import { CLASS_LATER, KEPT, TIMETABLE, TOMORROW_PARTY } from './support/today';
+import { CLASS_LATER, KEPT, lay, TIMETABLE, TOMORROW_PARTY } from './support/today';
 
 // 오늘 (A04 ticket 10), the bar's fourth slot, against the fake main server on Tuesday 6 October 2026 at 13:00 in
 // Korea: 답할 것, 오늘 일정 and 지난 알림 on one page.
@@ -80,16 +80,6 @@ function sections(): string[] {
 
 function section(name: string): ReturnType<typeof within> {
   return within(screen.getByTestId(`today-${name}`));
-}
-
-// The page laid out `height` high, scrolled to `offset`, with 지난 알림's top at `keptAt` in it, as the phone tells.
-async function lay(height: number, keptAt: number, offset = 0): Promise<void> {
-  const page = screen.getByTestId('today-page');
-  await fireEvent(page, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 411, height } } });
-  await fireEvent(screen.getByTestId('today-kept'), 'layout', {
-    nativeEvent: { layout: { x: 0, y: keptAt, width: 379, height: 300 } },
-  });
-  await fireEvent.scroll(page, { nativeEvent: { contentOffset: { x: 0, y: offset } } });
 }
 
 describe('오늘', () => {
@@ -202,6 +192,7 @@ describe('the read marks of 지난 알림', () => {
       body: KEPT.map((kept) => Object.assign({}, kept, { read: false })),
     });
     const user = await openToday();
+    await lay(700, 400);
 
     expect(server.received('POST /notifications/read')).toHaveLength(0);
     await user.press(section('kept').getByRole('button', { name: '알림 모두 보기' }));
