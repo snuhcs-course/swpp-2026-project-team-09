@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Keyboard } from 'react-native';
 import { type CardContext, contextOfCard, contextOfPlace } from '@/features/assistant/card-context';
 import type { ChatBubble } from '@/features/assistant/use-chat';
+import type { CardView } from '@/features/map/adapter';
 import { placeWords } from './my-card';
 import type { Selection } from './use-selection';
 
@@ -36,7 +37,12 @@ interface Held {
   before: number | null;
 }
 
-function openContextOf(selection: Selection): CardContext | null {
+// What the hook reads of the map's selection: the open card, a pressed building, and the ways to close and open them.
+export type CardSelection = Pick<Selection, 'place' | 'open' | 'close' | 'select' | 'selectPlace'> & {
+  selected: Pick<CardView, 'id' | 'kind' | 'title'> | null;
+};
+
+function openContextOf(selection: CardSelection): CardContext | null {
   if (selection.selected !== null) {
     return contextOfCard(selection.selected);
   }
@@ -55,7 +61,7 @@ function heldFor(held: Held | null, first: number | null): Held | null {
   return held.conversation === first ? held : null;
 }
 
-export function useCardAsk(selection: Selection, said: readonly ChatBubble[]): CardAsk {
+export function useCardAsk(selection: CardSelection, said: readonly Pick<ChatBubble, 'id'>[]): CardAsk {
   const [held, setHeld] = useState<Held | null>(null);
   const first = said[0]?.id ?? null;
   const now = heldFor(held, first);
