@@ -118,7 +118,10 @@ describe('the marks that ask for an answer', () => {
 
   // P06-96: a received invitation at a place with other things is one of the pill's things; the pill carries its halo.
   it("are a group's pill when a received invitation is among its things, at every level", () => {
-    const group = card('place:p1', 'place-group', { type: 'group', kinds: ['party', 'dining'] });
+    const group = {
+      ...card('place:p1', 'place-group', { type: 'group', kinds: ['party', 'dining'] }),
+      choices: [{ id: 'invitation:i1', kind: 'party', title: '저녁', detail: '' }] satisfies CardView['choices'],
+    };
     const invitation = {
       ...card('invitation:i1', 'invitation', { type: 'place', place: 'party', asks: true }),
       within: 'place:p1',

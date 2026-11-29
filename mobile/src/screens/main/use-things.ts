@@ -17,8 +17,8 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { groupPillBox, kindTone, MAP_MARK_ROOM } from '@/design-system';
-import type { CardView, PlaceKind } from '@/features/map/adapter';
+import { kindTone, MAP_MARK_ROOM } from '@/design-system';
+import { type CardView, invitationIdOf, type PlaceKind } from '@/features/map/adapter';
 import { withClusterMarks } from '@/features/map/event-merges';
 import { type InterestMark, markedLook } from '@/features/map/interest-marks';
 import { requestLook } from '@/features/quests/room-request-flag';
@@ -34,6 +34,7 @@ import {
 } from '@/map';
 import { POSITION_EVERY_MS } from '@/position';
 import type { AskingMark, ShownAskingMark } from './asking-layer';
+import { groupPillBox } from '@/design-system/map-group-pin';
 
 // What `<Map>` shows of the cards: the people and the shuttle's vehicles as Avatars, which glide, and the places as
 // markers. Each has its card's id, so a press on it gives the id of the card to open.
@@ -149,13 +150,12 @@ function wordsOf({ mark, marker }: CardView, detail: ZoomDetail): string | undef
   return marker.minutesOld === null ? mark.name : `${mark.name} · ${marker.minutesOld}분 전`;
 }
 
-function asks({ kind, mark }: CardView): boolean {
+function asks({ kind, mark, choices }: CardView): boolean {
+  // A place whose things take in a received invitation asks as the invitation's own mark did (P06 ticket 92).
+  if (kind === 'place-group') {
+    return choices?.some(({ id }) => invitationIdOf(id) !== null) === true;
+  }
   return kind === 'invitation' && mark.type === 'place' && mark.asks === true;
-}
-
-// The places whose pill stands for a received invitation among their things, which carries its red dot and its halo.
-function askingGroups(cards: readonly CardView[]): ReadonlySet<string> {
-  return new Set(cards.filter((card) => card.within !== undefined && asks(card)).map(({ within }) => within ?? ''));
 }
 
 const INK: Partial<Record<PlaceKind, string>> = {
@@ -181,15 +181,9 @@ export function askingMarks(
   marks: Marks = NO_MARKS,
   detail: ZoomDetail = 'pins',
 ): AskingMark[] {
-  const groups = askingGroups(cards);
   return cards
     .filter((card) => card.within === undefined)
-    .filter(
-      (card) =>
-        asks(card) ||
-        groups.has(card.id) ||
-        (marks.get(card.id)?.look === 'fresh' && !(detail === 'overview' && merged(card))),
-    )
+    .filter((card) => asks(card) || (marks.get(card.id)?.look === 'fresh' && !(detail === 'overview' && merged(card))))
     .map((card) => ({ id: card.id, position: card.position, ink: inkOf(card) }));
 }
 
@@ -207,6 +201,11 @@ function pillHalo(
   const far = detail === 'overview' && card.mark.starred !== true && !asking;
   const { width, height, tail } = groupPillBox(card.mark.kinds.length, { far, selected });
   return { width, height, lift: tail + height / 2 };
+}
+
+// The places whose pill stands for a received invitation among their things, which carries its red dot.
+function askingGroups(cards: readonly CardView[]): ReadonlySet<string> {
+  return new Set(cards.filter((card) => card.kind === 'place-group' && asks(card)).map(({ id }) => id));
 }
 
 // The box a mark's look is drawn in: its picture less the clear room around the look and the dot's room. Null until
