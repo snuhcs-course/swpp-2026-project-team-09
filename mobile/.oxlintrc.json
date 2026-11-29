@@ -29,7 +29,7 @@
           {
             "name": "react-native",
             "importNames": ["Text"],
-            "message": "Take Text from @/design-system/scaled-text, which caps the phone's font scaling (P06 ticket 73)."
+            "message": "Take Text from @/design-system/scaled-text, which caps the phone's font scaling (P06 ticket 76)."
           }
         ],
         "patterns": [

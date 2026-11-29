@@ -7,8 +7,8 @@
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { Text } from '@/design-system/scaled-text';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, useFontScale } from '@/design-system/scaled-text';
 import { color, font, Icon, radius, space, text } from '@/design-system';
 
 // The seat card's ticket (P01 ticket 09): one row with the room and its free seats at the left, and the seat at the
@@ -133,7 +133,7 @@ export function SideCell({
   chevron?: boolean;
   testID: string;
 }): ReactElement {
-  const { fontScale } = useWindowDimensions();
+  const fontScale = useFontScale();
   return (
     <Pressable
       accessibilityLabel={value === null ? label : `${label}: ${value}`}

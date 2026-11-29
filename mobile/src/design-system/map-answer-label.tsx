@@ -9,8 +9,8 @@
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { StyleSheet, type TextStyle, useWindowDimensions, View, type ViewStyle } from 'react-native';
-import { Text } from './scaled-text';
+import { StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
+import { Text, useFontScale } from './scaled-text';
 import { Icon } from './icon';
 import type { AnswerLabel } from './map-answer';
 import { BADGE, GAP, LABEL_MAX, markTone, pickTimeMax, RING, SUB_MAX } from './map-answer-box';
@@ -101,7 +101,7 @@ function NumberBadge({ label, number }: { label: AnswerLabel; number: number }):
 // The label of an answer's mark (`MapAnswerMark`): its words in a tag beside the symbol box.
 export function MapAnswerLabel({ label, testID }: { label: AnswerLabel; testID?: string }): ReactElement {
   const { side, tone, line, number, shift, sub = null, note = null, meal = false, study = false } = label;
-  const { fontScale } = useWindowDimensions();
+  const fontScale = useFontScale();
   // A study answer's place: the meal's make-up in the study colour (P10 ticket 17).
   const studyPlace = meal && study;
   // A pick's and a candidate's edge in their kind's colour (`kindTone`).

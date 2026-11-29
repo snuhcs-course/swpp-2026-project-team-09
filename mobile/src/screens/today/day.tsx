@@ -197,7 +197,7 @@ export function Day({ hidden }: { hidden: ReadonlySet<string> }): ReactElement {
 }
 
 // The time column, "19:00" in 15 Bold at the phone's own size; it grows with the phone's font scale, capped, so the time
-// stays one line and every row's time column stays the same width (P06 ticket 73).
+// stays one line and every row's time column stays the same width (P06 ticket 76).
 const TIME_WIDTH = 44;
 
 const styles = StyleSheet.create({
