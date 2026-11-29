@@ -61,6 +61,15 @@ describe('A step written with a start alone', () => {
     expect(response.body).toMatchObject({ startsAt: start, endsAt: hourLater });
   });
 
+  // #841's 모이기 at an event's own time, which may have begun earlier, sends a null end on purpose (PR 838 review).
+  it('keeps no end when null was sent with the start', async () => {
+    const { user, questId } = await attendingUser();
+
+    const response = await addSubQuest(app, user, questId, { title: '모이기', startsAt: start, endsAt: null });
+
+    expect(response.body).toMatchObject({ startsAt: start, endsAt: null });
+  });
+
   it('stops at 23:55 in Korea', async () => {
     const { user, questId } = await attendingUser();
 

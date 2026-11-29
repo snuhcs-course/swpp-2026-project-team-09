@@ -1172,15 +1172,16 @@ Friend is a Closed Quest the User makes and invites the Friend into. The routes,
 - `POST /quests/:questId/sub-quests` adds a Sub Quest and answers 201 with it. It requires an `Idempotency-Key` (see
   [Making a handler safe to repeat](#making-a-handler-safe-to-repeat)). The body:
   `{ "title": "카페", "startsAt": "...", "endsAt": "...", "place": ... }`. The title has 1 to 50 characters and the
-  times are optional, but a step with a start always has an end, after the start and on the start's day in Korea (24:00
-  at the latest; P06 ticket 86). A start alone, as the app before it sends, ends an hour later, stopped at 23:55 of its
-  day (24:00 for a start at 23:55 or later). An end with no start, or one on a later day, is refused with 400: no app
+  times are optional, but an end is after the start and on the start's day in Korea (24:00
+  at the latest; P06 ticket 86). A start with `endsAt` left out, as the app before it sends, ends an hour later, stopped
+  at 23:55 of its day (24:00 for a start at 23:55 or later). `endsAt: null` sent on purpose keeps no end: the app's
+  모이기 at an event's own time, which may have begun earlier. An end with no start, or one on a later day, is refused with 400: no app
   sends it, and dropping it would lose a time the app showed. The steps of `POST /quests/own` and of the Assistant's
   Proposal follow the same rule. `place` is optional and is a Place from the list,
   `{ "placeId": "..." }`, or a point on the map with the label the app showed, `{ "latitude", "longitude", "label" }`,
   the label 1 to 50 characters.
 - `PUT /quests/:questId/sub-quests/:subQuestId` replaces what a Holder wrote with the same body and answers 200 with the
-  Sub Quest. The released app's 일정 수정 sends a start alone whatever was changed: the step keeps the end it had when
+  Sub Quest. The released app's 일정 수정 leaves `endsAt` out whatever was changed: the step keeps the end it had when
   the start stays, and its length, kept on the start's day, when the start moves; a step that had no end ends an hour
   later. `DELETE /quests/:questId/sub-quests/:subQuestId` cancels it, which removes it, and answers 204.
 - `POST /quests/:questId/sub-quests/:subQuestId/done` marks the Sub Quest done for the User alone and answers 204. A

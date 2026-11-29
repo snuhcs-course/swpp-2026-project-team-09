@@ -11,7 +11,6 @@ import { Server } from 'node:http';
 import { inject } from 'vitest';
 import { z } from 'zod';
 import { JoinPolicy, PrismaClient } from '../src/generated/prisma/client.js';
-import { defaultEndOf } from '../src/quests/step-end.js';
 import { signInUser, TestUser } from './friends.js';
 import {
   connectToDatabase,
@@ -101,8 +100,6 @@ describe('The list of recruiting Quests', () => {
         id: expect.any(String) as unknown,
         attending: false,
         ...subQuest,
-        // Given a start alone, the step ends an hour later, stopped at 23:55 (P06 ticket 86).
-        endsAt: defaultEndOf(new Date(startsAt)).toISOString(),
         place: { placeId: null, ...subQuest.place },
       },
     });

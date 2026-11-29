@@ -56,16 +56,17 @@ const timeOf = (time: string | null): Date | null => {
   return at === null || Number.isNaN(at.getTime()) ? null : at;
 };
 
+// `endsAt` left out stays undefined, apart from a null sent on purpose: only one left out is filled (`writtenEnd`).
 const subQuestFieldsSchema = z.strictObject({
   title: titleSchema,
   startsAt: z.iso.datetime({ offset: true }).nullable().default(null),
-  endsAt: z.iso.datetime({ offset: true }).nullable().default(null),
+  endsAt: z.iso.datetime({ offset: true }).nullable().optional(),
   place: subQuestPlaceSchema.nullable().default(null),
 });
 
 type SubQuestFields = z.infer<typeof subQuestFieldsSchema>;
 
-const endsAfterStart = ({ startsAt, endsAt }: SubQuestFields): boolean =>
+const endsAfterStart = ({ startsAt, endsAt = null }: SubQuestFields): boolean =>
   startsAt === null || endsAt === null || new Date(endsAt) > new Date(startsAt);
 
 const AFTER_START = { path: ['endsAt'], message: 'The end must be after the start' };
@@ -74,18 +75,18 @@ const AFTER_START = { path: ['endsAt'], message: 'The end must be after the star
 // read by these, so that a change shown before the release refuses no conversation.
 export const shownSubQuestSchema = subQuestFieldsSchema.refine(endsAfterStart, AFTER_START);
 
-// What a Holder writes when adding or editing a Sub Quest. Left out is the same as null. A step with a start has an end
+// What a Holder writes when adding or editing a Sub Quest. Left out is the same as null, but for `endsAt`. A step with a start has an end
 // on the start's day in Korea, after it (P06 ticket 86): a start alone, as the app before it sends, gets one where it is
 // written (`writtenEnd`). An end with no start is refused, not dropped: no app sends one, and one that did would lose
 // the time it showed without a word.
 export const subQuestContentSchema = subQuestFieldsSchema
-  .refine(({ startsAt, endsAt }) => startsAt !== null || endsAt === null, {
+  .refine(({ startsAt, endsAt = null }) => startsAt !== null || endsAt === null, {
     path: ['endsAt'],
     message: 'An end needs a start',
   })
   .refine(endsAfterStart, AFTER_START)
   .refine(
-    ({ startsAt, endsAt }) => {
+    ({ startsAt, endsAt = null }) => {
       const start = timeOf(startsAt);
       return start === null || endsAt === null || new Date(endsAt) <= endOfStartsDay(start);
     },

@@ -3,7 +3,6 @@
  *
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
- * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -70,11 +69,6 @@ export interface Meeting {
 }
 
 export const inKorea = (date: string, time: string): string => new Date(`${date}T${time}:00+09:00`).toISOString();
-
-// Clears the end of the Quest's steps, as a row written before P06 ticket 86 kept none.
-export async function keptWithoutEnd(prisma: PrismaClient, questId: string): Promise<void> {
-  await prisma.subQuest.updateMany({ where: { questId, attending: false }, data: { endsAt: null } });
-}
 
 export function subQuestOf({ date, start, end, place }: Meeting): object {
   return {
@@ -157,15 +151,10 @@ export class FreeTimeStage {
     return added.times[0]?.id ?? '';
   }
 
-  // Makes a Quest for the User to find, Open on the hobby Board. One with no end is kept with none by a direct write,
-  // as the server gives a start alone an end (P06 ticket 86): what is read of a step with no end stays tested.
-  async questAt(meeting: Meeting, title = '모임'): Promise<string> {
+  // Makes a Quest for the User to find, Open on the hobby Board.
+  questAt(meeting: Meeting, title = '모임'): Promise<string> {
     const subQuest = subQuestOf(meeting);
-    const id = await ownQuest(this.app, this.leader, { title, joinPolicy: 'open', board: 'hobby', subQuest });
-    if (meeting.end === undefined) {
-      await keptWithoutEnd(this.prisma, id);
-    }
-    return id;
+    return ownQuest(this.app, this.leader, { title, joinPolicy: 'open', board: 'hobby', subQuest });
   }
 
   // Sends one message of the User's, for the model to take these steps.

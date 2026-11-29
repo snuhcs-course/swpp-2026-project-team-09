@@ -47,7 +47,7 @@ The items of a User on a day are:
 - each Class meeting on that weekday;
 - each timed Sub Quest of a Quest the User holds. The attending Sub Quest of a Quest for a Global Event takes the Global Event's start and end.
 
-A Sub Quest with a start and no end, or one longer than 3 hours, is busy for 30 minutes from its start. Exactly 3 hours is not longer. The server gives a step written with a start alone an end an hour later (P06 ticket 86), so such a step is the attending one of a Global Event with no end, or a row kept from before; the world's steps with no end are stored as such rows. A Sub Quest with no start, or a cancelled one, is ignored. An active Party blocks nothing.
+A Sub Quest with a start and no end, or one longer than 3 hours, is busy for 30 minutes from its start. Exactly 3 hours is not longer. The server gives a step written with a start and its end left out an end an hour later (P06 ticket 86), so such a step is one sent with a null end on purpose, the attending one of a Global Event with no end, or a row kept from before; the world's steps with no end are sent with a null end. A Sub Quest with no start, or a cancelled one, is ignored. An active Party blocks nothing.
 
 A Quest counts as held only by its Holders. Asking to join does not make anyone a Holder.
 

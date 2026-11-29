@@ -29,7 +29,7 @@ export async function columnsOf(
     startsAt: startsAt === null ? null : new Date(startsAt),
     endsAt: writtenEnd(
       startsAt === null ? null : new Date(startsAt),
-      endsAt === null ? null : new Date(endsAt),
+      endsAt === undefined || endsAt === null ? endsAt : new Date(endsAt),
       stored,
     ),
     placeId,

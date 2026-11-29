@@ -44,12 +44,13 @@ export interface StoredTimes {
   endsAt: Date | null;
 }
 
-// The end a step is written with: the end given; for a start alone, an edit's stored end when the start stays, or the
-// stored length from a moved start, kept on its day (the app before P06 ticket 86 sends a start alone whatever was
-// changed); else an hour after the start. A step with no start has none.
-export function writtenEnd(start: Date | null, end: Date | null, stored?: StoredTimes): Date | null {
-  if (start === null || end !== null) {
-    return end;
+// The end a step is written with: the end given, or none when null was sent on purpose (an event's 모이기, which may
+// have begun earlier); for an end left out, as the app before P06 ticket 86 leaves it whatever was changed, an edit's
+// stored end when the start stays, or the stored length from a moved start, kept on its day; else an hour after the
+// start. A step with no start has none.
+export function writtenEnd(start: Date | null, end: Date | null | undefined, stored?: StoredTimes): Date | null {
+  if (start === null || end !== undefined) {
+    return end ?? null;
   }
   const was = stored?.startsAt ?? null;
   const wasEnd = stored?.endsAt ?? null;

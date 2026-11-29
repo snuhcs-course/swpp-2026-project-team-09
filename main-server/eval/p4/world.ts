@@ -3,7 +3,6 @@
  *
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-22  Opus 5.5   prompted by fyoon46
- * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -280,20 +279,6 @@ async function seedQuests(
   }
 }
 
-// The world was written before a step with a start always had an end (P06 ticket 86), and its labels were worked
-// from it: each step it gives a start and no end is kept with none, as a row written before then, by a direct write.
-async function keptWithoutEnds(prisma: PrismaClient, data: WorldData): Promise<void> {
-  const quests = [
-    ...data.ownQuests,
-    ...Object.values(data.friends).flatMap(({ quests: held }) => held),
-    ...data.quests.flatMap(({ title, subQuests }) => subQuests.map((subQuest) => ({ title, subQuest }))),
-  ];
-  const open = quests.flatMap(({ title, subQuest: { starts, ends } }) =>
-    starts === undefined || ends !== undefined ? [] : [{ title, startsAt: new Date(inKorea(starts)) }],
-  );
-  await prisma.subQuest.updateMany({ where: { attending: false, OR: open }, data: { endsAt: null } });
-}
-
 // Seeds the world into the app's database, at `databaseUrl`, through a connection of its own, as the tests store Global
 // Events. The app's clock must already stand at the world's.
 export async function seedP4World(app: INestApplication<Server>, databaseUrl: string): Promise<World> {
@@ -306,7 +291,6 @@ export async function seedP4World(app: INestApplication<Server>, databaseUrl: st
     await seedPlaces(prisma, data, seeds);
     await seedPeople(app, prisma, data, asker, seeds);
     await seedQuests(app, prisma, data, asker, seeds);
-    await keptWithoutEnds(prisma, data);
     for (const [name, profile] of Object.entries(data.askers)) {
       // oxlint-disable-next-line no-await-in-loop -- a few Users
       askers[name] = (await signInUser(app, profile)).accessToken;

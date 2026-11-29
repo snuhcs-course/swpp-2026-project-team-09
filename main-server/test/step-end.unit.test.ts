@@ -15,10 +15,10 @@ const at = (clock: string, date = '2026-12-01'): string => new Date(`${date}T${c
 const step = (content: object): unknown => subQuestContentSchema.safeParse({ title: '스터디', ...content });
 
 // The end `columnsOf` writes, from the times given and, for an edit, those the step had.
-const written = (start: string | null, end: string | null = null, stored?: [string, string]): string | null =>
+const written = (start: string | null, end?: string | null, stored?: [string, string]): string | null =>
   writtenEnd(
     start === null ? null : new Date(at(start)),
-    end === null ? null : new Date(at(end)),
+    end === undefined || end === null ? end : new Date(at(end)),
     stored === undefined ? undefined : { startsAt: new Date(at(stored[0])), endsAt: new Date(at(stored[1])) },
   )?.toISOString() ?? null;
 
@@ -40,19 +40,27 @@ describe('The end a step written with a start alone gets', () => {
     expect(written(null)).toBeNull();
   });
 
+  // #841's 모이기 at an event's own time sends a null end on purpose: only an end left out is filled (PR 838 review).
+  it('keeps no end when null was sent, in an edit too', () => {
+    expect(written('14:00', null)).toBeNull();
+    expect(written('14:00', null, ['14:00', '18:00'])).toBeNull();
+  });
+
   // The released app's 일정 수정 sends a start alone whatever was changed (PR 838 review).
   it('in an edit, keeps the stored end when the start stays, and the stored length on the day when it moves', () => {
-    expect(written('14:00', null, ['14:00', '18:00'])).toBe(at('18:00'));
-    expect(written('15:00', null, ['14:00', '18:00'])).toBe(at('19:00'));
-    expect(written('21:00', null, ['14:00', '18:00'])).toBe(at('23:55'));
+    expect(written('14:00', undefined, ['14:00', '18:00'])).toBe(at('18:00'));
+    expect(written('15:00', undefined, ['14:00', '18:00'])).toBe(at('19:00'));
+    expect(written('21:00', undefined, ['14:00', '18:00'])).toBe(at('23:55'));
   });
 });
 
 describe('The schema of a step', () => {
   it('takes a start alone, an end on the start’s day, 24:00 included, and neither', () => {
-    expect(step({ startsAt: at('14:00') })).toMatchObject({ success: true, data: { endsAt: null } });
+    // An end left out stays out, for `writtenEnd` to fill; one sent as null stays null.
+    expect(subQuestContentSchema.parse({ title: '스터디', startsAt: at('14:00') })).not.toHaveProperty('endsAt');
+    expect(step({ startsAt: at('14:00'), endsAt: null })).toMatchObject({ success: true, data: { endsAt: null } });
     expect(step({ startsAt: at('22:00'), endsAt: at('00:00', '2026-12-02') })).toMatchObject({ success: true });
-    expect(step({})).toMatchObject({ success: true, data: { startsAt: null, endsAt: null } });
+    expect(step({})).toMatchObject({ success: true, data: { startsAt: null } });
   });
 });
 
