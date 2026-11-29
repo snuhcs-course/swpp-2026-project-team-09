@@ -4,13 +4,16 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { color, Icon } from '@/design-system';
+import { readAsked } from '@/features/assistant/card-context';
 import { turnOf } from '@/features/assistant/turn';
 import type { ChatSheetControl } from '../chat-sheet';
+import { KindSquare } from '../kind-square';
 import { MentionWords } from '../mention-words';
 import { chipLook, CHIP_SLOP } from './card-header';
 
@@ -32,10 +35,12 @@ function askedOf({ chat }: ChatSheetControl): string | null {
 // history mark and "⌄" so that it reads as a control (P04 ticket 44): a press opens the conversation's earlier questions in the card. It takes the room "＋ 새 대화" and ✕ leave
 // and gives way first, cut with "…" (P04 ticket 52). None when the User asked nothing.
 export function AnswerCaption({ control, listOpen, onList }: AnswerCaptionProps): ReactElement | null {
-  const asked = askedOf(control);
-  if (asked === null) {
+  const sent = askedOf(control);
+  if (sent === null) {
     return null;
   }
+  // Asked about a card: its kind's square, and the User's own words (P06 ticket 85).
+  const { kind, words: asked } = readAsked(sent);
   return (
     <Pressable
       accessibilityLabel={`${asked}, 이전 질문 ${listOpen ? '닫기' : '보기'}`}
@@ -47,6 +52,7 @@ export function AnswerCaption({ control, listOpen, onList }: AnswerCaptionProps)
       testID="answer-caption"
     >
       <Icon color={color.inkMuted} name="history" size={14} />
+      {kind === null ? null : <KindSquare kind={kind} />}
       <Text ellipsizeMode="tail" numberOfLines={1} style={[chipLook.words, styles.words]}>
         <MentionWords mentions={control.chat.bubbles.flatMap(({ mentions = [] }) => mentions)} words={asked} />
       </Text>

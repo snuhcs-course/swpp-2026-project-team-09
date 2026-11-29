@@ -3,12 +3,14 @@
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
 import { type ReactElement, useCallback, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { color, font, Icon, type IconName, radius, shadow, size, space } from '@/design-system';
+import { readAsked } from '@/features/assistant/card-context';
 import { questionsOf } from '@/features/assistant/turn-outcome';
 import { useBackToClose } from '@/hooks/use-back-to-close';
 import { QUESTION_LIST, QuestionList, questionRowsOf } from './answer/question-list';
@@ -63,7 +65,9 @@ function chipWords(chip: MapChip): { words: string; label: string } {
   if (chip.kind === 'past') {
     return { words: `지난 대화 ${String(chip.count)}`, label: `지난 대화 ${String(chip.count)}개` };
   }
-  return { words: `이어서 · ${chip.asked}`, label: `이어서, ${chip.asked}${chip.unseen ? ', 새 답 있음' : ''}` };
+  // A question asked about a card shows the User's own words (P06 ticket 85).
+  const { words: asked } = readAsked(chip.asked);
+  return { words: `이어서 · ${asked}`, label: `이어서, ${asked}${chip.unseen ? ', 새 답 있음' : ''}` };
 }
 
 interface ChipListProps {

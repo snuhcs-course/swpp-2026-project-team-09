@@ -4,14 +4,17 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { color, Dialog, Icon, radius, shadow, space, text } from '@/design-system';
+import { readAsked } from '@/features/assistant/card-context';
 import { type QuestionRow, questionRows } from '@/features/assistant/turn-outcome';
 import { turnOf } from '@/features/assistant/turn';
 import type { ChatSheetControl } from '../chat-sheet';
+import { KindSquare } from '../kind-square';
 
 const TITLE = '이전 질문';
 // What a screen reader hears of the question on screen, which the row's tint shows.
@@ -83,17 +86,22 @@ function conversationLine({ count, last }: ConversationRow): string {
     : [`질문 ${String(count)}개`, last.outcome].filter((part) => part !== '').join(' · ');
 }
 
-// A row's time, its two lines, and what stands at its right.
+// A row's time, its two lines, and what stands at its right. A question asked about a card has its kind's square
+// before the User's own words, as the answer's caption has (P06 ticket 85).
 function RowWords({ time, first, second }: { time: string; first: string; second: string }): ReactElement {
+  const { kind, words } = readAsked(first);
   return (
     <>
       <Text numberOfLines={1} style={[styles.time, styles.timeWords]}>
         {time}
       </Text>
       <View style={styles.words}>
-        <Text numberOfLines={1} style={styles.asked}>
-          {first}
-        </Text>
+        <View style={styles.askedLine}>
+          {kind === null ? null : <KindSquare kind={kind} />}
+          <Text numberOfLines={1} style={[styles.asked, styles.askedWords]}>
+            {words}
+          </Text>
+        </View>
         {second === '' ? null : (
           <Text numberOfLines={1} style={styles.outcome}>
             {second}
@@ -320,6 +328,8 @@ const styles = StyleSheet.create({
   timeWords: { ...text.label, color: color.inkMuted },
   words: { flex: 1, minWidth: 0, gap: 2 },
   asked: { ...text.label, color: color.ink },
+  askedLine: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
+  askedWords: { flexShrink: 1 },
   outcome: { ...text.caption, color: color.inkMuted },
 });
 
