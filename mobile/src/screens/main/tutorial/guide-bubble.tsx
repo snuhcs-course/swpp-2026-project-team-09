@@ -4,6 +4,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -23,6 +24,7 @@ import {
 } from '@/design-system';
 import { type GuidePosition, isChoosing, stepAt } from '@/features/tutorial/guide';
 import { About, Actions, Chips, LinkButton, Rows, Spots } from './guide-parts';
+import { ROUTE_BUTTON } from '@/features/map/route-words';
 
 const NUMBER = 26;
 const KIND_TILE = 44;
@@ -103,7 +105,7 @@ function placeOfStep(
 } {
   const shown = step.spots?.[Math.max(0, Math.min(step.spots.length - 1, spot))];
   if (shown !== undefined) {
-    const route: TutorialAction[] = shown.place === undefined ? [] : [{ kind: 'route', words: '길찾기' }];
+    const route: TutorialAction[] = shown.place === undefined ? [] : [{ kind: 'route', words: ROUTE_BUTTON }];
     return { name: shown.name, sub: shown.sub ?? null, chips: shown.chips, actions: route };
   }
   const named = step.name !== undefined && (guide.together !== true || step.showName === true);

@@ -736,8 +736,8 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
     `meet`, and `events`, and the map's visible area at rest as `viewport` (`useViewport`: the stage under the status
     bar at the camera, null until both are known). A `study` Lookup ("이 근처") outlines the area its request sent,
     leaves the camera where it is, and adds the free seats the phone reads from its own library session to the flag
-    towards 관정 (`study-area.ts`, `use-away-seats.ts`); its card's main button reads "가는 길", and its `ask` action
-    "관정 보기" sends its words as the User's.
+    towards 관정 (`study-area.ts`, `use-away-seats.ts`); its card's main button reads "길찾기" (`ROUTE_BUTTON`, as
+    every button that starts the directions), and its `ask` action "관정 보기" sends its words as the User's.
   - While an answer is on screen, a meal's Plan included, a press on a building that is none of its marks does
     nothing; the answer's own marks, its numbered candidates included, and Friends' faces keep their presses
     (`use-map-view.ts`).

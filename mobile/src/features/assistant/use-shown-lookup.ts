@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useState } from 'react';
@@ -25,7 +26,7 @@ export interface ShownLookup {
   reply: ChatBubble | null;
   basisOpen: boolean;
   toggleBasis: () => void;
-  // "길 안내": starts the route guidance to the Place, and closes the answer once it started, so that the everyday map
+  // "길찾기": starts the route guidance to the Place, and closes the answer once it started, so that the everyday map
   // shows the route.
   guide: (to: PlacePoint) => void;
 }
@@ -37,7 +38,7 @@ export function opensBasis(lookup: Lookup | null): boolean {
 
 export type MeetAction = Extract<LookupAction, { kind: 'meet' }>;
 
-// The card's main button: the first action the app draws, "길 안내" or "만나고 싶다". A leave-by notification is not
+// The card's main button: the first action the app draws, "길찾기" or "만나고 싶다". A leave-by notification is not
 // drawn until its screen exists (package D's notification).
 export function mainActionOf({ actions }: Lookup): GuideAction | MeetAction | null {
   return (
