@@ -8,7 +8,7 @@ import type { RecruitingQuest } from '@/api/party-types';
 import { isRecruitingQuest } from '@/api/server/party-client';
 import { recruitingStepsOf } from '@/screens/main/use-recruiting-scene';
 
-// P05 ticket 97: a recruiting Quest carries its steps ahead, so that the AI's 파티 open their scene. Partitions: steps
+// P05 ticket 98: a recruiting Quest carries its steps ahead, so that the AI's 파티 open their scene. Partitions: steps
 // sent, none sent (a main server before it), and steps of the wrong shape. Expected values: main-server
 // `quests/dto/quest.dto.ts` `RecruitingQuestDto`.
 

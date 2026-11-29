@@ -16,7 +16,7 @@ import type { NextSubQuest, QuestSummary } from './waiting-types';
 // GET /quests/recruiting: an Open or Approval Quest that the User does not hold, with a Sub Quest ahead.
 export interface RecruitingQuest extends QuestSummary {
   nextSubQuest: NextSubQuest;
-  // Every Sub Quest ahead, `nextSubQuest` first (P05 ticket 97); absent from a main server before it.
+  // Every Sub Quest ahead, `nextSubQuest` first (P05 ticket 98); absent from a main server before it.
   steps?: NextSubQuest[];
 }
 

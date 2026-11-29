@@ -33,7 +33,7 @@ The map card of a Quest the User holds has "일정 보기" first among its butto
 
 ## Part 3: a recruiting 파티 from the AI's list
 
-A recruiting 파티's card in the Assistant's answer opens its scene instead of its post: the frame gives way, kept, and comes back as it was when the scene closes (✕, back, a drag down). The scene shows its steps (all those ahead from a main server with P05 ticket 97, else the next one), its Leader with how many are in, and 참여하기 (참여 신청 for an Approval Quest), which opens its post to join as the card did. Built on part 2's branch.
+A recruiting 파티's card in the Assistant's answer opens its scene instead of its post: the frame gives way, kept, and comes back as it was when the scene closes (✕, back, a drag down). The scene shows its steps (all those ahead from a main server with P05 ticket 98, else the next one), its Leader with how many are in, and 참여하기 (참여 신청 for an Approval Quest), which opens its post to join as the card did. Built on part 2's branch.
 
 - [ ] A recruiting Quest's steps, from `steps` or its next one, and the check of `steps` (`api/recruiting-steps.unit`).
 

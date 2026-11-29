@@ -23,7 +23,7 @@ export interface RecruitingScene {
   close: () => void;
 }
 
-// A recruiting 파티's steps: all those ahead from a main server that sends them (P05 ticket 97), else the next one.
+// A recruiting 파티's steps: all those ahead from a main server that sends them (P05 ticket 98), else the next one.
 export function recruitingStepsOf({ steps, nextSubQuest }: RecruitingQuest): readonly NextSubQuest[] {
   return steps ?? [nextSubQuest];
 }
