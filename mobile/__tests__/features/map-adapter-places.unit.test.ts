@@ -6,6 +6,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: a Global Event alone and at a shared point; a Quest alone, with a Friend, with others' Party, with the
@@ -99,6 +100,7 @@ describe("toCards of the User's Quests without a Party", () => {
       lines: [
         { icon: 'clock', text: '오늘 17:40' },
         { icon: 'pin', text: '301동 앞' },
+        { icon: 'users', text: '1/4명' },
       ],
       primary: { label: '길찾기', action: 'route' },
       position: HALL,
@@ -149,7 +151,11 @@ describe("toCards of the User's Quests with a Party", () => {
       kind: 'party',
       marker: { name: '파티 · AI 커리어 설명회 같이 가요', short: 'AI 커리어', count: 2 },
       subLabel: '파티 · 3/6명',
-      lines: [{ icon: 'clock', text: '오늘 17:40 301동 앞에서 출발' }],
+      lines: [
+        { icon: 'clock', text: '오늘 17:40' },
+        { icon: 'pin', text: '301동 앞' },
+        { icon: 'users', text: '김민준, 최유나 · 3/6명' },
+      ],
       primary: { label: '참여하기', action: 'room', questId: 'q1' },
     });
   });
@@ -159,7 +165,7 @@ describe("toCards of the User's Quests with a Party", () => {
     const later = quest('q1', { joinPolicy: 'open' });
     const subQuests = later.subQuests.map((step) => ({ ...step, startsAt: '2026-10-08T08:40:00.000Z' }));
     const [card] = toCards(sources({ quests: [{ ...later, subQuests }], myParty: mine }));
-    expect(card).toMatchObject({ lines: [{ icon: 'clock', text: '10/8(목) 17:40 301동 앞에서 출발' }] });
+    expect(card?.lines[0]).toEqual({ icon: 'clock', text: '10/8(목) 17:40' });
   });
 
   it('an Open Quest whose Party the User is in → the 파티’s size, not the Party’s, and 파티 열기', () => {
