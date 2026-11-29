@@ -1,7 +1,7 @@
 # 14: The map's credit comes down with the lowered AI
 
 Parent: [A04 spec](../spec.md)
-Status: ready-for-agent
+Status: ready-for-human (built; waits for review)
 Blocked by: none. It follows [13](13-bar-slides.md).
 
 Native files: none. Releases: an app OTA update only.
@@ -32,3 +32,8 @@ Asked by the user on 2026-11-29. Positions are as of `origin/5.0/Main` b5de562b.
 - [ ] No native file changes; lint, format, and types pass on the app.
 
 ## Comments
+
+### Agent usage (2026-11-29)
+
+- Agent time: about 10 minutes in one session (`iter5-a04-09~12`), an estimate, the PR's opening included. It leaves out the waits for the shared heavy-job lock and for the user's answers.
+- Tokens (Opus 5.5, no subagents): input about 100 and output about 25,000; of the input, cache reads about 18,000,000 and cache writes about 50,000, an estimate with the PR's opening counted ahead.
