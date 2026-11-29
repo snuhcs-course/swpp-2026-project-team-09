@@ -1,6 +1,6 @@
 # A04: The app's UI and usability polish
 
-Status: in progress (01, 03 to 07 and 09 to 12 are done; 08 waits for review; 02 waits for P04's work, see its ticket; 13, added 2026-11-29, is open)
+Status: in progress (01, 03 to 07 and 09 to 12 are done; 08 waits for review; 02 waits for P04's work, see its ticket; 13, added 2026-11-29, waits for review)
 
 ## Problem Statement
 
