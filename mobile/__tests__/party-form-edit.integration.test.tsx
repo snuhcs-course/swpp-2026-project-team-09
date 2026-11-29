@@ -93,14 +93,17 @@ describe('the least 인원', () => {
     expect(screen.getByRole('button', { name: '인원 줄이기' })).toBeDisabled();
   });
 
-  // P06 ticket 67: under 비공개 with nobody invited the form makes a Quest taken alone, for one, with no 인원 to set.
-  it('has no 인원 under 비공개 with no Friend invited, and under 공개 goes no lower than 2', async () => {
+  // P06 ticket 74: 인원 stays under 비공개 and goes down to 1, the User alone; under 공개 to 2.
+  it('goes down to 1 under 비공개 with no Friend invited, and under 공개 no lower than 2', async () => {
     const user = await openAt('/party-form');
     await user.press(screen.getByRole('radio', { name: '비공개' }));
 
-    expect(screen.queryByRole('button', { name: '인원 줄이기' })).toBeNull();
+    await pressTimes(user, '인원 줄이기', 3);
+    expect(screen.getByText('1명')).toBeVisible();
+    expect(screen.getByRole('button', { name: '인원 줄이기' })).toBeDisabled();
 
     await user.press(screen.getByRole('radio', { name: '공개' }));
+    await pressTimes(user, '인원 늘리기', 2);
     await pressTimes(user, '인원 줄이기', 3);
 
     expect(screen.getByText('2명')).toBeVisible();

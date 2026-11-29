@@ -9,6 +9,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { router, useLocalSearchParams } from 'expo-router';
@@ -157,7 +158,7 @@ function useAskedQuest(rows: readonly QuestRowView[] | undefined, press: (row: Q
 
 // The Quest list of the `Main` frame, at the right over the map: the round button that collapses the list, the pill,
 // and today's Quests, joined by the rail, in a window of up to three rows. Without a Quest it says so. The 새내기
-// 튜토리얼's quests are not on it: the start button under the map continues the tutorial (MainTutorialList).
+// 가이드's quests are not on it: the pill under the map opens them.
 export function QuestList({ map, selection, room }: QuestListProps): ReactElement {
   const rows = useQuestRows().data;
   const [open, setOpen] = useState(true);

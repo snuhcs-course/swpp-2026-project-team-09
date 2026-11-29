@@ -8,6 +8,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -87,6 +88,7 @@ type MockRoom = Pick<
   | 'unmarkSubQuestDone'
   | 'handOverQuest'
   | 'removeHolder'
+  | 'writeHolderNote'
   | 'endQuest'
   | 'acceptJoinRequest'
   | 'declineJoinRequest'
@@ -122,6 +124,7 @@ export const mockRoom: MockRoom = {
   unmarkSubQuestDone: () => nothing('unmarkSubQuestDone'),
   handOverQuest: () => nothing('handOverQuest'),
   removeHolder: () => nothing('removeHolder'),
+  writeHolderNote: () => nothing('writeHolderNote'),
   endQuest: () => nothing('endQuest'),
   acceptJoinRequest: () => nothing('acceptJoinRequest'),
   declineJoinRequest: () => nothing('declineJoinRequest'),

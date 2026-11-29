@@ -156,12 +156,12 @@ describe('the required fields', () => {
     expect(screen.getByText('본문을 입력해 주세요')).toBeVisible();
   });
 
-  // P06 ticket 67: under 비공개 a Friend is not asked for; nobody invited makes a Quest taken alone.
+  // P06 ticket 67: under 비공개 a Friend is not asked for (and since ticket 74 the button names a 파티 until 인원 is 1).
   it('marks the title alone under 비공개: neither a Friend, the text nor the board', async () => {
     const user = await openAt('/party-form');
     await user.press(screen.getByRole('radio', { name: '비공개' }));
 
-    await user.press(submit('퀘스트 만들기'));
+    await user.press(submit('파티 만들기'));
     await pass(500);
 
     expect(server.received('POST /quests/own')).toEqual([]);

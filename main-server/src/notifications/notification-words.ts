@@ -9,6 +9,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import { clockOf } from '../assistant/free-time/free-time.js';
@@ -242,8 +243,26 @@ function activationWords({ questId, questTitle, byName }: Of<'party-activated'>)
   };
 }
 
-// The kinds about who leads and who is in a 파티, else a room request's.
-function partyOrRoomWords(told: Of<'became-leader'> | Of<'party-activated'> | RoomTold): NotificationWords {
+// The words alone, since 알림's row shows one line.
+function holderNoteWords({ questId, userId, name, words }: Of<'holder-note'>): NotificationWords {
+  return {
+    title: `${name}님의 한마디`,
+    ahead: null,
+    line: words,
+    card: { kind: 'party', id: questId },
+    about: userId,
+    rings: true,
+    body: words,
+  };
+}
+
+// The kinds about who leads and who is in a 파티 and a member's Holder Note, else a room request's.
+function partyOrRoomWords(
+  told: Of<'became-leader'> | Of<'party-activated'> | Of<'holder-note'> | RoomTold,
+): NotificationWords {
+  if (told.kind === 'holder-note') {
+    return holderNoteWords(told);
+  }
   if (told.kind === 'became-leader') {
     return newLeaderWords(told);
   }

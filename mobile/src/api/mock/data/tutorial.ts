@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { isTutorialGuide } from '@/api/server/tutorial-guide-answers';
@@ -12,11 +13,10 @@ import guides from './tutorial-guides.json';
 import { FIRST_QUESTS } from './tutorial-quests-first';
 import { LAST_QUESTS } from './tutorial-quests-last';
 
-// The mock's stand-in for `main-server/content/tutorial.yaml`: the P13 spec's fifteen quests in its five Tutorial
-// Categories, with the file's texts and without its facts, so that the mock answers `GET /tutorial` as the main server
-// does. The screens never read this file: they show what the client answers. The 관정 quest is as the file holds it,
-// `kwanjeongCheck`; the mock serves it as the main server does (src/api/mock/tutorial.ts).
-export type TutorialContent = Omit<TutorialQuest, 'status'>;
+// The mock's stand-in for `main-server/content/tutorial.yaml`: its twelve quests in their five Tutorial
+// Categories, with the file's texts and without its facts and what only an app from before P06 ticket 76 shows, so that
+// the mock answers `GET /tutorial` as the main server does. The screens never read this file: they show what the
+// client answers.
 
 export const TUTORIAL_CATEGORIES: readonly TutorialCategory[] = [
   { key: 'life', label: '생활' },
@@ -38,6 +38,6 @@ function guideOf(key: string): { icon?: string; guide?: TutorialGuide } {
   return { icon, guide };
 }
 
-export const TUTORIAL_CONTENT: readonly TutorialContent[] = [...FIRST_QUESTS, ...LAST_QUESTS].map((quest) =>
+export const TUTORIAL_CONTENT: readonly TutorialQuest[] = [...FIRST_QUESTS, ...LAST_QUESTS].map((quest) =>
   Object.assign({}, quest, guideOf(quest.key)),
 );

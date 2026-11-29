@@ -70,7 +70,7 @@ function Settings({ state, frames }: SettingsProps): ReactElement {
   return (
     <View>
       <Text style={styles.section}>{state.alone ? '퀘스트 설정' : '파티 설정'}</Text>
-      {state.alone ? null : <CapacityRow floor={state.floor} form={form} least={state.least} onChange={change} />}
+      <CapacityRow floor={state.floor} form={form} least={state.least} onChange={change} />
       <VisibilityRows form={form} onChange={change} />
       {open ? (
         <BoardRow

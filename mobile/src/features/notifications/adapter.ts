@@ -9,6 +9,7 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import type { Party, Quest } from '@/api/types';
@@ -40,6 +41,7 @@ const KEPT_KINDS = [
   'step-changed',
   'arrived',
   'late',
+  'holder-note',
 ] as const;
 type KeptKind = (typeof KEPT_KINDS)[number] | 'notice';
 
@@ -51,7 +53,7 @@ export interface NoticeView {
   key: string;
   kind: NoticeKind;
   // In the row's round, by its name in the design system.
-  icon: 'pin' | 'user' | 'calendar' | 'users' | 'clock';
+  icon: 'pin' | 'user' | 'calendar' | 'users' | 'clock' | 'chat';
   // "김민준님의 친구 요청"
   title: string;
   // "산업공학과"
@@ -87,11 +89,13 @@ function keptKind(kind: string): KeptKind {
 }
 
 // A time comes with the clock; a room request's companion out with a person, and all agreed with the group. A party's
-// changed step has the calendar, a member's arrival the pin and a member's lateness the clock.
+// changed step has the calendar, a member's arrival the pin, a member's lateness the clock and a member's 한마디 the
+// chat bubble.
 const KEPT_ICONS: Partial<Record<KeptKind, NoticeView['icon']>> = {
   'leave-by': 'clock',
   arrived: 'pin',
   late: 'clock',
+  'holder-note': 'chat',
   'room-ending': 'clock',
   'room-declined': 'user',
   'room-agreed': 'users',

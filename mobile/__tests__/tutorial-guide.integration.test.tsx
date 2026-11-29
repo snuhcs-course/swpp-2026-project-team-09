@@ -3,6 +3,7 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -11,17 +12,18 @@ import { pass, screen } from './support/app';
 import { AI_INPUT, button, findButton } from './support/lists';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { FRIEND } from './support/markers';
-import { answered, startFresh } from './support/mocks';
-import { LIST, openGuide, pressAndWait, SHEET, TO_LIST } from './support/tutorial';
+import { startFresh } from './support/mocks';
+import { LIST, openGuide, pressAndWait, rowName, TO_LIST } from './support/tutorial';
 import { apiClient } from '@/api/client';
-import { MOCK_TUTORIAL_SWITCHES } from '@/api/mock/tutorial';
+import { TUTORIAL_CATEGORIES, TUTORIAL_CONTENT } from '@/api/mock/data/tutorial';
 
-// A 새내기 튜토리얼 quest's guide on the map, against the mocks (the canvas's MainTutorialCard1–6, MainTutorialMeal and
-// MainTut* boards, P15 ticket 53): the bar, the bubble's words, the steps, the kinds of the 학생증, the spots of 상담,
-// ✓ 완료, and what gives way while a guide is open.
+// A 새내기 가이드 quest's guide on the map, against the mocks (the canvas's MainTutorialCard1–6, MainTutorialMeal and
+// MainTut* boards, P15 ticket 53; information only since P06 ticket 76): the bar, the bubble's words, the steps, the kinds
+// of the 학생증, the spots of 상담, the pins, and what gives way while a guide is open.
 
 // A guide's pin: its look's name starts so.
 const STEP_PIN = /^tutorialStep/u;
+const COMPLETION = /완료|^다음$|^이전$|✓/u;
 
 jest.mock('expo-location');
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(() => Promise.resolve({ type: 'opened' })) }));
@@ -31,7 +33,7 @@ jest.mock('@/hooks/use-reduce-motion', () => ({
   useReduceMotionSetting: (): boolean => true,
 }));
 
-// Each quest is reached through the start button, the list and its tab: longer than a press on a row.
+// Each quest is reached through the pill, the list and its tab: longer than a press on a row.
 jest.setTimeout(150000);
 
 beforeEach(async () => {
@@ -50,33 +52,42 @@ function tab(name: string): ReturnType<typeof screen.getByRole> {
   return screen.getByRole('tab', { name });
 }
 
+// The guide's pins: each one's shape and words, as its look's name holds them.
+function pins(): unknown[] {
+  return screen.queryAllByTestId(STEP_PIN).map((pin) => {
+    const look: unknown = JSON.parse(String(pin.props.testID).slice('tutorialStep:'.length));
+    return Array.isArray(look) ? [look[0], look[2]] : look;
+  });
+}
+
 describe('the 학생증 guide', () => {
-  it('asks for the kind first, with both places and the main button off', async () => {
+  it('asks for the kind first, with both places and no panel under it', async () => {
     await openGuide('s-card');
 
     expect(button('일반 학생증')).toBeVisible();
     expect(button('금융 학생증 (체크카드)')).toBeVisible();
     expect(screen.getByText('MySNU')).toBeVisible();
     expect(screen.getAllByText('학생지원센터').length).toBeGreaterThan(0);
-    expect(button('종류를 골라 주세요')).toBeDisabled();
+    expect(screen.queryByLabelText('단계')).toBeNull();
+    expect(screen.queryByText('종류를 골라 주세요')).toBeNull();
     expect(screen.queryAllByTestId(STEP_PIN)).toHaveLength(2);
-    // On a low screen or with a large font the bubble's words scroll and the panel stays in sight.
+    // On a low screen or with a large font the bubble's words scroll.
     expect(screen.getByTestId('guide-bubble-scroll')).toBeVisible();
   });
 
-  it("walks 일반's steps with 다음 and the tabs, and ends on ✓ 완료", async () => {
+  it("walks 일반's steps with the tabs alone, and has nothing to complete", async () => {
     const user = await openGuide('s-card');
 
     await user.press(button('일반 학생증'));
 
+    expect(screen.getByText('새내기 가이드 · 생활')).toBeVisible();
     expect(screen.getByText('온라인 신청')).toBeVisible();
     expect(screen.getByText('S-CARD 분실신고')).toBeVisible();
     expect(screen.getByText('여기서 신청')).toBeVisible();
-    expect(button('일반 · 종류 다시 고르기')).toBeVisible();
     await user.press(button('MySNU (외부 사이트)'));
     expect(openBrowserAsync).toHaveBeenCalledWith('https://my.snu.ac.kr');
 
-    await user.press(button('다음'));
+    await user.press(tab('수령'));
     expect(screen.getByText('방문 수령')).toBeVisible();
     expect(screen.getByText('67동 · 두레문예관 2층')).toBeVisible();
     expect(screen.getByText('신청 다음 날부터')).toBeVisible();
@@ -85,22 +96,22 @@ describe('the 학생증 guide', () => {
     await user.press(tab('모바일'));
     expect(screen.getByText('모바일 학생증')).toBeVisible();
     expect(screen.getByText('선택')).toBeVisible();
-    expect(button('완료')).toBeEnabled();
+    expect(screen.queryAllByText(COMPLETION)).toEqual([]);
+    expect(screen.queryAllByRole('button', { name: COMPLETION })).toEqual([]);
+    // A passed step's tab keeps its number, as the others do.
+    expect(within(tab('신청')).getByText('1')).toBeVisible();
   });
 });
 
 describe("the 학생증 guide's choice", () => {
-  it('chooses again from the kind chip, and ← on the first step goes back to the choice', async () => {
+  it('chooses again from the kind chip', async () => {
     const user = await openGuide('s-card');
     await user.press(button('금융 학생증 (체크카드)'));
     expect(screen.getByText('은행에서 발급')).toBeVisible();
 
-    await user.press(button('이전'));
-    expect(button('일반 학생증')).toBeVisible();
-
-    await user.press(button('금융 학생증 (체크카드)'));
     await user.press(button('금융 · 종류 다시 고르기'));
-    expect(button('종류를 골라 주세요')).toBeDisabled();
+
+    expect(button('일반 학생증')).toBeVisible();
   });
 });
 
@@ -109,9 +120,8 @@ describe('a guide of places side by side', () => {
     const user = await openGuide('counseling-center');
 
     expect(['마음', '인권', '단과대', '생활 지원'].map((name) => tab(name))).toHaveLength(4);
+    expect(within(tab('마음')).queryByText('1')).toBeNull();
     expect(screen.getByText('SNU Call 02-880-8080 · 24시간')).toBeVisible();
-    expect(findButton('이전')).toBeNull();
-    expect(button('완료')).toBeEnabled();
 
     await user.press(tab('단과대'));
     await user.press(button('경청'));
@@ -131,6 +141,34 @@ describe('a guide of places side by side', () => {
   });
 });
 
+describe("a guide's pins", () => {
+  it("hold the step's number and no sign, though a main server from before still serves 🍚", async () => {
+    const quests = structuredClone([...TUTORIAL_CONTENT]);
+    for (const step of quests.find(({ key }) => key === 'thousand-won-meals')?.guide?.steps ?? []) {
+      Object.assign(step, { pinText: '🍚' });
+    }
+    jest
+      .spyOn(apiClient, 'getTutorial')
+      .mockResolvedValue({ state: 'available', categories: [...TUTORIAL_CATEGORIES], quests });
+
+    await openGuide('thousand-won-meals');
+
+    expect(pins()).toEqual([
+      ['now', '1'],
+      ['step', '2'],
+    ]);
+  });
+
+  it('draw a passed step as they draw one to come', async () => {
+    const user = await openGuide('night-shuttle');
+    const before = pins();
+    await user.press(screen.getAllByRole('tab').at(-1) ?? button('닫기'));
+
+    expect(before).toContainEqual(['now', '1']);
+    expect(pins()).toContainEqual(['step', '1']);
+  });
+});
+
 describe('a guide on the map', () => {
   it('takes the whole map: the lists, the input and the people give way', async () => {
     await openGuide('lost-and-found');
@@ -141,13 +179,27 @@ describe('a guide on the map', () => {
     expect(screen.queryAllByTestId(STEP_PIN)).toHaveLength(1);
   });
 
-  it('goes back to the list with ←, and closes with ✕', async () => {
-    const user = await openGuide('lost-and-found');
+  it('of one step has no panel at the bottom', async () => {
+    await openGuide('lost-and-found');
+
+    expect(screen.queryByLabelText('단계')).toBeNull();
+    expect(screen.queryAllByText(COMPLETION)).toEqual([]);
+  });
+
+  it("stands at the top, in the place of the answer's time bar, 16 from the sides", async () => {
+    await openGuide('lost-and-found');
+
+    // No status bar in the tests: 52 from the screen's top.
+    expect(screen.getByTestId('tutorial-guide')).toHaveStyle({ paddingTop: 52, paddingHorizontal: 16 });
+  });
+
+  it("goes back to the list on the quest's category with ‹, and closes to the map with ✕", async () => {
+    const user = await openGuide('admin-shuttle');
 
     await user.press(button(TO_LIST));
-    expect(screen.getByLabelText(LIST)).toBeVisible();
+    expect(within(screen.getByLabelText(LIST)).getByRole('button', { name: '이동' })).toBeSelected();
 
-    await pressAndWait(user, '분실물센터 위치 알아두기 · 진행 중');
+    await pressAndWait(user, rowName('admin-shuttle'));
     await user.press(button('닫기'));
     expect(findButton(TO_LIST)).toBeNull();
     expect(screen.getByLabelText(AI_INPUT)).toBeVisible();
@@ -163,21 +215,5 @@ describe('a guide on the map', () => {
     expect(
       within(screen.getByTestId('answer-caption')).getByText('관정도서관 7층 열람실에 한 자리 예약해줘'),
     ).toBeVisible();
-  });
-
-  it("gives way to the sheet's check for the 관정 quest served as checked", async () => {
-    MOCK_TUTORIAL_SWITCHES.kwanjeongCheck = true;
-    try {
-      const user = await openGuide('kwanjeong');
-      await user.press(tab('반납'));
-
-      await user.press(button('완료'));
-      await pass(500);
-
-      expect(screen.getByLabelText(SHEET)).toBeVisible();
-      expect((await answered(apiClient.getTutorial())).quests[4]?.status).toBe('started');
-    } finally {
-      MOCK_TUTORIAL_SWITCHES.kwanjeongCheck = false;
-    }
   });
 });

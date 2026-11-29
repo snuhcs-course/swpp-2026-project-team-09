@@ -3,6 +3,7 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { gridGeometry } from '@/features/timetable-ocr/grid-geometry';
@@ -59,8 +60,9 @@ describe.each(CASES)('the grid of %s', (name, pixels, count) => {
   });
 });
 
+// P05 ticket 92: two classes side by side are both sent, each with its side, and the server reads them.
 describe('a drawn grid with two classes side by side', () => {
-  it('sends the whole blocks and keeps the side-by-side ones back, counted', () => {
+  it('sends the whole blocks and the side-by-side ones, each with its side', () => {
     const canvas = gridCanvas();
     const fill = (
       day: number,
@@ -79,8 +81,14 @@ describe('a drawn grid with two classes side by side', () => {
     fill(3, 15, 16.5, GREEN, 0, 0.48);
     fill(3, 15, 16.5, BLUE, 0.52, 1);
     const grid = gridGeometry({ width: 330, height: canvas.height, scale: 1, rgba: canvas.base64() });
-    expect(grid?.blocks.map(({ column }) => column)).toEqual([0, 1, 2]);
-    expect(grid?.skipped.map(({ column, reason }) => `${column} ${reason}`)).toEqual(['3 too-narrow', '3 too-narrow']);
+    expect(grid?.blocks.map(({ column, side }) => `${column}${side === undefined ? '' : ` ${side}`}`)).toEqual([
+      '0',
+      '1',
+      '2',
+      '3 left',
+      '3 right',
+    ]);
+    expect(grid?.skipped).toEqual([]);
   });
 });
 

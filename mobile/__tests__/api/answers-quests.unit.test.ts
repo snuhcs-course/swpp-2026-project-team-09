@@ -4,6 +4,7 @@
  * 2026-10-23  Opus 5.5   prompted by TaeHyun79
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 // Partitions, for each check of an answer about Quests: the documented shape, each checked field left out, null and of
@@ -198,6 +199,26 @@ describe('isQuest with its members', () => {
       ...wrongFields(MEMBER, { user: [{ id: 'u1' }], state: ['maybe'], lateMinutes: ['5'] }, ['lateMinutes']).map(
         ([label, member]): Variant => [`a member with ${label}`, { ...QUEST, members: [MEMBER, member] }],
       ),
+    ],
+  );
+});
+
+// 한마디 (A05): main-server's README (Quests).
+const HOLDER_NOTE = { text: '회색 코트, 정문 왼쪽이에요', notedAt: '2026-11-29T00:36:00.000Z' };
+
+describe('isQuest with its members’ 한마디', () => {
+  checks(
+    isQuest,
+    [
+      ['none, null for a member who left none', { ...QUEST, members: [{ ...MEMBER, holderNote: null }] }],
+      ['one', { ...QUEST, members: [MEMBER, { ...MEMBER, holderNote: HOLDER_NOTE }] }],
+    ],
+    [
+      ['one not an object', { ...QUEST, members: [{ ...MEMBER, holderNote: '회색 코트' }] }],
+      ...wrongFields(HOLDER_NOTE, { text: [1], notedAt: [1] }).map(([label, holderNote]): Variant => [
+        `one with ${label}`,
+        { ...QUEST, members: [{ ...MEMBER, holderNote }] },
+      ]),
     ],
   );
 });

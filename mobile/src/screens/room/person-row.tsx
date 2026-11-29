@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
@@ -11,7 +12,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Avatar, color, font, Icon, radius, space, Trailing } from '@/design-system';
 
 // A row of the room's people: a face with the Leader's crown, the name with another mark, a line, and the row's
-// buttons. A line parts it from the next row.
+// buttons. A line parts it, and what stands below it, from the next row.
 
 export interface PersonRowProps {
   name: string;
@@ -25,7 +26,22 @@ export interface PersonRowProps {
   // The list's last row, with no line under it.
   last?: boolean;
   onPress?: () => void;
+  // Under the row, at its full width.
+  below?: ReactNode;
   children?: ReactNode;
+}
+
+function Face({ name, leader, dimmed }: { name: string; leader: boolean; dimmed: boolean }): ReactElement {
+  return (
+    <View style={[styles.face, dimmed && styles.dimmed]}>
+      <Avatar name={name} />
+      {leader ? (
+        <View accessibilityLabel="파티장" accessible style={styles.crown}>
+          <Icon color={color.onPrimary} name="crown" size={12} />
+        </View>
+      ) : null}
+    </View>
+  );
 }
 
 export function PersonRow({
@@ -38,18 +54,12 @@ export function PersonRow({
   dimmed = false,
   last = false,
   onPress,
+  below = null,
   children,
 }: PersonRowProps): ReactElement {
   const words = (
     <>
-      <View style={[styles.face, dimmed && styles.dimmed]}>
-        <Avatar name={name} />
-        {leader ? (
-          <View accessibilityLabel="파티장" accessible style={styles.crown}>
-            <Icon color={color.onPrimary} name="crown" size={12} />
-          </View>
-        ) : null}
-      </View>
+      <Face dimmed={dimmed} leader={leader} name={name} />
       <View style={styles.words}>
         <View style={styles.nameLine}>
           <Text style={styles.name}>{name}</Text>
@@ -61,37 +71,40 @@ export function PersonRow({
     </>
   );
   return (
-    <View style={[styles.row, last && styles.lastRow]} testID="person-row">
-      {onPress === undefined ? (
-        <View style={styles.person}>{words}</View>
-      ) : (
-        <Pressable
-          accessibilityLabel={`${name}${leader ? ' · 파티장' : ''}${line === null ? '' : ` · ${line}`}`}
-          accessibilityRole="button"
-          onPress={onPress}
-          style={styles.person}
-        >
-          {words}
-        </Pressable>
-      )}
-      {children === undefined || children === null ? null : <Trailing>{children}</Trailing>}
+    <View style={[styles.box, last && styles.lastBox]} testID="person-row">
+      <View style={[styles.row, below === null ? styles.alone : styles.overBelow]}>
+        {onPress === undefined ? (
+          <View style={styles.person}>{words}</View>
+        ) : (
+          <Pressable
+            accessibilityLabel={`${name}${leader ? ' · 파티장' : ''}${line === null ? '' : ` · ${line}`}`}
+            accessibilityRole="button"
+            hitSlop={below === null ? undefined : OVER_BELOW}
+            onPress={onPress}
+            style={[styles.person, below === null && styles.alone]}
+          >
+            {words}
+          </Pressable>
+        )}
+        {children === undefined || children === null ? null : <Trailing>{children}</Trailing>}
+      </View>
+      {below === null ? null : <View style={styles.below}>{below}</View>}
     </View>
   );
 }
 
 const CROWN = 20;
+// The room of a row over what stands below it, in place of its height.
+const OVER_BELOW = { top: 10, bottom: 6 };
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
-    minHeight: 64,
-    borderBottomWidth: 1,
-    borderBottomColor: color.border,
-  },
-  lastRow: { borderBottomWidth: 0 },
-  person: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 64 },
+  box: { borderBottomWidth: 1, borderBottomColor: color.border },
+  lastBox: { borderBottomWidth: 0 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  person: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  alone: { minHeight: 64 },
+  overBelow: { paddingTop: OVER_BELOW.top, paddingBottom: OVER_BELOW.bottom },
+  below: { paddingBottom: space[3] },
   face: { borderRadius: radius.full },
   dimmed: { opacity: 0.6 },
   crown: {
