@@ -6,6 +6,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -131,9 +132,12 @@ export class DayLookupService {
       return [`[In a 파티: ${name}]`];
     }
     const ref = `ref ${quest.id.slice(0, 8)}`;
-    const next = subQuestContentsOf(quest).find(
-      ({ startsAt, endsAt, cancelled }) => !cancelled && startsAt !== null && new Date(endsAt ?? startsAt) > now,
-    );
+    // The earliest ahead by its start: the steps are read with the attending one first (PR 828's review).
+    const next = subQuestContentsOf(quest)
+      .filter(
+        ({ startsAt, endsAt, cancelled }) => !cancelled && startsAt !== null && new Date(endsAt ?? startsAt) > now,
+      )
+      .toSorted((a, b) => Date.parse(a.startsAt ?? '') - Date.parse(b.startsAt ?? ''))[0];
     if (next?.startsAt === null || next?.startsAt === undefined) {
       return [`[In a 파티: ${name} (${ref}), with no step ahead]`];
     }

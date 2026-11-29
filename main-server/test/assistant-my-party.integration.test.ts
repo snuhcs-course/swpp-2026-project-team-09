@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { DAY_RULES } from '../src/assistant/lookup/day-tools.js';
@@ -10,7 +11,7 @@ import { MealPlanStage } from './meal-plan.js';
 import { z } from 'zod';
 import { type PrismaClient } from '../src/generated/prisma/client.js';
 import { enter, partyOf } from './parties.js';
-import { attend, connectToDatabase, ownQuest, storeEvent } from './quests.js';
+import { addSubQuest, attend, connectToDatabase, ownQuest, storeEvent } from './quests.js';
 
 // "내 파티 일정 알려줘": a Party has no time or place of its own; its Quest has. The model reads, beside what is ahead,
 // a line naming the Party the User is in, its Quest's ref and that Quest's next step, so that it shows the step with
@@ -123,6 +124,37 @@ describe('The Party the User is in, by what they may read', () => {
   });
 });
 
+// PR 828's review: the steps are read attending first, so the earliest ahead must be found by its start.
+describe('A 파티 for a Global Event that meets before it', () => {
+  it('gives the gathering at 17:30 as the next step, not the event at 18:00', async () => {
+    const date = '2089-11-28';
+    await stage.asking(date, '10:30');
+    const { latitude, longitude } = await stage.numbered('73');
+    const event = await storeEvent(prisma, {
+      title: '정기공연',
+      startsAt: new Date(`${date}T18:00:00+09:00`),
+      endsAt: new Date(`${date}T20:00:00+09:00`),
+      place: '문화관',
+      latitude,
+      longitude,
+    });
+    events.push(event.id);
+    const made = await attend(stage.app, stage.asker, event.id).expect(201);
+    const { id: questId } = z.object({ id: z.string() }).parse(made.body);
+    const place = { placeId: (await stage.numbered('73')).id };
+    await addSubQuest(stage.app, stage.asker, questId, {
+      title: '모이기',
+      startsAt: `${date}T17:30:00+09:00`,
+      place,
+    }).expect(201);
+    await partyOf(stage.app, stage.asker, { questId, title: '공연 파티' });
+
+    await stage.send([{ text: '…' }], ANSWER_APP, '우리 파티 언제 만나?');
+
+    expect(sentPrompt()).toContain(`(ref ${questId.slice(0, 8)}), next 17:30 at `);
+  });
+});
+
 describe('The rule of a 파티’s 일정', () => {
   it('sends the question to findDay with the Party’s Quest, and says so when the User is in none', () => {
     const line = DAY_RULES.split('\n').find((each) => each.includes('내 파티 일정'));
@@ -134,5 +166,7 @@ describe('The rule of a 파티’s 일정', () => {
     expect(line).toContain('[Ahead: …]');
     expect(line).not.toContain('the User is in no 파티');
     expect(line).toContain('its name alone');
+    // PR 828's review: findDay does not find a 파티 whose step is its event's; the line's time is said instead.
+    expect(line).toContain('When findDay answers none for that ref');
   });
 });
