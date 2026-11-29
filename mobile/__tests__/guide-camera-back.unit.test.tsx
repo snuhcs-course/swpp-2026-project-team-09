@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { renderHook } from '@testing-library/react-native';
@@ -10,7 +11,7 @@ import type { MapCamera, MapHandle } from '@/map';
 import type { MainMap } from '@/screens/main/use-main-map';
 import { useGuideCameraBack } from '@/screens/main/tutorial/use-guide-map';
 
-// Closing a 새내기 튜토리얼 quest's guide brings the camera back to where it was when the guide opened, but not when the
+// Closing a 새내기 가이드 quest's guide brings the camera back to where it was when the guide opened, but not when the
 // guide gave way to a card a push selected, which brought the camera to its own place (P15 ticket 53, review of #359).
 
 const BEFORE: MapCamera = { centre: { latitude: 37.4592, longitude: 126.9519 }, zoom: 15.4 };

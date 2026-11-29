@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type { TutorialAction, TutorialGuide, TutorialStep } from '@/api/tutorial-types';
@@ -57,7 +58,7 @@ function isSpot(value: unknown): boolean {
 function isStep(value: unknown): value is TutorialStep {
   return (
     hasTexts(value, ['tab', 'title']) &&
-    ['name', 'sub', 'pinText'].every((name) => isOptional(field(value, name), isText)) &&
+    ['name', 'sub'].every((name) => isOptional(field(value, name), isText)) &&
     isFlag(field(value, 'optional')) &&
     isFlag(field(value, 'showName')) &&
     isOptional(field(value, 'about'), isTexts) &&

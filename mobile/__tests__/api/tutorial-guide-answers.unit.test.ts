@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { TUTORIAL_CONTENT } from '@/api/mock/data/tutorial';
@@ -16,13 +17,8 @@ function answerWith(secondGuide: unknown): unknown {
   const [first, second] = TUTORIAL_CONTENT;
   return {
     state: 'active',
-    rowHidden: false,
-    eligibleByDefault: true,
     categories: [{ key: 'life', label: '생활' }],
-    quests: [
-      { ...first, status: 'started' },
-      { ...second, guide: secondGuide, status: 'notStarted' },
-    ],
+    quests: [first, { ...second, guide: secondGuide }],
   };
 }
 
