@@ -41,12 +41,9 @@ function setClock(at: Date): void {
 }
 
 // A Quest for a new Global Event held by the User, with the event.
-// A Quest of the User's for a new event, posted so that it is no Quest taken alone (P06 ticket 84).
 async function questOf(user: TestUser): Promise<{ questId: string; attendingId: string; globalEventId: string }> {
   const event = await storeEvent(prisma);
-  const quest = await questFor(app, user, event.id);
-  await posted(app, user, quest.questId);
-  return { ...quest, globalEventId: event.id };
+  return { ...(await questFor(app, user, event.id)), globalEventId: event.id };
 }
 
 describe('Opening a Party', () => {
@@ -170,7 +167,6 @@ describe('Opening a Party is refused', () => {
     const user = await signInUser(app);
     const event = await storeEvent(prisma);
     const { questId } = await questFor(app, user, event.id);
-    await posted(app, user, questId);
     setClock(event.endsAt ?? new Date());
 
     const response = await openParty(app, user, { questId });

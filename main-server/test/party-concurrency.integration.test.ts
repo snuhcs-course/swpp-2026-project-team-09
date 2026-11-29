@@ -4,7 +4,6 @@
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-10-05  Opus 5.5   prompted by fyoon46
  * 2026-10-06  Opus 5.5   prompted by fyoon46
- * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -23,7 +22,7 @@ import {
   openParty,
   partyOf,
 } from './parties.js';
-import { connectToDatabase, posted, questFor, storeEvent } from './quests.js';
+import { connectToDatabase, questFor, storeEvent } from './quests.js';
 import { refused } from './signals.js';
 import { startApp } from './start-app.js';
 
@@ -141,7 +140,6 @@ describe('The database', () => {
   it('lets one running Party have a Quest', async () => {
     const leader = await signInUser(app);
     const { questId } = await questFor(app, leader, (await storeEvent(prisma)).id);
-    await posted(app, leader, questId);
     await partyOf(app, leader, { questId });
 
     await expect(

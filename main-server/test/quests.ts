@@ -224,7 +224,8 @@ export async function storeSharedQuest(
 }
 
 // The Quest posted on a board, Open, so that it recruits and is no Quest taken alone, which switches no Party on: a
-// Closed Quest its one Holder holds with nobody invited is one (P06 ticket 84).
+// Closed Quest of the User's own, without a Global Event, its one Holder holding it with nobody invited, is one (P06
+// ticket 84).
 export async function posted(app: INestApplication<Server>, user: TestUser, questId: string): Promise<void> {
   await withAccessToken(request(app.getHttpServer()).patch(`/quests/${questId}`), user.accessToken)
     .send({ joinPolicy: 'open', board: 'meal', description: '같이 가요' })

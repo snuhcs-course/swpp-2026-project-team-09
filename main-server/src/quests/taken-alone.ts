@@ -16,10 +16,14 @@ import { type QuestDto, type StoredQuest } from './dto/quest.dto.js';
 // A new Quest's capacity when none is given, as the schema's default.
 export const PARTY_CAPACITY = 4;
 
-// A Quest taken alone, read by rule from the Quest as it is (P06 ticket 84): Closed, held by one Holder, and with no
-// invitation waiting for an answer. It gathers nobody, so it is never a 파티. An Open or an Approval Quest of one
-// recruits, and a Class Quest, never stored, is none; its capacity plays no part. The stored `takenAlone` column, written
-// when a Quest is made alone, is no longer read: nothing set it when a Quest's 인원 was brought down to one later.
+// A Quest taken alone: it gathers nobody, so it is never a 파티 (P06 ticket 84). A Quest of the User's own, without a
+// Global Event, is one by rule from what it is now: Closed, held by one Holder, and with no invitation waiting for an
+// answer, whatever its capacity. So one whose 인원 was brought down to one is, and one whose invitation was declined
+// is again. A Quest for a Global Event is one only when it was made alone (the stored `takenAlone`, from a Plan for
+// one or the party form's "혼자"): a 비공개 파티 made for an event with nobody invited yet holds what the User wrote,
+// which joining another's 파티 of the event or attending it again would remove or overwrite, and the app warns before
+// either only for a 파티 that is no Quest taken alone. An Open or an Approval Quest of one recruits; a Class Quest,
+// never stored, is none.
 export function isTakenAlone({
   joinPolicy,
   holders,
@@ -32,29 +36,40 @@ export function isTakenAlone({
   return joinPolicy === JoinPolicy.closed && holders === 1 && invitations === 0;
 }
 
-// Whether the Quest is taken alone, by rule from its Join Policy, Holders and invitations (P06 ticket 84), and a seat's
-// stay, which never gathers (P05 ticket 89).
-export const aloneOf = ({
-  joinPolicy,
-  holders,
-  invitations,
-  seatStay,
-}: Pick<StoredQuest, 'joinPolicy' | 'holders' | 'invitations' | 'seatStay'>): Pick<
-  QuestDto,
-  'takenAlone' | 'seatStay'
-> => ({
-  takenAlone: isTakenAlone({ joinPolicy, holders: holders.length, invitations: invitations.length }),
-  seatStay,
+interface AloneParts {
+  globalEventId: string | null;
+  takenAlone: boolean;
+  joinPolicy: JoinPolicy;
+  holders: number;
+  invitations: number;
+}
+
+function aloneByParts({ globalEventId, takenAlone, ...counted }: AloneParts): boolean {
+  return globalEventId === null ? isTakenAlone(counted) : takenAlone;
+}
+
+// Whether the Quest is taken alone, as above, and a seat's stay, which never gathers (P05 ticket 89).
+export const aloneOf = (
+  quest: Pick<StoredQuest, 'globalEventId' | 'takenAlone' | 'joinPolicy' | 'holders' | 'invitations' | 'seatStay'>,
+): Pick<QuestDto, 'takenAlone' | 'seatStay'> => ({
+  takenAlone: aloneByParts({
+    ...quest,
+    holders: quest.holders.length,
+    invitations: quest.invitations.length,
+  }),
+  seatStay: quest.seatStay,
 });
 
-// What isTakenAlone reads of a stored Quest, as a query's select.
+// What a stored Quest is read with to tell whether it is taken alone, as a query's select.
 export const ALONE_SELECT = {
+  globalEventId: true,
+  takenAlone: true,
   joinPolicy: true,
   _count: { select: { holders: true, invitations: true } },
 } satisfies Prisma.QuestSelect;
 
-export function aloneByCount({ joinPolicy, _count }: Prisma.QuestGetPayload<{ select: typeof ALONE_SELECT }>): boolean {
-  return isTakenAlone({ joinPolicy, ..._count });
+export function aloneByCount({ _count, ...quest }: Prisma.QuestGetPayload<{ select: typeof ALONE_SELECT }>): boolean {
+  return aloneByParts({ ...quest, ..._count });
 }
 
 // Whether the stored Quest is taken alone now, in the caller's transaction.
@@ -63,16 +78,12 @@ export async function takenAloneNow(questId: string, tx: Prisma.TransactionClien
   return quest !== null && aloneByCount(quest);
 }
 
-// A Quest taken alone whose capacity of one leaves no place, made alone or brought down to one, from now on gathers
-// others and takes the usual capacity (P05 ticket 87). True when it gathers. A Quest of more places that is taken alone,
-// a 비공개 파티 nobody was invited into yet, takes an invitation as it is: it was counted as a 파티 when it was made.
+// The Quest, if the User made it alone, from now on gathers others: it is no longer made alone and takes the usual
+// capacity. True when it was made alone.
 export async function gatheringFrom(questId: string, tx: Prisma.TransactionClient): Promise<boolean> {
-  if (!(await takenAloneNow(questId, tx))) {
-    return false;
-  }
   const { count } = await tx.quest.updateMany({
-    where: { id: questId, capacity: 1 },
-    data: { capacity: PARTY_CAPACITY },
+    where: { id: questId, takenAlone: true },
+    data: { takenAlone: false, capacity: PARTY_CAPACITY },
   });
   return count > 0;
 }

@@ -12,17 +12,11 @@ Native files: none. Migrations: none. Releases: the main server; the released ap
 
 ## What changes
 
-- One function decides it (`isTakenAlone`, `main-server/src/quests/taken-alone.ts`). A Quest is taken alone when it is Closed, has exactly one Holder, and has no invitation waiting for an answer. Capacity plays no part. An Open or an Approval Quest of one recruits, and a Class Quest, never stored, is never one.
-- Every reader on the server uses it in place of the column:
-  - the Quest DTOs' `takenAlone`, sent to the app (`aloneOf`, from the Holders and invitations the Quest is read with);
-  - opening a Party (`parties.service`) and a Holder Note (`holder-note.service`), both refused for a Quest taken alone;
-  - an invitation into a Quest taken alone with a capacity of 1, made alone or brought down to one, which gathers it: 4 places, its leave-by goes, `party_creation_completed` (`gatheringFrom`). A 비공개 파티 of more places that nobody was invited into yet takes an invitation as it is, so it is not counted as a 파티 made twice;
-  - the Leader's change of settings, where opening it gathers it;
-  - a Plan's check of the Quest held for an event (`plans.service`);
-  - the Holders of an event's 파티 (`holderIdsFor`, in one query with the counts).
-- A seat's stay is refused an invitation and a change by `seatStay` alone, since it is always taken alone.
-- Opening a Party follows the rule too: a 비공개 Quest its one Holder holds with nobody invited switches no Party on (`QUEST_TAKEN_ALONE`) until a Friend is invited, someone joins or it is posted. The released app already hides "파티 켜기" for a Quest whose `takenAlone` is true, so the server's gate and the app agree.
-- The column: nothing reads it. The writes that made a Quest alone are kept and harmless; the two that cleared it are gone. No migration.
+- One function decides it (`taken-alone.ts`). A Quest of the User's own, without a Global Event, is taken alone by rule from what it is now (`isTakenAlone`): Closed, exactly one Holder, and no invitation waiting for an answer, whatever its capacity. A Quest for a Global Event is taken alone only while it was made alone and has not gathered (the stored `takenAlone`). An Open or an Approval Quest of one recruits; a Class Quest is never one.
+- Why the split (PR 834's review): the released app and the server use "is it taken alone" for two things. One is what the screen says (혼자, the room's head and 없애기, the counts, 파티 켜기). The other is whether something of the User's would be lost: joining another's 파티 of an event, "+ 파티 모집" and "여기로" each warn or refuse only for a 파티 that is no Quest taken alone. A 비공개 파티 made for an event with nobody invited yet holds what the User wrote, so it must stay a 파티.
+- Every reader on the server uses it: the Quest DTOs' `takenAlone` (`aloneOf`), opening a Party, a Holder Note, and the Holders of an event's 파티 (`holderIdsFor`, in one query with the counts).
+- Gathering stays as it was: an invitation or a raise of capacity gathers a Quest made alone, clears the stored flag, and takes its leave-by away. "여기로"'s guard reads the stored flag as before.
+- No migration; the column keeps its writes and is read for a Quest for a Global Event and for gathering.
 
 ## Was / now
 
@@ -30,12 +24,14 @@ Native files: none. Migrations: none. Releases: the main server; the released ap
 |---|---|---|
 | Made alone (own, a Plan for one, a booked seat) | alone | alone |
 | 비공개, 인원 brought down to 1, nobody invited | not alone | alone |
-| 비공개 파티 just made, its maker alone and nobody invited yet | not alone | alone (as the user's rule of 2026-11-28: "a 비공개 파티 with nobody in it is a Quest of one's own") |
+| 비공개 파티 of the User's own (no event) just made, nobody invited yet | not alone | alone (as the user's rule of 2026-11-28: "a 비공개 파티 with nobody in it is a Quest of one's own") |
 | 비공개, one Holder, a Friend invited | not alone | not alone |
 | Same, the Friend declined or the invitation cancelled | not alone | alone |
 | 비공개, two Holders | not alone | not alone |
 | 공개 or 승인, one Holder | not alone | not alone |
-| Made alone, capacity later raised to 3 | not alone | alone (capacity plays no part) |
+| Own Quest made alone, capacity later raised to 3 | not alone | alone (capacity plays no part) |
+| 비공개 파티 for an event, nobody invited | not alone | not alone (it is the User's own, which the app warns about) |
+| 비공개 Quest for an event brought down to 1 | not alone | not alone (left for an app that reads the Holders) |
 | Made alone, then opened | not alone | not alone |
 | A Class Quest | not alone | not alone |
 
@@ -44,7 +40,7 @@ Native files: none. Migrations: none. Releases: the main server; the released ap
 - [x] `taken-alone-rule.integration` (new): brought down to one with nobody invited is alone and takes no Holder Note; a Friend invited is not; declined or cancelled is alone again; a second Holder is not, and takes a Holder Note; 공개 with one Holder is not. The User's Quests and the Quest's room agree in each. Fails before.
 - [x] Tests that said the old stored value, rewritten to the rule:
   - `solo-quests`: a Quest made without `takenAlone` is taken alone until a Friend is invited; a raise of capacity keeps a Quest alone, and opening it gathers.
-  - `quests` (attending an event) and `plans-alone-guards` (the party form for an event taken alone): the Quest of one Holder with nobody invited reads as alone.
-  - Eleven Party tests opened a Party on a 비공개 Quest of one Holder with nobody invited. They now post the Quest first (`posted` in `test/quests.ts`): `parties` (4), `party-concurrency`, `party-entry`, `party-invitations` (2), `party-join-request-answers`, `party-leaving` and `party-list`.
+  - Five Party tests opened a Party on a Quest of the User's own (no event) with one Holder and nobody invited. They now post the Quest first (`posted` in `test/quests.ts`): `parties` (1), `party-invitations` (2), `party-join-request-answers` and `quest-party-ends`.
+- [x] PR 834's review, pinned: "여기로" is refused for a 비공개 파티 of the event nobody was invited into, and the 파티 and its words stay (`plans-alone-guards`, a new case).
 - [x] No migration; the released app reads the same `takenAlone` field, now right.
 - [ ] Checked on the phone after the server is released.

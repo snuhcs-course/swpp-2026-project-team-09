@@ -84,8 +84,6 @@ function patch(questId: string, body: object): request.Test {
 // Partitions: the party form reaching the Quest taken alone. Expected values: the mark off, the usual capacity, the
 // leave-by gone, and the form's settings then taken.
 describe('the party form for an event the User took alone', () => {
-  // Whether it is taken alone is read by rule (P06 ticket 84): Closed with its one Holder and nobody invited yet, it
-  // still is, until a Friend is invited or it is posted.
   it('turns the Quest taken alone into one that gathers others, and its leave-by goes', async () => {
     const jobFair = await jobFairDay('2069-01-04');
     const { quest } = questSchema.parse((await takeAlone('2069-01-04', jobFair)).body);
@@ -94,11 +92,10 @@ describe('the party form for an event the User took alone', () => {
     const attended = await attend(stage.app, stage.asker, jobFair.id);
 
     expect(attended.status).toBe(201);
-    expect(attended.body).toMatchObject({ id: quest.id, takenAlone: true, capacity: 4 });
+    expect(attended.body).toMatchObject({ id: quest.id, takenAlone: false, capacity: 4 });
     expect(await leaveByCount()).toBe(0);
     const posted = await patch(quest.id, { joinPolicy: 'open', board: 'career', description: '같이 가요' });
     expect(posted.status).toBe(200);
-    expect(posted.body).toMatchObject({ takenAlone: false });
   });
 });
 
@@ -116,6 +113,26 @@ describe('"여기로" on an event the User posted a 파티 for', () => {
     expect(response.status).toBe(409);
     expect(response.body).toMatchObject(refused(409, 'SHARED_QUEST_HELD'));
     expect((await getQuest(stage.app, stage.asker, id)).body).toMatchObject({ id, joinPolicy: 'open' });
+  });
+
+  // P06 ticket 84 (PR 834's review): a 비공개 파티 of the User's for the event, nobody invited into it, is the User's own
+  // as much: it reads as no Quest taken alone, and "여기로" leaves it.
+  it('is refused for a 비공개 파티 nobody was invited into, and the 파티 stays', async () => {
+    const date = '2069-01-12';
+    const jobFair = await jobFairDay(date);
+    const { id } = z.object({ id: z.string() }).parse((await attend(stage.app, stage.asker, jobFair.id)).body);
+    await patch(id, { description: '13:30 정문에서 모여요' }).expect(200);
+
+    const response = await takeAlone(date, jobFair);
+
+    expect(response.status).toBe(409);
+    expect(response.body).toMatchObject(refused(409, 'SHARED_QUEST_HELD'));
+    expect((await getQuest(stage.app, stage.asker, id)).body).toMatchObject({
+      id,
+      joinPolicy: 'closed',
+      description: '13:30 정문에서 모여요',
+      takenAlone: false,
+    });
   });
 });
 

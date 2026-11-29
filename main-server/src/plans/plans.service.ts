@@ -8,7 +8,6 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by fyoon46
- * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BadRequestException, Inject, Injectable, Logger } from '@nestjs/common';
@@ -28,7 +27,7 @@ import { partyMade, UsageService } from '../usage/usage.service.js';
 import { heldMealOf } from '../quests/held-meal.js';
 import { refuseHeldMeeting } from '../quests/held-meeting.js';
 import { conflict, sharedQuestHeld } from '../quests/refusals.js';
-import { forgetLeaveBy, takenAloneNow } from '../quests/taken-alone.js';
+import { forgetLeaveBy } from '../quests/taken-alone.js';
 import { UsersService } from '../users/users.service.js';
 import { aloneLeaveBy, goingLine, nextWordOf } from './alone-plan.js';
 import { type PlanQuestBody, type PlanQuestDto } from './dto/plan-quest.dto.js';
@@ -234,7 +233,7 @@ export class PlansService {
   ): Promise<string> {
     await this.users.lock(userId, tx);
     const held = alone ? await this.quests.heldFor(userId, event.id, tx) : null;
-    if (held !== null && !(await takenAloneNow(held, tx))) {
+    if (held !== null && (await tx.quest.findUnique({ where: { id: held } }))?.takenAlone === false) {
       throw sharedQuestHeld();
     }
     if (!(await this.quests.freeForSharedQuest(userId, event.id, tx))) {

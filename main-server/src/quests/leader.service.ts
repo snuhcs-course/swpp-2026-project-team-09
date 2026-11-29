@@ -13,7 +13,6 @@
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
- * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
@@ -31,8 +30,8 @@ import { fitsJoinPolicy, type UpdateQuestDto } from './dto/quest-requests.dto.js
 import { QuestDto } from './dto/quest.dto.js';
 import { newLeaderTold, tellNewLeader } from './new-leader.js';
 import { QuestParty } from './quest-party.js';
-import { QuestsService } from './quests.service.js';
-import { forgetLeaveBy, takenAloneNow } from './taken-alone.js';
+import { ALONE_CAPACITY, QuestsService } from './quests.service.js';
+import { forgetLeaveBy } from './taken-alone.js';
 import { conflict, notFound, notLeader, questNotFound, takenAloneRefused } from './refusals.js';
 
 const notHolder = (): NotFoundException => notFound('NOT_QUEST_HOLDER', 'This User does not hold this Quest.');
@@ -83,7 +82,7 @@ export class LeaderService {
   async update(userId: string, questId: string, changes: UpdateQuestDto): Promise<QuestDto> {
     let gathered = false;
     await this.changeAsLeader(userId, questId, async (tx, quest, holderIds) => {
-      if (quest.seatStay) {
+      if (quest.takenAlone && quest.seatStay) {
         throw takenAloneRefused();
       }
       if (changes.capacity !== undefined && changes.capacity < holderIds.length) {
@@ -100,10 +99,9 @@ export class LeaderService {
       if (!closed && (changes.board ?? quest.board) === null) {
         throw conflict('BOARD_REQUIRED', 'An Open or an Approval Quest is on a board.');
       }
-      // A Quest taken alone that opens gathers, as an invitation gathers it (P05 ticket 87); its capacity plays no part
-      // in whether it is taken alone (P06 ticket 84).
-      gathered = !closed && (await takenAloneNow(questId, tx));
-      const data = { ...changes, ...(closed ? { board: null } : {}) };
+      // A Quest taken alone changed to hold more than one gathers, as an invitation gathers it (P05 ticket 87).
+      gathered = quest.takenAlone && (changes.capacity ?? quest.capacity) > ALONE_CAPACITY;
+      const data = { ...changes, ...(closed ? { board: null } : {}), ...(gathered ? { takenAlone: false } : {}) };
       await tx.quest.update({ where: { id: questId }, data });
     });
     if (gathered) {
