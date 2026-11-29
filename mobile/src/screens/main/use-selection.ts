@@ -176,13 +176,15 @@ export function useSelection(
   const friend = offMapFriend(selectedId, offMap);
   // The selected thing left the map, or its Friend's card may no longer be open: the selection is dropped, during this
   // render, so that its return opens nothing.
-  // A thing that left a place where others still stand gives way to the place's first (P06 ticket 92).
-  const [placeOfSelected, setPlaceOfSelected] = useState<string | null>(null);
-  if ((selected?.within ?? null) !== placeOfSelected && selected !== null) {
-    setPlaceOfSelected(selected.within ?? null);
+  // A thing that left a place where others still stand gives way to the place's first (P06 ticket 92): the place is
+  // kept with the id it is the place of, so that it is only ever that thing's.
+  const [thingAt, setThingAt] = useState<{ id: string; within: string } | null>(null);
+  if (selected?.within !== undefined && (thingAt?.id !== selected.id || thingAt.within !== selected.within)) {
+    setThingAt({ id: selected.id, within: selected.within });
   }
   if (selectedId !== null && selected === null && !mine && friend === null && place === null) {
-    setSelectedId(placeOfSelected !== null && has(cards, placeOfSelected) ? openingId(cards, placeOfSelected) : null);
+    const back = thingAt?.id === selectedId ? thingAt.within : null;
+    setSelectedId(back !== null && has(cards, back) ? openingId(cards, back) : null);
   }
   // The cards changed while an id was waited for: its card opens if it came, and the wait is over either way.
   if (wait !== null && wait.without !== cards) {

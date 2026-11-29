@@ -231,24 +231,12 @@ describe("what a building's open card leaves to the map", () => {
     expect(placeOf(ME)).toEqual(before.at);
     expect(mapThings()).toEqual([...before.things, '39동'].toSorted());
   });
-
-  // P06-96: the pressed building's round was drawn over the marks standing in it, a blank navy round over them.
-  it('draws no round over the marks that stand in the pressed Place', async () => {
-    await openMain();
-    const before = mapThings();
-
-    await tapGround();
-
-    expect(buildingCard().getByRole('header', { name: '63동' })).toBeVisible();
-    expect(mapThings()).toEqual(before);
-    expect(mapThings()).toContain(DINNER_MARK);
-  });
 });
 
 // P06 ticket 92 (the user, 2026-11-30): one card for a place. A building where one thing of ours stands opens that
 // thing's own card, as its mark does; only a building with nothing there opens its own.
 describe('a press on a building where one thing stands', () => {
-  it("opens that thing's own card, and asks nothing of the building", async () => {
+  it("opens that thing's own card, asks nothing of the building, and draws no round over its mark", async () => {
     answerMainScreen(server);
     await openMain();
 
@@ -258,5 +246,8 @@ describe('a press on a building where one thing stands', () => {
     expect(screen.getByRole('header', { name: '저녁 약속' })).toBeVisible();
     expect(buildingCard().queryByRole('tab')).toBeNull();
     expect(placeTaps()).toEqual([]);
+    // P06-96: no pressed building's round over the mark that stands there.
+    expect(mapThings()).toContain(DINNER_MARK);
+    expect(mapThings()).not.toContain('63동');
   });
 });

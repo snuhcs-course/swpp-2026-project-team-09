@@ -85,3 +85,12 @@ describe('a press on a building', () => {
     expect(cardAtPlace(CARDS, { latitude: 37.4, longitude: 126.9 })).toBeUndefined();
   });
 });
+
+describe('a received invitation at the place of another 파티', () => {
+  it('gives the one kind’s pin the invitation’s red dot', () => {
+    const [group] = groupedByPlace([PARTY, INVITED]);
+
+    expect(group?.kind).toBe('place-group');
+    expect(group?.mark).toEqual({ type: 'place', place: 'party', asks: true });
+  });
+});

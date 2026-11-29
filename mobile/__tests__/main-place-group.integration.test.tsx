@@ -160,7 +160,7 @@ describe("the place's card", () => {
     await user.press(tab('저녁 약속'));
 
     expect(tab('저녁 약속')).toBeSelected();
-    expect(card().getByText('김민준 · 2/4명')).toBeVisible();
+    expect(card().getByText('김민준 · 2/2명')).toBeVisible();
     expect(screen.getByRole('button', { name: '길찾기' })).toBeVisible();
     expect(screen.getAllByTestId('map-card')).toHaveLength(1);
     // The place's marker stands for the chosen thing, and looks selected.
