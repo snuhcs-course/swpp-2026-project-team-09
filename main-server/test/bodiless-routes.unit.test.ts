@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-24  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 // Partitions of a path: each kind's routes, with and without a trailing slash; a neighbour that shares a prefix; an
@@ -32,6 +33,8 @@ describe('A request line without bodies', () => {
     ['an Assistant tap', '/assistant/taps'],
     ['a later Assistant route, nested deeper', '/assistant/messages/m-1/feedback'],
     ['the Assistant itself', '/assistant'],
+    ["the Notifications, with a Holder Note's words", '/notifications'],
+    ['the same with a trailing slash', '/notifications/'],
     ["the shuttles' positions collected", '/shuttle/vehicles/collected'],
     ["the shuttles' positions read", '/shuttle/vehicles'],
   ])('%s → no bodies', (_case, path) => {
@@ -46,6 +49,8 @@ describe('A request line without bodies', () => {
     ['a Place', '/places/65298f3b-0000-4000-8000-000000000003'],
     ["an invitation's answer", '/quest-invitations/65298f3b-0000-4000-8000-000000000002/accept'],
     ['a Quest left', '/quests/65298f3b-0000-4000-8000-000000000002/leave'],
+    ['a Holder Note, whose field is masked', '/quests/65298f3b-0000-4000-8000-000000000002/note'],
+    ['the Notifications marked read, which carry nothing', '/notifications/read'],
     ['a path that only starts like one', '/positionsx'],
     ['a path that only starts like the Assistant', '/assistants'],
     ["the shuttle's route and stops", '/shuttle'],

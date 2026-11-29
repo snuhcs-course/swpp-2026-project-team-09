@@ -3,6 +3,7 @@
  *
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import { type NotificationKind } from './notification.js';
@@ -32,6 +33,7 @@ const ROOM_KINDS: ReadonlySet<string> = new Set<NotificationKind>([
   'step-changed',
   'arrived',
   'late',
+  'holder-note',
   'accepted',
   'declined',
 ]);

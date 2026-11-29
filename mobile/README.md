@@ -1126,7 +1126,9 @@ the requests to join, which also wait for the User. A new match of a watched int
 떴어요") is on the navy round too, a calendar for an event and people for a recruiting party, by its address. What a party's members would have said, for the room has no chat, is kept too: a step changed
 (`step-changed`, a calendar) as an acceptance's, a member arrived at the step's point (`arrived`, a pin) on the navy
 round, and a member late (`late`, a clock) in the colour of the requests to join; the room's row of a late member
-starts with "N분 늦어요". The Leader's answer to the User's request to join is kept as an acceptance's: accepted
+starts with "N분 늦어요". A member's 한마디 (`holder-note`, a chat bubble on the navy round, "이서연님의 한마디") has its
+words alone as the line, opens the room, and gives way to the same member's next one; one cleared leaves 알림. The
+Leader's answer to the User's request to join is kept as an acceptance's: accepted
 (`join-accepted`, a group), which opens the party's card, and declined (`join-declined`, a person, on a muted grey
 round), whose address `/main?card=find-parties:<questId>` ends at 파티's 찾기. Each leads with the answer, "참여 신청이
 수락됐어요", and names the 파티 in its line, so that a long title of the 파티 is what the row cuts. The Leader's own Notification of the requests
