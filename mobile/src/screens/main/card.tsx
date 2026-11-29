@@ -212,7 +212,7 @@ function Lines({ card, onSeen }: Pick<CardProps, 'card' | 'onSeen'>): ReactEleme
 // ticket 77). While the bar's middle lowers the AI, it comes down to the navigation by the input's own slide, and goes
 // back up with it (P06 ticket 81).
 // It takes its content's height at once: one frame serves every card, and a layout animation held over from one card
-// left the next one taller than its box (P06 ticket 98).
+// left the next one taller than its box (P06 ticket 99).
 export function CardFrame({ onHeight, children }: Pick<CardProps, 'onHeight'> & { children: ReactNode }): ReactElement {
   const follows = useFollowsLowered(CARD_DROP);
   return (

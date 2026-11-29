@@ -1,4 +1,4 @@
-# 98: A card on the map is as tall as what it holds
+# 99: A card on the map is as tall as what it holds
 
 Parent: [P06 spec](../spec.md)
 Status: ready-for-human (built; waits for the phone)

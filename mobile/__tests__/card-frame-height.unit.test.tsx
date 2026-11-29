@@ -10,7 +10,7 @@ import type { ReactElement, ReactNode } from 'react';
 import type { CardView } from '@/features/map/adapter';
 import { Card } from '@/screens/main/card';
 
-// P06 ticket 98 (the user's phone, 2026-11-30): a single event's card, a two-line title over three lines, was shorter
+// P06 ticket 99 (the user's phone, 2026-11-30): a single event's card, a two-line title over three lines, was shorter
 // than what it holds, its button half under the AI input. The frame held a layout animation from a place's tabs card,
 // whose frame it is the same as, and the animation kept a height the new content had outgrown. The frame takes its
 // content's height at once, with tabs or without.
