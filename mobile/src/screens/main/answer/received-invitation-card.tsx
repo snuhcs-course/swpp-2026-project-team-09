@@ -7,48 +7,39 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { AnswerLine } from '@/api/assistant-types';
 import type { InvitationCard } from '@/api/invitation-card-types';
-import { Button, color, font, radius, space, text } from '@/design-system';
-import { withParticle } from '@/features/map/short-name';
+import { Button, color, font, space, text } from '@/design-system';
 import { koreaClock } from '@/korea-time';
-import type { Room } from '../layout';
-import type { ReceivedInvitation } from '../use-received-invitation';
-import { FrameCard } from './frame-card';
-import { AnswerLines } from './answer-lines';
 import { CloseButton } from './close-button';
-import { onlyRepeats, QuestSteps } from './quest-steps';
+import { PartySteps, Together } from './party-steps';
 import { FAILURE } from './line-types';
 
 interface ReceivedInvitationCardProps {
   // Null while it is read, or when the read failed.
   card: InvitationCard | null;
   failed: boolean;
-  // The phone told a position outside the campus rectangle.
-  offCampus: boolean;
   // 수락 or 거절 is on its way.
   busy: boolean;
   onAccept: () => void;
   onDecline: () => void;
   onClose: () => void;
   onRetry: () => void;
+  // The step whose mark on the map was pressed. Left out, none.
+  step?: number | null;
+  // In the scene's frame, whose sheet head says whose invitation it is with ✕, and whose footer holds 거절 · 수락: the
+  // card has neither. Left out, false: the card has both.
+  framed?: boolean;
 }
 
-// The main server's words for a phone off campus (main-server `plans/own-way.ts`). The app sends no position from
-// there, so the server cannot tell where the User sets out from and answers `unknown` with no line.
-const OFF_CAMPUS_LINES: AnswerLine[] = [[{ text: '캠퍼스 밖이라 길은 그리지 못해요.', strong: false }]];
-
-function wayLines({ way }: InvitationCard, offCampus: boolean): readonly AnswerLine[] {
-  if (way === null) {
-    return [];
-  }
-  return way.status === 'unknown' && offCampus ? OFF_CAMPUS_LINES : way.lines;
+// Whose invitation it is, the head's words.
+export function whoseOf(card: InvitationCard | null): string {
+  return card === null ? '파티 초대' : `${card.invitedBy.name}의 파티 초대`;
 }
 
 // The destination step is the one that starts when everyone is together, at that Place.
@@ -75,62 +66,61 @@ function Heading({ words, onClose }: { words: string; onClose: () => void }): Re
 
 interface InvitationProps extends ButtonsProps {
   card: InvitationCard;
-  offCampus: boolean;
+  // The step whose mark on the map was pressed, whose row stands out.
+  step: number | null;
+  framed: boolean;
 }
 
-function Invitation({ card, offCampus, busy, onAccept, onDecline }: InvitationProps): ReactElement {
+// The party scene of an invitation (the 파티 decisions of 2026-11-29, and the user's phone on 2026-11-30): one column,
+// the same at every height of the sheet: the title, its steps in order with their times and places ("시간 미정" and
+// "장소 미정" where a step has none, no name where a step only says the title again), and who comes as the answers'
+// "같이" row; then 거절 · 수락. No way of the User's own is said or drawn: the map shows the steps alone.
+function Invitation({ card, step, framed, busy, onAccept, onDecline }: InvitationProps): ReactElement {
   const { time, title } = titleOf(card);
-  const holders = card.holders.map((holder) => holder.name).join(', ');
-  const lines = wayLines(card, offCampus);
   return (
     <>
       <Text style={styles.title} testID="invitation-title">
         {time === null ? null : <Text style={styles.time}>{`${time} `}</Text>}
         {title}
       </Text>
-      {holders === '' ? null : <Text style={styles.with}>{`${withParticle(holders)} 함께`}</Text>}
-      {lines.length === 0 ? null : <AnswerLines lines={lines} way />}
-      {card.gathering !== null && onlyRepeats(card.steps, card.gathering.startAt, title) ? null : (
-        <View style={styles.steps}>
-          <QuestSteps steps={card.steps} />
-        </View>
-      )}
-      <Buttons busy={busy} onAccept={onAccept} onDecline={onDecline} />
-      <Text style={styles.caption}>초대장에는 내 길만 보여요. 다른 사람의 위치는 파티를 켠 뒤에 보여요.</Text>
+      <PartySteps focused={step} steps={card.steps} title={title} />
+      <Together card={card} />
+      {framed ? null : <InvitationButtons busy={busy} onAccept={onAccept} onDecline={onDecline} />}
     </>
   );
 }
 
-interface ButtonsProps {
+export interface ButtonsProps {
   busy: boolean;
   onAccept: () => void;
   onDecline: () => void;
 }
 
-function Buttons({ busy, onAccept, onDecline }: ButtonsProps): ReactElement {
+export function InvitationButtons({ busy, onAccept, onDecline }: ButtonsProps): ReactElement {
   return (
-    <View style={styles.buttons}>
-      <View style={styles.accept}>
+    // The one that backs out on the left, both of one width (the 파티 decisions).
+    <View style={styles.buttons} testID="invitation-buttons">
+      <View style={styles.button}>
+        <Button disabled={busy} full onPress={onDecline} variant="secondary">
+          거절
+        </Button>
+      </View>
+      <View style={styles.button}>
         <Button disabled={busy} full onPress={onAccept}>
           수락
         </Button>
       </View>
-      <Button disabled={busy} onPress={onDecline} variant="secondary">
-        거절
-      </Button>
     </View>
   );
 }
 
-// The card of an invitation the User received, nobody having asked: whose it is with ✕, when and where everyone is
-// together, who is in so far, the User's own way in the server's words, the Quest's steps, "수락" and "거절", and the
-// line that says that only the User's own way is shown.
+// The card of an invitation the User received, nobody having asked: whose it is with ✕, then its party scene.
 export function ReceivedInvitationCard(props: ReceivedInvitationCardProps): ReactElement {
-  const { card, failed, offCampus, busy, onAccept, onDecline, onClose, onRetry } = props;
+  const { card, failed, busy, onAccept, onDecline, onClose, onRetry, step = null, framed = false } = props;
   if (card === null) {
     return (
       <View style={styles.card} testID="invitation-card">
-        <Heading onClose={onClose} words="파티 초대" />
+        {framed ? null : <Heading onClose={onClose} words={whoseOf(null)} />}
         {failed ? (
           <>
             <Text style={styles.failed}>초대를 불러오지 못했어요</Text>
@@ -148,40 +138,9 @@ export function ReceivedInvitationCard(props: ReceivedInvitationCardProps): Reac
   }
   return (
     <View style={styles.card} testID="invitation-card">
-      <Heading onClose={onClose} words={`${card.invitedBy.name}의 파티 초대`} />
-      <Invitation busy={busy} card={card} offCampus={offCampus} onAccept={onAccept} onDecline={onDecline} />
+      {framed ? null : <Heading onClose={onClose} words={whoseOf(card)} />}
+      <Invitation busy={busy} framed={framed} card={card} step={step} onAccept={onAccept} onDecline={onDecline} />
     </View>
-  );
-}
-
-interface InvitationFrameProps {
-  invitation: ReceivedInvitation;
-  room: Room;
-  onHeight: (height: number) => void;
-}
-
-// The card of a received invitation in the answer frame's card, without a pill, the input, or the tab bar under it.
-export function InvitationFrame({ invitation, room, onHeight }: InvitationFrameProps): ReactElement {
-  const { bottom } = useSafeAreaInsets();
-  const { card, failed, offCampus, busy, accept, decline, closeCard, retry } = invitation;
-  return (
-    <FrameCard
-      barRoom={bottom + space[4]}
-      onHeight={onHeight}
-      stageHeight={room.stage?.height ?? null}
-      testID="invitation-frame"
-    >
-      <ReceivedInvitationCard
-        busy={busy}
-        card={card}
-        failed={failed}
-        offCampus={offCampus}
-        onAccept={accept}
-        onClose={closeCard}
-        onDecline={decline}
-        onRetry={retry}
-      />
-    </FrameCard>
   );
 }
 
@@ -194,8 +153,6 @@ const styles = StyleSheet.create({
   with: { ...text.body, color: color.inkMuted },
   // A failure, as every failure line is (P01 ticket 19).
   failed: FAILURE,
-  steps: { padding: space[3], borderRadius: radius.lg, backgroundColor: color.surfaceSunken },
   buttons: { flexDirection: 'row', gap: space[2] },
-  accept: { flex: 1 },
-  caption: { ...text.caption, color: color.inkMuted },
+  button: { flex: 1 },
 });
