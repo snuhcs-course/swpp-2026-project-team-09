@@ -15,7 +15,7 @@ import type { QuestRowView } from '@/features/quests/adapter';
 import { useQuestRows } from '@/features/quests/use-quest-rows';
 import type { ClassBlockView } from '@/features/timetable/adapter';
 import { useWeek } from '@/features/timetable/use-week';
-import { koreaClock, koreaMinutes, koreaWeekday } from '@/korea-time';
+import { koreaMinutes, koreaWeekday } from '@/korea-time';
 
 // 오늘's 오늘 일정 (A04 ticket 10), moved out of `today-screen.tsx`.
 
@@ -32,8 +32,43 @@ function pressRow(row: QuestRowView): void {
   }
 }
 
+interface RowWordsProps {
+  time: string;
+  kind: string;
+  title: string;
+  place: string;
+  over: boolean;
+}
+
+// A row's words (P06 ticket 78, the user's choice 나): the kind word over the title, the time before the title and set
+// as it is, so that "19:00 저녁 같이 먹어요" reads as one line, and the place under the title. The time keeps one width,
+// so the titles start in one place.
+function RowWords({ time, kind, title, place, over }: RowWordsProps): ReactElement {
+  const timeWidth = TIME_WIDTH * useFontScale();
+  const indent = { marginLeft: timeWidth + space[2] };
+  return (
+    <View style={styles.dayWords}>
+      <Text numberOfLines={1} style={[styles.dayKind, indent]}>
+        {kind}
+      </Text>
+      <View style={styles.titleLine} testID="day-title-line">
+        <Text numberOfLines={1} style={[styles.dayTitle, { width: timeWidth }, over && styles.over]}>
+          {time}
+        </Text>
+        <Text numberOfLines={1} style={[styles.dayTitle, styles.titleWords, over && styles.over]}>
+          {title}
+        </Text>
+      </View>
+      {place === '' ? null : (
+        <Text numberOfLines={1} style={[styles.dayPlace, indent]}>
+          {place}
+        </Text>
+      )}
+    </View>
+  );
+}
+
 function DayRow({ row }: { row: QuestRowView }): ReactElement {
-  const scale = useFontScale();
   const words = [row.time, row.label, row.title, row.place].filter((part) => part !== '');
   return (
     <Pressable
@@ -44,22 +79,7 @@ function DayRow({ row }: { row: QuestRowView }): ReactElement {
       }}
       style={({ pressed }) => [styles.dayRow, pressed && styles.pressed]}
     >
-      <Text numberOfLines={1} style={[styles.dayTime, { width: TIME_WIDTH * scale }, row.over && styles.over]}>
-        {row.time}
-      </Text>
-      <View style={styles.dayWords}>
-        <Text numberOfLines={1} style={styles.dayKind}>
-          {row.label}
-        </Text>
-        <Text numberOfLines={1} style={[styles.dayTitle, row.over && styles.over]}>
-          {row.title}
-        </Text>
-        {row.place === '' ? null : (
-          <Text numberOfLines={1} style={styles.dayPlace}>
-            {row.place}
-          </Text>
-        )}
-      </View>
+      <RowWords kind={row.label} over={row.over} place={row.place} time={row.time} title={row.title} />
       <Icon color={color.inkFaint} name="chevronRight" size={16} />
     </Pressable>
   );
@@ -86,21 +106,11 @@ function tomorrowWords(rows: readonly QuestRowView[], classes: number): string |
 // A class of today already over, from the timetable: the main server leaves out a Quest whose every step ended, so no
 // Class Quest of it comes. It opens nothing.
 function ClassRow({ block }: { block: ClassBlockView }): ReactElement {
-  const scale = useFontScale();
   const [start] = block.time.split('–');
   const words = [start ?? '', KIND_WORDS.class, block.name, block.where].filter((part) => part !== '');
   return (
     <View accessibilityLabel={words.join(' · ')} accessible style={styles.dayRow}>
-      <Text numberOfLines={1} style={[styles.dayTime, { width: TIME_WIDTH * scale }, styles.over]}>
-        {start}
-      </Text>
-      <View style={styles.dayWords}>
-        <Text style={styles.dayKind}>{KIND_WORDS.class}</Text>
-        <Text numberOfLines={1} style={[styles.dayTitle, styles.over]}>
-          {block.name}
-        </Text>
-        {block.where === '' ? null : <Text style={styles.dayPlace}>{block.where}</Text>}
-      </View>
+      <RowWords kind={KIND_WORDS.class} over place={block.where} time={start ?? ''} title={block.name} />
     </View>
   );
 }
@@ -154,7 +164,7 @@ function PastRows({ items }: { items: readonly PastItem[] }): ReactElement | nul
   );
 }
 
-// 오늘 일정: today's Quests, classes included, in time order, the rows over folded above "지금 HH:MM", and one line for
+// 오늘 일정: today's Quests, classes included, in time order, the rows over folded above the rest, and one line for
 // tomorrow. The classes already over and tomorrow's classes come from the timetable (#800's review, decided
 // 2026-11-29). The 새내기 튜토리얼's quests are none of the User's Quests, so they are not here, as on the map. A seat's
 // stay whose booking 예약 lists is left out (`hidden`, A04 ticket 11).
@@ -181,10 +191,6 @@ export function Day({ hidden }: { hidden: ReadonlySet<string> }): ReactElement {
         {rows === undefined || empty ? null : (
           <>
             <PastRows items={past} />
-            <View style={styles.now}>
-              <Text style={styles.nowWords}>{`지금 ${koreaClock(now().toISOString())}`}</Text>
-              <View style={styles.nowLine} />
-            </View>
             {coming.map((row) => (
               <DayRow key={row.id} row={row} />
             ))}
@@ -196,8 +202,8 @@ export function Day({ hidden }: { hidden: ReadonlySet<string> }): ReactElement {
   );
 }
 
-// The time column, "19:00" in 15 Bold at the phone's own size; it grows with the phone's font scale, capped, so the time
-// stays one line and every row's time column stays the same width (P06 ticket 76).
+// The time's width before the title, "19:00" in the title's words at the phone's own size; it grows with the phone's
+// font scale, capped, so the time stays one line and every title starts in one place (P06 tickets 76 and 78).
 const TIME_WIDTH = 44;
 
 const styles = StyleSheet.create({
@@ -205,17 +211,15 @@ const styles = StyleSheet.create({
   dayCard: { paddingHorizontal: 0, paddingVertical: space[1] },
   dayRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[4], minHeight: 64 },
   pressed: { backgroundColor: color.surfaceSubtle },
-  dayTime: { fontFamily: font.bold, fontSize: 15, lineHeight: 20, color: color.ink },
   dayWords: { flex: 1, gap: 1, paddingVertical: space[2] },
   dayKind: { fontFamily: font.bold, fontSize: 11, lineHeight: 14, color: color.snuBlue },
   dayTitle: { ...text.label, color: color.ink },
+  titleLine: { flexDirection: 'row', gap: space[2] },
+  titleWords: { flex: 1 },
   dayPlace: { ...text.caption, color: color.inkMuted },
   over: { color: color.inkFaint },
   fold: { flexDirection: 'row', alignItems: 'center', gap: space[1], paddingHorizontal: space[4], minHeight: 44 },
   foldWords: { ...text.label, color: color.inkMuted },
-  now: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[4], minHeight: 28 },
-  nowWords: { ...text.caption, fontFamily: font.bold, color: color.danger },
-  nowLine: { flex: 1, height: 1, backgroundColor: color.danger },
   none: { ...text.label, color: color.inkMuted, paddingHorizontal: space[4], paddingVertical: space[3] },
   tomorrow: {
     ...text.label,

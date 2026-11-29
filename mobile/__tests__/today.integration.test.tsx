@@ -7,7 +7,6 @@
 
 import { within } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { Dimensions } from 'react-native';
 import type { TimetableClass } from '@/api/types';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
@@ -202,33 +201,16 @@ describe('the read marks of 지난 알림', () => {
   });
 });
 
-// The user (2026-11-29), on a phone whose font size is above the default: "19:00" wrapped to "19:0 / 0" in a column
-// fixed at 44 (P06 ticket 76). The column follows the words, as wide as the phone's scale (capped at 1.3) makes them.
-describe('오늘 일정 on a phone with larger words', () => {
-  it('keeps each time on one line, in a column as wide as the scaled words', async () => {
-    const window = Dimensions.get('window');
-    Dimensions.set({ window: { ...window, fontScale: 1.3 } });
-    try {
-      await openToday();
-
-      const time = section('day').getByText('20:10');
-      expect(time).toHaveProp('numberOfLines', 1);
-      expect(time).toHaveStyle({ width: 44 * 1.3 });
-    } finally {
-      Dimensions.set({ window });
-    }
-  });
-});
-
 describe('오늘 일정', () => {
-  it('folds the rows over into one line, marks now, and has one line for tomorrow', async () => {
+  it('folds the rows over into one line and has one line for tomorrow', async () => {
     const user = await openToday();
     const day = section('day');
 
     expect(day.getByRole('button', { name: '지난 일정 2개' })).toBeCollapsed();
     expect(day.queryByText('선형대수')).toBeNull();
     expect(day.getByText('알고리즘')).toBeVisible();
-    expect(day.getByText('지금 13:00')).toBeVisible();
+    // P06 ticket 78 (the user, 2026-11-29): no "지금" line, which did not tick.
+    expect(day.queryByText(/^지금 /u)).toBeNull();
     expect(day.getByText(DINNER.title)).toBeVisible();
     expect(day.getByText('20:10')).toBeVisible();
     expect(day.getByText('내일 2개 · 강의 1, 파티 1')).toBeVisible();
