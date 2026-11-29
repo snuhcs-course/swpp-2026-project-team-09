@@ -67,3 +67,8 @@ The app's screens disagree with each other:
 - [x] No native file changes; lint, format and types pass for all of `mobile`.
 
 ## Comments
+
+### Agent usage (2026-11-30)
+
+- Agent time: about 50 minutes, an estimate from turn timestamps between 02:40 and 04:40 KST. It covers this session and its survey subagent. The helper session's integration test updates are not included.
+- Tokens: input 61.6 M, of which cache reads 61.49 M and cache writes 0.13 M (uncached 264); output 0.07 M. Subagent included.
