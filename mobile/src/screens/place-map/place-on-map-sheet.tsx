@@ -3,13 +3,14 @@
  *
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { BottomSheet, color, Icon, radius, SheetTitle, space } from '@/design-system';
 import type { PointOnMap } from '@/features/places/point-on-map';
-import { CAMPUS_CAMERA, Map, type MapHandle, type MarkerLook, useMarkerImages } from '@/map';
+import { CAMPUS_CAMERA, type MapHandle, type MarkerLook, OpeningMap, useMarkerImages } from '@/map';
 
 // A place picked on the map, shown where a 파티 is (P06 ticket 27): a small map with the 파티's pin at the point, and
 // its words under it.
@@ -20,27 +21,22 @@ const PIN_LOOK: readonly MarkerLook[] = [{ kind: 'party', form: 'pin' }];
 const MAP_HEIGHT = 220;
 const ROUND = 40;
 
+// The map opens at the place, close, with nothing of the campus shown before (A04 ticket 16).
 function PinMap({ point }: { point: PointOnMap }): ReactElement {
   const [image] = useMarkerImages(PIN_LOOK);
   const map = useRef<MapHandle>(null);
-  const opened = useRef(false);
   const markers =
     image === undefined
       ? []
       : [{ id: 'place', name: `장소 · ${point.label}`, position: point.position, image, passive: true }];
   return (
     <View style={styles.map}>
-      <Map
+      <OpeningMap
         avatars={[]}
         {...CAMPUS_CAMERA}
         lines={[]}
         markers={markers}
-        onCameraIdle={() => {
-          if (!opened.current) {
-            opened.current = true;
-            map.current?.moveCamera({ centre: point.position, zoom: ZOOM });
-          }
-        }}
+        openAt={() => ({ centre: point.position, zoom: ZOOM })}
         ref={map}
       />
     </View>

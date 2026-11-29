@@ -1,6 +1,6 @@
 # A04: The app's UI and usability polish
 
-Status: in progress (01, 03 to 07 and 09 to 14 are done; 08 waits for review; 02 waits for P04's work, see its ticket)
+Status: in progress (01, 03 to 07, 09 to 16 and 18 are done; 08, 17 and 19 wait for review; 02 waits for P04's work, see its ticket)
 
 ## Problem Statement
 
@@ -43,7 +43,9 @@ Added on 2026-11-29, asked by the user from their iPhone:
 
 13. [**The lowered AI slides.**](issues/13-bar-slides.md) When the bar's middle lowers the AI, its input and the lines over it slide down out of sight behind the bottom bar, and back up when it raises it, instead of vanishing at once.
 14. [**The credit comes down.**](issues/14-credit-comes-down.md) While the AI is lowered, the map's credit and Kakao's logo stand just above the bottom bar instead of over the empty place the lines left.
+15. [**A text field keeps its inset on focus.**](issues/15-input-focus-inset.md) A focused field's words no longer jump to its border; every boxed text field is drawn in one design-system box, `InputBox`, whose field never changes its own style.
 18. [**The 메뉴 screen's meals swipe.**](issues/18-menu-meals-swipe.md) A sideways swipe moves between 아침, 점심 and 저녁 as it does between the 파티 tab's tabs, through the one `TabSwipe`, each meal keeping its scroll place.
+19. [**The 메뉴 screen's head is a tab's.**](issues/19-menu-head-and-places.md) "메뉴" in the tabs' title with the line under the head and ✕ at the right; each meal's scroll place comes back on Android too, and a meal not yet seen on a day opens at its top.
 
 How the work runs:
 

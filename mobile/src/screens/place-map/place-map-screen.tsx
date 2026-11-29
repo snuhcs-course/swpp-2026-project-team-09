@@ -4,6 +4,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -14,7 +15,7 @@ import { color, font, Icon, radius, shadow, space } from '@/design-system';
 import { useInsets } from '@/design-system/insets';
 import { givePlace } from '@/features/places/picked-place';
 import { type PlaceAtView, usePlaceAt } from '@/features/places/use-place-at';
-import { CAMPUS_BOUNDS, CAMPUS_CAMERA, isInside, Map, type MapHandle } from '@/map';
+import { CAMPUS_BOUNDS, CAMPUS_CAMERA, isInside, type MapHandle, OpeningMap } from '@/map';
 import { usePosition } from '@/position';
 
 // The floating back button and the pill over the map.
@@ -76,7 +77,6 @@ export function PlaceMapScreen(): ReactElement {
   const { shown, chosen } = usePlaceAt(point);
   const { position } = usePosition();
   const map = useRef<MapHandle>(null);
-  const opened = useRef(false);
   return (
     <View style={styles.screen}>
       <View
@@ -85,22 +85,18 @@ export function PlaceMapScreen(): ReactElement {
         }}
         style={styles.screen}
       >
-        <Map
+        <OpeningMap
           avatars={[]}
           {...CAMPUS_CAMERA}
           markers={[]}
           onCameraIdle={({ centre }) => {
-            if (!opened.current) {
-              opened.current = true;
-              if (position !== null && isInside(position, CAMPUS_BOUNDS)) {
-                map.current?.moveCamera({ centre: position, zoom: OPENING_ZOOM });
-                return;
-              }
-            }
             setPoint(isInside(centre, CAMPUS_BOUNDS) ? centre : null);
             setMoving(false);
           }}
           lines={[]}
+          openAt={() =>
+            position !== null && isInside(position, CAMPUS_BOUNDS) ? { centre: position, zoom: OPENING_ZOOM } : null
+          }
           ref={map}
         />
       </View>
