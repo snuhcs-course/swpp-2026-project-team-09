@@ -7,13 +7,14 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
 import { pass, screen } from './support/app';
 import { AI_INPUT, button, findButton } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
-import { startFresh } from './support/mocks';
+import { answered, startFresh } from './support/mocks';
 import { HIDE_PILL, LIST, openAsFreshman, PILL, pressAndWait, rowName, TO_LIST, type User } from './support/tutorial';
 import { apiClient } from '@/api/client';
 import { ApiError } from '@/api/errors';
@@ -60,7 +61,7 @@ describe('the row', () => {
     expect(screen.queryByText(/진행하기|그만하기|끄기|완료/u)).toBeNull();
   });
 
-  it("stays once the map's pill is hidden, and 보기 opens the list without bringing the pill back", async () => {
+  it("stays once the map's pill is hidden, and 보기 opens the list and brings the pill back", async () => {
     const user = await openAsFreshman();
     await pressAndWait(user, HIDE_PILL);
     await toMe(user);
@@ -70,7 +71,9 @@ describe('the row', () => {
     expect(within(screen.getByLabelText(LIST)).getByRole('button', { name: '생활' })).toBeSelected();
     await user.press(within(screen.getByLabelText(LIST)).getByRole('button', { name: '닫기' }));
     expect(screen.getByLabelText(AI_INPUT)).toBeVisible();
-    expect(findButton(PILL)).toBeNull();
+    // ✕ only put the pill away: 보기 brings it back, on the account (the user's choice of 2026-11-30, P06 ticket 87).
+    expect(button(PILL)).toBeVisible();
+    expect((await answered(apiClient.getTutorial())).state).toBe('available');
   });
 });
 

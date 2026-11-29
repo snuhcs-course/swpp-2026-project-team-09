@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -23,8 +24,9 @@ const HIDE = 36;
 const SLOP = (size.touchMin - TUTORIAL_START.height) / 2;
 
 // "새내기 가이드" at the bottom left, above the row of buttons or in its place: a glass pill over the map with the flag
-// on its light blue round, which opens the list, and after a line its ✕, which hides the pill for good, on the account
-// (P06 ticket 76). Whether it shows is the main screen's (`showsPill`, and no card, chat or guide open).
+// on its light blue round, which opens the list, and after a line its ✕, which puts the pill away, on the account,
+// saying in one line that 내 정보 shows the guide again, whose 보기 brings the pill back (P06 tickets 76 and 87). Whether
+// it shows is the main screen's (`showsPill`, and no card, chat or guide open).
 export function TutorialPill({
   bottom,
   flow: { openList, hidePill, hiding },

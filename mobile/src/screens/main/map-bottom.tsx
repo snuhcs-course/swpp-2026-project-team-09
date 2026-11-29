@@ -64,10 +64,14 @@ import { mapChipOf, PastChats, placeholderOf } from './past-chats';
 import { GuideFrame } from './tutorial/guide-frame';
 import type { GuideActions } from './tutorial/tutorial-guide';
 import { TutorialSheet } from './tutorial/tutorial-sheet';
+import { HintLine } from './answer/sheet-hint';
 import { TutorialPill } from './tutorial/tutorial-pill';
 import type { UnaskedCards } from './use-map-view';
 import { useMentionFriends } from './use-mentions';
 import type { TutorialFlow } from './tutorial/use-tutorial-flow';
+
+// Where the 새내기 가이드 is seen again, said once its pill's ✕ put it away (P06 ticket 87).
+const PILL_AWAY = '내 정보에서 다시 볼 수 있어요';
 
 // The menu panel at the meal served next, at a restaurant's section or at the top of the list.
 export function openMenus(restaurant?: string): void {
@@ -169,6 +173,7 @@ function EverydayBottom(props: EverydayProps): ReactElement {
         {room.tutorialStart && !keyboardUp && !out ? (
           <TutorialPill bottom={tutorialStartBottom(room)} flow={tutorial} />
         ) : null}
+        {tutorial.away && !out ? <HintLine bottom={tutorialStartBottom(room)} words={PILL_AWAY} /> : null}
       </AwayLayer>
       {firstRun.card === null || keyboardUp || !everyday ? null : (
         <FirstRunAsk card={firstRun.card} onAnswer={firstRun.answer} onHeight={onNoticeHeight} />

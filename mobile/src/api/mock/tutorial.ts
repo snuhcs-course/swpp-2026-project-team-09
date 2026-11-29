@@ -6,6 +6,7 @@
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -72,11 +73,17 @@ async function read(): Promise<Tutorial> {
   return body();
 }
 
-export const mockTutorial: Pick<ApiClient, 'getTutorial' | 'stopTutorial'> = {
+export const mockTutorial: Pick<ApiClient, 'getTutorial' | 'stopTutorial' | 'enableTutorial'> = {
   getTutorial: () => answer('getTutorial', read),
   stopTutorial: () =>
     answer('stopTutorial', () => {
       stopped = true;
+      return body();
+    }),
+  enableTutorial: () =>
+    answer('enableTutorial', () => {
+      enabled = true;
+      stopped = false;
       return body();
     }),
 };

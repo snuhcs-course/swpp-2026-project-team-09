@@ -13,6 +13,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { LatLng } from '@/api/types';
 import {
+  Button,
   color,
   font,
   Icon,
@@ -29,6 +30,7 @@ import { GuideBody } from './guide-bubble';
 import { type GuideShown, GuideSteps } from './guide-panel';
 import { useGuidePositions } from './guide-places';
 import type { TutorialFlow } from './use-tutorial-flow';
+import { type GuideQuest, questMakingOf } from './use-guide-quest';
 import { WebLinks } from './web-links';
 
 // A quest's guide on the map, in place of its window (the canvas's `MainTutorialCard1`–`6`, `MainTutorialMeal` and
@@ -119,35 +121,55 @@ export function GuideItemTop({ shown, folded }: { shown: Shown; folded: boolean 
 }
 
 // What the step shown says, in the frame's card: 길찾기 draws the way to its place, or the spot's; 어시스턴트에게 부탁
-// closes the guide and sends its words.
-export function GuideItemBody({ shown, onRoute, onAsk }: { shown: Shown } & GuideActions): ReactElement {
+// closes the guide and sends its words. Under it 퀘스트에 넣기 makes the quest a Quest of the User's own, and then says
+// it did (P06 ticket 87).
+export function GuideItemBody({
+  shown,
+  onRoute,
+  onAsk,
+  toQuests,
+}: { shown: Shown; toQuests: GuideQuest } & GuideActions): ReactElement {
   const { flow, guide, view, quest } = shown;
   const positions = useGuidePositions(true);
   const step = stepAt(guide, view)?.step;
   const spot = step?.spots?.[view.spot];
   const place = spot === undefined ? step?.place : spot.place;
+  const added = toQuests.added.has(quest.key);
   return (
-    <GuideBody
-      guide={guide}
-      onAsk={(words) => {
-        flow.closeGuide();
-        onAsk(words);
-      }}
-      onKind={flow.chooseKind}
-      onRoute={() => {
-        const position = place === undefined ? null : positions(place);
-        if (position !== null) {
-          onRoute({ title: spot?.name ?? step?.name ?? quest.title, position });
-        }
-      }}
-      onSpot={flow.pickSpot}
-      position={view}
-      tone={shown.tone}
-    />
+    <View style={styles.body}>
+      <GuideBody
+        guide={guide}
+        onAsk={(words) => {
+          flow.closeGuide();
+          onAsk(words);
+        }}
+        onKind={flow.chooseKind}
+        onRoute={() => {
+          const position = place === undefined ? null : positions(place);
+          if (position !== null) {
+            onRoute({ title: spot?.name ?? step?.name ?? quest.title, position });
+          }
+        }}
+        onSpot={flow.pickSpot}
+        position={view}
+        tone={shown.tone}
+      />
+      <Button
+        disabled={added || toQuests.adding !== null}
+        full
+        label={added ? '퀘스트에 넣었어요' : '퀘스트에 넣기'}
+        onPress={() => {
+          toQuests.add(quest.key, questMakingOf(shown, positions));
+        }}
+      >
+        {added ? '퀘스트에 넣었어요' : '퀘스트에 넣기'}
+      </Button>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  body: { gap: space[3] },
   bar: {
     zIndex: 2,
     flexDirection: 'row',

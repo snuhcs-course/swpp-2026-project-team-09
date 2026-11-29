@@ -206,10 +206,10 @@ describe('a guide on the map', () => {
     expect(screen.getByLabelText(AI_INPUT)).toBeVisible();
   });
 
-  it('closes and asks the Assistant with 어시스턴트에게 부탁', async () => {
+  it('closes and asks the AI with AI로 예약', async () => {
     const user = await openGuide('kwanjeong');
 
-    await user.press(button('어시스턴트에게 부탁'));
+    await user.press(button('AI로 예약'));
     await pass(1000);
 
     expect(findButton(TO_LIST)).toBeNull();

@@ -15,6 +15,7 @@ import type { Level } from '../answer/card-levels';
 import { GuideTopCard } from './guide-top-card';
 import { GuideItemBody, GuideItemTop, type GuideActions, useShownGuide } from './tutorial-guide';
 import { ListBody, ListTop } from './tutorial-list';
+import { type GuideQuest, useGuideQuest } from './use-guide-quest';
 import type { TutorialFlow } from './use-tutorial-flow';
 
 interface GuideFrameProps extends GuideActions {
@@ -40,14 +41,16 @@ function CardContent({
   shown,
   onRoute,
   onAsk,
+  toQuests,
 }: GuideActions & {
   flow: TutorialFlow;
+  toQuests: GuideQuest;
   open: 'list' | 'guide';
   shown: ReturnType<typeof useShownGuide>;
 }): ReactElement | null {
   const { tutorial, list } = flow;
   if (open === 'guide') {
-    return shown === null ? null : <GuideItemBody onAsk={onAsk} onRoute={onRoute} shown={shown} />;
+    return shown === null ? null : <GuideItemBody onAsk={onAsk} onRoute={onRoute} shown={shown} toQuests={toQuests} />;
   }
   if (tutorial === undefined) {
     return flow.failed ? <ErrorState onRetry={flow.retry} /> : <LoadingState />;
@@ -64,6 +67,7 @@ function CardContent({
 export function GuideFrame({ flow, room, onHeight, onRoute, onAsk }: GuideFrameProps): ReactElement | null {
   const open = openOf(flow);
   const shown = useShownGuide(flow);
+  const toQuests = useGuideQuest();
   const { bottom } = useSafeAreaInsets();
   const [folded, setFolded] = useState(false);
   const [level, setLevel] = useState<Level>('mid');
@@ -91,7 +95,7 @@ export function GuideFrame({ flow, room, onHeight, onRoute, onAsk }: GuideFrameP
         stageHeight={room.stage?.height ?? null}
         testID="guide-card"
       >
-        <CardContent flow={flow} onAsk={onAsk} onRoute={onRoute} open={open} shown={shown} />
+        <CardContent flow={flow} onAsk={onAsk} onRoute={onRoute} open={open} shown={shown} toQuests={toQuests} />
       </FrameCard>
       {open === 'list' ? (
         <GuideTopCard folded={folded} label="새내기 가이드" onFold={setFolded}>
