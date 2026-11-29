@@ -18,7 +18,7 @@
  ******************************************************************************/
 
 import { kindTone } from '@/design-system';
-import type { CardView } from '@/features/map/adapter';
+import type { CardView, PlaceKind } from '@/features/map/adapter';
 import { withClusterMarks } from '@/features/map/event-merges';
 import { type InterestMark, markedLook } from '@/features/map/interest-marks';
 import { requestLook } from '@/features/quests/room-request-flag';
@@ -130,10 +130,33 @@ function asks({ kind, mark }: CardView): boolean {
   return kind === 'invitation' && mark.type === 'place' && mark.asks === true;
 }
 
-// The marks that ask for the User's answer: the received invitations marked at a place, in a 파티's colour (A04 ticket
-// 22). An answered invitation is no longer among the cards, so its halo goes with its mark.
-export function askingMarks(cards: readonly CardView[]): AskingMark[] {
-  return cards.filter((card) => asks(card)).map(({ id, position }) => ({ id, position, ink: kindTone.party.ink }));
+const INK: Partial<Record<PlaceKind, string>> = {
+  official: kindTone.event.ink,
+  party: kindTone.party.ink,
+  quest: kindTone.time.ink,
+};
+
+function inkOf({ mark }: CardView): string {
+  return (mark.type === 'place' ? INK[mark.place] : undefined) ?? kindTone.party.ink;
+}
+
+// A group's or merged events' mark keeps its dot from far away, without a halo.
+function merged({ kind, mark }: CardView): boolean {
+  return kind === 'event-cluster' || mark.type === 'group';
+}
+
+// The marks with a halo (A04 ticket 22): the received invitations marked at a place, and the marks newly posted for the
+// User, in their kind's colour, but from far away no group's or merged events'. An answered invitation and an opened
+// mark are no longer such, so the halo goes with the dot.
+export function askingMarks(
+  cards: readonly CardView[],
+  marks: Marks = NO_MARKS,
+  detail: ZoomDetail = 'pins',
+): AskingMark[] {
+  return cards
+    .filter((card) => card.within === undefined)
+    .filter((card) => asks(card) || (marks.get(card.id)?.look === 'fresh' && !(detail === 'overview' && merged(card))))
+    .map((card) => ({ id: card.id, position: card.position, ink: inkOf(card) }));
 }
 
 // Turns the cards into what the map shows at a level of detail. A person has their full name under them from the
@@ -176,5 +199,5 @@ export function useThings(
       }
     }
   }
-  return { markers, avatars, asking: askingMarks(cards) };
+  return { markers, avatars, asking: askingMarks(cards, marks, detail) };
 }

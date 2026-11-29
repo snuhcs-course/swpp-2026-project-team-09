@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -81,7 +82,7 @@ function marksFrom({ matches, watchesSomething, events, recruiting, kept, opened
 
 // The marks from the matches, the hashtags and the watched interests, the events and recruiting Quests the map
 // draws, the kept Notifications, and the items opened on this phone. A failed read of the Notifications only means no
-// "!", and a failed read of the opened items counts as none opened.
+// red dot, and a failed read of the opened items counts as none opened.
 export function useInterestMarks(): InterestMarks {
   const at = useNow(MINUTE_MS);
   const matches = useQuery(interestMatchesQuery);
@@ -160,7 +161,7 @@ function useMatchesRefresh(bubbles: Chat['bubbles']): void {
 }
 
 // A press on a mark gives the same answer as asking: the mark's name as the words and the answer of its items, which
-// the arrows browse. The items the answer shows are kept as opened once it is on screen, and lose "!". `where` is the
+// the arrows browse. The items the answer shows are kept as opened once it is on screen, and lose the red dot. `where` is the
 // User's position, which the answer starts from, or why it is not known, which the answer says; `cards` are the
 // map's, by which a mark sharing its point with another thing leaves the place's card as it is.
 export function useMarkPresses(chat: Chat, where: Where, cards: readonly CardView[]): MarkPresses {

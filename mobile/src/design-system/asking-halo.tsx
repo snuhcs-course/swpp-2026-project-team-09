@@ -34,7 +34,11 @@ export function AskingHalo({ ink, testID }: { ink: string; testID?: string }): R
   useEffect(() => {
     if (breathing) {
       breath.value = 0;
-      breath.value = withRepeat(withTiming(1, { duration: BREATH_MS / 2, easing: Easing.inOut(Easing.ease) }), -1, true);
+      breath.value = withRepeat(
+        withTiming(1, { duration: BREATH_MS / 2, easing: Easing.inOut(Easing.ease) }),
+        -1,
+        true,
+      );
     }
     return (): void => {
       cancelAnimation(breath);

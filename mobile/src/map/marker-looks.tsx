@@ -20,6 +20,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -58,7 +59,7 @@ import type { Size } from './projection';
 //   once for each place, with its short name in its tag;
 // - for each set of kinds that stand together at one place, the dot and the pin, and each of them selected; the pin
 //   also with the star, and from the "names" level once for each place, with its name;
-// - the same places and sets with the "!" of a mark newly posted or faded (`fresh`, `faded`);
+// - the same places and sets with the red dot of a mark newly posted or faded (`fresh`, `faded`);
 // - one for each shape, colour and number of a guide's places.
 // No other look holds a name or a label: a person's name is the map's own text under the marker (`text` of
 // `MapMarker`).
@@ -75,7 +76,7 @@ import type { Size } from './projection';
 // A dot is the look from far away, a pin the look from close.
 export type MarkerForm = 'dot' | 'pin';
 
-// An interest mark's: `fresh` carries "!", something newly posted for the User; `faded` is drawn faint, shown for want
+// An interest mark's: `fresh` carries the red dot and a halo, something newly posted for the User; `faded` is drawn faint, shown for want
 // of anything the User watches.
 interface InterestLook {
   fresh?: boolean;
@@ -208,8 +209,8 @@ function interestParts({ fresh, faded }: InterestLook): (string | false)[] {
   return [fresh === true && 'fresh', faded === true && 'faded'];
 }
 
-// A mark's "!" and fade around a place's or a group's view, which grows to hold the "!": below too for a look that sits
-// on its middle, so that its middle stays the box's.
+// A mark's red dot and fade around a place's or a group's view, which grows to hold the dot: below too for a look that
+// sits on its middle, so that its middle stays the box's.
 function withInterest(look: Extract<MarkerLook, { form: MarkerForm }>, view: ReactElement): ReactElement {
   const asks = 'asks' in look && look.asks === true;
   if (look.fresh !== true && look.faded !== true && !asks) {
@@ -218,6 +219,7 @@ function withInterest(look: Extract<MarkerLook, { form: MarkerForm }>, view: Rea
   return (
     <MapMarkBadge
       asks={asks}
+      counted={'count' in look && look.form === 'pin' && (look.count ?? 0) > 0}
       faded={look.faded}
       form={standsOnTip(look) ? 'pin' : 'dot'}
       fresh={look.fresh}

@@ -7,9 +7,11 @@
 import { act, render, renderHook, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { getAnimatedStyle } from 'react-native-reanimated';
-import { AskingHalo, color, MapMarkBadge } from '@/design-system';
+import { AskingHalo, color, kindTone, MapMarkBadge } from '@/design-system';
+import type { CardView } from '@/features/map/adapter';
+import type { InterestMark } from '@/features/map/interest-marks';
 import { invitationCards } from '@/features/map/invitation-cards';
-import { inView, type MapCamera } from '@/map';
+import { inView, type MapCamera, type ZoomDetail } from '@/map';
 import { AskingLayer, useMapRest } from '@/screens/main/asking-layer';
 import { askingMarks } from '@/screens/main/use-things';
 import { RECEIVED } from './support/invitation-cards';
@@ -35,7 +37,7 @@ const CAMERA: MapCamera = { centre: HALL, zoom: 16 };
 const NEXT = { id: 's1', title: '저녁', startsAt: '2026-10-06T17:40:00+09:00', endsAt: null, place: GATE };
 
 describe('the badge of a mark that asks for an answer', () => {
-  it('is a red dot at its upper right, with no "!", beside the fresh mark\'s navy "!" at its upper left', async () => {
+  it('is a red dot at its upper right with no "!", for an invitation and for a mark newly posted alike', async () => {
     await render(
       <>
         <MapMarkBadge asks form="dot">
@@ -47,15 +49,30 @@ describe('the badge of a mark that asks for an answer', () => {
       </>,
     );
 
-    expect(screen.getByTestId('asks-dot')).toHaveStyle({
-      top: 4,
-      right: 0,
-      width: 13,
-      height: 13,
-      borderWidth: 2,
-      backgroundColor: color.danger,
-    });
-    expect(screen.getAllByText('!')).toHaveLength(1);
+    const dots = screen.getAllByTestId('asks-dot');
+    expect(dots).toHaveLength(2);
+    for (const dot of dots) {
+      expect(dot).toHaveStyle({
+        top: 4,
+        right: 0,
+        width: 13,
+        height: 13,
+        borderWidth: 2,
+        backgroundColor: color.danger,
+      });
+    }
+    expect(screen.queryByText('!')).toBeNull();
+  });
+
+  it('moves to the upper left on a pin whose count stands at its upper right, so the count stays readable', async () => {
+    await render(
+      <MapMarkBadge counted form="dot" fresh>
+        <Text>행사 3</Text>
+      </MapMarkBadge>,
+    );
+
+    expect(screen.getByTestId('asks-dot')).toHaveStyle({ top: 4, left: 0 });
+    expect(screen.getByTestId('asks-dot')).not.toHaveStyle({ right: 0 });
   });
 });
 
@@ -67,7 +84,31 @@ describe('the marks that ask for an answer', () => {
     expect(askingMarks(invitationCards([RECEIVED]))).toEqual([]);
     expect(askingMarks(invitationCards([]))).toEqual([]);
   });
+
+  it("are the marks newly posted too, in their kind's colour, but not a group's or merged events' from far away", () => {
+    const cards = [
+      card('event:e1', 'global-event', { type: 'place', place: 'official' }),
+      card('place:p1', 'place-group', { type: 'group', kinds: ['official', 'party'] }),
+      card('event-cluster:c1', 'event-cluster', { type: 'place', place: 'official' }),
+      card('event:e2', 'global-event', { type: 'place', place: 'official' }),
+    ];
+    const marks = new Map(['event:e1', 'place:p1', 'event-cluster:c1'].map((id) => [id, fresh(id)]));
+    const ids = (detail: ZoomDetail): string[] => askingMarks(cards, marks, detail).map(({ id }) => id);
+
+    expect(askingMarks(cards, marks, 'pins')[0]).toEqual({ id: 'event:e1', position: HALL, ink: kindTone.event.ink });
+    expect(ids('pins')).toEqual(['event:e1', 'place:p1', 'event-cluster:c1']);
+    expect(ids('overview')).toEqual(['event:e1']);
+  });
 });
+
+function fresh(id: string): InterestMark {
+  return { id, title: '', name: '', look: 'fresh', items: [], events: [], parties: [] };
+}
+
+function card(id: string, kind: CardView['kind'], mark: CardView['mark']): CardView {
+  const marker = { name: id, short: id, count: 0, minutesOld: null };
+  return { id, kind, mark, marker, subLabel: '', title: id, lines: [], primary: null, secondary: null, position: HALL };
+}
 
 describe('the halos of the marks that ask', () => {
   const marks = [{ id: 'invitation:i1', position: HALL, ink: color.snuBlue }];
