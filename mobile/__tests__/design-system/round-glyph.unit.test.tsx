@@ -1,0 +1,87 @@
+/*******************************************************************************
+ * AI-generated with Claude
+ *
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ ******************************************************************************/
+
+import { render, screen } from '@testing-library/react-native';
+
+import { Avatar } from '@/design-system/avatar';
+import { BottomNav } from '@/design-system/bottom-nav';
+import { MapStudyCluster } from '@/design-system/map-study-cluster';
+import { MapCount } from '@/design-system/map-tag';
+import { SegmentedTabs } from '@/design-system/segmented-tabs';
+import { QuestSteps } from '@/screens/main/answer/quest-steps';
+
+// P06 ticket 86: on the user's phone (Samsung, font size capped at 1.3) the digit in a round sat a little below its
+// middle: the 파티 tab's "초대 1" and "내 파티 9", and the bottom bar's "1" on 오늘. A number or one glyph in a round or
+// pill of a fixed size is drawn as `RoundNumber` already drew the map's numbers (P04 ticket 88): not grown with the
+// font, which would make its line taller than the round, and centred both ways without Android's font padding, which
+// lowers the glyph. Every such round takes it from `RoundGlyph`: the tutorial's numbers and a 파티 card's waiting
+// count too, which their screens' own tests render.
+
+type Shown = ReturnType<typeof screen.getByText>;
+
+// A glyph centred in a line as high as its round's inside, at any font size.
+function expectCentredIn(glyph: Shown, inside: number): void {
+  expect(glyph).toHaveProp('allowFontScaling', false);
+  expect(glyph).toHaveStyle({
+    height: inside,
+    lineHeight: inside,
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    includeFontPadding: false,
+  });
+}
+
+// Partitions: a tab's grey count and its red one; the bottom bar's count and the round tab's ringed one; the map's
+// count badge and a study cluster's count; a step's number; a person's initials. Expected values: each round's height
+// less its ring.
+describe('a number or a glyph in a round', () => {
+  it('is centred in the 파티 tab’s counts, "내 파티 9" and "초대 1"', async () => {
+    const segments = [
+      { key: 'mine', label: '내 파티', count: 9 },
+      { key: 'invited', label: '초대', count: 1, alert: true },
+    ];
+    await render(<SegmentedTabs onSelect={jest.fn<void, [string]>()} segments={segments} selected="mine" />);
+
+    expectCentredIn(screen.getByText('9'), 20);
+    expectCentredIn(screen.getByText('1'), 20);
+  });
+
+  it('is centred in the bottom bar’s red count, and in the round tab’s ringed one', async () => {
+    const items = [
+      { icon: 'map', label: '지도' },
+      { icon: 'users', label: '오늘', badge: 1 },
+      { icon: 'user', label: 'AI', round: true, badge: 12 },
+    ] as const;
+    await render(<BottomNav active={0} items={items} />);
+
+    expectCentredIn(screen.getByText('1'), 16);
+    expectCentredIn(screen.getByText('9+'), 16);
+  });
+
+  it('is centred in the map’s count badge and a study cluster’s count', async () => {
+    await render(<MapCount count={4} />);
+    expectCentredIn(screen.getByText('4'), 18);
+
+    await render(<MapStudyCluster count={7} />);
+    expectCentredIn(screen.getByText('7'), 30);
+  });
+
+  it('is centred in a step’s number', async () => {
+    const steps = [
+      { id: 's1', title: '301동식당에서 식사', startsAt: '2026-11-30T11:30:00+09:00' },
+      { id: 's2', title: '302동 앞에서 만나기', startsAt: '2026-11-30T12:30:00+09:00' },
+    ];
+    await render(<QuestSteps steps={steps} />);
+
+    expectCentredIn(screen.getByText('2'), 22);
+  });
+
+  it('is centred in a person’s initials', async () => {
+    await render(<Avatar name="김민수" size="md" />);
+
+    expectCentredIn(screen.getByText('민수'), 40);
+  });
+});

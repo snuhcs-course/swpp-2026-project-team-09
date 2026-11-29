@@ -4,11 +4,13 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
+import { RoundGlyph } from '@/design-system/round-number';
 import type { TutorialAction, TutorialGuide, TutorialKind, TutorialStep } from '@/api/tutorial-types';
 import {
   color,
@@ -83,7 +85,11 @@ function StepHead({
 }): ReactElement {
   return (
     <View style={styles.head}>
-      {number === null ? null : <Text style={[styles.number, { backgroundColor: tone.ink }]}>{number}</Text>}
+      {number === null ? null : (
+        <RoundGlyph height={NUMBER} style={[styles.number, { backgroundColor: tone.ink }]} width={NUMBER}>
+          {number}
+        </RoundGlyph>
+      )}
       <Text style={styles.title}>{step.title}</Text>
       {step.optional === true ? <Text style={styles.optional}>선택</Text> : null}
     </View>
@@ -205,13 +211,9 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   number: {
     overflow: 'hidden',
-    width: NUMBER,
-    height: NUMBER,
     borderRadius: radius.full,
     fontFamily: font.bold,
     fontSize: 14,
-    lineHeight: NUMBER,
-    textAlign: 'center',
     color: color.onPrimary,
   },
   title: { flex: 1, fontFamily: font.bold, fontSize: 17, lineHeight: 24, color: color.ink },

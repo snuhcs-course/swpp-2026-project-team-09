@@ -9,13 +9,14 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { cardStyles, color, font, Icon, radius, shadow, space, text } from '@/design-system';
+import { cardStyles, color, font, Icon, radius, RoundGlyph, shadow, space, text } from '@/design-system';
 import type { MineCardView } from '@/features/party/mine';
 import { LiveDot } from './live-dot';
 import { InfoLine, PostTag } from './post-content';
@@ -79,7 +80,9 @@ function Waiting({ count }: { count: number }): ReactElement | null {
   }
   return (
     <View accessibilityLabel={`기다리는 참여 신청 ${String(count)}건`} accessible style={styles.waiting}>
-      <Text style={styles.waitingWords}>{count}</Text>
+      <RoundGlyph height={WAITING} style={styles.waitingWords}>
+        {count}
+      </RoundGlyph>
     </View>
   );
 }
@@ -189,5 +192,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     backgroundColor: color.danger,
   },
-  waitingWords: { fontFamily: font.bold, fontSize: 12, lineHeight: WAITING, color: color.onPrimary },
+  waitingWords: { fontFamily: font.bold, fontSize: 12, color: color.onPrimary },
 });

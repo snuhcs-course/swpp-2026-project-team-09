@@ -63,7 +63,7 @@ export {
   MEAL_NUMBER,
 } from './map-answer';
 export { MapPerson, type PersonTone } from './map-person';
-export { RoundNumber } from './round-number';
+export { RoundGlyph, RoundNumber } from './round-number';
 export { KindRounds, MapGroupDot, MapGroupPin } from './map-group-pin';
 export { AskingHalo } from './asking-halo';
 export { MAP_MARK_ROOM, MapMarkBadge } from './map-mark-badge';
