@@ -40,3 +40,8 @@ Swept: every test that opens the sheet, presses its 시 and 분, reads the forms
 - [x] The forms' bodies and rows (`party-form`, `party-form-edit`, `party-form-place-saving`, `events-party-form`, `answer-frame-*`, `room-plan`, `room-place-sheet`, `room-typed-place`, `room-plan-untimed`).
 
 ## Comments
+
+### Agent usage (2026-11-30)
+
+- Agent time: about 2 hours in one session, 02:30–04:30 KST, much of it in test runs slowed by the machine's load. An estimate.
+- Tokens: about 350,000 in the context at the end. The app gives no input/output split and no cache read/write counts for this session, so those are not recorded. No subagents.
