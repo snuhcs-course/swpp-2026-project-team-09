@@ -3,17 +3,11 @@
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type PlaceDto } from '../../places/dto/place.dto.js';
-import {
-  type AnswerReply,
-  type MealInput,
-  type MeetInput,
-  type PlanInput,
-  type ReplyStep,
-  type StudyInput,
-} from '../dto/answer.dto.js';
+import { type AnswerReply, type MealInput, type ReplyStep } from '../dto/answer.dto.js';
 import { fittedStep, STEPS_MAX } from '../dto/reply-step.dto.js';
 import { type Presented, type ToolContext } from '../feature.js';
 import { type DayItem, onDay } from '../free-time/free-time.js';
@@ -32,7 +26,8 @@ import {
   stepOrder,
   withoutChain,
 } from './plan-steps.js';
-import { endsBefore, movedSentences } from './step-ahead.js';
+import { boundAfter, endsBefore, keptPicking, movedSentences, staysOnScreen, stepLeaveByIn } from './step-ahead.js';
+import { isFixed, isMovable, type Movable } from './step-kinds.js';
 import { keyFor, keyOf, onScreen, withScreenKeys } from './steps-on-screen.js';
 
 // The steps of a conversation for an app that says `answers` (P05 ticket 74): the steps on screen as the app sends them
@@ -51,24 +46,7 @@ import { keyFor, keyOf, onScreen, withScreenKeys } from './steps-on-screen.js';
 // reply gives its answer again. A step at a fixed time (the events of a day, Quests, a new 파티) never moves: one that
 // starts before a step before it ends stays a step, not done, and says why.
 
-export type Movable = MealInput | MeetInput | StudyInput;
-
-// How each kind of answer stands among the steps: one that `moves` sets out from the step before it, one `fixed` keeps
-// its own time. A new kind of answer (a party of its own, say) is added here, where the compiler asks for it, and, when
-// it moves, to `Movable`, whose people take the asker's constraints. An app before `answers` chains a meal alone
-// (`presentSteps`).
-const STEP_KINDS: Record<PlanInput['kind'], 'moves' | 'fixed'> = {
-  meal: 'moves',
-  meet: 'moves',
-  study: 'moves',
-  events: 'fixed',
-  quests: 'fixed',
-  'new-quest': 'fixed',
-};
-
-export const isMovable = (input: PlanInput): input is Movable => STEP_KINDS[input.kind] === 'moves';
-
-const isFixed = ({ kind }: ReplyStep): boolean => kind !== 'seat' && kind !== 'room' && STEP_KINDS[kind] === 'fixed';
+export { isFixed, isMovable, type Movable } from './step-kinds.js';
 
 export interface AllStepsServices {
   // The Place of 관정도서관.
@@ -293,13 +271,19 @@ async function settled(
   if (slot?.input === null || slot === undefined || slot.key === null) {
     return { slots: [...slots], moved: [] };
   }
-  const after = slots[at + 1]?.step;
-  const fixed = after !== undefined && isFixed(after) && dayOf(after) === slot.input.date ? after : null;
-  const input = endsBefore(await startAfter(slot.input, stepBeforeSlot(slots, at), context, services), fixed);
+  if (staysOnScreen(slot, context.now)) {
+    return { slots: [...slots], moved: [] };
+  }
+  const fixed = boundAfter(slots[at + 1], slot.input.date);
+  const chained = await startAfter(slot.input, stepBeforeSlot(slots, at), context, services);
+  // `kept` reads the leave-by of the conditions on screen, which this message's own may have dropped.
+  const shown = onScreen(context.context).inputs.get(slot.key);
+  const input = endsBefore(chained, fixed, shown !== undefined && isMovable(shown) ? shown : slot.input);
   if (sameConstraints(input, slot.input)) {
     return { slots: [...slots], moved: [] };
   }
-  const planned = await services.replan(input, context).catch(() => null);
+  const replanned = await services.replan(input, context).catch(() => null);
+  const planned = replanned === null ? null : keptPicking(slot.answer, replanned);
   if (planned === null) {
     const step = { ...slot.step, status: 'not-done' as const, reason: NOT_REPLANNED };
     return { slots: slots.with(at, { ...slot, step }), moved: [] };
@@ -346,6 +330,11 @@ export async function presentAllSteps(context: ToolContext, services: AllStepsSe
   const { presented } = context;
   const slots = slotsOf(context, services.kwanjeong);
   delete presented.notDone;
+  // A step left alone keeps no leave-by of a step that is gone (PR 828's review).
+  const [alone] = slots;
+  if (slots.length === 1 && alone !== undefined && stepLeaveByIn(alone.input)) {
+    await settled(slots, 0, context, services);
+  }
   if (slots.length >= 2) {
     const done = await settleOrder(slots).reduce(
       async (sofar: Promise<Settled>, at) => {

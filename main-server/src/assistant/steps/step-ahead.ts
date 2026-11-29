@@ -2,9 +2,16 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type LeftOutClass, type PersonConstraint, type PlanPerson, type ReplyStep } from '../dto/answer.dto.js';
+import {
+  type AnswerReply,
+  type LeftOutClass,
+  type PersonConstraint,
+  type PlanPerson,
+  type ReplyStep,
+} from '../dto/answer.dto.js';
 import { idsOn, skippedOut } from '../free-time/left-out-classes.js';
 import { movedStepSentence } from './plan-steps.js';
 import { keyOf } from './steps-on-screen.js';
@@ -75,12 +82,58 @@ export const askerItems = (
   date: string,
 ): ReturnType<typeof skippedOut> => skippedOut([...withStepAhead(items, constraints, date)], skippedIds);
 
+// The step a moving step must end in time for: the one right after it on its day, when that one has a start of its own,
+// a 파티 to join, an event the asker reaches before it starts, or a new 파티 at a time the User said; null for none. An
+// event under way starts when the asker arrives, and a new 파티 with no time when everyone can be there: neither
+// bounds the step before (PR 828's review). An events or new 파티 step on screen whose answer this message did not draw
+// cannot tell: `kept`, its leave-by stays as it is.
+export function boundAfter(
+  after: { step: ReplyStep; answer: AnswerReply | null } | undefined,
+  date: string,
+): ReplyStep | null | 'kept' {
+  const fixed = ['events', 'quests', 'new-quest'];
+  if (after === undefined || !fixed.includes(after.step.kind) || after.step.startAt === null) {
+    return null;
+  }
+  const { step, answer } = after;
+  if (koreaTime(new Date(step.startAt ?? '')).slice(0, 10) !== date) {
+    return null;
+  }
+  if (step.kind === 'quests') {
+    return step;
+  }
+  if (answer === null) {
+    return 'kept';
+  }
+  const [plan] = answer.plans;
+  if (step.kind === 'events') {
+    return plan?.event !== undefined && plan.startAt === plan.event.startAt ? step : null;
+  }
+  return answer.input.kind === 'new-quest' && answer.input.time !== null ? step : null;
+}
+
+// A meal planned again keeps the picking of Friends its answer opened, while someone is left to pick.
+export function keptPicking(before: AnswerReply | null, planned: AnswerReply): AnswerReply {
+  const others = planned.plans[0]?.band.others ?? [];
+  return before?.pickPeople === true && others.length > 0 ? { ...planned, pickPeople: true } : planned;
+}
+
 // The conditions with the leave-by of the fixed step right after them (`fixed`, on their day), in the place of one an
-// earlier step set; a leave-by the User said stays. With no fixed step after, none.
-export function endsBefore<Input extends { people: PlanPerson[] }>(input: Input, fixed: ReplyStep | null): Input {
+// earlier step set; a leave-by the User said stays. With no fixed step after, none; `kept`, the one of the conditions
+// on screen (`shown`).
+export function endsBefore<Input extends { people: PlanPerson[] }>(
+  input: Input,
+  fixed: ReplyStep | null | 'kept',
+  shown: Input,
+): Input {
   const [asker, ...others] = input.people;
   if (asker === undefined) {
     return input;
+  }
+  if (fixed === 'kept') {
+    const kept = (shown.people[0]?.constraints ?? []).filter((one) => stepLeaveBy(one));
+    const own = asker.constraints.filter((one) => !stepLeaveBy(one));
+    return { ...input, people: [{ ...asker, constraints: [...own, ...kept] }, ...others] };
   }
   const leaveBy = fixed === null ? null : leaveByFor(fixed);
   const own = asker.constraints.filter(({ kind, source }) => kind !== 'leaveBy' || source !== 'step');
@@ -113,3 +166,15 @@ export function aroundOf(constraints: readonly PersonConstraint[]): Around {
   }
   return '앞';
 }
+
+// A leave-by the steps set.
+const stepLeaveBy = ({ kind, source }: PersonConstraint): boolean => kind === 'leaveBy' && source === 'step';
+
+// Whether these conditions carry a leave-by the steps set.
+export const stepLeaveByIn = (input: { people: PlanPerson[] } | null): boolean =>
+  (input?.people[0]?.constraints ?? []).some((one) => stepLeaveBy(one));
+
+// A step on screen under way or over, or with no plan, stays as it is: planned again from now it would replace what is
+// under way or eaten, and one with no plan has no place among the steps (PR 828's review).
+export const staysOnScreen = ({ fresh, step: { startAt } }: { fresh: boolean; step: ReplyStep }, now: Date): boolean =>
+  !fresh && (startAt === null || Date.parse(startAt) <= now.getTime());

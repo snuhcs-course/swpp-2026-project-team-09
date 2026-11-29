@@ -6,6 +6,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -16,6 +17,7 @@ import { onDay } from '../free-time/free-time.js';
 import { skipFor, skipParameters } from '../free-time/left-out-classes.js';
 import { clockTime, dateInput, outOfReach } from '../free-time/tool-parts.js';
 import { outOfReachDay } from '../taken-off.js';
+import { withoutChain } from '../steps/plan-steps.js';
 import { askedBy } from '../refusals/friend-question.js';
 import { busyAt } from './busy-at.js';
 import { relatedWords } from './meal-tool-words.js';
@@ -89,15 +91,16 @@ function seenIds({ conditions, tapped }: RequestContext): { friends: string[]; p
   };
 }
 
-// Each person's constraints of the meet on screen, kept while it stays on the same day.
-function constraintsOf(
+// Each person's constraints of the meet on screen, kept while it stays on the same day, but none the steps set: they
+// are set again once the steps are settled, as a meal's are (PR 828's review).
+export function meetConstraintsOf(
   { conditions }: RequestContext,
   date: string,
 ): Map<string, MeetInput['people'][number]['constraints']> {
   if (conditions?.kind !== 'meet' || conditions.date !== date) {
     return new Map();
   }
-  return new Map(conditions.people.map(({ userId, constraints }) => [userId, constraints]));
+  return new Map(conditions.people.map(({ userId, constraints }) => [userId, withoutChain(constraints)]));
 }
 
 export function planMeet(plans: MeetPlanService): Tool {
@@ -118,7 +121,7 @@ export function planMeet(plans: MeetPlanService): Tool {
       askedBy('planMeet', friendIds, found, presented);
       refuseUnseen(found, 'friend', friendIds, seen.friends);
       refuseUnseen(found, 'place', placeId === undefined ? [] : [placeId], seen.places);
-      const kept = constraintsOf(context, date);
+      const kept = meetConstraintsOf(context, date);
       const meetInput: MeetInput = {
         kind: 'meet',
         date,
