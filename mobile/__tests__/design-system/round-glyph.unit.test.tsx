@@ -8,10 +8,14 @@ import { render, screen } from '@testing-library/react-native';
 
 import { Avatar } from '@/design-system/avatar';
 import { BottomNav } from '@/design-system/bottom-nav';
+import { OFFICIAL_RECRUITING } from '@/api/mock/data/finding';
+import type { OfficialRecruiting } from '@/api/quest-parts-types';
 import { MapStudyCluster } from '@/design-system/map-study-cluster';
 import { MapCount } from '@/design-system/map-tag';
+import { MapTutorialStep } from '@/design-system/map-tutorial-pin';
 import { SegmentedTabs } from '@/design-system/segmented-tabs';
 import { QuestSteps } from '@/screens/main/answer/quest-steps';
+import { OfficialBanner } from '@/screens/party/official-banner';
 
 // P06 ticket 86: on the user's phone (Samsung, font size capped at 1.3) the digit in a round sat a little below its
 // middle: the 파티 tab's "초대 1" and "내 파티 9", and the bottom bar's "1" on 오늘. A number or one glyph in a round or
@@ -19,6 +23,9 @@ import { QuestSteps } from '@/screens/main/answer/quest-steps';
 // font, which would make its line taller than the round, and centred both ways without Android's font padding, which
 // lowers the glyph. Every such round takes it from `RoundGlyph`: the tutorial's numbers and a 파티 card's waiting
 // count too, which their screens' own tests render.
+
+// The official banner turns only while its screen is in focus; here it stands alone.
+jest.mock('expo-router', () => ({ router: { push: jest.fn() }, useIsFocused: (): boolean => true }));
 
 type Shown = ReturnType<typeof screen.getByText>;
 
@@ -35,9 +42,9 @@ function expectCentredIn(glyph: Shown, inside: number): void {
 }
 
 // Partitions: a tab's grey count and its red one; the bottom bar's count and the round tab's ringed one; the map's
-// count badge and a study cluster's count; a step's number; a person's initials. Expected values: each round's height
-// less its ring.
-describe('a number or a glyph in a round', () => {
+// count badge and a study cluster's count; a step's number; a tutorial step's number on the map; the official banner's
+// place in a pill; a person's initials. Expected values: each round's height less its ring.
+describe('a count in a round', () => {
   it('is centred in the 파티 tab’s counts, "내 파티 9" and "초대 1"', async () => {
     const segments = [
       { key: 'mine', label: '내 파티', count: 9 },
@@ -68,7 +75,9 @@ describe('a number or a glyph in a round', () => {
     await render(<MapStudyCluster count={7} />);
     expectCentredIn(screen.getByText('7'), 30);
   });
+});
 
+describe('a number or initials in a round', () => {
   it('is centred in a step’s number', async () => {
     const steps = [
       { id: 's1', title: '301동식당에서 식사', startsAt: '2026-11-30T11:30:00+09:00' },
@@ -77,6 +86,22 @@ describe('a number or a glyph in a round', () => {
     await render(<QuestSteps steps={steps} />);
 
     expectCentredIn(screen.getByText('2'), 22);
+  });
+
+  it('is centred in a tutorial step’s number on the map', async () => {
+    await render(<MapTutorialStep ink="#123456" shape="step" words="2" />);
+
+    expectCentredIn(screen.getByText('2'), 22);
+  });
+
+  it('is centred in the official banner’s "1 / 3"', async () => {
+    const recruiting: OfficialRecruiting[] = [];
+    for (const one of OFFICIAL_RECRUITING) {
+      recruiting.push({ ...one, joined: false });
+    }
+    await render(<OfficialBanner onOpen={jest.fn<void, [OfficialRecruiting]>()} recruiting={recruiting} />);
+
+    expectCentredIn(screen.getByText(`1 / ${String(recruiting.length)}`), 28);
   });
 
   it('is centred in a person’s initials', async () => {

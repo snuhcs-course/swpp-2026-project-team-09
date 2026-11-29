@@ -6,7 +6,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { type TextStyle } from 'react-native';
 import { Text } from './scaled-text';
 
@@ -22,7 +22,7 @@ export function RoundGlyph({
   style,
   testID,
 }: {
-  children: string | number;
+  children: ReactNode;
   height: number;
   width?: number;
   style: TextStyle | readonly (TextStyle | false | undefined)[];
