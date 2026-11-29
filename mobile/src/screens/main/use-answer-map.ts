@@ -28,7 +28,7 @@ import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
 import type { CardView } from '@/features/map/adapter';
 import { type MapAvatar, type MapLine, type MapMarker, type MarkerLook, NATIVE_MIN_LEVEL } from '@/map';
 import { ignoreMark, type OnMark, planPress, pressableWhile, takesNoPress } from './answer-presses';
-import type { AskingMark } from './asking-layer';
+import type { ShownAskingMark } from './asking-layer';
 import {
   ANSWER_MIN_LEVEL,
   ANSWER_OUTER_ZOOM,
@@ -55,7 +55,7 @@ export interface MapContents {
   avatars: readonly MapAvatar[];
   lines: readonly MapLine[];
   // The everyday map's marks that ask for an answer, for their halos. None on an answer.
-  asking?: readonly AskingMark[];
+  asking?: readonly ShownAskingMark[];
 }
 
 const NO_LOOKS: readonly MarkerLook[] = [];

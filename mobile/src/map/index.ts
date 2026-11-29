@@ -9,6 +9,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The app's one map. A screen shows a map with `Map` and nothing else: no screen calls a map SDK or the native
@@ -29,7 +30,7 @@ export {
 } from './campus';
 export { CREDIT_ROOM, Map } from './map';
 export { OpeningMap } from './opening-map';
-export { MarkerImageStage, unmadeImage, useLooksSettled, useMarkerImages } from './marker-images';
+export { IMAGE_MARGIN, MarkerImageStage, unmadeImage, useLooksSettled, useMarkerImages } from './marker-images';
 export type { MarkerForm, MarkerLook } from './marker-looks';
 export { atPoint, inView, type Point, project, type Size, unproject } from './projection';
 export type {

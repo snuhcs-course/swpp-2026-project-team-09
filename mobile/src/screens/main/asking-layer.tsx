@@ -8,7 +8,7 @@ import { type ReactElement, useCallback, useEffect, useMemo, useRef, useState } 
 import { StyleSheet, View } from 'react-native';
 import type { LatLng } from '@/api/types';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { ASKING_HALO, AskingHalo } from '@/design-system';
+import { AskingHalo } from '@/design-system';
 import { inView, type MapCamera, type Size } from '@/map';
 
 // A mark that asks for the User's answer, a received invitation's: where it stands and its colour.
@@ -18,13 +18,18 @@ export interface AskingMark {
   ink: string;
 }
 
+// The same, with the box its look is drawn in, around which its halo lies.
+export interface ShownAskingMark extends AskingMark {
+  box: Size;
+}
+
 const OUT_MS = 150;
 const IN_MS = 250;
 // A finger that moved the map a little, or a move of the app's that left the camera where it was, brings no rest.
 const REST_WITHOUT_IDLE_MS = 1500;
 
 interface AskingLayerProps {
-  marks: readonly AskingMark[];
+  marks: readonly ShownAskingMark[];
   // The camera at rest, from which the halos are placed. Null until the map has rested once.
   camera: MapCamera | null;
   moving: boolean;
@@ -43,12 +48,12 @@ export function AskingLayer({ marks, camera, moving, size }: AskingLayerProps): 
     <Animated.View style={[styles.layer, fade]} testID="asking-layer">
       {camera === null
         ? null
-        : marks.map(({ id, position, ink }) => {
+        : marks.map(({ id, position, ink, box }) => {
             const at = inView(position, camera, size);
-            const place = { left: at.x - ASKING_HALO / 2, top: at.y - ASKING_HALO / 2 };
+            const place = { left: at.x - box.width / 2, top: at.y - box.height / 2, ...box };
             return (
               <View key={id} style={[styles.halo, place]} testID={`asking-halo-${id}`}>
-                <AskingHalo ink={ink} />
+                <AskingHalo height={box.height} ink={ink} width={box.width} />
               </View>
             );
           })}
@@ -58,9 +63,10 @@ export function AskingLayer({ marks, camera, moving, size }: AskingLayerProps): 
 
 export interface MapRest {
   moving: boolean;
-  // The map moves: a finger on it, or a move the app asks.
+  // The map moves: a finger on it, or a move the app asks. At rest at the camera's idle, or a while after the last move
+  // without one: a native map may keep the finger with no touch end, and a move put back where it was has no idle.
   moved: () => void;
-  // The finger left the map, or the app's move was sent: at rest at the camera's idle, or a while after without one.
+  // The finger left the map, or the app's move was sent: the while starts again.
   released: () => void;
   // The camera's idle.
   rested: () => void;
@@ -77,30 +83,31 @@ export function useMapRest(): MapRest {
     }
   }, []);
   useEffect(() => stop, [stop]);
+  const restLater = useCallback(() => {
+    stop();
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      setMoving(false);
+    }, REST_WITHOUT_IDLE_MS);
+  }, [stop]);
   const told = useMemo(
     () => ({
       moved: (): void => {
-        stop();
+        restLater();
         setMoving(true);
       },
-      released: (): void => {
-        stop();
-        timer.current = setTimeout(() => {
-          timer.current = null;
-          setMoving(false);
-        }, REST_WITHOUT_IDLE_MS);
-      },
+      released: restLater,
       rested: (): void => {
         stop();
         setMoving(false);
       },
     }),
-    [stop],
+    [stop, restLater],
   );
   return { moving, ...told };
 }
 
 const styles = StyleSheet.create({
   layer: { ...StyleSheet.absoluteFill, pointerEvents: 'none' },
-  halo: { position: 'absolute', width: ASKING_HALO, height: ASKING_HALO },
+  halo: { position: 'absolute' },
 });

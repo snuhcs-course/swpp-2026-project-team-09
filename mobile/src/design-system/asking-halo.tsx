@@ -4,7 +4,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, useEffect, useId } from 'react';
+import { type ReactElement, useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -15,20 +15,29 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { useMotionAllowed } from '@/hooks/use-reduce-motion';
+import { seeThrough } from './see-through';
 
-export const ASKING_HALO = 84;
 // One breath in and out, each half eased.
 const BREATH_MS = 2600;
-// Drawn over the native map, so over the mark too: its middle stays clear, wider than a 34 dp mark at the smallest
-// breath, and the glow lies around it.
-const CLEAR = 0.46;
 const STILL = 0.6;
+// How far the glow reaches past the mark's edge: its blur and its spread.
+const BLUR = 9;
+const SPREAD = 2;
+const GLOW = 0.6;
 
-// The glow that breathes around a mark asking for the User's answer (A04 ticket 22): in the mark's own colour, still
-// while the phone asks for less motion. It takes no touch.
-export function AskingHalo({ ink, testID }: { ink: string; testID?: string }): ReactElement {
+interface AskingHaloProps {
+  ink: string;
+  // The mark's own box, a round or a pill: the glow lies around it and never over it.
+  width: number;
+  height: number;
+  testID?: string;
+}
+
+// The glow that breathes around a mark asking for the User's answer (A04 ticket 22): in the mark's own colour and
+// shape, still while the phone asks for less motion. It is an outer shadow of a clear box the mark's size, which is
+// drawn only outside that box, so it never lies over the mark or its words. It takes no touch.
+export function AskingHalo({ ink, width, height, testID }: AskingHaloProps): ReactElement {
   const breathing = useMotionAllowed();
   const breath = useSharedValue(breathing ? 0 : STILL);
   useEffect(() => {
@@ -47,26 +56,17 @@ export function AskingHalo({ ink, testID }: { ink: string; testID?: string }): R
   }, [breathing, breath]);
   const look = useAnimatedStyle(() => ({
     opacity: interpolate(breath.value, [0, 1], [0.55, 1]),
-    transform: [{ scale: interpolate(breath.value, [0, 1], [0.82, 1.06]) }],
+    transform: [{ scale: interpolate(breath.value, [0, 1], [1, 1.08]) }],
   }));
-  const gradient = `halo${useId().replaceAll(/[^\w-]/gu, '')}`;
-  return (
-    <Animated.View style={[styles.halo, look]} testID={testID}>
-      <Svg height={ASKING_HALO} width={ASKING_HALO}>
-        <Defs>
-          <RadialGradient cx="50%" cy="50%" id={gradient} r="50%">
-            <Stop offset={0} stopColor={ink} stopOpacity={0} />
-            <Stop offset={CLEAR} stopColor={ink} stopOpacity={0} />
-            <Stop offset={CLEAR + 0.04} stopColor={ink} stopOpacity={0.38} />
-            <Stop offset={0.76} stopColor={ink} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Circle cx={ASKING_HALO / 2} cy={ASKING_HALO / 2} fill={`url(#${gradient})`} r={ASKING_HALO / 2} />
-      </Svg>
-    </Animated.View>
-  );
+  const shape = {
+    width,
+    height,
+    borderRadius: height / 2,
+    boxShadow: `0 0 ${BLUR}px ${SPREAD}px ${seeThrough(ink, GLOW)}`,
+  };
+  return <Animated.View style={[styles.halo, shape, look]} testID={testID} />;
 }
 
 const styles = StyleSheet.create({
-  halo: { position: 'absolute', width: ASKING_HALO, height: ASKING_HALO, pointerEvents: 'none' },
+  halo: { position: 'absolute', backgroundColor: 'transparent', pointerEvents: 'none' },
 });

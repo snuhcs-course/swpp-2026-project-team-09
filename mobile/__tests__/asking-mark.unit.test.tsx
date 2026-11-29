@@ -5,15 +5,15 @@
  ******************************************************************************/
 
 import { act, render, renderHook, screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { StyleSheet, Text, type ViewStyle } from 'react-native';
 import { getAnimatedStyle } from 'react-native-reanimated';
 import { AskingHalo, color, kindTone, MapMarkBadge } from '@/design-system';
 import type { CardView } from '@/features/map/adapter';
 import type { InterestMark } from '@/features/map/interest-marks';
 import { invitationCards } from '@/features/map/invitation-cards';
-import { inView, type MapCamera, type ZoomDetail } from '@/map';
+import { inView, type MapCamera, type MarkerImage, type ZoomDetail } from '@/map';
 import { AskingLayer, useMapRest } from '@/screens/main/asking-layer';
-import { askingMarks } from '@/screens/main/use-things';
+import { askingMarks, markBox } from '@/screens/main/use-things';
 import { RECEIVED } from './support/invitation-cards';
 import { GATE, HALL } from './support/map-sources';
 
@@ -54,7 +54,7 @@ describe('the badge of a mark that asks for an answer', () => {
     for (const dot of dots) {
       expect(dot).toHaveStyle({
         top: 4,
-        right: 0,
+        right: 4,
         width: 13,
         height: 13,
         borderWidth: 2,
@@ -71,8 +71,24 @@ describe('the badge of a mark that asks for an answer', () => {
       </MapMarkBadge>,
     );
 
-    expect(screen.getByTestId('asks-dot')).toHaveStyle({ top: 4, left: 0 });
-    expect(screen.getByTestId('asks-dot')).not.toHaveStyle({ right: 0 });
+    expect(screen.getByTestId('asks-dot')).toHaveStyle({ top: 4, left: 4 });
+    expect(screen.getByTestId('asks-dot')).not.toHaveStyle({ right: 4 });
+  });
+});
+
+describe("a mark's box, for its halo", () => {
+  it('is its picture less the clear room around the look and the dot', () => {
+    const image: MarkerImage = {
+      look: 'party:pin',
+      view: { kind: 'party', form: 'pin' },
+      uri: 'file:///a.png',
+      width: 94,
+      height: 56,
+      anchor: { x: 0.5, y: 0.5 },
+    };
+
+    expect(markBox(image)).toEqual({ width: 58, height: 20 });
+    expect(markBox({ ...image, width: 0, height: 0 })).toBeNull();
   });
 });
 
@@ -111,15 +127,20 @@ function card(id: string, kind: CardView['kind'], mark: CardView['mark']): CardV
 }
 
 describe('the halos of the marks that ask', () => {
-  const marks = [{ id: 'invitation:i1', position: HALL, ink: color.snuBlue }];
+  const marks = [{ id: 'invitation:i1', position: HALL, ink: color.snuBlue, box: { width: 70, height: 32 } }];
 
-  it("stand on the marks' centres, from the camera at rest, and take no touch", async () => {
+  it("hug the marks' own boxes, centred on them from the camera at rest, and take no touch", async () => {
     await render(<AskingLayer camera={CAMERA} marks={marks} moving={false} size={SIZE} />);
     const at = inView(HALL, CAMERA, SIZE);
 
     expect(screen.getByTestId('asking-layer')).toHaveStyle({ pointerEvents: 'none' });
     expect(getAnimatedStyle(screen.getByTestId('asking-layer'))).toMatchObject({ opacity: 1 });
-    expect(screen.getByTestId('asking-halo-invitation:i1')).toHaveStyle({ left: at.x - 42, top: at.y - 42 });
+    expect(screen.getByTestId('asking-halo-invitation:i1')).toHaveStyle({
+      left: at.x - 35,
+      top: at.y - 16,
+      width: 70,
+      height: 32,
+    });
   });
 
   it('fade out while the map moves, and back at its next rest', async () => {
@@ -155,26 +176,35 @@ describe('the breath of a halo', () => {
     jest.useRealTimers();
   });
 
-  it('grows from .82 to 1.06 and brightens from .55 to 1 in 1.3 s, and back', async () => {
+  it("is a glow around the mark's own shape, a round or a pill, never over it", async () => {
+    await render(<AskingHalo height={32} ink={color.snuBlue} testID="halo" width={70} />);
+    const raw: unknown = screen.getByTestId('halo').props.style;
+    const style = StyleSheet.flatten<ViewStyle>(Array.isArray(raw) ? raw : [raw]);
+
+    expect(style).toMatchObject({ width: 70, height: 32, borderRadius: 16, backgroundColor: 'transparent' });
+    expect(typeof style.boxShadow === 'string' ? style.boxShadow : '').toMatch(/^0 0 \d+px \d+px /u);
+  });
+
+  it('grows from 1 to 1.08 and brightens from .55 to 1 in 1.3 s, and back', async () => {
     mockMotion = true;
     jest.useFakeTimers();
-    await render(<AskingHalo ink={color.snuBlue} testID="halo" />);
+    await render(<AskingHalo height={32} ink={color.snuBlue} testID="halo" width={32} />);
 
-    expect(getAnimatedStyle(screen.getByTestId('halo'))).toMatchObject({ opacity: 0.55, transform: [{ scale: 0.82 }] });
+    expect(getAnimatedStyle(screen.getByTestId('halo'))).toMatchObject({ opacity: 0.55, transform: [{ scale: 1 }] });
     await act(() => {
       jest.advanceTimersByTime(1300);
     });
-    expect(getAnimatedStyle(screen.getByTestId('halo'))).toMatchObject({ opacity: 1, transform: [{ scale: 1.06 }] });
+    expect(getAnimatedStyle(screen.getByTestId('halo'))).toMatchObject({ opacity: 1, transform: [{ scale: 1.08 }] });
     await act(() => {
       jest.advanceTimersByTime(1300);
     });
 
-    expect(getAnimatedStyle(screen.getByTestId('halo'))).toMatchObject({ opacity: 0.55, transform: [{ scale: 0.82 }] });
+    expect(getAnimatedStyle(screen.getByTestId('halo'))).toMatchObject({ opacity: 0.55, transform: [{ scale: 1 }] });
   });
 
   it('stands still while the phone asks for less motion', async () => {
     jest.useFakeTimers();
-    await render(<AskingHalo ink={color.snuBlue} testID="halo" />);
+    await render(<AskingHalo height={32} ink={color.snuBlue} testID="halo" width={32} />);
     const still = getAnimatedStyle(screen.getByTestId('halo'));
     await act(() => {
       jest.advanceTimersByTime(1300);
@@ -200,6 +230,27 @@ describe('whether the map rests, for the halos', () => {
     await act(() => {
       result.current.moved();
       result.current.released();
+      jest.advanceTimersByTime(1400);
+    });
+    expect(result.current.moving).toBe(true);
+    await act(() => {
+      jest.advanceTimersByTime(100);
+    });
+
+    expect(result.current.moving).toBe(false);
+    jest.useRealTimers();
+  });
+
+  // The emulator, 2026-11-30: a pan at the campus's edge that the camera's rules put back where it was brings no idle,
+  // and the native map took the finger with no touch end, so the halos stayed hidden.
+  it('rests a while after the last move, with no finger lifted and no idle', async () => {
+    jest.useFakeTimers();
+    const { result } = await renderHook(() => useMapRest());
+
+    await act(() => {
+      result.current.moved();
+      jest.advanceTimersByTime(1000);
+      result.current.moved();
       jest.advanceTimersByTime(1400);
     });
     expect(result.current.moving).toBe(true);

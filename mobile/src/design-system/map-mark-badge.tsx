@@ -30,12 +30,12 @@ interface MapMarkBadgeProps {
 }
 
 const DOT = 13;
-// Its centre on the round's edge at the upper right, as the picture of 2026-11-30 has it: a 32 dp 파티 tag's edge lies
-// this much below the box's top.
-const DOT_DROP = 4;
+// Its centre on the outline at the upper right, at 45 degrees on a 32 dp round or a pill's round end: that point lies
+// this much inside the box's top and side.
+const DOT_IN = 4;
 // As the "+" of a person's marker: the box grows this much, so that the dot lies whole inside the box the picture is
 // made from.
-const BADGE_ROOM = 6;
+export const MAP_MARK_ROOM = 6;
 
 // An interest mark around a place's pin or dot, or a group's, on the everyday map.
 export function MapMarkBadge({
@@ -47,7 +47,7 @@ export function MapMarkBadge({
   named = false,
   children,
 }: MapMarkBadgeProps): ReactElement {
-  const room = fresh || asks ? BADGE_ROOM : 0;
+  const room = fresh || asks ? MAP_MARK_ROOM : 0;
   return (
     <View
       style={[
@@ -68,8 +68,8 @@ const styles = StyleSheet.create({
   namedFaded: { opacity: 0.75 },
   dot: {
     position: 'absolute',
-    top: DOT_DROP,
-    right: 0,
+    top: DOT_IN,
+    right: DOT_IN,
     width: DOT,
     height: DOT,
     borderRadius: radius.full,
@@ -77,5 +77,5 @@ const styles = StyleSheet.create({
     borderColor: color.onPrimary,
     backgroundColor: color.danger,
   },
-  leftDot: { right: undefined, left: 0 },
+  leftDot: { right: undefined, left: DOT_IN },
 });

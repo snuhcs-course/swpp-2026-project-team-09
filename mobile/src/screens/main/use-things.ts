@@ -17,14 +17,23 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { kindTone } from '@/design-system';
+import { kindTone, MAP_MARK_ROOM } from '@/design-system';
 import type { CardView, PlaceKind } from '@/features/map/adapter';
 import { withClusterMarks } from '@/features/map/event-merges';
 import { type InterestMark, markedLook } from '@/features/map/interest-marks';
 import { requestLook } from '@/features/quests/room-request-flag';
-import { type MapAvatar, type MapMarker, type MarkerLook, useMarkerImages, type ZoomDetail } from '@/map';
+import {
+  IMAGE_MARGIN,
+  type MapAvatar,
+  type MapMarker,
+  type MarkerImage,
+  type MarkerLook,
+  type Size,
+  useMarkerImages,
+  type ZoomDetail,
+} from '@/map';
 import { POSITION_EVERY_MS } from '@/position';
-import type { AskingMark } from './asking-layer';
+import type { AskingMark, ShownAskingMark } from './asking-layer';
 
 // What `<Map>` shows of the cards: the people and the shuttle's vehicles as Avatars, which glide, and the places as
 // markers. Each has its card's id, so a press on it gives the id of the card to open.
@@ -32,7 +41,7 @@ export interface Things {
   markers: readonly MapMarker[];
   avatars: readonly MapAvatar[];
   // The marks that ask for the User's answer, for their halos over the map.
-  asking: readonly AskingMark[];
+  asking: readonly ShownAskingMark[];
 }
 
 // Above the others of its list, the faces at 0, and the User's own Avatar under them (`pressableMe`), as in the frames.
@@ -159,6 +168,13 @@ export function askingMarks(
     .map((card) => ({ id: card.id, position: card.position, ink: inkOf(card) }));
 }
 
+// The box a mark's look is drawn in: its picture less the clear room around the look and the dot's room. Null until
+// the picture is made.
+export function markBox({ width, height }: MarkerImage): Size | null {
+  const room = 2 * (IMAGE_MARGIN + MAP_MARK_ROOM);
+  return width > 0 && height > 0 ? { width: width - room, height: height - room } : null;
+}
+
 // Turns the cards into what the map shows at a level of detail. A person has their full name under them from the
 // "names" level, in the map's own text, and a Friend seen at the exact level a green dot. The selected one is drawn
 // selected and above the others. A thing within a place has no marker: the place's stands for it, and is selected while
@@ -199,5 +215,11 @@ export function useThings(
       }
     }
   }
-  return { markers, avatars, asking: askingMarks(cards, marks, detail) };
+  const pictures = new Map(markers.map(({ id, image }) => [id, image]));
+  const asking = askingMarks(cards, marks, detail).flatMap((mark) => {
+    const picture = pictures.get(mark.id);
+    const box = picture === undefined ? null : markBox(picture);
+    return box === null ? [] : [{ ...mark, box }];
+  });
+  return { markers, avatars, asking };
 }

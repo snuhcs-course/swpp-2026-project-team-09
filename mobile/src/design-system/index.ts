@@ -65,8 +65,8 @@ export {
 export { MapPerson, type PersonTone } from './map-person';
 export { RoundNumber } from './round-number';
 export { KindRounds, MapGroupDot, MapGroupPin } from './map-group-pin';
-export { ASKING_HALO, AskingHalo } from './asking-halo';
-export { MapMarkBadge } from './map-mark-badge';
+export { AskingHalo } from './asking-halo';
+export { MAP_MARK_ROOM, MapMarkBadge } from './map-mark-badge';
 export { MapTutorialStep, type TutorialStepShape } from './map-tutorial-pin';
 export { MapDot, MapPin, type MapPinKind, type MapPlaceKind, placeKindLook } from './map-pin';
 export { MapRestaurant, MapStudyPin } from './map-service-pin';
