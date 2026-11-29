@@ -12,6 +12,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -54,8 +55,6 @@ export interface CardProps {
   onChoose?: (id: string) => void;
   // The card's height, once it is laid out and whenever it changes: a toast sits above it.
   onHeight?: (height: number) => void;
-  // Its distance from the top, for a card that sits at the top of the map, as a 식당's does. Left out, at the bottom.
-  top?: number;
   // A press on what the User sees of a Friend. Left out, it opens 위치 공유.
   onSeen?: () => void;
   // The main button, first among the card's buttons, such as a Friend's "만나고 싶다"; the card's own one is then
@@ -209,18 +208,15 @@ function Lines({ card, onSeen }: Pick<CardProps, 'card' | 'onSeen'>): ReactEleme
   );
 }
 
-// A card over the map, as the `MapOverviewSelect` frame draws it: above the AI input's place, or at `top`.
-export function CardFrame({
-  onHeight,
-  top: fromTop,
-  children,
-}: Pick<CardProps, 'onHeight' | 'top'> & { children: ReactNode }): ReactElement {
+// A card over the map, as the `MapOverviewSelect` frame draws it: above the AI input's place, every kind alike (P06
+// ticket 77).
+export function CardFrame({ onHeight, children }: Pick<CardProps, 'onHeight'> & { children: ReactNode }): ReactElement {
   return (
     <View
       onLayout={({ nativeEvent: { layout } }) => {
         onHeight?.(layout.height);
       }}
-      style={[styles.card, fromTop === undefined ? styles.atBottom : { top: fromTop }]}
+      style={styles.card}
       testID="map-card"
     >
       {children}
@@ -230,9 +226,9 @@ export function CardFrame({
 
 // The card of what was pressed on the map: the leading mark, the sub-label, the title, the lines or the choices,
 // and the card's button. A Friend's card is their profile, with its rows among the lines.
-export function Card({ card, onPrimary, onClose, onChoose, onHeight, top, onSeen, lead }: CardProps): ReactElement {
+export function Card({ card, onPrimary, onClose, onChoose, onHeight, onSeen, lead }: CardProps): ReactElement {
   return (
-    <CardFrame onHeight={onHeight} top={top}>
+    <CardFrame onHeight={onHeight}>
       <Head card={card} onClose={onClose} />
       <Lines card={card} onSeen={onSeen} />
       {card.study === undefined ? null : <StudyRows key={`study:${card.id}`} study={card.study} />}
@@ -262,6 +258,7 @@ const styles = StyleSheet.create({
   card: {
     position: 'absolute',
     right: CARD.side,
+    bottom: CARD.bottom,
     left: CARD.side,
     gap: GAP,
     padding: space[4],
@@ -269,7 +266,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     boxShadow: shadow.mapCard,
   },
-  atBottom: { bottom: CARD.bottom },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   round: { alignItems: 'center', justifyContent: 'center', width: ROUND, height: ROUND, borderRadius: radius.full },
   service: { borderRadius: radius.md },
