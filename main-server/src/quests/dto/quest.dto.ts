@@ -149,7 +149,7 @@ export type NextSubQuestDto = Pick<SubQuestDto, 'id' | 'attending' | 'title' | '
 export interface RecruitingQuestDto extends QuestSummaryDto {
   nextSubQuest: NextSubQuestDto;
   // Its Sub Quests that have not passed, in order, `nextSubQuest` first: the steps the 파티's scene shows one who has not
-  // joined yet (P05 ticket 97), as a received invitation's card shows its invitee.
+  // joined yet (P05 ticket 98), as a received invitation's card shows its invitee.
   steps: NextSubQuestDto[];
 }
 

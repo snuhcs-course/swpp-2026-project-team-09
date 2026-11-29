@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { nextSubQuestOf, stepsAheadOf } from '../src/quests/dto/quest.dto.js';
 
-// P05 ticket 97: the 파티's scene shows one who has not joined a recruiting Quest its steps, as an invitation's card
+// P05 ticket 98: the 파티's scene shows one who has not joined a recruiting Quest its steps, as an invitation's card
 // shows its invitee. Partitions of a Sub Quest: passed, under way, ahead with a time, and with no time; the attending
 // one of a cancelled Global Event is left out by the event's state, which these steps do not have.
 

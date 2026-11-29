@@ -1385,7 +1385,7 @@ done does not count. A `closed` Quest is in no list. Each entry reads:
 ```
 
 `nextSubQuest` is the first Sub Quest ahead, in the Quest's order. `steps` holds every Sub Quest ahead in that order,
-`nextSubQuest` first, each in its shape (P05 ticket 97): the steps the 파티's scene shows one who has not joined, as a
+`nextSubQuest` first, each in its shape (P05 ticket 98): the steps the 파티's scene shows one who has not joined, as a
 received invitation's card shows its invitee. Passed and cancelled ones are left out. The field is new; an app before it
 ignores it, and the Assistant's 파티 cards carry it too, since they serve the Quest as this list does.
 

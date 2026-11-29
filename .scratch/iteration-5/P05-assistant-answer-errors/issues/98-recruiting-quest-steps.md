@@ -1,4 +1,4 @@
-# 97: A recruiting Quest carries its steps
+# 98: A recruiting Quest carries its steps
 
 Parent: [P05 spec](../spec.md)
 Status: in-progress
