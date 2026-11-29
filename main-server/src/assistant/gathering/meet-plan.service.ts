@@ -7,6 +7,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { askerDayOf } from '../steps/step-ahead.js';
@@ -136,6 +137,7 @@ export class MeetPlanService {
       id: userId,
       free: freeTimeOf(items, date, now),
       locationPlaceId: index === 0 ? this.meals.placeIdAt(position) : locationPlaceOf(friends[index - 1]),
+      ...(index === 0 ? { ownQuests: true as const } : {}),
       ...conditionsOf(input.people[index]?.constraints ?? [], date),
     }));
     if (asker === undefined) {

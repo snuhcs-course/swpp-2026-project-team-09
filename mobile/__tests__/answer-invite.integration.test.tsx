@@ -8,6 +8,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -113,7 +114,7 @@ describe('a press of "만들고 초대 보내기"', () => {
     ]);
     expect(sent[0]?.idempotencyKey).toMatch(/^[\da-f-]{36}$/u);
     expect(card().getByText('김민수에게 점심 초대를 보냈어요')).toBeVisible();
-    expect(card().getByText('12:15 302동식당 · 수락하면 알려 드려요')).toBeVisible();
+    expect(card().getByText('오늘 12:15 302동식당 · 수락하면 알려 드려요')).toBeVisible();
     // The Quest's one step, "12:15 302동식당에서 식사", would only say the line above again (the user's phone,
     // 2026-11-28), so no row of steps stands under it.
     expect(card().queryByTestId('quest-steps')).toBeNull();

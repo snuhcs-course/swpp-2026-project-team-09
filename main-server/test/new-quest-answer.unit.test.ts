@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerLine, type NewQuestInput } from '../src/assistant/dto/answer.dto.js';
@@ -112,7 +113,7 @@ function answerOf({
 }
 
 // Row 4: the job fair in 문화관 from 10:00 to 17:00, asked on Friday at 13:50, alone or with 지은.
-const jobFair = (withJieun: boolean): ReturnType<typeof newQuestAnswer> =>
+const jobFair = (withJieun: boolean, jieun = fridayJieun()): ReturnType<typeof newQuestAnswer> =>
   answerOf({
     date: DATE,
     now: NOW,
@@ -120,8 +121,8 @@ const jobFair = (withJieun: boolean): ReturnType<typeof newQuestAnswer> =>
     title: '채용박람회',
     event: { start: onDay(DATE, '10:00'), end: onDay(DATE, '17:00') },
     time: null,
-    people: withJieun ? [fridayAsker(), fridayJieun()] : [fridayAsker()],
-    others: withJieun ? [] : [fridayJieun()],
+    people: withJieun ? [fridayAsker(), jieun] : [fridayAsker()],
+    others: withJieun ? [] : [jieun],
   });
 
 describe('Row 4: a new party for the job fair, alone', () => {
@@ -152,6 +153,10 @@ describe('Row 4: a new party for the job fair, alone', () => {
       ],
       candidates: [{ userId: 'jieun', name: '지은', line: '지은 · 13:50 38동 수업 끝' }],
     });
+  });
+  it('offers 지은 after a step of her own Quest as "일정 끝", without its place, which is hers', () => {
+    const jieun = person('jieun', '지은', [{ ...classOn(DATE, ['13:00', '13:50'], '38동'), isClass: false }]);
+    expect(jobFair(false, jieun).plans[0]?.candidates?.[0]?.line).toBe('지은 · 13:50 일정 끝');
   });
 });
 

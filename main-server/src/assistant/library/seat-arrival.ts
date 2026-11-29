@@ -80,7 +80,7 @@ function arrivalOf(
 ): Arrival {
   const first: FreeInterval = freeTimeOf(items, date, now)[0] ?? { start: now, end: now, previous: null, next: null };
   const ready = minutesOfDay(date, first.start);
-  const origin = originOf({ locationPlaceId }, first, now);
+  const origin = originOf({ locationPlaceId, ownQuests: true }, first, now);
   if (origin === null || kwanjeongPlaceId === null) {
     return { at: clockOfMinutes(ready), opensAt, fromPlaceId: null, walkMinutes: null };
   }

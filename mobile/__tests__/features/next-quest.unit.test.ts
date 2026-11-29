@@ -5,6 +5,7 @@
  * 2026-10-06  Opus 5.5   prompted by fyoon46
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Quest } from '@/api/types';
@@ -66,14 +67,17 @@ describe("the User's next Quest", () => {
     expect(nextOf(over, later)).toBe('later');
   });
 
-  it('is never a Quest of another day in Korea, nor one that began without an end', () => {
+  // A04 ticket 24: a step with a start always has an end, by default an hour after it (the main server's default and its
+  // backfill). An old one with no end counts as ending then, here as everywhere a step's end matters.
+  it('is never a Quest of another day in Korea, nor one that began over an hour ago without an end', () => {
     // 00:30 in Korea on the next day is still the 6th in UTC.
     const tomorrow = quest('tomorrow', '2026-10-07T00:30:00+09:00', null);
     const yesterday = quest('yesterday', '2026-10-05T23:00:00+09:00', '2026-10-06T23:00:00+09:00');
-    const began = quest('began', '2026-10-06T13:00:00+09:00', null);
+    const began = quest('began', '2026-10-06T12:30:00+09:00', null);
     const timeless = quest('timeless', null, null);
 
     expect(nextOf(tomorrow, yesterday, began, timeless)).toBeUndefined();
+    expect(nextOf(began, quest('going', '2026-10-06T13:00:00+09:00', null))).toBe('going');
     // 08:00 in Korea today is still the 5th in UTC, and counts as today.
     const morning = new Date('2026-10-06T07:00:00+09:00');
     expect(toNextQuest([quest('early', '2026-10-06T08:00:00+09:00', null)], morning)?.id).toBe('early');

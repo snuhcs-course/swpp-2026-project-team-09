@@ -158,6 +158,32 @@ describe('내 관심사에 맞는 거 다 보여 줘', () => {
     expect(result).toMatchObject({ result: 'shown', events: { shown: 2 }, partiesNotShown: 2 });
   });
 
+  // PR 835's follow-up: the count is of the parties "관심 파티 보여 줘" then draws, those the User can reach in time.
+  it('counts only the parties the next answer can draw, without drawing them', async () => {
+    const { plan, context, run } = setUp({ interested: true, events: EVENTS, questIds: QUESTS });
+    plan.mockImplementation((_userId, input) => {
+      const answer = answerOf(input, () => true);
+      return Promise.resolve(input.kind === 'quests' ? { ...answer, plans: answer.plans.slice(0, 1) } : answer);
+    });
+
+    const result = await run('both');
+
+    expect(context.presented.answers?.map(({ input }) => input.kind)).toEqual(['events']);
+    expect(result).toMatchObject({ result: 'shown', events: { shown: 2 }, partiesNotShown: 1 });
+  });
+
+  it('says no parties are left when none of them can be reached', async () => {
+    const { run } = setUp(
+      { interested: true, events: EVENTS, questIds: QUESTS },
+      { drawn: (input) => input.kind === 'events' },
+    );
+
+    const result = await run('both');
+
+    expect(result).toMatchObject({ result: 'shown', events: { shown: 2 } });
+    expect(result).not.toHaveProperty('partiesNotShown');
+  });
+
   it('draws the parties when no event can be shown', async () => {
     const { context, run } = setUp(
       { interested: true, events: EVENTS, questIds: QUESTS },
