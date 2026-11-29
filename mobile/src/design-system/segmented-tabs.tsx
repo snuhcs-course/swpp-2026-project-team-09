@@ -108,10 +108,10 @@ export function SegmentedTabs<Key extends string>({
       }}
       style={styles.scrollRow}
     >
-      <ScrollView horizontal ref={scroller} showsHorizontalScrollIndicator={false}>
+      <ScrollView horizontal ref={scroller} showsHorizontalScrollIndicator={false} testID="tabs-scroll">
         {tabs}
       </ScrollView>
-      <View pointerEvents="none" style={styles.fade}>
+      <View pointerEvents="none" style={styles.fade} testID="tabs-fade">
         {FADE.map((opacity) => (
           <View key={opacity} style={[styles.strip, { opacity }]} />
         ))}
