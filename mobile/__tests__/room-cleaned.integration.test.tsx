@@ -9,7 +9,7 @@ import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
-import { screen } from './support/app';
+import { pass, screen, shownAddress } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { activationBox, answer, answerRoom, openRoom, PICNIC } from './support/room';
@@ -65,6 +65,15 @@ afterEach(() => {
   jest.useRealTimers();
   jest.restoreAllMocks();
 });
+
+// The scroll view that holds a node, or null for one pinned outside it.
+function scrollOf(node: ReturnType<typeof screen.getByRole>): unknown {
+  let at = node.parent;
+  while (at !== null && at.type !== 'RCTScrollView') {
+    at = at.parent;
+  }
+  return at;
+}
 
 function plan(): ReturnType<typeof within> {
   return within(screen.getByLabelText('일정'));
@@ -138,7 +147,7 @@ describe('파티 활성화', () => {
     expect(screen.queryByLabelText(/도움말$/u)).toBeNull();
   });
 
-  it('with no step ahead, is unavailable and says why before any press', async () => {
+  it('with no step ahead, is faint and says why before any press', async () => {
     answerRoom(server, ALL_OVER);
     await openRoom(ALL_OVER);
 
@@ -163,14 +172,29 @@ describe('what stays in sight', () => {
     ]);
   });
 
-  it('puts 파티 없애기 as the scroll’s last row, with nothing pinned to the bottom', async () => {
+  it('opens the edit at the title from its pencil, and at 파티 설정 from its row, with no 수정 in the app bar', async () => {
+    answerRoom(server);
+    const user = await openRoom();
+
+    expect(screen.queryByRole('button', { name: '수정' })).toBeNull();
+    await user.press(screen.getByRole('button', { name: '제목 수정' }));
+    await pass(500);
+
+    expect(shownAddress()).toMatch(/^\/party-form\?.*at=title/u);
+    expect(screen.getByLabelText('제목')).toHaveProp('autoFocus', true);
+  });
+
+  it('pins 파티 활성화 under the page, outside the scroll', async () => {
     answerRoom(server);
     await openRoom();
 
-    let node = screen.getByRole('button', { name: '파티 없애기' }).parent;
-    while (node !== null && node.type !== 'RCTScrollView') {
-      node = node.parent;
-    }
-    expect(node).not.toBeNull();
+    expect(scrollOf(activationBox().getByRole('button', { name: '파티 활성화' }))).toBeNull();
+  });
+
+  it('puts 파티 없애기 as the scroll’s last row', async () => {
+    answerRoom(server);
+    await openRoom();
+
+    expect(scrollOf(screen.getByRole('button', { name: '파티 없애기' }))).not.toBeNull();
   });
 });

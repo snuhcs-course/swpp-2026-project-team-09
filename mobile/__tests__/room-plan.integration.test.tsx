@@ -231,7 +231,7 @@ describe("the Leader's 일정 form, editing and cancelling", () => {
     expect(screen.getByDisplayValue('301동 앞에서 만나기')).toBeVisible();
     await user.clear(screen.getByLabelText('내용'));
     await user.type(screen.getByLabelText('내용'), '301동 로비');
-    await answer(user, '저장');
+    await answer(user, '수정');
 
     expect(server.received(`PUT ${STEPS}/${MEET?.id}`).map(({ body }) => body)).toEqual([
       {
@@ -279,7 +279,7 @@ describe('a refused change of 일정', () => {
     const user = await openRoom();
 
     await user.press(screen.getAllByTestId('plan-step')[1]);
-    await answer(user, '저장');
+    await answer(user, '수정');
 
     expect(toast()).toHaveTextContent('장소를 다시 골라 주세요');
     expect(screen.getByLabelText('내용')).toBeVisible();

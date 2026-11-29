@@ -12,12 +12,13 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
 import { router, useIsFocused } from 'expo-router';
 import { type ReactElement, type RefObject, useRef, useState } from 'react';
-import { Keyboard, Pressable, type ScrollView, StyleSheet, View } from 'react-native';
+import { Keyboard, type LayoutChangeEvent, Pressable, type ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import {
   friendsQuery,
@@ -38,7 +39,7 @@ import { BoardRow, CapacityRow, FriendsRow, VisibilityRows } from './party-form-
 import { PlanBox } from './plan-box';
 import { PosterRow, TextInPlace, TitleInPlace } from './preview-fields';
 import { proposalStart } from './proposal-start';
-import { eventOfQuest, type FormProps, type FormState, useFormState } from './use-form-state';
+import { eventOfQuest, type FormAt, type FormProps, type FormState, useFormState } from './use-form-state';
 
 const FOOTER = 81;
 
@@ -106,17 +107,20 @@ interface PreviewProps {
   props: FormProps;
   frames: Frames;
   onChooseEvent: () => void;
+  // '파티 설정' laid out at this height on the page.
+  onSettings: (event: LayoutChangeEvent) => void;
 }
 
 // The page, from the top: the title, the poster, the text, the box of the time, the place and the event, and
 // '파티 설정'. A press outside a field drops the keyboard, and the words typed stay.
-function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactElement {
+function Preview({ state, props, frames, onChooseEvent, onSettings }: PreviewProps): ReactElement {
   const { form, change, marked } = state;
   const poster = usePoster(props);
   return (
     <Pressable accessible={false} onPress={Keyboard.dismiss} style={styles.body}>
       <View style={styles.post}>
         <TitleInPlace
+          focused={props.at === 'title'}
           frameRef={frameRef(frames, 'title')}
           marked={marked.includes('title')}
           onChange={(title) => {
@@ -126,6 +130,7 @@ function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactEl
         />
         <PosterRow department={poster.department} name={poster.name} />
         <TextInPlace
+          focused={props.at === 'description'}
           frameRef={frameRef(frames, 'description')}
           marked={marked.includes('description')}
           onChange={(description) => {
@@ -143,7 +148,9 @@ function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactEl
         place={{ words: state.words, picked: state.picked, onWords: state.setWords, onPicked: state.setPicked }}
         startsAt={form.startsAt}
       />
-      <Settings frames={frames} state={state} />
+      <View onLayout={onSettings}>
+        <Settings frames={frames} state={state} />
+      </View>
     </Pressable>
   );
 }
@@ -186,6 +193,7 @@ function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
   const scroll = useRef<ScrollView>(null);
   const body = useRef<View>(null);
   const frames: Frames = useRef({});
+  const scrolledToSettings = useRef(false);
   const kept = useKeptHeight();
   useToastAbove(FOOTER, useIsFocused());
   const words = wordsOf(props.quest, state.form.visibility === 'public');
@@ -209,7 +217,19 @@ function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
       title={words.title}
     >
       <View onLayout={kept.onLayout} ref={body} style={{ minHeight: kept.minHeight }} testID="party-form-page">
-        <Preview frames={frames} onChooseEvent={onChooseEvent} props={props} state={state} />
+        <Preview
+          frames={frames}
+          onChooseEvent={onChooseEvent}
+          onSettings={(event) => {
+            // Opened at '파티 설정': scrolled there once, as it is first laid out.
+            if (props.at === 'settings' && !scrolledToSettings.current) {
+              scrolledToSettings.current = true;
+              scroll.current?.scrollTo({ y: Math.max(event.nativeEvent.layout.y - space[4], 0), animated: false });
+            }
+          }}
+          props={props}
+          state={state}
+        />
       </View>
     </FullScreenPanel>
   );
@@ -261,14 +281,16 @@ export function PartyFormScreen({
   eventId,
   friendId,
   fromProposal,
+  at,
 }: {
   questId: string | null;
   eventId: string | null;
   friendId: string | null;
   fromProposal: boolean;
+  at?: FormAt;
 }): ReactElement {
   if (questId !== null) {
-    return <EditedForm questId={questId} />;
+    return <EditedForm at={at} questId={questId} />;
   }
   const held = fromProposal ? heldProposal() : null;
   if (held !== null) {
@@ -299,13 +321,13 @@ function ProposalForm({ held }: { held: HeldProposal }): ReactElement {
   );
 }
 
-function EditedForm({ questId }: { questId: string }): ReactElement {
+function EditedForm({ questId, at }: { questId: string; at: FormAt | undefined }): ReactElement {
   const { data: quest, isPending, refetch } = useQuery(questQuery(questId));
   const events = useQuery(globalEventsQuery);
   const announcers = useQuery(globalEventAnnouncersQuery).data ?? [];
   if (quest !== undefined && !events.isPending) {
     const questEvent = eventOfQuest(quest, events.data, announcers);
-    return <Form eventId={null} friendId={null} proposal={null} quest={quest} questEvent={questEvent} />;
+    return <Form at={at} eventId={null} friendId={null} proposal={null} quest={quest} questEvent={questEvent} />;
   }
   return (
     <FullScreenPanel leave={{ kind: 'back', onPress: router.back }} title="모집글 수정">

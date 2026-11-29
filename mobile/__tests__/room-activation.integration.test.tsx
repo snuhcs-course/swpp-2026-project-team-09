@@ -72,14 +72,15 @@ afterEach(() => {
 });
 
 describe("the room's app bar and title", () => {
-  it('shows 수정 to the Leader of an Open Quest, with no 모집글 보기 and no badges', async () => {
+  it('shows the Leader of an Open Quest the pencils and 파티 설정, with no 수정, 모집글 보기 or badges', async () => {
     await openRoom();
 
     expect(screen.getByRole('header', { name: '파티' })).toBeVisible();
     expect(screen.getByRole('button', { name: '뒤로' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '수정' })).toBeVisible();
-    // On the title's line, not at the top of the bar's row.
-    expect(screen.getByRole('button', { name: '수정' })).toHaveStyle({ alignSelf: 'center' });
+    // No 수정 in the app bar: the title's pencil and 파티 설정 open the edit (P06 ticket 90).
+    expect(screen.queryByRole('button', { name: '수정' })).toBeNull();
+    expect(screen.getByRole('button', { name: '제목 수정' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '파티 설정 공개 · 4명' })).toBeVisible();
     expect(screen.queryByRole('button', { name: '모집글 보기' })).toBeNull();
     for (const badge of ['파티 · 3/4명', '내가 만든 파티', '비공개', '퀘스트']) {
       expect(screen.queryByText(badge)).toBeNull();
@@ -121,45 +122,44 @@ describe('활성화 while none runs', () => {
       { title: '자하연 피크닉', capacity: 8, joinPolicy: 'closed', questId: PICNIC.id },
     ]);
     expect(toast()).toHaveTextContent(/^파티를 활성화했어요$/u);
-    expect(activationBox().getByText('활성화 중')).toBeVisible();
+    // The pinned bar reads the running state in the same place (P06 ticket 90).
+    expect(activationBox().getByText('위치 공유 중')).toBeVisible();
     expect(activationBox().getByLabelText('나 참여 중')).toBeVisible();
-    expect(screen.getByTestId('activation-card')).toHaveStyle({ borderWidth: 2 });
+    expect(activationBox().getByRole('button', { name: '활성화 끄기' })).toBeVisible();
   });
 });
 
 describe('활성화 running', () => {
-  it('shows a white card with the red light and the names of those in, and 나도 참여 without 거절', async () => {
+  it('shows the names of those in and 나도 참여 without 거절 in the pinned bar', async () => {
     answerMyParty(server, null);
     server.on('GET /parties', { status: 200, body: [{ ...PICNIC_PARTY, members: [MIN_JUN_HOLDER, SEO_YEON_HOLDER] }] });
     await openRoom(HIS_PICNIC);
 
-    const card = within(screen.getByTestId('activation-card'));
-    expect(card.getByText('활성화 중')).toBeVisible();
+    const card = within(screen.getByTestId('activation-join'));
     expect(card.getByLabelText('김민준, 이서연 참여 중')).toBeVisible();
     expect(card.getByRole('button', { name: '나도 참여' })).toBeVisible();
     expect(card.queryByRole('button', { name: '거절' })).toBeNull();
-    expect(screen.getByTestId('activation-card')).not.toHaveStyle({ borderWidth: 2 });
   });
 
-  it('shows the same card to a User who declined it on 내 파티', async () => {
+  it('shows the same bar to a User who declined it on 내 파티', async () => {
     await keep({ declinedParties: [PICNIC_PARTY.id] });
     answerMyParty(server, null);
     server.on('GET /parties', { status: 200, body: [PICNIC_PARTY] });
     await openRoom(HIS_PICNIC);
 
-    const card = within(screen.getByTestId('activation-card'));
+    const card = within(screen.getByTestId('activation-join'));
     expect(card.getByLabelText('김민준 참여 중')).toBeVisible();
     expect(card.getByRole('button', { name: '나도 참여' })).toBeVisible();
   });
 
-  it('outlines the card while the User is in, with the names in the order they entered and no switch', async () => {
+  it('reads 위치 공유 중 with 끄기 while the User is in, with the names in the order they entered and no switch', async () => {
     answerMyParty(server, myPicnicParty(MIN_JUN.id, [MIN_JUN_HOLDER, ME_HOLDER, SEO_YEON_HOLDER]));
     await openRoom(HIS_PICNIC);
 
-    const card = within(screen.getByTestId('activation-card'));
+    const card = within(screen.getByTestId('activation-on'));
+    expect(card.getByText('위치 공유 중')).toBeVisible();
     expect(card.getByLabelText('김민준, 나, 이서연 참여 중')).toBeVisible();
     expect(card.getByRole('button', { name: '활성화에서 나가기' })).toBeVisible();
-    expect(screen.getByTestId('activation-card')).toHaveStyle({ borderWidth: 2 });
     expect(screen.queryByRole('switch', { name: '내 위치 공유' })).toBeNull();
   });
 });

@@ -267,7 +267,7 @@ describe('an edited 일정', () => {
     await pass(500);
 
     expect(placeRow().getByText(tag)).toBeVisible();
-    await answer(user, '저장');
+    await answer(user, '수정');
     expect(edited()).toEqual([{ title: MEET.title, startsAt: MEET.startsAt, place }]);
   });
 });

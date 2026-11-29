@@ -59,7 +59,12 @@ export interface FormProps {
   friendId: string | null;
   // A new one filled from the chat's Proposal, whose 수정 opened the form.
   proposal: ProposalStart | null;
+  // Where an edit opens: the title or the text with the caret in it, or scrolled to '파티 설정' (the room's pencils and
+  // its "파티 설정 ›", P06 ticket 90).
+  at?: FormAt;
 }
+
+export type FormAt = 'title' | 'description' | 'settings';
 
 export interface FormState {
   form: PartyForm;

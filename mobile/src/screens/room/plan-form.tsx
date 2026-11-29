@@ -126,9 +126,8 @@ function PlaceField({ words, picked, onSet }: PlaceFieldProps): ReactElement {
   );
 }
 
-// The room's form for a Sub Quest, in the 일정 sheet (P06 ticket 90): `내용`, `언제`, `어디서` with the place sheet, and
-// `취소` and `추가` or `저장` of one width, which waits for the content alone: 언제 and 어디서 may be left out (P06 ticket
-// 83).
+// The room's inline form for a Sub Quest, on a grey box: `내용`, `언제`, `어디서` with the place sheet, `취소` and `추가`
+// or `수정`, which waits for the content alone: 언제 and 어디서 may be left out (P06 ticket 83).
 export function PlanForm({ editing, onCancel, onSave }: PlanFormProps): ReactElement {
   const [title, setTitle] = useState(editing?.title ?? '');
   const [startsAt, setStartsAt] = useState(editing?.startsAt ?? null);
@@ -164,7 +163,7 @@ export function PlanForm({ editing, onCancel, onSave }: PlanFormProps): ReactEle
         </View>
         <View style={styles.button}>
           <Button disabled={title.trim() === '' || saving} full onPress={save} size="lg">
-            {editing === null ? '추가' : '저장'}
+            {editing === null ? '추가' : '수정'}
           </Button>
         </View>
       </View>

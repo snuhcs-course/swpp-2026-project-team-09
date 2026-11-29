@@ -118,7 +118,7 @@ describe("the room's head", () => {
     expect(screen.queryByText('파티 · 3명')).toBeNull();
   });
 
-  it('puts the event as the head’s last line, before the activation, with no card of its own, and shows no tags', async () => {
+  it('puts the event in the head, with the activation pinned under the page, no card of its own and no tags', async () => {
     answerRoom(server, FOR_EVENT);
 
     await openRoom(FOR_EVENT);
@@ -129,7 +129,8 @@ describe("the room's head", () => {
     const order = screen
       .getAllByLabelText(/^(?:파티 활성화|행사 · AI 커리어 설명회|일정)$/u)
       .map((node) => String(node.props.accessibilityLabel));
-    expect(order).toEqual(['행사 · AI 커리어 설명회', '파티 활성화', '일정']);
+    // 파티 활성화 is pinned under the page (P06 ticket 90).
+    expect(order).toEqual(['행사 · AI 커리어 설명회', '일정', '파티 활성화']);
     expect(screen.getByTestId('event-line')).toHaveTextContent('AI 커리어 설명회');
     expect(screen.queryByText('공식 행사')).toBeNull();
   });
@@ -295,12 +296,12 @@ describe('파티 채팅', () => {
 });
 
 describe('what the frame does not draw, which the room keeps', () => {
-  it('keeps 수정, handing over the role and a member who opens the map', async () => {
+  it('keeps the edit (the title's pencil), handing over the role and a member who opens the map', async () => {
     answerMyParty(server, myPicnicParty(ME_ID));
 
     await openRoom();
 
-    expect(screen.getByRole('button', { name: '수정' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '제목 수정' })).toBeVisible();
     expect(screen.getByRole('button', { name: '김민준님에게 파티장 넘기기' })).toBeVisible();
     // The row itself, read as the name and its line, not its buttons ("김민준님 …").
     expect(within(screen.getByLabelText('멤버')).getByRole('button', { name: /^김민준(?: · |$)/u })).toBeVisible();

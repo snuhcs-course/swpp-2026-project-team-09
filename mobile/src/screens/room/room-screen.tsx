@@ -20,18 +20,19 @@
 
 import { router, useIsFocused } from 'expo-router';
 import { type ReactElement, useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import {
-  Button,
   color,
   ErrorState,
   font,
   FullScreenPanel,
+  Icon,
   LoadingState,
   space,
   StepRound,
   useToast,
+  useToastAbove,
 } from '@/design-system';
 import { PARTY_GONE } from '@/features/notifications/address';
 import { heldAlone } from '@/features/quests/adapter';
@@ -40,7 +41,7 @@ import type { RoomView } from '@/features/quests/room-adapter';
 import { useRoom } from '@/features/quests/use-room';
 import { useWalkingTimes } from '@/features/quests/use-walking-times';
 import { PostHost } from '../party/post-content';
-import { ActivationBox } from './activation-box';
+import { ActivationBar, showsActivation } from './activation-box';
 import { type Ask, ConfirmSheet } from './confirm-sheet';
 import { InvitationsSection, MembersSection, RequestsSection, type Typing } from './people-sections';
 import { PlanSection } from './plan-section';
@@ -92,44 +93,100 @@ function Summary({ room }: { room: RoomView }): ReactElement | null {
   );
 }
 
+// Whoever may change the Quest: its Leader, also of a Quest taken alone, but not of a seat's stay (P06 ticket 67).
+function editsQuest(room: RoomView): boolean {
+  return room.leads && room.quest.seatStay !== true;
+}
+
+// The 파티 edit screen, opened at the part pressed: the title or the text with the caret in it, or '파티 설정'.
+function openEdit(room: RoomView, at: 'title' | 'description' | 'settings'): void {
+  router.push({ pathname: '/party-form', params: { questId: room.quest.id, at } });
+}
+
+// The small pencil 파티 만들기 puts after its title and its text, here a press that opens the edit there.
+function Pencil({ label, onPress }: { label: string; onPress: () => void }): ReactElement {
+  return (
+    <Pressable accessibilityLabel={label} accessibilityRole="button" hitSlop={space[3]} onPress={onPress}>
+      <Icon color={color.inkSubtle} name="pencil" size={16} />
+    </Pressable>
+  );
+}
+
+// "파티 설정" with its values in grey, "비공개 · 4명"; with "›" and a press for whoever may change them.
+function SettingsRow({ room }: { room: RoomView }): ReactElement {
+  const { quest } = room;
+  const values = `${quest.joinPolicy === 'closed' ? '비공개' : '공개'} · ${String(quest.capacity)}명`;
+  const words = (
+    <>
+      <Text style={styles.settingsName}>파티 설정</Text>
+      <Text style={styles.settingsValues}>{values}</Text>
+    </>
+  );
+  if (!editsQuest(room)) {
+    return (
+      <View style={styles.settings} testID="room-settings">
+        {words}
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      accessibilityLabel={`파티 설정 ${values}`}
+      accessibilityRole="button"
+      onPress={() => {
+        openEdit(room, 'settings');
+      }}
+      style={({ pressed }) => [styles.settings, pressed && styles.pressed]}
+      testID="room-settings"
+    >
+      {words}
+      <Icon color={color.inkSubtle} name="chevronRight" size={16} />
+    </Pressable>
+  );
+}
+
 // The kind word and the title, the maker without a time, the Quest's text and the one summary line, with the event's
-// line. A place is kept for "지도에서 보기" once the Party scene is in (P06 ticket 90): it stands in the app bar.
+// line, then '파티 설정'. The title and the text carry the pencil for whoever may change them; there is no 수정 in the
+// app bar (P06 ticket 90), whose right end is kept for "지도에서 보기" once the Party scene is in.
 function Head({ room }: { room: RoomView }): ReactElement {
   const { quest, host, text: description } = room;
+  const edits = editsQuest(room);
   return (
     <View style={styles.head}>
       <View>
         <Text style={styles.kind}>{kindOf(room)}</Text>
-        <Text accessibilityRole="header" style={styles.title}>
-          {quest.title}
-        </Text>
+        <View style={styles.withPencil}>
+          <Text accessibilityRole="header" style={[styles.title, styles.grow]}>
+            {quest.title}
+          </Text>
+          {edits ? (
+            <Pencil
+              label="제목 수정"
+              onPress={() => {
+                openEdit(room, 'title');
+              }}
+            />
+          ) : null}
+        </View>
       </View>
       {host === null ? null : <PostHost line={host.line} name={host.name} />}
-      {description === '' ? null : <Text style={styles.description}>{description}</Text>}
+      {description === '' ? null : (
+        <View style={styles.withPencil}>
+          <Text style={[styles.description, styles.grow]}>{description}</Text>
+          {edits ? (
+            <Pencil
+              label="소개 글 수정"
+              onPress={() => {
+                openEdit(room, 'description');
+              }}
+            />
+          ) : null}
+        </View>
+      )}
       <Summary room={room} />
       {quest.globalEvent === null ? null : <RoomEvent event={quest.globalEvent} />}
+      {quest.classQuest ? null : <SettingsRow room={room} />}
     </View>
-  );
-}
-
-// The app bar's `수정` for the Quest's Leader, also of a Quest taken alone, which may invite a Friend and gather, but
-// not of a seat's stay, which takes nobody (P06 ticket 67). `centred` keeps it on the title's line: a button otherwise
-// stands at the top of the bar's row.
-function EditAction({ room }: { room: RoomView }): ReactElement | null {
-  const { quest, leads } = room;
-  if (!leads || quest.seatStay === true) {
-    return null;
-  }
-  return (
-    <Button
-      centred
-      onPress={() => {
-        router.push({ pathname: '/party-form', params: { questId: quest.id } });
-      }}
-      variant="ghost"
-    >
-      수정
-    </Button>
   );
 }
 
@@ -214,23 +271,21 @@ function EndRow({ room, onPress }: { room: RoomView; onPress: () => void }): Rea
 interface BodyProps {
   room: RoomView;
   actions: RoomActions;
-  onAsk: (ask: Ask) => void;
   // The room is in front: only then are the members' walking routes asked.
   open: boolean;
   typing: Typing;
   onEnd: () => void;
 }
 
-// The frame's order: the head, the activation, 일정, 신청, 멤버 with "+ 친구 초대", 초대 중, and the quiet end. A Quest
+// The frame's order: the head, 일정, 신청, 멤버 with "+ 친구 초대", 초대 중, and the quiet end. A Quest
 // taken alone has no Party to switch on, which would show it to Friends, and no 멤버, as the User is its one Holder:
 // its "+ 친구 초대" stands alone.
-function Body({ room, actions, onAsk, open, typing, onEnd }: BodyProps): ReactElement {
+function Body({ room, actions, open, typing, onEnd }: BodyProps): ReactElement {
   const walks = useWalkingTimes(room, open);
   const party = !heldAlone(room.quest);
   return (
     <View style={styles.body}>
       <Head room={room} />
-      {party ? <ActivationBox actions={actions} onAsk={onAsk} room={room} /> : null}
       <PlanSection actions={actions} room={room} />
       <RequestsSection actions={actions} room={room} />
       {party ? (
@@ -259,20 +314,26 @@ export function RoomScreen({ questId }: { questId: string }): ReactElement {
   const left = useRef(false);
   const open = useIsFocused();
   useCloseWhenGone(gone, room, left);
+  // The pinned bar's height, its padding and its line: a toast stands above it.
+  const [barHeight, setBarHeight] = useState(0);
+  const pinned = room !== undefined && !heldAlone(room.quest) && showsActivation(room);
+  useToastAbove(pinned ? barHeight + space[3] + space[4] + 1 : 0, open && pinned);
   const onLeft = (): void => {
     left.current = true;
     leaveRoom();
   };
   return (
     <FullScreenPanel
-      actions={room === undefined ? undefined : <EditAction room={room} />}
+      footer={
+        pinned ? <ActivationBar actions={actions} onAsk={setAsk} onHeight={setBarHeight} room={room} /> : undefined
+      }
+      footerHidesForKeyboard
       leave={{ kind: 'back', onPress: leaveRoom }}
       title={room === undefined ? '' : titleOf(room)}
     >
       {room === undefined ? null : (
         <Body
           actions={actions}
-          onAsk={setAsk}
           onEnd={() => {
             setAsk(goingAsk(room, actions, onLeft));
           }}
@@ -297,6 +358,20 @@ export function RoomScreen({ questId }: { questId: string }): ReactElement {
 const styles = StyleSheet.create({
   body: { gap: space[6], paddingTop: space[5], paddingHorizontal: space[4], paddingBottom: space[6] },
   head: { gap: space[3] },
+  grow: { flex: 1 },
+  withPencil: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
+  pressed: { opacity: 0.6 },
+  settings: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[2],
+    minHeight: 48,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: color.border,
+  },
+  settingsName: { flex: 1, fontFamily: font.semiBold, fontSize: 15, lineHeight: 22, color: color.ink },
+  settingsValues: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: color.inkMuted },
   kind: { fontFamily: font.semiBold, fontSize: 13, lineHeight: 18, color: color.inkMuted },
   title: { fontFamily: font.bold, fontSize: 22, lineHeight: 30, letterSpacing: -0.33, color: color.ink },
   summary: { fontFamily: font.medium, fontSize: 14, lineHeight: 20, color: color.inkMuted },

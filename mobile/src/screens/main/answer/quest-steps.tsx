@@ -4,18 +4,18 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
- * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { SubQuest } from '@/api/types';
-import { color, space, StepRound, text } from '@/design-system';
+import { color, radius, space, text } from '@/design-system';
 import { koreaClock } from '@/korea-time';
 
 // The least each part takes: a large font makes them grow, never cuts them (the user's phone, 2026-11-28: "11:3").
 const STEP_HEIGHT = 28;
+const STEP_NUMBER = 22;
 // What a step without a start holds, unseen, so that its title begins where the others' do: every start is "HH:MM" in
 // tabular figures, as wide as this.
 const NO_START = '00:00';
@@ -42,7 +42,9 @@ export function QuestSteps({ steps }: { steps: readonly Step[] }): ReactElement 
     <View style={styles.steps} testID="quest-steps">
       {steps.map(({ id, title, startsAt }, index) => (
         <View key={id} style={styles.step}>
-          <StepRound number={index + 1} />
+          <View style={styles.number}>
+            <Text style={styles.numberLabel}>{index + 1}</Text>
+          </View>
           <Text numberOfLines={1} style={[styles.start, startsAt === null && styles.unseen]}>
             {startsAt === null ? NO_START : koreaClock(startsAt)}
           </Text>
@@ -58,6 +60,16 @@ export function QuestSteps({ steps }: { steps: readonly Step[] }): ReactElement 
 const styles = StyleSheet.create({
   steps: { gap: space[2] },
   step: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: STEP_HEIGHT },
+  number: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: STEP_NUMBER,
+    minHeight: STEP_NUMBER,
+    paddingHorizontal: space[1],
+    borderRadius: radius.full,
+    backgroundColor: color.snuBlue,
+  },
+  numberLabel: { ...text.caption, color: color.onPrimary },
   start: { ...text.body, flexShrink: 0, color: color.ink, fontVariant: ['tabular-nums'] },
   unseen: { opacity: 0 },
   title: { ...text.body, flex: 1, color: color.ink },
