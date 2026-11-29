@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Plan } from '../src/assistant/dto/answer.dto.js';
@@ -94,5 +95,24 @@ describe('An event that runs over several days, on one of its days', () => {
     const night = event('밤샘 상영', onDay('2026-11-19', '22:00'), onDay('2026-11-21', '02:00'));
 
     expect(openOn(night, DATE)).toEqual(night);
+  });
+});
+
+// PR 828's review: two readings of a span.
+describe('An event that ends after midnight, and one of two days', () => {
+  it('reads an evening event to 00:30 as of its day, before an exhibition of weeks', () => {
+    const late = event('심야 공연', at('19:00'), onDay('2026-11-21', '00:30'));
+    const { plans } = fitEvents(
+      { items: [], date: DATE, now: NOW, locationPlaceId: null, events: [exhibition(), late] },
+      travel,
+    );
+
+    expect(plans.map(({ event: { title } }) => title)).toEqual(['심야 공연', '사진전']);
+  });
+
+  it('reads a hackathon from 18:00 to 20:00 the next day as running through the night', () => {
+    const hackathon = event('해커톤', onDay('2026-11-20', '18:00'), onDay('2026-11-21', '20:00'));
+
+    expect(openOn(hackathon, '2026-11-21')).toEqual(hackathon);
   });
 });

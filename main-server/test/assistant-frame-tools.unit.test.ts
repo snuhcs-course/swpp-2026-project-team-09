@@ -250,6 +250,14 @@ describe('What a framed app is told of a search that ends with none', () => {
     expect(lines().join('\n')).not.toContain('채용박람회에 13:54에 도착해서');
   });
 
+  // PR 828's review: the framed search rules and the recruiting rules asked for different calls for an event's 파티.
+  it('plans an event’s 파티 with its Global Event’s id, in both rules', () => {
+    const line = lines().filter((one) => one.includes('그 전시 같이 갈 사람 있어?'));
+
+    expect(line).toHaveLength(1);
+    expect(line[0]).toContain("planQuests and the Global Event's id");
+  });
+
   it('sends a change of a 파티 made from the map to 수정 in its room', () => {
     expect(lines().filter((line) => line.includes('수정 in its room'))).toHaveLength(1);
   });

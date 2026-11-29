@@ -111,6 +111,8 @@ describe('A search for 파티 that finds none that fit', () => {
     expect(reply.answer?.plans).toEqual([]);
     expect(linesOf(reply.answer)).toEqual(['갈 수 있는 배드민턴 파티가 없어요']);
     expect(reply.answer?.noPlan?.recruit).toEqual({ title: '배드민턴' });
+    // PR 828's review: the model is told the app's line, so that its sentence agrees with it.
+    expect(JSON.stringify(stage.model.toolResults()[1])).toContain('갈 수 있는 배드민턴 파티가 없어요');
   });
 
   it('leaves a meal answer on screen, which is another request', async () => {
@@ -199,7 +201,9 @@ describe('A search for the 파티 of an event whose only 파티 is full', () => 
     );
 
     expect(reply.answer?.plans).toEqual([]);
-    expect(reply.answer?.dropped).toMatchObject([{ title: '박람회 둘이 돌아요', reason: '14:30 파티 · 자리가 다 찼어요' }]);
+    expect(reply.answer?.dropped).toMatchObject([
+      { title: '박람회 둘이 돌아요', reason: '14:30 파티 · 자리가 다 찼어요' },
+    ]);
     expect(linesOf(reply.answer)).toEqual(['자리가 남은 파티가 없어요']);
     expect(reply.answer?.noPlan?.recruit?.input).toMatchObject({ kind: 'new-quest', globalEventId: event.id });
   });

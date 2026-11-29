@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { SHORTEST_STAY_SECONDS } from '../../travel/judgement-constants.js';
@@ -10,7 +11,6 @@ import { shownMinutes, type TravelMode, type TravelProvider } from '../../travel
 import { byStart, clockOf, type DayItem, type FreeInterval, freeTimeOf, onDay } from '../free-time/free-time.js';
 import { earliest, latest } from '../free-time/meal-fit.js';
 import { MINUTE_MS, minutesBetween, originOf, type PersonPart } from '../gathering/gathering.js';
-import { koreaDate } from '../korea-time.js';
 
 // Which Global Events of a day the asker can attend between their items, and how. A way counts its shown minutes, as
 // a meal's plan does, so every time of a plan is a whole minute when the event's are.
@@ -205,17 +205,22 @@ const byTitle = (a: EventPlan, b: EventPlan): number =>
 
 // An event that runs over more than one day, such as an exhibition of weeks: it can be seen at any time of its hours,
 // so it comes after the events of the day, which have their own time.
+// It is over several days when it lasts a day or more: an evening event that ends after midnight is of its day
+// (PR 828's review).
 const runsOver = (event: DayEvent): boolean => {
   const { start, end } = event.span ?? event;
-  return end !== null && koreaDate(start) !== koreaDate(end);
+  return end !== null && end.getTime() - start.getTime() >= DAY_MS;
 };
+
+const DAY_MS = 24 * 60 * MINUTE_MS;
 
 // The event as it is open on that day. One over several days is open each day within its hours, read from its start's
 // and its end's clock (an exhibition published 11/06 10:00 to 11/27 18:00 is open 10:00 to 18:00), and keeps its whole
 // span; one whose hours cross midnight, or of one day, is as it is. Null when it is not open that day at all.
+// An event of two days or less, such as a hackathon from 18:00 to 20:00 the next day, runs on through the night.
 export function openOn(event: DayEvent, date: string): DayEvent | null {
   const { start, end } = event;
-  if (end === null || !runsOver(event) || clockOf(end) <= clockOf(start)) {
+  if (end === null || end.getTime() - start.getTime() <= 2 * DAY_MS || clockOf(end) <= clockOf(start)) {
     return event;
   }
   const from = latest([start, onDay(date, clockOf(start))]);

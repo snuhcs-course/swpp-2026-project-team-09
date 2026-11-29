@@ -6,6 +6,7 @@
  ******************************************************************************/
 
 import { type QuestsInput } from '../src/assistant/dto/answer.dto.js';
+import { type RecruitingQuestDto } from '../src/quests/dto/quest.dto.js';
 import { eventAnswer } from '../src/assistant/events/event-answer.js';
 import { questAnswer } from '../src/assistant/recruiting/quest-answer.js';
 import { DATE, NOW, placeOf, readExample } from './events-example.js';
@@ -84,6 +85,38 @@ describe('A 파티 answer whose 파티 are all full', () => {
     expect(text(noPlan)).toEqual(['자리가 남은 파티가 없어요']);
     expect(noPlan?.recruit).toEqual({ title: '배드민턴' });
     expect(dropped).toMatchObject([{ title: '박람회 둘이 돌아요', reason: '14:30 파티 · 자리가 다 찼어요' }]);
+  });
+});
+
+// A 파티 as the recruiting list gives it.
+const LISTED: RecruitingQuestDto = {
+  id: 'q1',
+  title: '박람회 같이 가요',
+  globalEvent: null,
+  leader: { id: 'leader', name: '하나', department: '컴퓨터공학부' },
+  holderCount: 1,
+  capacity: 4,
+  joinPolicy: 'open',
+  board: 'career',
+  description: '',
+  createdAt: `${DATE}T09:00:00+09:00`,
+  nextSubQuest: { id: 'q1 step', attending: false, title: '모이기', startsAt: null, endsAt: null, place: null },
+};
+
+describe('A 파티 answer for an event whose 파티 none can be judged', () => {
+  // PR 828's review: a 파티 listed with no step at a Place ahead, or no Free Time from its start, is neither a plan nor
+  // a drop; it is out of reach, not "none to go with".
+  it('says that none can be reached in time', () => {
+    const { noPlan } = questAnswer({
+      input: { kind: 'quests', globalEventId: 'job-fair', questIds: null },
+      now: NOW,
+      asker,
+      planning: { first: null, plans: [], dropped: [] },
+      placeOf,
+      listed: new Map([['q1', LISTED]]),
+    });
+
+    expect(text(noPlan)).toEqual(['제시간에 갈 수 있는 파티가 없어요']);
   });
 });
 

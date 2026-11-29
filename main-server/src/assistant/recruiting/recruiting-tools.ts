@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -91,7 +92,9 @@ export function planQuests(plans: QuestsPlanService): Tool {
       const answer = await plans.plan(userId, planInput, { now, location: context.location, skipped });
       presentAnswer(presented, answer);
       if (answer.noPlan !== null) {
-        return noneFound('No recruiting 파티 of these can be reached before it starts.');
+        // The model is told what the app's line says, so that its sentence agrees with it (PR 828's review).
+        const said = (answer.noPlan.lines[0] ?? []).map(({ text }) => text).join('');
+        return noneFound(`No 파티 to plan; the app's line says "${said}".`);
       }
       return { result: 'planned', plans: answer.plans.map((plan) => planWords(plan)) };
     },

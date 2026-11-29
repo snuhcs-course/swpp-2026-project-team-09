@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -123,10 +124,15 @@ export class QuestsPlanService {
     }
     const event = await this.prisma.globalEvent.findFirst({
       where: { id: globalEventId, state: GlobalEventState.published },
-      select: { title: true, startsAt: true, endsAt: true },
+      select: { title: true, startsAt: true, endsAt: true, place: true, latitude: true, longitude: true },
     });
     const start = event?.startsAt ?? null;
     if (event === null || start === null || (event.endsAt ?? start) <= now) {
+      return {};
+    }
+    // A new 파티 for it is planned at its Place: one at none would be refused (PR 828's review).
+    const { place, latitude, longitude } = event;
+    if (this.places.placeIdOf({ placeId: null, label: place ?? '', latitude, longitude }) === null) {
       return {};
     }
     const date = koreaDate(start > now ? start : now);

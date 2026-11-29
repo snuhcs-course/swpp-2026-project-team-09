@@ -114,11 +114,17 @@ function droppedOf({ quest, event, reason }: QuestDrop, naming: Naming): Dropped
 // The search found none that fit, of the activity asked for when there is one, or none of those it found can be
 // reached in time.
 // An event's 파티 none of which was found at all are "같이 갈 파티가 없어요", not "in time".
-function noneWords({ globalEventId, questIds, activity }: QuestsInput, dropped: QuestPlanning['dropped']): string {
+function noneWords(
+  { globalEventId, questIds, activity }: QuestsInput,
+  dropped: QuestPlanning['dropped'],
+  listed: number,
+): string {
   if (dropped.length > 0 && dropped.every(({ reason }) => reason.kind === 'full')) {
     return '자리가 남은 파티가 없어요';
   }
-  if (globalEventId !== null && dropped.length === 0) {
+  // None listed at all; one listed but never judged (no step at a Place ahead, no Free Time from its start) is out of
+  // reach (PR 828's review).
+  if (globalEventId !== null && dropped.length === 0 && listed === 0) {
     return '같이 갈 파티가 없어요';
   }
   if (questIds?.length !== 0) {
@@ -149,7 +155,7 @@ function recruitOf(input: QuestsInput, { args }: Naming): NonNullable<AnswerRepl
 // No plan: why, and what 새로 모집 would recruit for.
 function noPlanOf(input: QuestsInput, naming: Naming): NonNullable<AnswerReply['noPlan']> {
   const recruit = recruitOf(input, naming);
-  const lines = [plain(noneWords(input, naming.args.planning.dropped))];
+  const lines = [plain(noneWords(input, naming.args.planning.dropped, naming.args.listed.size))];
   return { reason: 'no-fit', lines, ...(recruit === undefined ? {} : { recruit }) };
 }
 
