@@ -86,8 +86,6 @@ describe("A booked party's place on its screens", () => {
     });
 
     expect(view.plan.map(({ place }) => place)).toEqual([PLACE]);
-    // The summary line under the title, as the step shows it (P06 ticket 90).
-    expect(view.summary?.line).toBe(`오늘 17:40 · ${PLACE}`);
   });
 
   it("leads with the room in its event's list of 파티", () => {

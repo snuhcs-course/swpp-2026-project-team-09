@@ -4,7 +4,8 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { within } from '@testing-library/react-native';
+import { fireEvent, within } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import type { FakeServer } from './support/fake-server';
@@ -80,13 +81,15 @@ function plan(): ReturnType<typeof within> {
 }
 
 describe('the head', () => {
-  it('with one step, says its time and place in one line, and its name only once', async () => {
+  it('with one step, has no summary line: its 일정 row alone says it, and the name is not said again', async () => {
     answerRoom(server, ONE_STEP);
     await openRoom(ONE_STEP);
 
-    expect(screen.getByTestId('room-summary')).toHaveTextContent('시간 미정 · 장소 미정');
-    expect(screen.getAllByText('사진용')).toHaveLength(1);
+    expect(screen.queryByTestId('room-summary')).toBeNull();
+    expect(screen.getAllByText('시간 미정 · 장소 미정')).toHaveLength(1);
     expect(plan().getByText('시간 미정 · 장소 미정')).toBeVisible();
+    expect(screen.getByDisplayValue('사진용')).toBeVisible();
+    expect(screen.queryByText('사진용')).toBeNull();
   });
 
   it('with several, says the next step with its number, and the maker with no time', async () => {
@@ -171,19 +174,41 @@ describe('what stays in sight', () => {
       { userId: JI_WOO.id },
     ]);
   });
+});
 
-  it('opens the edit at the title from its pencil, and at 파티 설정 from its row, with no 수정 in the app bar', async () => {
+describe('the head changed in place', () => {
+  it('changes the title in place and saves it once the field is left, with no 수정 in the app bar', async () => {
     answerRoom(server);
+    server.on(`PATCH /quests/${PICNIC.id}`, { status: 200, body: { ...PICNIC, title: '자하연 소풍' } });
     const user = await openRoom();
 
     expect(screen.queryByRole('button', { name: '수정' })).toBeNull();
-    await user.press(screen.getByRole('button', { name: '제목 수정' }));
+    await user.clear(screen.getByLabelText('제목'));
+    await user.type(screen.getByLabelText('제목'), '자하연 소풍');
+    await fireEvent(screen.getByLabelText('제목'), 'blur');
     await pass(500);
 
-    expect(shownAddress()).toMatch(/^\/party-form\?.*at=title/u);
-    expect(screen.getByLabelText('제목')).toHaveProp('autoFocus', true);
+    expect(server.received(`PATCH /quests/${PICNIC.id}`).map(({ body }) => body)).toEqual([{ title: '자하연 소풍' }]);
+    expect(shownAddress()).toBe(`/room/${PICNIC.id}`);
   });
 
+  it('opens 파티 설정 in a sheet of its own, which saves only the settings', async () => {
+    answerRoom(server);
+    server.on(`PATCH /quests/${PICNIC.id}`, { status: 200, body: { ...PICNIC, capacity: 5 } });
+    const user = await openRoom();
+
+    await user.press(screen.getByRole('button', { name: '파티 설정 공개 · 4명' }));
+    const sheet = within(screen.getByTestId('settings-sheet'));
+    expect(sheet.getByText('공개 범위')).toBeVisible();
+    await user.press(sheet.getByRole('button', { name: '인원 늘리기' }));
+    await answer(user, '저장');
+
+    expect(server.received(`PATCH /quests/${PICNIC.id}`).map(({ body }) => body)).toEqual([{ capacity: 5 }]);
+    expect(shownAddress()).toBe(`/room/${PICNIC.id}`);
+  });
+});
+
+describe('what is pinned and what is last', () => {
   it('pins 파티 활성화 under the page, outside the scroll', async () => {
     answerRoom(server);
     await openRoom();
@@ -191,10 +216,12 @@ describe('what stays in sight', () => {
     expect(scrollOf(activationBox().getByRole('button', { name: '파티 활성화' }))).toBeNull();
   });
 
-  it('puts 파티 없애기 as the scroll’s last row', async () => {
+  it('puts 파티 없애기 as the scroll’s last row, the shared danger row with its trash and a line above', async () => {
     answerRoom(server);
     await openRoom();
 
-    expect(scrollOf(screen.getByRole('button', { name: '파티 없애기' }))).not.toBeNull();
+    const end = screen.getByRole('button', { name: '파티 없애기' });
+    expect(scrollOf(end)).not.toBeNull();
+    expect(end).toHaveStyle({ borderTopWidth: StyleSheet.hairlineWidth, minHeight: 48 });
   });
 });

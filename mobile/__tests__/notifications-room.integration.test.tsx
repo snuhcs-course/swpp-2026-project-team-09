@@ -4,6 +4,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -97,7 +98,8 @@ describe("a 파티's own news in 알림", () => {
     expect(await pressTheRow()).toEqual([['push', `/room/${PICNIC.id}`]]);
 
     expect(shownAddress()).toBe(`/room/${PICNIC.id}`);
-    expect(screen.getByText(PICNIC.title)).toBeVisible();
+    // The User leads it: the title is typed in place (P06 ticket 90).
+    expect(screen.getByDisplayValue(PICNIC.title)).toBeVisible();
   });
 
   it('says the 파티 is gone, and closes the room, when it no longer is', async () => {
@@ -165,6 +167,7 @@ describe("the address of a 파티's own news on the main screen", () => {
     await pass(500);
 
     expect(shownAddress()).toBe(`/room/${PICNIC.id}`);
-    expect(screen.getByText(PICNIC.title)).toBeVisible();
+    // The User leads it: the title is typed in place (P06 ticket 90).
+    expect(screen.getByDisplayValue(PICNIC.title)).toBeVisible();
   });
 });

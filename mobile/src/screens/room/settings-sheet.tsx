@@ -74,7 +74,13 @@ function SettingsBody({ quest, onClose }: Omit<SettingsSheetProps, 'open'>): Rea
 // saved by its one button, without the whole edit screen.
 export function SettingsSheet({ quest, open, onClose }: SettingsSheetProps): ReactElement {
   return (
-    <BottomSheet head={<SheetTitle>파티 설정</SheetTitle>} label="파티 설정" onClose={onClose} open={open} testID="settings-sheet">
+    <BottomSheet
+      head={<SheetTitle>파티 설정</SheetTitle>}
+      label="파티 설정"
+      onClose={onClose}
+      open={open}
+      testID="settings-sheet"
+    >
       {open ? <SettingsBody onClose={onClose} quest={quest} /> : null}
     </BottomSheet>
   );

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from '../support/secure-store';
@@ -104,7 +105,7 @@ describe("a tapped push of a 파티's own news", () => {
 
     expect(movesOf(spies)).toEqual([JSON.stringify(ROOM)]);
     expect(shownAddress()).toBe(ROOM);
-    expect(screen.getByText(PICNIC.title)).toBeVisible();
+    expect(screen.getByDisplayValue(PICNIC.title)).toBeVisible();
   });
 
   it('opens the room over a screen above the tabs, and 뒤로 comes back to it', async () => {

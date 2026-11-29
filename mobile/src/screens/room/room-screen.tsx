@@ -21,7 +21,7 @@
 import { router, useIsFocused } from 'expo-router';
 import { type ReactElement, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { color, ErrorState, FullScreenPanel, LoadingState, space, useToast, useToastAbove } from '@/design-system';
+import { ErrorState, FullScreenPanel, LoadingState, space, useToast, useToastAbove } from '@/design-system';
 import { PARTY_GONE } from '@/features/notifications/address';
 import { heldAlone } from '@/features/quests/adapter';
 import type { RoomView } from '@/features/quests/room-adapter';
@@ -110,16 +110,25 @@ function useCloseWhenGone(gone: boolean, room: RoomView | undefined, left: { cur
   }, [gone, left, showToast]);
 }
 
-// The page's last row, quiet, after a line: `나가기`, `파티 없애기` for the Leader, or `퀘스트 없애기` for a Quest taken
+// The words of the page's last row, one each (P06 ticket 90).
+export const PARTY_END = '파티 없애기';
+export const QUEST_END = '퀘스트 없애기';
+export const LEAVE = '나가기';
+
+// The page's last row, the shared danger row: `나가기`, `파티 없애기` for the Leader, or `퀘스트 없애기` for a Quest taken
 // alone, in the scroll: the one pinned action is 파티 활성화 (P06 ticket 90).
 function EndRow({ room, onPress }: { room: RoomView; onPress: () => void }): ReactElement {
-  const words = room.leads ? '파티 없애기' : '나가기';
-  return (
-    <View style={styles.end}>
-      <TextRow onPress={onPress} testID="room-end" tone="danger">
-        {heldAlone(room.quest) ? '퀘스트 없애기' : words}
+  if (!room.leads && !heldAlone(room.quest)) {
+    return (
+      <TextRow icon="userMinus" onPress={onPress} testID="room-end" tone="danger">
+        {LEAVE}
       </TextRow>
-    </View>
+    );
+  }
+  return (
+    <TextRow icon="trash" onPress={onPress} testID="room-end" tone="danger">
+      {heldAlone(room.quest) ? QUEST_END : PARTY_END}
+    </TextRow>
   );
 }
 
@@ -212,5 +221,4 @@ export function RoomScreen({ questId }: { questId: string }): ReactElement {
 
 const styles = StyleSheet.create({
   body: { gap: space[6], paddingTop: space[5], paddingHorizontal: space[4], paddingBottom: space[6] },
-  end: { marginTop: space[2], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.border },
 });

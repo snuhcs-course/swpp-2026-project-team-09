@@ -120,7 +120,7 @@ describe('the days of 일정', () => {
     expect(screen.getByTestId('room-summary')).toHaveTextContent(/다음 · 내일 14:00 · 301동 앞$/u);
   });
 
-  it('says a step after tomorrow alike in the summary line and in 일정', async () => {
+  it('says a step after tomorrow in 일정, once: one step has no summary line', async () => {
     const [, picnic] = PICNIC.subQuests;
     const later = {
       ...PICNIC,
@@ -129,7 +129,8 @@ describe('the days of 일정', () => {
     answerRoom(server, later);
     await openRoom(later);
 
-    expect(screen.getAllByText('10/8(목) 19:00 · 자하연')).toHaveLength(2);
+    expect(screen.getAllByText('10/8(목) 19:00 · 자하연')).toHaveLength(1);
+    expect(screen.queryByTestId('room-summary')).toBeNull();
     expect(screen.queryByText(/10월 8일/u)).toBeNull();
   });
 });

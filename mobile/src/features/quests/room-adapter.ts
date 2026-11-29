@@ -103,9 +103,9 @@ export interface RoomView {
   // "장소 미정".
   time: string;
   place: string;
-  // The one line under the title, in place of the time and place box (P06 ticket 90): with one step or none, its time
-  // and place, "오늘 15:00–16:00 · 제2공학관" or "시간 미정 · 장소 미정"; with several, the orange step's, with its
-  // number and its name unless the name only repeats the title. Null with several steps and none ahead.
+  // The one line under the title, in place of the time and place box (P06 ticket 90): with several steps the orange
+  // one's, "오늘 15:00–16:00 · 제2공학관", with its number and its name unless the name only repeats the title. Null
+  // with one step or none, which 일정's row alone says (the user's phone, 2026-11-30), and with none ahead.
   summary: RoomSummary | null;
   // A step not grey yet: without one, 파티 활성화 cannot be turned on (the main server's QUEST_ENDED).
   stepAhead: boolean;
@@ -122,8 +122,9 @@ export interface RoomView {
 
 export interface RoomSummary {
   line: string;
-  // The step's number and its name, shown only when the Quest has several steps.
-  step: { number: number; title: string | null } | null;
+  number: number;
+  // Null when the name only repeats the title.
+  title: string | null;
 }
 
 export interface RoomSources {
@@ -267,16 +268,12 @@ export function ownTitle(step: PlanStepView, title: string): string | null {
 }
 
 function summaryOf(plan: readonly PlanStepView[], title: string): RoomSummary | null {
-  if (plan.length <= 1) {
-    const [only] = plan;
-    return { line: only === undefined ? stepLine({ time: '', place: '' }) : stepLine(only), step: null };
-  }
   const index = plan.findIndex(({ next }) => next);
   const orange = plan[index];
-  if (orange === undefined) {
+  if (plan.length < 2 || orange === undefined) {
     return null;
   }
-  return { line: stepLine(orange), step: { number: index + 1, title: ownTitle(orange, title) } };
+  return { line: stepLine(orange), number: index + 1, title: ownTitle(orange, title) };
 }
 
 export function toRoom(sources: RoomSources): RoomView {

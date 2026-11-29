@@ -72,20 +72,19 @@ afterEach(() => {
 });
 
 describe("the room's app bar and title", () => {
-  it('shows the Leader of an Open Quest the pencils and 파티 설정, with no 수정, 모집글 보기 or badges', async () => {
+  it('shows the Leader of an Open Quest the title in place and 파티 설정, with no 수정, 모집글 보기 or badges', async () => {
     await openRoom();
 
     expect(screen.getByRole('header', { name: '파티' })).toBeVisible();
     expect(screen.getByRole('button', { name: '뒤로' })).toBeVisible();
-    // No 수정 in the app bar: the title's pencil and 파티 설정 open the edit (P06 ticket 90).
+    // No 수정 in the app bar: the title is typed in place and 파티 설정 opens its sheet (P06 ticket 90).
     expect(screen.queryByRole('button', { name: '수정' })).toBeNull();
-    expect(screen.getByRole('button', { name: '제목 수정' })).toBeVisible();
+    expect(screen.getByLabelText('제목')).toHaveDisplayValue('자하연 피크닉');
     expect(screen.getByRole('button', { name: '파티 설정 공개 · 4명' })).toBeVisible();
     expect(screen.queryByRole('button', { name: '모집글 보기' })).toBeNull();
     for (const badge of ['파티 · 3/4명', '내가 만든 파티', '비공개', '퀘스트']) {
       expect(screen.queryByText(badge)).toBeNull();
     }
-    expect(screen.getByRole('header', { name: '자하연 피크닉' })).toBeVisible();
   });
 });
 

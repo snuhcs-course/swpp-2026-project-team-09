@@ -10,6 +10,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -215,7 +216,7 @@ describe('파티 모집글 of a Quest the User holds', () => {
     await user.press(screen.getByRole('button', { name: '수정하기' }));
     await pass(500);
 
-    expect(screen.getByRole('header', { name: '모집글 수정' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '파티 수정' })).toBeVisible();
     expect(screen.getByDisplayValue(MY_HIKE.title)).toBeVisible();
   });
 });

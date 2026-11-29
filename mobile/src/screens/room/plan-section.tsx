@@ -147,6 +147,7 @@ function StepSheet({ room, actions, editing, onClose }: SheetProps): ReactElemen
                 onClose();
                 void actions.cancelSubQuest(questId, editing.subQuest);
               }}
+              icon="trash"
               tone="danger"
             >
               일정 삭제

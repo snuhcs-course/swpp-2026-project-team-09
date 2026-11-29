@@ -16,7 +16,7 @@ import { agoWords } from '@/features/quests/room-adapter';
 import { GATE, member, ME, MIN_JUN, myParty, quest, room, step } from '../support/room-sources';
 
 describe('toRoom head', () => {
-  it("an Open Quest the User leads → the maker's row without a time, its text, one summary line, and the fill", () => {
+  it("an Open Quest the User leads → the maker's row without a time, its text, no summary line for one step, and the fill", () => {
     const view = room();
     expect(view).toMatchObject({
       leads: true,
@@ -24,7 +24,7 @@ describe('toRoom head', () => {
       hasPost: true,
       host: { name: '홍길동', line: '컴퓨터공학부' },
       text: '학관에서 저녁',
-      summary: { line: '오늘 18:00 · 301동 앞', step: null },
+      summary: null,
       stepAhead: true,
       fill: '3/4명',
     });
@@ -40,26 +40,27 @@ describe('toRoom head', () => {
     expect(room({ quest: quest({ leader: null }) }).host).toBeNull();
   });
 
-  it('no step → 시간 미정 · 장소 미정, and nothing ahead to turn the Party on for', () => {
-    expect(room({ quest: quest({ subQuests: [] }) })).toMatchObject({
-      summary: { line: '시간 미정 · 장소 미정', step: null },
-      stepAhead: false,
-    });
+  it('no step → no summary line, and nothing ahead to turn the Party on for', () => {
+    expect(room({ quest: quest({ subQuests: [] }) })).toMatchObject({ summary: null, stepAhead: false });
   });
 
-  it('one grey step → its own line still, and nothing ahead', () => {
+  it('one grey step → no summary line (its 일정 row says it), and nothing ahead', () => {
     const subQuests = [step('저녁', '2026-10-06T08:00:00+09:00', { cancelled: true })];
-    expect(room({ quest: quest({ subQuests }) })).toMatchObject({
-      summary: { line: '오늘 08:00 · 301동 앞', step: null },
-      stepAhead: false,
-    });
+    expect(room({ quest: quest({ subQuests }) })).toMatchObject({ summary: null, stepAhead: false });
   });
 });
 
 describe('toRoom summary line', () => {
-  it('a step without a place → 장소 미정, and its end after its start', () => {
-    const subQuests = [step('저녁', '2026-10-07T18:00:00+09:00', { place: null, endsAt: '2026-10-07T19:00:00+09:00' })];
-    expect(room({ quest: quest({ subQuests }) }).summary).toEqual({ line: '내일 18:00–19:00 · 장소 미정', step: null });
+  it('a next step without a place → 장소 미정, and its end after its start', () => {
+    const subQuests = [
+      step('저녁', '2026-10-07T18:00:00+09:00', { place: null, endsAt: '2026-10-07T19:00:00+09:00' }),
+      step('카페', null),
+    ];
+    expect(room({ quest: quest({ subQuests }) }).summary).toEqual({
+      line: '내일 18:00–19:00 · 장소 미정',
+      number: 1,
+      title: '저녁',
+    });
   });
 
   it('several steps → the orange one, its number and its name unless it is the title', () => {
@@ -70,7 +71,8 @@ describe('toRoom summary line', () => {
     ];
     expect(room({ quest: quest({ subQuests }) }).summary).toEqual({
       line: '오늘 18:00 · 301동 앞',
-      step: { number: 2, title: null },
+      number: 2,
+      title: null,
     });
   });
 

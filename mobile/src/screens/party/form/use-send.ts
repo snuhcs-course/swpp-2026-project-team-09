@@ -64,7 +64,7 @@ function doneOf(form: PartyForm, editing: boolean, alone: boolean): string {
     return editing ? '퀘스트를 수정했어요' : '퀘스트를 만들었어요';
   }
   if (editing) {
-    return '모집글을 수정했어요';
+    return '파티를 수정했어요';
   }
   return form.visibility === 'private' ? '비공개 파티를 만들었어요' : '파티를 올렸어요';
 }
