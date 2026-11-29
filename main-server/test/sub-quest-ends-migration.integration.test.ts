@@ -54,6 +54,24 @@ beforeAll(async () => {
       subQuests: { create: STEPS },
     },
   });
+  // A 파티 for an event that began days before, whose 모이기 at the event's own start keeps a null end on purpose, and a
+  // step of it at another time (PR 838 review).
+  const event = await prisma.globalEvent.create({
+    data: { title: '전시', description: '', startsAt: at('10:00', '2026-11-25'), state: 'published' },
+  });
+  await prisma.quest.create({
+    data: {
+      title: '전시 같이',
+      leaderId: leader.id,
+      globalEventId: event.id,
+      subQuests: {
+        create: [
+          { title: 'event meeting', startsAt: at('10:00', '2026-11-25'), endsAt: null },
+          { title: 'event later', startsAt: at('16:00', '2026-11-25'), endsAt: null },
+        ],
+      },
+    },
+  });
   // One with an end and no start, which only a direct write ever kept.
   await prisma.$executeRawUnsafe(
     `INSERT INTO sub_quests (quest_id, title, ends_at) SELECT id, 'end alone', now() FROM quests`,
@@ -69,7 +87,7 @@ afterAll(async () => {
 });
 
 describe('The migration that gives each step with a start an end', () => {
-  it('ends a step with a start alone an hour later, stopped at 23:55 of its day in Korea, and clears an end with no start', async () => {
+  it('ends a step with a start alone an hour later, stopped at 23:55 of its day in Korea, but one at its event’s start, and clears an end with no start', async () => {
     expect(await endsByTitle()).toEqual({
       'start alone': at('15:00'),
       'late evening': at('23:55'),
@@ -78,6 +96,8 @@ describe('The migration that gives each step with a start an end', () => {
       'with an end': at('14:20'),
       'no time': null,
       'end alone': null,
+      'event meeting': null,
+      'event later': at('17:00', '2026-11-25'),
     });
   });
 });
