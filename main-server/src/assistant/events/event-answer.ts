@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -16,8 +17,8 @@ import {
 } from '../dto/answer.dto.js';
 import { clockOf, type DayItem } from '../free-time/free-time.js';
 import { withListedCandidates } from '../listed-candidates.js';
-import { withAnd } from '../gathering/answer-words.js';
-import { clockWithDay, koreaDate, koreaTime } from '../korea-time.js';
+import { withAnd, withTopic } from '../gathering/answer-words.js';
+import { clockWithDay, dayWordsFrom, koreaTime } from '../korea-time.js';
 import { type EventDrop, type EventPlan, type EventPlanning } from './event-fit.js';
 import {
   bandOf,
@@ -157,11 +158,21 @@ function droppedOf({ event, reason }: EventDrop, naming: EventNaming): DroppedPl
   return { place: naming.eventPoint(event), reason: `${event.title} · ${why}`, title: event.title };
 }
 
+// The day of the answer as a topic: 오늘은, 내일은, 모레는, else its date as the app writes it with 에는 (11/25(수)에는).
+function dayTopic(date: string, now: Date): string {
+  const words = dayWordsFrom(date, now);
+  if (words === '') {
+    return '오늘은';
+  }
+  const near = /^(어제|내일|모레)\(/u.exec(words)?.[1];
+  return near === undefined ? `${words}에는` : withTopic(near);
+}
+
 export function eventAnswer(args: EventAnswerArgs): AnswerReply {
   const naming = new EventNaming(args);
   const { input, now, planning } = args;
   const plans = withListedCandidates(planning.plans.map((plan) => planOf(plan, naming)));
-  const day = input.date === koreaDate(now) ? '오늘은' : '그날은';
+  const day = dayTopic(input.date, now);
   // Asked for a kind of event, and the search found none that fit.
   // With no day: the search may have covered several ("이번 주 공연").
   const words = input.eventIds?.length === 0 ? '찾는 행사가 없어요' : `${day} 다녀올 만한 행사가 없어요`;

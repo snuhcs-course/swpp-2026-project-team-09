@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Position } from '../../common/geometry.js';
@@ -25,7 +26,7 @@ export function gatheringPeopleOf(
     id: userId,
     free: freeTimeOf(items, given.date, now),
     locationPlaceId: index === 0 ? placeIdAt(position) : locationPlaceOf(friends[index - 1]),
-    ...(index === 0 ? { positionOnly: true as const } : {}),
+    ...(index === 0 ? { positionOnly: true as const, ownQuests: true as const } : {}),
     ...conditionsOf(given.people[index]?.constraints ?? [], given.date),
   }));
   if (asker === undefined) {

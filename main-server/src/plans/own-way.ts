@@ -120,6 +120,8 @@ function wayOf({ gathered, invitee, items, location, now, travel }: OwnWayArgs, 
     id: invitee.id,
     free: freeTimeOf(items, koreaDate(destination.start), now),
     locationPlaceId: location?.onCampus === true ? location.placeId : null,
+    // The reader's own day: a step of their own Quest places them, as a Class does.
+    ownQuests: true as const,
   };
   const place = { key: destination.id, placeId: destination.placeId };
   const { shared, sides } = gather([person], [place], { window, now }, onFoot(travel));

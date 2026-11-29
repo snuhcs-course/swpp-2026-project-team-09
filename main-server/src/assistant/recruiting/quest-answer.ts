@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type RecruitingQuestDto } from '../../quests/dto/quest.dto.js';
@@ -35,6 +36,8 @@ export interface QuestAnswerArgs extends NamingArgs {
   listed: ReadonlyMap<string, RecruitingQuestDto>;
   // The Global Event of the input, published and not ended, and the day a new 파티 for it is planned on.
   event?: { title: string; date: string };
+  // The asker holds a Shared Quest for the input's Global Event: its other 파티 are left out, and a new one is refused.
+  inEventParty?: true;
 }
 
 type Naming = EventNaming<QuestAnswerArgs>;
@@ -154,6 +157,9 @@ function recruitOf(input: QuestsInput, { args }: Naming): NonNullable<AnswerRepl
 
 // No plan: why, and what 새로 모집 would recruit for.
 function noPlanOf(input: QuestsInput, naming: Naming): NonNullable<AnswerReply['noPlan']> {
+  if (naming.args.inEventParty === true && input.globalEventId !== null) {
+    return { reason: 'no-fit', lines: [plain('이미 이 행사의 파티에 있어요')] };
+  }
   const recruit = recruitOf(input, naming);
   const lines = [plain(noneWords(input, naming.args.planning.dropped, naming.args.listed.size))];
   return { reason: 'no-fit', lines, ...(recruit === undefined ? {} : { recruit }) };

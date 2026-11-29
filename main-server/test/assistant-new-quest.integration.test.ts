@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -217,7 +218,7 @@ describe('What the model is given', () => {
         stayMinutes: 30,
         people: [
           { name: null, me: true, setOut: '16:53', minutes: 17, by: 'shuttle' },
-          { name: '서준', me: false, setOut: '16:56', minutes: 14, by: 'walk' },
+          { name: '<data label="friend.name">서준</data>', me: false, setOut: '16:56', minutes: 14, by: 'walk' },
         ],
         capacity: 4,
         join: 'open',
