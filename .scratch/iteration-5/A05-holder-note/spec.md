@@ -4,7 +4,7 @@ Status: needs-triage
 
 Owner: TaeHyun79. Target: released before the alpha (2026-11-30), so by the evening of 11-29. If that is missed, before the beta, by 12-04.
 
-Every fact below was checked against `origin/5.0/Main` `99dd46786` on 2026-11-29, and those of the map's card, added later that day, against `e59844765`. What was merged between the two changes none of the others.
+Every fact below was checked against `origin/5.0/Main` `99dd46786` on 2026-11-29, and those of the map's card, added later that day, against `e59844765`. What was merged between the two changes none of the others. Checked again against `791e63add` later on 2026-11-29: only where 알림 stands changed, since 오늘 ([#800](https://github.com/snuhcs-course/swpp-2026-project-team-09/pull/800)) took its place in the tabs.
 
 ## Problem Statement
 
@@ -204,9 +204,9 @@ A test says what a User or a client sees: what a request answers, what the room 
 - a failed save: the toast, the form and its words stay;
 - a signal shows a new one while the form is open and keeps what is typed;
 - on the map: the card of a member who is no Friend and of a Friend in the activated 파티 reads theirs with its time, and the card of a Friend outside it, of a member without one and any card without a Party reads none; a signal shows a new one on the open card; the User's own card has none; the card opened from the room's row and from the list of Friends reads it too;
-- the row in 알림, its icon and that a press opens the room;
+- the row in 알림 and in 오늘's 지난 알림, its icon and that a press opens the room;
 - a reply without `holderNote` opens the room as before.
-- Prior art: the room's member row, people and keyboard tests, the map's card tests, a Friend's profile and their card from the list, 알림's kept and room tests.
+- Prior art: the room's member row, people and keyboard tests, the map's card tests, a Friend's profile and their card from the list, 알림's kept and room tests, 오늘's tests.
 
 **The log**: no new test file. The masked name is added to the log body's test, and `/notifications` to the test of the routes without bodies and to the one that sends a request and looks for the value in the lines.
 
@@ -243,7 +243,7 @@ Existing tests that compare a member exactly gain `holderNote: null`. Only the c
 ### Other work it meets
 
 - No open pull request touches the room, the map's cards of people, the Quest's replies, the log's rules or the schema.
-- 알림 is being changed by [#800](https://github.com/snuhcs-course/swpp-2026-project-team-09/pull/800) (오늘) and [#802](https://github.com/snuhcs-course/swpp-2026-project-team-09/pull/802) on top of it ([#785](https://github.com/snuhcs-course/swpp-2026-project-team-09/pull/785) is merged). Neither edits the kinds' icons or tones, which is all ticket 03 adds in the app, but they change tests of 알림 it may extend. 03 waits for neither: whoever merges second merges `5.0/Main`.
+- 알림 stands above the tabs since [#800](https://github.com/snuhcs-course/swpp-2026-project-team-09/pull/800) and is opened from 오늘, whose 지난 알림 draws the newest five of the same rows; [#802](https://github.com/snuhcs-course/swpp-2026-project-team-09/pull/802) counts the unread ones on 오늘. Both are merged, as [#785](https://github.com/snuhcs-course/swpp-2026-project-team-09/pull/785) is. Neither edited the kinds' icons or tones, which is all ticket 03 adds in the app, so a 한마디's row shows in both places with no work of its own.
 - P15-62 (a late report and the members' notices, [#374](https://github.com/snuhcs-course/swpp-2026-project-team-09/pull/374)) is the closest earlier work in shape and size: 20 files, +695/−36, server, app and tests in one pull request. This one is larger.
 
 ### What this changes in an earlier decision
