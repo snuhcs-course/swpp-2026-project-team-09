@@ -1,6 +1,6 @@
 # A04: The app's UI and usability polish
 
-Status: in progress (01, 03 to 07, 09 to 16 and 18 are done; 08, 17 and 19 wait for review; 02 waits for P04's work, see its ticket)
+Status: in progress (01, 03 to 07 and 09 to 18 are done; 08 and 19 wait for review; 02 waits for P04's work, see its ticket)
 
 ## Problem Statement
 
@@ -47,6 +47,7 @@ Added on 2026-11-29, asked by the user from their iPhone:
 16. [**A small map opens at its place.**](issues/16-map-opens-at-place.md) A place's small map, the place picker and the private zones' map no longer show the whole campus for a moment before their place; they stay covered until they rest there.
 17. [**An opening map is never left hidden.**](issues/17-opening-map-limits.md) A map whose first rest never comes shows after 12 s, past the engine's own start; a move with no rest shows the map after 1.5 s and tells its owner where it is; the cover lets touches through while the map starts.
 18. [**The 메뉴 screen's meals swipe.**](issues/18-menu-meals-swipe.md) A sideways swipe moves between 아침, 점심 and 저녁 as it does between the 파티 tab's tabs, through the one `TabSwipe`, each meal keeping its scroll place.
+19. [**The 메뉴 screen's head is a tab's.**](issues/19-menu-head-and-places.md) "메뉴" in the tabs' title with the line under the head and ✕ at the right; each meal's scroll place comes back on Android too, and a meal not yet seen on a day opens at its top.
 
 How the work runs:
 

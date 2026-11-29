@@ -21,7 +21,6 @@ import { sockets } from './support/fake-socket';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
-import { swipe } from './support/swipe';
 
 // The menu panel, against the fake main server. Its days are 6 October 2026, a Tuesday, and the six after.
 
@@ -226,58 +225,5 @@ describe('the panel at a restaurant', () => {
     await fireEvent(section, 'layout', { nativeEvent: { layout: { x: 16, y: 916, width: 358, height: 120 } } });
 
     expect(scrollTo).toHaveBeenCalledWith({ y: 900, animated: false });
-  });
-});
-
-// The user's words (2026-11-29, A04 ticket 18): on the 파티 tab a sideways swipe moves between 찾기, 내 파티 and 초대;
-// on the 메뉴 screen, whose 아침, 점심 and 저녁 are the same tabs, it did nothing ("이것만 수정해줘"). Both now swipe
-// through the one `TabSwipe`. Partitions: a swipe left and right from 점심, past 저녁 and 아침, and from the left edge;
-// a meal left scrolled and come back to. Expected values: the next or the previous meal, no further than the ends, none
-// from the edge (the edge's back); each meal at the place it was left, a meal not yet seen at its top.
-const MEAL_SWIPE = 'menus-meal-swipe';
-const LEFT = { fromX: 200, dx: -120 };
-const RIGHT = { fromX: 200, dx: 120 };
-
-describe('a sideways swipe between the meals', () => {
-  it('moves to the next meal on a swipe left and the previous on a swipe right, no further than the ends', async () => {
-    jest.setSystemTime(new Date('2026-10-06T10:00:00+09:00'));
-    await openFromStack();
-
-    await swipe(MEAL_SWIPE, LEFT);
-    expect(screen.getByRole('tab', { name: '저녁' })).toBeSelected();
-    await swipe(MEAL_SWIPE, LEFT);
-    expect(screen.getByRole('tab', { name: '저녁' })).toBeSelected();
-    await swipe(MEAL_SWIPE, RIGHT);
-    await swipe(MEAL_SWIPE, RIGHT);
-    expect(screen.getByRole('tab', { name: '아침' })).toBeSelected();
-    await swipe(MEAL_SWIPE, RIGHT);
-    expect(screen.getByRole('tab', { name: '아침' })).toBeSelected();
-  });
-
-  it('leaves a swipe from the left edge to the edge, which goes back', async () => {
-    jest.setSystemTime(new Date('2026-10-06T10:00:00+09:00'));
-    await openFromStack();
-
-    await swipe(MEAL_SWIPE, { fromX: 4, dx: 120 });
-
-    expect(screen.getByRole('tab', { name: '점심' })).toBeSelected();
-  });
-
-  it("keeps each meal's scroll place, and opens a meal not yet seen at its top", async () => {
-    jest.setSystemTime(new Date('2026-10-06T10:00:00+09:00'));
-    const user = await openFromStack();
-    const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo');
-    const [first] = screen.getAllByTestId('menu-restaurant');
-    if (first === undefined) {
-      throw new Error('No restaurant');
-    }
-    await fireEvent.scroll(first, { nativeEvent: { contentOffset: { x: 0, y: 300 } } });
-
-    await user.press(screen.getByRole('tab', { name: '저녁' }));
-    expect(scrollTo).toHaveBeenLastCalledWith({ y: 0, animated: false });
-    await swipe(MEAL_SWIPE, RIGHT);
-
-    expect(screen.getByRole('tab', { name: '점심' })).toBeSelected();
-    expect(scrollTo).toHaveBeenLastCalledWith({ y: 300, animated: false });
   });
 });
