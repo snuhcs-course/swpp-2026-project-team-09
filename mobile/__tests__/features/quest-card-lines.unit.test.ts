@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Party, Person } from '@/api/types';
@@ -16,7 +17,7 @@ import { GATE, HALL, ME, MIN_JUN, myParty, quest, SEO_YEON, sources } from '../s
 // Quest's mark on the everyday map opens the shared card with the Quest's name, when (the next step's day and time, or
 // 시간 미정), where (or nothing) and who (the others' names, up to three, then the count of its capacity), for the User's
 // own and for another's; its buttons stay. A received invitation is marked on the map too, at its next step's place,
-// as a 파티's mark with a red "!", and opens the invitation. Partitions: a 파티 others run, the User's own with a Friend,
+// as a 파티's mark with a red dot, and opens the invitation. Partitions: a 파티 others run, the User's own with a Friend,
 // a step without a time or a place, more than three others, a Quest taken alone; an invitation with and without a place.
 
 const YU_NA: Person = { id: 'f3', name: '최유나', department: '디자인학부' };

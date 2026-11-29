@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
@@ -16,7 +17,8 @@ interface MapMarkBadgeProps {
   form: 'dot' | 'pin';
   // "!" at the upper left, outside the glyph and clear of a pin's count: something newly posted for the User.
   fresh?: boolean;
-  // The same "!" in the red of 오늘's count: something that waits for the User's answer, a received invitation.
+  // A red dot at the upper right, with no glyph, in the red of 오늘's count: something that waits for the User's answer,
+  // a received invitation (A04 ticket 22). Its halo is drawn over the map apart (`AskingHalo`).
   asks?: boolean;
   // Drawn faint: shown for want of anything the User watches.
   faded?: boolean;
@@ -26,6 +28,7 @@ interface MapMarkBadgeProps {
 }
 
 const BADGE = 14;
+const DOT = 13;
 // As the "+" of a person's marker: the box grows this much, so that the badge lies outside the glyph and whole inside
 // the box the picture is made from.
 const BADGE_ROOM = 6;
@@ -49,11 +52,12 @@ export function MapMarkBadge({
       ]}
     >
       {children}
-      {fresh || asks ? (
-        <View style={[styles.badge, asks && styles.asks]}>
+      {fresh ? (
+        <View style={styles.badge}>
           <Text style={styles.mark}>!</Text>
         </View>
       ) : null}
+      {asks ? <View style={styles.dot} testID="asks-dot" /> : null}
     </View>
   );
 }
@@ -73,6 +77,16 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     backgroundColor: color.snuBlue,
   },
-  asks: { backgroundColor: color.danger },
+  dot: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: DOT,
+    height: DOT,
+    borderRadius: radius.full,
+    borderWidth: 2,
+    borderColor: color.onPrimary,
+    backgroundColor: color.danger,
+  },
   mark: { ...text.micro, fontFamily: mapText.smallTitle.fontFamily, letterSpacing: 0, color: color.onPrimary },
 });

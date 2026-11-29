@@ -13,6 +13,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { renderHook } from '@testing-library/react-native';
@@ -204,8 +205,8 @@ describe('the cards of the map', () => {
   });
 });
 
-describe('the cards of people and Parties', () => {
-  it("words a Party, a Friend and a Party's member as the frame's cards", async () => {
+describe('the cards of Parties', () => {
+  it("words a Party and a Quest of the User's own as the frame's cards", async () => {
     const { result } = await renderHook(useMapCards, { wrapper });
 
     await settle();
@@ -238,6 +239,16 @@ describe('the cards of people and Parties', () => {
       ],
       primary: { label: '길찾기', action: 'route' },
     });
+  });
+});
+
+describe('the cards of people', () => {
+  it("words a Friend and a Party's member as the frame's cards", async () => {
+    const { result } = await renderHook(useMapCards, { wrapper });
+
+    await settle();
+
+    const cards = result.current.data ?? [];
     expect(cards.find(({ id }) => id === 'friend:f1')).toMatchObject({
       mark: { type: 'person', id: 'f1', name: '김민준', photo: null, presence: 'free' },
       marker: { name: '김민준 · 공강 · 중앙도서관 근처 · 15:00까지 비어 있어요', short: '민준', count: 0 },

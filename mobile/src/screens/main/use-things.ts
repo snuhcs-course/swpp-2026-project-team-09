@@ -14,20 +14,25 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { kindTone } from '@/design-system';
 import type { CardView } from '@/features/map/adapter';
 import { withClusterMarks } from '@/features/map/event-merges';
 import { type InterestMark, markedLook } from '@/features/map/interest-marks';
 import { requestLook } from '@/features/quests/room-request-flag';
 import { type MapAvatar, type MapMarker, type MarkerLook, useMarkerImages, type ZoomDetail } from '@/map';
 import { POSITION_EVERY_MS } from '@/position';
+import type { AskingMark } from './asking-layer';
 
 // What `<Map>` shows of the cards: the people and the shuttle's vehicles as Avatars, which glide, and the places as
 // markers. Each has its card's id, so a press on it gives the id of the card to open.
 export interface Things {
   markers: readonly MapMarker[];
   avatars: readonly MapAvatar[];
+  // The marks that ask for the User's answer, for their halos over the map.
+  asking: readonly AskingMark[];
 }
 
 // Above the others of its list, the faces at 0, and the User's own Avatar under them (`pressableMe`), as in the frames.
@@ -121,19 +126,29 @@ function wordsOf({ mark, marker }: CardView, detail: ZoomDetail): string | undef
   return marker.minutesOld === null ? mark.name : `${mark.name} · ${marker.minutesOld}분 전`;
 }
 
+function asks({ kind, mark }: CardView): boolean {
+  return kind === 'invitation' && mark.type === 'place' && mark.asks === true;
+}
+
+// The marks that ask for the User's answer: the received invitations marked at a place, in a 파티's colour (A04 ticket
+// 22). An answered invitation is no longer among the cards, so its halo goes with its mark.
+export function askingMarks(cards: readonly CardView[]): AskingMark[] {
+  return cards.filter((card) => asks(card)).map(({ id, position }) => ({ id, position, ink: kindTone.party.ink }));
+}
+
 // Turns the cards into what the map shows at a level of detail. A person has their full name under them from the
 // "names" level, in the map's own text, and a Friend seen at the exact level a green dot. The selected one is drawn
 // selected and above the others. A thing within a place has no marker: the place's stands for it, and is selected while
 // the thing is, as a made Quest's flag for its Quest. A card that stands for an
 // interest mark (`marks`, by card id) has the mark's name and its "!" or fade. A received invitation is marked at its
-// next step's place with a red "!" (A04 ticket 22); one without a place has none.
+// next step's place with a red dot and a halo (A04 ticket 22); one without a place has none.
 export function useThings(
   all: readonly CardView[],
   detail: ZoomDetail,
   selectedId: string | null,
   given: Marks = NO_MARKS,
 ): Things {
-  const cards = all.filter(({ kind, mark }) => kind !== 'invitation' || (mark.type === 'place' && mark.asks === true));
+  const cards = all.filter((card) => card.kind !== 'invitation' || asks(card));
   const marks = withClusterMarks(cards, given);
   const selectedWithin = cards.find(({ id }) => id === selectedId)?.within ?? selectedId;
   const isSelected = (card: CardView): boolean => card.id === selectedId || card.id === selectedWithin;
@@ -161,5 +176,5 @@ export function useThings(
       }
     }
   }
-  return { markers, avatars };
+  return { markers, avatars, asking: askingMarks(cards) };
 }

@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { QuestInvitation } from '@/api/waiting-types';
@@ -16,8 +17,8 @@ import { shortTitle } from './short-name';
 const CAMPUS_CENTRE = centreOf(CAMPUS_BOUNDS);
 
 // One card for each invitation the User received. One whose next step has a place is marked there on the everyday map,
-// as a 파티's mark with a red "!" (`asks`), and its press opens the invitation (A04 ticket 22); one without stays
-// unmarked.
+// as a 파티's mark with a red dot and a halo (`asks`), and its press opens the invitation (A04 ticket 22); one without
+// stays unmarked.
 export function invitationCards(invitations: readonly QuestInvitation[]): CardView[] {
   return invitations.map(({ id, quest, invitedBy, nextSubQuest }): CardView => {
     const latitude = nextSubQuest?.place?.latitude ?? null;

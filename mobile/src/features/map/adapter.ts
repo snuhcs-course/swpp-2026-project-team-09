@@ -20,6 +20,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LibrarySpace } from '@/api/assistant-types';
@@ -57,7 +58,7 @@ type PersonSeen = { stale: boolean; exact?: boolean };
 // `starred` is a Favorite Event's star on a place's or a group's pin: the event, or one of the events at the place.
 export type CardMark =
   | ({ type: 'person'; id: string; name: string; photo: string | null; presence: Presence | null } & PersonSeen)
-  // `asks`: a received invitation's mark, which carries a red "!" (A04 ticket 22).
+  // `asks`: a received invitation's mark, which carries a red dot and a halo (A04 ticket 22).
   | { type: 'place'; place: PlaceKind; starred?: boolean; asks?: boolean }
   | { type: 'group'; kinds: readonly PlaceKind[]; starred?: boolean };
 
