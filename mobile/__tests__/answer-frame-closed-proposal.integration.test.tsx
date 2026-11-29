@@ -226,9 +226,10 @@ describe('만들기 checking the Proposal before it sends', () => {
     expect(make()).toBeEnabled();
   });
 
-  // P06 ticket 67: under 비공개 nobody invited makes a Quest taken alone, in the form and from the chat alike.
-  it('makes a Quest taken alone without a Friend to invite, as the form does', async () => {
-    const user = await proposed({ ...AT_301, invitees: [] });
+  // P06 tickets 67 and 74: under 비공개, 인원 1 with nobody invited makes a Quest taken alone, in the form and from the
+  // chat alike; a Proposal for more with nobody invited is a 비공개 파티 for that many.
+  it('makes a Quest taken alone for one with no Friend to invite, as the form does', async () => {
+    const user = await proposed({ ...AT_301, capacity: 1, invitees: [] });
 
     await user.press(make());
     await pass(500);
