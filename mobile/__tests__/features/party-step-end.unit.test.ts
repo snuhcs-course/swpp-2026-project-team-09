@@ -15,6 +15,7 @@ import {
   type PartyForm,
   planChangeOf,
   proposalForm,
+  storedEnd,
   withEvent,
 } from '@/features/party/making';
 import { rangeWithEnd } from '@/features/party/time-range';
@@ -142,6 +143,19 @@ describe('a time left as it was', () => {
     const change = planChangeOf(quest([long]), form({ ...openedAt(long), place: { label: '정문' } }), true);
 
     expect(change?.content).toMatchObject({ title: '모이기', startsAt: attending.startsAt, endsAt: null });
+  });
+});
+
+describe('a stored end past midnight', () => {
+  it('the place alone changed on a step of 22:30–00:30 → its end cut at 23:55, which the main server takes', () => {
+    const late = step({ startsAt: '2026-10-06T22:30:00+09:00', endsAt: '2026-10-07T00:30:00+09:00' });
+    const change = planChangeOf(quest([late]), form({ ...openedAt(late), place: { label: '정문' } }), true);
+
+    expect(change?.content).toMatchObject({ startsAt: late.startsAt, endsAt: '2026-10-06T14:55:00.000Z' });
+  });
+
+  it('none stored → none, nothing made up', () => {
+    expect(storedEnd('2026-10-06T22:30:00+09:00', null)).toBeNull();
   });
 });
 

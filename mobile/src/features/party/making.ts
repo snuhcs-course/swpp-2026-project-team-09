@@ -144,6 +144,12 @@ function timeOf(step: SubQuest | null): Pick<PartyForm, 'startsAt' | 'endsAt'> {
   return startsAt === null ? { startsAt: null, endsAt: null } : rangeWithEnd(startsAt, step?.endsAt ?? null);
 }
 
+// A stored end sent back as it is, or none, cut at 23:55 of the start's day when an older step ran past midnight,
+// which the main server refuses (PR 841's review). No end is made up.
+export function storedEnd(startsAt: string | null, endsAt: string | null): string | null {
+  return startsAt === null || endsAt === null ? null : rangeWithEnd(startsAt, endsAt).endsAt;
+}
+
 // The time a step is sent with: both, or neither for 시간 미정.
 function timeToSend(form: PartyForm): Pick<SubQuestContent, 'startsAt' | 'endsAt'> {
   return form.startsAt === null ? { startsAt: null, endsAt: null } : rangeWithEnd(form.startsAt, form.endsAt);
@@ -307,7 +313,7 @@ export function planChangeOf(quest: Quest, form: PartyForm, placeChanged: boolea
   const edited = editedSubQuest(quest);
   const title = edited?.title ?? (shown === null ? form.title.trim() : '모이기');
   const kept = shown?.startsAt ?? null;
-  const asStored = { startsAt: kept, endsAt: kept === null || edited === null ? null : edited.endsAt };
+  const asStored = { startsAt: kept, endsAt: storedEnd(kept, edited?.endsAt ?? null) };
   const content = {
     title,
     ...(timeSet ? timeToSend(form) : asStored),

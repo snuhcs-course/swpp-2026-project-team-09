@@ -18,6 +18,7 @@ import type { SubQuestContent } from '@/api/room-types';
 import type { SubQuest } from '@/api/types';
 import { Button, color, font, Icon, radius, space, TextField } from '@/design-system';
 import { rangeWithEnd, type TimeRange } from '@/features/party/time-range';
+import { storedEnd } from '@/features/party/making';
 import type { PickedPlace } from '@/features/places/picked-place';
 import { usePlaceToSend } from '@/features/places/typed-place';
 import { pointOf } from '@/features/quests/adapter';
@@ -58,7 +59,7 @@ function timeToSave(
   if (time !== opened || editing === null) {
     return { startsAt: time?.startsAt ?? null, endsAt: time?.endsAt ?? null };
   }
-  return { startsAt: editing.startsAt, endsAt: editing.startsAt === null ? null : editing.endsAt };
+  return { startsAt: editing.startsAt, endsAt: storedEnd(editing.startsAt, editing.endsAt) };
 }
 
 // `언제`: a button with the range chosen, "오늘 15:00–16:00", which closes the keyboard and opens the date·time sheet.
