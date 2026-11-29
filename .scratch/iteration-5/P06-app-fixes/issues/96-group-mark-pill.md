@@ -30,3 +30,8 @@ The user's picture: `.scratch/iteration-5/notes-ko/handoff/group-mark/index.html
 - [ ] Checked on the phone in the preview build.
 
 ## Comments
+
+### Agent usage (2026-11-30)
+
+- Agent time: about 2 h 20 min in one session (03:28–05:50 KST), an estimate. About half of it was waiting on the machine (load 35–60): a frozen sessions emulator that was restarted, and test runs. Part of the time went to P06-92's card, which turned out to be #845's and was dropped.
+- Tokens, an estimate (the app reports no totals): input about 60 M, nearly all of it cache reads (about 58 M) with about 1.5 M cache writes; output about 0.15 M. No subagents.
