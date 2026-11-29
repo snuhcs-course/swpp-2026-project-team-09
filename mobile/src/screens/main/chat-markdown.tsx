@@ -2,11 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { openBrowserAsync } from 'expo-web-browser';
 import type { ReactElement } from 'react';
-import { type StyleProp, StyleSheet, Text, type TextStyle, View } from 'react-native';
+import { type StyleProp, StyleSheet, type TextStyle, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { color, font, space } from '@/design-system';
 
 // The markdown the model writes in the Assistant's bubbles, as a small hand-written subset: **bold** and __bold__,

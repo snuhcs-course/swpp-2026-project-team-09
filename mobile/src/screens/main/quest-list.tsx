@@ -9,11 +9,13 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useLocalSearchParams } from 'expo-router';
 import { type ReactElement, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   color,

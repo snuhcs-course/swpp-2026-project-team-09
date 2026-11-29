@@ -5,10 +5,12 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { StyleSheet, Text, type TextStyle, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { StyleSheet, type TextStyle, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { Text } from './scaled-text';
 import { Icon } from './icon';
 import type { AnswerLabel } from './map-answer';
 import { BADGE, GAP, LABEL_MAX, markTone, pickTimeMax, RING, SUB_MAX } from './map-answer-box';

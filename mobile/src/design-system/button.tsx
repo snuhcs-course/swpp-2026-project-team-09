@@ -9,10 +9,12 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Pressable, type StyleProp, StyleSheet, Text, type ViewStyle } from 'react-native';
+import { Pressable, type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
+import { Text } from './scaled-text';
 import { Icon, type IconName } from './icon';
 import { WaitingDots } from './waiting-dots';
 import { color, font, radius, size as sizes, space, text, tutorialTone } from './tokens';

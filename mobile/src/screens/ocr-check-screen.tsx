@@ -2,12 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { File, Paths } from 'expo-file-system';
 import { launchImageLibraryAsync } from 'expo-image-picker';
 import { type ReactElement, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, color, space, text } from '@/design-system';
 import { type NativeOcrResult, readImageText } from '@/features/timetable-ocr/native-ocr';

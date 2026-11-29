@@ -2,11 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQueryClient } from '@tanstack/react-query';
 import { type ReactElement, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { type RoomAsk, ROOM_INBOX_KEY, roomRequests } from '@/api/room-requests';
 import { Button, color, radius, shadow, space, text } from '@/design-system';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

@@ -2,11 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import { type ReactElement, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, useFontScale } from '@/design-system/scaled-text';
 import { now } from '@/clock';
 import { cardStyles, color, ErrorState, font, Icon, LoadingState, SectionHeader, space, text } from '@/design-system';
 import type { QuestRowView } from '@/features/quests/adapter';
@@ -31,6 +33,7 @@ function pressRow(row: QuestRowView): void {
 }
 
 function DayRow({ row }: { row: QuestRowView }): ReactElement {
+  const scale = useFontScale();
   const words = [row.time, row.label, row.title, row.place].filter((part) => part !== '');
   return (
     <Pressable
@@ -41,7 +44,9 @@ function DayRow({ row }: { row: QuestRowView }): ReactElement {
       }}
       style={({ pressed }) => [styles.dayRow, pressed && styles.pressed]}
     >
-      <Text style={[styles.dayTime, row.over && styles.over]}>{row.time}</Text>
+      <Text numberOfLines={1} style={[styles.dayTime, { width: TIME_WIDTH * scale }, row.over && styles.over]}>
+        {row.time}
+      </Text>
       <View style={styles.dayWords}>
         <Text numberOfLines={1} style={styles.dayKind}>
           {row.label}
@@ -81,11 +86,14 @@ function tomorrowWords(rows: readonly QuestRowView[], classes: number): string |
 // A class of today already over, from the timetable: the main server leaves out a Quest whose every step ended, so no
 // Class Quest of it comes. It opens nothing.
 function ClassRow({ block }: { block: ClassBlockView }): ReactElement {
+  const scale = useFontScale();
   const [start] = block.time.split('–');
   const words = [start ?? '', KIND_WORDS.class, block.name, block.where].filter((part) => part !== '');
   return (
     <View accessibilityLabel={words.join(' · ')} accessible style={styles.dayRow}>
-      <Text style={[styles.dayTime, styles.over]}>{start}</Text>
+      <Text numberOfLines={1} style={[styles.dayTime, { width: TIME_WIDTH * scale }, styles.over]}>
+        {start}
+      </Text>
       <View style={styles.dayWords}>
         <Text style={styles.dayKind}>{KIND_WORDS.class}</Text>
         <Text numberOfLines={1} style={[styles.dayTitle, styles.over]}>
@@ -188,12 +196,16 @@ export function Day({ hidden }: { hidden: ReadonlySet<string> }): ReactElement {
   );
 }
 
+// The time column, "19:00" in 15 Bold at the phone's own size; it grows with the phone's font scale, capped, so the time
+// stays one line and every row's time column stays the same width (P06 ticket 73).
+const TIME_WIDTH = 44;
+
 const styles = StyleSheet.create({
   section: { gap: space[2] },
   dayCard: { paddingHorizontal: 0, paddingVertical: space[1] },
   dayRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[4], minHeight: 64 },
   pressed: { backgroundColor: color.surfaceSubtle },
-  dayTime: { width: 44, fontFamily: font.bold, fontSize: 15, lineHeight: 20, color: color.ink },
+  dayTime: { fontFamily: font.bold, fontSize: 15, lineHeight: 20, color: color.ink },
   dayWords: { flex: 1, gap: 1, paddingVertical: space[2] },
   dayKind: { fontFamily: font.bold, fontSize: 11, lineHeight: 14, color: color.snuBlue },
   dayTitle: { ...text.label, color: color.ink },

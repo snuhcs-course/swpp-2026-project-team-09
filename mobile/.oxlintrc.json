@@ -25,6 +25,11 @@
           {
             "name": "@react-native-cookies/cookies",
             "message": "App code never reads a cookie. The web views' jar is cleared only by modules/snu-now-web-cookies, through src/library/end-session.ts."
+          },
+          {
+            "name": "react-native",
+            "importNames": ["Text"],
+            "message": "Take Text from @/design-system/scaled-text, which caps the phone's font scaling (P06 ticket 73)."
           }
         ],
         "patterns": [
@@ -42,6 +47,22 @@
   "overrides": [
     {
       "files": ["src/library/end-session.ts", "__tests__/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@react-native-cookies/cookies",
+                "message": "App code never reads a cookie. The web views' jar is cleared only by modules/snu-now-web-cookies, through src/library/end-session.ts."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/design-system/scaled-text.tsx"],
       "rules": {
         "no-restricted-imports": [
           "error",

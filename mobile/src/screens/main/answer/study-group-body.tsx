@@ -2,10 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import type { AnswerReply, Plan } from '@/api/assistant-types';
 import type { RoomRequest } from '@/api/room-requests';
 import type { StudyGroup } from '@/api/study-plan-types';
