@@ -5,17 +5,23 @@
  ******************************************************************************/
 
 import { act, renderHook } from '@testing-library/react-native';
-import { type CardSelection, useCardAsk } from '@/screens/main/use-card-ask';
+import type { Place } from '@/api/types';
+import { type CardAsk, type CardSelection, useCardAsk } from '@/screens/main/use-card-ask';
 
-// P06 ticket 85: the card attached as the chat's context, as the input's focus attaches it. A Friend's card attaches
-// nothing and closes, as its name and place stay away from the AI provider; an attached card lasts for the
-// conversation it is sent in. Partitions: a 행사's card and a Friend's; no conversation, a new one, 새 대화.
+// P06 ticket 85: the card attached as the chat's context. The input's focus attaches the open card on the everyday
+// map, never in the answer; a Friend's card attaches nothing and closes. The card goes with the next message from the
+// map, and then with the conversation that message started alone; any other conversation drops it (PR 836's review).
+// Partitions: a 행사's card, a Friend's, a pressed building; on the map and in the answer; sent, not sent; another
+// conversation, the same one again, 새 대화.
 
-function selectionWith(selected: CardSelection['selected']): CardSelection & { close: jest.Mock<void, []> } {
+function selectionWith(
+  selected: CardSelection['selected'],
+  place: Place | null = null,
+): CardSelection & { close: jest.Mock<void, []> } {
   return {
     selected,
-    place: null,
-    open: selected !== null,
+    place,
+    open: selected !== null || place !== null,
     close: jest.fn<void, []>(),
     select: jest.fn<void, [string]>(),
     selectPlace: jest.fn<void, Parameters<CardSelection['selectPlace']>>(),
@@ -23,15 +29,29 @@ function selectionWith(selected: CardSelection['selected']): CardSelection & { c
 }
 
 const EVENT = { id: 'event:1', kind: 'global-event', title: 'AI 커리어 설명회' } as const;
+const BUILDING: Place = { id: 'p63', number: '63', name: '학생회관', latitude: 37.459, longitude: 126.95 };
 
-describe('The input taking the focus', () => {
+interface Screen {
+  said: readonly { id: number }[];
+  framed: boolean;
+}
+
+type Hook = Awaited<ReturnType<typeof renderHook<CardAsk, Screen>>>;
+
+async function attachedOn(selection: CardSelection, initial: Screen): Promise<Hook> {
+  const hook = await renderHook(({ said, framed }: Screen) => useCardAsk(selection, said, framed), {
+    initialProps: initial,
+  });
+  await act(() => {
+    hook.result.current.onFocus();
+  });
+  return hook;
+}
+
+describe('The input taking the focus on the map', () => {
   it('attaches the open 행사 card and closes it', async () => {
     const selection = selectionWith(EVENT);
-    const { result } = await renderHook(() => useCardAsk(selection, []));
-
-    await act(() => {
-      result.current.onFocus();
-    });
+    const { result } = await attachedOn(selection, { said: [], framed: false });
 
     expect(selection.close).toHaveBeenCalledTimes(1);
     expect(result.current.attached).toMatchObject({ kind: 'event', name: 'AI 커리어 설명회' });
@@ -39,34 +59,64 @@ describe('The input taking the focus', () => {
 
   it('closes a Friend’s card and attaches nothing', async () => {
     const selection = selectionWith({ id: 'friend:1', kind: 'friend', title: '김민준' });
-    const { result } = await renderHook(() => useCardAsk(selection, []));
-
-    await act(() => {
-      result.current.onFocus();
-    });
+    const { result } = await attachedOn(selection, { said: [], framed: false });
 
     expect(selection.close).toHaveBeenCalledTimes(1);
+    expect(result.current.attached).toBeNull();
+  });
+
+  it('gives an attached building’s Place as what the message goes with as pressed', async () => {
+    const { result } = await attachedOn(selectionWith(null, BUILDING), { said: [], framed: false });
+
+    expect(result.current.tapped).toEqual({ kind: 'place', placeId: 'p63' });
+  });
+});
+
+describe('The input taking the focus in the answer', () => {
+  it('attaches nothing and leaves the card the answer hides', async () => {
+    const selection = selectionWith(EVENT);
+    const { result } = await attachedOn(selection, { said: [{ id: 1 }], framed: true });
+
+    expect(selection.close).not.toHaveBeenCalled();
     expect(result.current.attached).toBeNull();
   });
 });
 
 describe('An attached card', () => {
-  it('lasts for the conversation its question started, and goes with 새 대화', async () => {
-    const selection = selectionWith(EVENT);
-    const { result, rerender } = await renderHook(
-      ({ said }: { said: readonly { id: number }[] }) => useCardAsk(selection, said),
-      { initialProps: { said: [] } },
-    );
+  it('goes with the conversation its message started, there alone, and goes with 새 대화', async () => {
+    const { result, rerender } = await attachedOn(selectionWith(EVENT), { said: [], framed: false });
     await act(() => {
-      result.current.onFocus();
+      result.current.onSend();
     });
 
-    await rerender({ said: [{ id: 1 }] });
+    await rerender({ said: [{ id: 1 }], framed: true });
     expect(result.current.attached).not.toBeNull();
-    await rerender({ said: [{ id: 1 }, { id: 2 }] });
+    // The answer closed: a message from the map starts a new conversation, which the card does not go with.
+    await rerender({ said: [{ id: 1 }, { id: 2 }], framed: false });
+    expect(result.current.attached).toBeNull();
+    // Shown again with "이어서 · …".
+    await rerender({ said: [{ id: 1 }, { id: 2 }], framed: true });
     expect(result.current.attached).not.toBeNull();
+    // 새 대화.
+    await rerender({ said: [], framed: false });
+    expect(result.current.attached).toBeNull();
+  });
 
-    await rerender({ said: [] });
+  it('goes when an earlier conversation is taken up before it is sent', async () => {
+    const { result, rerender } = await attachedOn(selectionWith(EVENT), { said: [], framed: false });
+
+    await rerender({ said: [{ id: 7 }], framed: true });
+
+    expect(result.current.attached).toBeNull();
+    await rerender({ said: [{ id: 7 }], framed: false });
+    expect(result.current.attached).toBeNull();
+  });
+
+  it('goes when the conversation it was attached over comes on screen before it is sent', async () => {
+    const { result, rerender } = await attachedOn(selectionWith(EVENT), { said: [{ id: 3 }], framed: false });
+
+    await rerender({ said: [{ id: 3 }], framed: true });
+
     expect(result.current.attached).toBeNull();
   });
 });

@@ -26,7 +26,7 @@
 
 import { router } from 'expo-router';
 import { type ReactElement, type ReactNode, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { now } from '@/clock';
 import { space } from '@/design-system';
@@ -66,7 +66,7 @@ import { type GuideActions, TutorialGuideOverlay } from './tutorial/tutorial-gui
 import { TutorialList } from './tutorial/tutorial-list';
 import { TutorialSheet } from './tutorial/tutorial-sheet';
 import { TutorialPill } from './tutorial/tutorial-pill';
-import type { CardAsk } from './use-card-ask';
+import { type CardAsk, useFoldOnKeyboard } from './use-card-ask';
 import type { UnaskedCards } from './use-map-view';
 import { useMentionFriends } from './use-mentions';
 import type { TutorialFlow } from './tutorial/use-tutorial-flow';
@@ -236,7 +236,7 @@ export function MapBottom(props: MapBottomProps): ReactElement {
   const cardShown = invitation.shown || made.shown !== null;
   const { listOpen, inputGone, inputShown } = inputStateOf(chat);
   const inputTop = inputGone ? lift : aiInputTop(room) + lift;
-  const about = aboutOf(chat, cardAsk, keyboardUp);
+  const about = useAskAbout(chat, cardAsk, keyboardUp);
   const [empty, setEmpty] = useState(true);
   const mentionFriends = useMentionFriends();
   return (
@@ -264,6 +264,7 @@ export function MapBottom(props: MapBottomProps): ReactElement {
             onSend={about.send}
             onEmpty={setEmpty}
             onFocus={cardAsk.onFocus}
+            maxLength={about.maxLength}
             beside={about.beside}
             inCard={chat.framed}
             friends={mentionFriends}
@@ -349,9 +350,12 @@ function MapQuestions(props: FramedProps): ReactElement | null {
 // from it starts a new conversation by itself (P04 ticket 33).
 // On the main map a message always starts a new conversation; in the answer it goes on with the one on screen. The
 // open or attached card is what it asks about (P06 ticket 85).
-function aboutOf(chat: ChatSheetControl, cardAsk: CardAsk, keyboardUp: boolean): AskAbout {
+function useAskAbout(chat: ChatSheetControl, cardAsk: CardAsk, keyboardUp: boolean): AskAbout {
+  useFoldOnKeyboard(keyboardUp, cardAsk.onFocus);
   const send = sendWithKeyboardDown(chat.framed ? chat.chat.send : chat.chat.sendNew);
-  return askAbout(chat, cardAsk, send, besideOf(chat, answerActionOf(chat), keyboardUp));
+  const screenSize = useWindowDimensions();
+  const action = besideOf(chat, answerActionOf(chat), keyboardUp);
+  return askAbout(chat, cardAsk, send, { action, keyboardUp, screenSize });
 }
 
 function besideOf(chat: ChatSheetControl, action: ReturnType<typeof answerActionOf>, keyboardUp: boolean): ReactNode {

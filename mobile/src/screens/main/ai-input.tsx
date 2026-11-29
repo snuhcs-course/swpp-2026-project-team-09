@@ -53,6 +53,8 @@ interface AiInputProps {
   friends?: readonly MentionFriend[];
   // The field took the focus: an open card folds into the chip over the input (P06 ticket 85).
   onFocus?: () => void;
+  // The most characters the field takes: the Assistant's, less what goes in front of them (P06 ticket 85).
+  maxLength?: number;
 }
 
 // The field's height for one line, and the most it grows to before it scrolls.
@@ -115,7 +117,7 @@ interface FieldProps {
   placeholder: string;
   field: RefObject<TextInput | null>;
   mention: Mentions;
-  onFocus?: () => void;
+  input: Pick<AiInputProps, 'onFocus' | 'maxLength'>;
 }
 
 // While a mention stands in the words, the field draws them as parts, the mentions in the Friend colour. While it is
@@ -130,13 +132,13 @@ function Field(props: FieldProps): ReactElement {
     <TextEntry
       ref={props.field}
       accessibilityLabel="AI에게 메시지"
-      maxLength={USER_MESSAGE_MAX}
+      maxLength={props.input.maxLength ?? USER_MESSAGE_MAX}
       multiline
       onBlur={mention.onBlur}
       onChangeText={mention.onChangeText}
       onFocus={() => {
         mention.onFocus();
-        props.onFocus?.();
+        props.input.onFocus?.();
       }}
       onSelectionChange={mention.onSelectionChange}
       takes={mention.takes}
@@ -235,7 +237,7 @@ export function AiInput(props: AiInputProps): ReactElement {
         ]}
         testID="ai-input"
       >
-        <Field field={field} mention={mention} message={message} onFocus={props.onFocus} placeholder={placeholder} />
+        <Field field={field} input={props} mention={mention} message={message} placeholder={placeholder} />
         <SendButton canSend={canSend} onPress={send} />
       </View>
       <MentionList bottom={AI_INPUT.bottom + lift + height + space[2]} mention={mention} />

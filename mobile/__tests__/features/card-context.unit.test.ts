@@ -4,7 +4,13 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { askedWith, contextOfCard, type ContextKind, readAsked } from '@/features/assistant/card-context';
+import {
+  askedWith,
+  contextOfCard,
+  type ContextKind,
+  contextPlaceholder,
+  readAsked,
+} from '@/features/assistant/card-context';
 
 // P06 ticket 85: what a card of the map attaches as the chat's context, the words the question goes with, and those
 // words read back for the screen. Partitions: each card kind; each context kind; a question asked about no card.
@@ -37,7 +43,7 @@ describe('A card of the map', () => {
 describe('A question about a card', () => {
   it('goes with the card named in front, in the words of its kind', () => {
     expect(askedWith({ kind: 'study', name: '관정관' }, '지금 자리 있어?')).toBe(
-      '관정관(공부공간)에 대해: 지금 자리 있어?',
+      '「관정관」(공부공간)에 대해: 지금 자리 있어?',
     );
     expect(askedWith(null, '배고파')).toBe('배고파');
   });
@@ -51,6 +57,29 @@ describe('A question about a card', () => {
 
   it('reads a question asked about no card as it is', () => {
     expect(readAsked('배고파')).toEqual({ kind: null, words: '배고파' });
-    expect(readAsked('민수(친구)에 대해: 뭐해?')).toEqual({ kind: null, words: '민수(친구)에 대해: 뭐해?' });
+    expect(readAsked('「민수」(친구)에 대해: 뭐해?')).toEqual({ kind: null, words: '「민수」(친구)에 대해: 뭐해?' });
+    expect(readAsked('관정관(공부공간)에 대해: 뭐해?')).toEqual({
+      kind: null,
+      words: '관정관(공부공간)에 대해: 뭐해?',
+    });
+  });
+});
+
+// The user's phone (2026-11-30): with a 파티 titled "가나다라마바사아다차카타파하" open, the input's hint wrapped to a second
+// line, cut at the input's bottom edge. The hint stays on one line: the name is cut with "…", never "에 대해 물어보세요".
+// Partitions: a short name and a long one; font scale 1.0 and 1.3; a narrow phone and a wide one.
+describe('The input’s hint about an open card', () => {
+  const LONG = '가나다라마바사아다차카타파하';
+
+  it('keeps a short name whole', () => {
+    expect(contextPlaceholder({ name: '관정관' }, { width: 360, fontScale: 1 })).toBe('관정관에 대해 물어보세요');
+  });
+
+  it.each([
+    [360, 1, 5],
+    [360, 1.3, 2],
+    [412, 1, 9],
+  ])('cuts a long name to fit one line at a width of %d and a font scale of %d', (width, fontScale, kept) => {
+    expect(contextPlaceholder({ name: LONG }, { width, fontScale })).toBe(`${LONG.slice(0, kept)}…에 대해 물어보세요`);
   });
 });

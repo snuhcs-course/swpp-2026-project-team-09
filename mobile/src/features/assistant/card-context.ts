@@ -6,6 +6,7 @@
 
 import type { Place } from '@/api/types';
 import type { CardView } from '@/features/map/adapter';
+import { characters } from '@/features/map/short-name';
 
 // A card of the everyday map as the chat's context (the user, 2026-11-29: "진행해봐" on the card-to-AI proposal). While
 // it is open the input asks about it, and once the input takes the focus it folds into a chip over the input, like an
@@ -54,19 +55,34 @@ export function contextOfPlace(place: Place, name: string): CardContext {
   return { kind: 'building', name, source: { place } };
 }
 
-// What the input asks while a card is open or attached.
-export function contextPlaceholder({ name }: Pick<CardContext, 'name'>): string {
-  return `${name}에 대해 물어보세요`;
+// The input's field: the window's width less the input's sides (16 each), its bar's padding (16 and 4), the gap (8)
+// and the send button (40), at the field's 16 points times the phone's font scale.
+const FIELD_LESS = 100;
+const FIELD_FONT = 16;
+// "…에 대해 물어보세요" in ems, a Hangul syllable taken as one, and one more for the cursor and the font's own widths.
+const HINT_EMS = 10.5;
+
+// What the input asks while a card is open or attached, on one line however long the name and however large the font
+// (the user's phone, 2026-11-30): the name is cut with "…", never "에 대해 물어보세요".
+export function contextPlaceholder(
+  { name }: Pick<CardContext, 'name'>,
+  { width, fontScale }: { width: number; fontScale: number },
+): string {
+  const room = Math.max(1, Math.floor((width - FIELD_LESS) / (FIELD_FONT * fontScale) - HINT_EMS));
+  const letters = characters(name);
+  const shown = letters.length <= room + 1 ? name : `${letters.slice(0, room).join('')}…`;
+  return `${shown}에 대해 물어보세요`;
 }
 
-// The words sent: the User's own, with the attached card named in front, such as "관정관(공부공간)에 대해: 지금 자리 있어?".
+// The words sent: the User's own, with the attached card named in front, such as "「관정관」(공부공간)에 대해: 지금 자리
+// 있어?". The name stands in 「」, as a name and nothing more: a 파티's or an event's title is others' words.
 export function askedWith(context: Pick<CardContext, 'kind' | 'name'> | null, words: string): string {
-  return context === null ? words : `${context.name}(${CONTEXT_KINDS[context.kind].word})에 대해: ${words}`;
+  return context === null ? words : `「${context.name}」(${CONTEXT_KINDS[context.kind].word})에 대해: ${words}`;
 }
 
 const KINDS: readonly ContextKind[] = ['study', 'dining', 'event', 'party', 'stop', 'building'];
 const KIND_OF_WORD = new Map(KINDS.map((kind) => [CONTEXT_KINDS[kind].word, kind] as const));
-const ASKED = /^(.+)\(([^()]+)\)에 대해: ([\s\S]*)$/u;
+const ASKED = /^「(.+)」\(([^()]+)\)에 대해: ([\s\S]*)$/u;
 
 // The words sent read back for the screen: the kind of the card they were asked with, and the User's own words.
 export function readAsked(text: string): { kind: ContextKind | null; words: string } {

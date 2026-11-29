@@ -306,7 +306,7 @@ function useMainParts(): MainParts {
   const view = useMapView(chat, map, room, { me, ...routeLines, cards, selection, guide }, unasked);
   useReturnedCamera(layers.back, chat.framed, map);
   const away = useLoweredAway(framedRoom.room);
-  const cardAsk = useCardAsk(selection, layers.chat.said);
+  const cardAsk = useCardAsk(selection, layers.chat.said, layers.chat.framed);
   return { map, me, layers, selection, party, tutorial, guided, view, atBottom: { away, cardAsk }, ...framedRoom };
 }
 

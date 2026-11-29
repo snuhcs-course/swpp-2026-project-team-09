@@ -17,6 +17,17 @@ Native files: none. Server: none. Releases: an OTA update.
 - Sending: the question goes to today's ask call unchanged, as plain words with the card named in front, such as "학생회관식당(식당)에 대해: 지금 열었어?". One helper builds it (`askedWith`), with one word per kind.
 - The answer's caption, the question rows and 이전 대화 show only the kind's small square before the User's own words, never the name or the words in front, so the question is not cut. The "이어서 · …" chip and the words put back after a failure show the User's own words. One helper reads the words back (`readAsked`).
 
+## After PR 836's review
+
+- An attached building goes with the message as pressed (`tapped`: its Place), as its open card gave it, so the main server takes the Place by its id.
+- The chip stands only while the keyboard is up; the input's hint names the card while it is down. The chip's body opens the card again and detaches it; the next focus attaches it again.
+- The card goes with the next message from the map, and then with the conversation that message started alone (bound in the send). Any other conversation coming on screen before it is sent drops it; on the map a sent card does not go with a new message.
+- Nothing attaches while an answer is on screen.
+- The keyboard coming up with a card open folds it as the focus does: on Android the back button leaves the focus in the field.
+- The field takes the Assistant's most characters less the words in front of them.
+- The name stands in 「」 in the words sent, as a name: a 파티's or an event's title is others' words. Marking it as data in the main server's prompt is a server change, left out of this app-only ticket.
+- The input's hint stays on one line at any name length and font scale: the name is cut with "…" by the field's width (the user's phone, 2026-11-30, with a 파티 titled "가나다라마바사아다차카타파하").
+
 ## Kinds
 
 | Card | Attaches as | Examples |

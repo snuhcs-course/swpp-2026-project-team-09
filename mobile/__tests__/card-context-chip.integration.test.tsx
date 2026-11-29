@@ -107,6 +107,37 @@ describe('An open card on the map', () => {
   });
 });
 
+// PR 836's review: the chip stands only while the keyboard is up, so that it never lies over the lines and buttons
+// above the input; the keyboard coming up with no focus to tell (Android's back button left the focus in the field)
+// folds the card as the focus does; the field leaves room for the words in front of the User's.
+describe('The keyboard with a card attached', () => {
+  it('takes the chip away when it goes down, and the input still names the card', async () => {
+    await diningCardOpen();
+    await focusInput();
+
+    await hideKeyboard();
+
+    expect(screen.queryByTestId('context-chip')).toBeNull();
+    expect(screen.getByLabelText(AI_INPUT)).toHaveProp('placeholder', `${NAME}에 대해 물어보세요`);
+  });
+
+  it('folds the open card when it comes up with no focus to tell', async () => {
+    await diningCardOpen();
+
+    await showKeyboard(KEYBOARD);
+
+    expect(screen.queryByTestId('map-card')).toBeNull();
+    expect(screen.getByTestId('context-chip')).toHaveTextContent(NAME);
+  });
+
+  it('leaves the field the room the words in front take', async () => {
+    await diningCardOpen();
+    await focusInput();
+
+    expect(screen.getByLabelText(AI_INPUT)).toHaveProp('maxLength', 1000 - `「${NAME}」(식당)에 대해: `.length);
+  });
+});
+
 describe('A question about the attached card', () => {
   it('goes with the card named in front, and its caption shows the kind’s square and the User’s own words', async () => {
     const user = await diningCardOpen();
@@ -118,7 +149,7 @@ describe('A question about the attached card', () => {
     await pass(500);
 
     const [sent] = server.received('POST /assistant/messages');
-    expect(sent?.body).toMatchObject({ messages: [{ role: 'user', text: `${NAME}(식당)에 대해: 지금 열었어?` }] });
+    expect(sent?.body).toMatchObject({ messages: [{ role: 'user', text: `「${NAME}」(식당)에 대해: 지금 열었어?` }] });
     const caption = screen.getByTestId('answer-caption');
     expect(caption).toHaveTextContent('지금 열었어?');
     expect(caption).not.toHaveTextContent(NAME, { exact: false });
