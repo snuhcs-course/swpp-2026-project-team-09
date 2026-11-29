@@ -37,7 +37,8 @@ export function useAskedList(
     closeGuide();
     closeSheet();
     openList();
-    if (read?.state !== 'available' && read?.state !== 'active') {
+    // Only for a state known: after a read that failed, the list says so and reads it again.
+    if (read !== undefined && read.state !== 'available' && read.state !== 'active') {
       bringPillBack();
     }
   });
