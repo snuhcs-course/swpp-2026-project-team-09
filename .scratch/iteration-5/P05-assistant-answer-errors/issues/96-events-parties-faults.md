@@ -42,3 +42,8 @@ A reading hunt on 2026-11-30 over events, recruiting, interests, Friends and the
 - The new 파티's "+ 같이" picker shows busy Friends as free.
 
 ## Comments
+
+### Agent usage (2026-11-30)
+
+- Agent time: about 1 hour 10 minutes (an estimate): one session and two reading subagents, which ran for about 6 minutes each, at the same time as the session.
+- Tokens: the subagents used 340k in all (166k and 174k; the tool does not split them into input, output, cache reads and cache writes). The session's own count was not read out; an estimate is about 2.5M input, mostly cache reads, and 40k output.
