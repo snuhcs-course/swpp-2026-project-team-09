@@ -4,12 +4,13 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type LayoutChangeEvent, useWindowDimensions } from 'react-native';
 import { apiClient } from '@/api/client';
-import type { Place } from '@/api/types';
+import type { LatLng, Place } from '@/api/types';
 import {
   atPoint,
   type MapCamera,
@@ -22,7 +23,6 @@ import {
 import type { ChatSheetControl } from './chat-sheet';
 import { placeWords } from './my-card';
 import type { Selection } from './use-selection';
-import { SELECTED_ORDER } from './use-things';
 import { type MapTap, useMapTap } from './tutorial/use-map-tap';
 
 // A press on a building of the everyday map, found in JavaScript until a native release tells one (row 6's decision
@@ -105,24 +105,35 @@ function usePlaceTap(
   return { touches: { ...tap.touches, onLayout }, keep };
 }
 
-function usePlaceMark(place: Place | null): readonly MapMarker[] {
+// Under every mark, so that a mark near the Place stays seen over its round.
+export const PLACE_MARK_ORDER = -1;
+// How far apart in degrees two points may be and still be one place, about 5 m.
+const SAME_PLACE = 0.00005;
+
+function samePlace(one: LatLng, other: LatLng): boolean {
+  return Math.abs(one.latitude - other.latitude) < SAME_PLACE && Math.abs(one.longitude - other.longitude) < SAME_PLACE;
+}
+
+// The pressed Place's round, under the marks, and none where a mark stands in it: the mark already shows the place
+// (P06-96: the round was drawn over it, a blank navy round over the mark).
+export function placeMarks(
+  place: Place | null,
+  image: MapMarker['image'] | undefined,
+  standing: readonly MapMarker[],
+): MapMarker[] {
+  if (place === null || image === undefined) {
+    return [];
+  }
+  const position = { latitude: place.latitude, longitude: place.longitude };
+  if (standing.some((mark) => samePlace(mark.position, position))) {
+    return [];
+  }
+  return [{ id: MARK_ID, name: placeWords(place), position, image, order: PLACE_MARK_ORDER, passive: true }];
+}
+
+function usePlaceMark(place: Place | null, standing: readonly MapMarker[]): readonly MapMarker[] {
   const [image] = useMarkerImages(MARK_LOOK);
-  return useMemo(
-    (): MapMarker[] =>
-      place === null || image === undefined
-        ? []
-        : [
-            {
-              id: MARK_ID,
-              name: placeWords(place),
-              position: { latitude: place.latitude, longitude: place.longitude },
-              image,
-              order: SELECTED_ORDER,
-              passive: true,
-            },
-          ],
-    [place, image],
-  );
+  return useMemo(() => placeMarks(place, image, standing), [place, image, standing]);
 }
 
 function nothingToClear(): void {
@@ -130,12 +141,14 @@ function nothingToClear(): void {
 }
 
 // The building press while `active`, which selects the Place it finds and calls `onEmptyTap` where it finds none; the
-// selected Place's mark; and the Place as what was tapped in every request while its card is open.
+// selected Place's mark, unless one of the `standing` marks is in it; and the Place as what was tapped in every request
+// while its card is open.
 export function usePressedPlace(
   camera: MapCamera | null,
   { place, selectPlace }: Pick<Selection, 'place' | 'selectPlace'>,
   setTapped: ChatSheetControl['setTapped'],
   active: boolean,
+  standing: readonly MapMarker[],
   onEmptyTap: () => void = nothingToClear,
 ): PressedPlace {
   const press = usePlaceTap(camera, active, selectPlace, onEmptyTap);
@@ -143,5 +156,5 @@ export function usePressedPlace(
   useEffect(() => {
     setTapped(placeId === null ? null : { kind: 'place', placeId });
   }, [setTapped, placeId]);
-  return { ...press, markers: usePlaceMark(place) };
+  return { ...press, markers: usePlaceMark(place, standing) };
 }
