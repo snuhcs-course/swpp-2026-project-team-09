@@ -64,7 +64,7 @@ export {
 } from './map-answer';
 export { MapPerson, type PersonTone } from './map-person';
 export { RoundNumber } from './round-number';
-export { KindRounds, MapGroupDot, MapGroupPin } from './map-group-pin';
+export { groupPillBox, KindRounds, MapGroupDot, MapGroupPin } from './map-group-pin';
 export { AskingHalo } from './asking-halo';
 export { MAP_MARK_ROOM, MapMarkBadge } from './map-mark-badge';
 export { MapTutorialStep, type TutorialStepShape } from './map-tutorial-pin';
@@ -91,6 +91,7 @@ export {
   eventTone,
   font,
   halo,
+  markTail,
   kindTone,
   mapText,
   noticeTone,

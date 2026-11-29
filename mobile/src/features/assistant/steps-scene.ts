@@ -4,6 +4,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply, LibrarySpace, MapScene, Plan, ReplyStep } from '@/api/assistant-types';
@@ -117,6 +118,31 @@ export function stepClock({ startAt, endAt }: Pick<ReplyStep, 'startAt' | 'endAt
     return null;
   }
   return endAt === null ? koreaClock(startAt) : `${koreaClock(startAt)}–${koreaClock(endAt)}`;
+}
+
+// What a step is, in a word: what the User does then. A seat, a room, and a study place all read "공부" (the user's
+// phone, 2026-11-28: "자리라는 텍스트 보다는 공부가 낫지 않을까?"); an event "행사" and a 파티 "파티", whose titles are a post's
+// own words (P05 ticket 97: "2026 채용박람회 개최 안내" read "안내"); a meal or a meeting the last word of its title ("저녁").
+export function stepWord(step: Pick<ReplyStep, 'kind' | 'title'>): string {
+  if (step.kind === 'seat' || step.kind === 'room') {
+    return '공부';
+  }
+  if (step.kind === 'events') {
+    return '행사';
+  }
+  if (step.kind === 'quests' || step.kind === 'new-quest') {
+    return '파티';
+  }
+  return step.title.split(' ').at(-1) ?? step.title;
+}
+
+// A step's word and its time on the bar of several steps ("공부 17:30–19:00"), with its day when that is not the bar's
+// own, the first step's, which the bar writes once (P05 ticket 97: a 내일 step after a step today read as today's).
+export function stepBarWords(step: ReplyStep, barDay: string, now: Date): string {
+  const clock = stepClock(step);
+  const day = step.startAt === null ? '' : koreaDayWord(step.startAt, now);
+  const when = [day === barDay ? '' : day, clock ?? ''].filter((words) => words !== '').join(' ');
+  return when === '' ? stepWord(step) : `${stepWord(step)} ${when}`;
 }
 
 // A step's flag title: a booking's room, by its card's space when the card is on screen, else the step's place.

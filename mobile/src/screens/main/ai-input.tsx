@@ -15,6 +15,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
@@ -50,6 +51,10 @@ interface AiInputProps {
   onEmpty?: (empty: boolean) => void;
   // The User's Friends, whom "@" lists to mention; none without them.
   friends?: readonly MentionFriend[];
+  // The field took the focus: an open card folds into the chip over the input (P06 ticket 85).
+  onFocus?: () => void;
+  // The most characters the field takes: the Assistant's, less what goes in front of them (P06 ticket 85).
+  maxLength?: number;
 }
 
 // The field's height for one line, and the most it grows to before it scrolls.
@@ -89,6 +94,30 @@ function useMessage(restore: Restore | null): [string, (message: string) => void
   return [message, setMessage];
 }
 
+// The field's own focus, which the keyboard coming up asks about (PR 836's review): on Android the back button puts the
+// keyboard down and leaves the focus in the field, so that a tap brings it up again with no focus to tell, and that
+// tap is the field's. The keyboard of any other field, which took the focus from this one, is none of the field's.
+function useOwnFocus(props: Pick<AiInputProps, 'onFocus' | 'maxLength'>, up: boolean): FieldProps['input'] {
+  const focused = useRef(false);
+  const onFocus = useRef(props.onFocus);
+  onFocus.current = props.onFocus;
+  useEffect(() => {
+    if (up && focused.current) {
+      onFocus.current?.();
+    }
+  }, [up]);
+  return {
+    maxLength: props.maxLength,
+    onFocus: () => {
+      focused.current = true;
+      props.onFocus?.();
+    },
+    onBlur: () => {
+      focused.current = false;
+    },
+  };
+}
+
 // The field, which takes the focus each time `key` changes after its first value.
 function useFocusOn(key: number): RefObject<TextInput | null> {
   const field = useRef<TextInput>(null);
@@ -112,6 +141,7 @@ interface FieldProps {
   placeholder: string;
   field: RefObject<TextInput | null>;
   mention: Mentions;
+  input: { onFocus?: () => void; onBlur: () => void; maxLength?: number };
 }
 
 // While a mention stands in the words, the field draws them as parts, the mentions in the Friend colour. While it is
@@ -126,11 +156,17 @@ function Field(props: FieldProps): ReactElement {
     <TextEntry
       ref={props.field}
       accessibilityLabel="AI에게 메시지"
-      maxLength={USER_MESSAGE_MAX}
+      maxLength={props.input.maxLength ?? USER_MESSAGE_MAX}
       multiline
-      onBlur={mention.onBlur}
+      onBlur={() => {
+        mention.onBlur();
+        props.input.onBlur();
+      }}
       onChangeText={mention.onChangeText}
-      onFocus={mention.onFocus}
+      onFocus={() => {
+        mention.onFocus();
+        props.input.onFocus?.();
+      }}
       onSelectionChange={mention.onSelectionChange}
       takes={mention.takes}
       placeholder={props.placeholder}
@@ -199,10 +235,10 @@ export function AiInput(props: AiInputProps): ReactElement {
     restore,
     beside = null,
     inCard = false,
-    focusKey = 0,
     onEmpty,
   } = props;
-  const field = useFocusOn(focusKey);
+  const field = useFocusOn(props.focusKey ?? 0);
+  const input = useOwnFocus(props, lift > 0);
   const [rowHeight, setRowHeight] = useState<number | null>(null);
   const [message, setMessage] = useMessage(restore ?? null);
   const mention = useMentions(message, setMessage, props.friends ?? NO_FRIENDS);
@@ -228,7 +264,7 @@ export function AiInput(props: AiInputProps): ReactElement {
         ]}
         testID="ai-input"
       >
-        <Field field={field} mention={mention} message={message} placeholder={placeholder} />
+        <Field field={field} input={input} mention={mention} message={message} placeholder={placeholder} />
         <SendButton canSend={canSend} onPress={send} />
       </View>
       <MentionList bottom={AI_INPUT.bottom + lift + height + space[2]} mention={mention} />

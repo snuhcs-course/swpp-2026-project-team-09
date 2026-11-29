@@ -8,6 +8,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -41,6 +42,9 @@ export interface GatheringPerson {
   locationPlaceId: string | null;
   // The asker of a meal: where they are now is known only from their position, never from an item that has ended.
   positionOnly?: true;
+  // The asker, whose own Quest steps place them. A Friend's never do: a Quest's place is theirs, not shared with the
+  // asker; only a Class places a Friend (README: a picked person's lane).
+  ownQuests?: true;
   // What the asker fixed for them: where they set out from, the earliest they are ready, and the latest they leave.
   chosenPlaceId?: string;
   notBefore?: Date;
@@ -251,14 +255,14 @@ export const minutesBetween = (from: Date, to: Date): number => (to.getTime() - 
 // who may never have gone to an item that has ended or may have left it long ago; for anyone else, the Place of an
 // item that ended at most RECENT_CLASS_MINUTES ago.
 export function originOf(
-  person: Pick<GatheringPerson, 'chosenPlaceId' | 'locationPlaceId' | 'positionOnly'>,
+  person: Pick<GatheringPerson, 'chosenPlaceId' | 'locationPlaceId' | 'positionOnly' | 'ownQuests'>,
   { start, previous }: Pick<FreeInterval, 'start' | 'previous'>,
   now: Date,
 ): PersonPart['origin'] {
   if (person.chosenPlaceId !== undefined) {
     return { placeId: person.chosenPlaceId, basis: 'chosen' };
   }
-  const placeId = previous?.placeId ?? null;
+  const placeId = previous !== null && (previous.isClass || person.ownQuests === true) ? previous.placeId : null;
   const timetable = placeId === null ? null : { placeId, basis: 'timetable' as const };
   // An item that ends at the minute asked still keeps them there.
   if (start > now || (previous !== null && previous.end >= now)) {

@@ -21,6 +21,9 @@ export interface AskingMark {
 // The same, with the box its look is drawn in, around which its halo lies.
 export interface ShownAskingMark extends AskingMark {
   box: Size;
+  // How far above the place the box's middle stands, for a mark that stands on a tail, such as a group's pill. 0, or
+  // left out, for a mark that sits on its middle.
+  lift?: number;
 }
 
 const OUT_MS = 150;
@@ -48,9 +51,9 @@ export function AskingLayer({ marks, camera, moving, size }: AskingLayerProps): 
     <Animated.View style={[styles.layer, fade]} testID="asking-layer">
       {camera === null
         ? null
-        : marks.map(({ id, position, ink, box }) => {
+        : marks.map(({ id, position, ink, box, lift = 0 }) => {
             const at = inView(position, camera, size);
-            const place = { left: at.x - box.width / 2, top: at.y - box.height / 2, ...box };
+            const place = { left: at.x - box.width / 2, top: at.y - lift - box.height / 2, ...box };
             return (
               <View key={id} style={[styles.halo, place]} testID={`asking-halo-${id}`}>
                 <AskingHalo height={box.height} ink={ink} width={box.width} />
