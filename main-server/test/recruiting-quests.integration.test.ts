@@ -3,6 +3,7 @@
  *
  * 2026-10-05  Opus 5.5   prompted by fyoon46
  * 2026-10-06  Fable 5.1  prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -83,6 +84,12 @@ describe('The list of recruiting Quests', () => {
     const entries = await recruitingAmong(reader, [open, approval]);
 
     expect(entries).toMatchObject([{ id: approval }, { id: open }]);
+    const next = {
+      id: expect.any(String) as unknown,
+      attending: false,
+      ...subQuest,
+      place: { placeId: null, ...subQuest.place },
+    };
     expect(entries[0]).toEqual({
       id: approval,
       title: '저녁 모임',
@@ -94,12 +101,8 @@ describe('The list of recruiting Quests', () => {
       board: 'meal',
       description: '학관에서 저녁',
       createdAt: expect.any(String) as unknown,
-      nextSubQuest: {
-        id: expect.any(String) as unknown,
-        attending: false,
-        ...subQuest,
-        place: { placeId: null, ...subQuest.place },
-      },
+      nextSubQuest: next,
+      steps: [next],
     });
   });
 });
