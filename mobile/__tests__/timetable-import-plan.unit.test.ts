@@ -7,6 +7,7 @@
 
 import { lesson, read } from './support/timetable-import';
 import { importPlan } from '@/features/timetable-ocr/import-plan';
+import type { ReadClass } from '@/features/timetable-ocr/classes';
 
 // What an import makes of a reading: the main server's rules, the cut to 15 and the version's name (P13-04).
 
@@ -99,5 +100,44 @@ describe('a class the main server would refuse as read', () => {
     expect(plan?.classes[0]?.times).toEqual([
       { weekday: 'thursday', startTime: '11:00', endTime: '12:30', placeId: null, room: '301-118' },
     ]);
+  });
+});
+
+const at = (start: string, end: string): ReadClass['times'][number] => ({
+  weekday: 'monday',
+  start,
+  end,
+  room: null,
+  placeId: null,
+});
+
+// PR 811's review: the times are merged in order of the week, and two in other rooms are two meetings.
+describe('crossing times of one class', () => {
+  it('merges in order of start, whatever order the times come in', () => {
+    const plan = importPlan(
+      read(null, [{ name: '자료구조', times: [at('09:00', '10:00'), at('10:30', '11:30'), at('09:30', '11:00')] }]),
+      [],
+    );
+
+    expect(plan?.leftOut).toBe(0);
+    expect(plan?.classes[0]?.times.map(({ startTime, endTime }) => `${startTime}–${endTime}`)).toEqual(['09:00–11:30']);
+  });
+
+  it('leaves out a time crossing one in another room, counted, rather than merging two meetings', () => {
+    const plan = importPlan(
+      read(null, [
+        {
+          name: '인공지능',
+          times: [
+            { weekday: 'thursday', start: '15:00', end: '16:30', room: '301-118', placeId: null },
+            { weekday: 'thursday', start: '15:00', end: '16:30', room: '302-106', placeId: null },
+          ],
+        },
+      ]),
+      [],
+    );
+
+    expect(plan?.leftOut).toBe(1);
+    expect(plan?.classes[0]?.times.map(({ room }) => room)).toEqual(['301-118']);
   });
 });

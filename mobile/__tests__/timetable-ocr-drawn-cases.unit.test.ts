@@ -6,8 +6,9 @@
 
 import { DARK_LAYOUT, DrawnTimetable, type Found, LIGHT_LAYOUT } from './support/timetable-ocr-drawn';
 
-// P05 ticket 92: the grid finder on drawn timetables of every kind a real one can be. Every class block is sent; only a
-// block cut at the picture's top, whose start is not on the picture, is kept back.
+// P05 ticket 92: the grid finder on drawn timetables of every kind a real one can be. Every class block is sent, but a
+// block cut at the picture's top, whose start is not on the picture, and two side by side whose rows or colours are not
+// those of two whole classes (PR 811's review).
 
 const BLUE: [number, number, number] = [10, 132, 255];
 const ORANGE: [number, number, number] = [255, 159, 10];
@@ -62,6 +63,45 @@ const CASES: [string, () => DrawnTimetable, Found][] = [
         .block(3, 15, 16.5, GREEN, 0, 0.48)
         .block(3, 15, 16.5, BLUE, 0.52, 1),
     { blocks: ['1 160–200', '3 360–420 left', '3 360–420 right'], skipped: [] },
+  ],
+  [
+    'two classes side by side cut at the picture’s top, kept back: their start is not on the picture',
+    () => {
+      const drawn = new DrawnTimetable({ ...LIGHT_LAYOUT, top: 20 }).block(2, 11, 12, ORANGE);
+      drawn.fill(31, 0, 59, 60, BLUE);
+      drawn.fill(62, 0, 90, 60, GREEN);
+      return drawn;
+    },
+    { blocks: ['2 100–140'], skipped: ['0 start-uncertain', '0 start-uncertain'] },
+  ],
+  [
+    'two classes side by side that only partly overlap, kept back: their rows are not one range',
+    () =>
+      new DrawnTimetable(LIGHT_LAYOUT)
+        .block(1, 10, 11, ORANGE)
+        .block(3, 10, 12, GREEN, 0, 0.48)
+        .block(3, 11, 13, BLUE, 0.52, 1),
+    { blocks: ['1 160–200'], skipped: ['3 too-narrow', '3 too-narrow'] },
+  ],
+  [
+    'a class right above two side by side, kept back with them: the halves are not one colour',
+    () =>
+      new DrawnTimetable(LIGHT_LAYOUT)
+        .block(1, 10, 11, ORANGE)
+        .block(3, 10, 11, GREEN)
+        .block(3, 11, 13, BLUE, 0, 0.48)
+        .block(3, 11, 13, ORANGE, 0.52, 1),
+    { blocks: ['1 160–200'], skipped: ['3 too-narrow', '3 too-narrow'] },
+  ],
+  [
+    'three classes side by side, kept back: a half holds two of them',
+    () =>
+      new DrawnTimetable(LIGHT_LAYOUT)
+        .block(1, 10, 11, ORANGE)
+        .block(3, 15, 16.5, GREEN, 0, 0.31)
+        .block(3, 15, 16.5, ORANGE, 0.35, 0.65)
+        .block(3, 15, 16.5, BLUE, 0.69, 1),
+    { blocks: ['1 160–200'], skipped: ['3 too-narrow', '3 too-narrow'] },
   ],
   [
     'two classes back to back in two colours',

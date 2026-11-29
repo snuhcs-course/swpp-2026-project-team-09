@@ -525,7 +525,7 @@ file's.
 | `ASSISTANT_MAX_OUTPUT_TOKENS`         | Optional: the tokens the model may write in each call; 4000 unless set.                                                                    |
 | `TIMETABLE_READING_DAILY`             | Optional: the timetable screenshots a User may have read in a day in Korea; 10 unless set.                                                 |
 | `TIMETABLE_READING_TIMEOUT_MS`        | Optional: the milliseconds over all of a timetable reading's model calls; 24000 unless set, under the phone's 25 s.                        |
-| `TIMETABLE_READING_MAX_OUTPUT_TOKENS` | Optional: the tokens the model may write in each call of a timetable reading; 6000 unless set.                                             |
+| `TIMETABLE_READING_MAX_OUTPUT_TOKENS` | Optional: the tokens the model may write in each call of a timetable reading; 16000 unless set.                                            |
 | `NOTIFICATIONS_TICK_SECONDS`          | Optional: the seconds between two rounds of sending the Notifications that are due; 15 unless set.                                         |
 | `TOPICS_TICK_SECONDS`                 | Optional: the seconds between two rounds of reading the topics of new events and recruiting parties, for watched interests; 60 unless set. |
 | `AUTOMATIC_PUBLICATION`               | Optional: `off` keeps every collected session a Draft, to stop publication; `on` unless set.                                               |

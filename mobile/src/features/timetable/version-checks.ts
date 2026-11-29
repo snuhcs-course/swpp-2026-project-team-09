@@ -33,6 +33,21 @@ function crosses(one: Time, other: Time): boolean {
   return one.weekday === other.weekday && one.startTime < other.endTime && other.startTime < one.endTime;
 }
 
+const WEEKDAYS: readonly Time['weekday'][] = [
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+  'sunday',
+];
+
+// Whether two times are in no two rooms: one has none, or both the same.
+function sameRoom(one: Time, other: Time): boolean {
+  return one.room === null || other.room === null || one.room === other.room;
+}
+
 // Two crossing times of one class as one, from the earlier start to the later end, in the first one's room or else the
 // second's.
 function merged(one: Time, other: Time): Time {
@@ -45,20 +60,25 @@ function merged(one: Time, other: Time): Time {
   };
 }
 
-// A class's times that the main server takes: valid, at most 10. A time crossing an earlier one on the same weekday is
-// merged with it, and a room past 20 characters is left off its time (P05 ticket 92): the class is kept as read
-// rather than a time left out.
+// A class's times that the main server takes: valid, at most 10, in order of the week. A time crossing an earlier one
+// on the same weekday is merged with it when the two are one meeting read twice, in no two rooms; a time crossing one
+// in another room is left out (PR 811's review). A room past 20 characters is left off its time (P05 ticket 92).
 function keptTimes(times: readonly Time[]): { kept: Time[]; dropped: number } {
   const kept: Time[] = [];
   let dropped = 0;
-  for (const time of times) {
+  const ordered = times.toSorted(
+    (one, other) =>
+      WEEKDAYS.indexOf(one.weekday) - WEEKDAYS.indexOf(other.weekday) || one.startTime.localeCompare(other.startTime),
+  );
+  for (const time of ordered) {
     const room = time.room?.trim() ?? '';
     const cleaned = { ...time, room: room === '' || room.length > ROOM_LENGTH ? null : room };
     const crossed = kept.findIndex((other) => crosses(other, cleaned));
-    if (!validTime(cleaned)) {
+    const other = kept[crossed];
+    if (!validTime(cleaned) || (other !== undefined && !sameRoom(other, cleaned))) {
       dropped += 1;
-    } else if (crossed !== -1) {
-      kept[crossed] = merged(kept[crossed] ?? cleaned, cleaned);
+    } else if (other !== undefined) {
+      kept[crossed] = merged(other, cleaned);
     } else if (kept.length < MOST_TIMES) {
       kept.push(cleaned);
     } else {

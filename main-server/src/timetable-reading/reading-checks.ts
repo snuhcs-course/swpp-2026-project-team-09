@@ -6,7 +6,17 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { axisHours, blockTimes, clock, dayOf, minutesOf, tidy, type Weekday, WEEKDAYS } from './labels.js';
+import {
+  axisHours,
+  blockTimes,
+  clock,
+  dayOf,
+  minutesOf,
+  offAxisMinutes,
+  tidy,
+  type Weekday,
+  WEEKDAYS,
+} from './labels.js';
 import { type ModelAnswer } from './reading-model.js';
 
 // P15-52: the code's half of reading a timetable screenshot. The model reports what is printed (reading-model.ts);
@@ -57,7 +67,8 @@ export type LeftOutReason =
   | 'no-name'
   // More name lines, or longer ones, than a block holds.
   | 'too-long'
-  // One more time than a class may have (a time crossing another of its class is merged with it).
+  // One more time than a class may have, or a time crossing another meeting of the same name (one meeting read
+  // twice is merged instead).
   | 'too-many-times';
 
 export interface LeftOut {
@@ -144,9 +155,8 @@ function unread(weekday: Weekday | null, measure: string): LeftOut {
   return { weekday, name: '', start: null, end: null, reason: 'too-long', measure };
 }
 
-// A time its class cannot take: one past MOST_TIMES, which the server refuses.
-function oneTimeTooMany(name: string, time: ReadTime, times: readonly ReadTime[]): LeftOut {
-  const measure = `times ${times.length + 1}, at most ${MOST_TIMES}`;
+// A time its class cannot take: one past MOST_TIMES, which the server refuses, or one crossing another meeting of it.
+function oneTimeTooMany(name: string, time: ReadTime, measure: string): LeftOut {
   return { weekday: time.weekday, name, start: time.start, end: time.end, reason: 'too-many-times', measure };
 }
 
@@ -173,18 +183,28 @@ function tooLongMeasure(block: Block): string {
   ].join('; ');
 }
 
-function checkedBlock(
-  block: Block,
-  labels: readonly string[],
-  hours: readonly number[],
-): { name: string; time: ReadTime } | LeftOut {
+// What a block is read on: the hour labels, their 24-hour hours, and whether its times were placed from the pixels.
+interface Axis {
+  labels: readonly string[];
+  hours: readonly number[];
+  placed: boolean;
+}
+
+// A time's minutes on the axis, or, off it, the one clock time it can be (`offAxisMinutes`).
+function minutesRead(time: string, axis: Axis): number[] {
+  const on = minutesOf(time, axis.labels, axis.hours);
+  const off = on.length === 0 ? offAxisMinutes(time, axis) : null;
+  return off === null ? on : [off];
+}
+
+function checkedBlock(block: Block, axis: Axis): { name: string; time: ReadTime } | LeftOut {
   if (tooLong(block)) {
     return unread(dayOf(block.day.slice(0, LINE_LENGTH)), tooLongMeasure(block));
   }
   const weekday = dayOf(block.day);
   const name = checkedName(block.name, block.nameLines);
-  const starts = minutesOf(block.start, labels, hours);
-  const ends = minutesOf(block.end, labels, hours);
+  const starts = minutesRead(block.start, axis);
+  const ends = minutesRead(block.end, axis);
   const times = blockTimes(starts, ends);
   const start = times?.[0] ?? (starts.length === 1 ? (starts[0] ?? null) : null);
   const end = times?.[1] ?? (ends.length === 1 ? (ends[0] ?? null) : null);
@@ -248,49 +268,69 @@ export function completedNames(names: readonly string[]): string[] {
   });
 }
 
+type Side = 'left' | 'right' | undefined;
+
+// A class's times with each one's side, when it is one of two side by side.
+type Kept = { time: ReadTime; side: Side }[];
+
+// A time added to its class's: merged with one it crosses when the two are one meeting read twice, in no two rooms and
+// not a left and right pair (PR 811's review: two classes cut to one name are not one time); else left out, as an
+// eleventh is.
+function withTime(kept: Kept, name: string, time: ReadTime, side: Side): Kept | LeftOut {
+  const crossed = kept.findIndex((other) => crosses(other.time, time));
+  const other = kept[crossed];
+  if (other === undefined) {
+    return kept.length >= MOST_TIMES
+      ? oneTimeTooMany(name, time, `times ${kept.length + 1}, at most ${MOST_TIMES}`)
+      : [...kept, { time, side }];
+  }
+  const rooms = other.time.room === null || time.room === null || other.time.room === time.room;
+  const pair = other.side !== undefined && side !== undefined && other.side !== side;
+  return rooms && !pair
+    ? kept.with(crossed, { time: merged(other.time, time), side: other.side ?? side })
+    : oneTimeTooMany(name, time, `crosses another time of its class; other room ${!rooms}, a pair ${pair}`);
+}
+
 // The classes of a model's answer: blocks whose names are exactly equal are one class, each time with its own room,
-// in the order of the week. A time that would cross one of its class, or an eleventh, is left out.
-export function checkedReading(answer: ModelAnswer): TimetableReading {
+// in the order of the week. Two crossing times of one meeting are merged into one; a time crossing one of another
+// meeting of the same name, or an eleventh, is left out. `placed` says the times were placed from the pixels, and
+// `sides` gives each block's side when it is one of two side by side.
+export function checkedReading(
+  answer: ModelAnswer,
+  { placed = false, sides = [] }: { placed?: boolean; sides?: readonly Side[] } = {},
+): TimetableReading {
   const hours = axisHours(answer.axis);
   if (hours === null) {
     return { kind: 'none' };
   }
-  const classes = new Map<string, ReadTime[]>();
+  const axis = { labels: answer.axis, hours, placed };
+  const classes = new Map<string, Kept>();
   const leftOut: LeftOut[] = [];
-  const read: { name: string; time: ReadTime }[] = [];
+  const read: { name: string; time: ReadTime; side: Side }[] = [];
   for (const [index, block] of answer.blocks.entries()) {
     const outcome =
-      index < MOST_BLOCKS
-        ? checkedBlock(block, answer.axis, hours)
-        : unread(null, `block ${index + 1}, at most ${MOST_BLOCKS}`);
+      index < MOST_BLOCKS ? checkedBlock(block, axis) : unread(null, `block ${index + 1}, at most ${MOST_BLOCKS}`);
     if ('reason' in outcome) {
       leftOut.push(outcome);
     } else {
-      read.push(outcome);
+      read.push({ ...outcome, side: sides[index] });
     }
   }
   const names = completedNames(read.map(({ name }) => name));
-  const named = read.map((one, index) => ({ name: fittedName(names[index] ?? one.name), time: one.time }));
-  for (const { name, time } of named.toSorted((one, other) => compareTimes(one.time, other.time))) {
-    const times = classes.get(name) ?? [];
-    // One class read twice at one time, two blocks of one meeting or one block split in two, is that time once: the
-    // two merged (P05 ticket 92).
-    const crossed = times.findIndex((other) => crosses(other, time));
-    if (crossed !== -1) {
-      classes.set(name, times.with(crossed, merged(times[crossed] ?? time, time)));
-      continue;
+  const named = read.map(({ name, time, side }, index) => ({ name: fittedName(names[index] ?? name), time, side }));
+  for (const { name, time, side } of named.toSorted((one, other) => compareTimes(one.time, other.time))) {
+    const outcome = withTime(classes.get(name) ?? [], name, time, side);
+    if ('reason' in outcome) {
+      leftOut.push(outcome);
+    } else {
+      classes.set(name, outcome);
     }
-    if (times.length >= MOST_TIMES) {
-      leftOut.push(oneTimeTooMany(name, time, times));
-      continue;
-    }
-    classes.set(name, [...times, time]);
   }
   const title = answer.title?.trim() ?? '';
   return {
     kind: 'read',
     title: title === '' ? null : title,
-    classes: [...classes].map(([name, times]) => ({ name, times })),
+    classes: [...classes].map(([name, kept]) => ({ name, times: kept.map(({ time }) => time) })),
     leftOut,
   };
 }

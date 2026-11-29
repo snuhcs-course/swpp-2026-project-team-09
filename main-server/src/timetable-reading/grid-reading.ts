@@ -3,6 +3,7 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { causeOf, type Model } from '../assistant/adapter.js';
@@ -125,9 +126,9 @@ async function reaskedEnds(
   const settled = await Promise.allSettled(
     asked.map(async (index) => {
       const place = placed[index];
-      return place === undefined
-        ? null
-        : (await askForEnd(read.model, read.image, { day: place.day, start: place.start }, read.limits)).answer.end;
+      const side = grid.blocks[index]?.side;
+      const block = { day: place?.day ?? '', start: place?.start ?? '', ...(side === undefined ? {} : { side }) };
+      return place === undefined ? null : (await askForEnd(read.model, read.image, block, read.limits)).answer.end;
     }),
   );
   const ends = settled.map((one) => {

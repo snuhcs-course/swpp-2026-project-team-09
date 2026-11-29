@@ -117,7 +117,11 @@ export class TimetableReadingService {
     try {
       const limits = { ...this.limits, signal: AbortSignal.timeout(this.limits.timeoutMs) };
       const { answer, mapped } = await readAnswer(chosen.model, { data: bytes, mediaType }, { grid }, limits);
-      const reading = checkedReading(answer);
+      // On the grid the answer's blocks are the phone's, in its order: its times placed from the pixels, its sides
+      // its own (PR 811's review).
+      const placed = mapped === true;
+      const sides = placed ? (grid?.blocks ?? []).map(({ side }) => side) : [];
+      const reading = checkedReading(answer, { placed, sides });
       const counts =
         reading.kind === 'read'
           ? `${reading.classes.length} classes, ${reading.leftOut.length} blocks left out`

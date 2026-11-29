@@ -2239,9 +2239,12 @@ on that line (`grid-mapping.ts`). A block whose text was read at a start more th
 read again on its placed day and time. When the fit or the days do not hold, or no grid was sent, the model reads the whole
 picture instead, hour axis included. Code checks the answer (`reading-checks.ts`): a name is the model's when it is
 its printed lines joined or differs from them only in spaces, else its lines joined with spaces; a room must match the
-room pattern; a 12-hour axis becomes 24-hour; a time off the hour labels is kept when it can be one clock time only
-("08:00", "20:00"); times snap to five minutes; and blocks whose names are equal after NFC and space normalisation are
-one class, each time with its own room, two crossing times of one class merged into one (P05 ticket 92). A block may have
+room pattern; a 12-hour axis becomes 24-hour; a time off the hour labels is kept where its block is checked, never
+among the layout's points: any time placed from the pixels, and on the whole picture one that is a single clock time
+(0:00, from 13:00, or zero-padded on a 24-hour axis); times snap to five minutes; and blocks whose names are equal after
+NFC and space normalisation are one class, each time with its own room. Two crossing times of one class are merged
+when they are one meeting read twice, in no two rooms and not a left and right pair; otherwise the later one is left
+out (P05 ticket 92). A block may have
 up to 12 name lines, and a name past 30 characters is cut to 30 without its `…`, as the phone's reader cuts it (P05
 ticket 90). Blocks whose names
 are one or two characters apart (and of one colour) are read once more on their own before they are grouped
@@ -2281,7 +2284,7 @@ blocks out, with its cause and no message; and the count of classes and blocks l
 reading makes at most 7 model calls
 (`MOST_MODEL_CALLS`: the layout and the text, at most 3 fading ends asked again, one re-read, one second look at
 near-miss names) and the grid at most 80 blocks, as many as the checks read; `TIMETABLE_READING_TIMEOUT_MS` (24 000) is one deadline over all of
-a reading's calls, under the phone's 25 s, and `TIMETABLE_READING_MAX_OUTPUT_TOKENS` (6000) bounds each call. A
+a reading's calls, under the phone's 25 s, and `TIMETABLE_READING_MAX_OUTPUT_TOKENS` (16 000) bounds each call. A
 re-read or an end asked again that fails leaves its blocks out, counted; a second look that fails keeps the near-miss
 names as first read. The experiment that chose this design is
 `pnpm eval:timetable` (`eval/timetable-reading/`, results in `.scratch/iteration-2/P13-timetable-ocr/accuracy.md`).

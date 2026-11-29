@@ -115,8 +115,7 @@ export function axisHours(labels: readonly string[]): number[] | null {
 // A time read on the axis's clock, as the minutes after midnight it can be, on five minutes. Its hour is a label's
 // 24-hour hour where it is printed so ("1" on a 12-hour axis is 13), or the 24-hour hour itself when that is on the
 // axis ("13"); the hour after the last label counts, for a block that ends on the grid's bottom line. On a 12-hour axis
-// that runs past 12 hours one printed hour can be two (9 and 21); none for a time that is not "H:MM", or off the axis and
-// not one clock time only.
+// that runs past 12 hours one printed hour can be two (9 and 21); none for a time that is not "H:MM" or off the axis.
 export function minutesOf(time: string, labels: readonly string[], hours: readonly number[]): number[] {
   const match = /^\s*(\d{1,2}):(\d{2})\s*$/u.exec(time);
   if (match === null) {
@@ -133,14 +132,28 @@ export function minutesOf(time: string, labels: readonly string[], hours: readon
   const asPrinted = [...printed, twelveHour && next > 12 ? next - 12 : next];
   const as24 = [...hours, next];
   const found = as24.filter((hour, index) => asPrinted[index] === hourRead || hour === hourRead);
-  // Off the axis, a time that is one clock time only is that time (P05 ticket 92): a class before the first label or
-  // past the last, placed from the pixels ("08:00", "20:00") or read on a 24-hour axis. "8:00" on a 12-hour axis
-  // could be 8 or 20, and stays unread.
-  const only = hourText.length === 2 || hourRead >= 13 || !twelveHour;
-  if (found.length === 0 && only && hourRead <= 23) {
-    found.push(hourRead);
-  }
   return [...new Set(found)].map((hour) => Math.round((hour * 60 + minute) / 5) * 5);
+}
+
+// A time off the axis that a block is checked with (P05 ticket 92), never one the layout's fit is made of (PR 811's
+// review): placed from the pixels, any "HH:MM" is that time; read on the whole picture, only one that is one clock time
+// whatever the clock, 0:00 or from 13:00, or zero-padded on a 24-hour axis. "8:00" or "10:00" on a 12-hour axis, or
+// "1:00" a model wrote for 13:00 on a 24-hour one, stays unread.
+export function offAxisMinutes(
+  time: string,
+  { labels, hours, placed }: { labels: readonly string[]; hours: readonly number[]; placed: boolean },
+): number | null {
+  const match = /^\s*(\d{1,2}):(\d{2})\s*$/u.exec(time);
+  const [hourText = '', minuteText = ''] = match?.slice(1) ?? [];
+  const [hour, minute] = [Number(hourText), Number(minuteText)];
+  if (match === null || hour > 23 || minute >= 60) {
+    return null;
+  }
+  const printed = labels.map((label) => labelOf(label)?.printed ?? Number.NaN);
+  const twelveHour = hours.some((one, index) => one !== printed[index]);
+  const padded = hourText.length === 2 && hourText.startsWith('0');
+  const only = placed || hour === 0 || hour >= 13 || (!twelveHour && padded);
+  return only ? Math.round((hour * 60 + minute) / 5) * 5 : null;
 }
 
 // The start and end of a block from what each can be: the pair with the start before the end that is shortest.

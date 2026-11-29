@@ -257,20 +257,26 @@ export function askForGridText(
   return ask(model, GRID_INSTRUCTIONS, image, `The blocks:\n${gridList(blocks, all)}`, gridTextSchema, limits);
 }
 
-export const END_INSTRUCTIONS = `You read one class block on a screenshot of a weekly university timetable. Its bottom fades out or runs under a bar. Say where the class ends: the time, on a 24-hour clock as "HH:MM" to five minutes, at which its bottom edge falls against the hour lines (the picture's hour labels may use a 12-hour clock: 13:00 is the line labelled 1). If its end cannot be seen or told, give null. Do not guess from a usual class length.
+export const END_INSTRUCTIONS = `You read one class block on a screenshot of a weekly university timetable. Its bottom fades out or runs under a bar. Say where the class ends: the time, on a 24-hour clock as "HH:MM" to five minutes, at which its bottom edge falls against the hour lines (the picture's hour labels may use a 12-hour clock: 13:00 is the line labelled 1). If its end cannot be seen or told, give null. Do not guess from a usual class length. A block given with "left" or "right" is that one of two classes side by side in its column.
 
 ${GRID}`;
 
 export const endSchema = z.object({ end: z.string().nullable() });
 
+// The block whose end is asked again: its day and start, and its side when it is one of two side by side (PR 811's
+// review: "목 from 15:00" alone names both).
+export function endRequest({ day, start, side }: { day: string; start: string; side?: 'left' | 'right' }): string {
+  return `The block: ${day} from ${start}${side === undefined ? '' : `, ${side}`}`;
+}
+
 // Where one fading block ends, asked on its own: the block given by its day and start. Throws as askForTimetable does.
 export function askForEnd(
   model: Model,
   image: TimetableImage,
-  block: { day: string; start: string },
+  block: { day: string; start: string; side?: 'left' | 'right' },
   limits: ReadingLimits,
 ): Promise<ModelCall<z.infer<typeof endSchema>>> {
-  return ask(model, END_INSTRUCTIONS, image, `The block: ${block.day} from ${block.start}`, endSchema, limits);
+  return ask(model, END_INSTRUCTIONS, image, endRequest(block), endSchema, limits);
 }
 
 export const ID_TEXT_INSTRUCTIONS = `You read the text inside class blocks on a screenshot of a weekly university timetable. The blocks have been found already, by their colour: each is listed with its number as "column C, block K", the K-th block from the top in the C-th day column counted from the left (the hour labels' strip is not a column). Two classes drawn side by side in one column, at the same time, are listed each with its side, "left" or "right": read each in its own half. For each listed block, read what is printed inside it, and where it starts.

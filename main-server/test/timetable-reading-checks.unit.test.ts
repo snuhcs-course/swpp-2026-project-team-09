@@ -60,10 +60,10 @@ describe('the hour axis at its ends', () => {
     ]);
   });
 
-  // P05 ticket 92: off a 24-hour axis a time is still that clock time; only one that is no clock is refused.
-  it('snaps a time to five minutes, and refuses one that is no clock', () => {
+  // An off-axis time is read only where a block is checked (`offAxisMinutes`, P05 ticket 92), never here.
+  it('snaps a time to five minutes and refuses one off the axis', () => {
     expect(minutesOf('10:48', TO_18, axisHours(TO_18) ?? [])).toEqual([10 * 60 + 50]);
-    expect(minutesOf('7:00', TO_18, axisHours(TO_18) ?? [])).toEqual([7 * 60]);
+    expect(minutesOf('7:00', TO_18, axisHours(TO_18) ?? [])).toEqual([]);
     expect(minutesOf('noon', TO_18, axisHours(TO_18) ?? [])).toEqual([]);
   });
 

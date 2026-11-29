@@ -33,9 +33,9 @@ export interface GridGeometry {
   blocks: GridBlock[];
 }
 
-// A block the pixels found and do not send: a block cut at its top, whose start is not on the picture. The import
-// counts it among what it could not add. Two classes side by side are sent, each with its side (P05 ticket 92); the
-// reason stays for the phone's own reader.
+// A block the pixels found and do not send: a block cut at its top, whose start is not on the picture, or two side by
+// side that cannot be read as two whole classes. The import counts it among what it could not add. Two classes side by
+// side that start and end together are sent, each with its side (P05 ticket 92).
 export interface SkippedBlock {
   column: number;
   reason: 'too-narrow' | 'start-uncertain';
@@ -56,7 +56,13 @@ export function gridGeometry(pixels: OcrPixels): (GridGeometry & { skipped: Skip
   const skipped: SkippedBlock[] = [];
   const blocks = found.flatMap((block): GridBlock[] => {
     const column = columns.findIndex((one) => one.weekday === block.column.weekday);
-    if (block.narrow !== true && startIsUncertain(image, block, found)) {
+    // Two side by side are sent only as two whole classes, and, as every block, only with their start on the picture
+    // (PR 811's review).
+    if (block.unsure === true) {
+      skipped.push({ column, reason: 'too-narrow' });
+      return [];
+    }
+    if (startIsUncertain(image, block, found)) {
       skipped.push({ column, reason: 'start-uncertain' });
       return [];
     }
