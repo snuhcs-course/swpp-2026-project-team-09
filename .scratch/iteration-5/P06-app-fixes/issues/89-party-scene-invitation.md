@@ -37,11 +37,16 @@ A recruiting 파티's card in the Assistant's answer opens its scene instead of 
 
 - [ ] A recruiting Quest's steps, from `steps` or its next one, and the check of `steps` (`api/recruiting-steps.unit`).
 
+## Part 4: 참여하기 in place
+
+The recruiting scene's 참여하기 joins an Open 파티 at once and 참여 신청 asks to join an Approval one, in place: the scene stays, and the button then says "참여했어요" or "신청했어요" and takes no more presses; a request that already waits says "신청했어요" from the start. Built on part 3's branch.
+
+- [ ] The button's words and state for each case (`join-in-place.unit`).
+
 ## Left for a follow-up
 
 - The band's red tint where a step overlaps the User's own day, and the 파티's steps inside the band.
 - GET /quests holds today's Classes only, so a 파티 on another day shows that day's Quests but not its Classes.
-- 참여하기 in place in the scene (today it opens the post).
 - After 수락, the header "내 파티" and the buttons "길찾기 · 파티 열기" (today 수락 closes the card with a toast, as before).
 
 ## Comments

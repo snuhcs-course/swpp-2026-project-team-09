@@ -13,9 +13,9 @@ import { Text } from '@/design-system/scaled-text';
 import { heldAlone } from '@/features/quests/adapter';
 import { PartyOnButton } from '../../me/party-on-button';
 import type { Room } from '../layout';
-import { joinLabel, openPost } from '../../party/post-card';
 import type { QuestScene } from '../use-quest-scene';
 import { type RecruitingScene, recruitingStepsOf } from '../use-recruiting-scene';
+import { JoinInPlace } from './join-in-place';
 import { PartySteps, Together } from './party-steps';
 import { SceneFrame } from './scene-frame';
 
@@ -121,8 +121,7 @@ interface RecruitingSceneFrameProps {
 }
 
 // A recruiting 파티 from the Assistant's answer as its party scene: its steps, its Leader and how many are in, and
-// 참여하기 (참여 신청 for an Approval Quest), which opens its post to join as the answer's card did; joining in place is
-// its own ticket.
+// 참여하기 (참여 신청 for an Approval Quest), which joins in place (`JoinInPlace`).
 export function RecruitingSceneFrame(props: RecruitingSceneFrameProps): ReactElement | null {
   const { scene, room, onHeight, onBarHeight } = props;
   const { quest, step, close } = scene;
@@ -132,16 +131,7 @@ export function RecruitingSceneFrame(props: RecruitingSceneFrameProps): ReactEle
   const steps = recruitingStepsOf(quest);
   return (
     <SceneFrame
-      actions={
-        <Button
-          full
-          onPress={() => {
-            openPost(quest.id);
-          }}
-        >
-          {joinLabel(quest)}
-        </Button>
-      }
+      actions={<JoinInPlace quest={quest} />}
       closeLabel={CLOSE_RECRUITING}
       gatheringAt={null}
       kicker={`${quest.leader.name}의 파티`}

@@ -12,7 +12,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { RecruitingQuest } from '@/api/party-types';
+import type { ShownRecruitingQuest } from '@/api/quest-parts-types';
 import { useQuery } from '@tanstack/react-query';
 import { type ReactElement, useMemo, useState } from 'react';
 import type { PlacePoint, QuestProposal } from '@/api/assistant-types';
@@ -48,7 +48,7 @@ function useEventCards(onOpenEvent: (globalEventId: string) => void): {
 // open under it, and joining an Open Quest shows 내 파티 over the main screen, as it does from 찾기.
 function useQuestCards(
   onOpenPost: (questId: string) => void,
-  onOpenScene: ((quest: RecruitingQuest) => void) | undefined,
+  onOpenScene: ((quest: ShownRecruitingQuest) => void) | undefined,
 ): {
   actions: QuestCardActions;
   sheet: ReactElement;
@@ -76,7 +76,7 @@ export interface CardLeaving {
   openEvent: (globalEventId: string) => void;
   openQuestPost: (questId: string) => void;
   // A recruiting 파티's card opens its party scene over the map. Left out, its post.
-  openQuestScene?: (quest: RecruitingQuest) => void;
+  openQuestScene?: (quest: ShownRecruitingQuest) => void;
   openPartyForm: (proposal: QuestProposal) => void;
   proposals: ProposalActions;
   // The seat card whose booking the map draws, by its place, and how it tells what it offers (P04 ticket 07).
