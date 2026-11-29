@@ -271,6 +271,17 @@ describe('a press from 예약 while the AI is still answering', () => {
     const list = within(screen.getByTestId('question-list'));
     expect(list.getByText('이전 대화')).toBeVisible();
     const rows = list.getAllByTestId('question-row').map((row) => String(row.props.accessibilityLabel));
-    expect(rows.some((row) => row.includes(asked))).toBe(true);
+    // #801's review (TaeHyun79, let-go.ts:45): the kept question ends as a failed reply does, with its outcome words.
+    const kept = rows.find((row) => row.includes(asked));
+    expect(kept).toContain('답을 가져오지 못함');
+
+    // Taken up again, it says the reply did not come, with 다시 시도, which asks the question again.
+    await user.press(list.getByRole('button', { name: kept ?? '' }));
+    await pass(500);
+    const card = within(screen.getByTestId('answer-card'));
+    expect(card.getByText(/^답을 가져오지 못했어요/u)).toBeVisible();
+    await user.press(card.getByRole('button', { name: '다시 시도' }));
+    await pass(500);
+    expect(server.received('POST /assistant/messages')).toHaveLength(2);
   });
 });

@@ -358,7 +358,7 @@ export function useChat(readContext: () => RequestContext): Chat {
   // Which conversation a reply belongs to: 새 대화 and 그만 start another, and a reply to the one before is dropped.
   const conversation = useRef(0);
   const { sent: roomsShown, ...cardsKept } = useCardsKept();
-  const { leave, stop, takeBack } = useLetGo({ said, show }, conversation, { setWaiting, waitingNow });
+  const { leave, stop, takeBack } = useLetGo({ said, show, add }, conversation, { setWaiting, waitingNow });
 
   // Asks the Assistant to answer the conversation as it stands, the User's message last.
   const ask = useCallback((): void => {

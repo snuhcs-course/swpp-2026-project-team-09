@@ -5,6 +5,7 @@
  * 2026-11-27  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AssistantReply, ChatMessage, RequestContext } from '@/api/assistant-types';
@@ -30,6 +31,11 @@ export const CHAT_USED_UP = '오늘은 여기까지 답할 수 있어요. 내일
 const FAILURE_TEXT: Record<ChatFailure, string> = { unavailable: CHAT_FAILED, usedUp: CHAT_USED_UP };
 
 export type NewBubble = Omit<ChatBubble, 'id'>;
+
+// The Assistant's bubble of a reply that did not come, which 다시 시도 asks again.
+export function failedBubble(failure: ChatFailure = 'unavailable'): NewBubble {
+  return { role: 'assistant', text: FAILURE_TEXT[failure], cards: [], mapButtons: [], proposal: null, failure };
+}
 
 // The Assistant's bubble for the conversation: its reply, or the failure.
 export async function answerTo(messages: ChatMessage[], context: RequestContext): Promise<NewBubble> {
@@ -57,7 +63,6 @@ export async function answerTo(messages: ChatMessage[], context: RequestContext)
       ...kept,
     };
   } catch (error) {
-    const failure = error instanceof ApiError && error.status === 429 ? 'usedUp' : 'unavailable';
-    return { role: 'assistant', text: FAILURE_TEXT[failure], cards: [], mapButtons: [], proposal: null, failure };
+    return failedBubble(error instanceof ApiError && error.status === 429 ? 'usedUp' : 'unavailable');
   }
 }
