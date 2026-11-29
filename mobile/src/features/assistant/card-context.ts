@@ -64,9 +64,8 @@ export function askedWith(context: Pick<CardContext, 'kind' | 'name'> | null, wo
   return context === null ? words : `${context.name}(${CONTEXT_KINDS[context.kind].word})에 대해: ${words}`;
 }
 
-const KIND_OF_WORD = new Map(
-  Object.entries(CONTEXT_KINDS).map(([kind, { word }]) => [word, kind as ContextKind] as const),
-);
+const KINDS: readonly ContextKind[] = ['study', 'dining', 'event', 'party', 'stop', 'building'];
+const KIND_OF_WORD = new Map(KINDS.map((kind) => [CONTEXT_KINDS[kind].word, kind] as const));
 const ASKED = /^(.+)\(([^()]+)\)에 대해: ([\s\S]*)$/u;
 
 // The words sent read back for the screen: the kind of the card they were asked with, and the User's own words.

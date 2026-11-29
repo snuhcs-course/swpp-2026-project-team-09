@@ -6,6 +6,7 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -14,7 +15,13 @@ import { color, Icon, type IconName, kindTone, radius, shadow, size, space, text
 
 // The asks the agentic map answers best, each tried against the main server's Assistant (P02 ticket 36): a meal's
 // Plan, the day's events, and a seat. Each with an icon in its kind's colour (`kindTone`).
-const EXAMPLES: readonly { words: string; icon: IconName; tint: string }[] = [
+export interface AskedExample {
+  words: string;
+  icon: IconName;
+  tint: string;
+}
+
+const EXAMPLES: readonly AskedExample[] = [
   { words: '배고파', icon: 'meal', tint: kindTone.meal.ink },
   { words: '오늘 볼 만한 거 있어?', icon: 'calendar', tint: kindTone.event.ink },
   { words: '공부할 자리', icon: 'bookOpen', tint: kindTone.study.ink },
@@ -28,15 +35,17 @@ interface AskedExamplesProps {
   // From the stage's bottom.
   bottom: number;
   onSend: (words: string) => void;
+  // In place of the asks above: those that fit the card attached as the chat's context (P06 ticket 85).
+  examples?: readonly AskedExample[];
 }
 
 // Above the bar while it has the keyboard and nothing is asked: the examples as the frame's chips, and where the
 // conversation goes. A press sends the example.
-export function AskedExamples({ bottom, onSend }: AskedExamplesProps): ReactElement {
+export function AskedExamples({ bottom, onSend, examples = EXAMPLES }: AskedExamplesProps): ReactElement {
   return (
     <View style={[styles.above, { bottom }]} testID="asked-examples">
       <View style={styles.chips}>
-        {EXAMPLES.map(({ words, icon, tint }) => (
+        {examples.map(({ words, icon, tint }) => (
           <Pressable
             accessibilityLabel={words}
             accessibilityRole="button"

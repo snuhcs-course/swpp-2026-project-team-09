@@ -14,6 +14,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
@@ -48,6 +49,8 @@ interface AiInputProps {
   onEmpty?: (empty: boolean) => void;
   // The User's Friends, whom "@" lists to mention; none without them.
   friends?: readonly MentionFriend[];
+  // The field took the focus: an open card folds into the chip over the input (P06 ticket 85).
+  onFocus?: () => void;
 }
 
 // The field's height for one line, and the most it grows to before it scrolls.
@@ -110,6 +113,7 @@ interface FieldProps {
   placeholder: string;
   field: RefObject<TextInput | null>;
   mention: Mentions;
+  onFocus?: () => void;
 }
 
 // While a mention stands in the words, the field draws them as parts, the mentions in the Friend colour. While it is
@@ -128,7 +132,10 @@ function Field(props: FieldProps): ReactElement {
       multiline
       onBlur={mention.onBlur}
       onChangeText={mention.onChangeText}
-      onFocus={mention.onFocus}
+      onFocus={() => {
+        mention.onFocus();
+        props.onFocus?.();
+      }}
       onSelectionChange={mention.onSelectionChange}
       takes={mention.takes}
       placeholder={props.placeholder}
@@ -226,7 +233,7 @@ export function AiInput(props: AiInputProps): ReactElement {
         ]}
         testID="ai-input"
       >
-        <Field field={field} mention={mention} message={message} placeholder={placeholder} />
+        <Field field={field} mention={mention} message={message} onFocus={props.onFocus} placeholder={placeholder} />
         <SendButton canSend={canSend} onPress={send} />
       </View>
       <MentionList bottom={AI_INPUT.bottom + lift + height + space[2]} mention={mention} />
