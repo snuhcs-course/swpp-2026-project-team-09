@@ -6,6 +6,7 @@
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -100,7 +101,7 @@ describe('the flag of a made Quest', () => {
 
     const flag = within(within(screen.getByTestId('main-map-touches')).getByRole('button', { name: FLAG }));
     expect(flag.getByText('12:15 점심', { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(flag.getByText('11월 17일 (화) · 수락 0/1', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(flag.getByText('11/17(화) · 수락 0/1', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
   it('stands where the answer was after "만들고 초대 보내기" and ✕, the phone keeping the Quest\'s id', async () => {

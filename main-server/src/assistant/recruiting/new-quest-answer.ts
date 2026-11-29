@@ -7,9 +7,10 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { OPEN_SUB_QUEST_SECONDS } from '../../travel/judgement-constants.js';
+import { defaultEndOf } from '../../quests/step-end.js';
 import {
   type AnswerLine,
   type AnswerReply,
@@ -160,10 +161,11 @@ function basisOf(plan: EventPlan, naming: Naming): string[] {
     : lines;
 }
 
-// What the screen shows of a Friend who could come: what of their day ends or starts around then.
+// What the screen shows of a Friend who could come: what of their day ends or starts around then. A Class names its
+// building; a step of their own Quest is 일정 alone, as busyLabel words it: its place is theirs, not the asker's.
 function dayWords({ previous, next }: FreeInterval, naming: Naming): string {
   if (previous !== null) {
-    const where = previous.placeId === null ? '' : `${naming.placeLabel(previous.placeId)} `;
+    const where = previous.placeId === null || !previous.isClass ? '' : `${naming.placeLabel(previous.placeId)} `;
     return `${clockOf(previous.end)} ${where}${itemWord(previous)} 끝`;
   }
   return next === null ? '일정이 없어요' : `${clockOf(next.start)} ${itemWord(next)} 전까지 비어 있어요`;
@@ -203,10 +205,11 @@ function sceneWithFriends(plan: EventPlan, naming: Naming): Plan['scene'] {
   return scene;
 }
 
-// An activity has no end of its own: the plan gives it the shortest stay, which the band would show as "19:00–19:30 ·
-// 30분". Unless someone's next item ends it, the band says its start alone.
+// An activity has no end of its own: the plan gives it a step's own, an hour after its start (P06 ticket 86), which the
+// band would show as "19:00–20:00 · 60분", a length no one gave. Unless someone's next item ends it, the band says its
+// start alone.
 function openBand(band: TimeBand, plan: EventPlan, { args }: Naming): TimeBand {
-  const open = args.event === null && plan.end.getTime() - plan.start.getTime() === OPEN_SUB_QUEST_SECONDS * 1000;
+  const open = args.event === null && plan.end.getTime() === defaultEndOf(plan.start).getTime();
   return open ? { ...band, text: `${clockOf(plan.start)}부터` } : band;
 }
 

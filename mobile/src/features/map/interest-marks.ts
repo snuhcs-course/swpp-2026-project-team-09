@@ -11,7 +11,7 @@ import type { InterestMatches } from '@/api/interest-types';
 import type { RecruitingQuest } from '@/api/party-types';
 import type { GlobalEvent, LatLng } from '@/api/types';
 import type { KeptNotification } from '@/api/waiting-types';
-import { koreaClock, koreaDateKey, koreaDay, koreaDaysAfter } from '@/korea-time';
+import { koreaDateKey, koreaDaysAfter, stepWhen } from '@/korea-time';
 import type { MarkerLook } from '@/map';
 import { readCardAddress } from '@/push/card-address';
 import { type CardView, cardId, line } from './adapter';
@@ -271,7 +271,7 @@ export function askOf({ events, parties }: InterestMark, now: Date): MarkAsk {
 // its post, where a User who does not hold it joins.
 function partyCards(quest: RecruitingQuest, now: Date): CardView[] {
   const { id, title, holderCount, capacity, joinPolicy } = quest;
-  const { startsAt, place } = quest.nextSubQuest;
+  const { startsAt, endsAt, place } = quest.nextSubQuest;
   if (place === null || place.latitude === null || place.longitude === null) {
     return [];
   }
@@ -282,10 +282,7 @@ function partyCards(quest: RecruitingQuest, now: Date): CardView[] {
     marker: { name: `파티 · ${title}`, short: shortTitle(title), count: holderCount, minutesOld: null },
     subLabel: `파티 · ${holderCount}/${capacity}명`,
     title,
-    lines: [
-      ...(startsAt === null ? [] : [line('clock', `${koreaDay(startsAt, now)} ${koreaClock(startsAt)}`)]),
-      line('pin', place.label),
-    ],
+    lines: [...(startsAt === null ? [] : [line('clock', stepWhen(startsAt, endsAt, now))]), line('pin', place.label)],
     primary: { label: joinPolicy === 'approval' ? '참여 신청' : '참여하기', action: 'post', questId: id },
     secondary: null,
     position: { latitude: place.latitude, longitude: place.longitude },

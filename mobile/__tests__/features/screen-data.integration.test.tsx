@@ -219,7 +219,7 @@ describe('the cards of Parties', () => {
       subLabel: '파티 · 4/6명',
       title: 'AI 커리어 설명회 같이 가요',
       lines: [
-        { icon: 'clock', text: '오늘 17:40' },
+        { icon: 'clock', text: '오늘 17:40–20:00' },
         { icon: 'pin', text: '301동 앞' },
         { icon: 'users', text: '김민준, 오현우, 정하은 · 4/6명' },
       ],

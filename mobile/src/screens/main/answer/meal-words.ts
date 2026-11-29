@@ -4,6 +4,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { kindShown } from '@/features/assistant/meal-kinds';
@@ -28,7 +29,8 @@ export function mealWordsOf(said: string, shown: Pick<ShownAnswer, 'answer' | 's
   if (plan === null || answer === null) {
     return words;
   }
-  if (answer.plans.length === 1 && answer.dropped.length > 0) {
+  // A study answer's dropped places are those open only to others, not those out of time (P05 ticket 97).
+  if (answer.input.kind === 'meal' && answer.plans.length === 1 && answer.dropped.length > 0) {
     const { note } = mealPickWords(plan, plan.place.label, kindShown(answer));
     const who = withFriendsOf(answer);
     return `${who === null ? '시간이 맞는 곳은' : `${who} 시간이 맞는 곳은`} ${plan.place.label}뿐이에요 · ${note}`;

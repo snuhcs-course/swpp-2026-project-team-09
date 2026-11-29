@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerLine, ConditionChip } from '@/api/assistant-types';
@@ -71,13 +72,13 @@ describe('where an invitation is to', () => {
 
 // Partitions: today, the day after tomorrow, no Place.
 describe('when and where an invitation is for', () => {
-  it('says the day only when it is not today, then the time, the Place, and what comes next', () => {
+  it('says the day, 오늘 too, as every step time writes it (A04 ticket 24), then the time, the Place, and what comes next', () => {
     expect(words(nextLineOf('2026-11-21T12:15:00+09:00', '302동식당', NOW))).toBe(
-      '12:15 302동식당 · 수락하면 알려 드려요',
+      '오늘 12:15 302동식당 · 수락하면 알려 드려요',
     );
     expect(words(nextLineOf('2026-11-23T14:00:00+09:00', '학생회관식당', NOW))).toBe(
-      '모레(월) 14:00 학생회관식당 · 수락하면 알려 드려요',
+      '11/23(월) 14:00 학생회관식당 · 수락하면 알려 드려요',
     );
-    expect(words(nextLineOf('2026-11-21T12:15:00+09:00', null, NOW))).toBe('12:15 · 수락하면 알려 드려요');
+    expect(words(nextLineOf('2026-11-21T12:15:00+09:00', null, NOW))).toBe('오늘 12:15 · 수락하면 알려 드려요');
   });
 });

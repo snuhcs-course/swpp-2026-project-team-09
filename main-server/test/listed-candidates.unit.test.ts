@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerReply, type MapScene } from '../src/assistant/dto/answer.dto.js';
@@ -99,6 +100,7 @@ const listed = (questId: string, title: string): RecruitingQuestDto => ({
   description: '',
   createdAt: `${DATE}T09:00:00+09:00`,
   nextSubQuest: { id: `${questId} step`, attending: false, title, startsAt: null, endsAt: null, place: null },
+  steps: [{ id: `${questId} step`, attending: false, title, startsAt: null, endsAt: null, place: null }],
 });
 
 const partyAt = (questId: string, clock: string, building: string): DayQuest => ({

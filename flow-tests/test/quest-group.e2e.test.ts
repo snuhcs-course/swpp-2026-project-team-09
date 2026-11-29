@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-22  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -25,7 +26,8 @@ async function minjiPostsAnApprovalQuest(minji: Student, seoyeon: Student): Prom
     '/quests/own',
     {
       title: '보드게임 같이 해요',
-      subQuest: { title: '보드게임 카페', startsAt: hoursFromNow(24), endsAt: hoursFromNow(26) },
+      // A start alone, as the released app sends it: the server ends it on its day (P06 ticket 86), whatever the hour.
+      subQuest: { title: '보드게임 카페', startsAt: hoursFromNow(24) },
       joinPolicy: 'approval',
       board: BOARD,
     },

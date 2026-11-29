@@ -4,6 +4,7 @@
  * 2026-10-18  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -12,7 +13,7 @@ import { JoinPolicy, QuestBoard } from '../generated/prisma/client.js';
 import {
   descriptionSchema,
   type SubQuestContentDto,
-  subQuestContentSchema,
+  shownSubQuestSchema,
   titleSchema,
 } from '../quests/dto/quest-requests.dto.js';
 import { type FacilityBooking } from './facility-booking.js';
@@ -98,7 +99,7 @@ export const questProposalSchema = z.strictObject({
   madeQuestId: z.uuid().optional(),
   // The change of a made 파티 it showed, before 바꾸기 was pressed: its 파티 is made, as above.
   change: z
-    .strictObject({ questId: z.uuid(), subQuestId: z.uuid(), step: subQuestContentSchema, told: z.int().min(0) })
+    .strictObject({ questId: z.uuid(), subQuestId: z.uuid(), step: shownSubQuestSchema, told: z.int().min(0) })
     .optional(),
 });
 
