@@ -118,7 +118,13 @@ interface MapBottomProps {
 type EverydayProps = Pick<
   MapBottomProps,
   'taken' | 'onParty' | 'onNoticeHeight' | 'room' | 'stack' | 'tutorial' | 'firstRun' | 'unasked'
-> & { keyboardUp: boolean; away: Away };
+> & {
+  keyboardUp: boolean;
+  away: Away;
+  // No answer and no card nobody asked for is shown. The lowered AI's layers stay while it is not, holding nothing,
+  // so that they keep the style they are moved by (PR 807's review).
+  everyday: boolean;
+};
 
 // The line of the first Quest made from a Plan, while the room has it, the keyboard is down and the AI is raised.
 function MadeLine({
@@ -126,9 +132,10 @@ function MadeLine({
   unasked,
   keyboardUp,
   away,
-}: Pick<EverydayProps, 'room' | 'unasked' | 'keyboardUp' | 'away'>): ReactElement | null {
+  everyday,
+}: Pick<EverydayProps, 'room' | 'unasked' | 'keyboardUp' | 'away' | 'everyday'>): ReactElement | null {
   const { first, openCard } = unasked.made;
-  if (first === null || room.madeLine !== true || keyboardUp || away.gone) {
+  if (first === null || room.madeLine !== true || keyboardUp || away.gone || !everyday) {
     return null;
   }
   return (
@@ -148,25 +155,26 @@ function MadeLine({
 // Quest's line give way to the examples above it. While the AI is lowered, the row and the lines at the left go with
 // its input, out of sight, sliding down with it (A04 ticket 13), and the 편의기능 button stays (A04 ticket 12).
 function EverydayBottom(props: EverydayProps): ReactElement {
-  const { taken, onParty, onNoticeHeight, room, stack, tutorial, firstRun, keyboardUp, away } = props;
+  const { taken, onParty, onNoticeHeight, room, stack, tutorial, firstRun, keyboardUp, away, everyday } = props;
   const { bottomCard } = taken;
+  const out = away.gone || !everyday;
   // Each layer keeps the place in the order it had, so that the 편의기능 stack's scrim covers 활성 파티 as before.
   return (
     <>
       <AwayLayer away={away}>
-        <BottomControls cardOpen={bottomCard || away.gone} onActiveParty={onParty} />
+        <BottomControls cardOpen={bottomCard || out} onActiveParty={onParty} />
       </AwayLayer>
-      {bottomCard ? null : <LayerControls stack={stack} />}
+      {bottomCard || !everyday ? null : <LayerControls stack={stack} />}
       <AwayLayer away={away}>
-        {room.tutorialStart && !keyboardUp && !away.gone ? (
+        {room.tutorialStart && !keyboardUp && !out ? (
           <TutorialStartButton bottom={tutorialStartBottom(room)} onPress={tutorial.openList} />
         ) : null}
       </AwayLayer>
-      {firstRun.card === null || keyboardUp ? null : (
+      {firstRun.card === null || keyboardUp || !everyday ? null : (
         <FirstRunAsk card={firstRun.card} onAnswer={firstRun.answer} onHeight={onNoticeHeight} />
       )}
       <AwayLayer away={away}>
-        {room.interestsHint && !keyboardUp && !away.gone ? (
+        {room.interestsHint && !keyboardUp && !out ? (
           <InterestsHint bottom={interestsHintBottom(room)} onPress={firstRun.openInterests} />
         ) : null}
         <MadeLine {...props} />
@@ -293,7 +301,7 @@ function FramedParts(props: FramedProps): ReactElement {
   const { invitation, made } = unasked;
   return (
     <>
-      {!chat.framed && !cardShown ? <EverydayBottom {...props} keyboardUp={keyboardUp} /> : null}
+      <EverydayBottom {...props} everyday={!chat.framed && !cardShown} keyboardUp={keyboardUp} />
       {keyboardUp ? <KeyboardScrim /> : null}
       <RowFourProvider control={chat}>
         <AnswerFrame
