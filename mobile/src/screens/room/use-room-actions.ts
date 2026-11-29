@@ -13,6 +13,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import { type QueryClient, type QueryKey, useQueryClient } from '@tanstack/react-query';
@@ -71,6 +72,8 @@ export interface RoomActions {
   cancelInvitation: (questId: string, invitation: JoinRequest) => Promise<void>;
   removeHolder: (questId: string, member: MemberView) => Promise<void>;
   handOver: (questId: string, member: MemberView) => Promise<void>;
+  // True once the main server took it.
+  writeNote: (questId: string, words: string) => Promise<boolean>;
   // `party` is how the User is in the Quest's Party, and `alone` whether the Quest is taken alone, a 퀘스트 in its
   // words. True once the Quest is left.
   leaveQuest: (questId: string, party: 'leads' | 'member' | 'none') => Promise<boolean>;
@@ -228,7 +231,7 @@ function planActions({ run }: Tools): PlanActions {
 
 type PeopleActions = Pick<
   RoomActions,
-  'accept' | 'decline' | 'cancelInvitation' | 'removeHolder' | 'handOver' | 'leaveQuest' | 'endQuest'
+  'accept' | 'decline' | 'cancelInvitation' | 'removeHolder' | 'handOver' | 'writeNote' | 'leaveQuest' | 'endQuest'
 >;
 
 function peopleActions({ run }: Tools): PeopleActions {
@@ -255,6 +258,7 @@ function peopleActions({ run }: Tools): PeopleActions {
     handOver: async (questId, { id, name }) => {
       await run(() => apiClient.handOverQuest(questId, id), `${name}님이 파티장이 됐어요`);
     },
+    writeNote: (questId, words) => run(() => apiClient.writeHolderNote(questId, words), null),
     // The User's own leave and end are not told again as a 파티 that is gone.
     leaveQuest: (questId, party) =>
       leavingOnPurpose(questId, () =>

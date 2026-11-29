@@ -6,15 +6,16 @@
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import { act, type userEvent, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import type { MyParty, Party, Person, Quest } from '@/api/types';
+import type { HolderNote, MyParty, Party, Person, Quest } from '@/api/types';
 import type { FakeServer, Reply } from './fake-server';
 import { pass, screen } from './app';
 import { openMain } from './main';
-import { answerMainScreen, DINNER, LOBBY, ME_ID, MIN_JUN } from './server';
+import { answerMainScreen, DINNER, LOBBY, ME_ID, MIN_JUN, PHONE_NOW } from './server';
 
 // A Quest's room against the fake main server. A test file that uses it mocks what `server.ts` and `live.ts` say.
 
@@ -67,6 +68,21 @@ export const PICNIC: Quest = {
   description: '',
   createdAt: '2026-10-05T10:00:00.000Z',
 };
+
+export function note(text: string, minutesAgo: number): HolderNote {
+  return { text, notedAt: new Date(PHONE_NOW.getTime() - minutesAgo * 60_000).toISOString() };
+}
+
+// The Quest, whose Holders wrote what is given, by their id.
+export function noted(quest: Quest, written: Record<string, HolderNote>): Quest {
+  const members = quest.holders.map((user) => ({
+    user,
+    state: 'accepted' as const,
+    lateMinutes: null,
+    holderNote: written[user.id] ?? null,
+  }));
+  return { ...quest, members };
+}
 
 // The same Quest, which 김민준 leads.
 export const HIS_PICNIC: Quest = { ...PICNIC, leader: MIN_JUN_HOLDER };

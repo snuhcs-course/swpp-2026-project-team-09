@@ -3,10 +3,11 @@
  *
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 // Partitions: what a party's members would have said, for the room has no chat: a step changed, a member arrived, a
-// member late. Expected values: P15 ticket 62 and main-server's README, Notifications.
+// member late, a member's 한마디. Expected values: P15 ticket 62, A05 ticket 03 and main-server's README, Notifications.
 
 import type { KeptNotification } from '@/api/waiting-types';
 import { type NoticeSources, toNotices } from '@/features/notifications/adapter';
@@ -51,6 +52,7 @@ describe('toNotices of what a party’s members would have said', () => {
   it.each([
     ['step-changed', 'calendar'],
     ['arrived', 'pin'],
+    ['holder-note', 'chat'],
   ])('a party’s %s → its own kind with the %s icon', (kind, icon) => {
     const [row] = toNotices({ ...NONE, kept: [{ ...LATE, kind }] });
     expect(row).toMatchObject({ kind, icon, address: '/main?card=party:q1' });

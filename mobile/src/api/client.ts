@@ -27,6 +27,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import type {
@@ -185,6 +186,8 @@ export interface ApiClient extends KeptNotificationsClient {
   unmarkSubQuestDone: (questId: string, subQuestId: string) => Promise<void>;
   handOverQuest: (questId: string, userId: string) => Promise<void>;
   removeHolder: (questId: string, userId: string) => Promise<void>;
+  // Writes the User's 한마디 in the Quest, in place of the one before; the empty text clears it.
+  writeHolderNote: (questId: string, words: string) => Promise<void>;
   // Ends the Quest for every Holder.
   endQuest: (questId: string) => Promise<void>;
   acceptJoinRequest: (questId: string, requestId: string) => Promise<void>;
@@ -337,6 +340,7 @@ export const apiClient: ShownClient = {
   unmarkSubQuestDone: (questId, subQuestId) => chosen().unmarkSubQuestDone(questId, subQuestId),
   handOverQuest: (questId, userId) => chosen().handOverQuest(questId, userId),
   removeHolder: (questId, userId) => chosen().removeHolder(questId, userId),
+  writeHolderNote: (questId, words) => chosen().writeHolderNote(questId, words),
   endQuest: (questId) => chosen().endQuest(questId),
   acceptJoinRequest: (questId, requestId) => chosen().acceptJoinRequest(questId, requestId),
   declineJoinRequest: (questId, requestId) => chosen().declineJoinRequest(questId, requestId),

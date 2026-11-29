@@ -8,6 +8,7 @@
  * 2026-10-18  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -106,6 +107,18 @@ export const updateQuestSchema = z.strictObject({
 });
 
 export type UpdateQuestDto = z.infer<typeof updateQuestSchema>;
+
+const HOLDER_NOTE_MAX = 40;
+
+// One line, counted by code point as the migration's check counts, where z.max() counts an emoji as two.
+export const holderNoteSchema = z.strictObject({
+  holderNote: z
+    .string()
+    .transform((text) => text.replaceAll(/[\s\p{Cc}]+/gu, ' ').trim())
+    .refine((text) => Array.from(text).length <= HOLDER_NOTE_MAX, 'At most 40 characters'),
+});
+
+export type HolderNoteBody = z.infer<typeof holderNoteSchema>;
 
 // A Holder of the Quest, or a Friend of the Leader, by their User id.
 export const userIdSchema = z.strictObject({ userId: z.uuid() });

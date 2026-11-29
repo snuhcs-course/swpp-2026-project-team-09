@@ -18,6 +18,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 // The answers of the main server, as the app reads them; `src/api/server/answers.ts` checks them. A shape marked "the
@@ -300,6 +301,14 @@ export interface QuestMember {
   state: MemberState;
   // Set with 'late' only.
   lateMinutes: number | null;
+  // None for a member who left none; absent from a main server before it.
+  holderNote?: HolderNote | null;
+}
+
+// 한마디: the one sentence a Holder leaves for the 파티's other members.
+export interface HolderNote {
+  text: string;
+  notedAt: string;
 }
 
 // --- What is on the map ---

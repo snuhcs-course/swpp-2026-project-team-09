@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-24  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 // Partitions of a body: none, a JSON value (object, array, text holding JSON), text that is not JSON, bytes; a field's
@@ -34,6 +35,21 @@ describe('A JSON body, or none', () => {
       devices: [{ pushToken: '[masked]' }],
       administrator: { password: '[masked]', clientSecret: '[masked]', Authorization: '[masked]' },
     });
+  });
+});
+
+describe('A JSON body with a Holder Note', () => {
+  it('sent → masked', () => {
+    expect(logBody({ holderNote: '회색 코트' }, 'application/json')).toBe('{"holderNote":"[masked]"}');
+  });
+
+  it('of a member, deep in a list of Quests → masked, and the member as it was', () => {
+    const member = { state: 'late', lateMinutes: 5 };
+    const body = [{ members: [{ ...member, holderNote: { text: '회색 코트', notedAt: '2026-11-29T09:00:00.000Z' } }] }];
+
+    expect(JSON.parse(logBody(JSON.stringify(body), 'application/json; charset=utf-8') ?? '')).toEqual([
+      { members: [{ ...member, holderNote: '[masked]' }] },
+    ]);
   });
 });
 

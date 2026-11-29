@@ -1178,6 +1178,11 @@ Friend is a Closed Quest the User makes and invites the Friend into. The routes,
 - `POST /quests/:questId/sub-quests/:subQuestId/done` marks the Sub Quest done for the User alone and answers 204. A
   second mark changes nothing. `DELETE /quests/:questId/sub-quests/:subQuestId/done` removes the User's mark and answers
   204; without a mark it changes nothing. Neither touches another Holder's marks.
+- `PUT /quests/:questId/note` with `{ "holderNote": "회색 코트, 정문 왼쪽이에요" }` writes or replaces the User's own
+  Holder Note in the Quest and answers 204; the empty text clears it. The words become one trimmed line, each run of
+  spaces, line breaks and other control characters one space, and are at most 40 characters, counted by code point, so
+  that an emoji is one; more is refused with 400. Any Holder writes one at any time, ended or not, Party or none, but
+  not in a Quest taken alone. The same words again keep the time and send nothing, so it takes no `Idempotency-Key`.
 
 A Quest reads:
 
@@ -1241,6 +1246,10 @@ A Quest reads:
   gathers: its room offers no 수정 and no invitation.
 - `waitingJoinRequests` is the number of requests to join waiting for the Leader's answer when the reading User leads
   the Quest, and `0` otherwise.
+- `members` are the Holders in the order they entered, then the invited and those who declined, each
+  `{ "user", "state", "lateMinutes", "holderNote" }`; none for a Class Quest. `holderNote` is the Holder Note,
+  `{ "text", "notedAt" }`, and `null` for a Holder without one, the invited and those who declined. Only the Holders
+  read it: the list of recruiting Quests, an invitation and a request to join have no members.
 - `roomRequest` is set on a booking party, the Quest a room request made (Group study room requests), for the map's
   Quest tag ("동의 1/3"): `{ id, status, consented, asked }`, the request's id and status, and of the companions still
   in, how many consented and how many were asked; once booked, both are the party's other Holders. It is `null` for
@@ -1267,6 +1276,7 @@ The refusals each have a `code`:
 | Joining a Quest without a Sub Quest ahead                 | 409    | `QUEST_ENDED`            |
 | Joining a Quest whose Holders fill its capacity           | 409    | `QUEST_FULL`             |
 | Joining while holding a Shared Quest for its Global Event | 409    | `SHARED_QUEST_HELD`      |
+| A Holder Note in a Quest taken alone                      | 409    | `QUEST_TAKEN_ALONE`      |
 | A Class Quest of the User's, on a route that changes it   | 409    | `CLASS_QUEST`            |
 
 A body that does not match gets 400 with a message naming the field, such as `endsAt: The end must be after the start`.
@@ -1301,12 +1311,13 @@ from `TimetableService.classesOf`:
 
 It takes no part in what Users do with stored Quests. For the identifier of any of the User's classes, held today or
 not, these routes refuse with 409 `CLASS_QUEST` and change nothing: dropping it; adding a Sub Quest, and editing,
-cancelling, marking one done and undoing the mark; joining; asking to join; the Leader's controls, ending it included;
-listing, accepting and declining its requests to join; and inviting, listing its invitations and cancelling one. Another
+cancelling, marking one done and undoing the mark; leaving a Holder Note; joining; asking to join; the Leader's
+controls, ending it included; listing, accepting and declining its requests to join; and inviting, listing its
+invitations and cancelling one. Another
 User's class is no Quest of the User, and each of these routes answers it as a Quest the User does not hold:
 `QUEST_NOT_FOUND`. The check is asked only when no stored Quest answers the identifier, where each route first looks its
-Quest up, so stored Quests are served as before: `QuestsService.inQuest` for dropping and the Sub Quest routes,
-`LeaderService.ledBy` for the Leader's controls, the requests and the invitations, `RecruitingService.enter` for joining
+Quest up, so stored Quests are served as before: `QuestsService.inQuest` for dropping, the Sub Quest routes and the
+note, `LeaderService.ledBy` for the Leader's controls, the requests and the invitations, `RecruitingService.enter` for joining
 and `JoinRequestsService.ask` for asking. A Class Quest is no stored Quest, so it is never in the list of recruiting
 Quests, and opening a [Party](#party) for it gets `QUEST_NOT_FOUND`.
 
@@ -1468,7 +1479,8 @@ other.
 How they are stored: `quests` holds the title, the Global Event, which never changes, `leader_id`, `capacity`, which the
 migration checks to be from 1 to 8, `join_policy`, `board` of the type `quest_board`, which a check keeps set exactly
 when the Join Policy is not `closed`, and `description`, which a check keeps to 200 characters; `quest_holders` one row
-for each Holder, unique for the Quest and the User, with the time the Holder entered; `sub_quests` the Sub Quests,
+for each Holder, unique for the Quest and the User, with the time the Holder entered and their Holder Note, `note` and
+`noted_at`, which a check keeps both set, the words 1 to 40 characters, or both empty; `sub_quests` the Sub Quests,
 `attending` marking the one for the Global Event, of which a Quest has at most one; and `sub_quest_progress` one row for
 each Sub Quest a Holder marked done, which goes with the Holder's row; `quest_join_requests` and `quest_invitations` one
 row for each waiting request and invitation, unique for the Quest and the User, deleted with the Quest. Checks in the
@@ -1504,7 +1516,7 @@ way in's own check, such as the Join Policy, made once the Quest is locked; it t
 the Holders to send `quests-changed` to, the User included, once the transaction commits.
 
 `quests-changed` goes to every Holder, the one who acted included, when a Quest is created by attending or made, when a
-Sub Quest is added, edited or cancelled, when a User enters, when a Holder drops
+Sub Quest is added, edited or cancelled, when a Holder Note changes, when a User enters, when a Holder drops
 the Quest, which may pass on the Leader's role, and when the Leader changes the settings, hands the role over or removes
 a Holder, the removed one included, and when an Administrator edits or cancels the Quest's published Global Event. When
 the Leader ends the Quest, it goes to every Holder and to every User whose request or invitation was waiting, all read
@@ -3934,6 +3946,8 @@ too.
   addresses.
 - Never logged either: student IDs, registered names, a User's or a Friend's position, a timetable picture, the
   Assistant's prompts and answers. The routes that carry them leave no body on their request line.
+- Nor are a Holder Note's words, at any level: the field `holderNote` is masked, and `/notifications`, which answers them
+  in fields that other Notifications share, leaves no body.
 - Outside the request lines, also never logged: names, emails, phone numbers (a person is named by ID); coordinates,
   timetables; request or response bodies.
 
@@ -4031,16 +4045,16 @@ The lines below are made up:
 - An Invite Link's token is written `[masked]`, in a path (`/invite/[masked]`, `/invite-links/[masked]/accept`) and in
   a body's text, such as the address `POST /invite-links` answers.
 - The bodies pass `logBody` (`src/common/log-body.ts`): the value of any field whose name holds `token`, `password`,
-  `secret` or `authorization`, in any case and at any depth, becomes `"[masked]"`; objects and arrays deeper than 20
-  levels are written `"[…]"`, and a body that still cannot be written is left off the line; the result is cut at 2 KB and ends
+  `secret`, `authorization` or `holderNote`, in any case and at any depth, becomes `"[masked]"`; objects and arrays
+  deeper than 20 levels are written `"[…]"`, and a body that still cannot be written is left off the line; the result is cut at 2 KB and ends
   in `…(truncated)` when cut; a body that is not JSON, such as a file, is written as its type and size, such as
   `[multipart/form-data 48213 bytes]`. Everything else is written as it was sent, up to 2 KB: a Quest's title, a
   Party's name, a Friend's name and department, a timetable's Classes.
 - **Requests that leave no body.** `BODILESS_ROUTES` in `src/common/bodiless-routes.ts` lists them, any method: their
   request line has the method, the path, the status, the time, `req_id` and `user_id`, and no `req_body` or `res_body`.
-  Each carries something the app tells Users is not kept, or, for the shuttles, something Production keeps no
-  history of. Each route is an exact path, except `/assistant`, which is a prefix: every path under it, at any depth,
-  leaves no body.
+  Each carries something the app tells Users is not kept, or a Holder Note's words, or, for the shuttles, something
+  Production keeps no history of. Each route is an exact path, except `/assistant`, which is a prefix: every path under
+  it, at any depth, leaves no body.
 
   | Kind              | Routes                                                                                                                                                                                                                                                                                                      | What the app promises                                                                                          |
   | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -4048,6 +4062,7 @@ The lines below are made up:
   | Profile           | `/users/me/profile`, `/lobby` (it answers the profile), `/library/room-requests/:id/companions` (the companions' 학번)                                                                                                                                                                                      | 학번 and 학적상 이름 are gone from the server once deleted                                                     |
   | Timetable picture | `/timetable/readings`                                                                                                                                                                                                                                                                                       | 우리 서버에는 저장하지 않아요                                                                                  |
   | Assistant         | `/assistant` and every path under it (prefix)                                                                                                                                                                                                                                                               | the conversation stays on the phone; 누가 찾았는지는 기록하지 않아요                                           |
+  | Notifications     | `/notifications` (a Holder Note's words)                                                                                                                                                                                                                                                                    | 입력한 내용은 보내지 않아요, kept to in the log too                                                            |
   | Shuttle positions | `/shuttle/vehicles/collected` (the worker's, every 15 seconds), `/shuttle/vehicles`                                                                                                                                                                                                                         | no history of them in Production ([Shuttle times from the Dev log](#shuttle-times-from-the-dev-log), ADR 0010) |
 
   A new route that carries one of these joins the list, with a case in `test/request-line-bodies.integration.test.ts`.
@@ -4222,6 +4237,7 @@ calls throw when the database fails too, so a caller that must not fail catches 
 | `step-changed`         | Every other Holder of the Quest               | A Holder adds, edits or cancels a step that has not ended, or the Leader changes the Quest to another Plan (`PUT /plans/{id}`) | `<name>가 일정을 바꿨어요`                                 | None                           | `<Quest's title> · <M/D(요일) HH:MM> <step's title>로 바뀌었어요`, or `<Quest's title> · '<step's title>' 취소` for a cancelled step | `party:<questId>`                            | Yes   |
 | `arrived`              | Each other Holder who sees the member exactly | A member sharing with the Quest's Party reaches the shown step's point                                                         | `<name>가 도착했어요`                                      | None                           | The step's place                                                                                                                     | `party:<questId>`                            | Yes   |
 | `late`                 | Every other Holder of the Quest               | A Holder reports being late                                                                                                    | `<name>가 <N>분 늦어요`                                    | None                           | `<HH:MM> 도착 · <Quest's title>`, or the Quest's title when no arrival is known                                                      | `party:<questId>`                            | Yes   |
+| `holder-note`          | Every other Holder of the Quest               | A Holder writes or changes their Holder Note                                                                                   | `<name>님의 한마디`                                        | None                           | The words                                                                                                                            | `party:<questId>`                            | Yes   |
 | `join-accepted`        | The User who asked to join                    | The Leader accepts the request                                                                                                 | `참여 신청이 수락됐어요`                                   | None                           | `<Quest's title> · <Leader's name>님의 파티`                                                                                         | `party:<questId>`                            | Yes   |
 | `join-declined`        | The User who asked to join                    | The Leader declines the request                                                                                                | `참여 신청이 거절됐어요`                                   | None                           | `<Quest's title> · <Leader's name>님의 파티`                                                                                         | `find-parties:<questId>`                     | Yes   |
 | `join-asked`           | The Leader                                    | A User asks to join, withdraws, or is answered, while requests wait                                                            | `새 참여 신청 <N>명`                                       | None                           | `<Quest's title> · <name>님`, or `… · <name>님 외 <N-1>명`                                                                           | `party:<questId>`                            | Yes   |
@@ -4235,8 +4251,9 @@ calls throw when the database fails too, so a caller that must not fail catches 
 A kind that rings is pushed to the User's phone when its time comes, with its title and a body under it: for a
 `leave-by`, `<Place>까지 걸어서 <N>분이에요.`; for a room request's kinds, the line as a sentence ("모두 동의했어요" adds
 "이제 예약할 수 있어요.", and `room-window` reads `<요일> <start>–<end> 스터디를 이제 예약할 수 있어요.`); and for an
-`interest-new`, `<M/D(요일) HH:MM> <Place>이에요.`; for `step-changed` and `late`, the line with a full stop; for `arrived`,
-`<place>에 있어요.`; for `join-accepted`, `<Quest's title>, 이제 내 파티에서 볼 수 있어요.`; for `join-declined`,
+`interest-new`, `<M/D(요일) HH:MM> <Place>이에요.`; for `step-changed` and `late`, the line with a full stop; for
+`holder-note`, the words alone, with no full stop added; for `arrived`, `<place>에 있어요.`; for `join-accepted`,
+`<Quest's title>, 이제 내 파티에서 볼 수 있어요.`; for `join-declined`,
 `<Quest's title>, <Leader's name>님이 신청을 받지 않았어요.`; and for `join-asked`, `<name>님(외 N명)이 <Quest's title>에
 참여를 신청했어요.`; for `party-ended`, `<Quest's title>, <Leader's name>님이 파티를 없앴어요.`; and for `party-removed`,
 `<Quest's title>, <Leader's name>님이 파티에서 내보냈어요.` A kind that does not ring has no body. A request to join's
@@ -4278,6 +4295,13 @@ ended, the attending one first), from 30 minutes before the step's time until it
 when it has no end. Only the Holders who see the member's position at `exact` (`VisibilityService.viewersOf`) are
 told, for the notice says where the member is. Redis keeps `arrived:<userId>:<subQuestId>:<startsAt>:<point>` until
 the step ends, so each member is told arrived once per step, and anew when the step moves to another time or point.
+
+`holder-note` is kept by `HolderNoteService` (`src/quests/`) for each other Holder when a Holder Note is written or
+changed, with the time it was written, about its writer, so a later one replaces it, rings again and is unread again.
+Clearing it cancels theirs and rings nothing, and the same words again do neither. Both are done before
+`PUT /quests/:questId/note` answers, so that a save and a clear from one phone keep their order. Those that fail are
+one warning, with how many and the first error's name alone, since an error's text may hold the words, and the note
+stays saved. A Notification already kept stays when its writer or its reader leaves or is removed, or the Quest ends.
 
 The name is the User's name as stored, with the subject particle that fits its last syllable (이 or 가). An invitation
 the Leader cancels tells nobody. `InvitationsService` tells the Leader after the invitation's change is stored and
@@ -4417,8 +4441,8 @@ until it comes, when the sender rings it and sends `notice`:
 `id` is the identity, `at` the time in Korea with its offset, and `url` the address that opens the card,
 `/main?card=<kind>:<id>`. `cardAddress()` from `src/notifications/card-address.ts` makes it and refuses a card kind
 outside lowercase letters and `-`, or an id outside letters, digits, `-`, `.` and `,`. A 파티's own news, `became-leader`,
-`join-accepted`, `step-changed`, `arrived`, `late`, `accepted` and `declined`, is kept on the 파티's card, so that a
-new one replaces an old one, but its `url` and its push open the room, `/main?card=room:<questId>`
+`join-accepted`, `step-changed`, `arrived`, `late`, `holder-note`, `accepted` and `declined`, is kept on the 파티's
+card, so that a new one replaces an old one, but its `url` and its push open the room, `/main?card=room:<questId>`
 (`openedAddress()`), those kept before included. The app opens `room:<id>` as `/room/<id>`; an app without it opens
 only `/main`, so the app's update goes out before or with the Release. `ahead` is the title while `at`
 is still to come, with `at` in Korea in it, and null for a kind that has none. The list never shows it, since it lists
