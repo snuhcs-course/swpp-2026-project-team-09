@@ -16,10 +16,11 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { JoinPolicy, LatLng, MyParty, Party, Quest, SubQuest } from '@/api/types';
-import { dayAndClock, koreaClock, koreaDate, koreaDaysAfter, koreaNextDay, sameKoreaDay } from '@/korea-time';
+import { dayAndClock, koreaCalendar, koreaClock, koreaDaysAfter, sameKoreaDay } from '@/korea-time';
 import { placeWithRoom } from './booked-room';
 import { requestFlagOf, requestLine, requestShortLine } from './room-request-flag';
 import { KIND_WORDS } from './kind-words';
@@ -56,9 +57,13 @@ export interface QuestRowView {
   // "301동 118호", or "" for a Quest without a place.
   place: string;
   // "14:00", the start of the Sub Quest it shows, "시간 미정" for a Quest whose time is not set, or "" for one that ended.
+  // A start on an earlier day than today has its date, "11/29 19:00" (P06 ticket 87).
   time: string;
   // How many days of Korea's calendar its start is after today, or null without a start.
   daysAway: number | null;
+  // Its step started on an earlier day than today and has no end still ahead: one without an end, or one whose end
+  // passed. It stands under 지난 일정; a step going on now, such as an exhibition of weeks, stays today's (P06 ticket 87).
+  pastDay: boolean;
   // Every Sub Quest of it ended or was cancelled.
   ended: boolean;
   // It is over by now: it ended, or the end of the Sub Quest it shows has passed, as a class in the morning is by the
@@ -221,7 +226,7 @@ function sharedKicker(quest: Quest, switchedOn: boolean, meId: string): string {
 }
 
 // What a row says in place of a time for a Quest whose time is not set yet (P06 ticket 42).
-const UNTIMED = '시간 미정';
+export const UNTIMED = '시간 미정';
 
 // "14:00 · 학생회관", with its day when it is not today ("내일 14:00 · 학생회관"), or "시간 미정 · 학생회관" for a Quest
 // whose time is not set: the main screen's list has no day headers, and a Party tomorrow read as today's was gone to a
@@ -238,6 +243,15 @@ function startWords(start: string | null, now: Date): string {
     return '';
   }
   return today(start, now) ? koreaClock(start) : dayAndClock(start, now);
+}
+
+// "19:00" today, and "11/29 19:00" for a start on an earlier day, which stands under 지난 일정 (P06 ticket 87).
+function clockOf(start: string, now: Date): string {
+  if (koreaDaysAfter(now, new Date(start)) >= 0) {
+    return koreaClock(start);
+  }
+  const { month, date } = koreaCalendar(new Date(start));
+  return `${String(month)}/${String(date)} ${koreaClock(start)}`;
 }
 
 function today(start: string | null, now: Date): boolean {
@@ -332,8 +346,12 @@ export function toQuestRows(sources: QuestSources): QuestRowView[] {
           ? meta(subQuest, untimed, now, quest.bookedRoom)
           : requestShortLine(request, !today(start, now)),
       place: placeWithRoom(subQuest?.place?.label ?? '', quest.bookedRoom),
-      time: untimed ? UNTIMED : start === null ? '' : koreaClock(start),
+      time: untimed ? UNTIMED : start === null ? '' : clockOf(start, now),
       daysAway: start === null ? null : koreaDaysAfter(now, new Date(start)),
+      pastDay:
+        start !== null &&
+        koreaDaysAfter(now, new Date(start)) < 0 &&
+        !(Date.parse(subQuest?.endsAt ?? '') > now.getTime()),
       ended: subQuest === null && quest.subQuests.length > 0,
       over: subQuest === null ? quest.subQuests.length > 0 : Date.parse(subQuest.endsAt ?? '') <= now.getTime(),
       position: positionOf(subQuest),
@@ -344,34 +362,4 @@ export function toQuestRows(sources: QuestSources): QuestRowView[] {
     }
     return row;
   });
-}
-
-// A group of the Quest list on the whole screen, under its header.
-export interface QuestGroup {
-  title: string;
-  rows: QuestRowView[];
-}
-
-// The groups of the `MainQuests` frame by the days from today to a Quest's start, the last day of each first, and
-// last "시간 미정", the Quests whose time is not set (P06 ticket 42). Their rows keep the list's order. Ended Quests are
-// left out.
-export function toQuestGroups(rows: readonly QuestRowView[], now: Date): QuestGroup[] {
-  const tomorrow = koreaNextDay(now);
-  const groups = [
-    { upTo: 0, title: `오늘 · ${koreaDate(now)}` },
-    { upTo: 1, title: `내일 · ${koreaDate(tomorrow)}` },
-    { upTo: 4, title: '이번 주' },
-    { upTo: 11, title: '다음 주' },
-    { upTo: Number.POSITIVE_INFINITY, title: '그 이후' },
-  ];
-  const shown = rows.filter(({ ended }) => !ended);
-  const byDay = groups.map(({ upTo, title }, index) => {
-    const from = index === 0 ? Number.NEGATIVE_INFINITY : (groups[index - 1]?.upTo ?? 0) + 1;
-    return {
-      title,
-      rows: shown.filter(({ daysAway }) => daysAway !== null && daysAway >= from && daysAway <= upTo),
-    };
-  });
-  const untimed = { title: UNTIMED, rows: shown.filter(({ daysAway }) => daysAway === null) };
-  return [...byDay, untimed].filter((group) => group.rows.length > 0);
 }

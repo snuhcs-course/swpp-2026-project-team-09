@@ -58,8 +58,11 @@ const ENGINEERING_1 = { id: 'p301', number: '301', name: '제1공학관', latitu
 const ENGINEERING_2 = { id: 'p302', number: '302', name: '제2공학관', latitude: 37.44885, longitude: 126.95252 };
 const PLACES = [ENGINEERING_1, ENGINEERING_2];
 const CONFIRM = '이 장소로 정하기';
-// 확인 on the date·time sheet keeps its first time, today 19:00.
-const STARTS_AT = '2026-10-06T10:00:00.000Z';
+// 확인 on the date·time sheet keeps its first time, the next whole hour, today 14:00 to 15:00 (P06 ticket 88).
+const STARTS_AT = '2026-10-06T05:00:00.000Z';
+const ENDS_AT = '2026-10-06T06:00:00.000Z';
+// The meeting's own end, none, which an edit that leaves 언제 as it was keeps (PR 841's review).
+const MEET_ENDS_AT = null;
 
 let server: FakeServer;
 
@@ -163,7 +166,7 @@ describe('a place set with 이 장소로 정하기 on a new 일정', () => {
     expect(screen.getByRole('button', { name: '어디서 제2공학관 302동' })).toBeVisible();
     expect(placeRow().getByText('학교 건물')).toBeVisible();
     await answer(user, '추가');
-    expect(added()).toEqual([{ title: '모이기', startsAt: STARTS_AT, place: { placeId: 'p302' } }]);
+    expect(added()).toEqual([{ title: '모이기', startsAt: STARTS_AT, endsAt: ENDS_AT, place: { placeId: 'p302' } }]);
   });
 
   it.each([
@@ -178,7 +181,7 @@ describe('a place set with 이 장소로 정하기 on a new 일정', () => {
     expect(screen.getByRole('button', { name: `어디서 ${words}` })).toBeVisible();
     expect(placeRow().getByText(tag)).toBeVisible();
     await answer(user, '추가');
-    expect(added()).toEqual([{ title: '모이기', startsAt: STARTS_AT, place }]);
+    expect(added()).toEqual([{ title: '모이기', startsAt: STARTS_AT, endsAt: ENDS_AT, place }]);
   });
 });
 
@@ -205,7 +208,12 @@ describe('a point picked on the map from the place sheet', () => {
     const [{ query }] = server.received('GET /places/at');
     const point = { latitude: Number(query.latitude), longitude: Number(query.longitude), label: words };
     expect(added()).toEqual([
-      { title: '모이기', startsAt: STARTS_AT, place: relation === 'inside' ? { placeId: 'p301' } : point },
+      {
+        title: '모이기',
+        startsAt: STARTS_AT,
+        endsAt: ENDS_AT,
+        place: relation === 'inside' ? { placeId: 'p301' } : point,
+      },
     ]);
   });
 });
@@ -214,7 +222,7 @@ describe('the place of a new 일정', () => {
   it('is left out when 어디서 is never set, and a set place is replaced, never removed', async () => {
     const user = await openAdd();
     await answer(user, '추가');
-    expect(added()).toEqual([{ title: '모이기', startsAt: STARTS_AT }]);
+    expect(added()).toEqual([{ title: '모이기', startsAt: STARTS_AT, endsAt: ENDS_AT }]);
 
     await user.press(screen.getByRole('button', { name: '일정 추가' }));
     await user.type(screen.getByLabelText('내용'), '모이기');
@@ -229,7 +237,7 @@ describe('the place of a new 일정', () => {
 
     expect(screen.getByRole('button', { name: '어디서 제1공학관 301동' })).toBeVisible();
     await answer(user, '추가');
-    expect(added()[1]).toEqual({ title: '모이기', startsAt: STARTS_AT, place: { placeId: 'p301' } });
+    expect(added()[1]).toEqual({ title: '모이기', startsAt: STARTS_AT, endsAt: ENDS_AT, place: { placeId: 'p301' } });
   });
 });
 
@@ -268,6 +276,6 @@ describe('an edited 일정', () => {
 
     expect(placeRow().getByText(tag)).toBeVisible();
     await answer(user, '수정');
-    expect(edited()).toEqual([{ title: MEET.title, startsAt: MEET.startsAt, place }]);
+    expect(edited()).toEqual([{ title: MEET.title, startsAt: MEET.startsAt, endsAt: MEET_ENDS_AT, place }]);
   });
 });

@@ -7,6 +7,7 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -122,7 +123,7 @@ describe('관련 행사', () => {
     expect(screen.getByRole('button', { name: `관련 행사 ${CAREER.title}` })).toBeVisible();
     expect(screen.getByLabelText('제목')).toHaveDisplayValue('');
     expect(screen.getByRole('button', { name: '어디서 301동 대강당' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '언제 오늘 18:00' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '언제 오늘 18:00–20:00' })).toBeVisible();
   });
 
   it('keeps a title of the User’s when another event is chosen or the event is taken out', async () => {
