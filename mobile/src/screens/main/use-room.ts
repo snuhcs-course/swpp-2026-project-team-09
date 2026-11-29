@@ -122,8 +122,10 @@ export function useBottomRoom(
 
 // The cards nobody asked for, a received invitation's and a made Quest's card after inviting; whether the answer
 // frame or one of them is shown, which the tab bar gives way to, as it does to a 새내기 튜토리얼 quest's guide
-// (`guided`); and what takes the bottom of the map then. The AI is lowered as the map's bottom has it
-// (`useLoweredAway`): only on the everyday map, with the 새내기 튜토리얼's list and sheets closed.
+// (`guided`); and what takes the bottom of the map then. Whether the bar's middle lowered the AI (A04 ticket 09),
+// which the input and the lines over it (`useLoweredAway`) and the map's credit (`mapInset`) read: only on the
+// everyday map, since an answer frame hides the bar and its card keeps its input; nor while the 새내기 튜토리얼's list
+// or a quest's sheet is open, which keep the input as they show it.
 export function useFramedRoom(
   selection: Selection,
   { cards, made, chat }: Pick<MainLayers, 'cards' | 'made' | 'chat'>,
