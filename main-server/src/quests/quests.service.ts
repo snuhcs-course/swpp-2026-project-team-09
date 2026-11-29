@@ -56,6 +56,7 @@ import { notFound, questNotFound } from './refusals.js';
 import { columnsInOrder } from './sub-quest-columns.js';
 import { ALONE_SELECT, aloneByCount, forgetLeaveBy, gatheringFrom } from './taken-alone.js';
 import { inOrder } from './sub-quest-order.js';
+import { isListed, withPartyOn } from './listed-quest.js';
 
 // What a Sub Quest that a Holder writes stores.
 export type SubQuestColumns = Pick<
@@ -143,7 +144,7 @@ export class QuestsService {
   }
 
   // The stored Quests, then today's Class Quests. Leaves out the Quests whose Sub Quests are all cancelled or past
-  // their end; a mark of done does not count.
+  // their end, but one whose Party is still on (`isListed`); a mark of done does not count.
   async list(userId: string): Promise<QuestDto[]> {
     const quests = await this.prisma.quest.findMany({
       where: { holders: { some: { userId } } },
@@ -152,10 +153,11 @@ export class QuestsService {
     });
     const now = this.clock.now();
     const roomsOf = await questRoomsOf(this.prisma, quests);
+    const partyOn = await withPartyOn(this.prisma, quests);
     return [
       ...quests.map((quest) => toQuestDto(quest, userId, now, roomsOf(quest.id))),
       ...(await this.classQuests.todayFor(userId, now)),
-    ].filter(({ subQuests }) => subQuests.some(({ ended }) => !ended));
+    ].filter((quest) => isListed(quest, partyOn.has(quest.id)));
   }
 
   // Every Sub Quest of the stored Quests the User holds, whether it passed or not, but a seat's stay, which is no busy
