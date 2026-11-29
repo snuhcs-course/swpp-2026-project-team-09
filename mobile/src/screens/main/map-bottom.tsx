@@ -18,22 +18,23 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import { type ReactElement, type ReactNode, useState } from 'react';
-import { Keyboard, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { Mention } from '@/api/mention-types';
+import { StyleSheet } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { now } from '@/clock';
 import { space } from '@/design-system';
 import { restoreOf } from '@/features/assistant/restore';
 import { nextMeal } from '@/features/dining/adapter';
 import type { FirstRun } from '@/features/first-run/use-first-run';
 import type { CardView } from '@/features/map/adapter';
-import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
-import { tabBarHeight } from '../shell/layout';
+import { useTellReady } from '../shell/ai-raised';
 import { AiInput } from './ai-input';
+import { sendWithKeyboardDown, useKeyboardLift } from './input-keyboard';
 import { AnswerFrame } from './answer/answer-frame';
 import { AnswerActionButton, answerActionOf } from './answer/plan-action';
 import { AskedExamples } from './answer/asked-examples';
@@ -46,6 +47,7 @@ import { LayerControls, type LayerStack } from './layers';
 import { FirstRunAsk } from './first-run/first-run-ask';
 import { InterestsHint } from './first-run/interests-hint';
 import { KeyboardScrim } from './keyboard-scrim';
+import { type Away, AwayLayer, useLoweredAway } from './lowered-away';
 import {
   aiInputTop,
   interestsHintBottom,
@@ -60,36 +62,15 @@ import { mapChipOf, PastChats, placeholderOf } from './past-chats';
 import { type GuideActions, TutorialGuideOverlay } from './tutorial/tutorial-guide';
 import { TutorialList } from './tutorial/tutorial-list';
 import { TutorialSheet } from './tutorial/tutorial-sheet';
-import { TutorialStartButton } from './tutorial/tutorial-start-button';
+import { TutorialPill } from './tutorial/tutorial-pill';
 import type { UnaskedCards } from './use-map-view';
 import { useMentionFriends } from './use-mentions';
 import type { TutorialFlow } from './tutorial/use-tutorial-flow';
-import type { TutorialPinTarget } from './tutorial/use-tutorial-pin';
 
 // The menu panel at the meal served next, at a restaurant's section or at the top of the list.
 export function openMenus(restaurant?: string): void {
   const { date, meal } = nextMeal(now());
   router.push({ pathname: '/menus', params: restaurant === undefined ? { date, meal } : { date, meal, restaurant } });
-}
-
-// How much higher the AI input stands while the keyboard is up: the keyboard's reach less what already lies under
-// the bar, the navigation with the phone's own bar, which the keyboard covers. 0 while it is down. While the answer
-// frame is shown the navigation gives way, and the bar stands above the phone's own bar or the keyboard.
-function useKeyboardLift(framed: boolean): { lift: number; keyboardUp: boolean } {
-  const { bottom } = useSafeAreaInsets();
-  const keyboard = useKeyboardHeight(bottom);
-  const lift = framed ? Math.max(bottom, keyboard) : Math.max(0, keyboard - tabBarHeight(bottom));
-  return { lift, keyboardUp: keyboard > 0 };
-}
-
-// A send puts the keyboard down, so that the frame's card shows the reply.
-function sendWithKeyboardDown(
-  send: ChatSheetControl['chat']['send'],
-): (text: string, mentions?: readonly Mention[]) => void {
-  return (text, mentions) => {
-    Keyboard.dismiss();
-    send(text, undefined, mentions?.length === 0 ? undefined : mentions);
-  };
 }
 
 // What the open card and the first run's card take. A 식당's card sits at the top: the lists give way to it, and what
@@ -118,10 +99,8 @@ interface MapBottomProps {
   onParty: () => void;
   room: Room;
   stack: LayerStack;
-  // The 새내기 튜토리얼: its start button while `room.tutorialStart`, its list, its quests' guides and sheets.
+  // The 새내기 가이드: its pill while `room.tutorialStart`, its list, its quests' guides and windows.
   tutorial: TutorialFlow;
-  // A quest's 지도에서 보기.
-  onShowOnMap: (target: TutorialPinTarget) => void;
   // A guide's 길찾기: the walking route to its place.
   onRoute: GuideActions['onRoute'];
   // The conversation, which the main screen holds, so that a card's button can ask the Assistant.
@@ -137,16 +116,24 @@ interface MapBottomProps {
 type EverydayProps = Pick<
   MapBottomProps,
   'taken' | 'onParty' | 'onNoticeHeight' | 'room' | 'stack' | 'tutorial' | 'firstRun' | 'unasked'
-> & { keyboardUp: boolean };
+> & {
+  keyboardUp: boolean;
+  away: Away;
+  // No answer and no card nobody asked for is shown. The lowered AI's layers stay while it is not, holding nothing,
+  // so that they keep the style they are moved by (PR 807's review).
+  everyday: boolean;
+};
 
-// The line of the first Quest made from a Plan, while the room has it and the keyboard is down.
+// The line of the first Quest made from a Plan, while the room has it, the keyboard is down and the AI is raised.
 function MadeLine({
   room,
   unasked,
   keyboardUp,
-}: Pick<EverydayProps, 'room' | 'unasked' | 'keyboardUp'>): ReactElement | null {
+  away,
+  everyday,
+}: Pick<EverydayProps, 'room' | 'unasked' | 'keyboardUp' | 'away' | 'everyday'>): ReactElement | null {
   const { first, openCard } = unasked.made;
-  if (first === null || room.madeLine !== true || keyboardUp) {
+  if (first === null || room.madeLine !== true || keyboardUp || away.gone || !everyday) {
     return null;
   }
   return (
@@ -161,52 +148,50 @@ function MadeLine({
 }
 
 // What the everyday map has at its bottom while no answer and no card nobody asked for is shown: the row of buttons,
-// the 편의기능 button, the tutorial's start, the first run's card and its line that asks for interests, and the line of a
-// made Quest. While the AI input has the keyboard, the tutorial's start, the first run's card and line, and the made
-// Quest's line give way to the examples above it.
+// the 편의기능 button, the 새내기 가이드's pill, the first run's card and its line that asks for interests, and the line of a
+// made Quest. While the AI input has the keyboard, the 새내기 가이드's pill, the first run's card and line, and the made
+// Quest's line give way to the examples above it. While the AI is lowered, the row and the lines at the left go with
+// its input, out of sight, sliding down with it (A04 ticket 13), and the 편의기능 button stays (A04 ticket 12).
 function EverydayBottom(props: EverydayProps): ReactElement {
-  const { taken, onParty, onNoticeHeight, room, stack, tutorial, firstRun, keyboardUp } = props;
+  const { taken, onParty, onNoticeHeight, room, stack, tutorial, firstRun, keyboardUp, away, everyday } = props;
   const { bottomCard } = taken;
+  const out = away.gone || !everyday;
+  // Each layer keeps the place in the order it had, so that the 편의기능 stack's scrim covers 활성 파티 as before.
   return (
     <>
-      <BottomControls cardOpen={bottomCard} onActiveParty={onParty} />
-      {bottomCard ? null : <LayerControls stack={stack} />}
-      {room.tutorialStart && !keyboardUp ? (
-        <TutorialStartButton bottom={tutorialStartBottom(room)} onPress={tutorial.openList} />
-      ) : null}
-      {firstRun.card === null || keyboardUp ? null : (
+      <AwayLayer away={away}>
+        <BottomControls cardOpen={bottomCard || out} onActiveParty={onParty} />
+      </AwayLayer>
+      {bottomCard || !everyday ? null : <LayerControls stack={stack} />}
+      <AwayLayer away={away}>
+        {room.tutorialStart && !keyboardUp && !out ? (
+          <TutorialPill bottom={tutorialStartBottom(room)} flow={tutorial} />
+        ) : null}
+      </AwayLayer>
+      {firstRun.card === null || keyboardUp || !everyday ? null : (
         <FirstRunAsk card={firstRun.card} onAnswer={firstRun.answer} onHeight={onNoticeHeight} />
       )}
-      {room.interestsHint && !keyboardUp ? (
-        <InterestsHint bottom={interestsHintBottom(room)} onPress={firstRun.openInterests} />
-      ) : null}
-      <MadeLine {...props} />
+      <AwayLayer away={away}>
+        {room.interestsHint && !keyboardUp && !out ? (
+          <InterestsHint bottom={interestsHintBottom(room)} onPress={firstRun.openInterests} />
+        ) : null}
+        <MadeLine {...props} />
+      </AwayLayer>
     </>
   );
 }
 
-// The 새내기 튜토리얼's list, its quests' sheets, and the guide of a quest, which takes the whole map while it is open.
+// The 새내기 가이드's list, its quests' windows, and the guide of a quest, which takes the whole map while it is open.
 function TutorialParts({
   tutorial,
   chat,
-  onShowOnMap,
   onRoute,
-}: Pick<MapBottomProps, 'tutorial' | 'chat' | 'onShowOnMap' | 'onRoute'>): ReactElement {
+}: Pick<MapBottomProps, 'tutorial' | 'chat' | 'onRoute'>): ReactElement {
   return (
     <>
       <TutorialGuideOverlay flow={tutorial} onAsk={chat.chat.send} onRoute={onRoute} />
       <TutorialList flow={tutorial} />
-      <TutorialSheet
-        flow={tutorial}
-        onAskAssistant={(words) => {
-          tutorial.closeSheet();
-          chat.chat.send(words);
-        }}
-        onShowOnMap={(target) => {
-          tutorial.closeSheet();
-          onShowOnMap(target);
-        }}
-      />
+      <TutorialSheet flow={tutorial} />
     </>
   );
 }
@@ -232,7 +217,7 @@ function inputStateOf(chat: MapBottomProps['chat']): { listOpen: boolean; inputG
 // stands right above it, and a scrim under the frame, the examples and the input puts the keyboard down for a press
 // anywhere else (`KeyboardScrim`). The conversation is kept while the app runs: while the frame is hidden, the chip
 // "이어서 · …" over the input shows it again. A card nobody asked for, a received invitation's or a made Quest's, takes the bottom
-// without the input. A 새내기 튜토리얼 quest's guide takes the whole map while it is open, with no scrim: it has no field,
+// without the input. A 새내기 가이드 quest's guide takes the whole map while it is open, with no scrim: it has no field,
 // and the input is hidden under it.
 export function MapBottom(props: MapBottomProps): ReactElement {
   const { onInputHeight, room, tutorial, chat, unasked } = props;
@@ -240,6 +225,9 @@ export function MapBottom(props: MapBottomProps): ReactElement {
   const { lift, keyboardUp } = useKeyboardLift(chat.framed);
   // While a quest's guide is open it takes the whole map. The AI input stays mounted, hidden, so that a draft is kept.
   const guided = tutorial.guide !== null;
+  const away = useLoweredAway(room);
+  // What the AI has ready, which the bar's middle counts while these lines are out of sight (A04 ticket 12).
+  useTellReady((mapChipOf(chat)?.kind === 'continue' ? 1 : 0) + unasked.made.waiting);
   const cardShown = invitation.shown || made.shown !== null;
   const { listOpen, inputGone, inputShown } = inputStateOf(chat);
   const inputTop = inputGone ? lift : aiInputTop(room) + lift;
@@ -256,11 +244,12 @@ export function MapBottom(props: MapBottomProps): ReactElement {
           cardShown={cardShown}
           empty={empty}
           inputTop={inputTop}
+          away={away}
           keyboardUp={keyboardUp}
           send={send}
         />
       )}
-      <View style={[styles.inputLayer, (guided || listOpen) && styles.gone]}>
+      <Animated.View style={[styles.inputLayer, away.style, (guided || listOpen || away.gone) && styles.gone]}>
         {inputShown && !cardShown ? (
           <AiInput
             lift={lift}
@@ -275,7 +264,7 @@ export function MapBottom(props: MapBottomProps): ReactElement {
             friends={mentionFriends}
           />
         ) : null}
-      </View>
+      </Animated.View>
       <TutorialParts {...props} />
     </>
   );
@@ -287,17 +276,19 @@ type FramedProps = MapBottomProps & {
   empty: boolean;
   inputTop: number;
   keyboardUp: boolean;
+  away: Away;
   send: (text: string) => void;
 };
 
 // The everyday map's bottom, the answer frame, the examples over the keyboard, and the cards nobody asked for: none of
 // them while a quest's guide is open.
 function FramedParts(props: FramedProps): ReactElement {
-  const { chat, room, unasked, onAnswerHeight, onTimeBarHeight, cardShown, inputTop, keyboardUp, empty, send } = props;
+  const { chat, room, unasked, onAnswerHeight, onTimeBarHeight, cardShown, inputTop, keyboardUp, empty, away, send } =
+    props;
   const { invitation, made } = unasked;
   return (
     <>
-      {!chat.framed && !cardShown ? <EverydayBottom {...props} keyboardUp={keyboardUp} /> : null}
+      <EverydayBottom {...props} everyday={!chat.framed && !cardShown} keyboardUp={keyboardUp} />
       {keyboardUp ? <KeyboardScrim /> : null}
       <RowFourProvider control={chat}>
         <AnswerFrame
@@ -310,7 +301,9 @@ function FramedParts(props: FramedProps): ReactElement {
         />
       </RowFourProvider>
       <MapQuestions {...props} />
-      {!chat.framed && keyboardUp && empty ? <AskedExamples bottom={examplesBottom(props)} onSend={send} /> : null}
+      {!chat.framed && keyboardUp && empty && !away.lowered ? (
+        <AskedExamples bottom={examplesBottom(props)} onSend={send} />
+      ) : null}
       {invitation.shown ? <InvitationFrame invitation={invitation} onHeight={onAnswerHeight} room={room} /> : null}
       {made.shown === null ? null : (
         <MadeQuestFrame made={made.shown} onClose={made.closeCard} onHeight={onAnswerHeight} room={room} />
@@ -320,9 +313,9 @@ function FramedParts(props: FramedProps): ReactElement {
 }
 
 // "지난 대화 N ▾" while it shows: over the input while the keyboard is up, under the examples; else at the left with
-// the made Quest's line.
-function pastChatsAt({ chat, room, cardShown, inputTop, keyboardUp }: FramedProps): number | null {
-  if (mapChipOf(chat) === null || cardShown || room.pastChats !== true) {
+// the made Quest's line. It goes with the input while the AI is lowered.
+function pastChatsAt({ chat, room, cardShown, inputTop, keyboardUp, away }: FramedProps): number | null {
+  if (mapChipOf(chat) === null || cardShown || away.gone || room.pastChats !== true) {
     return null;
   }
   return keyboardUp ? inputTop + space[2] : pastChatsBottom(room);
@@ -336,8 +329,13 @@ function examplesBottom(props: FramedProps): number {
 function MapQuestions(props: FramedProps): ReactElement | null {
   const bottom = pastChatsAt(props);
   const chip = mapChipOf(props.chat);
-  return bottom === null || chip === null ? null : (
-    <PastChats bottom={bottom} chip={chip} control={props.chat} stageHeight={props.room.stage?.height ?? null} />
+  // The layer stays while the chip goes, so that it keeps the style it is moved by (PR 807's review).
+  return (
+    <AwayLayer away={props.away}>
+      {bottom === null || chip === null ? null : (
+        <PastChats bottom={bottom} chip={chip} control={props.chat} stageHeight={props.room.stage?.height ?? null} />
+      )}
+    </AwayLayer>
   );
 }
 

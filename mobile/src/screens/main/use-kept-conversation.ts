@@ -6,11 +6,13 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  ******************************************************************************/
 
 import { useCallback, useMemo, useState } from 'react';
 import { turnsOf } from '@/features/assistant/turn';
 import type { Chat, ChatBubble } from '@/features/assistant/use-chat';
+import { useAiRaised } from '../shell/ai-raised';
 
 export interface KeptConversation {
   // The conversation, whose new turns show the frame again. Its `bubbles` end with the turn on screen, which a
@@ -71,11 +73,11 @@ function viewOf(bubbles: readonly ChatBubble[], viewed: Viewed | null): readonly
   );
 }
 
-type Showing = Pick<Chat, 'send' | 'sendNew' | 'askApp' | 'addRecalculated' | 'addOwn' | 'resume'>;
+type Showing = Pick<Chat, 'send' | 'sendNew' | 'askApp' | 'addRecalculated' | 'addOwn' | 'askOwn' | 'resume'>;
 
 // What adds to the conversation shows the frame again.
 function useShowing(chat: Chat, show: () => void, end: number | undefined): Showing {
-  const { send, sendNew, askApp, addRecalculated, addOwn, resume } = chat;
+  const { send, sendNew, askApp, addRecalculated, addOwn, askOwn, resume } = chat;
   return useMemo(
     (): Showing => ({
       send: (text, tapped, mentions) => {
@@ -99,12 +101,16 @@ function useShowing(chat: Chat, show: () => void, end: number | undefined): Show
         show();
         addOwn(bubble, end);
       },
+      askOwn: (asked, bubble) => {
+        show();
+        askOwn(asked, bubble);
+      },
       resume: (id) => {
         show();
         resume(id);
       },
     }),
-    [send, sendNew, askApp, addRecalculated, addOwn, resume, show, end],
+    [send, sendNew, askApp, addRecalculated, addOwn, askOwn, resume, show, end],
   );
 }
 
@@ -154,9 +160,12 @@ export function useKeptConversation(chat: Chat): KeptConversation {
     },
     [bubbles, earlier, resume, show],
   );
+  // Asking for the input, as ＋ 새 대화 does, raises the AI the bar's middle lowered (A04 ticket 09): it is for typing.
+  const { setRaised } = useAiRaised();
   const focusInput = useCallback((): void => {
+    setRaised(true);
     setStarted((count) => count + 1);
-  }, []);
+  }, [setRaised]);
   const held = bubbles.length > 0 || chat.waiting;
   const onScreen = view === null ? chat : { ...chat, bubbles: view, waiting: false };
   return {

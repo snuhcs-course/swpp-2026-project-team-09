@@ -2,11 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type PlanInput, type RequestContext } from './dto/answer.dto.js';
 import { type Presented } from './feature.js';
-import { ASKED, askPast, offeredWords, pastOffers, type PastAsk } from './past-time.js';
+import { ASKED, askPast, offeredWords, type PastAsk } from './past-time.js';
 import { withdrawAnswer } from './taken-off.js';
 
 // A request of any kind that is over for today (a meal after its hours, the events of today once every one has ended):
@@ -24,6 +25,6 @@ export function overToday(
     askPast(presented, ask);
     return { result: 'asked', reason: ASKED };
   }
-  presented.offers = pastOffers(ask);
+  presented.offers = ask.offers;
   return { result: 'none', reason: offeredWords(ask) };
 }

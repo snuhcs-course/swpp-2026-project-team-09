@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { axisHours, blockTimes, clock, dayOf, LETTERS, minutesOf, WEEKDAYS } from './labels.js';
@@ -24,6 +25,8 @@ export interface GridBlockFound {
   bottom: number;
   colour: [number, number, number] | null;
   fades?: boolean;
+  // One of two classes side by side in its column, by its side (P05 ticket 92).
+  side?: 'left' | 'right';
 }
 
 export interface GridFound {
@@ -162,7 +165,13 @@ export function placedBlocks(found: GridFound, text: GridTextAnswer): Placed[] |
 export function gridListed(found: GridFound, placed: readonly Placed[]): ListedBlock[] {
   return found.blocks.map((block, index) => {
     const place = placed[index];
-    return { day: place?.day ?? '', start: place?.start ?? '', end: place?.seen ?? '', fades: block.fades === true };
+    return {
+      day: place?.day ?? '',
+      start: place?.start ?? '',
+      end: place?.seen ?? '',
+      fades: block.fades === true,
+      ...(block.side === undefined ? {} : { side: block.side }),
+    };
   });
 }
 

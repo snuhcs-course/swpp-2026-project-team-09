@@ -442,20 +442,40 @@ for every route in it, the `PositionProvider` that every tab and every screen ab
 `PositionSending` inside it (see "The User's position"), and a stack:
 
 - **The tabs** (`(signed-in)/(tabs)/`): Expo Router's `Tabs`, with `TabBar` (`src/screens/shell/tab-bar.tsx`)
-  drawing the design system's `BottomNav`. 지도 is the main screen at `/main`; 파티 is `/party`, 행사 `/events`, 내
-  정보 `/me`. 올리기 is no tab: it opens 파티 만들기 (`/party-form`) empty above the tabs, and 뒤로 shows the tab it
-  was pressed on. A tab stays mounted while another is shown, so the map keeps its native view, its camera, the open
-  card, the route and the collapsed lists. The bar has no line on top but the
-  frames' shadow (`shadow.nav`), and under its items 16 or the phone's own inset, whichever is larger
-  (`navPaddingBottom` in `src/screens/shell/layout.ts`). The number on 파티 is `usePartyBadge()`: the rows of 알림
-  that wait for the User and concern 파티, every row but the kept Notifications and the Friend Requests. While the
-  lists load, and when every one failed, there is no badge.
-- 파티, 행사 and 내 정보 are a `TabScreen` (`src/screens/shell/tab-screen.tsx`): the tab's app bar on the grey ground.
-  파티 has "+ 만들기" and the tabs 찾기, 내 파티 and 초대; its address names the tab (`/party?tab=invites`). 내 정보's
+  drawing the design system's `BottomNav`. The bar reads 파티 (`/party`), 행사 (`/events`), the map in the middle, 오늘
+  (`/today`) and 내 정보 (`/me`) (A04 tickets 09 and 10). The middle is the main screen's tab at `/main`, a round tab
+  whose name, "지도", is not drawn; the map stays the first route, so Android's back and the edge swipe on another tab
+  show it. On the map the middle raises and lowers the AI: lowered, the AI input and the lines over it ("이어서 · …"
+  and a made Quest's line) are gone, the input mounted and hidden so that what was typed comes back; on another tab
+  it shows the map with the AI raised. "활성 파티" and the lines at the left (the 새내기 가이드's pill, the line that asks
+  for interests) go with the input while it is lowered; the 편의기능 button, the zoom control and the first run's card
+  stay (A04 ticket 12). Raised, it is filled `snuBlue` with a white icon; lowered, or on another tab, white with a
+  `snuBlue` ring and icon; on the map it has the selected tab's light ring and is `expanded` while
+  raised. Whether the AI is raised is held by `AiRaisedProvider` (`src/screens/shell/ai-raised.tsx`) in the tabs'
+  layout, in memory only, and the tabs start raised. 파티 만들기 is the 파티 tab's pencil button. A tab stays mounted
+  while another is shown, so the map keeps its native view, its camera, the open card, the route and the collapsed
+  lists. The bar has no line on top but the frames' shadow (`shadow.nav`), and under its items 16 or the phone's own
+  inset, whichever is larger (`navPaddingBottom` in `src/screens/shell/layout.ts`). The bar has two counts, which
+  never count the same thing (A04 ticket 12). 오늘's, in red, is `useBellCount()`, what the User must do: the rows of
+  답할 것 and the kept Notifications unread, said as "오늘, 답할 것 3개". The middle's, a small navy count on its edge,
+  is what the AI has ready, which the map tells the bar (`useTellReady`): the conversation to go on with ("이어서 ·
+  …", 1 while there is one) and each Quest made from a Plan that still waits for a Friend's answer, said as "지도, AI가
+  준비한 것 2개"; it shows only while the AI is lowered or another tab is in front. 파티 has none. While the lists
+  load, and when every one failed, 오늘 has no badge.
+- 파티, 행사, 오늘 and 내 정보 are a `TabScreen` (`src/screens/shell/tab-screen.tsx`): the tab's app bar on the grey ground.
+  A tab with a search gives `TabScreen` its `search`: the magnifier at the bar's top right, which turns the title's
+  row into the field, focused at once so the keyboard rises, and ✕ "검색 닫기". The field is `SearchField`'s `bare`
+  variant: no box, the magnifier and the words (18 SemiBold, `text.title`) in the title's place on the bar's white,
+  and no clear ✕ of its own, since the one ✕ closes the search and drops the words; Android's back closes an open search
+  before it leaves the tab. The words narrow the list together with the tab's filters. 파티 has the search and the
+  tabs 찾기, 내 파티 and 초대, and 파티 만들기 floats over all three (`FloatingActionArea`: a navy rounded square of 56
+  with a white pencil, 16 from the right and 12 above the navigation, which gives way while the keyboard is up; every
+  list inside ends with `useListEnd`, which keeps `FLOATING_ACTION_ROOM` free so that the last card scrolls wholly
+  above the button); its address names the tab (`/party?tab=invites`). 내 정보's
   address can ask for its 위치 공유 card (`/me?show=sharing`), and 행사's marks one Global Event (`/events?focus=<id>`).
   파티, 행사 and 내 정보 are described below.
-- **Screens above the tabs** are routes of the stack: the Quest list on the whole screen (`/quests`), 알림
-  (`/notifications`), 프로필 편집 (`/profile-edit`), 시간표 (`/me/timetable`) and its class form
+- **Screens above the tabs** are routes of the stack: the Quest list on the whole screen (`/quests`), every row of 알림
+  (`/notifications`, from 오늘's "알림 모두 보기"), 프로필 편집 (`/profile-edit`), 시간표 (`/me/timetable`) and its class form
   (`/me/timetable/class`), a Quest's room (`/room/<questId>`), the map view of the place picker (`/place-map`), 파티
   모집글 (`/post/<questId>`), 파티 만들기 (`/party-form`, and
   `/party-form?questId=<id>` for its edit mode). Each is a `FullScreenPanel`
@@ -490,12 +510,14 @@ true any more) and whose account holds no version is not asked again: at the sig
 current version with usage data off, quietly (`consentScreenAsks` in `src/consent/choices.ts`), and goes on. A failed
 send asks nothing and is tried again at the next start; until then the copy holds no version, which counts as off.
 
-The screen lists the three documents and the sentence on error reports, and below them, under a divider, an optional
-item: a checkbox "사용 기록 보내기 (선택)" (`src/screens/check-box.tsx`, the box the room book card's 서약서 uses),
-not ticked at first, its sentence and a link to the privacy policy's part "사용 기록". "동의하고 시작" sends
-`PUT /users/me/consent` with `CONSENT_VERSION` and the checkbox, keeps the account's answer on the phone and calls
-`agree`; a failed send keeps the User on the screen with a toast, keeps nothing, and the button sends again.
-"로그아웃" signs out.
+The screen lists the three documents and the sentence on error reports, and below them, in a soft box, the optional
+item (선택) on usage data: its title "사용 기록을 앱 개선에 이용해요", one sentence, a link to the privacy policy's part
+"사용 기록", and two answers side by side, X on the left and 확인 on the right, a radio group with neither chosen at
+first (P08 ticket 17). The item is optional, since either answer starts the app, but an answer is required: until
+one is chosen "동의하고 시작" takes no press and a line under it says "사용 기록을 고르면 시작할 수 있어요".
+"동의하고 시작" sends `PUT /users/me/consent` with `CONSENT_VERSION` and the answer, keeps the account's answer on the
+phone and calls `agree`; a failed send keeps the User on the screen with a toast, keeps nothing, and the button sends
+again. "로그아웃" signs out, with an answer or without.
 
 In the mock build the phone keeps the account's consent too, as `mockAccountConsent`, which a sign-out leaves and the
 mock's sign-in copies, so the screen asks once on the phone; the mock's Lobby leaves the copy as it is.
@@ -560,7 +582,10 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   markers leaves it open. A card whose thing leaves
   the map, such as a Friend who turns their location off, is closed for good: it does not open again on their return. The card shows the leading
   mark (a person's Avatar, or the place's icon on its kind's colour), the sub-label, the title, the lines and its
-  button; it has no "가까이 보기", and the User zooms by hand. On the card of a Party that others may join, "파티 열기" and "참여하기" open the Quest's room; on a Party
+  button; it has no "가까이 보기", and the User zooms by hand. A person's card shows, under the head and read only, the
+  한마디 they left in the activated 파티, the Quest of the User's Party, in the room's bubble (`note-bubble.tsx`), wherever
+  the card was opened from; it reads the list of Quests and the User's Party that the map holds and asks nothing
+  itself. Without one the card has none, and nor have "어디까지 보이나" and "지금 친구에게 보이는 나". On the card of a Party that others may join, "파티 열기" and "참여하기" open the Quest's room; on a Party
   member's card, "파티 열기" does what "활성 파티" does. "같이 갈 사람 찾기" opens 파티 만들기 with the Global Event
   chosen, as `+ 파티 모집` of the 행사 tab does; "파티 만들기" says "준비 중이에요". The
   room's member list shows a member by the main screen's address, `/main?person=<userId>`: the map goes to the
@@ -735,7 +760,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   requests up. A path is held only while the answer that draws it is on screen, in the running app's memory
   (`useWalksHeldWhile`), so a place of that answer chosen again asks nothing and draws its path at once; a new answer
   and a closed one drop the paths of the one before. The minutes shown stay the main server's. The markers of
-  events, Quests, Restaurants, Study Spaces, and the shuttle, the shuttle's line, a walking route, the tutorial's pin,
+  events, Quests, Restaurants, Study Spaces, and the shuttle, the shuttle's line, a walking route,
   the shuttle's vehicles, and the User's own Avatar give way; the Avatars of Friends and of the other people of the
   User's Party stay, but for those of the Plan's people, whom the marks draw, and those near one of the Plan's own
   marks, which they would lie over (`nearOwnMark`). A face shows two characters of the name, so its tag leaves out a
@@ -851,7 +876,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   The interests card is passed over for a main server that keeps no interests. A card gives way to a selected
   thing's card and the answer frame, and hides what a card at the bottom hides. A User of the first run
   who watches no interest sees "관심을 맡기면 맞는 행사를 알려 드려요" at the left, 8 above the row of buttons or the
-  tutorial's start button, or in the row's place for a User in no Party (`InterestsHint`), which opens the interests
+  새내기 가이드's pill, or in the row's place for a User in no Party (`InterestsHint`), which opens the interests
   card again; the friend list and the map's credit stand above it.
 - **The 편의기능 stack** (`layers.tsx`, the `MainLayers` frame). The button, "편의기능 (식당 · 셔틀버스)", opens and
   closes it and says whether it is open; it is navy with a white icon while the stack is open, and under its icon a
@@ -904,7 +929,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   `inset` of `<Map>`), counted from the navigation's top: at the bottom, the top of what stands at the left above
   the AI input, or the input's top where nothing does or the input is higher; 62 at the right, the zoom control. The
   row of buttons keeps its place only while it is drawn, for a User in a Party: its top is 126. With no row, the
-  tutorial's start button and the lines above the input come down into its place, 16 above the input's top, and
+  새내기 가이드's pill and the lines above the input come down into its place, 16 above the input's top, and
   with nothing there the credit is 8 above the input. The keyboard's lift does not count. So the credit is never
   over an empty place, 16 from the left, and Kakao's logo is at its height left of the zoom control and the 편의기능
   button. While a card is open the inset's bottom is the card's top, and the credit sits above the card. Nothing is
@@ -913,7 +938,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
 
 **The friend panel** (`friend-panel.tsx`, the `MainFriends` frame) is a `SidePanel` from the left over the whole
 screen, on the glass layer's `inner` level over the map; while it is open, what floats over the map and the tab bar
-give way, so that only the map shows through: "친구 {N}" and ✕ "닫기"; the search "이름, 학과 검색" ("친구 검색"), by name and department, spaces aside, with
+give way, so that only the map shows through: "친구 {N}" and ✕ "닫기"; the search "친구 검색", by name only as `matchesWords` matches, with
 "결과 없음" when nobody is found; the chips 전체, 공강, 수업 중, 이동 중 and 위치 꺼짐 with their counts, those of 0
 hidden but 전체; and the Friends grouped by presence ("공강 · 4"), each row with the Avatar and its status, the name
 and the department, the detail (or the line where the app has no detail), and the round glass calendar button
@@ -926,7 +951,7 @@ own status says.
 **The friend screens** (`src/screens/friends/`, the `Friends` and `FriendsAdd` frames) are screens above the tabs that
 slide in from the right, each a `FullScreenPanel` whose "뒤로" goes back to where it was opened from:
 
-- **친구 관리** (`/me/friends`, from 내 정보's "친구 관리"): "친구 {n}"; the search "친구 검색", by name and department, with "결과 없음"; the row
+- **친구 관리** (`/me/friends`, from 내 정보's "친구 관리"): "친구 {n}"; the search "친구 검색", by name only as `matchesWords` matches, with "결과 없음"; the row
   "친구 추가"; the row "친구 요청 {n}", n the requests received; and under "친구 {n}" every Friend in the main server's
   order, with the department (and " · 위치 꺼짐" for a Friend the User cannot see) and no level or 위치 공유 line:
   each Friend's level is chosen on 위치 공유. A press on a Friend opens a bottom sheet with
@@ -934,10 +959,11 @@ slide in from the right, each a `FullScreenPanel` whose "뒤로" goes back to wh
   friendship that ended already is fetched again without a word. With no Friend it says "아직 친구가 없어요".
 - **친구 요청** (`/me/friends/requests`, also from a Friend Request in 알림): "받은 요청 · {n}" with "거절" and "수락", and "보낸 요청 · {n}" with "요청 취소",
   left out when empty. A request that waits no more says "이미 처리된 요청이에요" and the requests are fetched again.
-- **친구 추가** (`/me/friends/add`): the User's Friend ID from the Lobby, which "복사" puts on the clipboard
-  (`expo-clipboard`); the field "친구 ID", which keeps letters and digits in capitals, at most 8, and "찾기", which looks
-  the owner up before "추가" sends the Friend Request; each refusal under the field; and "초대 링크 보내기", which makes
-  an Invite Link and opens the phone's share sheet (React Native's `Share`).
+- **친구 추가** (`/me/friends/add`): three sections, each a grey head over a soft box. The User's Friend ID from the
+  Lobby, which the copy icon after it ("친구 ID 복사") puts on the clipboard (`expo-clipboard`); the field, named
+  "친구 ID" to a screen reader only, which keeps letters and digits in capitals, at most 8, and "찾기" beside it at
+  its height, which looks the owner up before "추가" sends the Friend Request; each refusal under the field; and
+  "초대 링크 보내기", which makes an Invite Link and opens the phone's share sheet (React Native's `Share`).
 - **The accept screen** of an Invite Link (`/invite/[token]`), which slides up: who sent it, "수락" and "거절", or why it
   cannot be accepted, with "확인". "수락" closes it on 지도 with "{name}님과 친구가 됐어요"; "거절" only closes it.
 
@@ -977,9 +1003,8 @@ title, the place and the time. A class's row closes the screen and goes back to 
 Quest list on the map carries out as a press of its own row; any other row opens the Quest's room above it. Without a
 Quest it says "퀘스트가 없어요"; while the Quests load and after a failure it shows the shared states.
 
-**내 정보** (`src/screens/me/me-screen.tsx`, the `Profile` frame) has the bell, "알림" or "알림 {n}개" with the
-number of rows of 알림 that wait for the User in red, the kept Notifications left out ("9+" above nine), and four
-cards from the top:
+**내 정보** (`src/screens/me/me-screen.tsx`, the `Profile` frame) has four cards from the top; its bell went, and its
+count is on 오늘 (A04 tickets 09 and 10):
 
 - the profile from the Lobby: the Avatar, the name, "컴퓨터공학부 · 22학번" (the department alone without an
   admission year), "SNU 계정 인증됨" and "프로필 편집";
@@ -1061,12 +1086,39 @@ waits for a name, a day, both times with the end after the start and a Place, an
 
 장소 선택 (`src/screens/places/place-picker.tsx`) is a component, not a route: the screen that needs a Place draws
 `<PlacePicker picked onPick onClose />` over itself, and Android's back closes it. It lists `GET /places`, and
-`GET /places/search?q=` once the User has stopped typing for 300 ms. The timetable's class form is its only user.
+once words are typed the Places whose name `matchesWords` finds or whose number they are (`usePlaceSearch`, on the
+phone over that list, so a syllable still being typed narrows it). The timetable's class form is its only user.
 
 A plan with a Friend is a 비공개 파티: the Meetup of Iteration 1, with its form and its invitations, was retired in
 Iteration 2 (P06), and commit `2f4f201` holds its code.
 
-알림 (`notifications-screen.tsx`) is composed from the main server's lists (`useNotices()` of the notifications
+**오늘** (`src/screens/today/today-screen.tsx`, A04 ticket 10) is a tab with the date after its title ("12월 1일
+화요일") and one page that scrolls once, drawn anew each time it comes to the front: 답할 것 N, the rows of what waits
+as 알림 lists them, the invitations first and three at most with "답할 것 N개 모두 보기 ›" to the rest, an invitation
+with 거절 and 수락 through 파티 > 초대's calls, hidden when nothing waits; 오늘 일정,
+today's rows of `useQuestRows()` in time order, those over by now folded into "지난 일정 N개 ▾" above a "지금
+HH:MM" mark, and one line for tomorrow, "내일 N개 · 강의 1, 파티 1", or "오늘 일정 없음" (a press does what the map's
+Quest row does, by the main screen's address for a class). The main server leaves out a Quest whose every step ended
+and sends today's Class Quests only, so the classes already over and tomorrow's classes come from the timetable
+(`useWeek()`); a 파티 already over is not listed; and 지난 알림, the newest five kept Notifications,
+with "알림 모두 보기 ›", which stays while the lists load or fail. The main server marks every kept Notification read at once, so 오늘 marks them read only
+while every unread one is among the five it shows; otherwise "알림 모두 보기" does.
+
+오늘's **예약** (`src/screens/today/bookings.tsx`, A04 ticket 11) stands between 오늘 일정 and 지난 알림: the
+관정도서관 bookings of today to three days on that are booked or in use, soonest first, read with `getMyBookingList`
+once each time 오늘 comes to the front and never polled, each as 내 예약's ticket (`BookedTicket`) with its confirm
+time and "예약 취소 ›" or "반납 ›". It is hidden while it is read and with none, except right after its own 로그인
+finds none, when it says "예정된 관정도서관 예약이 없어요". Logged out, or the session ended, it is one line, "관정도서관에
+로그인하면 예약이 보여요" with 로그인; a read that failed, "예약을 불러오지 못했어요" with 다시 시도. While it lists the
+bookings, a seat's stay Quest (`seat-stays.ts`) leaves 오늘 일정. A press on a ticket goes to the map with the AI raised
+by `/main?myBookings=open`, and a link by `/main?myBookings=<BSEQNO>:cancel` or `:return`: the map starts a new
+conversation with the app's own turn "내 예약" (`askOwn`, `features/assistant/own-turn.ts`), whose reply is the 내 예약
+card made on the phone (`myBookingsCardOf`) with that booking's act armed (`armed`), so that only the red button beside
+the input sends. Nothing goes to the model. The mock build keeps three bookings of its own
+(`api/mock/library-transport.ts`) and starts logged in; every other library call goes to the site, so a seat or a
+booking read there meets the site's own session, and asks for the login only once the site says the session ended.
+
+알림 (`notifications-screen.tsx`), every row, above the tabs, is composed from the main server's lists (`useNotices()` of the notifications
 feature). First come the Notifications the main server keeps (`GET /notifications`), the latest first, each with its
 time at the right: "HH:MM" on today's date in Korea, "M월 D일" on another day. A Notification whose time is still to
 come shows its title for that (`ahead`), such as "12:18 나설 시각" for the time to leave (`leave-by`, a clock on the
@@ -1077,7 +1129,9 @@ the requests to join, which also wait for the User. A new match of a watched int
 떴어요") is on the navy round too, a calendar for an event and people for a recruiting party, by its address. What a party's members would have said, for the room has no chat, is kept too: a step changed
 (`step-changed`, a calendar) as an acceptance's, a member arrived at the step's point (`arrived`, a pin) on the navy
 round, and a member late (`late`, a clock) in the colour of the requests to join; the room's row of a late member
-starts with "N분 늦어요". The Leader's answer to the User's request to join is kept as an acceptance's: accepted
+starts with "N분 늦어요". A member's 한마디 (`holder-note`, a chat bubble on the navy round, "이서연님의 한마디") has its
+words alone as the line, opens the room, and gives way to the same member's next one; one cleared leaves 알림. The
+Leader's answer to the User's request to join is kept as an acceptance's: accepted
 (`join-accepted`, a group), which opens the party's card, and declined (`join-declined`, a person, on a muted grey
 round), whose address `/main?card=find-parties:<questId>` ends at 파티's 찾기. Each leads with the answer, "참여 신청이
 수락됐어요", and names the 파티 in its line, so that a long title of the 파티 is what the row cuts. The Leader's own Notification of the requests
@@ -1154,7 +1208,13 @@ mark the Quest while they run, are not told; what happened before the app starte
   (`usersPlus`; dimmed once a request is sent, the words "수락" when the member sent one, none for a Friend) and,
   for the Leader, 파티장 넘기기 (`crown`) and 내보내기 (`userMinus`, red). Each asks first in a dialog with "취소".
   내보내기 is `DELETE /quests/:questId/holders/:userId` alone: the main server takes the Holder out of the Quest's
-  activation in the same change;
+  activation in the same change. Under a member's row stands their 한마디 (`note-bubble.tsx`), the one sentence they
+  left for the other members, with how long ago, worded anew each minute; a member without one, and every member of a
+  main server that sends no `holderNote`, has none. The User's own carries a pencil, and without one is the pill "한마디
+  남기기". Pressing either opens the form in its place (`own-note.tsx`): one line of at most 40 characters with their
+  count, 취소 and 남기기 (`PUT /quests/:questId/note`; the empty text clears it). It closes without a toast once the main
+  server took it, and what is typed lives in the screen, so a refetch keeps it, a failed one too. The field reaches
+  behind the buttons, so that the keyboard leaves the whole form in view;
 - the footer's "나가기" (`DELETE /quests/:questId`, after leaving the Party when it is the Quest's) or, for the Leader,
   "파티 없애기" (`POST /quests/:questId/end`, after ending or leaving the Party).
 
@@ -1169,8 +1229,8 @@ invitations (`초대 {n}`, red).
 
 - **찾기**: the recruiting Quests with a place left that the User did not hide, those sharing more tags with the User
   first, then the newest. Under the tabs, outside the list that scrolls, the board filters 전체 · 식사 · 진로 · 취미 ·
-  공연 (`ChipRow` without counts, `find-bar.tsx`), fading at their end, with the magnifier `파티 검색` after them,
-  which turns them into the search field over every board; its ✕ `검색 닫기` brings the filters back at 전체. A board
+  공연 (`ChipRow` without counts, `find-bar.tsx`), fading at their end. The app bar's search `파티 검색` narrows the
+  board chosen; opened from 내 파티 or 초대 it shows 찾기, leaving 찾기 closes it, and its ✕ `검색 닫기` keeps the board. A board
   with no post says "{식사} 게시판에 모집 중인 파티가 없어요". A card (`find-card.tsx`) has the board, the fill, the title, the next Sub
   Quest's time and place on their own lines ("시간 미정", "장소 미정") and the event of a 파티 for one in blue; a press
   opens the 모집글 as a sheet over 찾기 (`post-sheet.tsx`). Its `참여하기`, or `참여 신청` for an Approval Quest,
@@ -1216,12 +1276,12 @@ User enters a Quest, `QUEST_ENDED` says "이미 끝난 파티예요".
 **행사** (`src/screens/events/`, the `Events` frame, `/events`) lists the published Global Events (`GET
 /global-events`) by their start, with the data of `useEventSources()` and the words of `src/features/events/adapter.ts`:
 
-- The app bar (`events-bar.tsx`) has "행사" and the search, which puts the field "행사 검색" and ✕ "검색 닫기" in
-  place of the title and keeps the events whose title, place or description holds the words.
+- The app bar has "행사" and `TabScreen`'s search "행사 검색", which keeps the events whose title, place or
+  description the words find; its ✕ "검색 닫기" also sets the filters back to 전체.
 - The filters "전체", "오늘", "이번 주" (to Sunday in Korea's time) and "파티 모집 중" (an event with a recruiting Quest
   the User can join; the User's own 파티 is not one) filter the list; the chosen one is bold navy on light blue. Under them, on the white ground,
   "다가오는 행사" heads the list. Empty: "여기서는 학교 행사를 모아 볼 수 있어요" with "파티 찾기" without any event,
-  "해당하는 행사가 없어요" after a filter, and "검색 결과가 없어요" after a search.
+  "해당하는 행사가 없어요" after a filter, and "결과 없음" after a search.
 - A row (`event-row.tsx`, P15 ticket 54) has the date column (the day of the month, and "{M}월 · 오늘", "내일" or the
   weekday; today for an event that has begun and not ended, such as an exhibition until 11월 30일), then the source from the app's own list of announcers, the title, and the hours and the place on one line
   ("18:00–20:00 · 301동 대강당"; "M월 D일까지" for an event whose end is more than 24 hours after its start), the
@@ -1236,8 +1296,8 @@ User enters a Quest, `QUEST_ENDED` says "이미 끝난 파티예요".
   frame's 분류 tabs and "대상" are not drawn: a Global Event has no category or audience. AI matching left the main
   UI on 2026-11-10 (P06-03), and its calls and the routes and server behind them left the code in
   Iteration 4 (A04). The chat's event cards are `event-item.tsx`, with "자세히" and "파티 찾기/모집".
-- The ☆ at a row's top right and in the detail sheet (`favorite-toggle.tsx`), named "즐겨찾기" as everywhere in the
-  app, keeps the event or drops it (`PUT` and `DELETE /global-events/:id/favorite`): a Favorite
+- The ☆ at a row's top right and in the detail sheet (`favorite-toggle.tsx`), level with the title's first line
+  (`besideLine`: its touch area of 44 is centred on that line's box), named "즐겨찾기" as everywhere in the app, keeps the event or drops it (`PUT` and `DELETE /global-events/:id/favorite`): a Favorite
   Event. It changes at once and back with "즐겨찾기를 바꾸지 못했어요" when the main server refuses. The chat's event
   cards have it as the ☆ "즐겨찾기", and so does the map's card of one event, left of the X; a grouped pin's card
   marks a Favorite Event's row with ★ instead. Whether the User starred an event is read from `GET /global-events`
@@ -1376,6 +1436,7 @@ Behind a hook are three layers:
 | `cancelSubQuest`, `markSubQuestDone`                                 | Nothing                                                      | `DELETE …/:subQuestId`, `POST …/:subQuestId/done`                       |
 | `unmarkSubQuestDone`                                                 | Nothing                                                      | `DELETE …/:subQuestId/done`                                             |
 | `handOverQuest`, `removeHolder`, `endQuest`                          | Nothing                                                      | `PUT /quests/:questId/leader`, `DELETE …/holders/:userId`, `POST …/end` |
+| `writeHolderNote`                                                    | Nothing                                                      | `PUT /quests/:questId/note`                                             |
 | `acceptJoinRequest`, `declineJoinRequest`                            | Nothing                                                      | `POST /quests/:questId/join-requests/:id/accept`, `/decline`            |
 | `listSentInvitations`, `cancelInvitation`                            | The Leader's invitations that wait; nothing                  | `GET`, `DELETE /quests/:questId/invitations…`                           |
 | `openParty`, `joinParty`                                             | The User's Party                                             | `POST /parties`, `POST /parties/:partyId/join`                          |
@@ -1390,8 +1451,7 @@ Behind a hook are three layers:
 | `inviteToQuest`                                                      | Nothing                                                      | `POST /quests/:questId/invitations`                                     |
 | `acceptInvitation`, `declineInvitation`                              | The Quest; nothing                                           | `POST /quest-invitations/:id/accept`, `/decline`                        |
 | `askAssistant`                                                       | The Assistant's reply to the conversation                    | `POST /assistant/messages`                                              |
-| `getTutorial`, `enableTutorial`, `stopTutorial`, `hideTutorialRow`   | The 새내기 튜토리얼 with the User's progress, after each     | The mock until P06-02: `GET /tutorial`, `POST /tutorial/enable`, …      |
-| `startTutorialQuest`, `completeTutorialQuest`                        | The 새내기 튜토리얼 with the User's progress                 | The mock until P06-02: `POST /tutorial/quests/:key/start`, `/complete`  |
+| `getTutorial`, `stopTutorial`                                        | The 새내기 가이드; the same, its pill hidden                 | `GET /tutorial`, `POST /tutorial/stop`                                  |
 
 The mock keeps the Friends, the Friend Requests and the Invite Links in memory while the app runs
 (`src/api/mock/friendships.ts`), with Friend IDs for the frame's people, and refuses as the main server does. The
@@ -1545,9 +1605,10 @@ The app's look is the team's design system "SNU Now", the one the wireframes are
 - **Font**: Pretendard, one file per weight in `assets/fonts/`, loaded by the root layout before any screen appears.
   A style sets `fontFamily` from `font` and never `fontWeight`.
 - **Components**: Icon, Button, Chip, Badge, Avatar, MapPin, EventCard, TextField, ChatInput, BottomNav and Switch,
-  with the names and properties of the design system's types. `BottomNav` has two additions that the `Main` wireframe draws:
-  an item with `action` is the one action in the middle, its icon of 22 in white on a round fill of 44 in `snuBlue`
-  with the shadow `shadow.navAction`, inside the bar, its label not shown and kept as what a screen reader says; and
+  with the names and properties of the design system's types. `BottomNav` has two additions: an item with `round` is
+  the round tab in the middle (A04 ticket 09), its icon of 28 on a circle of 56 inside the bar, filled `snuBlue` with
+  `shadow.navAction` while current and `raised`, else white with a ring of 3 in `snuBlue` and `shadow.navRound`, and
+  a light ring of 4 in `blue100` while current, its label not shown and kept as what a screen reader says; and
   `line={false}` leaves out the line on top, for a screen that draws its own edge above the bar. A component of the design system that no screen uses yet is
   ported by the task that needs it. Where the web's differ from React Native's, the app's follow React Native: a press
   is `onPress`, and an image is a `source`. The design system's sizes do not count a border, so a size here adds it:
@@ -1565,12 +1626,27 @@ The app's look is the team's design system "SNU Now", the one the wireframes are
     A `Button` with an icon and no words is the icon alone in a square of 40, read by its `label`.
   - `FullScreenPanel`: a screen above the tabs, white, with an app bar, what stays under it, a body that scrolls and
     an optional footer.
-  - `SidePanel` (from the left, 324 wide, radius 24 at its right, the scrim) and `BottomSheet` (a handle, top radius
-    24, the scrim). The scrim, Android's back button and, for the sheet, a drag down from its handle close them.
+  - `SidePanel` (from the left, 324 wide, radius 24 at its right, the scrim) and `BottomSheet` (a handle, its
+    `head` under it closed by a thin rule, top radius 24, the scrim). The scrim and Android's back button close
+    them; the sheet also closes by a drag down on its handle or head, and by a pull down on its body, which a
+    `SheetScroll` hands over only once its content is scrolled to the top (`pullBody={false}` for a body of wheels).
     They slide over 0.28 s, or appear at once where the phone asks for less motion (`use-slide.ts`), and are drawn
     in the `OverlayHost` (`Overlay`).
   - `SegmentedTabs` (48 high, the selected one underlined in navy, a count pill in grey or red), `ChipRow` (chips
-    that scroll sideways, with counts or without; `hideEmpty` hides those of 0), `SearchField` (with ✕ "지우기").
+    that scroll sideways, with counts or without; `hideEmpty` hides those of 0), `SearchField` (with ✕ "지우기"),
+    every search box of the app, and `NO_RESULTS`, "결과 없음", what a list it narrowed says when nothing is left.
+    Each list matches the words with `matchesWords` (`src/features/search/matches-words.ts`), which ignores spaces,
+    '#' and case and reads Hangul as it is typed: words of consonants alone are first consonants ("ㅋㅍㅌ" finds
+    컴퓨터), other words match as the keys typed for them, so a syllable still being composed already narrows the
+    list ("커" finds 컴퓨터, "가바" finds 가방). The building search of the 파티 form and the timetable asks the main
+    server instead.
+  - `TextEntry` is the one text input every typed field is drawn with: it is never autofilled (`NOT_AUTOFILLED`) and
+    cannot be given `autoCorrect`, since on Android `autoCorrect={false}` makes Samsung Keyboard type Hangul as loose
+    letters ("ㅋㅓㅁ" for 컴).
+  - `InputBox` is the box every boxed text field is drawn in (`TextField`, the 친구 ID, the onboarding's `Input`): the
+    border, the focus ring, the error and the disabled looks are the box's, and the `TextEntry` inside never changes
+    its own style. A new boxed field uses it and never styles its own field on focus: on Android a change of a text
+    field's own border or ring puts its side padding back to the platform's, and its words jump to the border.
   - `ListRow` (an Avatar or a `RoundIcon` of 40, the name in 15/600 or 16/600 for `large`, an aside, a kicker, one
     or two lines, a trailing slot, 56 to 72 high over a line of 1, one button when it has a press) and
     `SectionHeader` ("공강 · 4").
@@ -1638,6 +1714,7 @@ its own layout (size, padding, radius) and never a colour, a border or a strengt
 | Level      | Takes                                                                                        | Look                                                                                            |
 | ---------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `panel`    | the outer bars, the bottom sheets and the cards over the map                                 | a blur, or white at 80% where nothing blurs; a thin light line along its top, a floating shadow |
+| `screen`   | a whole screen over the map, such as the Quest list opened from the map                      | blurred as a panel, or white at 85% where nothing blurs; no shadow                              |
 | `inner`    | the chips, boxes, white buttons and light coloured chips inside a panel                      | white at 90%                                                                                    |
 | `field`    | a grey input field inside a panel                                                            | navy at 5%                                                                                      |
 | `mapChip`  | a small chip standing on the map itself: a walk's minutes, a candidate's tag, a route's time | white at 60% with a light rim, a light shadow                                                   |

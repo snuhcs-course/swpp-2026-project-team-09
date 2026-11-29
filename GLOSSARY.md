@@ -91,6 +91,10 @@ _Avoid_: Objective, task
 A User who holds a Quest. Each Holder tracks their own progress through its Sub Quests.
 _Avoid_: Participant, assignee
 
+**Holder Note**:
+One sentence a Holder leaves in a Quest for its other Holders, such as where they are, how late they are or what they wear. A Holder has at most one in a Quest, and only the Quest's Holders see it. Writing again replaces it, and it goes when its writer clears it or stops holding the Quest. The screens call it "한마디".
+_Avoid_: Status message, chat message, comment, memo
+
 **Shared Quest**:
 A Quest with two or more Holders, such as Users who joined another's Quest.
 _Avoid_: Common quest
@@ -198,11 +202,11 @@ _Avoid_: Alert, message (a message is what a User writes to the Assistant)
 ### The tutorial
 
 **Tutorial**:
-The 새내기 튜토리얼: a guide for new students to the basics of campus life, made of Tutorial Quests. A User goes through it in any order, skips what does not interest them and can stop it.
-_Avoid_: Quest, Onboarding (Onboarding is the name and department after the first sign-in)
+A guide for new students to the basics of campus life, made of Tutorial Quests. Users see it as 새내기 가이드: information to read in any order, with no completion in the app any more. The server keeps what apps from before that send: which quests a User started and completed, and whether they stopped it.
+_Avoid_: 새내기 튜토리얼 (its name before), Quest, Onboarding (Onboarding is the name and department after the first sign-in)
 
 **Tutorial Quest**:
-One part of the Tutorial, a step of campus life such as getting the student card, which a User starts and completes, shown as a Tutorial Guide on the map. It is not a Quest: it has no Holder, Board, Sub Quest or capacity.
+One part of the Tutorial, a step of campus life such as getting the student card, shown as a Tutorial Guide on the map. It is not a Quest: it has no Holder, Board, Sub Quest or capacity.
 _Avoid_: Quest
 
 **Tutorial Category**:
@@ -210,7 +214,7 @@ A group of Tutorial Quests about one part of campus life, such as 생활 or 이�
 _Avoid_: Tutorial Layer, Quest category
 
 **Tutorial Guide**:
-What a Tutorial Quest shows on the map in place of a page of text: its places as pins, a step at a time, each with a few words, the facts that matter as chips, and buttons such as 길찾기. Some guides first ask which kind applies, such as 일반 or 금융 for the student card; in others the steps are places side by side, any of which completes the quest.
+What a Tutorial Quest shows on the map in place of a page of text: its places as pins, a step at a time, each with a few words, the facts that matter as chips, and buttons such as 길찾기. Some guides first ask which kind applies, such as 일반 or 금융 for the student card; in others the steps are places side by side, any of which is enough.
 _Avoid_: Tour (the Tour shows how to use the app, not campus life)
 
 ### The Tour

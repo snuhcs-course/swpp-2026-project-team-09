@@ -1,6 +1,6 @@
 # Timetable OCR fixtures
 
-The four reference screenshots of P13, the five of P15-52 (below), and what the native OCR module (`modules/snu-now-ocr`) returned for each, saved
+The four reference screenshots of P13, the five of P15-52 and the one of P05 ticket 92 (below), and what the native OCR module (`modules/snu-now-ocr`) returned for each, saved
 from the Android emulator. The reading pipeline's tests (P13 ticket 02) read them. Their owner agreed on 2026-10-18 that
 they be committed to this public repository.
 
@@ -91,3 +91,18 @@ the day letters and hour labels, at boxes measured on the pictures, so that the 
 `<name>.truth.json` is written as P13's are: each block's day, start and end read off the picture's pixels against its
 hour lines, the name as printed with wrapped lines joined as they read, and the room as printed. A `note` says where a
 name was wrapped or where the end is read by eye (the block fading behind SNUTT's tab bar in `snutt-grey-1`).
+
+## The screenshot of P05 ticket 92
+
+`everytime-dark-2.png` is a copy of a phone screenshot, 1032 × 2000 pixels, given on 2026-11-28 as one whose Friday
+class the app could not add. Its owner agreed on 2026-11-29 that it be committed to this public repository. It shows the
+timetable's title, class names and rooms only; nothing was masked. It was a WebP, saved here as PNG, its pixels
+unchanged and nothing cropped.
+
+| Screenshot             | App        | Theme | What makes it hard                                                                         |
+| ---------------------- | ---------- | ----- | ------------------------------------------------------------------------------------------ |
+| `everytime-dark-2.png` | 에브리타임 | dark  | Friday's one block at the picture's right edge, its long name over seven lines, cut with … |
+
+`everytime-dark-2.pixels.json` is its small copy, made by `main-server/eval/timetable-reading/pixels.ts`, and
+`everytime-dark-2.truth.json` its ground truth, written as the others are. The server's model's answer on it is
+`main-server/test/fixtures/timetable/everytime-dark-2.answer.json`.

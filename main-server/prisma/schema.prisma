@@ -33,6 +33,7 @@
 // 2026-11-26  Opus 5.5   prompted by AhnJinYoung
 // 2026-11-27  Opus 5.5   prompted by fyoon46
 // 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+// 2026-11-29  Opus 5.5   prompted by TaeHyun79
 // *****************************************************************************
 
 // The main database's schema. Change it, then record the change as a migration (see README.md).
@@ -275,6 +276,8 @@ model Notification {
   body      String?
   rings     Boolean
   sentAt    DateTime? @map("sent_at") @db.Timestamptz(3)
+  // When the User read it, by opening 알림 once its time had come. Unread while null.
+  readAt    DateTime? @map("read_at") @db.Timestamptz(3)
   createdAt DateTime  @default(now()) @map("created_at")
 
   @@unique([userId, kind, cardKind, cardId, about])
@@ -664,6 +667,10 @@ model QuestHolder {
   // How many minutes late the Holder last reported, from 1 to 120, which the migration checks. Empty while they
   // reported none.
   lateMinutes   Int?               @map("late_minutes")
+  // The Holder Note, from 1 to 40 characters, and when it was written. The migration checks the length, and that both
+  // are set or both empty.
+  note          String?
+  notedAt       DateTime?          @map("noted_at")
   progress      SubQuestProgress[]
 
   @@unique([questId, userId])

@@ -24,6 +24,10 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import type {
@@ -45,6 +49,7 @@ import type { ShownClient } from './quest-parts-types';
 import { withQuestParts } from './quest-parts/with-parts';
 import { asksMainServer } from './servers';
 import type { InterestMatches, WatchedInterest } from './interest-types';
+import { type KeptNotificationsClient, keptNotificationsOf } from './kept-notifications-client';
 import type { PrivateZone } from './private-zone-types';
 import type {
   AskedMoment,
@@ -77,22 +82,15 @@ import type { RestaurantMenus } from './menu-types';
 import type { ShuttleRoute, ShuttleVehicle } from './shuttle-types';
 import type { StudyBuilding } from './study-types';
 import type { PartyOpening, PlaceAt, SubQuestContent } from './room-types';
-import type {
-  FriendRequests,
-  JoinRequest,
-  KeptNotification,
-  MyJoinRequest,
-  QuestInvitation,
-  QuestRemoval,
-} from './waiting-types';
+import type { FriendRequests, JoinRequest, MyJoinRequest, QuestInvitation, QuestRemoval } from './waiting-types';
 import type { QuestChange, QuestMaking, RecruitingQuest } from './party-types';
 import type { BetterPlan, MakePlanQuest, PlanQuest } from './plan-quest-types';
 import type { SeatStay, SeatStayMade } from './seat-stay-types';
-import type { Tutorial, TutorialCompletedBy } from './tutorial-types';
+import type { Tutorial } from './tutorial-types';
 import type { WalkingRoute } from './walking-route-types';
 
 // Everything the screens ask of the main server. A refusal or no answer is thrown as an `ApiError`.
-export interface ApiClient {
+export interface ApiClient extends KeptNotificationsClient {
   completeOnboarding: (answers: OnboardingAnswers) => Promise<void>;
   // Refused with 403 ONBOARDING_REQUIRED until Onboarding is finished.
   enterLobby: () => Promise<Lobby>;
@@ -139,8 +137,6 @@ export interface ApiClient {
   listFriendStatuses: () => Promise<FriendStatus[]>;
   listQuests: () => Promise<Quest[]>;
   listQuestInvitations: () => Promise<QuestInvitation[]>;
-  // The latest first.
-  listNotifications: () => Promise<KeptNotification[]>;
   // Only for a Quest the User leads.
   listJoinRequests: (questId: string) => Promise<JoinRequest[]>;
   listClasses: () => Promise<TimetableClass[]>;
@@ -159,7 +155,6 @@ export interface ApiClient {
   readTimetableImage: (image: string, grid: SentGrid | null) => Promise<ServerTimetableReading>;
   listPlaces: () => Promise<Place[]>;
   // The Places whose name holds the words, or whose number they are, with or without 동.
-  searchPlaces: (words: string) => Promise<Place[]>;
   listGlobalEvents: () => Promise<ListedGlobalEvent[]>;
   // Stars a published Global Event, or clears its star; a repeat changes nothing. Refused with 404
   // GLOBAL_EVENT_NOT_FOUND for an event that is not published.
@@ -191,6 +186,8 @@ export interface ApiClient {
   unmarkSubQuestDone: (questId: string, subQuestId: string) => Promise<void>;
   handOverQuest: (questId: string, userId: string) => Promise<void>;
   removeHolder: (questId: string, userId: string) => Promise<void>;
+  // Writes the User's 한마디 in the Quest, in place of the one before; the empty text clears it.
+  writeHolderNote: (questId: string, words: string) => Promise<void>;
   // Ends the Quest for every Holder.
   endQuest: (questId: string) => Promise<void>;
   acceptJoinRequest: (questId: string, requestId: string) => Promise<void>;
@@ -255,14 +252,10 @@ export interface ApiClient {
   // The Quest changed to the Plan named, its Holders and waiting invitations kept. Refused with 409 PLAN_CHANGED as
   // the making is, and with 400 PLAN_PEOPLE_CHANGED when the input is not for the Quest's people.
   changePlanQuest: (questId: string, making: MakePlanQuest) => Promise<Quest>;
-  // The 새내기 튜토리얼: its content and the User's progress. Each change answers with the new tutorial, and each is
-  // idempotent. A key that is no quest is refused with 404; a `by` that does not fit the quest's completion with 400.
+  // The 새내기 가이드 (`tutorial` in code): its content, and whether the map's pill is shown. Hiding the pill
+  // (`stopTutorial`) is kept on the account, from any state, answers with the new tutorial, and is idempotent.
   getTutorial: () => Promise<Tutorial>;
-  enableTutorial: () => Promise<Tutorial>;
   stopTutorial: () => Promise<Tutorial>;
-  hideTutorialRow: () => Promise<Tutorial>;
-  startTutorialQuest: (key: string) => Promise<Tutorial>;
-  completeTutorialQuest: (key: string, by: TutorialCompletedBy) => Promise<Tutorial>;
   // The User's watched interests, the newest first. Null from a main server that does not keep them yet.
   listInterests: () => Promise<WatchedInterest[] | null>;
   // Keeps the words, 1 to 60 characters once trimmed, or answers the interest of the same words the User has. Refused
@@ -319,7 +312,7 @@ export const apiClient: ShownClient = {
   listFriendStatuses: () => chosen().listFriendStatuses(),
   listQuests: () => chosen().listQuests(),
   listQuestInvitations: () => chosen().listQuestInvitations(),
-  listNotifications: () => chosen().listNotifications(),
+  ...keptNotificationsOf(chosen),
   listJoinRequests: (questId) => chosen().listJoinRequests(questId),
   listClasses: () => chosen().listClasses(),
   addClass: (save, key) => chosen().addClass(save, key),
@@ -328,7 +321,6 @@ export const apiClient: ShownClient = {
   resetTimetable: () => chosen().resetTimetable(),
   readTimetableImage: (image, grid) => chosen().readTimetableImage(image, grid),
   listPlaces: () => chosen().listPlaces(),
-  searchPlaces: (words) => chosen().searchPlaces(words),
   listGlobalEvents: () => chosen().listGlobalEvents(),
   setFavoriteEvent: (globalEventId, favorite) => chosen().setFavoriteEvent(globalEventId, favorite),
   listGlobalEventAnnouncers: () => chosen().listGlobalEventAnnouncers(),
@@ -348,6 +340,7 @@ export const apiClient: ShownClient = {
   unmarkSubQuestDone: (questId, subQuestId) => chosen().unmarkSubQuestDone(questId, subQuestId),
   handOverQuest: (questId, userId) => chosen().handOverQuest(questId, userId),
   removeHolder: (questId, userId) => chosen().removeHolder(questId, userId),
+  writeHolderNote: (questId, words) => chosen().writeHolderNote(questId, words),
   endQuest: (questId) => chosen().endQuest(questId),
   acceptJoinRequest: (questId, requestId) => chosen().acceptJoinRequest(questId, requestId),
   declineJoinRequest: (questId, requestId) => chosen().declineJoinRequest(questId, requestId),
@@ -394,11 +387,7 @@ export const apiClient: ShownClient = {
   getInvitationCard: (invitationId, location) => chosen().getInvitationCard(invitationId, location),
   reportLate: (questId, minutes, location) => chosen().reportLate(questId, minutes, location),
   getTutorial: () => chosen().getTutorial(),
-  enableTutorial: () => chosen().enableTutorial(),
   stopTutorial: () => chosen().stopTutorial(),
-  hideTutorialRow: () => chosen().hideTutorialRow(),
-  startTutorialQuest: (key) => chosen().startTutorialQuest(key),
-  completeTutorialQuest: (key, by) => chosen().completeTutorialQuest(key, by),
   listInterests: () => chosen().listInterests(),
   watchInterest: (words) => chosen().watchInterest(words),
   removeInterest: (interestId) => chosen().removeInterest(interestId),

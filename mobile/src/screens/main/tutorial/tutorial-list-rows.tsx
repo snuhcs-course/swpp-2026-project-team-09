@@ -2,146 +2,93 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Tutorial, TutorialQuest } from '@/api/tutorial-types';
-import { color, font, Icon, iconOrFlag, radius, space, type TutorialCategoryTone, tutorialTone } from '@/design-system';
-import { toneOf } from './tone';
-import type { ShownList as Shown, TutorialFlow } from './use-tutorial-flow';
+import {
+  ChipRow,
+  color,
+  font,
+  Glass,
+  Icon,
+  iconOrFlag,
+  radius,
+  space,
+  tutorialCategoryTone as tone,
+  tutorialTone,
+} from '@/design-system';
+import type { TutorialFlow } from './use-tutorial-flow';
 
-// The tabs and the rows of the tutorial's list (MainTutorialPager).
+// The tabs and the rows of the 새내기 가이드's list (P06 ticket 60): the 행사 tab's word tabs, and a card for each quest.
 
-const TILE = 52;
-const BADGE = 18;
+const TILE = 44;
 
-// The Tutorial Categories' tabs, each with its colour's dot; the shown one filled with its soft colour.
+// The Tutorial Categories' tabs, words as the 행사 tab's filters: the shown one bold in navy on light blue. They scroll
+// sideways when they do not fit, so that none is squeezed.
 export function CategoryTabs({
   tutorial,
   shown,
   flow,
 }: {
   tutorial: Tutorial;
-  shown: Shown;
+  // The shown category's key.
+  shown: string;
   flow: TutorialFlow;
 }): ReactElement {
   return (
-    <View accessibilityRole="tablist" style={styles.tabs}>
-      {tutorial.categories.map(({ key, label }) => {
-        const on = key === shown.category;
-        const tone = toneOf(tutorial, key);
-        return (
-          <Pressable
-            accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
-            key={key}
-            onPress={() => {
-              flow.showCategory(key);
-            }}
-            style={[styles.tab, on ? { backgroundColor: tone.soft } : styles.tabOff]}
-          >
-            <View style={[styles.tabDot, { backgroundColor: tone.ink }]} />
-            <Text style={[styles.tabWords, { color: on ? tone.ink : color.inkMuted }]}>{label}</Text>
-          </Pressable>
-        );
-      })}
+    <View style={styles.tabs}>
+      <ChipRow
+        chips={tutorial.categories.map(({ key, label }) => ({ key, label }))}
+        onSelect={flow.showCategory}
+        selected={shown}
+      />
     </View>
   );
 }
 
-interface RowProps {
-  quest: TutorialQuest;
-  tone: TutorialCategoryTone;
-  next: boolean;
-  onPress: () => void;
-}
-
-// A quest: its icon on its category's tile, its title with ✓ once completed, "진행 중" or "다음", and the chevron.
-export function QuestRow({ quest, tone, next, onPress }: RowProps): ReactElement {
-  const done = quest.status === 'completed';
-  const started = quest.status === 'started';
-  const tag = next ? '다음' : started ? '진행 중' : null;
+// A quest's card: its icon on the light blue tile, its title, its brief, and the chevron.
+export function QuestRow({ quest, onPress }: { quest: TutorialQuest; onPress: () => void }): ReactElement {
   return (
-    <Pressable
-      accessibilityLabel={`${quest.title}${done ? ' · 완료' : started ? ' · 진행 중' : ''}`}
-      accessibilityRole="button"
-      onPress={onPress}
-      style={[
-        styles.row,
-        next
-          ? { borderWidth: 2, borderColor: tone.ink, backgroundColor: tone.soft }
-          : started && { borderColor: `${tone.ink}55` },
-      ]}
-    >
-      <View style={[styles.tile, { backgroundColor: tone.soft }, done && styles.faded]}>
-        <Icon color={tone.ink} name={iconOrFlag(quest.icon)} size={24} />
-      </View>
-      <View style={styles.rowWords}>
-        <Text style={styles.rowTitle}>{quest.title}</Text>
-        {done ? (
-          <View style={styles.badge}>
-            <Icon color={color.onPrimary} name="check" size={12} />
-          </View>
-        ) : null}
-      </View>
-      {tag === null ? null : (
-        <Text style={[styles.tag, next ? styles.tagNext : { backgroundColor: tone.soft, color: tone.ink }]}>{tag}</Text>
-      )}
-      <Icon color={tutorialTone.faint} name="chevronRight" size={20} />
+    <Pressable accessibilityLabel={quest.title} accessibilityRole="button" onPress={onPress}>
+      <Glass level="inner" style={styles.row}>
+        <View style={styles.tile}>
+          <Icon color={tone.ink} name={iconOrFlag(quest.icon)} size={22} />
+        </View>
+        <View style={styles.rowWords}>
+          <Text style={styles.rowTitle}>{quest.title}</Text>
+          <Text style={styles.brief}>{quest.brief}</Text>
+        </View>
+        <Icon color={tutorialTone.faint} name="chevronRight" size={20} />
+      </Glass>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  tab: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    height: 38,
-    paddingHorizontal: 14,
-    borderRadius: radius.full,
-  },
-  tabOff: { borderWidth: 1, borderColor: color.border, backgroundColor: color.surface },
-  tabDot: { width: space[2], height: space[2], borderRadius: radius.full },
-  tabWords: { fontFamily: font.bold, fontSize: 14, lineHeight: 20 },
+  // The row's own padding of 20, less 10: the first tab is 10 from the panel's side.
+  tabs: { marginHorizontal: -10 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[3],
-    padding: 10,
+    padding: space[3],
     borderWidth: 1,
-    borderColor: tutorialTone.idle,
-    borderRadius: 18,
-    backgroundColor: color.surface,
+    borderColor: color.border,
+    borderRadius: radius.lg,
   },
   tile: {
     alignItems: 'center',
     justifyContent: 'center',
     width: TILE,
     height: TILE,
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
+    backgroundColor: tone.soft,
   },
-  faded: { opacity: 0.55 },
-  rowWords: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  rowTitle: { flexShrink: 1, fontFamily: font.bold, fontSize: 16, lineHeight: 22, color: color.ink },
-  badge: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: BADGE,
-    height: BADGE,
-    borderRadius: radius.full,
-    backgroundColor: tutorialTone.done,
-  },
-  tag: {
-    overflow: 'hidden',
-    height: 22,
-    paddingHorizontal: space[2],
-    borderRadius: radius.full,
-    fontFamily: font.bold,
-    fontSize: 11,
-    lineHeight: 22,
-  },
-  tagNext: { backgroundColor: color.snuBlue, color: color.onPrimary },
+  rowWords: { flex: 1, gap: 2 },
+  rowTitle: { fontFamily: font.bold, fontSize: 15, lineHeight: 20, color: color.ink },
+  brief: { fontFamily: font.medium, fontSize: 12, lineHeight: 17, color: color.inkMuted },
 });

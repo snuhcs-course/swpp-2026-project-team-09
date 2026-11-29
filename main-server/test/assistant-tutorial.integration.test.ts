@@ -3,6 +3,8 @@
  *
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { inject } from 'vitest';
@@ -11,7 +13,7 @@ import { LibraryStage } from './library.js';
 import { postTutorial, QUEST_KEYS, tutorialAfter } from './tutorial.js';
 
 // getTutorial at the Assistant's endpoint, with the scripted model in the model's place: the tutorial's content from
-// tutorial.yaml and the User's progress, read without changing it.
+// tutorial.yaml, the same for every User: nothing of the User's progress, which an app from before 새내기 가이드 sends.
 
 const stage = new LibraryStage();
 let user: TestUser;
@@ -24,12 +26,11 @@ beforeAll(async () => {
 afterAll(() => stage.stop());
 
 describe('getTutorial', () => {
-  it("answers every quest's content and the User's status, without turning the tutorial on", async () => {
+  it("answers every quest's content, without turning the tutorial on", async () => {
     expect(await stage.result(user, { tool: 'getTutorial', input: {} })).toEqual({
       result: 'found',
-      state: 'off',
-      total: 15,
-      quests: QUEST_KEYS.map((key) => expect.objectContaining({ key, status: 'notStarted' }) as unknown),
+      total: 12,
+      quests: QUEST_KEYS.map((key) => expect.objectContaining({ key }) as unknown),
     });
     expect(
       await tutorialAfter(postTutorial(stage.app, user, 'quests/s-card/complete', { by: 'button' })),
@@ -38,22 +39,20 @@ describe('getTutorial', () => {
     });
   });
 
-  it("answers one quest with its places and links, and the User's progress", async () => {
+  it("answers one quest with its places and links, and nothing of the User's progress or of completing it", async () => {
     await tutorialAfter(postTutorial(stage.app, user, 'enable'));
     await tutorialAfter(postTutorial(stage.app, user, 'quests/health-clinic/start'));
 
     expect(await stage.result(user, { tool: 'getTutorial', input: { questKey: 'health-clinic' } })).toEqual({
       result: 'found',
-      state: 'active',
-      total: 15,
+      total: 12,
       quests: [
         {
           key: 'health-clinic',
-          order: 11,
+          order: 8,
           title: '서울대 보건진료소 이용',
           brief: expect.any(String) as unknown,
           body: [expect.stringContaining('학생회관(63동) 3–4층') as unknown],
-          condition: expect.any(String) as unknown,
           places: [{ place: '63', floor: 3 }],
           links: expect.arrayContaining([
             expect.objectContaining({ url: 'https://health4u.snu.ac.kr/index.do' }),
@@ -61,13 +60,13 @@ describe('getTutorial', () => {
           facts: expect.arrayContaining([
             expect.objectContaining({ text: expect.stringContaining('02-880-5338') as unknown, checked: '2026-11-02' }),
           ]) as unknown,
-          status: 'started',
         },
       ],
     });
-    expect(await stage.result(user, { tool: 'getTutorial', input: { questKey: 's-card' } })).toMatchObject({
-      quests: [{ key: 's-card', status: 'completed' }],
-    });
+    const all = JSON.stringify(await stage.result(user, { tool: 'getTutorial', input: {} }));
+    for (const word of ['"state"', '"status"', '"condition"', 'completionMessage', 'completed']) {
+      expect(all).not.toContain(word);
+    }
   });
 });
 

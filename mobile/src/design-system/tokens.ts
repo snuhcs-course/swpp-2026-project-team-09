@@ -17,6 +17,10 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type { IconName } from './icon';
@@ -35,6 +39,8 @@ export const color = {
   surfaceSubtle: '#F5F6F9',
   surfaceSunken: '#ECEEF3',
   scrim: 'rgba(14, 19, 48, 0.40)',
+  // Lighter, behind a panel that floats over the map, which stays in sight under it.
+  scrimLight: 'rgba(14, 19, 48, 0.12)',
   // Darker, for a tour that dims all but one control so that it stands out.
   scrimStrong: 'rgba(14, 19, 48, 0.64)',
   border: '#E2E5EC',
@@ -106,9 +112,11 @@ export const shadow = {
   mapName: '0 1px 3px rgba(14, 19, 48, 0.25)',
   // Under a place's dot on the map.
   dot: '0 1px 4px rgba(14, 19, 48, 0.35)',
-  // Under the round action in the middle of the main screen's bottom navigation, in the key colour, as the `Main`
-  // frame draws it.
+  // Under the bottom navigation's round tab in the middle while it is filled, in the key colour, as the proposal's
+  // 권장 boards draw it (A04 ticket 09).
   navAction: '0 4px 12px rgba(0, 26, 114, 0.28)',
+  // Under the same tab while it is white with its navy ring, lighter.
+  navRound: '0 2px 8px rgba(0, 26, 114, 0.16)',
   // Around a small mark that sits on the map itself, as the `Main` frame draws it: the dot of a Friend's row and the
   // round of a Quest's row. A white ring of 2 over a soft shadow.
   mapMark: '0 0 0 2px #FFFFFF, 0 1px 4px rgba(14, 19, 48, 0.25)',
@@ -146,6 +154,9 @@ export const glass = {
   // Outer bars, bottom sheets and cards over the map: the line, the board's floating shadow (between `shadow.float`
   // and `shadow.mapCard`), and white at 80% where the panel is not blurred (A04-03).
   panel: { ground: 'rgba(255, 255, 255, 0.8)', shadow: '0 4px 16px rgba(14, 19, 48, 0.16)' },
+  // A whole screen over the map, such as the Quest list (A04 ticket 08): blurred as a panel, and where nothing blurs a
+  // denser white than a panel's, since its rows stand over the map's own names on every line.
+  screen: { ground: 'rgba(255, 255, 255, 0.85)' },
   // Chips, boxes, white buttons and light coloured chips inside a panel: white at 90%, above the 80% of the changelog
   // of 11.24, so that they stand out on an unblurred panel's 80% (A04-03).
   inner: { ground: 'rgba(255, 255, 255, 0.9)' },
@@ -204,21 +215,15 @@ export const kindTone = {
 
 export type ToneKind = keyof typeof kindTone;
 
-// The 새내기 튜토리얼's warm look, as the `Main` and `Profile` frames draw it: the Quest colour's ink on a cream ground.
-// `round` is the 내 정보 row's round, `dotNow` the sheet's dot of the quest shown.
+// The 새내기 가이드's look, in the 행사 tab's muted tone (P06 ticket 60): the key colour alone as its accent, for its
+// buttons and its pins, with the greys of `color`. `round` is the 내 정보 row's round and the map pill's.
 export const tutorialTone = {
-  ink: color.quest,
-  words: '#6B4500',
-  ground: '#FFFBF0',
-  border: '#F1DFAF',
-  box: '#FFF8E6',
-  round: '#FFF1C9',
-  dotNow: '#E8A400',
-  // As the canvas's 새내기 튜토리얼 boards draw the list and the guides (P15 ticket 53): the green of a completed quest,
-  // its ✓ and ✓ 완료, with its banner's ground and words; the grey of what is not there yet.
-  done: '#0B8A5B',
-  doneSoft: '#E6F6EF',
-  doneWords: color.live,
+  ink: color.snuBlue,
+  words: color.ink,
+  ground: color.surface,
+  border: color.border,
+  round: color.blue50,
+  // The grey of what is not there yet.
   idle: '#EEF0F5',
   // The faint chevron and arrows.
   faint: '#A9B0C4',
@@ -228,17 +233,11 @@ export const tutorialTone = {
   link: color.blue600,
 } as const;
 
-// The Tutorial Categories' colours as the canvas's boards draw them: an ink and a soft ground for each, by the
-// category's place in the list (생활, 공부·학사, 이동, 건강, 문화·여가); a sixth starts again from the first.
-export const tutorialCategoryTones = [
-  { ink: '#E8590C', soft: '#FFF0E6' },
-  { ink: '#3D63D6', soft: '#EAF0FF' },
-  { ink: '#7048E8', soft: '#F1ECFF' },
-  { ink: '#0B8A5B', soft: '#E6F6EF' },
-  { ink: '#D6336C', soft: '#FFEAF1' },
-] as const;
+// A Tutorial Category's colours: the same for every one, the key colour on the light blue, so that a category is told
+// by its name and its quests' icons alone (P06 ticket 60 took out the five colours the canvas's boards drew).
+export const tutorialCategoryTone = { ink: color.snuBlue, soft: color.blue50 } as const;
 
-export type TutorialCategoryTone = (typeof tutorialCategoryTones)[number];
+export type TutorialCategoryTone = typeof tutorialCategoryTone;
 
 // The colours of a class in the timetable, by its place in it, as the `Profile` frame draws the week: the first class
 // navy, the eighth navy again.

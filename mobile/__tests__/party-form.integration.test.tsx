@@ -9,6 +9,8 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Keyboard } from 'react-native';
@@ -52,7 +54,7 @@ function submit(name: string): ReturnType<typeof screen.getByRole> {
 
 async function openForm(): Promise<User> {
   const user = await openAt('/party');
-  await user.press(screen.getByRole('button', { name: '만들기' }));
+  await user.press(screen.getByRole('button', { name: '파티 만들기' }));
   await pass(500);
   return user;
 }
@@ -148,7 +150,6 @@ describe('어디서, typed', () => {
     ['서울대입구역', { label: '서울대입구역' }],
   ])('posts %j as the Place it names, or as the words alone', async (words, place) => {
     server.on('GET /places', { status: 200, body: [ENGINEERING] });
-    server.on('GET /places/search', { status: 200, body: [] });
     const user = await openForm();
     await fillPublic(user);
 
@@ -219,13 +220,11 @@ describe('a refused 파티 올리기', () => {
 });
 
 describe('a private 파티', () => {
-  it('waits for a title and a Friend, and is made Closed for its 인원 without a board', async () => {
+  // P06 ticket 67: a Friend is no longer waited for; nobody invited makes a Quest taken alone instead.
+  it('is made Closed for its 인원 without a board once a Friend is chosen', async () => {
     const user = await openForm();
     await user.press(screen.getByRole('radio', { name: '비공개' }));
     await user.type(screen.getByLabelText('제목'), '저녁 같이');
-    await user.press(submit('파티 만들기'));
-    await pass(500);
-    expect(server.received('POST /quests/own')).toEqual([]);
     await invite(user, [MIN_JUN_HOLDER.name]);
     await user.press(screen.getByRole('button', { name: '인원 늘리기' }));
 

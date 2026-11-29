@@ -5,6 +5,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -16,7 +17,7 @@ import { skipFor, skipParameters } from '../free-time/left-out-classes.js';
 import { dateInput, outOfReach } from '../free-time/tool-parts.js';
 import { outOfReachDay } from '../taken-off.js';
 import { overToday } from '../over-today.js';
-import { type PastAsk } from '../past-time.js';
+import { askOffer, type PastAsk } from '../past-time.js';
 import { othersText } from '../others-text.js';
 import { type EventsPlanService } from './events-plan.service.js';
 
@@ -26,7 +27,11 @@ import { type EventsPlanService } from './events-plan.service.js';
 
 // What the reply offers when every event of today has ended: tomorrow's events, as a meal over for today offers
 // tomorrow's meal.
-const EVENTS_ASK: PastAsk = { named: '행사', tomorrow: '내일 행사 보여 줘', today: null };
+const EVENTS_ASK: PastAsk = {
+  named: '행사',
+  question: '내일로 볼까요?',
+  offers: [askOffer('내일로', '내일 행사 보여 줘')],
+};
 
 const clock = (time: string | null): string | null => (time === null ? null : time.slice(11, 16));
 

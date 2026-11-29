@@ -3,15 +3,16 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerReply, type MealInput, type RequestContext } from '../dto/answer.dto.js';
 import { type Presented } from '../feature.js';
 import { mealWindow } from '../free-time/meal-fit.js';
 import { koreaDate } from '../korea-time.js';
-import { type PastAsk, TODAY_LABEL } from '../past-time.js';
+import { askOffer, type PastAsk } from '../past-time.js';
 import { overToday } from '../over-today.js';
-import { withAnd, withToward } from './answer-words.js';
+import { hasFinal, withAnd, withToward } from './answer-words.js';
 
 // A meal asked for after it is over today ("배고파" at 21:20, 점심 at 15:00): no plan can be drawn, so the reply asks
 // back as for any time of today that has passed (P05 ticket 80), instead of an answer with nothing to change.
@@ -28,8 +29,9 @@ export function mealOver({ date, meal }: Pick<MealInput, 'date' | 'meal'>, now: 
   return { laterToday: meal === 'lunch' && now < mealWindow(date, 'dinner').end };
 }
 
-// The question of a meal over today, its buttons asking with the same Friends: tomorrow's meal of the one the User named,
-// else lunch, and today from now while dinner is still to come.
+// The question of a meal over today, its buttons asking with the same Friends: the next meal today while there is one,
+// dinner after lunch, and the meal the User named on the next day, else lunch. "오늘 점심 시간은 지났어요. 오늘 저녁이나
+// 내일 점심으로 볼까요?"
 export function mealAsk(
   named: Meal | undefined,
   { laterToday }: { laterToday: boolean },
@@ -37,10 +39,16 @@ export function mealAsk(
 ): PastAsk {
   const last = friendNames.at(-1);
   const together = last === undefined ? '' : `${[...friendNames.slice(0, -1), withAnd(last)].join(', ')} `;
+  const tomorrow = `내일 ${withToward(MEAL_WORDS[named ?? 'lunch'])}`;
+  const later = MEAL_WORDS.dinner;
+  const offers = [
+    ...(laterToday ? [askOffer(`오늘 ${withToward(later)}`, `${together}오늘 ${withToward(later)} 해 줘`)] : []),
+    askOffer(tomorrow, `${together}${tomorrow} 해 줘`),
+  ];
   return {
     named: named === undefined ? '식사 시간' : `${MEAL_WORDS[named]} 시간`,
-    tomorrow: `${together}내일 ${withToward(MEAL_WORDS[named ?? 'lunch'])} 해 줘`,
-    today: laterToday ? `${together}${TODAY_LABEL} 해 줘` : null,
+    question: `${laterToday ? `오늘 ${later}${hasFinal(later) ? '이나' : '나'} ` : ''}${tomorrow} 볼까요?`,
+    offers,
   };
 }
 
@@ -57,8 +65,8 @@ export interface MealAsked {
 }
 
 // What planMeal answers of a meal over for today, which leaves the map; null while it is not over. Named, the reply asks
-// back whether to plan it tomorrow or today from now, as any time of today that has passed does; named by no time, as a
-// request for now, it offers the same buttons beside the reply.
+// back with the next meal today and the same meal tomorrow, as any time of today that has passed asks (P05 ticket 80);
+// named by no time, as a request for now, it offers the same buttons beside the reply.
 export function mealOverToday(
   answer: AnswerReply,
   input: MealInput,

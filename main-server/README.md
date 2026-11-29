@@ -213,12 +213,12 @@ sends the other stages itself. `src/usage/` is the only place that imports `post
 **The events**, sent once their work is committed, never inside a transaction, with the User id (our database's UUID)
 as `distinctId`:
 
-| Event                           | When                                                                                                                                                                                     | Properties                                                                          |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `assistant_reply_completed`     | `POST /assistant/messages` answers 200; the answers and the taps send nothing                                                                                                            | none                                                                                |
-| `party_creation_completed`      | a 파티 is stored (`POST /quests/own`; `POST /quests` that makes the User's Quest for the Global Event, or gathers others from a Quest taken alone; `POST /plans` but a Plan taken alone) | `visibility` of the stored Quest: `public` (Open or Approval) or `private` (Closed) |
-| `party_join_completed`          | the User is stored as a Holder, sent for the User who joined, also when the Leader accepted                                                                                              | `how`: `joined_directly`, `invitation_accepted` or `request_accepted`               |
-| `friendship_creation_completed` | a friendship is stored, sent once for each of the two Users                                                                                                                              | `how`: `request_accepted`, `invite_link_accepted` or `requests_crossed`             |
+| Event                           | When                                                                                                                                                                                                                                                         | Properties                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `assistant_reply_completed`     | `POST /assistant/messages` answers 200; the answers and the taps send nothing                                                                                                                                                                                | none                                                                                |
+| `party_creation_completed`      | a 파티 is stored (`POST /quests/own` but one taken alone; `POST /quests` that makes the User's Quest for the Global Event, or gathers others from a Quest taken alone; an invitation that gathers a Quest taken alone; `POST /plans` but a Plan taken alone) | `visibility` of the stored Quest: `public` (Open or Approval) or `private` (Closed) |
+| `party_join_completed`          | the User is stored as a Holder, sent for the User who joined, also when the Leader accepted                                                                                                                                                                  | `how`: `joined_directly`, `invitation_accepted` or `request_accepted`               |
+| `friendship_creation_completed` | a friendship is stored, sent once for each of the two Users                                                                                                                                                                                                  | `how`: `request_accepted`, `invite_link_accepted` or `requests_crossed`             |
 
 Every event also carries `source: "server"`, and nothing else: no text of a message or an answer, no title, Place,
 coordinates, name, Student Number or Friend list, no person property, and GeoIP is off. Not counted: a Quest taken
@@ -608,8 +608,14 @@ They are separate from the env settings in `src/common/settings.ts`, which stay 
 
 - Each one is registered in code, in `registeredSettings()` in `src/global-settings/registered-settings.ts`, with a
   name, a type (`STRING`, `INTEGER` or `BOOLEAN`), a default and, when it has them, its allowed values and a check of
-  its own, and a `label` that names a value on the Settings page. One is registered: `llm.key`, the name of the AI's
-  key ([Assistant](#assistant)).
+  its own, and a `label` that names a value on the Settings page. Five are registered: `llm.key`, the name of the AI's
+  key ([Assistant](#assistant)); the switches of the step after a Collection ([Global Events](#global-events)),
+  `judgement.automatic`, `sameEvent.titleRule` and `sameEvent.aiChoice`; and `collection.extraSnu`, whether the worker's
+  schedule collects extra.snu, which the worker asks ([Requests from the worker server](#requests-from-the-worker-server)).
+  The four switches are `BOOLEAN` with the labels on and off. A switch's default is its env setting,
+  `AUTOMATIC_JUDGEMENT`, `SAME_EVENT_TITLE_RULE`, `SAME_EVENT_AI_CHOICE` and `EXTRA_SNU_COLLECTION`, so a server with nothing saved behaves as before, and a saved value wins over it until it is
+  saved again. The two that call the model refuse `true` when the server holds no key, `OPENROUTER_API_KEY` or one in
+  `LLM_KEYS`.
 - The table `settings` holds a row only for a setting that was saved. A setting with no row has its default. The table
   `setting_changes` keeps every save: the old and the new value, the Administrator and the time. The one row of
   `settings_revision` counts the saves.
@@ -920,7 +926,8 @@ posts of one event on two pods the second sees the first.
 - **The refusing rules** read the titles as written (only with their width folded), never the body, which often speaks of the other kind. They refuse two
   times of day on one day, and titles that say different rounds (`1차`, `2회차`), modes (대면 against 비대면) or roles (헬퍼, 디자이너, 멘토, 멘티, 튜터, 튜티, 스태프: what a participant does, not who it is for). A
   title saying nothing of it is not refused. Candidates on the day before or after are kept.
-- **The attaching rule** runs only with `SAME_EVENT_TITLE_RULE=on` (default `off`, also in Production): a wrong attachment
+- **The attaching rule** runs only while the global setting `sameEvent.titleRule` is on (its default `SAME_EVENT_TITLE_RULE`,
+  `off` unless set, also in Production): a wrong attachment
   hides an event from Users, flagged by nothing, so it stays off until evaluation B has measured it. With it off the
   candidates are not looked at and both posts are published. Equal normalised titles (NFKC, lower case, without what is in `[]`, `()`, `【】` or `<>`, spaces or
   punctuation) and equal starts attach, with the reason `equal_title_and_start`. Several such events leave the session a
@@ -930,8 +937,9 @@ posts of one event on two pods the second sees the first.
   event's `sourceUrl`, its version and its route stay, since those read its own session. Attaching tells no app to refetch.
   A session's `globalEventId` in a Judgement is the event it was published as or attached to, or its Draft while held.
 
-- **The AI's choice** runs only with `SAME_EVENT_AI_CHOICE=on` (default `off`, also in Production; with `on` the server
-  refuses to start without a key, `OPENROUTER_API_KEY` or one in `LLM_KEYS`). `off` calls no model, sends nothing out and asks
+- **The AI's choice** runs only while the global setting `sameEvent.aiChoice` is on (its default `SAME_EVENT_AI_CHOICE`,
+  `off` unless set, also in Production; with `on` the server refuses to start without a key, `OPENROUTER_API_KEY` or one
+  in `LLM_KEYS`, and the setting refuses `true` without one). `off` calls no model, sends nothing out and asks
   nothing of the candidates, so a session the rules do not attach is published as before. For the sessions of a post
   with candidates the refusing rules left, whether the rules read them or a Judgement's session is compared, it makes one call,
   outside any transaction and lock, with no retry. No model is called for a session with no candidate, one the rules
@@ -960,7 +968,8 @@ queue/:sessionId/publish` publishes the Draft by an Administrator's route, or an
   judges or attaches the post again. `POST :id/acknowledge` takes an event's flag off, also without a new version.
 
 **A Judgement** ([ADR 0008](../docs/adr/0008-judgements-publish-only-what-the-server-checks.md)) reads what the rules
-left. With `AUTOMATIC_JUDGEMENT=on` (default `off`, also in Production) the step calls the model once for each post with a
+left. While the global setting `judgement.automatic` is on (its default `AUTOMATIC_JUDGEMENT`, `off` unless set, also in
+Production) the step calls the model once for each post with a
 session the rules did not read, one post at a time, after the posts that need no model. `off` calls no model, sends no post
 out and leaves the rules' publication alone; Drafts stored meanwhile are not judged when it is turned on. With `on`, the
 server refuses to start without a key, `OPENROUTER_API_KEY` or one in `LLM_KEYS`. Each Judgement reads `llm.key` once, at
@@ -1143,6 +1152,11 @@ Friend is a Closed Quest the User makes and invites the Friend into. The routes,
   the schema. `board` is required for an `open` or `approval` Quest and refused for a Closed one, also when
   `joinPolicy` is left out (see the boards below). An `open` or `approval` Quest of capacity 1 is refused with 400 on
   `capacity`: it recruits someone besides its Leader.
+  `"takenAlone": true` makes a Quest of the User's own with nobody in it, a to-do of theirs (P05 ticket 87): Closed, on
+  no board, capacity 1, and `takenAlone` in its answer, which the app draws among the User's Quests and in no list or
+  count of 파티. With `open` or `approval` it is refused with 400 on `board`, and with a capacity other than 1 on
+  `capacity`. It counts as no 파티 made (`party_creation_completed` is not sent). As every Quest taken alone but a
+  seat's stay, it gathers by a later invitation or a change of its settings to more than one (below).
 - `GET /quests/recruiting` answers the list of recruiting Quests, `GET /quests/recruiting?globalEventId=...` the same
   for one Global Event and `GET /quests/recruiting?board=meal` for one board; the two combine (see below).
 - `POST /quests/:questId/join` joins an Open Quest and answers 201 with it. A second join is refused, so it takes no
@@ -1164,6 +1178,11 @@ Friend is a Closed Quest the User makes and invites the Friend into. The routes,
 - `POST /quests/:questId/sub-quests/:subQuestId/done` marks the Sub Quest done for the User alone and answers 204. A
   second mark changes nothing. `DELETE /quests/:questId/sub-quests/:subQuestId/done` removes the User's mark and answers
   204; without a mark it changes nothing. Neither touches another Holder's marks.
+- `PUT /quests/:questId/note` with `{ "holderNote": "회색 코트, 정문 왼쪽이에요" }` writes or replaces the User's own
+  Holder Note in the Quest and answers 204; the empty text clears it. The words become one trimmed line, each run of
+  spaces, line breaks and other control characters one space, and are at most 40 characters, counted by code point, so
+  that an emoji is one; more is refused with 400. Any Holder writes one at any time, ended or not, Party or none, but
+  not in a Quest taken alone. The same words again keep the time and send nothing, so it takes no `Idempotency-Key`.
 
 A Quest reads:
 
@@ -1214,10 +1233,23 @@ A Quest reads:
   made.
 - `classQuest` is `true` for a Class Quest and `false` for every stored Quest. `leader` and `createdAt` are `null` for
   a Class Quest only.
-- `takenAlone` is `true` for a Quest taken alone, made from a Plan for one person or from a booked seat. It gathers
-  nobody, so it is never a 파티: it is in no list or count of parties, and its capacity is 1.
+- `takenAlone` is `true` for a Quest taken alone: made with `POST /quests/own` and `takenAlone`, from a Plan for one
+  person, or from a booked seat. While taken alone it is no 파티: it is in no list or count of parties, its capacity is
+  1, and it switches no Party on (`QUEST_TAKEN_ALONE`). It gathers, its time and place as they are, when its Leader
+  invites a Friend (`POST /quests/:questId/invitations`) or changes its capacity to more than one (`PATCH
+/quests/:questId`). It is then no longer taken alone, takes capacity 4 for an invitation or the capacity given, and
+  its `leave-by` goes, as attending gathers it; an invitation also sends `party_creation_completed` (P05 ticket 87). A
+  seat's stay (`seatStay`), one person's booking, gathers nobody: an invitation and a change of its settings are
+  refused with 409 `QUEST_TAKEN_ALONE` (P03 ticket 17).
+- `seatStay` is `true` for a booked seat's stay at 관정관 (`POST /library/seat-stays`), one person's booking, and
+  `false` for every other Quest, a Class Quest's included (P05 ticket 89). It tells the one Quest taken alone that never
+  gathers: its room offers no 수정 and no invitation.
 - `waitingJoinRequests` is the number of requests to join waiting for the Leader's answer when the reading User leads
   the Quest, and `0` otherwise.
+- `members` are the Holders in the order they entered, then the invited and those who declined, each
+  `{ "user", "state", "lateMinutes", "holderNote" }`; none for a Class Quest. `holderNote` is the Holder Note,
+  `{ "text", "notedAt" }`, and `null` for a Holder without one, the invited and those who declined. Only the Holders
+  read it: the list of recruiting Quests, an invitation and a request to join have no members.
 - `roomRequest` is set on a booking party, the Quest a room request made (Group study room requests), for the map's
   Quest tag ("동의 1/3"): `{ id, status, consented, asked }`, the request's id and status, and of the companions still
   in, how many consented and how many were asked; once booked, both are the party's other Holders. It is `null` for
@@ -1244,6 +1276,7 @@ The refusals each have a `code`:
 | Joining a Quest without a Sub Quest ahead                 | 409    | `QUEST_ENDED`            |
 | Joining a Quest whose Holders fill its capacity           | 409    | `QUEST_FULL`             |
 | Joining while holding a Shared Quest for its Global Event | 409    | `SHARED_QUEST_HELD`      |
+| A Holder Note in a Quest taken alone                      | 409    | `QUEST_TAKEN_ALONE`      |
 | A Class Quest of the User's, on a route that changes it   | 409    | `CLASS_QUEST`            |
 
 A body that does not match gets 400 with a message naming the field, such as `endsAt: The end must be after the start`.
@@ -1278,12 +1311,13 @@ from `TimetableService.classesOf`:
 
 It takes no part in what Users do with stored Quests. For the identifier of any of the User's classes, held today or
 not, these routes refuse with 409 `CLASS_QUEST` and change nothing: dropping it; adding a Sub Quest, and editing,
-cancelling, marking one done and undoing the mark; joining; asking to join; the Leader's controls, ending it included;
-listing, accepting and declining its requests to join; and inviting, listing its invitations and cancelling one. Another
+cancelling, marking one done and undoing the mark; leaving a Holder Note; joining; asking to join; the Leader's
+controls, ending it included; listing, accepting and declining its requests to join; and inviting, listing its
+invitations and cancelling one. Another
 User's class is no Quest of the User, and each of these routes answers it as a Quest the User does not hold:
 `QUEST_NOT_FOUND`. The check is asked only when no stored Quest answers the identifier, where each route first looks its
-Quest up, so stored Quests are served as before: `QuestsService.inQuest` for dropping and the Sub Quest routes,
-`LeaderService.ledBy` for the Leader's controls, the requests and the invitations, `RecruitingService.enter` for joining
+Quest up, so stored Quests are served as before: `QuestsService.inQuest` for dropping, the Sub Quest routes and the
+note, `LeaderService.ledBy` for the Leader's controls, the requests and the invitations, `RecruitingService.enter` for joining
 and `JoinRequestsService.ask` for asking. A Class Quest is no stored Quest, so it is never in the list of recruiting
 Quests, and opening a [Party](#party) for it gets `QUEST_NOT_FOUND`.
 
@@ -1445,7 +1479,8 @@ other.
 How they are stored: `quests` holds the title, the Global Event, which never changes, `leader_id`, `capacity`, which the
 migration checks to be from 1 to 8, `join_policy`, `board` of the type `quest_board`, which a check keeps set exactly
 when the Join Policy is not `closed`, and `description`, which a check keeps to 200 characters; `quest_holders` one row
-for each Holder, unique for the Quest and the User, with the time the Holder entered; `sub_quests` the Sub Quests,
+for each Holder, unique for the Quest and the User, with the time the Holder entered and their Holder Note, `note` and
+`noted_at`, which a check keeps both set, the words 1 to 40 characters, or both empty; `sub_quests` the Sub Quests,
 `attending` marking the one for the Global Event, of which a Quest has at most one; and `sub_quest_progress` one row for
 each Sub Quest a Holder marked done, which goes with the Holder's row; `quest_join_requests` and `quest_invitations` one
 row for each waiting request and invitation, unique for the Quest and the User, deleted with the Quest. Checks in the
@@ -1481,7 +1516,7 @@ way in's own check, such as the Join Policy, made once the Quest is locked; it t
 the Holders to send `quests-changed` to, the User included, once the transaction commits.
 
 `quests-changed` goes to every Holder, the one who acted included, when a Quest is created by attending or made, when a
-Sub Quest is added, edited or cancelled, when a User enters, when a Holder drops
+Sub Quest is added, edited or cancelled, when a Holder Note changes, when a User enters, when a Holder drops
 the Quest, which may pass on the Leader's role, and when the Leader changes the settings, hands the role over or removes
 a Holder, the removed one included, and when an Administrator edits or cancels the Quest's published Global Event. When
 the Leader ends the Quest, it goes to every Holder and to every User whose request or invitation was waiting, all read
@@ -2192,7 +2227,9 @@ Haiku 5.5), for `이미지로 불러오기` (P15-52,
 [ADR 0015](../docs/adr/0015-a-timetable-screenshot-is-read-by-the-ai-with-the-phones-blocks.md)). The body is the
 picture in base64 (PNG, JPEG, WebP or GIF, at most 5 MB; the route's JSON limit is 7 MB, every other route's 1 MB) and,
 when the phone found it from the pixels, the grid: how many day columns, and each class block's column (from 0 at the
-left), top and bottom in the picture's pixels, fill colour, and whether its bottom fades out. No label is in it.
+left), top and bottom in the picture's pixels, fill colour, whether its bottom fades out, and, for one of two classes
+drawn side by side in its column, its `side` (`left` or `right`, P05 ticket 92), which the model is told. No label is in
+it.
 
 ```json
 {
@@ -2212,9 +2249,16 @@ the times' median distance from it is over 4 minutes; gives each column the day 
 columns' days running on by one, so a hidden label is filled in); and takes every block's start and end from the pixels
 on that line (`grid-mapping.ts`). A block whose text was read at a start more than 20 minutes from its placed start is
 read again on its placed day and time. When the fit or the days do not hold, or no grid was sent, the model reads the whole
-picture instead, hour axis included. Code checks the answer (`reading-checks.ts`): a name must be its printed lines
-joined, a room must match the room pattern, a 12-hour axis becomes 24-hour, times snap to five minutes, and blocks
-whose names are equal after NFC and space normalisation are one class, each time with its own room. Blocks whose names
+picture instead, hour axis included. Code checks the answer (`reading-checks.ts`): a name is the model's when it is
+its printed lines joined or differs from them only in spaces, else its lines joined with spaces; a room must match the
+room pattern; a 12-hour axis becomes 24-hour; a time off the hour labels is kept where its block is checked, never
+among the layout's points: any time placed from the pixels, and on the whole picture one that is a single clock time
+(0:00, from 13:00, or zero-padded on a 24-hour axis); times snap to five minutes; and blocks whose names are equal after
+NFC and space normalisation are one class, each time with its own room. Two crossing times of one class are merged
+when they are one meeting read twice, in no two rooms and not a left and right pair; otherwise the later one is left
+out (P05 ticket 92). A block may have
+up to 12 name lines, and a name past 30 characters is cut to 30 without its `…`, as the phone's reader cuts it (P05
+ticket 90). Blocks whose names
 are one or two characters apart (and of one colour) are read once more on their own before they are grouped
 (`second-look.ts`). A fading block keeps the end where its colour is last seen only when the end the model read agrees
 with it within 5 minutes, with the layout or when asked once more about that block alone; otherwise it is left out. What fails a check is left out and counted:
@@ -2238,24 +2282,35 @@ with it within 5 minutes, with the layout or when asked once more about that blo
 ```
 
 `usedGrid` says whether the blocks were placed on the grid the phone sent. Only then does the phone add the blocks it
-kept back (side by side, or cut at the top) to what was left out; on the whole picture's reading the model saw those
+kept back (cut at the top) to what was left out; on the whole picture's reading the model saw those
 blocks itself.
 
 or `{ "kind": "none" }` for a picture with no timetable. Refused with 400 for a body of another shape, 413 above the
 limit, 422 `UNREADABLE_IMAGE` for bytes that are no picture the model takes, 429 once a User has asked
 `TIMETABLE_READING_DAILY` times that day in Korea (a setting, 10 unless set), and 503 when the model fails or the server has no key by the
-name `llm.key` gives; the app then reads the picture on the phone. The picture is neither stored nor logged, nor is
-what was read; the log says only how many classes and blocks left out. A reading makes at most 7 model calls
+name `llm.key` gives; the app then reads the picture on the phone. The picture and the words read (names and rooms)
+are neither stored nor logged, and the route's bodies are left off its request line (`BODILESS_ROUTES`). What is
+logged is the left-out blocks' day, time and reason (P05 ticket 90): one WARN line for each, with its day, its start
+and end, the reason and the numbers behind it ("name lines 14, at most 12"); a WARN for each call whose failure left
+blocks out, with its cause and no message; and the count of classes and blocks left out, a WARN when any was. A
+reading makes at most 7 model calls
 (`MOST_MODEL_CALLS`: the layout and the text, at most 3 fading ends asked again, one re-read, one second look at
-near-miss names) and the grid at most 48 blocks; `TIMETABLE_READING_TIMEOUT_MS` (24 000) is one deadline over all of
-a reading's calls, under the phone's 25 s, and `TIMETABLE_READING_MAX_OUTPUT_TOKENS` (6000) bounds each call. A
-further look that fails keeps the first reading, the blocks it was for left out and counted. The experiment that chose this design is
+near-miss names) and the grid at most 80 blocks, as many as the checks read; `TIMETABLE_READING_TIMEOUT_MS` (24 000) is one deadline over all of
+a reading's calls, under the phone's 25 s, and `TIMETABLE_READING_MAX_OUTPUT_TOKENS` (16 000) bounds each call. A
+re-read or an end asked again that fails leaves its blocks out, counted; a second look that fails keeps the near-miss
+names as first read. The experiment that chose this design is
 `pnpm eval:timetable` (`eval/timetable-reading/`, results in `.scratch/iteration-2/P13-timetable-ocr/accuracy.md`).
 
 ## Tutorial
 
-The 새내기 튜토리얼 walks a new student through campus life, one Tutorial Quest at a time. A Tutorial Quest is not a
+The 새내기 가이드 tells a new student about campus life, one Tutorial Quest at a time. A Tutorial Quest is not a
 [Quest](#quests): it has no Holder, Board or Sub Quest, so it never shows on the Boards or in Free Time.
+
+It is information only since P06 tickets 75 and 76: Users see it as 새내기 가이드, and the app starts, completes and
+stops nothing. Before, it was the 새내기 튜토리얼, with a completion for each quest. The code name (`tutorial`), the
+routes, the tables and the stored rows stay, so an app from before keeps working: the **State** below, every `POST`, and
+each quest's `condition`, `completion`, `completionMessage` and `status` are for such an app, and the new one reads only
+the rest of `GET /tutorial`. A guide's step may still hold `pinText` (an emoji on its pin); the content has none.
 
 **Content.** `content/tutorial.yaml` holds the quests: each one's `key`, `order`, `title`, `brief` (the quest's line),
 `body` (the sheet's paragraphs), `condition` (완료 조건), `completion` (`{ kind: button }`, or
@@ -2275,7 +2330,7 @@ the app draws) and its `guide`, the Tutorial Guide the app shows on the map in p
 seed by its number, or a `point`), `name` and `sub`, and its optional `about`, `rows` (an online step's presses, a
 `url` on a row that opens a site), `chips` (`icon` and `words`), `link`, `actions` (`route` for 길찾기, `link` with its
 `url`, `ask` with the words sent to the Assistant) and `spots` (several places of one step). `together: true` makes
-the steps places side by side, any of which completes the quest; `withoutUser: true` fits the map without the User.
+the steps places side by side, any of which is enough; `withoutUser: true` fits the map without the User.
 GET /tutorial serves both as the file holds them, without the `ask` buttons while `LIBRARY_BOOKING_ENABLED` is off;
 the Assistant's `getTutorial` reads neither.
 
@@ -2748,6 +2803,13 @@ Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with noth
   `planMeal` calls (`src/assistant/gathering/meal-plan.service.ts`), so the `input` of an answer posted back unchanged at
   the same time gives the same answer. The model is not called, and the User's daily messages are not counted.
 
+  A window's `from` and `until` may run past midnight (P05 ticket 91): an hour past 23 is the next day's, counted from
+  the input's `date`, up to `47:59` (`windowClock`), so a band dragged to 00:30 after midnight sends `"24:30"`. Every
+  reading of a window clock goes through `onDay`, which adds the day. Every place a window clock is said shows it on
+  its own day (`shownClock`): the chips, the answer's lines, and the model's `[Plan on screen]`, so the model never
+  reads or writes an hour past 23. Its tools keep `clockTime` (up to `24:00`). An app before this sends no hour past
+  23, so it keeps working; deploy the main server before the app that sends one.
+
   - **What the User fixed.** `window.from` and `window.until` narrow the meal's window; a plan that starts later than
     `from` or ends earlier than `until` says what holds it: who arrives last or leaves first, and when, or the meal's
     own serving time. `placeId` plans only the open Restaurants at that Place, and the answer says `그곳에는 여는 식당이 없어요`
@@ -2854,6 +2916,11 @@ Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with noth
 - Each model call logs one line with the key's name, its provider and the outcome, such as
   `Model call with key default on OpenRouter: answered, finish stop`, or `failed` with its cause: never a key's value or
   what was sent.
+- A tool call the model library refuses for its input is made again once with what the model meant: a field given null
+  left out, and a number written as a string (`"7,000"`) read as that number on a field that takes a number. Each
+  refused call logs one warning with the tool, each refused field's issue code and the type it expected, and what was
+  changed, such as `The model's planMeal call was refused: maxPrice invalid_union; made again with read as a number:
+maxPrice`: field names alone, never a value the model gave, which may hold the User's words.
 - **Limits per message**, each a setting with its default: at most `ASSISTANT_MAX_STEPS` model calls (8; each tool
   call is one, and so is the answer), `ASSISTANT_TIMEOUT_MS` over all of them (30,000) and `ASSISTANT_MAX_OUTPUT_TOKENS`
   written in each call, reasoning included (4,000). A call that fails with 429 or 529 is sent once more, within the time,
@@ -3173,8 +3240,10 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
     with one `dropped` mark tagged "관정도서관 · 오늘 23:00 닫음 · 내일 07:00부터", `fact: true` and no actions
     (`library/closed-today.ts`, P05 ticket 57). For an app that draws answers, `proposeLibraryBooking` answers the
     same (`refusesClosedToday`, P05 ticket 61); in the text chat it is refused by the hours as before.
-  - `getTutorial(questKey?)` (`tutorial/`, `TUTORIAL_RULES`) answers the 새내기 튜토리얼's content from
-    `content/tutorial.yaml` and the User's status of each quest, without turning the tutorial on.
+  - `getTutorial(questKey?)` (`tutorial/`, `TUTORIAL_RULES`) answers the 새내기 가이드's content from
+    `content/tutorial.yaml`, the same for every User: never the tutorial's state, a quest's `status` or its `condition`.
+    The rules call it 새내기 가이드, information only, and say where its list opens. `findTutorialOrder` (`lookup/`)
+    orders every quest with a place, at most five, whatever the User completed in an earlier app.
   - A **presenter** puts something real into the reply rather than the model describing it.
     `showOnMap(dining | shuttle)` adds that map button; any other layer goes back to the model as an error. A reply
     that carries a Plan has no map button: the answer already takes the map.
@@ -3713,7 +3782,7 @@ src/
 ├── shuttle/                         a feature: the shuttle's stops and line of the seed, the route page's places and
 │                                    hours, and the vehicles the worker collects, served and sent to the socket server
 ├── timetable/                       a feature: a User's timetable, the classes and their times
-├── tutorial/                        a feature: the 새내기 튜토리얼's content and each User's progress
+├── tutorial/                        a feature: the 새내기 가이드's content and each User's progress
 ├── push/                            a feature: each Session's Expo push token, and the one sender of pushes
 ├── notifications/                   a feature: the Notifications the Assistant keeps for each User, and their list
 ├── interests/                       a feature: watched interests, the topics step, and what matches them
@@ -3877,6 +3946,8 @@ too.
   addresses.
 - Never logged either: student IDs, registered names, a User's or a Friend's position, a timetable picture, the
   Assistant's prompts and answers. The routes that carry them leave no body on their request line.
+- Nor are a Holder Note's words, at any level: the field `holderNote` is masked, and `/notifications`, which answers them
+  in fields that other Notifications share, leaves no body.
 - Outside the request lines, also never logged: names, emails, phone numbers (a person is named by ID); coordinates,
   timetables; request or response bodies.
 
@@ -3974,16 +4045,16 @@ The lines below are made up:
 - An Invite Link's token is written `[masked]`, in a path (`/invite/[masked]`, `/invite-links/[masked]/accept`) and in
   a body's text, such as the address `POST /invite-links` answers.
 - The bodies pass `logBody` (`src/common/log-body.ts`): the value of any field whose name holds `token`, `password`,
-  `secret` or `authorization`, in any case and at any depth, becomes `"[masked]"`; objects and arrays deeper than 20
-  levels are written `"[…]"`, and a body that still cannot be written is left off the line; the result is cut at 2 KB and ends
+  `secret`, `authorization` or `holderNote`, in any case and at any depth, becomes `"[masked]"`; objects and arrays
+  deeper than 20 levels are written `"[…]"`, and a body that still cannot be written is left off the line; the result is cut at 2 KB and ends
   in `…(truncated)` when cut; a body that is not JSON, such as a file, is written as its type and size, such as
   `[multipart/form-data 48213 bytes]`. Everything else is written as it was sent, up to 2 KB: a Quest's title, a
   Party's name, a Friend's name and department, a timetable's Classes.
 - **Requests that leave no body.** `BODILESS_ROUTES` in `src/common/bodiless-routes.ts` lists them, any method: their
   request line has the method, the path, the status, the time, `req_id` and `user_id`, and no `req_body` or `res_body`.
-  Each carries something the app tells Users is not kept, or, for the shuttles, something Production keeps no
-  history of. Each route is an exact path, except `/assistant`, which is a prefix: every path under it, at any depth,
-  leaves no body.
+  Each carries something the app tells Users is not kept, or a Holder Note's words, or, for the shuttles, something
+  Production keeps no history of. Each route is an exact path, except `/assistant`, which is a prefix: every path under
+  it, at any depth, leaves no body.
 
   | Kind              | Routes                                                                                                                                                                                                                                                                                                      | What the app promises                                                                                          |
   | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -3991,6 +4062,7 @@ The lines below are made up:
   | Profile           | `/users/me/profile`, `/lobby` (it answers the profile), `/library/room-requests/:id/companions` (the companions' 학번)                                                                                                                                                                                      | 학번 and 학적상 이름 are gone from the server once deleted                                                     |
   | Timetable picture | `/timetable/readings`                                                                                                                                                                                                                                                                                       | 우리 서버에는 저장하지 않아요                                                                                  |
   | Assistant         | `/assistant` and every path under it (prefix)                                                                                                                                                                                                                                                               | the conversation stays on the phone; 누가 찾았는지는 기록하지 않아요                                           |
+  | Notifications     | `/notifications` (a Holder Note's words)                                                                                                                                                                                                                                                                    | 입력한 내용은 보내지 않아요, kept to in the log too                                                            |
   | Shuttle positions | `/shuttle/vehicles/collected` (the worker's, every 15 seconds), `/shuttle/vehicles`                                                                                                                                                                                                                         | no history of them in Production ([Shuttle times from the Dev log](#shuttle-times-from-the-dev-log), ADR 0010) |
 
   A new route that carries one of these joins the list, with a case in `test/request-line-bodies.integration.test.ts`.
@@ -4139,14 +4211,15 @@ a User has at most one Notification of a kind about a card, and two Friends who 
 words and gives it its address. A feature imports `NotificationsModule` and calls:
 
 - `schedule(userId, told, at)` keeps the Notification for the time `at`, overwriting one kept under the same identity.
-  One that was sent is sent again at `at`.
+  One that was sent is sent again at `at`, and one that was read is unread again.
 - `replace(userId, told, at)` does the same only when one is kept under that identity, and answers whether it did, so
-  that a change arriving after a cancel keeps nothing. One that was sent is sent again only when `at` changes.
+  that a change arriving after a cancel keeps nothing. One that was sent is sent again, and one read is unread again,
+  only when `at` changes.
 - `renew(userId, told, at)` keeps it as `schedule` does, but one kept under the same identity is rewritten without
-  being sent again: it rings once while it is kept.
+  being sent again, and stays read if it was: it rings once while it is kept.
 - `cancel(userId, kind, card, about?)` forgets it; `about` is the person of a kind kept for each one.
 
-`told` holds the facts of a kind, never text. The caller gives the time, and the service reads no clock. After each
+`told` holds the facts of a kind, never text. The caller gives the time, and the service reads no clock to keep one. After each
 call the service sends the signal `notice`, which carries nothing, to the User; a `replace` that kept nothing, or a
 `cancel` that forgot nothing, sends none. `schedule`, `replace` and `renew` refuse, by throwing, a card no address opens. The
 calls throw when the database fails too, so a caller that must not fail catches and logs.
@@ -4164,6 +4237,7 @@ calls throw when the database fails too, so a caller that must not fail catches 
 | `step-changed`         | Every other Holder of the Quest               | A Holder adds, edits or cancels a step that has not ended, or the Leader changes the Quest to another Plan (`PUT /plans/{id}`) | `<name>가 일정을 바꿨어요`                                 | None                           | `<Quest's title> · <M/D(요일) HH:MM> <step's title>로 바뀌었어요`, or `<Quest's title> · '<step's title>' 취소` for a cancelled step | `party:<questId>`                            | Yes   |
 | `arrived`              | Each other Holder who sees the member exactly | A member sharing with the Quest's Party reaches the shown step's point                                                         | `<name>가 도착했어요`                                      | None                           | The step's place                                                                                                                     | `party:<questId>`                            | Yes   |
 | `late`                 | Every other Holder of the Quest               | A Holder reports being late                                                                                                    | `<name>가 <N>분 늦어요`                                    | None                           | `<HH:MM> 도착 · <Quest's title>`, or the Quest's title when no arrival is known                                                      | `party:<questId>`                            | Yes   |
+| `holder-note`          | Every other Holder of the Quest               | A Holder writes or changes their Holder Note                                                                                   | `<name>님의 한마디`                                        | None                           | The words                                                                                                                            | `party:<questId>`                            | Yes   |
 | `join-accepted`        | The User who asked to join                    | The Leader accepts the request                                                                                                 | `참여 신청이 수락됐어요`                                   | None                           | `<Quest's title> · <Leader's name>님의 파티`                                                                                         | `party:<questId>`                            | Yes   |
 | `join-declined`        | The User who asked to join                    | The Leader declines the request                                                                                                | `참여 신청이 거절됐어요`                                   | None                           | `<Quest's title> · <Leader's name>님의 파티`                                                                                         | `find-parties:<questId>`                     | Yes   |
 | `join-asked`           | The Leader                                    | A User asks to join, withdraws, or is answered, while requests wait                                                            | `새 참여 신청 <N>명`                                       | None                           | `<Quest's title> · <name>님`, or `… · <name>님 외 <N-1>명`                                                                           | `party:<questId>`                            | Yes   |
@@ -4177,8 +4251,9 @@ calls throw when the database fails too, so a caller that must not fail catches 
 A kind that rings is pushed to the User's phone when its time comes, with its title and a body under it: for a
 `leave-by`, `<Place>까지 걸어서 <N>분이에요.`; for a room request's kinds, the line as a sentence ("모두 동의했어요" adds
 "이제 예약할 수 있어요.", and `room-window` reads `<요일> <start>–<end> 스터디를 이제 예약할 수 있어요.`); and for an
-`interest-new`, `<M/D(요일) HH:MM> <Place>이에요.`; for `step-changed` and `late`, the line with a full stop; for `arrived`,
-`<place>에 있어요.`; for `join-accepted`, `<Quest's title>, 이제 내 파티에서 볼 수 있어요.`; for `join-declined`,
+`interest-new`, `<M/D(요일) HH:MM> <Place>이에요.`; for `step-changed` and `late`, the line with a full stop; for
+`holder-note`, the words alone, with no full stop added; for `arrived`, `<place>에 있어요.`; for `join-accepted`,
+`<Quest's title>, 이제 내 파티에서 볼 수 있어요.`; for `join-declined`,
 `<Quest's title>, <Leader's name>님이 신청을 받지 않았어요.`; and for `join-asked`, `<name>님(외 N명)이 <Quest's title>에
 참여를 신청했어요.`; for `party-ended`, `<Quest's title>, <Leader's name>님이 파티를 없앴어요.`; and for `party-removed`,
 `<Quest's title>, <Leader's name>님이 파티에서 내보냈어요.` A kind that does not ring has no body. A request to join's
@@ -4221,6 +4296,13 @@ when it has no end. Only the Holders who see the member's position at `exact` (`
 told, for the notice says where the member is. Redis keeps `arrived:<userId>:<subQuestId>:<startsAt>:<point>` until
 the step ends, so each member is told arrived once per step, and anew when the step moves to another time or point.
 
+`holder-note` is kept by `HolderNoteService` (`src/quests/`) for each other Holder when a Holder Note is written or
+changed, with the time it was written, about its writer, so a later one replaces it, rings again and is unread again.
+Clearing it cancels theirs and rings nothing, and the same words again do neither. Both are done before
+`PUT /quests/:questId/note` answers, so that a save and a clear from one phone keep their order. Those that fail are
+one warning, with how many and the first error's name alone, since an error's text may hold the words, and the note
+stays saved. A Notification already kept stays when its writer or its reader leaves or is removed, or the Quest ends.
+
 The name is the User's name as stored, with the subject particle that fits its last syllable (이 or 가). An invitation
 the Leader cancels tells nobody. `InvitationsService` tells the Leader after the invitation's change is stored and
 after its signal, with the time of the Quests' `CLOCK`, without the answer waiting for it; a failure is logged as a
@@ -4257,6 +4339,14 @@ the same Quest and invites the Friends new to it, decliners again. A Quest taken
 capacity 4, and the Holders are told (`step-changed`) only when the meal's step moves. A plan that leaves someone of it
 out answers 400 `PLAN_PEOPLE_CHANGED`. A User who holds no meal of that day but an invitation to one, asking for a
 Friend, has nothing planned; the model is told its Holders alone.
+
+So a plan under `adding` may not hold the Friends it names (P05 ticket 85, `asHeld`). When no plan has them in it, as
+for a Friend who arrives after the asker must leave, the answer is the meal as it is held: its one plan is planned for
+everyone of it but them, at its Restaurant and start, `noPlan` is null, and `note` says why they cannot join it,
+naming them ("지호는 이 점심에 시간이 안 돼요" when the reasons do not). `adding` still names them with `movesTo` null,
+and the press invites them to the same Quest at the same time; nobody of it is asked again or told. The model's
+`adding.fits` is then false, with `adding.why`. Only when the meal cannot be planned as it is held either does the
+answer keep `noPlan`; the app then offers 파티 보기 beside its reasons.
 
 A meeting is set aside the same way (`quests/held-meeting.ts`): a new meet's Plan takes the asker's meeting made from a
 meet's Plan that day, not started, that the model names by its ref (`planMeet`'s `questId`), else the one whose
@@ -4309,6 +4399,7 @@ The table `notifications` holds them, one row a Notification, deleted with its U
 | `body`       | The push's body, or null for a kind that does not ring       |
 | `rings`      | Whether it is pushed to the User's phone when its time comes |
 | `sent_at`    | When the sender took it to push, or null                     |
+| `read_at`    | When the User read it in 알림, or null while it is unread    |
 | `created_at` | When the row was first stored                                |
 
 `user_id`, `kind`, `card_kind`, `card_id` and `about` are unique together: that is the identity. A row of a kind this
@@ -4328,8 +4419,9 @@ test moves the clock with `vi.spyOn(app.get(CLOCK), 'now')` and calls `sendDue()
 the rows of every User, so the sender's tests keep their Notifications in a year before every other test file's. The
 timer does not keep the process alive and stops at shutdown.
 
-`GET /notifications` answers the signed-in User's Notifications, the latest time first, and 401 without a sign-in. One
-whose time is still to come is in the answer:
+`GET /notifications` answers the signed-in User's Notifications whose time has come by the Quests' `CLOCK`, the latest
+time first, and 401 without a sign-in. One whose time is still to come, such as tomorrow's 지금 나서요, is left out
+until it comes, when the sender rings it and sends `notice`:
 
 ```json
 [
@@ -4340,16 +4432,34 @@ whose time is still to come is in the answer:
     "ahead": null,
     "line": "저녁 같이",
     "at": "2026-11-14T11:58:00+09:00",
-    "url": "/main?card=party:6a1e2f3c-4b5d-4e6f-8a7b-9c0d1e2f3a4b"
+    "url": "/main?card=room:6a1e2f3c-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
+    "read": false
   }
 ]
 ```
 
 `id` is the identity, `at` the time in Korea with its offset, and `url` the address that opens the card,
 `/main?card=<kind>:<id>`. `cardAddress()` from `src/notifications/card-address.ts` makes it and refuses a card kind
-outside lowercase letters and `-`, or an id outside letters, digits, `-`, `.` and `,`. `ahead` is the title while `at`
-is still to come, with `at` in Korea in it, and null for a kind that has none: the service reads no clock, and the
-phone shows `ahead` while `at` is after its own now.
+outside lowercase letters and `-`, or an id outside letters, digits, `-`, `.` and `,`. A 파티's own news, `became-leader`,
+`join-accepted`, `step-changed`, `arrived`, `late`, `holder-note`, `accepted` and `declined`, is kept on the 파티's
+card, so that a new one replaces an old one, but its `url` and its push open the room, `/main?card=room:<questId>`
+(`openedAddress()`), those kept before included. The app opens `room:<id>` as `/room/<id>`; an app without it opens
+only `/main`, so the app's update goes out before or with the Release. `ahead` is the title while `at`
+is still to come, with `at` in Korea in it, and null for a kind that has none. The list never shows it, since it lists
+only what has come. `read` is whether the User has read it.
+
+`POST /notifications/read` marks read every Notification of the signed-in User whose time has come by the Quests'
+`CLOCK`, answering 204, and 401 without a sign-in. 알림 calls it once it shows its rows, and the bell counts those
+still unread. One whose time is still to come stays unread, to be counted when it rings. The migration that added
+`read_at` marked read the rows kept before it whose time had come.
+
+`DELETE /notifications/{id}` deletes one of the signed-in User's Notifications by its `id` in the list, URL-encoded,
+and sends `notice` when it deleted one. It answers 204 whether or not one was deleted: an `id` of another User's, of
+one gone or of no Notification deletes nothing. 401 without a sign-in. 알림 calls it on a swipe of a row.
+
+`DELETE /notifications` deletes the signed-in User's Notifications whose time has come, and sends `notice` when it
+deleted any. Those ahead of their time stay, and so do `join-asked` and `party-activated`, the pushes' copies of what
+waits, which 알림 shows from the lists that wait. It answers 204, and 401 without a sign-in. 알림's 모두 지우기 calls it.
 
 **A new kind** adds its facts to `Told` in `src/notifications/notification.ts`, its words, its title ahead, its card,
 whom it is about, whether it rings and its push's body to `wordsOf()` in `src/notifications/notification-words.ts`,
@@ -4451,7 +4561,10 @@ so a message is stored once. Every route for the worker follows these rules.
   Its path names what it asks for, its body carries only what it asks about, and it answers 200 with what it asks for
   and stores nothing: a post is identified by its Source and key, so `/global-events/stored-posts` carries no time.
   `/global-events/stored-posts` with `{ "source": "snu_events", "keys": ["176558", "176525"] }` asks which of these posts
-  are stored, and `{ "keys": ["176558"] }` answers that 176558 is, whatever became of its event. The worker asks with `MainServer.ask()`.
+  are stored, and `{ "keys": ["176558"] }` answers that 176558 is, whatever became of its event.
+  `/collections/scheduled` with `{ "source": "extra_snu" }` asks before a scheduled Collection whether the schedule
+  collects the Source now, and answers `{ "scheduled": true }` while `collection.extraSnu` is on; any other Source is
+  always scheduled. The worker asks with `MainServer.ask()`.
 - **Who may call it**: the worker alone. The request carries `Authorization: Bearer <WORKER_TOKEN>`, the secret that
   the two servers' settings share, and `WorkerGuard` in `src/auth/worker.guard.ts` answers 401 to any other request,
   a User's and an Administrator's access token included. The token is no signed token: the worker is no User.

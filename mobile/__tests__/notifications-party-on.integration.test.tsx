@@ -5,6 +5,7 @@
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -34,14 +35,15 @@ jest.mock('@/auth/google', () => ({
 jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>('./support/secure-store'));
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
 
-const ROW = '12:18 나설 시각 · 학생회관식당까지 걸어서 15분 · 12:18';
+const ROW = '지금 나서요 · 학생회관식당까지 걸어서 15분 · 12:18';
 // The dinner's Party as the room opens it: closed and for 8.
 const OPENING = { title: DINNER.title, capacity: 8, joinPolicy: 'closed', questId: DINNER.id };
 
 let server: FakeServer;
 
 beforeEach(async () => {
-  jest.useFakeTimers({ now: new Date('2026-10-06T12:10:00+09:00') });
+  // Once the time to leave has come: the main server lists it only then.
+  jest.useFakeTimers({ now: new Date('2026-10-06T12:20:00+09:00') });
   await startFresh();
   sockets.length = 0;
   server = await askMainServer({ signedIn: true });
@@ -58,8 +60,9 @@ afterEach(() => {
 
 async function openNotifications(): Promise<Awaited<ReturnType<typeof openMain>>> {
   const user = await openMain();
-  await user.press(screen.getByRole('tab', { name: /^내 정보/u }));
-  await user.press(screen.getByRole('button', { name: '알림' }));
+  await user.press(screen.getByRole('tab', { name: '오늘' }));
+  await pass(500);
+  await user.press(screen.getByRole('button', { name: '알림 모두 보기' }));
   await pass(500);
   return user;
 }

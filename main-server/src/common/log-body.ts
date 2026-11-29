@@ -2,13 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-11-24  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 // How a request's or a response's body is written on its request line (README.md: Logging).
 
 export const BODY_LIMIT_BYTES = 2048;
 const TRUNCATED = '…(truncated)';
-const SECRET_NAME = /token|password|secret|authorization/iu;
+const SECRET_NAME = /token|password|secret|authorization|holderNote/iu;
 // Deeper objects and arrays are written as "[…]", so that a body nested thousands of levels deep cannot overflow the stack.
 const MOST_LEVELS = 20;
 // An Invite Link's token, in a path or in an address: GET /invite/<token>, /invite-links/<token>/accept.

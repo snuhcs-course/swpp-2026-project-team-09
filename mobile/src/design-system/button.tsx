@@ -8,20 +8,22 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { Pressable, type StyleProp, StyleSheet, Text, type ViewStyle } from 'react-native';
 import { Icon, type IconName } from './icon';
 import { WaitingDots } from './waiting-dots';
-import { color, font, radius, size as sizes, space, text, tutorialTone } from './tokens';
+import { color, font, radius, size as sizes, space, text } from './tokens';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive' | 'done';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive';
 
 interface CommonProps {
   // One `primary` per screen or sheet; everything else is `secondary` or `ghost`. `danger` is for an action that
   // revokes sharing or leaves a Party, and is always confirmed; `destructive`, red and filled, is the answer of a
-  // dialog that confirms it. `done`, green and filled, says a 새내기 튜토리얼 quest is done (✓ 완료).
+  // dialog that confirms it.
   variant?: Variant;
   // `md` is 40 points high inside a 48-point touch area; `lg` is the full-width button at the foot of a sheet or form;
   // `bar` is the answer's main button beside the AI input: the input's own height and fully rounded corners.
@@ -57,7 +59,6 @@ const LABEL_COLOR: Record<Variant, string> = {
   ghost: color.blue600,
   danger: color.danger,
   destructive: color.onPrimary,
-  done: color.onPrimary,
 };
 
 // The touch area of an `md` button reaches the design system's minimum without growing the button.
@@ -108,7 +109,7 @@ export function Button({
             <Icon color={labelColor} name={icon} size={alone ? ICON_ALONE : size === 'md' ? 18 : 20} />
           )}
           {alone ? null : (
-            <Text numberOfLines={1} style={[size === 'md' ? styles.label : styles.labelLg, { color: labelColor }]}>
+            <Text style={[size === 'md' ? styles.label : styles.labelLg, styles.words, { color: labelColor }]}>
               {children}
             </Text>
           )}
@@ -128,9 +129,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'transparent',
   },
-  md: { height: MD_HEIGHT, paddingHorizontal: space[4] },
-  lg: { height: sizes.button, paddingHorizontal: space[5] },
-  bar: { height: BAR_HEIGHT, paddingHorizontal: space[5], borderRadius: radius.full },
+  // Heights are the least: words that do not fit on a line wrap, and the button grows to hold them (P06 ticket 59).
+  md: { minHeight: MD_HEIGHT, paddingHorizontal: space[4], paddingVertical: space[1] },
+  lg: { minHeight: sizes.button, paddingHorizontal: space[5], paddingVertical: space[2] },
+  bar: { minHeight: BAR_HEIGHT, paddingHorizontal: space[5], paddingVertical: space[2], borderRadius: radius.full },
   full: { alignSelf: 'stretch' },
   hug: { alignSelf: 'flex-start' },
   alone: { width: MD_HEIGHT, paddingHorizontal: 0 },
@@ -140,10 +142,11 @@ const styles = StyleSheet.create({
   ghost: { backgroundColor: 'transparent' },
   danger: { backgroundColor: color.surface, borderColor: color.danger },
   destructive: { backgroundColor: color.danger },
-  done: { backgroundColor: tutorialTone.done },
   disabled: { backgroundColor: color.surfaceSunken, borderColor: 'transparent' },
   label: { ...text.label },
   labelLg: { ...text.bodyLg, fontFamily: font.semiBold },
+  // A button's words are never cut with "…": they wrap within the button, centred.
+  words: { flexShrink: 1, textAlign: 'center' },
 });
 
 // Pressed: a fill darkens, and a ground is tinted.
@@ -153,5 +156,4 @@ const pressedStyles = StyleSheet.create({
   ghost: { backgroundColor: color.blue50 },
   danger: { backgroundColor: color.dangerSoft },
   destructive: { opacity: 0.85 },
-  done: { opacity: 0.85 },
 });

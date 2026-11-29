@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -143,23 +144,4 @@ export function usePressedPlace(
     setTapped(placeId === null ? null : { kind: 'place', placeId });
   }, [setTapped, placeId]);
   return { ...press, markers: usePlaceMark(place) };
-}
-
-// The touches of the tutorial pin's tap and of the building press, together on the View around the map.
-export function bothTouches(pin: MapTap['touches'], { touches }: PressedPlace): MapTouches {
-  return {
-    onTouchStart: (event) => {
-      pin.onTouchStart(event);
-      touches.onTouchStart(event);
-    },
-    onTouchEnd: (event) => {
-      pin.onTouchEnd(event);
-      touches.onTouchEnd(event);
-    },
-    onTouchCancel: () => {
-      pin.onTouchCancel();
-      touches.onTouchCancel();
-    },
-    onLayout: touches.onLayout,
-  };
 }

@@ -23,6 +23,8 @@
  * 2026-11-23  Opus 5.5   prompted by TaeHyun79
  * 2026-11-24  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { createPrivateKey, createPublicKey } from 'node:crypto';
@@ -128,17 +130,22 @@ export const settingsSchema = z
     // Reading a timetable screenshot (P15-52): the readings a User may ask for in a day in Korea; the time in
     // milliseconds over all of a reading's model calls, under the phone's own 25 s (the slowest of the experiment's
     // readings took about 23 s); and per model call the tokens the model may write, its reasoning included. The
-    // experiment's calls wrote at most about 4,900 tokens (eval/timetable-reading/answers), so 6,000 leaves room
-    // without letting a call run long.
+    // experiment's calls wrote at most about 4,900 tokens for 16 blocks (eval/timetable-reading/answers), about 300 a
+    // block; a call is bounded at 16,000 so that a large week, up to the 80 blocks a reading takes, is not cut short by
+    // its tokens (PR 811's review). The deadline still bounds a reading's time.
     TIMETABLE_READING_DAILY: count(10),
     TIMETABLE_READING_TIMEOUT_MS: count(24_000),
-    TIMETABLE_READING_MAX_OUTPUT_TOKENS: count(6000),
+    TIMETABLE_READING_MAX_OUTPUT_TOKENS: count(16_000),
     // Whether the step after a Collection publishes what it read. "off" leaves every session a Draft: it is turned off
     // when automatic publication is found to make mistakes (infra/production/README.md).
     AUTOMATIC_PUBLICATION: z
       .enum(['on', 'off'])
       .default('on')
       .transform((value) => value === 'on'),
+    // The next three and EXTRA_SNU_COLLECTION are the defaults of the Collections' switches, the global settings
+    // judgement.automatic, sameEvent.titleRule, sameEvent.aiChoice and collection.extraSnu, which an Administrator saves
+    // on the admin site's Settings page: a saved value wins over its env setting
+    // (src/global-settings/registered-settings.ts).
     // Whether that step asks the model about the Drafts the rules left. "off" calls no model and sends no post out
     // (infra/production/README.md says when to turn it on). Each Judgement's call has its own limits: the time in
     // milliseconds and the tokens the model may write.
@@ -155,6 +162,12 @@ export const settingsSchema = z
     // Whether that step asks the model about the candidates the rules leave. "off" calls no model and sends no post out,
     // until evaluation B has measured it and the posts may be sent (infra/production/README.md).
     SAME_EVENT_AI_CHOICE: z
+      .enum(['on', 'off'])
+      .default('off')
+      .transform((value) => value === 'on'),
+    // Whether the worker's schedule starts extra.snu's Collections, which it asks before each one. It stays off until
+    // the rules that keep the same event from showing twice are on (infra/production/README.md).
+    EXTRA_SNU_COLLECTION: z
       .enum(['on', 'off'])
       .default('off')
       .transform((value) => value === 'on'),

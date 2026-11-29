@@ -8,6 +8,7 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import { type Card } from './card-address.js';
@@ -94,6 +95,8 @@ export type Told =
       minutes: number;
       arriveAt: string | null;
     }
+  // A Holder Note written or changed, told to the other Holders.
+  | { kind: 'holder-note'; questId: string; userId: string; name: string; words: string }
   | {
       kind: 'interest-new';
       subject: 'event' | 'quest';

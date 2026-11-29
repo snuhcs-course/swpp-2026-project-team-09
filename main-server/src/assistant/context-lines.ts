@@ -6,12 +6,22 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type PlanInput, type RequestContext, type StudyInput } from './dto/answer.dto.js';
 import { isTogether } from './lookup/study-group.js';
 import { KWANJEONG_BUILDING, seatToBook } from './lookup/study-plan-parts.js';
 import { requestKey } from './presented.js';
+import { shownClock } from './free-time/free-time.js';
+
+// A window's clocks as the model reads them, on their own day (P05 ticket 91): never an hour past 23.
+function shownWindow({ from, until }: { from: string | null; until: string | null }): {
+  from: string | null;
+  until: string | null;
+} {
+  return { from: from === null ? null : shownClock(from), until: until === null ? null : shownClock(until) };
+}
 
 // The study plan on screen (P10), with the places the app numbers.
 function studyFacts(input: StudyInput, planId: string | null, planIds?: string[]): object {
@@ -23,8 +33,7 @@ function studyFacts(input: StudyInput, planId: string | null, planIds?: string[]
     date,
     what,
     friendIds,
-    from: window.from,
-    until: window.until,
+    ...shownWindow(window),
     minutes,
     near: area !== null,
   };
@@ -39,8 +48,16 @@ function studyFacts(input: StudyInput, planId: string | null, planIds?: string[]
   return { ...plan, ...more };
 }
 
-// A plan on screen as the model reads it: its conditions, and the plan open and the plans numbered, if any.
+// A plan on screen as the model reads it: its conditions, and the plan open and the plans numbered, if any. A condition
+// not set is left out, not written null (P05 ticket 83): the model gives a planning tool the conditions on screen as
+// they are, and the tools take an unset condition as left out.
 function planFacts(conditions: PlanInput, planId: string | null, planIds?: string[]): object {
+  return Object.fromEntries(
+    Object.entries(allFacts(conditions, planId, planIds)).filter(([, value]) => value !== null),
+  );
+}
+
+function allFacts(conditions: PlanInput, planId: string | null, planIds?: string[]): object {
   if (conditions.kind === 'events') {
     const { date, eventIds } = conditions;
     return { plan: planId, kind: 'events', date, eventIds };
@@ -57,7 +74,7 @@ function planFacts(conditions: PlanInput, planId: string | null, planIds?: strin
   if (conditions.kind === 'meet') {
     const { date, people, window, placeId } = conditions;
     const friendIds = people.slice(1).map(({ userId }) => userId);
-    return { plan: planId, kind: 'meet', date, friendIds, from: window.from, until: window.until, placeId };
+    return { plan: planId, kind: 'meet', date, friendIds, ...shownWindow(window), placeId };
   }
   if (conditions.kind === 'study') {
     return studyFacts(conditions, planId, planIds);
@@ -68,8 +85,7 @@ function planFacts(conditions: PlanInput, planId: string | null, planIds?: strin
     date,
     meal,
     friendIds: people.slice(1).map(({ userId }) => userId),
-    from: window.from,
-    until: window.until,
+    ...shownWindow(window),
     ...(window.now === true ? { now: true } : {}),
     placeId,
     ...(planIds === undefined ? {} : { numbered: planIds }),

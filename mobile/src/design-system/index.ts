@@ -20,6 +20,9 @@
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The team's design system "SNU Now", ported to React Native. A screen takes its colours, text styles and shared
@@ -29,7 +32,8 @@ export { NOT_AUTOFILLED } from './autofill';
 export { Avatar, initials, type PresenceStatus } from './avatar';
 export { Badge, type BadgeTone } from './badge';
 export { BottomNav, type BottomNavItem } from './bottom-nav';
-export { BottomSheet } from './bottom-sheet';
+export { BottomSheet, SheetTitle } from './bottom-sheet';
+export { SheetScroll } from './sheet-scroll';
 export { Button } from './button';
 export { cardStyles } from './card';
 export { DayTile } from './day-tile';
@@ -40,9 +44,10 @@ export { ChipRow, type RowChip } from './chip-row';
 export { Dialog } from './dialog';
 export { EventCard, type EventKind } from './event-card';
 export { FullScreenPanel } from './full-screen-panel';
+export { FLOATING_ACTION_ROOM, FloatingActionArea, useListEnd } from './floating-action';
 export { Glass, GLASS_LEVELS, type GlassLevel } from './glass';
 export { Icon, ICON_NAMES, iconOrFlag, type IconName } from './icon';
-export { ListRow, RoundIcon, SectionHeader } from './list-row';
+export { ListRow, RoundIcon, RowCard, SectionHeader } from './list-row';
 export {
   ANSWER_SYMBOL_BOX,
   CAPSULE,
@@ -59,17 +64,19 @@ export { MapPerson, type PersonTone } from './map-person';
 export { RoundNumber } from './round-number';
 export { KindRounds, MapGroupDot, MapGroupPin } from './map-group-pin';
 export { MapMarkBadge } from './map-mark-badge';
-export { MapTutorialPin, MapTutorialStep, type TutorialStepShape } from './map-tutorial-pin';
+export { MapTutorialStep, type TutorialStepShape } from './map-tutorial-pin';
 export { MapDot, MapPin, type MapPinKind, type MapPlaceKind, placeKindLook } from './map-pin';
 export { MapRestaurant, MapStudyPin } from './map-service-pin';
 export { QuestRound, type QuestRoundTone } from './quest-round';
 export { MapStudyCluster } from './map-study-cluster';
 export { Overlay, OverlayHost } from './overlay';
-export { SearchField } from './search-field';
+export { NO_RESULTS, SearchField } from './search-field';
 export { type Segment, SegmentedTabs } from './segmented-tabs';
 export { SidePanel } from './side-panel';
 export { Switch, SwitchRow } from './switch';
 export { EmptyState, ErrorState, LoadingState } from './states';
+export { InputBox, type InputBoxProps, type InputLook } from './input-box';
+export { TextEntry, type TextEntryProps } from './text-entry';
 export { TextField } from './text-field';
 export { useSlide } from './use-slide';
 export { WaitingDots } from './waiting-dots';
@@ -96,7 +103,7 @@ export {
   text,
   textHalo,
   type ToneKind,
-  tutorialCategoryTones,
+  tutorialCategoryTone,
   type TutorialCategoryTone,
   tutorialTone,
 } from './tokens';

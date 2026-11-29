@@ -9,11 +9,13 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import type { Party, Quest } from '@/api/types';
 import type { FriendRequests, JoinRequest, KeptNotification, QuestInvitation } from '@/api/waiting-types';
-import { koreaCalendar, koreaClock, sameKoreaDay } from '@/korea-time';
+import { isWaitingCopy } from '@/api/kept-notifications-client';
+import { koreaCalendar, koreaClock, koreaDaysAfter, sameKoreaDay } from '@/korea-time';
 import { readCardAddress } from '@/push/card-address';
 import { cardAddress } from './address';
 
@@ -39,6 +41,7 @@ const KEPT_KINDS = [
   'step-changed',
   'arrived',
   'late',
+  'holder-note',
 ] as const;
 type KeptKind = (typeof KEPT_KINDS)[number] | 'notice';
 
@@ -50,7 +53,7 @@ export interface NoticeView {
   key: string;
   kind: NoticeKind;
   // In the row's round, by its name in the design system.
-  icon: 'pin' | 'user' | 'calendar' | 'users' | 'clock';
+  icon: 'pin' | 'user' | 'calendar' | 'users' | 'clock' | 'chat';
   // "김민준님의 친구 요청"
   title: string;
   // "산업공학과"
@@ -62,6 +65,11 @@ export interface NoticeView {
   address: string | null;
   // A kept Notification's time, "11:58" today in Korea and "11월 16일" before. Null for a row of what waits for the User.
   time: string | null;
+  // The same time as an instant, by which the rows are grouped. Null for a row of what waits.
+  at: string | null;
+  // The kept Notification's identity, by which a swipe deletes it. Null for a row of what waits, which leaves when it
+  // is answered.
+  keptId: string | null;
 }
 
 // The lists 알림 is composed from. A list that failed is null and gives no rows.
@@ -81,11 +89,13 @@ function keptKind(kind: string): KeptKind {
 }
 
 // A time comes with the clock; a room request's companion out with a person, and all agreed with the group. A party's
-// changed step has the calendar, a member's arrival the pin and a member's lateness the clock.
+// changed step has the calendar, a member's arrival the pin, a member's lateness the clock and a member's 한마디 the
+// chat bubble.
 const KEPT_ICONS: Partial<Record<KeptKind, NoticeView['icon']>> = {
   'leave-by': 'clock',
   arrived: 'pin',
   late: 'clock',
+  'holder-note': 'chat',
   'room-ending': 'clock',
   'room-declined': 'user',
   'room-agreed': 'users',
@@ -97,11 +107,6 @@ const KEPT_ICONS: Partial<Record<KeptKind, NoticeView['icon']>> = {
   'invitation-cancelled': 'calendar',
   'became-leader': 'user',
 };
-
-// `ahead` while the time is still to come, as the main server reads no clock.
-function keptTitle({ title, ahead, at }: KeptNotification, now: Date): string {
-  return typeof ahead === 'string' && Date.parse(at) > now.getTime() ? ahead : title;
-}
 
 // A new match of a watched interest has the look of what it opens: a recruiting party's people, or an event's calendar.
 function keptIcon({ kind, url }: KeptNotification): NoticeView['icon'] {
@@ -120,22 +125,30 @@ function timeOf(at: string, now: Date): string {
   return `${month}월 ${date}일`;
 }
 
-// The Leader's `join-asked` is the push's copy of the row 알림 composes from the requests waiting, which counts them and
-// opens the room that answers them, and `party-activated` the copy of a running Party's row: both are left out, so that
-// nothing shows twice.
+// The pushes' copies of what waits are left out, so that nothing shows or counts twice.
+function shownKept(kept: readonly KeptNotification[]): KeptNotification[] {
+  return kept.filter((notification) => !isWaitingCopy(notification));
+}
+
+// The key of a kept Notification's row.
+export function keptKey(id: string): string {
+  return `notice-${id}`;
+}
+
 function keptNotices(kept: readonly KeptNotification[], now: Date): NoticeView[] {
-  return kept
-    .filter(({ kind }) => kind !== 'join-asked' && kind !== 'party-activated')
+  return shownKept(kept)
     .toSorted((one, other) => Date.parse(other.at) - Date.parse(one.at))
     .map((notification) => ({
-      key: `notice-${notification.id}`,
+      key: keptKey(notification.id),
       kind: keptKind(notification.kind),
       icon: keptIcon(notification),
-      title: keptTitle(notification, now),
+      title: notification.title,
       sub: notification.line,
       questId: notification.kind === 'leave-by' ? (readCardAddress(notification.url)?.id ?? null) : null,
       address: notification.url,
       time: timeOf(notification.at, now),
+      at: notification.at,
+      keptId: notification.id,
     }));
 }
 
@@ -152,6 +165,8 @@ function partyNotices(parties: readonly Party[]): NoticeView[] {
       questId: quest?.id ?? null,
       address: null,
       time: null,
+      at: null,
+      keptId: null,
     }));
 }
 
@@ -165,6 +180,8 @@ function friendRequestNotices({ received }: FriendRequests): NoticeView[] {
     questId: null,
     address: null,
     time: null,
+    at: null,
+    keptId: null,
   }));
 }
 
@@ -181,6 +198,8 @@ function invitationNotices(invitations: readonly NoticedInvitation[]): NoticeVie
     questId: null,
     address: cardAddress('invitation', id),
     time: null,
+    at: null,
+    keptId: null,
   }));
 }
 
@@ -196,6 +215,8 @@ function joinRequestNotices(joinRequests: NonNullable<NoticeSources['joinRequest
       questId: quest.id,
       address: null,
       time: null,
+      at: null,
+      keptId: null,
     }));
 }
 
@@ -221,6 +242,44 @@ export function toNotices({
 // The rows of what waits for the User, which the bell and the badge on 파티 count: the kept Notifications are left out.
 export function waitingNotices(notices: readonly NoticeView[]): NoticeView[] {
   return notices.filter(({ time }) => time === null);
+}
+
+// The kept Notifications the bell counts beside what waits: those shown whose time has come and that the User has not
+// read. One without `read`, from a main server that keeps no read state, is read.
+export function unreadKept(kept: readonly KeptNotification[], now: Date): KeptNotification[] {
+  return shownKept(kept).filter(({ read, at }) => read === false && Date.parse(at) <= now.getTime());
+}
+
+// 알림's groups, by the Korea day of each row's time against `now`.
+export type NoticeDayTitle = '오늘' | '어제' | '이전';
+
+export interface NoticeDay {
+  title: NoticeDayTitle;
+  notices: NoticeView[];
+}
+
+function dayOf({ at }: NoticeView, now: Date): NoticeDayTitle {
+  if (at === null) {
+    return '오늘';
+  }
+  const days = koreaDaysAfter(now, new Date(at));
+  return days >= 0 ? '오늘' : days === -1 ? '어제' : '이전';
+}
+
+// The rows under 오늘, 어제 and 이전, the latest first in each. What waits has no time and stands at the top of 오늘, in
+// the order given. A group with no rows is left out.
+export function noticeDays(notices: readonly NoticeView[], now: Date): NoticeDay[] {
+  const titles: NoticeDayTitle[] = ['오늘', '어제', '이전'];
+  const instantOf = ({ at }: NoticeView): number => (at === null ? Infinity : Date.parse(at));
+  return titles
+    .map((title) => ({
+      title,
+      // Stable: what waits keeps its order, above every row with a time.
+      notices: notices
+        .filter((notice) => dayOf(notice, now) === title)
+        .toSorted((one, other) => (one.at === other.at ? 0 : instantOf(other) - instantOf(one))),
+    }))
+    .filter(({ notices: rows }) => rows.length > 0);
 }
 
 // Whether others ask the User to let them into the Quest: the User leads it, and it is Approval, or Open, which takes

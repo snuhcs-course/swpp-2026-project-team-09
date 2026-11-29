@@ -1,6 +1,6 @@
 # A04: The app's UI and usability polish
 
-Status: ready-for-agent
+Status: in progress (01, 03 to 07, 09 to 16 and 18 are done; 08, 17 and 19 wait for review; 02 waits for P04's work, see its ticket)
 
 ## Problem Statement
 
@@ -12,6 +12,8 @@ The app's screens have grown one ticket at a time, and they no longer read as on
 - **The map's marks** are loud: solid-coloured dots and heavy pins, quest rows told apart by blue and orange, a pink "학" pin for restaurants, and a "가까이 보기" button on every far-away card.
 - **The 행사 tab's** date column is large and long event titles wrap to two lines.
 - **The 내 정보 timetable** scrolls inside its card and does not read as a timetable grid.
+- **The Quest list on the whole screen** (added by the user on 2026-11-28) is solid white, while the friend panel beside it lies on glass over the map.
+- **The bottom bar** (added by the user on 2026-11-28, with the proposal <https://claude.ai/artifact/UgGcW4Jx5G5doZhPnT89iK>): its best place, the middle, opens 파티 만들기, which the 파티 tab's pencil button already does; the AI, the app's centre, is one tab among others; and what the User put in their day, what waits for their answer and their 관정도서관 bookings are spread over the map, 파티 > 초대, 알림 behind 내 정보's bell and the AI's 내 예약.
 
 The canvas does not match the app one to one. It holds screens the app no longer has (Legacy*, the P15 "before" screens), shows features differently, and draws some things the app never built. So the changelog sets the scope, and the canvas only shows how each item should look.
 
@@ -28,6 +30,23 @@ Seven tickets. They are split so that no two of them change the same source file
 5. [**Filter rows as word tabs.**](issues/05-filter-rows-as-word-tabs.md) The shared filter row draws plain word tabs instead of bordered pills. This changes the 내 파티 filter, the friend panel's filter and the Quest screen's filter at once.
 6. [**The map.**](issues/06-map.md) One navy for quest rows, told apart by icon. Glass icon tags for the map's 행사, 파티 and 퀘스트 marks. New restaurant and study-space pins and layer colours. A glass friend panel. No "가까이 보기".
 7. [**The 행사 tab and the timetable.**](issues/07-events-and-timetable.md) A smaller date column and one-line titles on the 행사 tab, and a ruled 09–21 timetable grid on 내 정보.
+8. [**The Quest list on glass.**](issues/08-quests-on-glass.md) Added on 2026-11-28: the Quest list on the whole screen lies on glass over the map, and the map's floating parts give way as they do for the friend panel.
+
+Added on 2026-11-28, from the proposal's 권장 boards, in the proposal's order. They follow one another (09, then 10, then 11 and 12), and they replace P06 ticket 04, which ticket 09's pull request says.
+
+9. [**The bottom bar with the AI in the middle.**](issues/09-bottom-bar-ai-in-the-middle.md) 파티, 행사, [middle], 알림, 내 정보, with no ＋ and no 지도 tab. The middle is the map's tab: from another tab it goes to the map with the AI raised; on the map it raises and lowers the AI input and its lines. The app opens raised. 알림 becomes a tab and 내 정보's bell goes.
+10. [**오늘.**](issues/10-today-tab.md) 알림 grows into 오늘: 답할 것, 오늘 일정 (Quests and classes) and the newest 지난 알림, on one page with capped sections instead of inner tabs.
+11. [**관정도서관 bookings in 오늘.**](issues/11-kwanjeong-bookings-in-today.md) A 예약 section of seat and room tickets, as 내 예약 draws them; a press goes to the AI's 내 예약, where 취소 and 반납 are done with its red button.
+12. [**Two counts.**](issues/12-two-counts.md) 오늘 counts what the User must do; the middle counts what the AI has ready (a conversation to go on with, made Plans waiting for answers), while the AI is lowered.
+
+Added on 2026-11-29, asked by the user from their iPhone:
+
+13. [**The lowered AI slides.**](issues/13-bar-slides.md) When the bar's middle lowers the AI, its input and the lines over it slide down out of sight behind the bottom bar, and back up when it raises it, instead of vanishing at once.
+14. [**The credit comes down.**](issues/14-credit-comes-down.md) While the AI is lowered, the map's credit and Kakao's logo stand just above the bottom bar instead of over the empty place the lines left.
+15. [**A text field keeps its inset on focus.**](issues/15-input-focus-inset.md) A focused field's words no longer jump to its border; every boxed text field is drawn in one design-system box, `InputBox`, whose field never changes its own style.
+16. [**A small map opens at its place.**](issues/16-map-opens-at-place.md) A place's small map, the place picker and the private zones' map no longer show the whole campus for a moment before their place; they stay covered until they rest there.
+17. [**An opening map is never left hidden.**](issues/17-opening-map-limits.md) A map whose first rest never comes shows after 12 s, past the engine's own start; a move with no rest shows the map after 1.5 s and tells its owner where it is; the cover lets touches through while the map starts.
+18. [**The 메뉴 screen's meals swipe.**](issues/18-menu-meals-swipe.md) A sideways swipe moves between 아침, 점심 and 저녁 as it does between the 파티 tab's tabs, through the one `TabSwipe`, each meal keeping its scroll place.
 
 How the work runs:
 
@@ -115,6 +134,7 @@ The 행사 tab and the timetable
 52. As a User with a class outside 09–21, I want the grid widened to fit it, as today.
 53. As a User, I want the timetable drawn as a ruled grid: an outer border, lines between days, a light grey day header, a solid line each hour and a dotted line each half hour.
 54. As a User, I want classes as square blocks that fill their day's column.
+55. As a User opening the Quest list, I want it on glass over the map, as the friend panel is, so that I still see the map behind it.
 
 ## Implementation Decisions
 
@@ -243,12 +263,16 @@ The 행사 tab and the timetable (ticket 07)
   - café, convenience-store and other restaurants in the 식당 layer;
   - a dining cluster.
 - **Legacy\* screens and the P15 "before" screens.**
-- **P06's held tickets.** 01 (the map's lists go), 04 (the bottom tabs) and 05 (the User's own marker) stay in P06 and their spec is not changed. Ticket 06 here does not run at the same time as P06-05, as both change the map pin.
+- **P06's held tickets.** 01 (the map's lists go) and 05 (the User's own marker) stay in P06 and their spec is not changed. Ticket 06 here does not run at the same time as P06-05, as both change the map pin. P06-04 (the bottom tabs with a 식단 tab) is replaced by tickets 09 to 12 (decided by the user on 2026-11-28); ticket 09's pull request says so, and its file is left as it is until then.
+- **A 식단 tab.** The menus stay reached from a restaurant card's "메뉴 보기".
 - **Changes to the Assistant's behaviour.** Ticket 02 changes only how its screens look. The Assistant's flows keep changing under P04, and the glass layer and its documentation are how those later screens get the same look.
 
 ## Further Notes
 
 Order and conflicts:
+
+- 09 to 12 (added 2026-11-28) run one after another. 09 changes the tab bar, `BottomNav`, the tab tour, the tabs' routes, 내 정보's header and the map's input layer (`map-bottom.tsx`, also changed by P04's open work and by A04-02), and the main screen's tests that P06-01 changes too; 10 the 알림 screen; 11 also the library's 내 예약 card (P01's area); 12 the counts. Each merges `5.0/Main` before its pull request.
+- 08 (added 2026-11-28) changes `FullScreenPanel`, the signed-in stack's options for `/quests`, the Quest list and the friend panel's giving way (moved to `screens/main/map-cover.ts`); no open A04 ticket touches them.
 
 - 01, 04, 05 and 07 start together. 01 is small and goes first.
 - 03 and ticket 06's glass parts (the friend panel, the pin head and label) build on 01. Ticket 06's other parts do not wait.

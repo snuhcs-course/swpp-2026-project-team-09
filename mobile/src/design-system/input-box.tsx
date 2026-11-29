@@ -1,0 +1,154 @@
+/*******************************************************************************
+ * AI-generated with Claude
+ *
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
+ ******************************************************************************/
+
+import { type ReactElement, type ReactNode, useState } from 'react';
+import { type StyleProp, StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
+import { TextEntry, type TextEntryProps } from './text-entry';
+import { color, radius, size, space, text } from './tokens';
+
+// How a box looks. 'form': the forms' fields (`TextField`, the 친구 ID), a strong border and a ring of one point in the
+// focus colour. 'entry': the onboarding's fields, a light border at the touch height and a pale ring of three points
+// around the key colour.
+export type InputLook = 'form' | 'entry';
+
+export type InputBoxProps = Omit<TextEntryProps, 'style' | 'placeholderTextColor' | 'editable'> & {
+  look?: InputLook;
+  // The danger colour's border, for what was typed wrong.
+  invalid?: boolean;
+  disabled?: boolean;
+  // A fixed height, as the 친구 ID's beside an `lg` button; else the box is as tall as its words and their room.
+  height?: number;
+  // Drawn before and after the words, inside the border: an icon, a button.
+  leading?: ReactNode;
+  trailing?: ReactNode;
+  // How far the words keep from the box's left and right edges, for something drawn over the field.
+  inset?: { left: number; right: number };
+  // Styles the box, not the words.
+  boxStyle?: StyleProp<ViewStyle>;
+};
+
+const MULTILINE_HEIGHT = 96;
+
+interface Looks {
+  entry: boolean;
+  fixed: number | undefined;
+  multiline: boolean;
+  disabled: boolean;
+}
+
+// The box's style: its look, its height, a row when something stands beside the words, and its state.
+function boxLook(
+  { entry, fixed, multiline, disabled }: Looks,
+  { invalid, focused, beside }: { invalid: boolean; focused: boolean; beside: boolean },
+): StyleProp<ViewStyle> {
+  return [
+    entry ? styles.entryBox : styles.formBox,
+    fixed === undefined ? (multiline ? styles.multilineBox : null) : { height: fixed },
+    beside && styles.row,
+    invalid && styles.invalid,
+    focused && (entry ? styles.entryFocused : styles.formFocused),
+    disabled && styles.disabled,
+  ];
+}
+
+// The words' style, which no focus changes.
+function wordsLook({ fixed, multiline, disabled }: Looks, inset: InputBoxProps['inset']): StyleProp<TextStyle> {
+  return [
+    styles.words,
+    fixed === undefined ? styles.padded : styles.level,
+    multiline && styles.multiline,
+    disabled && styles.disabledWords,
+    inset && { paddingLeft: inset.left, paddingRight: inset.right },
+  ];
+}
+
+// The one box every typed field of the app is drawn in: the border, the focus ring, the error and the disabled looks
+// are the box's, and the field's own style never changes. On Android a change of a text field's own border or ring
+// replaces its background, and its side padding goes back to the platform's: the room's "내용" lost its left inset as
+// it took the focus (A04 ticket 15).
+export function InputBox({
+  look = 'form',
+  invalid = false,
+  disabled = false,
+  height,
+  leading,
+  trailing,
+  inset,
+  boxStyle,
+  multiline = false,
+  onFocus,
+  onBlur,
+  ...field
+}: InputBoxProps): ReactElement {
+  const [focused, setFocused] = useState(false);
+  const entry = look === 'entry';
+  const looks = { entry, fixed: entry ? size.touchMin : height, multiline, disabled };
+  const beside = leading !== undefined || trailing !== undefined;
+  return (
+    <View style={[boxLook(looks, { invalid, focused, beside }), boxStyle]}>
+      {leading}
+      <TextEntry
+        {...field}
+        accessibilityState={{ disabled }}
+        editable={!disabled}
+        multiline={multiline}
+        onBlur={(event) => {
+          setFocused(false);
+          onBlur?.(event);
+        }}
+        onFocus={(event) => {
+          setFocused(true);
+          onFocus?.(event);
+        }}
+        placeholderTextColor={entry ? color.inkSubtle : color.inkMuted}
+        style={wordsLook(looks, inset)}
+      />
+      {trailing}
+    </View>
+  );
+}
+
+const FORM_RING = `0 0 0 1px ${color.focusRing}`;
+const ENTRY_RING = `0 0 0 3px ${color.blue100}`;
+
+const styles = StyleSheet.create({
+  formBox: {
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: color.borderStrong,
+    backgroundColor: color.surface,
+  },
+  entryBox: {
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+  },
+  // The box's least height with the border, as the field's own was before it moved inside.
+  multilineBox: { minHeight: MULTILINE_HEIGHT },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  formFocused: { borderColor: color.focusRing, boxShadow: FORM_RING },
+  entryFocused: { borderColor: color.snuBlue, boxShadow: ENTRY_RING },
+  invalid: { borderColor: color.danger },
+  disabled: { backgroundColor: color.surfaceSunken },
+  words: {
+    ...text.bodyLg,
+    flexGrow: 1,
+    flexShrink: 1,
+    paddingHorizontal: space[4],
+    color: color.ink,
+    // The web's own outline of a focused field: the box's border and ring say it here.
+    outlineWidth: 0,
+    outlineStyle: 'solid',
+    outlineColor: 'transparent',
+  },
+  // As tall as the words and their room: at least the touch height with the border.
+  padded: { minHeight: size.touchMin - 2, paddingVertical: space[3] },
+  // In a box of a fixed height, the words centred in it.
+  level: { height: '100%', paddingVertical: 0 },
+  multiline: { textAlignVertical: 'top' },
+  disabledWords: { color: color.inkMuted },
+});

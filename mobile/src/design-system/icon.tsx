@@ -10,6 +10,9 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Fable 5.2  prompted by AhnJinYoung
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -26,6 +29,16 @@ type Stroke =
 // The design system's line icons: a 24-point grid, a 2-point round stroke, filled only where `Icon` is asked to.
 const ICONS = {
   map: [{ path: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z' }, { path: 'M9 4v14' }, { path: 'M15 6v14' }],
+  // Not the design system's: the bottom bar's middle, the map and the AI (A04 ticket 09), a folded map whose top
+  // right corner is a sparkle, as the proposal's 권장 boards draw it.
+  mapSpark: [
+    { path: 'M3 7.5l5-1.8 6 1.8 4-1.5v7M21 16.5v1.5l-6 2-6-2-6 2V7.5' },
+    { path: 'M8 5.7v12.3M14 7.5v6' },
+    { path: 'M18.5 9.5l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z' },
+  ],
+  // Not the design system's: the bottom bar's 오늘 (A04 ticket 10), a rounded square with a check, as the proposal's
+  // 권장 boards draw it.
+  today: [{ rect: [4, 4.5, 16, 16, 3.5] }, { path: 'M8.5 12.5l2.5 2.5 4.5-5' }],
   chat: [{ path: 'M4 5h16v11H9l-5 4z' }],
   users: [
     { circle: [9, 8, 3] },
@@ -120,7 +133,7 @@ const ICONS = {
   stop: [{ rect: [7, 7, 10, 10, 2] }],
   history: [{ path: 'M3.5 12a8.5 8.5 0 1 0 2.5-6' }, { path: 'M3.5 3.5V8H8' }, { path: 'M12 8v4l3 2' }],
   chatPlus: [{ path: 'M4 5h16v11H9l-5 4z' }, { path: 'M12 8v5' }, { path: 'M9.5 10.5h5' }],
-  // The 새내기 튜토리얼's quests and the facts of their guides, as the canvas's boards draw them.
+  // The 새내기 가이드's quests and the facts of their guides, as the canvas's boards draw them.
   idcard: [
     { rect: [2, 5, 20, 14, 1] },
     { circle: [8, 11, 2] },
@@ -159,6 +172,8 @@ const ICONS = {
   phone: [{ rect: [5, 2, 14, 20, 2] }, { path: 'M11 18h2' }],
   monitor: [{ path: 'M3 4h18v12H3z' }, { path: 'M8 20h8' }, { path: 'M12 16v4' }],
   arrowRight: [{ path: 'M5 12h14' }, { path: 'M13 6l6 6-6 6' }],
+  // Two overlapping sheets, the back one up and to the right: 친구 추가's copy of the User's Friend ID.
+  copy: [{ path: 'M9 9V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-4' }, { rect: [3, 9, 12, 12, 2] }],
 } as const satisfies Record<string, readonly Stroke[]>;
 
 export type IconName = keyof typeof ICONS;

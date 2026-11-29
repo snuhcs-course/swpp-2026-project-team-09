@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -151,6 +152,21 @@ describe('the line over the input', () => {
     expect(server.received('POST /interests').map(({ body }) => body)).toEqual([{ words: '러닝' }]);
     expect(cardsShown()).toEqual([]);
     expect(screen.queryByRole('button', { name: HINT })).toBeNull();
+  });
+
+  // A04 ticket 12 (asked by the user on 2026-11-29): the bar's middle lowers the line with the AI input, out of sight.
+  it("goes with the AI input when the bar's middle lowers it, and comes back with it", async () => {
+    const user = await finishOnboarding();
+    await later(user);
+    await later(user);
+    await later(user);
+    expect(screen.getByRole('button', { name: HINT })).toBeVisible();
+
+    await user.press(screen.getByRole('tab', { name: '지도' }));
+    expect(screen.queryByRole('button', { name: HINT })).toBeNull();
+
+    await user.press(screen.getByRole('tab', { name: '지도' }));
+    expect(screen.getByRole('button', { name: HINT })).toBeVisible();
   });
 });
 

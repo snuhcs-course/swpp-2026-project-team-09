@@ -12,12 +12,26 @@
  * 2026-11-20  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import { router, useIsFocused } from 'expo-router';
 import { type ReactElement, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Button, color, ErrorState, font, FullScreenPanel, LoadingState, space, useToastAbove } from '@/design-system';
+import {
+  Button,
+  color,
+  ErrorState,
+  font,
+  FullScreenPanel,
+  LoadingState,
+  space,
+  useToast,
+  useToastAbove,
+} from '@/design-system';
+import { PARTY_GONE } from '@/features/notifications/address';
 import { heldAlone } from '@/features/quests/adapter';
 import type { RoomView } from '@/features/quests/room-adapter';
 import { useRoom } from '@/features/quests/use-room';
@@ -25,7 +39,7 @@ import { useWalkingTimes } from '@/features/quests/use-walking-times';
 import { InfoBox, InfoLine, PostHost } from '../party/post-content';
 import { ActivationBox } from './activation-box';
 import { type Ask, ConfirmSheet } from './confirm-sheet';
-import { InvitationsSection, MembersSection, RequestsSection } from './people-sections';
+import { InvitationsSection, MembersSection, RequestsSection, type Typing } from './people-sections';
 import { PlanSection } from './plan-section';
 import { RoomEvent } from './room-event';
 import { type RoomActions, useRoomActions } from './use-room-actions';
@@ -62,11 +76,12 @@ function Head({ room }: { room: RoomView }): ReactElement {
   );
 }
 
-// The app bar's `수정` for the Quest's Leader, but not for a Quest taken alone, which gathers nobody and keeps its
-// settings. `centred` keeps it on the title's line: a button otherwise stands at the top of the bar's row.
+// The app bar's `수정` for the Quest's Leader, also of a Quest taken alone, which may invite a Friend and gather, but
+// not of a seat's stay, which takes nobody (P06 ticket 67). `centred` keeps it on the title's line: a button otherwise
+// stands at the top of the bar's row.
 function EditAction({ room }: { room: RoomView }): ReactElement | null {
   const { quest, leads } = room;
-  if (!leads || heldAlone(quest)) {
+  if (!leads || quest.seatStay === true) {
     return null;
   }
   return (
@@ -127,14 +142,24 @@ function goingAsk(room: RoomView, actions: RoomActions, onLeft: () => void): Ask
 }
 
 // A Quest the User no longer holds closes its room, unless the User just left it here. The signed-in layout's
-// `GoneQuestsWatch` tells it, once, whichever screen is shown.
-function useCloseWhenGone(gone: boolean, left: { current: boolean }): void {
+// `GoneQuestsWatch` tells it, once, whichever screen is shown, of a Quest the room showed. One gone before the room
+// could show it, as one opened from its news in 알림 or its push, the room tells itself.
+function useCloseWhenGone(gone: boolean, room: RoomView | undefined, left: { current: boolean }): void {
+  const showToast = useToast();
+  // Whether the room ever showed its Quest: `useRoom` gives no room once a read of it fails, the shown one included.
+  const shown = useRef(false);
+  if (room !== undefined) {
+    shown.current = true;
+  }
   useEffect(() => {
     if (gone && !left.current) {
       left.current = true;
+      if (!shown.current) {
+        showToast(PARTY_GONE, undefined, 'alert');
+      }
       leaveRoom();
     }
-  }, [gone, left]);
+  }, [gone, left, showToast]);
 }
 
 // The footer's full-width danger button: `나가기`, `파티 없애기` for the Leader, or `퀘스트 없애기` for a Quest taken
@@ -154,11 +179,12 @@ interface BodyProps {
   onAsk: (ask: Ask) => void;
   // The room is in front: only then are the members' walking routes asked.
   open: boolean;
+  typing: Typing;
 }
 
 // The frame's order: the head, the activation, 일정, 신청, 멤버 and 초대 중. A Quest taken alone has no Party to switch
 // on, which would show it to Friends, and no 멤버, as the User is its one Holder.
-function Body({ room, actions, onAsk, open }: BodyProps): ReactElement {
+function Body({ room, actions, onAsk, open, typing }: BodyProps): ReactElement {
   const walks = useWalkingTimes(room, open);
   const party = !heldAlone(room.quest);
   return (
@@ -167,7 +193,7 @@ function Body({ room, actions, onAsk, open }: BodyProps): ReactElement {
       {party ? <ActivationBox actions={actions} onAsk={onAsk} room={room} /> : null}
       <PlanSection actions={actions} room={room} />
       <RequestsSection actions={actions} room={room} />
-      {party ? <MembersSection actions={actions} room={room} walks={walks} /> : null}
+      {party ? <MembersSection actions={actions} room={room} typing={typing} walks={walks} /> : null}
       <InvitationsSection actions={actions} room={room} />
     </View>
   );
@@ -184,9 +210,11 @@ export function RoomScreen({ questId }: { questId: string }): ReactElement {
   const { data: room, isPending, refetch, gone } = useRoom(questId);
   const actions = useRoomActions();
   const [ask, setAsk] = useState<Ask | null>(null);
+  // Here and not in the section, which a failed refetch takes away with the rest of the body.
+  const typing = useState<string | null>(null);
   const left = useRef(false);
   const open = useIsFocused();
-  useCloseWhenGone(gone, left);
+  useCloseWhenGone(gone, room, left);
   useToastAbove(FOOTER, open);
   const onLeft = (): void => {
     left.current = true;
@@ -209,7 +237,7 @@ export function RoomScreen({ questId }: { questId: string }): ReactElement {
       leave={{ kind: 'back', onPress: leaveRoom }}
       title={room === undefined ? '' : titleOf(room)}
     >
-      {room === undefined ? null : <Body actions={actions} onAsk={setAsk} open={open} room={room} />}
+      {room === undefined ? null : <Body actions={actions} onAsk={setAsk} open={open} room={room} typing={typing} />}
       {room === undefined && isPending ? <LoadingState /> : null}
       {room === undefined && !isPending && !gone ? <ErrorState onRetry={refetch} /> : null}
       <ConfirmSheet

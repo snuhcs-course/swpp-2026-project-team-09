@@ -3,10 +3,13 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
 import { Server } from 'node:http';
+import request from 'supertest';
 import { inject } from 'vitest';
 import { z } from 'zod';
 import { PrismaClient } from '../src/generated/prisma/client.js';
@@ -16,7 +19,9 @@ import { type PushService } from '../src/push/push.service.js';
 import { CLOCK, type Clock } from '../src/quests/clock.js';
 import { ExpoPushStub, madeUpPushToken, pushServiceOf, registerPushToken } from './expo-push.js';
 import { signInUser, TestUser } from './friends.js';
+import { sharedQuest } from './parties.js';
 import { connectToDatabase } from './quests.js';
+import { withAccessToken } from './sign-in.js';
 import { SignalWatcher, signalsWhile } from './signals.js';
 import { startApp } from './start-app.js';
 import { savedAnswer } from './walking-route.js';
@@ -122,6 +127,59 @@ describe('A time to leave', () => {
     expo.answers(savedAnswer('expo-push-ok'));
     await sender.sendDue();
     expect(await pushedTo(user.token)).toEqual([]);
+  });
+});
+
+describe('A 파티’s own news', () => {
+  it('is pushed with the address of the 파티’s room, though it is kept on its card (P06 ticket 37)', async () => {
+    const user = await signInRegistered();
+    const arrived = {
+      kind: 'arrived',
+      questId: QUEST_ID,
+      userId: FRIEND_ID,
+      name: '민수',
+      placeLabel: '301동',
+    } as const;
+    await notifications.schedule(user.id, arrived, AT_1217);
+
+    clockAt(AT_1218);
+    await sender.sendDue();
+
+    expect(await pushedTo(user.token)).toEqual([
+      expect.objectContaining({ data: { url: `/main?card=room:${QUEST_ID}` } }),
+    ]);
+    expect(await prisma.notification.findMany({ where: { userId: user.id }, select: { cardKind: true } })).toEqual([
+      { cardKind: 'party' },
+    ]);
+  });
+});
+
+describe('A Holder Note', () => {
+  it('rings the other Holder with its words alone as the body, and again when it is written anew', async () => {
+    const [writer, reader] = [
+      await signInUser(app, { name: '이서연', department: '경제학부' }),
+      await signInRegistered(),
+    ];
+    const questId = await sharedQuest(app, reader, [writer]);
+    const note = (holderNote: string): request.Test =>
+      withAccessToken(request(app.getHttpServer()).put(`/quests/${questId}/note`), writer.accessToken)
+        .send({ holderNote })
+        .expect(204);
+
+    clockAt(AT_1217);
+    await note('5분 늦어요. 파란 에코백 들고 갈게요');
+    await sender.sendDue();
+    clockAt(AT_1218);
+    await note('거의 다 왔어요');
+    await sender.sendDue();
+    await note('');
+    await sender.sendDue();
+
+    const told = { title: '이서연님의 한마디', data: { url: `/main?card=room:${questId}` } };
+    expect(await pushedTo(reader.token)).toEqual([
+      expect.objectContaining({ ...told, body: '5분 늦어요. 파란 에코백 들고 갈게요' }),
+      expect.objectContaining({ ...told, body: '거의 다 왔어요' }),
+    ]);
   });
 });
 

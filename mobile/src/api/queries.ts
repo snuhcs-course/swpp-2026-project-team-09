@@ -18,6 +18,8 @@
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { queryOptions, type UseQueryOptions } from '@tanstack/react-query';
@@ -26,7 +28,7 @@ import { apiClient } from './client';
 import type { InvitationCard } from './invitation-card-types';
 import type { RestaurantMenus } from './menu-types';
 import type { ShownJoinRequest, ShownQuest, ShownRecruitingQuest } from './quest-parts-types';
-import type { Board, LatLng, Person, Place } from './types';
+import type { Board, LatLng, Person } from './types';
 import type { JoinRequest } from './waiting-types';
 
 // One entry of the cache per operation, each under its own key. The hooks of the features combine them, so that an
@@ -145,9 +147,6 @@ export const placesQuery = queryOptions({
   queryFn: () => apiClient.listPlaces(),
   staleTime: Infinity,
 });
-export function placeSearchQuery(words: string): UseQueryOptions<Place[], Error, Place[], string[]> {
-  return { queryKey: [...PLACES_KEY, 'search', words], queryFn: () => apiClient.searchPlaces(words) };
-}
 // The shuttle's route and its vehicles, which the socket's `shuttle-vehicles-updated` replaces in the cache.
 export const shuttleQuery = queryOptions({ queryKey: SHUTTLE_KEY, queryFn: () => apiClient.getShuttle() });
 export const shuttleVehiclesQuery = queryOptions({
@@ -205,7 +204,7 @@ export const companionSeekersQuery = queryOptions({
   queryKey: COMPANION_SEEKERS_KEY,
   queryFn: () => apiClient.listCompanionSeekers(),
 });
-// The 새내기 튜토리얼 with the User's progress. Each change answers with the new tutorial, which replaces this entry.
+// The 새내기 가이드. Hiding its pill answers with the new tutorial, which replaces this entry.
 export const tutorialQuery = queryOptions({ queryKey: TUTORIAL_KEY, queryFn: () => apiClient.getTutorial() });
 // The User's watched interests: null from a main server that does not keep them yet.
 export const interestsQuery = queryOptions({ queryKey: INTERESTS_KEY, queryFn: () => apiClient.listInterests() });

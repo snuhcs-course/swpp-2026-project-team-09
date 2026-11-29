@@ -4,6 +4,8 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -14,11 +16,14 @@ import { inject } from 'vitest';
 import { z } from 'zod';
 import { CLOCK, type Clock } from '../src/quests/clock.js';
 import { type TravelProvider } from '../src/travel/travel.js';
-import { signInUser, type TestUser } from './friends.js';
+import { befriend, signInUser, type TestUser } from './friends.js';
+import { invite } from './quest-recruiting.js';
+import { refused } from './signals.js';
 import { withAccessToken } from './sign-in.js';
 import { startApp } from './start-app.js';
 import { addClass } from './timetable.js';
 import { refuseKakao } from './walking-route.js';
+import { keptNotifications } from './kept-notifications.js';
 
 // A seat booked on the phone, told to the main server at POST /library/seat-stays, on board AmStudy a1 and a6:
 // Wednesday 2026-11-04 at 13:50 in Korea, a seat in 7A 열람실 2 구역 from 14:00 for 6 hours, and 철학개론 at 16:00 in
@@ -73,10 +78,10 @@ function stay(user: TestUser, body: object = SEAT): request.Test {
 }
 
 async function leaveBys(user: TestUser): Promise<z.infer<typeof notificationSchema>[]> {
-  const response = await withAccessToken(request(app.getHttpServer()).get('/notifications'), user.accessToken);
+  const kept = await keptNotifications(app, user.id);
   return z
     .array(notificationSchema)
-    .parse(response.body)
+    .parse(kept)
     .filter(({ kind }) => kind === 'leave-by');
 }
 
@@ -92,6 +97,9 @@ describe('POST /library/seat-stays', () => {
         capacity: 1,
         joinPolicy: 'closed',
         takenAlone: true,
+        // The room tells a seat's stay, which still refuses 수정 and an invitation, from other Quests taken alone (P05
+        // ticket 89).
+        seatStay: true,
         holders: [{ id: user.id }],
         subQuests: [
           {
@@ -123,5 +131,39 @@ describe('POST /library/seat-stays', () => {
     const response = await stay(user, { ...SEAT, spaceId: '4F-group-6' }).expect(400);
 
     expect(response.body).toMatchObject({ code: 'NOT_A_SEAT' });
+  });
+});
+
+describe("A seat's stay among the User's Quests", () => {
+  it('is marked a seat’s stay, which the room reads (P05 ticket 89)', async () => {
+    const user = await student('목록좌석', null);
+    const { quest } = z.object({ quest: z.object({ id: z.string() }) }).parse((await stay(user).expect(201)).body);
+
+    const listed = await withAccessToken(request(app.getHttpServer()).get('/quests'), user.accessToken).expect(200);
+
+    const mine = z.array(z.object({ id: z.string(), seatStay: z.boolean() })).parse(listed.body);
+    expect(mine.find(({ id }) => id === quest.id)).toMatchObject({ seatStay: true });
+  });
+});
+
+// A seat's stay is one person's booking, which no one shares: it still refuses an invitation and a change of its
+// settings (P03 ticket 17), as the user kept it on 2026-11-28 when every other Quest taken alone came to gather.
+describe('A seat’s stay, a Friend invited later', () => {
+  it('takes no invitation and no change of its settings', async () => {
+    const user = await student('좌석친구', null);
+    const friend = await signInUser(app, { name: '옆자리', department: '수학과' });
+    await befriend(app, user, friend);
+    const { quest } = z.object({ quest: z.object({ id: z.string() }) }).parse((await stay(user).expect(201)).body);
+
+    const invited = await invite(app, user, quest.id, friend.id);
+    const changed = await withAccessToken(
+      request(app.getHttpServer()).patch(`/quests/${quest.id}`),
+      user.accessToken,
+    ).send({
+      capacity: 2,
+    });
+
+    expect(invited.body).toMatchObject(refused(409, 'QUEST_TAKEN_ALONE'));
+    expect(changed.body).toMatchObject(refused(409, 'QUEST_TAKEN_ALONE'));
   });
 });

@@ -2,6 +2,8 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { HttpException, HttpStatus, Inject, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
@@ -14,8 +16,9 @@ import { REDIS } from '../common/redis.module.js';
 import { type Settings } from '../common/settings.js';
 import { CLOCK, type Clock } from '../quests/clock.js';
 import { LETTERS, type Weekday } from './labels.js';
-import { checkedReading, type TimetableReading } from './reading-checks.js';
-import { blocksAnswer, listedBlocks, nearMissGroups, withoutNames, withSecondLook } from './second-look.js';
+import { checkedReading, servedLeftOut, type TimetableReading } from './reading-checks.js';
+import { leftOutLine, readingLogger } from './reading-log.js';
+import { blocksAnswer, listedBlocks, nearMissGroups, withSecondLook } from './second-look.js';
 import { UnreadableImageException } from './unreadable-image.exception.js';
 import { type GridFound } from './grid-mapping.js';
 import { DEFAULT_GRID_OPTIONS, type GridOptions, readGrid } from './grid-reading.js';
@@ -114,14 +117,30 @@ export class TimetableReadingService {
     try {
       const limits = { ...this.limits, signal: AbortSignal.timeout(this.limits.timeoutMs) };
       const { answer, mapped } = await readAnswer(chosen.model, { data: bytes, mediaType }, { grid }, limits);
-      const reading = checkedReading(answer);
+      // On the grid the answer's blocks are the phone's, in its order: its times placed from the pixels, its sides
+      // its own (PR 811's review).
+      const placed = mapped === true;
+      const sides = placed ? (grid?.blocks ?? []).map(({ side }) => side) : [];
+      const reading = checkedReading(answer, { placed, sides });
       const counts =
         reading.kind === 'read'
           ? `${reading.classes.length} classes, ${reading.leftOut.length} blocks left out`
           : 'no timetable';
       const how = grid === null ? 'the whole picture' : mapped === true ? 'the grid' : 'the grid, its mapping refused';
-      this.logger.log(`A timetable was read from ${how}: ${counts}`);
-      return reading.kind === 'read' ? { ...reading, usedGrid: mapped === true } : reading;
+      const leftOut = reading.kind === 'read' ? reading.leftOut : [];
+      for (const one of leftOut) {
+        this.logger.warn(leftOutLine(one));
+      }
+      // Anything left out makes the summary a warning too (P05 ticket 90).
+      const summary = `A timetable was read from ${how}: ${counts}`;
+      if (leftOut.length > 0) {
+        this.logger.warn(summary);
+      } else {
+        this.logger.log(summary);
+      }
+      return reading.kind === 'read'
+        ? { ...reading, leftOut: servedLeftOut(reading.leftOut), usedGrid: mapped === true }
+        : reading;
     } catch (error) {
       this.logger.warn(`A timetable was not read: ${causeOf(error)}`);
       throw unavailable();
@@ -195,14 +214,19 @@ export async function readAnswer(
     const one = listed[index] ?? null;
     return one === null ? [] : [one];
   });
-  // A failed second look keeps the first reading, with the near-miss blocks left out and counted: neither merged nor
-  // split by a guess (P15-52 review).
+  // A failed second look keeps the first reading as read, the near-miss names as the first look read them: neither
+  // merged nor split by a guess, and not left out (P05 ticket 92).
   const second = await askForBlockText(model, image, again, limits).then(
     (call) => call.answer,
-    () => null,
+    (error: unknown) => {
+      readingLogger.warn(
+        `A timetable reading's second look failed; blocks of near-equal names kept as first read: ${again.length}. ${causeOf(error)}`,
+      );
+      return null;
+    },
   );
   return {
-    answer: second === null ? withoutNames(answer, indexes) : withSecondLook(answer, indexes, second),
+    answer: second === null ? answer : withSecondLook(answer, indexes, second),
     mapped,
     raw,
   };

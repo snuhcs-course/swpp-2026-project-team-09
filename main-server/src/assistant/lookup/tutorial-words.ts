@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { type Position } from '../../common/geometry.js';
@@ -18,7 +19,7 @@ import { part } from './way-naming.js';
 
 // The words and the map of the Tutorial Quests in order: the Places numbered with when each quest is done there, the
 // walks between them and on to the next item; in the card, when all are done and the quests as steps; in the basis,
-// what decides the order and when each quest can be done. Nothing here marks a quest done.
+// what decides the order and when each quest can be done. Nothing here says whether the User has done one.
 
 export interface OpenQuest {
   key: string;
