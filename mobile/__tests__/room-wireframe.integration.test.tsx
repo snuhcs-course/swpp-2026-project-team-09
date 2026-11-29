@@ -9,6 +9,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -86,7 +87,7 @@ afterEach(() => {
 });
 
 describe("the room's head", () => {
-  it('draws the 모집글 under the title: the Leader without 모집자, the text, no tags, and the time and place', async () => {
+  it('draws the head: the kind word, the title, the maker without a time, the text, and one summary line', async () => {
     answerRoom(server, PUBLIC);
 
     await openRoom(PUBLIC);
@@ -97,12 +98,14 @@ describe("the room's head", () => {
     // The Leader's row and the User's in 멤버.
     expect(screen.getAllByText(ME_HOLDER.name)).toHaveLength(2);
     expect(screen.queryByText(`${ME_HOLDER.name} · 모집자`)).toBeNull();
-    expect(screen.getByText('컴퓨터공학부 · 18시간 전')).toBeVisible();
+    // The room is no post: the maker's row has no time (P06 ticket 90).
+    expect(screen.queryByText(/시간 전$/u)).toBeNull();
+    expect(screen.getByText('공개 파티')).toBeVisible();
     expect(screen.getByText('자하연에서 피크닉 해요')).toBeVisible();
     expect(screen.queryByLabelText('태그')).toBeNull();
-    // The box's time and place, and the step's.
-    expect(screen.getAllByText('오늘 17:40')).toHaveLength(2);
-    expect(screen.getAllByText('301동 앞')).toHaveLength(2);
+    // The summary line says the next step once; 일정 says each step's.
+    expect(screen.getByTestId('room-summary')).toHaveTextContent(/다음 · 오늘 17:40 · 301동 앞$/u);
+    expect(screen.getByText('오늘 17:40 · 301동 앞')).toBeVisible();
   });
 
   it('shows a private Quest its text the same way, without 비공개', async () => {
@@ -115,7 +118,7 @@ describe("the room's head", () => {
     expect(screen.queryByText('파티 · 3명')).toBeNull();
   });
 
-  it('puts the event as the box’s last line, before the activation, with no card of its own, and shows no tags', async () => {
+  it('puts the event as the head’s last line, before the activation, with no card of its own, and shows no tags', async () => {
     answerRoom(server, FOR_EVENT);
 
     await openRoom(FOR_EVENT);

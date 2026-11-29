@@ -11,6 +11,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ShownQuest } from '@/api/quest-parts-types';
@@ -83,7 +84,7 @@ export interface OtherParty {
   leads: boolean;
 }
 
-// The 모집글's Leader row: "김하늘" over "컴퓨터공학부 · 19시간 전".
+// The maker's row: "김하늘" over "컴퓨터공학부", with no time, as the room is no post (P06 ticket 90).
 export interface HostView {
   name: string;
   line: string;
@@ -98,10 +99,12 @@ export interface RoomView {
   host: HostView | null;
   // The Quest's text, "" for none.
   text: string;
-  // The time and place box: the orange step's, "내일 10:00" and its place as the step shows it, else "시간 미정" and
-  // "장소 미정".
-  time: string;
-  place: string;
+  // The one line under the title, in place of the time and place box (P06 ticket 90): with one step or none, its time
+  // and place, "오늘 15:00–16:00 · 제2공학관" or "시간 미정 · 장소 미정"; with several, the orange step's, with its
+  // number and its name unless the name only repeats the title. Null with several steps and none ahead.
+  summary: RoomSummary | null;
+  // A step not grey yet: without one, 파티 활성화 cannot be turned on (the main server's QUEST_ENDED).
+  stepAhead: boolean;
   destination: RoomDestination | null;
   editsPlan: boolean;
   activation: ActivationView;
@@ -111,6 +114,12 @@ export interface RoomView {
   members: MemberView[];
   // "3/4명" for an Open or Approval Quest, or null.
   fill: string | null;
+}
+
+export interface RoomSummary {
+  line: string;
+  // The step's number and its name, shown only when the Quest has several steps.
+  step: { number: number; title: string | null } | null;
 }
 
 export interface RoomSources {
@@ -235,14 +244,35 @@ export function otherPartyOf(myParty: MyParty | null, inParty: boolean, meId: st
   return { title: myParty.title, leads: myParty.members.some(({ id, leader }) => id === meId && leader) };
 }
 
-function hostOf({ leader, createdAt }: ShownQuest, now: Date): HostView | null {
-  if (leader === null) {
+function hostOf({ leader }: ShownQuest): HostView | null {
+  return leader === null ? null : { name: leader.name, line: leader.department };
+}
+
+export const NO_TIME = '시간 미정';
+export const NO_PLACE = '장소 미정';
+
+// A step's one grey line: "오늘 15:00–16:00 · 제2공학관", "시간 미정 · 장소 미정".
+export function stepLine({ time, place }: Pick<PlanStepView, 'time' | 'place'>): string {
+  return `${time === '' ? NO_TIME : time} · ${place === '' ? NO_PLACE : place}`;
+}
+
+// A step's name, unless it only says the Quest's title again (P06 ticket 90).
+export function ownTitle(step: PlanStepView, title: string): string | null {
+  const name = step.subQuest.title.trim();
+  return name === '' || name === title.trim() ? null : name;
+}
+
+function summaryOf(plan: readonly PlanStepView[], title: string): RoomSummary | null {
+  if (plan.length <= 1) {
+    const [only] = plan;
+    return { line: only === undefined ? stepLine({ time: '', place: '' }) : stepLine(only), step: null };
+  }
+  const index = plan.findIndex(({ next }) => next);
+  const orange = plan[index];
+  if (orange === undefined) {
     return null;
   }
-  return {
-    name: leader.name,
-    line: createdAt === null ? leader.department : `${leader.department} · ${agoWords(createdAt, now)}`,
-  };
+  return { line: stepLine(orange), step: { number: index + 1, title: ownTitle(orange, title) } };
 }
 
 export function toRoom(sources: RoomSources): RoomView {
@@ -251,16 +281,14 @@ export function toRoom(sources: RoomSources): RoomView {
   const inParty = activation.state === 'in';
   const closed = quest.joinPolicy === 'closed';
   const plan = planOf(quest, now);
-  const orange = plan.find(({ next }) => next);
-  const start = orange?.subQuest.startsAt ?? null;
   return {
     quest,
     leads: quest.leader?.id === meId,
     hasPost: !closed,
-    host: hostOf(quest, now),
+    host: hostOf(quest),
     text: quest.description,
-    time: start === null ? '시간 미정' : dayAndClock(start, now),
-    place: orange === undefined || orange.place === '' ? '장소 미정' : orange.place,
+    summary: summaryOf(plan, quest.title),
+    stepAhead: plan.some(({ over }) => !over),
     destination: destinationOf(plan),
     editsPlan: editsSubQuests(quest, meId),
     activation,

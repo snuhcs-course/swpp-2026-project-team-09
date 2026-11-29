@@ -4,6 +4,7 @@
  * 2026-10-22  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-20  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -33,8 +34,8 @@ jest.mock('@/auth/google', () => ({
 jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>('./support/secure-store'));
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
 
-// The footer's danger button: 나가기, or 파티 없애기 for the Leader.
-const FOOTER = /^(나가기|파티 없애기)$/u;
+// The page's last row: 나가기, or 파티 없애기 for the Leader. It is in the scroll, never pinned (P06 ticket 90).
+const END = /^(나가기|파티 없애기)$/u;
 
 beforeEach(async () => {
   jest.useFakeTimers({ now: PHONE_NOW });
@@ -50,32 +51,30 @@ afterEach(() => {
 });
 
 describe('A step being typed with the keyboard up', () => {
-  it('stands right above the keyboard, the footer giving way, and comes back down with it', async () => {
+  it('is typed in the 일정 sheet, which stands on the keyboard and comes back down with it', async () => {
     const user = await openRoom();
-    expect(screen.getByRole('button', { name: FOOTER })).toBeVisible();
     await user.press(screen.getByRole('button', { name: '일정 추가' }));
 
     await showKeyboard(KEYBOARD);
-    expect(screen.getByTestId('full-screen-panel')).toHaveStyle({ paddingBottom: KEYBOARD });
-    expect(screen.queryByRole('button', { name: FOOTER })).toBeNull();
+    expect(screen.getByTestId('sheet-room')).toHaveStyle({ bottom: KEYBOARD });
     expect(screen.getByLabelText('내용')).toBeVisible();
 
     await hideKeyboard();
-    expect(screen.getByTestId('full-screen-panel')).toHaveStyle({ paddingBottom: 0 });
-    expect(screen.getByRole('button', { name: FOOTER })).toBeVisible();
+    expect(screen.getByTestId('sheet-room')).toHaveStyle({ bottom: 0 });
   });
 });
 
 describe('A 한마디 being typed with the keyboard up', () => {
-  it('stands right above the keyboard, the footer giving way', async () => {
+  it('stands right above the keyboard, with nothing pinned under it', async () => {
     const user = await openRoom();
     await user.press(screen.getByRole('button', { name: '한마디 남기기' }));
 
     await showKeyboard(KEYBOARD);
 
     expect(screen.getByTestId('full-screen-panel')).toHaveStyle({ paddingBottom: KEYBOARD });
-    expect(screen.queryByRole('button', { name: FOOTER })).toBeNull();
     expect(screen.getByLabelText('한마디')).toBeVisible();
     expect(screen.getByRole('button', { name: '남기기' })).toBeVisible();
+    // The end row stays where it is in the scroll, under the form.
+    expect(screen.getByRole('button', { name: END })).toBeOnTheScreen();
   });
 });

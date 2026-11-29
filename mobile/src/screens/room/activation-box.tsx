@@ -9,6 +9,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -20,8 +21,6 @@ import { opensParty } from '@/features/quests/rules';
 import { myUserId } from '@/auth/sign-in';
 import { LiveDot } from '../party/live-dot';
 import type { Ask } from './confirm-sheet';
-import { HelpButton } from '../help-bubble';
-import { ACTIVATION_HELP } from './room-help';
 import { leaveAsk } from './party-asks';
 import { type PartyEntry, usePartyEntry } from './use-party-entry';
 import type { RoomActions } from './use-room-actions';
@@ -133,8 +132,6 @@ function LiveCard(props: Steps & { activation: Running }): ReactElement {
       <View style={styles.top}>
         <LiveDot />
         <Text style={styles.liveWords}>활성화 중</Text>
-        <View style={styles.grow} />
-        <HelpButton help={ACTIVATION_HELP} size={18} />
       </View>
       <People people={activation.people} />
       {member && !joined ? (
@@ -148,31 +145,35 @@ function LiveCard(props: Steps & { activation: Running }): ReactElement {
   );
 }
 
-// The room's 활성화: `파티 활성화` with its ? while no Party runs for the Quest, else the card of the running one.
+// What the help's "?" said, now one grey line under the button, shown before any press (P06 ticket 90).
+export const ACTIVATION_WHAT = '켜면 참여한 멤버끼리만 지도에서 서로의 위치를 봐요';
+export const NO_STEP_AHEAD = '남은 일정이 없어서 켤 수 없어요';
+
+// The room's 활성화: `파티 활성화` and one line, what it does or, while no step is ahead, why it cannot be turned on;
+// else the card of the running Party.
 export function ActivationBox(props: ActivationBoxProps): ReactElement | null {
   const { room } = props;
   const entry = usePartyEntry(props.onAsk);
   const steps: Steps = { ...props, entry };
-  const { activation } = room;
+  const { activation, stepAhead } = room;
   if (activation.state === 'none' && !opensParty(room.quest, myUserId())) {
     return null;
   }
   return (
     <View accessibilityLabel="파티 활성화">
       {activation.state === 'none' ? (
-        <View style={styles.openRow}>
-          <View style={styles.grow}>
-            <Button
-              full
-              icon="pin"
-              onPress={() => {
-                entry.open(room.quest, room.otherParty, true);
-              }}
-            >
-              파티 활성화
-            </Button>
-          </View>
-          <HelpButton help={ACTIVATION_HELP} size={20} />
+        <View style={styles.open}>
+          <Button
+            disabled={!stepAhead}
+            full
+            icon="pin"
+            onPress={() => {
+              entry.open(room.quest, room.otherParty, true);
+            }}
+          >
+            파티 활성화
+          </Button>
+          <Text style={styles.caption}>{stepAhead ? ACTIVATION_WHAT : NO_STEP_AHEAD}</Text>
         </View>
       ) : (
         <LiveCard {...steps} activation={activation} />
@@ -185,8 +186,8 @@ export function ActivationBox(props: ActivationBoxProps): ReactElement | null {
 const FACE_RING = 2;
 
 const styles = StyleSheet.create({
-  openRow: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
-  grow: { flex: 1 },
+  open: { gap: space[2] },
+  caption: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: color.inkMuted, textAlign: 'center' },
   card: { gap: space[3] },
   notIn: { gap: space[1] },
   live: {

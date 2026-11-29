@@ -5,6 +5,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: Open and Closed Quests, led or not, with and without a Leader and a step; the plan's order, grey and
@@ -15,16 +16,16 @@ import { agoWords } from '@/features/quests/room-adapter';
 import { GATE, member, ME, MIN_JUN, myParty, quest, room, step } from '../support/room-sources';
 
 describe('toRoom head', () => {
-  it("an Open Quest the User leads → the Leader's row, its text, the orange step's time and place, and the fill", () => {
+  it("an Open Quest the User leads → the maker's row without a time, its text, one summary line, and the fill", () => {
     const view = room();
     expect(view).toMatchObject({
       leads: true,
       editsPlan: true,
       hasPost: true,
-      host: { name: '홍길동', line: '컴퓨터공학부 · 16시간 전' },
+      host: { name: '홍길동', line: '컴퓨터공학부' },
       text: '학관에서 저녁',
-      time: '오늘 18:00',
-      place: '301동 앞',
+      summary: { line: '오늘 18:00 · 301동 앞', step: null },
+      stepAhead: true,
       fill: '3/4명',
     });
   });
@@ -32,24 +33,53 @@ describe('toRoom head', () => {
   it('a Closed Quest that another leads → its text too, and no fill', () => {
     const view = room({ quest: quest({ joinPolicy: 'closed', leader: MIN_JUN }) });
     expect(view).toMatchObject({ leads: false, editsPlan: false, hasPost: false, text: '학관에서 저녁', fill: null });
-    expect(view.host).toEqual({ name: '김민준', line: '경영학과 · 16시간 전' });
+    expect(view.host).toEqual({ name: '김민준', line: '경영학과' });
   });
 
-  it('no Leader and no time kept → no row, and the department alone', () => {
+  it('no Leader → no row', () => {
     expect(room({ quest: quest({ leader: null }) }).host).toBeNull();
-    expect(room({ quest: quest({ createdAt: null }) }).host).toEqual({ name: '홍길동', line: '컴퓨터공학부' });
   });
 
-  it.each([
-    ['no step', []],
-    ['every step grey', [step('저녁', '2026-10-06T08:00:00+09:00', { cancelled: true })]],
-  ])('%s → the 모집글’s words for none', (_, subQuests) => {
-    expect(room({ quest: quest({ subQuests }) })).toMatchObject({ time: '시간 미정', place: '장소 미정' });
+  it('no step → 시간 미정 · 장소 미정, and nothing ahead to turn the Party on for', () => {
+    expect(room({ quest: quest({ subQuests: [] }) })).toMatchObject({
+      summary: { line: '시간 미정 · 장소 미정', step: null },
+      stepAhead: false,
+    });
   });
 
-  it('an orange step without a place → 장소 미정', () => {
-    const view = room({ quest: quest({ subQuests: [step('저녁', '2026-10-07T18:00:00+09:00', { place: null })] }) });
-    expect(view).toMatchObject({ time: '내일 18:00', place: '장소 미정' });
+  it('one grey step → its own line still, and nothing ahead', () => {
+    const subQuests = [step('저녁', '2026-10-06T08:00:00+09:00', { cancelled: true })];
+    expect(room({ quest: quest({ subQuests }) })).toMatchObject({
+      summary: { line: '오늘 08:00 · 301동 앞', step: null },
+      stepAhead: false,
+    });
+  });
+});
+
+describe('toRoom summary line', () => {
+  it('a step without a place → 장소 미정, and its end after its start', () => {
+    const subQuests = [step('저녁', '2026-10-07T18:00:00+09:00', { place: null, endsAt: '2026-10-07T19:00:00+09:00' })];
+    expect(room({ quest: quest({ subQuests }) }).summary).toEqual({ line: '내일 18:00–19:00 · 장소 미정', step: null });
+  });
+
+  it('several steps → the orange one, its number and its name unless it is the title', () => {
+    const subQuests = [
+      step('모이기', '2026-10-06T08:00:00+09:00', { cancelled: true }),
+      step('저녁 같이 먹어요', '2026-10-06T18:00:00+09:00'),
+      step('카페', null, { place: null }),
+    ];
+    expect(room({ quest: quest({ subQuests }) }).summary).toEqual({
+      line: '오늘 18:00 · 301동 앞',
+      step: { number: 2, title: null },
+    });
+  });
+
+  it('several steps, every one grey → no summary line', () => {
+    const subQuests = [
+      step('모이기', '2026-10-06T08:00:00+09:00', { cancelled: true }),
+      step('저녁', '2026-10-06T09:00:00+09:00', { ended: true }),
+    ];
+    expect(room({ quest: quest({ subQuests }) })).toMatchObject({ summary: null, stepAhead: false });
   });
 });
 

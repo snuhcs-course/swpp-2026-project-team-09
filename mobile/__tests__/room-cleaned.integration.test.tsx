@@ -1,0 +1,176 @@
+/*******************************************************************************
+ * AI-generated with Claude
+ *
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ ******************************************************************************/
+
+import { within } from '@testing-library/react-native';
+import type * as SecureStoreFake from './support/secure-store';
+import type * as FakeSocketModule from './support/fake-socket';
+import type { FakeServer } from './support/fake-server';
+import { sockets } from './support/fake-socket';
+import { screen } from './support/app';
+import { givePhone, ON_CAMPUS } from './support/main';
+import { startFresh } from './support/mocks';
+import { activationBox, answer, answerRoom, openRoom, PICNIC } from './support/room';
+import { askMainServer, JI_WOO, MIN_JUN, PHONE_NOW } from './support/server';
+
+// P06 ticket 90 (the user's phone, 2026-11-30): the room cleaned. No fact twice, the steps as numbered rows that open
+// the shared sheet, 파티 활성화 that says why it cannot be turned on, no "?", and 친구 초대 and 없애기 in plain sight.
+// Against the fake main server.
+
+jest.mock('expo-location');
+jest.mock('@/hooks/use-reduce-motion', () => ({
+  useReduceMotion: (): boolean => true,
+  useMotionAllowed: (): boolean => false,
+  useReduceMotionSetting: (): boolean => true,
+}));
+jest.mock('@/auth/google', () => ({
+  googleAvailable: jest.fn<boolean, []>(),
+  askGoogle: jest.fn(),
+  forgetGoogle: jest.fn(),
+}));
+jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>('./support/secure-store'));
+jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
+
+const [MEET, PICNIC_STEP] = PICNIC.subQuests;
+if (MEET === undefined || PICNIC_STEP === undefined) {
+  throw new Error('PICNIC has two steps');
+}
+
+// A Quest of one step, untimed and unplaced, whose name is the Quest's title (the user's "사진용").
+const ONE_STEP = {
+  ...PICNIC,
+  title: '사진용',
+  subQuests: [{ ...MEET, title: '사진용', startsAt: null, endsAt: null, place: null }],
+};
+
+// Every step behind: nothing ahead to turn the Party on for.
+const ALL_OVER = {
+  ...PICNIC,
+  subQuests: PICNIC.subQuests.map((step) => ({ ...step, ended: true })),
+};
+
+let server: FakeServer;
+
+beforeEach(async () => {
+  jest.useFakeTimers({ now: PHONE_NOW });
+  await startFresh();
+  sockets.length = 0;
+  server = await askMainServer({ signedIn: true });
+  givePhone({ permission: 'granted', position: ON_CAMPUS });
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+function plan(): ReturnType<typeof within> {
+  return within(screen.getByLabelText('일정'));
+}
+
+describe('the head', () => {
+  it('with one step, says its time and place in one line, and its name only once', async () => {
+    answerRoom(server, ONE_STEP);
+    await openRoom(ONE_STEP);
+
+    expect(screen.getByTestId('room-summary')).toHaveTextContent('시간 미정 · 장소 미정');
+    expect(screen.getAllByText('사진용')).toHaveLength(1);
+    expect(plan().getByText('시간 미정 · 장소 미정')).toBeVisible();
+  });
+
+  it('with several, says the next step with its number, and the maker with no time', async () => {
+    answerRoom(server);
+    await openRoom();
+
+    expect(screen.getByTestId('room-summary')).toHaveTextContent(
+      /^1\s*301동 앞에서 만나기\s+다음 · 오늘 17:40 · 301동 앞$/u,
+    );
+    expect(screen.queryByText(/시간 전|방금/u)).toBeNull();
+    expect(screen.getByText('공개 파티')).toBeVisible();
+  });
+});
+
+describe('일정', () => {
+  it('lists numbered rows with one grey line each, a step with its end as "오늘 18:00–20:00"', async () => {
+    answerRoom(server);
+    await openRoom();
+
+    expect(plan().getByText('오늘 18:00–20:00 · 자하연')).toBeVisible();
+    expect(plan().getByTestId('step-round-now')).toBeVisible();
+    expect(plan().queryByLabelText('일정 삭제')).toBeNull();
+  });
+
+  it('opens the sheet at a press on the row, whose foot deletes the step', async () => {
+    answerRoom(server);
+    server.on(`DELETE /quests/${PICNIC.id}/sub-quests/${PICNIC_STEP.id}`, { status: 204 });
+    const user = await openRoom();
+
+    await user.press(plan().getByRole('button', { name: /^2 피크닉/u }));
+    const sheet = within(screen.getByTestId('step-sheet'));
+    expect(sheet.getByText('일정 수정')).toBeVisible();
+    expect(sheet.getByDisplayValue('피크닉')).toBeVisible();
+    await answer(user, '일정 삭제');
+
+    expect(server.received(`DELETE /quests/${PICNIC.id}/sub-quests/${PICNIC_STEP.id}`)).toHaveLength(1);
+  });
+
+  it('adds a step from "+ 일정 추가" in the same sheet, its two buttons side by side', async () => {
+    answerRoom(server);
+    const user = await openRoom();
+
+    await user.press(plan().getByRole('button', { name: '일정 추가' }));
+    const sheet = within(screen.getByTestId('step-sheet'));
+    expect(sheet.getByRole('button', { name: '취소' })).toBeVisible();
+    expect(sheet.getByRole('button', { name: '추가' })).toBeDisabled();
+    expect(sheet.queryByText('일정 삭제')).toBeNull();
+    expect(sheet.getByText('저장하면 다른 멤버에게 알림이 가요')).toBeVisible();
+  });
+});
+
+describe('파티 활성화', () => {
+  it('says what it does under it, with no "?"', async () => {
+    answerRoom(server);
+    await openRoom();
+
+    expect(activationBox().getByText('켜면 참여한 멤버끼리만 지도에서 서로의 위치를 봐요')).toBeVisible();
+    expect(screen.queryByLabelText(/도움말$/u)).toBeNull();
+  });
+
+  it('with no step ahead, is unavailable and says why before any press', async () => {
+    answerRoom(server, ALL_OVER);
+    await openRoom(ALL_OVER);
+
+    expect(activationBox().getByRole('button', { name: '파티 활성화' })).toBeDisabled();
+    expect(activationBox().getByText('남은 일정이 없어서 켤 수 없어요')).toBeVisible();
+  });
+});
+
+describe('what stays in sight', () => {
+  it('ends the members with "+ 친구 초대", which invites a Friend not yet in', async () => {
+    answerRoom(server);
+    server.on('GET /friends', { status: 200, body: [MIN_JUN, JI_WOO] });
+    server.on(`POST /quests/${PICNIC.id}/invitations`, { status: 204 });
+    const user = await openRoom();
+
+    await user.press(within(screen.getByLabelText('멤버')).getByRole('button', { name: '친구 초대' }));
+    await user.press(screen.getByRole('checkbox', { name: JI_WOO.name }));
+    await answer(user, '1명 초대');
+
+    expect(server.received(`POST /quests/${PICNIC.id}/invitations`).map(({ body }) => body)).toEqual([
+      { userId: JI_WOO.id },
+    ]);
+  });
+
+  it('puts 파티 없애기 as the scroll’s last row, with nothing pinned to the bottom', async () => {
+    answerRoom(server);
+    await openRoom();
+
+    let node = screen.getByRole('button', { name: '파티 없애기' }).parent;
+    while (node !== null && node.type !== 'RCTScrollView') {
+      node = node.parent;
+    }
+    expect(node).not.toBeNull();
+  });
+});

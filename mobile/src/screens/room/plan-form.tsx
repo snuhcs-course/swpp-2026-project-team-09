@@ -8,6 +8,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useState } from 'react';
@@ -125,8 +126,9 @@ function PlaceField({ words, picked, onSet }: PlaceFieldProps): ReactElement {
   );
 }
 
-// The room's inline form for a Sub Quest, on a grey box: `내용`, `언제`, `어디서` with the place sheet, `취소` and `추가`
-// or `수정`, which waits for the content alone: 언제 and 어디서 may be left out (P06 ticket 83).
+// The room's form for a Sub Quest, in the 일정 sheet (P06 ticket 90): `내용`, `언제`, `어디서` with the place sheet, and
+// `취소` and `추가` or `저장` of one width, which waits for the content alone: 언제 and 어디서 may be left out (P06 ticket
+// 83).
 export function PlanForm({ editing, onCancel, onSave }: PlanFormProps): ReactElement {
   const [title, setTitle] = useState(editing?.title ?? '');
   const [startsAt, setStartsAt] = useState(editing?.startsAt ?? null);
@@ -155,12 +157,16 @@ export function PlanForm({ editing, onCancel, onSave }: PlanFormProps): ReactEle
         words={words}
       />
       <View style={styles.buttons}>
-        <Button onPress={onCancel} variant="secondary">
-          취소
-        </Button>
-        <Button disabled={title.trim() === '' || saving} onPress={save}>
-          {editing === null ? '추가' : '수정'}
-        </Button>
+        <View style={styles.button}>
+          <Button full onPress={onCancel} size="lg" variant="secondary">
+            취소
+          </Button>
+        </View>
+        <View style={styles.button}>
+          <Button disabled={title.trim() === '' || saving} full onPress={save} size="lg">
+            {editing === null ? '추가' : '저장'}
+          </Button>
+        </View>
       </View>
     </View>
   );
@@ -169,14 +175,7 @@ export function PlanForm({ editing, onCancel, onSave }: PlanFormProps): ReactEle
 const FIELD = 50;
 
 const styles = StyleSheet.create({
-  form: {
-    gap: 14,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: color.border,
-    borderRadius: radius.lg,
-    backgroundColor: color.surfaceSubtle,
-  },
+  form: { gap: 14 },
   field: { gap: space[1] },
   label: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 20, color: color.ink },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
@@ -196,5 +195,6 @@ const styles = StyleSheet.create({
   // `언제`'s box, with the pin before the words and the tag and the chevron after them.
   where: { justifyContent: 'flex-start', gap: 10 },
   whereWords: { flex: 1, minWidth: 0 },
-  buttons: { flexDirection: 'row', justifyContent: 'flex-end', gap: space[2] },
+  buttons: { flexDirection: 'row', gap: space[2], marginTop: space[1] },
+  button: { flex: 1 },
 });

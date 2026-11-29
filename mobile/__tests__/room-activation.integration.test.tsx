@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -13,7 +14,6 @@ import type * as FakeSocketModule from './support/fake-socket';
 import { type FakeServer, refusal } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { pass, screen, shownAddress } from './support/app';
-import { holdBackButton } from './support/back';
 import { socketServer } from './support/live';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
@@ -88,41 +88,19 @@ describe("the room's app bar and title", () => {
   });
 });
 
-const HELP = [
-  '참여한 멤버끼리만 지도에서 서로의 위치를 봐요',
-  '참여하려면 전체 위치 공유가 켜져 있어야 해요',
-  '한 번에 한 파티만 참여할 수 있어요',
-  '남은 일정이 있어야 켤 수 있어요',
-];
-
-// The lines the user took out of the help on 2026-11-27.
-const LEFT_OUT = [
-  '켜면 다른 멤버의 알림 목록에 떠요',
-  '일정 시작 30분 전부터 그 장소에 도착하면, 위치를 보는 멤버에게 도착 알림이 가요',
-  '다 모이면 꺼 주세요. 꺼도 파티는 그대로 남아요',
-];
+// What the help's "?" said: its first line stays as the caption under the button; the next two are said by the
+// questions a press asks (전체 위치 공유, another Party), and the last is the reason shown while no step is ahead (P06
+// ticket 90).
+const CAPTION = '켜면 참여한 멤버끼리만 지도에서 서로의 위치를 봐요';
 
 describe('활성화 while none runs', () => {
-  it('shows 파티 활성화 with a ?, which opens the help, closed by a press elsewhere or the back button', async () => {
-    const back = holdBackButton();
-    const user = await openRoom(HIS_PICNIC);
+  it('shows 파티 활성화 with one line of what it does, and no ?', async () => {
+    await openRoom(HIS_PICNIC);
     expect(activationBox().queryByText('아직 활성화하지 않았어요')).toBeNull();
 
-    await user.press(activationBox().getByRole('button', { name: '파티 활성화 도움말' }));
-
-    for (const line of HELP) {
-      expect(screen.getByText(line)).toBeVisible();
-    }
-    for (const line of LEFT_OUT) {
-      expect(screen.queryByText(line)).toBeNull();
-    }
-    await user.press(screen.getByLabelText('파티 활성화 도움말 닫기'));
-    expect(screen.queryByText(HELP[0] ?? '')).toBeNull();
-
-    await user.press(activationBox().getByRole('button', { name: '파티 활성화 도움말' }));
-    expect(await back()).toBe(true);
-    expect(screen.queryByText(HELP[0] ?? '')).toBeNull();
-    expect(shownAddress()).toBe(`/room/${PICNIC.id}`);
+    expect(activationBox().getByRole('button', { name: '파티 활성화' })).toBeEnabled();
+    expect(activationBox().getByText(CAPTION)).toBeVisible();
+    expect(screen.queryByRole('button', { name: '파티 활성화 도움말' })).toBeNull();
   });
 
   it('opens the Party for the Quest, closed and for 8, after the sheet, and shows that the User is in it', async () => {

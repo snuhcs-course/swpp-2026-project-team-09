@@ -14,6 +14,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -41,17 +42,17 @@ import { trackAction } from '@/telemetry';
 
 const NOT_SAVED = '저장하지 못했어요. 다시 시도해 주세요';
 // Inviting into a 파티 its Holders fill at that moment; one with places left invites any number.
-const FULL_TO_INVITE = '자리가 다 차서 초대할 수 없어요';
+export const FULL_TO_INVITE = '자리가 다 차서 초대할 수 없어요';
 
 // The Friends the main server refused to invite, and whether any was refused because the 파티 was full at that moment,
 // which the toast says in place of the count: the Friends refused otherwise are the same 파티's.
-interface InviteRefusals {
+export interface InviteRefusals {
   count: number;
   full: boolean;
 }
 
-// Invites each Friend.
-async function invite(questId: string, friends: readonly string[]): Promise<InviteRefusals> {
+// Invites each Friend, from the form and from the room's "+ 친구 초대".
+export async function invite(questId: string, friends: readonly string[]): Promise<InviteRefusals> {
   const answers = await Promise.allSettled(friends.map((userId) => apiClient.inviteToQuest(questId, userId)));
   const refused = answers.flatMap((answer) => (answer.status === 'rejected' ? [answer.reason as unknown] : []));
   return { count: refused.length, full: refused.some((error) => isRefusal(error, 409, 'QUEST_FULL')) };

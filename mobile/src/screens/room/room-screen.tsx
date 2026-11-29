@@ -15,6 +15,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useIsFocused } from 'expo-router';
@@ -29,24 +30,24 @@ import {
   FullScreenPanel,
   LoadingState,
   space,
+  StepRound,
   useToast,
-  useToastAbove,
 } from '@/design-system';
 import { PARTY_GONE } from '@/features/notifications/address';
 import { heldAlone } from '@/features/quests/adapter';
+import { KIND_WORDS } from '@/features/quests/kind-words';
 import type { RoomView } from '@/features/quests/room-adapter';
 import { useRoom } from '@/features/quests/use-room';
 import { useWalkingTimes } from '@/features/quests/use-walking-times';
-import { InfoBox, InfoLine, PostHost } from '../party/post-content';
+import { PostHost } from '../party/post-content';
 import { ActivationBox } from './activation-box';
 import { type Ask, ConfirmSheet } from './confirm-sheet';
 import { InvitationsSection, MembersSection, RequestsSection, type Typing } from './people-sections';
 import { PlanSection } from './plan-section';
 import { RoomEvent } from './room-event';
+import { InviteRow } from './room-invite';
+import { TextRow } from './text-row';
 import { type RoomActions, useRoomActions } from './use-room-actions';
-
-// The footer's button, its padding and its line: a toast sits above it.
-const FOOTER = 81;
 
 // Back to where the room was opened from, or to the map when it was the first screen.
 function leaveRoom(): void {
@@ -57,22 +58,56 @@ function leaveRoom(): void {
   }
 }
 
-// The title, then the 모집글 as 파티 모집글 draws it: the Leader's row without a mark, the text, and the box of the
-// orange step's time and place with the event's line.
+// The room's own kind word over its title: 혼자 for a Quest taken alone, else 비공개 파티 or 공개 파티.
+function kindOf(room: RoomView): string {
+  if (heldAlone(room.quest)) {
+    return KIND_WORDS.alone;
+  }
+  return room.quest.joinPolicy === 'closed' ? KIND_WORDS.closedParty : KIND_WORDS.openParty;
+}
+
+// The one line under the title in place of the time and place box (P06 ticket 90): the time and place of a Quest of
+// one step or none, or, of several, the next step's number, name and line.
+function Summary({ room }: { room: RoomView }): ReactElement | null {
+  const { summary } = room;
+  if (summary === null) {
+    return null;
+  }
+  if (summary.step === null) {
+    return (
+      <Text style={styles.summary} testID="room-summary">
+        {summary.line}
+      </Text>
+    );
+  }
+  const { number, title } = summary.step;
+  return (
+    <View style={styles.next} testID="room-summary">
+      <StepRound number={number} stand="now" />
+      <Text style={styles.nextWords}>
+        {title === null ? null : <Text style={styles.nextName}>{`${title}  `}</Text>}
+        {`다음 · ${summary.line}`}
+      </Text>
+    </View>
+  );
+}
+
+// The kind word and the title, the maker without a time, the Quest's text and the one summary line, with the event's
+// line. A place is kept for "지도에서 보기" once the Party scene is in (P06 ticket 90): it stands in the app bar.
 function Head({ room }: { room: RoomView }): ReactElement {
-  const { quest, host, text: description, time, place } = room;
+  const { quest, host, text: description } = room;
   return (
     <View style={styles.head}>
-      <Text accessibilityRole="header" style={styles.title}>
-        {quest.title}
-      </Text>
+      <View>
+        <Text style={styles.kind}>{kindOf(room)}</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          {quest.title}
+        </Text>
+      </View>
       {host === null ? null : <PostHost line={host.line} name={host.name} />}
       {description === '' ? null : <Text style={styles.description}>{description}</Text>}
-      <InfoBox>
-        <InfoLine icon="clock">{time}</InfoLine>
-        <InfoLine icon="pin">{place}</InfoLine>
-        {quest.globalEvent === null ? null : <RoomEvent event={quest.globalEvent} />}
-      </InfoBox>
+      <Summary room={room} />
+      {quest.globalEvent === null ? null : <RoomEvent event={quest.globalEvent} />}
     </View>
   );
 }
@@ -163,14 +198,16 @@ function useCloseWhenGone(gone: boolean, room: RoomView | undefined, left: { cur
   }, [gone, left, showToast]);
 }
 
-// The footer's full-width danger button: `나가기`, `파티 없애기` for the Leader, or `퀘스트 없애기` for a Quest taken
-// alone.
-function Footer({ room, onPress }: { room: RoomView; onPress: () => void }): ReactElement {
+// The page's last row, quiet, after a line: `나가기`, `파티 없애기` for the Leader, or `퀘스트 없애기` for a Quest taken
+// alone. Nothing is pinned to the screen's bottom (P06 ticket 90).
+function EndRow({ room, onPress }: { room: RoomView; onPress: () => void }): ReactElement {
   const words = room.leads ? '파티 없애기' : '나가기';
   return (
-    <Button full onPress={onPress} size="lg" variant="danger">
-      {heldAlone(room.quest) ? '퀘스트 없애기' : words}
-    </Button>
+    <View style={styles.end}>
+      <TextRow onPress={onPress} testID="room-end" tone="danger">
+        {heldAlone(room.quest) ? '퀘스트 없애기' : words}
+      </TextRow>
+    </View>
   );
 }
 
@@ -181,11 +218,13 @@ interface BodyProps {
   // The room is in front: only then are the members' walking routes asked.
   open: boolean;
   typing: Typing;
+  onEnd: () => void;
 }
 
-// The frame's order: the head, the activation, 일정, 신청, 멤버 and 초대 중. A Quest taken alone has no Party to switch
-// on, which would show it to Friends, and no 멤버, as the User is its one Holder.
-function Body({ room, actions, onAsk, open, typing }: BodyProps): ReactElement {
+// The frame's order: the head, the activation, 일정, 신청, 멤버 with "+ 친구 초대", 초대 중, and the quiet end. A Quest
+// taken alone has no Party to switch on, which would show it to Friends, and no 멤버, as the User is its one Holder:
+// its "+ 친구 초대" stands alone.
+function Body({ room, actions, onAsk, open, typing, onEnd }: BodyProps): ReactElement {
   const walks = useWalkingTimes(room, open);
   const party = !heldAlone(room.quest);
   return (
@@ -194,8 +233,13 @@ function Body({ room, actions, onAsk, open, typing }: BodyProps): ReactElement {
       {party ? <ActivationBox actions={actions} onAsk={onAsk} room={room} /> : null}
       <PlanSection actions={actions} room={room} />
       <RequestsSection actions={actions} room={room} />
-      {party ? <MembersSection actions={actions} room={room} typing={typing} walks={walks} /> : null}
+      {party ? (
+        <MembersSection actions={actions} room={room} typing={typing} walks={walks} />
+      ) : (
+        <InviteRow room={room} />
+      )}
       <InvitationsSection actions={actions} room={room} />
+      <EndRow onPress={onEnd} room={room} />
     </View>
   );
 }
@@ -206,7 +250,6 @@ function titleOf(room: RoomView): string {
 }
 
 // A Quest's room, the frame's `PartyDetail`: what the Holders plan, who comes and whether the Quest's Party runs.
-// While the User types, the footer's 나가기 gives way, so that the field stands right above the keyboard.
 export function RoomScreen({ questId }: { questId: string }): ReactElement {
   const { data: room, isPending, refetch, gone } = useRoom(questId);
   const actions = useRoomActions();
@@ -216,29 +259,28 @@ export function RoomScreen({ questId }: { questId: string }): ReactElement {
   const left = useRef(false);
   const open = useIsFocused();
   useCloseWhenGone(gone, room, left);
-  useToastAbove(FOOTER, open);
   const onLeft = (): void => {
     left.current = true;
     leaveRoom();
   };
   return (
     <FullScreenPanel
-      footer={
-        room === undefined ? undefined : (
-          <Footer
-            onPress={() => {
-              setAsk(goingAsk(room, actions, onLeft));
-            }}
-            room={room}
-          />
-        )
-      }
       actions={room === undefined ? undefined : <EditAction room={room} />}
-      footerHidesForKeyboard
       leave={{ kind: 'back', onPress: leaveRoom }}
       title={room === undefined ? '' : titleOf(room)}
     >
-      {room === undefined ? null : <Body actions={actions} onAsk={setAsk} open={open} room={room} typing={typing} />}
+      {room === undefined ? null : (
+        <Body
+          actions={actions}
+          onAsk={setAsk}
+          onEnd={() => {
+            setAsk(goingAsk(room, actions, onLeft));
+          }}
+          open={open}
+          room={room}
+          typing={typing}
+        />
+      )}
       {room === undefined && isPending ? <LoadingState /> : null}
       {room === undefined && !isPending && !gone ? <ErrorState onRetry={refetch} /> : null}
       <ConfirmSheet
@@ -255,6 +297,12 @@ export function RoomScreen({ questId }: { questId: string }): ReactElement {
 const styles = StyleSheet.create({
   body: { gap: space[6], paddingTop: space[5], paddingHorizontal: space[4], paddingBottom: space[6] },
   head: { gap: space[3] },
+  kind: { fontFamily: font.semiBold, fontSize: 13, lineHeight: 18, color: color.inkMuted },
   title: { fontFamily: font.bold, fontSize: 22, lineHeight: 30, letterSpacing: -0.33, color: color.ink },
+  summary: { fontFamily: font.medium, fontSize: 14, lineHeight: 20, color: color.inkMuted },
+  next: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  nextWords: { flex: 1, fontFamily: font.medium, fontSize: 14, lineHeight: 20, color: color.inkMuted },
+  nextName: { fontFamily: font.semiBold, color: color.ink },
+  end: { marginTop: space[2], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.border },
   description: { fontFamily: font.regular, fontSize: 15, lineHeight: 22, color: color.ink },
 });

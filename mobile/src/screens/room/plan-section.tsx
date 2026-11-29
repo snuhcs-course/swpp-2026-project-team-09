@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -15,14 +16,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { newIdempotencyKey } from '@/api/idempotency-key';
 import type { SubQuest } from '@/api/types';
-import { color, font, Icon, type IconName, radius, space } from '@/design-system';
+import { BottomSheet, color, font, Icon, SheetTitle, space, StepRound, type StepStand } from '@/design-system';
 import { type PointOnMap, pointOnMap } from '@/features/places/point-on-map';
-import type { PlanStepView, RoomView } from '@/features/quests/room-adapter';
+import { ownTitle, type PlanStepView, type RoomView, stepLine } from '@/features/quests/room-adapter';
 import { PlaceWords, usePlaceOnMap } from '../place-map/place-on-map-sheet';
-import { HelpButton } from '../help-bubble';
-import { PLAN_HELP } from './room-help';
 import { PlanForm } from './plan-form';
 import { SectionTitle } from './section-title';
+import { TextRow } from './text-row';
 import type { RoomActions } from './use-room-actions';
 
 interface PlanSectionProps {
@@ -30,169 +30,172 @@ interface PlanSectionProps {
   actions: RoomActions;
 }
 
-// The form that is open: a new Sub Quest with the key kept for the retries of that one add, or the one edited.
+// The sheet that is open: a new Sub Quest with the key kept for the retries of that one add, or the one edited.
 type Editing = { kind: 'add'; key: string } | { kind: 'edit'; subQuest: SubQuest } | null;
+
+// What the help's "?" said, each where it belongs (P06 ticket 90).
+export const NOTIFIES = '저장하면 다른 멤버에게 알림이 가요';
+export const FOLLOWS_EVENT = '행사 일정이라 행사를 따라가요';
+
+function standOf({ next, over }: PlanStepView): StepStand {
+  if (over) {
+    return 'over';
+  }
+  return next ? 'now' : 'ahead';
+}
 
 interface StepProps {
   step: PlanStepView;
-  editsPlan: boolean;
-  onEdit: () => void;
-  onCancel: () => void;
+  number: number;
+  questTitle: string;
+  // Set when the User may change the step: the whole row opens its sheet.
+  onEdit: (() => void) | null;
   // A place picked on the map opens it on a small map (P06 ticket 27).
   onPlace: (point: PointOnMap) => void;
 }
 
-interface SmallButtonProps {
-  icon: IconName;
-  label: string;
-  onPress: () => void;
+// The step's grey line, its place pressable when it was picked on the map.
+function StepLine({ step, onPlace }: Pick<StepProps, 'step' | 'onPlace'>): ReactElement {
+  const { subQuest, time, place } = step;
+  const point = place === '' ? null : pointOnMap(subQuest.place);
+  if (point === null) {
+    return <Text style={styles.line}>{stepLine(step)}</Text>;
+  }
+  return (
+    <PlaceWords onOpen={onPlace} point={point}>
+      {(link) => <Text style={[styles.line, link && styles.link]}>{stepLine({ time, place })}</Text>}
+    </PlaceWords>
+  );
 }
 
-function SmallButton({ icon, label, onPress }: SmallButtonProps): ReactElement {
+// A numbered row: the step's name, then one grey line "오늘 15:00–16:00 · 제2공학관". A name that only repeats the
+// Quest's title is left out, and the line takes its place. The round's look says whether it is next or behind.
+function Step({ step, number, questTitle, onEdit, onPlace }: StepProps): ReactElement {
+  const name = ownTitle(step, questTitle);
+  const event = step.subQuest.attending;
+  const words = (
+    <>
+      <StepRound number={number} stand={standOf(step)} />
+      <View style={[styles.words, step.over && styles.over]}>
+        {name === null ? null : <Text style={styles.name}>{name}</Text>}
+        <StepLine onPlace={onPlace} step={step} />
+        {event ? <Text style={styles.caption}>{FOLLOWS_EVENT}</Text> : null}
+      </View>
+    </>
+  );
+  if (onEdit === null) {
+    return (
+      <View style={styles.step} testID="plan-step">
+        {words}
+      </View>
+    );
+  }
   return (
     <Pressable
-      accessibilityLabel={label}
+      accessibilityHint="일정 수정"
+      accessibilityLabel={`${String(number)} ${name ?? ''} ${stepLine(step)}`.replaceAll(/\s+/gu, ' ').trim()}
       accessibilityRole="button"
-      hitSlop={space[2]}
-      onPress={onPress}
-      style={styles.small}
+      onPress={onEdit}
+      style={({ pressed }) => [styles.step, pressed && styles.pressed]}
+      testID="plan-step"
     >
-      <Icon color={color.inkFaint} name={icon} size={15} />
+      {words}
+      <Icon color={color.inkSubtle} name="chevronRight" size={16} />
     </Pressable>
   );
 }
 
-// A step after its clock, orange for the step now or next and grey once behind (`plan-steps`).
-function Step({ step, editsPlan, onEdit, onCancel, onPlace }: StepProps): ReactElement {
-  const { subQuest, time, place, next, over } = step;
+interface SheetProps extends PlanSectionProps {
+  editing: Editing;
+  onClose: () => void;
+}
+
+// 일정 추가 or 일정 수정 in the shared bottom sheet: the form, what saving does, and a quiet 일정 삭제 at its foot. A step
+// is deleted at once, without a question, as before.
+function StepSheet({ room, actions, editing, onClose }: SheetProps): ReactElement {
+  const questId = room.quest.id;
+  const shared = room.quest.holders.length > 1;
   return (
-    <View style={[styles.step, over && styles.over]} testID="plan-step">
-      <Icon color={next ? color.party : color.inkFaint} name="clock" size={18} />
-      <View style={styles.words}>
-        {/* A step may have neither a time nor a place, and says so (P06 ticket 83). */}
-        <Text style={[styles.time, next && styles.nextTime, time === '' && styles.unset]}>
-          {time === '' ? NO_TIME : time}
-        </Text>
-        <Text style={styles.what}>{subQuest.title}</Text>
-        {place === '' ? (
-          <Text style={[styles.place, styles.unset]}>{NO_PLACE}</Text>
-        ) : (
-          <PlaceWords onOpen={onPlace} point={pointOnMap(subQuest.place)}>
-            {(link) => <Text style={[styles.place, link && styles.link]}>{place}</Text>}
-          </PlaceWords>
-        )}
-      </View>
-      {editsPlan && !subQuest.attending ? (
-        <>
-          <SmallButton icon="edit" label="일정 수정" onPress={onEdit} />
-          <SmallButton icon="x" label="일정 삭제" onPress={onCancel} />
-        </>
-      ) : null}
-    </View>
+    <BottomSheet
+      head={<SheetTitle>{editing?.kind === 'edit' ? '일정 수정' : '일정 추가'}</SheetTitle>}
+      label={editing?.kind === 'edit' ? '일정 수정' : '일정 추가'}
+      onClose={onClose}
+      open={editing !== null}
+      testID="step-sheet"
+    >
+      {editing === null ? null : (
+        <View style={styles.sheet}>
+          <PlanForm
+            editing={editing.kind === 'edit' ? editing.subQuest : null}
+            key={editing.kind === 'edit' ? editing.subQuest.id : editing.key}
+            onCancel={onClose}
+            onSave={async (content) => {
+              const saved =
+                editing.kind === 'add'
+                  ? await actions.addSubQuest(questId, content, editing.key)
+                  : await actions.editSubQuest(questId, editing.subQuest.id, content);
+              if (saved) {
+                onClose();
+              }
+              return saved;
+            }}
+          />
+          {shared ? <Text style={styles.caption}>{NOTIFIES}</Text> : null}
+          {editing.kind === 'edit' ? (
+            <TextRow
+              onPress={() => {
+                onClose();
+                void actions.cancelSubQuest(questId, editing.subQuest);
+              }}
+              tone="danger"
+            >
+              일정 삭제
+            </TextRow>
+          ) : null}
+        </View>
+      )}
+    </BottomSheet>
   );
 }
 
-const NO_TIME = '시간 미정';
-const NO_PLACE = '장소 미정';
-
-function AddButton({ onPress }: { onPress: () => void }): ReactElement {
-  return (
-    <Pressable accessibilityLabel="일정 추가" accessibilityRole="button" onPress={onPress} style={styles.add}>
-      <Icon color={color.snuBlue} name="plus" size={14} />
-      <Text style={styles.addWords}>추가</Text>
-    </Pressable>
-  );
-}
-
-interface StepsProps extends PlanSectionProps {
-  onEdit: (subQuest: SubQuest) => void;
-  onCancel: (subQuest: SubQuest) => void;
-}
-
-function Steps({ room, onEdit, onCancel }: StepsProps): ReactElement {
-  const { plan, editsPlan } = room;
+// The room's `일정`: the Sub Quests as numbered rows, each opening its sheet for whoever may change the plan, then
+// "+ 일정 추가". A step that follows a Global Event takes no change.
+export function PlanSection({ room, actions }: PlanSectionProps): ReactElement {
+  const { quest, plan, editsPlan } = room;
+  const [editing, setEditing] = useState<Editing>(null);
   const placeOnMap = usePlaceOnMap();
   return (
-    <View style={styles.steps}>
+    <View accessibilityLabel="일정" style={styles.section}>
+      <SectionTitle>일정</SectionTitle>
       {plan.length === 0 ? <Text style={styles.empty}>일정 없음</Text> : null}
-      {plan.map((step) => (
+      {plan.map((step, index) => (
         <Step
-          editsPlan={editsPlan}
           key={step.subQuest.id}
-          onCancel={() => {
-            onCancel(step.subQuest);
-          }}
-          onEdit={() => {
-            onEdit(step.subQuest);
-          }}
+          number={index + 1}
+          onEdit={
+            editsPlan && !step.subQuest.attending
+              ? () => {
+                  setEditing({ kind: 'edit', subQuest: step.subQuest });
+                }
+              : null
+          }
           onPlace={placeOnMap.open}
+          questTitle={quest.title}
           step={step}
         />
       ))}
       {placeOnMap.sheet}
-    </View>
-  );
-}
-
-interface FormProps extends PlanSectionProps {
-  editing: NonNullable<Editing>;
-  onClose: () => void;
-}
-
-// The form for the Sub Quest added or edited. It closes once the main server took it.
-function Form({ room, actions, editing, onClose }: FormProps): ReactElement {
-  const questId = room.quest.id;
-  return (
-    <PlanForm
-      editing={editing.kind === 'edit' ? editing.subQuest : null}
-      key={editing.kind === 'edit' ? editing.subQuest.id : editing.key}
-      onCancel={onClose}
-      onSave={async (content) => {
-        const saved =
-          editing.kind === 'add'
-            ? await actions.addSubQuest(questId, content, editing.key)
-            : await actions.editSubQuest(questId, editing.subQuest.id, content);
-        if (saved) {
-          onClose();
-        }
-        return saved;
-      }}
-    />
-  );
-}
-
-// The room's `일정`: the Sub Quests, each after a clock, the Leader's controls and the inline form. A step is deleted at
-// once, without a question and without an undo, as `PartyDetail` draws it.
-export function PlanSection({ room, actions }: PlanSectionProps): ReactElement {
-  const { quest, editsPlan } = room;
-  const [editing, setEditing] = useState<Editing>(null);
-  return (
-    <View accessibilityLabel="일정" style={styles.section}>
-      <SectionTitle
-        after={<HelpButton help={PLAN_HELP} size={18} />}
-        end={
-          editsPlan ? (
-            <AddButton
-              onPress={() => {
-                setEditing({ kind: 'add', key: newIdempotencyKey() });
-              }}
-            />
-          ) : null
-        }
-        icon="clock"
-      >
-        일정
-      </SectionTitle>
-      <Steps
-        actions={actions}
-        onCancel={(subQuest) => void actions.cancelSubQuest(quest.id, subQuest)}
-        onEdit={(subQuest) => {
-          setEditing({ kind: 'edit', subQuest });
-        }}
-        room={room}
-      />
-      {editsPlan && editing !== null ? (
-        <Form
+      {editsPlan ? (
+        <TextRow
+          onPress={() => {
+            setEditing({ kind: 'add', key: newIdempotencyKey() });
+          }}
+        >
+          + 일정 추가
+        </TextRow>
+      ) : null}
+      {editsPlan ? (
+        <StepSheet
           actions={actions}
           editing={editing}
           onClose={() => {
@@ -206,37 +209,16 @@ export function PlanSection({ room, actions }: PlanSectionProps): ReactElement {
 }
 
 const styles = StyleSheet.create({
-  unset: { color: color.inkSubtle },
-  section: { gap: space[3] },
-  add: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[1],
-    height: 36,
-    paddingHorizontal: space[3],
-    borderRadius: radius.full,
-    backgroundColor: color.blue50,
-  },
-  addWords: { fontFamily: font.semiBold, fontSize: 13, lineHeight: 18, color: color.snuBlue },
-  empty: {
-    padding: space[4],
-    borderRadius: radius.md,
-    backgroundColor: color.surfaceSubtle,
-    fontFamily: font.medium,
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: 'center',
-    color: color.inkFaint,
-  },
-  steps: { gap: space[4] },
-  step: { flexDirection: 'row', gap: space[3] },
-  over: { opacity: 0.45 },
-  words: { flex: 1 },
-  time: { fontFamily: font.bold, fontSize: 12, lineHeight: 16, color: color.inkMuted },
-  nextTime: { color: color.party },
-  what: { fontFamily: font.semiBold, fontSize: 15, lineHeight: 22, color: color.ink },
-  place: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: color.inkMuted },
+  section: { gap: space[1] },
+  empty: { paddingVertical: space[2], fontFamily: font.medium, fontSize: 14, lineHeight: 20, color: color.inkSubtle },
+  step: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56, paddingVertical: space[2] },
+  pressed: { opacity: 0.6 },
+  over: { opacity: 0.55 },
+  words: { flex: 1, gap: 2 },
+  name: { fontFamily: font.semiBold, fontSize: 15, lineHeight: 22, color: color.ink },
+  line: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: color.inkMuted },
   // A place picked on the map, which opens it, in the 행사 line's blue (P06 ticket 27).
   link: { color: color.blue600 },
-  small: { alignItems: 'center', justifyContent: 'center', width: 32, height: 32 },
+  caption: { fontFamily: font.regular, fontSize: 12, lineHeight: 16, color: color.inkFaint },
+  sheet: { gap: space[2], paddingHorizontal: space[5] },
 });
