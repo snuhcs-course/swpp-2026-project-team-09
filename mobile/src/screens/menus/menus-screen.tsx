@@ -139,10 +139,11 @@ function useScrollOnce(): { scroll: RefObject<ScrollView | null>; scrollTo: (y: 
 }
 
 // Each meal's place in the list on the day shown: the scroll it was left at, given back when it is shown again; a meal
-// not yet seen on that day opens at its top. It hears the list's scroll. The place is given back on the next frame,
-// once the meal's own list is laid out: given at once, Android scrolled the list still shown and cut the place to its
-// length, and that cut place was heard as the meal's (A04 ticket 19). Until then nothing is heard, a fling's last
-// report of the meal before included.
+// not yet seen on that day opens at its top, and the meal on screen keeps its place when the day changes. It hears the
+// list's scroll. The place is given back once the meal's own list is mounted: given at once, Android scrolled the list
+// still shown and cut the place to its length, and that cut place was heard as the meal's (A04 ticket 19). A frame's
+// timer can fire before the commit's mount items are queued, so the place waits for a second frame, asked inside the
+// first, after them (#825's review). Until then nothing is heard, a fling's last report of the meal before included.
 function useMealPlaces(meal: Meal, date: string, scroll: RefObject<ScrollView | null>): (y: number) => void {
   const places = useRef<Partial<Record<Meal, number>>>({});
   const shown = useRef({ meal, date });
@@ -150,20 +151,22 @@ function useMealPlaces(meal: Meal, date: string, scroll: RefObject<ScrollView | 
   useLayoutEffect(() => {
     const moved = shown.current.meal !== meal;
     if (shown.current.date !== date) {
-      places.current = {};
+      places.current = { [shown.current.meal]: places.current[shown.current.meal] };
     }
     shown.current = { meal, date };
-    const frame = moved
-      ? requestAnimationFrame(() => {
+    restoring.current = moved;
+    const frames = { first: 0, second: 0 };
+    if (moved) {
+      frames.first = requestAnimationFrame(() => {
+        frames.second = requestAnimationFrame(() => {
           scroll.current?.scrollTo({ y: places.current[meal] ?? 0, animated: false });
           restoring.current = false;
-        })
-      : null;
-    restoring.current = moved;
+        });
+      });
+    }
     return (): void => {
-      if (frame !== null) {
-        cancelAnimationFrame(frame);
-      }
+      cancelAnimationFrame(frames.first);
+      cancelAnimationFrame(frames.second);
     };
   }, [meal, date, scroll]);
   return (y) => {

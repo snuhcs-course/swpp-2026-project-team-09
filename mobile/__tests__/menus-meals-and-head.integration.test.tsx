@@ -152,7 +152,9 @@ describe("each meal's place, once the meal changes", () => {
 
     expect(scrollTo).toHaveBeenLastCalledWith({ y: 300, animated: false });
   });
+});
 
+describe("each meal's place, once another day is chosen", () => {
   it('opens a meal not yet seen on another day at its top', async () => {
     jest.setSystemTime(new Date('2026-10-06T10:00:00+09:00'));
     const user = await openFromStack();
@@ -168,9 +170,26 @@ describe("each meal's place, once the meal changes", () => {
 
     expect(scrollTo).toHaveBeenLastCalledWith({ y: 0, animated: false });
   });
+
+  // #825's review: a new day forgot the meal on screen too, while its list stayed where it was.
+  it('keeps the place of the meal on screen when another day is chosen', async () => {
+    jest.setSystemTime(new Date('2026-10-06T10:00:00+09:00'));
+    const user = await openFromStack();
+    const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo');
+    await scrolled(300);
+
+    await user.press(screen.getByRole('button', { name: WEDNESDAY }));
+    await pass(500);
+    await user.press(screen.getByRole('tab', { name: '저녁' }));
+    await pass(50);
+    await user.press(screen.getByRole('tab', { name: '점심' }));
+    await pass(50);
+
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: 300, animated: false });
+  });
 });
 
-// The user's words (2026-11-29, A04 ticket 18): "X에는 동그라미를 별로 넣고 싶지는 않아 … 다른 탭처럼 메뉴 폰트 맞추고
+// The user's words (2026-11-29, A04 ticket 19): "X에는 동그라미를 별로 넣고 싶지는 않아 … 다른 탭처럼 메뉴 폰트 맞추고
 // 하단에 가로줄로 구분선 넣고 싶기도 하네". The screen stays a full screen; its head is a tab's, as 파티's and 오늘's:
 // "메뉴" in the tabs' title at the left, the hairline under the head, and ✕ "닫기" at the right, where 파티 has its
 // magnifier. Expected values: the tabs' title, 25 on 32 in bold; the line of 1 in the border colour; ✕ after the title.

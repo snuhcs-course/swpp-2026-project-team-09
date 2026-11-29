@@ -59,7 +59,7 @@ interface AppBarProps {
   // one that came up from the bottom or a panel. Without it the bar is a tab's.
   leave?: { kind: 'back' | 'close'; onPress: () => void };
   // The bar is a tab's even with a way out, which then stands last at the right, where a tab has its buttons: the 메뉴
-  // screen's (A04 ticket 18).
+  // screen's (A04 ticket 19).
   leaveAtEnd?: boolean;
   // At the right: buttons, such as "+ 만들기" or the bell.
   actions?: ReactNode;

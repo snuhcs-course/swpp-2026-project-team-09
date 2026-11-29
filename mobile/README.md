@@ -1153,7 +1153,8 @@ that wait. A list that failed is left out; when every one failed it shows the er
 whole, so 알림 then leaves out every Party. Without rows it says "새 알림이 없어요".
 
 **The menu panel** (`src/screens/menus/`, `/menus`) has no frame. It is a `FullScreenPanel` that comes up from the
-bottom: ✕ "닫기" and "메뉴"; under the app bar the 7 days from today as `DayTile`s ("오늘", "내일", then the weekday),
+bottom, with a tab's head: "메뉴" in the tabs' title at the left, the line under the head, and ✕ "닫기" at the right
+(A04 ticket 19); under the app bar the 7 days from today as `DayTile`s ("오늘", "내일", then the weekday),
 the tabs 아침, 점심 and 저녁, and "{M월 d일 HH:mm}에 가져온 메뉴예요" from the oldest collection of the day. It opens
 on the meal served next by Korea's clock: 아침 before 10:00, 점심 from 10:00, 저녁 from 15:00, and 내일's 아침 from
 20:00 (`NEXT_MEAL_FROM` in the dining adapter). Its address may name the day, the meal and a restaurant
@@ -1622,8 +1623,10 @@ The app's look is the team's design system "SNU Now", the one the wireframes are
   `destructive`) for what cannot be taken back. Android's back button is its cancel (`onCancel`); without one, back
   leaves the dialog open.
 - **The parts the screens around the map repeat**, which the design system lacks and the frames draw:
-  - `AppBar`: a tab's (title 22/700, actions at the right) or, with `leave`, a sub-screen's (✕ "닫기" or the chevron
-    "뒤로" in 48, title 20/700), with an optional count after the title ("퀘스트 12"). `IconButton` is an icon in 48.
+  - `AppBar`: a tab's (title 25/700, actions at the right) or, with `leave`, a sub-screen's (✕ "닫기" or the chevron
+    "뒤로" in 48, title 20/700), with an optional count after the title ("퀘스트 12"). With `leaveAtEnd` it is a tab's
+    whose way out stands last at the right, as the 메뉴 panel's ✕ (`FullScreenPanel`'s `tabHead`). `IconButton` is an
+    icon in 48.
     A `Button` with an icon and no words is the icon alone in a square of 40, read by its `label`.
   - `FullScreenPanel`: a screen above the tabs, white, with an app bar, what stays under it, a body that scrolls and
     an optional footer.

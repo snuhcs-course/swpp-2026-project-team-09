@@ -35,3 +35,8 @@ Native files: none. Releases: an app OTA update only.
 - [x] No native file changes; lint, format and types pass for all of `mobile`.
 
 ## Comments
+
+### Agent usage (2026-11-29)
+
+- Agent time: about 50 min in this session (an estimate: about 20 min of active turns, gaps over 5 minutes left out, and about 30 min waiting on test runs), from the head through #823's review, the moved tests, the red checks against Main and #825's review. The emulator check is not done yet and not counted.
+- Tokens, roughly, as the session's turns for ticket 17 fall in the same hours: input 100 uncached, with 60,000 cache writes and 37,000,000 cache reads; output 35,000. No subagents.
