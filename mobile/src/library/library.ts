@@ -3,6 +3,7 @@
  *
  * 2026-11-01  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { asksMainServer } from '@/api/servers';
@@ -15,10 +16,16 @@ import { HiddenViewTransport } from './hidden-transport';
 export const hiddenTransport = new HiddenViewTransport();
 
 // The mock build keeps its bookings on the phone and starts logged in (A04 ticket 11); the tests bring a fake library
-// of their own through the hidden view, so they never use it.
+// of their own through the hidden view, so they never use it. Only where there is a window: `eas update` also renders
+// the web in Node, where the phone's storage throws, and a rejection left unhandled there ends the export (P06 ticket
+// 69).
 const MOCK_BOOKINGS = !asksMainServer() && process.env.NODE_ENV !== 'test';
-if (MOCK_BOOKINGS) {
-  void markLibraryLoggedIn();
+// A failure of the phone's storage leaves the mock logged out.
+function startMockLoggedIn(): void {
+  void markLibraryLoggedIn().catch(() => null);
+}
+if (MOCK_BOOKINGS && typeof window !== 'undefined') {
+  startMockLoggedIn();
 }
 
 export const library: LibraryClient = createLibraryClient(
