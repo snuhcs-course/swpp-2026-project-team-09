@@ -3,12 +3,13 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Tutorial } from '@/api/tutorial-types';
-import { Button, color, font, Icon, radius, size, space, tutorialTone } from '@/design-system';
+import { Button, color, font, Icon, radius, size, space, TabPanes, tutorialTone } from '@/design-system';
 import { CategoryTabs, QuestRow } from './tutorial-list-rows';
 import { TutorialPanel } from './tutorial-panel';
 import type { ShownList, TutorialFlow } from './use-tutorial-flow';
@@ -88,18 +89,15 @@ function Progress({ tutorial, shown }: { tutorial: Tutorial; shown: Shown }): Re
   );
 }
 
-function Page({ tutorial, shown, flow }: { tutorial: Tutorial; shown: Shown; flow: TutorialFlow }): ReactElement {
-  const banner = tutorial.quests.find(({ key }) => key === shown.banner);
-  return (
-    <>
-      <View style={styles.top}>
-        {banner === undefined ? null : <Banner title={banner.title} />}
-        <Progress shown={shown} tutorial={tutorial} />
-        <CategoryTabs flow={flow} shown={shown} tutorial={tutorial} />
-      </View>
-      <ScrollView contentContainerStyle={styles.rows} style={styles.scroll} testID="tutorial-list-scroll">
+// Each category's quests, as the panes of its tabs: the rows keep the tallest category's height, so that the card's top,
+// the progress and the tabs stay in place whichever category is chosen (P06 ticket 72).
+function Rows({ tutorial, shown, flow }: { tutorial: Tutorial; shown: Shown; flow: TutorialFlow }): ReactElement {
+  const panes = tutorial.categories.map(({ key }) => ({
+    key,
+    content: (
+      <View style={styles.pane}>
         {tutorial.quests
-          .filter(({ category }) => category === shown.category)
+          .filter(({ category }) => category === key)
           .map((quest) => (
             <QuestRow
               key={quest.key}
@@ -110,6 +108,23 @@ function Page({ tutorial, shown, flow }: { tutorial: Tutorial; shown: Shown; flo
               quest={quest}
             />
           ))}
+      </View>
+    ),
+  }));
+  return <TabPanes panes={panes} shown={shown.category} testID="tutorial-list-rows" />;
+}
+
+function Page({ tutorial, shown, flow }: { tutorial: Tutorial; shown: Shown; flow: TutorialFlow }): ReactElement {
+  const banner = tutorial.quests.find(({ key }) => key === shown.banner);
+  return (
+    <>
+      <View style={styles.top}>
+        {banner === undefined ? null : <Banner title={banner.title} />}
+        <Progress shown={shown} tutorial={tutorial} />
+        <CategoryTabs flow={flow} shown={shown} tutorial={tutorial} />
+      </View>
+      <ScrollView contentContainerStyle={styles.rows} style={styles.scroll} testID="tutorial-list-scroll">
+        <Rows flow={flow} shown={shown} tutorial={tutorial} />
       </ScrollView>
       <Pressable accessibilityRole="button" disabled={flow.actions.working} onPress={flow.stop} style={styles.stop}>
         <Text style={styles.stopWords}>튜토리얼 그만하기</Text>
@@ -199,7 +214,8 @@ const styles = StyleSheet.create({
   totalWords: { fontFamily: font.bold, fontSize: 13, lineHeight: 18, color: tutorialTone.done },
   bar: { flexDirection: 'row', gap: 3, height: 6 },
   segment: { flex: 1, borderRadius: radius.full },
-  rows: { gap: space[2], paddingHorizontal: space[4] },
+  rows: { paddingHorizontal: space[4] },
+  pane: { gap: space[2] },
   scroll: { flexShrink: 1 },
   stop: {
     alignSelf: 'center',
