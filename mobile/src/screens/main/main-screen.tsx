@@ -271,7 +271,8 @@ type MainParts = {
   tutorial: TutorialFlow;
   // A 새내기 가이드 quest's guide is open: it takes the whole map.
   guided: boolean;
-  // The AI's input sliding away while the bar's middle lowers it, and an open card coming down with it (P06 ticket 81).
+  // The AI's input sliding away while the bar's middle lowers it, and the card at the bottom, an open card's or the
+  // first run's, coming down with it (P06 ticket 81).
   away: Away;
   view: MapView;
 } & ReturnType<typeof useFramedRoom>;
@@ -330,22 +331,22 @@ export function MainScreen(): ReactElement {
               selection={selection}
               shuttleLine={shuttle.line}
             />
+            <MapBottom
+              {...bottom.heights}
+              away={away}
+              chat={chat}
+              firstRun={firstRun}
+              onParty={party.open}
+              onRoute={(place) => {
+                route.routeTo(place);
+              }}
+              room={room}
+              stack={stack}
+              taken={taken}
+              tutorial={tutorial}
+              unasked={unasked}
+            />
           </LoweredSlide>
-          <MapBottom
-            {...bottom.heights}
-            away={away}
-            chat={chat}
-            firstRun={firstRun}
-            onParty={party.open}
-            onRoute={(place) => {
-              route.routeTo(place);
-            }}
-            room={room}
-            stack={stack}
-            taken={taken}
-            tutorial={tutorial}
-            unasked={unasked}
-          />
         </OverMap>
       </View>
       {party.sheet}

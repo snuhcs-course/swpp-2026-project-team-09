@@ -18,11 +18,12 @@ Native files: none. Releases: an OTA update.
 
 ## Every card kind
 
-Every kind in `CardFrame` follows the input: 식당, 행사, 파티, 퀘스트, place group, a Friend, a 파티 member, a shuttle stop or vehicle, a 공부공간 building, a pressed building's place card, my own card and "어디까지 보이나". A received invitation's card and a made Quest's card have their own frames, and the AI input is not shown with them. The first run's card stands only while nothing is selected.
+Every kind in `CardFrame` follows the input: 식당, 행사, 파티, 퀘스트, place group, a Friend, a 파티 member, a shuttle stop or vehicle, a 공부공간 building, a pressed building's place card, my own card and "어디까지 보이나". The first run's card follows too (PR 827's review). It is not a `CardFrame`, but it stands at the same place and reports the same `room.cardHeight`, which the credit, the lists and the toast read. If it stayed put, the credit and Kakao's logo would be hidden under it. A received invitation's card and a made Quest's card have their own frames and report the answer frame's height, which the lowered AI does not change, and the AI input is not shown with them.
 
 ## Acceptance criteria
 
 - [x] With a card open, lowering the AI brings the card 62 down, and raising it takes the card back (`card-follows-input`, a 행사 card and a Friend's; fails before).
+- [x] The first run's card comes down and goes back up with the input as well (`main-first-run`, a new case; fails before).
 - [x] The credit on the card, the lists' bottom and the toast over the card come down with it (`main-layout`: three cases, failing before; the case that said the lowered AI does not move a card is rewritten).
 - [ ] The motion, both ways, on the phone in the preview build.
 - [x] No native file changes; lint, format and types pass for all of `mobile`.
