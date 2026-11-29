@@ -565,11 +565,11 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   that gather for it (`GET /quests/recruiting`) when they are more than one. Of the Global Events, only Favorite Events
   stand on the map (`src/features/map/event-pins.ts`), unless the interest marks keep them: once the main server
   answers the matches, every event goes to the marks, which keep one mark per place for what matches a watched
-  interest, with "!" on what is new (`src/features/map/interest-marks.ts`); the others are in the 행사 tab only. A
+  interest, with a red dot and a halo on what is new (`src/features/map/interest-marks.ts`); the others are in the 행사 tab only. A
   Favorite Event is the official pin with a filled star at every zoom, and so is a place one of whose events is one.
   With the whole campus in view, events' pins that would overlap merge, as study pins do
   (`src/features/map/event-merges.ts`), into one official pin with their count, the star when one is a Favorite Event,
-  and an interest mark's "!" first; a press zooms in to them. A short name is the title cut at a word's end within 8 characters,
+  and an interest mark's red dot first; a press zooms in to them. A short name is the title cut at a word's end within 8 characters,
   counted in whole characters, so that an emoji is never cut. A given name is the name without its first syllable for
   a Korean name of three syllables, and the whole name otherwise (`src/features/map/short-name.ts`). A marker is read as the wireframe reads it: "김민준 · 공강 · 중앙도서관 근처 · 15:00까지 비어 있어요", "공식 행사 · AI 커리어
   설명회". The selected marker has the selected look and is drawn above the others, the User's own Avatar included.
@@ -844,8 +844,10 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   camera. The signals of an answer count at once, after which the Quests' members do; the flag and its card go when
   the Quests come again without it or with its meal ended. The mock lists the Quest its `POST /plans` made, with the mock's User as its asker.
 - **A received invitation** (`use-received-invitation.ts`, `answer/received-invitation-card.tsx`). Each invitation of
-  `GET /quest-invitations` is a card of the main screen, `invitation:<invitationId>`, with no marker, so
-  `/main?card=invitation:<id>` opens it once the list is read. The address moves no camera. While its card is open (and no answer frame is),
+  `GET /quest-invitations` is a card of the main screen, `invitation:<invitationId>`, so
+  `/main?card=invitation:<id>` opens it once the list is read. One whose next step has a place is marked there on the
+  everyday map as a 파티's mark with a red dot at its upper right, and a halo in the mark's colour breathes around it
+  while the map rests (`AskingLayer`); a press on it opens the card. One without a place has no marker. The address moves no camera. While its card is open (and no answer frame is),
   the app reads `GET /quest-invitations/:id` with the User's position on campus (`invitationCardQuery`, under the
   invitations' key, so `quests-changed` reads it again), draws the invitee's own way by the marks and the camera of
   an answer (`drawingOfScene`) and no one else's Avatar, and the lists, the bottom controls, the zoom control, the AI
