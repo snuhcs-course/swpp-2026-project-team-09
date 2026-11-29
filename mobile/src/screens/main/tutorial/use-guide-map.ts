@@ -164,9 +164,9 @@ function pinsOf(
   return { pins, guide };
 }
 
-// The room the fit leaves at the bottom: the steps' tabs, 68 high and 16 above the edge, and a pin's name over them.
-const UNDER_TABS = 130;
-const UNDER_NOTHING = 70;
+// The room the fit leaves at the bottom: the steps' tabs, 68 high and 24 above the edge, and a pin's name over them.
+const UNDER_TABS = 140;
+const UNDER_NOTHING = 80;
 
 // The camera's fit: the places between the bubble and the tabs, or the screen's bottom where there are none.
 function useGuideCamera(
@@ -184,10 +184,9 @@ function useGuideCamera(
     const places = placesOf(guide).flatMap((place) => positionOf(place) ?? []);
     const points = guide.withoutUser === true || me === null ? places : [...places, me];
     const height = room.stage?.height ?? 760;
-    const together = guide.together === true;
     if (points.length > 0) {
       map.fitTo(points, {
-        top: Math.round(height * (together ? 0.44 : 0.48)) + listsTop(inset),
+        top: Math.round(height * 0.48) + listsTop(inset),
         right: 48,
         bottom: stepsOf(guide, view.kind).length > 1 ? UNDER_TABS : UNDER_NOTHING,
         left: 48,

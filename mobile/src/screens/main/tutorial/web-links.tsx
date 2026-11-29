@@ -11,7 +11,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { TutorialLink } from '@/api/tutorial-types';
 import { color, font, Icon, radius, shadow, size, space, tutorialTone } from '@/design-system';
 
-const BUTTON = 40;
+const BUTTON = 36;
 const CARD_WIDTH = 250;
 
 // Opens a site in the phone's browser; a failure to open leaves the screen as it is. Only a web address opens.

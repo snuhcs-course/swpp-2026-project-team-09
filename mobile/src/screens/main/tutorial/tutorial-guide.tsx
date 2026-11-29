@@ -36,7 +36,7 @@ import { WebLinks } from './web-links';
 // `MainTut*` boards): the bar at the top, in the place of the AI answer's time bar (P06 ticket 76), the bubble under it,
 // and the steps' tabs at the bottom. The map behind draws the guide's places (`use-guide-map.ts`).
 
-const BAR_BUTTON = 40;
+const BAR_BUTTON = 36;
 const TILE = 34;
 const BAR = 52;
 
@@ -105,7 +105,7 @@ export function TutorialGuideOverlay({
   const quest = view === null ? undefined : tutorial?.quests.find(({ key }) => key === view.key);
   const guide = quest?.guide;
   const positions = useGuidePositions(view !== null);
-  const { top: inset } = useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
   useBackToClose(guide !== undefined, flow.closeGuide);
   if (view === null || quest === undefined || guide === undefined || tutorial === undefined) {
     return null;
@@ -115,7 +115,10 @@ export function TutorialGuideOverlay({
   const spot = step?.spots?.[view.spot];
   const place = spot === undefined ? step?.place : spot.place;
   return (
-    <View style={[styles.overlay, { paddingTop: listsTop(inset) }]} testID="tutorial-guide">
+    <View
+      style={[styles.overlay, { paddingTop: listsTop(insets.top), paddingBottom: Math.max(insets.bottom, space[6]) }]}
+      testID="tutorial-guide"
+    >
       <Bar {...shown} kicker={kickerOf(tutorial, quest)} />
       <GuideBubble
         guide={guide}
@@ -145,7 +148,6 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     gap: 10,
     paddingHorizontal: ANSWER_TOP.side,
-    paddingBottom: space[4],
     pointerEvents: 'box-none',
   },
   fill: { flex: 1, pointerEvents: 'none' },
@@ -153,7 +155,8 @@ const styles = StyleSheet.create({
     zIndex: 2,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space[2],
+    // Small, so that a title beside a kind's chip takes two lines, not three, at a width of 390.
+    gap: space[1],
     minHeight: BAR,
     padding: 6,
     borderRadius: 20,
@@ -166,7 +169,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   tile: { alignItems: 'center', justifyContent: 'center', width: TILE, height: TILE, borderRadius: 10 },
-  barWords: { flex: 1 },
+  barWords: { flex: 1, marginLeft: space[1] },
   barKicker: { fontFamily: font.bold, fontSize: 11, lineHeight: 14, letterSpacing: 0.1, color: color.inkMuted },
   barTitle: { fontFamily: font.bold, fontSize: 16, lineHeight: 21, color: color.ink },
   kindChip: {

@@ -69,8 +69,8 @@ export function QuestRow({ quest, onPress }: { quest: TutorialQuest; onPress: ()
 }
 
 const styles = StyleSheet.create({
-  // The tabs span the panel, with their own room at the sides.
-  tabs: { marginHorizontal: -space[4] },
+  // The row's own padding of 20, less 10: the first tab is 10 from the panel's side.
+  tabs: { marginHorizontal: -10 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

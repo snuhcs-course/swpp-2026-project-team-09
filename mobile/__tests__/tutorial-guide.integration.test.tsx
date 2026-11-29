@@ -101,7 +101,6 @@ describe('the 학생증 guide', () => {
     // A passed step's tab keeps its number, as the others do.
     expect(within(tab('신청')).getByText('1')).toBeVisible();
   });
-
 });
 
 describe("the 학생증 guide's choice", () => {
