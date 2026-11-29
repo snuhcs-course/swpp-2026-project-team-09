@@ -17,6 +17,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Fable 5.2  prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { PersonConstraint } from './constraint-types';
@@ -414,6 +415,9 @@ export interface AssistantReply extends WithRefusal {
   clears?: true;
   // The conversation's Classes left out (P01 ticket 40), which the next requests send. A server before it leaves it out.
   skipped?: LeftOutClass[];
+  // The 새내기 가이드's quest the reply read, or its list (`questKey` null), which the app opens (P06 ticket 87). A
+  // server before it leaves it out.
+  guide?: { questKey: string | null };
 }
 
 export type { AskOffer, ReplyOffer } from './reply-offer-types';

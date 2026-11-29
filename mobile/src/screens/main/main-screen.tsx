@@ -69,6 +69,7 @@ import { type TutorialFlow, useTutorialFlow } from './tutorial/use-tutorial-flow
 import { useGuideGivesWay } from './tutorial/use-guide-flow';
 import { useGuideMap } from './tutorial/use-guide-map';
 import { useAskedList } from './tutorial/use-asked-list';
+import { useAskedGuide } from './tutorial/use-asked-guide';
 import { ZoomControl } from './zoom-control';
 
 interface ListProps {
@@ -242,6 +243,7 @@ function Lists({ hidden, map, room, selection }: { hidden: boolean } & Omit<List
 function useMainTutorial(selection: Selection, chat: ChatSheetControl): { tutorial: TutorialFlow; start: boolean } {
   const tutorial = useTutorialFlow();
   useAskedList(tutorial, selection, chat);
+  useAskedGuide(tutorial, chat);
   return { tutorial, start: showsPill(tutorial.tutorial) && !selection.open && tutorial.guide === null };
 }
 

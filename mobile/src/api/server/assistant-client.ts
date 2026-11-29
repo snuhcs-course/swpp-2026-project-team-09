@@ -12,6 +12,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -210,11 +211,23 @@ function knownSkipped(skipped: unknown): Pick<AssistantReply, 'skipped'> {
   return listOf(isLeftOutClass)(skipped) ? { skipped } : {};
 }
 
+// The 새내기 가이드 the reply opens (P06 ticket 87), kept only as a quest's key or null for the list.
+function knownGuide(guide: unknown): Pick<AssistantReply, 'guide'> {
+  const questKey = field(guide, 'questKey');
+  return questKey === null || isText(questKey) ? { guide: { questKey } } : {};
+}
+
 export const assistantClient: Pick<ApiClient, 'askAssistant' | 'recalculateAnswer' | 'answerTap'> = {
   askAssistant: async (messages, context) => {
     const body = { messages, context, clientCapabilities: ANSWER_CAPABILITIES };
-    const { steps, skipped, ...reply } = await call('POST', '/assistant/messages', isAssistantReply, { body });
-    return { ...reply, cards: reply.cards.map(filled), ...knownSteps(steps), ...knownSkipped(skipped) };
+    const { steps, skipped, guide, ...reply } = await call('POST', '/assistant/messages', isAssistantReply, { body });
+    return {
+      ...reply,
+      cards: reply.cards.map(filled),
+      ...knownSteps(steps),
+      ...knownSkipped(skipped),
+      ...knownGuide(guide),
+    };
   },
   // A main server before P02-13 refuses a key it does not know, so the reason is sent only when there is one, and the
   // Classes left out only when a reply gave some (P01 ticket 40).
