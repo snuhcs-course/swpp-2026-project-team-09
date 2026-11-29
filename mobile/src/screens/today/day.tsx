@@ -5,6 +5,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -17,7 +18,7 @@ import type { QuestRowView } from '@/features/quests/adapter';
 import { useQuestRows } from '@/features/quests/use-quest-rows';
 import type { ClassBlockView } from '@/features/timetable/adapter';
 import { useWeek } from '@/features/timetable/use-week';
-import { koreaClock, koreaMinutes, koreaWeekday } from '@/korea-time';
+import { koreaMinutes, koreaWeekday } from '@/korea-time';
 import { KIND_WORDS } from '@/features/quests/kind-words';
 
 // 오늘's 오늘 일정 (A04 ticket 10), moved out of `today-screen.tsx`.
@@ -162,8 +163,8 @@ function PastRows({ items }: { items: readonly PastItem[] }): ReactElement | nul
   );
 }
 
-// 오늘 일정: today's Quests, classes included, in time order, the rows over folded above "지금 HH:MM", and one line for
-// tomorrow. The classes already over and tomorrow's classes come from the timetable (#800's review, decided
+// 오늘 일정: today's Quests, classes included, in time order, the rows over folded above the ones to come, with no line
+// for now between them (A04 ticket 26), and one line for tomorrow. The classes already over and tomorrow's classes come from the timetable (#800's review, decided
 // 2026-11-29). The 새내기 가이드's quests are none of the User's Quests, so they are not here, as on the map. A seat's
 // stay whose booking 예약 lists is left out (`hidden`, A04 ticket 11).
 export function Day({ hidden }: { hidden: ReadonlySet<string> }): ReactElement {
@@ -189,10 +190,6 @@ export function Day({ hidden }: { hidden: ReadonlySet<string> }): ReactElement {
         {rows === undefined || empty ? null : (
           <>
             <PastRows items={past} />
-            <View style={styles.now}>
-              <Text style={styles.nowWords}>{`지금 ${koreaClock(now().toISOString())}`}</Text>
-              <View style={styles.nowLine} />
-            </View>
             {coming.map((row) => (
               <DayRow key={row.id} row={row} />
             ))}
@@ -221,9 +218,6 @@ const styles = StyleSheet.create({
   over: { color: color.inkFaint },
   fold: { flexDirection: 'row', alignItems: 'center', gap: space[1], paddingHorizontal: space[4], minHeight: 44 },
   foldWords: { ...text.label, color: color.inkMuted },
-  now: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[4], minHeight: 28 },
-  nowWords: { ...text.caption, fontFamily: font.bold, color: color.danger },
-  nowLine: { flex: 1, height: 1, backgroundColor: color.danger },
   none: { ...text.label, color: color.inkMuted, paddingHorizontal: space[4], paddingVertical: space[3] },
   tomorrow: {
     ...text.label,
