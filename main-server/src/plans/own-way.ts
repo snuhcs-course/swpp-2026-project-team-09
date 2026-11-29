@@ -5,8 +5,10 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { itemKind } from '../assistant/free-time/item-words.js';
 import { type AnswerLine, type MapScene, type PlacePoint } from '../assistant/dto/answer.dto.js';
 import { clockOf, type DayItem, freeTimeOf } from '../assistant/free-time/free-time.js';
 import { itemAt, withAnd } from '../assistant/gathering/answer-words.js';
@@ -189,7 +191,7 @@ function linesOf(way: Way, walkMinutes: number, args: OwnWayArgs): AnswerLine[] 
     lines.push(first);
   }
   if (way.next !== null && way.leaveBy !== null) {
-    const what = way.next.isClass ? '수업' : '일정';
+    const what = itemKind(way.next);
     lines.push(plain(`${clockOf(way.next.start)} ${what}이라 ${clockOf(way.leaveBy)}엔 나서요.`));
   }
   return lines;

@@ -8,6 +8,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -142,7 +143,7 @@ describe('수정 on a Proposal of a 공개 파티', () => {
     expect(shownAddress()).toBe('/party-form?fromProposal=1');
     expect(screen.getByLabelText('제목')).toHaveDisplayValue(LUNCH.title);
     expect(screen.getByLabelText('본문')).toHaveDisplayValue(LUNCH.description);
-    expect(screen.getByRole('button', { name: '언제 내일 12:00' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '언제 내일 12:00–13:00' })).toBeVisible();
     expect(screen.getByText('5명')).toBeVisible();
     expect(screen.getByRole('button', { name: '어디서 학생회관' })).toBeVisible();
     expect(screen.getByRole('radio', { name: '공개' })).toBeChecked();
@@ -165,7 +166,13 @@ describe('수정 on a Proposal of a 공개 파티', () => {
         capacity: 5,
         joinPolicy: 'approval',
         board: 'meal',
-        subQuest: { title: LUNCH.title, startsAt: LUNCH.startsAt, place: { placeId: 'p63' } },
+        // An hour after the Proposal's start (P06 ticket 88).
+        subQuest: {
+          title: LUNCH.title,
+          startsAt: LUNCH.startsAt,
+          endsAt: '2026-10-07T04:00:00.000Z',
+          place: { placeId: 'p63' },
+        },
       },
     ]);
     expect(bodies(`POST /quests/${MY_HIKE.id}/invitations`)).toEqual([{ userId: MIN_JUN_HOLDER.id }]);
@@ -173,6 +180,14 @@ describe('수정 on a Proposal of a 공개 파티', () => {
     expect(screen.getByRole('tab', { name: /^내 파티/u })).toBeSelected();
   });
 });
+
+// 모이기 before the event, an hour after the Proposal's start (P06 ticket 88).
+const MEETING = {
+  title: '모이기',
+  startsAt: CLOSED.startsAt,
+  endsAt: '2026-10-06T09:00:00.000Z',
+  place: { latitude: CAREER.latitude, longitude: CAREER.longitude, label: '301동 대강당' },
+};
 
 describe('수정 on a Proposal of a 비공개 파티 for an event', () => {
   it('opens the form with the event chosen, its title and meeting time kept, and the Friends still Friends chosen', async () => {
@@ -182,7 +197,7 @@ describe('수정 on a Proposal of a 비공개 파티 for an event', () => {
     expect(screen.queryByRole('radio', { name: /게시판$/u })).toBeNull();
     expect(screen.getByRole('button', { name: `관련 행사 ${CAREER.title}` })).toBeVisible();
     expect(screen.getByLabelText('제목')).toHaveDisplayValue(CLOSED.title);
-    expect(screen.getByRole('button', { name: '언제 오늘 17:00' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '언제 오늘 17:00–18:00' })).toBeVisible();
     expect(screen.getByRole('button', { name: '어디서 301동 대강당' })).toBeVisible();
     expect(screen.getByText('4명')).toBeVisible();
     expect(screen.getByRole('button', { name: `친구 초대 ${SEO_YEON_HOLDER.name}, ${YU_NA.name}` })).toBeVisible();
@@ -198,13 +213,7 @@ describe('수정 on a Proposal of a 비공개 파티 for an event', () => {
     expect(bodies(`PATCH /quests/${MY_CAREER.id}`)).toEqual([
       { title: CLOSED.title, description: '', capacity: 4, joinPolicy: 'closed' },
     ]);
-    expect(bodies(`POST /quests/${MY_CAREER.id}/sub-quests`)).toEqual([
-      {
-        title: '모이기',
-        startsAt: CLOSED.startsAt,
-        place: { latitude: CAREER.latitude, longitude: CAREER.longitude, label: '301동 대강당' },
-      },
-    ]);
+    expect(bodies(`POST /quests/${MY_CAREER.id}/sub-quests`)).toEqual([MEETING]);
     expect(bodies(`POST /quests/${MY_CAREER.id}/invitations`)).toEqual([
       { userId: SEO_YEON_HOLDER.id },
       { userId: YU_NA.id },

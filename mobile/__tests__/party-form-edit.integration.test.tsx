@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -129,7 +130,7 @@ describe('editing', () => {
     server.on(`PUT /quests/${hike.id}/sub-quests/${step?.id ?? ''}`, { status: 200, body: step });
     const user = await openAt(`/party-form?questId=${hike.id}`);
 
-    expect(screen.getByRole('button', { name: '언제 오늘 20:10' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '언제 오늘 20:10–21:30' })).toBeVisible();
     expect(screen.getByRole('button', { name: '어디서 학생회관 (63동)' })).toBeVisible();
     await user.press(screen.getByRole('button', { name: '관련 행사 고르기' }));
     await pickEvent(user, CAREER);
@@ -140,6 +141,7 @@ describe('editing', () => {
       {
         title: step?.title,
         startsAt: CAREER.startsAt,
+        endsAt: CAREER.endsAt,
         place: { latitude: CAREER.latitude, longitude: CAREER.longitude, label: '301동 대강당' },
       },
     ]);
@@ -155,7 +157,7 @@ describe('editing a Quest for an event', () => {
 
     expect(screen.getByTestId('plan-box')).toHaveTextContent(CAREER.title, { exact: false });
     expect(screen.queryByRole('button', { name: /^관련 행사/u })).toBeNull();
-    expect(screen.getByRole('button', { name: '언제 오늘 18:00' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '언제 오늘 18:00–20:00' })).toBeVisible();
     expect(screen.getByRole('button', { name: '어디서 301동 대강당' })).toBeVisible();
   });
 
@@ -166,7 +168,7 @@ describe('editing a Quest for an event', () => {
     server.on(`POST /quests/${MY_CAREER.id}/sub-quests`, { status: 201, body: meeting });
     const user = await openAt(`/party-form?questId=${MY_CAREER.id}`);
 
-    await user.press(screen.getByRole('button', { name: '언제 오늘 18:00' }));
+    await user.press(screen.getByRole('button', { name: '언제 오늘 18:00–20:00' }));
     await user.press(screen.getByRole('button', { name: '17시' }));
     await user.press(screen.getByRole('button', { name: '확인' }));
     await answer(user, '수정 완료');
@@ -174,7 +176,9 @@ describe('editing a Quest for an event', () => {
     expect(server.received(`POST /quests/${MY_CAREER.id}/sub-quests`).map(({ body }) => body)).toEqual([
       {
         title: '모이기',
+        // The start moved keeps the event's two hours (P06 ticket 88).
         startsAt: '2026-10-06T08:00:00.000Z',
+        endsAt: '2026-10-06T10:00:00.000Z',
         place: { latitude: 37.45016, longitude: 126.95259, label: '301동 대강당' },
       },
     ]);
