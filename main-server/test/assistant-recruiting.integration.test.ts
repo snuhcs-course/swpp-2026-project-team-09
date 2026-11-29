@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { randomUUID } from 'node:crypto';
@@ -146,7 +147,7 @@ describe('What the model is given', () => {
           holderCount: 3,
           capacity: 4,
           join: 'open',
-          friends: ['민수'],
+          friends: ['<data label="friend.name">민수</data>'],
         },
       ],
     });

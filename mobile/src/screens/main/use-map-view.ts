@@ -192,7 +192,7 @@ export function useMapView(
   useLooksAhead(everyday);
   const { target, picking } = pressTarget(chat, unasked, selection);
   const tapClears = everyday ? clearRoute : undefined;
-  const pressed = usePressedPlace(map.camera, target, chat.setTapped, everyday || picking, tapClears);
+  const pressed = usePressedPlace(map.camera, target, chat.setTapped, everyday || picking, things.markers, tapClears);
   const around = pressed.touches;
   if (guide !== null && !chat.framed) {
     return guidedView(guide, me, around);

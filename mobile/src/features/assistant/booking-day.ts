@@ -3,8 +3,10 @@
  *
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { stepEnd } from '@/features/quests/step-end';
 import type { Quest } from '@/api/types';
 import { type Span, spanWords } from '@/library/cards/slot-band';
 import { clockOf } from '@/library/cards/times';
@@ -40,15 +42,18 @@ function wordsOf(quest: Quest, place: string): string {
 }
 
 // The fixed things of `date` from the User's Quests (GET /quests: their own, and today's Classes): each Sub Quest of
-// that date, not cancelled, with a start and an end, by its start. A seat taken alone at exactly the band's own span is
+// that date, not cancelled, with a start, to its end (`stepEnd`), by its start. A seat taken alone at exactly the band's own span is
 // the booking itself, and is left out.
 export function fixedOnDay(quests: readonly Quest[], date: string, own: Span): FixedThing[] {
   return quests
     .flatMap((quest) =>
-      quest.subQuests.flatMap(({ id, startsAt, endsAt, cancelled, place }) => {
-        if (startsAt === null || endsAt === null || cancelled || dateOf(startsAt) !== date) {
+      quest.subQuests.flatMap((subQuest) => {
+        const { id, startsAt, cancelled, place } = subQuest;
+        const ends = stepEnd(subQuest);
+        if (startsAt === null || ends === null || cancelled || dateOf(startsAt) !== date) {
           return [];
         }
+        const endsAt = new Date(ends).toISOString();
         const start = minutesOf(startsAt);
         const end = dateOf(endsAt) === date ? minutesOf(endsAt) : 24 * 60;
         const booking = quest.takenAlone === true && start === own.start && end === own.end;

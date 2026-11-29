@@ -5,8 +5,10 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { itemKind } from '../free-time/item-words.js';
 import { SHORTEST_MEAL_SECONDS } from '../../travel/judgement-constants.js';
 import { type AnswerLine, type AnswerReply, type ConditionChip } from '../dto/answer.dto.js';
 import { clockOf, type DayItem, shownClock } from '../free-time/free-time.js';
@@ -34,7 +36,7 @@ const together = (people: number): string => COUNTS[people] ?? `${people}명이`
 // 으로 after a clock read with a final consonant at its end (영, 삼, 육), else 로.
 const toward = (clock: string): string => `${clock}${/[036]$/u.test(clock) ? '으로' : '로'}`;
 
-const kindOf = ({ isClass }: DayItem): string => (isClass ? '수업' : '일정');
+const kindOf = (item: DayItem): string => itemKind(item);
 
 const byStart = (a: DayItem, b: DayItem): number => a.start.getTime() - b.start.getTime();
 
