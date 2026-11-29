@@ -1178,6 +1178,11 @@ Friend is a Closed Quest the User makes and invites the Friend into. The routes,
 - `POST /quests/:questId/sub-quests/:subQuestId/done` marks the Sub Quest done for the User alone and answers 204. A
   second mark changes nothing. `DELETE /quests/:questId/sub-quests/:subQuestId/done` removes the User's mark and answers
   204; without a mark it changes nothing. Neither touches another Holder's marks.
+- `PUT /quests/:questId/note` with `{ "holderNote": "회색 코트, 정문 왼쪽이에요" }` writes or replaces the User's own
+  Holder Note in the Quest and answers 204; the empty text clears it. The words become one trimmed line, each run of
+  spaces, line breaks and other control characters one space, and are at most 40 characters, counted by code point, so
+  that an emoji is one; more is refused with 400. Any Holder writes one at any time, ended or not, Party or none, but
+  not in a Quest taken alone. The same words again keep the time and send nothing, so it takes no `Idempotency-Key`.
 
 A Quest reads:
 
@@ -1241,6 +1246,10 @@ A Quest reads:
   gathers: its room offers no 수정 and no invitation.
 - `waitingJoinRequests` is the number of requests to join waiting for the Leader's answer when the reading User leads
   the Quest, and `0` otherwise.
+- `members` are the Holders in the order they entered, then the invited and those who declined, each
+  `{ "user", "state", "lateMinutes", "holderNote" }`; none for a Class Quest. `holderNote` is the Holder Note,
+  `{ "text", "notedAt" }`, and `null` for a Holder without one, the invited and those who declined. Only the Holders
+  read it: the list of recruiting Quests, an invitation and a request to join have no members.
 - `roomRequest` is set on a booking party, the Quest a room request made (Group study room requests), for the map's
   Quest tag ("동의 1/3"): `{ id, status, consented, asked }`, the request's id and status, and of the companions still
   in, how many consented and how many were asked; once booked, both are the party's other Holders. It is `null` for
@@ -1267,6 +1276,7 @@ The refusals each have a `code`:
 | Joining a Quest without a Sub Quest ahead                 | 409    | `QUEST_ENDED`            |
 | Joining a Quest whose Holders fill its capacity           | 409    | `QUEST_FULL`             |
 | Joining while holding a Shared Quest for its Global Event | 409    | `SHARED_QUEST_HELD`      |
+| A Holder Note in a Quest taken alone                      | 409    | `QUEST_TAKEN_ALONE`      |
 | A Class Quest of the User's, on a route that changes it   | 409    | `CLASS_QUEST`            |
 
 A body that does not match gets 400 with a message naming the field, such as `endsAt: The end must be after the start`.
@@ -1301,12 +1311,13 @@ from `TimetableService.classesOf`:
 
 It takes no part in what Users do with stored Quests. For the identifier of any of the User's classes, held today or
 not, these routes refuse with 409 `CLASS_QUEST` and change nothing: dropping it; adding a Sub Quest, and editing,
-cancelling, marking one done and undoing the mark; joining; asking to join; the Leader's controls, ending it included;
-listing, accepting and declining its requests to join; and inviting, listing its invitations and cancelling one. Another
+cancelling, marking one done and undoing the mark; leaving a Holder Note; joining; asking to join; the Leader's
+controls, ending it included; listing, accepting and declining its requests to join; and inviting, listing its
+invitations and cancelling one. Another
 User's class is no Quest of the User, and each of these routes answers it as a Quest the User does not hold:
 `QUEST_NOT_FOUND`. The check is asked only when no stored Quest answers the identifier, where each route first looks its
-Quest up, so stored Quests are served as before: `QuestsService.inQuest` for dropping and the Sub Quest routes,
-`LeaderService.ledBy` for the Leader's controls, the requests and the invitations, `RecruitingService.enter` for joining
+Quest up, so stored Quests are served as before: `QuestsService.inQuest` for dropping, the Sub Quest routes and the
+note, `LeaderService.ledBy` for the Leader's controls, the requests and the invitations, `RecruitingService.enter` for joining
 and `JoinRequestsService.ask` for asking. A Class Quest is no stored Quest, so it is never in the list of recruiting
 Quests, and opening a [Party](#party) for it gets `QUEST_NOT_FOUND`.
 
@@ -1468,7 +1479,8 @@ other.
 How they are stored: `quests` holds the title, the Global Event, which never changes, `leader_id`, `capacity`, which the
 migration checks to be from 1 to 8, `join_policy`, `board` of the type `quest_board`, which a check keeps set exactly
 when the Join Policy is not `closed`, and `description`, which a check keeps to 200 characters; `quest_holders` one row
-for each Holder, unique for the Quest and the User, with the time the Holder entered; `sub_quests` the Sub Quests,
+for each Holder, unique for the Quest and the User, with the time the Holder entered and their Holder Note, `note` and
+`noted_at`, which a check keeps both set, the words 1 to 40 characters, or both empty; `sub_quests` the Sub Quests,
 `attending` marking the one for the Global Event, of which a Quest has at most one; and `sub_quest_progress` one row for
 each Sub Quest a Holder marked done, which goes with the Holder's row; `quest_join_requests` and `quest_invitations` one
 row for each waiting request and invitation, unique for the Quest and the User, deleted with the Quest. Checks in the
@@ -1504,7 +1516,7 @@ way in's own check, such as the Join Policy, made once the Quest is locked; it t
 the Holders to send `quests-changed` to, the User included, once the transaction commits.
 
 `quests-changed` goes to every Holder, the one who acted included, when a Quest is created by attending or made, when a
-Sub Quest is added, edited or cancelled, when a User enters, when a Holder drops
+Sub Quest is added, edited or cancelled, when a Holder Note changes, when a User enters, when a Holder drops
 the Quest, which may pass on the Leader's role, and when the Leader changes the settings, hands the role over or removes
 a Holder, the removed one included, and when an Administrator edits or cancels the Quest's published Global Event. When
 the Leader ends the Quest, it goes to every Holder and to every User whose request or invitation was waiting, all read
@@ -4015,8 +4027,8 @@ The lines below are made up:
 - An Invite Link's token is written `[masked]`, in a path (`/invite/[masked]`, `/invite-links/[masked]/accept`) and in
   a body's text, such as the address `POST /invite-links` answers.
 - The bodies pass `logBody` (`src/common/log-body.ts`): the value of any field whose name holds `token`, `password`,
-  `secret` or `authorization`, in any case and at any depth, becomes `"[masked]"`; objects and arrays deeper than 20
-  levels are written `"[…]"`, and a body that still cannot be written is left off the line; the result is cut at 2 KB and ends
+  `secret`, `authorization` or `holderNote`, in any case and at any depth, becomes `"[masked]"`; objects and arrays
+  deeper than 20 levels are written `"[…]"`, and a body that still cannot be written is left off the line; the result is cut at 2 KB and ends
   in `…(truncated)` when cut; a body that is not JSON, such as a file, is written as its type and size, such as
   `[multipart/form-data 48213 bytes]`. Everything else is written as it was sent, up to 2 KB: a Quest's title, a
   Party's name, a Friend's name and department, a timetable's Classes.
