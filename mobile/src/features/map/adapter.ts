@@ -251,7 +251,13 @@ function partyCard(
   { now, meId }: { now: Date; meId: string },
 ): Omit<CardView, 'id' | 'position'> {
   const subQuest = shownSubQuest(quest);
-  const shown = { start: subQuest?.startsAt ?? null, label: subQuest?.place?.label ?? '', now, meId };
+  const shown = {
+    start: subQuest?.startsAt ?? null,
+    end: subQuest?.endsAt ?? null,
+    label: subQuest?.place?.label ?? '',
+    now,
+    meId,
+  };
   if (party !== null && quest.joinPolicy !== 'closed') {
     return openPartyCard(quest, party, shown);
   }
