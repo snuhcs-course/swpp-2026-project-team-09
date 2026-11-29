@@ -27,7 +27,7 @@ import { sockets } from './support/fake-socket';
 import { givePhone, ME, ON_CAMPUS, openMain, placeOf } from './support/main';
 import { press } from './support/markers';
 import { startFresh } from './support/mocks';
-import { answerMainScreen, askMainServer, MIN_JUN, PHONE_NOW } from './support/server';
+import { answerMainScreen, answerMainScreenAway, askMainServer, MIN_JUN, PHONE_NOW } from './support/server';
 
 // A press on a building of the everyday map (P02 ticket 22, board a0), over the fake main server: a tap on the ground
 // that no mark takes asks GET /places/at for the position under it and opens the card of the Place there. A mark, a
@@ -57,7 +57,7 @@ beforeEach(async () => {
   await startFresh();
   sockets.length = 0;
   server = await askMainServer({ signedIn: true });
-  answerMainScreen(server);
+  answerMainScreenAway(server);
   answerBuilding(server, STUDENT_HALL, TAP_LOOKUPS.a1);
   givePhone({ permission: 'granted', position: ON_CAMPUS });
 });
@@ -231,16 +231,23 @@ describe("what a building's open card leaves to the map", () => {
     expect(placeOf(ME)).toEqual(before.at);
     expect(mapThings()).toEqual([...before.things, '39동'].toSorted());
   });
+});
 
-  // P06-96: the pressed building's round was drawn over the marks standing in it, a blank navy round over them.
-  it('draws no round over the marks that stand in the pressed Place', async () => {
+// P06 ticket 92 (the user, 2026-11-30): one card for a place. A building where one thing of ours stands opens that
+// thing's own card, as its mark does; only a building with nothing there opens its own.
+describe('a press on a building where one thing stands', () => {
+  it("opens that thing's own card, asks nothing of the building, and draws no round over its mark", async () => {
+    answerMainScreen(server);
     await openMain();
-    const before = mapThings();
 
     await tapGround();
+    await pass(500);
 
-    expect(buildingCard().getByRole('header', { name: '63동' })).toBeVisible();
-    expect(mapThings()).toEqual(before);
+    expect(screen.getByRole('header', { name: '저녁 약속' })).toBeVisible();
+    expect(buildingCard().queryByRole('tab')).toBeNull();
+    expect(placeTaps()).toEqual([]);
+    // P06-96: no pressed building's round over the mark that stands there.
     expect(mapThings()).toContain(DINNER_MARK);
+    expect(mapThings()).not.toContain('63동');
   });
 });

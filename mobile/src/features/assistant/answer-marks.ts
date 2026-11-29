@@ -12,6 +12,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply, Cuisine, KeptQuest, MapScene, Plan } from '@/api/assistant-types';
@@ -148,8 +149,13 @@ function placeDraft(
   if (role === 'stop' || role === 'meeting') {
     return role === 'stop' ? stopDraft(item) : null;
   }
-  const id = role === 'next' ? `answer:next:${place.placeId}` : `answer:dropped:${place.label}`;
-  return { ...base, id, name: title, group: role, symbol: { type: 'dot', role, number: null }, tone: role };
+  // A place the scene numbers in its list (`order`: a 파티's steps, a day's Classes) carries its number in a round, and
+  // its id has the number, so that two steps at one Place stay apart.
+  const number = role === 'next' ? (item.order ?? null) : null;
+  const key = number === null ? place.placeId : `${number}:${place.placeId}`;
+  const id = role === 'next' ? `answer:next:${key}` : `answer:dropped:${place.label}`;
+  const symbol = { type: 'dot' as const, role: number === null ? role : ('candidate' as const), number };
+  return { ...base, id, name: title, ...(number === null ? {} : { number }), group: role, symbol, tone: role };
 }
 
 function flagDrafts(scene: MapScene): Draft[] {

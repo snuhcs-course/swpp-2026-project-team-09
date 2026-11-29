@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -30,7 +31,7 @@ import { type FakeServer, refusal } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
-import { answerMainScreen, askMainServer, JI_WOO, LIBRARY_POSITION, MIN_JUN, PHONE_NOW } from './support/server';
+import { answerMainScreenAway, askMainServer, JI_WOO, LIBRARY_POSITION, MIN_JUN, PHONE_NOW } from './support/server';
 
 // The card of a pressed building (P02 ticket 22, boards a1, a3, a14, and a2), over the fake main server: the main
 // server's card of the Place, read while it is asked, after a failure, and once it came.
@@ -59,7 +60,7 @@ beforeEach(async () => {
   await startFresh();
   sockets.length = 0;
   server = await askMainServer({ signedIn: true });
-  answerMainScreen(server);
+  answerMainScreenAway(server);
   givePhone({ permission: 'granted', position: ON_CAMPUS });
 });
 
@@ -93,8 +94,8 @@ function buttonNames(): unknown[] {
 
 // Partitions: a card with a meal and the note (a1); the basis closed and opened.
 describe("the card of a pressed building, as the main server's card reads", () => {
-  it('reads a1: the walk in bold, the stay, the meal, the note, the chips, the basis, and two buttons', async () => {
-    const user = await openMain();
+  it('reads a1: the walk in bold, the stay, the meal, the note and two buttons, with no chip or basis', async () => {
+    await openMain();
 
     await pressBuilding(server, STUDENT_HALL, TAP_LOOKUPS.a1);
 
@@ -113,15 +114,10 @@ describe("the card of a pressed building, as the main server's card reads", () =
     expect(styleOf('13:00 수업 전까지 34분 머물 수 있어요').fontFamily).not.toBe(font.bold);
     // The suggestion in the Quest's colour, the party's navy (the user's rule of 2026-11-28: gold is for times alone).
     expect(styleOf('점심시간이에요. 여기서 드실래요?').color).toBe(color.snuBlue);
-    expect(buildingCard().getByText('301동에서')).toBeVisible();
-    expect(buildingCard().getByText('13:00 수업까지')).toBeVisible();
-    expect(buildingCard().queryByText('301동에서 63동까지 걸어서 15분')).toBeNull();
-    await user.press(buildingCard().getByRole('button', { name: '근거' }));
-    expect(buildingCard().getByText('301동에서 63동까지 걸어서 15분')).toBeVisible();
-    expect(
-      buildingCard().getByText('셔틀은 기다림 없이도 15분(정류장 2 · 타기 4 · 내려서 9)이라 걸어요'),
-    ).toBeVisible();
-    expect(buttonNames()).toEqual(['닫기', '근거 접기', '여기서 먹기', '가는 길']);
+    // P06 ticket 92 (the user, 2026-11-30): no chip ("13:00 수업까지") and no 근거; the Assistant's answers carry them.
+    expect(buildingCard().queryByText('13:00 수업까지')).toBeNull();
+    expect(buildingCard().queryByRole('button', { name: '근거' })).toBeNull();
+    expect(buttonNames()).toEqual(['닫기', '여기서 먹기', '가는 길']);
   });
 });
 

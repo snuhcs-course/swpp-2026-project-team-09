@@ -5,11 +5,13 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, type RenderHookResult, renderHook } from '@testing-library/react-native';
 import type { Place } from '@/api/types';
 import type { CardView } from '@/features/map/adapter';
+import { groupedByPlace } from '@/features/map/place-groups';
 import { type Selection, useSelection } from '@/screens/main/use-selection';
 
 function friendCard(id: string, name: string): CardView {
@@ -162,5 +164,49 @@ describe("a pressed building's card once open", () => {
 
     expect(result.current.place).toBeNull();
     expect(result.current.selected?.title).toBe('김민준');
+  });
+});
+
+// P06 ticket 92: a thing that leaves its place gives way to the place's first; the place is that thing's alone.
+const HALL = { latitude: 37.45932, longitude: 126.95058 };
+
+function thingAt(id: string, place: 'dining' | 'party', title: string): CardView {
+  return {
+    id,
+    kind: place === 'dining' ? 'dining' : 'party',
+    mark: { type: 'place', place },
+    marker: { name: title, short: title, count: 0, minutesOld: null },
+    subLabel: '',
+    title,
+    lines: [],
+    primary: null,
+    secondary: null,
+    position: HALL,
+  };
+}
+
+const AT_HALL = groupedByPlace([
+  thingAt('party:q1', 'party', '저녁 같이'),
+  thingAt('dining:p63', 'dining', '학생회관식당'),
+]);
+
+describe("a place's card once another card took its place", () => {
+  it('does not come back when the User’s own card is closed for good', async () => {
+    const { result, rerender } = await renderHook(({ mine }: { mine: boolean }) => useSelection(AT_HALL, true, mine), {
+      initialProps: { mine: true },
+    });
+    const group = AT_HALL.find(({ kind }) => kind === 'place-group');
+
+    await act(() => {
+      result.current.select(group?.id ?? '');
+    });
+    expect(result.current.selected?.id).toBe('party:q1');
+    await act(() => {
+      result.current.select(ME);
+    });
+    await rerender({ mine: false });
+
+    expect(result.current.open).toBe(false);
+    expect(result.current.selected).toBeNull();
   });
 });
