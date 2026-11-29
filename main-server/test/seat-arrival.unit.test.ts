@@ -4,6 +4,7 @@
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { checkBooking } from '../src/assistant/library/booking-rules.js';
@@ -158,6 +159,26 @@ describe('The arrival', () => {
     const filled = fillSeat(facts('13:50', { kwanjeongPlaceId: null }), seat, { minutes: 60 });
 
     expect(filled).toMatchObject({ arrival: { at: '13:50', walkMinutes: null }, note: '지금부터 채웠어요' });
+  });
+});
+
+describe('The arrival after an item without a Place', () => {
+  // PR 847's review: the User is in an item without a Place until 15:00, so the seat fills from 15:00, not now.
+  it('with no known Place, after an item that ends later, is that end, and the note names it', () => {
+    const busy = [item('13:00', '15:00', null, false)];
+    const filled = fillSeat(facts('13:50', { items: busy, locationPlaceId: null }), seat, {});
+
+    expect(filled).toMatchObject({
+      arrival: { at: '15:00', fromPlaceId: null },
+      note: '15:00부터 최대 시간으로 채웠어요',
+    });
+  });
+
+  it('with no known Place, after an item that ends off the step, names the seat’s own start', () => {
+    const busy = [item('13:00', '13:45', null, false)];
+    const filled = fillSeat(facts('13:30', { items: busy, locationPlaceId: null }), seat, {});
+
+    expect(filled).toMatchObject({ start: '14:00', note: '14:00부터 최대 시간으로 채웠어요' });
   });
 });
 

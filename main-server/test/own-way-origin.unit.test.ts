@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-14  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type DayItem } from '../src/assistant/free-time/free-time.js';
@@ -61,6 +62,16 @@ describe("The request's location", () => {
 
   it('gives way to the Class before', () => {
     expect(wayOf(mealAtP(), classBefore(), { ...HAND, travel, location: onCampus })).toMatchObject({
+      origin: { place: { placeId: 'O' }, basis: 'timetable' },
+    });
+  });
+
+  // PR 849's review: the reader's own day, so a step of their own Quest places them, as a Class does.
+  it('gives way to a step of the reader’s own Quest before, with no location', () => {
+    const ownStep: DayItem = { ...item('11:00', '11:50', 'O'), isClass: false };
+
+    expect(wayOf(mealAtP(), [ownStep], { ...HAND, travel })).toMatchObject({
+      status: 'ok',
       origin: { place: { placeId: 'O' }, basis: 'timetable' },
     });
   });
@@ -128,6 +139,8 @@ describe('What follows', () => {
   });
 });
 
+// #841's 모이기 at an event's own time keeps a null end on purpose (P06 ticket 86, PR 838 review): it is still the
+// gathering.
 describe('A gathering without an end', () => {
   it('still has a way', () => {
     const steps = [step('P관에서 식사', at('12:10'), null, 'P')];

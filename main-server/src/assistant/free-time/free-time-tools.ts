@@ -4,6 +4,7 @@
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-01  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -30,6 +31,7 @@ import {
   dateInput,
   departurePlaceInput,
   departureTimeInput,
+  itemKind,
   itemName,
   leaveByInput,
   neededOf,
@@ -43,10 +45,21 @@ import { UserDayService } from './user-day.service.js';
 // which candidates appear, and the model passes the User's words or ids it was given. Rooms, Places, coordinates and
 // the reason anyone is busy stay here.
 
+// The items of a day as getMyDay gives them, each with what it is.
+export function dayItemsAnswer(items: readonly DayItem[]): object[] {
+  return items.toSorted(byStart).map((item) => ({
+    id: item.id,
+    name: itemName(item),
+    kind: itemKind(item),
+    start: clockOf(item.start),
+    end: clockOf(item.end),
+  }));
+}
+
 function getMyDay(days: UserDayService): Tool {
   return defineTool({
     description:
-      "Answers the User's items of a day from today to a week ahead, their Classes and the timed Sub Quests of the Quests they hold: each with its id, name, start and end in Korean time. Give the ids to findFreeTimeEvents. Use it to find the Classes the User named, or to learn that they have none that day.",
+      "Answers the User's items of a day from today to a week ahead, their Classes and the timed Sub Quests of the Quests they hold: each with its id, name, kind (class, or quest for a Quest, which is never a 수업), start and end in Korean time. Give the ids to findFreeTimeEvents. Use it to find the Classes the User named, or to learn that they have none that day.",
     input: z.object({ date: dateInput }),
     run: async ({ date }, { userId, now }) => {
       if (outOfReach(date, now)) {
@@ -55,9 +68,7 @@ function getMyDay(days: UserDayService): Tool {
       const items = await days.itemsOn(userId, date);
       return {
         result: 'found',
-        items: items
-          .toSorted(byStart)
-          .map((item) => ({ id: item.id, name: itemName(item), start: clockOf(item.start), end: clockOf(item.end) })),
+        items: dayItemsAnswer(items),
       };
     },
   });
@@ -122,12 +133,14 @@ function candidateAnswer({ kind, id, title, start, end, box }: JudgedCandidate):
   };
 }
 
-function gapAnswer({ askedStart, askedEnd, previous, next }: AskedInterval, date: string): object {
+export function gapAnswer({ askedStart, askedEnd, previous, next }: AskedInterval, date: string): object {
   return {
     start: clockOf(askedStart),
     end: askedEnd >= endOfDay(date) ? '24:00' : clockOf(askedEnd),
     before: previous === null ? null : itemName(previous),
+    beforeKind: previous === null ? null : itemKind(previous),
     after: next === null ? null : itemName(next),
+    afterKind: next === null ? null : itemKind(next),
   };
 }
 
@@ -139,7 +152,7 @@ const FOUND_PLANNED =
 
 function findFreeTimeEvents({ days, ...services }: FreeTimeServices, framed: boolean): Tool {
   return defineTool({
-    description: `Finds the gap or gaps of the User's day between from and to, and every recruiting 파티 and published Global Event the User can reach in them and still leave in time, soonest first. Answers result 'found' with the gaps (start, end, and the names of the items before and after) and the candidates with their total; or result 'needs' with the side (before or after) and the item without a Place, for which ask the User and call again with departurePlace or leaveBy; or result 'none' with the reason. ${framed ? FOUND_PLANNED : FOUND_SHOWN}`,
+    description: `Finds the gap or gaps of the User's day between from and to, and every recruiting 파티 and published Global Event the User can reach in them and still leave in time, soonest first. Answers result 'found' with the gaps (start, end, and the names and kinds of the items before and after: class, or quest for a Quest, which is never a 수업) and the candidates with their total; or result 'needs' with the side (before or after) and the item without a Place, for which ask the User and call again with departurePlace or leaveBy; or result 'none' with the reason. ${framed ? FOUND_PLANNED : FOUND_SHOWN}`,
     input,
     run: async (conditions, { userId, now, found, judged }) => {
       const { date, from, to, board, departurePlace, departureTime, leaveBy } = conditions;
