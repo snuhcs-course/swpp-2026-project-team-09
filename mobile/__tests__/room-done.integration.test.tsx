@@ -101,11 +101,14 @@ describe("일정's grey and orange", () => {
     expect(screen.getAllByTestId('plan-step')[0]).toHaveStyle({ opacity: 0.45 });
     expect(first?.getByText('오늘 17:40')).not.toHaveStyle({ color: color.party });
     expect(second?.getByText('오늘 18:00–20:00')).toHaveStyle({ color: color.party });
-    expect(screen.getByText('오늘 18:00')).toBeVisible();
+    // The room's next time above 일정 says the orange step's start and end, as its row does (#844).
+    expect(screen.getAllByText('오늘 18:00–20:00')).toHaveLength(2);
     // The greyed step keeps its own time; the room's next time above 일정 no longer says it.
     expect(screen.getAllByText('오늘 17:40')).toHaveLength(1);
   });
+});
 
+describe("일정's orange step in the 파티 form", () => {
   it('has the 파티 form edit the orange step', async () => {
     jest.setSystemTime(DURING_PICNIC);
 

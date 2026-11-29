@@ -9,13 +9,14 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MemberFace, ShownQuest, ShownRecruitingQuest } from '@/api/quest-parts-types';
 import type { Board, JoinPolicy, Person, SubQuest } from '@/api/types';
 import type { MyJoinRequest } from '@/api/waiting-types';
 import { now } from '@/clock';
-import { dayAndClock } from '@/korea-time';
+import { dayAndClock, stepWhen } from '@/korea-time';
 import { type PointOnMap, pointOnMap } from '@/features/places/point-on-map';
 import { shownSubQuest } from '@/features/quests/adapter';
 
@@ -67,18 +68,20 @@ export interface PostView {
   friends: string[];
 }
 
-type Next = Pick<SubQuest, 'startsAt' | 'place'> | null;
+type Next = Pick<SubQuest, 'startsAt' | 'endsAt' | 'place'> | null;
 
 // "오늘 19:30", "내일 19:30", "10/8(목) 19:00": a 파티's time, as every 파티 screen says it (dayAndClock).
 export function whenOf(instant: string): string {
   return dayAndClock(instant, now());
 }
 
-// When and where a Quest next meets, as its post and an invitation's card say it: "내일 19:30" or "시간 미정", and
-// "버들골 (100동) 입구" or "장소 미정".
+// When and where a Quest next meets, as its post and an invitation's card say it: "내일 19:30–20:30" or "시간 미정"
+// (`stepWhen`), and "버들골 (100동) 입구" or "장소 미정".
 export function planWords(next: Next): { time: string; place: string } {
-  const start = next?.startsAt ?? null;
-  return { time: start === null ? '시간 미정' : whenOf(start), place: next?.place?.label ?? '장소 미정' };
+  return {
+    time: stepWhen(next?.startsAt ?? null, next?.endsAt ?? null, now()),
+    place: next?.place?.label ?? '장소 미정',
+  };
 }
 
 function membersOf(leader: string, holders: number, friends: number): string {

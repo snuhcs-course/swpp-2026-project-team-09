@@ -4,6 +4,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Quest, SubQuest } from '@/api/types';
@@ -57,10 +58,9 @@ const QUESTS: Quest[] = [
   quest('c1', '자료구조', [sub(at('09:00'), at('10:45'), '301동 118호')], true),
   quest('c2', '운영체제', [sub(at('15:30'), at('17:15'), '302동 208호')], true),
   quest('q1', '저녁 약속', [sub(at('18:00'), at('19:00'), '학생회관')]),
-  // Not of the day, cancelled, or without an end: none is a fixed thing of the date.
+  // Not of the day, or cancelled: neither is a fixed thing of the date.
   quest('q2', '내일 스터디', [sub(at('14:00', '2026-11-24'), at('16:00', '2026-11-24'), '중앙도서관')]),
   quest('q3', '취소된 약속', [sub(at('12:00'), at('13:00'), '학생회관', true)]),
-  quest('q4', '시간 없는 일', [sub(at('11:00'), null, '어딘가')]),
   // The booking itself, a seat taken alone at the band's own span.
   quest('b1', '관정도서관 7층 열람실', [sub(at('14:00'), at('17:00'), '관정도서관')], false, true),
 ];
@@ -76,6 +76,18 @@ describe('fixedOnDay', () => {
       { id: CLASS_301, start: 9 * 60, end: 10 * 60 + 45, words: '301동 수업', isClass: true },
       { id: CLASS_302, start: 15 * 60 + 30, end: 17 * 60 + 15, words: '302동 수업', isClass: true },
       { id: `s-학생회관-${at('18:00')}`, start: 18 * 60, end: 19 * 60, words: '저녁 약속', isClass: false },
+    ]);
+  });
+});
+
+// A04 ticket 24: a step with a start always has an end, by default an hour after it (the main server's default and its
+// backfill). An old one with no end is a fixed thing until then; the conversation once left it out against that rule.
+describe('fixedOnDay, a step without an end', () => {
+  it('lasts an hour from its start', () => {
+    const open = quest('q4', '시간 없는 일', [sub(at('11:00'), null, '어딘가')]);
+
+    expect(fixedOnDay([open], DATE, BAND)).toEqual([
+      { id: `s-어딘가-${at('11:00')}`, start: 11 * 60, end: 12 * 60, words: '시간 없는 일', isClass: false },
     ]);
   });
 });
