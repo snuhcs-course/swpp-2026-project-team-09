@@ -3,11 +3,12 @@
  *
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Avatar, color, font, Icon, radius, space } from '@/design-system';
+import { Avatar, color, font, Icon, radius, space, Trailing } from '@/design-system';
 
 // A row of the room's people: a face with the Leader's crown, the name with another mark, a line, and the row's
 // buttons. A line parts it from the next row.
@@ -73,7 +74,7 @@ export function PersonRow({
           {words}
         </Pressable>
       )}
-      {children}
+      {children === undefined || children === null ? null : <Trailing>{children}</Trailing>}
     </View>
   );
 }

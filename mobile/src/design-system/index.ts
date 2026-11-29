@@ -21,6 +21,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The team's design system "SNU Now", ported to React Native. A screen takes its colours, text styles and shared
@@ -46,6 +47,7 @@ export { FLOATING_ACTION_ROOM, FloatingActionArea, useListEnd } from './floating
 export { Glass, GLASS_LEVELS, type GlassLevel } from './glass';
 export { Icon, ICON_NAMES, iconOrFlag, type IconName } from './icon';
 export { ListRow, RoundIcon, RowCard, SectionHeader } from './list-row';
+export { Trailing } from './trailing';
 export {
   ANSWER_SYMBOL_BOX,
   CAPSULE,
