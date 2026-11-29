@@ -14,6 +14,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Friend, Lobby, Party, Position, Quest } from '@/api/types';
@@ -193,6 +194,22 @@ export const INVITATION: QuestInvitation = {
 };
 
 // The Party opened for the dinner by 김민준, which the User has not entered.
+// The same Quest met at a point with no building, for the tests of a pressed building's own card: at 학생회관's point
+// a press on the building opens the Quest's card (P06 ticket 92).
+export const DINNER_AWAY: Quest = {
+  ...DINNER,
+  subQuests: DINNER.subQuests.map((step) => ({
+    ...step,
+    place: { placeId: null, label: '자하연 앞', latitude: 37.46016, longitude: 126.95182 },
+  })),
+};
+
+// The main screen as `answerMainScreen` answers it, with the Quest away from 학생회관.
+export function answerMainScreenAway(server: FakeServer): void {
+  answerMainScreen(server);
+  server.on('GET /quests', { status: 200, body: [DINNER_AWAY] });
+}
+
 export const DINNER_PARTY: Party = {
   id: 'pa1',
   title: '저녁 먹으러 가요',
