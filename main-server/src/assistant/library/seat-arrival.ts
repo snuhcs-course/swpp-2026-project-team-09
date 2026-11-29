@@ -6,8 +6,10 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { itemKind } from '../free-time/item-words.js';
 import { type DayItem, freeTimeOf, type FreeInterval, startOfDay } from '../free-time/free-time.js';
 import { MINUTE_MS, originOf } from '../gathering/gathering.js';
 import { clockOfMinutes, minutesOfClock } from './booking-rules.js';
@@ -78,7 +80,7 @@ function arrivalOf(
 ): Arrival {
   const first: FreeInterval = freeTimeOf(items, date, now)[0] ?? { start: now, end: now, previous: null, next: null };
   const ready = minutesOfDay(date, first.start);
-  const origin = originOf({ locationPlaceId }, first, now);
+  const origin = originOf({ locationPlaceId, ownQuests: true }, first, now);
   if (origin === null || kwanjeongPlaceId === null) {
     return { at: clockOfMinutes(ready), opensAt, fromPlaceId: null, walkMinutes: null };
   }
@@ -95,11 +97,15 @@ export function seatedAt({ arrival }: Pick<SeatFill, 'arrival'>): string {
   return beforeOpening(arrival) ? arrival.opensAt : arrival.at;
 }
 
-function noteOf(arrival: Arrival, named: boolean): string {
+// With no Place to set out from, the seat fills from now, or after an item without a Place from the seat's own start,
+// the next step after the item's end (PR 848's reviews: "지금부터" for a seat filled from 15:00, and "13:45부터" over a
+// seat from 14:00).
+function noteOf(arrival: Arrival, named: boolean, nowMinutes: number, start: string): string {
+  const ready = minutesOfClock(arrival.at) > nowMinutes ? `${start}부터` : '지금부터';
   const from = beforeOpening(arrival)
     ? `${arrival.opensAt} 열 때부터`
     : arrival.fromPlaceId === null
-      ? '지금부터'
+      ? ready
       : `${arrival.at} 도착에 맞춰`;
   return `${from} ${named ? '' : '최대 시간으로 '}채웠어요`;
 }
@@ -110,7 +116,7 @@ export function fillSeat(facts: SeatFacts, space: SeatSpace, { minutes, end }: N
   const open = minutesOfClock(space.hours.open);
   const start = Math.max(open, Math.ceil(minutesOfClock(arrival.at) / stepMinutes) * stepMinutes);
   const named = minutes !== undefined || end !== undefined;
-  const note = noteOf(arrival, named);
+  const note = noteOf(arrival, named, minutesOfDay(facts.date, facts.now), clockOfMinutes(start));
   if (named) {
     return { arrival, start: clockOfMinutes(start), ...(minutes === undefined ? { end } : { minutes }), note };
   }
@@ -141,7 +147,7 @@ export function leaveByOf(facts: SeatFacts, arrival: string, bookingEnd: string)
   }
   return {
     at: clockOfMinutes(next.minutes - walk),
-    for: next.isClass ? '수업' : '일정',
+    for: itemKind(next),
     start: clockOfMinutes(next.minutes),
   };
 }

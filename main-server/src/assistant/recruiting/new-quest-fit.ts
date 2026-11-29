@@ -3,9 +3,10 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { OPEN_SUB_QUEST_SECONDS } from '../../travel/judgement-constants.js';
+import { defaultEndOf, endOnStartsDay } from '../../quests/step-end.js';
 import { type TravelProvider } from '../../travel/travel.js';
 import { type EventPlan, plusMinutes, type Way, wayAt, wayBy } from '../events/event-fit.js';
 import { type DayItem, type FreeInterval, freeTimeOf } from '../free-time/free-time.js';
@@ -67,7 +68,6 @@ export interface NewQuestPlanning {
 }
 
 const STEP_MS = 10 * MINUTE_MS;
-const OPEN_MINUTES = OPEN_SUB_QUEST_SECONDS / 60;
 
 const roundedUp = (at: Date): Date => new Date(Math.ceil(at.getTime() / STEP_MS) * STEP_MS);
 
@@ -77,13 +77,22 @@ const stretchesOf = (items: readonly DayItem[], { date, now }: NewQuestDay): Fre
 const holding = (stretches: readonly FreeInterval[], at: Date): FreeInterval | undefined =>
   stretches.find(({ start, end }) => start <= at && at < end);
 
+// The person as originOf reads them: the asker, first, is placed by their own Quest steps too, a Friend by a Class only.
+const originPerson = (
+  person: NewQuestPerson,
+  day: NewQuestDay,
+): { locationPlaceId: string | null; ownQuests?: true } =>
+  day.people[0]?.userId === person.userId
+    ? { locationPlaceId: person.locationPlaceId, ownQuests: true }
+    : { locationPlaceId: person.locationPlaceId };
+
 // When the person can first be at the Place after `from`: from the first stretch of Free Time still on then.
 function arrivalOf(person: NewQuestPerson, from: Date, day: NewQuestDay, travel: TravelProvider): Date | null {
   const stretch = stretchesOf(person.items, day).find(({ end }) => end > from);
   if (stretch === undefined) {
     return null;
   }
-  const origin = originOf({ locationPlaceId: person.locationPlaceId }, stretch, day.now);
+  const origin = originOf(originPerson(person, day), stretch, day.now);
   const way = origin === null ? null : wayAt(origin.placeId, day.placeId, stretch.start, travel);
   return plusMinutes(stretch.start, way?.minutes ?? 0);
 }
@@ -122,7 +131,7 @@ function wayOf(person: NewQuestPerson, start: Date, day: NewQuestDay, travel: Tr
       leaveBy: null,
     };
   }
-  const origin = originOf({ locationPlaceId: person.locationPlaceId }, stretch, day.now);
+  const origin = originOf(originPerson(person, day), stretch, day.now);
   const there = origin === null ? null : wayBy(origin.placeId, day.placeId, start, travel);
   const item = stretch.next;
   const next =
@@ -142,10 +151,22 @@ function wayOf(person: NewQuestPerson, start: Date, day: NewQuestDay, travel: Tr
   };
 }
 
-// The Global Event's end, or an activity's, which has none of its own, after the shortest stay; earlier when someone
-// must leave for their next item.
+// The Global Event's end on the start's day; for an activity a step's own, an hour after the start (P06 ticket 86); for
+// an event with no end an hour after the later of the start and the event's, so that a 파티 meeting before it lasts
+// into it. Earlier when someone must leave for their next item. An event that runs on for days ends the step at 23:55
+// of its start's day, never on a later one.
+function ownEnd(start: Date, event: NewQuestDay['event']): Date {
+  if (event === null) {
+    return defaultEndOf(start);
+  }
+  if (event.end === null) {
+    return endOnStartsDay(start, defaultEndOf(latest([start, event.start])));
+  }
+  return endOnStartsDay(start, event.end);
+}
+
 function endOf(start: Date, ways: readonly PersonWay[], { event }: NewQuestDay): Date {
-  const own = event === null ? plusMinutes(start, OPEN_MINUTES) : (event.end ?? plusMinutes(event.start, OPEN_MINUTES));
+  const own = ownEnd(start, event);
   return earliest([own, ...ways.flatMap(({ leaveBy }) => leaveBy ?? [])]);
 }
 

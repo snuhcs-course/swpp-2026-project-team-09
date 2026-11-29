@@ -36,13 +36,15 @@ describe("the card of a 파티's or a Quest's mark", () => {
       holdsQuest: true,
       friends: [],
     };
-    const quests = [quest('q1', { joinPolicy: 'open', holders: [ME, MIN_JUN, YU_NA], capacity: 6 })];
-    const [card] = toCards(sources({ quests, parties: [party] }));
+    const plain = quest('q1', { joinPolicy: 'open', holders: [ME, MIN_JUN, YU_NA], capacity: 6 });
+    // A04 ticket 24: the step's end after its start, "오늘 17:40–18:40"; with no end, the start alone (the cases below).
+    const subQuests = plain.subQuests.map((step) => ({ ...step, endsAt: '2026-10-06T18:40:00+09:00' }));
+    const [card] = toCards(sources({ quests: [{ ...plain, subQuests }], parties: [party] }));
 
     expect(card).toMatchObject({
       title: 'AI 커리어 설명회 같이 가요',
       lines: [
-        { icon: 'clock', text: '오늘 17:40' },
+        { icon: 'clock', text: '오늘 17:40–18:40' },
         { icon: 'pin', text: '301동 앞' },
         { icon: 'users', text: '김민준, 최유나 · 3/6명' },
       ],

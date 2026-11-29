@@ -2,10 +2,11 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Quest, QuestRoomRequest } from '@/api/types';
-import { koreaClock, koreaDay } from '@/korea-time';
+import { koreaClock, stepDay } from '@/korea-time';
 import type { MarkerLook } from '@/map';
 
 // A booking party's room request of studying together while it is out (P10 ticket 13; design group-study-resume 3):
@@ -44,7 +45,7 @@ export function requestFlagOf(quest: Pick<Quest, 'roomRequest'>, start: string |
   return {
     title: '관정 그룹스터디룸',
     time: koreaClock(start),
-    day: koreaDay(start, now),
+    day: stepDay(start, now),
     state: status === 'ready' ? `${fact} · 예약하기` : `${fact} · 기다리는 중`,
     fact,
   };

@@ -4,10 +4,12 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { UNHURRIED_MEAL_SECONDS } from '../../travel/judgement-constants.js';
 import { type Plan, type PlanPart } from '../dto/answer.dto.js';
+import { itemAtWords } from '../free-time/item-words.js';
 import { withAnd, withTopic } from './answer-words.js';
 import { type GatheringFit, type PersonPart } from './gathering.js';
 
@@ -60,13 +62,23 @@ const clockOf = (at: string): string => at.slice(11, 16);
 
 const UNHURRIED_MINUTES = UNHURRIED_MEAL_SECONDS / 60;
 
-// The User's next item in words, "15:30 302동 수업", from the first plan's part and its mark on the map; null for none.
-export function nextItemWords({ scene }: OrderedPlan, { next }: Pick<PlanPart, 'next'>): string | null {
+// The User's next item from the first plan's part and its mark on the map: its words, "15:30 302동 수업" or "13:00 140동
+// 일정" (`itemAtWords`), and whether it is a Class, which the mark's tag says by its clock ("15:30 수업 · 302동"); null
+// for none. A Quest is never called a 수업 (P05 ticket 95).
+function nextItemOf(
+  { scene }: OrderedPlan,
+  { next }: Pick<PlanPart, 'next'>,
+): { words: string; isClass: boolean } | null {
   if (next === null || next.place === null) {
     return null;
   }
-  const isClass = scene.places.some(({ role, tag }) => role === 'next' && tag?.includes('수업') === true);
-  return `${clockOf(next.startAt)} ${next.place.label}${isClass ? ' 수업' : ''}`;
+  const clock = clockOf(next.startAt);
+  const isClass = scene.places.some(({ role, tag }) => role === 'next' && tag?.startsWith(`${clock} 수업`) === true);
+  return { words: itemAtWords(clock, { isClass }, next.place.label), isClass };
+}
+
+export function nextItemWords(plan: OrderedPlan, part: Pick<PlanPart, 'next'>): string | null {
+  return nextItemOf(plan, part)?.words ?? null;
 }
 
 // The walking a plan shows: everyone's way there, and the User's on to their next item.
@@ -122,11 +134,11 @@ export function orderWords(plans: readonly OrderedPlan[]): { order?: string; fel
   if (first === undefined || me === undefined || me.origin !== null) {
     return {};
   }
-  const next = nextItemWords(first, me);
+  const next = nextItemOf(first, me);
   const by =
     next === null
       ? 'the earliest start, then the longest time to eat'
-      : `the least walking from the Restaurant on to the User's next item, ${next}`;
+      : `the least walking from the Restaurant on to the User's next item, ${next.words}${next.isClass ? '' : ' (a Quest: never call it 수업)'}`;
   const fellBack = fellBackWords(plans);
   return {
     order: `Not by nearness: where the User sets out from is not known. The plans where everyone has 30 minutes or more come first, then the shorter ones, and in each the order is by ${by}. Never call this order 가까운 순서.`,

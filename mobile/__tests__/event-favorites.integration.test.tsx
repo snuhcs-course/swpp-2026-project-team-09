@@ -6,6 +6,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Fable 5.2  prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -184,7 +185,8 @@ describe('the events on the map', () => {
     expect(screen.queryByRole('button', { name: EVENT })).toBeNull();
   });
 
-  it("marks the Favorite Events' rows with ★ on a grouped pin's card, which has no ☆ of its own", async () => {
+  // P06 ticket 92: a tab for each event, and the chosen event's ☆ before the ✕, as on its own card.
+  it("has the chosen event's ☆ on a grouped pin's card, for each tab", async () => {
     // Today at 15:00, where the career talk is.
     const talk = {
       ...CAREER,
@@ -199,8 +201,11 @@ describe('the events on the map', () => {
 
     await press(user, TWO_AT_ONE_POINT);
 
-    expect(screen.getByRole('button', { name: `${FAVORITE} · ${talk.title}` })).toBeVisible();
-    expect(screen.getByRole('button', { name: `${FAVORITE} · ${CAREER.title}` })).toBeVisible();
-    expect(screen.queryByRole('button', { name: FAVORITE })).toBeNull();
+    expect(screen.getByRole('button', { name: FAVORITE })).toBeVisible();
+
+    await user.press(screen.getByRole('tab', { name: talk.title }));
+
+    expect(screen.getByRole('tab', { name: talk.title })).toBeSelected();
+    expect(screen.getByRole('button', { name: FAVORITE })).toBeVisible();
   });
 });

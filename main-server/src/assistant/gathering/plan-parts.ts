@@ -5,8 +5,10 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { itemKind } from '../free-time/item-words.js';
 import { SHORTEST_MEAL_SECONDS } from '../../travel/judgement-constants.js';
 import { type AnswerLine, type DroppedPlace, type PlanPart } from '../dto/answer.dto.js';
 import { clockOf, onDay } from '../free-time/free-time.js';
@@ -99,7 +101,7 @@ function leaveLine(
       return `${clockOf(leaveBy)}엔 나서야 해요`;
     }
     const isClass = itemAt(naming.personOf(part.personId).items, next)?.isClass === true;
-    return `${clockOf(next.start)} ${isClass ? '수업' : '일정'}에 가려면 ${clockOf(leaveBy)}엔 나서야 해요`;
+    return `${clockOf(next.start)} ${itemKind({ isClass })}에 가려면 ${clockOf(leaveBy)}엔 나서야 해요`;
   }
   const { date, window: fixed } = naming.args.input;
   const fixedEnd = fixed.until !== null && onDay(date, fixed.until).getTime() === window.end.getTime();

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INVITATION_CARD } from '@/api/mock/data/invitation-card';
@@ -162,8 +163,8 @@ describe("a made Quest's words", () => {
       flag: { title: '12:15 점심', line: '내일 · 수락 0/1' },
     });
     expect(flagWords(onlyMade(MADE, weekBefore), standings('invited'))).toEqual({
-      words: '11월 17일 (화) 12:15 점심 · 수락 0/1',
-      flag: { title: '12:15 점심', line: '11월 17일 (화) · 수락 0/1' },
+      words: '11/17(화) 12:15 점심 · 수락 0/1',
+      flag: { title: '12:15 점심', line: '11/17(화) · 수락 0/1' },
     });
   });
 

@@ -3,6 +3,7 @@
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Injectable } from '@nestjs/common';
@@ -129,7 +130,8 @@ function stopped(target: CancelTarget, now: Date, drawsButton: boolean): object 
   if (target.kind === 'seat') {
     return { result: 'seat', reason: SEAT };
   }
-  // One with no end is over only once its day is: findDay reads it no further.
+  // One with no end is over only once its day is: findDay reads it no further. Its last step then has no time, or is
+  // the attending step of a Global Event with no end, as a step with a start has an end (P06 ticket 86).
   if (target.end !== null && target.end <= now) {
     return { result: 'over', reason: OVER };
   }
