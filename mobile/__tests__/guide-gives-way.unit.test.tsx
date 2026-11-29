@@ -2,12 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { renderHook } from '@testing-library/react-native';
 import { useGuideGivesWay } from '@/screens/main/tutorial/use-guide-flow';
 
-// A 새내기 튜토리얼 quest's guide gives way to what opens over the map (P15 ticket 53, review of #359): a card selected
+// A 새내기 가이드 quest's guide gives way to what opens over the map (P15 ticket 53, review of #359): a card selected
 // by a tapped push, an invitation's card or the answer frame closes it.
 
 interface Given {

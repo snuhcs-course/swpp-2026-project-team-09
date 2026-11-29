@@ -18,6 +18,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 // The conversation's control: the conversation with the Assistant, which the main screen holds, and what the answer
@@ -65,6 +66,8 @@ import { openProposalForm, useProposalMaking } from './use-proposal-making';
 
 export interface ChatSheetControl extends Omit<KeptConversation, 'chat'>, MarkOpening {
   chat: Chat;
+  // Leaves the frame whatever is being picked, as 내 정보's 보기 does (P06 ticket 76); `hide` ends a Place's picking first.
+  leaveFrame: () => void;
   // Where the answer frame's cards lead, and its map buttons.
   leaving: CardLeaving & { showLayer: (layer: MapLayer) => void };
   // The answer on screen and its Plan, which the map and the frame's card draw.
@@ -266,6 +269,17 @@ function useBookingLeaving(
   return useMemo(() => ({ place, tell, alone, point, walk }), [place, tell, alone, point, walk]);
 }
 
+// ✕ and back end a Place's picking before they close the answer (P04 ticket 26).
+function hidesOf(pick: Picking, hide: () => void): Pick<ChatSheetControl, 'hide' | 'leaveFrame'> {
+  return {
+    hide: pick.place === null ? hide : pick.stop,
+    leaveFrame: () => {
+      pick.stop();
+      hide();
+    },
+  };
+}
+
 // The conversation, every request of which carries the context at `where` the User is, and what the answer frame
 // draws of it. A card that leads elsewhere leaves the frame as it is: an event card opens the 행사 tab at the event, as
 // the room's event does; a Quest card opens the post, as 찾기's card does; a Proposal, once made, shows 내 파티, as the
@@ -294,8 +308,7 @@ export function useChatSheet(turnOn: (layer: MapLayer) => void, where: Where, st
   return {
     chat,
     ...kept,
-    // ✕ and back end a Place's picking before they close the answer (P04 ticket 26).
-    hide: pick.place === null ? kept.hide : pick.stop,
+    ...hidesOf(pick, kept.hide),
     outcomes,
     leaving: {
       showLayer: hidingFor(kept.hide, turnOn),

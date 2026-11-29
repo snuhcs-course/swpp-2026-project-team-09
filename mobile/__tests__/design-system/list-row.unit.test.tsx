@@ -4,6 +4,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen, userEvent } from '@testing-library/react-native';
@@ -60,7 +61,8 @@ describe("ListRow's line", () => {
     );
 
     expect(screen.getByRole('button', { name: '친구 관리' })).toHaveStyle({ borderBottomWidth: 1 });
-    expect(screen.getByRole('button', { name: '만들기' }).parent).toHaveStyle({ borderBottomWidth: 1 });
+    // The row without a press, which holds the button (P06 ticket 79).
+    expect(screen.getAllByTestId('list-row')[1]).toHaveStyle({ borderBottomWidth: 1 });
   });
 
   it("draws no line under it as a card's last row, whose edge ends it", async () => {
@@ -72,7 +74,7 @@ describe("ListRow's line", () => {
     );
 
     expect(screen.getByRole('button', { name: '관심사' })).not.toHaveStyle({ borderBottomWidth: 1 });
-    expect(screen.getByRole('button', { name: '로그인' }).parent).not.toHaveStyle({ borderBottomWidth: 1 });
+    expect(screen.getAllByTestId('list-row')[1]).not.toHaveStyle({ borderBottomWidth: 1 });
   });
 });
 

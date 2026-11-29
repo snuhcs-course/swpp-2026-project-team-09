@@ -20,6 +20,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type { IconName } from './icon';
@@ -214,21 +215,14 @@ export const kindTone = {
 
 export type ToneKind = keyof typeof kindTone;
 
-// The 새내기 튜토리얼's look, in the 행사 tab's muted tone (P06 ticket 60): the key colour alone as its accent, for its
-// buttons, its pins, its ✓ and its progress, with the greys of `color`. `round` is the 내 정보 row's round and the
-// start button's, `dotNow` the sheet's dot of the quest shown.
+// The 새내기 가이드's look, in the 행사 tab's muted tone (P06 ticket 60): the key colour alone as its accent, for its
+// buttons and its pins, with the greys of `color`. `round` is the 내 정보 row's round and the map pill's.
 export const tutorialTone = {
   ink: color.snuBlue,
   words: color.ink,
   ground: color.surface,
   border: color.border,
-  box: color.blue50,
   round: color.blue50,
-  dotNow: color.snuBlue,
-  // A completed quest: its ✓, its segment of the progress and ✓ 완료 in the key colour, its banner on the light blue.
-  done: color.snuBlue,
-  doneSoft: color.blue50,
-  doneWords: color.snuBlue,
   // The grey of what is not there yet.
   idle: '#EEF0F5',
   // The faint chevron and arrows.
