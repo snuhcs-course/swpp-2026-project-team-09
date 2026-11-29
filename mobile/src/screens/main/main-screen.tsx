@@ -45,6 +45,7 @@ import { ROUTE_PADDING, type Room } from './layout';
 import { LocationExplanation } from './location-explanation';
 import { MainMapView } from './main-map-view';
 import { type Away, LoweredSlide, useLoweredAway } from './lowered-away';
+import { type CardAsk, useCardAsk } from './use-card-ask';
 import { MapBottom, openMenus, type Taken } from './map-bottom';
 import { withMeet } from './meet-button';
 import { withSceneLead } from './answer/quest-scene-frame';
@@ -277,9 +278,10 @@ type MainParts = {
   tutorial: TutorialFlow;
   // A 새내기 가이드 quest's guide is open: it takes the whole map.
   guided: boolean;
-  // The AI's input sliding away while the bar's middle lowers it, and the card at the bottom, an open card's or the
-  // first run's, coming down with it (P06 ticket 81).
-  away: Away;
+  // What the bottom of the map shares with the card at the bottom: the AI's input sliding away while the bar's middle
+  // lowers it, which an open card's or the first run's comes down with (P06 ticket 81), and the open card and the one
+  // attached as the chat's context (P06 ticket 85).
+  atBottom: { away: Away; cardAsk: CardAsk };
   view: MapView;
 } & ReturnType<typeof useFramedRoom>;
 
@@ -309,12 +311,13 @@ function useMainParts(): MainParts {
   const view = useMapView(chat, map, room, { me, ...routeLines, cards, selection, guide }, unasked);
   useReturnedCamera(layers.back, chat.framed, map);
   const away = useLoweredAway(framedRoom.room);
-  return { map, me, layers, selection, party, tutorial, guided, view, away, ...framedRoom };
+  const cardAsk = useCardAsk(selection, layers.chat.said, layers.chat.framed);
+  return { map, me, layers, selection, party, tutorial, guided, view, atBottom: { away, cardAsk }, ...framedRoom };
 }
 
 // `eventSheets`: the sheet of the 파티 gathering for an event, which its card's "같이 갈 사람 찾기" opens over the map.
 export function MainScreen(): ReactElement {
-  const { map, me, layers, selection, party, tutorial, guided, view, away, ...framedRoom } = useMainParts();
+  const { map, me, layers, selection, party, tutorial, guided, view, atBottom, ...framedRoom } = useMainParts();
   const { stack, shuttle, chat, route } = layers;
   const { unasked, framed, taken, firstRun, room, ...bottom } = framedRoom;
   const eventSheets = useEventSheetsOver();
@@ -325,7 +328,7 @@ export function MainScreen(): ReactElement {
         <OverMap onStage={bottom.setStage}>
           <Lists hidden={listsHidden(framed || guided)} map={map} room={room} selection={selection} />
           {zoomShown(taken, stack.open, framed || guided) ? <MainZoomControl map={map} me={me} /> : null}
-          <LoweredSlide value={away.down}>
+          <LoweredSlide value={atBottom.away.down}>
             <SelectedCard
               chat={chat}
               hidden={guided}
@@ -340,7 +343,7 @@ export function MainScreen(): ReactElement {
             />
             <MapBottom
               {...bottom.heights}
-              away={away}
+              {...atBottom}
               chat={chat}
               firstRun={firstRun}
               onParty={party.open}

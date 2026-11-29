@@ -26,7 +26,7 @@
 
 import { router } from 'expo-router';
 import { type ReactElement, type ReactNode, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { now } from '@/clock';
 import { space } from '@/design-system';
@@ -50,6 +50,7 @@ import { LayerControls, type LayerStack } from './layers';
 import { FirstRunAsk } from './first-run/first-run-ask';
 import { InterestsHint } from './first-run/interests-hint';
 import { KeyboardScrim } from './keyboard-scrim';
+import { type AskAbout, askAbout } from './ask-about';
 import { type Away, AwayLayer } from './lowered-away';
 import {
   aiInputTop,
@@ -61,11 +62,12 @@ import {
   tutorialStartBottom,
 } from './layout';
 import { MadeQuestLine } from './made-quest-line';
-import { mapChipOf, PastChats, placeholderOf } from './past-chats';
+import { mapChipOf, PastChats } from './past-chats';
 import { type GuideActions, TutorialGuideOverlay } from './tutorial/tutorial-guide';
 import { TutorialList } from './tutorial/tutorial-list';
 import { TutorialSheet } from './tutorial/tutorial-sheet';
 import { TutorialPill } from './tutorial/tutorial-pill';
+import type { CardAsk } from './use-card-ask';
 import type { UnaskedCards } from './use-map-view';
 import { useMentionFriends } from './use-mentions';
 import type { TutorialFlow } from './tutorial/use-tutorial-flow';
@@ -101,6 +103,8 @@ interface MapBottomProps {
   room: Room;
   // The input and the lines over it sliding away while the AI is lowered (`useLoweredAway`), which an open card follows.
   away: Away;
+  // The open card and the one attached as the chat's context (P06 ticket 85).
+  cardAsk: CardAsk;
   stack: LayerStack;
   // The 새내기 가이드: its pill while `room.tutorialStart`, its list, its quests' guides and windows.
   tutorial: TutorialFlow;
@@ -223,7 +227,7 @@ function inputStateOf(chat: MapBottomProps['chat']): { listOpen: boolean; inputG
 // without the input. A 새내기 가이드 quest's guide takes the whole map while it is open, with no scrim: it has no field,
 // and the input is hidden under it.
 export function MapBottom(props: MapBottomProps): ReactElement {
-  const { onInputHeight, room, tutorial, chat, unasked, away } = props;
+  const { onInputHeight, room, tutorial, chat, unasked, away, cardAsk } = props;
   const { invitation, made, scene } = unasked;
   const { lift, keyboardUp } = useKeyboardLift(chat.framed);
   // While a quest's guide is open it takes the whole map. The AI input stays mounted, hidden, so that a draft is kept.
@@ -233,9 +237,7 @@ export function MapBottom(props: MapBottomProps): ReactElement {
   const cardShown = invitation.shown || made.shown !== null || scene.shown;
   const { listOpen, inputGone, inputShown } = inputStateOf(chat);
   const inputTop = inputGone ? lift : aiInputTop(room) + lift;
-  // On the main map a message always starts a new conversation; in the answer it goes on with the one on screen.
-  const send = sendWithKeyboardDown(chat.framed ? chat.chat.send : chat.chat.sendNew);
-  const action = answerActionOf(chat);
+  const about = useAskAbout(chat, cardAsk, keyboardUp);
   const [empty, setEmpty] = useState(true);
   const mentionFriends = useMentionFriends();
   return (
@@ -248,7 +250,8 @@ export function MapBottom(props: MapBottomProps): ReactElement {
           inputTop={inputTop}
           away={away}
           keyboardUp={keyboardUp}
-          send={send}
+          send={about.send}
+          examples={about.examples}
         />
       )}
       <Animated.View style={[styles.inputLayer, away.style, (guided || listOpen || away.gone) && styles.gone]}>
@@ -257,11 +260,13 @@ export function MapBottom(props: MapBottomProps): ReactElement {
             lift={lift}
             onHeight={onInputHeight}
             focusKey={chat.started}
-            placeholder={placeholderOf(chat)}
+            placeholder={about.placeholder}
             restore={restoreOf(chat.said)}
-            onSend={send}
+            onSend={about.send}
             onEmpty={setEmpty}
-            beside={besideOf(chat, action, keyboardUp)}
+            onFocus={cardAsk.onFocus}
+            maxLength={about.maxLength}
+            beside={about.beside}
             inCard={chat.framed}
             friends={mentionFriends}
           />
@@ -280,6 +285,7 @@ type FramedProps = MapBottomProps & {
   keyboardUp: boolean;
   away: Away;
   send: (text: string) => void;
+  examples: AskAbout['examples'];
 };
 
 // The everyday map's bottom, the answer frame, the examples over the keyboard, and the cards nobody asked for: none of
@@ -304,7 +310,7 @@ function FramedParts(props: FramedProps): ReactElement {
       </RowFourProvider>
       <MapQuestions {...props} />
       {!chat.framed && keyboardUp && empty && !away.lowered ? (
-        <AskedExamples bottom={examplesBottom(props)} onSend={send} />
+        <AskedExamples bottom={examplesBottom(props)} examples={props.examples} onSend={send} />
       ) : null}
       {invitation.shown ? (
         <InvitationFrame invitation={invitation} onBarHeight={onTimeBarHeight} onHeight={onAnswerHeight} room={room} />
@@ -348,6 +354,15 @@ function MapQuestions(props: FramedProps): ReactElement | null {
 
 // At the input's right: the answer's main button while the keyboard is down. The main map has nothing there: a message
 // from it starts a new conversation by itself (P04 ticket 33).
+// On the main map a message always starts a new conversation; in the answer it goes on with the one on screen. The
+// open or attached card is what it asks about (P06 ticket 85).
+function useAskAbout(chat: ChatSheetControl, cardAsk: CardAsk, keyboardUp: boolean): AskAbout {
+  const send = sendWithKeyboardDown(chat.framed ? chat.chat.send : chat.chat.sendNew);
+  const screenSize = useWindowDimensions();
+  const action = besideOf(chat, answerActionOf(chat), keyboardUp);
+  return askAbout(chat, cardAsk, send, { action, keyboardUp, screenSize });
+}
+
 function besideOf(chat: ChatSheetControl, action: ReturnType<typeof answerActionOf>, keyboardUp: boolean): ReactNode {
   // While people are picked the main button waits for 완료 (P04 ticket 64).
   return action === null || keyboardUp || (chat.framed && chat.answer.adding) ? null : (
