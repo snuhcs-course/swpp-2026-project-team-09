@@ -2,11 +2,21 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useIsFocused, useNavigation } from 'expo-router';
-import type { ReactElement } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { type ReactElement, useState } from 'react';
+import {
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { now } from '@/clock';
 import {
   Button,
@@ -128,10 +138,16 @@ function AllLink({ label }: { label: string }): ReactElement {
   );
 }
 
+interface KeptProps {
+  kept: readonly NoticeView[];
+  fresh: ReadonlySet<string>;
+  onLayout: (event: LayoutChangeEvent) => void;
+}
+
 // 지난 알림: the newest kept Notifications, and "알림 모두 보기 ›" to every row of 알림 above the tabs.
-function Kept({ kept, fresh }: { kept: readonly NoticeView[]; fresh: ReadonlySet<string> }): ReactElement {
+function Kept({ kept, fresh, onLayout }: KeptProps): ReactElement {
   return (
-    <View style={styles.section} testID="today-kept">
+    <View onLayout={onLayout} style={styles.section} testID="today-kept">
       <SectionHeader>지난 알림</SectionHeader>
       {kept.length === 0 ? (
         <View style={cardStyles.card}>
@@ -160,8 +176,39 @@ function allUnreadShown(shown: readonly NoticeView[], kept: readonly KeptNotific
   return unreadKept(kept, now()).every(({ id }) => keys.has(keptKey(id)));
 }
 
-// The page while 오늘 is in front, drawn anew each time it comes to the front: the kept ones shown are then read, as
-// 알림 marks them, and those that were unread stay marked new until the User leaves the tab.
+interface Seen {
+  seen: boolean;
+  onPage: (event: LayoutChangeEvent) => void;
+  onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  onKept: (event: LayoutChangeEvent) => void;
+}
+
+// Whether 지난 알림 has come within the visible part of the page: its top above the page's foot, as laid out and
+// scrolled. Once seen it stays seen while the page is drawn (PR 800's review: drawn is not shown on a full day).
+function useKeptSeen(): Seen {
+  const [page, setPage] = useState<number | null>(null);
+  const [offset, setOffset] = useState(0);
+  const [keptAt, setKeptAt] = useState<number | null>(null);
+  const [seen, setSeen] = useState(false);
+  if (!seen && page !== null && keptAt !== null && keptAt < offset + page) {
+    setSeen(true);
+  }
+  return {
+    seen,
+    onPage: ({ nativeEvent }) => {
+      setPage(nativeEvent.layout.height);
+    },
+    onScroll: ({ nativeEvent }) => {
+      setOffset(nativeEvent.contentOffset.y);
+    },
+    onKept: ({ nativeEvent }) => {
+      setKeptAt(nativeEvent.layout.y);
+    },
+  };
+}
+
+// The page while 오늘 is in front, drawn anew each time it comes to the front: the kept ones shown are read once
+// 지난 알림 comes into view, and those that were unread stay marked new until the User leaves the tab.
 function Page(): ReactElement {
   const { data, isPending, refetch } = useNotices();
   const notices = data ?? [];
@@ -170,15 +217,26 @@ function Page(): ReactElement {
     .toSorted(newestFirst)
     .slice(0, KEPT_SHOWN);
   const all = useQuery(notificationsQuery).data ?? [];
-  const fresh = useMarkShownRead(data !== undefined && allUnreadShown(kept, all));
+  const view = useKeptSeen();
+  const fresh = useMarkShownRead(data !== undefined && view.seen && allUnreadShown(kept, all));
   return (
-    <ScrollView contentContainerStyle={styles.body}>
+    <ScrollView
+      contentContainerStyle={styles.body}
+      onLayout={view.onPage}
+      onScroll={view.onScroll}
+      scrollEventThrottle={100}
+      testID="today-page"
+    >
       <Waiting waiting={waitingNotices(notices)} />
       <Day />
       {data === undefined && isPending ? <LoadingState /> : null}
       {data === undefined && !isPending ? <ErrorState onRetry={refetch} /> : null}
       {/* The whole list stays one press away while these lists load or fail: its kept Notifications may load. */}
-      {data === undefined ? <AllLink label="알림 모두 보기" /> : <Kept fresh={fresh} kept={kept} />}
+      {data === undefined ? (
+        <AllLink label="알림 모두 보기" />
+      ) : (
+        <Kept fresh={fresh} kept={kept} onLayout={view.onKept} />
+      )}
     </ScrollView>
   );
 }
