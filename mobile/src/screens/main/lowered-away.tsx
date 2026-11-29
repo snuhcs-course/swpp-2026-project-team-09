@@ -14,9 +14,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
-import { useAiRaised } from '../shell/ai-raised';
 import { PAST_CHATS, pastChatsBottom, type Room } from './layout';
-import type { TutorialFlow } from './tutorial/use-tutorial-flow';
 
 // How long the AI's input and its lines take to slide out of sight, or back into their place.
 export const LOWER_MS = 220;
@@ -63,13 +61,10 @@ export function useAway(lowered: boolean, drop: number): Away {
   return { lowered, gone: lowered && (reduce || settled), style };
 }
 
-// Whether the bar's middle lowered the AI (A04 ticket 09): the input, mounted so that a draft is kept, and the lines
-// over it go. Only on the everyday map: an answer frame hides the bar, and its card keeps its input; nor while the
-// 새내기 튜토리얼's list or a quest's sheet is open, which keep the input as they show it. They slide down by the top of
-// the highest of them over the screen's bottom.
-export function useLoweredAway(framed: boolean, tutorial: Pick<TutorialFlow, 'list' | 'sheet'>, room: Room): Away {
-  const lowered = !useAiRaised().raised && !framed && tutorial.list === null && tutorial.sheet === null;
-  return useAway(lowered, pastChatsBottom(room) + PAST_CHATS.height);
+// The input and the lines over it while the room has the AI lowered (`useFramedRoom`, which the map's credit reads
+// too): they slide down by the top of the highest of them over the screen's bottom.
+export function useLoweredAway(room: Room): Away {
+  return useAway(room.lowered === true, pastChatsBottom(room) + PAST_CHATS.height);
 }
 
 // A layer over the whole map that moves what it holds with the AI as it is lowered and raised.

@@ -13,6 +13,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  ******************************************************************************/
 
 import { space } from '@/design-system';
@@ -78,6 +79,9 @@ export interface Room {
   buttonRow?: boolean;
   // The AI input's own height, without the keyboard's lift. Left out, one line's (`AI_INPUT`).
   inputHeight?: number;
+  // The bar's middle has lowered the AI: its input and the lines over it are out of sight (A04 tickets 09 and 13).
+  // Left out, it is raised.
+  lowered?: boolean;
 }
 
 // The two columns never share a point. The Quest column keeps the frame's 182, which a title of 146 beside its round
@@ -215,7 +219,8 @@ export const LAYER_STACK = {
 // free (`listRows`). The 8 at the left brings the credit in line with the controls, 16 from the side. The zoom
 // control takes 62 at the right, so the logo sits left of it and of the 편의기능 button. While a card is open the row
 // and the zoom control are not shown and the card covers the bottom instead, up to its top edge: the credit sits on
-// the card, and both lists end above it.
+// the card, and both lists end above it. While the AI is lowered, the credit and the logo come down to the navigation
+// (A04 ticket 14).
 const CREDIT_LEFT = space[2];
 const ZOOM_CONTROL_RIGHT = 62;
 
@@ -228,7 +233,7 @@ export function mapInset(room: Room): { bottom: number; left: number; right: num
   if (room.cardHeight !== null) {
     return { bottom: CARD.bottom + room.cardHeight, left: CREDIT_LEFT, right: CREDIT_LEFT };
   }
-  return { bottom: underCredit(room), left: CREDIT_LEFT, right: ZOOM_CONTROL_RIGHT };
+  return { bottom: room.lowered === true ? 0 : underCredit(room), left: CREDIT_LEFT, right: ZOOM_CONTROL_RIGHT };
 }
 
 // What the screen's controls take at each edge of the map, with clear room of 16: the two lists end 272 from the

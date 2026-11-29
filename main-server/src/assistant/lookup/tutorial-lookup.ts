@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { shownMinutes } from '../../travel/travel.js';
@@ -31,9 +32,8 @@ import { startOf, type WayStart } from './way.js';
 
 export { type OpenQuest, type TutorialArgs } from './tutorial-words.js';
 
-// The Tutorial Quests the User has not completed, in the order that fits before their next item: where the User sets
-// out from and when, where each quest is done and when it is open that day, and the order that ends first. Only the
-// words are sent to the model.
+// The Tutorial Quests in the order that fits before the User's next item: where the User sets out from and when, where
+// each quest is done and when it is open that day, and the order that ends first. Only the words are sent to the model.
 
 export type TutorialAnswer =
   | { result: 'found'; start: WayStart; lookup: Lookup; words: TutorialWords }

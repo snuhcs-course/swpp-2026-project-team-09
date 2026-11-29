@@ -3,6 +3,7 @@
  *
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  ******************************************************************************/
 
 import {
@@ -145,5 +146,21 @@ describe("the friend list's window on a low screen", () => {
   ] as const)('ends 8 above the credit %s', (_case, room, height) => {
     expect(listRows({ ...room, stage: { width: 360, height } }, 0).friends).toBe(3);
     expect(listRows({ ...room, stage: { width: 360, height: height - 1 } }, 0).friends).toBe(2);
+  });
+});
+
+// A04 ticket 14 (asked by the user on 2026-11-29): while the bar's middle has lowered the AI, its input and the lines
+// over it are out of sight, so the credit and the logo come down to 8 above the navigation.
+describe('the credit with the AI lowered', () => {
+  it('stands 8 above the navigation, whatever stood at the left', () => {
+    const room = { ...NO_PARTY, tutorialStart: true, interestsHint: true, madeLine: true, pastChats: true };
+
+    expect(mapInset({ ...room, lowered: true })).toEqual({ bottom: 0, left: 8, right: 62 });
+  });
+
+  it('stays on an open card, which the lowered AI does not move', () => {
+    expect(mapInset({ ...NO_PARTY, cardHeight: 200, lowered: true }).bottom).toBe(
+      mapInset({ ...NO_PARTY, cardHeight: 200 }).bottom,
+    );
   });
 });
