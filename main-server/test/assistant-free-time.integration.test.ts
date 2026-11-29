@@ -3,6 +3,7 @@
  *
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-01  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { ownQuest } from './quests.js';
@@ -167,7 +168,7 @@ describe('What the model is given', () => {
 });
 
 describe('A day of the User', () => {
-  it('counts a Sub Quest that is held, on the day it starts, for 30 minutes when it has no end', async () => {
+  it('counts a Sub Quest that is held on the day it starts, for 30 minutes with no end and its whole time with one (P05 ticket 102)', async () => {
     const date = '2098-02-11';
     const { here, app, prisma, model } = stage;
     await stage.asking(date);
@@ -188,7 +189,7 @@ describe('A day of the User', () => {
       {
         items: [
           { start: '11:00', end: '11:30' },
-          { start: '13:00', end: '13:30' },
+          { start: '13:00', end: '16:01' },
         ],
       },
     ]);
