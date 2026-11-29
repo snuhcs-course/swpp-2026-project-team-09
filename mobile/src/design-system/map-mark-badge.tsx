@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
@@ -15,6 +16,8 @@ interface MapMarkBadgeProps {
   form: 'dot' | 'pin';
   // "!" at the upper left, outside the glyph and clear of a pin's count: something newly posted for the User.
   fresh?: boolean;
+  // The same "!" in the red of 오늘's count: something that waits for the User's answer, a received invitation.
+  asks?: boolean;
   // Drawn faint: shown for want of anything the User watches.
   faded?: boolean;
   // A tag with its name in it: faded less, so that the name stays readable over the map's own words.
@@ -31,11 +34,12 @@ const BADGE_ROOM = 6;
 export function MapMarkBadge({
   form,
   fresh = false,
+  asks = false,
   faded = false,
   named = false,
   children,
 }: MapMarkBadgeProps): ReactElement {
-  const room = fresh ? BADGE_ROOM : 0;
+  const room = fresh || asks ? BADGE_ROOM : 0;
   return (
     <View
       style={[
@@ -45,8 +49,8 @@ export function MapMarkBadge({
       ]}
     >
       {children}
-      {fresh ? (
-        <View style={styles.badge}>
+      {fresh || asks ? (
+        <View style={[styles.badge, asks && styles.asks]}>
           <Text style={styles.mark}>!</Text>
         </View>
       ) : null}
@@ -69,5 +73,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     backgroundColor: color.snuBlue,
   },
+  asks: { backgroundColor: color.danger },
   mark: { ...text.micro, fontFamily: mapText.smallTitle.fontFamily, letterSpacing: 0, color: color.onPrimary },
 });

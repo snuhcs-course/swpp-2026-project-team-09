@@ -13,6 +13,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { CardView } from '@/features/map/adapter';
@@ -93,8 +94,9 @@ function lookOf(
   if (mark.place === 'shuttle') {
     return { kind: 'shuttle', form: kind === 'shuttle-vehicle' ? 'pin' : 'dot', selected };
   }
-  if (starred) {
-    return { kind: mark.place, form: 'pin', count: marker.count, selected, starred, ...named };
+  if (starred || mark.asks === true) {
+    const badge = { ...(starred ? { starred } : {}), ...(mark.asks === true ? { asks: true } : {}) };
+    return { kind: mark.place, form: 'pin', count: marker.count, selected, ...badge, ...named };
   }
   return far
     ? { kind: mark.place, form: 'dot', selected }
@@ -122,15 +124,16 @@ function wordsOf({ mark, marker }: CardView, detail: ZoomDetail): string | undef
 // Turns the cards into what the map shows at a level of detail. A person has their full name under them from the
 // "names" level, in the map's own text, and a Friend seen at the exact level a green dot. The selected one is drawn
 // selected and above the others. A thing within a place has no marker: the place's stands for it, and is selected while
-// the thing is, as a made Quest's flag for its Quest. A received invitation has none. A card that stands for an
-// interest mark (`marks`, by card id) has the mark's name and its "!" or fade.
+// the thing is, as a made Quest's flag for its Quest. A card that stands for an
+// interest mark (`marks`, by card id) has the mark's name and its "!" or fade. A received invitation is marked at its
+// next step's place with a red "!" (A04 ticket 22); one without a place has none.
 export function useThings(
   all: readonly CardView[],
   detail: ZoomDetail,
   selectedId: string | null,
   given: Marks = NO_MARKS,
 ): Things {
-  const cards = all.filter(({ kind }) => kind !== 'invitation');
+  const cards = all.filter(({ kind, mark }) => kind !== 'invitation' || (mark.type === 'place' && mark.asks === true));
   const marks = withClusterMarks(cards, given);
   const selectedWithin = cards.find(({ id }) => id === selectedId)?.within ?? selectedId;
   const isSelected = (card: CardView): boolean => card.id === selectedId || card.id === selectedWithin;

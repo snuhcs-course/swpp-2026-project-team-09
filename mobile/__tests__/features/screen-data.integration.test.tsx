@@ -12,6 +12,7 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { renderHook } from '@testing-library/react-native';
@@ -216,7 +217,11 @@ describe('the cards of people and Parties', () => {
       marker: { name: '파티 · AI 커리어 설명회 같이 가요', short: 'AI 커리어', count: 4 },
       subLabel: '파티 · 4/6명',
       title: 'AI 커리어 설명회 같이 가요',
-      lines: [{ icon: 'clock', text: '오늘 17:40 301동 앞에서 출발' }],
+      lines: [
+        { icon: 'clock', text: '오늘 17:40' },
+        { icon: 'pin', text: '301동 앞' },
+        { icon: 'users', text: '김민준, 오현우, 정하은 · 4/6명' },
+      ],
       primary: { label: '파티 열기', action: 'room', questId: 'q-ai' },
     });
     expect(cards.find(({ id }) => id === 'party:q-dinner')).toMatchObject({
@@ -228,6 +233,7 @@ describe('the cards of people and Parties', () => {
       lines: [
         { icon: 'clock', text: '오늘 20:10' },
         { icon: 'pin', text: '학생회관 (63동)' },
+        { icon: 'users', text: '김민준 · 2/4명' },
         { icon: 'info', text: '활성화에 참여하면 서로 위치가 공유돼요' },
       ],
       primary: { label: '길찾기', action: 'route' },

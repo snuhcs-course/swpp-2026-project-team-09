@@ -19,6 +19,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -105,7 +106,8 @@ export type MarkerLook =
   // A place, of each kind the design system has. `count` is drawn on a pin, never on a dot; 0 or left out, none.
   // `muted` is translucent grey: a study building none of whose spaces the User may use. `starred` draws a pin's
   // icon as the filled star: a Favorite Event, or official events at one place of which one is. `label` is a 행사's,
-  // a 파티's or a 퀘스트's short name in its tag. `fresh` and `faded` are an interest mark's (`InterestLook`).
+  // a 파티's or a 퀘스트's short name in its tag. `fresh` and `faded` are an interest mark's (`InterestLook`). `asks`
+  // carries a red "!": a received invitation, which waits for the User's answer (A04 ticket 22).
   | ({
       kind: MapPlaceKind;
       form: MarkerForm;
@@ -113,6 +115,7 @@ export type MarkerLook =
       selected?: boolean;
       muted?: boolean;
       starred?: boolean;
+      asks?: boolean;
       label?: string;
     } & InterestLook)
   // Study pins merged while the whole campus is in view, with how many they are.
@@ -188,6 +191,7 @@ function placeName(look: Extract<MarkerLook, { kind: MapPlaceKind }>, selected: 
     count,
     look.muted === true && 'muted',
     look.starred === true && 'starred',
+    look.asks === true && 'asks',
     selected,
     ...interestParts(look),
     labelPart(look.label),
@@ -207,11 +211,13 @@ function interestParts({ fresh, faded }: InterestLook): (string | false)[] {
 // A mark's "!" and fade around a place's or a group's view, which grows to hold the "!": below too for a look that sits
 // on its middle, so that its middle stays the box's.
 function withInterest(look: Extract<MarkerLook, { form: MarkerForm }>, view: ReactElement): ReactElement {
-  if (look.fresh !== true && look.faded !== true) {
+  const asks = 'asks' in look && look.asks === true;
+  if (look.fresh !== true && look.faded !== true && !asks) {
     return view;
   }
   return (
     <MapMarkBadge
+      asks={asks}
       faded={look.faded}
       form={standsOnTip(look) ? 'pin' : 'dot'}
       fresh={look.fresh}
