@@ -2,9 +2,10 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { within } from '@testing-library/react-native';
+import { fireEvent, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import type { TimetableClass } from '@/api/types';
 import type * as SecureStoreFake from './support/secure-store';
@@ -79,6 +80,16 @@ function sections(): string[] {
 
 function section(name: string): ReturnType<typeof within> {
   return within(screen.getByTestId(`today-${name}`));
+}
+
+// The page laid out `height` high, scrolled to `offset`, with 지난 알림's top at `keptAt` in it, as the phone tells.
+async function lay(height: number, keptAt: number, offset = 0): Promise<void> {
+  const page = screen.getByTestId('today-page');
+  await fireEvent(page, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 411, height } } });
+  await fireEvent(screen.getByTestId('today-kept'), 'layout', {
+    nativeEvent: { layout: { x: 0, y: keptAt, width: 379, height: 300 } },
+  });
+  await fireEvent.scroll(page, { nativeEvent: { contentOffset: { x: 0, y: offset } } });
 }
 
 describe('오늘', () => {
@@ -165,7 +176,23 @@ describe('the read marks of 지난 알림', () => {
       body: KEPT.map((kept, index) => Object.assign({}, kept, { read: index < 2 })),
     });
     await openToday();
+    await lay(700, 400);
 
+    expect(server.received('POST /notifications/read')).toHaveLength(1);
+  });
+
+  // PR 800's review: on a full day 지난 알림 starts below the first screen, and drawn is not shown.
+  it('wait until 지난 알림 comes into view, and are sent once it does', async () => {
+    server.on('GET /notifications', {
+      status: 200,
+      body: KEPT.map((kept, index) => Object.assign({}, kept, { read: index < 2 })),
+    });
+    await openToday();
+
+    await lay(700, 900);
+    expect(server.received('POST /notifications/read')).toHaveLength(0);
+
+    await lay(700, 900, 300);
     expect(server.received('POST /notifications/read')).toHaveLength(1);
   });
 
