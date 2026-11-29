@@ -99,6 +99,10 @@ export interface RoomView {
   host: HostView | null;
   // The Quest's text, "" for none.
   text: string;
+  // The time and place box: the orange step's, "내일 10:00" and its place as the step shows it, else "시간 미정" and
+  // "장소 미정".
+  time: string;
+  place: string;
   // The one line under the title, in place of the time and place box (P06 ticket 90): with one step or none, its time
   // and place, "오늘 15:00–16:00 · 제2공학관" or "시간 미정 · 장소 미정"; with several, the orange step's, with its
   // number and its name unless the name only repeats the title. Null with several steps and none ahead.
@@ -281,12 +285,16 @@ export function toRoom(sources: RoomSources): RoomView {
   const inParty = activation.state === 'in';
   const closed = quest.joinPolicy === 'closed';
   const plan = planOf(quest, now);
+  const orange = plan.find(({ next }) => next);
+  const start = orange?.subQuest.startsAt ?? null;
   return {
     quest,
     leads: quest.leader?.id === meId,
     hasPost: !closed,
     host: hostOf(quest),
     text: quest.description,
+    time: start === null ? '시간 미정' : dayAndClock(start, now),
+    place: orange === undefined || orange.place === '' ? '장소 미정' : orange.place,
     summary: summaryOf(plan, quest.title),
     stepAhead: plan.some(({ over }) => !over),
     destination: destinationOf(plan),
