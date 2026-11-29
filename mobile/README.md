@@ -997,8 +997,11 @@ only through App Links (see "Invite Links on Android" above).
 **The Quest list on the whole screen** (`src/screens/quests/`, the `MainQuests` frame, `/quests`) is a
 `FullScreenPanel` that comes up from the bottom: ✕ "닫기" and "퀘스트 {n}", n the Quests that have not ended; the
 chips "전체", "강의" and "파티", whose counts stay while one filters; and the rows grouped by the Korean day of the
-start of the Sub Quest each shows (`toQuestGroups` in the quest feature's adapter): "오늘 · 10월 1일 (목)", "내일 ·
-…", "이번 주" (2 to 4 days ahead), "다음 주" (5 to 11), "그 이후", and "시간 미정" last for a Quest without a start.
+start of the Sub Quest each shows (`toQuestGroups`, `src/features/quests/quest-groups.ts`): first "지난 일정", a
+Quest whose step started on an earlier day and has no end still ahead, its time with its date ("11/29 19:00"); then
+"오늘 · 10월 1일 (목)", where a step that started earlier and is still going on, such as an exhibition of weeks, also
+stands with its date; "내일 · …", "이번 주" (2 to 4 days ahead), "다음 주" (5 to 11), "그 이후", and "시간 미정" last
+for a Quest without a start.
 A Quest whose Sub Quests all ended (past their end time) or were cancelled is not shown; marks of done do not count.
 A row is 72 high: the round of 40 (`QuestRound`, solid, one navy for every Party), the kind ("강의", "공개 파티", "비공개 파티 · 김민준"), the
 title, the place and the time. A class's row closes the screen and goes back to the map by `/main?quest=<id>`, which the
