@@ -61,7 +61,7 @@ describe("ListRow's line", () => {
     );
 
     expect(screen.getByRole('button', { name: '친구 관리' })).toHaveStyle({ borderBottomWidth: 1 });
-    // The row without a press, which holds the button (P06 ticket 73).
+    // The row without a press, which holds the button (P06 ticket 79).
     expect(screen.getAllByTestId('list-row')[1]).toHaveStyle({ borderBottomWidth: 1 });
   });
 

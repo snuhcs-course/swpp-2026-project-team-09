@@ -11,7 +11,7 @@ import { Button } from '@/design-system/button';
 import { ListRow } from '@/design-system/list-row';
 import { PersonRow } from '@/screens/room/person-row';
 
-// A row's control at its end stands on the row's middle (P06 ticket 73). The user (2026-11-29): the room's "초대 취소"
+// A row's control at its end stands on the row's middle (P06 ticket 79). The user (2026-11-29): the room's "초대 취소"
 // stood higher than its face and name. A word button hugs its words with `alignSelf: 'flex-start'`, which in a row
 // puts it at the row's top, 12 points high in a row of 64; the rows' own `alignItems: 'center'` cannot undo it. So the
 // part of a row that holds the control, right under the row, is never set to its top. Partitions: the room's person row

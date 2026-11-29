@@ -1,4 +1,4 @@
-# 73: A row's control at its end stands on the row's middle
+# 79: A row's control at its end stands on the row's middle
 
 Status: ready-for-human
 Blocked by: nothing.
