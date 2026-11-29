@@ -7,6 +7,7 @@
  * 2026-10-23  Opus 5.5   prompted by TaeHyun79
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -140,12 +141,15 @@ describe('the 식당 layer without an answer, and turned off', () => {
     expect(screen.queryAllByTestId('restaurant')).toHaveLength(0);
   });
 
-  it('takes the pins away and closes a 식당 card when it is turned off', async () => {
+  // A 식당's card stands at the bottom as every card does, and the 편의기능 button gives way to it (P06 ticket 77): the
+  // layer is turned off once the card is closed.
+  it('gives the 편의기능 button way to a 식당 card, and takes the pins away when turned off after it closes', async () => {
     const user = await openMain();
     await toggleDining(user);
     await press(user, STUDENT_CENTRE);
-    expect(screen.getByTestId('map-card')).toBeVisible();
+    expect(findButton(LAYERS)).toBeNull();
 
+    await press(user, '닫기');
     await toggleDining(user);
 
     expect(pin(STUDENT_CENTRE)).toBeNull();
@@ -153,8 +157,10 @@ describe('the 식당 layer without an answer, and turned off', () => {
   });
 });
 
+// P06 ticket 77: a 식당's card stands at the bottom, above the AI input, as every card on the map (the user,
+// 2026-11-29: "아래로 내려"); until then it sat at the top.
 describe("a 식당's card", () => {
-  it('names one restaurant, its Place and the meals it serves today, at the top of the map', async () => {
+  it('names one restaurant, its Place and the meals it serves today, at the bottom of the map as every card', async () => {
     const user = await openMain();
     await toggleDining(user);
 
@@ -162,7 +168,7 @@ describe("a 식당's card", () => {
 
     const card = screen.getByTestId('map-card');
     expect(card).toHaveTextContent('식당 · 학식 · 63동학생회관식당63동오늘 점심 · 저녁메뉴 보기');
-    expect(card).toHaveStyle({ top: 52 });
+    expect(card).toHaveStyle({ bottom: 72 });
     expect(screen.getByText('식당 · 학식 · 63동')).toHaveStyle({ color: '#C4452C' });
     expect(findButton('가까이 보기')).toBeNull();
   });
@@ -178,15 +184,15 @@ describe("a 식당's card", () => {
     );
   });
 
-  it('hides the two lists and keeps the zoom control and the 편의기능 button', async () => {
+  it('keeps the two lists, and the zoom control and the 편의기능 button give way, as for every card at the bottom', async () => {
     const user = await openMain();
     await toggleDining(user);
 
     await press(user, STUDENT_CENTRE);
 
-    expect(findButton(FRIEND_PILL)).toBeNull();
-    expect(button('확대')).toBeVisible();
-    expect(button(LAYERS)).toBeVisible();
+    expect(button(FRIEND_PILL)).toBeVisible();
+    expect(findButton('확대')).toBeNull();
+    expect(findButton(LAYERS)).toBeNull();
   });
 
   it("opens the menu panel at today's next meal, at the first restaurant of its Place", async () => {

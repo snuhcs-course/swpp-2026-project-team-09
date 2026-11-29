@@ -19,6 +19,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
@@ -73,17 +74,15 @@ export function openMenus(restaurant?: string): void {
   router.push({ pathname: '/menus', params: restaurant === undefined ? { date, meal } : { date, meal, restaurant } });
 }
 
-// What the open card and the first run's card take. A 식당's card sits at the top: the lists give way to it, and what
-// is at the bottom stays. The first run's card is shown only while nothing is selected, and takes the bottom as a card
-// does, as the User's own card does. `otherCard`: the first run's card or the User's own is shown.
+// What the open card and the first run's card take: the bottom, above the AI input, every kind alike (P06 ticket 77;
+// a 식당's sat at the top until then). The first run's card is shown only while nothing is selected, and takes the
+// bottom as a card does, as the User's own card does. `otherCard`: the first run's card or the User's own is shown.
 export interface Taken {
-  topCard: boolean;
   bottomCard: boolean;
 }
 
 export function takenBy(selected: CardView | null, otherCard = false): Taken {
-  const topCard = selected?.kind === 'dining';
-  return { topCard, bottomCard: (selected !== null && !topCard) || otherCard };
+  return { bottomCard: selected !== null || otherCard };
 }
 
 interface MapBottomProps {
