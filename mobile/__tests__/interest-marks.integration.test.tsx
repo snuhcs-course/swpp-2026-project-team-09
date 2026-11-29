@@ -6,6 +6,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -148,7 +149,7 @@ function looks(name: string, part: string): boolean {
 // Partitions: matches, a watched match told and a hashtag match; an event that matches nothing. Expected values: the
 // design's "Watching interests" and the ticket's "newly posted".
 describe('the marks', () => {
-  it('draws only the matching events, at one place under one mark named after the first, with "!"', async () => {
+  it('draws only the matching events, at one place under one mark named after the first, with the red dot', async () => {
     await openMain();
 
     expect(drawn(FRESH_MARK)).toBe(true);
@@ -158,7 +159,7 @@ describe('the marks', () => {
     }
   });
 
-  it('opens the answer for the mark\'s events on a tap, as asking does, and the mark loses its "!"', async () => {
+  it("opens the answer for the mark's events on a tap, as asking does, and the mark loses its red dot", async () => {
     const user = await openMain();
 
     await user.press(screen.getByRole('button', { name: FRESH_MARK }));
@@ -184,7 +185,7 @@ describe('the marks', () => {
     expect(server.received('GET /interests/matches').length).toBeGreaterThan(1);
   });
 
-  it('keeps "!" when the answer cannot be had', async () => {
+  it('keeps the red dot when the answer cannot be had', async () => {
     server.on('POST /assistant/answers', { status: 500, body: { statusCode: 500, message: 'Internal' } });
     const user = await openMain();
 
@@ -254,7 +255,7 @@ describe('a Favorite Event beside the marks', () => {
 // Partitions: a main server without the matches. Expected values: the ticket, the map without marks, which keeps only
 // the Favorite Events (P06 ticket 01).
 describe('the map without marks', () => {
-  it('with a main server that answers 404 for the matches draws only the Favorite Event, with its star and no "!"', async () => {
+  it('with a main server that answers 404 for the matches draws only the Favorite Event, with its star and no red dot', async () => {
     starConcert();
     server.on('GET /interests/matches', { status: 404, body: { statusCode: 404, message: 'Not Found' } });
 

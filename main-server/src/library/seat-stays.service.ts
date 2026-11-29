@@ -3,8 +3,10 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { itemKind } from '../assistant/free-time/item-words.js';
 import { BadRequestException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { UserDayService } from '../assistant/free-time/user-day.service.js';
 import { appTitleOf } from '../assistant/library/app-names.js';
@@ -103,7 +105,7 @@ export class SeatStaysService {
     if (place === null) {
       return false;
     }
-    const toward = { start: clockOf(start), word: isClass ? '수업' : '일정' } as const;
+    const toward = { start: clockOf(start), word: itemKind({ isClass }) } as const;
     try {
       await this.notifications.schedule(
         userId,

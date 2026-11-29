@@ -6,6 +6,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -24,7 +25,7 @@ const clock = (time: string | null | undefined): string | null =>
   time === null || time === undefined ? null : time.slice(11, 16);
 
 // What the model is told of a plan, in words and minutes, with no coordinates.
-function planWords({ title, place, startAt, togetherMinutes, parts, quest, friendNames }: Plan): object {
+export function planWords({ title, place, startAt, togetherMinutes, parts, quest, friendNames }: Plan): object {
   const [part] = parts;
   return {
     title: othersText('quest.title', title),
@@ -37,7 +38,7 @@ function planWords({ title, place, startAt, togetherMinutes, parts, quest, frien
     holderCount: quest?.holderCount ?? null,
     capacity: quest?.capacity ?? null,
     join: quest?.joinPolicy === 'approval' ? 'askToJoin' : 'open',
-    friends: friendNames ?? [],
+    friends: (friendNames ?? []).map((name) => othersText('friend.name', name)),
   };
 }
 
