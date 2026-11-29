@@ -56,7 +56,7 @@ export function itemName({ name }: DayItem): string {
   return othersText('item.name', name);
 }
 
-// What an item of the day is, beside its name in every tool result (P05 ticket 96): a Quest's title reads like a
+// What an item of the day is, beside its name in every tool result (P05 ticket 97): a Quest's title reads like a
 // Class's name, and a Quest is never a 수업.
 export const itemKind = ({ isClass }: Pick<DayItem, 'isClass'>): 'class' | 'quest' => (isClass ? 'class' : 'quest');
 

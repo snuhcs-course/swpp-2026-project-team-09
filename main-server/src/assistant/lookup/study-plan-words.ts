@@ -21,7 +21,7 @@ const clockOf = (time: string): string => time.slice(11, 16);
 // 가장 가까운 ", or, when no plan is known open, "여는 시간은 모르지만 가장 가까운 "; never 가장 가까운 when the start is not
 // known.
 function whyFirst(first: Plan, { chips }: AnswerReply): string {
-  // Where the User sets out from is not known: no walk is known, and no place is the nearest (P05 ticket 96).
+  // Where the User sets out from is not known: no walk is known, and no place is the nearest (P05 ticket 97).
   const nearest = first.parts[0]?.walkMinutes === null ? '' : '가장 가까운 ';
   if (first.study?.spaces[0]?.open !== 'open') {
     return `여는 시간은 모르지만 ${nearest}`;

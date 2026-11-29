@@ -75,7 +75,7 @@ describe('the meal words', () => {
 });
 
 describe('the words over a study answer’s list', () => {
-  it('never say a study place alone fits the time when the others were left out as open only to others (P05 ticket 96)', () => {
+  it('never say a study place alone fits the time when the others were left out as open only to others (P05 ticket 97)', () => {
     const [first] = STUDY_PLAN_ANSWER.plans;
     const dropped = [{ place: first?.place ?? null, reason: '화학생물공학부 학생만 쓸 수 있어요' }];
     const kept = { ...STUDY_PLAN_ANSWER, plans: first === undefined ? [] : [first], dropped };

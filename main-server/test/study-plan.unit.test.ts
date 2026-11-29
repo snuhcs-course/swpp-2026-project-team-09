@@ -84,12 +84,19 @@ describe('Study places at 23:30', () => {
     expect(closedOf(late)).toContainEqual(['관정관(62-1동)', ['오늘 23:00에 닫았어요']]);
   });
 
-  it('takes an end at or before now as the next day\'s, "새벽 1시까지" at 23:30 (P05 ticket 96)', () => {
-    const late = asked({ clock: '23:30', window: { from: null, until: '01:00' } });
+  it('plans to an end past midnight given as hours past 24, "새벽 1시까지" at 23:30 (P05 ticket 97)', () => {
+    const late = asked({ clock: '23:30', window: { from: null, until: '25:00' } });
 
     expect(late.noPlan ?? null).toBeNull();
     expect(ids(late).slice(0, 2)).toEqual(['공대 신양학술정보관', '중앙도서관']);
     expect(late.plans[0]?.endAt).toBe('2026-11-18T01:00:00+09:00');
+  });
+
+  it('has no time for an end that has passed, "2시까지" once lunch ends at 14:05 (P05 ticket 97)', () => {
+    const { plans, noPlan } = asked({ clock: '14:05', window: { from: null, until: '14:00' } });
+
+    expect(plans).toEqual([]);
+    expect(noPlan?.lines[0]).toEqual([{ text: '다음 일정 전까지 머물 시간이 없어요', strong: false }]);
   });
 
   it('with nothing open or unknown, says so and which opens first', () => {

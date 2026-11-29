@@ -11,7 +11,7 @@ import { neededOf } from '../src/assistant/free-time/tool-parts.js';
 import { othersText } from '../src/assistant/others-text.js';
 import { slotsOf } from '../src/assistant/library/find-library-free-slots.js';
 
-// Every tool result that names an item of the User's day says whether it is a Class or a Quest (P05 ticket 96): a
+// Every tool result that names an item of the User's day says whether it is a Class or a Quest (P05 ticket 97): a
 // Quest's title reads like a course name, and the model wrote "13:00 140동 수업" for a 파티 at 13:00.
 
 const DATE = '2098-03-02';

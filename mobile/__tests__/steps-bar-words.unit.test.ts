@@ -8,7 +8,7 @@ import type { ReplyStep } from '@/api/assistant-types';
 import { stepBarWords } from '@/features/assistant/steps-scene';
 import { koreaDayWord } from '@/korea-time';
 
-// The words of each step on the bar of several steps (P05 ticket 96): a word for what the User does, never a post
+// The words of each step on the bar of several steps (P05 ticket 97): a word for what the User does, never a post
 // title's last word, and the day of a step not on the bar's day.
 
 const NOW = new Date('2026-11-30T10:00:00+09:00');

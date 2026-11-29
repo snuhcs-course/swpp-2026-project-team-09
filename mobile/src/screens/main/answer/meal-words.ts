@@ -29,7 +29,7 @@ export function mealWordsOf(said: string, shown: Pick<ShownAnswer, 'answer' | 's
   if (plan === null || answer === null) {
     return words;
   }
-  // A study answer's dropped places are those open only to others, not those out of time (P05 ticket 96).
+  // A study answer's dropped places are those open only to others, not those out of time (P05 ticket 97).
   if (answer.input.kind === 'meal' && answer.plans.length === 1 && answer.dropped.length > 0) {
     const { note } = mealPickWords(plan, plan.place.label, kindShown(answer));
     const who = withFriendsOf(answer);

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -10,6 +11,7 @@ import { defineTool, noneFound, type Tool } from '../feature.js';
 import { presentAnswer } from '../presented.js';
 import { skipFor, skipParameters } from '../free-time/left-out-classes.js';
 import { addDays } from '../library/booking-rules.js';
+import { clockOf } from '../free-time/free-time.js';
 import { koreaDate } from '../korea-time.js';
 import { type StudyPlanService } from './study-plan.service.js';
 import { studyWords } from './study-plan-words.js';
@@ -22,6 +24,21 @@ import { studyWords } from './study-plan-words.js';
 const DAYS_AHEAD = 7;
 
 const clock = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/u, 'Expected HH:MM');
+
+const SMALL_HOURS_END = 6;
+const EVENING_START = 18;
+
+const hourOf = (at: string): number => Number(at.slice(0, 2));
+
+// The end the User said, as the window writes a clock past midnight (P05 ticket 97): a small-hours end (before 06:00)
+// asked from an evening start (18:00 or later) is hours past 24, "새벽 1시까지" at 23:30 "25:00"; any other end stays as
+// it is, one that has passed included. `start` is the start they said, else now's clock today, else null.
+export function untilPastMidnight(until: string | null, start: string | null): string | null {
+  if (until === null || start === null || hourOf(until) >= SMALL_HOURS_END || hourOf(start) < EVENING_START) {
+    return until;
+  }
+  return `${String(hourOf(until) + 24)}${until.slice(2)}`;
+}
 
 const input = z.object({
   what: z
@@ -71,7 +88,10 @@ export function planStudy(studyPlans: StudyPlans): Tool {
         what,
         people: [{ userId, constraints: [] }],
         together: false,
-        window: { from: from ?? null, until: until ?? null },
+        window: {
+          from: from ?? null,
+          until: untilPastMidnight(until ?? null, from ?? (day === today ? clockOf(now) : null)),
+        },
         area,
         minutes: null,
         chosen: { seatSpaceId: null, roomSpaceId: null },

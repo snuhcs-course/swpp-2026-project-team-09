@@ -20,7 +20,7 @@ const unplaced = (answer: AnswerReply): AnswerReply => ({
   })),
 });
 
-describe('A study answer whose start is not known (P05 ticket 96)', () => {
+describe('A study answer whose start is not known (P05 ticket 97)', () => {
   it('never calls the first place the nearest', () => {
     const unknown: AnswerReply = { ...STUDY_ANSWER, plans: STUDY_ANSWER.plans.slice(3) };
 
