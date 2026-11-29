@@ -7,6 +7,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { JoinPolicy, MyParty, Party, Person, Quest, SubQuest } from '@/api/types';
@@ -237,7 +238,9 @@ describe("a Quest's meta on another day", () => {
 
 // A04 ticket 10: 오늘 folds the rows over by now.
 describe("a row's being over", () => {
-  it('is over once the end of the step it shows has passed, or every step ended', () => {
+  // A04 ticket 24: a step with a start always has an end, by default an hour after it (the main server's default and its
+  // backfill). An old one with no end counts as ending then, here as everywhere a step's end matters.
+  it('is over once the end of the step it shows has passed, an hour after its start with no end, or all ended', () => {
     const morning = withStep(quest('아침', { startsAt: '2026-10-06T09:00:00+09:00' }), {
       endsAt: '2026-10-06T10:00:00+09:00',
     });
@@ -245,11 +248,13 @@ describe("a row's being over", () => {
       endsAt: '2026-10-06T19:00:00+09:00',
     });
     const open = quest('열린', { startsAt: '2026-10-06T09:00:00+09:00' });
+    const just = quest('방금', { startsAt: '2026-10-06T12:30:00+09:00' });
     const ended = withStep(quest('끝난', { startsAt: '2026-10-06T09:00:00+09:00' }), { ended: true });
 
-    expect(rowsOf([morning, later, open, ended]).map(({ title, over }) => [title, over])).toEqual([
+    expect(rowsOf([morning, later, open, just, ended]).map(({ title, over }) => [title, over])).toEqual([
       ['아침 퀘스트', true],
-      ['열린 퀘스트', false],
+      ['열린 퀘스트', true],
+      ['방금 퀘스트', false],
       ['저녁 퀘스트', false],
       ['끝난 퀘스트', true],
     ]);

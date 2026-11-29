@@ -16,8 +16,10 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { stepEnd } from './step-end';
 import type { JoinPolicy, LatLng, MyParty, Party, Quest, SubQuest } from '@/api/types';
 import { dayAndClock, koreaClock, koreaDate, koreaDaysAfter, koreaNextDay, sameKoreaDay } from '@/korea-time';
 import { placeWithRoom } from './booked-room';
@@ -120,14 +122,14 @@ export interface NextQuestView {
 }
 
 // Whether a Quest is still ahead of the User today: it starts today in Korea's time and has not ended. One that is
-// going on, such as a class in progress, is ahead until its end; one without an end, until its start.
+// going on, such as a class in progress, is ahead until its end (`stepEnd`).
 function aheadToday(quest: Quest, now: Date): boolean {
   const subQuest = shownSubQuest(quest);
   const start = subQuest?.startsAt ?? null;
   if (start === null || !sameKoreaDay(new Date(start), now)) {
     return false;
   }
-  return new Date(subQuest?.endsAt ?? start).getTime() > now.getTime();
+  return subQuest !== null && (stepEnd(subQuest) ?? 0) > now.getTime();
 }
 
 // The User's next Quest by time: of today's Quests that have a place and have not ended, the one that starts first.
@@ -335,7 +337,7 @@ export function toQuestRows(sources: QuestSources): QuestRowView[] {
       time: untimed ? UNTIMED : start === null ? '' : koreaClock(start),
       daysAway: start === null ? null : koreaDaysAfter(now, new Date(start)),
       ended: subQuest === null && quest.subQuests.length > 0,
-      over: subQuest === null ? quest.subQuests.length > 0 : Date.parse(subQuest.endsAt ?? '') <= now.getTime(),
+      over: subQuest === null ? quest.subQuests.length > 0 : (stepEnd(subQuest) ?? Infinity) <= now.getTime(),
       position: positionOf(subQuest),
     };
     if (request !== null) {
