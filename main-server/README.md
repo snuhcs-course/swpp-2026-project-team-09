@@ -2680,8 +2680,10 @@ Anthropic API as the AI's key says
     before it ends is `not-done` ("앞 일정이 HH:MM에 끝나 제때 갈 수 없어요").
   - A step that can move right before a step at a fixed time on its day ends in time to walk there (P05 ticket 93):
     the asker's `leaveBy` constraint with that step's start, its Place (`placeId`, new and optional) and `source:
-'step'`, set again whenever the steps change, which every planner reads as an item of the asker's day at that Place
-    from its start to the end of the day, as a Class (`steps/step-ahead.ts`). When no plan fits before it, the moving
+'step'`, set again whenever the steps change (`steps/step-ahead.ts`). A planner of a step reads it as an item of
+    the asker's day at that Place from its start to the end of the day, as a Class, so it bounds only a start of that
+    step's own: it is kept out of planMeet's constraints (`meetConstraintsOf`, `withoutChain`), a step under way or
+    with no plan is left as it is, and the constraint goes when its fixed step goes. When no plan fits before it, the moving
     step is `not-done` with its planner's reason and the fixed step stays done; the reply's added sentence says "뒤
     일정에 맞춰" ("앞뒤" when fitted to both). A leave-by the User said stays beside it. The main server goes first;
     an app sends the constraint back as it came.
@@ -3148,7 +3150,9 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
       keeps working with it.
       - An events or 파티 answer's every Plan names, in its scene, every Plan of the answer, in list order: its own as
         `pick` and the others as `candidate`, each with `order` (1…n) and `planId` (`MapScene.places[].planId`), which
-        tells apart two Plans at one Place (`listed-candidates.ts`). An events Plan's `event` is the event's own span,
+        tells apart two Plans at one Place (`listed-candidates.ts`). The one exception: when two Plans share a place
+        and its words, no Plan names any candidate, since today's released app finds a candidate's Plan by its place
+        and words and would leave one of them out of reach. An events Plan's `event` is the event's own span,
         `endAt` null for no end, whatever the asker's stay.
       - A dropped event or 파티 carries its `title` (`DroppedPlace.title`). A full 파티 is never a Plan: it is dropped
         with the reason `자리가 다 찼어요`.

@@ -12,6 +12,8 @@ import { z } from 'zod';
 import { type PrismaClient } from '../src/generated/prisma/client.js';
 import { enter, partyOf } from './parties.js';
 import { addSubQuest, attend, connectToDatabase, ownQuest, storeEvent } from './quests.js';
+import { befriend } from './friends.js';
+import { invite } from './quest-recruiting.js';
 
 // "내 파티 일정 알려줘": a Party has no time or place of its own; its Quest has. The model reads, beside what is ahead,
 // a line naming the Party the User is in, its Quest's ref and that Quest's next step, so that it shows the step with
@@ -91,6 +93,11 @@ describe('The Party the User is in, by what they may read', () => {
       subQuest: { title: '모이기', startsAt: '2089-11-14T18:00:00+09:00' },
       joinPolicy: 'closed',
     });
+    // Another Friend of 민수's invited, so that the Quest is not taken alone (PR 834), which a Party may not be opened
+    // on; the asker is neither invited nor a Holder.
+    const other = await stage.friend('지은');
+    await befriend(stage.app, leader, other);
+    expect((await invite(stage.app, leader, questId, other.id)).status).toBe(204);
     const partyId = await partyOf(stage.app, leader, { questId, title: '민수네 파티', joinPolicy: 'open' });
     await enter(stage.app, stage.asker, partyId);
 
