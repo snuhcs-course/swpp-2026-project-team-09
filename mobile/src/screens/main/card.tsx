@@ -164,7 +164,7 @@ function Note({ mark }: Pick<CardContent, 'mark'>): ReactElement | null {
   const quests = useQuery({ ...questsQuery, enabled: false }).data;
   const quest = quests?.find(({ id }) => id === party?.quest?.id);
   const note = mark.type === 'person' && quest !== undefined ? noteOf(quest, mark.id) : null;
-  return note === null ? null : <NoteBubble note={note} />;
+  return note === null ? null : <NoteBubble key={note.notedAt} note={note} />;
 }
 
 export function Line({ icon, words }: { icon: IconName; words: string }): ReactElement {

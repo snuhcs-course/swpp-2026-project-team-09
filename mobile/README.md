@@ -1213,7 +1213,8 @@ mark the Quest while they run, are not told; what happened before the app starte
   main server that sends no `holderNote`, has none. The User's own carries a pencil, and without one is the pill "한마디
   남기기". Pressing either opens the form in its place (`own-note.tsx`): one line of at most 40 characters with their
   count, 취소 and 남기기 (`PUT /quests/:questId/note`; the empty text clears it). It closes without a toast once the main
-  server took it, and what is typed lives in the section, so a refetch keeps it;
+  server took it, and what is typed lives in the screen, so a refetch keeps it, a failed one too. The field reaches
+  behind the buttons, so that the keyboard leaves the whole form in view;
 - the footer's "나가기" (`DELETE /quests/:questId`, after leaving the Party when it is the Quest's) or, for the Leader,
   "파티 없애기" (`POST /quests/:questId/end`, after ending or leaving the Party).
 

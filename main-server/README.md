@@ -4283,9 +4283,9 @@ the step ends, so each member is told arrived once per step, and anew when the s
 `holder-note` is kept by `HolderNoteService` (`src/quests/`) for each other Holder when a Holder Note is written or
 changed, with the time it was written, about its writer, so a later one replaces it, rings again and is unread again.
 Clearing it cancels theirs and rings nothing, and the same words again do neither. Both are done before
-`PUT /quests/:questId/note` answers, so that a save and a clear from one phone keep their order. One that fails is
-logged as a warning by its error's name alone, since the error's text may hold the words, and the note stays saved. A
-Notification already kept stays when its writer or its reader leaves or is removed, or the Quest ends.
+`PUT /quests/:questId/note` answers, so that a save and a clear from one phone keep their order. Those that fail are
+one warning, with how many and the first error's name alone, since an error's text may hold the words, and the note
+stays saved. A Notification already kept stays when its writer or its reader leaves or is removed, or the Quest ends.
 
 The name is the User's name as stored, with the subject particle that fits its last syllable (이 or 가). An invitation
 the Leader cancels tells nobody. `InvitationsService` tells the Leader after the invitation's change is stored and
