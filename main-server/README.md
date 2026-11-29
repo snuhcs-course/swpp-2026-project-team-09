@@ -1146,9 +1146,11 @@ Friend is a Closed Quest the User makes and invites the Friend into. The routes,
   `Idempotency-Key`.
 - `POST /quests/own` makes a Quest of the User's own, without a Global Event, and answers 201 with it. It requires an
   `Idempotency-Key`, which is why it is a route apart from attending. The body:
-  `{ "title": "저녁 같이 먹어요", "subQuest": { ... }, "joinPolicy": "open", "board": "meal", "description": "…" }`:
-  the title has 1 to 50 characters, `subQuest` is the body of adding a Sub Quest below and becomes the Quest's first,
-  and `capacity` (1 to 8), `joinPolicy` (`open`, `approval` or `closed`), `board` and `description` are optional in
+  `{ "title": "저녁 같이 먹어요", "subQuests": [{ ... }, { ... }], "joinPolicy": "open", "board": "meal", "description": "…" }`:
+  the title has 1 to 50 characters, `subQuests` holds 1 to 20 steps, each the body of adding a Sub Quest below, made
+  in one transaction in the order given (P06 ticket 82; a step's time and place may be left out). An app before it
+  sends one step as `subQuest`, which is still taken; both at once, or neither, is refused with 400 on `subQuests`. A
+  step refused (such as a Place not in the list) makes nothing. And `capacity` (1 to 8), `joinPolicy` (`open`, `approval` or `closed`), `board` and `description` are optional in
   the schema. `board` is required for an `open` or `approval` Quest and refused for a Closed one, also when
   `joinPolicy` is left out (see the boards below). An `open` or `approval` Quest of capacity 1 is refused with 400 on
   `capacity`: it recruits someone besides its Leader.
