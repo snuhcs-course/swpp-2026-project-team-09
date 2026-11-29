@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -224,9 +225,10 @@ describe('An app that shows events and 파티 as cards', () => {
   });
 });
 
-describe('What a framed app is told of a search that ends with none', () => {
-  const lines = (): string[] => chatAssistant(SERVICES, FRAMED[0]).instructions.split('\n');
+// The framed prompt's lines.
+const lines = (): string[] => chatAssistant(SERVICES, FRAMED[0]).instructions.split('\n');
 
+describe('What a framed app is told of a search that ends with none', () => {
   it('has one rule for 파티 to join that find none, which never plans a new 파티', () => {
     const none = lines().filter((line) => line.includes('planQuests answers none'));
 
