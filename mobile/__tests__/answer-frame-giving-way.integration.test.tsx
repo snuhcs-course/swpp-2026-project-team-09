@@ -8,6 +8,7 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, within } from '@testing-library/react-native';
@@ -77,7 +78,9 @@ async function closeFrame(user: User): Promise<void> {
 
 // Partitions: a thing selected before asking.
 describe('what gives way to the frame and comes back after ✕', () => {
-  it('hides the card of a thing selected before asking, which stays selected', async () => {
+  // P06 ticket 85: the card of a thing open when the input takes the focus folds into the chat's context, the question
+  // going with it; it does not come back when the frame closes.
+  it('folds the card of a thing open before asking into what the question goes with', async () => {
     await start();
     const user = await openMain();
     await press(user, DINNER);
@@ -85,9 +88,12 @@ describe('what gives way to the frame and comes back after ✕', () => {
 
     await ask(user);
     expect(screen.queryByTestId('map-card')).toBeNull();
+    expect(JSON.stringify(server.received('POST /assistant/messages')[0]?.body)).toContain(
+      '「저녁 약속」(파티)에 대해:',
+    );
 
     await closeFrame(user);
-    expect(screen.getByTestId('map-card')).toBeVisible();
+    expect(screen.queryByTestId('map-card')).toBeNull();
   });
 });
 

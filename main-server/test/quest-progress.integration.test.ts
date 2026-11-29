@@ -3,6 +3,7 @@
  *
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -18,6 +19,7 @@ import {
   getQuests,
   markDone,
   questFor,
+  stepEndingAt,
   storeEvent,
   subQuestIn,
   unmarkDone,
@@ -54,7 +56,7 @@ describe('A Sub Quest with an end time', () => {
     const user = await signInUser(app);
     const { questId } = await questFor(app, user, (await storeEvent(prisma, { endsAt: null })).id);
     const endsAt = new Date(Date.now() + 3 * HOUR);
-    await subQuestIn(app, user, questId, { title: '카페', endsAt: endsAt.toISOString() });
+    await subQuestIn(app, user, questId, stepEndingAt('카페', endsAt));
 
     setClock(new Date(endsAt.getTime() - 1));
     const before = await getQuest(app, user, questId);

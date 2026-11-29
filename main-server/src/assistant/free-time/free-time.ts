@@ -4,6 +4,7 @@
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Weekday } from '../../generated/prisma/client.js';
@@ -96,7 +97,8 @@ export function endsInTime(start: Date, end: Date | null): end is Date {
   return end !== null && end.getTime() - start.getTime() <= LONGEST_TIMED_SECONDS * 1000;
 }
 
-// When a Sub Quest stops being busy.
+// When a Sub Quest stops being busy. A step of the User's own has an end on its start's day since P06 ticket 86: only
+// the attending step, whose times are its Global Event's, comes here without one.
 export function busyEnd(start: Date, end: Date | null): Date {
   return endsInTime(start, end) ? end : new Date(start.getTime() + OPEN_SUB_QUEST_SECONDS * 1000);
 }

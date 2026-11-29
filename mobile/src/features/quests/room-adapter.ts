@@ -17,7 +17,8 @@
 import type { ShownQuest } from '@/api/quest-parts-types';
 import type { HolderNote, LatLng, MyParty, Party, SubQuest } from '@/api/types';
 import { stepWhen } from '@/korea-time';
-import { shownSubQuest } from './adapter';
+import { partyOf, shownSubQuest } from './adapter';
+import { shownWhileOn } from './kept-step';
 import { placeWithRoom } from './booked-room';
 import { standingsOf } from './plan-steps';
 import { editsSubQuests } from './rules';
@@ -248,7 +249,11 @@ export function toRoom(sources: RoomSources): RoomView {
   const inParty = activation.state === 'in';
   const closed = quest.joinPolicy === 'closed';
   const plan = planOf(quest, now);
-  const orange = plan.find(({ next }) => next);
+  // Once every step ended, the last one while the Quest's Party is on, as the main server keeps it listed (P06 ticket
+  // 97).
+  const orange =
+    plan.find(({ next }) => next) ??
+    plan.find(({ subQuest }) => subQuest === shownWhileOn(quest, partyOf(quest, myParty, sources.parties) !== null));
   const start = orange?.subQuest.startsAt ?? null;
   const end = orange?.subQuest.endsAt ?? null;
   return {

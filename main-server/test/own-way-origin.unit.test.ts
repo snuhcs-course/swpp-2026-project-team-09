@@ -139,6 +139,8 @@ describe('What follows', () => {
   });
 });
 
+// #841's 모이기 at an event's own time keeps a null end on purpose (P06 ticket 86, PR 838 review): it is still the
+// gathering.
 describe('A gathering without an end', () => {
   it('still has a way', () => {
     const steps = [step('P관에서 식사', at('12:10'), null, 'P')];

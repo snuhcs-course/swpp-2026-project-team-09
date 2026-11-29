@@ -4,8 +4,10 @@
  * 2026-10-22  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { within } from '@testing-library/react-native';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import type { ListedGlobalEvent } from '@/api/types';
@@ -21,7 +23,7 @@ import { startFresh } from './support/mocks';
 import { askMainServer, PHONE_NOW } from './support/server';
 
 // Things of several kinds at one place on the main screen's map: one marker with a small circle for each kind, whose
-// card has a chip for each kind and lists that kind's things. The Shared Quest "저녁 약속" stands at 학생회관 (63동),
+// card has a tab for each thing. The Shared Quest "저녁 약속" stands at 학생회관 (63동),
 // whose Place has 학생회관식당 while the 식당 layer is on.
 
 jest.mock('expo-location');
@@ -131,49 +133,53 @@ describe('things of several kinds at one place', () => {
   });
 });
 
-function chip(name: string): ReturnType<typeof screen.getByRole> {
-  return screen.getByRole('button', { name });
+// The card's tabs, apart from the bottom bar's, which are tabs too.
+function card(): ReturnType<typeof within> {
+  return within(screen.getByTestId('map-card'));
 }
 
+function tab(name: string): ReturnType<typeof screen.getByRole> {
+  return card().getByRole('tab', { name });
+}
+
+// P06 ticket 92 (the user, 2026-11-30): the place's card has a tab for each thing, in the kinds' order; the tab row is
+// its head, and under it the chosen thing's own lines and button. ✕ closes it.
 describe("the place's card", () => {
-  it('has a chip for each kind, lists the chosen kind, and a row opens that thing’s own card', async () => {
+  it('has a tab for each thing, the first chosen, and another tab shows that thing’s own lines and button', async () => {
     answerEvents(server, { events: [FAIR] });
     const user = await openMain();
 
     await press(user, EVENT_AND_PARTY);
 
-    expect(screen.getByRole('header', { name: '학생회관' })).toBeVisible();
-    expect(screen.getByText('행사 1개 · 파티 1개')).toBeVisible();
-    expect(chip('행사 1')).toBeSelected();
-    expect(chip('파티 1')).not.toBeSelected();
-    expect(shown('즐겨찾기 · 동아리 박람회')).toBeVisible();
-    expect(shown('저녁 약속')).toBeNull();
+    expect(card().getAllByRole('tab')).toHaveLength(2);
+    expect(tab('저녁 약속')).not.toBeSelected();
+    expect(tab('동아리 박람회')).toBeSelected();
+    expect(screen.queryByRole('header', { name: '학생회관' })).toBeNull();
+    expect(screen.queryByText('행사 1개 · 파티 1개')).toBeNull();
 
-    await user.press(chip('파티 1'));
+    await user.press(tab('저녁 약속'));
 
-    expect(chip('파티 1')).toBeSelected();
-    expect(shown('즐겨찾기 · 동아리 박람회')).toBeNull();
-
-    await press(user, '저녁 약속');
-
-    expect(screen.getByRole('header', { name: '저녁 약속' })).toBeVisible();
-    expect(screen.getByText('비공개 파티 · 김민준과')).toBeVisible();
+    expect(tab('저녁 약속')).toBeSelected();
+    expect(card().getByText('김민준 · 2/2명')).toBeVisible();
     expect(screen.getByRole('button', { name: '길찾기' })).toBeVisible();
     expect(screen.getAllByTestId('map-card')).toHaveLength(1);
     // The place's marker stands for the chosen thing, and looks selected.
     expect(lookOf(EVENT_AND_PARTY)).toBe('group:official+party:pin:starred:selected');
+
+    await user.press(screen.getByRole('button', { name: '닫기' }));
+
+    expect(screen.queryByTestId('map-card')).toBeNull();
   });
 
-  it('lists the restaurant under 식당, whose card opens the menus', async () => {
+  it('has the restaurant’s tab, whose button opens the menus', async () => {
     answerEvents(server, { events: [FAIR] });
     const user = await openMain();
     await toggleDining(user);
 
     await press(user, WITH_DINING);
-    await user.press(chip('식당 1'));
-    await press(user, '학생회관식당');
+    await user.press(tab('학생회관식당'));
 
-    expect(screen.getByRole('header', { name: '학생회관식당' })).toBeVisible();
+    expect(tab('학생회관식당')).toBeSelected();
     expect(screen.getByRole('button', { name: '메뉴 보기' })).toBeVisible();
   });
 });

@@ -10,7 +10,6 @@
 import { Fragment, type ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { RoundGlyph } from '@/design-system/round-number';
 import type { TutorialAction, TutorialChip, TutorialRow, TutorialSpot } from '@/api/tutorial-types';
 import {
   color,
@@ -25,6 +24,7 @@ import {
   tutorialTone,
 } from '@/design-system';
 import { openSite } from './web-links';
+import { RoundGlyph } from '@/design-system/round-number';
 
 // The parts of a guide's bubble (the canvas's `MainTut*` boards): the paragraphs, the online step's rows, the chips,
 // the spots' chips, the link button and the step's buttons.

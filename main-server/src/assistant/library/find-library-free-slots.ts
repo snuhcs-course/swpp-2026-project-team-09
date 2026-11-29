@@ -4,14 +4,14 @@
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
 import { defineTool, noneFound, type Tool } from '../feature.js';
 import { type FreeInterval, onDay } from '../free-time/free-time.js';
-import { dateInput } from '../free-time/tool-parts.js';
+import { dateInput, itemKind, itemName } from '../free-time/tool-parts.js';
 import { koreaDate } from '../korea-time.js';
-import { othersText } from '../others-text.js';
 import { clockOfMinutes, durationWords, earliestStartMinutes, windowRefusal } from './booking-rules.js';
 import { seatNameOf } from './app-names.js';
 import { type ClockRange, type LibrarySpace } from './catalogue.js';
@@ -33,7 +33,7 @@ function clockOf(time: number): string {
 // The stretches of Free Time the space can be booked in: within its hours and from the next 30-minute mark today,
 // aligned to its steps, at least `minutes` long, and each cut to its longest booking, with the names of the items
 // around it and never their Places.
-function slotsOf(
+export function slotsOf(
   free: readonly FreeInterval[],
   {
     space,
@@ -41,7 +41,13 @@ function slotsOf(
     date,
     now,
     minutes,
-  }: { space: LibrarySpace; hours: ClockRange; date: string; now: Date; minutes: number },
+  }: {
+    space: Pick<LibrarySpace, 'stepMinutes' | 'maxMinutes'>;
+    hours: ClockRange;
+    date: string;
+    now: Date;
+    minutes: number;
+  },
 ): object[] {
   const step = space.stepMinutes * MINUTE_MS;
   const open = onDay(date, hours.open).getTime();
@@ -62,8 +68,10 @@ function slotsOf(
         start: clockOf(from),
         end: clockOf(cut),
         ...(cut < to ? { freeUntil: clockOf(to) } : {}),
-        before: previous === null ? null : othersText('item.name', previous.name),
-        after: next === null ? null : othersText('item.name', next.name),
+        before: previous === null ? null : itemName(previous),
+        beforeKind: previous === null ? null : itemKind(previous),
+        after: next === null ? null : itemName(next),
+        afterKind: next === null ? null : itemKind(next),
       },
     ];
   });
@@ -73,7 +81,7 @@ function slotsOf(
 export function findLibraryFreeSlots(services: LibraryServices): Tool {
   return defineTool({
     description:
-      "Finds the stretches of the User's Free Time that day (between their Classes and the Quests they hold) when the space is open and can be booked, each aligned to 30 minutes, at least `minutes` long and cut to the space's longest booking, with the names of the items before and after. Use it before proposeLibraryBooking when the User asks for a booking in their 공강 or between Classes. Answers 'found' with the slots, 'refused' with the reason, or 'none'.",
+      "Finds the stretches of the User's Free Time that day (between their Classes and the Quests they hold) when the space is open and can be booked, each aligned to 30 minutes, at least `minutes` long and cut to the space's longest booking, with the names and kinds of the items before and after (class, or quest for a Quest, which is never a 수업). Use it before proposeLibraryBooking when the User asks for a booking in their 공강 or between Classes. Answers 'found' with the slots, 'refused' with the reason, or 'none'.",
     input,
     run: async ({ spaceId, date, minutes = 30 }, context) => {
       const checked = await bookableSpace(services, spaceId, context);
