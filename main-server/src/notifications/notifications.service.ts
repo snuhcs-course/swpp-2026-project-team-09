@@ -7,6 +7,7 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -41,6 +42,7 @@ const KINDS: ReadonlySet<string> = new Set<NotificationKind>([
   'step-changed',
   'arrived',
   'late',
+  'holder-note',
 ]);
 
 // The pushes' copies of what waits for the User, which 알림 shows from the lists that wait: 모두 지우기 keeps them.

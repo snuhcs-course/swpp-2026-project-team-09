@@ -8,6 +8,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Put, Query } from '@nestjs/common';
@@ -18,6 +19,8 @@ import { QuestBoard } from '../generated/prisma/client.js';
 import {
   type AttendDto,
   attendSchema,
+  type HolderNoteBody,
+  holderNoteSchema,
   type MakeQuestDto,
   makeQuestSchema,
   type SubQuestContentDto,
@@ -28,6 +31,7 @@ import {
   userIdSchema,
 } from './dto/quest-requests.dto.js';
 import { QuestDto, RecruitingQuestDto, SubQuestDto } from './dto/quest.dto.js';
+import { HolderNoteService } from './holder-note.service.js';
 import { LeaderService } from './leader.service.js';
 import { QuestParty } from './quest-party.js';
 import { QuestsService } from './quests.service.js';
@@ -42,6 +46,7 @@ export class QuestsController {
     private readonly recruiting: RecruitingService,
     private readonly leader: LeaderService,
     private readonly questParty: QuestParty,
+    private readonly holderNote: HolderNoteService,
   ) {}
 
   // A repeat gives the same Quest, so it takes no Idempotency-Key.
@@ -100,6 +105,17 @@ export class QuestsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   end(@CurrentUser() user: SignedInUser, @Param('questId', { schema: z.uuid() }) questId: string): Promise<void> {
     return this.leader.end(user.id, questId);
+  }
+
+  // The same words again change nothing, so it takes no Idempotency-Key.
+  @Put(':questId/note')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  writeNote(
+    @CurrentUser() user: SignedInUser,
+    @Param('questId', { schema: z.uuid() }) questId: string,
+    @Body({ schema: holderNoteSchema }) body: HolderNoteBody,
+  ): Promise<void> {
+    return this.holderNote.write(user.id, questId, body.holderNote);
   }
 
   @Put(':questId/leader')

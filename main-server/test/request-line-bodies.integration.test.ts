@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-24  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -13,6 +14,7 @@ import { getPositions, KEPT_POSITION, keptPositionIn, sharingFriends, uploadPosi
 import { getProfile, patchProfile } from './profile.js';
 import { type LogLine, captureJsonLines, requestLine, useJsonLogs } from './request-logs.js';
 import { signInUser } from './friends.js';
+import { sharedQuest } from './parties.js';
 import { vehiclesMessage } from './shuttle.js';
 import { withAccessToken } from './sign-in.js';
 import { startApp } from './start-app.js';
@@ -95,6 +97,32 @@ describe('A request whose bodies the log leaves out, about a profile', () => {
     for (const secret of ['202617391', '2026-17391', '가짜이름', '2026-1739x', '다른가짜']) {
       expect(logs()).not.toContain(secret);
     }
+  });
+});
+
+describe("A Holder Note's words", () => {
+  it('written, and read in the Quest, the list of Quests and the Notifications → in no line', async () => {
+    const [writer, reader] = [await signInUser(app), await signInUser(app)];
+    const questId = await sharedQuest(app, reader, [writer]);
+    const logs = captureLogs();
+    const { lines } = captureJsonLines();
+    const server = app.getHttpServer();
+    const words = '가짜 한마디 8c1f';
+
+    await withAccessToken(request(server).put(`/quests/${questId}/note`), writer.accessToken)
+      .send({ holderNote: words })
+      .expect(204);
+    const read = ['/notifications', `/quests/${questId}`, '/quests'].map((path) =>
+      withAccessToken(request(server).get(path), reader.accessToken).expect(200),
+    );
+
+    for (const { text } of await Promise.all(read)) {
+      expect(text).toContain(words);
+    }
+    expectNoBodies(await requestLine(lines, 'GET /notifications 200'), reader.id);
+    expect(await requestLine(lines, `GET /quests/${questId} 200`)).toHaveProperty('res_body');
+    expect(await requestLine(lines, 'GET /quests 200')).toHaveProperty('res_body');
+    expect(logs()).not.toContain(words);
   });
 });
 
