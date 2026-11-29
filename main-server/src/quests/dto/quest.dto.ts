@@ -13,6 +13,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import {
@@ -61,11 +62,18 @@ export interface HolderDto {
 
 export type MemberState = 'invited' | 'accepted' | 'late' | 'declined';
 
+export interface HolderNoteDto {
+  text: string;
+  notedAt: string;
+}
+
 export interface QuestMemberDto {
   user: HolderDto;
   state: MemberState;
   // Set with 'late' only.
   lateMinutes: number | null;
+  // A Holder's only.
+  holderNote: HolderNoteDto | null;
 }
 
 export interface QuestDto {
@@ -274,6 +282,9 @@ export const aloneOf = ({
   seatStay,
 });
 
+// What only a Holder has, in a member who is none.
+const NO_HOLDER = { lateMinutes: null, holderNote: null };
+
 export function toQuestDto(quest: StoredQuest, userId: string, now: Date, rooms: QuestRooms): QuestDto {
   const { globalEvent, _count } = quest;
   return {
@@ -292,13 +303,14 @@ export function toQuestDto(quest: StoredQuest, userId: string, now: Date, rooms:
     ...aloneOf(quest),
     waitingJoinRequests: quest.leaderId === userId ? _count.joinRequests : 0,
     members: [
-      ...quest.holders.map(({ user, lateMinutes }): QuestMemberDto => ({
+      ...quest.holders.map(({ user, lateMinutes, note, notedAt }): QuestMemberDto => ({
         user,
         state: lateMinutes === null ? 'accepted' : 'late',
         lateMinutes,
+        holderNote: note === null || notedAt === null ? null : { text: note, notedAt: notedAt.toISOString() },
       })),
-      ...quest.invitations.map(({ user }): QuestMemberDto => ({ user, state: 'invited', lateMinutes: null })),
-      ...quest.declines.map(({ user }): QuestMemberDto => ({ user, state: 'declined', lateMinutes: null })),
+      ...quest.invitations.map(({ user }): QuestMemberDto => ({ user, state: 'invited', ...NO_HOLDER })),
+      ...quest.declines.map(({ user }): QuestMemberDto => ({ user, state: 'declined', ...NO_HOLDER })),
     ],
     roomRequest: rooms.request,
     bookedRoom: rooms.booked,

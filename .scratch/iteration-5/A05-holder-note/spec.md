@@ -1,6 +1,6 @@
 # A05: A Holder leaves one sentence for the 파티's other members (한마디)
 
-Status: needs-triage
+Status: ready-for-human (built; waits for review)
 
 Owner: TaeHyun79. Target: released before the alpha (2026-11-30), so by the evening of 11-29. If that is missed, before the beta, by 12-04.
 

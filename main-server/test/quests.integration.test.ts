@@ -10,6 +10,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -79,7 +80,7 @@ describe('Attending a Global Event', () => {
       classQuest: false,
       ...NOT_ALONE,
       waitingJoinRequests: 0,
-      members: [{ user: holder, state: 'accepted', lateMinutes: null }],
+      members: [{ user: holder, state: 'accepted', lateMinutes: null, holderNote: null }],
       ...NO_ROOMS,
     });
   });

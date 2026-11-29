@@ -582,7 +582,10 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   markers leaves it open. A card whose thing leaves
   the map, such as a Friend who turns their location off, is closed for good: it does not open again on their return. The card shows the leading
   mark (a person's Avatar, or the place's icon on its kind's colour), the sub-label, the title, the lines and its
-  button; it has no "가까이 보기", and the User zooms by hand. On the card of a Party that others may join, "파티 열기" and "참여하기" open the Quest's room; on a Party
+  button; it has no "가까이 보기", and the User zooms by hand. A person's card shows, under the head and read only, the
+  한마디 they left in the activated 파티, the Quest of the User's Party, in the room's bubble (`note-bubble.tsx`), wherever
+  the card was opened from; it reads the list of Quests and the User's Party that the map holds and asks nothing
+  itself. Without one the card has none, and nor have "어디까지 보이나" and "지금 친구에게 보이는 나". On the card of a Party that others may join, "파티 열기" and "참여하기" open the Quest's room; on a Party
   member's card, "파티 열기" does what "활성 파티" does. "같이 갈 사람 찾기" opens 파티 만들기 with the Global Event
   chosen, as `+ 파티 모집` of the 행사 tab does; "파티 만들기" says "준비 중이에요". The
   room's member list shows a member by the main screen's address, `/main?person=<userId>`: the map goes to the
@@ -1126,7 +1129,9 @@ the requests to join, which also wait for the User. A new match of a watched int
 떴어요") is on the navy round too, a calendar for an event and people for a recruiting party, by its address. What a party's members would have said, for the room has no chat, is kept too: a step changed
 (`step-changed`, a calendar) as an acceptance's, a member arrived at the step's point (`arrived`, a pin) on the navy
 round, and a member late (`late`, a clock) in the colour of the requests to join; the room's row of a late member
-starts with "N분 늦어요". The Leader's answer to the User's request to join is kept as an acceptance's: accepted
+starts with "N분 늦어요". A member's 한마디 (`holder-note`, a chat bubble on the navy round, "이서연님의 한마디") has its
+words alone as the line, opens the room, and gives way to the same member's next one; one cleared leaves 알림. The
+Leader's answer to the User's request to join is kept as an acceptance's: accepted
 (`join-accepted`, a group), which opens the party's card, and declined (`join-declined`, a person, on a muted grey
 round), whose address `/main?card=find-parties:<questId>` ends at 파티's 찾기. Each leads with the answer, "참여 신청이
 수락됐어요", and names the 파티 in its line, so that a long title of the 파티 is what the row cuts. The Leader's own Notification of the requests
@@ -1203,7 +1208,13 @@ mark the Quest while they run, are not told; what happened before the app starte
   (`usersPlus`; dimmed once a request is sent, the words "수락" when the member sent one, none for a Friend) and,
   for the Leader, 파티장 넘기기 (`crown`) and 내보내기 (`userMinus`, red). Each asks first in a dialog with "취소".
   내보내기 is `DELETE /quests/:questId/holders/:userId` alone: the main server takes the Holder out of the Quest's
-  activation in the same change;
+  activation in the same change. Under a member's row stands their 한마디 (`note-bubble.tsx`), the one sentence they
+  left for the other members, with how long ago, worded anew each minute; a member without one, and every member of a
+  main server that sends no `holderNote`, has none. The User's own carries a pencil, and without one is the pill "한마디
+  남기기". Pressing either opens the form in its place (`own-note.tsx`): one line of at most 40 characters with their
+  count, 취소 and 남기기 (`PUT /quests/:questId/note`; the empty text clears it). It closes without a toast once the main
+  server took it, and what is typed lives in the screen, so a refetch keeps it, a failed one too. The field reaches
+  behind the buttons, so that the keyboard leaves the whole form in view;
 - the footer's "나가기" (`DELETE /quests/:questId`, after leaving the Party when it is the Quest's) or, for the Leader,
   "파티 없애기" (`POST /quests/:questId/end`, after ending or leaving the Party).
 
@@ -1425,6 +1436,7 @@ Behind a hook are three layers:
 | `cancelSubQuest`, `markSubQuestDone`                                 | Nothing                                                      | `DELETE …/:subQuestId`, `POST …/:subQuestId/done`                       |
 | `unmarkSubQuestDone`                                                 | Nothing                                                      | `DELETE …/:subQuestId/done`                                             |
 | `handOverQuest`, `removeHolder`, `endQuest`                          | Nothing                                                      | `PUT /quests/:questId/leader`, `DELETE …/holders/:userId`, `POST …/end` |
+| `writeHolderNote`                                                    | Nothing                                                      | `PUT /quests/:questId/note`                                             |
 | `acceptJoinRequest`, `declineJoinRequest`                            | Nothing                                                      | `POST /quests/:questId/join-requests/:id/accept`, `/decline`            |
 | `listSentInvitations`, `cancelInvitation`                            | The Leader's invitations that wait; nothing                  | `GET`, `DELETE /quests/:questId/invitations…`                           |
 | `openParty`, `joinParty`                                             | The User's Party                                             | `POST /parties`, `POST /parties/:partyId/join`                          |
@@ -1632,6 +1644,10 @@ The app's look is the team's design system "SNU Now", the one the wireframes are
   - `TextEntry` is the one text input every typed field is drawn with: it is never autofilled (`NOT_AUTOFILLED`) and
     cannot be given `autoCorrect`, since on Android `autoCorrect={false}` makes Samsung Keyboard type Hangul as loose
     letters ("ㅋㅓㅁ" for 컴).
+  - `InputBox` is the box every boxed text field is drawn in (`TextField`, the 친구 ID, the onboarding's `Input`): the
+    border, the focus ring, the error and the disabled looks are the box's, and the `TextEntry` inside never changes
+    its own style. A new boxed field uses it and never styles its own field on focus: on Android a change of a text
+    field's own border or ring puts its side padding back to the platform's, and its words jump to the border.
   - `ListRow` (an Avatar or a `RoundIcon` of 40, the name in 15/600 or 16/600 for `large`, an aside, a kicker, one
     or two lines, a trailing slot, 56 to 72 high over a line of 1, one button when it has a press) and
     `SectionHeader` ("공강 · 4").
