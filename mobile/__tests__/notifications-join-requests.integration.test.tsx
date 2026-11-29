@@ -5,6 +5,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -113,7 +114,8 @@ describe('a request to join declined, in 알림', () => {
     await user.press(row);
     await pass(500);
 
-    expect(moves()).toEqual([['dismissTo', { pathname: '/party', params: { tab: 'find' } }]]);
+    // One move, read by its target: `navigate` from 알림 as a tab, `dismissTo` from 알림 above the tabs (PR 785's review).
+    expect(moves().map(([, target]) => target)).toEqual([{ pathname: '/party', params: { tab: 'find' } }]);
     expect(shownAddress()).toBe('/party?tab=find');
   });
 });

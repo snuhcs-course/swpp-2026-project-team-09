@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -206,7 +207,7 @@ describe('a press on a row of 알림 that opens a card on the map', () => {
     await pass(500);
 
     // One move down to the map: no second tab navigator pushed over 알림, and no stop at 내 정보 on the way.
-    expect(moves()).toEqual([['dismissTo', '/main']]);
+    expect(moves().map(([, target]) => target)).toEqual(['/main']);
     expect(screen.queryByRole('header', { name: /^알림/u })).toBeNull();
     expect(screen.getByRole('tab', { name: '지도' })).toBeSelected();
     expect(screen.getByRole('header', { name: '저녁 약속' })).toBeVisible();
