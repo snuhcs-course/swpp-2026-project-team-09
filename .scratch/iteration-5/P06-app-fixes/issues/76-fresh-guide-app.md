@@ -43,3 +43,15 @@ The product owner decided on 2026-11-29, with wireframes of the flow and of all 
 - [ ] An answer of a main server without ticket 75 is read (integration test).
 
 ## Comments
+
+### Where it differs from the wireframes (2026-11-29)
+
+- The sides are 16, not 12, as the product owner decided after the wireframes.
+- The parts inside a guide's bubble (chips, the online step's rows, the link button) keep the looks of P06-60. The wireframes draw them a little differently (grey chips without a line, for one), and no decision names them.
+- With the sides at 16, "학생증(S-CARD) 발급받기" beside its kind's chip took three lines. The bar's buttons are now 36 wide (they were 40) and 4 apart, with the touch area at 48, so it takes two.
+- The fit of a guide's places moved down with the bar, and the places side by side start as low as the ordered ones: 학생회관's pin was half under the bubble.
+
+### Agent usage (2026-11-29)
+
+- Agent time: about 1 hour 35 minutes in one session, an estimate from the transcript's timestamps, which includes the waits for test runs on a busy machine, two app bundles and the emulator. The orchestrating session's time is not counted here.
+- Tokens, this session alone (no subagents), up to this entry: about 18 million input, of which about 16.5 million were cache reads, 1.3 million cache writes and about 110 uncached; about 100,000 output.
