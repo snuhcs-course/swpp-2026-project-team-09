@@ -3053,15 +3053,17 @@ The module (`src/assistant/`) has four parts. Only the adapter knows the SDK:
   - **The 공강 tools** (`free-time/`, ADR 0009) work on a day from today to a week ahead, and on the items of a User's
     day: each Class meeting on that weekday and each timed Sub Quest of a Quest they hold (`UserDayService`, for any
     User). Rooms, Places, coordinates and the reason anyone is busy are never returned.
-    - `getMyDay(date)` answers the User's items, each with its id (a Class meeting's is its ClassTime's), name, start
-      and end. A Sub Quest longer than 3 hours, or an attending step whose Global Event has no end, ends 30 minutes
-      after its start; a step of the User's own with a start has its own end.
+    - `getMyDay(date)` answers the User's items, each with its id (a Class meeting's is its ClassTime's), name, `kind`
+      (`class`, or `quest` for a Sub Quest, which the rules never call a 수업), start and end. A Sub Quest longer than
+      3 hours, or an attending step whose Global Event has no end, ends 30 minutes after its start; a step of the
+      User's own with a start has its own end.
     - `findFreeTimeEvents(date, from, to, board?, departurePlace?, departureTime?, leaveBy?)` takes `from` and `to` as an item id, a
-      clock time, `now` or `end`. It answers the gaps found, with the items around them, the `total` and every candidate
+      clock time, `now` or `end`. It answers the gaps found, with the names of the items around them and their kinds (`beforeKind`, `afterKind`:
+      `class`, `quest` or null), the `total` and every candidate
       that fits, soonest first with no cap: recruiting Quests the User can still enter and published Global Events that
       start inside a gap, at a place that maps to a Place (`PlaceLookup.placeIdOf`), reached 1 minute early and left in
       time for the next item, at their end or, after a stay of at least 30 minutes, at a leave-by time. What is left out is neither returned nor explained. Or it answers
-      `{ "result": "needs", "needs": { "side": "before" | "after", "item" } }` for an item of the User's without a Place,
+      `{ "result": "needs", "needs": { "side": "before" | "after", "item", "kind" } }` for an item of the User's without a Place,
       and takes the answer as `departurePlace`, which must come from `resolvePlace` in the same message, or `leaveBy`.
       From off campus, `departureTime` says when the User enters the campus at that Place, and they leave from there
       at that time. These answer only sides without a Place, and nothing of them is stored. A clock time as `to` also limits a
@@ -3204,6 +3206,11 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
     - `planStudy(what, date?, from?, until?, near?)` and `STUDY_PLAN_RULES` join for an app that sends both `answer`
       and `study-plan` (`lookup/study-plan-tools.ts`), in the place of `findStudyNearby` and its rules: "근처" is
       `planStudy` with `near`, over the request's `viewport`.
+      - The model gives `until` as HH:MM. A small-hours end (before 06:00) at or before a start by day or in the
+        evening (the `from` the User said, else now today, at 06:00 or later) is past midnight and goes into the window
+        as hours past 24, as the app writes it ("새벽 1시까지" at 23:30, or at 17:00 for a step after dinner, is
+        `25:00`), so that the plan, its chips, the time card and a drag read the same end (`untilPastMidnight`). Any
+        other end stays as it is: one that has passed leaves no time.
       - It puts the ranked study answer in `presented.answer` and tells the model each plan in words: the building,
         its first space, whether its hours are known, when it closes, the walk and the stay. It also gives why the first
         comes first, and the dropped and closed buildings. Never a seat count.
@@ -3242,7 +3249,8 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
     `implemented`, `notOnline` (현장 이용), `unsupported` (아직 미구현) or `notEligible` (대학원 열람실 for anyone whose
     소속 is not 대학원). `findLibrarySpace(spaceIds?, words)` answers the ids the model read the words as (`several`
     when two or more are bookable; FoundKind `librarySpace`); `findLibraryFreeSlots(spaceId, date, minutes?)` the User's
-    Free Time within the hours and the window, through `FREE_TIME_PORT`; `proposeLibraryBooking` checks the window
+    Free Time within the hours and the window, through `FREE_TIME_PORT`, each slot with the names of the items around it
+    and their kinds (`beforeKind`, `afterKind`, as `findFreeTimeEvents`' gaps); `proposeLibraryBooking` checks the window
     (seats today, rooms up to 3 days ahead), the hours, 30-minute steps, the duration, the seat, the equipment group,
     the 사용용도 and the people (GR_MIN–GR_MAX as numbers, at most 8 for a party, G201 never), listing every refusal
     at once (`library/booking-rules.ts`), and shows a `library` card (`library/library-card.ts`). For an app that
