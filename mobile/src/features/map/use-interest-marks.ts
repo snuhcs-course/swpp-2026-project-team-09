@@ -91,13 +91,16 @@ export function useInterestMarks(): InterestMarks {
   const matches = useQuery(interestMatchesQuery);
   const watched = useQuery(interestsQuery);
   const hashtags = useQuery(lobbyQuery).data?.profile.hashtags ?? [];
-  const kept = useQuery(notificationsQuery).data ?? NO_NOTIFICATIONS;
+  const notices = useQuery(notificationsQuery);
+  const kept = notices.data ?? NO_NOTIFICATIONS;
   const events = useQuery(globalEventsQuery);
   const recruiting = useQuery(recruitingQuestsQuery);
   const opened = useQuery(openedQuery);
-  const quests = useQuery(questsQuery).data;
+  const mine = useQuery(questsQuery);
+  const quests = mine.data;
   const held = useMemo(() => new Set((quests ?? []).map(({ id }) => cardId.quest(id))), [quests]);
-  const pending = [matches, watched, events, recruiting].some(({ isPending }) => isPending);
+  // Nothing is drawn that will leave: the marks wait for what the phone opened, the Notifications and the Quests held.
+  const pending = [matches, watched, events, recruiting, notices, opened, mine].some(({ isPending }) => isPending);
   const found = !pending && !matches.isError ? (matches.data ?? null) : null;
   const watchesSomething = hashtags.length > 0 || (watched.data?.length ?? 0) > 0;
   const openedIds = opened.data ?? (opened.isError ? NONE_OPENED : null);

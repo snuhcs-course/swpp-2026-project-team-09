@@ -149,8 +149,8 @@ function keeps(id: string, { events, held }: MarkInputs): boolean {
 }
 
 // The red dot only for a match of a watched interest told as newly posted and not opened on this phone. Once opened,
-// such a match leaves the map unless the User keeps it (the keep rule, 2026-11-30): it leaves while its answer covers
-// the everyday map.
+// a watched match leaves the map unless the User keeps it (the keep rule, 2026-11-30), on what the phone opened alone,
+// whatever became of its Notification: it leaves while its answer covers the everyday map.
 function sourceLooks(source: MarkSource, inputs: MarkInputs): { id: string; look: MarkLook }[] {
   if (source.kind === 'today') {
     return source.items.map(({ id }) => ({ id, look: 'faded' }));
@@ -158,7 +158,7 @@ function sourceLooks(source: MarkSource, inputs: MarkInputs): { id: string; look
   const { told, opened } = inputs;
   return source.items.flatMap(({ id, watched }) => {
     const toldNew = watched && told.has(id);
-    if (toldNew && opened?.has(id) === true && !keeps(id, inputs)) {
+    if (watched && opened?.has(id) === true && !keeps(id, inputs)) {
       return [];
     }
     return [{ id, look: toldNew && opened !== null && !opened.has(id) ? 'fresh' : 'plain' }];

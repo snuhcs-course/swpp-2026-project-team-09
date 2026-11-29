@@ -100,6 +100,12 @@ describe('the red dot on a mark', () => {
     expect(marksOf(inputs(matches([['job', true]]), { opened: TOLD_JOB, told: TOLD_JOB }))).toEqual([]);
   });
 
+  // #852's review: a Notification swiped away or cleared by 모두 지우기 brought an opened match back. What the phone
+  // opened holds it gone, whatever became of its Notification.
+  it('stays gone once opened, when its Notification is deleted', () => {
+    expect(marksOf(inputs(matches([['job', true]]), { opened: TOLD_JOB, told: new Set() }))).toEqual([]);
+  });
+
   it('stays, plain, once opened, while its event is starred or the User holds its 파티', () => {
     const starred = EVENTS.map((one) => (one.id === 'job' ? { ...one, favorite: true } : one));
     const told = new Set(['event:job', 'party:run']);
