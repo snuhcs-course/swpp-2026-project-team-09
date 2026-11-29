@@ -106,32 +106,19 @@ describe('오늘', () => {
   });
 });
 
+// The user's decision of 2026-11-29 (A04 ticket 21, "파티 화면 결정 정리", 가-3): an invitation's row has no 거절 or
+// 수락; the whole row is the press and opens the invitation, as 알림's row does, and its title is cut by nothing.
+// Partitions: the invitation's row, its buttons and its press. Expected values: no button but the row; the map's address.
 describe('답할 것', () => {
-  it('joins the 파티 with 수락 on an invitation, through the call 파티 > 초대 makes, and the row leaves', async () => {
-    server.on(`POST /quest-invitations/${INVITATION.id}/accept`, { status: 201, body: DINNER });
+  it("has no 거절 or 수락 on an invitation's row, which opens the invitation when pressed", async () => {
     const user = await openToday();
 
-    setAnswers({ invitations: [] });
-    await user.press(section('waiting').getByRole('button', { name: '수락' }));
+    expect(section('waiting').queryByRole('button', { name: '수락' })).toBeNull();
+    expect(section('waiting').queryByRole('button', { name: '거절' })).toBeNull();
+    await user.press(section('waiting').getByRole('button', { name: /님의 파티 초대/u }));
     await pass(500);
 
-    expect(server.received(`POST /quest-invitations/${INVITATION.id}/accept`)).toHaveLength(1);
-    expect(screen.queryByTestId('today-waiting')).toBeNull();
-  });
-
-  it('declines an invitation with 거절, and 파티 > 초대 shows it gone too', async () => {
-    server.on(`POST /quest-invitations/${INVITATION.id}/decline`, { status: 204 });
-    const user = await openToday();
-
-    setAnswers({ invitations: [] });
-    await user.press(section('waiting').getByRole('button', { name: '거절' }));
-    await pass(500);
-    await user.press(screen.getByRole('tab', { name: /^파티/u }));
-    await user.press(screen.getByRole('tab', { name: /^초대/u }));
-    await pass(500);
-
-    expect(server.received(`POST /quest-invitations/${INVITATION.id}/decline`)).toHaveLength(1);
-    expect(screen.getByText('받은 초대가 없어요')).toBeVisible();
+    expect(shownAddress()).toMatch(/^\/main/u);
   });
 });
 
@@ -150,7 +137,6 @@ describe('답할 것 with more than three rows', () => {
 
     expect(sections()[0]).toBe('답할 것 4');
     expect(section('waiting').getAllByRole('button', { name: /님의 (파티 초대|친구 요청)/u })).toHaveLength(3);
-    expect(section('waiting').getByRole('button', { name: '수락' })).toBeVisible();
 
     await user.press(section('waiting').getByRole('button', { name: '답할 것 4개 모두 보기' }));
     await pass(500);
