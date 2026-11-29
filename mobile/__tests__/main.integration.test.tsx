@@ -76,7 +76,8 @@ describe("the main screen's bottom navigation", () => {
   });
 
   it('shows no count when the lists cannot be read', async () => {
-    process.env.EXPO_PUBLIC_MOCK_FAIL = 'listParties,listFriendRequests,listQuestInvitations,listQuests';
+    process.env.EXPO_PUBLIC_MOCK_FAIL =
+      'listParties,listFriendRequests,listQuestInvitations,listQuests,listNotifications';
     givePhone({ permission: 'granted' });
     await openMain();
     await pass(3000);
