@@ -4,6 +4,7 @@
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { checkBooking } from '../src/assistant/library/booking-rules.js';
@@ -151,6 +152,17 @@ describe('The arrival', () => {
       start: '14:00',
       minutes: 360,
       note: '지금부터 최대 시간으로 채웠어요',
+    });
+  });
+
+  // PR 847's review: the User is in an item without a Place until 15:00, so the seat fills from 15:00, not now.
+  it('with no known Place, after an item that ends later, is that end, and the note names it', () => {
+    const busy = [item('13:00', '15:00', null, false)];
+    const filled = fillSeat(facts('13:50', { items: busy, locationPlaceId: null }), seat, {});
+
+    expect(filled).toMatchObject({
+      arrival: { at: '15:00', fromPlaceId: null },
+      note: '15:00부터 최대 시간으로 채웠어요',
     });
   });
 

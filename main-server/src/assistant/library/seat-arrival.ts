@@ -95,11 +95,14 @@ export function seatedAt({ arrival }: Pick<SeatFill, 'arrival'>): string {
   return beforeOpening(arrival) ? arrival.opensAt : arrival.at;
 }
 
-function noteOf(arrival: Arrival, named: boolean): string {
+// With no Place to set out from, the seat fills from the arrival, which is now or the end of an item without a Place
+// (PR 847's review: "지금부터" for a seat filled from 15:00).
+function noteOf(arrival: Arrival, named: boolean, nowMinutes: number): string {
+  const ready = minutesOfClock(arrival.at) > nowMinutes ? `${arrival.at}부터` : '지금부터';
   const from = beforeOpening(arrival)
     ? `${arrival.opensAt} 열 때부터`
     : arrival.fromPlaceId === null
-      ? '지금부터'
+      ? ready
       : `${arrival.at} 도착에 맞춰`;
   return `${from} ${named ? '' : '최대 시간으로 '}채웠어요`;
 }
@@ -110,7 +113,7 @@ export function fillSeat(facts: SeatFacts, space: SeatSpace, { minutes, end }: N
   const open = minutesOfClock(space.hours.open);
   const start = Math.max(open, Math.ceil(minutesOfClock(arrival.at) / stepMinutes) * stepMinutes);
   const named = minutes !== undefined || end !== undefined;
-  const note = noteOf(arrival, named);
+  const note = noteOf(arrival, named, minutesOfDay(facts.date, facts.now));
   if (named) {
     return { arrival, start: clockOfMinutes(start), ...(minutes === undefined ? { end } : { minutes }), note };
   }
