@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -20,8 +21,9 @@ import { locate, spansOn, tutorialAnswer, type TutorialAnswer } from './tutorial
 import { STOP_MINUTES } from './tutorial-order.js';
 import { WayService } from './way.service.js';
 
-// What the Tutorial Quests in order need that the server reads itself: the quests the User has not completed and when
-// each can be done, the User's day, and where they are, read as a way reads it.
+// What the Tutorial Quests in order need that the server reads itself: every quest, whatever the User
+// completed in an app from before 새내기 가이드 (P06 ticket 75), and when each can be done, the User's day, and where
+// they are, read as a way reads it.
 @Injectable()
 export class TutorialOrderService {
   constructor(
@@ -39,21 +41,16 @@ export class TutorialOrderService {
     at: { now: Date; location: Position | null },
   ): Promise<TutorialAnswer> {
     const { now, location } = at;
-    const [user, items, { quests }] = await Promise.all([
-      this.users.findById(userId),
-      this.days.itemsOn(userId, koreaDate(now)),
-      this.tutorial.peek(userId),
-    ]);
-    const visits = this.tutorial.visits();
+    const [user, items] = await Promise.all([this.users.findById(userId), this.days.itemsOn(userId, koreaDate(now))]);
     return tutorialAnswer({
       now,
       me: { userId, name: user.name, items },
       location: this.ways.located(location),
       fromPlaceId: ask.fromPlaceId,
       gatePlaceId: this.ways.gatePlaceId(),
-      quests: quests
-        .filter(({ status }) => status !== 'completed')
-        .map(({ key, title, places }) => ({ key, title, places, visit: visits.get(key) ?? null })),
+      quests: this.tutorial
+        .quests()
+        .map(({ key, title, places, visit }) => ({ key, title, places, visit: visit ?? null })),
       placeIdOf: (place) => this.placeIdOf(place),
       travel: this.travel,
       placeOf: (placeId) => this.ways.placeOf(placeId),
@@ -71,15 +68,14 @@ export class TutorialOrderService {
     ask: { questKey: string; fromPlaceId: string | null },
     at: { now: Date; location: Position | null; locationMissing: LocationMissing },
   ): Promise<QuestWayAnswer | { result: 'none'; reason: 'no-quest' | 'online' | 'unmapped' }> {
-    const { quests } = await this.tutorial.peek(userId);
-    const quest = quests.find(({ key }) => key === ask.questKey);
+    const quest = this.tutorial.quests().find(({ key }) => key === ask.questKey);
     if (quest === undefined) {
       return { result: 'none', reason: 'no-quest' };
     }
     if (quest.places.length === 0) {
       return { result: 'none', reason: 'online' };
     }
-    const visit = this.tutorial.visits().get(quest.key) ?? null;
+    const visit = quest.visit ?? null;
     const where = locate(
       { key: quest.key, title: quest.title, places: quest.places, visit },
       { placeIdOf: (place) => this.placeIdOf(place), placeOf: (placeId) => this.ways.placeOf(placeId) },

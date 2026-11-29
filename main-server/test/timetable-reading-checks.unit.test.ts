@@ -3,6 +3,7 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { axisHours, dayOf, minutesOf } from '../src/timetable-reading/labels.js';
@@ -59,6 +60,7 @@ describe('the hour axis at its ends', () => {
     ]);
   });
 
+  // An off-axis time is read only where a block is checked (`offAxisMinutes`, P05 ticket 92), never here.
   it('snaps a time to five minutes and refuses one off the axis', () => {
     expect(minutesOf('10:48', TO_18, axisHours(TO_18) ?? [])).toEqual([10 * 60 + 50]);
     expect(minutesOf('7:00', TO_18, axisHours(TO_18) ?? [])).toEqual([]);
@@ -80,9 +82,11 @@ describe('the name and the room', () => {
     expect(checkedName('대학영어 2: 말하기', ['대학영어 2: 말', '하기'])).toBe('대학영어 2: 말하기');
   });
 
-  it('refuses a name that adds, drops or changes a letter of its lines', () => {
-    expect(checkedName('컴퓨터 프로그래밍', ['컴퓨터프로그래', '밍'])).toBeNull();
-    expect(checkedName('컴퓨터프로그래밍 1', ['컴퓨터프로그래', '밍'])).toBeNull();
+  // P05 ticket 92: such a name is kept rather than the class left out: spaces as the model read them, else the lines.
+  it('keeps of a name that adds, drops or changes a letter of its lines only what is printed', () => {
+    expect(checkedName('컴퓨터 프로그래밍', ['컴퓨터프로그래', '밍'])).toBe('컴퓨터 프로그래밍');
+    expect(checkedName('컴퓨터프로그래밍 1', ['컴퓨터프로그래', '밍'])).toBe('컴퓨터프로그래 밍');
+    expect(checkedName('', [])).toBeNull();
   });
 
   it('keeps a room of the room pattern as printed, and none for other text', () => {
@@ -151,13 +155,13 @@ describe('a reading of classes', () => {
 });
 
 describe('a reading of what fails a check', () => {
-  it('leaves out, with the reason, a cut block, a time off the axis, a name not of its lines and a crossing time', () => {
+  it('leaves out, with the reason, a cut block, a time that is no clock, a short one and one with no day', () => {
     const reading = checkedReading({
       title: null,
       axis: TO_18,
       blocks: [
         { ...block('월', '17:00', '18:50', '논리설계', '302-310-2'), cut: true },
-        block('화', '7:00', '8:15', '자료구조'),
+        block('화', '7시', '8:15', '자료구조'),
         { ...block('수', '11:00', '12:15', '인공지능 개론'), nameLines: ['인공지능'] },
         block('목', '11:00', '12:15', '통계학'),
         block('목', '12:00', '13:15', '통계학'),
@@ -168,13 +172,13 @@ describe('a reading of what fails a check', () => {
     expect(reading.kind === 'read' ? reading.leftOut.map(({ reason }) => reason) : []).toEqual([
       'cut',
       'time-unreadable',
-      'name-unchecked',
       'outside-day',
       'no-day',
-      'too-many-times',
     ]);
+    // P05 ticket 92: a name not its lines joined is its lines, and a crossing time of one class is merged.
     expect(reading.kind === 'read' ? reading.classes : []).toEqual([
-      { name: '통계학', times: [{ weekday: 'thursday', start: '11:00', end: '12:15', room: null }] },
+      { name: '인공지능', times: [{ weekday: 'wednesday', start: '11:00', end: '12:15', room: null }] },
+      { name: '통계학', times: [{ weekday: 'thursday', start: '11:00', end: '13:15', room: null }] },
     ]);
   });
 });
@@ -230,8 +234,8 @@ describe('an answer past the bounds', () => {
   it('checks a name against 6 lines in linear time', () => {
     const lines = ['가', '나', '다', '라', '마', '바'];
     expect(checkedName('가나 다라마 바', lines)).toBe('가나 다라마 바');
-    expect(checkedName('가나다라마바사', lines)).toBeNull();
-    expect(checkedName('가 나다라마바', [...lines.slice(0, 1), '나 다', ...lines.slice(3)])).toBeNull();
+    expect(checkedName('가나다라마바사', lines)).toBe('가 나 다 라 마 바');
+    expect(checkedName('가 나다라마바', [...lines.slice(0, 1), '나 다', ...lines.slice(3)])).toBe('가 나다라마바');
   });
 
   it('is no timetable when the axis has more labels than a day has hours, or labels too long', () => {

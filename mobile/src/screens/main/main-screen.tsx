@@ -23,6 +23,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  ******************************************************************************/
 
 import { router, useIsFocused } from 'expo-router';
@@ -288,7 +289,11 @@ function useMainParts(): MainParts {
   useAskedByAddress(ready ? cards : null, map, selection, chat);
   const { tutorial, start } = useMainTutorial(selection, chat);
   const guided = tutorial.guide !== null;
-  const framedRoom = useFramedRoom(selection, layers, me, { tutorialStart: start, guided });
+  const framedRoom = useFramedRoom(selection, layers, me, {
+    tutorialStart: start,
+    guided,
+    tutorialOpen: tutorial.list !== null || tutorial.sheet !== null,
+  });
   const overMap = selection.open || framedRoom.framed;
   useGuideGivesWay(guided, overMap, tutorial.closeGuide);
   const { room, unasked } = framedRoom;

@@ -21,8 +21,7 @@ const WHY: Record<LeftOutReason, string> = {
   'outside-day': 'its start is not before its end, or it is shorter than 15 minutes',
   'no-name': 'no name with a letter or a digit was read for it',
   'too-long': 'its text is longer than a timetable block holds',
-  'name-unchecked': 'the name read is not its lines joined',
-  'too-many-times': 'its class has ten times already, or another of its times crosses it',
+  'too-many-times': 'its class has ten times already, or it crosses another meeting of the same name',
 };
 
 // The line of one block left out: `friday 13:00–15:50, too-long: its text is longer than a timetable block holds

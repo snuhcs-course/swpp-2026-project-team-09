@@ -3,6 +3,7 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -194,14 +195,25 @@ describe('reading a timetable screenshot with the grid the phone found', () => {
     await post(accessToken, { image: PNG, grid: { columns: 9, blocks: [] } }).expect(400);
   });
 
-  it('refuses more blocks than a real week holds (48), without calling the model', async () => {
+  // P05 ticket 92: as many blocks as the checks read (80), so that a week drawn in many short blocks is read here.
+  it('refuses more blocks than the checks read (80), without calling the model', async () => {
     const { accessToken } = await signInUser(app);
     const block = { column: 0, top: 300, bottom: 400, colour: null, fades: true };
     await post(accessToken, {
       image: PNG,
-      grid: { columns: 5, blocks: Array.from({ length: 49 }, () => block) },
+      grid: { columns: 5, blocks: Array.from({ length: 81 }, () => block) },
     }).expect(400);
     expect(calls).toHaveLength(0);
+  });
+
+  it('takes two classes side by side, each with its side', async () => {
+    const { accessToken } = await signInUser(app);
+    const [first, ...rest] = GRID.blocks;
+    const sides = [
+      { ...first, side: 'left' },
+      { ...first, side: 'right' },
+    ];
+    await post(accessToken, { image: PNG, grid: { columns: 5, blocks: [...sides, ...rest] } }).expect(200);
   });
 });
 
