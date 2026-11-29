@@ -3,6 +3,7 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-17  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useMemo, useRef } from 'react';
@@ -10,7 +11,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { PrivateZone } from '@/api/private-zone-types';
 import { zoneLines } from '@/features/private-zones/zone-lines';
 import { color, Icon, radius, shadow, size as sizes, space } from '@/design-system';
-import { CAMPUS_BOUNDS, CAMPUS_CAMERA, isInside, Map, type MapCamera, type MapHandle, type Size } from '@/map';
+import { CAMPUS_BOUNDS, CAMPUS_CAMERA, isInside, type MapCamera, type MapHandle, OpeningMap, type Size } from '@/map';
 import { usePosition } from '@/position';
 import type { ZoneDrawing, ZoneView } from './use-zone-drawing';
 import { DrawingOverlay, StrokeLayer } from './zone-layer';
@@ -49,7 +50,6 @@ interface ZoneMapProps {
 export function ZoneMap({ zones, drawing, view, full, onCamera, onSize }: ZoneMapProps): ReactElement {
   const { position } = usePosition();
   const map = useRef<MapHandle>(null);
-  const opened = useRef(false);
   const zoom = view?.camera.zoom ?? OPENING_ZOOM;
   const unsaved = drawing.stroke.path === null ? drawing.unsaved : null;
   const lines = useMemo(() => zoneLines(zones, unsaved, zoom), [zones, unsaved, zoom]);
@@ -62,20 +62,15 @@ export function ZoneMap({ zones, drawing, view, full, onCamera, onSize }: ZoneMa
         style={styles.area}
         testID="zone-map"
       >
-        <Map
+        <OpeningMap
           avatars={[]}
           {...CAMPUS_CAMERA}
           lines={lines}
           markers={[]}
-          onCameraIdle={(camera) => {
-            onCamera(camera);
-            if (!opened.current) {
-              opened.current = true;
-              if (position !== null && isInside(position, CAMPUS_BOUNDS)) {
-                map.current?.moveCamera({ centre: position, zoom: OPENING_ZOOM });
-              }
-            }
-          }}
+          onCameraIdle={onCamera}
+          openAt={() =>
+            position !== null && isInside(position, CAMPUS_BOUNDS) ? { centre: position, zoom: OPENING_ZOOM } : null
+          }
           ref={map}
         />
       </View>
