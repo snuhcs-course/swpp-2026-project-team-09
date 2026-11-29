@@ -110,13 +110,14 @@ describe("a meet's band let go", () => {
     expect(screen.getByLabelText(AI_INPUT)).toBeVisible();
   });
 
+  // 12:18 and 15 minutes is 12:33, whose nearest five minutes is 12:35.
   it("puts the second Plan's band, off the five minutes, on the nearest, and shows the answer's first Plan", async () => {
     const user = await meetMinSu();
     await pressMarker(user, SECOND);
 
     await dragBody(60);
 
-    expect(recalculations(server).at(-1)).toEqual(startingAt('12:30'));
+    expect(recalculations(server).at(-1)).toEqual(startingAt('12:35'));
     expect(mapThings()).toEqual(expect.arrayContaining([FIRST_PICK, SECOND]));
   });
 
@@ -210,13 +211,13 @@ describe("a lunch alone's band let go far", () => {
 });
 
 describe("a meal's band let go", () => {
-  // 12:25 is halfway between two ten minutes: the one nearer the band's own place (P01 ticket 44).
-  it('asks the meal again from 12:20 for a drag of ten minutes, and keeps no outline of the place before', async () => {
+  // 12:22:30 is halfway between two five minutes: the one nearer the band's own place (P01 ticket 44; P06 ticket 88).
+  it('asks the meal again from 12:20 for a drag of 7½ minutes, and keeps no outline of the place before', async () => {
     server.on('POST /assistant/answers', { status: 200, body: MEAL_ANSWER_FIXED_START });
     await askOnMap(server, MEAL_ANSWER_REPLY);
     await layBand();
 
-    await dragBody(pointsFor(10, MEAL_BAND));
+    await dragBody(pointsFor(7.5, MEAL_BAND));
 
     expect(recalculations(server)).toEqual([
       {
