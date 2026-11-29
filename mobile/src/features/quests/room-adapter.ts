@@ -11,6 +11,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ShownQuest } from '@/api/quest-parts-types';
@@ -155,7 +156,8 @@ function activationOf({ quest, myParty, parties, declined, meId, masterOn }: Roo
 }
 
 // "오늘 17:40", "내일 18:00–20:00" or "10/8(목) 19:00": the start with its day, then the end's clock.
-function timeOf({ startsAt, endsAt }: SubQuest, now: Date): string {
+// A step's time as 일정 lists it, in the room and in 파티 만들기.
+export function stepTimeOf({ startsAt, endsAt }: Pick<SubQuest, 'startsAt' | 'endsAt'>, now: Date): string {
   if (startsAt === null) {
     return '';
   }
@@ -171,7 +173,7 @@ function planOf(quest: ShownQuest, now: Date): PlanStepView[] {
     const label = subQuest.place?.label ?? '';
     return {
       subQuest,
-      time: timeOf(subQuest, now),
+      time: stepTimeOf(subQuest, now),
       place: subQuest === shown ? placeWithRoom(label, quest.bookedRoom) : label,
       next: stand === 'now',
       over: stand === 'past',

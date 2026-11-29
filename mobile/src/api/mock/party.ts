@@ -6,6 +6,7 @@
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -45,7 +46,7 @@ function questOf(summary: QuestSummary, next: RecruitingQuest['nextSubQuest'] | 
   };
 }
 
-function madeOf({ title, description, capacity, joinPolicy, board, subQuest, takenAlone }: QuestMaking): Quest {
+function madeOf({ title, description, capacity, joinPolicy, board, subQuests, takenAlone }: QuestMaking): Quest {
   return {
     id: `made-${title}`,
     title,
@@ -54,20 +55,18 @@ function madeOf({ title, description, capacity, joinPolicy, board, subQuest, tak
     capacity,
     joinPolicy,
     holders: [ME],
-    subQuests: [
-      {
-        id: `made-${title}-1`,
-        attending: false,
-        title: subQuest.title,
-        startsAt: subQuest.startsAt ?? null,
-        endsAt: null,
-        place: storedPlace(subQuest.place),
-        completion: 'by_hand',
-        cancelled: false,
-        done: false,
-        ended: false,
-      },
-    ],
+    subQuests: subQuests.map((subQuest, index) => ({
+      id: `made-${title}-${String(index + 1)}`,
+      attending: false,
+      title: subQuest.title,
+      startsAt: subQuest.startsAt ?? null,
+      endsAt: null,
+      place: storedPlace(subQuest.place),
+      completion: 'by_hand',
+      cancelled: false,
+      done: false,
+      ended: false,
+    })),
     classQuest: false,
     takenAlone: takenAlone === true,
     seatStay: false,
@@ -86,7 +85,7 @@ function attendedOf(globalEventId: string, given?: string): Quest {
   }
   const { id, title, startsAt, endsAt, place, latitude, longitude } = event;
   return {
-    ...madeOf({ title: given ?? title, description: '', capacity: 4, joinPolicy: 'closed', subQuest: { title } }),
+    ...madeOf({ title: given ?? title, description: '', capacity: 4, joinPolicy: 'closed', subQuests: [{ title }] }),
     id: `attended-${id}`,
     globalEvent: { id, title },
     subQuests: [

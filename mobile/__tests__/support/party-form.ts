@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { userEvent } from '@testing-library/react-native';
@@ -64,7 +65,19 @@ export async function invite(user: User, names: readonly string[]): Promise<void
   );
 }
 
-// The place sheet opened from the box, with the words typed into its search, which opens on the place's words so far,
+// A new 파티's 일정: its inline form opened for a step, the 내용 typed (P06 ticket 83).
+export async function openStep(user: User, title = '모이기'): Promise<void> {
+  await user.press(screen.getByRole('button', { name: '일정 추가' }));
+  await user.type(screen.getByLabelText('내용'), title);
+}
+
+// The step of the inline form added to the 일정.
+export async function saveStep(user: User): Promise<void> {
+  await user.press(screen.getByRole('button', { name: '추가' }));
+  await pass(500);
+}
+
+// The place sheet opened from the box or the 일정's form, with the words typed into its search, which opens on the place's words so far,
 // once the search has answered.
 export async function searchPlace(user: User, words: string): Promise<void> {
   await user.press(screen.getByRole('button', { name: /^어디서 /u }));

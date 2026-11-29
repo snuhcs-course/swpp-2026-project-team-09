@@ -4,6 +4,7 @@
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -85,7 +86,7 @@ describe('the event picker', () => {
     expect(shownEvents()).toEqual([`행사 · ${FESTIVAL.title}`]);
   });
 
-  it('fills the place and the time from a festival, leaves the title empty, and shows no kind over the event', async () => {
+  it("shows a festival's place and time as the first row of 일정, leaves the title empty, and shows no kind over the event", async () => {
     const user = await openAt('/party-form');
     await user.press(screen.getByRole('button', { name: '관련 행사 고르기' }));
     await pickEvent(user, FESTIVAL);
@@ -94,8 +95,9 @@ describe('the event picker', () => {
     expect(box.getByRole('button', { name: `관련 행사 ${FESTIVAL.title}` })).toBeVisible();
     expect(box.queryByText('축제')).toBeNull();
     expect(screen.getByLabelText('제목')).toHaveDisplayValue('');
-    expect(box.getByRole('button', { name: '어디서 버들골 풍산마당' })).toBeVisible();
-    expect(box.getByRole('button', { name: /^언제 10월 9일/u })).toBeVisible();
+    const [row] = within(screen.getByLabelText('일정')).getAllByTestId('plan-step');
+    expect(within(row).getByText('버들골 풍산마당')).toBeVisible();
+    expect(within(row).getByText(/^10월 9일/u)).toBeVisible();
   });
 });
 

@@ -11,6 +11,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { QuestProposal } from '@/api/assistant-types';
@@ -19,6 +20,7 @@ import type { ShownQuest } from '@/api/quest-parts-types';
 import type { SubQuestContent, SubQuestPlace } from '@/api/room-types';
 import type { Board, GlobalEvent, Quest, SubQuest } from '@/api/types';
 import { now as clockNow } from '@/clock';
+import type { PickedPlace } from '@/features/places/picked-place';
 import { heldAlone } from '@/features/quests/adapter';
 import { stepsAhead } from '@/features/quests/plan-steps';
 
@@ -28,6 +30,14 @@ export type Visibility = 'public' | 'private';
 
 // The Global Event of `관련 행사`, with who announced it where the app knows.
 export type FormEvent = GlobalEvent & { source: string | null };
+
+// A step of a new 파티's 일정, in the order entered, with the place's words and the place picked as the form shows them.
+export interface FormStep {
+  key: string;
+  content: SubQuestContent;
+  words: string;
+  picked: PickedPlace | null;
+}
 
 export interface PartyForm {
   title: string;
@@ -41,6 +51,8 @@ export interface PartyForm {
   startsAt: string | null;
   place: SubQuestPlace | undefined;
   event: FormEvent | null;
+  // A new one's 일정 (P06 ticket 83); an edit keeps `startsAt` and `place` alone.
+  steps: FormStep[];
 }
 
 export const MIN_CAPACITY = 1;
@@ -67,6 +79,7 @@ export function emptyForm(): PartyForm {
     startsAt: null,
     place: undefined,
     event: null,
+    steps: [],
   };
 }
 
@@ -107,13 +120,13 @@ export function proposalForm(proposal: QuestProposal, announcers: readonly Annou
   };
 }
 
-// A chosen event gives its start, which `언제` may move to a meeting before it, and leaves the title to the User.
-// Taking the event away clears the time, except in an edit.
+// In an edit a chosen event gives its start, which `언제` may move to a meeting before it; a new one's 일정 shows the
+// event's own row instead. The title is left to the User. Taking the event away clears the time, except in an edit.
 export function withEvent(form: PartyForm, event: FormEvent | null, editing = false): PartyForm {
   if (event === null) {
     return { ...form, event, startsAt: editing ? form.startsAt : null };
   }
-  return { ...form, event, startsAt: event.startsAt };
+  return { ...form, event, startsAt: editing ? event.startsAt : form.startsAt };
 }
 
 // The Sub Quest that editing changes the time and place of: the first step not grey (`plan-steps`) that is not the
@@ -182,20 +195,33 @@ export function staysAlone(form: PartyForm, friends: number, quest: Quest | null
   return quest === null ? form.event === null : heldAlone(quest);
 }
 
-// The Quest the form asks for; `alone`, a Quest taken alone, Closed and for one (`staysAlone`).
+// A step as `POST /quests/own` takes it: no time and no place left out.
+function sentStep({
+  title,
+  startsAt,
+  place,
+}: Partial<SubQuestContent> & { title: string }): QuestMaking['subQuests'][0] {
+  return {
+    title,
+    ...(startsAt === null || startsAt === undefined ? {} : { startsAt }),
+    ...(place === undefined ? {} : { place }),
+  };
+}
+
+// The Quest the form asks for; `alone`, a Quest taken alone, Closed and for one (`staysAlone`). Its steps are the
+// 일정's in order, else one of the title with the time and place the form holds, as a chat's Proposal made at once has.
 export function makingOf(form: PartyForm, alone = false): QuestMaking {
   const title = form.title.trim();
-  const subQuest = {
-    title,
-    ...(form.startsAt === null ? {} : { startsAt: form.startsAt }),
-    ...(form.place === undefined ? {} : { place: form.place }),
-  };
+  const subQuests =
+    form.steps.length > 0
+      ? form.steps.map(({ content }) => sentStep(content))
+      : [sentStep({ title, startsAt: form.startsAt, place: form.place })];
   const description = form.description.trim();
   if (alone) {
-    return { title, description, capacity: 1, joinPolicy: 'closed', takenAlone: true, subQuest };
+    return { title, description, capacity: 1, joinPolicy: 'closed', takenAlone: true, subQuests };
   }
   if (form.visibility === 'private') {
-    return { title, description, capacity: form.capacity, joinPolicy: 'closed', subQuest };
+    return { title, description, capacity: form.capacity, joinPolicy: 'closed', subQuests };
   }
   return {
     title,
@@ -203,7 +229,7 @@ export function makingOf(form: PartyForm, alone = false): QuestMaking {
     capacity: form.capacity,
     joinPolicy: form.policy,
     ...(form.board === null ? {} : { board: form.board }),
-    subQuest,
+    subQuests,
   };
 }
 
@@ -243,13 +269,14 @@ export function attendingTitleOf(form: PartyForm): string | undefined {
 // The PATCH after attending the event: everything the form sets, and the title when the attended Quest has another,
 // as a Quest the User already held for the event does. Its 인원 takes at least the Holders it already has.
 export function recruitingOf(attended: Quest, form: PartyForm): QuestChange {
-  const { title, subQuest: _subQuest, ...change } = makingOf(form);
+  const { title, subQuests: _subQuests, ...change } = makingOf(form);
   const capacity = Math.min(Math.max(change.capacity, attended.holders.length), MAX_CAPACITY);
   return title === attended.title ? { ...change, capacity } : { title, ...change, capacity };
 }
 
-// The Sub Quest `모이기`, when `언제` moved from the event's start to a meeting before it, or when the User set a place of
-// their own (`elsewhere`), which the attended Quest would otherwise lose: the event's own step keeps the event's.
+// The Sub Quest `모이기` of a form with no 일정 of its own, as a chat's Proposal made at once is: when `언제` moved from
+// the event's start to a meeting before it, or when the User set a place of their own (`elsewhere`), which the attended
+// Quest would otherwise lose: the event's own step keeps the event's.
 export function meetingOf(form: PartyForm, elsewhere = false): SubQuestContent | null {
   if (form.event === null || form.startsAt === null || (form.startsAt === form.event.startsAt && !elsewhere)) {
     return null;

@@ -8,6 +8,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useState } from 'react';
@@ -23,16 +24,19 @@ import { KindTag, usePlaceKind } from '../place-sheet/place-kind';
 import { PlaceSheet } from '../place-sheet/place-sheet';
 import { usePlaceSheet } from '../place-sheet/use-place-sheet';
 
+// What the form edits of a step: a Sub Quest's, or a step of 파티 만들기's 일정.
+export type EditedStep = Pick<SubQuest, 'title' | 'startsAt' | 'place'>;
+
 interface PlanFormProps {
-  // The Sub Quest edited, or null for a new one.
-  editing: SubQuest | null;
+  // The step edited, or null for a new one.
+  editing: EditedStep | null;
   onCancel: () => void;
-  // True once the main server took it, which closes the form.
-  onSave: (content: SubQuestContent) => Promise<boolean>;
+  // True once it was taken, which closes the form; with the place as the form shows it.
+  onSave: (content: SubQuestContent, shown: { words: string; picked: PickedPlace | null }) => Promise<boolean>;
 }
 
 // The Sub Quest's place as if picked on the map. Words alone were typed, and are named again when sent.
-export function pickedOf(subQuest: SubQuest | null): PickedPlace | null {
+export function pickedOf(subQuest: Pick<SubQuest, 'place'> | null): PickedPlace | null {
   const place = subQuest?.place ?? null;
   const position = pointOf(place);
   return place === null || position === null ? null : { placeId: place.placeId, position, words: place.label };
@@ -136,7 +140,12 @@ export function PlanForm({ editing, onCancel, onSave }: PlanFormProps): ReactEle
   const save = (): void => {
     setSaving(true);
     void placeToSend(words, picked)
-      .then((place) => onSave({ title: title.trim(), startsAt, ...(place === undefined ? {} : { place }) }))
+      .then((place) =>
+        onSave(
+          { title: title.trim(), startsAt, ...(place === undefined ? {} : { place }) },
+          { words: place === undefined ? '' : words.trim(), picked },
+        ),
+      )
       .finally(() => {
         setSaving(false);
       });

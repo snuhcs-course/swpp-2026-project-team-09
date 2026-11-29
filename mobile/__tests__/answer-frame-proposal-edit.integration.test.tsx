@@ -8,6 +8,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -131,6 +132,11 @@ function card(): ReturnType<typeof within> {
   return within(frame().getByTestId('proposal-card'));
 }
 
+// The rows of the form's 일정.
+function steps(): ReturnType<typeof screen.getAllByTestId> {
+  return within(screen.getByLabelText('일정')).getAllByTestId('plan-step');
+}
+
 function bodies(route: string): unknown[] {
   return server.received(route).map(({ body }) => body);
 }
@@ -142,9 +148,13 @@ describe('수정 on a Proposal of a 공개 파티', () => {
     expect(shownAddress()).toBe('/party-form?fromProposal=1');
     expect(screen.getByLabelText('제목')).toHaveDisplayValue(LUNCH.title);
     expect(screen.getByLabelText('본문')).toHaveDisplayValue(LUNCH.description);
-    expect(screen.getByRole('button', { name: '언제 내일 12:00' })).toBeVisible();
+    // The Proposal's time and place are the first step of 일정, which the User may edit (P06 ticket 83).
+    const [step] = steps();
+    expect(within(step).getByText(LUNCH.title)).toBeVisible();
+    expect(within(step).getByText('내일 12:00')).toBeVisible();
+    expect(within(step).getByText('학생회관')).toBeVisible();
+    expect(within(step).getByRole('button', { name: '일정 수정' })).toBeVisible();
     expect(screen.getByText('5명')).toBeVisible();
-    expect(screen.getByRole('button', { name: '어디서 학생회관' })).toBeVisible();
     expect(screen.getByRole('radio', { name: '공개' })).toBeChecked();
     expect(screen.getByRole('radio', { name: '승인 후 참여' })).toBeChecked();
     expect(screen.getByRole('radio', { name: '식사 게시판' })).toBeChecked();
@@ -165,7 +175,7 @@ describe('수정 on a Proposal of a 공개 파티', () => {
         capacity: 5,
         joinPolicy: 'approval',
         board: 'meal',
-        subQuest: { title: LUNCH.title, startsAt: LUNCH.startsAt, place: { placeId: 'p63' } },
+        subQuests: [{ title: LUNCH.title, startsAt: LUNCH.startsAt, place: { placeId: 'p63' } }],
       },
     ]);
     expect(bodies(`POST /quests/${MY_HIKE.id}/invitations`)).toEqual([{ userId: MIN_JUN_HOLDER.id }]);
@@ -182,8 +192,12 @@ describe('수정 on a Proposal of a 비공개 파티 for an event', () => {
     expect(screen.queryByRole('radio', { name: /게시판$/u })).toBeNull();
     expect(screen.getByRole('button', { name: `관련 행사 ${CAREER.title}` })).toBeVisible();
     expect(screen.getByLabelText('제목')).toHaveDisplayValue(CLOSED.title);
-    expect(screen.getByRole('button', { name: '언제 오늘 17:00' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '어디서 301동 대강당' })).toBeVisible();
+    const [event, meeting, ...rest] = steps();
+    expect(within(event).getByText(CAREER.title)).toBeVisible();
+    expect(within(meeting).getByText('모이기')).toBeVisible();
+    expect(within(meeting).getByText('오늘 17:00')).toBeVisible();
+    expect(within(meeting).getByText('301동 대강당')).toBeVisible();
+    expect(rest).toHaveLength(0);
     expect(screen.getByText('4명')).toBeVisible();
     expect(screen.getByRole('button', { name: `친구 초대 ${SEO_YEON_HOLDER.name}, ${YU_NA.name}` })).toBeVisible();
   });
@@ -212,6 +226,9 @@ describe('수정 on a Proposal of a 비공개 파티 for an event', () => {
     expect(toast()).toHaveTextContent('비공개 파티를 만들었어요 · 2명에게 초대 요청');
   });
 
+});
+
+describe('수정 on a Proposal at its event’s own time', () => {
   // The review of 2026-11-28: as the card's own 만들기 does, a Place that holds the event adds no step beside the event's.
   it('adds no 모이기 at the event’s time for a Place that holds the event', async () => {
     server.on('GET /places/at', { status: 200, body: { place: PLACES[3], relation: 'inside' } });

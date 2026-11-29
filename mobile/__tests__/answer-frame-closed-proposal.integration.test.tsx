@@ -4,6 +4,7 @@
  * 2026-10-18  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -177,7 +178,7 @@ describe('만들기 of a 비공개 파티', () => {
       expect.objectContaining({
         joinPolicy: 'closed',
         capacity: 3,
-        subQuest: { title: CLOSED.title, startsAt: CLOSED.startsAt, place: { placeId: 'p301' } },
+        subQuests: [{ title: CLOSED.title, startsAt: CLOSED.startsAt, place: { placeId: 'p301' } }],
       }),
     ]);
     expect(server.received(`POST /quests/${MY_HIKE.id}/invitations`)).toHaveLength(2);

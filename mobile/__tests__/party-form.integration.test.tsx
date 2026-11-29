@@ -11,6 +11,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Keyboard } from 'react-native';
@@ -23,7 +24,7 @@ import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answer, MIN_JUN_HOLDER, SEO_YEON_HOLDER, toast, toastIcon } from './support/room';
 import { answerParty, MY_HIKE, openAt } from './support/party';
-import { invite } from './support/party-form';
+import { invite, openStep, saveStep } from './support/party-form';
 import { askMainServer, PHONE_NOW } from './support/server';
 
 // 파티 만들기 in public and in private, and its edit mode, against the fake main server.
@@ -111,8 +112,10 @@ describe('a public 파티', () => {
     await fillPublic(user);
     await user.press(screen.getByRole('button', { name: '인원 늘리기' }));
     await user.press(screen.getByText('승인 후 참여'));
+    await openStep(user, '카페에서 모이기');
     await user.press(screen.getByRole('button', { name: '언제 날짜·시간 선택' }));
     await user.press(screen.getByRole('button', { name: '확인' }));
+    await saveStep(user);
     await invite(user, [MIN_JUN_HOLDER.name, SEO_YEON_HOLDER.name]);
     expect(
       screen.getByRole('button', { name: `친구 초대 ${MIN_JUN_HOLDER.name}, ${SEO_YEON_HOLDER.name}` }),
@@ -128,7 +131,7 @@ describe('a public 파티', () => {
       capacity: 5,
       joinPolicy: 'approval',
       board: 'hobby',
-      subQuest: { title: '보드게임 카페 가실 분', startsAt: '2026-10-06T10:00:00.000Z' },
+      subQuests: [{ title: '카페에서 모이기', startsAt: '2026-10-06T10:00:00.000Z' }],
     });
     expect(made?.idempotencyKey).toMatch(UUID);
     expect(server.received(`POST /quests/${MY_HIKE.id}/invitations`).map(({ body }) => body)).toEqual([
@@ -153,15 +156,17 @@ describe('어디서, typed', () => {
     const user = await openForm();
     await fillPublic(user);
 
+    await openStep(user);
     await user.press(screen.getByRole('button', { name: '어디서 장소 검색' }));
     await user.type(screen.getByLabelText('장소 검색'), words);
     await user.press(screen.getByRole('button', { name: `‘${words}’ 이름만 쓰기` }));
     await user.press(screen.getByRole('button', { name: '이 장소로 정하기' }));
+    await saveStep(user);
     await user.press(submit('파티 올리기'));
     await pass(500);
 
     expect(server.received('POST /quests/own')[0]?.body).toMatchObject({
-      subQuest: { title: '보드게임 카페 가실 분', place },
+      subQuests: [{ title: '모이기', place }],
     });
   });
 });
@@ -189,6 +194,7 @@ describe('언제', () => {
     });
     const user = await openForm();
     await user.type(screen.getByLabelText('제목'), '보드게임');
+    await openStep(user);
 
     await user.press(screen.getByRole('button', { name: '언제 날짜·시간 선택' }));
 
@@ -236,7 +242,7 @@ describe('a private 파티', () => {
       description: '',
       capacity: 5,
       joinPolicy: 'closed',
-      subQuest: { title: '저녁 같이' },
+      subQuests: [{ title: '저녁 같이' }],
     });
     expect(toast()).toHaveTextContent('비공개 파티를 만들었어요 · 1명에게 초대 요청');
   });

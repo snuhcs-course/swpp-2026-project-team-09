@@ -7,6 +7,7 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -111,7 +112,7 @@ describe('the event picker', () => {
 });
 
 describe('관련 행사', () => {
-  it('chooses an event with its sheet’s 이 행사 추가, which fills the form with its time and place and leaves the title empty', async () => {
+  it('chooses an event with its sheet’s 이 행사 추가, whose time and place are the first row of 일정, and leaves the title empty', async () => {
     const user = await openAt('/party-form');
 
     await user.press(screen.getByRole('button', { name: '관련 행사 고르기' }));
@@ -121,8 +122,9 @@ describe('관련 행사', () => {
     expect(screen.queryByRole('header', { name: '관련 행사 고르기' })).toBeNull();
     expect(screen.getByRole('button', { name: `관련 행사 ${CAREER.title}` })).toBeVisible();
     expect(screen.getByLabelText('제목')).toHaveDisplayValue('');
-    expect(screen.getByRole('button', { name: '어디서 301동 대강당' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '언제 오늘 18:00' })).toBeVisible();
+    const [row] = within(screen.getByLabelText('일정')).getAllByTestId('plan-step');
+    expect(within(row).getByText('301동 대강당')).toBeVisible();
+    expect(within(row).getByText('오늘 18:00–20:00')).toBeVisible();
   });
 
   it('keeps a title of the User’s when another event is chosen or the event is taken out', async () => {

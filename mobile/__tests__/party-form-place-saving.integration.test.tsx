@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -14,13 +15,22 @@ import { CAREER, MY_CAREER } from './support/events';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { MY_HIKE, openAt } from './support/party';
-import { answerForm, fillPublic, invite, searchPlace, setPlace, submit } from './support/party-form';
+import {
+  answerForm,
+  fillPublic,
+  invite,
+  openStep,
+  saveStep,
+  searchPlace,
+  setPlace,
+  submit,
+} from './support/party-form';
 import { answer, MIN_JUN_HOLDER } from './support/room';
 import { askMainServer, PHONE_NOW } from './support/server';
 
 // What the 파티 form saves of the place and the time, and when an edit's 수정 완료 turns on, for the corner cases of
 // the user's phone check of 2026-11-28 (P06 ticket 34): a place added to a step that had none, a change undone, one
-// thing changed alone, and a place changed for an event at the event's own time.
+// thing changed alone, and a place changed for an event.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -164,18 +174,21 @@ describe('a place set, then replaced', () => {
     const user = await openAt('/party-form');
     await fillPublic(user);
 
+    await openStep(user);
     await setPlace(user, ...first);
     await setPlace(user, ...last);
+    await saveStep(user);
     await user.press(submit('파티 올리기'));
     await pass(500);
 
-    expect(server.received('POST /quests/own')[0]?.body).toMatchObject({ subQuest: { place } });
+    expect(server.received('POST /quests/own')[0]?.body).toMatchObject({ subQuests: [{ place }] });
   });
 });
 
 describe('the place sheet closed without 이 장소로 정하기', () => {
   it('leaves the place as it was, and opens again on its words with nothing chosen', async () => {
     const user = await openAt('/party-form');
+    await openStep(user);
     await setPlace(user, '정문');
 
     await searchPlace(user, '학생회관');
@@ -191,47 +204,24 @@ describe('the place sheet closed without 이 장소로 정하기', () => {
   });
 });
 
-// The event gives the time and its place. A place of the User's own at the event's time is a 모이기 too.
-describe('a place changed for an event, at the event’s own time', () => {
-  it('meets at it with 모이기 for a new 파티', async () => {
+// A new 파티 for an event meets where the steps of its 일정 say, after the event's own (P06 ticket 83).
+describe('a place set for an event in a new 파티', () => {
+  it('is sent with the step that names it, once the event is attended', async () => {
     server.on('POST /quests', { status: 201, body: MY_CAREER });
     server.on(`PATCH /quests/${MY_CAREER.id}`, { status: 200, body: MY_CAREER });
     server.on(`POST /quests/${MY_CAREER.id}/sub-quests`, { status: 201, body: MY_CAREER.subQuests[0] });
     const user = await openAt(`/party-form?eventId=${CAREER.id}`);
     await fillPublic(user);
 
+    await openStep(user);
     await setPlace(user, '정문');
+    await saveStep(user);
     await user.press(submit('파티 올리기'));
     await pass(500);
 
     expect(server.received(`POST /quests/${MY_CAREER.id}/sub-quests`).map(({ body }) => body)).toEqual([
-      { title: '모이기', startsAt: CAREER.startsAt, place: { label: '정문' } },
+      { title: '모이기', startsAt: null, place: { label: '정문' } },
     ]);
-  });
-
-  // The review of 2026-11-28: the event's own building, picked from the search, is no place of the User's own.
-  it.each([
-    ['the event’s own building', '제1공학관', '제1공학관 301동', []],
-    [
-      'another building',
-      '학생회관',
-      '학생회관 63동',
-      [{ title: '모이기', startsAt: CAREER.startsAt, place: { placeId: 'p63' } }],
-    ],
-  ])('meets with 모이기 at %s only if it is not the event’s', async (_, words, row, steps) => {
-    server.on('GET /places/at', { status: 200, body: { place: ENGINEERING_1, relation: 'inside' } });
-    server.on('POST /quests', { status: 201, body: MY_CAREER });
-    server.on(`PATCH /quests/${MY_CAREER.id}`, { status: 200, body: MY_CAREER });
-    server.on(`POST /quests/${MY_CAREER.id}/sub-quests`, { status: 201, body: MY_CAREER.subQuests[0] });
-    const user = await openAt(`/party-form?eventId=${CAREER.id}`);
-    await fillPublic(user);
-
-    await setPlace(user, words, row);
-    await user.press(submit('파티 올리기'));
-    await pass(500);
-
-    expect(server.received('POST /quests')).toHaveLength(1);
-    expect(server.received(`POST /quests/${MY_CAREER.id}/sub-quests`).map(({ body }) => body)).toEqual(steps);
   });
 });
 

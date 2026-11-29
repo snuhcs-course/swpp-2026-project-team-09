@@ -4,6 +4,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -72,11 +73,14 @@ describe('the preview', () => {
     expect(poster.getByText('홍길동')).toBeVisible();
     expect(poster.getByText('컴퓨터공학부')).toBeVisible();
     expect(screen.queryByText('방금')).toBeNull();
+    // A new one's box holds the event alone; its time and place are the steps of 일정 (P06 ticket 83).
     const box = within(screen.getByTestId('plan-box'));
-    expect(box.getByRole('button', { name: '언제 날짜·시간 선택' })).toBeVisible();
-    expect(box.getByText('날짜·시간 선택')).toBeVisible();
-    expect(box.getByRole('button', { name: '어디서 장소 검색' })).toBeVisible();
     expect(box.getByRole('button', { name: '관련 행사 고르기' })).toBeVisible();
+    expect(box.queryByRole('button', { name: /^언제 /u })).toBeNull();
+    expect(box.queryByRole('button', { name: /^어디서 /u })).toBeNull();
+    const plan = within(screen.getByLabelText('일정'));
+    expect(plan.getByText('일정 없음')).toBeVisible();
+    expect(plan.getByRole('button', { name: '일정 추가' })).toBeVisible();
     for (const label of ['언제', '어디서', '관련 행사', '제목', '본문', '사진', '태그']) {
       expect(screen.queryByText(label)).toBeNull();
     }
@@ -180,8 +184,9 @@ describe('관련 행사', () => {
 
     expect(screen.getByLabelText('제목')).toHaveDisplayValue('');
     expect(screen.getByRole('button', { name: `관련 행사 ${FESTIVAL.title}` })).toBeVisible();
-    expect(screen.getByRole('button', { name: '어디서 버들골 풍산마당' })).toBeVisible();
-    expect(screen.getByRole('button', { name: /^언제 10월 9일/u })).toBeVisible();
+    const [row] = within(screen.getByLabelText('일정')).getAllByTestId('plan-step');
+    expect(within(row).getByText('버들골 풍산마당')).toBeVisible();
+    expect(within(row).getByText(/^10월 9일/u)).toBeVisible();
 
     await user.press(screen.getByRole('button', { name: `관련 행사 ${FESTIVAL.title}` }));
     await user.press(screen.getByRole('button', { name: `행사 · ${FESTIVAL.title}` }));
@@ -189,8 +194,7 @@ describe('관련 행사', () => {
     await user.press(screen.getByRole('button', { name: '행사 빼기' }));
 
     expect(screen.getByRole('button', { name: '관련 행사 고르기' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '언제 날짜·시간 선택' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '어디서 장소 검색' })).toBeVisible();
+    expect(within(screen.getByLabelText('일정')).getByText('일정 없음')).toBeVisible();
   });
 
   it('locks the event row of an edit, with no way to the picker', async () => {

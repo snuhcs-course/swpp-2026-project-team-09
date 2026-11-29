@@ -12,6 +12,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -31,10 +32,10 @@ import { type HeldProposal, heldProposal } from '@/features/party/held-proposal'
 import type { Missing } from '@/features/party/making';
 import { heldAlone } from '@/features/quests/adapter';
 import { EventPicker } from './event-field';
+import { PlanParts } from './form-plan';
 import { FriendSheet } from './friend-sheet';
 import { useKeptHeight } from './kept-height';
 import { BoardRow, CapacityRow, FriendsRow, VisibilityRows } from './party-form-fields';
-import { PlanBox } from './plan-box';
 import { PosterRow, TextInPlace, TitleInPlace } from './preview-fields';
 import { proposalStart } from './proposal-start';
 import { eventOfQuest, type FormProps, type FormState, useFormState } from './use-form-state';
@@ -107,8 +108,8 @@ interface PreviewProps {
   onChooseEvent: () => void;
 }
 
-// The page, from the top: the title, the poster, the text, the box of the time, the place and the event, and
-// '파티 설정'. A press outside a field drops the keyboard, and the words typed stay.
+// The page, from the top: the title, the poster, the text, the box of the time, the place and the event, or for a new
+// one the event and 일정, and '파티 설정'. A press outside a field drops the keyboard, and the words typed stay.
 function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactElement {
   const { form, change, marked } = state;
   const poster = usePoster(props);
@@ -134,14 +135,7 @@ function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactEl
           value={form.description}
         />
       </View>
-      <PlanBox
-        event={{ event: form.event, locked: state.eventLocked, onChoose: onChooseEvent }}
-        onTime={(startsAt) => {
-          change({ startsAt });
-        }}
-        place={{ words: state.words, picked: state.picked, onWords: state.setWords, onPicked: state.setPicked }}
-        startsAt={form.startsAt}
-      />
+      <PlanParts onChooseEvent={onChooseEvent} state={state} />
       <Settings frames={frames} state={state} />
     </Pressable>
   );

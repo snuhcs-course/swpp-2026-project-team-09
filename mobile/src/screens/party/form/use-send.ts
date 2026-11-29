@@ -14,6 +14,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -23,6 +24,7 @@ import { isRefusal } from '@/api/errors';
 import { newIdempotencyKey } from '@/api/idempotency-key';
 import { QUESTS_KEY, RECRUITING_KEY, SENT_INVITATIONS_KEY } from '@/api/queries';
 import type { ShownQuest } from '@/api/quest-parts-types';
+import type { SubQuestContent } from '@/api/room-types';
 import type { Quest } from '@/api/types';
 import { type IconName, useToast } from '@/design-system';
 import {
@@ -91,13 +93,22 @@ async function change(quest: ShownQuest, form: PartyForm, plan: PlanChange | nul
     : apiClient.editSubQuest(quest.id, plan.subQuestId, plan.content));
 }
 
-// With an event, the Quest is the one attending it gives, which the form then changes: the recruiting, and `모이기`
-// when the User meets before the event.
-async function recruitFor(attended: Quest, form: PartyForm, elsewhere: boolean): Promise<void> {
+// The steps added after the event's: the 일정's, in order (P06 ticket 83), or with none `모이기` when a chat's
+// Proposal made at once meets before the event.
+function stepsAfterEvent(form: PartyForm): SubQuestContent[] {
+  if (form.steps.length > 0) {
+    return form.steps.map(({ content }) => content);
+  }
+  const meeting = meetingOf(form);
+  return meeting === null ? [] : [meeting];
+}
+
+// With an event, the Quest is the one attending it gives, which the form then changes: the recruiting, then its steps.
+async function recruitFor(attended: Quest, form: PartyForm): Promise<void> {
   await apiClient.changeQuest(attended.id, recruitingOf(attended, form));
-  const meeting = meetingOf(form, elsewhere);
-  if (meeting !== null) {
-    await apiClient.addSubQuest(attended.id, meeting, newIdempotencyKey());
+  for (const step of stepsAfterEvent(form)) {
+    // oxlint-disable-next-line no-await-in-loop -- the steps keep the order entered
+    await apiClient.addSubQuest(attended.id, step, newIdempotencyKey());
   }
 }
 
@@ -127,7 +138,7 @@ export function sendingIcon(sending: Sending): IconName {
 // shows nothing and goes nowhere.
 export function useSendParty(
   quest: ShownQuest | null,
-): (form: PartyForm, friends: readonly string[], plan: PlanChange | null, elsewhere?: boolean) => Promise<Sending> {
+): (form: PartyForm, friends: readonly string[], plan: PlanChange | null) => Promise<Sending> {
   const queryClient = useQueryClient();
   const askForPush = useAskForPush();
   const refetch = (): void => {
@@ -135,7 +146,7 @@ export function useSendParty(
       void queryClient.invalidateQueries({ queryKey });
     }
   };
-  return async (form, friends, plan, elsewhere = false) => {
+  return async (form, friends, plan) => {
     const alone = staysAlone(form, friends.length, quest);
     let questId: string;
     let attended: Quest | null = null;
@@ -155,7 +166,7 @@ export function useSendParty(
     }
     if (attended !== null) {
       try {
-        await recruitFor(attended, form, elsewhere);
+        await recruitFor(attended, form);
       } catch (error) {
         refetch();
         return { sent: 'room', questId, toast: refusalWords(error, {}, NOT_SAVED) };
@@ -175,11 +186,11 @@ export function useSendParty(
 // The form's sending: its toast, and the room when the Quest stays after a failed step.
 export function useSend(
   quest: ShownQuest | null,
-): (form: PartyForm, friends: string[], plan: PlanChange | null, elsewhere: boolean) => Promise<Sending> {
+): (form: PartyForm, friends: string[], plan: PlanChange | null) => Promise<Sending> {
   const sendParty = useSendParty(quest);
   const showToast = useToast();
-  return async (form, friends, plan, elsewhere) => {
-    const sending = await sendParty(form, friends, plan, elsewhere);
+  return async (form, friends, plan) => {
+    const sending = await sendParty(form, friends, plan);
     showToast(sending.toast, undefined, sendingIcon(sending));
     if (sending.sent === 'room') {
       router.replace(`/room/${sending.questId}`);

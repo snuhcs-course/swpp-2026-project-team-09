@@ -19,10 +19,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { apiClient } from '@/api/client';
 import { friendsQuery, globalEventAnnouncersQuery, globalEventsQuery } from '@/api/queries';
 import type { ShownQuest } from '@/api/quest-parts-types';
-import type { SubQuestPlace } from '@/api/room-types';
 import type { Friend, GlobalEvent } from '@/api/types';
 import type { PickedPlace } from '@/features/places/picked-place';
 import { sameSentPlace, usePlaceToSend } from '@/features/places/typed-place';
@@ -105,8 +103,8 @@ function usePreselected(eventId: string | null, pick: (event: FormEvent) => void
   }, [events, announcers, eventId, pick]);
 }
 
-// Choosing an event gives the form its time, and `어디서` its place; `행사 빼기` clears them. In an edit `행사 빼기`
-// leaves them: the main server cannot change a Quest's event.
+// In an edit choosing an event gives the form its time, and `어디서` its place, and `행사 빼기` leaves them: the main
+// server cannot change a Quest's event. A new one's 일정 shows the event's row instead (P06 ticket 83).
 function useEventPick(
   setForm: (change: (held: PartyForm) => PartyForm) => void,
   setWords: (words: string) => void,
@@ -116,7 +114,7 @@ function useEventPick(
   const pickEvent = useCallback(
     (event: FormEvent | null) => {
       setForm((held) => withEvent(held, event, editing));
-      if (editing && event === null) {
+      if (!editing || event === null) {
         return;
       }
       const where = eventWhere(event);
@@ -129,11 +127,8 @@ function useEventPick(
   return pickEvent;
 }
 
-// Where the edited Quest or the Proposal is, as `어디서` shows it at the start.
-function useWhere(
-  quest: ShownQuest | null,
-  proposal: WhereStart | null,
-): {
+// Where the edited Quest is, as `어디서` shows it at the start.
+function useWhere(quest: ShownQuest | null): {
   words: string;
   setWords: (words: string) => void;
   picked: PickedPlace | null;
@@ -141,9 +136,6 @@ function useWhere(
   changed: boolean;
 } {
   const [start] = useState((): WhereStart => {
-    if (proposal !== null) {
-      return { words: proposal.words, picked: proposal.picked };
-    }
     const subQuest = quest === null ? null : shownSubQuest(quest);
     return { words: subQuest?.place?.label ?? '', picked: pickedOf(subQuest) };
   });
@@ -153,24 +145,6 @@ function useWhere(
 }
 
 type Where = ReturnType<typeof useWhere>;
-
-// Whether a new 파티 for an event meets at a place of the User's own, which its `모이기` then names: not the event's own
-// place, nor the building that holds the event (the review of 2026-11-28), as a Place picked from the search or a
-// Proposal's Place is. Unknown, the building counts as the User's own.
-async function meetsElsewhere(
-  where: WhereStart,
-  event: FormEvent | null,
-  place: SubQuestPlace | undefined,
-): Promise<boolean> {
-  if (event === null || place === undefined || sameSentPlace(where, eventWhere(event))) {
-    return false;
-  }
-  if (!('placeId' in place) || event.place === null) {
-    return true;
-  }
-  const at = await apiClient.findPlaceAt({ latitude: event.latitude, longitude: event.longitude }).catch(() => null);
-  return !(at?.relation === 'inside' && at.place.id === place.placeId);
-}
 
 // Sends the form with its place named: back to the room or the post after an edit, to 내 파티 after making one. A
 // Quest made from a Proposal is told to the chat, after which its card makes nothing more.
@@ -184,10 +158,9 @@ function useSubmit(
   return (form, friends) => {
     setSaving(true);
     void placeToSend(where.words, where.picked)
-      .then(async (place) => {
+      .then((place) => {
         const sent = { ...form, place };
-        const elsewhere = quest === null && (await meetsElsewhere(where, form.event, place));
-        return send(sent, friends, quest === null ? null : planChangeOf(quest, sent, where.changed), elsewhere);
+        return send(sent, friends, quest === null ? null : planChangeOf(quest, sent, where.changed));
       })
       .then((sending) => {
         setSaving(false);
@@ -263,7 +236,7 @@ export function useFormState(props: FormProps): FormState {
   const [form, setForm] = useState<PartyForm>(() => startForm(props));
   const [opened] = useState(form);
   const [chosen, setChosen] = useState<string[]>(() => startChosen(props));
-  const where = useWhere(quest, props.proposal);
+  const where = useWhere(quest);
   const [saving, setSaving] = useState(false);
   const [pressed, setPressed] = useState<readonly Missing[]>([]);
   const submit = useSubmit(props, where, setSaving);

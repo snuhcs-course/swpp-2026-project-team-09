@@ -3,6 +3,7 @@
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -141,7 +142,7 @@ describe("a Proposal's button", () => {
       capacity: 4,
       joinPolicy: 'open',
       board: 'hobby',
-      subQuest: { title: AT_THE_UNION.title, startsAt: AT_THE_UNION.startsAt, place: { placeId: 'p63' } },
+      subQuests: [{ title: AT_THE_UNION.title, startsAt: AT_THE_UNION.startsAt, place: { placeId: 'p63' } }],
     });
     expect(server.received(`POST /quests/${MY_HIKE.id}/invitations`)).toEqual([
       expect.objectContaining({ body: { userId: MIN_JUN.id } }),

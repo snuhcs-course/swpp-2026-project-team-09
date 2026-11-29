@@ -5,6 +5,7 @@
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from '../support/secure-store';
@@ -93,7 +94,7 @@ describe('what the User makes, in the build that asks the main server', () => {
         capacity: 6,
         joinPolicy: 'approval',
         board: 'career',
-        subQuest: { title: STUDY.title },
+        subQuests: [{ title: STUDY.title }],
       },
       'key-1',
     );

@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -193,8 +194,9 @@ describe('파티 만들기 on the Restaurant card', () => {
     expect(shownAddress()).toBe('/party-form?fromProposal=1');
     expect(screen.getByRole('radio', { name: '비공개' })).toBeChecked();
     expect(screen.getByLabelText('제목')).toHaveDisplayValue('학생회관식당에서 점심');
-    expect(screen.getByRole('button', { name: '언제 오늘 13:40' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '어디서 학생회관식당 (63동)' })).toBeVisible();
+    const [step] = within(screen.getByLabelText('일정')).getAllByTestId('plan-step');
+    expect(within(step).getByText('오늘 13:40')).toBeVisible();
+    expect(within(step).getByText('학생회관식당 (63동)')).toBeVisible();
     expect(screen.getByText('3명')).toBeVisible();
     expect(
       screen.getByRole('button', { name: `친구 초대 ${MIN_JUN_HOLDER.name}, ${SEO_YEON_HOLDER.name}` }),
@@ -214,11 +216,13 @@ describe('파티 만들기 on the Restaurant card', () => {
         description: '',
         capacity: 3,
         joinPolicy: 'closed',
-        subQuest: {
-          title: '학생회관식당에서 점심',
-          startsAt: '2026-10-06T13:40:00+09:00',
-          place: { placeId: 'p63' },
-        },
+        subQuests: [
+          {
+            title: '학생회관식당에서 점심',
+            startsAt: '2026-10-06T13:40:00+09:00',
+            place: { placeId: 'p63' },
+          },
+        ],
       },
     ]);
     expect(bodies(`POST /quests/${MY_HIKE.id}/invitations`)).toEqual([

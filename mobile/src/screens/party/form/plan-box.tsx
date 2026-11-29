@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useState } from 'react';
@@ -16,7 +17,7 @@ import { PlaceSheet } from '../../place-sheet/place-sheet';
 import { usePlaceSheet } from '../../place-sheet/use-place-sheet';
 
 // The 파티 form's box of the time, the place and the event, as the 모집글 shows them: a row each, an icon and the value
-// with no label, which opens its sheet.
+// with no label, which opens its sheet. A new one's box holds the event alone, its 일정 being a list (P06 ticket 83).
 
 function rowStyle({ pressed }: { pressed: boolean }): StyleProp<ViewStyle> {
   return [styles.row, pressed && styles.pressed];
@@ -146,19 +147,22 @@ function EventRow({ event, locked, onChoose }: EventRowProps): ReactElement {
 }
 
 interface PlanBoxProps {
-  startsAt: string | null;
-  onTime: (instant: string) => void;
-  place: PlaceRowProps;
+  // An edit's time and place; null for a new one.
+  plan: { startsAt: string | null; onTime: (instant: string) => void; place: PlaceRowProps } | null;
   event: EventRowProps;
 }
 
-export function PlanBox({ startsAt, onTime, place, event }: PlanBoxProps): ReactElement {
+export function PlanBox({ plan, event }: PlanBoxProps): ReactElement {
   return (
     <View style={styles.box} testID="plan-box">
-      <TimeRow onPick={onTime} startsAt={startsAt} />
-      <View style={styles.rule} />
-      <PlaceRow {...place} />
-      <View style={styles.rule} />
+      {plan === null ? null : (
+        <>
+          <TimeRow onPick={plan.onTime} startsAt={plan.startsAt} />
+          <View style={styles.rule} />
+          <PlaceRow {...plan.place} />
+          <View style={styles.rule} />
+        </>
+      )}
       <EventRow {...event} />
     </View>
   );
