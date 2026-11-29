@@ -21,8 +21,8 @@ The user on 2026-11-30 (picture `notes-ko/handoff/group-mark`, 가안):
 | The group mark's card                     | head, kind chips, a row per thing, then its card | a tab per thing as the head (kind icon, short name, ✕), the first thing's card                         |
 | Another tab                               | (a row, then a second card)                      | the content changes in place, the height follows smoothly                                              |
 | Four or more things                       | rows                                             | the tabs scroll sideways, the row's end faded; ✕ stays                                                 |
-| The building pressed, things at its point | the building's card                              | the same card as the group mark's, first tab chosen; one thing: its own card                           |
-| The building pressed, nothing there       | facts, the chip, "근거 ›", buttons               | facts and buttons; no chip and no "근거" (the Assistant's answers still carry it)                      |
+| The building pressed, things at its point | the building's card                              | the same card as the group mark's, first tab chosen                                                    |
+| The building pressed, one thing or none   | facts, the chip, "근거 ›", buttons               | facts and buttons; no chip and no "근거" (the Assistant's answers still carry it)                      |
 | A received invitation at a Place          | its own mark over the Place's others             | a tab of that Place (after the others), which opens the invitation; the halo stays on the group's mark |
 | A thing alone at its Place                | its card                                         | unchanged                                                                                              |
 

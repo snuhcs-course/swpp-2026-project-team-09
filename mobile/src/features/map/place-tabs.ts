@@ -46,15 +46,10 @@ export function shownCardOf(cards: readonly CardView[], selected: CardView | nul
 }
 
 // The card a press on a building opens in place of the building's own (P06 ticket 92): the place's card where several
-// things stand at the building's point, or the one thing's there, so that every press on one place opens one card.
+// things stand at the building's point. A building with one thing or none keeps its own card.
 export function cardAtPlace(cards: readonly CardView[], place: LatLng): CardView | undefined {
   const key = placeGroupId(place);
-  return cards.find(
-    (card) =>
-      card.within === undefined &&
-      (card.kind === 'place-group' || card.mark.type === 'place') &&
-      placeGroupId(card.position) === key,
-  );
+  return cards.find((card) => card.kind === 'place-group' && placeGroupId(card.position) === key);
 }
 
 // The id a press selects: a place's card opens on its first thing, in the kinds' order, so that what is selected is
