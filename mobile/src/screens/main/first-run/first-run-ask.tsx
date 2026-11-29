@@ -2,11 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import { type ReactElement, type ReactNode, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
+import Animated from 'react-native-reanimated';
 import {
   Button,
   Chip,
@@ -24,7 +27,8 @@ import {
 import type { FirstRunCard } from '@/features/first-run/rules';
 import { useSendInviteLink } from '@/features/friends/use-send-invite-link';
 import { useInterestChanges } from '@/features/interests/use-interests';
-import { CARD } from '../layout';
+import { CARD, CARD_DROP } from '../layout';
+import { useFollowsLowered } from '../lowered-away';
 
 // The topics the interests card offers, the wireframe's (AmStart o2). Each chosen one is kept as a watched interest.
 export const TOPIC_CHIPS = ['채용', '공연', '동아리 모집', '배드민턴', '스터디', '전시', '축제', '러닝'] as const;
@@ -45,14 +49,16 @@ interface FrameProps {
 }
 
 // One card of the first run at the bottom card's place, as the wireframe draws it (AmStart o1, o2): "시작하기 · n/3",
-// its question, why it is asked, "나중에" beside its answer, and a line under them.
+// its question, why it is asked, "나중에" beside its answer, and a line under them. It comes down with the lowered AI's
+// input, as an open card does (P06 ticket 81).
 function Frame({ step, icon, title, lines, more, later, primary, foot, onHeight }: FrameProps): ReactElement {
+  const follows = useFollowsLowered(CARD_DROP);
   return (
-    <View
+    <Animated.View
       onLayout={({ nativeEvent: { layout } }) => {
         onHeight(layout.height);
       }}
-      style={styles.card}
+      style={[styles.card, follows]}
       testID="first-run-card"
     >
       <View style={styles.head}>
@@ -79,7 +85,7 @@ function Frame({ step, icon, title, lines, more, later, primary, foot, onHeight 
         <View style={styles.primary}>{primary}</View>
       </View>
       <Text style={styles.foot}>{foot}</Text>
-    </View>
+    </Animated.View>
   );
 }
 

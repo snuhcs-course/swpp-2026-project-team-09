@@ -5,17 +5,18 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import type { WatchedInterest } from '@/api/interest-types';
 import { friendsQuery, interestsQuery, questsQuery } from '@/api/queries';
 import type { Friend, Quest } from '@/api/types';
 import { color, font, Icon, type IconName, ListRow, RowCard, space, text } from '@/design-system';
-import { heldAlone } from '@/features/quests/adapter';
 
 interface ActivityRowProps {
   icon: IconName;
@@ -45,9 +46,9 @@ function friendCountOf(friends: Friend[]): string {
   return String(friends.length);
 }
 
-// The User's Quests that are not Class Quests or taken alone: the frames draw every other Quest as a 파티.
+// The User's Quests that are not Class Quests, as many as 내 파티 shows: one taken alone among them (A04 ticket 20).
 function partyCountOf(quests: Quest[]): string {
-  return String(quests.filter((quest) => !quest.classQuest && !heldAlone(quest)).length);
+  return String(quests.filter((quest) => !quest.classQuest).length);
 }
 
 // None from a main server that keeps no watched interests yet.

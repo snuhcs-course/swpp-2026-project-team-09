@@ -3,10 +3,12 @@
  *
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import type { QuestProposal, RestaurantCard, RestaurantTravel } from '@/api/assistant-types';
 import type { MenuLine } from '@/api/menu-types';
 import { now } from '@/clock';

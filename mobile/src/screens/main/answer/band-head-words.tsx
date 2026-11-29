@@ -3,10 +3,12 @@
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
-import { StyleSheet, Text, type TextLayoutEvent, View } from 'react-native';
+import { StyleSheet, type TextLayoutEvent, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { color, font, text } from '@/design-system';
 import { type BandWordsPart, shortenedOf } from '@/features/assistant/band-words';
 

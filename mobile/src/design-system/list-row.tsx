@@ -4,6 +4,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -15,9 +16,11 @@ import {
   type ReactNode,
   useContext,
 } from 'react';
-import { Pressable, type StyleProp, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Text } from './scaled-text';
 import { cardStyles } from './card';
 import { Icon, type IconName } from './icon';
+import { Trailing } from './trailing';
 import { color, font, radius, space } from './tokens';
 
 interface RoundIconProps {
@@ -115,11 +118,15 @@ export function ListRow({ leading, trailing, last = false, onPress, label, ...wo
     <>
       {leading}
       <Words {...words} />
-      {trailing}
+      {trailing === undefined || trailing === null ? null : <Trailing>{trailing}</Trailing>}
     </>
   );
   if (onPress === undefined) {
-    return <View style={[styles.row, edge, { minHeight }]}>{content}</View>;
+    return (
+      <View style={[styles.row, edge, { minHeight }]} testID="list-row">
+        {content}
+      </View>
+    );
   }
   return (
     <Pressable
@@ -127,6 +134,7 @@ export function ListRow({ leading, trailing, last = false, onPress, label, ...wo
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [styles.row, edge, { minHeight }, pressed && styles.pressed]}
+      testID="list-row"
     >
       {content}
     </Pressable>

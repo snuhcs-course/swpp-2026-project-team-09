@@ -4,11 +4,13 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-18  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useSegments } from 'expo-router';
 import { type ReactElement, useEffect, useEffectEvent, useState } from 'react';
-import { BackHandler, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, color, font, Icon, Overlay, radius, shadow, space, text } from '@/design-system';
 import { TOUR_STEPS } from '@/features/tab-tour/rules';

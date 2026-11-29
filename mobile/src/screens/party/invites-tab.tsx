@@ -11,11 +11,13 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
 import { type ReactElement, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { questRemovalsQuery } from '@/api/queries';
 import type { ShownQuestInvitation } from '@/api/quest-parts-types';
 import type { MyJoinRequest } from '@/api/waiting-types';
@@ -31,6 +33,7 @@ import {
   LoadingState,
   space,
   text,
+  Trailing,
   useListEnd,
 } from '@/design-system';
 import { planWords } from '@/features/party/posts';
@@ -138,9 +141,11 @@ function SentRequestRow({
         <Text numberOfLines={1} style={styles.meta}>{`${quest.leader.name} · ${agoWords(sentAt, now())} 신청`}</Text>
         {removed ? <Text style={styles.caption}>{REMOVED_CAPTION}</Text> : null}
       </Pressable>
-      <Button onPress={onWithdraw} variant="secondary">
-        신청 취소
-      </Button>
+      <Trailing>
+        <Button onPress={onWithdraw} variant="secondary">
+          신청 취소
+        </Button>
+      </Trailing>
     </View>
   );
 }

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BadRequestException, type ConflictException, Inject, Injectable } from '@nestjs/common';
@@ -27,6 +28,14 @@ function toInterestDto({ id, words, topics, createdAt }: WatchedInterest): Inter
 
 function matchesOf(found: { id: string; topics: string[] }[], watched: ReadonlySet<string>): MatchDto[] {
   return found.map(({ id, topics }) => ({ id, watched: topics.some((topic) => watched.has(topic)) }));
+}
+
+// What matches a User's interests, as the Assistant reads it (`interestMatches`).
+export interface InterestMatches {
+  // Whether the User has a hashtag or watches an interest.
+  interested: boolean;
+  events: { id: string; startsAt: Date | null; endsAt: Date | null }[];
+  questIds: string[];
 }
 
 // The interests a User asked the Assistant to watch, and what matches them (README.md: Interests).
@@ -99,17 +108,39 @@ export class InterestsService {
   // The published events that have not ended and the recruiting Quests that share a topic with the User's hashtags or
   // watched interests.
   async matchesFor(userId: string): Promise<MatchesDto> {
+    const { events, quests, watched } = await this.matching(userId);
+    return { globalEvents: matchesOf(events, watched), quests: matchesOf(quests, watched) };
+  }
+
+  // The same matches as the Assistant reads them (P05 ticket 94): whether the User has a hashtag or watches anything,
+  // the events with their starts and ends, earliest first, and the Quests' ids, newest first.
+  async interestMatches(userId: string): Promise<InterestMatches> {
+    const { events, quests, interested } = await this.matching(userId);
+    return {
+      interested,
+      events: events.map(({ id, startsAt, endsAt }) => ({ id, startsAt, endsAt })),
+      questIds: quests.map(({ id }) => id),
+    };
+  }
+
+  private async matching(userId: string): Promise<{
+    events: { id: string; topics: string[]; startsAt: Date | null; endsAt: Date | null }[];
+    quests: { id: string; topics: string[] }[];
+    watched: ReadonlySet<string>;
+    interested: boolean;
+  }> {
     const { hashtags } = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     const interests = await this.prisma.watchedInterest.findMany({ where: { userId } });
     const watched = new Set(interests.flatMap(({ topics }) => topics));
     const all = [...new Set([...normalisedTopics(hashtags), ...watched])];
+    const interested = hashtags.length > 0 || interests.length > 0;
     if (all.length === 0) {
-      return { globalEvents: [], quests: [] };
+      return { events: [], quests: [], watched, interested };
     }
     const events = await this.prisma.globalEvent.findMany({
       where: { state: GlobalEventState.published, topics: { hasSome: all }, AND: [notEnded(this.clock.now())] },
       orderBy: [{ startsAt: { sort: 'asc', nulls: 'last' } }, { id: 'asc' }],
-      select: { id: true, topics: true },
+      select: { id: true, topics: true, startsAt: true, endsAt: true },
     });
     const quests = await this.prisma.quest.findMany({
       where: { topics: { hasSome: all }, joinPolicy: { in: [JoinPolicy.open, JoinPolicy.approval] } },
@@ -124,13 +155,7 @@ export class InterestsService {
         )
       ).map(({ id }) => id),
     );
-    return {
-      globalEvents: matchesOf(events, watched),
-      quests: matchesOf(
-        quests.filter(({ id }) => listed.has(id)),
-        watched,
-      ),
-    };
+    return { events, quests: quests.filter(({ id }) => listed.has(id)), watched, interested };
   }
 
   private async sameWords(

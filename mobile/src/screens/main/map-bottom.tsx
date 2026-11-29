@@ -19,6 +19,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
@@ -47,7 +48,7 @@ import { LayerControls, type LayerStack } from './layers';
 import { FirstRunAsk } from './first-run/first-run-ask';
 import { InterestsHint } from './first-run/interests-hint';
 import { KeyboardScrim } from './keyboard-scrim';
-import { type Away, AwayLayer, useLoweredAway } from './lowered-away';
+import { type Away, AwayLayer } from './lowered-away';
 import {
   aiInputTop,
   interestsHintBottom,
@@ -73,17 +74,15 @@ export function openMenus(restaurant?: string): void {
   router.push({ pathname: '/menus', params: restaurant === undefined ? { date, meal } : { date, meal, restaurant } });
 }
 
-// What the open card and the first run's card take. A 식당's card sits at the top: the lists give way to it, and what
-// is at the bottom stays. The first run's card is shown only while nothing is selected, and takes the bottom as a card
-// does, as the User's own card does. `otherCard`: the first run's card or the User's own is shown.
+// What the open card and the first run's card take: the bottom, above the AI input, every kind alike (P06 ticket 77;
+// a 식당's sat at the top until then). The first run's card is shown only while nothing is selected, and takes the
+// bottom as a card does, as the User's own card does. `otherCard`: the first run's card or the User's own is shown.
 export interface Taken {
-  topCard: boolean;
   bottomCard: boolean;
 }
 
 export function takenBy(selected: CardView | null, otherCard = false): Taken {
-  const topCard = selected?.kind === 'dining';
-  return { topCard, bottomCard: (selected !== null && !topCard) || otherCard };
+  return { bottomCard: selected !== null || otherCard };
 }
 
 interface MapBottomProps {
@@ -98,6 +97,8 @@ interface MapBottomProps {
   // "활성 파티": the room of the User's Party's Quest.
   onParty: () => void;
   room: Room;
+  // The input and the lines over it sliding away while the AI is lowered (`useLoweredAway`), which an open card follows.
+  away: Away;
   stack: LayerStack;
   // The 새내기 가이드: its pill while `room.tutorialStart`, its list, its quests' guides and windows.
   tutorial: TutorialFlow;
@@ -220,12 +221,11 @@ function inputStateOf(chat: MapBottomProps['chat']): { listOpen: boolean; inputG
 // without the input. A 새내기 가이드 quest's guide takes the whole map while it is open, with no scrim: it has no field,
 // and the input is hidden under it.
 export function MapBottom(props: MapBottomProps): ReactElement {
-  const { onInputHeight, room, tutorial, chat, unasked } = props;
+  const { onInputHeight, room, tutorial, chat, unasked, away } = props;
   const { invitation, made } = unasked;
   const { lift, keyboardUp } = useKeyboardLift(chat.framed);
   // While a quest's guide is open it takes the whole map. The AI input stays mounted, hidden, so that a draft is kept.
   const guided = tutorial.guide !== null;
-  const away = useLoweredAway(room);
   // What the AI has ready, which the bar's middle counts while these lines are out of sight (A04 ticket 12).
   useTellReady((mapChipOf(chat)?.kind === 'continue' ? 1 : 0) + unasked.made.waiting);
   const cardShown = invitation.shown || made.shown !== null;

@@ -24,6 +24,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useIsFocused } from 'expo-router';
@@ -39,9 +40,10 @@ import { type PickedEvent, useEventSheetsOver } from '@/screens/events/event-she
 import { useOpenPartyCreate } from '@/screens/events/use-party-create';
 import { FriendList } from './friend-list';
 import { OffMapFriendCard, useOffMapFriends } from './friend-profile';
-import { listsTop, ROUTE_PADDING, type Room } from './layout';
+import { ROUTE_PADDING, type Room } from './layout';
 import { LocationExplanation } from './location-explanation';
 import { MainMapView } from './main-map-view';
+import { type Away, LoweredSlide, useLoweredAway } from './lowered-away';
 import { MapBottom, openMenus, type Taken } from './map-bottom';
 import { withMeet } from './meet-button';
 import { MyCard } from './my-card';
@@ -91,8 +93,6 @@ interface SelectedCardProps {
   // 좌석 현황 of 관정관's card asks the Assistant in the chat. No card is shown while the answer frame is.
   chat: ChatSheetControl;
   onHeight: (height: number) => void;
-  // A 식당's card sits at the top of the map.
-  top: boolean;
 }
 
 // What floats over the map, between the phone's status bar and the navigation: each child places itself there, by
@@ -124,10 +124,9 @@ function OverMap({ children, onStage }: OverMapProps): ReactElement {
 // Friend's "파티 만들기" 파티 만들기 as 비공개 with the Friend invited. Every other button belongs to another task and says that it is not ready. A
 // choice, such as an event at a place, opens its own card.
 function ThingCard(props: SelectedCardProps): ReactElement | null {
-  const { selection, map, route, shuttleLine, onActiveParty, onEventParties, chat, onHeight, top } = props;
+  const { selection, map, route, shuttleLine, onActiveParty, onEventParties, chat, onHeight } = props;
   const showNotReady = useNotReadyToast();
   const openPartyCreate = useOpenPartyCreate();
-  const { top: inset } = useSafeAreaInsets();
   const { selected: card, close: onClose } = selection;
   if (card === null || chat.framed || card.kind === 'invitation' || card.kind === 'made-quest') {
     return null;
@@ -167,7 +166,6 @@ function ThingCard(props: SelectedCardProps): ReactElement | null {
         }
       }}
       selection={selection}
-      top={top ? listsTop(inset) : undefined}
     />
   );
 }
@@ -198,9 +196,9 @@ function zoomShown({ bottomCard }: Taken, stackOpen: boolean, framed: boolean): 
   return !bottomCard && !stackOpen && !framed;
 }
 
-// The lists give way to a 식당's card at the top, and to the answer frame or a received invitation's card.
-function listsHidden({ topCard }: Taken, framed: boolean): boolean {
-  return topCard || framed;
+// The lists give way to the answer frame or a received invitation's card.
+function listsHidden(framed: boolean): boolean {
+  return framed;
 }
 
 function MainZoomControl({ map, me }: { map: MainMap; me: Me }): ReactElement {
@@ -273,6 +271,9 @@ type MainParts = {
   tutorial: TutorialFlow;
   // A 새내기 가이드 quest's guide is open: it takes the whole map.
   guided: boolean;
+  // The AI's input sliding away while the bar's middle lowers it, and the card at the bottom, an open card's or the
+  // first run's, coming down with it (P06 ticket 81).
+  away: Away;
   view: MapView;
 } & ReturnType<typeof useFramedRoom>;
 
@@ -301,11 +302,12 @@ function useMainParts(): MainParts {
   const guide = useGuideMap({ flow: tutorial, map, room, me: me.position, route: route.line, overMap });
   const view = useMapView(chat, map, room, { me, ...routeLines, cards, selection, guide }, unasked);
   useReturnedCamera(layers.back, chat.framed, map);
-  return { map, me, layers, selection, party, tutorial, guided, view, ...framedRoom };
+  const away = useLoweredAway(framedRoom.room);
+  return { map, me, layers, selection, party, tutorial, guided, view, away, ...framedRoom };
 }
 
 export function MainScreen(): ReactElement {
-  const { map, me, layers, selection, party, tutorial, guided, view, ...framedRoom } = useMainParts();
+  const { map, me, layers, selection, party, tutorial, guided, view, away, ...framedRoom } = useMainParts();
   const { stack, shuttle, chat, route } = layers;
   const { unasked, framed, taken, firstRun, room, ...bottom } = framedRoom;
   // The sheet of the 파티 gathering for an event, which its card's "같이 갈 사람 찾기" opens over the map.
@@ -315,34 +317,36 @@ export function MainScreen(): ReactElement {
       <View style={styles.stage}>
         <MainMapView {...view} map={map} room={room} />
         <OverMap onStage={bottom.setStage}>
-          <Lists hidden={listsHidden(taken, framed || guided)} map={map} room={room} selection={selection} />
+          <Lists hidden={listsHidden(framed || guided)} map={map} room={room} selection={selection} />
           {zoomShown(taken, stack.open, framed || guided) ? <MainZoomControl map={map} me={me} /> : null}
-          <SelectedCard
-            chat={chat}
-            hidden={guided}
-            map={map}
-            onActiveParty={party.open}
-            onEventParties={eventSheets.open}
-            onHeight={bottom.setCardHeight}
-            route={route}
-            selection={selection}
-            shuttleLine={shuttle.line}
-            top={taken.topCard}
-          />
-          <MapBottom
-            {...bottom.heights}
-            chat={chat}
-            firstRun={firstRun}
-            onParty={party.open}
-            onRoute={(place) => {
-              route.routeTo(place);
-            }}
-            room={room}
-            stack={stack}
-            taken={taken}
-            tutorial={tutorial}
-            unasked={unasked}
-          />
+          <LoweredSlide value={away.down}>
+            <SelectedCard
+              chat={chat}
+              hidden={guided}
+              map={map}
+              onActiveParty={party.open}
+              onEventParties={eventSheets.open}
+              onHeight={bottom.setCardHeight}
+              route={route}
+              selection={selection}
+              shuttleLine={shuttle.line}
+            />
+            <MapBottom
+              {...bottom.heights}
+              away={away}
+              chat={chat}
+              firstRun={firstRun}
+              onParty={party.open}
+              onRoute={(place) => {
+                route.routeTo(place);
+              }}
+              room={room}
+              stack={stack}
+              taken={taken}
+              tutorial={tutorial}
+              unasked={unasked}
+            />
+          </LoweredSlide>
         </OverMap>
       </View>
       {party.sheet}

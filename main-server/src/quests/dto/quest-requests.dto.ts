@@ -9,6 +9,7 @@
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -61,19 +62,29 @@ export const subQuestContentSchema = z
 
 export type SubQuestContentDto = z.infer<typeof subQuestContentSchema>;
 
+// The most steps a Quest is made with at once.
+const MAX_STEPS = 20;
+
 // A Quest of the User's own, without a Global Event. Left out, the capacity is 4, the Join Policy Closed and the
 // description empty. An Open or an Approval Quest is posted on a board and holds two or more, and a Closed one is on
 // none. `takenAlone` makes it a Quest of one's own with nobody in it, a to-do of the User's (P05 ticket 87): Closed, on
 // no board, for one. The Assistant's Proposal runs this schema too, and gives the model these messages as they are.
+// Its steps come as `subQuests`, one or more in their order (P06 ticket 82), or as the single `subQuest` the app sent
+// before it, which the Assistant's Proposal still gives.
 export const makeQuestSchema = z
   .strictObject({
     title: titleSchema,
-    subQuest: subQuestContentSchema,
+    subQuest: subQuestContentSchema.optional(),
+    subQuests: z.array(subQuestContentSchema).min(1).max(MAX_STEPS).optional(),
     capacity: capacitySchema.optional(),
     joinPolicy: z.enum(JoinPolicy).optional(),
     board: z.enum(QuestBoard).optional(),
     description: descriptionSchema.optional(),
     takenAlone: z.boolean().optional(),
+  })
+  .refine(({ subQuest, subQuests }) => (subQuest === undefined) !== (subQuests === undefined), {
+    path: ['subQuests'],
+    message: 'A Quest is made with `subQuests`, or with one `subQuest`, but not with both',
   })
   .refine(({ takenAlone, joinPolicy = JoinPolicy.closed }) => takenAlone !== true || joinPolicy === JoinPolicy.closed, {
     path: ['board'],

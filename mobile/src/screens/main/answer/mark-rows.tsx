@@ -3,10 +3,12 @@
  *
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import type { AnswerReply, Plan } from '@/api/assistant-types';
 import { Button, color, font, space, text } from '@/design-system';
 import { startOf } from '@/features/assistant/answer-walks';

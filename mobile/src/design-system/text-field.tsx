@@ -9,7 +9,8 @@
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from './scaled-text';
 import { Icon } from './icon';
 import { InputBox } from './input-box';
 import { color, space, text } from './tokens';

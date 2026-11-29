@@ -3,11 +3,13 @@
  *
  * 2026-10-06  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useLocalSearchParams } from 'expo-router';
 import { type ReactElement, type RefObject, useLayoutEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import type { Meal } from '@/api/menu-types';
 import { now } from '@/clock';
 import {
@@ -138,19 +140,41 @@ function useScrollOnce(): { scroll: RefObject<ScrollView | null>; scrollTo: (y: 
   };
 }
 
-// Each meal's place in the list: the scroll it was left at, given back when it is shown again; a meal not yet seen
-// opens at its top. It hears the list's scroll.
-function useMealPlaces(meal: Meal, scroll: RefObject<ScrollView | null>): (y: number) => void {
+// Each meal's place in the list on the day shown: the scroll it was left at, given back when it is shown again; a meal
+// not yet seen on that day opens at its top, and the meal on screen keeps its place when the day changes. It hears the
+// list's scroll. The place is given back once the meal's own list is mounted: given at once, Android scrolled the list
+// still shown and cut the place to its length, and that cut place was heard as the meal's (A04 ticket 19). A frame's
+// timer can fire before the commit's mount items are queued, so the place waits for a second frame, asked inside the
+// first, after them (#825's review). Until then nothing is heard, a fling's last report of the meal before included.
+function useMealPlaces(meal: Meal, date: string, scroll: RefObject<ScrollView | null>): (y: number) => void {
   const places = useRef<Partial<Record<Meal, number>>>({});
-  const shown = useRef(meal);
+  const shown = useRef({ meal, date });
+  const restoring = useRef(false);
   useLayoutEffect(() => {
-    if (shown.current !== meal) {
-      shown.current = meal;
-      scroll.current?.scrollTo({ y: places.current[meal] ?? 0, animated: false });
+    const moved = shown.current.meal !== meal;
+    if (shown.current.date !== date) {
+      places.current = { [shown.current.meal]: places.current[shown.current.meal] };
     }
-  }, [meal, scroll]);
+    shown.current = { meal, date };
+    restoring.current = moved;
+    const frames = { first: 0, second: 0 };
+    if (moved) {
+      frames.first = requestAnimationFrame(() => {
+        frames.second = requestAnimationFrame(() => {
+          scroll.current?.scrollTo({ y: places.current[meal] ?? 0, animated: false });
+          restoring.current = false;
+        });
+      });
+    }
+    return (): void => {
+      cancelAnimationFrame(frames.first);
+      cancelAnimationFrame(frames.second);
+    };
+  }, [meal, date, scroll]);
   return (y) => {
-    places.current[shown.current] = y;
+    if (!restoring.current) {
+      places.current[shown.current.meal] = y;
+    }
   };
 }
 
@@ -167,11 +191,12 @@ export function MenusScreen(): ReactElement {
   const [meal, setMeal] = useState<Meal>(() => (isMeal(params.meal) ? params.meal : nextMeal(now()).meal));
   const day = useMenuDay(date);
   const { scroll, scrollTo } = useScrollOnce();
-  const onScroll = useMealPlaces(meal, scroll);
+  const onScroll = useMealPlaces(meal, date, scroll);
   return (
     <TabSwipe onTab={setMeal} tab={meal} tabs={MEALS} testID="menus-meal-swipe">
       <FullScreenPanel
         leave={{ kind: 'close', onPress: router.back }}
+        tabHead
         onScroll={onScroll}
         scrollRef={scroll}
         title="메뉴"
@@ -209,7 +234,8 @@ export function MenusScreen(): ReactElement {
 const LIST_PADDING = space[4];
 
 const styles = StyleSheet.create({
-  days: { gap: space[2], paddingHorizontal: space[4], paddingBottom: space[2] },
+  // Under the head's line, the room the 파티 tab's first row leaves (A04 ticket 23).
+  days: { gap: space[2], paddingTop: space[3], paddingHorizontal: space[4], paddingBottom: space[2] },
   collected: { ...text.caption, paddingHorizontal: space[4], paddingTop: space[2], color: color.inkMuted },
   list: { gap: space[3], padding: LIST_PADDING },
   restaurant: { gap: space[2] },

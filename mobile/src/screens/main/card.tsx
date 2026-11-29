@@ -12,13 +12,16 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
+import Animated from 'react-native-reanimated';
 import { myPartyQuery, questsQuery } from '@/api/queries';
 import {
   Avatar,
@@ -41,7 +44,8 @@ import { CardFacts } from './card-facts';
 import { FavoriteToggle } from '../events/favorite-toggle';
 import { NoteBubble } from '../room/note-bubble';
 import { Choices, GroupMark } from './card-choices';
-import { CARD } from './layout';
+import { CARD, CARD_DROP } from './layout';
+import { useFollowsLowered } from './lowered-away';
 import { StudyRows } from './study-rows';
 
 // What the card draws of a thing, which a Friend's card has also for a Friend whom the map does not show.
@@ -59,8 +63,6 @@ export interface CardProps {
   onChoose?: (id: string) => void;
   // The card's height, once it is laid out and whenever it changes: a toast sits above it.
   onHeight?: (height: number) => void;
-  // Its distance from the top, for a card that sits at the top of the map, as a 식당's does. Left out, at the bottom.
-  top?: number;
   // A press on what the User sees of a Friend. Left out, it opens 위치 공유.
   onSeen?: () => void;
   // The main button, first among the card's buttons, such as a Friend's "만나고 싶다"; the card's own one is then
@@ -224,30 +226,29 @@ function Lines({ card, onSeen }: Pick<CardProps, 'card' | 'onSeen'>): ReactEleme
   );
 }
 
-// A card over the map, as the `MapOverviewSelect` frame draws it: above the AI input's place, or at `top`.
-export function CardFrame({
-  onHeight,
-  top: fromTop,
-  children,
-}: Pick<CardProps, 'onHeight' | 'top'> & { children: ReactNode }): ReactElement {
+// A card over the map, as the `MapOverviewSelect` frame draws it: above the AI input's place, every kind alike (P06
+// ticket 77). While the bar's middle lowers the AI, it comes down to the navigation by the input's own slide, and goes
+// back up with it (P06 ticket 81).
+export function CardFrame({ onHeight, children }: Pick<CardProps, 'onHeight'> & { children: ReactNode }): ReactElement {
+  const follows = useFollowsLowered(CARD_DROP);
   return (
-    <View
+    <Animated.View
       onLayout={({ nativeEvent: { layout } }) => {
         onHeight?.(layout.height);
       }}
-      style={[styles.card, fromTop === undefined ? styles.atBottom : { top: fromTop }]}
+      style={[styles.card, follows]}
       testID="map-card"
     >
       {children}
-    </View>
+    </Animated.View>
   );
 }
 
 // The card of what was pressed on the map: the leading mark, the sub-label, the title, a person's 한마디, the lines or
 // the choices, and the card's button. A Friend's card is their profile, with its rows among the lines.
-export function Card({ card, onPrimary, onClose, onChoose, onHeight, top, onSeen, lead }: CardProps): ReactElement {
+export function Card({ card, onPrimary, onClose, onChoose, onHeight, onSeen, lead }: CardProps): ReactElement {
   return (
-    <CardFrame onHeight={onHeight} top={top}>
+    <CardFrame onHeight={onHeight}>
       <Head card={card} onClose={onClose} />
       <Note mark={card.mark} />
       <Lines card={card} onSeen={onSeen} />
@@ -278,6 +279,7 @@ const styles = StyleSheet.create({
   card: {
     position: 'absolute',
     right: CARD.side,
+    bottom: CARD.bottom,
     left: CARD.side,
     gap: GAP,
     padding: space[4],
@@ -285,7 +287,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     boxShadow: shadow.mapCard,
   },
-  atBottom: { bottom: CARD.bottom },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   round: { alignItems: 'center', justifyContent: 'center', width: ROUND, height: ROUND, borderRadius: radius.full },
   service: { borderRadius: radius.md },

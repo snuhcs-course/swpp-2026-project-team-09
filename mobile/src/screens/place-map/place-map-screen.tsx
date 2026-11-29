@@ -9,7 +9,8 @@
 
 import { router } from 'expo-router';
 import { type ReactElement, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import type { LatLng } from '@/api/types';
 import { color, font, Icon, radius, shadow, space } from '@/design-system';
 import { useInsets } from '@/design-system/insets';

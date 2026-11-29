@@ -19,6 +19,8 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -51,8 +53,8 @@ import {
 } from './dto/quest.dto.js';
 import { questRoomsOf } from './quest-room-requests.js';
 import { notFound, questNotFound } from './refusals.js';
-import { columnsOf } from './sub-quest-columns.js';
-import { forgetLeaveBy, gatheringFrom } from './taken-alone.js';
+import { columnsInOrder } from './sub-quest-columns.js';
+import { ALONE_SELECT, aloneByCount, forgetLeaveBy, gatheringFrom } from './taken-alone.js';
 import { inOrder } from './sub-quest-order.js';
 
 // What a Sub Quest that a Holder writes stores.
@@ -128,14 +130,16 @@ export class QuestsService {
 
   // A Quest of the User's own, without a Global Event. Taken alone (P05 ticket 87), it is for one and no 파티, so it
   // counts as no 파티 made.
-  async make(userId: string, { subQuest, takenAlone = false, ...settings }: MakeQuestDto): Promise<QuestDto> {
-    const alone = takenAlone ? { capacity: ALONE_CAPACITY, takenAlone } : {};
+  // Its steps are all made in the one transaction, in the order given (P06 ticket 82), or the one step an app before it
+  // sends.
+  async make(userId: string, { title, subQuest, subQuests, takenAlone, ...rest }: MakeQuestDto): Promise<QuestDto> {
+    const settings = { ...rest, ...(takenAlone === true ? { capacity: ALONE_CAPACITY, takenAlone } : {}) };
     const questId = await this.prisma.$transaction(async (tx) =>
-      this.createWithSubQuest(await columnsOf(subQuest, tx), [userId], tx, { ...settings, ...alone }),
+      this.createWithSubQuests(title, await columnsInOrder(subQuests ?? subQuest, tx), [userId], tx, settings),
     );
     this.signals.send([userId], 'quests-changed');
     const made = await this.read(userId, questId);
-    return takenAlone ? made : partyMade(this.usage, userId, made);
+    return takenAlone === true ? made : partyMade(this.usage, userId, made);
   }
 
   // The stored Quests, then today's Class Quests. Leaves out the Quests whose Sub Quests are all cancelled or past
@@ -195,12 +199,11 @@ export class QuestsService {
   // The Holders of every Quest for the Global Event, or of every 파티 for it: `alone` false leaves out the Holders of a
   // Quest taken alone.
   async holderIdsFor(globalEventId: string, alone = true): Promise<string[]> {
-    const party = alone ? {} : { quest: { takenAlone: false } };
     const holders = await this.prisma.questHolder.findMany({
-      where: { globalEventId, ...party },
-      select: { userId: true },
+      where: { globalEventId },
+      select: { userId: true, quest: { select: ALONE_SELECT } },
     });
-    return holders.map(({ userId }) => userId);
+    return holders.filter(({ quest }) => alone || !aloneByCount(quest)).map(({ userId }) => userId);
   }
 
   // A Quest for the Global Event, with the Holders and the Sub Quest for attending it, then these steps in the order

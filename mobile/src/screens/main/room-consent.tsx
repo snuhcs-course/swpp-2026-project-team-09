@@ -3,11 +3,13 @@
  *
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactElement, useEffect, useState } from 'react';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { apiClient } from '@/api/client';
 import { LOBBY_KEY, lobbyQuery } from '@/api/queries';
 import { type RoomAsk, ROOM_INBOX_KEY, roomInboxQuery, roomRequests } from '@/api/room-requests';

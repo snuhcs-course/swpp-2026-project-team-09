@@ -2,10 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import type { AnswerReply } from '@/api/assistant-types';
 import { color, Icon, radius, size, space, text } from '@/design-system';
 import { conditionChipsOf, withoutCondition } from '@/features/assistant/meal-price';

@@ -1146,9 +1146,11 @@ Friend is a Closed Quest the User makes and invites the Friend into. The routes,
   `Idempotency-Key`.
 - `POST /quests/own` makes a Quest of the User's own, without a Global Event, and answers 201 with it. It requires an
   `Idempotency-Key`, which is why it is a route apart from attending. The body:
-  `{ "title": "저녁 같이 먹어요", "subQuest": { ... }, "joinPolicy": "open", "board": "meal", "description": "…" }`:
-  the title has 1 to 50 characters, `subQuest` is the body of adding a Sub Quest below and becomes the Quest's first,
-  and `capacity` (1 to 8), `joinPolicy` (`open`, `approval` or `closed`), `board` and `description` are optional in
+  `{ "title": "저녁 같이 먹어요", "subQuests": [{ ... }, { ... }], "joinPolicy": "open", "board": "meal", "description": "…" }`:
+  the title has 1 to 50 characters, `subQuests` holds 1 to 20 steps, each the body of adding a Sub Quest below, made
+  in one transaction in the order given (P06 ticket 82; a step's time and place may be left out). An app before it
+  sends one step as `subQuest`, which is still taken; both at once, or neither, is refused with 400 on `subQuests`. A
+  step refused (such as a Place not in the list) makes nothing. And `capacity` (1 to 8), `joinPolicy` (`open`, `approval` or `closed`), `board` and `description` are optional in
   the schema. `board` is required for an `open` or `approval` Quest and refused for a Closed one, also when
   `joinPolicy` is left out (see the boards below). An `open` or `approval` Quest of capacity 1 is refused with 400 on
   `capacity`: it recruits someone besides its Leader.
@@ -1233,14 +1235,19 @@ A Quest reads:
   made.
 - `classQuest` is `true` for a Class Quest and `false` for every stored Quest. `leader` and `createdAt` are `null` for
   a Class Quest only.
-- `takenAlone` is `true` for a Quest taken alone: made with `POST /quests/own` and `takenAlone`, from a Plan for one
-  person, or from a booked seat. While taken alone it is no 파티: it is in no list or count of parties, its capacity is
-  1, and it switches no Party on (`QUEST_TAKEN_ALONE`). It gathers, its time and place as they are, when its Leader
-  invites a Friend (`POST /quests/:questId/invitations`) or changes its capacity to more than one (`PATCH
-/quests/:questId`). It is then no longer taken alone, takes capacity 4 for an invitation or the capacity given, and
-  its `leave-by` goes, as attending gathers it; an invitation also sends `party_creation_completed` (P05 ticket 87). A
-  seat's stay (`seatStay`), one person's booking, gathers nobody: an invitation and a change of its settings are
-  refused with 409 `QUEST_TAKEN_ALONE` (P03 ticket 17).
+- `takenAlone` is `true` for a Quest taken alone, which gathers nobody (P06 ticket 84). A Quest of the User's own,
+  without a Global Event, is one by rule from what it is now: Closed, held by one Holder, and with no invitation waiting
+  for an answer, whatever its capacity; so one whose 인원 was brought down to one is, and one whose invitation was
+  declined or cancelled is again. A Quest for a Global Event is one only while it was made alone (from a Plan for one,
+  the party form's "혼자", or a booked seat) and has not gathered: a 비공개 파티 for an event that nobody was invited
+  into yet is a 파티, so that the app warns before joining another's 파티 of the event removes it. An Open or an
+  Approval Quest of one recruits; a Class Quest is none. While taken alone it is no 파티: it is in no list or count of
+  parties, it switches no Party on and takes no Holder Note (`QUEST_TAKEN_ALONE`). One made alone gathers, its time and
+  place as they are, when its Leader invites a Friend (`POST /quests/:questId/invitations`) or changes its capacity to
+  more than one (`PATCH /quests/:questId`): it takes capacity 4 for an invitation or the capacity given, and its
+  `leave-by` goes, as attending gathers it; an invitation also sends `party_creation_completed` (P05 ticket 87). A
+  seat's stay (`seatStay`), one person's booking, gathers nobody: an invitation and a change of its settings are refused
+  with 409 `QUEST_TAKEN_ALONE` (P03 ticket 17).
 - `seatStay` is `true` for a booked seat's stay at 관정관 (`POST /library/seat-stays`), one person's booking, and
   `false` for every other Quest, a Class Quest's included (P05 ticket 89). It tells the one Quest taken alone that never
   gathers: its room offers no 수정 and no invitation.
@@ -4585,6 +4592,25 @@ interest whose normalised words, or one of whose topics, equal the normalised wo
 `{ result: 'removed', words }` with the words removed, or result `none`. The rules call neither for a Friend or the
 shuttle, which `refuse` answers (`not-watched-friend`, `not-watched-shuttle`), nor for a free seat ("지켜봐 드리는 것은
 행사와 모집뿐이에요"), nor for words too vague to match, which are asked about.
+
+`showInterestMatches({ what })` (P05 ticket 94) shows what matches the User's hashtags and watched interests, the
+matches of `GET /interests/matches` with each event's start and end (`InterestsService.interestMatches`).
+
+- It asks for the same answers a press on an interest mark does, through the same path: `PlanAnswersService.plan`, as
+  `POST /assistant/answers` calls it. The Classes the conversation leaves out are left out of both.
+- `events`: the events answer (`kind: 'events'`) of the earliest day within a week with matching events the User can
+  attend, at most 20 ids. An event is asked on each day from its start's day, today for one under way, to its end's
+  day, as the mark asks it. A day whose events cannot be attended passes to the next day with matches.
+- `parties`: the Quests answer (`kind: 'quests'`, `questIds`) of the matching recruiting parties, at most 20 ids.
+- `both`: one answer, the events, with the parties counted (`partiesNotShown`); or the parties when no event can be
+  shown. The app opens a reply's second answer only through a step, and two steps of this tool would be judged as one
+  itinerary, so it never draws two.
+- It answers `{ result: 'shown', events?: { day, shown, onOtherDays, laterThanAWeek }, parties?: { shown },
+partiesNotShown? }`. Here `shown` counts the plans drawn, `onOtherDays` the matching events not shown on later days
+  within the week (and past the 20 of the day shown), and `laterThanAWeek` those later.
+- It answers result `none` in two ways: when the User has no hashtag and watches nothing, and the model offers to watch
+  one; and when nothing matches, or nothing that matches can be attended or reached within a week (with
+  `laterThanAWeek`). Only an answer with a plan is drawn.
 
 ## Requests from the worker server
 
