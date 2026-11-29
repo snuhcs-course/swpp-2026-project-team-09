@@ -3192,10 +3192,11 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
     - `planStudy(what, date?, from?, until?, near?)` and `STUDY_PLAN_RULES` join for an app that sends both `answer`
       and `study-plan` (`lookup/study-plan-tools.ts`), in the place of `findStudyNearby` and its rules: "근처" is
       `planStudy` with `near`, over the request's `viewport`.
-      - The model gives `until` as HH:MM. A small-hours end (before 06:00) asked from an evening start (the `from` the
-        User said, else now today, at 18:00 or later) is past midnight and goes into the window as hours past 24, as the
-        app writes it ("새벽 1시까지" at 23:30 is `25:00`), so that the plan, its chips, the time card and a drag read
-        the same end (`untilPastMidnight`). Any other end stays as it is: one that has passed leaves no time.
+      - The model gives `until` as HH:MM. A small-hours end (before 06:00) at or before a start by day or in the
+        evening (the `from` the User said, else now today, at 06:00 or later) is past midnight and goes into the window
+        as hours past 24, as the app writes it ("새벽 1시까지" at 23:30, or at 17:00 for a step after dinner, is
+        `25:00`), so that the plan, its chips, the time card and a drag read the same end (`untilPastMidnight`). Any
+        other end stays as it is: one that has passed leaves no time.
       - It puts the ranked study answer in `presented.answer` and tells the model each plan in words: the building,
         its first space, whether its hours are known, when it closes, the walk and the stay. It also gives why the first
         comes first, and the dropped and closed buildings. Never a seat count.

@@ -26,18 +26,18 @@ const DAYS_AHEAD = 7;
 const clock = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/u, 'Expected HH:MM');
 
 const SMALL_HOURS_END = 6;
-const EVENING_START = 18;
 
 const hourOf = (at: string): number => Number(at.slice(0, 2));
 
 // The end the User said, as the window writes a clock past midnight (P05 ticket 97): a small-hours end (before 06:00)
-// asked from an evening start (18:00 or later) is hours past 24, "새벽 1시까지" at 23:30 "25:00"; any other end stays as
-// it is, one that has passed included. `start` is the start they said, else now's clock today, else null.
+// at or before a start by day or in the evening (06:00 or later) is hours past 24, "새벽 1시까지" at 23:30 "25:00", and
+// at 17:00 for a step after dinner too; any other end stays as it is, one that has passed included. `start` is the
+// start they said, else now's clock today, else null.
 export function untilPastMidnight(until: string | null, start: string | null): string | null {
-  if (until === null || start === null || hourOf(until) >= SMALL_HOURS_END || hourOf(start) < EVENING_START) {
+  if (until === null || start === null || hourOf(until) >= SMALL_HOURS_END || hourOf(start) < SMALL_HOURS_END) {
     return until;
   }
-  return `${String(hourOf(until) + 24)}${until.slice(2)}`;
+  return until <= start ? `${String(hourOf(until) + 24)}${until.slice(2)}` : until;
 }
 
 const input = z.object({
