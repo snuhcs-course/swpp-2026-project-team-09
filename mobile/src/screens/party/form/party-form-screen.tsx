@@ -18,7 +18,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { router, useIsFocused } from 'expo-router';
 import { type ReactElement, type RefObject, useRef, useState } from 'react';
-import { Keyboard, type LayoutChangeEvent, Pressable, type ScrollView, StyleSheet, View } from 'react-native';
+import { Keyboard, Pressable, type ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import {
   friendsQuery,
@@ -34,13 +34,12 @@ import type { Missing } from '@/features/party/making';
 import { heldAlone } from '@/features/quests/adapter';
 import { EventPicker } from './event-field';
 import { FriendSheet } from './friend-sheet';
-import { scrollTo, useOpenAtSettings } from './form-scroll';
 import { useKeptHeight } from './kept-height';
 import { BoardRow, CapacityRow, FriendsRow, VisibilityRows } from './party-form-fields';
 import { PlanBox } from './plan-box';
 import { PosterRow, TextInPlace, TitleInPlace } from './preview-fields';
 import { proposalStart } from './proposal-start';
-import { eventOfQuest, type FormAt, type FormProps, type FormState, useFormState } from './use-form-state';
+import { eventOfQuest, type FormProps, type FormState, useFormState } from './use-form-state';
 
 const FOOTER = 81;
 
@@ -108,20 +107,17 @@ interface PreviewProps {
   props: FormProps;
   frames: Frames;
   onChooseEvent: () => void;
-  // '파티 설정' laid out at this height on the page.
-  onSettings: (event: LayoutChangeEvent) => void;
 }
 
 // The page, from the top: the title, the poster, the text, the box of the time, the place and the event, and
 // '파티 설정'. A press outside a field drops the keyboard, and the words typed stay.
-function Preview({ state, props, frames, onChooseEvent, onSettings }: PreviewProps): ReactElement {
+function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactElement {
   const { form, change, marked } = state;
   const poster = usePoster(props);
   return (
     <Pressable accessible={false} onPress={Keyboard.dismiss} style={styles.body}>
       <View style={styles.post}>
         <TitleInPlace
-          focused={props.at === 'title'}
           frameRef={frameRef(frames, 'title')}
           marked={marked.includes('title')}
           onChange={(title) => {
@@ -131,7 +127,6 @@ function Preview({ state, props, frames, onChooseEvent, onSettings }: PreviewPro
         />
         <PosterRow department={poster.department} name={poster.name} />
         <TextInPlace
-          focused={props.at === 'description'}
           frameRef={frameRef(frames, 'description')}
           marked={marked.includes('description')}
           onChange={(description) => {
@@ -143,16 +138,28 @@ function Preview({ state, props, frames, onChooseEvent, onSettings }: PreviewPro
       </View>
       <PlanBox
         event={{ event: form.event, locked: state.eventLocked, onChoose: onChooseEvent }}
-        onTime={(startsAt) => {
-          change({ startsAt });
-        }}
+        onTime={change}
         place={{ words: state.words, picked: state.picked, onWords: state.setWords, onPicked: state.setPicked }}
-        startsAt={form.startsAt}
+        time={form.startsAt === null ? null : { startsAt: form.startsAt, endsAt: form.endsAt }}
       />
-      <View onLayout={onSettings}>
-        <Settings frames={frames} state={state} />
-      </View>
+      <Settings frames={frames} state={state} />
     </Pressable>
+  );
+}
+
+// Scrolls the page to the first required field left empty, a little above it.
+function scrollTo(scroll: ScrollView | null, body: View | null, field: View | null | undefined): void {
+  if (scroll === null || body === null || field === null || field === undefined) {
+    return;
+  }
+  field.measureLayout(
+    body,
+    (_x, y) => {
+      scroll.scrollTo({ y: Math.max(y - space[4], 0) });
+    },
+    () => {
+      // The field is not on the page.
+    },
   );
 }
 
@@ -178,7 +185,6 @@ function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
   const scroll = useRef<ScrollView>(null);
   const body = useRef<View>(null);
   const frames: Frames = useRef({});
-  const onSettings = useOpenAtSettings(props.at, scroll);
   const kept = useKeptHeight();
   useToastAbove(FOOTER, useIsFocused());
   const words = wordsOf(props.quest, state.form.visibility === 'public');
@@ -202,7 +208,7 @@ function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
       title={words.title}
     >
       <View onLayout={kept.onLayout} ref={body} style={{ minHeight: kept.minHeight }} testID="party-form-page">
-        <Preview frames={frames} onChooseEvent={onChooseEvent} onSettings={onSettings} props={props} state={state} />
+        <Preview frames={frames} onChooseEvent={onChooseEvent} props={props} state={state} />
       </View>
     </FullScreenPanel>
   );
@@ -254,16 +260,14 @@ export function PartyFormScreen({
   eventId,
   friendId,
   fromProposal,
-  at,
 }: {
   questId: string | null;
   eventId: string | null;
   friendId: string | null;
   fromProposal: boolean;
-  at?: FormAt;
 }): ReactElement {
   if (questId !== null) {
-    return <EditedForm at={at} questId={questId} />;
+    return <EditedForm questId={questId} />;
   }
   const held = fromProposal ? heldProposal() : null;
   if (held !== null) {
@@ -294,13 +298,13 @@ function ProposalForm({ held }: { held: HeldProposal }): ReactElement {
   );
 }
 
-function EditedForm({ questId, at }: { questId: string; at: FormAt | undefined }): ReactElement {
+function EditedForm({ questId }: { questId: string }): ReactElement {
   const { data: quest, isPending, refetch } = useQuery(questQuery(questId));
   const events = useQuery(globalEventsQuery);
   const announcers = useQuery(globalEventAnnouncersQuery).data ?? [];
   if (quest !== undefined && !events.isPending) {
     const questEvent = eventOfQuest(quest, events.data, announcers);
-    return <Form at={at} eventId={null} friendId={null} proposal={null} quest={quest} questEvent={questEvent} />;
+    return <Form eventId={null} friendId={null} proposal={null} quest={quest} questEvent={questEvent} />;
   }
   return (
     <FullScreenPanel leave={{ kind: 'back', onPress: router.back }} title="모집글 수정">

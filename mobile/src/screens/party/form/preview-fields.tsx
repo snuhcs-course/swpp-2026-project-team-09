@@ -25,8 +25,8 @@ interface InPlaceProps {
   // Marked in red, with its line under it.
   marked: boolean;
   frameRef: Ref<View>;
-  // The caret starts here: the room's pencil of this field opened the form (P06 ticket 90).
-  focused?: boolean;
+  // The field is left: the room, which edits its title and text in place, saves it then (P06 ticket 90).
+  onDone?: () => void;
 }
 
 // The placeholder, grey with a red asterisk where it is required, drawn under the empty field: a field's own
@@ -47,7 +47,7 @@ function Placeholder({ words, required, style }: { words: string; required: bool
 
 // The title in the room's title style, typed in place: a press puts the caret there, and a press elsewhere drops the
 // keyboard with the words left as they are.
-export function TitleInPlace({ value, onChange, marked, frameRef, focused = false }: InPlaceProps): ReactElement {
+export function TitleInPlace({ value, onChange, marked, frameRef, onDone }: InPlaceProps): ReactElement {
   return (
     <View style={styles.field}>
       <View ref={frameRef} style={[markStyles.frame, marked && markStyles.marked]} testID="title-box">
@@ -56,7 +56,8 @@ export function TitleInPlace({ value, onChange, marked, frameRef, focused = fals
             {value === '' ? <Placeholder required style={styles.title} words="제목을 입력하세요" /> : null}
             <TextEntry
               accessibilityLabel="제목"
-              autoFocus={focused}
+              onBlur={onDone}
+              returnKeyType="done"
               maxLength={TITLE_MOST}
               onChangeText={onChange}
               placeholder="제목을 입력하세요"
@@ -82,7 +83,7 @@ export function TextInPlace({
   marked,
   frameRef,
   required,
-  focused = false,
+  onDone,
 }: InPlaceProps & { required: boolean }): ReactElement {
   return (
     <View style={styles.field}>
@@ -92,7 +93,7 @@ export function TextInPlace({
             {value === '' ? <Placeholder required={required} style={styles.text} words={HINT} /> : null}
             <TextEntry
               accessibilityLabel="본문"
-              autoFocus={focused}
+              onBlur={onDone}
               maxLength={TEXT_MOST}
               multiline
               onChangeText={onChange}
