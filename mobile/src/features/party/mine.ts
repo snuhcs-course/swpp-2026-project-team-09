@@ -9,11 +9,13 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MyParty, Party, Quest } from '@/api/types';
 import { koreaClock, koreaDaysAfter, koreaWeekday } from '@/korea-time';
 import { heldAlone, shownSubQuest, waitWords } from '@/features/quests/adapter';
+import { KIND_WORDS } from '@/features/quests/kind-words';
 import { placeWithRoom } from '@/features/quests/booked-room';
 import { requestFlagOf, requestLine } from '@/features/quests/room-request-flag';
 import { boardName } from './boards';
@@ -37,7 +39,8 @@ export interface MineCardView {
   questId: string;
   title: string;
   private: boolean;
-  // The top's tag: a 공개 파티's board, "취미 게시판", or "비공개"; null for a public Quest without a board.
+  // The top's tag: a 공개 파티's board, "취미 게시판", "비공개", or "혼자" for a Quest taken alone; null for a public
+  // Quest without a board.
   tag: string | null;
   // The User leads the Quest: a crown before the count.
   leads: boolean;
@@ -165,11 +168,14 @@ function placeOf(label: string): string {
   return label === '' ? '장소 미정' : label;
 }
 
-function tagOf({ joinPolicy, board }: Quest): string | null {
-  if (joinPolicy === 'closed') {
-    return '비공개';
+function tagOf(quest: Quest): string | null {
+  if (heldAlone(quest)) {
+    return KIND_WORDS.alone;
   }
-  return board === null ? null : boardName(board);
+  if (quest.joinPolicy === 'closed') {
+    return KIND_WORDS.closed;
+  }
+  return quest.board === null ? null : boardName(quest.board);
 }
 
 function cardOf(quest: Quest, sources: MineSources, past: boolean): MineCardView {
@@ -213,18 +219,12 @@ function cardOf(quest: Quest, sources: MineSources, past: boolean): MineCardView
   };
 }
 
-// A Quest held alone is no 파티.
-function withoutAlone(quests: readonly Quest[]): Quest[] {
-  return quests.filter((quest) => !heldAlone(quest));
-}
-
-// The User's Quests but the Class Quests, then the past ones.
+// The User's Quests but the Class Quests, then the past ones. A Quest taken alone is among them, its kind "혼자" (A04
+// ticket 20).
 export function toMineCards(sources: MineSources): MineCardView[] {
   return [
-    ...withoutAlone(sources.quests.filter(({ classQuest }) => !classQuest)).map((quest) =>
-      cardOf(quest, sources, false),
-    ),
-    ...withoutAlone(sources.past).map((quest) => cardOf(quest, sources, true)),
+    ...sources.quests.filter(({ classQuest }) => !classQuest).map((quest) => cardOf(quest, sources, false)),
+    ...sources.past.map((quest) => cardOf(quest, sources, true)),
   ];
 }
 

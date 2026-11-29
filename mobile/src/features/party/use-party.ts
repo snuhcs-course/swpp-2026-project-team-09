@@ -11,6 +11,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQueries, useQuery } from '@tanstack/react-query';
@@ -37,7 +38,6 @@ import type { MyJoinRequest } from '@/api/waiting-types';
 import { myUserId } from '@/auth/sign-in';
 import { now } from '@/clock';
 import { declinedPartiesQuery } from '@/features/parties/declined';
-import { heldAlone } from '@/features/quests/adapter';
 import { findPosts, type Reasons, reasonsFor } from './finding';
 import { type MineCardView, toMineCards } from './mine';
 import { entryPost, hasRoom, type PostView, questPost } from './posts';
@@ -168,13 +168,13 @@ export function useSentRequests(): ScreenData<MyJoinRequest[]> {
   return combined([requests], () => requests.data ?? []);
 }
 
-// The tabs' counts: the User's Quests but the Class Quests and those taken alone, and what waits under 초대, the Quest invitations. 0 while
-// they load.
+// The tabs' counts: the User's Quests but the Class Quests, as many as 내 파티 shows (one taken alone among them, A04
+// ticket 20), and what waits under 초대, the Quest invitations. 0 while they load.
 export function usePartyCounts(): { mine: number; invites: number } {
   const quests = useQuery(questsQuery);
   const invitations = useQuery(questInvitationsQuery);
   return {
-    mine: (quests.data ?? []).filter((quest) => !quest.classQuest && !heldAlone(quest)).length,
+    mine: (quests.data ?? []).filter((quest) => !quest.classQuest).length,
     invites: invitations.data?.length ?? 0,
   };
 }
