@@ -106,7 +106,9 @@ describe("일정's grey and orange", () => {
     // The greyed step keeps its own time; the room's next time above 일정 no longer says it.
     expect(screen.getAllByText('오늘 17:40')).toHaveLength(1);
   });
+});
 
+describe("일정's orange step in the 파티 form", () => {
   it('has the 파티 form edit the orange step', async () => {
     jest.setSystemTime(DURING_PICNIC);
 
