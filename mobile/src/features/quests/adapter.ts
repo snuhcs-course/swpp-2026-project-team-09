@@ -15,12 +15,14 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { JoinPolicy, LatLng, MyParty, Party, Quest, SubQuest } from '@/api/types';
 import { dayAndClock, koreaClock, koreaDate, koreaDaysAfter, koreaNextDay, sameKoreaDay } from '@/korea-time';
 import { placeWithRoom } from './booked-room';
 import { requestFlagOf, requestLine, requestShortLine } from './room-request-flag';
+import { KIND_WORDS } from './kind-words';
 
 // What a row of the Quest list is drawn as, which gives its colour, by the Quest's own Join Policy: a class; `open`, a
 // 공개 파티, an Open or an Approval Quest; `closed`, a 비공개 파티, a Closed Quest. Whether its Party is switched on
@@ -199,12 +201,12 @@ function classKicker(subQuest: SubQuest | null, next: boolean, now: Date): strin
 
 // The frames' kicker of a Quest that is not a class, as `Main` draws it: while its Party is switched on, its kind and
 // "활성화 중"; otherwise a 공개 파티 with how many hold it, and a 비공개 파티 with the first other Holder and how many
-// more. The words are the frames'; the kinds stay the glossary's. A Quest held alone is a 퀘스트.
+// more. The words are the frames'; the kinds stay the glossary's. A Quest held alone reads "혼자" (`KIND_WORDS`).
 function sharedKicker(quest: Quest, switchedOn: boolean, meId: string): string {
   if (heldAlone(quest)) {
-    return '퀘스트';
+    return KIND_WORDS.alone;
   }
-  const kind = quest.joinPolicy === 'closed' ? '비공개 파티' : '공개 파티';
+  const kind = quest.joinPolicy === 'closed' ? KIND_WORDS.closedParty : KIND_WORDS.openParty;
   if (switchedOn) {
     return `${kind} · 활성화 중`;
   }
@@ -246,16 +248,16 @@ function today(start: string | null, now: Date): boolean {
 // whom the User holds it.
 function kindLabel(tone: QuestRowTone, quest: Quest, meId: string): string {
   if (tone === 'class') {
-    return '강의';
+    return KIND_WORDS.class;
   }
   if (tone === 'open') {
-    return '공개 파티';
+    return KIND_WORDS.openParty;
   }
   if (heldAlone(quest)) {
-    return '퀘스트';
+    return KIND_WORDS.alone;
   }
   const others = otherHolders(quest, meId);
-  return others === '' ? '비공개 파티' : `비공개 파티 · ${others}`;
+  return others === '' ? KIND_WORDS.closedParty : `${KIND_WORDS.closedParty} · ${others}`;
 }
 
 function toneOf(quest: Quest): QuestRowTone {
