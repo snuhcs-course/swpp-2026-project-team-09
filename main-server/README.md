@@ -2291,8 +2291,14 @@ names as first read. The experiment that chose this design is
 
 ## Tutorial
 
-The 새내기 튜토리얼 walks a new student through campus life, one Tutorial Quest at a time. A Tutorial Quest is not a
+The 새내기 가이드 tells a new student about campus life, one Tutorial Quest at a time. A Tutorial Quest is not a
 [Quest](#quests): it has no Holder, Board or Sub Quest, so it never shows on the Boards or in Free Time.
+
+It is information only since P06 tickets 75 and 76: Users see it as 새내기 가이드, and the app starts, completes and
+stops nothing. Before, it was the 새내기 튜토리얼, with a completion for each quest. The code name (`tutorial`), the
+routes, the tables and the stored rows stay, so an app from before keeps working: the **State** below, every `POST`, and
+each quest's `condition`, `completion`, `completionMessage` and `status` are for such an app, and the new one reads only
+the rest of `GET /tutorial`. A guide's step may still hold `pinText` (an emoji on its pin); the content has none.
 
 **Content.** `content/tutorial.yaml` holds the quests: each one's `key`, `order`, `title`, `brief` (the quest's line),
 `body` (the sheet's paragraphs), `condition` (완료 조건), `completion` (`{ kind: button }`, or
@@ -2312,7 +2318,7 @@ the app draws) and its `guide`, the Tutorial Guide the app shows on the map in p
 seed by its number, or a `point`), `name` and `sub`, and its optional `about`, `rows` (an online step's presses, a
 `url` on a row that opens a site), `chips` (`icon` and `words`), `link`, `actions` (`route` for 길찾기, `link` with its
 `url`, `ask` with the words sent to the Assistant) and `spots` (several places of one step). `together: true` makes
-the steps places side by side, any of which completes the quest; `withoutUser: true` fits the map without the User.
+the steps places side by side, any of which is enough; `withoutUser: true` fits the map without the User.
 GET /tutorial serves both as the file holds them, without the `ask` buttons while `LIBRARY_BOOKING_ENABLED` is off;
 the Assistant's `getTutorial` reads neither.
 
@@ -3222,8 +3228,10 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
     with one `dropped` mark tagged "관정도서관 · 오늘 23:00 닫음 · 내일 07:00부터", `fact: true` and no actions
     (`library/closed-today.ts`, P05 ticket 57). For an app that draws answers, `proposeLibraryBooking` answers the
     same (`refusesClosedToday`, P05 ticket 61); in the text chat it is refused by the hours as before.
-  - `getTutorial(questKey?)` (`tutorial/`, `TUTORIAL_RULES`) answers the 새내기 튜토리얼's content from
-    `content/tutorial.yaml` and the User's status of each quest, without turning the tutorial on.
+  - `getTutorial(questKey?)` (`tutorial/`, `TUTORIAL_RULES`) answers the 새내기 가이드's content from
+    `content/tutorial.yaml`, the same for every User: never the tutorial's state, a quest's `status` or its `condition`.
+    The rules call it 새내기 가이드, information only, and say where its list opens. `findTutorialOrder` (`lookup/`)
+    orders every quest with a place, at most five, whatever the User completed in an earlier app.
   - A **presenter** puts something real into the reply rather than the model describing it.
     `showOnMap(dining | shuttle)` adds that map button; any other layer goes back to the model as an error. A reply
     that carries a Plan has no map button: the answer already takes the map.
@@ -3762,7 +3770,7 @@ src/
 ├── shuttle/                         a feature: the shuttle's stops and line of the seed, the route page's places and
 │                                    hours, and the vehicles the worker collects, served and sent to the socket server
 ├── timetable/                       a feature: a User's timetable, the classes and their times
-├── tutorial/                        a feature: the 새내기 튜토리얼's content and each User's progress
+├── tutorial/                        a feature: the 새내기 가이드's content and each User's progress
 ├── push/                            a feature: each Session's Expo push token, and the one sender of pushes
 ├── notifications/                   a feature: the Notifications the Assistant keeps for each User, and their list
 ├── interests/                       a feature: watched interests, the topics step, and what matches them

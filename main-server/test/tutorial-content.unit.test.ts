@@ -6,8 +6,10 @@
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { readCampusBoundary } from '../src/common/campus-boundary.js';
 import { SEED_DIRECTORY } from '../src/common/seed-directory.js';
@@ -20,7 +22,7 @@ import {
   type TutorialContent,
   type TutorialQuest,
 } from '../src/tutorial/tutorial-content.js';
-import { guidePlaces, type TutorialGuide } from '../src/tutorial/tutorial-guide.js';
+import { guidePlaces, guideSchema, type TutorialGuide } from '../src/tutorial/tutorial-guide.js';
 
 function fixture(name: string): string {
   return fileURLToPath(new URL(`fixtures/tutorial/${name}`, import.meta.url));
@@ -206,6 +208,27 @@ describe("The quests' icons and guides (P15 ticket 53)", () => {
 
     expect(named.length).toBeGreaterThan(20);
     expect(named.filter((place) => !numbers.has(place))).toEqual([]);
+  });
+});
+
+describe("The content's words (P06 ticket 75)", () => {
+  it('holds no emoji on a pin, and nowhere else', async () => {
+    const file = await readFile(TUTORIAL_FILE, 'utf8');
+
+    expect(file).not.toContain('pinText');
+    expect(file).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+
+  it('calls nothing the User reads a tutorial or a quest', () => {
+    const { quests } = servedContent(content, { libraryBooking: true, kwanjeongCheck: true });
+
+    expect(JSON.stringify(quests)).not.toMatch(/튜토리얼|퀘스트/u);
+  });
+
+  it('still reads a content whose pins hold an emoji', () => {
+    expect(guideSchema.parse({ steps: [{ tab: '식당', title: '식당', pinText: '🍚' }] }).steps?.[0]?.pinText).toBe(
+      '🍚',
+    );
   });
 });
 
