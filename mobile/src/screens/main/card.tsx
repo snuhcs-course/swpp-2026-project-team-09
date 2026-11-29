@@ -12,11 +12,14 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  ******************************************************************************/
 
+import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { myPartyQuery, questsQuery } from '@/api/queries';
 import {
   Avatar,
   Button,
@@ -33,8 +36,10 @@ import {
 import { useFriendFacts } from '@/features/assistant/use-tap-answer';
 import { useFriendProfile } from '@/features/friends/use-friend-profile';
 import { type CardMark, type CardView, friendIdOf } from '@/features/map/adapter';
+import { noteOf } from '@/features/quests/room-adapter';
 import { CardFacts } from './card-facts';
 import { FavoriteToggle } from '../events/favorite-toggle';
+import { NoteBubble } from '../room/note-bubble';
 import { Choices, GroupMark } from './card-choices';
 import { CARD } from './layout';
 import { StudyRows } from './study-rows';
@@ -152,6 +157,16 @@ export function Head({
   );
 }
 
+// The 한마디 the card's person left in the activated 파티, the Quest of the User's Party. `enabled: false`: the map holds
+// both reads, and a card that opens asks neither again.
+function Note({ mark }: Pick<CardContent, 'mark'>): ReactElement | null {
+  const party = useQuery({ ...myPartyQuery, enabled: false }).data;
+  const quests = useQuery({ ...questsQuery, enabled: false }).data;
+  const quest = quests?.find(({ id }) => id === party?.quest?.id);
+  const note = mark.type === 'person' && quest !== undefined ? noteOf(quest, mark.id) : null;
+  return note === null ? null : <NoteBubble note={note} />;
+}
+
 export function Line({ icon, words }: { icon: IconName; words: string }): ReactElement {
   return (
     <View style={styles.line}>
@@ -228,12 +243,13 @@ export function CardFrame({
   );
 }
 
-// The card of what was pressed on the map: the leading mark, the sub-label, the title, the lines or the choices,
-// and the card's button. A Friend's card is their profile, with its rows among the lines.
+// The card of what was pressed on the map: the leading mark, the sub-label, the title, a person's 한마디, the lines or
+// the choices, and the card's button. A Friend's card is their profile, with its rows among the lines.
 export function Card({ card, onPrimary, onClose, onChoose, onHeight, top, onSeen, lead }: CardProps): ReactElement {
   return (
     <CardFrame onHeight={onHeight} top={top}>
       <Head card={card} onClose={onClose} />
+      <Note mark={card.mark} />
       <Lines card={card} onSeen={onSeen} />
       {card.study === undefined ? null : <StudyRows key={`study:${card.id}`} study={card.study} />}
       <Choices card={card} key={card.id} onChoose={onChoose} />

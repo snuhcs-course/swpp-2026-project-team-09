@@ -196,7 +196,7 @@ function lateOf(quest: RoomSources['quest'], id: string): string | null {
   return minutes === null ? null : `${String(minutes)}분 늦어요`;
 }
 
-function noteOf(quest: RoomSources['quest'], id: string): HolderNote | null {
+export function noteOf(quest: RoomSources['quest'], id: string): HolderNote | null {
   return quest.members?.find(({ user }) => user.id === id)?.holderNote ?? null;
 }
 

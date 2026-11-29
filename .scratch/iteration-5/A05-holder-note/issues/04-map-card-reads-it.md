@@ -41,11 +41,11 @@ Positions are as of `origin/5.0/Main` e59844765.
 
 ## Acceptance criteria
 
-- [ ] With the 파티 activated, the card of a member who is no Friend and the card of a Friend who holds its Quest read their 한마디 with its time under the head. (App integration test, which fails before the change.)
-- [ ] The card of a Friend who does not hold the Quest, of a member without a 한마디, and any person's card without a Party show none, also when the two share another 파티 that has one. (Same.)
-- [ ] A `quests-changed` shows a changed 한마디 on the open card and takes a cleared one off it, and the time goes from "방금" to "1분 전" on a card left open. (Same.)
-- [ ] The card opened from the room's row and from the list of Friends reads it too, and "지금 친구에게 보이는 나" does not. (Same.)
-- [ ] A reply without `holderNote` opens the card as before. (Same.)
+- [x] With the 파티 activated, the card of a member who is no Friend and the card of a Friend who holds its Quest read their 한마디 with its time under the head. (App integration test, which fails before the change.)
+- [x] The card of a Friend who does not hold the Quest, of a member without a 한마디, and any person's card without a Party show none, also when the two share another 파티 that has one. (Same.)
+- [x] A `quests-changed` shows a changed 한마디 on the open card and takes a cleared one off it, and the time goes from "방금" to "1분 전" on a card left open. (Same.)
+- [x] The card opened from the room's row and from the list of Friends reads it too, and "지금 친구에게 보이는 나" does not. (Same.)
+- [x] A reply without `holderNote` opens the card as before. (Same.)
 - [ ] The map on the emulator looks as ⑧, ⑩ and ⑪ of the mock-up, and the pull request carries before and after pictures. No native file changes; lint, format and types pass.
 
 ## Comments
