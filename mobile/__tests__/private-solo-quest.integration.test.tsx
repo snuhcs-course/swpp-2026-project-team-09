@@ -38,7 +38,7 @@ afterEach(() => {
 // P06 ticket 74 (the user, 2026-11-29: 인원 vanished on 비공개): 인원 always shows. Under 비공개 it goes down to 1, and 1
 // with nobody invited is a Quest taken alone.
 describe('파티 만들기 under 비공개 with nobody invited', () => {
-  it('keeps 인원, which goes down to 1, and 1 makes it a Quest: 퀘스트 만들기', async () => {
+  it('keeps 인원, which goes down to 1, and keeps the 파티 words at 1', async () => {
     const user = await openAt('/party-form');
 
     expect(screen.getByText('파티 설정')).toBeVisible();
@@ -52,11 +52,12 @@ describe('파티 만들기 under 비공개 with nobody invited', () => {
     expect(screen.getByText('1명')).toBeVisible();
     expect(screen.getByRole('button', { name: '인원 줄이기' })).toBeDisabled();
     expect(screen.getByRole('header', { name: '파티 만들기' })).toBeVisible();
-    // P06 ticket 68: the parts of the form name a Quest too.
-    expect(screen.getByText('퀘스트 설정')).toBeVisible();
-    expect(screen.getByLabelText('본문')).toHaveProp('placeholder', '어떤 퀘스트인지 적어 주세요');
+    // P06 ticket 83 (the user, 2026-11-29): the form's words never flip; only the toast after making says 퀘스트.
+    expect(screen.getByText('파티 설정')).toBeVisible();
+    expect(screen.getByLabelText('본문')).toHaveProp('placeholder', '어떤 파티인지 소개해 주세요');
     expect(screen.getByRole('button', { name: '친구 초대 고르기' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '퀘스트 만들기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '파티 만들기' })).toBeVisible();
+    expect(screen.queryByText('퀘스트 설정')).toBeNull();
   });
 
   it('makes a Quest taken alone at 1, Closed and for one, says so, and shows the Quest list', async () => {
@@ -66,7 +67,7 @@ describe('파티 만들기 under 비공개 with nobody invited', () => {
     await pressTimes(user, '인원 줄이기', 3);
     await user.type(screen.getByLabelText('제목'), '혼자 시험 공부');
 
-    await answer(user, '퀘스트 만들기');
+    await answer(user, '파티 만들기');
     await pass(1000);
 
     expect(screen.queryByText('초대할 친구를 골라 주세요')).toBeNull();

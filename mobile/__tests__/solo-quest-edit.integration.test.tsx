@@ -76,7 +76,8 @@ async function editTitle(quest: Quest, title: string): Promise<void> {
   server.on(`PATCH /quests/${quest.id}`, { status: 200, body: { ...quest, title } });
   const user = await openAt(`/party-form?questId=${quest.id}`);
   expect(screen.getByRole('header', { name: '퀘스트 수정' })).toBeVisible();
-  expect(screen.getByText('퀘스트 설정')).toBeVisible();
+  // P06 ticket 83: the title keeps the Quest's kind; the form's other words stay the 파티 form's.
+  expect(screen.getByText('파티 설정')).toBeVisible();
   expect(screen.getByText('1명')).toBeVisible();
   await user.clear(screen.getByLabelText('제목'));
   await user.type(screen.getByLabelText('제목'), title);

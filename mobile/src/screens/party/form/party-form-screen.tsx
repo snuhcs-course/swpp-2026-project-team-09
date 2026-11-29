@@ -69,7 +69,7 @@ function Settings({ state, frames }: SettingsProps): ReactElement {
   const names = state.friends.filter(({ id }) => state.chosen.includes(id)).map(({ name }) => name);
   return (
     <View>
-      <Text style={styles.section}>{state.alone ? '퀘스트 설정' : '파티 설정'}</Text>
+      <Text style={styles.section}>파티 설정</Text>
       <CapacityRow floor={state.floor} form={form} least={state.least} onChange={change} />
       <VisibilityRows form={form} onChange={change} />
       {open ? (
@@ -130,7 +130,6 @@ function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactEl
           onChange={(description) => {
             change({ description });
           }}
-          alone={state.alone}
           required={form.visibility === 'public'}
           value={form.description}
         />
@@ -164,14 +163,12 @@ function scrollTo(scroll: ScrollView | null, body: View | null, field: View | nu
   );
 }
 
-// The words of the app bar and of the button: an edit's, or a new one's, 공개, 비공개 or taken alone.
-function wordsOf(quest: FormProps['quest'], open: boolean, alone: boolean): { title: string; submit: string } {
+// The words of the app bar and of the button: an edit's, with its kind, or a new one's, 공개 or 비공개. They never turn
+// to a Quest's as 인원 changes (P06 ticket 83, the user on 2026-11-29); only the toast after making says what was made.
+function wordsOf(quest: FormProps['quest'], open: boolean): { title: string; submit: string } {
   if (quest !== null) {
     const kind = quest.joinPolicy === 'closed' ? '파티 수정' : '모집글 수정';
     return { title: heldAlone(quest) ? '퀘스트 수정' : kind, submit: '수정 완료' };
-  }
-  if (alone) {
-    return { title: '파티 만들기', submit: '퀘스트 만들기' };
   }
   return { title: '파티 만들기', submit: open ? '파티 올리기' : '파티 만들기' };
 }
@@ -190,7 +187,7 @@ function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
   const frames: Frames = useRef({});
   const kept = useKeptHeight();
   useToastAbove(FOOTER, useIsFocused());
-  const words = wordsOf(props.quest, state.form.visibility === 'public', state.alone);
+  const words = wordsOf(props.quest, state.form.visibility === 'public');
   const submit = (): void => {
     Keyboard.dismiss();
     const [first] = state.submit();
