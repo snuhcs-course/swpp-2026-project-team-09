@@ -16,7 +16,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { type ReactElement, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { questRemovalsQuery } from '@/api/queries';
 import type { ShownQuestInvitation } from '@/api/quest-parts-types';
 import type { MyJoinRequest } from '@/api/waiting-types';

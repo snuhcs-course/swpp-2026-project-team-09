@@ -14,12 +14,11 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { now } from '@/clock';
 import {
-  Button,
   cardStyles,
   color,
   EmptyState,
@@ -36,9 +35,7 @@ import type { KeptNotification } from '@/api/waiting-types';
 import { keptKey, type NoticeView, unreadKept, waitingNotices } from '@/features/notifications/adapter';
 import { useMarkShownRead, useNotices } from '@/features/notifications/use-notices';
 import { koreaCalendar, WEEKDAYS } from '@/korea-time';
-import { readCardAddress } from '@/push/card-address';
 import { NoticeRow } from '../me/notifications-screen';
-import { usePartyActions } from '../party/use-party-actions';
 import { TabScreen } from '../shell/tab-screen';
 import { Bookings, useTodayBookings } from './bookings';
 import { Day } from './day';
@@ -63,32 +60,11 @@ function useChosenTab(): boolean {
   return state?.routes[state.index]?.name === 'today';
 }
 
-// 거절 and 수락 of an invitation, through the calls 파티 > 초대 makes, so that answering in either place updates both.
-function InvitationAnswers({ id }: { id: string }): ReactElement {
-  const actions = usePartyActions();
-  return (
-    <View style={styles.answers}>
-      <Button onPress={() => void actions.decline({ id })} size="md" variant="secondary">
-        거절
-      </Button>
-      <Button onPress={() => void actions.accept({ id })} size="md">
-        수락
-      </Button>
-    </View>
-  );
-}
-
-// The identity of the invitation a row of what waits asks about, or null for another row.
-function invitationOf({ kind, address }: NoticeView): string | null {
-  const card = kind === 'invitation' ? readCardAddress(address) : null;
-  return card?.kind === 'invitation' ? card.id : null;
-}
-
 function toAll(): void {
   router.push('/notifications');
 }
 
-// The invitations first, as they are answered here, then the rest in 알림's order.
+// The invitations first, then the rest in 알림's order.
 function invitationsFirst(waiting: readonly NoticeView[]): NoticeView[] {
   return [
     ...waiting.filter((notice) => notice.kind === 'invitation'),
@@ -97,7 +73,8 @@ function invitationsFirst(waiting: readonly NoticeView[]): NoticeView[] {
 }
 
 // 답할 것: what waits for the User's answer, as 알림 lists it, the first three, and "답할 것 N개 모두 보기 ›" to every
-// row. An invitation is answered on its row. Hidden when nothing waits.
+// row. Every row is a press, an invitation's too, which opens it as 알림's does: it has no 거절 or 수락 of its own, which
+// cut its title (A04 ticket 21). Hidden when nothing waits.
 function Waiting({ waiting }: { waiting: readonly NoticeView[] }): ReactElement | null {
   if (waiting.length === 0) {
     return null;
@@ -107,17 +84,9 @@ function Waiting({ waiting }: { waiting: readonly NoticeView[] }): ReactElement 
     <View style={styles.section} testID="today-waiting">
       <SectionHeader>{`답할 것 ${String(waiting.length)}`}</SectionHeader>
       <RowCard>
-        {shown.map((notice) => {
-          const invitation = invitationOf(notice);
-          return (
-            <NoticeRow
-              fresh={false}
-              key={notice.key}
-              notice={notice}
-              trailing={invitation === null ? undefined : <InvitationAnswers id={invitation} />}
-            />
-          );
-        })}
+        {shown.map((notice) => (
+          <NoticeRow fresh={false} key={notice.key} notice={notice} />
+        ))}
       </RowCard>
       {waiting.length > WAITING_SHOWN ? <AllLink label={`답할 것 ${String(waiting.length)}개 모두 보기`} /> : null}
     </View>
@@ -258,7 +227,6 @@ export function TodayScreen(): ReactElement {
 
 const styles = StyleSheet.create({
   body: { gap: space[4], padding: space[4], paddingBottom: space[6] },
-  answers: { flexDirection: 'row', gap: space[1], paddingVertical: space[2] },
   all: { alignSelf: 'flex-end', paddingVertical: space[1] },
   allWords: { ...text.label, color: color.snuBlue },
   section: { gap: space[2] },

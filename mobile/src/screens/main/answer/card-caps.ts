@@ -5,10 +5,11 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { useFontScale } from '@/design-system/scaled-text';
 import { use } from 'react';
-import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { space, text } from '@/design-system';
 import { AI_INPUT, listsTop } from '../layout';
@@ -93,7 +94,7 @@ function topRoomUnder(
 export function useCaps(props: FrameCardProps, above: number, padTop: number): Caps | null {
   const { stageHeight, barRoom, raising, fit = false } = props;
   const { top, bottom } = useSafeAreaInsets();
-  const { fontScale } = useWindowDimensions();
+  const fontScale = useFontScale();
   const stops = use(SheetLinkContext).top;
   // The top's heights come from its layout: a fraction of a point moves no step (`steady.ts`).
   const stepsTop = useSteady(props.stepsTop ?? 0);

@@ -10,7 +10,7 @@ import { pass, screen, shownAddress } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { openAt } from './support/party';
-import { pressTimes } from './support/party-form';
+import { invite, pressTimes } from './support/party-form';
 import { answer, toast } from './support/room';
 
 // The user (2026-11-28): "왜 비공개로 하면 반드시 친구를 추가해야해? 비공개 솔로 퀘스트를 만들고 싶을 수도 있잖아." and
@@ -55,6 +55,8 @@ describe('파티 만들기 under 비공개 with nobody invited', () => {
     // P06 ticket 83 (the user, 2026-11-29): the form's words never flip; only the toast after making says 퀘스트.
     expect(screen.getByText('파티 설정')).toBeVisible();
     expect(screen.getByLabelText('본문')).toHaveProp('placeholder', '어떤 파티인지 소개해 주세요');
+    // The preview's own grey words, drawn over the empty field, which the screen reader skips.
+    expect(screen.getByText('어떤 파티인지 소개해 주세요', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: '친구 초대 고르기' })).toBeVisible();
     expect(screen.getByRole('button', { name: '파티 만들기' })).toBeVisible();
     expect(screen.queryByText('퀘스트 설정')).toBeNull();
@@ -82,17 +84,58 @@ describe('파티 만들기 under 비공개 with nobody invited', () => {
 });
 
 describe('인원 1 as 공개 범위 changes', () => {
-  it('raises 1 to 2 under 공개, and keeps 2 back under 비공개', async () => {
+  // PR 820's review: 공개's 2 is a floor, not the User's 인원, so going back shows what the User set.
+  it('shows 2 under 공개, and the User’s 1 again back under 비공개', async () => {
     const user = await openAt('/party-form');
     await user.press(screen.getByRole('radio', { name: '비공개' }));
     await pressTimes(user, '인원 줄이기', 3);
 
     await user.press(screen.getByRole('radio', { name: '공개' }));
     expect(screen.getByText('2명')).toBeVisible();
+    expect(screen.getByRole('button', { name: '인원 줄이기' })).toBeDisabled();
 
     await user.press(screen.getByRole('radio', { name: '비공개' }));
+    expect(screen.getByText('1명')).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트 만들기' })).toBeVisible();
+  });
+});
+
+// PR 826's review (TaeHyun79): under 공개 the places for Friends are counted from the 인원 shown, so a Friend chosen
+// under 비공개 at 1 stays chosen when 공개 is chosen.
+describe('a Friend chosen at 인원 1, then 공개', () => {
+  it('stays chosen, in the 2 that 공개 shows', async () => {
+    const user = await openAt('/party-form');
+    await user.press(screen.getByRole('radio', { name: '비공개' }));
+    await pressTimes(user, '인원 줄이기', 3);
+    await invite(user, ['김민준']);
     expect(screen.getByText('2명')).toBeVisible();
-    expect(screen.getByRole('button', { name: '인원 줄이기' })).toBeEnabled();
+
+    await user.press(screen.getByRole('radio', { name: '공개' }));
+
+    expect(screen.getByText('2명')).toBeVisible();
+    expect(screen.getByRole('button', { name: '친구 초대 김민준' })).toBeVisible();
+  });
+});
+
+// PR 820's review: under 비공개 the Friends chosen raise 인원 past what it leaves, and unchoosing them gives it back.
+describe('인원 under 비공개 as Friends are chosen', () => {
+  it('rises to take more Friends than it leaves, and comes back to the User’s 1 as they are unchosen', async () => {
+    const user = await openAt('/party-form');
+    await user.press(screen.getByRole('radio', { name: '비공개' }));
+    await pressTimes(user, '인원 줄이기', 3);
+
+    await invite(user, ['김민준', '이서연']);
+    expect(screen.getByText('3명')).toBeVisible();
+    expect(screen.getByText('나와 초대한 친구를 포함해요')).toBeVisible();
+    expect(screen.getByRole('button', { name: '파티 만들기' })).toBeVisible();
+
+    await user.press(screen.getByRole('button', { name: /^친구 초대 /u }));
+    await user.press(screen.getByRole('checkbox', { name: '김민준' }));
+    await user.press(screen.getByRole('checkbox', { name: '이서연' }));
+    await user.press(screen.getByRole('button', { name: '완료' }));
+
+    expect(screen.getByText('1명')).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트 만들기' })).toBeVisible();
   });
 });
 

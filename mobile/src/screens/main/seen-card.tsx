@@ -3,11 +3,13 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { Button, color, font, radius, space, text } from '@/design-system';
 import type { FriendView } from '@/features/friends/adapter';
 import { seenCardOf } from '@/features/friends/profile';

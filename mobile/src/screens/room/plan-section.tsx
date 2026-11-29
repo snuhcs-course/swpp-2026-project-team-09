@@ -11,7 +11,8 @@
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { newIdempotencyKey } from '@/api/idempotency-key';
 import type { SubQuest } from '@/api/types';
 import { color, font, Icon, type IconName, radius, space } from '@/design-system';

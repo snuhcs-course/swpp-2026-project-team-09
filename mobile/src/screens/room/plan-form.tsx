@@ -11,7 +11,8 @@
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useState } from 'react';
-import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import type { SubQuestContent } from '@/api/room-types';
 import type { SubQuest } from '@/api/types';
 import { Button, color, font, Icon, radius, space, TextField } from '@/design-system';

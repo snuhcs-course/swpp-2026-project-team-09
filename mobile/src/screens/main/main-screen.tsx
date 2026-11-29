@@ -43,6 +43,7 @@ import { OffMapFriendCard, useOffMapFriends } from './friend-profile';
 import { ROUTE_PADDING, type Room } from './layout';
 import { LocationExplanation } from './location-explanation';
 import { MainMapView } from './main-map-view';
+import { type Away, LoweredSlide, useLoweredAway } from './lowered-away';
 import { MapBottom, openMenus, type Taken } from './map-bottom';
 import { withMeet } from './meet-button';
 import { MyCard } from './my-card';
@@ -270,6 +271,9 @@ type MainParts = {
   tutorial: TutorialFlow;
   // A 새내기 가이드 quest's guide is open: it takes the whole map.
   guided: boolean;
+  // The AI's input sliding away while the bar's middle lowers it, and the card at the bottom, an open card's or the
+  // first run's, coming down with it (P06 ticket 81).
+  away: Away;
   view: MapView;
 } & ReturnType<typeof useFramedRoom>;
 
@@ -298,11 +302,12 @@ function useMainParts(): MainParts {
   const guide = useGuideMap({ flow: tutorial, map, room, me: me.position, route: route.line, overMap });
   const view = useMapView(chat, map, room, { me, ...routeLines, cards, selection, guide }, unasked);
   useReturnedCamera(layers.back, chat.framed, map);
-  return { map, me, layers, selection, party, tutorial, guided, view, ...framedRoom };
+  const away = useLoweredAway(framedRoom.room);
+  return { map, me, layers, selection, party, tutorial, guided, view, away, ...framedRoom };
 }
 
 export function MainScreen(): ReactElement {
-  const { map, me, layers, selection, party, tutorial, guided, view, ...framedRoom } = useMainParts();
+  const { map, me, layers, selection, party, tutorial, guided, view, away, ...framedRoom } = useMainParts();
   const { stack, shuttle, chat, route } = layers;
   const { unasked, framed, taken, firstRun, room, ...bottom } = framedRoom;
   // The sheet of the 파티 gathering for an event, which its card's "같이 갈 사람 찾기" opens over the map.
@@ -314,31 +319,34 @@ export function MainScreen(): ReactElement {
         <OverMap onStage={bottom.setStage}>
           <Lists hidden={listsHidden(framed || guided)} map={map} room={room} selection={selection} />
           {zoomShown(taken, stack.open, framed || guided) ? <MainZoomControl map={map} me={me} /> : null}
-          <SelectedCard
-            chat={chat}
-            hidden={guided}
-            map={map}
-            onActiveParty={party.open}
-            onEventParties={eventSheets.open}
-            onHeight={bottom.setCardHeight}
-            route={route}
-            selection={selection}
-            shuttleLine={shuttle.line}
-          />
-          <MapBottom
-            {...bottom.heights}
-            chat={chat}
-            firstRun={firstRun}
-            onParty={party.open}
-            onRoute={(place) => {
-              route.routeTo(place);
-            }}
-            room={room}
-            stack={stack}
-            taken={taken}
-            tutorial={tutorial}
-            unasked={unasked}
-          />
+          <LoweredSlide value={away.down}>
+            <SelectedCard
+              chat={chat}
+              hidden={guided}
+              map={map}
+              onActiveParty={party.open}
+              onEventParties={eventSheets.open}
+              onHeight={bottom.setCardHeight}
+              route={route}
+              selection={selection}
+              shuttleLine={shuttle.line}
+            />
+            <MapBottom
+              {...bottom.heights}
+              away={away}
+              chat={chat}
+              firstRun={firstRun}
+              onParty={party.open}
+              onRoute={(place) => {
+                route.routeTo(place);
+              }}
+              room={room}
+              stack={stack}
+              taken={taken}
+              tutorial={tutorial}
+              unasked={unasked}
+            />
+          </LoweredSlide>
         </OverMap>
       </View>
       {party.sheet}

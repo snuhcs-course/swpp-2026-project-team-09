@@ -6,10 +6,12 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { Modal, StyleSheet, Text, type TextStyle, View } from 'react-native';
+import { Modal, StyleSheet, type TextStyle, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { WebView } from 'react-native-webview';
 import { AppBar, color, font, radius, space, text } from '@/design-system';
 import { seeThrough } from '@/design-system/see-through';

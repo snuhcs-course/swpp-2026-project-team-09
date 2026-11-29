@@ -2,8 +2,10 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { MAX_FONT_SCALE } from './scaled-text';
 import { type ReactElement, type Ref, useState } from 'react';
 import { TextInput, type TextInputProps } from 'react-native';
 import { NOT_AUTOFILLED } from './autofill';
@@ -54,6 +56,7 @@ export function TextEntry({ ref, value, onChangeText, most, takes, ...props }: T
   const typed = useTyped(value, onChangeText, { most, takes });
   return (
     <TextInput
+      maxFontSizeMultiplier={MAX_FONT_SCALE}
       {...props}
       {...NOT_AUTOFILLED}
       autoCorrect={undefined}

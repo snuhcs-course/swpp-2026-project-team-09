@@ -10,10 +10,12 @@
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { color, font, Icon, type IconName, kindTone, radius, shadow, useSlide } from '@/design-system';
 import { useBackToClose } from '@/hooks/use-back-to-close';
 import { keepMapLayers, readMapLayers } from '@/storage/map-layers';

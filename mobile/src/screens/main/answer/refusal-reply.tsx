@@ -4,11 +4,13 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Href, router } from 'expo-router';
 import type { ReactElement } from 'react';
-import { Pressable, type StyleProp, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import type { AnswerLine } from '@/api/assistant-types';
 import type { PickFriendOffer, Refusal, RefusalOffer, RefusalScreen } from '@/api/refusal-types';
 import { ChoiceGrid, color, font, type GridChoice, radius, size, space, text } from '@/design-system';

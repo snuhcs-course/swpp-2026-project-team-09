@@ -84,7 +84,8 @@ export interface FormState {
   // The edited Quest is made for an event, which the main server cannot change.
   eventLocked: boolean;
   editing: boolean;
-  // The form makes, or keeps, a Quest taken alone: no 인원, and 퀘스트 in the words (`staysAlone`).
+  // The form makes, or keeps, a Quest taken alone: 인원 1 under 비공개 with nobody invited, and 퀘스트 in the words
+  // (`staysAlone`).
   alone: boolean;
   // Something differs from what the form opened with: an edit's 수정 완료 waits for it.
   changed: boolean;
@@ -248,7 +249,12 @@ function capacityOf(
   holderCount: number,
   chosen: readonly string[],
 ): { most: number; shownChosen: string[]; least: number; shown: PartyForm } {
-  const most = form.visibility === 'private' ? MAX_CAPACITY - holderCount : invitable(form, holderCount);
+  // Under 공개 the places are counted from the 인원 shown, its floor of 2 included, not the User's own (PR 826's review).
+  const floor = leastCapacity(holderCount, 0, form.visibility);
+  const most =
+    form.visibility === 'private'
+      ? MAX_CAPACITY - holderCount
+      : invitable({ ...form, capacity: Math.max(form.capacity, floor) }, holderCount);
   const shownChosen = chosen.slice(0, most);
   const least = leastCapacity(holderCount, shownChosen.length, form.visibility);
   return { most, shownChosen, least, shown: { ...form, capacity: Math.max(form.capacity, least) } };

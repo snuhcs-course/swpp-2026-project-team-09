@@ -114,4 +114,25 @@ describe('수정 of a Quest taken alone, a Friend invited', () => {
     expect(server.received(`PATCH /quests/${EVENT_PLAN.id}`).map(({ body }) => body)).toEqual([{ capacity: 2 }]);
     expect(server.received(`POST /quests/${EVENT_PLAN.id}/invitations`)).toHaveLength(1);
   });
+
+  // PR 820's review: 공개 범위 pressed while a Friend raises 인원 did make the raised 인원 the User's own.
+  it('keeps the User’s 인원 of 1 through 공개 범위, so with the Friend unchosen it saves the title alone', async () => {
+    server.on(`GET /quests/${EVENT_PLAN.id}`, { status: 200, body: EVENT_PLAN });
+    server.on(`PATCH /quests/${EVENT_PLAN.id}`, { status: 200, body: { ...EVENT_PLAN, title: '새 제목' } });
+    const user = await openAt(`/party-form?questId=${EVENT_PLAN.id}`);
+    await invite(user, [MIN_JUN_HOLDER.name]);
+    expect(screen.getByText('2명')).toBeVisible();
+
+    await user.press(screen.getByRole('radio', { name: '공개' }));
+    await user.press(screen.getByRole('radio', { name: '비공개' }));
+    await user.press(screen.getByRole('button', { name: /^친구 초대 /u }));
+    await user.press(screen.getByRole('checkbox', { name: MIN_JUN_HOLDER.name }));
+    await user.press(screen.getByRole('button', { name: '완료' }));
+    expect(screen.getByText('1명')).toBeVisible();
+    await user.clear(screen.getByLabelText('제목'));
+    await user.type(screen.getByLabelText('제목'), '새 제목');
+    await answer(user, '수정 완료');
+
+    expect(server.received(`PATCH /quests/${EVENT_PLAN.id}`).map(({ body }) => body)).toEqual([{ title: '새 제목' }]);
+  });
 });

@@ -8,7 +8,8 @@
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { Avatar, color, font, Icon, radius, space, Trailing } from '@/design-system';
 
 // A row of the room's people: a face with the Leader's crown, the name with another mark, a line, and the row's

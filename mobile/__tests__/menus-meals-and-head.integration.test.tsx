@@ -2,14 +2,15 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { act, fireEvent } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { ScrollView } from 'react-native';
-import { color } from '@/design-system';
+import { ScrollView, StyleSheet, type ViewStyle } from 'react-native';
+import { color, space } from '@/design-system';
 import { openMenus } from '@/screens/main/map-bottom';
 import { pass, screen } from './support/app';
 import { answerDining } from './support/dining';
@@ -37,6 +38,7 @@ jest.mock('@/auth/google', () => ({
 jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>('./support/secure-store'));
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
 
+const TUESDAY = '10월 6일 화요일';
 const WEDNESDAY = '10월 7일 수요일';
 
 beforeEach(async () => {
@@ -223,5 +225,20 @@ describe("the panel's head", () => {
     await user.press(screen.getByRole('button', { name: '닫기' }));
 
     expect(back).toHaveBeenCalledTimes(1);
+  });
+
+  // The user's phone (2026-11-30, A04 ticket 23): "메뉴 하단의 가로선이랑 날짜 탭들이랑 너무 딱 붙어 있는 것만 수정해서
+  // 머지해줘". The day strip keeps the room under the head's line that the 파티 tab's first row leaves, 12.
+  it("leaves the 파티 tab's room between the head's line and the days", async () => {
+    await openFromStack();
+    let strip = screen.getByRole('button', { name: TUESDAY }).parent;
+    while (strip !== null && strip.props.contentContainerStyle === undefined) {
+      strip = strip.parent;
+    }
+    const style: unknown = strip?.props.contentContainerStyle;
+
+    expect(StyleSheet.flatten<ViewStyle>(Array.isArray(style) ? style : [style])).toMatchObject({
+      paddingTop: space[3],
+    });
   });
 });

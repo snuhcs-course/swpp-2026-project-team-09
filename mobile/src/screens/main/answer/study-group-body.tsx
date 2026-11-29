@@ -2,10 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text, useFontScale } from '@/design-system/scaled-text';
 import type { AnswerReply, Plan } from '@/api/assistant-types';
 import type { RoomRequest } from '@/api/room-requests';
 import type { StudyGroup } from '@/api/study-plan-types';
@@ -73,7 +75,7 @@ interface GroupBodyProps {
 // answer's words, it takes the lines the card shows at its lowest step whole, so that the ticket under it never shows
 // cut there (#655's pictures).
 function GroupWords({ group, said, out }: { group: StudyGroup; said: string; out: string | null }): ReactElement {
-  const { fontScale } = useWindowDimensions();
+  const fontScale = useFontScale();
   const words = out ?? (group.moreNeeded > 0 ? shortWords(group.moreNeeded) : null);
   return (
     <View style={{ minHeight: LOW_LINES * text.bodyLg.lineHeight * fontScale }} testID="study-group-words">
