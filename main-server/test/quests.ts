@@ -70,6 +70,15 @@ export function makeQuest(
   return key === null ? call : call.set('Idempotency-Key', key);
 }
 
+// A step that ends at `endsAt`, starting a second before it: a step with an end has a start (P06 ticket 86).
+export function stepEndingAt(
+  title: string,
+  endsAt: Date | string,
+): { title: string; startsAt: string; endsAt: string } {
+  const end = new Date(endsAt);
+  return { title, startsAt: new Date(end.getTime() - 1000).toISOString(), endsAt: end.toISOString() };
+}
+
 // Makes a Quest of the User's own with one Sub Quest a day from now, and `body` over that, and answers its id. An Open
 // or an Approval Quest is posted on the board `hobby` unless `body` names one.
 export async function ownQuest(app: INestApplication<Server>, user: TestUser, body: object = {}): Promise<string> {

@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { randomUUID } from 'node:crypto';
@@ -228,7 +229,8 @@ describe('Row 5: badminton with 서준', () => {
       board: 'hobby',
       holders: [{ id: stage.asker.id }],
     });
-    const step = { attending: false, startsAt: at('17:10'), endsAt: at('17:40'), placeId: gym };
+    // An activity's steps end an hour after its start (P06 ticket 86).
+    const step = { attending: false, startsAt: at('17:10'), endsAt: at('18:10'), placeId: gym };
     expect(steps(quest)).toEqual([
       { ...step, title: '유상, 서준: 체육관 앞에서 만나기' },
       { ...step, title: '배드민턴' },

@@ -6,6 +6,7 @@
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -21,7 +22,7 @@ import {
   invite,
   setQuest,
 } from './quest-recruiting.js';
-import { getQuest, joinQuest, ownQuest } from './quests.js';
+import { getQuest, joinQuest, ownQuest, stepEndingAt } from './quests.js';
 import { ANY_STRING, refused, SignalWatcher } from './signals.js';
 import { startApp } from './start-app.js';
 
@@ -93,7 +94,8 @@ describe('The Leader inviting a Friend', () => {
           attending: false,
           title: '저녁',
           startsAt: ANY_STRING,
-          endsAt: null,
+          // Given a start alone, the step ends an hour later (P06 ticket 86).
+          endsAt: ANY_STRING,
           place: null,
         },
         invitedBy: { id: leader.id, name: '홍길동', department: '컴퓨터공학부' },
@@ -107,7 +109,7 @@ describe('The Leader inviting a Friend', () => {
 });
 
 // The only Sub Quest passed a second before the test file started, so the Quest has none ahead.
-const ENDED = { subQuest: { title: '점심', endsAt: new Date(Date.now() - 1000).toISOString() } };
+const ENDED = { subQuest: stepEndingAt('점심', new Date(Date.now() - 1000)) };
 
 describe('An invitation into a Quest with no Sub Quest ahead', () => {
   it('is left out of the invited User’s invitations, which keep one into a Quest with a Sub Quest ahead', async () => {
@@ -232,7 +234,7 @@ describe('Accepting an invitation is refused', () => {
     const [leader, friend] = await friends();
     const endsAt = new Date(Date.now() + 60 * 60 * 1000);
     const { invitationId } = await invited(leader, friend, {
-      subQuest: { title: '점심', endsAt: endsAt.toISOString() },
+      subQuest: stepEndingAt('점심', endsAt),
     });
     vi.spyOn(app.get<Clock>(CLOCK), 'now').mockReturnValue(endsAt);
 

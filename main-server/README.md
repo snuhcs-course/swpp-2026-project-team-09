@@ -1171,12 +1171,19 @@ Friend is a Closed Quest the User makes and invites the Friend into. The routes,
   Party, if any, is closed with it in the same transaction (`QuestParty.drop`), its members told `party-changed`.
 - `POST /quests/:questId/sub-quests` adds a Sub Quest and answers 201 with it. It requires an `Idempotency-Key` (see
   [Making a handler safe to repeat](#making-a-handler-safe-to-repeat)). The body:
-  `{ "title": "카페", "startsAt": "...", "endsAt": "...", "place": ... }`. The title has 1 to 50 characters, the times
-  are optional and the end, when both are given, is after the start. `place` is optional and is a Place from the list,
+  `{ "title": "카페", "startsAt": "...", "endsAt": "...", "place": ... }`. The title has 1 to 50 characters and the
+  times are optional, but an end is after the start and on the start's day in Korea (24:00
+  at the latest; P06 ticket 86). A start with `endsAt` left out, as the app before it sends, ends an hour later, stopped
+  at 23:55 of its day (24:00 for a start at 23:55 or later). `endsAt: null` sent on purpose keeps no end: the app's
+  모이기 at an event's own time, which may have begun earlier. An end with no start, or one on a later day, is refused with 400: no app
+  sends it, and dropping it would lose a time the app showed. The steps of `POST /quests/own` and of the Assistant's
+  Proposal follow the same rule. `place` is optional and is a Place from the list,
   `{ "placeId": "..." }`, or a point on the map with the label the app showed, `{ "latitude", "longitude", "label" }`,
   the label 1 to 50 characters.
 - `PUT /quests/:questId/sub-quests/:subQuestId` replaces what a Holder wrote with the same body and answers 200 with the
-  Sub Quest. `DELETE /quests/:questId/sub-quests/:subQuestId` cancels it, which removes it, and answers 204.
+  Sub Quest. The released app's 일정 수정 leaves `endsAt` out whatever was changed: the step keeps the end it had when
+  the start stays, and its length, kept on the start's day, when the start moves; a step that had no end ends an hour
+  later. `DELETE /quests/:questId/sub-quests/:subQuestId` cancels it, which removes it, and answers 204.
 - `POST /quests/:questId/sub-quests/:subQuestId/done` marks the Sub Quest done for the User alone and answers 204. A
   second mark changes nothing. `DELETE /quests/:questId/sub-quests/:subQuestId/done` removes the User's mark and answers
   204; without a mark it changes nothing. Neither touches another Holder's marks.
@@ -2974,8 +2981,8 @@ The module (`src/assistant/`) has four parts. Only the adapter knows the SDK:
     `GET /quests/recruiting`, which keeps listing a Quest with any Sub Quest ahead and is unchanged. A Quest for a Global
     Event counts as its event, read as it is now: it is given until the event ends, and in a window while the event's
     span overlaps it; a Quest for a cancelled event is never given. Any other Quest is in a window when it starts in it,
-    and is never given once its start has passed; one without a start falls in no window, and is gone once its end has
-    passed. Never given: a Quest with fewer places left than `minPlacesLeft` (default one, so never a Full one), one the
+    and is never given once its start has passed; one without a start falls in no window, and stays, as a step with no
+    start has no end. Never given: a Quest with fewer places left than `minPlacesLeft` (default one, so never a Full one), one the
     User holds or already asked to join, and one for a Global Event of which the User holds a Shared Quest. `capacity` is
     exact. With `placeId`, only the Quests whose position is within `radius` metres of that Place (default 300, at most
     3,000, both ends included), as `metresBetween` reads it: the position is the first Sub Quest's Place, its point on the
@@ -3030,7 +3037,7 @@ The module (`src/assistant/`) has four parts. Only the adapter knows the SDK:
     the activity plainly fits, without asking, and propose once nothing else is missing, asking only when it fits none
     or more than one. Or it answers
     `{ "result": "proposed", "proposal": { … } }` and puts the Proposal in the reply, the last one when it is called
-    twice. When the 파티's first 30 minutes (as a Sub Quest with no end fills a day) overlap the asker's own Classes or
+    twice. When the 파티's hour (the end its step is made with) overlaps the asker's own Classes or
     the Quests they hold, the answer adds `clashes`, at most 3, each its kind (`class` or `quest`), name, start and end;
     the rules have the model say the first and ask whether to keep the time, the card still shown. Nobody else's day is
     read. It makes nothing. To change a Proposal sent back, the model calls it again with its values and
@@ -3042,7 +3049,9 @@ The module (`src/assistant/`) has four parts. Only the adapter knows the SDK:
     day: each Class meeting on that weekday and each timed Sub Quest of a Quest they hold (`UserDayService`, for any
     User). Rooms, Places, coordinates and the reason anyone is busy are never returned.
     - `getMyDay(date)` answers the User's items, each with its id (a Class meeting's is its ClassTime's), name, `kind`
-      (`class`, or `quest` for a Sub Quest, which the rules never call a 수업), start and end. A Sub Quest with no end, or longer than 3 hours, ends 30 minutes after its start.
+      (`class`, or `quest` for a Sub Quest, which the rules never call a 수업), start and end. A Sub Quest longer than
+      3 hours, or an attending step whose Global Event has no end, ends 30 minutes after its start; a step of the
+      User's own with a start has its own end.
     - `findFreeTimeEvents(date, from, to, board?, departurePlace?, departureTime?, leaveBy?)` takes `from` and `to` as an item id, a
       clock time, `now` or `end`. It answers the gaps found, with the names of the items around them and their kinds (`beforeKind`, `afterKind`:
       `class`, `quest` or null), the `total` and every candidate
@@ -4352,7 +4361,7 @@ gets none. For a Plan changed to, the Leader's own is kept by the Plan instead. 
 (`src/parties/`) hears each position `LocationSharingService` keeps: a User who is a member of a Quest's Party with
 its sharing on, and holds the Quest, has arrived within 50 m of the point of the step the map shows (the next step not
 ended, the attending one first), from 30 minutes before the step's time until it ends, or for a day after its time
-when it has no end. Only the Holders who see the member's position at `exact` (`VisibilityService.viewersOf`) are
+when it has no end, which only the attending step of a Global Event with no end has. Only the Holders who see the member's position at `exact` (`VisibilityService.viewersOf`) are
 told, for the notice says where the member is. Redis keeps `arrived:<userId>:<subQuestId>:<startsAt>:<point>` until
 the step ends, so each member is told arrived once per step, and anew when the step moves to another time or point.
 

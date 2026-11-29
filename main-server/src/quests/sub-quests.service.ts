@@ -7,6 +7,7 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -56,10 +57,10 @@ export class SubQuestsService {
 
   edit(userId: string, questId: string, subQuestId: string, content: SubQuestContentDto): Promise<SubQuestDto> {
     return this.changeStep(userId, questId, async (tx) => {
-      await this.added(questId, subQuestId, tx);
+      const stored = await this.added(questId, subQuestId, tx);
       const subQuest = await tx.subQuest.update({
         where: { id: subQuestId },
-        data: await columnsOf(content, tx),
+        data: await columnsOf(content, tx, stored),
         include: SUB_QUEST_INCLUDE,
       });
       const step = toSubQuestDto(subQuest, null, userId, this.clock.now());
