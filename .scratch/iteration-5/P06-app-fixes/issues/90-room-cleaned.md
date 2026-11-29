@@ -41,3 +41,10 @@ The approved redraw: `.scratch/iteration-5/notes-ko/handoff/room-critique/index.
 - [x] `room-adapter.unit`: the summary line, the maker without a time, `stepAhead`.
 - [x] Tests swept for what moved: the pencil and ✕ (`room-plan`, `room-place-sheet`), the "?" (`room-done`, `room-activation`), the pinned footer (`room-keyboard`), 수정 (`room-activation`, `taken-alone-counts`, `room-wireframe`), the activation card (`room-activation`, `room-wireframe`), the box's time (`room-wireframe`, `room-plan`, `booked-room-place`), the title icons (`room-people`).
 - [ ] Checked on the phone after the Release.
+
+## Comments
+
+### Agent usage (2026-11-30)
+
+- Agent time: about 2 h 05 min (an estimate), one session from 02:48 to 04:53 KST, much of it waiting on checks on a loaded machine; no subagents, no other worktrees.
+- Tokens: input 618 (cache reads 94,310,853; cache writes 445,036), output 179,356.
