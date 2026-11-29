@@ -41,3 +41,8 @@ The product owner decided on 2026-11-29: a 퀘스트 held alone takes the 파티
 - [ ] The marker and map tests still pass.
 
 ## Comments
+
+### Agent usage (2026-11-29)
+
+- Agent time: about 40 minutes, an estimate. One session in its own worktree, from 17:40 to about 18:20 Korea time: the code, the tests, the ticket, two mock app bundles, the emulator shots and the pull request. The bundles, the installs and the emulator's boot are about 15 minutes of it. The orchestrating session's time is not counted here.
+- Tokens, this session alone (no subagents), up to this entry: input 164 uncached, with 8,314,263 read from the cache and 141,995 written to it; output 32,258.
