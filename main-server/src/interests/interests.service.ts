@@ -34,7 +34,7 @@ function matchesOf(found: { id: string; topics: string[] }[], watched: ReadonlyS
 export interface InterestMatches {
   // Whether the User has a hashtag or watches an interest.
   interested: boolean;
-  events: { id: string; startsAt: Date | null }[];
+  events: { id: string; startsAt: Date | null; endsAt: Date | null }[];
   questIds: string[];
 }
 
@@ -113,18 +113,18 @@ export class InterestsService {
   }
 
   // The same matches as the Assistant reads them (P05 ticket 94): whether the User has a hashtag or watches anything,
-  // the events with their starts, earliest first, and the Quests' ids, newest first.
+  // the events with their starts and ends, earliest first, and the Quests' ids, newest first.
   async interestMatches(userId: string): Promise<InterestMatches> {
     const { events, quests, interested } = await this.matching(userId);
     return {
       interested,
-      events: events.map(({ id, startsAt }) => ({ id, startsAt })),
+      events: events.map(({ id, startsAt, endsAt }) => ({ id, startsAt, endsAt })),
       questIds: quests.map(({ id }) => id),
     };
   }
 
   private async matching(userId: string): Promise<{
-    events: { id: string; topics: string[]; startsAt: Date | null }[];
+    events: { id: string; topics: string[]; startsAt: Date | null; endsAt: Date | null }[];
     quests: { id: string; topics: string[] }[];
     watched: ReadonlySet<string>;
     interested: boolean;
@@ -140,7 +140,7 @@ export class InterestsService {
     const events = await this.prisma.globalEvent.findMany({
       where: { state: GlobalEventState.published, topics: { hasSome: all }, AND: [notEnded(this.clock.now())] },
       orderBy: [{ startsAt: { sort: 'asc', nulls: 'last' } }, { id: 'asc' }],
-      select: { id: true, topics: true, startsAt: true },
+      select: { id: true, topics: true, startsAt: true, endsAt: true },
     });
     const quests = await this.prisma.quest.findMany({
       where: { topics: { hasSome: all }, joinPolicy: { in: [JoinPolicy.open, JoinPolicy.approval] } },

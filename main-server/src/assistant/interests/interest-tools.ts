@@ -21,7 +21,6 @@ import { leftOutNow } from '../free-time/left-out-classes.js';
 import { outOfReach } from '../free-time/tool-parts.js';
 import { koreaDate } from '../korea-time.js';
 import { presentAnswer } from '../presented.js';
-import { drawnAsList } from '../steps/listed-answers.js';
 
 // Watched interests, for an app that draws answers (ADR 0009): the server reads the topics and tells the User when an
 // event or a recruiting party that matches comes up.
@@ -80,9 +79,21 @@ type Plans = {
   ) => Promise<AnswerReply>;
 };
 
-// The day an event is asked on, as the app's mark asks it (`askOf`): its start's day, today for one under way.
-const askedDay = (startsAt: Date | null, now: Date): string =>
-  koreaDate(new Date(Math.max(startsAt?.getTime() ?? 0, now.getTime())));
+const DAY_MS = 24 * 60 * 60 * 1000;
+// Today and the week after it: the days a plan is made for.
+const DAYS_LOOKED_AT = 8;
+
+// The days an event is asked on within the week: from its start's day, today for one under way, as the app's mark asks
+// it (`askOf`), to its end's day, so that an event over several days is asked again on the next day (PR 835's review).
+function daysOf({ startsAt, endsAt }: InterestMatches['events'][number], now: Date): string[] {
+  const first = Math.max(startsAt?.getTime() ?? 0, now.getTime());
+  const lastDay = koreaDate(new Date(endsAt === null ? first : Math.max(endsAt.getTime() - 1, first)));
+  const days: string[] = [];
+  for (let at = first; days.length < DAYS_LOOKED_AT && koreaDate(new Date(at)) <= lastDay; at += DAY_MS) {
+    days.push(koreaDate(new Date(at)));
+  }
+  return days;
+}
 
 const planned = (
   plans: Plans,
@@ -91,35 +102,37 @@ const planned = (
 ): Promise<AnswerReply> =>
   plans.plan(userId, input, { now, location: context.location, skipped: leftOutNow({ context, presented }) });
 
-// An answer drawn as a list (`drawnAsList`), when it has a plan to draw.
+// An answer drawn, when it has a plan to draw.
 function drawn(answer: AnswerReply, { presented }: ToolContext): boolean {
   if (answer.noPlan !== null || answer.plans.length === 0) {
     return false;
   }
-  drawnAsList(answer);
   presentAnswer(presented, answer);
   return true;
 }
 
 // The events answer of the earliest day in reach with a matching event that can be drawn (PR 835's review: one the
-// User cannot attend that day passes to the next day with matches), and how many others there are; null when none can.
+// User cannot attend that day passes to the next day with matches), with how many matching events of later days within
+// the week, and later than that, are not shown; only the count when none can be drawn.
 async function eventsShown(
   plans: Plans,
   events: InterestMatches['events'],
   context: ToolContext,
 ): Promise<{ day: string; shown: number; onOtherDays: number; laterThanAWeek: number } | { laterThanAWeek: number }> {
-  const days = events.map(({ startsAt }) => askedDay(startsAt, context.now));
-  const inReach = days.filter((day) => !outOfReach(day, context.now));
-  const laterThanAWeek = days.length - inReach.length;
-  for (const day of [...new Set(inReach)].toSorted()) {
-    const eventIds = events
-      .filter((_, index) => days[index] === day)
-      .map(({ id }) => id)
-      .slice(0, EVENT_IDS_MAX);
+  const daysByEvent = events.map((event) => daysOf(event, context.now).filter((day) => !outOfReach(day, context.now)));
+  const laterThanAWeek = daysByEvent.filter((days) => days.length === 0).length;
+  for (const day of [...new Set(daysByEvent.flat())].toSorted()) {
+    const onDay = events.filter((_, index) => (daysByEvent[index] ?? []).includes(day)).map(({ id }) => id);
+    const eventIds = onDay.slice(0, EVENT_IDS_MAX);
     // oxlint-disable-next-line no-await-in-loop -- the next day only when this one draws nothing
     const answer = await planned(plans, { kind: 'events', date: day, eventIds }, context);
     if (drawn(answer, context)) {
-      return { day, shown: answer.plans.length, onOtherDays: inReach.length - eventIds.length, laterThanAWeek };
+      const later = daysByEvent.filter((days, index) => {
+        const one = events[index];
+        return one !== undefined && !eventIds.includes(one.id) && days.some((other) => other > day);
+      }).length;
+      const rest = onDay.length - eventIds.length;
+      return { day, shown: answer.plans.length, onOtherDays: later + rest, laterThanAWeek };
     }
   }
   return { laterThanAWeek };
@@ -139,7 +152,7 @@ async function partiesShown(
 export function showInterestMatches(interests: Matches, plans: Plans): Tool {
   return defineTool({
     description:
-      "Shows on the map what matches the User's interests, their hashtags and the interests they watch: the campus events of the earliest day with such events the User can attend, the recruiting 파티 they can reach, or both, as the app draws them when the User presses a mark of their interests. Answers result 'shown' with events (day, shown, onOtherDays, laterThanAWeek) and parties (shown), or result 'none' with the reason.",
+      "Shows on the map what matches the User's interests, their hashtags and the interests they watch: the campus events of the earliest day with such events the User can attend, or the recruiting 파티 they can reach, as the app draws them when the User presses a mark of their interests. With both, the events are drawn and the 파티 counted (partiesNotShown), or the 파티 drawn when no event can be. Answers result 'shown' with events (day, shown, onOtherDays, laterThanAWeek), parties (shown) and partiesNotShown, or result 'none' with the reason.",
     input: z.object({
       what: z
         .enum(['events', 'parties', 'both'])
@@ -158,8 +171,11 @@ export function showInterestMatches(interests: Matches, plans: Plans): Tool {
         return noneFound('Nothing matches the User’s interests now.');
       }
       const shownEvents = events.length === 0 ? null : await eventsShown(plans, events, context);
-      const parties = questIds.length === 0 ? null : await partiesShown(plans, questIds, context);
       const eventsDrawn = shownEvents !== null && 'day' in shownEvents ? shownEvents : null;
+      // "both" draws one answer (PR 835's review): the app opens a second one only through a step, and two steps of
+      // this tool would be judged as one itinerary. The parties are drawn when no event can be, else counted.
+      const partiesDrawn = eventsDrawn === null && questIds.length > 0;
+      const parties = partiesDrawn ? await partiesShown(plans, questIds, context) : null;
       if (eventsDrawn === null && parties === null) {
         return {
           ...noneFound('Nothing that matches the User’s interests can be attended or reached within a week.'),
@@ -170,6 +186,7 @@ export function showInterestMatches(interests: Matches, plans: Plans): Tool {
         result: 'shown',
         ...(eventsDrawn === null ? {} : { events: eventsDrawn }),
         ...(parties === null ? {} : { parties }),
+        ...(eventsDrawn !== null && questIds.length > 0 ? { partiesNotShown: questIds.length } : {}),
       };
     },
   });
@@ -191,5 +208,5 @@ export const INTEREST_RULES = `The User can ask to be told when campus events or
 - Only events and recruiting parties are watched. To be told later about a Friend (meeting or passing them) or about the shuttle, call refuse with not-watched-friend or not-watched-shuttle. For anything else, such as a free seat, say "지켜봐 드리는 것은 행사와 모집뿐이에요" and call no tool.
 - When the words are too vague to match anything ("재밌는 거 뜨면 알려 줘"), ask which interest the User means, and call no tool.
 - After watchInterest or unwatchInterest answers, say in one sentence what is watched now, or its reason when it answers none.
-- When the User asks what there is that matches their interests, call showInterestMatches: with what events for events ("내 관심 행사 뭐 있어?"), parties for 파티 or 모임 ("관심사에 맞는 파티 보여 줘"), and both for everything ("내 관심사에 맞는 거 다 보여 줘"). The app draws what it answers. Your reply is one sentence: how many are shown and, for events, on which day; when events.onOtherDays or events.laterThanAWeek is more than 0, that there are more on other days. Only what it answers was drawn: name nothing it left out. Do not call planEvents, planQuests, searchGlobalEvents or searchRecruitingQuests for it.
+- When the User asks what there is that matches their interests, call showInterestMatches: with what events for events ("내 관심 행사 뭐 있어?"), parties for 파티 or 모임 ("관심사에 맞는 파티 보여 줘"), and both for everything ("내 관심사에 맞는 거 다 보여 줘"). The app draws what it answers: with both, the events, or the 파티 when no event can be shown. Your reply is one sentence: how many are shown and, for events, on which day; when events.onOtherDays or events.laterThanAWeek is more than 0, that there are more on other days; when partiesNotShown is more than 0, that there are that many 파티 too, which "관심 파티 보여 줘" shows. Only what it answers was drawn: name nothing it left out. Do not call planEvents, planQuests, searchGlobalEvents or searchRecruitingQuests for it.
 - When showInterestMatches answers none because the User has no interest, say so in one sentence and offer to watch one, such as "관심사를 알려 주시면 지켜볼게요. 예: 채용 관련 행사". When nothing matches, or nothing can be attended or reached within a week, say so in one sentence.`;

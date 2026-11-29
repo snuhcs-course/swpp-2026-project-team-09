@@ -12,7 +12,6 @@ import {
   type PlanInput,
   type RequestContext,
 } from '../src/assistant/dto/answer.dto.js';
-import { presentAllSteps } from '../src/assistant/steps/all-steps.js';
 import { type ClientCapability, type Presented, type ToolContext } from '../src/assistant/feature.js';
 import { FoundIds } from '../src/assistant/found-ids.js';
 import { INTEREST_RULES, showInterestMatches } from '../src/assistant/interests/interest-tools.js';
@@ -96,10 +95,10 @@ function setUp(
 }
 
 const EVENTS = [
-  { id: id(1), startsAt: at('11-30', '09:00') },
-  { id: id(2), startsAt: at('11-30', '18:00') },
-  { id: id(3), startsAt: at('12-02') },
-  { id: id(4), startsAt: at('12-20') },
+  { id: id(1), startsAt: at('11-30', '09:00'), endsAt: null },
+  { id: id(2), startsAt: at('11-30', '18:00'), endsAt: null },
+  { id: id(3), startsAt: at('12-02'), endsAt: null },
+  { id: id(4), startsAt: at('12-20'), endsAt: null },
 ];
 const QUESTS = [id(11), id(12)];
 
@@ -120,7 +119,11 @@ describe('내 관심 행사 뭐 있어?', () => {
   });
 
   it('takes today for an event already under way', async () => {
-    const { plan, run } = setUp({ interested: true, events: [{ id: id(1), startsAt: at('11-29') }], questIds: [] });
+    const { plan, run } = setUp({
+      interested: true,
+      events: [{ id: id(1), startsAt: at('11-29'), endsAt: null }],
+      questIds: [],
+    });
 
     await run('events');
 
@@ -142,14 +145,48 @@ describe('관심사에 맞는 파티 보여 줘', () => {
   });
 });
 
+// PR 835's review: the app opens a second answer of a reply only through a step, and two steps of this tool would be
+// judged against each other as one itinerary ("못 했어요"). So "both" draws one answer and counts the other kind.
 describe('내 관심사에 맞는 거 다 보여 줘', () => {
-  it('draws both answers, the events and the parties', async () => {
+  it('draws the events, and counts the parties, to show on asking', async () => {
     const { context, run } = setUp({ interested: true, events: EVENTS, questIds: QUESTS });
 
     const result = await run('both');
 
-    expect(context.presented.answers?.map(({ input }) => input.kind)).toEqual(['events', 'quests']);
-    expect(result).toMatchObject({ result: 'shown', events: { shown: 2 }, parties: { shown: 2 } });
+    expect(context.presented.answers?.map(({ input }) => input.kind)).toEqual(['events']);
+    expect(context.presented.answer?.input.kind).toBe('events');
+    expect(result).toMatchObject({ result: 'shown', events: { shown: 2 }, partiesNotShown: 2 });
+  });
+
+  it('draws the parties when no event can be shown', async () => {
+    const { context, run } = setUp(
+      { interested: true, events: EVENTS, questIds: QUESTS },
+      { drawn: (input) => input.kind === 'quests' },
+    );
+
+    const result = await run('both');
+
+    expect(context.presented.answers?.map(({ input }) => input.kind)).toEqual(['quests']);
+    expect(result).toMatchObject({ result: 'shown', parties: { shown: 2 } });
+  });
+});
+
+// PR 835's review: an event over several days is asked on each of them within the week, not on today alone.
+describe('an event over several days', () => {
+  it('passes to tomorrow when it cannot be attended any more today', async () => {
+    const exhibition = { id: id(5), startsAt: at('11-06', '10:00'), endsAt: at('12-27', '18:00') };
+    const { plan, run } = setUp({ interested: true, events: [exhibition], questIds: [] }, { drawn: notOnTheFirstDay });
+
+    const result = await run('events');
+
+    expect(plan.mock.calls.map(([, input]) => (input.kind === 'events' ? input.date : ''))).toEqual([
+      '2026-11-30',
+      '2026-12-01',
+    ]);
+    expect(result).toEqual({
+      result: 'shown',
+      events: { day: '2026-12-01', shown: 1, onOtherDays: 0, laterThanAWeek: 0 },
+    });
   });
 });
 
@@ -169,7 +206,11 @@ describe('a User without interests, or whose interests match nothing', () => {
       reason: expect.stringContaining('matches') as unknown,
     });
 
-    const later = setUp({ interested: true, events: [{ id: id(4), startsAt: at('12-20') }], questIds: [] });
+    const later = setUp({
+      interested: true,
+      events: [{ id: id(4), startsAt: at('12-20'), endsAt: null }],
+      questIds: [],
+    });
     expect(await later.run('events')).toMatchObject({ result: 'none', laterThanAWeek: 1 });
     expect(later.plan).not.toHaveBeenCalled();
   });
@@ -187,7 +228,8 @@ describe('what is drawn, and how', () => {
       { asked: { ...NO_CONTEXT, skipped } },
     );
 
-    await run('both');
+    await run('events');
+    await run('parties');
 
     expect(plan.mock.calls.map(([, , planned]) => planned.skipped)).toEqual([skipped, skipped]);
   });
@@ -209,7 +251,7 @@ describe('what is drawn, and how', () => {
     ]);
     expect(result).toEqual({
       result: 'shown',
-      events: { day: '2026-12-02', shown: 1, onOtherDays: 2, laterThanAWeek: 1 },
+      events: { day: '2026-12-02', shown: 1, onOtherDays: 0, laterThanAWeek: 1 },
     });
   });
 
@@ -218,20 +260,6 @@ describe('what is drawn, and how', () => {
 
     expect(await run('both')).toMatchObject({ result: 'none' });
     expect(context.presented.answers ?? []).toEqual([]);
-  });
-});
-
-describe('both answers', () => {
-  it('are drawn as a list, never as the steps of one itinerary', async () => {
-    const { context, run } = setUp({ interested: true, events: EVENTS, questIds: QUESTS });
-    await run('both');
-    const replan = vi.fn();
-
-    await presentAllSteps(context, { kwanjeong: () => null, replan, itemsOn: () => Promise.resolve([]) });
-
-    expect(context.presented.steps).toBeUndefined();
-    expect(replan).not.toHaveBeenCalled();
-    expect(context.presented.answers?.map(({ input }) => input.kind)).toEqual(['events', 'quests']);
   });
 });
 
