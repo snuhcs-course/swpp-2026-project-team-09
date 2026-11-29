@@ -10,6 +10,7 @@ import { pass, screen, shownAddress } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { openAt } from './support/party';
+import { pressTimes } from './support/party-form';
 import { answer, toast } from './support/room';
 
 // The user (2026-11-28): "왜 비공개로 하면 반드시 친구를 추가해야해? 비공개 솔로 퀘스트를 만들고 싶을 수도 있잖아." and
@@ -34,27 +35,35 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
+// P06 ticket 74 (the user, 2026-11-29: 인원 vanished on 비공개): 인원 always shows. Under 비공개 it goes down to 1, and 1
+// with nobody invited is a Quest taken alone.
 describe('파티 만들기 under 비공개 with nobody invited', () => {
-  it('asks for no Friend and no 인원, and its button is 퀘스트 만들기', async () => {
+  it('keeps 인원, which goes down to 1, and 1 makes it a Quest: 퀘스트 만들기', async () => {
     const user = await openAt('/party-form');
 
     expect(screen.getByText('파티 설정')).toBeVisible();
     await user.press(screen.getByRole('radio', { name: '비공개' }));
+    expect(screen.getByRole('button', { name: '인원 늘리기' })).toBeVisible();
+    expect(screen.getByText('4명')).toBeVisible();
+    expect(screen.getByRole('button', { name: '파티 만들기' })).toBeVisible();
 
+    await pressTimes(user, '인원 줄이기', 3);
+
+    expect(screen.getByText('1명')).toBeVisible();
+    expect(screen.getByRole('button', { name: '인원 줄이기' })).toBeDisabled();
     expect(screen.getByRole('header', { name: '파티 만들기' })).toBeVisible();
     // P06 ticket 68: the parts of the form name a Quest too.
     expect(screen.getByText('퀘스트 설정')).toBeVisible();
     expect(screen.getByLabelText('본문')).toHaveProp('placeholder', '어떤 퀘스트인지 적어 주세요');
-    expect(screen.getByText('어떤 퀘스트인지 적어 주세요', { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: '인원 늘리기' })).toBeNull();
     expect(screen.getByRole('button', { name: '친구 초대 고르기' })).toBeVisible();
     expect(screen.getByRole('button', { name: '퀘스트 만들기' })).toBeVisible();
   });
 
-  it('makes a Quest taken alone, Closed and for one, says so, and shows the Quest list', async () => {
+  it('makes a Quest taken alone at 1, Closed and for one, says so, and shows the Quest list', async () => {
     const making = jest.spyOn(apiClient, 'makeQuest');
     const user = await openAt('/party-form');
     await user.press(screen.getByRole('radio', { name: '비공개' }));
+    await pressTimes(user, '인원 줄이기', 3);
     await user.type(screen.getByLabelText('제목'), '혼자 시험 공부');
 
     await answer(user, '퀘스트 만들기');
@@ -67,6 +76,21 @@ describe('파티 만들기 under 비공개 with nobody invited', () => {
     );
     expect(toast()).toHaveTextContent('퀘스트를 만들었어요');
     expect(shownAddress()).toBe('/quests');
+  });
+});
+
+describe('인원 1 as 공개 범위 changes', () => {
+  it('raises 1 to 2 under 공개, and keeps 2 back under 비공개', async () => {
+    const user = await openAt('/party-form');
+    await user.press(screen.getByRole('radio', { name: '비공개' }));
+    await pressTimes(user, '인원 줄이기', 3);
+
+    await user.press(screen.getByRole('radio', { name: '공개' }));
+    expect(screen.getByText('2명')).toBeVisible();
+
+    await user.press(screen.getByRole('radio', { name: '비공개' }));
+    expect(screen.getByText('2명')).toBeVisible();
+    expect(screen.getByRole('button', { name: '인원 줄이기' })).toBeEnabled();
   });
 });
 
