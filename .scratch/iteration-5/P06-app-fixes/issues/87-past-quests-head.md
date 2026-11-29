@@ -15,6 +15,7 @@ Native files: none. Migrations: none. Releases: the app (an EAS Update).
 
 - `toQuestGroups` gets a first group, "지난 일정", for a not-ended Quest whose next step started on an earlier Korea day. "오늘 · …" holds only today's. The rows keep the list's order, so the oldest come first.
 - A row's `time` for such a start reads "11/29 19:00". A start of today or later is unchanged.
+- After #839's review: only a step with no end still ahead (none, or one that passed) goes under 지난 일정 (`pastDay`). A step that started earlier and is going on now, such as an exhibition of weeks or a step over midnight, stays under 오늘, its time with its date, as it stood before.
 
 ## Same kind of list, checked
 
@@ -28,6 +29,7 @@ Native files: none. Migrations: none. Releases: the app (an EAS Update).
 ## Acceptance criteria
 
 - [x] `quest-rows.unit`: such Quests stand under 지난 일정 above today, oldest first, and today holds only today's; their time has the date. Fails before.
+- [x] `quest-rows.unit`: an exhibition still on and a step over midnight stay under 오늘 with their date; one whose end passed goes to 지난 일정. Fails before the review fix.
 
 ## Comments
 

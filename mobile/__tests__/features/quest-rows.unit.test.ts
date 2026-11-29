@@ -285,3 +285,35 @@ describe('a Quest whose next step started on an earlier day and has not ended', 
     ]);
   });
 });
+
+// #839's review: an exhibition of seven weeks and a step over midnight are going on now.
+describe('a Quest whose step started on an earlier day and is going on now', () => {
+  const lastEvening = quest('저녁', { startsAt: '2026-10-05T19:00:00+09:00' });
+  const morning = quest('강의', { startsAt: '2026-10-06T09:30:00+09:00', classQuest: true });
+
+  it('stays under today, its time with its date, while its step has an end still ahead', () => {
+    const exhibition = withStep(quest('전시', { startsAt: '2026-09-12T10:00:00+09:00' }), {
+      endsAt: '2026-10-27T18:00:00+09:00',
+    });
+    const overMidnight = withStep(quest('야간', { startsAt: '2026-10-05T22:00:00+09:00' }), {
+      endsAt: '2026-10-06T14:00:00+09:00',
+    });
+    const overYesterday = withStep(quest('지난', { startsAt: '2026-10-05T18:00:00+09:00' }), {
+      endsAt: '2026-10-05T20:00:00+09:00',
+    });
+    const rows = rowsOf([exhibition, overMidnight, overYesterday, lastEvening, morning]);
+    const groups = toQuestGroups(rows, NOW);
+
+    expect(groups.map(({ title, rows: shown }) => [title, shown.map(({ id }) => id)])).toEqual([
+      ['지난 일정', ['지난', '저녁']],
+      ['오늘 · 10월 6일 (화)', ['전시', '야간', '강의']],
+    ]);
+    expect(rows.map(({ id, time }) => [id, time])).toEqual([
+      ['전시', '9/12 10:00'],
+      ['지난', '10/5 18:00'],
+      ['저녁', '10/5 19:00'],
+      ['야간', '10/5 22:00'],
+      ['강의', '09:30'],
+    ]);
+  });
+});

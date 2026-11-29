@@ -61,6 +61,9 @@ export interface QuestRowView {
   time: string;
   // How many days of Korea's calendar its start is after today, or null without a start.
   daysAway: number | null;
+  // Its step started on an earlier day than today and has no end still ahead: one without an end, or one whose end
+  // passed. It stands under 지난 일정; a step going on now, such as an exhibition of weeks, stays today's (P06 ticket 87).
+  pastDay: boolean;
   // Every Sub Quest of it ended or was cancelled.
   ended: boolean;
   // It is over by now: it ended, or the end of the Sub Quest it shows has passed, as a class in the morning is by the
@@ -345,6 +348,10 @@ export function toQuestRows(sources: QuestSources): QuestRowView[] {
       place: placeWithRoom(subQuest?.place?.label ?? '', quest.bookedRoom),
       time: untimed ? UNTIMED : start === null ? '' : clockOf(start, now),
       daysAway: start === null ? null : koreaDaysAfter(now, new Date(start)),
+      pastDay:
+        start !== null &&
+        koreaDaysAfter(now, new Date(start)) < 0 &&
+        !(Date.parse(subQuest?.endsAt ?? '') > now.getTime()),
       ended: subQuest === null && quest.subQuests.length > 0,
       over: subQuest === null ? quest.subQuests.length > 0 : Date.parse(subQuest.endsAt ?? '') <= now.getTime(),
       position: positionOf(subQuest),
