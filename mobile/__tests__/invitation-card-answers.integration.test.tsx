@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INVITATION_CARD } from '@/api/mock/data/invitation-card';
@@ -31,6 +32,9 @@ import { answerMainScreen, askMainServer, DINNER as DINNER_QUEST, PHONE_NOW } fr
 // 수락, 거절, and the reads of a received invitation's card (P02 ticket 06), against the fake main server: the list of
 // received invitations holds the stored card's invitation, and its card is the stored card of 민수. 수락 and 거절 use the
 // endpoints of the 파티 tab, whose words for an acceptance and a failure the card keeps.
+
+// The stored card's last step on the map, drawn while its card is shown.
+const LAST_STEP = '12:33 학생회관식당에서 식사';
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -87,7 +91,7 @@ describe('수락 and 거절', () => {
     expect(screen.getByText('파티에 참여했어요')).toBeVisible();
     expect(screen.queryByTestId('invitation-card')).toBeNull();
     expect(mapThings()).toContain(DINNER);
-    expect(mapThings()).not.toContain('나 · 18분');
+    expect(mapThings()).not.toContain(LAST_STEP);
     expect(server.received('GET /quests').length).toBeGreaterThan(questsBefore);
   });
 
@@ -119,7 +123,7 @@ describe('수락 and 거절 that do not go through', () => {
 
     expect(screen.getByText('요청하지 못했어요. 다시 시도해 주세요')).toBeVisible();
     expect(invitationCard().getByRole('button', { name: '수락' })).toBeEnabled();
-    expect(mapThings()).toContain('나 · 18분');
+    expect(mapThings()).toContain(LAST_STEP);
   });
 
   it('takes one press while its request is on its way', async () => {
@@ -199,6 +203,6 @@ describe('the read of the card', () => {
     await pass(500);
 
     expect(invitationCard().getByText('유상의 파티 초대')).toBeVisible();
-    expect(mapThings()).toContain('나 · 18분');
+    expect(mapThings()).toContain(LAST_STEP);
   });
 });

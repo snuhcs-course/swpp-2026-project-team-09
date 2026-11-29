@@ -3,8 +3,10 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { within } from '@testing-library/react-native';
 import { INVITATION_CARD } from '@/api/mock/data/invitation-card';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
@@ -13,21 +15,27 @@ import { screen } from './support/app';
 import { holdBackButton } from './support/back';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
-import { answerInvitation, CARD_ROUTE, invitationCard, openInvitation, OWN_WAY_MARKS } from './support/invitation';
-import { UNKNOWN_WAY_CARD } from './support/invitation-cards';
+import { answerInvitation, CARD_ROUTE, invitationCard, openInvitation, PARTY_STEP_MARKS } from './support/invitation';
 import { AI_INPUT, FRIEND_PILL } from './support/lists';
 import { givePhone, ME, OFF_CAMPUS, ON_CAMPUS, openMain, placeOf } from './support/main';
 import { DINNER } from './support/markers';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, LIBRARY_POSITION, PHONE_NOW } from './support/server';
 
-// The Avatar of the fake main server's Friend 김민준, and 민수's own dot in the stored card.
+// The Avatar of the fake main server's Friend 김민준, and the stored card's last step on the map.
 const FRIEND = '김민준';
-const OWN_DOT = '나 · 18분';
+const LAST_STEP = '12:33 학생회관식당에서 식사';
+
+// The stored card with no step at a Place: nothing to draw or fit.
+const NO_PLACES = {
+  ...INVITATION_CARD,
+  steps: INVITATION_CARD.steps.map(({ id, title, startsAt, endsAt }) => ({ id, title, startsAt, endsAt, place: null })),
+};
 
 // A received invitation opened by its address on the main screen (P02 ticket 06), against the fake main server: the
 // list of received invitations holds the stored card's invitation, and GET /quest-invitations/:id answers with the
-// stored card of 민수, whose way goes from 302동 by the Merging Point at 301동 to 63동.
+// stored card of 민수, whose two steps are at 제1공학관 and 학생회관. The card is the 파티's scene (the 파티 decisions of
+// 2026-11-29): its steps on the map, numbered, and no way of 민수's own.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -62,31 +70,31 @@ afterEach(() => {
 
 // Partitions: the card's words, the map's marks and lines, and what gives way.
 describe('the address of a received invitation', () => {
-  it('opens its card: whose, when and where, with whom, the way, the steps, and the buttons', async () => {
+  it('opens its card: whose, when and where, with whom, the steps, and the buttons', async () => {
     await openMain();
 
     await openInvitation();
 
     expect(invitationCard().getByText('유상의 파티 초대')).toBeVisible();
     expect(invitationCard().getByTestId('invitation-title')).toHaveTextContent('12:33 학생회관식당에서 식사');
-    expect(invitationCard().getByText('유상과 함께')).toBeVisible();
-    expect(invitationCard().getByText('12:15에 수업이 끝나면 바로 나서면 돼요.')).toBeVisible();
+    expect(within(invitationCard().getByTestId('invitation-together')).getByText('1 / 4명')).toBeVisible();
+    expect(invitationCard().queryByText('12:15에 수업이 끝나면 바로 나서면 돼요.')).toBeNull();
     expect(invitationCard().getByText('12:18')).toBeVisible();
     expect(invitationCard().getByText('유상, 민수: 301동 앞에서 만나기')).toBeVisible();
     expect(invitationCard().getByRole('button', { name: '수락' })).toBeEnabled();
     expect(invitationCard().getByRole('button', { name: '거절' })).toBeEnabled();
   });
 
-  it("draws 민수's own way in place of the everyday map's markers", async () => {
+  it("draws the 파티's steps in place of the everyday map's markers, with no way and no position of mine", async () => {
     await openMain();
     expect(mapThings()).toContain(DINNER);
 
     await openInvitation();
 
-    expect(mapThings()).toEqual(expect.arrayContaining(OWN_WAY_MARKS));
+    expect(mapThings()).toEqual(PARTY_STEP_MARKS);
     expect(mapThings()).not.toContain(DINNER);
     expect(mapThings()).not.toContain('내 위치');
-    expect(mapLines()).toEqual(['answer:route:0', 'answer:route:1']);
+    expect(mapLines()).toEqual([]);
   });
 
   it('hides the lists, the AI input, and the tab bar', async () => {
@@ -98,6 +106,37 @@ describe('the address of a received invitation', () => {
     expect(screen.queryByLabelText(AI_INPUT)).toBeNull();
     expect(screen.queryByRole('tab', { name: '지도' })).toBeNull();
     expect(screen.queryByTestId('map-card')).toBeNull();
+  });
+});
+
+// Partitions: a 파티 with steps at a time, and one with none.
+describe("the time bar of an invitation's scene", () => {
+  it("puts the 파티's time on a read-only bar on top, my own lane with no handle to move", async () => {
+    await openMain();
+
+    await openInvitation();
+
+    expect(screen.getByTestId('time-bar')).toBeVisible();
+    expect(screen.getByTestId('time-band-lane-me')).toBeOnTheScreen();
+    expect(screen.queryByTestId('time-band-handle-start')).toBeNull();
+  });
+
+  it('puts no bar on top when no step has a time', async () => {
+    // Changed for the boundary: no step at a time.
+    const untimed = INVITATION_CARD.steps.map(({ id, title, place }) => ({
+      id,
+      title,
+      place,
+      startsAt: null,
+      endsAt: null,
+    }));
+    answerInvitation(server, { status: 200, body: { ...INVITATION_CARD, steps: untimed } });
+    await openMain();
+
+    await openInvitation();
+
+    expect(invitationCard().getAllByText('시간 미정')).toHaveLength(2);
+    expect(screen.queryByTestId('time-bar')).toBeNull();
   });
 });
 
@@ -154,7 +193,7 @@ describe('closing the card', () => {
 
     expect(screen.queryByTestId('invitation-card')).toBeNull();
     expect(mapThings()).toContain(DINNER);
-    expect(mapThings()).not.toContain('나 · 18분');
+    expect(mapThings()).not.toContain(LAST_STEP);
     expect(screen.getByLabelText(AI_INPUT)).toBeVisible();
   });
 
@@ -170,43 +209,37 @@ describe('closing the card', () => {
   });
 });
 
-// Partitions: the phone off campus with a way the server cannot tell, whose scene holds the destination alone; no
-// way at all.
-describe('a way that cannot be drawn', () => {
-  it('says off campus that the way cannot be drawn, and draws the destination alone', async () => {
+// Partitions: the phone off campus, whose card the server gives with no way; and no step at a Place.
+describe('a 파티 with nothing of my own way', () => {
+  it('draws the steps off campus as on campus, and says nothing of a way', async () => {
     givePhone({ permission: 'granted', position: OFF_CAMPUS });
-    answerInvitation(server, { status: 200, body: UNKNOWN_WAY_CARD });
     await openMain();
 
     await openInvitation();
 
-    expect(invitationCard().getByText('캠퍼스 밖이라 길은 그리지 못해요.')).toBeVisible();
-    expect(mapThings()).toContain('63동 · 12:33 학생회관식당에서 식사');
-    expect(mapThings()).not.toContain('나 · 18분');
-    expect(mapThings()).not.toContain(DINNER);
-    expect(mapLines()).toEqual([]);
+    expect(invitationCard().queryByText('캠퍼스 밖이라 길은 그리지 못해요.')).toBeNull();
+    expect(mapThings()).toEqual(PARTY_STEP_MARKS);
   });
 
-  it("leaves the everyday map without a way, but for others' Avatars, and the card has no line of one", async () => {
-    // Changed for the boundary: no gathering, and so no way, as the contract has it.
-    answerInvitation(server, { status: 200, body: { ...INVITATION_CARD, gathering: null, way: null } });
+  it("leaves the everyday map, but for others' Avatars, when no step is at a Place, and says 장소 미정", async () => {
+    // Changed for the boundary: no step at a Place.
+    answerInvitation(server, { status: 200, body: NO_PLACES });
     await openMain();
 
     await openInvitation();
 
-    expect(invitationCard().getByTestId('invitation-title')).toHaveTextContent('점심', { exact: true });
-    expect(invitationCard().queryByTestId('answer-lines')).toBeNull();
+    expect(invitationCard().getAllByText('장소 미정')).toHaveLength(2);
     expect(mapThings()).toContain(DINNER);
     expect(mapThings()).toContain(ME);
     expect(mapThings()).not.toContain(FRIEND);
   });
 });
 
-// Partitions: an address without a way to fit, and the same address opened again while its card is shown.
+// Partitions: an address with no step to fit, and the same address opened again while its card is shown.
 describe("the camera of an invitation's address", () => {
-  it('stays where it was when there is no way to fit', async () => {
-    // Changed for the boundary: no gathering, and so no way.
-    answerInvitation(server, { status: 200, body: { ...INVITATION_CARD, gathering: null, way: null } });
+  it('stays where it was when there is no step to fit', async () => {
+    // Changed for the boundary: no step at a Place.
+    answerInvitation(server, { status: 200, body: NO_PLACES });
     await openMain();
     const before = placeOf(ME);
 
@@ -218,10 +251,10 @@ describe("the camera of an invitation's address", () => {
   it('moves nothing when the same address is opened again', async () => {
     await openMain();
     await openInvitation();
-    const before = placeOf(OWN_DOT);
+    const before = placeOf(LAST_STEP);
 
     await openInvitation();
 
-    expect(placeOf(OWN_DOT)).toEqual(before);
+    expect(placeOf(LAST_STEP)).toEqual(before);
   });
 });
