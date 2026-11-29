@@ -6,6 +6,8 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -84,6 +86,9 @@ export interface EventsInput {
   date: string;
   // Only these, as a search or a mark gave them; null for every event of the day.
   eventIds: string[] | null;
+  // The step before them, set by the steps for an event open for hours that follows it: the asker sets out from its
+  // Place at its end (HH:MM), as from an item of the day. Absent otherwise.
+  after?: { placeId: string; time: string };
 }
 
 // Recruiting Quests the asker could join: those going to a Global Event, or those a search gave. One of the two.
@@ -195,6 +200,7 @@ const eventsInputSchema = z.strictObject({
   kind: z.literal('events'),
   date: z.iso.date(),
   eventIds: z.array(z.uuid()).max(EVENT_IDS_MAX).nullable(),
+  after: z.strictObject({ placeId: z.uuid(), time: clockTime }).optional(),
 });
 
 const questsInputSchema = z

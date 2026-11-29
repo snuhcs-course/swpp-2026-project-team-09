@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { SHORTEST_STAY_SECONDS } from '../../travel/judgement-constants.js';
@@ -217,10 +218,11 @@ const DAY_MS = 24 * 60 * MINUTE_MS;
 // The event as it is open on that day. One over several days is open each day within its hours, read from its start's
 // and its end's clock (an exhibition published 11/06 10:00 to 11/27 18:00 is open 10:00 to 18:00), and keeps its whole
 // span; one whose hours cross midnight, or of one day, is as it is. Null when it is not open that day at all.
-// An event of two days or less, such as a hackathon from 18:00 to 20:00 the next day, runs on through the night.
+// Daily hours hold for one that spans a working day, opening before noon (a fair 10:00 to 18:00 over two days); one that
+// opens later, such as a hackathon from 18:00 to 20:00 the next day, runs on through the night (PR 828's review).
 export function openOn(event: DayEvent, date: string): DayEvent | null {
   const { start, end } = event;
-  if (end === null || end.getTime() - start.getTime() <= 2 * DAY_MS || clockOf(end) <= clockOf(start)) {
+  if (end === null || !runsOver(event) || clockOf(start) >= '12:00' || clockOf(end) <= clockOf(start)) {
     return event;
   }
   const from = latest([start, onDay(date, clockOf(start))]);

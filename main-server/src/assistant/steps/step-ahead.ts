@@ -3,10 +3,13 @@
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
   type AnswerReply,
+  type Plan,
+  type PlanInput,
   type LeftOutClass,
   type PersonConstraint,
   type PlanPerson,
@@ -82,6 +85,17 @@ export const askerItems = (
   date: string,
 ): ReturnType<typeof skippedOut> => skippedOut([...withStepAhead(items, constraints, date)], skippedIds);
 
+// An event open for hours, four or more or over several days (a fair, an exhibition), which the asker may come to at
+// any time while it is open; one shorter (a talk, a show) has a start that matters (PR 828's decision).
+const OPEN_FOR_HOURS_MS = 4 * 60 * 60 * 1000;
+
+export function openForHours({ event }: Plan): boolean {
+  if (event?.endAt === null || event?.endAt === undefined) {
+    return false;
+  }
+  return Date.parse(event.endAt) - Date.parse(event.startAt) >= OPEN_FOR_HOURS_MS;
+}
+
 // The step a moving step must end in time for: the one right after it on its day, when that one has a start of its own,
 // a 파티 to join, an event the asker reaches before it starts, or a new 파티 at a time the User said; null for none. An
 // event under way starts when the asker arrives, and a new 파티 with no time when everyone can be there: neither
@@ -107,9 +121,33 @@ export function boundAfter(
   }
   const [plan] = answer.plans;
   if (step.kind === 'events') {
-    return plan?.event !== undefined && plan.startAt === plan.event.startAt ? step : null;
+    const timed = plan !== undefined && !openForHours(plan);
+    return timed && plan.event !== undefined && plan.startAt === plan.event.startAt ? step : null;
   }
   return answer.input.kind === 'new-quest' && answer.input.time !== null ? step : null;
+}
+
+// For a new step before an events or new 파티 step on screen whose answer this message did not draw, what `kept` cannot
+// tell: a new 파티's time from its conditions on screen, an event's own start from its conditions planned again, not
+// drawn (PR 828's review: "18시에 저녁도 추가해 줘" before a concert on screen).
+export async function boundOfShown(
+  after: { step: ReplyStep; answer: AnswerReply | null } | undefined,
+  { fresh, date }: { fresh: boolean; date: string },
+  shown: PlanInput | undefined,
+  read: (input: PlanInput) => Promise<AnswerReply>,
+): Promise<ReplyStep | null | 'kept'> {
+  const bound = boundAfter(after, date);
+  if (bound !== 'kept' || !fresh || after === undefined || shown === undefined) {
+    return bound;
+  }
+  if (shown.kind === 'new-quest') {
+    return shown.time === null ? null : after.step;
+  }
+  if (shown.kind !== 'events') {
+    return bound;
+  }
+  const answer = await read(shown).catch(() => null);
+  return answer === null ? bound : boundAfter({ step: after.step, answer }, date);
 }
 
 // A meal planned again keeps the picking of Friends its answer opened, while someone is left to pick.

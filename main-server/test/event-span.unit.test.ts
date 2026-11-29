@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Plan } from '../src/assistant/dto/answer.dto.js';
@@ -114,5 +115,17 @@ describe('An event that ends after midnight, and one of two days', () => {
     const hackathon = event('해커톤', onDay('2026-11-20', '18:00'), onDay('2026-11-21', '20:00'));
 
     expect(openOn(hackathon, '2026-11-21')).toEqual(hackathon);
+  });
+});
+
+// PR 828's review: a fair of two days from 10:00 to 18:00 is not a hackathon from 18:00 to 20:00.
+describe('An event of two days by its clocks', () => {
+  it('reads a fair 10:00 to 18:00 the next day as open within those hours each day', () => {
+    const fair = event('채용박람회', onDay('2026-11-20', '10:00'), onDay('2026-11-21', '18:00'));
+
+    expect(openOn(fair, '2026-11-20')).toMatchObject({
+      start: onDay('2026-11-20', '10:00'),
+      end: onDay('2026-11-20', '18:00'),
+    });
   });
 });

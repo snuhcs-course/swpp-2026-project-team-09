@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -112,7 +113,10 @@ async function replannedWith(
   const replan = vi.fn<AllStepsServices['replan']>((input) => Promise.resolve(answerOf(input)));
   const context = { ...contextWith({ answers, steps }, { answers: fresh }), now: new Date(at(now)) };
   await presentAllSteps(context, services(replan));
-  return replan.mock.calls.map(([input]) => [input.kind, input.people[0]?.constraints ?? []]);
+  return replan.mock.calls.map(([input]) => [
+    input.kind,
+    ('people' in input ? input.people[0]?.constraints : undefined) ?? [],
+  ]);
 }
 
 const fromEvent = (time: string): PersonConstraint[] => [
@@ -178,7 +182,7 @@ const CASES: [
   ],
   // PR 828's review: only a start of its own bounds the step before.
   [
-    'lunch 11:00 → a fair under way, reached at 11:05: no leave-by, the fair is no start of its own',
+    'lunch 11:00 → a fair under way, reached at 11:05: no leave-by; the fair is planned again after lunch (event-after-steps)',
     [lunch, events],
     [
       answerStepAt(requestKey(lunch), '11:00', '12:00', { kind: 'meal', place: KWANJEONG }),
@@ -186,7 +190,7 @@ const CASES: [
     ],
     [eventsAnswer('11:05', '17:00', '10:00')],
     '09:00',
-    [],
+    [['events', []]],
   ],
   [
     'lunch → an events step on screen whose answer this message did not draw: left as it is',
@@ -235,6 +239,24 @@ describe('A step that can move before one at a fixed time', () => {
     const back = [answerStepAt(requestKey(chained), '17:00', '17:50', { kind: 'meal', place: KWANJEONG }), partyStep];
 
     expect(await replannedWith([chained, quests], back)).toEqual([['meal', [asked, leaveByAt('18:00', GYM.placeId)]]]);
+  });
+});
+
+// PR 828's review: "18시에 저녁도 추가해 줘" with a concert at 18:30 on screen from an earlier message.
+describe('A new step before an event on screen from an earlier message', () => {
+  it('ends in time for it, as the event’s own start is read again from its conditions on screen', async () => {
+    const dinner = meal('dinner');
+    const dinnerAnswer: AnswerReply = { ...answerOf(dinner), plans: [planAt(KWANJEONG, ['18:00', '19:00'])] };
+    const concert = eventStep('18:30', '20:00');
+    const replan = vi.fn<AllStepsServices['replan']>((input) =>
+      Promise.resolve(input.kind === 'events' ? eventsAnswer('18:30', '20:00', '18:30') : answerOf(input)),
+    );
+    const context = contextWith({ answers: [events], steps: [concert] }, { answers: [dinnerAnswer] });
+
+    await presentAllSteps(context, services(replan));
+
+    const meals = replan.mock.calls.flatMap(([input]) => (input.kind === 'meal' ? [input] : []));
+    expect(meals.map(({ people }) => people[0]?.constraints)).toEqual([[leaveByAt('18:30', HALL.placeId)]]);
   });
 });
 

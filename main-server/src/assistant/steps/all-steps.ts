@@ -4,10 +4,11 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type PlaceDto } from '../../places/dto/place.dto.js';
-import { type AnswerReply, type MealInput, type ReplyStep } from '../dto/answer.dto.js';
+import { type AnswerReply, type MealInput, type PlanInput, type ReplyStep } from '../dto/answer.dto.js';
 import { fittedStep, STEPS_MAX } from '../dto/reply-step.dto.js';
 import { type Presented, type ToolContext } from '../feature.js';
 import { type DayItem, onDay } from '../free-time/free-time.js';
@@ -26,7 +27,8 @@ import {
   stepOrder,
   withoutChain,
 } from './plan-steps.js';
-import { boundAfter, endsBefore, keptPicking, movedSentences, staysOnScreen, stepLeaveByIn } from './step-ahead.js';
+import { eventsAfterSteps } from './event-after.js';
+import { boundOfShown, endsBefore, keptPicking, movedSentences, staysOnScreen, stepLeaveByIn } from './step-ahead.js';
 import { isFixed, isMovable, type Movable } from './step-kinds.js';
 import { keyFor, keyOf, onScreen, withScreenKeys } from './steps-on-screen.js';
 
@@ -52,7 +54,7 @@ export interface AllStepsServices {
   // The Place of 관정도서관.
   kwanjeong: () => PlaceDto | null;
   // The answer again, from these conditions, as POST /assistant/answers plans it.
-  replan: (input: Movable, context: ToolContext) => Promise<AnswerReply>;
+  replan: (input: PlanInput, context: ToolContext) => Promise<AnswerReply>;
   // The asker's Classes and Quests of a day.
   itemsOn: (userId: string, date: string) => Promise<DayItem[]>;
 }
@@ -274,10 +276,13 @@ async function settled(
   if (staysOnScreen(slot, context.now)) {
     return { slots: [...slots], moved: [] };
   }
-  const fixed = boundAfter(slots[at + 1], slot.input.date);
+  const after = slots[at + 1];
+  const screen = onScreen(context.context).inputs;
+  const moving = { fresh: slot.fresh, date: slot.input.date };
+  const fixed = await boundOfShown(after, moving, screen.get(after?.key ?? ''), (one) => services.replan(one, context));
   const chained = await startAfter(slot.input, stepBeforeSlot(slots, at), context, services);
   // `kept` reads the leave-by of the conditions on screen, which this message's own may have dropped.
-  const shown = onScreen(context.context).inputs.get(slot.key);
+  const shown = screen.get(slot.key);
   const input = endsBefore(chained, fixed, shown !== undefined && isMovable(shown) ? shown : slot.input);
   if (sameConstraints(input, slot.input)) {
     return { slots: [...slots], moved: [] };
@@ -344,7 +349,8 @@ export async function presentAllSteps(context: ToolContext, services: AllStepsSe
       },
       Promise.resolve({ slots, moved: [] }),
     );
-    presented.steps = withReach(stepOrder(done.slots.map(({ step }) => step)))
+    const followed = await eventsAfterSteps(done.slots, context, services.replan);
+    presented.steps = withReach(stepOrder(followed.map(({ step }) => step)))
       .slice(-STEPS_MAX)
       .map((step) => fittedStep(step));
     const added = presented.steps.filter((step) => done.moved.includes(keyOf(step) ?? ''));

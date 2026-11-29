@@ -2,9 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type PlaceDto } from '../src/places/dto/place.dto.js';
+import { type PlanInput } from '../src/assistant/dto/answer.dto.js';
 import { type LibraryCard } from '../src/assistant/library/library-card.js';
 import { requestKey } from '../src/assistant/presented.js';
 import { type AllStepsServices, presentAllSteps } from '../src/assistant/steps/all-steps.js';
@@ -21,6 +24,10 @@ import {
   services,
   stepOf,
 } from './steps-fixtures.js';
+
+// The people of a replanned input, none for one that has none.
+const peopleOf = (input: PlanInput | undefined): { constraints: unknown[] }[] =>
+  input !== undefined && 'people' in input ? input.people : [];
 
 // A step a follow-up adds between two steps on screen, and the steps a reply gives the app to send back, for an app
 // that says `answers` (P05 ticket 74, the read of #710).
@@ -92,7 +99,7 @@ describe('A seat a follow-up adds between lunch and dinner on screen', () => {
 
     expect(context.presented.steps?.map(({ kind }) => kind)).toEqual(['meal', 'seat', 'meal']);
     expect(replanned).toHaveBeenCalledTimes(1);
-    expect(replanned.mock.calls[0]?.[0].people[0]?.constraints).toEqual([
+    expect(peopleOf(replanned.mock.calls[0]?.[0])[0]?.constraints).toEqual([
       { kind: 'from', placeId: KWANJEONG.placeId, source: 'step' },
       { kind: 'notBefore', time: '17:30', source: 'step' },
     ]);
