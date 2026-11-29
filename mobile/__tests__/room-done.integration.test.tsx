@@ -4,6 +4,7 @@
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -100,7 +101,8 @@ describe("일정's grey and orange", () => {
     expect(screen.getAllByTestId('plan-step')[0]).toHaveStyle({ opacity: 0.45 });
     expect(first?.getByText('오늘 17:40')).not.toHaveStyle({ color: color.party });
     expect(second?.getByText('오늘 18:00–20:00')).toHaveStyle({ color: color.party });
-    expect(screen.getByText('오늘 18:00')).toBeVisible();
+    // The room's next time above 일정 says the orange step's start and end, as its row does (#844).
+    expect(screen.getAllByText('오늘 18:00–20:00')).toHaveLength(2);
     // The greyed step keeps its own time; the room's next time above 일정 no longer says it.
     expect(screen.getAllByText('오늘 17:40')).toHaveLength(1);
   });
