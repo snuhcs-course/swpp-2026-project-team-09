@@ -6,6 +6,7 @@
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { BadRequestException, HttpStatus, Inject, Injectable } from '@nestjs/common';
@@ -14,7 +15,7 @@ import { TutorialCompletion, type User } from '../generated/prisma/client.js';
 import { notFound } from '../quests/refusals.js';
 import { UsersService } from '../users/users.service.js';
 import { TutorialDto } from './dto/tutorial.dto.js';
-import { type TutorialContent, type TutorialQuest, type TutorialVisit } from './tutorial-content.js';
+import { type TutorialContent, type TutorialQuest } from './tutorial-content.js';
 import { eligibleByDefault, questStatus, tutorialState } from './tutorial-state.js';
 
 export const TUTORIAL_CONTENT = 'TUTORIAL_CONTENT';
@@ -60,21 +61,9 @@ export class TutorialService {
     return this.tutorialOf(userId, user);
   }
 
-  // The tutorial as the User has it now, without turning it on: what the Assistant reads (getTutorial).
-  peek(userId: string): Promise<TutorialDto> {
-    return this.tutorialOf(userId);
-  }
-
-  // The facts of each quest by its key, which only the Assistant reads.
-  facts(): ReadonlyMap<string, TutorialQuest['facts']> {
-    return new Map(this.content.quests.map(({ key, facts }) => [key, facts]));
-  }
-
-  // When each quest with a `visit` can be done, by its key, which only the Assistant reads.
-  visits(): ReadonlyMap<string, TutorialVisit> {
-    return new Map(
-      this.content.quests.flatMap(({ key, visit }) => (visit === undefined ? [] : [[key, visit] as const])),
-    );
+  // The quests as served, the same for every User, with the facts and visits that only the Assistant reads.
+  quests(): readonly TutorialQuest[] {
+    return this.content.quests;
   }
 
   // The quests done at a place, by key and title, which the Assistant's way to a quest names.

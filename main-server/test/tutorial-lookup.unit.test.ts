@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { type Lookup } from '../src/assistant/dto/answer.dto.js';
@@ -166,7 +167,7 @@ describe('No order', () => {
     });
   });
 
-  it('is found when every quest with a place is completed, the online ones named', () => {
+  it('is found when no quest has a place, the online ones named', () => {
     expect(tutorialAt('13:50', [ONLINE.key])).toEqual({
       result: 'none',
       reason: 'no-quests',
