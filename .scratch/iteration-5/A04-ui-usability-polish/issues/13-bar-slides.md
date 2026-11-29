@@ -1,7 +1,7 @@
 # 13: The lowered AI slides down out of sight, and back up
 
 Parent: [A04 spec](../spec.md)
-Status: ready-for-human (built; waits for review)
+Status: done
 Blocked by: none. It follows [09](09-bottom-bar-ai-in-the-middle.md), whose middle lowers and raises the AI, and [12](12-two-counts.md), which lowers the lines at the left with it.
 
 Native files: none. Releases: an app OTA update only.
@@ -37,3 +37,8 @@ Asked by the user on 2026-11-29, from their iPhone. Positions are as of `origin/
 
 - Agent time: about 35 minutes in one session (`iter5-a04-09~12`), an estimate, the bottom bar's slide that was built first and then dropped at the screen review included. It leaves out the waits for the shared heavy-job lock and for the user's answers.
 - Tokens (Opus 5.5, no subagents): input 300 and output 85,000; of the input, cache reads 41,000,000 and cache writes 150,000, rounded, with the PR's opening counted ahead.
+
+### Agent usage (2026-11-29, review fixes)
+
+- Agent time: about 8 minutes in the same session (`iter5-a04-09~12`), an estimate, for the three review fixes (the chip's layer, the order under the 편의기능 stack's scrim, the layers kept while a card is shown). It leaves out the waits for reviews.
+- Tokens (Opus 5.5): input about 60 and output about 15,000; of the input, cache reads about 9,000,000 and cache writes about 40,000, an estimate.
