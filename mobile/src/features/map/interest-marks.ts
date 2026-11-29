@@ -62,6 +62,8 @@ export interface MarkInputs {
   told: ReadonlySet<string>;
   // The card ids of the items whose mark was opened on this phone; null until the phone has said.
   opened: ReadonlySet<string> | null;
+  // The card ids of the Quests the User holds.
+  held: ReadonlySet<string>;
 }
 
 const FRESH_WORDS = '새로 올라왔어요';
@@ -138,14 +140,28 @@ function located(id: string, { events, recruiting }: MarkInputs): Found | null {
   return { id, type: 'party', ownId: quest.id, title: quest.title, position, start: quest.nextSubQuest.startsAt };
 }
 
-// The red dot only for a match of a watched interest told as newly posted and not opened on this phone.
-function sourceLooks(source: MarkSource, { told, opened }: MarkInputs): { id: string; look: MarkLook }[] {
+// Whether the User keeps an item: a starred event, or a Quest the User holds.
+function keeps(id: string, { events, held }: MarkInputs): boolean {
+  return (
+    held.has(id) ||
+    events.some((event) => 'favorite' in event && event.favorite === true && cardId.globalEvent(event.id) === id)
+  );
+}
+
+// The red dot only for a match of a watched interest told as newly posted and not opened on this phone. Once opened,
+// such a match leaves the map unless the User keeps it (the keep rule, 2026-11-30): it leaves while its answer covers
+// the everyday map.
+function sourceLooks(source: MarkSource, inputs: MarkInputs): { id: string; look: MarkLook }[] {
   if (source.kind === 'today') {
     return source.items.map(({ id }) => ({ id, look: 'faded' }));
   }
-  return source.items.map(({ id, watched }) => {
-    const fresh = watched && told.has(id) && opened !== null && !opened.has(id);
-    return { id, look: fresh ? 'fresh' : 'plain' };
+  const { told, opened } = inputs;
+  return source.items.flatMap(({ id, watched }) => {
+    const toldNew = watched && told.has(id);
+    if (toldNew && opened?.has(id) === true && !keeps(id, inputs)) {
+      return [];
+    }
+    return [{ id, look: toldNew && opened !== null && !opened.has(id) ? 'fresh' : 'plain' }];
   });
 }
 
