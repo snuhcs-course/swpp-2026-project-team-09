@@ -7,7 +7,7 @@ Blocked by: None.
 
 Native files: none. Database: one migration (nullable `note` and `noted_at` on `quest_holders`). Releases: a main server Release, before the app's update (spec, "The migration's limits, and the Release").
 
-One pull request with 02 and 03, a commit for each ticket. This is its first commit.
+One pull request with 02, 03 and 04, a commit for each ticket. This is its first commit.
 
 ## What happens now
 

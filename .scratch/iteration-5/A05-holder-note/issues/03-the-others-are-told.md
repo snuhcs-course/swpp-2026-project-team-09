@@ -7,7 +7,7 @@ Blocked by: 01.
 
 Native files: none. Database: none, a Notification's kind is a string column. Releases: a main server Release and an app OTA update, the same as 01's and 02's.
 
-One pull request with 01 and 02, a commit for each ticket. It waits for none of the open pull requests on 알림 (spec, "Other work it meets").
+One pull request with 01, 02 and 04, a commit for each ticket. It waits for none of the open pull requests on 알림 (spec, "Other work it meets").
 
 ## What happens now
 

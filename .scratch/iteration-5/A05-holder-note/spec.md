@@ -4,7 +4,7 @@ Status: needs-triage
 
 Owner: TaeHyun79. Target: released before the alpha (2026-11-30), so by the evening of 11-29. If that is missed, before the beta, by 12-04.
 
-Every fact below was checked against `origin/5.0/Main` `99dd46786` on 2026-11-29.
+Every fact below was checked against `origin/5.0/Main` `99dd46786` on 2026-11-29, and those of the map's card, added later that day, against `e59844765`. What was merged between the two changes none of the others.
 
 ## Problem Statement
 
@@ -16,11 +16,15 @@ Bringing the chat back would be too much. What is missing is one sentence per me
 
 ## Solution
 
-Each Holder of a 파티 can leave **one sentence**, a Holder Note, which the screens call **한마디**: whether they are on their way, how late they are, where they stand, what they wear. It stands under their own row of 멤버 in the 파티's room, with how long ago it was written. Only the 파티's members see it. Writing a new one replaces the old one, clearing it deletes it, and the other members are told by a push and in 알림.
+Each Holder of a 파티 can leave **one sentence**, a Holder Note, which the screens call **한마디**: whether they are on their way, how late they are, where they stand, what they wear. It stands under their own row of 멤버 in the 파티's room, with how long ago it was written. Only the 파티's members see it. Writing a new one replaces the old one, clearing it deletes it, and the other members are told by a push and in 알림. On the map, the card of a member of the activated 파티 reads theirs, so that a press on a face says who that is in the crowd.
 
 ![The mock-up: ① now, ② decided, ③ none yet, ④ writing, ⑤ as the Leader sees it, ⑥ in 알림](references/01-mock-up.png)
 
-② is what was decided. ① is the room as it is now, for comparison. The canvas is <https://claude.ai/artifact/AtqY3dGB6D1M5DC6YRtpxb>.
+② is what was decided. ① is the room as it is now, for comparison.
+
+![The mock-up of the map: ⑦ now and ⑧ decided for a member who is no Friend, ⑨ now and ⑩ decided for a Friend, ⑪ 40 characters, ⑫ none, ⑬ an old position](references/02-map-card.png)
+
+⑧ and ⑩ are what was decided for the map. ⑦ and ⑨ are its cards as they are now. The canvas is <https://claude.ai/artifact/AtqY3dGB6D1M5DC6YRtpxb>.
 
 The decisions, as made on 2026-11-29:
 
@@ -32,6 +36,7 @@ The decisions, as made on 2026-11-29:
 | Writing | 40 characters, one line, in place under the row. Saving it empty deletes it |
 | How long it stays | Until its writer changes or clears it. Leaving the 파티 or being removed deletes it |
 | Look | Mock-up ②. The members keep their order, and the time reads "2분 전" |
+| On the map | The card of a member of the activated 파티, a Friend or not, as mock-ups ⑧ and ⑩. Read only. Not on the User's own card ("지금 친구에게 보이는 나") |
 | Abuse | No filter and no report: names are real, and the Leader can remove a member (내보내기) |
 
 ## User Stories
@@ -81,20 +86,33 @@ Being told
 35. As the writer, I want no push and no row for my own.
 36. As a member, I want to delete its row in 알림 with a swipe or 모두 지우기, as any other.
 
+On the map
+
+37. As a member of the activated 파티, I want a press on another member's face on the map to open a card that reads their 한마디, so that I know which of the people there they are without leaving the map.
+38. As a member, I want the same when that member is a Friend of mine, whose face the map shows as a Friend's.
+39. As a member, I want it under their name with how long ago it was written, as in the room, so that I read it the same way in both.
+40. As a member, I want only the activated 파티's there, so that what a Friend wrote for another meeting does not stand on their card.
+41. As a member whose map shows someone's last position of some minutes ago, I want their 한마디 on the card still, because it is then worth the most.
+42. As a member with the card open, I want a new, changed or cleared 한마디 to show at once and its time to move on.
+43. As a member, I want it on the same card when I open it from the room's row or from the list of Friends.
+44. As a User, I want the card of a Friend who is not in the activated 파티, and of a member without a 한마디, to look as it does today.
+45. As a User in no activated 파티, I want every card on the map to look as it does today.
+46. As a User, I want "지금 친구에게 보이는 나" unchanged, because it says what my Friends see and a 한마디 is for the 파티.
+
 Privacy
 
-37. As a member, I want nobody outside the 파티 to read it: not in the 모집글, 찾기 or an invitation, and not by asking the server.
-38. As a member who leaves or is removed, I want my 한마디 gone from the room.
-39. As a member who leaves and joins again, I want to start without one.
-40. As a User, I want what I wrote kept out of the servers' logs, the crash reports and the usage records, as the app promises for what I type.
-41. As a User, I want it never given to the AI.
-42. As a Leader, I want to remove a member who writes something abusive, with the 내보내기 that is there today.
+47. As a member, I want nobody outside the 파티 to read it: not in the 모집글, 찾기 or an invitation, and not by asking the server.
+48. As a member who leaves or is removed, I want my 한마디 gone from the room.
+49. As a member who leaves and joins again, I want to start without one.
+50. As a User, I want what I wrote kept out of the servers' logs, the crash reports and the usage records, as the app promises for what I type.
+51. As a User, I want it never given to the AI.
+52. As a Leader, I want to remove a member who writes something abusive, with the 내보내기 that is there today.
 
 Not breaking what is there
 
-43. As a User of an app older than this change, I want the 파티 and 알림 to work as before, with a 한마디's notice shown as an ordinary one.
-44. As a User of the new app against a server older than this change, I want the room to open as before.
-45. As a User with a Quest taken alone, I want its screen unchanged.
+53. As a User of an app older than this change, I want the 파티 and 알림 to work as before, with a 한마디's notice shown as an ordinary one.
+54. As a User of the new app against a server older than this change, I want the room to open as before.
+55. As a User with a Quest taken alone, I want its screen unchanged.
 
 ## Implementation Decisions
 
@@ -132,6 +150,16 @@ Not breaking what is there
 - The time words are the ones the room uses already ("방금", "10분 전", "3시간 전", "2일 전"), worded anew each minute while the room is open.
 - The app reads `holderNote` as optional: one that is missing is none.
 
+### The map's card
+
+- It shows on the card of a person, between the head and the lines: the room's bubble of another member and its time, from the words' start (52 from the card's inner left, as under a row) and with the card's own gap of 10. With one line of words the card of a member who is no Friend goes from 156 to 202 high and a Friend's from 308 to 354, as the mock-up measures them.
+- Whose it shows: the one the card's User wrote in the Quest of the User's Party, the activated 파티. (Decided on 2026-11-29 over every 파티 the two share, and over the newest of them: a person has at most one there, and no line has to say which 파티 it is from.) A Friend who holds that Quest has theirs shown whether or not they joined the Party, as the room does.
+- The card is as it is today without a Party, with a Party tied to no Quest, for a Friend who does not hold the Quest, and for a member without a 한마디.
+- It is read only: no pill, no pencil, no form. The room stays the one place to write. The User's own card has none. (Both decided on 2026-11-29.)
+- The map, the list of Friends, the friend panel, the room's row and the answer frame's profile all open the one card, so it is drawn once and shows in each. "어디까지 보이나", an invitation's card and the cards of places have none, nor have the faces and the rows of the lists.
+- **The app alone, nothing of the server**: the map reads the list of Quests and the User's Party already, and the list carries the members. `quests-changed` fetches it again. No request, route, column or signal is added, and the words of the list's reply are masked in the log as decided above.
+- The time is worded anew each minute while the card is open.
+
 ### The notice
 
 - A new kind, `holder-note`, kept for each other Holder, on the 파티's card and about its writer. So one replaces the one before by the same person in the same 파티, and rings and is unread again.
@@ -144,17 +172,18 @@ Not breaking what is there
 
 ### How it is built
 
-Three tickets, in one pull request with a commit for each:
+Four tickets, in one pull request with a commit for each:
 
 1. [**The server keeps it**](issues/01-server-keeps-the-note.md): the migration, the route, the field in the replies, the mask in the log.
 2. [**The room shows and writes it**](issues/02-room-shows-and-writes-it.md): the row, the form, the live refresh, the app's API with its mock. After 01.
 3. [**The others are told**](issues/03-the-others-are-told.md): the kind, the push, the row in 알림, and `/notifications` without bodies in the log. After 01.
+4. [**The map's card reads it**](issues/04-map-card-reads-it.md): the card of a member of the activated 파티. After 02, whose bubble it uses. Nothing waits for it.
 
-Native files: none. No new dependency. Documents: the main server's README (Quests, Notifications, Logging) and the app's README where it describes the room and 알림.
+Native files: none. No new dependency. Documents: the main server's README (Quests, Notifications, Logging) and the app's README where it describes the room, the map's cards and 알림.
 
 ## Testing Decisions
 
-A test says what a User or a client sees: what a request answers, what the room shows, what 알림 lists. None looks into a service, a component's state or a table. Names and levels follow ADR 0007. No new seam is added; the two that exist are enough.
+A test says what a User or a client sees: what a request answers, what the room and the map's card show, what 알림 lists. None looks into a service, a component's state or a table. Names and levels follow ADR 0007. No new seam is added; the two that exist are enough.
 
 **The main server's HTTP integration tests** (the started server on its database):
 
@@ -168,26 +197,29 @@ A test says what a User or a client sees: what a request answers, what the room 
 - the notice: to the others and not to the writer, its title, line and address, replaced and unread again on a new one, gone on clearing, still there after the writer left.
 - Prior art: the late report's test, the members' notices', the Quest's members', a notice's room address.
 
-**The app's room and 알림 integration tests** (the app's router over the fake main server):
+**The app's room, map and 알림 integration tests** (the app's router over the fake main server, one seam):
 
 - another's 한마디 with its time, none for a member without one, the order unchanged, nothing on a Quest taken alone;
 - the pill, the form, the count, 취소, 남기기 and what it sends, the pencil with the words in the field, clearing;
 - a failed save: the toast, the form and its words stay;
 - a signal shows a new one while the form is open and keeps what is typed;
+- on the map: the card of a member who is no Friend and of a Friend in the activated 파티 reads theirs with its time, and the card of a Friend outside it, of a member without one and any card without a Party reads none; a signal shows a new one on the open card; the User's own card has none; the card opened from the room's row and from the list of Friends reads it too;
 - the row in 알림, its icon and that a press opens the room;
 - a reply without `holderNote` opens the room as before.
-- Prior art: the room's member row, people and keyboard tests, 알림's kept and room tests.
+- Prior art: the room's member row, people and keyboard tests, the map's card tests, a Friend's profile and their card from the list, 알림's kept and room tests.
 
 **The log**: no new test file. The masked name is added to the log body's test, and `/notifications` to the test of the routes without bodies and to the one that sends a request and looks for the value in the lines.
 
-Existing tests that compare a member exactly gain `holderNote: null`. Only the changed files' tests are run by hand; CI runs the rest. The pull request carries before and after pictures of the room and 알림 from the emulator.
+Existing tests that compare a member exactly gain `holderNote: null`. Only the changed files' tests are run by hand; CI runs the rest. The pull request carries before and after pictures of the room, the map's card and 알림 from the emulator.
 
 ## Out of Scope
 
 - Moving the map's pin, the way and the arrival notice of an event's 파티 to its 모이기 step.
 - The privacy policy (처리방침): unchanged, so nobody is asked to consent again.
 - A filter, a report or a block. The 모집글 and the steps are free text without one today.
-- The 한마디 on the map's card, on the 파티 list's cards or anywhere but the room and 알림.
+- The 한마디 on a face on the map, in the lists of Friends and Quests, on the 파티 list's cards or anywhere but the room, a person's card and 알림. The 한마디 of a 파티 that is not activated on the map.
+- Writing it on the map.
+- Moving the map so that an open card does not cover the face it is of. The map brings a person pressed in a list or in the room to its middle, where a Friend's card (308 high) covers the face today on a screen of 390 by 844. That is worked out from the code and not seen on a phone. With a 한마디 the card is 46 higher.
 - Giving it to the AI, or letting the AI write it.
 - Replies, reactions, read marks, a history, a list of examples to tap, a 지우기 button.
 - Hiding it when the 파티 is over. A step the 파티 form makes has a start and no end, so such a 파티 never counts as over; the time beside the words ("2일 전") says how old they are.
@@ -205,14 +237,14 @@ Existing tests that compare a member exactly gain `holderNote: null`. Only the c
 
 ### The schedule
 
-- Asked of the team: accept or refuse on the morning of 11-29. Accepting sets this spec and its tickets to `ready-for-agent`, and they are implemented at once, in an estimated one to two hours. CI takes 10 to 13 minutes on `5.0/Main` and a Release 8 to 9 in the last runs, the reviews not counted.
+- Asked of the team on the morning of 11-29: accept or refuse. The first answer asked for the 한마디 on the map's card too, which was added the same day (ticket 04). Accepting sets this spec and its tickets to `ready-for-agent`, and they are implemented at once, in an estimated two hours. CI takes 10 to 13 minutes on `5.0/Main` and a Release 8 to 9 in the last runs, the reviews not counted.
 - Missed on 11-29, it is released before the beta, by 12-04. No earlier date drops it.
 
 ### Other work it meets
 
-- No open pull request touches the room, the Quest's replies, the log's rules or the schema.
-- 알림 is being changed by [#800](https://github.com/snuhcs-course/swpp-2026-project-team-09/pull/800) (오늘), [#802](https://github.com/snuhcs-course/swpp-2026-project-team-09/pull/802) on top of it and [#785](https://github.com/snuhcs-course/swpp-2026-project-team-09/pull/785). None of them edits the kinds' icons or tones, which is all ticket 03 adds in the app, but they change tests of 알림 it may extend. 03 waits for none of them: whoever merges second merges `5.0/Main`.
-- P15-62 (a late report and the members' notices, [#374](https://github.com/snuhcs-course/swpp-2026-project-team-09/pull/374)) is the closest earlier work in shape and size: 20 files, +695/−36, server, app and tests in one pull request. This one is a little larger.
+- No open pull request touches the room, the map's cards of people, the Quest's replies, the log's rules or the schema.
+- 알림 is being changed by [#800](https://github.com/snuhcs-course/swpp-2026-project-team-09/pull/800) (오늘) and [#802](https://github.com/snuhcs-course/swpp-2026-project-team-09/pull/802) on top of it ([#785](https://github.com/snuhcs-course/swpp-2026-project-team-09/pull/785) is merged). Neither edits the kinds' icons or tones, which is all ticket 03 adds in the app, but they change tests of 알림 it may extend. 03 waits for neither: whoever merges second merges `5.0/Main`.
+- P15-62 (a late report and the members' notices, [#374](https://github.com/snuhcs-course/swpp-2026-project-team-09/pull/374)) is the closest earlier work in shape and size: 20 files, +695/−36, server, app and tests in one pull request. This one is larger.
 
 ### What this changes in an earlier decision
 

@@ -7,7 +7,7 @@ Blocked by: 01.
 
 Native files: none. Database: none. Releases: an app OTA update, after 01's main server Release.
 
-One pull request with 01 and 03, a commit for each ticket.
+One pull request with 01, 03 and 04, a commit for each ticket. 04 draws the bubble and its time on the map's card too, so they are a part of their own.
 
 ![The mock-up: ② is decided, ① is the room now, ③ none yet, ④ writing, ⑤ as the Leader sees it](../references/01-mock-up.png)
 
