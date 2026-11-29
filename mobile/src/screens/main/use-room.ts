@@ -9,6 +9,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
@@ -17,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useToastAbove } from '@/design-system';
 import { type FirstRun, useFirstRun } from '@/features/first-run/use-first-run';
 import { useActiveParty } from '@/features/parties/use-active-party';
+import { useAiRaised } from '../shell/ai-raised';
 import { useHideTabBarOnMain } from '../shell/main-tab-bar';
 import { AI_INPUT, type Room, takenUnderToast, takenUnderToastOverAnswer, takenUnderToastOverCard } from './layout';
 import { type Taken, takenBy } from './map-bottom';
@@ -120,12 +122,13 @@ export function useBottomRoom(
 
 // The cards nobody asked for, a received invitation's and a made Quest's card after inviting; whether the answer
 // frame or one of them is shown, which the tab bar gives way to, as it does to a 새내기 튜토리얼 quest's guide
-// (`guided`); and what takes the bottom of the map then.
+// (`guided`); and what takes the bottom of the map then. The AI is lowered as the map's bottom has it
+// (`useLoweredAway`): only on the everyday map, with the 새내기 튜토리얼's list and sheets closed.
 export function useFramedRoom(
   selection: Selection,
   { cards, made, chat }: Pick<MainLayers, 'cards' | 'made' | 'chat'>,
   me: Me,
-  { tutorialStart, guided }: { tutorialStart: boolean; guided: boolean },
+  { tutorialStart, guided, tutorialOpen }: { tutorialStart: boolean; guided: boolean; tutorialOpen: boolean },
 ): ReturnType<typeof useBottomRoom> & { unasked: UnaskedCards; framed: boolean } {
   const invitation = useReceivedInvitation(selection, cards, me, chat.framed);
   const madeCard = useMadeQuestCard(selection, made, me, chat.framed);
@@ -134,5 +137,6 @@ export function useFramedRoom(
   const madeLine = madeCard.first !== null;
   const pastChats = mapChipOf(chat) !== null;
   const bottom = useBottomRoom(selection, { tutorialStart, framed, madeLine, pastChats });
-  return { unasked: { invitation, made: madeCard }, framed, ...bottom };
+  const lowered = !useAiRaised().raised && !chat.framed && !tutorialOpen;
+  return { unasked: { invitation, made: madeCard }, framed, ...bottom, room: { ...bottom.room, lowered } };
 }

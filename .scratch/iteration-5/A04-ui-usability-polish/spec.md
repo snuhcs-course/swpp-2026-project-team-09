@@ -1,6 +1,6 @@
 # A04: The app's UI and usability polish
 
-Status: in progress (01, 03 to 07 and 09 to 13 are done; 08 waits for review; 02 waits for P04's work, see its ticket)
+Status: in progress (01, 03 to 07 and 09 to 13 are done; 08 waits for review; 02 waits for P04's work, see its ticket; 14, added 2026-11-29, is open)
 
 ## Problem Statement
 
@@ -42,6 +42,7 @@ Added on 2026-11-28, from the proposal's 권장 boards, in the proposal's order.
 Added on 2026-11-29, asked by the user from their iPhone:
 
 13. [**The lowered AI slides.**](issues/13-bar-slides.md) When the bar's middle lowers the AI, its input and the lines over it slide down out of sight behind the bottom bar, and back up when it raises it, instead of vanishing at once.
+14. [**The credit comes down.**](issues/14-credit-comes-down.md) While the AI is lowered, the map's credit and Kakao's logo stand just above the bottom bar instead of over the empty place the lines left.
 
 How the work runs:
 
