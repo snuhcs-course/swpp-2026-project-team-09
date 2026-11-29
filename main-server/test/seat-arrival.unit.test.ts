@@ -155,6 +155,14 @@ describe('The arrival', () => {
     });
   });
 
+  it('is now when 관정관 is not among the Places', () => {
+    const filled = fillSeat(facts('13:50', { kwanjeongPlaceId: null }), seat, { minutes: 60 });
+
+    expect(filled).toMatchObject({ arrival: { at: '13:50', walkMinutes: null }, note: '지금부터 채웠어요' });
+  });
+});
+
+describe('The arrival after an item without a Place', () => {
   // PR 847's review: the User is in an item without a Place until 15:00, so the seat fills from 15:00, not now.
   it('with no known Place, after an item that ends later, is that end, and the note names it', () => {
     const busy = [item('13:00', '15:00', null, false)];
@@ -166,10 +174,11 @@ describe('The arrival', () => {
     });
   });
 
-  it('is now when 관정관 is not among the Places', () => {
-    const filled = fillSeat(facts('13:50', { kwanjeongPlaceId: null }), seat, { minutes: 60 });
+  it('with no known Place, after an item that ends off the step, names the seat’s own start', () => {
+    const busy = [item('13:00', '13:45', null, false)];
+    const filled = fillSeat(facts('13:30', { items: busy, locationPlaceId: null }), seat, {});
 
-    expect(filled).toMatchObject({ arrival: { at: '13:50', walkMinutes: null }, note: '지금부터 채웠어요' });
+    expect(filled).toMatchObject({ start: '14:00', note: '14:00부터 최대 시간으로 채웠어요' });
   });
 });
 

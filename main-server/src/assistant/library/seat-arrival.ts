@@ -97,10 +97,11 @@ export function seatedAt({ arrival }: Pick<SeatFill, 'arrival'>): string {
   return beforeOpening(arrival) ? arrival.opensAt : arrival.at;
 }
 
-// With no Place to set out from, the seat fills from the arrival, which is now or the end of an item without a Place
-// (PR 847's review: "지금부터" for a seat filled from 15:00).
-function noteOf(arrival: Arrival, named: boolean, nowMinutes: number): string {
-  const ready = minutesOfClock(arrival.at) > nowMinutes ? `${arrival.at}부터` : '지금부터';
+// With no Place to set out from, the seat fills from now, or after an item without a Place from the seat's own start,
+// the next step after the item's end (PR 848's reviews: "지금부터" for a seat filled from 15:00, and "13:45부터" over a
+// seat from 14:00).
+function noteOf(arrival: Arrival, named: boolean, nowMinutes: number, start: string): string {
+  const ready = minutesOfClock(arrival.at) > nowMinutes ? `${start}부터` : '지금부터';
   const from = beforeOpening(arrival)
     ? `${arrival.opensAt} 열 때부터`
     : arrival.fromPlaceId === null
@@ -115,7 +116,7 @@ export function fillSeat(facts: SeatFacts, space: SeatSpace, { minutes, end }: N
   const open = minutesOfClock(space.hours.open);
   const start = Math.max(open, Math.ceil(minutesOfClock(arrival.at) / stepMinutes) * stepMinutes);
   const named = minutes !== undefined || end !== undefined;
-  const note = noteOf(arrival, named, minutesOfDay(facts.date, facts.now));
+  const note = noteOf(arrival, named, minutesOfDay(facts.date, facts.now), clockOfMinutes(start));
   if (named) {
     return { arrival, start: clockOfMinutes(start), ...(minutes === undefined ? { end } : { minutes }), note };
   }
