@@ -116,17 +116,23 @@ function friendsInOneOrder(answer: unknown): unknown {
     : answer;
 }
 
-// What a tool answered, cut to the fields the label writes (P05 ticket 100): a field the server adds to describe an item,
-// such as an item's `kind` or a gap's `beforeKind` (P05 ticket 97), is no part of the judgement the labels review. Every
-// field the label writes is still compared, and a list keeps its length.
-function asLabelled(answer: unknown, label: unknown): unknown {
-  if (Array.isArray(answer) && Array.isArray(label)) {
-    return answer.map((entry, index) => asLabelled(entry, label[index]));
+// What a tool answered without the kinds P05 ticket 97 added, which the labels don't write (P05 ticket 101): a day
+// item's or a `needs`' `kind`, and a gap's or a slot's `beforeKind` and `afterKind`. A candidate's `kind` (quest or
+// globalEvent) is labelled and stays, and so does every other field, so that a Place, coordinates or the reason anyone
+// is busy, never returned to the model, fail the label at once.
+function withoutKinds(answer: unknown, within: string | null = null): unknown {
+  if (Array.isArray(answer)) {
+    return answer.map((entry) => withoutKinds(entry, within));
   }
-  if (isRecord(answer) && isRecord(label)) {
-    return Object.fromEntries(Object.keys(label).map((field) => [field, asLabelled(answer[field], label[field])]));
+  if (!isRecord(answer)) {
+    return answer;
   }
-  return answer;
+  const described = within === 'items' || within === 'needs';
+  return Object.fromEntries(
+    Object.entries(answer)
+      .filter(([field]) => field !== 'beforeKind' && field !== 'afterKind' && !(described && field === 'kind'))
+      .map(([field, entry]) => [field, withoutKinds(entry, field)]),
+  );
 }
 
 function accessTokenOf({ asker }: EvalCase): string {
@@ -150,9 +156,8 @@ describe('The judgement of the 공강 tools, against the reviewed labels', () =>
       const response = await postAssistantMessages(app, accessTokenOf(evalCase), ask('…'));
 
       expect(response.status).toBe(200);
-      const answered = friendsInOneOrder(normaliseResult(model.toolResults().at(-1), names));
-      const labelled = friendsInOneOrder(answer);
-      expect(asLabelled(answered, labelled)).toEqual(labelled);
+      const answered = withoutKinds(normaliseResult(model.toolResults().at(-1), names));
+      expect(friendsInOneOrder(answered)).toEqual(friendsInOneOrder(answer));
     },
   );
 });
