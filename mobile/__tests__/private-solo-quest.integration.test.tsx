@@ -98,6 +98,23 @@ describe('인원 1 as 공개 범위 changes', () => {
   });
 });
 
+// PR 826's review (TaeHyun79): under 공개 the places for Friends are counted from the 인원 shown, so a Friend chosen
+// under 비공개 at 1 stays chosen when 공개 is chosen.
+describe('a Friend chosen at 인원 1, then 공개', () => {
+  it('stays chosen, in the 2 that 공개 shows', async () => {
+    const user = await openAt('/party-form');
+    await user.press(screen.getByRole('radio', { name: '비공개' }));
+    await pressTimes(user, '인원 줄이기', 3);
+    await invite(user, ['김민준']);
+    expect(screen.getByText('2명')).toBeVisible();
+
+    await user.press(screen.getByRole('radio', { name: '공개' }));
+
+    expect(screen.getByText('2명')).toBeVisible();
+    expect(screen.getByRole('button', { name: '친구 초대 김민준' })).toBeVisible();
+  });
+});
+
 // PR 820's review: under 비공개 the Friends chosen raise 인원 past what it leaves, and unchoosing them gives it back.
 describe('인원 under 비공개 as Friends are chosen', () => {
   it('rises to take more Friends than it leaves, and comes back to the User’s 1 as they are unchosen', async () => {

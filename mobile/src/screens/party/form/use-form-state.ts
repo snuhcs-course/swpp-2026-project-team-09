@@ -247,7 +247,12 @@ function capacityOf(
   holderCount: number,
   chosen: readonly string[],
 ): { most: number; shownChosen: string[]; least: number; shown: PartyForm } {
-  const most = form.visibility === 'private' ? MAX_CAPACITY - holderCount : invitable(form, holderCount);
+  // Under 공개 the places are counted from the 인원 shown, its floor of 2 included, not the User's own (PR 826's review).
+  const floor = leastCapacity(holderCount, 0, form.visibility);
+  const most =
+    form.visibility === 'private'
+      ? MAX_CAPACITY - holderCount
+      : invitable({ ...form, capacity: Math.max(form.capacity, floor) }, holderCount);
   const shownChosen = chosen.slice(0, most);
   const least = leastCapacity(holderCount, shownChosen.length, form.visibility);
   return { most, shownChosen, least, shown: { ...form, capacity: Math.max(form.capacity, least) } };
