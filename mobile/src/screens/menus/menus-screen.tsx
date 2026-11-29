@@ -3,6 +3,7 @@
  *
  * 2026-10-06  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useLocalSearchParams } from 'expo-router';
@@ -232,7 +233,8 @@ export function MenusScreen(): ReactElement {
 const LIST_PADDING = space[4];
 
 const styles = StyleSheet.create({
-  days: { gap: space[2], paddingHorizontal: space[4], paddingBottom: space[2] },
+  // Under the head's line, the room the 파티 tab's first row leaves (A04 ticket 23).
+  days: { gap: space[2], paddingTop: space[3], paddingHorizontal: space[4], paddingBottom: space[2] },
   collected: { ...text.caption, paddingHorizontal: space[4], paddingTop: space[2], color: color.inkMuted },
   list: { gap: space[3], padding: LIST_PADDING },
   restaurant: { gap: space[2] },
