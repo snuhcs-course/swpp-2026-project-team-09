@@ -21,6 +21,7 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { IconName } from './icon';
@@ -35,6 +36,10 @@ export const color = {
   blue600: '#2A4BA8',
   blue100: '#DDE4F6',
   blue50: '#EEF2FB',
+  // A chosen day, hour or minute: a pale navy with a navy line and navy words, calmer than a solid navy block (P06
+  // ticket 86).
+  chosenSoft: '#E8ECF8',
+  chosenLine: '#B9C4E6',
   surface: '#FFFFFF',
   surfaceSubtle: '#F5F6F9',
   surfaceSunken: '#ECEEF3',

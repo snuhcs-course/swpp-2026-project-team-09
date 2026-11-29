@@ -11,6 +11,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { QuestProposal } from '@/api/assistant-types';
@@ -21,6 +22,7 @@ import type { Board, GlobalEvent, Quest, SubQuest } from '@/api/types';
 import { now as clockNow } from '@/clock';
 import { heldAlone } from '@/features/quests/adapter';
 import { stepsAhead } from '@/features/quests/plan-steps';
+import { rangeWithEnd } from './time-range';
 
 // What 파티 만들기 sends: a new Quest, or the change to one, from what the form holds.
 
@@ -38,7 +40,9 @@ export interface PartyForm {
   // Under 공개: `바로 참여` or `승인 후 참여`.
   policy: 'open' | 'approval';
   board: Board | null;
+  // Both or neither: a start always has its end (P06 ticket 88).
   startsAt: string | null;
+  endsAt: string | null;
   place: SubQuestPlace | undefined;
   event: FormEvent | null;
 }
@@ -67,6 +71,7 @@ export function emptyForm(): PartyForm {
     policy: 'open',
     board: null,
     startsAt: null,
+    endsAt: null,
     place: undefined,
     event: null,
   };
@@ -104,6 +109,7 @@ export function proposalForm(proposal: QuestProposal, announcers: readonly Annou
     policy: joinPolicy === 'approval' ? 'approval' : 'open',
     board,
     startsAt,
+    endsAt: rangeWithEnd(startsAt, null).endsAt,
     place: place === null ? (event === null ? undefined : eventPlace(event)) : { placeId: place.id },
     event,
   };
@@ -113,9 +119,9 @@ export function proposalForm(proposal: QuestProposal, announcers: readonly Annou
 // Taking the event away clears the time, except in an edit.
 export function withEvent(form: PartyForm, event: FormEvent | null, editing = false): PartyForm {
   if (event === null) {
-    return { ...form, event, startsAt: editing ? form.startsAt : null };
+    return editing ? { ...form, event } : { ...form, event, startsAt: null, endsAt: null };
   }
-  return { ...form, event, startsAt: event.startsAt };
+  return { ...form, event, ...rangeWithEnd(event.startsAt, event.endsAt) };
 }
 
 // The Sub Quest that editing changes the time and place of: the first step not grey (`plan-steps`) that is not the
@@ -127,6 +133,18 @@ export function editedSubQuest(quest: Quest, now: Date = clockNow()): SubQuest |
 // The time and place `언제` and `어디서` show when editing: the edited Sub Quest's, else the event's.
 export function shownSubQuest(quest: Quest, now: Date = clockNow()): SubQuest | null {
   return editedSubQuest(quest, now) ?? stepsAhead(quest.subQuests, now)[0] ?? null;
+}
+
+// A step's time as the form holds it: an old step with a start and no end gets one an hour later, which 수정 완료
+// saves.
+function timeOf(step: SubQuest | null): Pick<PartyForm, 'startsAt' | 'endsAt'> {
+  const startsAt = step?.startsAt ?? null;
+  return startsAt === null ? { startsAt: null, endsAt: null } : rangeWithEnd(startsAt, step?.endsAt ?? null);
+}
+
+// The time a step is sent with: both, or neither for 시간 미정.
+function timeToSend(form: PartyForm): Pick<SubQuestContent, 'startsAt' | 'endsAt'> {
+  return form.startsAt === null ? { startsAt: null, endsAt: null } : rangeWithEnd(form.startsAt, form.endsAt);
 }
 
 // The form of a Quest the Leader edits, with its event as the picker knows it when it does. A 공개 파티 stored for one,
@@ -142,7 +160,7 @@ export function formOf(quest: ShownQuest, event: FormEvent | null): PartyForm {
     visibility,
     policy: quest.joinPolicy === 'approval' ? 'approval' : 'open',
     board: quest.board,
-    startsAt: shownSubQuest(quest)?.startsAt ?? null,
+    ...timeOf(shownSubQuest(quest)),
     event,
   };
 }
@@ -189,7 +207,7 @@ export function makingOf(form: PartyForm, alone = false): QuestMaking {
   const title = form.title.trim();
   const subQuest = {
     title,
-    ...(form.startsAt === null ? {} : { startsAt: form.startsAt }),
+    ...(form.startsAt === null ? {} : timeToSend(form)),
     ...(form.place === undefined ? {} : { place: form.place }),
   };
   const description = form.description.trim();
@@ -256,7 +274,7 @@ export function meetingOf(form: PartyForm, elsewhere = false): SubQuestContent |
   if (form.event === null || form.startsAt === null || (form.startsAt === form.event.startsAt && !elsewhere)) {
     return null;
   }
-  return { title: '모이기', startsAt: form.startsAt, ...(form.place === undefined ? {} : { place: form.place }) };
+  return { title: '모이기', ...timeToSend(form), ...(form.place === undefined ? {} : { place: form.place }) };
 }
 
 // The change to the plan an edit makes: the time and place of the Sub Quest still to come, or a first one with them.
@@ -266,18 +284,21 @@ export interface PlanChange {
 }
 
 // What editing `언제` and `어디서` changes, or null when neither changed. A step with no time keeps none: a place added
-// to it is sent alone (the phone check of 2026-11-28). A Quest whose only step is its event gets `모이기` before it, as
+// to it is sent alone (the phone check of 2026-11-28). The end is always sent, as the main server erases one left out
+// (P06 ticket 88): an old step with no end gets the one the form showed. A Quest whose only step is its event gets `모이기` before it, as
 // making one does: the event's own time is the main server's.
 export function planChangeOf(quest: Quest, form: PartyForm, placeChanged: boolean): PlanChange | null {
   const shown = shownSubQuest(quest);
-  if (form.startsAt === (shown?.startsAt ?? null) && !placeChanged) {
+  const stored = timeOf(shown);
+  const sameEnd = form.endsAt === stored.endsAt && (shown?.endsAt ?? null) !== null;
+  if (form.startsAt === stored.startsAt && (sameEnd || form.startsAt === null) && !placeChanged) {
     return null;
   }
   const edited = editedSubQuest(quest);
   const title = edited?.title ?? (shown === null ? form.title.trim() : '모이기');
   const content = {
     title,
-    startsAt: form.startsAt,
+    ...timeToSend(form),
     ...(form.place === undefined ? {} : { place: form.place }),
   };
   return { subQuestId: edited?.id ?? null, content };

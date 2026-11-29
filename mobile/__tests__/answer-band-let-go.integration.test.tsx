@@ -7,6 +7,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { MEAL_ANSWER, MEAL_ANSWER_REPLY } from '@/api/mock/data/meal-answer';
@@ -96,7 +97,7 @@ function startingAt(from: string): object {
   };
 }
 
-// Partitions: the band let go at 12:30; a band off the ten minutes (P01 ticket 44); past the track's end; less than half
+// Partitions: the band let go at 12:30; a band off the five minutes (P01 ticket 44); past the track's end; less than half
 // a step.
 describe("a meet's band let go", () => {
   it('asks the meet again from 12:30 and leaves its end to the server', async () => {
@@ -109,7 +110,7 @@ describe("a meet's band let go", () => {
     expect(screen.getByLabelText(AI_INPUT)).toBeVisible();
   });
 
-  it("puts the second Plan's band, off the ten minutes, on the nearest, and shows the answer's first Plan", async () => {
+  it("puts the second Plan's band, off the five minutes, on the nearest, and shows the answer's first Plan", async () => {
     const user = await meetMinSu();
     await pressMarker(user, SECOND);
 

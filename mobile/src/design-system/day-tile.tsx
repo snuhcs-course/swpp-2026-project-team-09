@@ -3,6 +3,7 @@
  *
  * 2026-10-06  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -27,10 +28,10 @@ const SUNDAY = 0;
 const SATURDAY = 6;
 
 // A day to choose, as the date sheet of the `PartyCreate` frame draws it: 52 by 60, the day's name over its number,
-// the chosen one in navy.
+// the chosen one pale navy with a navy line and navy words (P06 ticket 88).
 export function DayTile({ top, date, weekday, label, selected, onPress }: DayTileProps): ReactElement {
   const ink = selected
-    ? color.onPrimary
+    ? color.snuBlue
     : weekday === SUNDAY
       ? color.danger
       : weekday === SATURDAY
@@ -62,7 +63,7 @@ const styles = StyleSheet.create({
     borderColor: color.border,
     backgroundColor: color.surface,
   },
-  selected: { borderColor: color.snuBlue, backgroundColor: color.snuBlue },
+  selected: { borderColor: color.chosenLine, backgroundColor: color.chosenSoft },
   top: { fontFamily: font.medium, fontSize: 12, lineHeight: 16, opacity: 0.8 },
   date: { fontFamily: font.bold, fontSize: 18, lineHeight: 24 },
 });
