@@ -11,12 +11,10 @@
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { LatLng } from '@/api/types';
 import {
   color,
   font,
-  Glass,
   Icon,
   iconOrFlag,
   type IconName,
@@ -27,17 +25,16 @@ import {
 } from '@/design-system';
 import { kindOf, stepAt } from '@/features/tutorial/guide';
 import { kickerOf } from '@/features/tutorial/rules';
-import { useBackToClose } from '@/hooks/use-back-to-close';
-import { ANSWER_TOP, listsTop } from '../layout';
-import { GuideBubble } from './guide-bubble';
-import { GuidePanel, type GuideShown } from './guide-panel';
+import { GuideBody } from './guide-bubble';
+import { type GuideShown, GuideSteps } from './guide-panel';
 import { useGuidePositions } from './guide-places';
 import type { TutorialFlow } from './use-tutorial-flow';
 import { WebLinks } from './web-links';
 
 // A quest's guide on the map, in place of its window (the canvas's `MainTutorialCard1`–`6`, `MainTutorialMeal` and
-// `MainTut*` boards): the bar at the top, in the place of the AI answer's time bar (P06 ticket 76), the bubble under it,
-// and the steps' tabs at the bottom. The map behind draws the guide's places (`use-guide-map.ts`).
+// `MainTut*` boards), in the answer frame's two cards (`guide-frame.tsx`, P06 ticket 87): its bar and its steps' tabs in
+// the top card, what the step says in the frame's card. The map between them draws the guide's places
+// (`use-guide-map.ts`).
 
 const BAR_BUTTON = 36;
 const TILE = 34;
@@ -71,7 +68,7 @@ function BarButton({ label, icon, onPress }: { label: string; icon: IconName; on
 function Bar({ flow, quest, guide, view, tone, kicker }: Shown & { kicker: string }): ReactElement {
   const kind = kindOf(guide, view.kind);
   return (
-    <Glass level="panel" style={styles.bar}>
+    <View style={styles.bar}>
       <BarButton icon="chevronLeft" label="새내기 가이드 목록으로" onPress={flow.backToList} />
       <View style={[styles.tile, { backgroundColor: tone.soft }]}>
         <Icon color={tone.ink} name={iconOrFlag(quest.icon)} size={20} />
@@ -95,65 +92,62 @@ function Bar({ flow, quest, guide, view, tone, kicker }: Shown & { kicker: strin
       )}
       <WebLinks links={quest.links} />
       <BarButton icon="x" label="닫기" onPress={flow.closeGuide} />
-    </Glass>
-  );
-}
-
-export function TutorialGuideOverlay({
-  flow,
-  onRoute,
-  onAsk,
-}: { flow: TutorialFlow } & GuideActions): ReactElement | null {
-  const { guide: view, tutorial } = flow;
-  const quest = view === null ? undefined : tutorial?.quests.find(({ key }) => key === view.key);
-  const guide = quest?.guide;
-  const positions = useGuidePositions(view !== null);
-  const insets = useSafeAreaInsets();
-  useBackToClose(guide !== undefined, flow.backToList);
-  if (view === null || quest === undefined || guide === undefined || tutorial === undefined) {
-    return null;
-  }
-  const shown: Shown = { flow, quest, guide, view, tone: tutorialCategoryTone };
-  const step = stepAt(guide, view)?.step;
-  const spot = step?.spots?.[view.spot];
-  const place = spot === undefined ? step?.place : spot.place;
-  return (
-    <View
-      style={[styles.overlay, { paddingTop: listsTop(insets.top), paddingBottom: Math.max(insets.bottom, space[6]) }]}
-      testID="tutorial-guide"
-    >
-      <Bar {...shown} kicker={kickerOf(tutorial, quest)} />
-      <GuideBubble
-        guide={guide}
-        onAsk={(words) => {
-          flow.closeGuide();
-          onAsk(words);
-        }}
-        onKind={flow.chooseKind}
-        onRoute={() => {
-          const position = place === undefined ? null : positions(place);
-          if (position !== null) {
-            onRoute({ title: spot?.name ?? step?.name ?? quest.title, position });
-          }
-        }}
-        onSpot={flow.pickSpot}
-        position={view}
-        tone={shown.tone}
-      />
-      <View style={styles.fill} />
-      <GuidePanel {...shown} />
     </View>
   );
 }
 
+// The guide on screen, with the quest it is of: null while none is open, or its quest has no guide.
+export function useShownGuide(flow: TutorialFlow): Shown | null {
+  const { guide: view, tutorial } = flow;
+  const quest = view === null ? undefined : tutorial?.quests.find(({ key }) => key === view.key);
+  const guide = quest?.guide;
+  if (view === null || quest === undefined || guide === undefined) {
+    return null;
+  }
+  return { flow, quest, guide, view, tone: tutorialCategoryTone };
+}
+
+// The quest's top card: its bar, and its steps' tabs unless it is folded to the bar alone.
+export function GuideItemTop({ shown, folded }: { shown: Shown; folded: boolean }): ReactElement {
+  const tutorial = shown.flow.tutorial;
+  return (
+    <>
+      <Bar {...shown} kicker={tutorial === undefined ? '새내기 가이드' : kickerOf(tutorial, shown.quest)} />
+      {folded ? null : <GuideSteps {...shown} />}
+    </>
+  );
+}
+
+// What the step shown says, in the frame's card: 길찾기 draws the way to its place, or the spot's; 어시스턴트에게 부탁
+// closes the guide and sends its words.
+export function GuideItemBody({ shown, onRoute, onAsk }: { shown: Shown } & GuideActions): ReactElement {
+  const { flow, guide, view, quest } = shown;
+  const positions = useGuidePositions(true);
+  const step = stepAt(guide, view)?.step;
+  const spot = step?.spots?.[view.spot];
+  const place = spot === undefined ? step?.place : spot.place;
+  return (
+    <GuideBody
+      guide={guide}
+      onAsk={(words) => {
+        flow.closeGuide();
+        onAsk(words);
+      }}
+      onKind={flow.chooseKind}
+      onRoute={() => {
+        const position = place === undefined ? null : positions(place);
+        if (position !== null) {
+          onRoute({ title: spot?.name ?? step?.name ?? quest.title, position });
+        }
+      }}
+      onSpot={flow.pickSpot}
+      position={view}
+      tone={shown.tone}
+    />
+  );
+}
+
 const styles = StyleSheet.create({
-  overlay: {
-    ...StyleSheet.absoluteFill,
-    gap: 10,
-    paddingHorizontal: ANSWER_TOP.side,
-    pointerEvents: 'box-none',
-  },
-  fill: { flex: 1, pointerEvents: 'none' },
   bar: {
     zIndex: 2,
     flexDirection: 'row',
@@ -161,8 +155,6 @@ const styles = StyleSheet.create({
     // Small, so that a title beside a kind's chip takes two lines, not three, at a width of 390.
     gap: space[1],
     minHeight: BAR,
-    padding: 6,
-    borderRadius: 20,
   },
   barButton: {
     alignItems: 'center',

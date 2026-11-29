@@ -8,7 +8,7 @@
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { TutorialAction, TutorialGuide, TutorialKind, TutorialStep } from '@/api/tutorial-types';
 import {
@@ -140,40 +140,36 @@ function StepBody(props: BubbleProps & { step: TutorialStep; index: number }): R
   );
 }
 
-// The bubble under the guide's bar, whose words scroll when they do not fit: the guide's or the step's paragraphs,
-// then the kinds to choose from, or the step shown with its place, its link, its spots, its rows, its chips and its
-// buttons.
-export function GuideBubble(props: BubbleProps): ReactElement | null {
+// What a quest's guide says in the frame's card (P06 ticket 87), which scrolls as the card does: the guide's or the
+// step's paragraphs, then the kinds to choose from, or the step shown with its place, its link, its spots, its rows,
+// its facts and its buttons.
+export function GuideBody(props: BubbleProps): ReactElement | null {
   const { guide, position, tone, onKind } = props;
   const choosing = isChoosing(guide, position.kind);
   const shown = stepAt(guide, position);
   const about = shown?.step.about ?? guide.about;
   return (
-    <Glass level="panel" style={styles.bubble}>
-      <ScrollView contentContainerStyle={styles.content} testID="guide-bubble-scroll">
-        {about === undefined || choosing ? null : <About paragraphs={about} />}
-        {choosing
-          ? (guide.kinds ?? []).map((kind) => (
-              <KindOption
-                key={kind.key}
-                kind={kind}
-                onPress={() => {
-                  onKind(kind.key);
-                }}
-                tone={tone}
-              />
-            ))
-          : null}
-        {!choosing && shown !== null ? <StepBody {...props} index={shown.index} step={shown.step} /> : null}
-      </ScrollView>
-    </Glass>
+    <View style={styles.content} testID="guide-body">
+      {about === undefined || choosing ? null : <About paragraphs={about} />}
+      {choosing
+        ? (guide.kinds ?? []).map((kind) => (
+            <KindOption
+              key={kind.key}
+              kind={kind}
+              onPress={() => {
+                onKind(kind.key);
+              }}
+              tone={tone}
+            />
+          ))
+        : null}
+      {!choosing && shown !== null ? <StepBody {...props} index={shown.index} step={shown.step} /> : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 10, padding: 14 },
-  // It shrinks, and its words scroll, on a low screen or with a large font: the panel under it stays in sight.
-  bubble: { flexShrink: 1, overflow: 'hidden', borderRadius: radius.xl },
+  content: { gap: 10 },
   kind: {
     flexDirection: 'row',
     alignItems: 'center',

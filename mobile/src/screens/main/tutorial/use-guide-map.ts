@@ -165,11 +165,14 @@ function pinsOf(
   return { pins, guide };
 }
 
-// The room the fit leaves at the bottom: the steps' tabs, 68 high and 24 above the edge, and a pin's name over them.
-const UNDER_TABS = 140;
-const UNDER_NOTHING = 80;
+// The room the fit leaves at the top, under the lists' top: the top card with its title and steps' tabs and its grip.
+const TOP_CARD = 160;
+// The room the fit leaves at the bottom until the frame's card tells its height, and over that height.
+const UNDER_CARD = 240;
+const CLEAR = 24;
 
-// The camera's fit: the places between the bubble and the tabs, or the screen's bottom where there are none.
+// The camera's fit: the places between the top card and the frame's card (P06 ticket 87), again once the card tells
+// its height.
 function useGuideCamera(
   guide: TutorialGuide | null,
   view: GuideView | null,
@@ -178,18 +181,18 @@ function useGuideCamera(
 ): void {
   const { map, room, me } = deps;
   const { top: inset } = useSafeAreaInsets();
+  const card = room.answerHeight === null ? null : Math.round(room.answerHeight);
   const fit = useEffectEvent(() => {
     if (guide === null || view === null) {
       return;
     }
     const places = placesOf(guide).flatMap((place) => positionOf(place) ?? []);
     const points = guide.withoutUser === true || me === null ? places : [...places, me];
-    const height = room.stage?.height ?? 760;
     if (points.length > 0) {
       map.fitTo(points, {
-        top: Math.round(height * 0.48) + listsTop(inset),
+        top: listsTop(inset) + TOP_CARD + CLEAR,
         right: 48,
-        bottom: stepsOf(guide, view.kind).length > 1 ? UNDER_TABS : UNDER_NOTHING,
+        bottom: (card ?? UNDER_CARD) + CLEAR,
         left: 48,
       });
     }
@@ -199,7 +202,7 @@ function useGuideCamera(
     if (key !== null) {
       fit();
     }
-  }, [key, guide === null]);
+  }, [key, guide === null, card === null]);
 }
 
 // Closing a guide brings the map back to where the everyday map was when the guide opened, as the answer frame's way

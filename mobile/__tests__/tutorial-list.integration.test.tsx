@@ -5,6 +5,7 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -71,20 +72,22 @@ describe('the list', () => {
     await pressAndWait(user, PILL);
 
     expect(list().getByRole('header', { name: '새내기 가이드' })).toBeVisible();
-    const buttons = list().getAllByRole('button');
-    expect(buttons.map((each) => String(each.props.accessibilityLabel))).toEqual([
+    // At the top: ✕, the categories, and the grip that folds the card (P06 ticket 87).
+    const top = within(screen.getByTestId('guide-top-card')).getAllByRole('button');
+    expect(top.map((each) => String(each.props.accessibilityLabel))).toEqual([
       '닫기',
       '생활',
       '공부·학사',
       '이동',
       '건강',
       '문화·여가',
-      ...LIFE,
+      '새내기 가이드 접기',
     ]);
+    // In the frame's card: the category's quests, which scroll with the card.
+    const rows = within(screen.getByTestId('tutorial-list-rows')).getAllByRole('button');
+    expect(rows.map((each) => String(each.props.accessibilityLabel))).toEqual([...LIFE]);
     expect(list().getByRole('button', { name: '생활' })).toBeSelected();
     expect(list().queryAllByText(COMPLETION)).toEqual([]);
-    // The rows scroll inside the card on a low screen or with a large font.
-    expect(list().getByTestId('tutorial-list-scroll')).toBeVisible();
   });
 
   it("shows a tab's own quests", async () => {
@@ -102,21 +105,24 @@ describe('the list', () => {
 
     await pressAndWait(user, PILL);
 
-    // No status bar in the tests: 52 from the screen's top.
-    expect(screen.getByTestId('tutorial-panel-room')).toHaveStyle({ top: 52, left: 16, right: 16 });
+    // No status bar in the tests: 52 from the stage's top.
+    expect(screen.getByTestId('guide-top-card')).toHaveStyle({ top: 52, left: 16, right: 16 });
   });
 });
 
-// Glass over the map shows the map alone (A04): while the list is open, what floats over the map gives way.
+// The list takes the map in the answer frame's two cards (P06 ticket 87): what floats over the map gives way, and
+// comes back as it closes.
 describe('the list over the map', () => {
-  it("hides the map's floating parts while it is open, and brings them back as it closes", async () => {
+  it("hides the map's lists and the AI input while it is open, and brings them back as it closes", async () => {
     const user = await openAsFreshman();
 
     await pressAndWait(user, PILL);
-    expect(screen.getByTestId('over-map', { includeHiddenElements: true })).toHaveStyle({ opacity: 0 });
+    expect(screen.queryByTestId('quest-list')).toBeNull();
+    expect(screen.queryByLabelText(AI_INPUT)).toBeNull();
 
     await user.press(list().getByRole('button', { name: '닫기' }));
-    expect(screen.getByTestId('over-map')).not.toHaveStyle({ opacity: 0 });
+    expect(screen.getByTestId('quest-list')).toBeOnTheScreen();
+    expect(screen.getByLabelText(AI_INPUT)).toBeVisible();
   });
 
   it("closes with Android's back", async () => {

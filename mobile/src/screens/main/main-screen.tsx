@@ -271,7 +271,7 @@ type MainParts = {
   selection: Selection;
   party: ReturnType<typeof useActivePartyRoom>;
   tutorial: TutorialFlow;
-  // A 새내기 가이드 quest's guide is open: it takes the whole map.
+  // The 새내기 가이드's list or a quest's guide is open: it takes the whole map.
   guided: boolean;
   // The AI's input sliding away while the bar's middle lowers it, and the card at the bottom, an open card's or the
   // first run's, coming down with it (P06 ticket 81).
@@ -291,14 +291,18 @@ function useMainParts(): MainParts {
   const party = useActivePartyRoom();
   useAskedByAddress(ready ? cards : null, map, selection, chat);
   const { tutorial, start } = useMainTutorial(selection, chat);
-  const guided = tutorial.guide !== null;
+  // The 새내기 가이드's list or a quest's guide takes the whole map, in the answer frame's two cards (P06 ticket 87).
+  const guided = tutorial.guide !== null || tutorial.list !== null;
   const framedRoom = useFramedRoom(selection, layers, me, {
     tutorialStart: start,
     guided,
     tutorialOpen: tutorial.list !== null || tutorial.sheet !== null,
   });
   const overMap = selection.open || framedRoom.framed;
-  useGuideGivesWay(guided, overMap, tutorial.closeGuide);
+  useGuideGivesWay(guided, overMap, () => {
+    tutorial.closeGuide();
+    tutorial.closeList();
+  });
   const { room, unasked } = framedRoom;
   const routeLines = useRouteLines(shuttle, route);
   const guide = useGuideMap({ flow: tutorial, map, room, me: me.position, route: route.line, overMap });
@@ -314,7 +318,7 @@ export function MainScreen(): ReactElement {
   const { unasked, framed, taken, firstRun, room, ...bottom } = framedRoom;
   // The sheet of the 파티 gathering for an event, which its card's "같이 갈 사람 찾기" opens over the map.
   const eventSheets = useEventSheetsOver();
-  const guideRoute = useGuideRoute(guided, route);
+  const guideRoute = useGuideRoute(tutorial.guide !== null, route);
   return (
     <View style={styles.screen}>
       <View style={styles.stage}>

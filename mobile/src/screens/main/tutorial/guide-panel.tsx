@@ -6,13 +6,14 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { TutorialGuide, TutorialQuest } from '@/api/tutorial-types';
-import { color, font, Glass, radius, space, type TutorialCategoryTone } from '@/design-system';
+import { color, font, radius, space, type TutorialCategoryTone } from '@/design-system';
 import { stepAt, stepsOf } from '@/features/tutorial/guide';
 import type { GuideView } from './use-guide-flow';
 import type { TutorialFlow } from './use-tutorial-flow';
@@ -29,17 +30,17 @@ export interface GuideShown {
   tone: TutorialCategoryTone;
 }
 
-// The panel at the bottom of a quest's guide: the steps' tabs alone, the shown one on light blue and every other one
-// alike (P06 ticket 76), with no numbers in a guide of places side by side. A tab's name takes a second line rather than
-// being cut. Nothing for a guide of one step, or while a kind is chosen.
-export function GuidePanel({ flow, guide, view, tone }: GuideShown): ReactElement | null {
+// The steps' tabs of a quest's guide, in its top card under its title (P06 ticket 87): the shown one on light blue and
+// every other one alike (P06 ticket 76), with no numbers in a guide of places side by side. A tab's name takes a second
+// line rather than being cut. Nothing for a guide of one step, or while a kind is chosen.
+export function GuideSteps({ flow, guide, view, tone }: GuideShown): ReactElement | null {
   const steps = stepsOf(guide, view.kind);
   const now = stepAt(guide, view)?.index ?? 0;
   if (steps.length < 2) {
     return null;
   }
   return (
-    <Glass level="panel" style={styles.panel}>
+    <View style={styles.steps}>
       <View accessibilityLabel="단계" accessibilityRole="tablist" style={styles.tabs}>
         {steps.map((step, at) => {
           const on = at === now;
@@ -71,12 +72,12 @@ export function GuidePanel({ flow, guide, view, tone }: GuideShown): ReactElemen
           );
         })}
       </View>
-    </Glass>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  panel: { padding: 14, borderRadius: radius.xl },
+  steps: { paddingTop: space[2] },
   tabs: { flexDirection: 'row', gap: 6 },
   tab: {
     flex: 1,

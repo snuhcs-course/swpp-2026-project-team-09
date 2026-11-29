@@ -4,6 +4,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -71,8 +72,8 @@ describe('the 학생증 guide', () => {
     expect(screen.queryByLabelText('단계')).toBeNull();
     expect(screen.queryByText('종류를 골라 주세요')).toBeNull();
     expect(screen.queryAllByTestId(STEP_PIN)).toHaveLength(2);
-    // On a low screen or with a large font the bubble's words scroll.
-    expect(screen.getByTestId('guide-bubble-scroll')).toBeVisible();
+    // The words are in the frame's card, which scrolls them on a low screen or with a large font (P06 ticket 87).
+    expect(within(screen.getByTestId('guide-card')).getByTestId('guide-body')).toBeVisible();
   });
 
   it("walks 일반's steps with the tabs alone, and has nothing to complete", async () => {
@@ -186,11 +187,11 @@ describe('a guide on the map', () => {
     expect(screen.queryAllByText(COMPLETION)).toEqual([]);
   });
 
-  it("stands at the top, in the place of the answer's time bar, 16 from the sides", async () => {
+  it("has its top card in the place of the answer's time bar, 16 from the sides", async () => {
     await openGuide('lost-and-found');
 
-    // No status bar in the tests: 52 from the screen's top.
-    expect(screen.getByTestId('tutorial-guide')).toHaveStyle({ paddingTop: 52, paddingHorizontal: 16 });
+    // No status bar in the tests: 52 from the stage's top.
+    expect(screen.getByTestId('guide-top-card')).toHaveStyle({ top: 52, left: 16, right: 16 });
   });
 
   it("goes back to the list on the quest's category with ‹, and closes to the map with ✕", async () => {
