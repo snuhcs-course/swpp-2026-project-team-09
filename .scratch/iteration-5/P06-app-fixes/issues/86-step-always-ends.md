@@ -18,7 +18,7 @@ Native files: none. Migrations: `20261130120000_fill_sub_quest_ends` (fills and 
 - `planNewQuest`: an activity, or an event with no end, gets the same hour; an event's end on a later day stops at 23:55 of the step's start day. The band keeps "17:10부터" for the default hour, as P10 ticket 21 decided for a length nobody gave.
 - `proposeQuest`'s clashes read the 파티's hour, not its first 30 minutes.
 - The migration fills every own step with a start and no end the same way, and clears an end with no start.
-- Readers: the "no end" fallbacks for own steps are removed where only own steps reach them (`own-way.ts`, `better-plan.service.ts`, `invitation-card.service.ts`); kept, with their comments saying why, where an attending step of an event with no end or a step with no time still reaches them (`busyEnd`, `arrivals.service.ts`, `cancel-quest.ts`), and every events path.
+- Readers: the 30-minute clash window of `proposed-answer.ts` and the no-start-with-an-end branch of the recruiting search are removed. `own-way.ts`, `better-plan.service.ts` and `invitation-card.service.ts` keep Main's reading of a gathering with no end, since #841's 모이기 at an event's time keeps a null end (PR 838 review). Kept, with their comments saying why, where an attending step of an event with no end or a step with no time still reaches them (`busyEnd`, `arrivals.service.ts`, `cancel-quest.ts`), and every events path.
 
 ## Acceptance criteria
 
@@ -26,7 +26,7 @@ Native files: none. Migrations: `20261130120000_fill_sub_quest_ends` (fills and 
 - [x] `sub-quest-default-end.integration` (new): POST and PUT with a start alone end an hour later, 23:55 in Korea, `POST /quests/own`, and the two refusals.
 - [x] `new-quest-fit.unit`, `new-quest-answer.unit`: the hour, an event with no end, an event running for days.
 - [x] `assistant-proposal-clashes.integration`: a Quest reached past the first 30 minutes is named.
-- [x] `own-way-origin.unit`: a step with a start and no end is no gathering.
+- [x] `own-way-origin.unit`: a gathering with no end still has a way, as on Main (PR 838 review).
 - [x] `sub-quest-ends-migration.integration` (new): the migration's fills and clears.
 - [x] PR 838 review, red first: `recruiting-fit.unit` (a 모이기 before the event), `new-quest-fit.unit` (a time said before an event with no end), `step-end.unit` (the edit's kept end and length, a start that is no time, a change shown before the rule), `sub-quest-default-end.integration` (the edit; the 500), `assistant-made-party-change-day.integration` (a change moved past midnight; one sent back).
 - [x] Tests that need a step with no end send `endsAt: null`, which is kept (`test/free-time.ts`, the p4 world); a test whose end crossed a day keeps it on its day (`assistant-recruiting-quests`, `flow-tests/quest-group`). `step-end.unit` and `sub-quest-default-end.integration` hold the null kept (red first).

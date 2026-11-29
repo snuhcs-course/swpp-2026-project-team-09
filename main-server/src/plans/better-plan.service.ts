@@ -9,7 +9,6 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
- * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BadRequestException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
@@ -109,7 +108,7 @@ export class BetterPlanService {
     const quest = await this.stored(questId);
     const now = this.clock.now();
     const destination = this.ways.stepsOf(quest, userId, now).gathered?.destination;
-    if (destination === undefined || isMeetStep(destination)) {
+    if (destination === undefined || destination.end === null || isMeetStep(destination)) {
       return NONE;
     }
     const { start, end, placeId } = destination;
