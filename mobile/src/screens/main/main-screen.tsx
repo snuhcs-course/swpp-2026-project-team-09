@@ -129,17 +129,17 @@ function OverMap({ children, onStage }: OverMapProps): ReactElement {
 // Friend's "파티 만들기" 파티 만들기 as 비공개 with the Friend invited. Every other button belongs to another task and says that it is not ready. A
 // choice, such as an event at a place, opens its own card.
 function ThingCard(props: SelectedCardProps): ReactElement | null {
-  const { selection, map, route, shuttleLine, onActiveParty, onEventParties, chat, onHeight, scene } = props;
+  const { selection, map, route, shuttleLine, onActiveParty, onEventParties, chat, onHeight } = props;
   const showNotReady = useNotReadyToast();
   const openPartyCreate = useOpenPartyCreate();
   const { selected: card, close: onClose } = selection;
-  if (card === null || chat.framed || card.kind === 'invitation' || card.kind === 'made-quest' || scene.shown) {
+  if (card === null || chat.framed || card.kind === 'invitation' || card.kind === 'made-quest') {
     return null;
   }
   const { primary } = card;
   return (
     <CardOrSeen
-      {...withSceneLead(withMeet(card, chat), scene)}
+      {...withSceneLead(withMeet(card, chat), props.scene)}
       onChoose={selection.select}
       onHeight={onHeight}
       onPrimary={() => {
@@ -193,7 +193,8 @@ function SelectedCard(props: SelectedCardProps & { hidden: boolean }): ReactElem
       <OffMapFriendCard chat={chat} onHeight={onHeight} selection={selection} userId={selection.friend} />
     );
   }
-  return <ThingCard {...props} />;
+  // A Quest's scene stands in its card's place.
+  return props.scene.shown ? null : <ThingCard {...props} />;
 }
 
 // The zoom control gives way to a card at the bottom, the open 편의기능 stack and the answer frame.
