@@ -1,4 +1,4 @@
-# 86: A step with a start always has an end
+# 86: A step's end is on its start's day, and a start with its end left out gets one
 
 Status: ready-for-human
 Blocked by: nothing.
