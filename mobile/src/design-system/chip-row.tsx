@@ -6,11 +6,13 @@
  * 2026-11-25  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { ReactElement } from 'react';
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { type ReactElement, useId, useState } from 'react';
+import { Pressable, ScrollView, type ScrollViewProps, StyleSheet, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Text } from './scaled-text';
 import { color, eventText, radius, size, space } from './tokens';
 
@@ -39,36 +41,91 @@ export function ChipRow<Key extends string>({
   hideEmpty = false,
 }: ChipRowProps<Key>): ReactElement {
   const shown = hideEmpty ? chips.filter(({ key, count }) => count !== 0 || key === selected) : chips;
+  const { more, watch } = useMorePast();
   return (
-    <ScrollView
-      contentContainerStyle={styles.row}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={styles.scroll}
-      testID="chip-row"
-    >
-      {shown.map(({ key, label, count }) => {
-        const chosen = key === selected;
-        const words = count === undefined ? label : `${label} ${String(count)}`;
-        return (
-          <Pressable
-            accessibilityLabel={words}
-            accessibilityRole="button"
-            accessibilityState={{ selected: chosen }}
-            hitSlop={HIT_SLOP}
-            key={key}
-            onPress={() => {
-              onSelect(key);
-            }}
-            style={({ pressed }) => [styles.tab, chosen && styles.chosen, pressed && styles.pressed]}
-          >
-            <Text numberOfLines={1} style={chosen ? styles.chosenWords : styles.words}>
-              {words}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
+    <View>
+      <ScrollView
+        contentContainerStyle={styles.row}
+        horizontal
+        {...watch}
+        scrollEventThrottle={16}
+        showsHorizontalScrollIndicator={false}
+        style={styles.scroll}
+        testID="chip-row"
+      >
+        {shown.map(({ key, label, count }) => {
+          const chosen = key === selected;
+          const words = count === undefined ? label : `${label} ${String(count)}`;
+          return (
+            <Pressable
+              accessibilityLabel={words}
+              accessibilityRole="button"
+              accessibilityState={{ selected: chosen }}
+              hitSlop={HIT_SLOP}
+              key={key}
+              onPress={() => {
+                onSelect(key);
+              }}
+              style={({ pressed }) => [styles.tab, chosen && styles.chosen, pressed && styles.pressed]}
+            >
+              <Text numberOfLines={1} style={chosen ? styles.chosenWords : styles.words}>
+                {words}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      {more ? <RightFade /> : null}
+    </View>
+  );
+}
+
+interface Extent {
+  view: number;
+  content: number;
+  offset: number;
+}
+
+// Whether more of the row lies past its right edge, from the scroller's size, its content's and how far it is
+// scrolled; and the handlers that tell it.
+function useMorePast(): {
+  more: boolean;
+  watch: Pick<ScrollViewProps, 'onLayout' | 'onContentSizeChange' | 'onScroll'>;
+} {
+  const [extent, setExtent] = useState<Extent>({ view: 0, content: 0, offset: 0 });
+  return {
+    more: extent.content - extent.view - extent.offset > 1,
+    watch: {
+      onLayout: ({ nativeEvent }) => {
+        setExtent((now) => ({ ...now, view: nativeEvent.layout.width }));
+      },
+      onContentSizeChange: (content) => {
+        setExtent((now) => ({ ...now, content }));
+      },
+      onScroll: ({ nativeEvent }) => {
+        setExtent((now) => ({ ...now, offset: nativeEvent.contentOffset.x }));
+      },
+    },
+  };
+}
+
+const FADE_WIDTH = space[8];
+
+// A fade to white over the row's right edge while more tabs lie past it, so that a tab cut there reads as one to
+// scroll to (P06 ticket 86, the 새내기 가이드's categories).
+function RightFade(): ReactElement {
+  // Unique on the page, and only letters, digits, `_` and `-`, as an SVG `url(#…)` needs.
+  const id = `chip-fade${useId().replaceAll(/[^\w-]/gu, '')}`;
+  return (
+    <Svg height="100%" pointerEvents="none" style={styles.fade} testID="chip-row-fade" width={FADE_WIDTH}>
+      <Defs>
+        <LinearGradient id={id} x1="1" x2="0" y1="0" y2="0">
+          <Stop offset="0" stopColor={color.surface} stopOpacity={1} />
+          <Stop offset="1" stopColor={color.surface} stopOpacity={0} />
+        </LinearGradient>
+      </Defs>
+      <Rect fill={`url(#${id})`} height="100%" width={FADE_WIDTH} />
+    </Svg>
   );
 }
 
@@ -88,6 +145,7 @@ const styles = StyleSheet.create({
   tab: { justifyContent: 'center', height: TAB_HEIGHT, paddingHorizontal: space[4], borderRadius: radius.md },
   chosen: { backgroundColor: color.blue100 },
   pressed: { opacity: 0.6 },
+  fade: { position: 'absolute', top: 0, right: 0, bottom: 0 },
   words: { ...eventText.filter, color: color.inkMuted },
   chosenWords: { ...eventText.filterChosen, color: color.snuBlue },
 });

@@ -5,9 +5,10 @@
  * 2026-11-25  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 
 import { ChipRow } from '@/design-system/chip-row';
 import { color } from '@/design-system/tokens';
@@ -74,5 +75,42 @@ describe("ChipRow's height", () => {
     await render(<ChipRow chips={CHIPS} onSelect={jest.fn<void, [string]>()} selected="all" />);
 
     expect(screen.getByTestId('chip-row')).toHaveStyle({ flexGrow: 0, flexShrink: 0, paddingVertical: 10 });
+  });
+});
+
+// The row laid out `view` wide around tabs `content` wide, scrolled right by `offset`.
+async function laidOut(view: number, content: number, offset: number): Promise<void> {
+  const row = screen.getByTestId('chip-row');
+  await fireEvent(row, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: view, height: 60 } } });
+  await fireEvent(row, 'contentSizeChange', content, 40);
+  await fireEvent.scroll(row, {
+    nativeEvent: {
+      contentOffset: { x: offset, y: 0 },
+      contentSize: { width: content, height: 40 },
+      layoutMeasurement: { width: view, height: 60 },
+    },
+  });
+}
+
+describe('ChipRow wider than its room', () => {
+  // Partitions: the tabs fit; they overflow, at the start and scrolled to the end. The 새내기 가이드's five
+  // categories cut "문화·여가" at the right edge with nothing to say the row scrolls (the persona test of 2026-11-30, P06
+  // ticket 86).
+  it('fades its right edge while more tabs lie past it', async () => {
+    await render(<ChipRow chips={CHIPS} onSelect={jest.fn<void, [string]>()} selected="all" />);
+
+    await laidOut(300, 480, 0);
+
+    expect(screen.getByTestId('chip-row-fade')).toBeOnTheScreen();
+  });
+
+  it('has no fade once scrolled to the end, nor when the tabs fit', async () => {
+    await render(<ChipRow chips={CHIPS} onSelect={jest.fn<void, [string]>()} selected="all" />);
+
+    await laidOut(300, 480, 180);
+    expect(screen.queryByTestId('chip-row-fade')).toBeNull();
+
+    await laidOut(300, 280, 0);
+    expect(screen.queryByTestId('chip-row-fade')).toBeNull();
   });
 });
