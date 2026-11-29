@@ -7,6 +7,7 @@
 
 import { type SubQuest } from '../../generated/prisma/client.js';
 import { type SubQuestContentDto } from '../../quests/dto/quest-requests.dto.js';
+import { endOnStartsDay } from '../../quests/step-end.js';
 import { type ToolContext } from '../feature.js';
 import { koreaTime } from '../korea-time.js';
 import { othersText } from '../others-text.js';
@@ -133,8 +134,9 @@ function placeOf({ placeId, latitude, longitude, placeLabel }: SubQuest): SubQue
   return placeLabel === null ? null : { label: placeLabel };
 }
 
-// The step as the change leaves it: the Proposal's time, with its end moved as far, and its Place when one was asked
-// for and differs. Null when neither moved.
+// The step as the change leaves it: the Proposal's time, with its end moved as far and kept on the new start's day (a
+// step ends on its start's day, P06 ticket 86), and its Place when one was asked for and differs. Null when neither
+// moved.
 function changeOf(
   party: ChangedParty,
   { proposal, keepsPlace }: { proposal: QuestProposal; keepsPlace: boolean },
@@ -147,7 +149,10 @@ function changeOf(
   if (!placeMoved && was === start.getTime()) {
     return null;
   }
-  const endsAt = step.endsAt === null ? null : koreaTime(new Date(step.endsAt.getTime() + start.getTime() - was));
+  const endsAt =
+    step.endsAt === null
+      ? null
+      : koreaTime(endOnStartsDay(start, new Date(step.endsAt.getTime() + start.getTime() - was)));
   return {
     questId,
     subQuestId: step.id,

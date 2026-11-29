@@ -5,6 +5,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -21,7 +22,7 @@ import {
   setQuest,
   withdrawJoinRequest,
 } from './quest-recruiting.js';
-import { getQuest, getQuests, joinQuest, ownQuest } from './quests.js';
+import { getQuest, getQuests, joinQuest, ownQuest, stepEndingAt } from './quests.js';
 import { ANY_STRING, refused, SignalWatcher } from './signals.js';
 import { startApp } from './start-app.js';
 
@@ -214,7 +215,7 @@ describe('The Leader accepting a request is refused', () => {
   it('when the Quest has no Sub Quest ahead', async () => {
     const [leader, user] = await Promise.all([signInUser(app), signInUser(app)]);
     const endsAt = new Date(Date.now() - 1000).toISOString();
-    const { questId, requestId } = await asked(leader, user, { subQuest: { title: '점심', endsAt } });
+    const { questId, requestId } = await asked(leader, user, { subQuest: stepEndingAt('점심', endsAt) });
 
     const response = await answerJoinRequest(app, leader, { questId, requestId }, 'accept');
 
