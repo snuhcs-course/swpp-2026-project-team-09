@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type InterestMark, marksOf, sourcesOf } from '@/features/map/interest-marks';
@@ -10,7 +11,7 @@ import { EVENTS, HALL_ID, inputs, JOB, markItem, matches, RUN, TALK } from '../s
 import { NOW } from '../support/map-sources';
 
 // The marks of the watched interests on the everyday map (P05 ticket 13): which items stand on it, how one place
-// shares one mark, "!", and the faded events of a User who watches nothing.
+// shares one mark, its red dot, and the faded events of a User who watches nothing.
 
 function shown(marks: readonly InterestMark[]): [string, string, string][] {
   return marks.map(({ id, title, look }) => [id, title, look]);
@@ -80,7 +81,7 @@ const TOLD_JOB = new Set(['event:job']);
 
 // Partitions: a kept interest-new for a watched match, not opened, opened, opened not yet read; for a hashtag match;
 // none kept. Expected values: the ticket's "newly posted" and decisions 2 and 3.
-describe('"!" on a mark', () => {
+describe('the red dot on a mark', () => {
   it.each([
     ['a watched match told and not opened', 'fresh', true, new Set<string>(), TOLD_JOB],
     ['a watched match told and opened', 'plain', true, TOLD_JOB, TOLD_JOB],

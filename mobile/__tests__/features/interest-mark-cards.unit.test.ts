@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { KeptNotification } from '@/api/waiting-types';
@@ -33,7 +34,7 @@ const TOMORROW = '2026-10-07T12:00:00+09:00';
 const RUN_ITEM = markItem('party:run', '2026-10-06T19:30:00+09:00');
 
 // Partitions: a mark of events later today, of an event under way since yesterday, of an event on another day, of
-// events on two days with and without "!", of more events than an answer takes, of parties only, of events and a new
+// events on two days with and without the red dot, of more events than an answer takes, of parties only, of events and a new
 // party. Expected values: the ticket's tap, the same answer as asking, and the review of PR 306: "!" is cleared only
 // for what the answer shows, and a mark with "!" answers with what is new.
 describe("a mark's answer", () => {

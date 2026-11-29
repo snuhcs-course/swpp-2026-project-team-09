@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { CardView } from './adapter';
@@ -66,7 +67,7 @@ export function clusteredEvents(cards: readonly CardView[], sets: readonly (read
 
 type Marks = ReadonlyMap<string, InterestMark>;
 
-// The look of merged events' pins from their interest marks: "!" when one has it, faded when all are, else plain.
+// The look of merged events' pins from their interest marks: the red dot when one has it, faded when all are, else plain.
 function clusterLook(looks: readonly MarkLook[]): MarkLook {
   if (looks.includes('fresh')) {
     return 'fresh';
