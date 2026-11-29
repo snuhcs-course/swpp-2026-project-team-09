@@ -7,6 +7,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -67,9 +68,14 @@ function Step({ step, editsPlan, onEdit, onCancel, onPlace }: StepProps): ReactE
     <View style={[styles.step, over && styles.over]} testID="plan-step">
       <Icon color={next ? color.party : color.inkFaint} name="clock" size={18} />
       <View style={styles.words}>
-        {time === '' ? null : <Text style={[styles.time, next && styles.nextTime]}>{time}</Text>}
+        {/* A step may have neither a time nor a place, and says so (P06 ticket 83). */}
+        <Text style={[styles.time, next && styles.nextTime, time === '' && styles.unset]}>
+          {time === '' ? NO_TIME : time}
+        </Text>
         <Text style={styles.what}>{subQuest.title}</Text>
-        {place === '' ? null : (
+        {place === '' ? (
+          <Text style={[styles.place, styles.unset]}>{NO_PLACE}</Text>
+        ) : (
           <PlaceWords onOpen={onPlace} point={pointOnMap(subQuest.place)}>
             {(link) => <Text style={[styles.place, link && styles.link]}>{place}</Text>}
           </PlaceWords>
@@ -84,6 +90,9 @@ function Step({ step, editsPlan, onEdit, onCancel, onPlace }: StepProps): ReactE
     </View>
   );
 }
+
+const NO_TIME = '시간 미정';
+const NO_PLACE = '장소 미정';
 
 function AddButton({ onPress }: { onPress: () => void }): ReactElement {
   return (
@@ -196,6 +205,7 @@ export function PlanSection({ room, actions }: PlanSectionProps): ReactElement {
 }
 
 const styles = StyleSheet.create({
+  unset: { color: color.inkSubtle },
   section: { gap: space[3] },
   add: {
     flexDirection: 'row',
