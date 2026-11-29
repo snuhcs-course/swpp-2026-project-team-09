@@ -1158,7 +1158,7 @@ Friend is a Closed Quest the User makes and invites the Friend into. The routes,
   no board, capacity 1, and `takenAlone` in its answer, which the app draws among the User's Quests and in no list or
   count of 파티. With `open` or `approval` it is refused with 400 on `board`, and with a capacity other than 1 on
   `capacity`. It counts as no 파티 made (`party_creation_completed` is not sent). As every Quest taken alone but a
-  seat's stay, it gathers by a later invitation or a change of its settings to more than one (below).
+  seat's stay, it gathers by a later invitation or by being opened (below).
 - `GET /quests/recruiting` answers the list of recruiting Quests, `GET /quests/recruiting?globalEventId=...` the same
   for one Global Event and `GET /quests/recruiting?board=meal` for one board; the two combine (see below).
 - `POST /quests/:questId/join` joins an Open Quest and answers 201 with it. A second join is refused, so it takes no
@@ -1235,14 +1235,17 @@ A Quest reads:
   made.
 - `classQuest` is `true` for a Class Quest and `false` for every stored Quest. `leader` and `createdAt` are `null` for
   a Class Quest only.
-- `takenAlone` is `true` for a Quest taken alone: made with `POST /quests/own` and `takenAlone`, from a Plan for one
-  person, or from a booked seat. While taken alone it is no 파티: it is in no list or count of parties, its capacity is
-  1, and it switches no Party on (`QUEST_TAKEN_ALONE`). It gathers, its time and place as they are, when its Leader
-  invites a Friend (`POST /quests/:questId/invitations`) or changes its capacity to more than one (`PATCH
-/quests/:questId`). It is then no longer taken alone, takes capacity 4 for an invitation or the capacity given, and
-  its `leave-by` goes, as attending gathers it; an invitation also sends `party_creation_completed` (P05 ticket 87). A
-  seat's stay (`seatStay`), one person's booking, gathers nobody: an invitation and a change of its settings are
-  refused with 409 `QUEST_TAKEN_ALONE` (P03 ticket 17).
+- `takenAlone` is `true` for a Quest taken alone, read by rule from the Quest as it is (P06 ticket 82): Closed, held by
+  one Holder, and with no invitation waiting for an answer. Its capacity plays no part, and an Open or an Approval Quest
+  of one recruits, so it is never taken alone; nor is a Class Quest. So a Quest made with `POST /quests/own` and
+  `takenAlone`, from a Plan for one person or from a booked seat is taken alone, and so is a 비공개 Quest left with one
+  Holder and nobody invited, whatever its capacity. While taken alone it is no 파티: it is in no list or count of
+  parties, it switches no Party on and takes no Holder Note (`QUEST_TAKEN_ALONE`). It gathers, its time and place as
+  they are, when its Leader invites a Friend (`POST /quests/:questId/invitations`), which also turns a capacity of 1
+  into 4 and sends `party_creation_completed`, or opens it (`PATCH /quests/:questId`); its `leave-by` then goes, as
+  attending gathers it (P05 ticket 87). It is taken alone again once no Friend is invited and no one else holds it. A
+  seat's stay (`seatStay`), one person's booking, gathers nobody: an invitation and a change of its settings are refused
+  with 409 `QUEST_TAKEN_ALONE` (P03 ticket 17).
 - `seatStay` is `true` for a booked seat's stay at 관정관 (`POST /library/seat-stays`), one person's booking, and
   `false` for every other Quest, a Class Quest's included (P05 ticket 89). It tells the one Quest taken alone that never
   gathers: its room offers no 수정 and no invitation.

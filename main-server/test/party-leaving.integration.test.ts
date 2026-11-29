@@ -4,6 +4,7 @@
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-10-05  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -13,7 +14,7 @@ import { PrismaClient } from '../src/generated/prisma/client.js';
 import { CLOCK, type Clock } from '../src/quests/clock.js';
 import { signInUser, TestUser } from './friends.js';
 import { getMyParty, joinParty, leaveParty, openParty, partyOf, partyOfHolders } from './parties.js';
-import { connectToDatabase, dropQuest, getQuests, questFor, storeEvent } from './quests.js';
+import { connectToDatabase, dropQuest, getQuests, posted, questFor, storeEvent } from './quests.js';
 import { refused, SignalWatcher } from './signals.js';
 import { startApp } from './start-app.js';
 
@@ -166,6 +167,7 @@ describe('The Party and its Quest', () => {
     const leader = await signInUser(app);
     const event = await storeEvent(prisma);
     const { questId } = await questFor(app, leader, event.id);
+    await posted(app, leader, questId);
     const partyId = await partyOf(app, leader, { questId });
 
     await dropQuest(app, leader, questId);

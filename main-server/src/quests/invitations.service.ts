@@ -15,6 +15,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
@@ -83,14 +84,14 @@ export class InvitationsService {
   async invite(leaderId: string, questId: string, userId: string): Promise<void> {
     const { created, gathered } = await this.prisma.$transaction(async (tx) => {
       const quest = await this.leader.lockLed(questId, leaderId, tx);
-      if (quest.takenAlone && quest.seatStay) {
+      if (quest.seatStay) {
         throw takenAloneRefused();
       }
       const holderIds = await this.quests.holderIds(questId, tx);
       if (holderIds.includes(userId)) {
         throw alreadyHolder();
       }
-      const alone = quest.takenAlone && (await gatheringFrom(questId, tx));
+      const alone = await gatheringFrom(questId, tx);
       if (holderIds.length >= (alone ? PARTY_CAPACITY : quest.capacity)) {
         throw questFull();
       }

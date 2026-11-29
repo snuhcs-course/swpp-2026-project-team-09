@@ -3,6 +3,7 @@
  *
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-10-05  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -12,7 +13,7 @@ import { inject } from 'vitest';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { befriend, signInUser, TestUser } from './friends.js';
 import { enter, getMyParty, joinParty, leaveParty, partyOf, partyOfHolders, sharedQuest } from './parties.js';
-import { connectToDatabase, getQuest, getQuests, questFor, storeEvent } from './quests.js';
+import { connectToDatabase, getQuest, getQuests, posted, questFor, storeEvent } from './quests.js';
 import { refused, SignalWatcher } from './signals.js';
 import { startApp } from './start-app.js';
 
@@ -152,6 +153,7 @@ describe('Entering a Party', () => {
     await befriend(app, leader, friend);
     const event = await storeEvent(prisma);
     const { questId } = await questFor(app, leader, event.id);
+    await posted(app, leader, questId);
     const own = await questFor(app, friend, event.id);
     const partyId = await partyOf(app, leader, { questId, joinPolicy: 'open' });
 

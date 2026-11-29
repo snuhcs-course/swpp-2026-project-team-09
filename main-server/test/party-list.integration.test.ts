@@ -4,6 +4,7 @@
  * 2026-10-05  Opus 5.5   prompted by fyoon46
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -28,7 +29,7 @@ import {
   partyOfHolders,
   sharedQuest,
 } from './parties.js';
-import { connectToDatabase, joinQuest, questFor, storeEvent } from './quests.js';
+import { connectToDatabase, joinQuest, posted, questFor, storeEvent } from './quests.js';
 import { ANY_STRING } from './signals.js';
 import { startApp } from './start-app.js';
 
@@ -216,6 +217,7 @@ describe('What the list of Parties a User can see leaves out', () => {
     await befriend(app, reader, friend);
     const event = await storeEvent(prisma);
     const { questId } = await questFor(app, friend, event.id);
+    await posted(app, friend, questId);
     const partyId = await partyOf(app, friend, { questId });
 
     const endsAt = event.endsAt ?? new Date();

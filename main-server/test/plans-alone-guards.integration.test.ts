@@ -5,6 +5,7 @@
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import request from 'supertest';
@@ -83,6 +84,8 @@ function patch(questId: string, body: object): request.Test {
 // Partitions: the party form reaching the Quest taken alone. Expected values: the mark off, the usual capacity, the
 // leave-by gone, and the form's settings then taken.
 describe('the party form for an event the User took alone', () => {
+  // Whether it is taken alone is read by rule (P06 ticket 82): Closed with its one Holder and nobody invited yet, it
+  // still is, until a Friend is invited or it is posted.
   it('turns the Quest taken alone into one that gathers others, and its leave-by goes', async () => {
     const jobFair = await jobFairDay('2069-01-04');
     const { quest } = questSchema.parse((await takeAlone('2069-01-04', jobFair)).body);
@@ -91,10 +94,11 @@ describe('the party form for an event the User took alone', () => {
     const attended = await attend(stage.app, stage.asker, jobFair.id);
 
     expect(attended.status).toBe(201);
-    expect(attended.body).toMatchObject({ id: quest.id, takenAlone: false, capacity: 4 });
+    expect(attended.body).toMatchObject({ id: quest.id, takenAlone: true, capacity: 4 });
     expect(await leaveByCount()).toBe(0);
     const posted = await patch(quest.id, { joinPolicy: 'open', board: 'career', description: '같이 가요' });
     expect(posted.status).toBe(200);
+    expect(posted.body).toMatchObject({ takenAlone: false });
   });
 });
 

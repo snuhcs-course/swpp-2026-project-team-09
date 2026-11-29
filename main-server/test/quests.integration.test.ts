@@ -11,6 +11,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -24,7 +25,8 @@ import { ANY_STRING, refused } from './signals.js';
 import { startApp } from './start-app.js';
 
 // Neither taken alone nor a seat's stay (P05 ticket 89).
-const NOT_ALONE = { takenAlone: false, seatStay: false };
+// A Quest of the User's for an event, Closed, its one Holder and nobody invited: taken alone, by rule (P06 ticket 82).
+const ALONE = { takenAlone: true, seatStay: false };
 
 // A Quest with no room request and no room booked (P05 ticket 68).
 const NO_ROOMS = { roomRequest: null, bookedRoom: null };
@@ -78,7 +80,7 @@ describe('Attending a Global Event', () => {
         },
       ],
       classQuest: false,
-      ...NOT_ALONE,
+      ...ALONE,
       waitingJoinRequests: 0,
       members: [{ user: holder, state: 'accepted', lateMinutes: null, holderNote: null }],
       ...NO_ROOMS,

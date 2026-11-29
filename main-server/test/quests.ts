@@ -5,6 +5,7 @@
  * 2026-10-05  Opus 5.5   prompted by fyoon46
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -220,4 +221,12 @@ export async function storeSharedQuest(
     },
   });
   return quest.id;
+}
+
+// The Quest posted on a board, Open, so that it recruits and is no Quest taken alone, which switches no Party on: a
+// Closed Quest its one Holder holds with nobody invited is one (P06 ticket 82).
+export async function posted(app: INestApplication<Server>, user: TestUser, questId: string): Promise<void> {
+  await withAccessToken(request(app.getHttpServer()).patch(`/quests/${questId}`), user.accessToken)
+    .send({ joinPolicy: 'open', board: 'meal', description: '같이 가요' })
+    .expect(200);
 }
