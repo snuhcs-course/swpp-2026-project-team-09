@@ -1,8 +1,8 @@
-# 13: The bottom bar slides down out of sight, and back up
+# 13: The lowered AI slides down out of sight, and back up
 
 Parent: [A04 spec](../spec.md)
 Status: ready-for-agent
-Blocked by: none. It follows [09](09-bottom-bar-ai-in-the-middle.md), whose middle raises the AI.
+Blocked by: none. It follows [09](09-bottom-bar-ai-in-the-middle.md), whose middle lowers and raises the AI, and [12](12-two-counts.md), which lowers the lines at the left with it.
 
 Native files: none. Releases: an app OTA update only.
 
@@ -10,24 +10,24 @@ Native files: none. Releases: an app OTA update only.
 
 Asked by the user on 2026-11-29, from their iPhone. Positions are as of `origin/5.0/Main` 342ecd0c.
 
-- On the map, the bottom bar gives way while the answer frame or the friend panel takes the screen's bottom (`useHideTabBarOnMain`, `screens/shell/main-tab-bar.ts`). The bar then draws nothing (`return null`, `screens/shell/tab-bar.tsx`), so it vanishes and comes back at once.
-- A press on the middle that raises the AI opens the conversation it goes on with, so the bar blinks out at that press.
+- A press on the bar's middle on the map lowers the AI. Its input, "이어서 · …", the made Quest's line, 활성 파티, the tutorial's start and the interests line vanish at once, and come back at once on the next press (`screens/main/map-bottom.tsx`: the input by `display: 'none'`, the rest by not drawing them).
 
 ## What to build
 
-- The bar slides down off the bottom of the screen when it gives way, and slides back up when it returns, in about a fifth of a second.
-- The room it leaves shrinks with it, so that what sits at the screen's bottom, such as the answer frame's card, follows it down with no jump at the end.
-- With the phone's "reduce motion" on, it goes and comes back at once, as now.
-- The map does not move: it is as high as the window already.
+- Lowered, they slide down together behind the bottom bar, fading as they go, in about a fifth of a second; raised, they slide back up into their places.
+- Once they have slid away they are gone as now: the input stays mounted, so a draft is kept.
+- The 편의기능 button, the zoom control and the first run's card stay where they are.
+- With the phone's "reduce motion" on, they go and come back at once, as now.
+- Decided at the screen review (2026-11-29): the bottom bar itself does not slide; it gives way to the answer frame at once, as now.
 
 ## Must not break
 
-- Once it has slid away the bar is gone, as now: no tab can be found or pressed (`answer-frame-giving-way`).
-- The tab tour and the toasts read the same "given way" as now.
+- Lowered, no line can be found or pressed once it has slid away (`main-controls`, `answer-map-continues`, `answer-made-quest-line`, `tutorial-list`, `main-first-run-answers`).
+- The middle's count reads as now (ticket 12).
 
 ## Acceptance criteria
 
-- [ ] Giving way, the bar stays while it slides and is gone once the slide ends; returning, it is back at once and slides up; with reduce motion it goes at once. (Unit test, which fails before the change.)
+- [ ] Lowered, the lines stay while they slide and are gone once the slide ends; raised, they are back at once and slide up; with reduce motion they go at once. (Unit test, which fails before the change.)
 - [ ] The slide on a phone with the mock build; the screens go to the user before the PR. (Emulator.)
 - [ ] No native file changes; lint, format, and types pass on the app.
 

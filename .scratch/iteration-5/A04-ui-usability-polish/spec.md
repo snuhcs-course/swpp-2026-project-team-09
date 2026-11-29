@@ -41,7 +41,7 @@ Added on 2026-11-28, from the proposal's 권장 boards, in the proposal's order.
 
 Added on 2026-11-29, asked by the user from their iPhone:
 
-13. [**The bar slides.**](issues/13-bar-slides.md) The bottom bar slides down out of sight when it gives way on the map, and back up when it returns, instead of vanishing at once.
+13. [**The lowered AI slides.**](issues/13-bar-slides.md) When the bar's middle lowers the AI, its input and the lines over it slide down out of sight behind the bottom bar, and back up when it raises it, instead of vanishing at once.
 
 How the work runs:
 
