@@ -148,7 +148,7 @@ describe('the map screen with a conversation kept and the AI lowered', () => {
     await user.press(screen.getByRole('tab', { name: '지도' }));
     expect(screen.queryByTestId('past-chats')).toBeNull();
 
-    await user.press(screen.getByRole('tab', { name: '지도' }));
+    await user.press(screen.getByRole('tab', { name: '지도, AI가 준비한 것 1개' }));
     expect(screen.getByRole('button', { name: `이어서, ${SHUTTLE}` })).toBeVisible();
   });
 });

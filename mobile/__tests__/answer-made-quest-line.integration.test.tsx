@@ -108,7 +108,7 @@ describe('the line of a made Quest with the AI lowered', () => {
     await user.press(screen.getByRole('tab', { name: '지도' }));
     expect(madeLine()).toBeNull();
 
-    await user.press(screen.getByRole('tab', { name: '지도' }));
+    await user.press(screen.getByRole('tab', { name: '지도, AI가 준비한 것 1개' }));
     expect(madeLine()).toHaveTextContent(FLAG);
   });
 });
