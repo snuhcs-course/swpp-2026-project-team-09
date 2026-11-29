@@ -36,7 +36,7 @@ export function NoteBubble({ note, onEdit }: NoteBubbleProps): ReactElement {
       <Pressable
         accessibilityLabel="내 한마디 고치기"
         accessibilityRole="button"
-        accessibilityValue={{ text: note.text }}
+        accessibilityValue={{ text: `${note.text} · ${ago}` }}
         onPress={onEdit}
         style={[styles.bubble, styles.own]}
       >

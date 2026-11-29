@@ -4036,9 +4036,9 @@ The lines below are made up:
   Party's name, a Friend's name and department, a timetable's Classes.
 - **Requests that leave no body.** `BODILESS_ROUTES` in `src/common/bodiless-routes.ts` lists them, any method: their
   request line has the method, the path, the status, the time, `req_id` and `user_id`, and no `req_body` or `res_body`.
-  Each carries something the app tells Users is not kept, or, for the shuttles, something Production keeps no
-  history of. Each route is an exact path, except `/assistant`, which is a prefix: every path under it, at any depth,
-  leaves no body.
+  Each carries something the app tells Users is not kept, or a Holder Note's words, or, for the shuttles, something
+  Production keeps no history of. Each route is an exact path, except `/assistant`, which is a prefix: every path under
+  it, at any depth, leaves no body.
 
   | Kind              | Routes                                                                                                                                                                                                                                                                                                      | What the app promises                                                                                          |
   | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |

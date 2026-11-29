@@ -7,9 +7,9 @@
 
 // The routes whose request line carries no body (README.md: Logging), each because the app promises Users that what
 // it carries is not kept: their positions and their Friends', a 학번 and a registered name, a timetable picture, the
-// conversation with the Assistant, and a Holder Note's words; and the shuttles' positions, of which Production keeps no
-// history. Any method, with or without a trailing slash. Each pattern is an exact path, except the Assistant's, which is
-// a prefix: every route under /assistant carries the conversation, at any depth.
+// conversation with the Assistant; a Holder Note's words, which no log keeps; and the shuttles' positions, of which
+// Production keeps no history. Any method, with or without a trailing slash. Each pattern is an exact path, except the
+// Assistant's, which is a prefix: every route under /assistant carries the conversation, at any depth.
 export const BODILESS_ROUTES: readonly { kind: string; path: RegExp }[] = [
   { kind: 'position', path: /^\/positions\/?$/u },
   // A walking route starts at the User's position.

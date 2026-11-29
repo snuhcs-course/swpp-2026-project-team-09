@@ -228,23 +228,25 @@ function AskDialog({
   );
 }
 
+// What the User types of their 한마디, null while its form is closed, as the screen's state.
+export type Typing = readonly [typed: string | null, onType: (words: string | null) => void];
+
 // `멤버 {n}`: the Holders, the Leader marked, with what the User sees of each while in the Party and how far each who
 // shares is on foot (`walks`, by id), and the rows' icons, each of which asks first. An Open or Approval Quest shows
-// its fill at the right, as 찾기's card does. What the User types of their 한마디 is held here, so that a refetch of the
-// room keeps it.
+// its fill at the right, as 찾기's card does.
 export function MembersSection({
   room,
   actions,
   walks,
-}: SectionProps & { walks: Partial<Record<string, string>> }): ReactElement {
+  typing: [typed, onType],
+}: SectionProps & { walks: Partial<Record<string, string>>; typing: Typing }): ReactElement {
   const { members, fill } = room;
   const [ask, setAsk] = useState<Ask | null>(null);
   const [open, setOpen] = useState(false);
-  const [typed, setTyped] = useState<string | null>(null);
   const noteOf = ({ me, note }: MemberView): ReactNode => {
     if (me) {
       const save = (words: string): Promise<boolean> => actions.writeNote(room.quest.id, words);
-      return <OwnNote note={note} onSave={save} onType={setTyped} typed={typed} />;
+      return <OwnNote note={note} onSave={save} onType={onType} typed={typed} />;
     }
     return note === null ? null : <NoteBubble note={note} />;
   };

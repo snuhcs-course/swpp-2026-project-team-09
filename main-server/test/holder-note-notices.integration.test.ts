@@ -154,19 +154,21 @@ describe('The notice of a Holder Note, kept', () => {
   it.each([
     ['kept', 'schedule', '거의 다 왔어요'],
     ['cancelled', 'cancel', ''],
-  ] as const)('that cannot be %s leaves the write saved, with a warning without the words', async (_, call, words) => {
-    const { leader, seoyeon, questId } = await threeHolders();
-    await note(seoyeon, questId, '5분 늦어요');
-    const { NotificationsService } = await import('../src/notifications/notifications.service.js');
-    vi.spyOn(app.get(NotificationsService), call).mockRejectedValue(new Error('Failing row contains 5분 늦어요'));
-    const warn = vi.spyOn(Logger.prototype, 'warn').mockReturnValue();
+  ] as const)(
+    'that cannot be %s leaves the write saved, with one warning without the words',
+    async (done, call, words) => {
+      const { leader, seoyeon, questId } = await threeHolders();
+      await note(seoyeon, questId, '5분 늦어요');
+      const { NotificationsService } = await import('../src/notifications/notifications.service.js');
+      vi.spyOn(app.get(NotificationsService), call).mockRejectedValue(new Error('Failing row contains 5분 늦어요'));
+      const warn = vi.spyOn(Logger.prototype, 'warn').mockReturnValue();
 
-    await note(seoyeon, questId, words, LATER);
+      await note(seoyeon, questId, words, LATER);
 
-    // One for each of the two other Holders.
-    expect(warn.mock.calls).toEqual(
-      Array.from({ length: 2 }, () => ["A Holder's notice of a Holder Note was neither kept nor cancelled: Error"]),
-    );
-    expect((await getQuest(app, leader, questId).expect(200)).text).not.toContain('5분 늦어요');
-  });
+      expect(warn.mock.calls).toEqual([
+        [`2 of 2 Notifications of User ${seoyeon.id}'s Holder Note in Quest ${questId} were not ${done}: Error`],
+      ]);
+      expect((await getQuest(app, leader, questId).expect(200)).text).not.toContain('5분 늦어요');
+    },
+  );
 });

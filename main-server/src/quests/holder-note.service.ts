@@ -49,18 +49,21 @@ export class HolderNoteService {
     const { name, at } = written;
     const others = holderIds.filter((id) => id !== userId);
     // Awaited, so that a save and a clear from one phone keep their order.
-    await Promise.all(
-      others.map(async (id) => {
-        try {
-          await (note === null
-            ? this.notifications.cancel(id, 'holder-note', { kind: 'party', id: questId }, userId)
-            : this.notifications.schedule(id, { kind: 'holder-note', questId, userId, name, words: note }, at));
-        } catch (error) {
-          // Its name alone: the error's text may hold the words.
-          const cause = error instanceof Error ? error.name : typeof error;
-          this.logger.warn(`A Holder's notice of a Holder Note was neither kept nor cancelled: ${cause}`);
-        }
-      }),
+    const told = await Promise.allSettled(
+      others.map((id) =>
+        note === null
+          ? this.notifications.cancel(id, 'holder-note', { kind: 'party', id: questId }, userId)
+          : this.notifications.schedule(id, { kind: 'holder-note', questId, userId, name, words: note }, at),
+      ),
     );
+    const failures = told.filter((each) => each.status === 'rejected');
+    if (failures[0] !== undefined) {
+      const reason: unknown = failures[0].reason;
+      // Its name alone: the error's text may hold the words.
+      const cause = reason instanceof Error ? reason.name : typeof reason;
+      const tally = `${String(failures.length)} of ${String(others.length)} Notifications`;
+      const done = note === null ? 'cancelled' : 'kept';
+      this.logger.warn(`${tally} of User ${userId}'s Holder Note in Quest ${questId} were not ${done}: ${cause}`);
+    }
   }
 }

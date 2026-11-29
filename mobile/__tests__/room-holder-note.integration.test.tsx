@@ -190,7 +190,7 @@ describe('the 한마디 the User left', () => {
     answerRoom(server, noted({ [ME_HOLDER.id]: note(MY_WORDS, 1) }));
     const user = await openRoom();
     const own = rowOf(ME_HOLDER).getByRole('button', { name: CHANGE_MINE });
-    expect(own).toHaveAccessibilityValue({ text: MY_WORDS });
+    expect(own).toHaveAccessibilityValue({ text: `${MY_WORDS} · 1분 전` });
     expect(rowOf(ME_HOLDER).getByText('1분 전')).toBeVisible();
 
     await user.press(own);
@@ -257,6 +257,26 @@ describe('a 한마디 being written', () => {
     await pass(500);
 
     expect(rowOf(MIN_JUN_HOLDER).getByText(HIS_WORDS)).toBeVisible();
+    expect(field()).toHaveDisplayValue(MY_WORDS);
+  });
+});
+
+describe('a 한마디 being written in a room that fails', () => {
+  it('is back in the form once the room is read again', async () => {
+    answerRoom(server, noted({}));
+    const user = await openRoom();
+    await user.press(rowOf(ME_HOLDER).getByRole('button', { name: LEAVE_ONE }));
+    await user.type(field(), MY_WORDS);
+    const broken = { status: 500, body: { statusCode: 500, message: 'Internal server error' } };
+    server.on(NOTE, broken);
+    server.on(`GET /quests/${PICNIC.id}`, broken);
+
+    await answer(user, '남기기');
+    await pass(10_000);
+    expect(findField()).toBeNull();
+    answerRoom(server, noted({}));
+    await answer(user, '다시 시도');
+
     expect(field()).toHaveDisplayValue(MY_WORDS);
   });
 });

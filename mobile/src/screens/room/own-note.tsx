@@ -13,6 +13,8 @@ import { NoteBubble, WORDS_START } from './note-bubble';
 
 // The main server takes at most this many.
 const NOTE_MOST = 40;
+// From the field's bottom to the form's: the gap, the buttons, the padding and the border.
+const FOOT = space[3] + 40 + 14 + 1;
 
 interface FormProps {
   typed: string;
@@ -37,22 +39,24 @@ function NoteForm({ typed, onType, onSave }: FormProps): ReactElement {
   };
   return (
     <View style={styles.form}>
-      <TextEntry
-        accessibilityLabel="한마디"
-        autoFocus
-        most={NOTE_MOST}
-        onBlur={() => {
-          setFocused(false);
-        }}
-        onChangeText={onType}
-        onFocus={() => {
-          setFocused(true);
-        }}
-        placeholder="예: 회색 코트, 정문 왼쪽이에요"
-        placeholderTextColor={color.inkMuted}
-        style={[styles.field, focused && styles.focused]}
-        value={typed}
-      />
+      <View style={[styles.field, focused && styles.focused]}>
+        <TextEntry
+          accessibilityLabel="한마디"
+          autoFocus
+          most={NOTE_MOST}
+          onBlur={() => {
+            setFocused(false);
+          }}
+          onChangeText={onType}
+          onFocus={() => {
+            setFocused(true);
+          }}
+          placeholder="예: 회색 코트, 정문 왼쪽이에요"
+          placeholderTextColor={color.inkMuted}
+          style={styles.input}
+          value={typed}
+        />
+      </View>
       <View style={styles.foot}>
         <Text style={styles.count}>{`${lengthOf(typed)}/${NOTE_MOST}`}</Text>
         <Button
@@ -117,16 +121,22 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     backgroundColor: color.surfaceSubtle,
   },
+  // Not on the input itself: on Android one that gains the ring loses its padding.
   field: {
-    ...text.bodyLg,
-    minHeight: size.touchMin,
-    paddingVertical: space[3],
-    paddingHorizontal: space[4],
     borderWidth: 1,
     borderColor: color.borderStrong,
     borderRadius: radius.md,
-    color: color.ink,
     backgroundColor: color.surface,
+  },
+  // Reaches down behind the buttons, so that the phone, which keeps the input above the keyboard, keeps them too.
+  input: {
+    ...text.bodyLg,
+    minHeight: size.touchMin + FOOT,
+    marginBottom: -FOOT,
+    paddingTop: space[3],
+    paddingBottom: space[3] + FOOT,
+    paddingHorizontal: space[4],
+    color: color.ink,
   },
   focused: { borderColor: color.focusRing, boxShadow: `0 0 0 1px ${color.focusRing}` },
   foot: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
