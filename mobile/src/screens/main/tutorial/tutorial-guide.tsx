@@ -45,7 +45,7 @@ const BAR = 52;
 export interface GuideActions {
   // 길찾기: the walking route to the place.
   onRoute: (place: { title: string; position: LatLng }) => void;
-  // 어시스턴트에게 부탁: the guide closes and the chat opens with the words sent.
+  // AI로 예약 or AI로 반납: the guide closes and the chat opens with the words sent.
   onAsk: (words: string) => void;
 }
 
@@ -120,7 +120,7 @@ export function GuideItemTop({ shown, folded }: { shown: Shown; folded: boolean 
   );
 }
 
-// What the step shown says, in the frame's card: 길찾기 draws the way to its place, or the spot's; 어시스턴트에게 부탁
+// What the step shown says, in the frame's card: 길찾기 draws the way to its place, or the spot's; AI로 예약
 // closes the guide and sends its words. Under it 퀘스트에 넣기 makes the quest a Quest of the User's own, and then says
 // it did (P06 ticket 87).
 export function GuideItemBody({
