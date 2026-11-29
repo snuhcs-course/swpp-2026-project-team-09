@@ -83,7 +83,8 @@ export interface FormState {
   // The edited Quest is made for an event, which the main server cannot change.
   eventLocked: boolean;
   editing: boolean;
-  // The form makes, or keeps, a Quest taken alone: no 인원, and 퀘스트 in the words (`staysAlone`).
+  // The form makes, or keeps, a Quest taken alone: 인원 1 under 비공개 with nobody invited, and 퀘스트 in the words
+  // (`staysAlone`).
   alone: boolean;
   // Something differs from what the form opened with: an edit's 수정 완료 waits for it.
   changed: boolean;

@@ -51,9 +51,11 @@ function leastOf(visibility: Visibility): number {
   return visibility === 'public' ? MIN_PUBLIC_CAPACITY : MIN_CAPACITY;
 }
 
-// Choosing 공개 raises an `인원` of 1 to 2.
-export function withVisibility(form: PartyForm, visibility: Visibility): Partial<PartyForm> {
-  return { visibility, capacity: Math.max(form.capacity, leastOf(visibility)) };
+// Choosing 공개 범위 changes it alone: 공개's least of 2 is a floor the form shows (`leastCapacity`), not the User's own
+// 인원, so going back to 비공개 shows what the User set, and a 인원 raised for Friends never becomes the User's own (PR
+// 820's review).
+export function withVisibility(visibility: Visibility): Partial<PartyForm> {
+  return { visibility };
 }
 
 export function emptyForm(): PartyForm {
