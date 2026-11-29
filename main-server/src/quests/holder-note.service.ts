@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -10,6 +11,7 @@ import { NotificationsService } from '../notifications/notifications.service.js'
 import { CLOCK, type Clock } from './clock.js';
 import { QuestsService } from './quests.service.js';
 import { takenAloneRefused } from './refusals.js';
+import { takenAloneNow } from './taken-alone.js';
 
 // A Holder Note: one sentence a Holder leaves in a Quest for its other Holders.
 @Injectable()
@@ -27,8 +29,7 @@ export class HolderNoteService {
   async write(userId: string, questId: string, words: string): Promise<void> {
     const note = words === '' ? null : words;
     const { result: written, holderIds } = await this.quests.inQuest(userId, questId, async (tx, holder) => {
-      const { takenAlone } = await tx.quest.findUniqueOrThrow({ where: { id: questId }, select: { takenAlone: true } });
-      if (takenAlone) {
+      if (await takenAloneNow(questId, tx)) {
         throw takenAloneRefused();
       }
       if (holder.note === note) {

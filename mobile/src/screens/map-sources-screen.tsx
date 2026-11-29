@@ -3,11 +3,13 @@
  *
  * 2026-10-06  Opus 5.5   prompted by fyoon46
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { cardStyles, color, FullScreenPanel, space, text } from '@/design-system';
 
 interface Source {

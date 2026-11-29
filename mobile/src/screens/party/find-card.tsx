@@ -3,10 +3,12 @@
  *
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { cardStyles, color, space, text } from '@/design-system';
 import type { PostView } from '@/features/party/posts';
 import { InfoLine, PostTop } from './post-content';

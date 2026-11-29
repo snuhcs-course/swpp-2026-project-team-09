@@ -14,6 +14,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -26,6 +27,7 @@ import {
   RoomRequestStatus,
   SubQuest,
 } from '../../generated/prisma/client.js';
+import { aloneOf } from '../taken-alone.js';
 
 // A Place from the list, with its id, a point with the label the app showed, or the label alone without a position.
 // The attending Sub Quest's is the Global Event's position and place text.
@@ -272,15 +274,6 @@ export function subQuestsAheadWhere(now: Date): Prisma.QuestWhereInput {
     ],
   };
 }
-
-// Whether the Quest is taken alone, and a seat's stay, which never gathers (P05 ticket 89).
-export const aloneOf = ({
-  takenAlone,
-  seatStay,
-}: Pick<StoredQuest, 'takenAlone' | 'seatStay'>): Pick<QuestDto, 'takenAlone' | 'seatStay'> => ({
-  takenAlone,
-  seatStay,
-});
 
 // What only a Holder has, in a member who is none.
 const NO_HOLDER = { lateMinutes: null, holderNote: null };

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -13,7 +14,7 @@ import { signInUser, TestUser } from './friends.js';
 import { expectStatus, getPositions, setMasterSwitch, uploadPosition } from './location-sharing.js';
 import { getMyParty, partyOf, partyOfHolders, removeMember } from './parties.js';
 import { endQuest, removeHolder } from './quest-recruiting.js';
-import { connectToDatabase, dropQuest, joinQuest, ownQuest } from './quests.js';
+import { connectToDatabase, dropQuest, joinQuest, ownQuest, posted } from './quests.js';
 import { refused, SignalWatcher } from './signals.js';
 import { startApp } from './start-app.js';
 
@@ -109,6 +110,7 @@ describe('A Quest that is deleted', () => {
   it('by its last Holder leaving closes its Party', async () => {
     const leader = await signInUser(app);
     const questId = await ownQuest(app, leader);
+    await posted(app, leader, questId);
     const partyId = await partyOf(app, leader, { questId });
 
     expect((await dropQuest(app, leader, questId)).status).toBe(204);

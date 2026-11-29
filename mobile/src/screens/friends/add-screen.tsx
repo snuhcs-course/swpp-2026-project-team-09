@@ -12,7 +12,8 @@
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { type ReactElement, type ReactNode, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { ApiError } from '@/api/errors';
 import type { UserSummary } from '@/api/types';
 import {

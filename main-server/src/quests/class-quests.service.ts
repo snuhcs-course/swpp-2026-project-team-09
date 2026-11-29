@@ -9,6 +9,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Injectable } from '@nestjs/common';
@@ -16,7 +17,7 @@ import { PrismaService } from '../common/prisma.service.js';
 import { JoinPolicy, Prisma, Weekday } from '../generated/prisma/client.js';
 import { StoredClass } from '../timetable/dto/timetable.dto.js';
 import { TimetableService } from '../timetable/timetable.service.js';
-import { aloneOf, HOLDER_SELECT, HolderDto, QuestDto, SubQuestDto } from './dto/quest.dto.js';
+import { HOLDER_SELECT, HolderDto, QuestDto, SubQuestDto } from './dto/quest.dto.js';
 import { conflict } from './refusals.js';
 
 // Asia/Seoul keeps +09:00 all year.
@@ -28,6 +29,9 @@ function seoulDay(now: Date): { date: string; weekday: Weekday | undefined } {
   // getUTCDay counts from Sunday, Weekday from Monday.
   return { date: seoul.toISOString().slice(0, 10), weekday: Object.values(Weekday)[(seoul.getUTCDay() + 6) % 7] };
 }
+
+// A Class Quest is never taken alone, nor a seat's stay.
+const NOT_ALONE = { takenAlone: false, seatStay: false } as const;
 
 // The class with its times on `date`.
 function toClassQuestDto(
@@ -73,7 +77,7 @@ function toClassQuestDto(
     holders: [holder],
     subQuests,
     classQuest: true,
-    ...aloneOf({ takenAlone: false, seatStay: false }),
+    ...NOT_ALONE,
     waitingJoinRequests: 0,
     members: [],
     roomRequest: null,

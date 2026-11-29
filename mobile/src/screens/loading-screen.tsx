@@ -2,10 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-10-05  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useEffect, useRef } from 'react';
-import { Animated, Easing, Platform, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import campusGate from '../../assets/images/campus-1.jpg';
 import campusView from '../../assets/images/campus-2.jpg';
 import { Button, color, font, onPhoto, radius, space, text } from '@/design-system';

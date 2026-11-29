@@ -7,7 +7,8 @@
  ******************************************************************************/
 
 import type { ReactElement, Ref } from 'react';
-import { StyleSheet, Text, type TextStyle, View } from 'react-native';
+import { StyleSheet, type TextStyle, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { Avatar, color, font, Icon, space, TextEntry } from '@/design-system';
 import { MarkLine, markStyles, Required } from './mark';
 

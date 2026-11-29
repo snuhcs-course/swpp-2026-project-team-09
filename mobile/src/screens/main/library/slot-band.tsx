@@ -4,10 +4,12 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useMemo, useState } from 'react';
-import { type DimensionValue, StyleSheet, Text, View } from 'react-native';
+import { type DimensionValue, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { Gesture, GestureDetector, type PanGesture } from 'react-native-gesture-handler';
 import type { LibrarySpace } from '@/api/assistant-types';
 import { now } from '@/clock';

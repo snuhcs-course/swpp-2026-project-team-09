@@ -2,11 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { CellRows, cellStyles } from './floor-cells';
 
 // The use of a group study room (P10 ticket 10; design group-study-design ③): the library asks for one of its uses,
