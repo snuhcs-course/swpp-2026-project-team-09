@@ -18,12 +18,12 @@ export const LIST_ADDRESS = { pathname: '/main', params: { tutorial: 'list' } } 
 export function useAskedList(
   { openList, closeGuide, closeSheet }: Pick<TutorialFlow, 'openList' | 'closeGuide' | 'closeSheet'>,
   { close }: Pick<Selection, 'close'>,
-  { framed, hide }: Pick<ChatSheetControl, 'framed' | 'hide'>,
+  { framed, leaveFrame }: Pick<ChatSheetControl, 'framed' | 'leaveFrame'>,
 ): void {
   const { tutorial } = useLocalSearchParams<{ tutorial?: string }>();
   const open = useEffectEvent(() => {
     if (framed) {
-      hide();
+      leaveFrame();
     }
     close();
     closeGuide();

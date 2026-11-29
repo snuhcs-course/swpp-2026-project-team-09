@@ -37,13 +37,17 @@ export interface TutorialFlow extends TutorialGuideFlow, TutorialRead {
 
 export function useTutorialFlow(): TutorialFlow {
   const read = useTutorial();
-  const { tutorial } = read;
+  const { tutorial, retry } = read;
   const pill = useHidePill();
   const [list, setList] = useState<ShownList | null>(null);
   const [sheet, setSheet] = useState<string | null>(null);
-  const openList = useCallback(() => {
+  const openList = (): void => {
     setList({ category: null });
-  }, []);
+    // A read that failed is asked again, rather than shown as it failed.
+    if (tutorial === undefined) {
+      retry();
+    }
+  };
   const showCategory = useCallback((category: string) => {
     setList((shown) => (shown === null ? shown : { category }));
   }, []);

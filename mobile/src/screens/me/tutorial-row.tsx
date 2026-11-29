@@ -6,17 +6,21 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
+import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { tutorialQuery } from '@/api/queries';
 import { Button, color, font, Icon, radius, space, text, tutorialTone } from '@/design-system';
 import { LIST_ADDRESS } from '../main/tutorial/use-asked-list';
 
 const ROUND = 36;
 
 // The 새내기 가이드 row of 내 정보, for every User whatever the map's pill does (P06 ticket 76): 보기 goes to the map and
-// opens the list.
+// opens the list. It shows nothing of the content, but reads it, so that opening 내 정보 asks again for what the map
+// could not read, and the pill comes.
 export function TutorialRow(): ReactElement {
+  useQuery(tutorialQuery);
   return (
     <View style={styles.row}>
       <View style={styles.round}>

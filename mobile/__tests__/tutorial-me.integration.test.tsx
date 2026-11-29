@@ -74,6 +74,40 @@ describe('the row', () => {
   });
 });
 
+function failingRead(): jest.SpyInstance {
+  return jest.spyOn(apiClient, 'getTutorial').mockRejectedValue(new ApiError(503, 'DOWN'));
+}
+
+// The first read failed and nothing read it again (PR 821's review).
+describe('after a first read that failed', () => {
+  it('opening 내 정보 reads it again, and the pill comes', async () => {
+    const read = failingRead();
+    const user = await openAsFreshman();
+    await pass(20000);
+    expect(findButton(PILL)).toBeNull();
+    read.mockRestore();
+
+    await toMe(user);
+    await user.press(screen.getByRole('tab', { name: '지도' }));
+    await pass(500);
+
+    expect(button(PILL)).toBeVisible();
+  });
+
+  it('보기 reads it again, without showing the old failure', async () => {
+    const read = failingRead();
+    const user = await openMain();
+    await toMe(user);
+    await pass(20000);
+    read.mockRestore();
+
+    await pressAndWait(user, SEE);
+
+    expect(screen.queryByText('불러오지 못했어요')).toBeNull();
+    expect(button(rowName('s-card'))).toBeVisible();
+  });
+});
+
 describe('보기', () => {
   it('opens the list again each time it is pressed, and a guide opens from it', async () => {
     const user = await openMain();
@@ -89,7 +123,7 @@ describe('보기', () => {
   });
 
   it('says that the content did not come, and reads it again', async () => {
-    const read = jest.spyOn(apiClient, 'getTutorial').mockRejectedValue(new ApiError(503, 'DOWN'));
+    const read = failingRead();
     const user = await openMain();
     await toMe(user);
     await pressAndWait(user, SEE);
