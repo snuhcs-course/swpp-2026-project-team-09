@@ -3,6 +3,7 @@
  *
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -115,6 +116,25 @@ function friendsInOneOrder(answer: unknown): unknown {
     : answer;
 }
 
+// What a tool answered without the kinds P05 ticket 97 added, which the labels don't write (P05 ticket 101): a day
+// item's or a `needs`' `kind`, and a gap's or a slot's `beforeKind` and `afterKind`. A candidate's `kind` (quest or
+// globalEvent) is labelled and stays, and so does every other field, so that a Place, coordinates or the reason anyone
+// is busy, never returned to the model, fail the label at once.
+function withoutKinds(answer: unknown, within: string | null = null): unknown {
+  if (Array.isArray(answer)) {
+    return answer.map((entry) => withoutKinds(entry, within));
+  }
+  if (!isRecord(answer)) {
+    return answer;
+  }
+  const described = within === 'items' || within === 'needs';
+  return Object.fromEntries(
+    Object.entries(answer)
+      .filter(([field]) => field !== 'beforeKind' && field !== 'afterKind' && !(described && field === 'kind'))
+      .map(([field, entry]) => [field, withoutKinds(entry, field)]),
+  );
+}
+
 function accessTokenOf({ asker }: EvalCase): string {
   return asker === undefined ? world.accessToken : (world.askers[asker] ?? '');
 }
@@ -136,7 +156,8 @@ describe('The judgement of the 공강 tools, against the reviewed labels', () =>
       const response = await postAssistantMessages(app, accessTokenOf(evalCase), ask('…'));
 
       expect(response.status).toBe(200);
-      expect(friendsInOneOrder(normaliseResult(model.toolResults().at(-1), names))).toEqual(friendsInOneOrder(answer));
+      const answered = withoutKinds(normaliseResult(model.toolResults().at(-1), names));
+      expect(friendsInOneOrder(answered)).toEqual(friendsInOneOrder(answer));
     },
   );
 });

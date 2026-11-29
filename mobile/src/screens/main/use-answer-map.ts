@@ -18,7 +18,7 @@ import type { AnswerReply, MapScene } from '@/api/assistant-types';
 import type { LatLng } from '@/api/types';
 import type { Draft } from '@/features/assistant/answer-groups';
 import type { LabelView } from '@/features/assistant/answer-labels';
-import { type AnswerDrawing, drawingOf, drawingOfScene } from '@/features/assistant/answer-marks';
+import { type AnswerDrawing, drawingOf } from '@/features/assistant/answer-marks';
 import type { Standing } from '@/features/assistant/invited-friends';
 import { keptDrawingOf } from '@/features/assistant/kept-drawing';
 import { drawsMeal } from '@/features/assistant/meal-marks';
@@ -58,7 +58,6 @@ export interface MapContents {
   asking?: readonly ShownAskingMark[];
 }
 
-const NO_LOOKS: readonly MarkerLook[] = [];
 const NO_LINES: readonly MapLine[] = [];
 const NO_ROUTES: MapScene['routes'] = [];
 const NO_POINTS: readonly LatLng[] = [];
@@ -247,27 +246,10 @@ export function ignorePress(): void {
 const NO_AVATARS: readonly MapAvatar[] = [];
 
 // What a way's camera frames: its places, where they are. A poll that brings the same way again frames nothing.
-function sceneKeyOf(scene: MapScene | null): string | null {
+export function sceneKeyOf(scene: MapScene | null): string | null {
   return scene === null
     ? null
     : scene.places.map(({ place, role }) => `${role}:${String(place.latitude)},${String(place.longitude)}`).join('|');
-}
-
-// The invitee's own way of a received invitation drawn as a Plan is, with no Avatar of anyone else: the card says
-// that others are shown once the Party is on. Null while there is none to draw.
-export function useInvitationMap(scene: MapScene | null, map: MainMap, room: Room): AnswerMap | null {
-  const draw = useMemo(
-    () => (scene === null ? null : (view: LabelView | null): AnswerDrawing => drawingOfScene(scene, view)),
-    [scene],
-  );
-  const framing = useFraming(map, room, false);
-  const frame = { key: { reply: sceneKeyOf(scene), chosen: [] }, from: scene };
-  const drawn = useDrawnMap(draw, useBase(draw), frame, NO_LOOKS, map, framing, scene?.routes);
-  if (drawn === null) {
-    return null;
-  }
-  const { markers, lines } = drawn;
-  return { contents: { markers, lines, avatars: NO_AVATARS }, onPress: ignorePress, ...ANSWER_LIMITS };
 }
 
 // A Plan's framing: for the reply, and again for the Plan chosen, its menu opened or closed, the Plan made or left as
