@@ -14,7 +14,6 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
- * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -22,6 +21,7 @@ import { router } from 'expo-router';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
+import Animated from 'react-native-reanimated';
 import { myPartyQuery, questsQuery } from '@/api/queries';
 import {
   Avatar,
@@ -44,7 +44,8 @@ import { CardFacts } from './card-facts';
 import { FavoriteToggle } from '../events/favorite-toggle';
 import { NoteBubble } from '../room/note-bubble';
 import { Choices, GroupMark } from './card-choices';
-import { CARD } from './layout';
+import { CARD, CARD_DROP } from './layout';
+import { useFollowsLowered } from './lowered-away';
 import { StudyRows } from './study-rows';
 
 // What the card draws of a thing, which a Friend's card has also for a Friend whom the map does not show.
@@ -226,18 +227,20 @@ function Lines({ card, onSeen }: Pick<CardProps, 'card' | 'onSeen'>): ReactEleme
 }
 
 // A card over the map, as the `MapOverviewSelect` frame draws it: above the AI input's place, every kind alike (P06
-// ticket 77).
+// ticket 77). While the bar's middle lowers the AI, it comes down to the navigation by the input's own slide, and goes
+// back up with it (P06 ticket 81).
 export function CardFrame({ onHeight, children }: Pick<CardProps, 'onHeight'> & { children: ReactNode }): ReactElement {
+  const follows = useFollowsLowered(CARD_DROP);
   return (
-    <View
+    <Animated.View
       onLayout={({ nativeEvent: { layout } }) => {
         onHeight?.(layout.height);
       }}
-      style={styles.card}
+      style={[styles.card, follows]}
       testID="map-card"
     >
       {children}
-    </View>
+    </Animated.View>
   );
 }
 

@@ -6,6 +6,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -178,5 +179,21 @@ describe('giving way', () => {
     expect(cardsShown()).toEqual([FRIEND]);
     await later(user);
     expect(screen.queryByRole('button', { name: HINT })).toBeNull();
+  });
+});
+
+// P06 ticket 81 (PR 827's review): the first run's card stands where an open card does, and the credit, the lists and
+// the toast stand over it as over one. So it comes down with the lowered AI's input as every card does, and goes back
+// up with it, rather than staying where the credit no longer stands on it.
+describe('the AI lowered with a first run card', () => {
+  it('brings the card down to the bar with the input, and back up when the AI is raised', async () => {
+    const user = await finishOnboarding();
+    expect(screen.getByTestId('first-run-card')).toHaveStyle({ transform: [{ translateY: 0 }] });
+
+    await user.press(screen.getByRole('tab', { name: /^지도/u }));
+    expect(screen.getByTestId('first-run-card')).toHaveStyle({ transform: [{ translateY: 62 }] });
+
+    await user.press(screen.getByRole('tab', { name: /^지도/u }));
+    expect(screen.getByTestId('first-run-card')).toHaveStyle({ transform: [{ translateY: 0 }] });
   });
 });

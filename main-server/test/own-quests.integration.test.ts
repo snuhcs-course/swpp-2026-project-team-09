@@ -11,6 +11,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -179,7 +180,8 @@ describe('Making a Quest with a body that does not match', () => {
   it.each([
     ['no title', { subQuest: { title: '산책' } }, 'title'],
     ['a title too long', { title: '가'.repeat(51), subQuest: { title: '산책' } }, 'title'],
-    ['no Sub Quest', { title: '산책' }, 'subQuest'],
+    // P06 ticket 82: a Quest is made with `subQuests` or one `subQuest`, and the message names the list.
+    ['no Sub Quest', { title: '산책' }, 'subQuests'],
     [
       'a Sub Quest that ends before it starts',
       { title: '산책', subQuest: { ...subQuest, endsAt: subQuest.startsAt } },

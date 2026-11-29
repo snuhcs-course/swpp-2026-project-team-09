@@ -15,6 +15,7 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { space } from '@/design-system';
@@ -30,8 +31,17 @@ import { NAV_HEIGHT, navPaddingBottom } from '../shell/layout';
 export const ZOOM_CONTROL = { right: 18, bottom: 136, height: 134 } as const;
 
 // A card of something pressed on the map: 16 from the sides, its bottom 152 from the frame's bottom, which is 72
-// above the navigation and 10 above the AI input's top (`AI_INPUT`): neither covers the other.
-export const CARD = { side: space[4], bottom: 72 } as const;
+// above the navigation and 10 above the AI input's top (`AI_INPUT`): neither covers the other. While the bar's middle
+// has lowered the AI, the card comes down with the input's slide to 10 above the navigation (P06 ticket 81).
+export const CARD = { side: space[4], bottom: 72, lowered: 10 } as const;
+
+// How far an open card comes down while the AI is lowered.
+export const CARD_DROP = CARD.bottom - CARD.lowered;
+
+// An open card's bottom over the navigation: over the AI input, or over the navigation while the AI is lowered.
+export function cardBottom({ lowered }: Pick<Room, 'lowered'>): number {
+  return lowered === true ? CARD.lowered : CARD.bottom;
+}
 
 // The friend list at the left and the Quest list at the right: 16 from the sides, each a header of 40 and, 8 under
 // it, a window of up to three rows, a row being 56 and the room between two rows 2. The frame puts them 52 from its
@@ -100,7 +110,7 @@ export function friendsWidth({ stage }: Room): number {
 // - Otherwise the friend list ends above the credit (`underCredit`), and the Quest list above the zoom control.
 function underLists(room: Room): { friends: number; quests: number } {
   if (room.cardHeight !== null) {
-    const card = CARD.bottom + room.cardHeight + CREDIT_ROOM + LISTS.clear;
+    const card = cardBottom(room) + room.cardHeight + CREDIT_ROOM + LISTS.clear;
     return { friends: card, quests: card };
   }
   return {
@@ -221,7 +231,7 @@ export const LAYER_STACK = {
 // control takes 62 at the right, so the logo sits left of it and of the 편의기능 button. While a card is open the row
 // and the zoom control are not shown and the card covers the bottom instead, up to its top edge: the credit sits on
 // the card, and both lists end above it. While the AI is lowered, the credit and the logo come down to the navigation
-// (A04 ticket 14).
+// (A04 ticket 14), or with an open card, which comes down too (P06 ticket 81).
 const CREDIT_LEFT = space[2];
 const ZOOM_CONTROL_RIGHT = 62;
 
@@ -232,7 +242,7 @@ export function mapInset(room: Room): { bottom: number; left: number; right: num
     return { bottom: room.answerHeight, left: CREDIT_LEFT, right: CREDIT_LEFT };
   }
   if (room.cardHeight !== null) {
-    return { bottom: CARD.bottom + room.cardHeight, left: CREDIT_LEFT, right: CREDIT_LEFT };
+    return { bottom: cardBottom(room) + room.cardHeight, left: CREDIT_LEFT, right: CREDIT_LEFT };
   }
   return { bottom: room.lowered === true ? 0 : underCredit(room), left: CREDIT_LEFT, right: ZOOM_CONTROL_RIGHT };
 }
@@ -262,9 +272,10 @@ export function takenUnderToast(inset: number): number {
 // Between an open card's top and a toast.
 const OVER_CARD = space[2];
 
-// The same while a card is open: the toast sits above the card, so that it never lies over the card's buttons.
-export function takenUnderToastOverCard(inset: number, cardHeight: number): number {
-  return NAV_HEIGHT + navPaddingBottom(inset) - inset + CARD.bottom + cardHeight + OVER_CARD - space[6];
+// The same while a card is open: the toast sits above the card, so that it never lies over the card's buttons, where
+// the card stands (`cardBottom`).
+export function takenUnderToastOverCard(inset: number, cardHeight: number, lowered = false): number {
+  return NAV_HEIGHT + navPaddingBottom(inset) - inset + cardBottom({ lowered }) + cardHeight + OVER_CARD - space[6];
 }
 
 // The same while the answer frame is shown: the navigation gives way, and the frame's card, `cardHeight` high from the

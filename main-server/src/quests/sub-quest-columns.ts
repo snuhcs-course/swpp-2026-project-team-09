@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Prisma } from '../generated/prisma/client.js';
@@ -28,4 +29,18 @@ export async function columnsOf(
     longitude: point?.longitude ?? null,
     placeLabel: place !== null && 'label' in place ? place.label : null,
   };
+}
+
+// The columns of a Quest's steps, read one by one in the transaction, in their order (P06 ticket 82): the list, or the
+// single step an app before it sends.
+export async function columnsInOrder(
+  steps: readonly SubQuestContentDto[] | SubQuestContentDto | undefined,
+  tx: Prisma.TransactionClient,
+): Promise<SubQuestColumns[]> {
+  const columns: SubQuestColumns[] = [];
+  for (const step of steps === undefined ? [] : [steps].flat()) {
+    // oxlint-disable-next-line no-await-in-loop -- each step's place is read in the transaction, in order
+    columns.push(await columnsOf(step, tx));
+  }
+  return columns;
 }
