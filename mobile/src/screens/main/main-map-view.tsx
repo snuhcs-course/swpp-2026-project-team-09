@@ -3,6 +3,7 @@
  *
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -19,9 +20,9 @@ export interface MainMapViewProps {
   map: MainMap;
   contents: MapContents;
   room: Room;
-  // What watches the map's touches and its size: the tutorial place pin's tap and a press on a building.
+  // What watches the map's touches and its size, for a press on a building.
   around: MapTouches;
-  // What a press on a marker does: the tutorial pin's press for its own marker, else the things'.
+  // What a press on a marker does.
   onPress: (id: string) => void;
   nativeMinLevel: number;
   outerZoom?: number;
@@ -30,7 +31,7 @@ export interface MainMapViewProps {
 // The main screen's map with what it draws, as high as the screen, under the navigation too (`useNavCoverOnMain`),
 // so that its view keeps one size when the navigation gives way to the answer frame. Its credit opens the sources of
 // its data, clear of the navigation while it is shown. The View around it watches its touches for a tap, which
-// removes the pin or presses a building.
+// presses a building.
 export function MainMapView({ map, contents, room, around, onPress, ...limits }: MainMapViewProps): ReactElement {
   const { height } = useWindowDimensions();
   const covered = useNavCoverOnMain();

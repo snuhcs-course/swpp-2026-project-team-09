@@ -9,35 +9,29 @@
 
 import { within } from '@testing-library/react-native';
 import { pass, screen } from './support/app';
+import { holdBackButton } from './support/back';
 import { hideKeyboard, KEYBOARD, showKeyboard } from './support/keyboard';
 import { AI_INPUT, button, findButton, FULL_SCREEN } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { FRIEND } from './support/markers';
 import { answered, startFresh } from './support/mocks';
-import {
-  completed,
-  LIST,
-  openAsFreshman,
-  pressAndWait,
-  QUEST_KEYS,
-  rowName,
-  START,
-  started,
-  TO_LIST,
-} from './support/tutorial';
+import { HIDE_PILL, LIST, openAsFreshman, PILL, pressAndWait, rowName, TO_LIST } from './support/tutorial';
 import { apiClient } from '@/api/client';
+import { ApiError } from '@/api/errors';
+import { TUTORIAL_CATEGORIES, TUTORIAL_CONTENT } from '@/api/mock/data/tutorial';
+import type { TutorialState } from '@/api/tutorial-types';
 
-// The 새내기 튜토리얼's start button and its list on the main screen, against the mocks (MainTutorialStart,
-// MainTutorialPager, MainTutorialList, MainTutorialNext and MainTutorialDone, P15 ticket 53). A 26학번 User is eligible
-// by default, so the tutorial is `available` at the first read.
+// The 새내기 가이드's pill and its list on the main screen, against the mocks (P06 ticket 76): information only, with
+// nothing to complete. A 26학번 User is offered it, so the tutorial is `available` at the first read.
 
-const CATEGORIES = ['생활', '공부·학사', '이동', '건강', '문화·여가'];
 const LIFE = [
   '학생증(S-CARD) 발급받기',
   '천원의 식사 이용하기',
   '분실물센터 위치 알아두기',
   '노트북 대여 서비스 알아두기',
 ];
+// What said how far the User is, and what ended the tutorial.
+const COMPLETION = /완료|진행|다음|그만|마쳤|\d+ ?\/ ?\d+/u;
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -46,7 +40,7 @@ jest.mock('@/hooks/use-reduce-motion', () => ({
   useReduceMotionSetting: (): boolean => true,
 }));
 
-// Each quest is reached through the start button, the list and its tab: longer than a press on a row.
+// Each quest is reached through the pill, the list and its tab: longer than a press on a row.
 jest.setTimeout(150000);
 
 beforeEach(async () => {
@@ -64,22 +58,52 @@ function list(): ReturnType<typeof within> {
   return within(screen.getByLabelText(LIST));
 }
 
-describe('the start button', () => {
-  it('shows for a User eligible by default and opens the list on 생활', async () => {
+function serve(state: TutorialState): void {
+  jest
+    .spyOn(apiClient, 'getTutorial')
+    .mockResolvedValue({ state, categories: [...TUTORIAL_CATEGORIES], quests: [...TUTORIAL_CONTENT] });
+}
+
+describe('the list', () => {
+  it('opens from the pill on the first category, with its title, ✕, tabs and cards alone', async () => {
     const user = await openAsFreshman();
 
-    await pressAndWait(user, START);
+    await pressAndWait(user, PILL);
 
-    expect(list().getByRole('header', { name: '새내기 튜토리얼' })).toBeVisible();
-    expect(list().getByText('생활 0/4')).toBeVisible();
-    expect(list().getByText('0 / 12')).toBeVisible();
-    expect(CATEGORIES.map((label) => list().getByRole('button', { name: label }))).toHaveLength(5);
+    expect(list().getByRole('header', { name: '새내기 가이드' })).toBeVisible();
+    const buttons = list().getAllByRole('button');
+    expect(buttons.map((each) => String(each.props.accessibilityLabel))).toEqual([
+      '닫기',
+      '생활',
+      '공부·학사',
+      '이동',
+      '건강',
+      '문화·여가',
+      ...LIFE,
+    ]);
     expect(list().getByRole('button', { name: '생활' })).toBeSelected();
-    expect(LIFE.map((title) => list().getByRole('button', { name: title }))).toHaveLength(4);
-    expect(list().getByRole('button', { name: '튜토리얼 그만하기' })).toBeVisible();
-    expect(list().queryByText('퀘스트 시작')).toBeNull();
+    expect(list().queryAllByText(COMPLETION)).toEqual([]);
     // The rows scroll inside the card on a low screen or with a large font.
     expect(list().getByTestId('tutorial-list-scroll')).toBeVisible();
+  });
+
+  it("shows a tab's own quests", async () => {
+    const user = await openAsFreshman();
+    await pressAndWait(user, PILL);
+
+    await user.press(list().getByRole('button', { name: '공부·학사' }));
+
+    expect(list().getByRole('button', { name: rowName('kwanjeong') })).toBeVisible();
+    expect(list().queryByRole('button', { name: rowName('s-card') })).toBeNull();
+  });
+
+  it("stands at the top, in the place of the answer's time bar, 16 from the sides", async () => {
+    const user = await openAsFreshman();
+
+    await pressAndWait(user, PILL);
+
+    // No status bar in the tests: 52 from the screen's top.
+    expect(screen.getByTestId('tutorial-panel-room')).toHaveStyle({ top: 52, left: 16, right: 16 });
   });
 });
 
@@ -88,144 +112,114 @@ describe('the list over the map', () => {
   it("hides the map's floating parts while it is open, and brings them back as it closes", async () => {
     const user = await openAsFreshman();
 
-    await pressAndWait(user, START);
+    await pressAndWait(user, PILL);
     expect(screen.getByTestId('over-map', { includeHiddenElements: true })).toHaveStyle({ opacity: 0 });
 
     await user.press(list().getByRole('button', { name: '닫기' }));
     expect(screen.getByTestId('over-map')).not.toHaveStyle({ opacity: 0 });
   });
-});
 
-describe('the start button, shown or not', () => {
-  it('is not there for a User who never turned the tutorial on', async () => {
-    await openMain();
-
-    expect(findButton(START)).toBeNull();
-  });
-
-  // Since the chat sheet went (P02-04), pressing the bar raises the keyboard, and the examples stand above it.
-  it('gives way to an open card and to the keyboard of the AI input', async () => {
+  it("closes with Android's back", async () => {
+    const back = holdBackButton();
     const user = await openAsFreshman();
-    expect(button(START)).toBeVisible();
+    await pressAndWait(user, PILL);
 
-    await user.press(screen.getByRole('button', { name: FRIEND }));
-    expect(findButton(START)).toBeNull();
-    await user.press(button('닫기'));
-    expect(button(START)).toBeVisible();
+    expect(await back()).toBe(true);
 
-    await user.press(screen.getByLabelText(AI_INPUT));
-    await showKeyboard(KEYBOARD);
-    expect(findButton(START)).toBeNull();
-    await hideKeyboard();
-    expect(button(START)).toBeVisible();
-  });
-
-  it('stays while every quest is started and none completed', async () => {
-    await started(...QUEST_KEYS);
-
-    await openAsFreshman();
-
-    expect(button(START)).toBeVisible();
-  });
-
-  it('is gone once every quest is completed', async () => {
-    await completed(...QUEST_KEYS);
-
-    await openAsFreshman();
-
-    expect(findButton(START)).toBeNull();
-  });
-});
-
-describe("the list's categories", () => {
-  it('opens on the category of the first quest not completed, and a tab shows its own', async () => {
-    await completed('s-card', 'thousand-won-meals', 'lost-and-found', 'laptop-rental');
-    await started('kwanjeong');
-    const user = await openAsFreshman();
-
-    await pressAndWait(user, START);
-    expect(list().getByRole('button', { name: '공부·학사' })).toBeSelected();
-    expect(list().getByText('공부·학사 0/1')).toBeVisible();
-    expect(list().getByText('4 / 12')).toBeVisible();
-    expect(list().getByRole('button', { name: rowName('kwanjeong', ' · 진행 중') })).toBeVisible();
-    expect(list().getByText('진행 중')).toBeVisible();
-
-    await user.press(list().getByRole('button', { name: '생활' }));
-
-    expect(list().getByText('생활 4/4')).toBeVisible();
-    expect(list().getByRole('button', { name: rowName('s-card', ' · 완료') })).toBeVisible();
+    expect(screen.queryByLabelText(LIST)).toBeNull();
   });
 });
 
 describe("a quest's row", () => {
-  it('starts the quest and opens its guide; the quest is on no Quest list', async () => {
+  it('opens its guide, sends nothing, and the quest is on no Quest list', async () => {
     const user = await openAsFreshman();
-    await pressAndWait(user, START);
+    await pressAndWait(user, PILL);
 
     await pressAndWait(user, rowName('lost-and-found'));
 
     expect(screen.queryByLabelText(LIST)).toBeNull();
     expect(button(TO_LIST)).toBeVisible();
     expect(screen.getByText('분실물센터 위치 알아두기')).toBeVisible();
-    const tutorial = await answered(apiClient.getTutorial());
-    expect(tutorial.state).toBe('active');
-    expect(tutorial.quests[2]?.status).toBe('started');
+    expect((await answered(apiClient.getTutorial())).state).toBe('available');
 
     await user.press(button('닫기'));
-    expect(screen.queryAllByRole('button', { name: /새내기 튜토리얼 · /u })).toEqual([]);
     expect(screen.getByTestId('quest-count')).toHaveTextContent('3');
   });
 
-  it('leaves the whole-screen Quest list without the tutorial', async () => {
-    await started('s-card');
+  it('leaves the whole-screen Quest list without the guide', async () => {
     const user = await openAsFreshman();
 
     await user.press(button(FULL_SCREEN));
     await pass(500);
 
-    expect(screen.queryByText('새내기 튜토리얼')).toBeNull();
     expect(screen.getByText('전체 3')).toBeVisible();
+    expect(screen.queryByText(rowName('s-card'))).toBeNull();
   });
 });
 
-describe('completing a quest from its guide', () => {
-  it('opens the list on the next quest, with the banner and 다음', async () => {
-    const user = await openAsFreshman();
-    await pressAndWait(user, START);
-    await pressAndWait(user, rowName('lost-and-found'));
+describe('the pill, shown or not', () => {
+  it.each<[TutorialState, boolean]>([
+    ['available', true],
+    ['active', true],
+    ['off', false],
+    ['stopped', false],
+    ['finished', false],
+  ])('%s: %p', async (state, shown) => {
+    serve(state);
 
-    await pressAndWait(user, '완료');
+    await openMain();
 
-    expect(list().getAllByText('분실물센터 위치 알아두기')).toHaveLength(2);
-    expect(list().getByText('다음')).toBeVisible();
-    expect(list().getByText('생활 1/4')).toBeVisible();
-    expect((await answered(apiClient.getTutorial())).quests[2]?.status).toBe('completed');
+    expect(findButton(PILL) !== null).toBe(shown);
   });
 
-  it('shows n / n after the last quest', async () => {
-    await completed(...QUEST_KEYS.filter((key) => key !== 'admin-shuttle'));
+  // Since the chat sheet went (P02-04), pressing the bar raises the keyboard, and the examples stand above it.
+  it('gives way to an open card and to the keyboard of the AI input', async () => {
     const user = await openAsFreshman();
-    await pressAndWait(user, START);
-    await pressAndWait(user, rowName('admin-shuttle'));
+    expect(button(PILL)).toBeVisible();
 
-    await pressAndWait(user, '완료');
+    await user.press(screen.getByRole('button', { name: FRIEND }));
+    expect(findButton(PILL)).toBeNull();
+    await user.press(button('닫기'));
+    expect(button(PILL)).toBeVisible();
 
-    expect(list().getByRole('header', { name: '12 / 12' })).toBeVisible();
-    await user.press(list().getAllByRole('button', { name: '닫기' }).at(-1) ?? button('닫기'));
-    expect(findButton(START)).toBeNull();
+    await user.press(screen.getByLabelText(AI_INPUT));
+    await showKeyboard(KEYBOARD);
+    expect(findButton(PILL)).toBeNull();
+    await hideKeyboard();
+    expect(button(PILL)).toBeVisible();
+  });
+
+  // A04 ticket 12 (asked by the user on 2026-11-29): the pill goes with the AI input while it is lowered.
+  it('goes with the AI input as it is lowered, and comes back with it', async () => {
+    const user = await openAsFreshman();
+
+    await user.press(screen.getByRole('tab', { name: '지도' }));
+    expect(findButton(PILL)).toBeNull();
+
+    await user.press(screen.getByRole('tab', { name: '지도' }));
+    expect(button(PILL)).toBeVisible();
   });
 });
 
-// A04 ticket 12 (asked by the user on 2026-11-29): the start button goes with the AI input while it is lowered.
-describe('the start button with the AI lowered', () => {
-  it('goes with the AI input and comes back with it', async () => {
+describe("the pill's ✕", () => {
+  it('hides the pill on the account, without opening the list', async () => {
     const user = await openAsFreshman();
-    expect(button(START)).toBeVisible();
 
-    await user.press(screen.getByRole('tab', { name: '지도' }));
-    expect(findButton(START)).toBeNull();
+    await pressAndWait(user, HIDE_PILL);
 
-    await user.press(screen.getByRole('tab', { name: '지도' }));
-    expect(button(START)).toBeVisible();
+    expect(findButton(PILL)).toBeNull();
+    expect(screen.queryByLabelText(LIST)).toBeNull();
+    expect((await answered(apiClient.getTutorial())).state).toBe('stopped');
+  });
+
+  it('says so when the request fails, and the pill stays', async () => {
+    jest.spyOn(apiClient, 'stopTutorial').mockRejectedValue(new ApiError(503, 'DOWN'));
+    const user = await openAsFreshman();
+
+    await pressAndWait(user, HIDE_PILL);
+
+    expect(screen.getByText('지금은 바꿀 수 없어요. 잠시 후 다시 시도해 주세요')).toBeVisible();
+    expect(button(PILL)).toBeVisible();
+    expect(button(HIDE_PILL)).toBeEnabled();
   });
 });

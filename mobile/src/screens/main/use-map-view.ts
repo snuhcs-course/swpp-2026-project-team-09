@@ -13,6 +13,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { useMemo } from 'react';
@@ -44,24 +45,19 @@ import type { MainMap } from './use-main-map';
 import type { MadeQuestCard } from './use-made-quest-card';
 import { type Me, pressableMe } from './use-me';
 import type { ReceivedInvitation } from './use-received-invitation';
-import { bothTouches, type MapTouches, usePressedPlace } from './use-pressed-place';
+import { type MapTouches, usePressedPlace } from './use-pressed-place';
 import type { Selection } from './use-selection';
 import { useLooksAhead } from './use-looks-ahead';
 import { useThings } from './use-things';
 import { useViewport } from './use-viewport';
 import type { GuideMap } from './tutorial/use-guide-map';
-import { TUTORIAL_PIN_ID, type TutorialPin } from './tutorial/use-tutorial-pin';
 
-// A press on the map, which keeps a tap on the ground from being a press on a building: the tutorial place pin takes
-// its own first; any other goes to the map's things, where merged study pins zoom in.
-function pressWithPin(pin: TutorialPin, onThing: (id: string) => void, keep: () => void): (id: string) => void {
+// A press on the map's things, where merged study pins zoom in, which keeps a tap on the ground from being a press on a
+// building.
+function keepingTap(onThing: (id: string) => void, keep: () => void): (id: string) => void {
   return (id) => {
     keep();
-    if (id === TUTORIAL_PIN_ID) {
-      pin.press(id);
-    } else {
-      onThing(id);
-    }
+    onThing(id);
   };
 }
 
@@ -74,13 +70,12 @@ function withoutPeople(avatars: readonly MapAvatar[], cards: readonly CardView[]
 
 export interface Everyday {
   me: Me;
-  pin: TutorialPin;
   lines: readonly MapLine[];
   // Clears the walking route: a tap on empty map of the everyday map calls it.
   clearRoute: () => void;
   cards: readonly CardView[];
   selection: Selection;
-  // A 새내기 튜토리얼 quest's guide, drawn in place of the everyday map while it is open.
+  // A 새내기 가이드 quest's guide, drawn in place of the everyday map while it is open.
   guide: GuideMap | null;
 }
 
@@ -102,13 +97,13 @@ function onMap({ framed, answer, lookup }: ChatSheetControl): { answer: ShownAns
 }
 
 // Whether the map draws something of its own in place of the everyday map: an answer or a Lookup, an invitation's or a
-// made Quest's way, or a 새내기 튜토리얼 quest's guide. While it does, the answer's limits hold and the everyday map's
+// made Quest's way, or a 새내기 가이드 quest's guide. While it does, the answer's limits hold and the everyday map's
 // glide back in to the lowest zoom waits, so that a fit further out than the whole campus stays where it rests.
 export function drawsItsOwnMap(drawn: { answer: object | null; way: object | null; guide: GuideMap | null }): boolean {
   return drawn.answer !== null || drawn.way !== null || drawn.guide !== null;
 }
 
-// A 새내기 튜토리얼 quest's guide: its pins and its lines in place of everything else, and the User's own Avatar.
+// A 새내기 가이드 quest's guide: its pins and its lines in place of everything else, and the User's own Avatar.
 function guidedView(guide: GuideMap, me: Me, around: MapTouches): MapView {
   return {
     contents: { markers: guide.markers, lines: guide.lines, avatars: me.avatars },
@@ -152,7 +147,7 @@ function useDrawnAnswer(
 }
 
 // What the map draws and what a press on it does. The everyday map: the things of the cards, the selected one drawn
-// selected, the tutorial place pin over them, the User's own Avatar, which takes a press, and the lines. A tap on a
+// selected, the User's own Avatar, which takes a press, and the lines. A tap on a
 // building opens its card and the Place is marked, and a press on an interest mark opens its answer instead of a card.
 // While a Plan of an answer is shown, the Plan is drawn in their place, and a press on a candidate shows its Plan;
 // while a received invitation's card is, its own way is; while a made Quest's card is, its Places and the User are. A
@@ -167,7 +162,7 @@ export function useMapView(
   chat: ChatSheetControl,
   map: MainMap,
   room: Room,
-  { me, pin, lines, cards, selection, clearRoute, guide }: Everyday,
+  { me, lines, cards, selection, clearRoute, guide }: Everyday,
   { invitation, made }: UnaskedCards,
 ): MapView {
   const marks = useMarkPresses(chat.chat, me, cards);
@@ -185,7 +180,7 @@ export function useMapView(
   const { target, picking } = pressTarget(chat, unasked, selection);
   const tapClears = everyday ? clearRoute : undefined;
   const pressed = usePressedPlace(map.camera, target, chat.setTapped, everyday || picking, tapClears);
-  const around = bothTouches(pin.touches, pressed);
+  const around = pressed.touches;
   if (guide !== null && !chat.framed) {
     return guidedView(guide, me, around);
   }
@@ -197,13 +192,13 @@ export function useMapView(
   }
   const avatars = unasked ? withoutPeople(things.avatars, cards) : things.avatars;
   const mine = pressableMe(me.avatars, avatars, map.camera, room.stage);
-  const markers = [...things.markers, ...pressed.markers, ...pin.markers];
+  const markers = [...things.markers, ...pressed.markers];
   return {
     contents: { markers, avatars: [...avatars, ...mine], lines },
     onPress:
       chat.framed || unasked
         ? ignorePress
-        : pressWithPin(pin, marks.pressing(pressOnMap(cards, map, selection)), pressed.keep),
+        : keepingTap(marks.pressing(pressOnMap(cards, map, selection)), pressed.keep),
     around,
     ...limits,
   };

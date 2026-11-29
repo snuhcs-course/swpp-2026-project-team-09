@@ -2,63 +2,57 @@
  * AI-generated with Claude
  *
  * 2026-11-01  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { apiClient } from '@/api/client';
 import { TUTORIAL_KEY, tutorialQuery } from '@/api/queries';
-import type { Tutorial, TutorialCompletedBy } from '@/api/tutorial-types';
+import type { Tutorial } from '@/api/tutorial-types';
 import { useToast } from '@/design-system';
-
-// The 새내기 튜토리얼 and what changes it. Each change's answer is the new tutorial, which replaces the cached one, so
-// that the main screen and 내 정보 follow at once. A change that fails says so in a toast and resolves to null.
 
 const NOT_SAVED = '지금은 바꿀 수 없어요. 잠시 후 다시 시도해 주세요';
 
-export interface TutorialActions {
-  // While a change is on its way: its buttons take no second press.
-  working: boolean;
-  enable: () => Promise<Tutorial | null>;
-  stop: () => Promise<Tutorial | null>;
-  hideRow: () => Promise<Tutorial | null>;
-  start: (key: string) => Promise<Tutorial | null>;
-  complete: (key: string, by: TutorialCompletedBy) => Promise<Tutorial | null>;
+export interface TutorialRead {
+  tutorial: Tutorial | undefined;
+  // The read failed, and nothing from before is there.
+  failed: boolean;
+  retry: () => void;
 }
 
-export function useTutorial(): Tutorial | undefined {
-  return useQuery(tutorialQuery).data;
+export function useTutorial(): TutorialRead {
+  const { data, isError, refetch } = useQuery(tutorialQuery);
+  return {
+    tutorial: data,
+    failed: isError && data === undefined,
+    retry: () => {
+      void refetch();
+    },
+  };
 }
 
-export function useTutorialActions(): TutorialActions {
+// Hides the map's pill, on the account: the main server's answer, with the tutorial `stopped`, replaces the cached one.
+// A failure says so in a toast, and the pill stays. While it is on its way, `hiding`, the ✕ takes no second press.
+export function useHidePill(): { hiding: boolean; hidePill: () => void } {
   const queryClient = useQueryClient();
   const showToast = useToast();
-  const [working, setWorking] = useState(false);
-  const change = useCallback(
-    async (send: () => Promise<Tutorial>): Promise<Tutorial | null> => {
-      setWorking(true);
-      try {
-        const tutorial = await send();
-        queryClient.setQueryData<Tutorial>(TUTORIAL_KEY, tutorial);
-        return tutorial;
-      } catch {
-        showToast(NOT_SAVED);
-        return null;
-      } finally {
-        setWorking(false);
-      }
-    },
-    [queryClient, showToast],
-  );
-  return useMemo(
-    () => ({
-      working,
-      enable: () => change(() => apiClient.enableTutorial()),
-      stop: () => change(() => apiClient.stopTutorial()),
-      hideRow: () => change(() => apiClient.hideTutorialRow()),
-      start: (key) => change(() => apiClient.startTutorialQuest(key)),
-      complete: (key, by) => change(() => apiClient.completeTutorialQuest(key, by)),
-    }),
-    [change, working],
-  );
+  const [hiding, setHiding] = useState(false);
+  const hidePill = useCallback(() => {
+    setHiding(true);
+    apiClient
+      .stopTutorial()
+      .then(
+        (tutorial) => {
+          queryClient.setQueryData<Tutorial>(TUTORIAL_KEY, tutorial);
+        },
+        () => {
+          showToast(NOT_SAVED);
+        },
+      )
+      .finally(() => {
+        setHiding(false);
+      });
+  }, [queryClient, showToast]);
+  return { hiding, hidePill };
 }

@@ -14,6 +14,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -145,7 +146,7 @@ interface MeScreenProps {
   onSharingShown: () => void;
 }
 
-// The 내 정보 tab, the `Profile` frame: the User's profile, the 새내기 튜토리얼 row, the week, the Master Switch, the ways to
+// The 내 정보 tab, the `Profile` frame: the User's profile, the 새내기 가이드 row, the week, the Master Switch, the ways to
 // the User's Friends, Parties, Quests, and interests, the tour of the tabs again, the library's login, the switch for
 // error reports, the sign-out, and below it the build and update the phone runs.
 export function MeScreen({ showSharing, onSharingShown }: MeScreenProps): ReactElement {
@@ -156,7 +157,7 @@ export function MeScreen({ showSharing, onSharingShown }: MeScreenProps): ReactE
     <TabScreen title="내 정보">
       <ScrollView contentContainerStyle={styles.body} ref={scroll}>
         {profile === undefined ? null : <ProfileCard profile={profile} />}
-        {profile === undefined ? null : <TutorialRow />}
+        <TutorialRow />
         <WeekCard />
         <SharingCard
           onLayout={(event) => {

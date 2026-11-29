@@ -3,13 +3,14 @@
  *
  * 2026-11-05  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { act, renderHook } from '@testing-library/react-native';
 import { isTap, TAP_WAIT_MS, type TouchEventLike, useMapTap } from '@/screens/main/tutorial/use-map-tap';
 
-// A tap on the map, told from the touches on a View around it: a short touch of one finger that moves little
-// removes the tutorial place pin, unless the pin's own marker press comes with it. It tells where the finger was
+// A tap on the map, told from the touches on a View around it: a short touch of one finger that moves little,
+// unless a marker's own press comes with it. It tells where the finger was
 // lifted, which a press on a building turns into a position (P02 ticket 22).
 
 interface Touch {
@@ -73,7 +74,7 @@ describe('isTap', () => {
 });
 
 describe('a touch on the map', () => {
-  it('that is a tap clears the pin once the wait is over', async () => {
+  it('that is a tap counts once the wait is over', async () => {
     const { onTap, tap } = await setUp();
 
     await touchAndLift(tap, DOWN, UP);
@@ -112,7 +113,7 @@ describe('a touch on the map that is no tap', () => {
     expect(onTap).not.toHaveBeenCalled();
   });
 
-  it('is of two fingers, as a pinch, and keeps it, however short', async () => {
+  it('is of two fingers, as a pinch, and does not count, however short', async () => {
     const { onTap, tap } = await setUp();
 
     await act(() => {
@@ -133,8 +134,8 @@ describe('a touch on the map that is no tap', () => {
   });
 });
 
-describe("a tap with the pin's own press", () => {
-  it('before it, within the wait, keeps the pin', async () => {
+describe("a tap with a marker's own press", () => {
+  it('before it, within the wait, does not count', async () => {
     const { onTap, tap } = await setUp();
 
     await touchAndLift(tap, DOWN, UP);
@@ -147,7 +148,7 @@ describe("a tap with the pin's own press", () => {
     expect(onTap).not.toHaveBeenCalled();
   });
 
-  it('after it keeps the pin', async () => {
+  it('after it does not count', async () => {
     const { onTap, tap } = await setUp();
 
     await act(() => {
@@ -161,7 +162,7 @@ describe("a tap with the pin's own press", () => {
 });
 
 describe('a touch on the map that is not counted', () => {
-  it('is cancelled, as when the map takes the gesture, and keeps the pin', async () => {
+  it('is cancelled, as when the map takes the gesture, and does not count', async () => {
     const { onTap, tap } = await setUp();
 
     await act(() => {
@@ -178,7 +179,7 @@ describe('a touch on the map that is not counted', () => {
     expect(onTap).not.toHaveBeenCalled();
   });
 
-  it('comes while there is no pin', async () => {
+  it('comes while it is off', async () => {
     const { onTap, tap } = await setUp(false);
 
     await touchAndLift(tap, DOWN, UP);

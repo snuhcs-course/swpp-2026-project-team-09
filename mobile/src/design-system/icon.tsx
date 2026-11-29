@@ -12,6 +12,7 @@
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -132,7 +133,7 @@ const ICONS = {
   stop: [{ rect: [7, 7, 10, 10, 2] }],
   history: [{ path: 'M3.5 12a8.5 8.5 0 1 0 2.5-6' }, { path: 'M3.5 3.5V8H8' }, { path: 'M12 8v4l3 2' }],
   chatPlus: [{ path: 'M4 5h16v11H9l-5 4z' }, { path: 'M12 8v5' }, { path: 'M9.5 10.5h5' }],
-  // The 새내기 튜토리얼's quests and the facts of their guides, as the canvas's boards draw them.
+  // The 새내기 가이드's quests and the facts of their guides, as the canvas's boards draw them.
   idcard: [
     { rect: [2, 5, 20, 14, 1] },
     { circle: [8, 11, 2] },
