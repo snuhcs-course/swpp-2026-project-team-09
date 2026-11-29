@@ -6,6 +6,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-18  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import * as Clipboard from 'expo-clipboard';
@@ -21,13 +22,13 @@ import {
   font,
   FullScreenPanel,
   Icon,
+  InputBox,
   ListRow,
   radius,
   SectionHeader,
   size,
   space,
   text,
-  TextEntry,
   type ToastAction,
   useToast,
 } from '@/design-system';
@@ -178,23 +179,16 @@ function FriendIdField({
   error: string | undefined;
   type: (typed: string) => void;
 }): ReactElement {
-  const [focused, setFocused] = useState(false);
   return (
-    <TextEntry
+    <InputBox
       accessibilityHint={error}
       accessibilityLabel="친구 ID"
-      onBlur={() => {
-        setFocused(false);
-      }}
+      height={size.button}
+      invalid={error !== undefined}
       onChangeText={type}
-      onFocus={() => {
-        setFocused(true);
-      }}
       placeholder="친구 ID 8자리"
-      placeholderTextColor={color.inkMuted}
       // What would leave the Friend ID as it is, a ninth letter or a dash, is refused, so the field keeps showing it.
       takes={(words) => asFriendId(words) !== typed}
-      style={[styles.input, error !== undefined && styles.invalid, focused && styles.focused]}
       value={typed}
     />
   );
@@ -269,7 +263,6 @@ const COPY_ICON = 20;
 // The copy icon's touch area reaches 44 without moving the Friend ID.
 const COPY_HIT_SLOP = (44 - COPY_ICON) / 2;
 const ERROR_ICON = 14;
-const FOCUS_RING = `0 0 0 1px ${color.focusRing}`;
 
 const styles = StyleSheet.create({
   parts: { gap: space[6], paddingHorizontal: space[4], paddingBottom: space[8] },
@@ -281,18 +274,6 @@ const styles = StyleSheet.create({
   hint: { ...text.caption, color: color.inkMuted },
   field: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   grow: { flex: 1 },
-  input: {
-    ...text.bodyLg,
-    height: size.button,
-    paddingHorizontal: space[4],
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-    color: color.ink,
-    backgroundColor: color.surface,
-  },
-  focused: { borderColor: color.focusRing, boxShadow: FOCUS_RING },
-  invalid: { borderColor: color.danger },
   error: { flexDirection: 'row', alignItems: 'center', gap: space[1], marginTop: -space[2] },
   errorText: { ...text.caption, flexShrink: 1, color: color.danger },
 });

@@ -31,6 +31,7 @@ import {
   formOf,
   invitable,
   leastCapacity,
+  MAX_CAPACITY,
   staysAlone,
   type Missing,
   missingOf,
@@ -237,6 +238,20 @@ function floorOf(holders: number, invited: number, form: PartyForm, editing: boo
   return form.visibility === 'public' ? '공개 파티는 2명부터예요' : null;
 }
 
+// 인원 with the Friends chosen. Under 비공개 they raise 인원 to take them (P06 ticket 74); under 공개 they fill the places it
+// leaves. `shown` is the form as it is shown and sent: the User's own 인원, raised to the floor while Friends need it,
+// back when they go.
+function capacityOf(
+  form: PartyForm,
+  holderCount: number,
+  chosen: readonly string[],
+): { most: number; shownChosen: string[]; least: number; shown: PartyForm } {
+  const most = form.visibility === 'private' ? MAX_CAPACITY - holderCount : invitable(form, holderCount);
+  const shownChosen = chosen.slice(0, most);
+  const least = leastCapacity(holderCount, shownChosen.length, form.visibility);
+  return { most, shownChosen, least, shown: { ...form, capacity: Math.max(form.capacity, least) } };
+}
+
 // What the form holds, and its sending.
 export function useFormState(props: FormProps): FormState {
   const { quest, eventId } = props;
@@ -253,11 +268,10 @@ export function useFormState(props: FormProps): FormState {
   const picking = { eventId: editing ? null : eventId, editing };
   const pickEvent = useEventPick(setForm, where.setWords, where.setPicked, picking);
   const holderCount = Math.max(holders.length, 1);
-  const most = invitable(form, holderCount);
-  const shownChosen = chosen.slice(0, most);
-  const missing = missingOf(form);
+  const { most, shownChosen, least, shown } = capacityOf(form, holderCount, chosen);
+  const missing = missingOf(shown);
   return {
-    form,
+    form: shown,
     change: (next) => {
       setForm((held) => ({ ...held, ...next }));
     },
@@ -265,8 +279,8 @@ export function useFormState(props: FormProps): FormState {
     chosen: shownChosen,
     setChosen,
     most,
-    least: leastCapacity(holderCount, shownChosen.length, form.visibility),
-    floor: floorOf(holderCount, shownChosen.length, form, editing),
+    least,
+    floor: floorOf(holderCount, shownChosen.length, shown, editing),
     words: where.words,
     setWords: where.setWords,
     picked: where.picked,
@@ -276,15 +290,16 @@ export function useFormState(props: FormProps): FormState {
     submit: () => {
       setPressed(missing);
       if (missing.length === 0 && !saving) {
-        submit(form, shownChosen);
+        submit(shown, shownChosen);
       }
       return missing;
     },
     pickEvent,
     eventLocked: (quest?.globalEvent ?? null) !== null,
     editing,
-    alone: staysAlone(form, shownChosen.length, quest),
-    changed: shownChosen.length > 0 || where.changed || JSON.stringify(sentOf(form)) !== JSON.stringify(sentOf(opened)),
+    alone: staysAlone(shown, shownChosen.length, quest),
+    changed:
+      shownChosen.length > 0 || where.changed || JSON.stringify(sentOf(shown)) !== JSON.stringify(sentOf(opened)),
   };
 }
 
