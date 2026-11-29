@@ -1,7 +1,7 @@
 # 02: The 파티's room shows each member's 한마디 under their row, and the User writes their own there
 
 Parent: [A05 spec](../spec.md)
-Status: needs-triage
+Status: ready-for-human (built; waits for review)
 Owner: TaeHyun79
 Blocked by: 01.
 
@@ -54,6 +54,18 @@ Positions are as of `origin/5.0/Main` 99dd46786.
 - [x] A failed save shows the toast and keeps the form and its words. (Same.)
 - [x] A `quests-changed` while the form is open shows another's new 한마디 and keeps what is typed. (Same.)
 - [x] A reply without `holderNote` opens the room as before. (Same.)
-- [ ] The room on the emulator looks as ② to ⑤ of the mock-up, and the pull request carries before and after pictures. No native file changes; lint, format and types pass.
+- [x] The room on the emulator looks as ② to ⑤ of the mock-up, and the pull request carries before and after pictures. No native file changes; lint, format and types pass.
 
 ## Comments
+
+Built on 2026-11-29 in f748da317, with fixes after the review and the emulator check (d6535fc70):
+
+- **What is typed lives in the room's screen, not in the section** as the ticket and the spec say. A refetch that fails, as without a network, replaces the whole body with the error state, and the section with it. The words are back in the form once the room is read again.
+- **The field reaches behind the buttons.** On the emulator the keyboard covered 취소 and 남기기, since the room's reveal and Android's own keep the focused field in view and nothing under it. Opened five times, the whole form stood above the keyboard each time.
+- **The ring is on the field's box.** On Android an input that gains the ring loses its padding (what A04-15, #814, fixes for the shared fields).
+- Accepted as the step form behaves: the old bubble or the pill shows until the save's refetch lands, and the form can be closed while a save runs.
+
+### Agent usage (2026-11-29)
+
+- Agent time: about 50 minutes in one subagent, an estimate, most of it jest runs on a loaded machine. The orchestration, the reviews and the fixes are in 04.
+- Tokens (Opus 5.5): input 100 and output 66,000; of the input, cache reads 12,500,000 and cache writes 630,000.

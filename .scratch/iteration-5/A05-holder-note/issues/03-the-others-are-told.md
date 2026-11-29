@@ -1,7 +1,7 @@
 # 03: The 파티's other members are told of a 한마디, by a push and in 알림
 
 Parent: [A05 spec](../spec.md)
-Status: needs-triage
+Status: ready-for-human (built; waits for review)
 Owner: TaeHyun79
 Blocked by: 01.
 
@@ -48,6 +48,13 @@ Positions are as of `origin/5.0/Main` 99dd46786, checked again against 791e63add
 - [x] It rings with the words alone as its body. (Same.)
 - [x] The row in 알림 has the title, the words and the chat icon, and a press opens the 파티's room. It is in 오늘's 지난 알림 too. (App integration test, which fails before the change.)
 - [x] No request line of `/notifications` holds the words. (The test of the routes without bodies, and the one that looks for a sent value in the lines.)
-- [ ] The row looks as ⑥ of the mock-up, and the pull request carries its picture. No native file changes; lint, format and types pass.
+- [x] The row looks as ⑥ of the mock-up, and the pull request carries its picture. No native file changes; lint, format and types pass.
 
 ## Comments
+
+Built on 2026-11-29 in 1503bc28a. After the review (d6535fc70) the Notifications that fail are one warning with their number and the User's and the Quest's IDs, as the README's Logging asks, in place of one line for each Holder.
+
+### Agent usage (2026-11-29)
+
+- Agent time: about 50 minutes in one subagent, an estimate, most of it jest runs on a loaded machine. The orchestration, the reviews and the fixes are in 04.
+- Tokens (Opus 5.5): input 90 and output 49,000; of the input, cache reads 9,700,000 and cache writes 750,000.
