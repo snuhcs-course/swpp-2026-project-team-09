@@ -4,7 +4,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Keyboard } from 'react-native';
 import type { Tapped } from '@/api/lookup-types';
 import { type CardContext, contextOfCard, contextOfPlace } from '@/features/assistant/card-context';
@@ -14,7 +14,7 @@ import { placeWords } from './my-card';
 import type { Selection } from './use-selection';
 
 // A card of the everyday map as the chat's context (P06 ticket 85). The open card is what the input asks about; once
-// the input takes the focus, or the keyboard comes up, the card folds into the chip over it, so that the card and the
+// the input takes the focus, or the keyboard comes up with the focus in it, the card folds into the chip over it, so that the card and the
 // keyboard are never up together. Only on the everyday map: an answer on screen keeps the card it hides. A Friend's or
 // a 파티 member's card attaches nothing: it closes as the keyboard comes up. One card is attached at a time, for the
 // next message from the map; the conversation that message starts is the one it lasts for, and only there do its
@@ -133,16 +133,4 @@ export function useCardAsk(
     },
     tapped: source !== undefined && 'place' in source ? { kind: 'place', placeId: source.place.id } : undefined,
   };
-}
-
-// The keyboard came up with a card open: the card folds as at the focus. On Android the back button puts the keyboard
-// down and leaves the focus in the field, so that the next tap brings it up with no focus to tell (PR 836's review).
-export function useFoldOnKeyboard(keyboardUp: boolean, fold: () => void): void {
-  const folding = useRef(fold);
-  folding.current = fold;
-  useEffect(() => {
-    if (keyboardUp) {
-      folding.current();
-    }
-  }, [keyboardUp]);
 }

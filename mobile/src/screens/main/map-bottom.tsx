@@ -66,7 +66,7 @@ import { type GuideActions, TutorialGuideOverlay } from './tutorial/tutorial-gui
 import { TutorialList } from './tutorial/tutorial-list';
 import { TutorialSheet } from './tutorial/tutorial-sheet';
 import { TutorialPill } from './tutorial/tutorial-pill';
-import { type CardAsk, useFoldOnKeyboard } from './use-card-ask';
+import type { CardAsk } from './use-card-ask';
 import type { UnaskedCards } from './use-map-view';
 import { useMentionFriends } from './use-mentions';
 import type { TutorialFlow } from './tutorial/use-tutorial-flow';
@@ -351,7 +351,6 @@ function MapQuestions(props: FramedProps): ReactElement | null {
 // On the main map a message always starts a new conversation; in the answer it goes on with the one on screen. The
 // open or attached card is what it asks about (P06 ticket 85).
 function useAskAbout(chat: ChatSheetControl, cardAsk: CardAsk, keyboardUp: boolean): AskAbout {
-  useFoldOnKeyboard(keyboardUp, cardAsk.onFocus);
   const send = sendWithKeyboardDown(chat.framed ? chat.chat.send : chat.chat.sendNew);
   const screenSize = useWindowDimensions();
   const action = besideOf(chat, answerActionOf(chat), keyboardUp);

@@ -47,7 +47,8 @@ export function askAbout(
   { action, keyboardUp, screenSize }: { action: ReactNode; keyboardUp: boolean; screenSize: ScreenSize },
 ): AskAbout {
   const { attached } = ask;
-  const about = attached ?? (chat.framed ? null : ask.open);
+  // On the map the open card is the one the next focus attaches, so the hint names it before the one attached.
+  const about = chat.framed ? attached : (ask.open ?? attached);
   const chip =
     attached === null || !keyboardUp ? null : <ContextChip context={attached} onDrop={ask.drop} onOpen={ask.reopen} />;
   return {

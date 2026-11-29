@@ -8,7 +8,7 @@ import { fireEvent, within } from '@testing-library/react-native';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass, screen } from './support/app';
-import { answerDining, STUDENT_CENTRE } from './support/dining';
+import { answerDining, JAHAYEON, STUDENT_CENTRE } from './support/dining';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { hideKeyboard, KEYBOARD, showKeyboard } from './support/keyboard';
@@ -121,13 +121,44 @@ describe('The keyboard with a card attached', () => {
     expect(screen.getByLabelText(AI_INPUT)).toHaveProp('placeholder', `${NAME}에 대해 물어보세요`);
   });
 
-  it('folds the open card when it comes up with no focus to tell', async () => {
-    await diningCardOpen();
+  // Android's back button puts the keyboard down and leaves the focus in the field: the next tap brings the keyboard up
+  // with no focus to tell, and the card open meanwhile folds.
+  it('folds the card opened after it went down with the focus kept, when it comes up again', async () => {
+    const user = await diningCardOpen();
+    await focusInput();
+    await hideKeyboard();
+    await press(user, STUDENT_CENTRE);
+    expect(screen.getByTestId('map-card')).toBeVisible();
 
     await showKeyboard(KEYBOARD);
 
     expect(screen.queryByTestId('map-card')).toBeNull();
     expect(screen.getByTestId('context-chip')).toHaveTextContent(NAME);
+  });
+
+  // PR 836's review: the keyboard of another field (a form, a search) leaves the map's open card alone.
+  it('leaves the open card to the keyboard of another field', async () => {
+    await diningCardOpen();
+
+    await showKeyboard(KEYBOARD);
+
+    expect(screen.getByTestId('map-card')).toBeVisible();
+    expect(screen.queryByTestId('context-chip')).toBeNull();
+  });
+});
+
+describe('The hint and the field with a card attached', () => {
+  // PR 836's review: on the map the hint names the open card, which the next focus attaches, before the one attached.
+  it('names the card opened after another was attached', async () => {
+    const user = await diningCardOpen();
+    await focusInput();
+    await hideKeyboard();
+
+    await press(user, JAHAYEON);
+
+    const hint: unknown = screen.getByLabelText(AI_INPUT).props.placeholder;
+    expect(hint).toMatch(/에 대해 물어보세요$/u);
+    expect(hint).not.toContain(NAME);
   });
 
   it('leaves the field the room the words in front take', async () => {
