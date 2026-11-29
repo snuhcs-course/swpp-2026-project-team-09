@@ -1166,7 +1166,7 @@ Friend is a Closed Quest the User makes and invites the Friend into. The routes,
 - `GET /quests` answers the User's Quests in the order they were created, then today's Class Quests (below), leaving
   out each Quest whose Sub Quests have all ended, that is each is cancelled or past its end time; the User's marks of
   done do not count. A Quest whose Party is still on stays, past its last end, until the Party is turned off or its
-  last member leaves (P06 ticket 93). `GET /quests/:questId` answers one, ended or not.
+  last member leaves (P06 ticket 95). `GET /quests/:questId` answers one, ended or not.
 - `DELETE /quests/:questId` drops the Quest and answers 204. It removes the User as a Holder, with the User's progress.
   The other Holders keep the Quest. When the last Holder drops it, it is deleted with its Sub Quests, and its running
   Party, if any, is closed with it in the same transaction (`QuestParty.drop`), its members told `party-changed`.

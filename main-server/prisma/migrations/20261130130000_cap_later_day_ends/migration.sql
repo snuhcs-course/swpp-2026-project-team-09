@@ -1,4 +1,4 @@
--- A step's end is on its start's day in Korea (P06 tickets 86 and 93). A step kept with an end on a later day, such
+-- A step's end is on its start's day in Korea (P06 tickets 86 and 95). A step kept with an end on a later day, such
 -- as one a new 파티 copied from an exhibition's end, ends at 23:55 of its start's day, or at 24:00 for a start at 23:55
 -- or later, which the server's writes refuse no edit of. The attending step keeps no times. The columns hold UTC, and
 -- Korea keeps +09:00 all year.

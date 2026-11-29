@@ -48,7 +48,7 @@ afterAll(async () => {
   await shared.$disconnect();
 });
 
-describe('The migration that keeps each end on its start’s day (P06 ticket 93)', () => {
+describe('The migration that keeps each end on its start’s day (P06 ticket 95)', () => {
   it('pulls an end on a later day to 23:55 of the start’s day, 24:00 after 23:55, and leaves the others', async () => {
     const rows = await prisma.subQuest.findMany({ select: { title: true, endsAt: true } });
 

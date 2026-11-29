@@ -6,7 +6,7 @@
 
 import { isListed } from '../src/quests/listed-quest.js';
 
-// A Quest whose last step ended stays in GET /quests while its Party is on (P06 ticket 93): 19:00–20:00 with the
+// A Quest whose last step ended stays in GET /quests while its Party is on (P06 ticket 95): 19:00–20:00 with the
 // Party still on at 20:30.
 
 const quest = (...ended: boolean[]): { subQuests: { ended: boolean }[] } => ({

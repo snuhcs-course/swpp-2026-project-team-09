@@ -1,4 +1,4 @@
-# 93: A Quest stays listed while its Party is on, and an end on a later day comes back to its start's day
+# 95: A Quest stays listed while its Party is on, and an end on a later day comes back to its start's day
 
 Status: ready-for-human
 Blocked by: P06 ticket 86 (PR 838), whose branch this is cut from.

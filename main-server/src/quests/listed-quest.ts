@@ -7,7 +7,7 @@
 import { type Prisma } from '../generated/prisma/client.js';
 
 // Whether `GET /quests` lists a Quest: while a Sub Quest has not ended, and, past its last end, while its Party is on
-// (P06 ticket 93, the user's rule of 2026-11-30). It becomes past once the Party is turned off or its last member
+// (P06 ticket 95, the user's rule of 2026-11-30). It becomes past once the Party is turned off or its last member
 // leaves, which ends the Party.
 export function isListed({ subQuests }: { subQuests: readonly { ended: boolean }[] }, partyOn: boolean): boolean {
   return partyOn || subQuests.some(({ ended }) => !ended);
