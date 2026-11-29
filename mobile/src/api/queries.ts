@@ -19,6 +19,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { queryOptions, type UseQueryOptions } from '@tanstack/react-query';
@@ -203,7 +204,7 @@ export const companionSeekersQuery = queryOptions({
   queryKey: COMPANION_SEEKERS_KEY,
   queryFn: () => apiClient.listCompanionSeekers(),
 });
-// The 새내기 튜토리얼 with the User's progress. Each change answers with the new tutorial, which replaces this entry.
+// The 새내기 가이드. Hiding its pill answers with the new tutorial, which replaces this entry.
 export const tutorialQuery = queryOptions({ queryKey: TUTORIAL_KEY, queryFn: () => apiClient.getTutorial() });
 // The User's watched interests: null from a main server that does not keep them yet.
 export const interestsQuery = queryOptions({ queryKey: INTERESTS_KEY, queryFn: () => apiClient.listInterests() });

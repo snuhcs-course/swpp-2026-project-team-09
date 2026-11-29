@@ -18,6 +18,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -37,7 +38,6 @@ import {
   type MapPlaceKind,
   MapRestaurant,
   MapStudyCluster,
-  MapTutorialPin,
   MapTutorialStep,
   type PersonTone,
   type TutorialStepShape,
@@ -58,7 +58,7 @@ import type { Size } from './projection';
 // - for each set of kinds that stand together at one place, the dot and the pin, and each of them selected; the pin
 //   also with the star, and from the "names" level once for each place, with its name;
 // - the same places and sets with the "!" of a mark newly posted or faded (`fresh`, `faded`);
-// - one for the tutorial's place pin, and one for each shape, colour and number of a guide's places.
+// - one for each shape, colour and number of a guide's places.
 // No other look holds a name or a label: a person's name is the map's own text under the marker (`text` of
 // `MapMarker`).
 //
@@ -129,10 +129,8 @@ export type MarkerLook =
       starred?: boolean;
       label?: string;
     } & InterestLook)
-  // The place 지도에서 보기 of a tutorial quest shows: a red teardrop with a white circle, at every level of detail.
-  | { kind: 'tutorialPlace' }
-  // A place of a tutorial quest's guide, in its category's colour `ink`, with its step's number or sign.
-  | { kind: 'tutorialStep'; shape: TutorialStepShape; ink: string; words?: string; later?: boolean }
+  // A place of a tutorial quest's guide, in its category's colour `ink`, with its step's number.
+  | { kind: 'tutorialStep'; shape: TutorialStepShape; ink: string; words?: string }
   // A mark of an answer: its symbol and its label, words included, in one picture.
   | { kind: 'answer'; symbol: AnswerSymbol | null; label: AnswerLabel | null };
 
@@ -145,11 +143,8 @@ export function lookName(look: MarkerLook): string {
   if (look.kind === 'me') {
     return look.small === true ? 'me:small' : 'me';
   }
-  if (look.kind === 'tutorialPlace') {
-    return 'tutorialPlace';
-  }
   if (look.kind === 'tutorialStep') {
-    return `tutorialStep:${JSON.stringify([look.shape, look.ink, look.words ?? '', look.later === true])}`;
+    return `tutorialStep:${JSON.stringify([look.shape, look.ink, look.words ?? ''])}`;
   }
   if (look.kind === 'answer') {
     return answerName(look.symbol, look.label);
@@ -235,7 +230,7 @@ export function hasPhoto(look: MarkerLook): boolean {
 // place, and a 공부공간's and the shuttle's pin. Everything else sits on its middle: a round thing, and the tags of a
 // 행사, a 파티, a 퀘스트 and a group.
 export function standsOnTip(look: MarkerLook): boolean {
-  if (look.kind === 'person' || look.kind === 'restaurant' || look.kind === 'tutorialPlace') {
+  if (look.kind === 'person' || look.kind === 'restaurant') {
     return true;
   }
   return (look.kind === 'library' || look.kind === 'shuttle') && look.form === 'pin';
@@ -297,11 +292,8 @@ function PlainLookView({ look, onPhotoSettled, testID }: LookViewProps): ReactEl
   if (look.kind === 'restaurant') {
     return <MapRestaurant selected={look.selected} />;
   }
-  if (look.kind === 'tutorialPlace') {
-    return <MapTutorialPin />;
-  }
   if (look.kind === 'tutorialStep') {
-    return <MapTutorialStep ink={look.ink} later={look.later} shape={look.shape} words={look.words} />;
+    return <MapTutorialStep ink={look.ink} shape={look.shape} words={look.words} />;
   }
   if (look.kind === 'answer') {
     return <MapAnswerMark label={look.label} symbol={look.symbol} testID={testID} />;

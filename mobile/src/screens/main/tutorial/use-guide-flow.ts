@@ -2,12 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 import type { Tutorial } from '@/api/tutorial-types';
 import type { GuidePosition } from '@/features/tutorial/guide';
-import type { TutorialActions } from '@/features/tutorial/use-tutorial';
 
 // The quest whose guide is on the map, and where the User is in it.
 export interface GuideView extends GuidePosition {
@@ -20,28 +20,21 @@ export interface TutorialGuideFlow {
   openGuide: (key: string) => void;
   // ✕.
   closeGuide: () => void;
-  // ←of the bar: back to the list, on the quest's category.
+  // ‹ of the bar: back to the list, on the quest's category.
   backToList: () => void;
-  // A kind of the choice; null chooses again (the kind's chip in the bar, or ← on its first step).
+  // A kind of the choice; null chooses again (the kind's chip in the bar).
   chooseKind: (kind: string | null) => void;
-  // A tab, 다음 and ←.
+  // A tab.
   goToStep: (step: number) => void;
   // A spot's chip or its pin.
   pickSpot: (spot: number) => void;
-  // ✓ 완료: completes the quest by its button and opens the list on the next quest; for the 관정 quest served as
-  // checked, the guide gives way to its sheet's check.
-  completeGuide: () => void;
 }
 
-interface GuideDeps {
-  tutorial: Tutorial | undefined;
-  complete: TutorialActions['complete'];
-  onList: (category: string) => void;
-  onCompleted: (after: Tutorial, key: string) => void;
-  onCheck: (key: string) => void;
-}
-
-export function useGuideFlow({ tutorial, complete, onList, onCompleted, onCheck }: GuideDeps): TutorialGuideFlow {
+// `onList` opens the list on a quest's category, or on the first one for a quest without one.
+export function useGuideFlow(
+  tutorial: Tutorial | undefined,
+  onList: (category: string | null) => void,
+): TutorialGuideFlow {
   const [guide, setGuide] = useState<GuideView | null>(null);
   const openGuide = useCallback((key: string) => {
     setGuide({ key, kind: null, step: 0, spot: 0 });
@@ -56,7 +49,7 @@ export function useGuideFlow({ tutorial, complete, onList, onCompleted, onCheck 
     closeGuide,
     backToList: () => {
       setGuide(null);
-      onList(quest?.category ?? '');
+      onList(quest?.category ?? null);
     },
     chooseKind: (kind) => {
       setGuide((shown) => (shown === null ? shown : { ...shown, kind, step: 0, spot: 0 }));
@@ -66,23 +59,6 @@ export function useGuideFlow({ tutorial, complete, onList, onCompleted, onCheck 
     },
     pickSpot: (spot) => {
       setGuide((shown) => (shown === null ? shown : { ...shown, spot }));
-    },
-    completeGuide: () => {
-      if (guide === null || quest === undefined) {
-        return;
-      }
-      const { key } = guide;
-      if (quest.completion.kind === 'kwanjeongCheck') {
-        setGuide(null);
-        onCheck(key);
-        return;
-      }
-      void complete(key, 'button').then((after) => {
-        if (after !== null) {
-          setGuide(null);
-          onCompleted(after, key);
-        }
-      });
     },
   };
 }
