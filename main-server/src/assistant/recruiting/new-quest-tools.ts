@@ -7,6 +7,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -126,7 +127,7 @@ function refuseUnseen({ found, context }: ToolContext, { friendIds = [], placeId
 }
 
 // What the model is told of the plan, in words and minutes, with no coordinates.
-function planWords(
+export function planWords(
   { title, place, startAt, togetherMinutes, parts, candidates }: Plan,
   forEvent: boolean,
   said: Pick<NewQuestInput, 'capacity' | 'joinPolicy'>,
@@ -138,7 +139,7 @@ function planWords(
     start: clock(startAt),
     stayMinutes: togetherMinutes,
     people: parts.map(({ name, me, leaveAt, walkMinutes, mode }) => ({
-      name: me ? null : name,
+      name: me ? null : othersText('friend.name', name),
       me,
       setOut: clock(leaveAt),
       minutes: walkMinutes,
@@ -146,7 +147,7 @@ function planWords(
     })),
     capacity,
     join: joinPolicy,
-    couldCome: (candidates ?? []).map(({ name }) => name),
+    couldCome: (candidates ?? []).map(({ name }) => othersText('friend.name', name)),
   };
 }
 

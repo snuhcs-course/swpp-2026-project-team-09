@@ -3,6 +3,7 @@
  *
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { inject } from 'vitest';
@@ -42,8 +43,16 @@ describe('findLibraryFreeSlots', () => {
       result: 'found',
       date: '2026-11-04',
       slots: [
-        { start: '10:30', end: '12:00', before: around, after: around },
-        { start: '13:00', end: '19:00', freeUntil: '23:00', before: around, after: null },
+        { start: '10:30', end: '12:00', before: around, beforeKind: 'class', after: around, afterKind: 'class' },
+        {
+          start: '13:00',
+          end: '19:00',
+          freeUntil: '23:00',
+          before: around,
+          beforeKind: 'class',
+          after: null,
+          afterKind: null,
+        },
       ],
     });
     expect(JSON.stringify(stage.model.received())).not.toContain('301호');

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-19  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
@@ -18,7 +19,8 @@ import { QuestsService } from '../quests/quests.service.js';
 
 export const ARRIVAL_METRES = 50;
 const AHEAD_MS = 30 * 60_000;
-// How long after its start a step with no end time is still arrived at.
+// How long after its start a step with no end time is still arrived at: the attending step of a Global Event with no
+// end, since a step of the User's own with a start has an end (P06 ticket 86).
 const OPEN_ENDED_MS = 24 * 60 * 60_000;
 
 // The step a Holder's map shows the Quest at: of those not ended, the attending one, or the first.

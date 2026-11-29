@@ -5,6 +5,7 @@
  * 2026-11-01  Opus 5.5   prompted by TaeHyun79
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The numbers of the judgement, in one table, frozen with the evaluation.
@@ -21,7 +22,8 @@ export const LONGEST_TIMED_SECONDS = 3 * 60 * 60;
 // The shortest stay at a candidate the User leaves early: no end, longer than LONGEST_TIMED_SECONDS, or ending too late.
 export const SHORTEST_STAY_SECONDS = 30 * 60;
 
-// How long a Sub Quest with no end, or longer than LONGEST_TIMED_SECONDS, is busy for.
+// How long a Sub Quest longer than LONGEST_TIMED_SECONDS, or a Global Event's attending step with no end, is busy for.
+// A step of the User's own has an end since P06 ticket 86.
 export const OPEN_SUB_QUEST_SECONDS = 30 * 60;
 
 // How far the nearest Place point reaches when a place is mapped to a Place.

@@ -3,11 +3,12 @@
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MapScene, PlacePoint, QuestProposal } from '@/api/assistant-types';
 import type { LatLng, Place } from '@/api/types';
-import { koreaClock, koreaDayWord } from '@/korea-time';
+import { koreaClock, koreaDaysAfter, stepDay } from '@/korea-time';
 import { metresBetween } from './answer-drawing';
 import type { SceneSetting } from './answer-marks';
 import { turnOf } from './turn';
@@ -89,9 +90,9 @@ export function proposalScene(
   };
 }
 
-// How a Proposal's scene is drawn: its start's day on the flag before its time ("내일(수) 14:00 · 공개"), its place in
-// the party's colour.
+// How a Proposal's scene is drawn: its start's day on the flag before its time ("내일 14:00 · 공개"), none today, its
+// place in the party's colour.
 export function proposalSetting(proposal: QuestProposal, now: Date): SceneSetting {
-  const day = koreaDayWord(proposal.startsAt, now);
+  const day = koreaDaysAfter(now, new Date(proposal.startsAt)) === 0 ? '' : stepDay(proposal.startsAt, now);
   return { number: null, plans: [], standings: NO_STANDINGS, day, toneKind: 'party' };
 }

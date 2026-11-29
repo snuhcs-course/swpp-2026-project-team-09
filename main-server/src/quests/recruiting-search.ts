@@ -3,6 +3,7 @@
  *
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { METRES_PER_DEGREE } from '../common/geometry.js';
@@ -58,11 +59,10 @@ function asItsEvent(now: Date, window: RecruitingSearch['window']): Prisma.Sql {
 }
 
 // Any other Quest is in a window when it starts in it, and is gone once its start has passed. One without a start falls
-// in no window, and is gone once its end has passed.
+// in no window, and stays: a step with no start has no end (P06 ticket 86).
 function asItsStart(now: Date, window: RecruitingSearch['window']): Prisma.Sql {
   return window === undefined
-    ? Prisma.sql`(first_sub.starts_at >= ${timestamp(now)}
-        OR (first_sub.starts_at IS NULL AND (first_sub.ends_at IS NULL OR first_sub.ends_at > ${timestamp(now)})))`
+    ? Prisma.sql`(first_sub.starts_at >= ${timestamp(now)} OR first_sub.starts_at IS NULL)`
     : Prisma.sql`first_sub.starts_at >= ${timestamp(now)} AND first_sub.starts_at >= ${timestamp(window.from)}
         AND first_sub.starts_at < ${timestamp(window.to)}`;
 }
