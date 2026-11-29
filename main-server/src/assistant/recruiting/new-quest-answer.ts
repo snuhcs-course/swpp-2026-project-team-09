@@ -6,6 +6,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { OPEN_SUB_QUEST_SECONDS } from '../../travel/judgement-constants.js';
@@ -49,6 +50,18 @@ type Naming = EventNaming<NewQuestAnswerArgs>;
 
 // A Quest has room for this many unless its plan has more people.
 export const CAPACITY_MIN = 4;
+
+// How many a new recruiting Quest is posted for, and who may join: as the User said them, its capacity never below the
+// plan's people; else as many as the plan has, at least CAPACITY_MIN, and open. One rule for the answer's words, the
+// model's words and the Quest POST /plans makes.
+export function newQuestSettings(
+  { capacity, joinPolicy }: Pick<NewQuestInput, 'capacity' | 'joinPolicy'>,
+  people: number,
+): { capacity: number; joinPolicy: 'open' | 'approval' } {
+  return { capacity: Math.max(capacity ?? CAPACITY_MIN, people), joinPolicy: joinPolicy ?? 'open' };
+}
+
+const POLICY_WORDS = { open: '공개', approval: '승인' } as const;
 
 // The asker's part of the plan, as an event's plan, to draw it as one.
 function askerPlan({ args }: Naming): EventPlan {
@@ -116,11 +129,11 @@ function subQuestsOf(plan: EventPlan, naming: Naming): Plan['subQuests'] {
 
 // Where and when, posted for how many; and whose arrival set the time, when it was not said.
 function linesOf(plan: EventPlan, naming: Naming): AnswerLine[] {
-  const { planning, people, placeWords } = naming.args;
-  const capacity = Math.max(CAPACITY_MIN, people.length);
+  const { planning, people, placeWords, input } = naming.args;
+  const { capacity, joinPolicy } = newQuestSettings(input, people.length);
   const first: AnswerLine = [
     { text: `${clockWithDay(plan.start, naming.args.now)} ${placeWords}`, strong: true },
-    { text: ` · ${capacity}명 공개 모집`, strong: false },
+    { text: ` · ${capacity}명 ${POLICY_WORDS[joinPolicy]} 모집`, strong: false },
   ];
   const { decidedBy } = planning;
   if (decidedBy === null) {

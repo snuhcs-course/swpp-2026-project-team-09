@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type TravelProvider } from '../../travel/travel.js';
@@ -31,13 +32,15 @@ export interface DayQuest {
   eventEnd: Date | null;
   // The asker's Friends among its Holders, in the order they entered.
   friendNames: string[];
+  // Every place taken: no 파티 to join, so it is dropped. Absent when a place is left.
+  full?: boolean;
 }
 
 // The plan of a Quest is that of an event at its step: one that has not started when the asker gets there.
 export type QuestPlan = EventPlan & { quest: DayQuest };
 
 export type QuestDropReason =
-  { kind: 'started' } | { kind: 'late'; arriveAt: Date } | { kind: 'short'; minutes: number };
+  { kind: 'started' } | { kind: 'late'; arriveAt: Date } | { kind: 'short'; minutes: number } | { kind: 'full' };
 
 export interface QuestDrop {
   quest: DayQuest;
@@ -103,6 +106,9 @@ function fitOne(quest: DayQuest, day: QuestDay, travel: TravelProvider): QuestPl
     return null;
   }
   const event = eventOf(quest, step);
+  if (quest.full === true) {
+    return { quest, event, reason: { kind: 'full' } };
+  }
   if (step.start < day.now) {
     return { quest, event, reason: { kind: 'started' } };
   }

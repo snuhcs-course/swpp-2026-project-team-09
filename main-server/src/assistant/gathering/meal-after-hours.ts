@@ -3,14 +3,15 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerReply, type MealInput, type RequestContext } from '../dto/answer.dto.js';
 import { type Presented } from '../feature.js';
 import { mealWindow } from '../free-time/meal-fit.js';
 import { koreaDate } from '../korea-time.js';
-import { ASKED, askOffer, askPast, offeredWords, type PastAsk } from '../past-time.js';
-import { withdrawAnswer } from '../taken-off.js';
+import { askOffer, type PastAsk } from '../past-time.js';
+import { overToday } from '../over-today.js';
 import { hasFinal, withAnd, withToward } from './answer-words.js';
 
 // A meal asked for after it is over today ("배고파" at 21:20, 점심 at 15:00): no plan can be drawn, so the reply asks
@@ -75,12 +76,7 @@ export function mealOverToday(
   if (over === null) {
     return null;
   }
-  withdrawAnswer(presented, input, context);
   const ask = mealAsk(named ? input.meal : undefined, over, friendNames(answer));
-  if (named) {
-    askPast(presented, ask);
-    return { result: 'asked', meal: input.meal, reason: ASKED };
-  }
-  presented.offers = ask.offers;
-  return { result: 'none', meal: input.meal, reason: offeredWords(ask) };
+  const { result, reason } = overToday(presented, input, context, { ask, named });
+  return { result, meal: input.meal, reason };
 }

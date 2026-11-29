@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { clockOf, type DayItem, onDay } from '../src/assistant/free-time/free-time.js';
@@ -227,5 +228,20 @@ describe('The order', () => {
     ]);
 
     expect(plans.map(({ quest: { id: questId } }) => questId)).toEqual(['friend', 'early', 'a', 'b']);
+  });
+
+  // A full 파티 is no plan to join: it is dropped, as one out of reach is, on every path.
+  it('drops a full 파티, one a Friend holds too, and keeps the others in order', () => {
+    const { plans, dropped } = fit([
+      quest('full-early', [step(DATE, '14:10', 'B')], { full: true }),
+      quest('later', [step(DATE, '15:00', 'B')]),
+      quest('full-friend', [step(DATE, '14:30', 'B')], { full: true, friendNames: ['민수'] }),
+    ]);
+
+    expect(plans.map(({ quest: { id: questId } }) => questId)).toEqual(['later']);
+    expect(dropped.map(({ quest: { id: questId }, reason }) => [questId, reason.kind])).toEqual([
+      ['full-early', 'full'],
+      ['full-friend', 'full'],
+    ]);
   });
 });

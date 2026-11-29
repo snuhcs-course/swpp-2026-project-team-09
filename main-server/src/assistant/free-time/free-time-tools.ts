@@ -3,6 +3,7 @@
  *
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-01  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -130,10 +131,15 @@ function gapAnswer({ askedStart, askedEnd, previous, next }: AskedInterval, date
   };
 }
 
-function findFreeTimeEvents({ days, ...services }: FreeTimeServices): Tool {
+const FOUND_SHOWN =
+  'Show the candidates with showQuests and showGlobalEvents. Their cards show the way there and when to leave.';
+// An app that draws events and 파티 (`framed`) plans them on the map.
+const FOUND_PLANNED =
+  'Plan the 파티 with planQuests and the Global Events with planEvents, by their ids. The app draws the way there and when to leave.';
+
+function findFreeTimeEvents({ days, ...services }: FreeTimeServices, framed: boolean): Tool {
   return defineTool({
-    description:
-      "Finds the gap or gaps of the User's day between from and to, and every recruiting 파티 and published Global Event the User can reach in them and still leave in time, soonest first. Answers result 'found' with the gaps (start, end, and the names of the items before and after) and the candidates with their total; or result 'needs' with the side (before or after) and the item without a Place, for which ask the User and call again with departurePlace or leaveBy; or result 'none' with the reason. Show the candidates with showQuests and showGlobalEvents. Their cards show the way there and when to leave.",
+    description: `Finds the gap or gaps of the User's day between from and to, and every recruiting 파티 and published Global Event the User can reach in them and still leave in time, soonest first. Answers result 'found' with the gaps (start, end, and the names of the items before and after) and the candidates with their total; or result 'needs' with the side (before or after) and the item without a Place, for which ask the User and call again with departurePlace or leaveBy; or result 'none' with the reason. ${framed ? FOUND_PLANNED : FOUND_SHOWN}`,
     input,
     run: async (conditions, { userId, now, found, judged }) => {
       const { date, from, to, board, departurePlace, departureTime, leaveBy } = conditions;
@@ -179,10 +185,11 @@ interface FreeTimeTools {
   showRestaurants: Tool;
 }
 
-export function freeTimeTools(services: FreeTimeServices): FreeTimeTools {
+// `framed`: the app draws events and 파티 on the map, so findFreeTimeEvents's candidates are planned there.
+export function freeTimeTools(services: FreeTimeServices, framed = false): FreeTimeTools {
   return {
     getMyDay: getMyDay(services.days),
-    findFreeTimeEvents: findFreeTimeEvents(services),
+    findFreeTimeEvents: findFreeTimeEvents(services, framed),
     findFreeFriends: findFreeFriends(services),
     findMealRestaurants: findMealRestaurants(services),
     showRestaurants: showRestaurants(),

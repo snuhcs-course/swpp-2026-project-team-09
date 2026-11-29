@@ -120,11 +120,12 @@ describe('A step at a fixed time', () => {
     expect(context.presented.steps?.map(({ status }) => status)).toEqual(['not-done', 'shown']);
   });
 
+  // A seat booked until 18:30, which does not move: a meal there would leave in time for the event (steps-leave-by).
   it('out of reach does not keep a later one from being reached', async () => {
-    const dinner = answerStepAt(requestKey(meal('dinner')), '17:30', '18:30', { kind: 'meal' });
+    const seat = stepOf({ startAt: at('17:30'), endAt: at('18:30') });
     const late = answerStepAt(requestKey(events), '18:00', '20:00');
     const party = answerStepAt(requestKey(quests), '18:45', '19:45', { kind: 'quests' });
-    const context = contextWith({ answers: [meal('dinner'), events, quests], steps: [dinner, late, party] });
+    const context = contextWith({ answers: [events, quests], steps: [seat, late, party] });
 
     await presentAllSteps(
       context,

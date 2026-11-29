@@ -4,6 +4,7 @@
  * 2026-10-18  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-28  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -59,10 +60,10 @@ function candidateOf(
 // A lookup: the published Global Events of a window that have not ended, as compact candidates from which the model
 // picks those that fit what the User meant, or "none" with the reason. Their text was collected from Sources or
 // written by organizers, so it reaches the model inside delimiters. showGlobalEvents accepts the ids it returned.
-export function searchGlobalEvents(globalEvents: GlobalEventsService): Tool {
+// An app that draws the events of a day (`framed`) plans them with planEvents.
+export function searchGlobalEvents(globalEvents: GlobalEventsService, framed = false): Tool {
   return defineTool({
-    description:
-      "Searches the published Global Events (campus events: concerts, talks, exhibitions, festivals, …) whose span overlaps a time window, whether it is whole days (from, to) or times (after, before), optionally at a place. Answers candidates, those holding more of the words first, then the earliest, with their start and end in Korean time, or result 'none' with the reason. Words only rank, so a candidate may hold none of them and still fit, and may be something else: read each one. Each candidate gives matched, the words it holds, and window: starts if it starts in the window, underWay if it began before it and is still on. With more: true, total and narrowBy count every event found by day and word, to search again by one of them. Pick those that fit what the User asked for, then show them with showGlobalEvents.",
+    description: `Searches the published Global Events (campus events: concerts, talks, exhibitions, festivals, …) whose span overlaps a time window, whether it is whole days (from, to) or times (after, before), optionally at a place. Answers candidates, those holding more of the words first, then the earliest, with their start and end in Korean time, or result 'none' with the reason. Words only rank, so a candidate may hold none of them and still fit, and may be something else: read each one. Each candidate gives matched, the words it holds, and window: starts if it starts in the window, underWay if it began before it and is still on. With more: true, total and narrowBy count every event found by day and word, to search again by one of them. Pick those that fit what the User asked for, then ${framed ? 'plan them with planEvents' : 'show them with showGlobalEvents'}.`,
     input,
     run: async (conditions, { now, found }) => {
       const { place, words } = conditions;
