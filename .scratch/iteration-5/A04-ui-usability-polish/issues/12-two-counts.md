@@ -1,7 +1,7 @@
 # 12: Two counts: 오늘 counts what the User must do, the middle counts what the AI has ready
 
 Parent: [A04 spec](../spec.md)
-Status: ready-for-human (built; waits for review)
+Status: done
 Blocked by: [10](10-today-tab.md), which makes 답할 것.
 
 Native files: none. Releases: an app OTA update only.
@@ -46,3 +46,8 @@ From the proposal <https://claude.ai/artifact/UgGcW4Jx5G5doZhPnT89iK> ("두 숫�
 
 - Agent time: about 35 minutes in one session (`iter5-a04-09~12`), an estimate. It leaves out the waits for the shared heavy-job lock and for the user's answers.
 - Tokens (Opus 5.5, the two review subagents included): input 368 and output 97,901; of the input, cache reads 107,542,420 and cache writes 299,870.
+
+### Agent usage (2026-11-29, review fixes)
+
+- Agent time: about 13 minutes in the same session (`iter5-a04-09~12`), an estimate, for #802: opening the PR, the fixes for three tests fyoon46 found and two TaeHyun79 found, and the merges with `5.0/Main`. It leaves out the waits for reviews.
+- Tokens (Opus 5.5): input 186 and output 40,136; of the input, cache reads 24,331,020 and cache writes 105,674. These are about 45% of the session's review-fix work after 02:40 on 2026-11-29 (Korea time), split by the time each PR took, an estimate.

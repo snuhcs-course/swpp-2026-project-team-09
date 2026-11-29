@@ -1,7 +1,7 @@
 # 10: 알림 grows into 오늘: 답할 것, 오늘 일정 and 지난 알림 on one page
 
 Parent: [A04 spec](../spec.md)
-Status: ready-for-human (built; waits for review)
+Status: done
 Blocked by: [09](09-bottom-bar-ai-in-the-middle.md), which makes 알림 a tab.
 
 Native files: none. Releases: an app OTA update only.
@@ -54,3 +54,8 @@ The tab is named 오늘, with the date under the title ("12월 1일 화요일").
 
 - Agent time: about 40 minutes in one session, the fixes for #800's first review included (`iter5-a04-09~12`), an estimate. It leaves out the waits for the shared heavy-job lock and for the user's answers.
 - Tokens (Opus 5.5, the two review subagents and the fixes for #800's first review included): input 290 and output 99,061; of the input, cache reads 58,636,118 and cache writes 768,432.
+
+### Agent usage (2026-11-29, review fixes)
+
+- Agent time: about 11 minutes in the same session (`iter5-a04-09~12`), an estimate, for #800: the "소식 N" fixtures, `lay` and `toToday` for the tests that open 오늘, the merge with #785, and merging it up into #801 and #802. It leaves out the waits for reviews.
+- Tokens (Opus 5.5): input 145 and output 31,217; of the input, cache reads 18,924,127 and cache writes 82,191. These are about 35% of the session's review-fix work after 02:40 on 2026-11-29 (Korea time), split by the time each PR took, an estimate.
