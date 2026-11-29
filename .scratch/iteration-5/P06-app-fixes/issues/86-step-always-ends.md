@@ -21,7 +21,7 @@ Native files: none. Migrations: `20261130120000_fill_sub_quest_ends` (fills and 
 ## Acceptance criteria
 
 - [x] `step-end.unit` (new): the default hour, the 23:55 stop, 24:00 after 23:55, an end kept, a later-day end and an end with no start refused, `makeQuestSchema` filling each step, an event's end kept on the start's day. Fails before.
-- [x] `sub-quests.integration`: POST and PUT with a start alone end an hour later, 23:55 in Korea, `POST /quests/own`, and the two refusals.
+- [x] `sub-quest-default-end.integration` (new): POST and PUT with a start alone end an hour later, 23:55 in Korea, `POST /quests/own`, and the two refusals.
 - [x] `new-quest-fit.unit`, `new-quest-answer.unit`: the hour, an event with no end, an event running for days.
 - [x] `assistant-proposal-clashes.integration`: a Quest reached past the first 30 minutes is named.
 - [x] `own-way-origin.unit`: a step with a start and no end is no gathering.
