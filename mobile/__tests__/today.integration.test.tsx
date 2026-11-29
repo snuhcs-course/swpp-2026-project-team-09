@@ -7,6 +7,7 @@
 
 import { within } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { Dimensions } from 'react-native';
 import type { TimetableClass } from '@/api/types';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
@@ -184,6 +185,24 @@ describe('the read marks of 지난 알림', () => {
     await user.press(section('kept').getByRole('button', { name: '알림 모두 보기' }));
     await pass(500);
     expect(server.received('POST /notifications/read')).toHaveLength(1);
+  });
+});
+
+// The user (2026-11-29), on a phone whose font size is above the default: "19:00" wrapped to "19:0 / 0" in a column
+// fixed at 44 (P06 ticket 78). The column follows the words, as wide as the phone's scale (capped at 1.3) makes them.
+describe('오늘 일정 on a phone with larger words', () => {
+  it('keeps each time on one line, in a column as wide as the scaled words', async () => {
+    const window = Dimensions.get('window');
+    Dimensions.set({ window: { ...window, fontScale: 1.3 } });
+    try {
+      await openToday();
+
+      const time = section('day').getByText('20:10');
+      expect(time).toHaveProp('numberOfLines', 1);
+      expect(time).toHaveStyle({ width: 44 * 1.3 });
+    } finally {
+      Dimensions.set({ window });
+    }
   });
 });
 

@@ -3,10 +3,12 @@
  *
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useState } from 'react';
-import { Keyboard, Pressable, type StyleProp, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Keyboard, Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { color, font, Icon, type IconName, radius } from '@/design-system';
 import type { FormEvent } from '@/features/party/making';
 import type { PickedPlace } from '@/features/places/picked-place';

@@ -7,10 +7,12 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useCallback, useMemo, useState } from 'react';
-import { Animated, type LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from './scaled-text';
 import { GestureDetector, type PanGesture } from 'react-native-gesture-handler';
 import Reanimated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useBackToClose } from '@/hooks/use-back-to-close';

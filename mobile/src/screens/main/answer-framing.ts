@@ -4,10 +4,11 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { useFontScale } from '@/design-system/scaled-text';
 import { useMemo } from 'react';
-import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AnswerReply } from '@/api/assistant-types';
 import type { LatLng } from '@/api/types';
@@ -56,7 +57,7 @@ export function useFraming({ fitZoom }: MainMap, room: Room, pill: boolean): Fra
   const { answerHeight, stage, timeBarHeight = 0 } = room;
   const timeBar = pill ? timeBarHeight : 0;
   const { top } = useSafeAreaInsets();
-  const { fontScale } = useWindowDimensions();
+  const fontScale = useFontScale();
   const width = stage?.width;
   const height = stage?.height;
   return useMemo(() => {

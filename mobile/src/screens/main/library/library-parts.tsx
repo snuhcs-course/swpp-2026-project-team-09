@@ -6,10 +6,12 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { color, font, Icon, type IconName, radius, space, text } from '@/design-system';
 import { LIBRARY_FAILURE_TEXT, type LibraryFailure } from '@/library/client';
 import { needsLogin } from './use-library-call';

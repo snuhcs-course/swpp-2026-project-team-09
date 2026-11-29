@@ -2,19 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-10-05  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useEffect, useState } from 'react';
-import {
-  AccessibilityInfo,
-  Platform,
-  Pressable,
-  type StyleProp,
-  StyleSheet,
-  Text,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { cardStyles, Chip, color, font, radius, size, space, text } from '@/design-system';
 import { Input } from './input';
 import {

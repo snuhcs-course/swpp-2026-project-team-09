@@ -3,8 +3,10 @@
  *
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { MAX_FONT_SCALE } from '@/design-system/scaled-text';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render, screen } from '@testing-library/react-native';
 import { Dimensions, StyleSheet, Text, type ViewStyle } from 'react-native';
@@ -106,7 +108,8 @@ describe('high’s top edge', () => {
     });
 
     expect(foldedTimeCardOf(1.5)).toBe(foldedTimeCardOf(1) + 8);
-    expect(high()).toBe(STAGE - listsTop(0) - foldedTimeCardOf(1.5) - space[2] - BAR_ROOM);
+    // P06 ticket 78: the words are drawn at most at MAX_FONT_SCALE, so the card is sized at it.
+    expect(high()).toBeCloseTo(STAGE - listsTop(0) - foldedTimeCardOf(MAX_FONT_SCALE) - space[2] - BAR_ROOM);
   });
 });
 

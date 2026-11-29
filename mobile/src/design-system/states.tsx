@@ -5,10 +5,12 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-24  Fable 5.2  prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Text } from './scaled-text';
 import { Button } from './button';
 import { Icon, type IconName } from './icon';
 import { color, font, space } from './tokens';

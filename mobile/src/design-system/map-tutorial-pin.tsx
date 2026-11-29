@@ -5,10 +5,12 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from './scaled-text';
 import { color, font, radius, shadow } from './tokens';
 
 // How a place of a Tutorial Quest's guide stands on the map (the canvas's `MainTut*` boards): the step shown (`now`),

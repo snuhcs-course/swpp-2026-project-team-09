@@ -17,7 +17,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { router, useIsFocused } from 'expo-router';
 import { type ReactElement, type RefObject, useRef, useState } from 'react';
-import { Keyboard, Pressable, type ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Pressable, type ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import {
   friendsQuery,
   globalEventAnnouncersQuery,

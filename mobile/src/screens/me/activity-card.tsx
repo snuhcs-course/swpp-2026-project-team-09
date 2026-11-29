@@ -11,7 +11,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import type { WatchedInterest } from '@/api/interest-types';
 import { friendsQuery, interestsQuery, questsQuery } from '@/api/queries';
 import type { Friend, Quest } from '@/api/types';

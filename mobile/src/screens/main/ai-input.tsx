@@ -14,11 +14,13 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
-import { type LayoutChangeEvent, Pressable, StyleSheet, Text, type TextInput, View } from 'react-native';
+import { type LayoutChangeEvent, Pressable, StyleSheet, type TextInput, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { USER_MESSAGE_MAX } from '@/api/assistant-types';
 import type { Mention } from '@/api/mention-types';
 import { color, Icon, radius, shadow, space, TextEntry, text } from '@/design-system';

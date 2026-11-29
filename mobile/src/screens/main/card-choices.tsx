@@ -4,10 +4,12 @@
  * 2026-10-22  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import { Chip, color, font, Icon, KindRounds, radius, space, text } from '@/design-system';
 import type { CardView, PlaceKind } from '@/features/map/adapter';
 import { KIND_WORDS, PLACE_KINDS } from '@/features/map/place-groups';

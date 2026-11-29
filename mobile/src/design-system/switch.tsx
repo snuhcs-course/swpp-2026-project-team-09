@@ -3,10 +3,12 @@
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-29  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Switch as NativeSwitch, StyleSheet, Text, View } from 'react-native';
+import { Switch as NativeSwitch, StyleSheet, View } from 'react-native';
+import { Text } from './scaled-text';
 import { color, font, space } from './tokens';
 
 interface SwitchProps {

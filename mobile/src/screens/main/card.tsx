@@ -19,7 +19,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/design-system/scaled-text';
 import Animated from 'react-native-reanimated';
 import { myPartyQuery, questsQuery } from '@/api/queries';
 import {
