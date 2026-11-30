@@ -5,6 +5,7 @@
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -138,7 +139,7 @@ describe('With TUTORIAL_KWANJEONG_CHECK off, as by default', () => {
     expect(served.quests.find(({ key }) => key === 'kwanjeong')).toMatchObject({
       completion: { kind: 'button' },
       ask: '관정도서관 7층 열람실에 한 자리 예약해줘',
-      links: [],
+      links: [{ label: '중앙도서관 시설 예약·신청', url: 'https://lib.snu.ac.kr/using/places-carrel/' }],
     });
     const tutorial = await tutorialAfter(postTutorial(app, user, 'quests/kwanjeong/complete', { by: 'button' }));
     expect(statuses(tutorial)['kwanjeong']).toBe('completed');
