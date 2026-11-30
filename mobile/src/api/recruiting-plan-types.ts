@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { PlanPerson } from './assistant-types';
@@ -32,4 +33,11 @@ export interface NewQuestInput {
   people: PlanPerson[];
   // The Board it is posted on; Hobby when left out.
   board?: Board;
+}
+
+// A 파티 answer with no Plan's: what 새로 모집 makes a 파티 for. For an activity its title, which the press says to the
+// Assistant; for a Global Event also the new 파티's input, which the press recalculates as it is.
+export interface RecruitOffer {
+  title: string;
+  input?: NewQuestInput;
 }

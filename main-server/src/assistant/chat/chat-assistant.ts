@@ -29,7 +29,7 @@ import { PlacesService } from '../../places/places.service.js';
 import { RecruitingService } from '../../quests/recruiting.service.js';
 import { ShuttleService } from '../../shuttle/shuttle.service.js';
 import { CAMPUS_TERMS_RULES } from '../campus-terms.js';
-import { eventRules, planEvents } from '../events/event-tools.js';
+import { planEvents } from '../events/event-tools.js';
 import { type Feature, type Tool, type ToolContext } from '../feature.js';
 import { FREE_TIME_EVENT_RULES, FREE_TIME_RULES, freeTimeEventRules } from '../free-time/free-time-rules.js';
 import { withLeftOut } from '../free-time/left-out-tools.js';
@@ -44,9 +44,10 @@ import { INTEREST_RULES, interestTools } from '../interests/interest-tools.js';
 import { bareHourRule } from '../bare-hours.js';
 import { askPastTime, pastTimeRule } from '../past-time.js';
 import { koreaNow } from '../korea-time.js';
+import { listedAnswerRules } from '../listed-answer-rules.js';
 import { type PlanAnswersService } from '../plan-answers.service.js';
 import { planNewQuest } from '../recruiting/new-quest-tools.js';
-import { planQuests, recruitingRules } from '../recruiting/recruiting-tools.js';
+import { planQuests } from '../recruiting/recruiting-tools.js';
 import { answeringOptions, type LibraryServices, libraryTools } from '../library/library-tools.js';
 import { CANCEL_RULES, proposeCancel } from '../lookup/cancel-quest.js';
 import { DAY_RULES, findDay } from '../lookup/day-tools.js';
@@ -224,7 +225,7 @@ function mealsAndEvents(
     };
   }
   return {
-    rules: [freeTimeEventRules(framed), PLAN_RULES, CHOOSE_PLAN_RULES, eventRules(framed), recruitingRules(framed)],
+    rules: [freeTimeEventRules(framed), PLAN_RULES, CHOOSE_PLAN_RULES, ...listedAnswerRules(framed)],
     tools: {
       planMeal: planMeal(meals, startAfterSteps),
       choosePlan: choosePlan(),

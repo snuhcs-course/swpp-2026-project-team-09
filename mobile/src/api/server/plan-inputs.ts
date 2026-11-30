@@ -7,11 +7,12 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { EventsInput, MealInput, PersonConstraint, PlanInput, PlanPerson } from '@/api/assistant-types';
 import type { MeetInput } from '@/api/meet-plan-types';
-import type { NewQuestInput, QuestsInput } from '@/api/recruiting-plan-types';
+import type { NewQuestInput, QuestsInput, RecruitOffer } from '@/api/recruiting-plan-types';
 import type { StudyInput } from '@/api/study-plan-types';
 import { field, isBoard, isText, isTextOrNull, listOf } from './answers';
 import { hasNow } from './relax-answers';
@@ -139,6 +140,12 @@ function isStudyInput(value: unknown): value is StudyInput {
     isTextOrNull(field(chosen, 'seatSpaceId')) &&
     isTextOrNull(field(chosen, 'roomSpaceId'))
   );
+}
+
+// A 파티 answer's 새로 모集 with no Plan; absent from every other answer and from a main server before it.
+export function isRecruitOrAbsent(value: unknown): value is RecruitOffer | undefined {
+  const input = field(value, 'input');
+  return value === undefined || (isText(field(value, 'title')) && (input === undefined || isNewQuestInput(input)));
 }
 
 export function isInput(value: unknown): value is PlanInput {

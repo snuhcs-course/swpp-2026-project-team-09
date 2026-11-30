@@ -11,6 +11,7 @@ import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { Plan, PlanInput } from '@/api/assistant-types';
+import type { RecruitOffer } from '@/api/recruiting-plan-types';
 import { Button, ChoiceGrid, color, type GridChoice, space, text } from '@/design-system';
 import { newPartyOf, partiesOf } from '@/features/assistant/row-four-inputs';
 import type { PlanInvitation } from '@/features/assistant/use-plan-invitation';
@@ -39,6 +40,21 @@ function recruit(input: PlanInput, plan: Plan, { change }: ShownAnswer, { ask }:
         ask('새로 모집');
       } else {
         change(() => party);
+      }
+    },
+  };
+}
+
+// "새로 모집" with no Plan, as the main server offers it: a Global Event's new 파티 recalculated as it gave it, or the
+// activity's words to the Assistant.
+function recruitOffered({ title, input }: RecruitOffer, { change }: ShownAnswer, { ask }: RowFourActions): Pressed {
+  return {
+    label: '새로 모집',
+    onPress: () => {
+      if (input === undefined) {
+        ask(`${title} 새로 모집`);
+      } else {
+        change(() => input);
       }
     },
   };
@@ -113,15 +129,36 @@ function NewParty({ shown, invitation, busy, plan }: RowFourButtonsProps & { pla
   );
 }
 
+// A row of cells of one width, each word on one line, the first the main one.
+function Cells({ presses, busy }: { presses: Pressed[]; busy: boolean }): ReactElement {
+  return (
+    <View style={styles.row} testID="row-four-buttons">
+      {presses.map(({ label, onPress }, index) => (
+        <View key={label} style={styles.cell} testID="row-four-cell">
+          <Button disabled={busy} full onPress={onPress} size="cell" variant={index === 0 ? 'primary' : 'secondary'}>
+            {label}
+          </Button>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 // The buttons of an events Plan, a party's Plan, and a new party's Plan, in a row of cells of one width, events and
 // parties after what was dropped with its reason in faint ink, since their scene draws none of it; a new party's Plan
-// has its Friends who could come and "만들고 모집하기", which posts it as "이대로 초대" makes a meal's Quest. Nothing for a
-// meal's or a meet's Plan.
+// has its Friends who could come and "만들고 모집하기", which posts it as "이대로 초대" makes a meal's Quest. A 파티 answer
+// with no Plan has the one "새로 모집" the main server offers (alpha S4, 2026-11-30). Nothing for a meal's or a meet's.
 export function RowFourButtons(props: RowFourButtonsProps): ReactElement | null {
   const actions = useRowFourActions();
   const { answer, plan } = props.shown;
-  if (answer === null || plan === null) {
+  if (answer === null) {
     return null;
+  }
+  if (plan === null) {
+    const offer = answer.noPlan?.recruit;
+    return offer === undefined ? null : (
+      <Cells busy={props.busy} presses={[recruitOffered(offer, props.shown, actions)]} />
+    );
   }
   const { input } = answer;
   if (input.kind === 'new-quest') {
@@ -137,21 +174,7 @@ export function RowFourButtons(props: RowFourButtonsProps): ReactElement | null 
           {reason}
         </Text>
       ))}
-      <View style={styles.row} testID="row-four-buttons">
-        {pressesOf(input, plan, props, actions).map(({ label, onPress }, index) => (
-          <View key={label} style={styles.cell} testID="row-four-cell">
-            <Button
-              disabled={props.busy}
-              full
-              onPress={onPress}
-              size="cell"
-              variant={index === 0 ? 'primary' : 'secondary'}
-            >
-              {label}
-            </Button>
-          </View>
-        ))}
-      </View>
+      <Cells busy={props.busy} presses={pressesOf(input, plan, props, actions)} />
     </>
   );
 }
