@@ -25,13 +25,34 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-function Sheets({ hidden, placeOpen, closed }: { hidden: boolean; placeOpen: boolean; closed: string[] }): ReactElement {
+function Sheets({
+  hidden,
+  placeOpen,
+  closed,
+}: {
+  hidden: boolean;
+  placeOpen: boolean;
+  closed: string[];
+}): ReactElement {
   return (
     <>
-      <BottomSheet hidden={hidden} label="일정 추가" onClose={() => closed.push('일정')} open>
+      <BottomSheet
+        hidden={hidden}
+        label="일정 추가"
+        onClose={() => {
+          closed.push('일정');
+        }}
+        open
+      >
         <Text>내용</Text>
       </BottomSheet>
-      <BottomSheet label="장소" onClose={() => closed.push('장소')} open={placeOpen}>
+      <BottomSheet
+        label="장소"
+        onClose={() => {
+          closed.push('장소');
+        }}
+        open={placeOpen}
+      >
         <Text>장소 검색</Text>
       </BottomSheet>
     </>
@@ -55,8 +76,20 @@ describe('a sheet hidden while another screen is in front', () => {
 
   it('gives the swipe from the edge to the latest sheet that is not paused', async () => {
     const closed: string[] = [];
-    await renderHook(() => useBackToClose(true, () => closed.push('아래')));
-    await renderHook(() => useBackToClose(true, () => closed.push('멈춤'), { paused: true }));
+    await renderHook(() => {
+      useBackToClose(true, () => {
+        closed.push('아래');
+      });
+    });
+    await renderHook(() => {
+      useBackToClose(
+        true,
+        () => {
+          closed.push('멈춤');
+        },
+        { paused: true },
+      );
+    });
     const { result } = await renderHook(() => useEdgeCloser());
 
     result.current?.();
