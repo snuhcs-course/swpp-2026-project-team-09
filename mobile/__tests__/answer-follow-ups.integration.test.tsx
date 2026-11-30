@@ -97,7 +97,7 @@ describe('the follow-ups of the reply', () => {
 
     expect(JSON.stringify(lastSent())).toContain(JSON.stringify({ role: 'user', text: NEXT }));
     expect(dismiss).toHaveBeenCalled();
-    // The press puts the keyboard down at once, before the phone tells of it (P06 ticket XXX): the caption names what
+    // The press puts the keyboard down at once, before the phone tells of it (P06 ticket 111): the caption names what
     // was sent.
     expect(within(screen.getByTestId('answer-caption')).getByText(NEXT)).toBeVisible();
   });

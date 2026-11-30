@@ -123,7 +123,7 @@ describe('the examples above the bar (P02 ticket 04)', () => {
     await user.press(screen.getByRole('button', { name: '오늘 볼 만한 거 있어?' }));
     await pass(1000);
 
-    // The send puts the keyboard down at once, before the phone tells of it (P06 ticket XXX): the caption says what was
+    // The send puts the keyboard down at once, before the phone tells of it (P06 ticket 111): the caption says what was
     // sent without waiting for the keyboard's going down.
     expect(pill().getByText('오늘 볼 만한 거 있어?')).toBeVisible();
     expect(sentBodies()).toEqual([

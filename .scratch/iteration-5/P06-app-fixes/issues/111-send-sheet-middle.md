@@ -1,4 +1,4 @@
-# XXX: The sheet goes to low in one move when a question is sent with the keyboard up
+# 111: The sheet goes to low in one move when a question is sent with the keyboard up
 
 Parent: [P06 spec](../spec.md)
 Status: ready-for-human

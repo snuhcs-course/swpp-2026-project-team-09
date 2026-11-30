@@ -17,7 +17,7 @@ import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 
-// P06 ticket XXX, the user's phone: as a question was sent with the keyboard up, the answer's sheet stood for a moment
+// P06 ticket 111, the user's phone: as a question was sent with the keyboard up, the answer's sheet stood for a moment
 // at about its middle step, then dropped to low. Android tells of the keyboard going down only once it is down, so the
 // sheet kept the keyboard's room and stood over the empty place. Here the keyboard's going down is told late, after the
 // waiting content is laid out, as on the phone: from the send on, the sheet stands at low in one move.

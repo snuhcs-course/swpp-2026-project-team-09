@@ -16,7 +16,7 @@ const putDown = new Set<() => void>();
 
 // Puts the keyboard down, and every keyboard height here with it at once. Android tells of a keyboard going down only
 // once it is down, about a quarter of a second later: until then what stood over it stood over the empty place, and the
-// answer's sheet stood at about its middle step as a question was sent (P06 ticket XXX, the user's phone).
+// answer's sheet stood at about its middle step as a question was sent (P06 ticket 111, the user's phone).
 export function dismissKeyboard(): void {
   Keyboard.dismiss();
   for (const down of putDown) {
