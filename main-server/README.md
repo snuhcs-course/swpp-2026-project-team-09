@@ -2901,9 +2901,10 @@ Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with noth
     `overlap: { text, minutes, side, itemId, kind }` for what its own times cost, from when the asker leaves for its
     place to when they reach the next item: `side` is `late` (the next item's start, "수업에 10분 늦어요"), `early`
     (the end of the item before, "수업에서 10분 일찍 나와요"), `inside` ("수업 시간과 40분 겹쳐요") or `whole`
-    ("수업을 빠져요"); `text` is the card's one line, the larger first, a Quest by its title; `kind` is `수업` or `일정`.
+    ("수업을 빠져요"); `text` is the card's one line, the larger first, each item by its kind; `kind` is `수업`, `파티` (a Quest with other
+    Holders, `DayItem.withOthers`) or `일정` (one alone), never a title.
     It is absent when the Plan keeps clear of every item. The meal, meet and study tool results give the model the
-    same words by kind alone (`overlap`), and one rule line, `OVERLAP_RULE`, has it say them once. An app that does not
+    same words (`overlap`), and one rule line, `OVERLAP_RULE`, has it say them once. An app that does not
     know `overlap` or `byHand` ignores the one and never sends the other, so it sees answers as before. A meal's band
     range runs over the time it is served, no longer stopping at the asker's items.
   - **A meet** (`{ "kind": "meet", "date", "people", "window", "placeId" }`, `gathering/meet-plan.service.ts`): the
