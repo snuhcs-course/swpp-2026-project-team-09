@@ -330,8 +330,8 @@ export function MainScreen(): ReactElement {
         <MainMapView {...view} map={map} room={room} />
         <OverMap onStage={bottom.setStage}>
           <Lists hidden={listsHidden(framed || guided)} map={map} room={room} selection={selection} />
-          {zoomShown(taken, stack.open, framed || guided) ? <MainZoomControl map={map} me={me} /> : null}
           <LoweredSlide value={atBottom.away.down}>
+            {zoomShown(taken, stack.open, framed || guided) ? <MainZoomControl map={map} me={me} /> : null}
             <SelectedCard
               chat={chat}
               hidden={guided}
