@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MealInput, PlanInput } from '@/api/assistant-types';
@@ -10,7 +11,7 @@ import { MEET_ANSWER } from '@/api/mock/data/meet-answer';
 import { meetInput, onlyFriendOf } from '@/features/assistant/meet-input';
 import { peopleOf, windowOf, withBound, withOrigin, withoutPerson, withPerson } from '@/features/assistant/plan-input';
 
-// "만나고 싶다" (P02 ticket 24): the conditions the button asks, and the card's changes to a meet's conditions, as to a
+// "만나기" (P02 ticket 24): the conditions the button asks, and the card's changes to a meet's conditions, as to a
 // meal's. Expected values: the ticket's input, the stored real answer of board a5, and board a6 (the band dropped at
 // 14:00).
 
@@ -25,7 +26,7 @@ const A5: MeetInput = MEET_ANSWER.input;
 // a5's conditions with 지은 added, to show a meet with two Friends.
 const THREE: MeetInput = { ...A5, people: [...A5.people, { userId: JIEUN, constraints: [] }] };
 
-describe('the conditions "만나고 싶다" asks', () => {
+describe('the conditions "만나기" asks', () => {
   // Partitions: the day of Korea's calendar at its last second and at its first; the asker first, then the Friend.
   it('are a meet of the asker and the Friend on the day in Korea, with nothing fixed', () => {
     expect(meetInput(ME, MINSU, new Date('2026-11-17T03:10:00Z'))).toEqual({

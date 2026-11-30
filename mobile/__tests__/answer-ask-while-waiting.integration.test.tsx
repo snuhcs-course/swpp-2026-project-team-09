@@ -5,6 +5,7 @@
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -141,7 +142,7 @@ describe('a turn asked while a hidden reply is on its way', () => {
     await meetFromCard(user);
     await pass(2000);
 
-    expect(pill().getByText(/만나고 싶다/u)).toBeVisible();
+    expect(pill().getByText(/만나기/u)).toBeVisible();
     expect(screen.queryByText(LATE)).toBeNull();
     expect(screen.queryByLabelText('보는 중')).toBeNull();
     expect(screen.getByLabelText(AI_INPUT)).toBeVisible();

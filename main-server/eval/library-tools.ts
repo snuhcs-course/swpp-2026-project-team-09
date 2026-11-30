@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { minutesOf, spaceIdOf, spaceIdsOf, startOf } from './readers.ts';
@@ -41,7 +42,7 @@ export const LIBRARY_TOOL_RULES: Record<string, ToolRule> = {
   proposeLibraryReturn: { role: 'presenter', fields: { spaceId: SPACE } },
   showLibrarySeats: { role: 'presenter', fields: { spaceId: SPACE, date: day, start: START, minutes: MINUTES } },
   showMyLibraryBookings: { role: 'presenter', fields: { from: day, to: day } },
-  getTutorial: { role: 'lookup', fields: { questKey: words } },
+  getTutorial: { role: 'lookup', fields: { questKey: words, title: words } },
 };
 
 // The library tools, whose refusals the scorer reads as a REFUSE (eval/score.ts).

@@ -88,6 +88,22 @@ export function insertMention(
   };
 }
 
+// The mention the field takes as it takes the focus with a person's card open on the map (P06 ticket 137): that person,
+// put in as a pick from the "@" list puts them, when they are among the Friends the list offers and the field is
+// empty. Words already there stay as they are, and so does a mention of them already there. None for anyone else: the
+// main server drops a mention of anyone but the asker's Friends.
+export function mentionAtFocus(
+  state: MentionedText,
+  person: string | null,
+  friends: readonly Mention[],
+): { state: MentionedText; cursor: number } | null {
+  const friend = person === null ? undefined : friends.find(({ userId }) => userId === person);
+  if (friend === undefined || state.text !== '') {
+    return null;
+  }
+  return insertMention(state, { start: 0, cursor: 0 }, { userId: friend.userId, name: friend.name });
+}
+
 // Where two words differ: the part of `before` from `from` to `to` was replaced by `inserted`.
 function changeOf(before: string, after: string): { from: number; to: number; inserted: string } {
   let from = 0;

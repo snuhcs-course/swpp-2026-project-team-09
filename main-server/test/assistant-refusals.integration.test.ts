@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { randomUUID } from 'node:crypto';
@@ -138,7 +139,7 @@ describe('A case that names 민수', () => {
       reply,
       'past-location',
       ['지난 위치는 저장하지 않아요. 지금과 시간표만 알아요.', '민수는 지금 302동에서 수업 중이에요 · 12:15까지'],
-      [askOffer('만나고 싶다', '민수랑 만나고 싶어')],
+      [askOffer('만나기', '민수랑 만나기')],
     );
   });
 
@@ -166,7 +167,7 @@ describe('A case that names 민수', () => {
       reply,
       'not-watched-friend',
       [WATCHED, '민수와 만나려면 함께 비는 때를 찾아 드려요.'],
-      [askOffer('만나고 싶다', '민수랑 만나고 싶어'), openOffer('관심 맡겨 두기', 'interests')],
+      [askOffer('만나기', '민수랑 만나기'), openOffer('관심 맡겨 두기', 'interests')],
     );
   });
 });
@@ -199,7 +200,7 @@ describe("A Friend's name", () => {
     });
     expect(watched.refusal).toMatchObject({
       lines: [line(WATCHED), line('지은과 만나려면 함께 비는 때를 찾아 드려요.')],
-      offers: [askOffer('만나고 싶다', '지은이랑 만나고 싶어'), openOffer('관심 맡겨 두기', 'interests')],
+      offers: [askOffer('만나기', '지은이랑 만나기'), openOffer('관심 맡겨 두기', 'interests')],
     });
   });
 });

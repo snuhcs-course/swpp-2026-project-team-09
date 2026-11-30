@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Lookup } from '../src/assistant/dto/answer.dto.js';
@@ -58,7 +59,7 @@ const TIMETABLE_BASIS = ['민수는 내게 시간표만 보여요', '민수에�
 describe('민수 at his exact location (board q5)', () => {
   const exact = minsu({ level: 'exact', position: { ...BY_301, measuredAt: '2026-11-17T12:20:00+09:00' } });
 
-  it('is drawn where he is, tagged with the Place he is near, with his name as the chip and 만나고 싶다', () => {
+  it('is drawn where he is, tagged with the Place he is near, with his name as the chip and 만나기', () => {
     expect(lookupAt('12:20', exact, at302(), id('제1공학관'))).toEqual({
       kind: 'friend',
       chips: [{ kind: 'person', text: '민수', userId: MINSU }],

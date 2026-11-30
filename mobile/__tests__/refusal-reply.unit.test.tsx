@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -96,9 +97,9 @@ describe('an offer pressed', () => {
   it("sends an ask's words as if typed", async () => {
     await show(copy('민수 어제 어디 있었어?'));
 
-    await fireEvent.press(screen.getByRole('button', { name: '만나고 싶다' }));
+    await fireEvent.press(screen.getByRole('button', { name: '만나기' }));
 
-    expect(onAsk).toHaveBeenCalledWith('민수랑 만나고 싶어');
+    expect(onAsk).toHaveBeenCalledWith('민수랑 만나기');
     expect(router.push).not.toHaveBeenCalled();
   });
 

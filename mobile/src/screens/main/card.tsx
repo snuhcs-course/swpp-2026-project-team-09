@@ -15,6 +15,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -56,7 +57,7 @@ export interface CardProps {
   onHeight?: (height: number) => void;
   // A press on what the User sees of a Friend. Left out, it opens 위치 공유.
   onSeen?: () => void;
-  // The main button, first among the card's buttons, such as a Friend's "만나고 싶다"; the card's own one is then
+  // The main button, first among the card's buttons, such as a Friend's "만나기"; the card's own one is then
   // secondary, and the buttons wrap to a second line where they do not fit.
   lead?: ReactNode;
   // The things at the card's place (P06 ticket 92): the head has a small round for each other one, which selects it.
