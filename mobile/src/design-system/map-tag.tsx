@@ -5,11 +5,13 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from './scaled-text';
+import { RoundGlyph } from './round-number';
 import { Glass } from './glass';
 import { Icon, type IconName } from './icon';
 import { type MapPlaceKind, placeKindLook } from './map-kinds';
@@ -48,7 +50,9 @@ function isSolidKind(kind: MapPlaceKind): boolean {
 export function MapCount({ count }: { count: number }): ReactElement | null {
   return count > 0 ? (
     <View style={styles.count}>
-      <Text style={styles.countText}>{count}</Text>
+      <RoundGlyph height={COUNT} style={styles.countText}>
+        {count}
+      </RoundGlyph>
     </View>
   ) : null;
 }
@@ -239,5 +243,5 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     boxShadow: shadow.card,
   },
-  countText: { ...text.micro, lineHeight: COUNT, color: color.ink },
+  countText: { ...text.micro, color: color.ink },
 });
