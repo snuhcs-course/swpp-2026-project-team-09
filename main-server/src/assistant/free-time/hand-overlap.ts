@@ -120,3 +120,13 @@ export function overlapBand(overlaps: readonly HandOverlap[] | undefined): Pick<
   const text = (overlaps ?? []).map((one) => overlapWords(one)).join(' · ');
   return { overlap: { text, minutes: first.minutes, side: first.side, itemId: first.itemId } };
 }
+
+// What the model reads of a plan whose time the User set runs into their own item: the line's words; nothing for none.
+export function overlapOf({ band }: { band: Pick<TimeBand, 'overlap'> }): { overlap?: string } {
+  return band.overlap === undefined ? {} : { overlap: band.overlap.text };
+}
+
+// The one line of every planner's rules for it: the sentence says what the card says, once, and never calls the plan
+// free (P01 ticket 50).
+export const OVERLAP_RULE =
+  '- When the first plan has overlap, the time the User set runs into their own item: say it once, as overlap says it, in your sentence or as the one sentence after it, such as "1시에 가면 수업에 10분 늦어요.", and never say the plan fits their day or that they are free then.';

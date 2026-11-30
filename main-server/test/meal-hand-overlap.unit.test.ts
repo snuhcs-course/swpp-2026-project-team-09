@@ -4,7 +4,10 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { OVERLAP_RULE } from '../src/assistant/free-time/hand-overlap.js';
 import { type AnswerPerson } from '../src/assistant/gathering/answer-words.js';
+import { plannedWords } from '../src/assistant/gathering/meal-tool-words.js';
+import { PLAN_RULES } from '../src/assistant/gathering/plan-rules.js';
 import { askerItems, NO_ASKER_DAY } from '../src/assistant/steps/step-ahead.js';
 import { answerOf, firstPlan, me, minsu, time } from './meal-answers.js';
 import { readWorld } from './worked-example.js';
@@ -50,5 +53,25 @@ describe('The same lunch with no window, the Assistant’s own', () => {
 
     expect(Date.parse(band.endAt)).toBeLessThanOrEqual(Date.parse(time('13:00')));
     expect(band.overlap).toBeUndefined();
+  });
+});
+
+// The words the model is given say the same as the line, once (the orchestrator's addition, 2026-11-30): a time the User
+// said ("1시부터") counts as his hand too, so the reply must not present the plan as free.
+describe('What the model reads of the lunch set into the Class', () => {
+  it('gives the first plan the line’s words as overlap', () => {
+    const answer = answerOf([cutAsker(WINDOW), minsu()], { fixed: { window: WINDOW } });
+    const words = JSON.stringify(plannedWords(answer, new Map(), { meal: 'lunch', kind: null }));
+
+    expect(words).toContain('"overlap":"수업에 10분 늦어요"');
+  });
+
+  it('gives a plan clear of every item no overlap, and the meal rules the one line about it', () => {
+    const words = JSON.stringify(
+      plannedWords(answerOf([cutAsker(null), minsu()]), new Map(), { meal: 'lunch', kind: null }),
+    );
+
+    expect(words).not.toContain('"overlap"');
+    expect(PLAN_RULES).toContain(OVERLAP_RULE);
   });
 });

@@ -2,9 +2,11 @@
  * AI-generated with Claude
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Plan } from '../dto/answer.dto.js';
+import { overlapOf } from '../free-time/hand-overlap.js';
 import { othersText } from '../others-text.js';
 
 // A meal's or a meet's Plan in the words its tool gives the model.
@@ -28,6 +30,7 @@ export function timesAndWays(plan: Plan): object {
             place: meeting.place.label,
             with: parts.filter(({ me, userId }) => !me && meeting.userIds.includes(userId)).map((part) => nameOf(part)),
           },
+    ...overlapOf(plan),
     people: parts.map((part) => ({
       name: nameOf(part),
       from: part.origin?.place.label ?? null,
