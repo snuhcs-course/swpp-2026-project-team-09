@@ -7,6 +7,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -24,7 +25,7 @@ import { type Caps, FADE, heightsOf, underOf, useCaps } from './card-caps';
 import { type Level, type LevelHeights, LEVELS, stepsOf } from './card-levels';
 import { type CardMotion, useCardMotion } from './card-motion';
 import { CONTENT_TOP, type FrameCardProps, LOWERED, OPEN_EDGE } from './frame-card-parts';
-import { CardTop } from './card-header';
+import { CardTop, cardTopHeight } from './card-header';
 import { useLayerScroll, useTopOnHold, useTopWhen } from './held-height';
 import { PastHint } from './raise-handle';
 import { SheetHint, useSheetHint } from './sheet-hint';
@@ -124,8 +125,10 @@ function useMeasures(props: FrameCardProps): {
 } {
   const topped = props.raising !== undefined || props.onClose !== undefined;
   const padTop = topped ? space[3] : CONTENT_TOP;
-  // Measured from layouts, they move the sheet only by half a point or more (`steady.ts`).
-  const [header, setAbove] = useSteadyState(0);
+  // Measured from layouts, they move the sheet only by half a point or more (`steady.ts`). The header starts at the
+  // height it is laid out at: counted 0 until measured, the sheet's place and its layout moved by its height in one
+  // render, they reached the screen a frame apart, and the sheet stood that far off its place (P06 ticket 134).
+  const [header, setAbove] = useSteadyState(topped ? cardTopHeight(props) : 0);
   const above = header ?? 0;
   const [natural, setNatural] = useSteadyState(null);
   const caps = useCaps(props, above, padTop);
