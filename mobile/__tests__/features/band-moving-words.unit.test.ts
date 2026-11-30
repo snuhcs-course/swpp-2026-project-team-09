@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { MEET_ANSWER } from '@/api/mock/data/meet-answer';
@@ -25,9 +26,16 @@ describe('The words over a band moved whole', () => {
     ]);
   });
 
-  it('say who cannot come over a busy stretch', () => {
+  // Over the User's own Class only the times show: the bar draws the overlap (P01 ticket 50).
+  it('say only the times over the User’s own Class', () => {
     expect(wordsOf(band, { startAt: at('13:30'), endAt: at('13:58') }, held)).toEqual([
-      { text: '13:30–13:58 · 내가 안 돼요', strong: false },
+      { text: '13:30–13:58 · 함께 28분', strong: false },
+    ]);
+  });
+
+  it('say who cannot come over a Friend’s busy stretch', () => {
+    expect(wordsOf(band, { startAt: at('15:40'), endAt: at('16:08') }, held)).toEqual([
+      { text: '15:40–16:08 · 민수가 안 돼요', strong: false },
     ]);
   });
 

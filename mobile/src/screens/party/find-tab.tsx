@@ -8,6 +8,7 @@
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useEffect, useRef, useState } from 'react';
@@ -24,10 +25,8 @@ import { JoinSheet, officialSubject } from './join-sheet';
 import { OfficialBanner } from './official-banner';
 import { PostSheet } from './post-sheet';
 import { Seekers } from './seekers';
-import { useFindActions, usePartyActions } from './use-party-actions';
-
-// What the join sheet asks about: a post, or official recruiting.
-type Joining = { kind: 'post'; post: PostView } | { kind: 'official'; recruiting: OfficialRecruiting };
+import { useJoinFlow } from './use-join-flow';
+import { useFindActions } from './use-party-actions';
 
 interface PostsProps {
   board: BoardFilter;
@@ -51,27 +50,25 @@ function Posts({ board, search, onOpen }: PostsProps): ReactElement {
   );
 }
 
-// The join sheets of 찾기: for a post, and for official recruiting.
-function JoinSheets({ joining, onClose }: { joining: Joining | null; onClose: () => void }): ReactElement {
-  const actions = usePartyActions();
+// The join sheet of official recruiting.
+function OfficialJoinSheet({
+  recruiting,
+  onClose,
+}: {
+  recruiting: OfficialRecruiting | null;
+  onClose: () => void;
+}): ReactElement {
   const findActions = useFindActions();
   return (
-    <>
-      <JoinSheet
-        onClose={onClose}
-        onJoin={(chosen) => void actions.join(chosen)}
-        post={joining?.kind === 'post' ? joining.post : null}
-      />
-      <JoinSheet
-        onClose={onClose}
-        onJoin={() => {
-          if (joining?.kind === 'official') {
-            void findActions.joinOfficial(joining.recruiting);
-          }
-        }}
-        post={joining?.kind === 'official' ? officialSubject(joining.recruiting) : null}
-      />
-    </>
+    <JoinSheet
+      onClose={onClose}
+      onJoin={() => {
+        if (recruiting !== null) {
+          void findActions.joinOfficial(recruiting);
+        }
+      }}
+      post={recruiting === null ? null : officialSubject(recruiting)}
+    />
   );
 }
 
@@ -82,10 +79,11 @@ interface FindSheets {
 }
 
 // 찾기's sheets: the 모집글 a card opens, the join sheets that it and the banner lead to, and the confirm sheet that its
-// `신청 취소` asks with. The 모집글 closes before either of the others opens.
+// `신청 취소` asks with. The 모집글 closes before either of the others opens, and a join leaves the User on 찾기.
 function useFindSheets(): FindSheets {
   const [opened, setOpened] = useState<string | null>(null);
-  const [joining, setJoining] = useState<Joining | null>(null);
+  const [official, setOfficial] = useState<OfficialRecruiting | null>(null);
+  const flow = useJoinFlow();
   const [ask, setAsk] = useState<Ask | null>(null);
   const close = (): void => {
     setOpened(null);
@@ -94,9 +92,7 @@ function useFindSheets(): FindSheets {
     open: ({ questId }) => {
       setOpened(questId);
     },
-    joinOfficial: (recruiting) => {
-      setJoining({ kind: 'official', recruiting });
-    },
+    joinOfficial: setOfficial,
     sheets: (
       <>
         <PostSheet
@@ -107,15 +103,16 @@ function useFindSheets(): FindSheets {
           onClose={close}
           onJoin={(post) => {
             close();
-            setJoining({ kind: 'post', post });
+            flow.ask(post);
           }}
           questId={opened}
         />
-        <JoinSheets
-          joining={joining}
+        {flow.sheet}
+        <OfficialJoinSheet
           onClose={() => {
-            setJoining(null);
+            setOfficial(null);
           }}
+          recruiting={official}
         />
         <ConfirmSheet
           ask={ask}

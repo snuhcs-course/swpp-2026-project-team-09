@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MapScene, Plan } from '@/api/assistant-types';
@@ -27,10 +28,12 @@ export interface Walk {
 }
 
 // The routes of a scene that are walked, in the scene's order: those without a mode and those whose mode is 'walk'. A
-// shuttle's ride is not.
+// shuttle's ride is not, nor a shuttle Lookup's stretch between two stops, which comes with no mode.
 export function walksOf(routes: MapScene['routes']): Walk[] {
   return routes.flatMap(({ role, from, to, mode }, index) =>
-    mode === undefined || mode === 'walk' ? [{ lineId: routeLineId(index), role, from, to }] : [],
+    role !== 'shuttle' && (mode === undefined || mode === 'walk')
+      ? [{ lineId: routeLineId(index), role, from, to }]
+      : [],
   );
 }
 
@@ -64,6 +67,11 @@ function joined(walk: Walk, path: readonly LatLng[]): LatLng[] {
   ];
 }
 
+// Whether an answer of the walking route service gives no path to draw: none found, or a line of one point.
+export function noPath(route: WalkingRoute): boolean {
+  return route.status !== 'OK' || route.route.line.length < 2;
+}
+
 // The paths found for a scene's walks (`found`, by `endsOf`), joined onto their ends, by their lines' ids. A walk not
 // found yet, failed, or with no path is not in it.
 export function pathsOf(walks: readonly Walk[], found: ReadonlyMap<string, WalkingRoute>): Map<string, LatLng[]> {
@@ -78,37 +86,36 @@ export function pathsOf(walks: readonly Walk[], found: ReadonlyMap<string, Walki
 }
 
 // The lines to draw: each walk's line along the path the walking route service found for its two ends (`found`, by
-// `endsOf`), joined onto its ends, in the line's own colour, width and style. A line whose walk was not found yet,
-// failed, or found no path stays the straight line from its start to its end, as does every line that is not a walk.
+// `endsOf`), joined onto its ends, in the line's own colour, width and style. A walk answered with no path is not
+// drawn (`linesOn`); a walk with no answer, and every line that is not a walk, is drawn as it is.
 export function linesAlongPaths(
   lines: readonly MapLine[],
   walks: readonly Walk[],
   found: ReadonlyMap<string, WalkingRoute>,
 ): MapLine[] {
-  return linesOn(lines, pathsOf(walks, found));
+  const lost = new Set([...found].flatMap(([ends, route]) => (noPath(route) ? [ends] : [])));
+  return linesOn(lines, pathsOf(walks, found), linesOfEnds(walks, lost));
 }
 
-// The ids of the lines of the walks whose paths are on their way: those whose ends (`endsOf`) are `waiting`.
-export function waitingLines(walks: readonly Walk[], waiting: ReadonlySet<string>): Set<string> {
-  return new Set(walks.flatMap((walk) => (waiting.has(endsOf(walk)) ? [walk.lineId] : [])));
+// The ids of the lines of the walks whose ends (`endsOf`) are among `ends`.
+export function linesOfEnds(walks: readonly Walk[], ends: ReadonlySet<string>): Set<string> {
+  return new Set(walks.flatMap((walk) => (ends.has(endsOf(walk)) ? [walk.lineId] : [])));
 }
 
-const NONE_WAITING: ReadonlySet<string> = new Set();
-
-// The lines with those of `paths`, by their ids, along their paths; those `waiting` for a path not drawn until it
-// comes (P04 ticket 75), so that no straight line shows and turns into the path a moment later; the others as they
-// are.
+// The lines with those of `paths`, by their ids, along their paths. A walk's line `held` back is not drawn: while its
+// path is on its way (P04 ticket 75), and once it was asked for and failed or found none, never a straight line across
+// the campus (the user's phone, 2026-11-30). The others, a walk not asked for among them, are drawn as they are.
 export function linesOn(
   lines: readonly MapLine[],
   paths: ReadonlyMap<string, readonly LatLng[]>,
-  waiting: ReadonlySet<string> = NONE_WAITING,
+  held: ReadonlySet<string>,
 ): MapLine[] {
   return lines.flatMap((line) => {
     const points = paths.get(line.id);
     if (points !== undefined) {
       return [{ ...line, points }];
     }
-    return waiting.has(line.id) ? [] : [line];
+    return held.has(line.id) ? [] : [line];
   });
 }
 

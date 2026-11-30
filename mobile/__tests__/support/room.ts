@@ -7,6 +7,7 @@
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, type userEvent, within } from '@testing-library/react-native';
@@ -151,6 +152,8 @@ export function answerRoom(server: FakeServer, quest: Quest = PICNIC): void {
   server.on('GET /quests', { status: 200, body: [DINNER, quest] });
   server.on(`GET /quests/${quest.id}`, { status: 200, body: quest });
   server.on(`GET /quests/${quest.id}/invitations`, { status: 200, body: [] });
+  // A sharing member's line keeps no walk unless a test gives one.
+  server.on('GET /walking-route', { status: 200, body: { status: 'ROUTE_RESULT_NOT_FOUND', route: null } });
 }
 
 type User = ReturnType<typeof userEvent.setup>;

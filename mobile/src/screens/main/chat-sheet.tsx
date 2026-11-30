@@ -53,6 +53,7 @@ import { openPost } from '../party/post-card';
 import { type CardRaise, useCardRaise } from './answer/card-raise';
 import { type MarkOpening, useOpenedMark } from './answer/opened-mark';
 import type { CardLeaving } from './chat-card-actions';
+import { type RecruitingScene, useRecruitingFrom } from './use-recruiting-scene';
 import { useContextChat, type Where } from './use-context-chat';
 import { type StepAnswer, useStepAnswerOf, useStepsNow, useStepsOfReply } from './use-step-answer';
 import { sceneBubblesOf, withdrawnAfter } from '@/features/assistant/scene-bubbles';
@@ -71,6 +72,8 @@ export interface ChatSheetControl extends Omit<KeptConversation, 'chat'>, MarkOp
   leaveFrame: () => void;
   // Where the answer frame's cards lead, and its map buttons.
   leaving: CardLeaving & { showLayer: (layer: MapLayer) => void };
+  // The scene of a recruiting 파티 that a card of the answer opened, over the map with the frame kept.
+  recruiting: RecruitingScene;
   // The answer on screen and its Plan, which the map and the frame's card draw.
   answer: ShownAnswer;
   // The Quest "이대로 초대" made from the Plan on screen, and how each invited Friend stands.
@@ -305,7 +308,7 @@ export function useChatSheet(turnOn: (layer: MapLayer) => void, where: Where, st
   const booking = useBookingLeaving(shown, bookingStage, stepAnswer.activeStep);
   const outcomes = usePlanOutcomes(kept.said, onScreen.answer, onScreen.invitation, chat.earlier);
   const steps = useStepsShown(shown, { stepAnswer, shown: onScreen.answer, stepsNow }, chat, sceneBubbles);
-  const pick = usePicking(chat);
+  const [pick, recruiting] = [usePicking(chat), useRecruitingFrom(kept)];
   return {
     chat,
     ...kept,
@@ -315,6 +318,7 @@ export function useChatSheet(turnOn: (layer: MapLayer) => void, where: Where, st
       showLayer: hidingFor(kept.hide, turnOn),
       openEvent,
       openQuestPost: openPost,
+      openQuestScene: recruiting.openScene,
       openPartyForm,
       proposals,
       booking,
@@ -329,6 +333,7 @@ export function useChatSheet(turnOn: (layer: MapLayer) => void, where: Where, st
     libraryAct,
     leave: useQuestLeaving(),
     pick,
+    recruiting: recruiting.scene,
     locationMissing: where.locationMissing,
     card,
     ...useOpenedMark(chat.bubbles, kept.framed),

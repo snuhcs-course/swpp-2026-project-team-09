@@ -6,6 +6,7 @@
 # 2026-11-18  Opus 5.5   prompted by fyoon46
 # 2026-11-20  Opus 5.5   prompted by Jaehyun0320
 # 2026-11-21  Opus 5.5   prompted by fyoon46
+# 2026-11-30  Opus 5.5   prompted by fyoon46
 ################################################################################
 
 # Each test runs in a subshell of its own, so that its exports reach no other test, as meant.
@@ -147,7 +148,16 @@ jobs_that_run() {
   echo "${ran# }"
 }
 
-# The tests the script gives a job on the checkout, unit or all, with these extra variables.
+# The tests the script gives this job on the checkout, unit or all, with these extra variables.
+tests_of() {
+  local key=$1
+  shift
+  rm -f "$BATS_TEST_TMPDIR/output"
+  env "$@" GITHUB_OUTPUT="$BATS_TEST_TMPDIR/output" "$CHANGES" "$key" >/dev/null
+  sed -n 's/^tests=//p' "$BATS_TEST_TMPDIR/output"
+}
+
+# The tests the script gives the mobile job on the checkout, unit or all, with these extra variables.
 tests_given() {
   rm -f "$BATS_TEST_TMPDIR/output"
   env "$@" GITHUB_OUTPUT="$BATS_TEST_TMPDIR/output" "$CHANGES" mobile >/dev/null
@@ -176,17 +186,24 @@ expect_every_job() {
   [[ "$output" == "$prefix$reason"* ]] || { echo "$output" >&2; false; }
 }
 
-# Fails unless every job but mobile-tests does its work with every test, with these extra variables, the mobile job's
-# line saying the reason and mobile-tests's notice saying that it skips its work at the full level.
+# Fails unless every job but mobile-tests does its work, with these extra variables: main-server with its unit tests
+# only and the others with every test, the mobile job's line saying the reason, main-server's why its integration tests
+# wait, and mobile-tests's notice saying that it skips its work at the full level.
 expect_full_level() {
   local reason=$1
   shift
   expect_jobs "$FULL" "$@"
   [ "$(tests_given "$@")" = all ]
+  [ "$(tests_of main-server "$@")" = unit ]
   run --separate-stderr env "$@" GITHUB_OUTPUT="$BATS_TEST_TMPDIR/full-level" "$CHANGES" mobile
   [ "$status" -eq 0 ]
-  [ "$output" = "The job mobile does its work: $reason runs the full level: every test but the app's integration \
-tests" ] || { echo "$output" >&2; false; }
+  [ "$output" = "The job mobile does its work: $reason runs the full level: every test but the app's and \
+main-server's integration tests" ] || { echo "$output" >&2; false; }
+  run --separate-stderr env "$@" GITHUB_OUTPUT="$BATS_TEST_TMPDIR/full-level" "$CHANGES" main-server
+  [ "$status" -eq 0 ]
+  [ "$output" = "The job main-server does its work, with unit tests only, as on every pull request's push: $reason \
+runs the full level, and main-server's integration tests run only at the nightly level, nightly and by hand" ] ||
+    { echo "$output" >&2; false; }
   run --separate-stderr env "$@" GITHUB_OUTPUT="$BATS_TEST_TMPDIR/full-level" "$CHANGES" mobile-tests
   [ "$status" -eq 0 ]
   [ "$output" = "::notice::The job mobile-tests skips its work: $reason runs the full level, and the app's integration \
@@ -644,13 +661,15 @@ and none reaches it" ]
 
 # --- Full runs ----------------------------------------------------------------------------------------------------
 
-@test "a run started by hand or by the nightly, or by any event but a push and the merge queue, runs every job with the app's integration tests" {
+@test "a run started by hand or by the nightly, or by any event but a push and the merge queue, runs every job with the app's and main-server's integration tests" {
   push_documents_branch 4.0/documents
   expect_every_job all 'the run was started by workflow_dispatch, not by a push or the merge queue' \
     GITHUB_EVENT_NAME=workflow_dispatch
+  [ "$(tests_of main-server GITHUB_EVENT_NAME=workflow_dispatch)" = all ]
   ci_checkout 4.0/Main
   expect_every_job all 'the run was started by workflow_dispatch, not by a push or the merge queue' \
     GITHUB_EVENT_NAME=workflow_dispatch
+  [ "$(tests_of main-server GITHUB_EVENT_NAME=workflow_dispatch)" = all ]
   expect_every_job all 'the run was started by workflow_dispatch, not by a push or the merge queue' \
     GITHUB_EVENT_NAME=workflow_dispatch GITHUB_REF=refs/tags/snunow/all/26.11.15-1 \
     GITHUB_REF_NAME=snunow/all/26.11.15-1

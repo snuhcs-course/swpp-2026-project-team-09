@@ -12,7 +12,8 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { MemberFace, ShownQuest, ShownRecruitingQuest } from '@/api/quest-parts-types';
+import type { RecruitingQuest } from '@/api/party-types';
+import type { MemberFace, QuestParts, ShownQuest } from '@/api/quest-parts-types';
 import type { Board, JoinPolicy, Person, SubQuest } from '@/api/types';
 import type { MyJoinRequest } from '@/api/waiting-types';
 import { now } from '@/clock';
@@ -118,9 +119,12 @@ function postOf({ next, ...head }: Head): PostView {
   };
 }
 
+// A recruiting Quest, with its members' faces when the client added them: an answer's Plan carries none.
+export type PostEntry = RecruitingQuest & Partial<QuestParts>;
+
 // The Friends among a summary's members: its Leader by id, and the others its faces name, which only the mock build
 // adds.
-function friendsOfSummary({ leader, faces }: ShownRecruitingQuest, friends: readonly KnownFriend[]): string[] {
+function friendsOfSummary({ leader, faces = [] }: PostEntry, friends: readonly KnownFriend[]): string[] {
   const ids = new Set(friends.map(({ id }) => id));
   const names = new Set(friends.map(({ name }) => name));
   const others = faces.slice(1).filter(({ name }) => names.has(name) && name !== leader.name);
@@ -129,7 +133,7 @@ function friendsOfSummary({ leader, faces }: ShownRecruitingQuest, friends: read
 
 // `removedIds`: the Quests the Leader removed the User from (GET /quest-removals).
 export function entryPost(
-  entry: ShownRecruitingQuest,
+  entry: PostEntry,
   requests: readonly MyJoinRequest[],
   friends: readonly KnownFriend[] = [],
   removedIds: readonly string[] = [],
@@ -151,7 +155,7 @@ export function entryPost(
     createdAt: entry.createdAt,
     next: entry.nextSubQuest,
     role: asks ? { kind: 'approval', requestId: waiting?.id ?? null, removed } : { kind: 'open' },
-    faces: entry.faces,
+    faces: entry.faces ?? [],
     friends: friendsOfSummary(entry, friends),
   });
 }

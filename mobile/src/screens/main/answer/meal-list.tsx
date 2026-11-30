@@ -8,6 +8,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -30,7 +31,9 @@ import {
 import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
 import { withParticle } from '@/features/map/short-name';
 import { koreaClock } from '@/korea-time';
+import { listsPlans } from '@/features/assistant/listed-plans';
 import { ClosedRow, Heading, Row } from './candidate-rows';
+import { LISTED_ORDER_WORDS, listedCountWords, listedRowOf } from './listed-rows';
 import { KindChips } from './kind-chips';
 import { OverPriceRows } from './over-price-rows';
 import { droppedRowsOf, hasKind, STUDY_ORDER_WORDS, type StudyKind, studyRowOf } from './study-rows';
@@ -79,13 +82,13 @@ function rowOf(plan: Plan, index: number, kind: Cuisine | null, fitDish: boolean
   };
 }
 
-// A meal answer with a Plan, whose raised card is the list, though it holds one place; or a study answer alone, whose
-// places are listed as a meal's (P10 ticket 18).
+// A meal answer with a Plan, whose raised card is the list, though it holds one place; a study answer alone, whose
+// places are listed as a meal's (P10 ticket 18); or an events or a 파티 answer, whose Plans are too (`listsPlans`).
 export function mealCard(answer: AnswerReply | null): boolean {
   if (answer === null) {
     return false;
   }
-  return (answer.input.kind === 'meal' && answer.plans.length > 0) || studyAlone(answer);
+  return (answer.input.kind === 'meal' && answer.plans.length > 0) || studyAlone(answer) || listsPlans(answer);
 }
 
 // A study answer's rows, of the kind of space chosen on the phone, in the main server's order.
@@ -130,6 +133,12 @@ export function candidateRowsOf(answer: AnswerReply | null, studyKind: StudyKind
   if (answer.input.kind === 'study') {
     return studyRowsOf(answer, studyKind);
   }
+  if (listsPlans(answer)) {
+    return answer.plans.map((plan, index) => {
+      const { detail, ...rest } = listedRowOf(plan, index);
+      return { ...rest, when: detail, clock: false, walk: null, faded: false, dishes: null, price: null };
+    });
+  }
   const kind = kindShown(answer);
   const fitDish = showsFitDish(answer);
   const rows = fittingPlans(answer)
@@ -159,7 +168,8 @@ export function walksKnown(answer: AnswerReply): boolean {
 // The raised list's first line (P04 ticket 50): how many places it shows, of the kind on screen when one is chosen, and
 // how it is ordered ("11곳 · 걸음이 적은 순"). Not pressable: the grip's line says how to lower the card.
 export function orderLineOf(answer: AnswerReply, shown: number): string {
-  return `${String(shown)}곳 · ${listOrderWords(answer)}`;
+  const count = listsPlans(answer) ? listedCountWords(answer, shown) : `${String(shown)}곳`;
+  return `${count} · ${listOrderWords(answer)}`;
 }
 
 // Whether the list is ordered by walking: where the User starts is known, and with it their walking.
@@ -176,6 +186,9 @@ export function listOrderWords(answer: AnswerReply): string {
   if (answer.input.kind === 'study') {
     return STUDY_ORDER_WORDS;
   }
+  if (listsPlans(answer)) {
+    return LISTED_ORDER_WORDS;
+  }
   if (pricedOrder(answer)) {
     return PRICED_ORDER_WORDS;
   }
@@ -185,9 +198,19 @@ export function listOrderWords(answer: AnswerReply): string {
   return walksKnown(answer) ? '추천 순' : '일찍 여는 순';
 }
 
+// A press opens the place: a Restaurant's menu, or a study place's spaces (P10 ticket 19); an event or a 파티, with
+// nothing of its own to open, is chosen, as a press on its mark chooses it.
+function pressRow(answer: AnswerReply, shown: Pick<ShownAnswer, 'openMenu' | 'show'>, planId: string): void {
+  if (listsPlans(answer)) {
+    shown.show(planId);
+  } else {
+    shown.openMenu(planId);
+  }
+}
+
 interface MealListProps {
   answer: AnswerReply;
-  shown: Pick<ShownAnswer, 'index' | 'openMenu' | 'chooseKind' | 'change'>;
+  shown: Pick<ShownAnswer, 'index' | 'openMenu' | 'show' | 'chooseKind' | 'change'>;
   // A Plan is being sent or is made, or a recalculation is on its way: nothing is chosen, as on the map.
   busy: boolean;
 }
@@ -207,14 +230,13 @@ export function MealList({ answer, shown, busy }: MealListProps): ReactElement |
   const rows = candidateRowsOf(answer, kind);
 
   const closed = answer.closed ?? [];
-  // A press opens the place: a Restaurant's menu, or a study place's spaces (P10 ticket 19).
   const row = (one: CandidateRow): ReactElement => (
     <Row
       chosen={one.planId === chosen}
       disabled={busy}
       key={one.planId}
       onPress={() => {
-        shown.openMenu(one.planId);
+        pressRow(answer, shown, one.planId);
       }}
       row={one}
       tone={answerTone(answer.input.kind)}

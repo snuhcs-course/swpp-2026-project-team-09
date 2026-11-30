@@ -106,7 +106,8 @@ export interface CardView {
   subLabel: string;
   title: string;
   lines: { icon: CardIcon; text: string }[];
-  // `route` draws the way there; `room` opens the Quest's room; `active-party` opens the room of the User's Party's
+  // `route` draws the way there; `room` opens the Quest's room; `join` asks to join a recruiting 파티 the User does not
+  // hold and joins in place, `done` once it went; `active-party` opens the room of the User's Party's
   // Quest; `recruit` opens the sheet of the Quests gathering for the Global Event, or 파티 만들기 for it when
   // `recruiting` is 0; `private-party` opens it as 비공개 with the Friend invited.
   // `menu` opens the menu panel at the restaurant. `shuttle-line` shows the shuttle's whole line. `library-seats` asks
@@ -115,7 +116,8 @@ export interface CardView {
   primary:
     | { label: string; action: 'route' | 'active-party' | 'not-ready' | 'shuttle-line' | 'library-seats' }
     | { label: string; action: 'menu'; restaurant: string }
-    | { label: string; action: 'room' | 'post'; questId: string }
+    | { label: string; action: 'room'; questId: string }
+    | { label: string; action: 'join'; questId: string; done?: boolean }
     | { label: string; action: 'recruit'; eventId: string; recruiting: number }
     | { label: string; action: 'private-party'; userId: string }
     | null;

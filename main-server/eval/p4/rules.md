@@ -143,7 +143,7 @@ Each gap is answered with its start, its end, the name of its previous item and 
 
 **The User's item next to the gap.** A tool that judges travel returns `needs` instead of results, naming the side (before or after) and the item. With several gaps, the first gap decides, and the before side comes first.
 
-- Before: the model asks where the User leaves from and passes the answer as `departurePlace`, a Place found through `resolvePlace`. It takes the place of the previous item's Place, and the time of leaving does not change.
+- Before: the model asks where the User leaves from and passes the answer as `departurePlace`, a Place found through `resolvePlace`. It takes the place of the previous item's Place, and the time of leaving does not change. `findFreeTimeEvents` asks only when it cannot count from elsewhere (P05 ticket 110): it counts from the Place of the User's position on campus for a gap from now, else from the next item's Place, and names it as `countedFrom`.
 - If `resolvePlace` answers `none`, the model says that Travel Times cannot be computed from off campus and asks once where the User enters the campus, such as 정문, and at what time. It passes that Place as `departurePlace` and that time as `departureTime`. The User leaves from there at that time, or at the time section 7 gives if that is later. The gap stays as it is. If no Place comes of it either, the model shows no candidates.
 - After: the model asks by when the User must leave and passes the answer as `leaveBy`, which replaces the after side:
   - a candidate with an end of at most 3 hours that ends by `leaveBy` shows no `next`;
