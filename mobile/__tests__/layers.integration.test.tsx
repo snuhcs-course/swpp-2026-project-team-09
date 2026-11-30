@@ -7,6 +7,7 @@
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen as found, within } from '@testing-library/react-native';
@@ -16,7 +17,7 @@ import { button, findButton, LAYERS } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { FRIEND, NOT_READY, press } from './support/markers';
 import { startFresh } from './support/mocks';
-import { GUIDE_TILE, LIST } from './support/tutorial';
+import { GUIDE_TILE_OFF, GUIDE_TILE_ON, LIST } from './support/tutorial';
 
 // The 편의기능 stack of the `MainLayers` frame, against the mocks.
 
@@ -239,43 +240,29 @@ describe('the layers, when the app starts again', () => {
   });
 });
 
-// The 새내기 가이드's tile at the stack's top (P06 ticket 124): it opens, it does not toggle.
+// The 새내기 가이드's tile at the stack's top (P06 ticket 124), a layer's toggle as the others are (P06 ticket 148).
 describe("the stack's 가이드 tile", () => {
-  it('stands at the top, above 공부공간, a button that says 열기', async () => {
+  it('stands at the top, above 공부공간, a toggle that says OFF for a User not offered the guide', async () => {
     const user = await openMain();
     await press(user, LAYERS);
 
-    expect(button(GUIDE_TILE)).toHaveTextContent('가이드열기');
-    expect(button(GUIDE_TILE)).not.toHaveProp('accessibilityState', expect.objectContaining({ checked: false }));
+    expect(toggle(GUIDE_TILE_OFF)).toHaveTextContent('가이드OFF');
     const names = within(screen.getByLabelText(STACK))
       .getAllByText(/^(?:식당|셔틀버스|공부공간|가이드)$/u)
       .map((element) => String(element.props.children));
     expect(names).toEqual(['식당', '셔틀버스', '공부공간', '가이드']);
   });
 
-  it("closes the stack and opens the guide's list on its first category", async () => {
+  it('turns the guide on, keeps the stack open, opens no list, and puts its dot under the 편의기능 button', async () => {
     const user = await openMain();
     await press(user, LAYERS);
 
-    await press(user, GUIDE_TILE);
+    await user.press(toggle(GUIDE_TILE_OFF));
     await pass(500);
 
-    expect(stack()).toBeNull();
-    const list = screen.getByLabelText(LIST);
-    expect(within(list).getByRole('button', { name: '생활' })).toBeSelected();
-    await user.press(within(list).getByRole('button', { name: '닫기' }));
-    await pass(500);
-    expect(button(LAYERS)).toBeCollapsed();
-    expect(stack()).toBeNull();
-  });
-
-  it('draws no dot under the 편의기능 button', async () => {
-    const user = await openMain();
-    await press(user, LAYERS);
-    await press(user, GUIDE_TILE);
-    await pass(500);
-
-    expect(found.queryAllByTestId('layer-dot')).toHaveLength(0);
+    expect(toggle(GUIDE_TILE_ON)).toHaveTextContent('가이드ON');
+    expect(screen.queryByLabelText(LIST)).toBeNull();
+    expect(found.queryAllByTestId('layer-dot', { includeHiddenElements: true })).toHaveLength(1);
   });
 });
 

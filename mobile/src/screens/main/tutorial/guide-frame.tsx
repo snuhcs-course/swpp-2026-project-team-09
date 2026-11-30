@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useEffect, useState } from 'react';
@@ -16,6 +17,7 @@ import type { Level } from '../answer/card-levels';
 import { OPEN_EDGE } from '../answer/frame-card-parts';
 import { ACTION_HEIGHT } from './guide-actions';
 import { GuideItemActions, GuideItemBody, GuideItemHead, type GuideActions, useShownGuide } from './tutorial-guide';
+import type { GuideShown } from './guide-panel';
 import { ListBody, ListHead } from './tutorial-list';
 import { useGuideQuest } from './use-guide-quest';
 import type { TutorialFlow } from './use-tutorial-flow';
@@ -27,6 +29,18 @@ interface GuideFrameProps extends GuideActions {
 
 // The guide's camera fits its places over the sheet's middle step (`guideFitInsets`), so its height goes nowhere.
 const NO_HEIGHT = (): void => undefined;
+
+// A quest and each of its steps stand over the list as a layer of the sheet's content (P06 ticket 148): each opens at
+// its top, and ‹ puts the list back where it was scrolled. They shared the list's scroll: a quest opened from a list
+// scrolled down opened scrolled down too (the user's phone, 2026-12-01).
+function itemLayer(flow: TutorialFlow, shown: GuideShown | null): { layer: string | null; layerOf: object | null } {
+  const layerOf = flow.tutorial ?? null;
+  if (shown === null) {
+    return { layer: null, layerOf };
+  }
+  const { quest, view } = shown;
+  return { layer: `${quest.key}:${view.kind ?? ''}:${String(view.step)}:${String(view.spot)}`, layerOf };
+}
 
 // What the sheet shows: the list on its category, a quest's guide, or nothing.
 function openOf(flow: TutorialFlow): 'list' | 'guide' | null {
@@ -98,6 +112,7 @@ export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): Rea
         barRoom={bottom + (actions === null ? space[4] : space[2] + ACTION_HEIGHT + OPEN_EDGE)}
         chip={head}
         closeLabel="닫기"
+        {...itemLayer(flow, shown)}
         onClose={close}
         onHeight={NO_HEIGHT}
         raising={{ level, setLevel, close }}

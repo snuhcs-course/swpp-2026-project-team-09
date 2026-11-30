@@ -6,6 +6,7 @@
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from '../support/secure-store';
@@ -58,6 +59,15 @@ describe("the main server's tutorial routes", () => {
 
     await expect(tutorialClient.stopTutorial()).resolves.toEqual(BODY);
     expect(server.received('POST /tutorial/stop')).toHaveLength(1);
+  });
+
+  // The 편의기능 tile's ON (P06 ticket 148).
+  it('turns the guide on again, answered with the new tutorial', async () => {
+    const server = await askMainServer({ signedIn: true });
+    server.on('POST /tutorial/enable', { status: 200, body: BODY });
+
+    await expect(tutorialClient.enableTutorial()).resolves.toEqual(BODY);
+    expect(server.received('POST /tutorial/enable')).toHaveLength(1);
   });
 });
 

@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -33,13 +34,14 @@ export function useTutorial(): TutorialRead {
   };
 }
 
-// How long the line that says where the guide is seen again stays after the pill's ✕.
+// How long the line that says where the guide is turned on again stays after it is turned off.
 const AWAY_MS = 4000;
 
-// Puts the map's pill away, on the account: the main server's answer, with the tutorial `stopped`, replaces the cached
-// one, and `away` holds for a few seconds the line that says where to see it again (P06 ticket 94). A failure says so
-// in a toast, and the pill stays. While it is on its way, `hiding`, the ✕ takes no second press.
-export function useHidePill(): { hiding: boolean; hidePill: () => void; away: boolean } {
+// The guide's layer on the account, turned off by the chip's ✕ or the 편의기능 tile's OFF, and on by the tile's ON (P06
+// ticket 148): one switch. The main server's answer replaces the cached tutorial. Turned off, `away` holds for a few
+// seconds the line that says where to turn it on again. A failure says so in a toast, and nothing changes. While a
+// change is on its way, `hiding`, neither control takes a second press.
+export function useHidePill(): { hiding: boolean; hidePill: () => void; showPill: () => void; away: boolean } {
   const queryClient = useQueryClient();
   const showToast = useToast();
   const [hiding, setHiding] = useState(false);
@@ -56,22 +58,33 @@ export function useHidePill(): { hiding: boolean; hidePill: () => void; away: bo
       }
     };
   }, [away]);
-  const hidePill = useCallback(() => {
-    setHiding(true);
-    apiClient
-      .stopTutorial()
-      .then(
-        (tutorial) => {
-          queryClient.setQueryData<Tutorial>(TUTORIAL_KEY, tutorial);
-          setAway(true);
-        },
-        () => {
-          showToast(NOT_SAVED);
-        },
-      )
-      .finally(() => {
-        setHiding(false);
-      });
-  }, [queryClient, showToast]);
-  return { hiding, hidePill, away };
+  const change = useCallback(
+    (call: () => Promise<Tutorial>, off: boolean) => {
+      setHiding(true);
+      call()
+        .then(
+          (tutorial) => {
+            queryClient.setQueryData<Tutorial>(TUTORIAL_KEY, tutorial);
+            setAway(off);
+          },
+          () => {
+            showToast(NOT_SAVED);
+          },
+        )
+        .finally(() => {
+          setHiding(false);
+        });
+    },
+    [queryClient, showToast],
+  );
+  return {
+    hiding,
+    hidePill: () => {
+      change(() => apiClient.stopTutorial(), true);
+    },
+    showPill: () => {
+      change(() => apiClient.enableTutorial(), false);
+    },
+    away,
+  };
 }

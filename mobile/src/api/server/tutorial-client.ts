@@ -7,6 +7,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -87,9 +88,10 @@ function readTutorial(answer: Promise<Tutorial>): Promise<Tutorial> {
   return answer.then(withReadableGuides);
 }
 
-type TutorialClient = Pick<ApiClient, 'getTutorial' | 'stopTutorial'>;
+type TutorialClient = Pick<ApiClient, 'getTutorial' | 'stopTutorial' | 'enableTutorial'>;
 
 export const tutorialClient: TutorialClient = {
   getTutorial: () => readTutorial(call('GET', '/tutorial', isTutorial)),
   stopTutorial: () => readTutorial(call('POST', '/tutorial/stop', isTutorial)),
+  enableTutorial: () => readTutorial(call('POST', '/tutorial/enable', isTutorial)),
 };
