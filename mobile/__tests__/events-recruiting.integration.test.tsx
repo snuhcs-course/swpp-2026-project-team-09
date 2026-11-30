@@ -17,6 +17,7 @@ import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { type FakeServer, refusal } from './support/fake-server';
 import { sockets } from './support/fake-socket';
+import { space } from '@/design-system';
 import { pass, screen, shownAddress } from './support/app';
 import { answerEvents, card, CAREER, MY_CAREER, openEvents, SEO_YEON_GOING, TAE_O_GOING } from './support/events';
 import { givePhone, ON_CAMPUS } from './support/main';
@@ -93,6 +94,17 @@ describe('the sheet of the Quests gathering for an event', () => {
     expect(screen.getByRole('button', { name: /^윤태오 2\/4명/u })).toBeVisible();
   });
 
+  // P06 ticket 126 (the user, 2026-11-30): no white strip between the head's rule and the first row, the User's own.
+  it("starts the first row right at the head's rule, as the rows follow each other", async () => {
+    answerEvents(server, { quests: [DINNER, MY_CAREER] });
+    const user = await openEvents();
+
+    await openSheet(user);
+
+    expect(screen.getByTestId('sheet-body')).toHaveStyle({ paddingTop: 0 });
+    expect(screen.getByRole('button', { name: /^내 파티 1\/1명/u })).toHaveStyle({ paddingVertical: space[3] });
+  });
+
   it('names the Leader of a Quest the User holds and does not lead, as 참여 중', async () => {
     const theirs = {
       ...MY_CAREER,
@@ -108,6 +120,19 @@ describe('the sheet of the Quests gathering for an event', () => {
     expect(
       screen.getByRole('button', { name: /^참여 중 2\/4명 AI 커리어 설명회 김민준 · 18:00 · 301동 대강당/u }),
     ).toBeVisible();
+  });
+});
+
+// P06 ticket 126: only a body of divided rows starts at the rule; the event's detail, a box of facts, keeps the room.
+describe("the room under a sheet's head", () => {
+  it("is kept over the event detail's time and place", async () => {
+    answerEvents(server);
+    const user = await openEvents();
+
+    await user.press(screen.getByTestId(`event-${CAREER.id}`));
+    await pass(500);
+
+    expect(screen.getByTestId('sheet-body')).toHaveStyle({ paddingTop: space[3] });
   });
 });
 
