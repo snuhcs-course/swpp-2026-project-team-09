@@ -742,6 +742,12 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   - While an answer is on screen, a meal's Plan included, a press on a building that is none of its marks does
     nothing; the answer's own marks, its numbered candidates included, and Friends' faces keep their presses
     (`use-map-view.ts`).
+  - A 파티 answer's list follows the meal answer's rule: a press on a row not chosen chooses it and its mark, and the
+    chosen row and the chosen mark's label end with "›", a press on either opening that 파티's scene as a post card of
+    the chat does, the frame giving way and coming back when it closes (`openPartyScene`, `useRecruitingFrom`). A
+    dropped candidate's line, a 파티's or an event's, names it once by its title, then its reason (`droppedLine`).
+  - A map label that opens something at a press keeps its "›" (or the meal's "메뉴 ›") whatever its words' length: the
+    words are cut with "…", never the "›" (`CutRow` in `map-answer-label.tsx`).
   - A Restaurant card of a 공강에 밥 answer (`chat-restaurant-cards.tsx`) shows the name, "63동 · 오늘 점심", "식사 가능 시간
     N분", the first two menu lines with "외 N개", a chip per person, "{name} {도보|셔틀} N분" or "{name} —", with the
     longest highlighted, and 파티 만들기, which opens the party form filled from the card's Proposal as 수정 does, with

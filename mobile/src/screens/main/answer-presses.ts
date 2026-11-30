@@ -11,7 +11,7 @@
 import type { LatLng } from '@/api/types';
 import type { AnswerDrawing } from '@/features/assistant/answer-marks';
 import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
-import { listsPlans } from '@/features/assistant/listed-plans';
+import { listsPlans, openPartyScene } from '@/features/assistant/listed-plans';
 import { drawsMeal } from '@/features/assistant/meal-marks';
 import { friendIdOf } from '@/features/map/adapter';
 import { openMealMenu } from './answer/meal-card';
@@ -86,9 +86,10 @@ export function planPress(
 }
 
 // "메뉴 ›": a press on a meal answer's chosen place, its label included, raises the card to that restaurant's menu
-// (board E4), and a study answer's to that place's spaces (P10 ticket 19); any other mark opens as before.
+// (board E4), and a study answer's to that place's spaces (P10 ticket 19); a 파티 answer's opens that 파티's scene; any
+// other mark opens as before.
 export function withMealMenu(
-  control: { answer: Pick<ShownAnswer, 'answer' | 'plan' | 'openMenu'> },
+  control: { answer: Pick<ShownAnswer, 'answer' | 'plan' | 'openMenu' | 'openScene'> },
   onMark: OnMark,
 ): OnMark {
   return (id, position, pick) => {
@@ -100,6 +101,7 @@ export function withMealMenu(
     // An answer that lists its Plans opens no box over the map at its pick, as a meal's opens none: its list's row says
     // the time and the place, and its sentence the rest (the user's phone, 2026-11-30).
     if (id === 'answer:pick' && answer !== null && listsPlans(answer)) {
+      openPartyScene(answer, plan, control.answer.openScene);
       return;
     }
     onMark(id, position, pick);
