@@ -20,6 +20,7 @@ import { withListedCandidates } from '../listed-candidates.js';
 import { withAnd, withTopic } from '../gathering/answer-words.js';
 import { clockWithDay, dayWordsFrom, koreaTime } from '../korea-time.js';
 import { type EventDrop, type EventPlan, type EventPlanning } from './event-fit.js';
+import { isDateOnly } from './event-times.js';
 import {
   bandOf,
   byWord,
@@ -95,9 +96,11 @@ function linesOf(plan: EventPlan, naming: EventNaming): AnswerLine[] {
     return [first, plain(`${clockOf(clash.start)} ${withAnd(itemWord(clash))} 겹쳐요`)];
   }
   if (state === 'not-started') {
+    // A day with no time of day is told by its day alone (P05 ticket 101).
+    const when = isDateOnly(event) ? eventTimes(event) : `${clockWithDay(event.start, naming.args.now)} 시작`;
     const first: AnswerLine = [
       { text: event.title, strong: true },
-      { text: ` · ${clockWithDay(event.start, naming.args.now)} 시작`, strong: false },
+      { text: ` · ${when}`, strong: false },
     ];
     if (leaveAt === null || there === null) {
       return [first];

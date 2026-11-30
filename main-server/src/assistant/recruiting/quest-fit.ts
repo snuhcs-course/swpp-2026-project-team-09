@@ -6,6 +6,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { isDateOnly } from '../events/event-times.js';
 import { type TravelProvider } from '../../travel/travel.js';
 import { attempt, type EventPlan, type EventPlanning, type PlacedEvent } from '../events/event-fit.js';
 import { type DayItem, type FreeInterval, freeTimeOf } from '../free-time/free-time.js';
@@ -104,6 +105,8 @@ const eventOf = (quest: DayQuest, { start, end, placeId, place }: TimedStep): Pl
   end: laterEnd(end, quest.eventEnd),
   placeId,
   place,
+  // A step keeps a step's reading, unless it is a day with no time of day's attending step (P05 ticket 101).
+  ...(isDateOnly({ start, end: laterEnd(end, quest.eventEnd) }) ? {} : { step: true as const }),
 });
 
 // The stretch of Free Time the step starts in, or else the first after it: the asker comes once the item ends.
@@ -120,7 +123,8 @@ function fitOne(quest: DayQuest, day: QuestDay, travel: TravelProvider): QuestPl
   if (quest.full === true) {
     return { quest, event, reason: { kind: 'full' } };
   }
-  if (step.start < day.now) {
+  // A day with no time of day has not started at its 00:00 (P05 ticket 101).
+  if (step.start < day.now && !isDateOnly(event)) {
     return { quest, event, reason: { kind: 'started' } };
   }
   const date = koreaDate(step.start);

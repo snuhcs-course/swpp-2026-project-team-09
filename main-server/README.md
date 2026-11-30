@@ -3154,7 +3154,15 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
       It plans the published Global Events of a day the asker can attend between their items (`EventsInput`, kind
       `events`): `EventsPlanService` reads the asker's day, the day's events, and the Places, and `fitEvents` keeps
       those that fit, by when the asker can be there, soonest first, then those that run over several days, then those
-      that clash with an item, and drops those the asker cannot reach in time or stay at for 30 minutes. An event over
+      that clash with an item, and drops those the asker cannot reach in time or stay at for 30 minutes. A Global Event
+      with a start and no end, or on a day with no time of day (stored at 00:00 with no end or one at 23:59), has no
+      end of its own (P05 ticket 101, `events/event-times.ts`): it is attended for up to an hour from its start or the
+      asker's arrival, is never under way, and is over only once its start's day is, as the lists read it. One with a
+      start alone is told by its start ("19:00 시작"), and one on a day by its day ("11/30(월)") with no time words, in
+      the lines, the flag, the band, `[Ahead: …]` and what searchGlobalEvents and resolveGlobalEvent give the model
+      (the days alone, as YYYY-MM-DD). A day with no time of day clashes with no item. In the User's day
+      (`heldSubQuests`, `busySteps`), the attending step of an event with a start alone is busy an hour from its start,
+      and that of an event on a day with no time of day is no item. An event over
       several days is open each day within its hours, read from its start's and its end's clock (`openOn`); one stored
       by dates only, or whose hours cross midnight, stays open around the clock. `eventIds` are accepted only when `searchGlobalEvents` returned them in
       the message. It answers the model `planned` with each plan's title, place, arrival, stay, leave-by, and clash in

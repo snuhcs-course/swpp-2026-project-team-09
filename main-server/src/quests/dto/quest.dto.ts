@@ -154,7 +154,7 @@ export interface RecruitingQuestDto extends QuestSummaryDto {
 }
 
 // A Sub Quest's content, the attending one's read from its Global Event, with its Quest's title.
-export type SubQuestContent = Pick<SubQuestDto, 'id' | 'startsAt' | 'endsAt' | 'place' | 'cancelled'> & {
+export type SubQuestContent = Pick<SubQuestDto, 'id' | 'startsAt' | 'endsAt' | 'place' | 'cancelled' | 'attending'> & {
   questTitle: string;
 };
 
@@ -229,7 +229,7 @@ export function toPlaceDto({
 export function subQuestContentsOf({ title, subQuests, globalEvent }: StoredQuest): SubQuestContent[] {
   return subQuests.map((subQuest) => {
     const { startsAt, endsAt, place, cancelled } = contentOf(subQuest, globalEvent);
-    return { id: subQuest.id, questTitle: title, startsAt, endsAt, place, cancelled };
+    return { id: subQuest.id, questTitle: title, startsAt, endsAt, place, cancelled, attending: subQuest.attending };
   });
 }
 

@@ -23,6 +23,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { busySteps } from '../assistant/events/event-times.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../common/prisma.service.js';
 import { SignalsService } from '../common/signals.service.js';
@@ -167,7 +168,8 @@ export class QuestsService {
       where: { holders: { some: { userId } }, seatStay: false },
       include: QUEST_INCLUDE,
     });
-    return quests.flatMap((quest) => subQuestContentsOf(quest));
+    // As the User's day reads them: an attending step busy for its event's times (P05 ticket 101).
+    return busySteps(quests.flatMap((quest) => subQuestContentsOf(quest)));
   }
 
   async read(userId: string, questId: string): Promise<QuestDto> {

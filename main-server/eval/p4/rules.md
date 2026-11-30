@@ -26,6 +26,7 @@ Every number of the judgement.
 | Longest candidate or Sub Quest taken at its own end                | 3 hours                            |
 | Reach of the nearest Place point                                   | 150 m                              |
 | Reach of the place lookup from a wall                              | 20 m                               |
+| Length of a busy attending step of an event with a start alone     | 1 hour                             |
 | Shortest eating time, and shortest stretch for a Friend to be free | 15 minutes                         |
 | A meal's start rounds up to the next                               | 5 minutes                          |
 | Lunch                                                              | 11:00–14:30                        |
@@ -48,6 +49,8 @@ The items of a User on a day are:
 - each timed Sub Quest of a Quest the User holds. The attending Sub Quest of a Quest for a Global Event takes the Global Event's start and end.
 
 A Sub Quest with a start and no end, or one longer than 3 hours, is busy for 30 minutes from its start. Exactly 3 hours is not longer. The server gives a step written with a start and its end left out an end an hour later (P06 ticket 86), so such a step is one sent with a null end on purpose, the attending one of a Global Event with no end, or a row kept from before; the world's steps with no end are sent with a null end. A Sub Quest with no start, or a cancelled one, is ignored. An active Party blocks nothing.
+
+The attending Sub Quest of a Global Event with a start and no end is busy for an hour from its start, and that of one on a day with no time of day (stored at 00:00 with no end or one at 23:59) is not busy at all (P05 ticket 101).
 
 A Quest counts as held only by its Holders. Asking to join does not make anyone a Holder.
 

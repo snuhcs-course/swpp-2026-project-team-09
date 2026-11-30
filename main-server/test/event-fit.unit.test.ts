@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type DayEvent, type EventPlan, fitEvents } from '../src/assistant/events/event-fit.js';
@@ -28,7 +29,7 @@ describe('The worked example: Friday 13:50, Classes in 24동 until 13:50 and in 
 
     expect(plans.map((plan) => summary(plan))).toEqual([
       'job-fair under-way 13:54–15:12 (78)',
-      'concert not-started 18:00–18:30 (30)',
+      'concert not-started 18:00–19:00 (60)',
       'company-session clash 16:00–17:00 (60)',
     ]);
     expect(dropped).toEqual([]);
@@ -142,16 +143,18 @@ describe('An event that has not started', () => {
     ]);
   });
 
-  it('with no end is dropped when the asker arrives after its start, since they cannot be there for it', () => {
-    const { dropped } = fit([event('concert', '13:59', null)]);
+  // P05 ticket 101: one with a start alone is never under way or over on its day, and is attended for an hour.
+  it('with no end is still offered when the asker arrives after its start, from their arrival, not as under way', () => {
+    const { plans, dropped } = fit([event('concert', '13:59', null)]);
 
-    expect(dropped).toMatchObject([{ reason: { kind: 'late', arriveAt: time('14:00') } }]);
+    expect(dropped).toEqual([]);
+    expect(plans[0]).toMatchObject({ state: 'not-started', start: time('14:00') });
   });
 
-  it('with no end is attended for 30 minutes from its start', () => {
+  it('with no end is attended for an hour from its start', () => {
     const { plans } = fit([event('concert', '14:30', null)]);
 
-    expect(plans.map((plan) => summary(plan))).toEqual(['concert not-started 14:30–15:00 (30)']);
+    expect(plans.map((plan) => summary(plan))).toEqual(['concert not-started 14:30–15:30 (60)']);
   });
 
   it('sets out as late as still has the asker there at the start', () => {

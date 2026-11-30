@@ -5,6 +5,7 @@
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -12,7 +13,7 @@ import { type Hit } from '../../common/search-sql.js';
 import { type PublishedGlobalEventDto } from '../../global-events/dto/global-event.dto.js';
 import { GlobalEventsService } from '../../global-events/global-events.service.js';
 import { defineTool, noneFound, type Tool } from '../feature.js';
-import { koreaTime } from '../korea-time.js';
+import { timesForModel } from '../events/event-times.js';
 import { othersText } from '../others-text.js';
 import { CANDIDATES_MAX, DESCRIPTION_MAX, narrowing, placeNote, whyFound, wordsInput } from './search-candidates.js';
 import { daysTogether, hasWindow, inOrder, WINDOW_INPUT, windowOf, windowWords } from './search-window.js';
@@ -48,9 +49,9 @@ function candidateOf(
   return {
     id: event.id,
     title: othersText('globalEvent.title', event.title),
-    // A published event has a start, and the search leaves out any without one.
-    startsAt: event.startsAt === null ? null : koreaTime(new Date(event.startsAt)),
-    endsAt: event.endsAt === null ? null : koreaTime(new Date(event.endsAt)),
+    // A published event has a start, and the search leaves out any without one. A day with no time of day is its days
+    // alone (P05 ticket 101).
+    ...timesForModel(event.startsAt, event.endsAt),
     place: event.place === null ? null : othersText('globalEvent.place', event.place),
     description: othersText('globalEvent.description', event.description.slice(0, DESCRIPTION_MAX)),
     ...whyFound(why, words),
