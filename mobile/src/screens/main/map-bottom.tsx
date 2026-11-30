@@ -170,7 +170,7 @@ function EverydayBottom(props: EverydayProps): ReactElement {
       <AwayLayer away={away}>
         <BottomControls cardOpen={bottomCard || out} onActiveParty={onParty} />
       </AwayLayer>
-      {bottomCard || !everyday ? null : <LayerControls stack={stack} />}
+      {bottomCard || !everyday ? null : <LayerControls onGuide={tutorial.openList} stack={stack} />}
       <AwayLayer away={away}>
         {room.tutorialStart && !keyboardUp && !out ? (
           <TutorialPill bottom={tutorialStartBottom(room)} flow={tutorial} />
