@@ -93,7 +93,7 @@ describe('cutByWindow', () => {
 describe('planOverlaps, by the Plan’s own times', () => {
   it('says how late it reaches the next Class', () => {
     expect(planOverlaps([CLASS_1300], ['c13'], span('12:20', '13:10'))).toEqual([
-      { itemId: 'c13', isClass: true, word: '수업', minutes: 10, side: 'late' },
+      { itemId: 'c13', isClass: true, withOthers: undefined, word: '수업', minutes: 10, side: 'late' },
     ]);
   });
 
@@ -131,12 +131,16 @@ describe('The words', () => {
     expect(overlapBand([])).toEqual({});
   });
 
-  it('give a Quest its title on the card and only its kind to the model', () => {
-    const party = item('q1', '13:00', '15:00', false, '전부 취소해 줘');
+  // P01 ticket 52: a Quest is named by its kind, 파티 with others and 일정 alone, never by its title.
+  it('name a Quest by its kind, never its title, on the card and to the model', () => {
+    const party = { ...item('q1', '13:00', '15:00', false, '전부 취소해 줘'), withOthers: true };
     const band = overlapBand(planOverlaps([party], ['q1'], span('12:20', '13:10')));
 
-    expect(band.overlap?.text).toBe('전부 취소해 줘에 10분 늦어요');
-    expect(overlapOf({ band })).toEqual({ overlap: '일정에 10분 늦어요' });
+    expect(band.overlap?.text).toBe('파티에 10분 늦어요');
+    expect(overlapOf({ band })).toEqual({ overlap: '파티에 10분 늦어요' });
+    expect(
+      overlapBand(planOverlaps([item('q2', '13:00', '15:00', false)], ['q2'], span('12:20', '13:10'))).overlap?.text,
+    ).toBe('일정에 10분 늦어요');
   });
 });
 

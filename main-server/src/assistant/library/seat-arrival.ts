@@ -9,7 +9,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { itemKind } from '../free-time/item-words.js';
+import { type ItemKind, itemKind } from '../free-time/item-words.js';
 import { type DayItem, freeTimeOf, type FreeInterval, startOfDay } from '../free-time/free-time.js';
 import { MINUTE_MS, originOf } from '../gathering/gathering.js';
 import { clockOfMinutes, minutesOfClock } from './booking-rules.js';
@@ -57,7 +57,7 @@ export interface SeatFill {
 
 export interface LeaveBy {
   at: string;
-  for: '수업' | '일정';
+  for: ItemKind;
   start: string;
 }
 

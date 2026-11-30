@@ -32,7 +32,8 @@ export const ownStart = (item: CutItem): Date => item.cut?.start ?? item.start;
 export interface HandOverlap {
   itemId: string;
   isClass: boolean;
-  // 수업, or a Quest's own title for the card.
+  withOthers?: boolean;
+  // 수업, 파티 or 일정, never a title (the user, 2026-11-30: "파티명 전체보다는 그냥 파티 등으로").
   word: string;
   minutes: number;
   side: 'late' | 'early' | 'inside' | 'whole';
@@ -45,17 +46,6 @@ export interface BandOverlap {
   side: HandOverlap['side'];
   itemId: string;
   kind: ItemKind;
-}
-
-const QUEST_TITLE_MOST = 10;
-
-// A Quest by its own title, cut short; a Class as 수업.
-function wordOf(item: DayItem): string {
-  if (item.isClass || item.name.trim() === '') {
-    return itemKind(item);
-  }
-  const title = item.name.trim();
-  return title.length > QUEST_TITLE_MOST ? `${title.slice(0, QUEST_TITLE_MOST)}…` : title;
 }
 
 // One item against the window: what is left of it, cut where the window covers it. One covered whole is taken out, so
@@ -125,7 +115,7 @@ export function planOverlaps(
   return (whole ?? [])
     .filter(({ id }) => ids.has(id))
     .flatMap((item): HandOverlap[] => {
-      const base = { itemId: item.id, isClass: item.isClass, word: wordOf(item) };
+      const base = { itemId: item.id, isClass: item.isClass, withOthers: item.withOthers, word: itemKind(item) };
       if (item.start >= leaveAt && item.end <= arriveAt) {
         return [{ ...base, minutes: minutesOf(item.start, item.end), side: 'whole' }];
       }
@@ -180,8 +170,8 @@ export function overlapBand(overlaps: readonly HandOverlap[]): Pick<TimeBand, 'o
   };
 }
 
-// What the model reads of a Plan whose times run into the User's own item: the larger one, by its kind alone, so that
-// no title another User wrote reaches it outside the delimiters (PR 871's review); nothing for none.
+// What the model reads of a Plan whose times run into the User's own item: the larger one, by its kind; nothing for
+// none.
 export function overlapOf({ band }: { band: Pick<TimeBand, 'overlap'> }): { overlap?: string } {
   const { overlap } = band;
   return overlap === undefined ? {} : { overlap: wordsOf(overlap.kind, overlap) };
