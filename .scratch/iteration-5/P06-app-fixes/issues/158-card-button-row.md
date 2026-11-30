@@ -83,3 +83,10 @@ Main is in **bold**. "길찾기" keeps its place as a cell in this ticket, and 1
 - [x] Found in review: the long-words check of the part (ticket 142) left out the row's padding and an action's icon. It now measures the cells inside the padding and counts the icon and its gap (`design-system/button-row.unit`). The first-run row stacks when "초대 링크 보내기" and its icon do not fit half the card.
 
 ## Comments
+
+### Agent usage (2026-12-01)
+
+One session (Opus 5.5) worked on tickets 142, 158 and 153 together. The figures cover all three, because they cannot be split apart reliably.
+
+- Agent time: about 3.4 hours (18:08–21:33 UTC on 2026-11-30), an estimate. About 1.5 hours of it was test runs under heavy machine load. Roughly 0.8 hours went to 142, 1.9 hours to 158 and 0.7 hours to 153.
+- Tokens: 976 input, of which 134,153,304 cache reads and 750,508 cache writes come on top; 343,360 output. No subagents.
