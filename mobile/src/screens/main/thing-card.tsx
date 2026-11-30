@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -12,12 +13,12 @@ import { useNotReadyToast } from '@/design-system';
 import { LIVE_SEATS_WORDS } from '@/features/study/adapter';
 import type { PickedEvent } from '@/screens/events/event-sheets';
 import { useOpenPartyCreate } from '@/screens/events/use-party-create';
-import { withSceneLead } from './answer/quest-scene-frame';
+import { withSceneAction } from './answer/quest-scene-frame';
 import type { ChatSheetControl } from './chat-sheet';
 import { ROUTE_PADDING } from './layout';
 import { openMenus } from './map-bottom';
 import { type MapJoin, useMapJoin } from './map-join';
-import { withMeet } from './meet-button';
+import { useMeet } from './meet-button';
 import { CardOrSeen } from './seen-card';
 import { askAssistant } from './use-main-layers';
 import type { MainMap } from './use-main-map';
@@ -89,17 +90,23 @@ function usePrimaryPress(props: SelectedCardProps, join: MapJoin): (card: CardVi
 
 // The card of the selected thing, if any, and the join confirmation its 참여하기 opens.
 export function ThingCard(props: SelectedCardProps): ReactElement | null {
-  const { selection, chat, onHeight } = props;
+  const { selection, chat } = props;
   const join = useMapJoin();
-  const press = usePrimaryPress(props, join);
   const { shown: card } = selection;
   if (card === null || chat.framed || card.kind === 'invitation' || card.kind === 'made-quest') {
-    return null;
+    return join.sheet;
   }
+  return <ShownCard {...props} card={card} join={join} />;
+}
+
+function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin }): ReactElement {
+  const { selection, chat, onHeight, card, join } = props;
+  const press = usePrimaryPress(props, join);
+  const meet = useMeet(join.cardOf(card), chat);
   return (
     <>
       <CardOrSeen
-        {...withSceneLead(withMeet(join.cardOf(card), chat), props.scene)}
+        {...withSceneAction(meet, props.scene)}
         onChoose={selection.select}
         onHeight={onHeight}
         onPrimary={() => {

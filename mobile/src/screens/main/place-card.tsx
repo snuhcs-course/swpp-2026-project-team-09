@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -15,7 +16,18 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { LookupAction, LookupCard } from '@/api/lookup-types';
 import type { Place } from '@/api/types';
-import { Button, color, kindTone, RoundIcon, space, text, WaitingDots } from '@/design-system';
+import {
+  ActionRow,
+  Button,
+  ButtonRow,
+  color,
+  kindTone,
+  RoundIcon,
+  type RowAction,
+  space,
+  text,
+  WaitingDots,
+} from '@/design-system';
 import { useTapAnswer } from '@/features/assistant/use-tap-answer';
 import { cardId } from '@/features/map/adapter';
 import { CardFacts } from './card-facts';
@@ -72,41 +84,46 @@ interface ButtonsProps {
   onGuide: (action: GuideAction) => void;
 }
 
-// Each `plan` by its label, then the way as "길찾기", in cells of one width; the first is the main one.
+// The card's actions by the card button rules (2026-12-01): the first `plan` is the main one, filled on the right,
+// the second the outlined one on the left, and each after them a row of the card. "길찾기" takes the first place left:
+// the main one where there is no plan, the outlined one beside a single plan, else a row.
+export function placeActions(
+  actions: readonly LookupAction[],
+  { plan, onGuide }: Pick<ButtonsProps, 'plan' | 'onGuide'>,
+): { main: RowAction | null; other: RowAction | null; rows: RowAction[] } {
+  const guideAction = actions.find((action): action is GuideAction => action.kind === 'guide');
+  const plans = shownPlans(actions).map((action): RowAction => ({
+    label: action.label,
+    busy: plan.asked === action.label,
+    disabled: plan.asking && plan.asked !== action.label,
+    onPress: () => {
+      plan.ask(action);
+    },
+  }));
+  const guide: RowAction[] =
+    guideAction === undefined
+      ? []
+      : [
+          {
+            label: ROUTE_BUTTON,
+            onPress: () => {
+              onGuide(guideAction);
+            },
+          },
+        ];
+  const [main = null, other = null, ...rows] = [...plans, ...guide];
+  return { main, other, rows };
+}
+
 function Buttons({ actions, plan, onGuide }: ButtonsProps): ReactElement {
-  const guide = actions.find((action): action is GuideAction => action.kind === 'guide');
-  const plans = shownPlans(actions);
+  const { main, other, rows } = placeActions(actions, { plan, onGuide });
   return (
-    <View style={styles.buttons}>
-      {plans.map((action, index) => (
-        <View key={action.label} style={styles.cell}>
-          <Button
-            busy={plan.asked === action.label}
-            disabled={plan.asking && plan.asked !== action.label}
-            full
-            onPress={() => {
-              plan.ask(action);
-            }}
-            variant={index === 0 ? 'primary' : 'secondary'}
-          >
-            {action.label}
-          </Button>
-        </View>
+    <>
+      {rows.map((action) => (
+        <ActionRow action={action} key={action.label} />
       ))}
-      {guide === undefined ? null : (
-        <View style={styles.cell}>
-          <Button
-            full
-            onPress={() => {
-              onGuide(guide);
-            }}
-            variant={plans.length === 0 ? 'primary' : 'secondary'}
-          >
-            {ROUTE_BUTTON}
-          </Button>
-        </View>
-      )}
-    </View>
+      <ButtonRow main={main} other={other} />
+    </>
   );
 }
 
@@ -189,6 +206,4 @@ const styles = StyleSheet.create({
   // A failure, as every failure line is (P01 ticket 19).
   failed: FAILURE,
   note: { ...text.body, color: kindTone.party.ink },
-  buttons: { flexDirection: 'row', gap: space[2] },
-  cell: { flex: 1 },
 });

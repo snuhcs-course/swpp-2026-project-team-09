@@ -15,6 +15,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -24,7 +25,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { myPartyQuery, questsQuery } from '@/api/queries';
-import { Button, color, Icon, type IconName, radius, shadow, space, text } from '@/design-system';
+import { ButtonRow, color, Icon, type IconName, radius, type RowAction, shadow, space, text } from '@/design-system';
 import { useFriendFacts } from '@/features/assistant/use-tap-answer';
 import { useFriendProfile } from '@/features/friends/use-friend-profile';
 import { type CardDetail, type CardView, friendIdOf } from '@/features/map/adapter';
@@ -56,9 +57,9 @@ export interface CardProps {
   onHeight?: (height: number) => void;
   // A press on what the User sees of a Friend. Left out, it opens 위치 공유.
   onSeen?: () => void;
-  // The main button, first among the card's buttons, such as a Friend's "만나고 싶다"; the card's own one is then
-  // secondary, and the buttons wrap to a second line where they do not fit.
-  lead?: ReactNode;
+  // The card's added action, such as a Friend's "만나고 싶다" or a Quest's "일정 보기": the outlined one beside the
+  // card's own, in place of 자세히 보기.
+  extra?: RowAction;
   // The things at the card's place (P06 ticket 92): the head has a small round for each other one, which selects it.
   tabs?: PlaceTabs | null;
   // 자세히 보기, beside the card's own button, for a card with a `detail`; a press on the name does the same.
@@ -202,37 +203,41 @@ function detailOf(card: CardContent, onDetail: CardProps['onDetail']): (() => vo
       };
 }
 
-// The card's buttons: a Friend's main one first, the card's own, and 자세히 보기 before it in a cell of the same width
-// where the card has a detail (P06 ticket 106).
-function Buttons({ card, onPrimary, onDetail, lead }: CardProps): ReactElement {
-  // A lead button, such as a Quest's own "일정 보기", already opens the thing's own view: two cells, never three.
-  const openDetail = lead === undefined ? detailOf(card, onDetail) : undefined;
-  const detailed = openDetail !== undefined;
-  const cell = detailed ? styles.cell : styles.primary;
-  return (
-    <View style={[styles.buttons, lead !== undefined && styles.wrap]}>
-      {lead}
-      {detailed ? (
-        <View style={cell} testID="card-button-cell">
-          <Button full onPress={openDetail} variant="secondary">
-            자세히 보기
-          </Button>
-        </View>
-      ) : null}
-      {card.primary === null ? null : (
-        <View style={cell} testID="card-button-cell">
-          <Button
-            disabled={card.primary.action === 'join' && card.primary.done === true}
-            full
-            onPress={onPrimary}
-            variant={lead === undefined ? 'primary' : 'secondary'}
-          >
-            {card.primary.label}
-          </Button>
-        </View>
-      )}
-    </View>
-  );
+// The card's row by the card button rules (2026-12-01): its own action is the main one, filled on the right; its
+// added action (a Friend's "만나고 싶다", a Quest's "일정 보기"), else 자세히 보기 where it has a detail, is the outlined
+// one on the left. 길찾기 is never the main one beside another action.
+export function cardRow(
+  card: Pick<CardContent, 'primary'>,
+  { extra, openDetail, onPrimary }: { extra?: RowAction; openDetail?: () => void; onPrimary: () => void },
+): { main: RowAction | null; other: RowAction | null } {
+  const { primary } = card;
+  const joining = primary?.action === 'join' ? primary : null;
+  const own =
+    primary === null
+      ? null
+      : {
+          label: primary.label,
+          onPress: onPrimary,
+          disabled: joining?.done === true,
+          busy: joining?.busy === true,
+        };
+  const other = extra ?? (openDetail === undefined ? null : { label: DETAIL_WORDS, onPress: openDetail });
+  if (own !== null && other !== null && primary?.action === 'route') {
+    return { main: other, other: own };
+  }
+  return { main: own, other };
+}
+
+export const DETAIL_WORDS = '자세히 보기';
+
+function Buttons({ card, onPrimary, onDetail, extra }: CardProps): ReactElement | null {
+  const openDetail = detailOf(card, onDetail);
+  const row = cardRow(card, {
+    onPrimary,
+    ...(extra === undefined ? {} : { extra }),
+    ...(openDetail === undefined ? {} : { openDetail }),
+  });
+  return <ButtonRow main={row.main} other={row.other} />;
 }
 
 // Under the head: a person's 한마디, the lines or the choices, and the card's buttons.
@@ -282,10 +287,5 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
   grow: { flexGrow: 1 },
   lineWords: { ...text.body, flexShrink: 1, color: color.inkMuted },
-  buttons: { flexDirection: 'row', gap: space[2] },
-  wrap: { flexWrap: 'wrap' },
-  primary: { flexGrow: 1, flexShrink: 1 },
-  // Two buttons side by side, of equal width.
-  cell: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
   body: { gap: GAP },
 });

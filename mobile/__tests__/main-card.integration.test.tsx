@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BackHandler } from 'react-native';
@@ -205,12 +206,15 @@ describe("a card's button that opens a Quest's room", () => {
     expect(shownAddress()).toBe('/room/q-ai');
   });
 
-  it('opens it for "참여하기", on the card of a Party the User is not in', async () => {
+  // The card button survey of 2026-12-01: the button read "참여하기" on a Party the User holds but does not lead,
+  // while its press opened the room.
+  it('reads "파티 열기" and opens it, on the card of a Party the User holds but is not in', async () => {
     process.env.EXPO_PUBLIC_MOCK_EMPTY = 'getMyParty';
     const user = await openMain();
     await press(user, PARTY);
 
-    await press(user, '참여하기');
+    expect(screen.queryByRole('button', { name: '참여하기' })).toBeNull();
+    await press(user, '파티 열기');
     await pass(500);
 
     expect(shownAddress()).toBe('/room/q-ai');
