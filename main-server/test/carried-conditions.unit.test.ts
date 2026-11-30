@@ -69,3 +69,39 @@ describe('A window set on the card by hand', () => {
     expect(carriedWindow({ from: null, until: '19:10' }, null, at)).toEqual({ from: null, until: '19:10' });
   });
 });
+
+// PR 899's review: lunch and dinner are one kind and day, so a dinner asked after a lunch set 12:10–13:00 on the card
+// was told to keep the lunch's times, and took its mark too. The window is kept for the same meal only, and only a
+// window set on the card by hand, which the line now marks; the Friends go on to the other meal.
+describe('A window carried to another meal', () => {
+  const lunch: MealInput = { ...dinner({ from: '12:10', until: '13:00', byHand: true }, [MINSU]), meal: 'lunch' };
+
+  it('keeps no mark for a dinner after a lunch, though the model gave the lunch’s times', () => {
+    const at = { kind: 'meal' as const, date: '2026-11-30', meal: 'dinner' as const };
+
+    expect(carriedWindow({ from: '12:10', until: '13:00' }, lunch, at)).toEqual({ from: '12:10', until: '13:00' });
+  });
+
+  it('is said by the rule: the times for the same meal only, the Friends for any', () => {
+    expect(CARRIED_RULE).toContain('same meal');
+    expect(CARRIED_RULE).toContain('byHand');
+  });
+});
+
+describe('The line of the plan on screen', () => {
+  it('marks a window set on the card by hand, and only that one', () => {
+    const [marked] = contextLines({ ...NO_CONTEXT, conditions: dinner({ from: null, until: '19:10', byHand: true }) });
+    const [said] = contextLines({ ...NO_CONTEXT, conditions: dinner({ from: '18:00', until: null }) });
+
+    expect(marked).toContain('"byHand":true');
+    expect(said).not.toContain('byHand');
+  });
+});
+
+// PR 899's review: the meal rules said a meal with no Friend named plans for the User alone, which the rule above does
+// not; they now give way to it.
+describe('The meal rules beside it', () => {
+  it('give way to the Friends on screen', () => {
+    expect(PLAN_RULES).toContain('With no Friend named and none on screen it plans for the User alone.');
+  });
+});

@@ -230,7 +230,7 @@ function mealInputOf(
     meal,
     people: [userId, ...new Set(friendIds)].map((id) => ({ userId: id, constraints: kept.get(id) ?? [] })),
     window: {
-      ...carriedWindow({ from: from ?? null, until: until ?? null }, context.conditions, { kind: 'meal', date }),
+      ...carriedWindow({ from: from ?? null, until: until ?? null }, context.conditions, { kind: 'meal', date, meal }),
       ...(soon === true ? { now: true } : {}),
     },
     placeId: placeIdOf(plans, restaurant, placeId),
