@@ -24,7 +24,7 @@ function shownOf(tutorial: Tutorial | undefined, list: ShownList | null): string
 export function ListHead(): ReactElement {
   return (
     <View style={styles.head}>
-      <Icon color={tutorialTone.ink} name="flag" size={18} />
+      <Icon color={tutorialTone.ink} name="compass" size={18} />
       <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>
         새내기 가이드
       </Text>

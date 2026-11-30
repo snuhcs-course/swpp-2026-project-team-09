@@ -899,12 +899,15 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   who watches no interest sees "관심을 맡기면 맞는 행사를 알려 드려요" at the left, 8 above the row of buttons or the
   새내기 가이드's pill, or in the row's place for a User in no Party (`InterestsHint`), which opens the interests
   card again; the friend list and the map's credit stand above it.
-- **The 편의기능 stack** (`layers.tsx`, the `MainLayers` frame). The button, "편의기능 (식당 · 셔틀버스)", opens and
-  closes it and says whether it is open; it is navy with a white icon while the stack is open, and under its icon a
-  dot of 5 in each colour of a layer that is on. The stack rises 8 above it, or appears at once where the phone asks
-  for less motion: from the bottom up the toggles 식당 and 셔틀버스, 60 by 64, read as toggle buttons "식당 켜기" or
-  "식당 끄기", filled with their layer's colour while on; above them the tile 메뉴 ("메뉴 보기"), which closes the
-  stack and opens the menu panel at the meal served next. A transparent scrim over the map ("편의기능 레이어 닫기")
+- **The 편의기능 stack** (`layers.tsx`, the `MainLayers` frame). The button, "편의기능 (식당 · 셔틀버스 · 공부공간 ·
+  가이드)", opens and closes it and says whether it is open; it is navy with a white icon while the stack is open, and
+  under its icon a dot of 5 in each colour of a layer that is on. The stack rises 8 above it, or appears at once where
+  the phone asks for less motion: from the bottom up the toggles 식당, 셔틀버스 and 공부공간, 60 by 64
+  (`layer-tiles.tsx`), read as toggle buttons "식당 켜기" or "식당 끄기", filled with their layer's colour while on;
+  above them the 새내기 가이드's tile, the compass, 가이드 and 열기 outlined in navy ("가이드 열기"), which closes the
+  stack and opens the guide's list, as the pill does. The pill at the bottom left is the guide's first way in; its ✕
+  puts it away for good, on the account, and says "편의기능에서 다시 볼 수 있어요" for four seconds; from then on the
+  guide opens from this tile, or from a reply of the Assistant that names it. A transparent scrim over the map ("편의기능 레이어 닫기")
   and Android's back button close it, the button before a card under it; the zoom control is hidden while it is
   open. The phone keeps which layers are on for each User (`src/storage/map-layers.ts`), a map button's turning one
   on included, so that they start as the User left them: off until that is read, and all off for a User with nothing

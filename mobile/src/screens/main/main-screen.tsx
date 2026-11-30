@@ -61,7 +61,7 @@ import { type Selection, useSelection } from './use-selection';
 import { useGuideRoute } from './tutorial/use-guide-route';
 import type { TutorialFlow } from './tutorial/use-tutorial-flow';
 import { useMainTutorial } from './tutorial/use-main-tutorial';
-import { closeScenes, useGuideGivesWay } from './tutorial/use-guide-flow';
+import { useGuideGivesWay } from './tutorial/use-guide-flow';
 import { guideRoutePadding, useGuideMap } from './tutorial/use-guide-map';
 import { type SelectedCardProps, ThingCard } from './thing-card';
 import { ZoomControl } from './zoom-control';
@@ -221,9 +221,7 @@ function useMainParts(): MainParts {
   });
   const overMap = selection.open || framedRoom.framed;
   const { room, unasked } = framedRoom;
-  useGuideGivesWay(guided, overMap, tutorial.closeAll, () => {
-    closeScenes(unasked.scene, chat.recruiting);
-  });
+  useGuideGivesWay(guided, overMap, tutorial.closeAll);
   const routeLines = useRouteLines(shuttle, route);
   const guide = useGuideMap({ flow: tutorial, map, room, me: me.position, route: route.line, overMap });
   const view = useMapView(chat, map, room, { me, ...routeLines, cards, selection, guide }, unasked);
