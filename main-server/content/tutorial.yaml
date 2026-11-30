@@ -721,6 +721,8 @@ quests:
     # The boards MainTutArt1–2.
     guide:
       together: true
+      about:
+        - 서울대학교 미술관(151동)과 파워플랜트(68동)에서 전시를 볼 수 있어요. 지금 하는 전시는 각 홈페이지에서 확인해 보세요.
       steps:
         - tab: 미술관
           title: 서울대학교 미술관
@@ -856,7 +858,7 @@ quests:
         - tab: 연주대
           title: 연주대까지
           place: { point: { latitude: 37.4447713, longitude: 126.9645611 } }
-          name: 연주대 →
+          name: 연주대
           sub: 관악산 정상 · 도림천계곡 따라
           chips:
             - { icon: clock, words: 해 지기 전에 하산 }

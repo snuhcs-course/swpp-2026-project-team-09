@@ -11,16 +11,17 @@
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
+import type { TutorialAction } from '@/api/tutorial-types';
 import type { LatLng } from '@/api/types';
 import { color, font, Icon, iconOrFlag, radius, size, space, tutorialCategoryTone } from '@/design-system';
 import { kindOf, stepAt } from '@/features/tutorial/guide';
 import { Actions } from './guide-actions';
 import { GuideBody, stepActionsOf } from './guide-bubble';
+import { LinkButton } from './guide-parts';
 import { type GuideShown, GuideSteps } from './guide-panel';
 import { useGuidePositions } from './guide-places';
 import type { TutorialFlow } from './use-tutorial-flow';
 import { type GuideQuest, questMakingOf } from './use-guide-quest';
-import { WebLinks } from './web-links';
 
 // A quest's guide on the map, in place of its window (the canvas's `MainTutorialCard1`–`6`, `MainTutorialMeal` and
 // `MainTut*` boards), in the guide's one sheet (`guide-frame.tsx`, P06 ticket 94): its head in the sheet's head row,
@@ -49,15 +50,31 @@ export function useShownGuide(flow: TutorialFlow): Shown | null {
   return { flow, quest, guide, view, tone: tutorialCategoryTone };
 }
 
-// The quest's sites that the page shows in 🌐: those the step shown does not offer as its own button, so that a link
-// shows once on a page (the user's phone check of 2026-11-30).
-function sitesOf({ quest, guide, view }: Shown): Shown['quest']['links'] {
-  const offered = new Set(stepActionsOf(guide, view).flatMap((action) => (action.kind === 'link' ? [action.url] : [])));
-  return quest.links.filter(({ url }) => !offered.has(url));
+// The one button of the step shown that stands beside 퀘스트에 넣기 in the footer: its first (the audit of
+// 2026-11-30: at most two equal cells).
+function footerActionOf({ guide, view }: Shown): TutorialAction | undefined {
+  return stepActionsOf(guide, view)[0];
 }
 
-// The quest's head in the sheet's head row, left of ✕: ‹ to the list, its title on one line cut by the width, and 🌐
-// for its other sites (the user's phone check of 2026-11-30: no category word).
+// The page's sites as link rows at the end of the sheet: the step's other links, then the quest's own sites, each
+// once, and none that the footer or the step's own link button already shows.
+function linksOf(shown: Shown): { words: string; url: string }[] {
+  const { quest, guide, view } = shown;
+  const footer = footerActionOf(shown);
+  const ownLink = stepAt(guide, view)?.step.link;
+  const shownUrls = new Set([
+    ...(footer?.kind === 'link' ? [footer.url] : []),
+    ...(ownLink === undefined ? [] : [ownLink.url]),
+  ]);
+  const stepLinks = stepActionsOf(guide, view).flatMap((action) =>
+    action.kind === 'link' ? [{ words: action.words, url: action.url }] : [],
+  );
+  const all = [...stepLinks, ...quest.links.map(({ label, url }) => ({ words: label, url }))];
+  return all.filter(({ url }, at) => !shownUrls.has(url) && all.findIndex((one) => one.url === url) === at);
+}
+
+// The quest's head in the sheet's head row, left of ✕: ‹ to the list and its title on one line cut by the width (the
+// audit of 2026-11-30: no category word, and the sites in the sheet).
 export function GuideItemHead({ shown }: { shown: Shown }): ReactElement {
   const { flow, quest } = shown;
   return (
@@ -74,7 +91,6 @@ export function GuideItemHead({ shown }: { shown: Shown }): ReactElement {
       <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>
         {quest.title}
       </Text>
-      <WebLinks links={sitesOf(shown)} />
     </View>
   );
 }
@@ -101,7 +117,7 @@ function KindChip({ shown }: { shown: Shown }): ReactElement | null {
   );
 }
 
-// What the sheet holds of a quest: its step tabs, the chosen kind's chip, and what the step shown says.
+// What the sheet holds of a quest: its step tabs, the chosen kind's chip, what the step shown says, and its sites.
 export function GuideItemBody({ shown }: { shown: Shown }): ReactElement {
   const { flow, guide, view, tone } = shown;
   return (
@@ -109,12 +125,15 @@ export function GuideItemBody({ shown }: { shown: Shown }): ReactElement {
       <GuideSteps {...shown} />
       <KindChip shown={shown} />
       <GuideBody guide={guide} onKind={flow.chooseKind} onSpot={flow.pickSpot} position={view} tone={tone} />
+      {linksOf(shown).map(({ words, url }) => (
+        <LinkButton key={url} url={url} words={words} />
+      ))}
     </View>
   );
 }
 
-// The quest's buttons over the sheet's bottom: the step's, or its spot's (길찾기 draws the way to its place; AI로 예약
-// closes the guide and sends its words), then 퀘스트에 넣기, which makes the quest a Quest of the User's own and then
+// The quest's buttons over the sheet's bottom: the step's first, or its spot's (길찾기 draws the way to its place; AI로
+// 예약 closes the guide and sends its words), then 퀘스트에 넣기, which makes the quest a Quest of the User's own and then
 // says it did.
 export function GuideItemActions({
   shown,
@@ -128,9 +147,10 @@ export function GuideItemActions({
   const spot = step?.spots?.[view.spot];
   const place = spot === undefined ? step?.place : spot.place;
   const added = toQuests.added.has(quest.key);
+  const first = footerActionOf(shown);
   return (
     <Actions
-      actions={stepActionsOf(guide, view)}
+      actions={first === undefined ? [] : [first]}
       onAsk={(words) => {
         flow.closeGuide();
         onAsk(words);

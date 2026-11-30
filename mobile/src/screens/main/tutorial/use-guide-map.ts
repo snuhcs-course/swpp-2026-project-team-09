@@ -103,35 +103,6 @@ function spotPins(guide: TutorialGuide, position: GuidePosition, ink: string, po
   });
 }
 
-// The way through the numbered steps' places, from the first to the last: the leg to the step shown in short dots, the
-// others in dashes. No leg starts at the User: a straight line from them is no way to walk, so the place's pin stands
-// alone until 길찾기 draws the walking route (P06 ticket 91).
-function wayOf(guide: TutorialGuide, position: GuidePosition, ink: string, positionOf: PositionOf): MapLine[] {
-  if (guide.together === true || isChoosing(guide, position.kind)) {
-    return [];
-  }
-  const now = stepAt(guide, position)?.index ?? 0;
-  let from: LatLng | null = null;
-  return stepsOf(guide, position.kind).flatMap(({ place }, at): MapLine[] => {
-    const to = place === undefined ? null : positionOf(place);
-    if (to === null) {
-      return [];
-    }
-    const start = from;
-    from = to;
-    if (start === null) {
-      return [];
-    }
-    return [
-      {
-        id: `${GUIDE_PIN}way:${String(at)}`,
-        points: [start, to],
-        style: at === now ? { color: ink, width: 4, dash: [1, 8] } : { color: ink, width: 3, dash: [6, 6] },
-      },
-    ];
-  });
-}
-
 export interface GuideMap {
   markers: MapMarker[];
   lines: MapLine[];
@@ -248,7 +219,6 @@ export function useGuideMap(deps: GuideMapDeps): GuideMap | null {
   if (drawn === null || view === null || tutorial === undefined) {
     return null;
   }
-  const { ink } = tutorialCategoryTone;
   const markers = drawn.pins.flatMap((pin, at): MapMarker[] => {
     const image = images[at];
     return image === undefined
@@ -266,7 +236,8 @@ export function useGuideMap(deps: GuideMapDeps): GuideMap | null {
   });
   return {
     markers,
-    lines: [...wayOf(drawn.guide, view, ink, positionOf), ...(deps.route === null ? [] : [deps.route])],
+    // No line of the guide's own: a real walking way (길찾기's route) or none (the audit of 2026-11-30).
+    lines: deps.route === null ? [] : [deps.route],
     // A numbered spot pressed changes the guide's sheet to that step or spot (the redesign's 정할 것 3, 가안).
     onPress: (id) => {
       const pin = drawn.pins.find((one) => one.id === id);

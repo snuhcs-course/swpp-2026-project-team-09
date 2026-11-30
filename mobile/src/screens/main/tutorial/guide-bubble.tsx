@@ -10,7 +10,6 @@
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { RoundGlyph } from '@/design-system/round-number';
 import type { TutorialAction, TutorialGuide, TutorialKind, TutorialStep } from '@/api/tutorial-types';
 import {
   color,
@@ -23,12 +22,11 @@ import {
   type TutorialCategoryTone,
   tutorialTone,
 } from '@/design-system';
-import { type GuidePosition, isChoosing, stepAt } from '@/features/tutorial/guide';
+import { type GuidePosition, isChoosing, stepAt, stepsOf } from '@/features/tutorial/guide';
 import { Chips } from './guide-facts';
 import { About, LinkButton, Rows, Spots } from './guide-parts';
 import { ROUTE_BUTTON } from '@/features/map/route-words';
 
-const NUMBER = 26;
 const KIND_TILE = 44;
 
 export interface BubbleProps {
@@ -73,22 +71,11 @@ function KindOption({
 }
 
 // The step's number and title, with 선택 for a step the User may leave out.
-function StepHead({
-  step,
-  number,
-  tone,
-}: {
-  step: TutorialStep;
-  number: string | null;
-  tone: TutorialCategoryTone;
-}): ReactElement {
+// The step's title, with 선택 for a step the User may leave out. Its number is the tab's, so it has none; and over
+// tabs it shows only when it says more than its tab (the audit of 2026-11-30).
+function StepHead({ step }: { step: TutorialStep }): ReactElement {
   return (
     <View style={styles.head}>
-      {number === null ? null : (
-        <RoundGlyph height={NUMBER} style={[styles.number, { backgroundColor: tone.ink }]} width={NUMBER}>
-          {number}
-        </RoundGlyph>
-      )}
       <Text style={styles.title}>{step.title}</Text>
       {step.optional === true ? <Text style={styles.optional}>선택</Text> : null}
     </View>
@@ -120,14 +107,15 @@ function placeOfStep(
   };
 }
 
-function StepBody(props: BubbleProps & { step: TutorialStep; index: number }): ReactElement {
-  const { guide, position, tone, onSpot, step, index } = props;
+function StepBody(props: BubbleProps & { step: TutorialStep }): ReactElement {
+  const { guide, position, tone, onSpot, step } = props;
+  const tabbed = stepsOf(guide, position.kind).length > 1;
   const { name, sub, chips } = placeOfStep(guide, step, position.spot);
   // A place named as its step is named once, in the step's head (P06 ticket 91).
   const placeName = name === step.title ? null : name;
   return (
     <>
-      <StepHead number={guide.together === true ? null : String(index + 1)} step={step} tone={tone} />
+      {tabbed && step.title === step.tab && step.optional !== true ? null : <StepHead step={step} />}
       {name === null ? null : (
         <View>
           {placeName === null ? null : <Text style={styles.place}>{placeName}</Text>}
@@ -172,7 +160,7 @@ export function GuideBody(props: BubbleProps): ReactElement | null {
             />
           ))
         : null}
-      {!choosing && shown !== null ? <StepBody {...props} index={shown.index} step={shown.step} /> : null}
+      {!choosing && shown !== null ? <StepBody {...props} step={shown.step} /> : null}
     </View>
   );
 }
@@ -212,13 +200,6 @@ const styles = StyleSheet.create({
     color: color.inkMuted,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  number: {
-    overflow: 'hidden',
-    borderRadius: radius.full,
-    fontFamily: font.bold,
-    fontSize: 14,
-    color: color.onPrimary,
-  },
   title: { flex: 1, fontFamily: font.bold, fontSize: 17, lineHeight: 24, color: color.ink },
   optional: {
     overflow: 'hidden',

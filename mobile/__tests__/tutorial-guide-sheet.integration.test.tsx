@@ -98,11 +98,10 @@ describe("a quest's guide in the sheet", () => {
     expect(row.getByRole('button', { name: '퀘스트에 넣기' })).toBeVisible();
   });
 
-  it('keeps the step’s buttons in that one row, 길찾기 by its shared word', async () => {
-    await openGuide('kwanjeong');
+  it('keeps the step’s button in that one row, 길찾기 by its shared word', async () => {
+    await openGuide('lost-and-found');
 
     const row = within(screen.getByTestId('guide-actions'));
-    expect(row.getByRole('button', { name: 'AI로 예약' })).toBeVisible();
     expect(row.getByRole('button', { name: '길찾기' })).toBeVisible();
     expect(row.getByRole('button', { name: '퀘스트에 넣기' })).toBeVisible();
   });
@@ -127,19 +126,6 @@ describe("a quest's guide after the phone check", () => {
 
     expect(sheet().queryByText('생활')).toBeNull();
     expect(sheet().getByText(rowName('s-card'))).toBeVisible();
-  });
-
-  // Item 1's two places of one link: a step's own link is its button, and 🌐 keeps the quest's other sites.
-  it('shows a link once: as the step’s button, and in 🌐 only when the step has no button for it', async () => {
-    const user = await openGuide('s-card');
-    await user.press(button('일반 학생증'));
-    await user.press(sheet().getByRole('button', { name: '외부 사이트 링크' }));
-
-    expect(
-      within(screen.getByTestId('guide-actions')).getByRole('button', { name: 'MySNU (외부 사이트)' }),
-    ).toBeVisible();
-    expect(screen.queryByRole('link', { name: 'MySNU 열기 (외부 사이트)' })).toBeNull();
-    expect(screen.getByRole('link', { name: '학생처 S-CARD 발급 절차 열기 (외부 사이트)' })).toBeVisible();
   });
 
   // Item 3: the band under the content is the buttons' row and a little room, with the sheet's fade over the content.
