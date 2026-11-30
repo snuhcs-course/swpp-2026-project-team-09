@@ -9,12 +9,12 @@
  * 2026-11-17  Opus 5.5   prompted by TaeHyun79
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-19  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import * as Location from 'expo-location';
 import { Platform } from 'react-native';
 import { pass, screen, shownAddress } from './support/app';
-import { holdBackButton } from './support/back';
 import { FRIEND_PILL } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { answered, startFresh } from './support/mocks';
@@ -226,24 +226,13 @@ describe('the activity rows', () => {
     expect(shownAddress()).toBe('/me/friends');
   });
 
-  it("open 참여 중인 파티 above the tabs, not the 파티 tab, from its row, which counts the User's Quests that are not classes", async () => {
-    const user = await openMe();
+  // P06 ticket 142 (the user, 2026-12-01): 참여 중인 파티 is the 파티 tab's 내 파티, and 내 퀘스트 the map's Quest list.
+  it('have no 참여 중인 파티 and no 내 퀘스트', async () => {
+    await openMe();
 
-    await user.press(screen.getByRole('button', { name: '참여 중인 파티 2' }));
-    await pass(500);
-
-    expect(shownAddress()).toBe('/me/parties');
-    expect(screen.getByRole('header', { name: '참여 중인 파티' })).toBeVisible();
-    expect(screen.getByText('전체 2')).toBeVisible();
-  });
-
-  it('open the Quest list on the whole screen from 내 퀘스트', async () => {
-    const user = await openMe();
-
-    await user.press(screen.getByRole('button', { name: '내 퀘스트' }));
-    await pass(500);
-
-    expect(screen.getByRole('header', { name: '퀘스트 3' })).toBeVisible();
+    expect(screen.getByRole('button', { name: /^관심사/u })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^참여 중인 파티/u })).toBeNull();
+    expect(screen.queryByRole('button', { name: '내 퀘스트' })).toBeNull();
   });
 
   it('have no 관심 행사 and no 알림 설정', async () => {
@@ -251,29 +240,6 @@ describe('the activity rows', () => {
 
     expect(screen.queryByText('관심 행사')).toBeNull();
     expect(screen.queryByText('알림 설정')).toBeNull();
-  });
-});
-
-describe('참여 중인 파티 above the tabs', () => {
-  it.each([
-    ["the screen's 뒤로", 'screen'],
-    ["Android's back button", 'android'],
-  ])('return from 참여 중인 파티 to 내 정보 by %s', async (_name, way) => {
-    const pressBack = holdBackButton();
-    const user = await openMe();
-    await user.press(screen.getByRole('button', { name: '참여 중인 파티 2' }));
-    await pass(500);
-
-    if (way === 'screen') {
-      await user.press(screen.getByRole('button', { name: '뒤로' }));
-    } else {
-      expect(await pressBack()).toBe(true);
-    }
-    await pass(500);
-
-    expect(shownAddress()).toBe('/me');
-    expect(screen.getByRole('tab', { name: '내 정보' })).toBeSelected();
-    expect(screen.getByRole('button', { name: '참여 중인 파티 2' })).toBeVisible();
   });
 });
 

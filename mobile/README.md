@@ -1066,8 +1066,8 @@ count is on 오늘 (A04 tickets 09 and 10):
   알림은 가지 않아요"), "건물까지만" leaves it on and sends `lowerFriendLevels('building')` ("모든 친구에게 지금 있는
   건물까지만 보여요"), and "취소" leaves it on; each sends `recordMasterOffAsked`. Its last row, "위치 공유 보기", opens
   the 위치 공유 screen. At `/me?show=sharing` the screen scrolls to the card and outlines it for 1.2 s;
-- "친구 관리 {n}" (친구 관리), "참여 중인 파티 {n}" (파티 at 내 파티), "내 퀘스트" (the Quest list on the
-  whole screen), and "관심사 {n}" (관심사, with the number of watched interests).
+- "친구 관리 {n}" (친구 관리) and "관심사 {n}" (관심사, with the number of watched interests). The User's Parties are
+  the 파티 tab's 내 파티, and their Quests the map's Quest list on the whole screen.
 
 위치 공유 (`/me/location-sharing`, `src/screens/me/location-sharing-screen.tsx`, P02 ticket 11, board n7b), from the
 card's "위치 공유 보기", has no switch of its own and starts with "친구마다". While the Master Switch is off, "친구마다"
