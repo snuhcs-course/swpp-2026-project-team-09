@@ -45,14 +45,18 @@ async function addStep(user: User, title: string): Promise<void> {
   await answer(user, '추가');
 }
 
-// The names of the 일정 rows, after their numbers.
-function stepRows(): unknown[] {
-  return screen.queryAllByTestId('plan-step').map((row) => within(row).queryAllByText(/./u)[1]?.props.children);
+// The 일정 rows, each with its name, in order.
+function expectRows(names: readonly string[]): void {
+  const rows = screen.queryAllByTestId('plan-step');
+  expect(rows).toHaveLength(names.length);
+  names.forEach((name, at) => {
+    expect(within(rows[at] ?? screen.getByTestId('form-steps')).getByText(name)).toBeVisible();
+  });
 }
 
-function sentTitles(): unknown {
+function expectSent(titles: readonly string[]): void {
   const [made] = server.received('POST /quests/own');
-  return (made?.body as { subQuests?: { title: string }[] } | undefined)?.subQuests?.map(({ title }) => title);
+  expect(made?.body).toMatchObject({ subQuests: titles.map((title) => ({ title })) });
 }
 
 beforeEach(async () => {
@@ -80,14 +84,14 @@ describe('일정 at 파티 만들기', () => {
 
     await addStep(user, '카페에서 쉬기');
     await addStep(user, '저녁 먹기');
-    expect(stepRows()).toEqual(['카페에서 쉬기', '저녁 먹기']);
+    expectRows(['카페에서 쉬기', '저녁 먹기']);
     expect(screen.getByRole('button', { name: /^2 카페에서 쉬기/u })).toBeVisible();
     expect(screen.getByRole('button', { name: /^3 저녁 먹기/u })).toBeVisible();
     await user.press(screen.getByRole('button', { name: '파티 올리기' }));
     await pass(500);
 
     expect(server.received('POST /quests/own')).toHaveLength(1);
-    expect(sentTitles()).toEqual(['보드게임 카페 가실 분', '카페에서 쉬기', '저녁 먹기']);
+    expectSent(['보드게임 카페 가실 분', '카페에서 쉬기', '저녁 먹기']);
     expect(server.received(`POST /quests/${MY_HIKE.id}/sub-quests`)).toEqual([]);
   });
 
@@ -100,11 +104,11 @@ describe('일정 at 파티 만들기', () => {
 
     await user.press(screen.getByRole('button', { name: /^2 카페에서 쉬기/u }));
     await user.press(screen.getByRole('button', { name: '일정 삭제' }));
-    expect(stepRows()).toEqual(['저녁 먹기']);
+    expectRows(['저녁 먹기']);
     await user.press(screen.getByRole('button', { name: '파티 올리기' }));
     await pass(500);
 
-    expect(sentTitles()).toEqual(['보드게임 카페 가실 분', '저녁 먹기']);
+    expectSent(['보드게임 카페 가실 분', '저녁 먹기']);
   });
 });
 
@@ -120,7 +124,7 @@ describe('일정 at 파티 만들기, a refusal', () => {
 
     expect(toast()).toHaveTextContent('저장하지 못했어요. 다시 시도해 주세요');
     expect(shownAddress()).toBe('/party-form');
-    expect(stepRows()).toEqual(['카페에서 쉬기']);
+    expectRows(['카페에서 쉬기']);
   });
 });
 
@@ -138,7 +142,7 @@ describe('일정 at 파티 만들기 for an event', () => {
     await pass(500);
 
     const added = server.received(`POST /quests/${MY_CAREER.id}/sub-quests`);
-    expect(added.map(({ body }) => (body as { title: string }).title)).toEqual(['카페에서 쉬기', '저녁 먹기']);
+    expect(added.map(({ body }) => body)).toMatchObject([{ title: '카페에서 쉬기' }, { title: '저녁 먹기' }]);
     expect(new Set(added.map(({ idempotencyKey }) => idempotencyKey)).size).toBe(2);
   });
 
