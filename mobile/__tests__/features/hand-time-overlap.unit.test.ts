@@ -10,7 +10,7 @@
 // input with no window. Expected values: worked by hand.
 
 import type { MealInput, TimeBand } from '@/api/assistant-types';
-import { withMovedSpan } from '@/features/assistant/plan-input';
+import { withDropped, withMovedSpan, withMovedStart } from '@/features/assistant/plan-input';
 import { foldedRangeOf, runsIntoOwn } from '@/features/assistant/time-band';
 
 const at = (clock: string): string => `2026-11-18T${clock}:00+09:00`;
@@ -65,7 +65,16 @@ describe('withMovedSpan', () => {
     placeId: null,
   };
 
-  it('fixes both ends of a span moved whole, as clocks on the input’s date', () => {
-    expect(withMovedSpan(meal, at('12:30'), at('13:10'))).toMatchObject({ window: { from: '12:30', until: '13:10' } });
+  it('fixes both ends of a span moved whole, as clocks on the input’s date, marked as set by hand', () => {
+    expect(withMovedSpan(meal, at('12:30'), at('13:10'))).toMatchObject({
+      window: { from: '12:30', until: '13:10', byHand: true },
+    });
+  });
+
+  it('marks a handle let go and a whole move clear of the User’s items as set by hand too', () => {
+    expect(withDropped(meal, 'until', at('13:10'))).toMatchObject({
+      window: { from: null, until: '13:10', byHand: true },
+    });
+    expect(withMovedStart(meal, at('12:30'))).toMatchObject({ window: { from: '12:30', until: null, byHand: true } });
   });
 });

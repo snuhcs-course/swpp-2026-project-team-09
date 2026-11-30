@@ -184,18 +184,18 @@ describe('movingWords of one name', () => {
     );
   });
 
-  it("says 내가 for the User alone, and the class's own start", () => {
-    expect(movingWords(lanes, stretch('13:20', '13:48'))).toEqual(
-      words('13:20–13:48 · 내가 안 돼요', '나', '는 13:00부터 24동 수업이라'),
-    );
+  // The User's own Class is no stop: a time set by hand may run into it, and the words say so (P01 ticket 50).
+  it("says the User's own Class is overlapped, not that they cannot come, with no lines", () => {
+    expect(movingWords(lanes, stretch('13:20', '13:48'))).toEqual({ text: '13:20–13:48 · 수업과 겹쳐요', lines: [] });
   });
 });
 
 describe('movingWords of two names, of none, and without a label', () => {
-  // Partitions: two names; a stretch without its label; a band that overlaps nobody.
-  it('joins two names, and says why from the first lane', () => {
+  // Partitions: the User's own and a Friend's; a stretch without its label; a band that overlaps nobody.
+  // Over the User's own Class and 민수's, only 민수 is a stop (P01 ticket 50).
+  it("names only the Friends over both, and says why from the first Friend's stretch", () => {
     expect(movingWords(lanes, stretch('16:40', '17:08'))).toEqual(
-      words('16:40–17:08 · 나, 민수가 안 돼요', '나', '는 17:00부터 58동 수업이라'),
+      words('16:40–17:08 · 민수가 안 돼요', '민수', '는 15:30부터 302동 수업이라'),
     );
   });
 

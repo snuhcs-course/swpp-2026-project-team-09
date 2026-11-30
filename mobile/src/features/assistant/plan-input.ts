@@ -87,19 +87,27 @@ export function withStart(input: PlanInput, time: string): PlanInput {
 // An end of the band let go at the time `at`, written as a clock on the input's date: past midnight, hours past 24,
 // which the main server reads on the next day (P01 ticket 49, P05 ticket 91).
 export function withDropped(input: PlanInput, bound: 'from' | 'until', at: string): PlanInput {
-  return isWindowed(input) ? withBound(input, bound, windowClockOn(input.date, at)) : input;
+  return isWindowed(input) ? byHand(withBound(input, bound, windowClockOn(input.date, at))) : input;
+}
+
+// A window set on the time card by hand, which the main server lets run into the User's own items (P01 ticket 50).
+function byHand(input: PlanInput): PlanInput {
+  return isWindowed(input) ? { ...input, window: { ...input.window, byHand: true } } : input;
 }
 
 // The band moved whole to start at the time `at`, written as `withDropped` writes it.
 export function withMovedStart(input: PlanInput, at: string): PlanInput {
-  return isWindowed(input) ? withStart(input, windowClockOn(input.date, at)) : input;
+  return isWindowed(input) ? byHand(withStart(input, windowClockOn(input.date, at))) : input;
 }
 
 // The band moved whole into the User's own item (P01 ticket 50): both ends fixed, so that the main server plans over the
 // item as the User set it and says what it costs, written as `withDropped` writes them.
 export function withMovedSpan(input: PlanInput, startAt: string, endAt: string): PlanInput {
   return isWindowed(input)
-    ? { ...input, window: { from: windowClockOn(input.date, startAt), until: windowClockOn(input.date, endAt) } }
+    ? {
+        ...input,
+        window: { from: windowClockOn(input.date, startAt), until: windowClockOn(input.date, endAt), byHand: true },
+      }
     : input;
 }
 

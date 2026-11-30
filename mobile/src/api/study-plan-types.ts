@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { PlanPerson } from './assistant-types';
@@ -22,7 +23,8 @@ export interface StudyInput {
   people: PlanPerson[];
   // The group study room answer, even before any Friend is added; with Friends it is that answer whatever this says.
   together: boolean;
-  window: { from: string | null; until: string | null };
+  // `byHand`: set on the time card, which may run into the User's own items (P01 ticket 50).
+  window: { from: string | null; until: string | null; byHand?: true };
   area: { south: number; west: number; north: number; east: number } | null;
   // With Friends, the length asked; null for from–until.
   minutes: number | null;
