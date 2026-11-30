@@ -1,7 +1,7 @@
 # 122: A step without a place dims the item's other numbers
 
 Status: in-progress
-Blocked by: 121 (#PR of 121), which makes the chosen number the meal answer's pick.
+Blocked by: 121 (#915), which makes the chosen number the meal answer's pick.
 
 Native files: none. Migrations: none. Releases: the app (an OTA update).
 
