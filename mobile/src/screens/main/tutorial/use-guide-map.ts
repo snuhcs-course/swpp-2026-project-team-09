@@ -35,6 +35,8 @@ interface Pin {
   look: MarkerLook;
   position: LatLng;
   label?: string;
+  // Its words are in its look, as the chosen number's two-line label: none under it.
+  boxed?: boolean;
   // A step's pin shows that step; a spot's, that spot.
   step?: number;
   spot?: number;
@@ -60,8 +62,26 @@ function choicePins(guide: TutorialGuide, ink: string, positionOf: PositionOf): 
   );
 }
 
-// One pin for the steps at one place, with the step's number and name: the step shown large with a ring, every other one
-// alike, passed or to come (P06 ticket 76).
+// The chosen number's look (P06 ticket 121): the meal answer's pick, its number in the guide's navy, with the answer's
+// two-line label beside it: the place's name, then the step's hours (its clock chip), else its building line.
+function chosenLook(step: TutorialStep, number: number): MarkerLook {
+  const hours = step.chips?.find(({ icon }) => icon === 'clock')?.words;
+  return {
+    kind: 'answer',
+    symbol: { type: 'dot', role: 'pick', number, kind: 'event' },
+    label: {
+      side: 'right',
+      tone: 'pick',
+      title: step.name ?? step.tab,
+      line: hours ?? step.sub ?? null,
+      number: null,
+      kind: 'event',
+    },
+  };
+}
+
+// One pin for the steps at one place, with the step's number and name: the step shown as the chosen number with its
+// two-line label (P06 ticket 121), every other one alike, passed or to come, its name under it (P06 ticket 76).
 function stepPins(guide: TutorialGuide, position: GuidePosition, ink: string, positionOf: PositionOf): Pin[] {
   const steps = stepsOf(guide, position.kind);
   const now = stepAt(guide, position)?.index ?? 0;
@@ -74,15 +94,10 @@ function stepPins(guide: TutorialGuide, position: GuidePosition, ink: string, po
     if (step === undefined || place === null) {
       return [];
     }
-    return [
-      {
-        id: `${GUIDE_PIN}step:${String(at)}`,
-        look: { kind: 'tutorialStep', shape: shown ? 'now' : 'step', ink, words: String(at + 1) },
-        position: place,
-        label: step.name,
-        step: at,
-      },
-    ];
+    const look: MarkerLook = shown
+      ? chosenLook(step, at + 1)
+      : { kind: 'tutorialStep', shape: 'step', ink, words: String(at + 1) };
+    return [{ id: `${GUIDE_PIN}step:${String(at)}`, look, position: place, label: step.name, boxed: shown, step: at }];
   });
 }
 
@@ -245,7 +260,7 @@ export function useGuideMap(deps: GuideMapDeps): GuideMap | null {
             position: pin.position,
             image,
             order: 3,
-            ...(pin.label === undefined ? {} : { text: pin.label }),
+            ...(pin.label === undefined || pin.boxed === true ? {} : { text: pin.label }),
           },
         ];
   });

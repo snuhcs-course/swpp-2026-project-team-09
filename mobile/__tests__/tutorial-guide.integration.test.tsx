@@ -158,10 +158,9 @@ describe("a guide's pins", () => {
 
     await openGuide('thousand-won-meals');
 
-    expect(pins()).toEqual([
-      ['now', '1'],
-      ['step', '2'],
-    ]);
+    // The step shown is the chosen number, the meal answer's pick with its label (P06 ticket 121).
+    expect(pins()).toEqual([['step', '2']]);
+    expect(String(screen.getByRole('button', { name: '학생회관' }).props.testID)).not.toContain('🍚');
   });
 
   it('draw a passed step as they draw one to come', async () => {
@@ -169,7 +168,8 @@ describe("a guide's pins", () => {
     const before = pins();
     await user.press(screen.getAllByRole('tab').at(-1) ?? button('닫기'));
 
-    expect(before).toContainEqual(['now', '1']);
+    // Step 1 shown is the chosen number, not a step's round (P06 ticket 121).
+    expect(before).not.toContainEqual(['step', '1']);
     expect(pins()).toContainEqual(['step', '1']);
   });
 });
@@ -183,7 +183,8 @@ describe('a guide on the map', () => {
     expect(screen.queryByTestId('quest-list')).toBeNull();
     expect(mapThings()).not.toContain(DINNER);
     expect(findButton(FRIEND)).not.toBeNull();
-    expect(screen.queryAllByTestId(STEP_PIN)).toHaveLength(1);
+    // Its one step is shown: the chosen number (P06 ticket 121).
+    expect(screen.queryAllByTestId(/^answer:/u)).toHaveLength(1);
   });
 
   it('of one step has no panel at the bottom', async () => {
