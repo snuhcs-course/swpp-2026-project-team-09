@@ -1,4 +1,4 @@
-# 152: Every card over the map on the one button row, and three faults of the 파티 cards
+# 158: Every card over the map on the one button row, and three faults of the 파티 cards
 
 Status: ready-for-human
 Blocked by: nothing.
