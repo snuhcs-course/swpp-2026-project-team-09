@@ -105,7 +105,7 @@ async function recruitFor(attended: Quest, form: PartyForm, elsewhere: boolean):
 export const STEPS_NOT_SAVED = '일부 일정을 저장하지 못했어요';
 
 // The words of the room's toast when what follows attending fails, or null when it all went through. Attending makes
-// the Quest alone, so the form's 일정 after the event's follow it one by one, in their order (P06 ticket 156).
+// the Quest alone, so the form's 일정 after the event's follow it one by one, in their order (P06 ticket 161).
 async function finishAttended(attended: Quest, form: PartyForm, elsewhere: boolean): Promise<string | null> {
   try {
     await recruitFor(attended, form, elsewhere);

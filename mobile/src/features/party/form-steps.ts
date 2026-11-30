@@ -11,7 +11,7 @@ import type { PlanStepView } from '@/features/quests/room-adapter';
 import { stepWhen } from '@/korea-time';
 import type { FormStep } from './making';
 
-// The 일정 that 파티 만들기 holds below its time and place until the 파티 is posted (P06 ticket 156).
+// The 일정 that 파티 만들기 holds below its time and place until the 파티 is posted (P06 ticket 161).
 
 function shownPlace(words: string, picked: PickedPlace | null): SubQuest['place'] {
   if (picked !== null) {

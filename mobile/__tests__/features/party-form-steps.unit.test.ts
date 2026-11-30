@@ -4,7 +4,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-// The 일정 that 파티 만들기 holds after its time and place (P06 ticket 156): how a row shows one, how the list changes,
+// The 일정 that 파티 만들기 holds after its time and place (P06 ticket 161): how a row shows one, how the list changes,
 // and how they are sent with the 파티.
 
 import { formStepOf, withoutStep, withStep } from '@/features/party/form-steps';

@@ -46,7 +46,7 @@ export interface PartyForm {
   endsAt: string | null;
   place: SubQuestPlace | undefined;
   event: FormEvent | null;
-  // The 일정 after the first, which the time and place above are (P06 ticket 156).
+  // The 일정 after the first, which the time and place above are (P06 ticket 161).
   steps: FormStep[];
 }
 

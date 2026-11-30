@@ -29,7 +29,7 @@ interface FormStepsProps {
 }
 
 // 파티 만들기's `일정`: the box of the time and place, the first, then the room's numbered rows from 2, "+ 일정 추가"
-// and its sheet, kept in the form until the 파티 is posted with them (P06 ticket 156).
+// and its sheet, kept in the form until the 파티 is posted with them (P06 ticket 161).
 export function FormSteps({ children, editing, steps, title, onChange }: FormStepsProps): ReactElement {
   if (editing) {
     return <>{children}</>;

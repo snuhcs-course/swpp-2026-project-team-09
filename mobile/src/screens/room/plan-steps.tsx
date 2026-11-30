@@ -184,7 +184,7 @@ interface PlanStepsProps {
 }
 
 // A plan's steps as numbered rows, each opening its sheet for whoever may change the plan, then "+ 일정 추가": the
-// room's `일정` and 파티 만들기's 일정 below its time and place (P06 ticket 156).
+// room's `일정` and 파티 만들기's 일정 below its time and place (P06 ticket 161).
 export function PlanSteps({
   steps,
   questTitle,
