@@ -5,9 +5,10 @@
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { use, useCallback, useState } from 'react';
+import { use, useCallback, useRef } from 'react';
 import type { PanGesture } from 'react-native-gesture-handler';
 import type Reanimated from 'react-native-reanimated';
 import {
@@ -39,8 +40,10 @@ export interface CardMotion {
   drop: SharedValue<number>;
   // The card's drag, anywhere on it, which also scrolls the content where it scrolls.
   pan: PanGesture;
-  // Letting go now closes the answer.
-  past: boolean;
+  // Letting go now closes the answer: 1, else 0. Told to the hint alone (`listen`), so that its coming renders no
+  // sheet: that render laid the place React holds, low's, over the dragged one for a frame (P06 ticket XXX).
+  past: SharedValue<number>;
+  listen: (shows: ((shown: boolean) => void) | null) => void;
 }
 
 interface MotionInput {
@@ -70,22 +73,31 @@ interface MotionInput {
 function useCloseSide(
   raising: Raising,
   drop: SharedValue<number>,
-): { past: boolean; tellPast: (past: boolean) => void; closeNow: () => void } {
-  const [past, setPast] = useState(false);
-  const { onPast, close } = raising;
-  const tellPast = useCallback(
-    (next: boolean) => {
-      setPast(next);
-      onPast?.(next);
-    },
-    [onPast],
-  );
-  const closeNow = useCallback(() => {
+): Pick<CardMotion, 'past' | 'listen'> & {
+  tellPast: (past: boolean) => void;
+  endPast: () => void;
+  closeNow: () => void;
+} {
+  const own = useSharedValue(0);
+  const past = raising.past ?? own;
+  const { close } = raising;
+  const shows = useRef<((shown: boolean) => void) | null>(null);
+  const listen = useCallback((next: ((shown: boolean) => void) | null): void => {
+    shows.current = next;
+  }, []);
+  const tellPast = useCallback((next: boolean): void => {
+    shows.current?.(next);
+  }, []);
+  const endPast = useCallback(() => {
+    past.value = 0;
     tellPast(false);
+  }, [past, tellPast]);
+  const closeNow = useCallback(() => {
+    endPast();
     drop.value = 0;
     close?.();
-  }, [tellPast, drop, close]);
-  return { past, tellPast, closeNow };
+  }, [endPast, drop, close]);
+  return { past, listen, tellPast, endPast, closeNow };
 }
 
 // What a let-go does: runs to the step it lands on. It only changes the card's height: a layer over the card, the list
@@ -156,7 +168,7 @@ export function useCardMotion(input: MotionInput): CardMotion {
   }, [sheetLeads]);
   const { offset, rest, back, landed } = useRun({ ...input, onUnled }, level, reduce);
   const drop = useSharedValue(0);
-  const { past, tellPast, closeNow } = useCloseSide(raising, drop);
+  const { past, listen, tellPast, endPast, closeNow } = useCloseSide(raising, drop);
   const letGo = useLetGo(raising, back, link.sheetLeads);
   const stepped = room !== null && heights !== null;
   const listY = useListY(scroll, scrollY);
@@ -174,18 +186,17 @@ export function useCardMotion(input: MotionInput): CardMotion {
     scrollY,
     listY,
     reduce,
+    past,
     onPast: tellPast,
     onClose: closeNow,
     onLetGo: (to: Level, velocity: number, started: boolean): void => {
-      tellPast(false);
+      endPast();
       letGo(to, velocity, started);
     },
     onLanded: landed,
     following: link.following,
     sheetLeads: link.sheetLeads,
-    onStay: (): void => {
-      tellPast(false);
-    },
+    onStay: endPast,
   });
-  return { offset, rest, drop, pan, past };
+  return { offset, rest, drop, pan, past, listen };
 }
