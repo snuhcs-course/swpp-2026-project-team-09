@@ -2749,8 +2749,10 @@ Anthropic API as the AI's key says
   neither is known, or when the walking table has no row for that Place. An app that does not know `others` or
   `after` ignores them (`src/assistant/gathering/other-friends.ts`).
   An answer of a meal, a meet, a study alone, a study together or a new party with no plan keeps its time card: its
-  `noPlan.band` has the shape of a Plan's band, everyone's lanes and, but for a new party, the asker's other Friends
-  over the window asked. That is the meal's window narrowed by the window the User set, the day's 09:00–22:00 narrowed
+  `noPlan.band` has the shape of a Plan's band, everyone's lanes and the asker's other Friends over the window asked.
+  A new party's band, with a plan or without, gives the other Friends with their busy stretches and the item they set
+  out after, and `walkMinutes: null`, as its answer has no walking table; the app then takes its own guess of the walk
+  (P05 ticket 99). That is the meal's window narrowed by the window the User set, the day's 09:00–22:00 narrowed
   the same way for a meet, the group study rooms' hours on the date asked for a study together, and the time asked for
   a new party. A study alone's runs from when the User is ready to the end they set, else their next item, else three
   hours on, and its range reaches over that next item (P05 ticket 67). `startAt` is now, rounded up to the minute, once
