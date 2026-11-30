@@ -15,6 +15,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -193,7 +194,7 @@ function useSubmit(
       })
       .then((sending) => {
         setSaving(false);
-        if (sending.sent !== 'refused') {
+        if (sending.sent === 'taken' || sending.sent === 'room') {
           proposal?.made(sending.questId);
         }
         if (sending.sent === 'taken') {
