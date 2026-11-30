@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Lookup } from '../src/assistant/dto/answer.dto.js';
@@ -121,7 +122,8 @@ describe("The way's deadline", () => {
     const lookup = lookupAt(onDay(TUESDAY, '12:40'), { me: me([quest]), location: atPlace('제1공학관') });
 
     expect(lookup.chips[1]).toEqual({ kind: 'until', text: '13:00까지', userId: null });
-    expect(lookup.scene.places[0]?.tag).toBe('13:00 · 24동');
+    // The mark names its kind (P01 ticket 52): "13:00 일정" for a Quest alone, never its title.
+    expect(lookup.scene.places[0]?.tag).toBe('13:00 일정 · 24동');
   });
 });
 

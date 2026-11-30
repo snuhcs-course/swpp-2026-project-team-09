@@ -16,7 +16,7 @@ import { Button, ChoiceGrid, color, type GridChoice, space, text } from '@/desig
 import { newPartyOf, partiesOf } from '@/features/assistant/row-four-inputs';
 import type { PlanInvitation } from '@/features/assistant/use-plan-invitation';
 import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
-import { joinLabel, openPost } from '../../party/post-card';
+import { type JoinFlow, useJoinFlow } from '../../party/use-join-flow';
 import { type RowFourActions, useRowFourActions } from './row-four-actions';
 
 interface RowFourButtonsProps {
@@ -28,6 +28,8 @@ interface RowFourButtonsProps {
 interface Pressed {
   label: string;
   onPress: () => void;
+  done?: boolean;
+  busy?: boolean;
 }
 
 // "새로 모집": a recalculation for an event, or words to the Assistant, which knows the activity a search was for.
@@ -60,10 +62,31 @@ function recruitOffered({ title, input }: RecruitOffer, { change }: ShownAnswer,
   };
 }
 
+// A party's Plan's "참여하기" or "참여 신청", which asks with the join confirmation and joins in place.
+function joinOf(plan: Plan, flow: JoinFlow): Pressed[] {
+  if (plan.quest === undefined) {
+    return [];
+  }
+  const post = flow.postOf(plan.quest);
+  return [
+    {
+      ...flow.stateOf(post),
+      onPress: () => {
+        flow.ask(post);
+      },
+    },
+  ];
+}
+
 // An events Plan's "여기로", which takes it alone as "이대로 초대" makes a Plan with a Friend and is the main one,
-// "파티 찾기", which asks for the 파티 going to it, and "새로 모집"; a party's Plan's "참여하기" or "참여 신청", which opens
-// its post, and "새로 모집". Each is four letters at most, so that three fit one row on one line each.
-function pressesOf(input: PlanInput, plan: Plan, props: RowFourButtonsProps, actions: RowFourActions): Pressed[] {
+// "파티 찾기", which asks for the 파티 going to it, and "새로 모집"; a party's Plan's join button and "새로 모집". Each is
+// four letters at most, so that three fit one row on one line each.
+function pressesOf(
+  input: PlanInput,
+  plan: Plan,
+  props: RowFourButtonsProps,
+  { actions, flow }: { actions: RowFourActions; flow: JoinFlow },
+): Pressed[] {
   const { shown, invitation } = props;
   if (input.kind === 'events') {
     const parties = partiesOf(plan);
@@ -78,19 +101,7 @@ function pressesOf(input: PlanInput, plan: Plan, props: RowFourButtonsProps, act
       recruit(input, plan, shown, actions),
     ];
   }
-  const { quest } = plan;
-  const join: Pressed[] =
-    quest === undefined
-      ? []
-      : [
-          {
-            label: joinLabel(quest),
-            onPress: () => {
-              openPost(quest.id);
-            },
-          },
-        ];
-  return [...join, recruit(input, plan, shown, actions)];
+  return [...joinOf(plan, flow), recruit(input, plan, shown, actions)];
 }
 
 // The Friends free then who are not in a new party, each with the line of their day; a press adds one.
@@ -133,9 +144,16 @@ function NewParty({ shown, invitation, busy, plan }: RowFourButtonsProps & { pla
 function Cells({ presses, busy }: { presses: Pressed[]; busy: boolean }): ReactElement {
   return (
     <View style={styles.row} testID="row-four-buttons">
-      {presses.map(({ label, onPress }, index) => (
+      {presses.map(({ label, onPress, done, busy: pressing }, index) => (
         <View key={label} style={styles.cell} testID="row-four-cell">
-          <Button disabled={busy} full onPress={onPress} size="cell" variant={index === 0 ? 'primary' : 'secondary'}>
+          <Button
+            busy={pressing}
+            disabled={busy || done === true}
+            full
+            onPress={onPress}
+            size="cell"
+            variant={index === 0 ? 'primary' : 'secondary'}
+          >
             {label}
           </Button>
         </View>
@@ -150,6 +168,7 @@ function Cells({ presses, busy }: { presses: Pressed[]; busy: boolean }): ReactE
 // with no Plan has the one "새로 모집" the main server offers (alpha S4, 2026-11-30). Nothing for a meal's or a meet's.
 export function RowFourButtons(props: RowFourButtonsProps): ReactElement | null {
   const actions = useRowFourActions();
+  const flow = useJoinFlow();
   const { answer, plan } = props.shown;
   if (answer === null) {
     return null;
@@ -174,7 +193,8 @@ export function RowFourButtons(props: RowFourButtonsProps): ReactElement | null 
           {reason}
         </Text>
       ))}
-      <Cells busy={props.busy} presses={pressesOf(input, plan, props, actions)} />
+      <Cells busy={props.busy} presses={pressesOf(input, plan, props, { actions, flow })} />
+      {flow.sheet}
     </>
   );
 }

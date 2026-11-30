@@ -6,6 +6,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, within } from '@testing-library/react-native';
@@ -198,7 +199,7 @@ async function askOverCard(): Promise<User> {
   return user;
 }
 
-// Partitions: the frame's card not laid out yet after another card was; laid out; closed with a selected card back.
+// Partitions: the frame's card not laid out yet after another card was; laid out; closed, and a card selected again.
 describe('a toast while the frame is shown', () => {
   beforeEach(() => {
     answerParty(server);
@@ -216,7 +217,7 @@ describe('a toast while the frame is shown', () => {
     expect(toast()).toHaveStyle({ bottom: 158 });
   });
 
-  it("sits above the selected thing's card again, by that card's height, once the frame is closed", async () => {
+  it("sits above a card selected again once the frame is closed, by that card's height", async () => {
     // No position yet: 길찾기 says so and keeps the card.
     givePhone({ permission: 'granted' });
     const user = await askOverCard();
@@ -226,7 +227,12 @@ describe('a toast while the frame is shown', () => {
     });
 
     await user.press(screen.getByRole('button', { name: '답 닫기' }));
-    expect(screen.getByTestId('map-card')).toBeVisible();
+    // The card closed as the input took the focus, and never stands with the keyboard (P06 ticket 85).
+    expect(screen.queryByTestId('map-card')).toBeNull();
+    await press(user, DINNER_MARKER);
+    await fireEvent(screen.getByTestId('map-card'), 'layout', {
+      nativeEvent: { layout: { x: 16, y: 300, width: 358, height: 180 } },
+    });
     await press(user, '길찾기');
 
     expect(screen.getByText('위치를 찾는 중이에요')).toBeVisible();

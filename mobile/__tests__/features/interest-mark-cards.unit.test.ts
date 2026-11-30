@@ -141,7 +141,7 @@ describe("the map's cards with the marks", () => {
         { icon: 'clock', text: '오늘 19:30' },
         { icon: 'pin', text: '문화관' },
       ],
-      primary: { label: '참여하기', action: 'post', questId: 'run' },
+      primary: { label: '참여하기', action: 'join', questId: 'run' },
       position: FIELD,
     });
   });
@@ -152,7 +152,7 @@ describe("the map's cards with the marks", () => {
 
     expect(cardsWithMarks([], marks, approval, NOW)[0]?.primary).toEqual({
       label: '참여 신청',
-      action: 'post',
+      action: 'join',
       questId: 'run',
     });
   });

@@ -6,7 +6,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { within } from '@testing-library/react-native';
+import { fireEvent, within } from '@testing-library/react-native';
 import { INVITATION_CARD } from '@/api/mock/data/invitation-card';
 import { color } from '@/design-system';
 import type * as SecureStoreFake from './support/secure-store';
@@ -17,7 +17,7 @@ import { holdBackButton } from './support/back';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { answerInvitation, CARD_ROUTE, invitationCard, openInvitation, PARTY_STEP_MARKS } from './support/invitation';
-import { AI_INPUT, FRIEND_PILL } from './support/lists';
+import { AI_INPUT, FRIEND_PILL, layStage } from './support/lists';
 import { givePhone, ME, OFF_CAMPUS, ON_CAMPUS, openMain, placeOf } from './support/main';
 import { pressMarker } from './support/made-quest';
 import { DINNER } from './support/markers';
@@ -120,11 +120,19 @@ describe('the address of a received invitation', () => {
 
 // The user's phone on 2026-11-30 ("시트 형식도 아니네?", the buttons cut by the screen's edge). Partitions: the sheet's
 // head, and its footer.
+// The sheet's column, which tells the sheet its height.
+const PARTS = 'invitation-frame-parts';
+
 describe("the sheet of an invitation's scene", () => {
   it('is the answer frame’s stepped sheet, with its grip and its head saying whose invitation it is', async () => {
     await openMain();
+    await layStage(390, 760);
 
     await openInvitation();
+    // A short column, as the invitation's is on a phone: the sheet takes no more than it.
+    await fireEvent(invitationCard().getByTestId(PARTS), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 200 } },
+    });
 
     const handle = invitationCard().getByTestId('answer-card-handle');
     expect(handle).toHaveAccessibilityValue({ text: '작게' });

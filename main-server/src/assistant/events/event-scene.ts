@@ -8,6 +8,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { itemClock } from '../free-time/item-words.js';
 import { itemKind } from '../free-time/item-words.js';
 import { type Position } from '../../common/geometry.js';
 import { type PlaceDto } from '../../places/dto/place.dto.js';
@@ -90,7 +91,7 @@ function scenePlaces({ event, next }: EventPlan, naming: EventNaming<NamingArgs>
   const places: MapScene['places'] = [{ place: naming.eventPoint(event), role: 'pick', tag: event.title }];
   const nextPlaceId = next?.item.placeId ?? null;
   if (next !== null && nextPlaceId !== null) {
-    const clock = next.item.isClass ? `${clockOf(next.item.start)} 수업` : clockOf(next.item.start);
+    const clock = itemClock(clockOf(next.item.start), next.item);
     places.push({
       place: naming.placePoint(nextPlaceId),
       role: 'next',

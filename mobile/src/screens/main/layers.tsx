@@ -11,6 +11,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useEffect, useRef, useState } from 'react';
@@ -20,6 +21,7 @@ import { color, font, Icon, type IconName, kindTone, radius, shadow, useSlide } 
 import { useBackToClose } from '@/hooks/use-back-to-close';
 import { keepMapLayers, readMapLayers } from '@/storage/map-layers';
 import { LAYER_STACK, LAYERS_BUTTON } from './layout';
+import { FollowsLowered } from './lowered-away';
 
 // The layers of the map that are on. The phone keeps them for each User, so that they start as the User left them
 // (P06 ticket 03), and they stay as they are while another tab is shown, since the main screen stays mounted.
@@ -226,18 +228,20 @@ export function LayerControls({ stack }: LayerControlsProps): ReactElement {
           style={styles.scrim}
         />
       ) : null}
-      {shown ? (
-        <Animated.View
-          accessibilityLabel="편의기능 레이어"
-          role="group"
-          style={[styles.stack, { opacity: progress, transform: [{ translateY: rise }] }]}
-        >
-          {toggles.map((toggle) => (
-            <LayerToggle key={toggle.label} {...toggle} />
-          ))}
-        </Animated.View>
-      ) : null}
-      <LayersButton on={toggles.filter(({ on }) => on)} onPress={stack.toggleOpen} open={stack.open} />
+      <FollowsLowered testID="layers-follows">
+        {shown ? (
+          <Animated.View
+            accessibilityLabel="편의기능 레이어"
+            role="group"
+            style={[styles.stack, { opacity: progress, transform: [{ translateY: rise }] }]}
+          >
+            {toggles.map((toggle) => (
+              <LayerToggle key={toggle.label} {...toggle} />
+            ))}
+          </Animated.View>
+        ) : null}
+        <LayersButton on={toggles.filter(({ on }) => on)} onPress={stack.toggleOpen} open={stack.open} />
+      </FollowsLowered>
     </>
   );
 }

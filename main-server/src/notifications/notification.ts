@@ -9,8 +9,10 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { type ItemKind } from '../assistant/free-time/item-words.js';
 import { type Card } from './card-address.js';
 
 // A 파티 gone by the Leader's doing: ended, told to each other member and to whoever waited on it, or the User removed.
@@ -51,7 +53,7 @@ export type Told =
       questId: string;
       placeLabel: string;
       walkMinutes: number;
-      toward?: { start: string; word: '수업' | '일정' };
+      toward?: { start: string; word: ItemKind };
       by?: 'shuttle';
     }
   | {
