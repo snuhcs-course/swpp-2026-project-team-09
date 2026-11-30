@@ -4,7 +4,10 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, userEvent, within } from '@testing-library/react-native';
+import { type ReactElement, type ReactNode, useState } from 'react';
+import { ToastProvider } from '@/design-system';
 import { StyleSheet } from 'react-native';
 
 import type { AnswerReply, Plan } from '@/api/assistant-types';
@@ -35,6 +38,16 @@ function shownWith(show: (planId: string) => void): Parameters<typeof MealList>[
 
 // Partitions: an events answer of three Plans, a 파티 answer of one. Expected values: the stored answers' titles and
 // flags.
+// The join flow under the 파티 buttons reads the User's Quests and requests (#859).
+function Providers({ children }: { children: ReactNode }): ReactElement {
+  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
+  return (
+    <QueryClientProvider client={client}>
+      <ToastProvider>{children}</ToastProvider>
+    </QueryClientProvider>
+  );
+}
+
 describe('the list of an events or a 파티 answer', () => {
   it.each([
     ['events', EVENTS_ANSWER],
@@ -44,7 +57,9 @@ describe('the list of an events or a 파티 answer', () => {
   });
 
   it('lists every event, numbered as the map, with its title and its time and place', async () => {
-    await render(<MealList answer={EVENTS_ANSWER} busy={false} shown={shownWith(ignoreMark)} />);
+    await render(<MealList answer={EVENTS_ANSWER} busy={false} shown={shownWith(ignoreMark)} />, {
+      wrapper: Providers,
+    });
 
     EVENTS_ANSWER.plans.forEach((plan, index) => {
       const row = screen.getByTestId(`meal-row-${String(index + 1)}`);
@@ -57,7 +72,9 @@ describe('the list of an events or a 파티 answer', () => {
   it('chooses the Plan of a row pressed, as a press on its mark', async () => {
     const show = jest.fn<undefined, [string]>();
     const openMenu = jest.fn<undefined, [string]>();
-    await render(<MealList answer={EVENTS_ANSWER} busy={false} shown={{ ...shownWith(show), openMenu }} />);
+    await render(<MealList answer={EVENTS_ANSWER} busy={false} shown={{ ...shownWith(show), openMenu }} />, {
+      wrapper: Providers,
+    });
 
     await userEvent.setup().press(screen.getByTestId('meal-row-2'));
 
@@ -66,7 +83,9 @@ describe('the list of an events or a 파티 answer', () => {
   });
 
   it('marks the chosen Plan', async () => {
-    await render(<MealList answer={EVENTS_ANSWER} busy={false} shown={{ ...shownWith(ignoreMark), index: 2 }} />);
+    await render(<MealList answer={EVENTS_ANSWER} busy={false} shown={{ ...shownWith(ignoreMark), index: 2 }} />, {
+      wrapper: Providers,
+    });
 
     expect(screen.getByTestId('meal-row-3')).toBeSelected();
     expect(screen.getByTestId('meal-row-1')).not.toBeSelected();
@@ -79,7 +98,9 @@ describe('the rows of an events or a 파티 answer', () => {
     const plans = EVENTS_ANSWER.plans.map((plan, index) =>
       index === 1 ? { ...plan, startAt: '2026-11-22T18:00:00+09:00' } : plan,
     );
-    await render(<MealList answer={{ ...EVENTS_ANSWER, plans }} busy={false} shown={shownWith(ignoreMark)} />);
+    await render(<MealList answer={{ ...EVENTS_ANSWER, plans }} busy={false} shown={shownWith(ignoreMark)} />, {
+      wrapper: Providers,
+    });
 
     const second = EVENTS_ANSWER.plans[1];
     expect(
@@ -88,7 +109,9 @@ describe('the rows of an events or a 파티 answer', () => {
   });
 
   it('lists a 파티 answer by the 파티 title', async () => {
-    await render(<MealList answer={QUESTS_ANSWER} busy={false} shown={shownWith(ignoreMark)} />);
+    await render(<MealList answer={QUESTS_ANSWER} busy={false} shown={shownWith(ignoreMark)} />, {
+      wrapper: Providers,
+    });
 
     expect(within(screen.getByTestId('meal-row-1')).getByText('배드민턴 한 게임')).toBeVisible();
   });
@@ -120,7 +143,9 @@ describe('the buttons of an events or a 파티 Plan', () => {
     ['events', EVENTS_ANSWER, ['여기로', '파티 찾기', '새로 모집']],
     ['파티', QUESTS_ANSWER, ['참여하기', '새로 모집']],
   ])('are cells of one width, each word on one line, on an %s Plan', async (_kind, answer, words) => {
-    await render(<RowFourButtons busy={false} invitation={INVITATION} shown={shownOf(answer)} />);
+    await render(<RowFourButtons busy={false} invitation={INVITATION} shown={shownOf(answer)} />, {
+      wrapper: Providers,
+    });
     const row = screen.getByTestId('row-four-buttons');
 
     for (const word of words) {

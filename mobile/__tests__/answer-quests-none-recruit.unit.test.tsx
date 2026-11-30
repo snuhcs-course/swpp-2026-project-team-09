@@ -4,7 +4,10 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, userEvent, within } from '@testing-library/react-native';
+import { type ReactElement, type ReactNode, useState } from 'react';
+import { ToastProvider } from '@/design-system';
 
 import type { AnswerReply } from '@/api/assistant-types';
 import { QUESTS_ANSWER } from '@/api/mock/data/quests-answer';
@@ -64,6 +67,16 @@ beforeEach(() => {
 });
 
 // Partitions of `noPlan.recruit`: absent, an activity's title, a Global Event's with its new 파티's input, malformed.
+// The join flow under the 파티 buttons reads the User's Quests and requests (#859).
+function Providers({ children }: { children: ReactNode }): ReactElement {
+  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
+  return (
+    <QueryClientProvider client={client}>
+      <ToastProvider>{children}</ToastProvider>
+    </QueryClientProvider>
+  );
+}
+
 describe('The check of a 파티 answer with no Plan', () => {
   it.each([
     ['no recruit', undefined],
@@ -87,6 +100,7 @@ describe('The buttons of a 파티 answer with no Plan', () => {
   it("draw the one 새로 모집 cell, whose press asks the Assistant for the activity's new 파티", async () => {
     await render(
       <RowFourButtons busy={false} invitation={INVITATION} shown={shownOf(checked(noneWith({ title: '배드민턴' })))} />,
+      { wrapper: Providers },
     );
     const row = screen.getByTestId('row-four-buttons');
 
@@ -100,7 +114,9 @@ describe('The buttons of a 파티 answer with no Plan', () => {
     const change = jest.fn<undefined, Parameters<ShownAnswer['change']>>();
     const input = NEW_QUEST_ANSWER.input;
     const answer = checked(noneWith({ title: '채용박람회', input }));
-    await render(<RowFourButtons busy={false} invitation={INVITATION} shown={shownOf(answer, change)} />);
+    await render(<RowFourButtons busy={false} invitation={INVITATION} shown={shownOf(answer, change)} />, {
+      wrapper: Providers,
+    });
 
     await userEvent.setup().press(screen.getByText('새로 모집'));
 
@@ -110,7 +126,9 @@ describe('The buttons of a 파티 answer with no Plan', () => {
   });
 
   it('draw nothing when the main server offers nothing to recruit for', async () => {
-    await render(<RowFourButtons busy={false} invitation={INVITATION} shown={shownOf(checked(noneWith()))} />);
+    await render(<RowFourButtons busy={false} invitation={INVITATION} shown={shownOf(checked(noneWith()))} />, {
+      wrapper: Providers,
+    });
 
     expect(screen.queryByTestId('row-four-buttons')).toBeNull();
   });
