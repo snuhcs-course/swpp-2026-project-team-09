@@ -34,7 +34,6 @@ import { BandWords, type HeadRoom } from './band-head-words';
 import { HourNotches, UnderTrack } from './band-hour-marks';
 import { NowMark, Red, useShownBand } from './band-track';
 import { type Moved, useMovedBand } from './moved-band';
-import { OverlapLine } from './overlap-line';
 import { SkippedBlocks, SkippedLine } from './skipped-classes';
 
 interface TimeBandProps {
@@ -202,18 +201,21 @@ function Lanes({ band, fixed, moving }: LanesProps): ReactElement {
   );
 }
 
-// While the band is moved whole, the parts of the busy stretches it covers, red on their lanes over the band and its
-// handles, which would hide them: the handles cover most of a narrow band.
+// The parts of the busy stretches the span covers, red on their lanes over the band and its handles, which would hide
+// them. While it is moved, everyone's, following the finger; else the User's own alone, where a time set by hand runs
+// into his items, which reads from the bar with no words (the user, 2026-11-30: "그냥 겹친다는 UI를 잘 보이게만").
 function RedOver({ band, moving }: Pick<LanesProps, 'band' | 'moving'>): ReactElement | null {
-  if (moving === null) {
+  const span = moving ?? { startAt: band.startAt, endAt: band.endAt };
+  const lanes = moving === null ? band.lanes.slice(0, 1) : band.lanes;
+  if (clashesAt(lanes, span).length === 0) {
     return null;
   }
   return (
     <View style={styles.over} testID="time-band-red">
-      {band.lanes.map((lane, at) => (
+      {lanes.map((lane, at) => (
         <View key={lane.userId} style={[styles.lane, at > 0 && styles.stacked]} testID={`time-band-red-${lane.userId}`}>
           <View style={styles.redBar}>
-            <Red range={band.range} stretches={clashesAt([lane], moving)} />
+            <Red range={band.range} stretches={clashesAt([lane], span)} />
           </View>
         </View>
       ))}
@@ -270,24 +272,21 @@ export function TimeBand(props: TimeBandProps): ReactElement {
           <RedOver band={band} moving={follows} />
         </Track>
       </View>
-      <BelowTrack band={band} disabled={disabled} folded={folded} moving={follows} onPutBack={props.onPutBack} />
+      <BelowTrack band={band} disabled={disabled} folded={folded} onPutBack={props.onPutBack} />
     </View>
   );
 }
 
-// Under the track: its hour marks, the line of a time set by hand into the User's own items (P01 ticket 50), and the
-// Classes left out.
+// Under the track: its hour marks and the Classes left out.
 function BelowTrack({
   band,
   disabled,
   folded,
-  moving,
   onPutBack,
-}: Pick<TimeBandProps, 'disabled' | 'folded' | 'moving' | 'onPutBack'> & { band: TimeBandData }): ReactElement {
+}: Pick<TimeBandProps, 'disabled' | 'folded' | 'onPutBack'> & { band: TimeBandData }): ReactElement {
   return (
     <>
       <UnderTrack band={band} folded={folded ?? false} />
-      <OverlapLine moving={(moving ?? null) !== null} overlap={band.overlap} />
       <SkippedLine disabled={disabled} onPutBack={onPutBack} skipped={band.skipped} />
     </>
   );

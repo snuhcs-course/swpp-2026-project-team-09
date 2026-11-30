@@ -184,9 +184,10 @@ describe('movingWords of one name', () => {
     );
   });
 
-  // The User's own Class is no stop: a time set by hand may run into it, and the words say so (P01 ticket 50).
-  it("says the User's own Class is overlapped, not that they cannot come, with no lines", () => {
-    expect(movingWords(lanes, stretch('13:20', '13:48'))).toEqual({ text: '13:20–13:48 · 수업과 겹쳐요', lines: [] });
+  // The User's own Class is no stop: a time set by hand may run into it, and the bar alone shows it (P01 ticket 50; the
+  // user, 2026-11-30: "텍스트 자체가 필요없고").
+  it("gives no words over the User's own Class alone", () => {
+    expect(movingWords(lanes, stretch('13:20', '13:48'))).toBeNull();
   });
 });
 

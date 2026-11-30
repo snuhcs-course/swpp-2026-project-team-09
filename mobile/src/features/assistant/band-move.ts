@@ -101,17 +101,15 @@ export function chipsWhileMoved(
 }
 
 // The band's words and the card's lines while the band overlaps someone's busy stretch; null while it overlaps none.
-// The User's lane is the first. Their own items are no stop since a time set by hand may run into them (P01 ticket 50):
-// over those alone the words say "· 수업과 겹쳐요", with no lines; a Friend's stretch is still a stop, said by name.
+// The User's lane is the first. Their own items are no stop since a time set by hand may run into them (P01 ticket 50),
+// and the bar alone shows it, with no words; a Friend's stretch is still a stop, said by name.
 export function movingWords(lanes: readonly Lane[], at: Stretch): { text: string; lines: AnswerLine[] } | null {
   const own = lanes[0]?.userId;
-  const all = clashesAt(lanes, at);
-  const clashes = all.filter(({ userId }) => userId !== own);
+  const clashes = clashesAt(lanes, at).filter(({ userId }) => userId !== own);
   const span = `${clockOf(at.startAt)}–${clockOf(at.endAt)}`;
   const [first] = clashes;
   if (first === undefined) {
-    const [mine] = all;
-    return mine === undefined ? null : { text: `${span} · ${ownWord(mine.busy.label)}과 겹쳐요`, lines: [] };
+    return null;
   }
   const names = absentNames(clashes);
   const last = names.at(-1) ?? first.name;
@@ -127,9 +125,4 @@ export function movingWords(lanes: readonly Lane[], at: Stretch): { text: string
       [{ text: '이때는 만날 수 없어요', strong: false }],
     ],
   };
-}
-
-// The User's own item by its kind, from its lane's label ("302동 수업", "수업", "일정").
-function ownWord(label: string | undefined): string {
-  return label?.endsWith('수업') === true ? '수업' : '일정';
 }
