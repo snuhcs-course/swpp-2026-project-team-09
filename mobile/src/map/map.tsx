@@ -5,6 +5,7 @@
  * 2026-10-06  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-06  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ComponentType, type ReactElement, useState } from 'react';
@@ -36,7 +37,7 @@ function chooseMap(): ComponentType<MapProps> {
 export function Map({ style, onCreditPress, ...props }: MapProps): ReactElement {
   const [Chosen] = useState(chooseMap);
   const { left = 0, bottom = 0 } = props.inset ?? {};
-  const place = { left: CREDIT_MARGIN + left, bottom: CREDIT_MARGIN + bottom };
+  const place = { left: CREDIT_MARGIN + left, bottom: CREDIT_BOTTOM + bottom };
   const credit = <Text style={[styles.credit, onCreditPress === undefined && [styles.placed, place]]}>{CREDIT}</Text>;
   return (
     <View style={[styles.map, style]}>
@@ -47,7 +48,7 @@ export function Map({ style, onCreditPress, ...props }: MapProps): ReactElement 
         <Pressable
           accessibilityLabel="지도 데이터 출처 보기"
           accessibilityRole="button"
-          hitSlop={CREDIT_MARGIN}
+          hitSlop={CREDIT_REACH}
           onPress={onCreditPress}
           style={[styles.placed, place]}
         >
@@ -63,8 +64,14 @@ const CREDIT = '© OpenStreetMap · 국토지리정보원';
 // Between the credit and the edges of what is left of the map.
 const CREDIT_MARGIN = space[2];
 
-// What the credit takes above the bottom of what is left of the map: its margin and its one line. A screen keeps
-// that strip free at the left.
+// Kakao's logo, 8 above the same bottom, reads 3.5 lower than this line on the phone; 4.5 puts the two on one line.
+const CREDIT_BOTTOM = CREDIT_MARGIN - 3.5;
+
+// The credit's press reaches as far round it as its margin, and never below what is left of the map.
+const CREDIT_REACH = { top: CREDIT_MARGIN, left: CREDIT_MARGIN, right: CREDIT_MARGIN, bottom: CREDIT_BOTTOM };
+
+// What the credit takes above the bottom of what is left of the map: its margin and its one line, which ends 3.5 inside
+// it. A screen keeps that strip free at the left.
 export const CREDIT_ROOM = CREDIT_MARGIN + text.micro.lineHeight;
 
 const styles = StyleSheet.create({
