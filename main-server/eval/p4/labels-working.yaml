@@ -61,7 +61,8 @@
 - id: parties-next-gap
   working: |
     Wednesday, now 10:00, inside 컴퓨터구조 (09:30-10:45, 제1공학관). Items of the day: 컴퓨터구조; 수요일 점심 모임 13:00 with no end, busy
-    13:00-13:30 (joined, so held); 공모전 작업 15:50-19:30, 3 h 40 m, busy 15:50-16:20; 캡스톤디자인 17:00-18:15.
+    13:00-13:30 (joined, so held); 공모전 작업 15:50-19:30, the asker's own, busy for its whole time (P05 ticket 102);
+    캡스톤디자인 17:00-18:15.
     The first gap after now is 10:45-13:00. The next item's place is the label 학생회관, which equals a Place's name (step 5).
     Leave 제1공학관 at 10:45:00; be at 학생회관 by 12:59:00.
     Fits:
@@ -70,7 +71,7 @@
     Left out:
     - 오전 테니스 11:00 체육관: 1472 s, arrive 11:09:32 > 10:59.
     - 가을 사진전: already under way.
-    The results' args use from now to the next item, which gives this one gap. from now to end would return all three gaps and the
+    The results' args use from now to the next item, which gives this one gap. from now to end would return both gaps and the
     reply must then keep to the first, so the model's args hold only the date; the cards check the rest.
 
 - id: parties-named-classes-tomorrow
@@ -167,8 +168,9 @@
   working: |
     Wednesday. Between 컴퓨터구조 (ends 10:45) and 캡스톤디자인 (starts 17:00) the asker holds two Quests:
     - 수요일 점심 모임 13:00, no end, joined, so busy 13:00-13:30. Its label 학생회관 equals a Place name.
-    - 공모전 작업 15:50-19:30, 3 h 40 m, over 3 hours, so busy 15:50-16:20 at 중앙도서관 본관.
-    Three gaps.
+    - 공모전 작업 15:50-19:30 at 중앙도서관 본관, the asker's own, so busy for its whole time, however long (P05 ticket 102:
+      "3시간 넘는 내 퀘스트는 퀘스트 전체 시간으로 바쁨 처리해야지."). It runs past 캡스톤디자인's start, so no gap follows it.
+    Two gaps.
     Gap 10:45-13:00, from 제1공학관 to 학생회관 (by 12:59:00), as in parties-next-gap:
     - 오전 코드 리뷰: 218 s, leave-by 12:43:47. 연구실 공개 세미나: 0 s, back 12:43:26, next 14분, not a Class.
     - 오전 테니스 11:00: arrive 11:09:32 > 10:59, left out.
@@ -178,10 +180,10 @@
     - 자하연 티타임 14:30 자하연식당: 306 s (6분). Way 248 s, leave-by 15:44:52, >= 15:00.
     - 학생회 토론회 14:30-15:40 학생회관: 0 s. 15:40 + 163 s = 15:42:43 <= 15:49. next 3분.
     - 늦은 오후 배드민턴 15:40 체육관: left out. Way 1163 s, leave-by 15:29:37 < 16:10.
-    Gap 16:20-17:00: nothing starts inside it.
     가을 사진전 is under way. Next items here are Quests, so isClass is false.
     Order: at 14:30 by title, 자 before 학. Total 6.
-    Section 12 says the reply holds the gap found, so all three gaps are in the mentions, the third too although nothing fits in it.
+    Section 12 says the reply holds the gap found, so both gaps are in the mentions. Before P05 ticket 102, a third gap, 16:20-17:00
+    after a 30-minute 공모전 작업, was in them too.
 
 - id: parties-what-is-on-meal-search
   working: |
