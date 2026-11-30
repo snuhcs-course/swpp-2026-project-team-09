@@ -191,6 +191,14 @@ describe("getTutorial's one item", () => {
   });
 });
 
+describe("getTutorial's facts", () => {
+  it("gives each fact's source as words, not percent-encoded (PR 934's review)", async () => {
+    const json = JSON.stringify((await read({ questKey: 'thousand-won-meals' })).quests);
+
+    expect(json).toContain('"source":"https://student.snu.ac.kr/대학생활/식생활/천원의식샤/"');
+  });
+});
+
 describe("getTutorial's size", () => {
   it('stays compact: the largest item under 4,000 characters', async () => {
     const sizes = await Promise.all(
@@ -236,6 +244,12 @@ describe('What the model reads of a card', () => {
     ]) {
       expect(TUTORIAL_RULES).toContain(rule);
     }
+  });
+
+  it("never asks for the links with every answer, which the rule on the link forbids (PR 934's review)", () => {
+    expect(TUTORIAL_RULES).not.toContain('citing its places and links');
+    expect(TUTORIAL_RULES).toContain('its link only when what was asked is not there');
+    expect(CARD_CONTEXT_RULE).toContain('then answer the question as the rules say for what is asked');
   });
 
   it("is in the prompt, with getTutorial's title and no fixed list of items", async () => {

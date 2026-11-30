@@ -99,6 +99,15 @@ function visitOf(visit: TutorialQuest['visit']): object | undefined {
   });
 }
 
+// A source as a person reads it: a page of Korean words is percent-encoded nine characters a letter.
+function readable(url: string): string {
+  try {
+    return decodeURI(url);
+  } catch {
+    return url;
+  }
+}
+
 export function categoryLabel(quest: TutorialQuest, categories: readonly TutorialCategory[]): string | undefined {
   return categories.find(({ key }) => key === quest.category)?.label;
 }
@@ -119,7 +128,7 @@ export function questForModel(
     body,
     places: places.map((place) => questPlace(place, names)),
     links,
-    facts,
+    facts: facts.map(({ text, source, checked }) => ({ text, source: readable(source), checked })),
     visit: visitOf(visit),
     guide: guideOf(guide, names),
   });
