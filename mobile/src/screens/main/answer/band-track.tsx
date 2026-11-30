@@ -5,9 +5,9 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, useId, useMemo, useState } from 'react';
+import { type ReactElement, useMemo, useState } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
-import Svg, { Defs, Pattern, Rect } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 import type { TimeBand } from '@/api/assistant-types';
 import { color, overlapHatch, radius } from '@/design-system';
 import type { Clash } from '@/features/assistant/band-move';
@@ -52,19 +52,19 @@ export function Red({ stretches, range }: { stretches: readonly Stretch[]; range
 export function Hatch({ clashes, range }: { clashes: readonly Clash[]; range: Stretch }): ReactElement {
   return (
     <>
-      {clashes.map((clash) => (
-        <HatchPart clash={clash} key={`hatch-${clash.startAt}`} range={range} />
+      {clashes.map((clash, index) => (
+        // The item's own start, which stays while a handle moves over it, so that the part keeps its size.
+        <HatchPart clash={clash} key={`hatch-${String(index)}-${clash.busy.startAt}`} range={range} />
       ))}
     </>
   );
 }
 
-// The stripes are drawn at the size the part is laid out at, and drawn again when it changes: a pattern sized "100%"
-// kept the size it was first drawn at, a sliver while an end was dragged, and left the rest of the part bare (the
-// user's check, 2026-11-30, picture 245).
+// The stripes are drawn at the size the part is laid out at, and drawn again when it changes: stripes sized "100%" kept
+// the size they were first drawn at, a sliver while an end was dragged, and left the rest of the part bare (the user's
+// check, 2026-11-30, picture 245). They are slanted lines, as iOS does not rotate a pattern's tiles (PR 901's review).
 function HatchPart({ clash, range }: { clash: Clash; range: Stretch }): ReactElement {
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const id = `hatch${useId().replaceAll(/[^A-Za-z0-9]/gu, '')}`;
   return (
     <View
       onLayout={({ nativeEvent: { layout } }) => {
@@ -82,22 +82,18 @@ function HatchPart({ clash, range }: { clash: Clash; range: Stretch }): ReactEle
           testID="time-band-hatch-stripes"
           width={size.width}
         >
-          <Defs>
-            <Pattern
-              height={STRIPE_EVERY}
-              id={id}
-              patternTransform="rotate(45)"
-              patternUnits="userSpaceOnUse"
-              width={STRIPE_EVERY}
-            >
-              <Rect fill={overlapHatch} height={STRIPE_EVERY} width={STRIPE_WIDTH} />
-            </Pattern>
-          </Defs>
-          <Rect fill={`url(#${id})`} height={size.height} width={size.width} />
+          <Path d={stripesOf(size)} stroke={overlapHatch} strokeWidth={STRIPE_WIDTH} testID="time-band-hatch-lines" />
         </Svg>
       )}
     </View>
   );
+}
+
+// Lines at 45° across the part, one every STRIPE_EVERY points along it, from before its left edge so that its left
+// corner is striped too.
+function stripesOf({ width, height }: { width: number; height: number }): string {
+  const starts = Array.from({ length: Math.ceil((width + height) / STRIPE_EVERY) + 1 }, (_, at) => at * STRIPE_EVERY);
+  return starts.map((x) => `M${String(x - height)} ${String(height)}L${String(x)} 0`).join('');
 }
 
 // The grey bar under the stripes takes the item's round end where the item itself ends inside the part, and runs on
@@ -115,7 +111,8 @@ function throughEnds({ startAt, endAt, busy }: Clash): ViewStyle {
 
 const CLASH_LEAST = 6;
 const HATCH_LEAST = 8;
-const STRIPE_EVERY = 6;
+// The rotated pattern's 6-point step, along the part.
+const STRIPE_EVERY = 8.5;
 const STRIPE_WIDTH = 2.5;
 // The lane's busy bar, as `TimeBand` draws it.
 export const BAR_HEIGHT = 8;

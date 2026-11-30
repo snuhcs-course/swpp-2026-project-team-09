@@ -196,3 +196,44 @@ describe('An own item wholly inside a span set by hand', () => {
     expect(flatOf(overStart?.props.style)).toMatchObject({ borderTopRightRadius: 999, borderTopLeftRadius: 0 });
   });
 });
+
+// PR 901's review: the stripes drawn as a rotated pattern came out as rows of small triangles on iOS, whose painter does
+// not rotate a pattern's tiles; and while the start handle moved over the item, the part was mounted anew at each step,
+// with no size, and blinked bare. The stripes are slanted lines, and the part keeps the item's own start as its key.
+describe('The hatch’s stripes', () => {
+  it('are slanted lines, with no pattern', async () => {
+    await show(bandOf('17:46', '18:46', [PARTY]));
+    const [part] = hatches();
+    if (part !== undefined) {
+      await laidOut(part, 37);
+    }
+
+    const lines = screen.getByTestId('time-band-hatch-lines');
+    // A line from the bottom 20 points before each step to the top at it: 45°, across the part's 37 points.
+    expect(String(lines.props.d)).toMatch(/^M-20 20L0 0M-11\.5 20L8\.5 0/u);
+    expect(JSON.stringify(screen.toJSON())).not.toMatch(/patternTransform/u);
+  });
+
+  it('stay drawn while the start is moved over the item', async () => {
+    const band = bandOf('17:46', '18:46', [PARTY]);
+    const shown = await render(
+      <TimeBand band={band} disabled={false} fixed={{ from: null, until: null }} focus={null} onDrop={noop} />,
+    );
+    const [part] = hatches();
+    if (part !== undefined) {
+      await laidOut(part, 37);
+    }
+
+    await shown.rerender(
+      <TimeBand
+        band={{ ...band, startAt: at('17:41') }}
+        disabled={false}
+        fixed={{ from: null, until: null }}
+        focus={null}
+        onDrop={noop}
+      />,
+    );
+
+    expect(screen.getByTestId('time-band-hatch-stripes')).toBeOnTheScreen();
+  });
+});

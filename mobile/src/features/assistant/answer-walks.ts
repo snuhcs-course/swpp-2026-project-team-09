@@ -199,11 +199,20 @@ export function startOf(plan: Pick<Plan, 'band' | 'parts' | 'startAt'>, userId?:
     : { kind: 'item', at: item.endAt, label: item.label ?? null, place: origin.place.label };
 }
 
-// The fixed thing after the Plan, starting at or after its end, with the time it starts; null for none.
-export function fixedAfter(plan: Pick<Plan, 'band' | 'parts' | 'endAt'>): FixedThing | null {
+// The fixed thing after the Plan, with the time it starts; null for none: the first one starting after its start and
+// ending after its end, so that one the Plan's end was moved to run into is still it, as on the other side (PR 901's
+// review: "20:00 303동" beside the Class at 18:40 in 303동 the meal ran into).
+export function fixedAfter(plan: Pick<Plan, 'band' | 'parts' | 'startAt' | 'endAt'>): FixedThing | null {
+  const start = Date.parse(plan.startAt);
   const end = Date.parse(plan.endAt);
-  const next = myBusy(plan).find(({ startAt }) => Date.parse(startAt) >= end);
+  const next = myBusy(plan).find(({ startAt, endAt }) => Date.parse(startAt) > start && Date.parse(endAt) > end);
   return next === undefined ? null : { at: next.startAt, label: next.label ?? null };
+}
+
+// The first fixed thing starting at or after the Plan's end, which bounds the time it may take.
+function startingAfter(plan: Pick<Plan, 'band' | 'parts' | 'endAt'>): string | undefined {
+  const end = Date.parse(plan.endAt);
+  return myBusy(plan).find(({ startAt }) => Date.parse(startAt) >= end)?.startAt;
 }
 
 const MINUTE = 60_000;
@@ -212,12 +221,12 @@ const MINUTE = 60_000;
 const SHORTEST_MEAL = 15;
 
 // Whether a meal Plan fits its band: arriving inside it, fifteen minutes there, and the walk on, before the next fixed
-// thing, or before the band's end with none.
+// thing, or before the band's end with none. That is the first one starting after the meal's end: one a meal set by
+// hand runs into was planned over by the main server, and fades nothing.
 export function fitsBand(plan: Pick<Plan, 'band' | 'parts' | 'scene' | 'startAt' | 'endAt'>): boolean {
   const start = Date.parse(plan.startAt);
   const on = plan.scene.routes.find(({ role }) => role === 'next')?.minutes ?? 0;
-  const next = fixedAfter(plan);
-  const end = Date.parse(next?.at ?? plan.band.range.endAt);
+  const end = Date.parse(startingAfter(plan) ?? plan.band.range.endAt);
   return start >= Date.parse(plan.band.range.startAt) && start + (SHORTEST_MEAL + on) * MINUTE <= end;
 }
 
