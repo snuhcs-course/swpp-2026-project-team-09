@@ -12,6 +12,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { TutorialRow, TutorialSpot } from '@/api/tutorial-types';
 import { color, font, Icon, radius, space, type TutorialCategoryTone, tutorialTone } from '@/design-system';
+import { ROUTE_BUTTON } from '@/features/map/route-words';
 import { openSite } from './web-links';
 import { RoundGlyph } from '@/design-system/round-number';
 
@@ -143,8 +144,27 @@ export function LinkButton({ words, url }: { words: string; url: string }): Reac
       style={styles.link}
     >
       <Icon color={color.snuBlue} name="globe" size={20} />
-      <Text style={styles.linkWords}>{words}</Text>
-      <Text style={styles.linkHost}>{hostOf(url)}</Text>
+      <Text numberOfLines={1} style={styles.linkWords}>
+        {words}
+      </Text>
+      <Text numberOfLines={1} style={styles.linkHost}>
+        {hostOf(url)}
+      </Text>
+    </Pressable>
+  );
+}
+
+// 길찾기 as a row in the guide's sheet, in a link's look, when the footer's cell holds the step's own first button.
+export function RouteRow({ place, onPress }: { place: string; onPress: () => void }): ReactElement {
+  return (
+    <Pressable accessibilityLabel={ROUTE_BUTTON} accessibilityRole="button" onPress={onPress} style={styles.link}>
+      <Icon color={color.snuBlue} name="route" size={20} />
+      <Text numberOfLines={1} style={styles.linkWords}>
+        {ROUTE_BUTTON}
+      </Text>
+      <Text numberOfLines={1} style={styles.linkHost}>
+        {place}
+      </Text>
     </Pressable>
   );
 }

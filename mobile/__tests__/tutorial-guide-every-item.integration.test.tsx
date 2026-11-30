@@ -66,10 +66,13 @@ describe('the footer', () => {
     expect(sheet().getByRole('link', { name: '진료 예약 (외부 사이트)' })).toBeVisible();
   });
 
-  it('keeps the AI first on 관정', async () => {
-    await openGuide('kwanjeong');
+  it('keeps the AI first on 관정, and 길찾기 as a row: a step at a place always offers it', async () => {
+    const user = await openGuide('kwanjeong');
 
     expect(footer()).toEqual(['AI로 예약', '퀘스트에 넣기']);
+    expect(sheet().getByRole('button', { name: '길찾기' })).toBeVisible();
+    await user.press(screen.getByRole('tab', { name: '확인' }));
+    expect(footer()).toEqual(['길찾기', '퀘스트에 넣기']);
   });
 });
 
@@ -104,11 +107,25 @@ describe('the content', () => {
     expect(sheet().getByText(/파워플랜트\(68동\)에서 전시를 볼 수 있어요/u)).toBeVisible();
   });
 
-  it('names 연주대 without an arrow, and draws no line between a guide’s steps', async () => {
-    const user = await openGuide('gwanaksan-engineering-trail');
-    await user.press(screen.getByRole('tab', { name: '연주대' }));
+  it('gives every short step a paragraph from its quest: 행정관 셔틀 and 두레 연습실', async () => {
+    const user = await openGuide('admin-shuttle');
+    expect(sheet().getByText(/메가커피/u)).toBeVisible();
+    await user.press(button('새내기 가이드 목록으로'));
+    await pass(500);
 
-    expect(screen.queryAllByText('연주대 →')).toEqual([]);
+    await user.press(screen.getByRole('button', { name: '문화·여가' }));
+    await user.press(screen.getByRole('button', { name: '두레문예관 연습실 예약하기' }));
+    await pass(500);
+    await user.press(screen.getByRole('tab', { name: '연습' }));
+    expect(sheet().getByText(/재학생 개인도 예약할 수 있어요/u)).toBeVisible();
+  });
+
+  // The user on 2026-11-30: "연주대는 포기하자". The trail is its entrance on campus, one step, 연주대 in its words.
+  it('keeps the hike to its entrance on campus: one step, no tabs, 연주대 in words, and no line', async () => {
+    await openGuide('gwanaksan-engineering-trail');
+
+    expect(screen.queryAllByRole('tab')).toEqual([]);
+    expect(sheet().getByText(/연주대까지 올라가요/u)).toBeVisible();
     expect(screen.queryAllByTestId(/^line:tutorial-guide:/u)).toEqual([]);
   });
 });

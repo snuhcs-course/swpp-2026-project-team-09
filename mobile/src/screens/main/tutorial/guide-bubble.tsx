@@ -99,11 +99,14 @@ function placeOfStep(
     return { name: shown.name, sub: shown.sub ?? null, chips: shown.chips, actions: route };
   }
   const named = step.name !== undefined && (guide.together !== true || step.showName === true);
+  const actions = step.actions ?? [];
+  // A step at a place always offers 길찾기 (the audit of 2026-11-30): after its own buttons when it has none for it.
+  const routed = step.place === undefined || actions.some(({ kind }) => kind === 'route');
   return {
     name: named ? (step.name ?? null) : null,
     sub: named ? (step.sub ?? null) : null,
     chips: step.chips,
-    actions: step.actions ?? [],
+    actions: routed ? actions : [...actions, { kind: 'route', words: ROUTE_BUTTON }],
   };
 }
 

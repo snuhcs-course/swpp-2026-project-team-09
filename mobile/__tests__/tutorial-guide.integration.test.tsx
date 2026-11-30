@@ -67,7 +67,8 @@ describe('the 학생증 guide', () => {
 
     expect(button('일반 학생증')).toBeVisible();
     expect(button('금융 학생증 (체크카드)')).toBeVisible();
-    expect(screen.getByText('MySNU')).toBeVisible();
+    // MySNU is on the way of 일반, and a site row of the page (the audit of 2026-11-30).
+    expect(screen.getAllByText('MySNU').length).toBeGreaterThan(0);
     expect(screen.getAllByText('학생지원센터').length).toBeGreaterThan(0);
     expect(screen.queryByLabelText('단계')).toBeNull();
     expect(screen.queryByText('종류를 골라 주세요')).toBeNull();
@@ -118,11 +119,12 @@ describe("the 학생증 guide's choice", () => {
 });
 
 describe('a guide of places side by side', () => {
-  it("shows 상담's tabs without numbers, and a spot's facts once pressed", async () => {
+  it("shows 상담's tabs numbered as its marks, and a spot's facts once pressed", async () => {
     const user = await openGuide('counseling-center');
 
     expect(['마음', '인권', '단과대', '생활 지원'].map((name) => tab(name))).toHaveLength(4);
-    expect(within(tab('마음')).queryByText('1')).toBeNull();
+    // Numbered as the marks on the map (the audit of 2026-11-30).
+    expect(within(tab('마음')).getByText('1')).toBeVisible();
     expect(screen.getByText('SNU Call 02-880-8080 · 24시간')).toBeVisible();
 
     await user.press(tab('단과대'));

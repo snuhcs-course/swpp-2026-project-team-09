@@ -17,7 +17,7 @@ import { color, font, Icon, iconOrFlag, radius, size, space, tutorialCategoryTon
 import { kindOf, stepAt } from '@/features/tutorial/guide';
 import { Actions } from './guide-actions';
 import { GuideBody, stepActionsOf } from './guide-bubble';
-import { LinkButton } from './guide-parts';
+import { LinkButton, RouteRow } from './guide-parts';
 import { type GuideShown, GuideSteps } from './guide-panel';
 import { useGuidePositions } from './guide-places';
 import type { TutorialFlow } from './use-tutorial-flow';
@@ -117,14 +117,39 @@ function KindChip({ shown }: { shown: Shown }): ReactElement | null {
   );
 }
 
-// What the sheet holds of a quest: its step tabs, the chosen kind's chip, what the step shown says, and its sites.
-export function GuideItemBody({ shown }: { shown: Shown }): ReactElement {
+// 길찾기 of the step shown: the walking route to its place, or its spot's, named as the guide names it.
+function useRouteOf(shown: Shown, onRoute: GuideActions['onRoute']): { go: () => void; place: string } {
+  const { guide, view, quest } = shown;
+  const positions = useGuidePositions(true);
+  const step = stepAt(guide, view)?.step;
+  const spot = step?.spots?.[view.spot];
+  const place = spot === undefined ? step?.place : spot.place;
+  const title = spot?.name ?? step?.name ?? quest.title;
+  return {
+    place: title,
+    go: () => {
+      const position = place === undefined ? null : positions(place);
+      if (position !== null) {
+        onRoute({ title, position });
+      }
+    },
+  };
+}
+
+// What the sheet holds of a quest: its step tabs, the chosen kind's chip, what the step shown says, 길찾기 when the
+// footer's cell holds another button of the step, and its sites.
+export function GuideItemBody({ shown, onRoute }: { shown: Shown; onRoute: GuideActions['onRoute'] }): ReactElement {
   const { flow, guide, view, tone } = shown;
+  const route = useRouteOf(shown, onRoute);
+  const routeRow = stepActionsOf(guide, view)
+    .slice(1)
+    .some(({ kind }) => kind === 'route');
   return (
     <View style={styles.body}>
       <GuideSteps {...shown} />
       <KindChip shown={shown} />
       <GuideBody guide={guide} onKind={flow.chooseKind} onSpot={flow.pickSpot} position={view} tone={tone} />
+      {routeRow ? <RouteRow onPress={route.go} place={route.place} /> : null}
       {linksOf(shown).map(({ words, url }) => (
         <LinkButton key={url} url={url} words={words} />
       ))}
@@ -141,11 +166,9 @@ export function GuideItemActions({
   onAsk,
   toQuests,
 }: { shown: Shown; toQuests: GuideQuest } & GuideActions): ReactElement {
-  const { flow, guide, view, quest, tone } = shown;
+  const { flow, quest, tone } = shown;
   const positions = useGuidePositions(true);
-  const step = stepAt(guide, view)?.step;
-  const spot = step?.spots?.[view.spot];
-  const place = spot === undefined ? step?.place : spot.place;
+  const route = useRouteOf(shown, onRoute);
   const added = toQuests.added.has(quest.key);
   const first = footerActionOf(shown);
   return (
@@ -155,12 +178,7 @@ export function GuideItemActions({
         flow.closeGuide();
         onAsk(words);
       }}
-      onRoute={() => {
-        const position = place === undefined ? null : positions(place);
-        if (position !== null) {
-          onRoute({ title: spot?.name ?? step?.name ?? quest.title, position });
-        }
-      }}
+      onRoute={route.go}
       primary={{
         words: added ? '퀘스트에 넣었어요' : '퀘스트에 넣기',
         disabled: added || toQuests.adding !== null,
