@@ -3,6 +3,7 @@
  *
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { createContext, type ReactElement, type ReactNode, useContext, useEffect, useState } from 'react';
@@ -16,7 +17,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
-import { PAST_CHATS, pastChatsBottom, type Room } from './layout';
+import { CARD_DROP, PAST_CHATS, pastChatsBottom, type Room } from './layout';
 
 // How long the AI's input and its lines take to slide out of sight, or back into their place.
 export const LOWER_MS = 220;
@@ -88,6 +89,18 @@ export const LoweredSlide = createContext<SharedValue<number> | null>(null);
 export function useFollowsLowered(drop: number): AnimatedStyle<ViewStyle> {
   const slide = useContext(LoweredSlide);
   return useAnimatedStyle(() => ({ transform: [{ translateY: slide === null ? 0 : drop * slide.value }] }));
+}
+
+// What stands over the AI input at the map's bottom, such as the zoom stack and the layers button: it comes down with
+// the input's slide by the room the input takes over the navigation, as an open card does, and goes back up with it.
+// What it holds keeps its own place; only the whole moves.
+export function FollowsLowered({ children, testID }: { children: ReactNode; testID?: string }): ReactElement {
+  const follows = useFollowsLowered(CARD_DROP);
+  return (
+    <Animated.View style={[styles.layer, follows]} testID={testID}>
+      {children}
+    </Animated.View>
+  );
 }
 
 const styles = StyleSheet.create({
