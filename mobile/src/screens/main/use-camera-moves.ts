@@ -4,11 +4,12 @@
  * 2026-10-05  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-06  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type RefObject, useCallback, useRef } from 'react';
 import type { LatLng } from '@/api/types';
-import { type FitPadding, type MapCamera, type MapHandle, MAX_ZOOM, MIN_ZOOM } from '@/map';
+import { type FitPadding, furthestZoom, type MapCamera, type MapHandle, MAX_ZOOM, MIN_ZOOM } from '@/map';
 
 // A move of the camera, said from what the map tells: the fit zoom, and the zoom the camera rests at or is on its
 // way to.
@@ -20,7 +21,8 @@ type Sending = (handle: MapHandle, lowest: number, zoomNow: number) => number;
 function sendingOf(wish: CameraWish): Sending {
   return (handle, lowest, zoomNow) => {
     const { centre, zoom } = wish(lowest, zoomNow);
-    const within = Math.min(Math.max(zoom, lowest), MAX_ZOOM);
+    // The fit zoom is what a wish counts from; the map may go further out, to its furthest zoom.
+    const within = Math.min(Math.max(zoom, furthestZoom(lowest)), MAX_ZOOM);
     handle.moveCamera({ centre, zoom: within, animated: true });
     return within;
   };

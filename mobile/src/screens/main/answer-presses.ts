@@ -5,11 +5,13 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LatLng } from '@/api/types';
 import type { AnswerDrawing } from '@/features/assistant/answer-marks';
 import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
+import { listsPlans } from '@/features/assistant/listed-plans';
 import { drawsMeal } from '@/features/assistant/meal-marks';
 import { friendIdOf } from '@/features/map/adapter';
 import { openMealMenu } from './answer/meal-card';
@@ -93,6 +95,11 @@ export function withMealMenu(
     const { answer, plan } = control.answer;
     if (id === 'answer:pick' && answer !== null && plan !== null && drawsMeal(answer)) {
       openMealMenu(control, plan.id);
+      return;
+    }
+    // An answer that lists its Plans opens no box over the map at its pick, as a meal's opens none: its list's row says
+    // the time and the place, and its sentence the rest (the user's phone, 2026-11-30).
+    if (id === 'answer:pick' && answer !== null && listsPlans(answer)) {
       return;
     }
     onMark(id, position, pick);

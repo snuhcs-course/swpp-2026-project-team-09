@@ -4,6 +4,7 @@
  * 2026-10-18  Opus 5.5   prompted by Jaehyun0320
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -14,13 +15,17 @@ import type { ShownQuestCard } from '@/api/quest-parts-types';
 import { space } from '@/design-system';
 import { entryPost, type PostView } from '@/features/party/posts';
 import { PostCard } from '../party/post-card';
+import type { JoinButtonState } from '../party/use-join-flow';
 import { ChatTravelBox } from './chat-travel-box';
 
 // What a Quest card of the chat does: a press opens its post, and its join button the Boards' join confirmation over
-// the chat.
+// the chat, which joins in place.
 export interface QuestCardActions {
   open: (questId: string) => void;
   join: (post: PostView) => void;
+  joinState: (post: PostView) => JoinButtonState;
+  // A press opens the 파티's scene instead of its post (the 파티 decisions of 2026-11-29). Left out, its post.
+  scene?: (quest: ShownQuestCard['quest']) => void;
 }
 
 interface ChatQuestCardsProps {
@@ -38,18 +43,27 @@ export function ChatQuestCards({ cards, actions }: ChatQuestCardsProps): ReactEl
   const removedIds = useQuery(questRemovalsQuery).data ?? [];
   return (
     <View style={styles.cards}>
-      {cards.map(({ quest, ...box }) => (
-        <PostCard
-          key={quest.id}
-          onJoin={actions.join}
-          onOpen={({ questId }) => {
-            actions.open(questId);
-          }}
-          post={entryPost(quest, requests, friends, removedIds)}
-        >
-          <ChatTravelBox box={box} />
-        </PostCard>
-      ))}
+      {cards.map(({ quest, ...box }) => {
+        const post = entryPost(quest, requests, friends, removedIds);
+        return (
+          <PostCard
+            joinState={actions.joinState(post)}
+            key={quest.id}
+            onJoin={actions.join}
+            onOpen={({ questId }) => {
+              if (actions.scene === undefined) {
+                actions.open(questId);
+              } else {
+                actions.scene(quest);
+              }
+            }}
+            openWords={actions.scene === undefined ? undefined : '일정 보기'}
+            post={post}
+          >
+            <ChatTravelBox box={box} />
+          </PostCard>
+        );
+      })}
     </View>
   );
 }

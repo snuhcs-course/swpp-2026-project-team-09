@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { TimeBand } from '@/api/assistant-types';
@@ -33,6 +34,19 @@ const LATE: TimeBand = {
 };
 const ms = (time: string | undefined): number => Date.parse(time ?? '');
 const share = (clock: string, date = '2026-11-28'): number => shareOf(at(clock, date), RANGE);
+
+// 민수 busy until 23:00 and again from 00:40.
+const MINSU_PAST_MIDNIGHT: TimeBand['lanes'] = [
+  { userId: 'me', name: '나', busy: [] },
+  {
+    userId: 'su',
+    name: '민수',
+    busy: [
+      { startAt: at('19:00'), endAt: at('23:00') },
+      { startAt: next('00:40'), endAt: next('02:00') },
+    ],
+  },
+];
 
 describe('A clock on a band past midnight', () => {
   it('is on the next day when it is earlier than the range’s start', () => {
@@ -81,12 +95,9 @@ describe('Every place that writes a clock on the band’s day, past midnight', (
     expect([ms(moved.startAt), ms(moved.endAt)]).toEqual([ms(at('23:00')), ms(next('00:30'))]);
   });
 
+  // 민수's stretches bound the track at their near edges; the User's own are passed (P01 ticket 50).
   it('folds the track to 15 minutes after a busy stretch that starts after midnight', () => {
-    const busy = [
-      { startAt: at('19:00'), endAt: at('23:00') },
-      { startAt: next('00:40'), endAt: next('02:00') },
-    ];
-    const band = { ...LATE, startAt: at('23:15'), endAt: next('00:20'), lanes: [{ userId: 'me', name: '나', busy }] };
+    const band = { ...LATE, startAt: at('23:15'), endAt: next('00:20'), lanes: MINSU_PAST_MIDNIGHT };
 
     const folded = foldedRangeOf(band);
 

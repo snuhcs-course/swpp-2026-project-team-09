@@ -4,6 +4,7 @@
  * 2026-11-14  Fable 5.2  prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen } from '@testing-library/react-native';
@@ -77,24 +78,25 @@ function level(): number | undefined {
 }
 
 // Partitions: the everyday map before the answer, a Plan drawn, the everyday map after ✕, and an answer without a
-// Plan. Expected values: Kakao's level 15 of every campus map, and one level further out for a Plan.
+// Plan. Expected values: Kakao's level 13 of every campus map, which goes out to the whole campus (P06 ticket 110), and
+// the answer's own level 14 while a Plan is drawn.
 describe("the lowest level of Kakao's map", () => {
-  it('is 15 on the everyday map, 14 while a Plan is drawn, and 15 again after ✕', async () => {
+  it('is 13 on the everyday map, 14 while a Plan is drawn, and 13 again after ✕', async () => {
     const before: (number | undefined)[] = [];
     const user = await askOnMap(server, MEAL_ANSWER_REPLY, () => {
       before.push(level());
       return Promise.resolve();
     });
 
-    expect(before).toEqual([15]);
+    expect(before).toEqual([13]);
     expect(level()).toBe(14);
 
     await user.press(screen.getByRole('button', { name: '답 닫기' }));
 
-    expect(level()).toBe(15);
+    expect(level()).toBe(13);
   });
 
-  it('stays 15 for an answer without a Plan', async () => {
+  it('stays 13 for an answer without a Plan', async () => {
     // The stored answer with this one field changed: no Plan, and the lines of a day without a menu.
     const answer = {
       ...MEAL_ANSWER_REPLY.answer,
@@ -104,6 +106,6 @@ describe("the lowest level of Kakao's map", () => {
 
     await askOnMap(server, { ...MEAL_ANSWER_REPLY, answer });
 
-    expect(level()).toBe(15);
+    expect(level()).toBe(13);
   });
 });

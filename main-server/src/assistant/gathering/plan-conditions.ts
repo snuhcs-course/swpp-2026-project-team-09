@@ -29,9 +29,10 @@ export const untilOf = ({ date, window }: MealInput): Date | null =>
   window.until === null ? null : onDay(date, window.until);
 
 // A meal's serving end and whether the end was set on the card by hand, which the meal keeps.
-export const servingOf = (input: MealInput): { until: Date | null; keepsEnd: boolean } => ({
+export const servingOf = (input: MealInput): { until: Date | null; keepsEnd: boolean; keepsStart: boolean } => ({
   until: untilOf(input),
   keepsEnd: input.window.byHand === true && input.window.until !== null,
+  keepsStart: input.window.byHand === true && input.window.from !== null,
 });
 
 // The meal's window narrowed on each side the User fixed. It may come out empty.

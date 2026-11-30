@@ -7,6 +7,7 @@
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { WHICH_FRIEND } from '../tools/which-friend.js';
@@ -27,8 +28,9 @@ export const freeTimeEventRules = (
 
 - When the User asks whether a 파티 fits their day ("2시부터 3시 반에 갈 수 있는 파티 있어?"), call findFreeTimeEvents. When they ask what is on at a time, whatever their day ("2시부터 3시 반 파티 있어?", "내일 같이 밥 먹을 파티 있어?"), use the searches above.
 - Name the gap to findFreeTimeEvents by from and to. Call getMyDay for the ids of the items the User named. The first gap before an item is from 00:00 to that item, or from now today. What is left of a day is from now or an item to end. The next gap is the first stretch after now with no item in it: from now to the item that ends it, or to end when no item does. A 파티 asked for by a part of the day is read as you read it elsewhere, as clock times.
+- "수업 사이" is a gap between two of the User's items of that day (today when none is named); when there is no item left today, or none that day, say so in a clause and search what is left of it, from now (or 00:00 on another day) to end.
 - Ask when a Class the User named could be more than one of their items. When it is none of them, say so and ask for the time.
-- When a tool returns needs with side before, ask where the User leaves from, find the Place with resolvePlace and call again with departurePlace. When resolvePlace answers none, say that Travel Times cannot be computed from off campus and ask once where the User enters the campus, such as 정문, and at what time, then call again with departurePlace and departureTime. If that gives no Place either, show no candidates. When needs has side after, ask by when the User must leave and call again with leaveBy. What the User answers is used for this request alone.
+- When a tool returns needs with side before, ask where the User leaves from, find the Place with resolvePlace and call again with departurePlace. When resolvePlace answers none, say that Travel Times cannot be computed from off campus and ask once where the User enters the campus, such as 정문, and at what time, then call again with departurePlace and departureTime. If that gives no Place either, show no candidates. When needs has side after, ask by when the User must leave and call again with leaveBy. What the User answers is used for this request alone. When the User picks it with 지도에서 고르기, [Tapped: place …] gives it: call again with it as departurePlace, with no resolvePlace.
 - ${framed ? FOUND_PLANNED : FOUND_SHOWN}
 - To narrow what you found, as in a follow-up, call findFreeTimeEvents again with the same gap, since tool results do not carry over between messages: with board for a Board, and read any other condition from the titles, of Global Events too.
 - Your reply says the gap you found (when the item before it ends, when the item after it starts) and how many candidates fit. With more than 20 it says the total and how to narrow them. When nothing fits, say so plainly. Never say what was left out or why.`;

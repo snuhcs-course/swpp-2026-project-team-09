@@ -6,6 +6,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { MEAL_ANSWER } from '@/api/mock/data/meal-answer';
@@ -108,12 +109,12 @@ describe("the third Plan's labels at the emulator's camera", () => {
     expect(sideOf(drawing, 'answer:candidate:302동식당')).toBe('left');
   });
 
-  it('keeps the pick and the next Class at their first sides, puts 3식당 at its right, and leaves 자하연식당 2층 under the pill out', () => {
-    // The pick's 94 by 46: 140.6 to 234.6, 155.3 to 201.3. "3식당 12:31" with its number, 105: at the left from 9.1,
-    // past the area's 16, so at the right. "13:00 수업 · 24동": 36.8 to 149.8, 119 to 145. 자하연식당 2층 at 81.1: at a
+  it('keeps the pick and the next Class at their first sides, 3식당 at its left, and leaves 자하연식당 2층 under the pill out', () => {
+    // The pick's 94 by 46: 140.6 to 234.6, 155.3 to 201.3. "3식당 12:31" with no number of its own, which its round
+    // carries (the user's phone, 2026-11-30): narrower than 105 by its badge, at the left inside the area's 16. "13:00 수업 · 24동": 36.8 to 149.8, 119 to 145. 자하연식당 2층 at 81.1: at a
     // side from 68.1, below from 101.1.
     expect(sideOf(drawing, 'answer:pick')).toBe('below');
-    expect(sideOf(drawing, 'answer:candidate:3식당')).toBe('right');
+    expect(sideOf(drawing, 'answer:candidate:3식당')).toBe('left');
     expect(sideOf(drawing, NEXT_CLASS)).toBe('left');
     expect(seen(drawing, 'answer:candidate:자하연식당 2층').label).toBeNull();
   });

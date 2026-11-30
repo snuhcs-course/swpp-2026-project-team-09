@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { TimeBand } from '@/api/assistant-types';
@@ -66,8 +67,10 @@ describe('bandNoteOf', () => {
 // P04 ticket 14, item 1: folded, the track shows the free time around the Plan. Expected values: board 1, 13:30 to 15:45
 // for a Plan from 14:00 to 15:00 between a class ending at 13:45 and 민수's starting at 15:30.
 describe('foldedRangeOf', () => {
-  it('runs from 15 minutes before the busy edge before the span to 15 minutes after the one after it', () => {
-    expect(foldedRangeOf(BAND)).toEqual({ startAt: at('13:30'), endAt: at('15:45') });
+  // My Class before the span is passed to its far edge, 12:30, so the range's start bounds it; 민수's after it bounds it at
+  // its near edge (P01 ticket 50: a time set by hand may run into my own items, never a Friend's).
+  it('runs past my own busy stretch before the span and to 15 minutes after a Friend’s after it', () => {
+    expect(foldedRangeOf(BAND)).toEqual({ startAt: at('13:00'), endAt: at('15:45') });
   });
 
   it('stops at the range when nothing is busy on a side', () => {

@@ -12,15 +12,14 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import type { ShownRecruitingQuest } from '@/api/quest-parts-types';
 import { useQuery } from '@tanstack/react-query';
-import { type ReactElement, useMemo, useState } from 'react';
+import { type ReactElement, useMemo } from 'react';
 import type { PlacePoint, QuestProposal } from '@/api/assistant-types';
 import { questsQuery } from '@/api/queries';
 import type { Chat } from '@/features/assistant/use-chat';
-import type { PostView } from '@/features/party/posts';
 import { EventSheets, useEventSheets } from '../events/event-sheets';
-import { JoinSheet } from '../party/join-sheet';
-import { usePartyActions } from '../party/use-party-actions';
+import { useJoinFlow } from '../party/use-join-flow';
 import type { CardActions, ProposalActions } from './chat-cards';
 import type { TellAct } from './library/act-stage';
 import type { Tell } from './library/booking-stage';
@@ -44,30 +43,34 @@ function useEventCards(onOpenEvent: (globalEventId: string) => void): {
 }
 
 // What the Quest cards of the answers do. Their join button opens 찾기's join confirmation over the chat, which stays
-// open under it, and joining an Open Quest shows 내 파티 over the main screen, as it does from 찾기.
-function useQuestCards(onOpenPost: (questId: string) => void): {
+// open under it, and joins in place.
+function useQuestCards(
+  onOpenPost: (questId: string) => void,
+  onOpenScene: ((quest: ShownRecruitingQuest) => void) | undefined,
+): {
   actions: QuestCardActions;
   sheet: ReactElement;
 } {
-  const [joining, setJoining] = useState<PostView | null>(null);
-  const partyActions = usePartyActions();
-  const actions = useMemo(() => ({ open: onOpenPost, join: setJoining }), [onOpenPost]);
-  const sheet = (
-    <JoinSheet
-      onClose={() => {
-        setJoining(null);
-      }}
-      onJoin={(chosen) => void partyActions.join(chosen)}
-      post={joining}
-    />
+  const flow = useJoinFlow();
+  const { ask, stateOf } = flow;
+  const actions = useMemo(
+    () => ({
+      open: onOpenPost,
+      join: ask,
+      joinState: stateOf,
+      ...(onOpenScene === undefined ? {} : { scene: onOpenScene }),
+    }),
+    [onOpenPost, onOpenScene, ask, stateOf],
   );
-  return { actions, sheet };
+  return { actions, sheet: flow.sheet };
 }
 
 // Where the cards of an answer lead, and the Proposal card's 만들기 and 수정.
 export interface CardLeaving {
   openEvent: (globalEventId: string) => void;
   openQuestPost: (questId: string) => void;
+  // A recruiting 파티's card opens its party scene over the map. Left out, its post.
+  openQuestScene?: (quest: ShownRecruitingQuest) => void;
   openPartyForm: (proposal: QuestProposal) => void;
   proposals: ProposalActions;
   // The seat card whose booking the map draws, by its place, and how it tells what it offers (P04 ticket 07).
@@ -101,9 +104,9 @@ function bookingActionsOf(booking: LeavingBooking): Pick<LibraryCardActions, 'on
 
 // What the cards of the conversation's answers do, and the sheets their buttons open over the chat.
 export function useCardActions(chat: Chat, leaving: CardLeaving): { actions: CardActions; sheets: ReactElement } {
-  const { openEvent, openQuestPost, openPartyForm, proposals, booking, act } = leaving;
+  const { openEvent, openQuestPost, openQuestScene, openPartyForm, proposals, booking, act } = leaving;
   const eventCards = useEventCards(openEvent);
-  const questCards = useQuestCards(openQuestPost);
+  const questCards = useQuestCards(openQuestPost, openQuestScene);
   const { addOwn, outcomes, finish, unfinish, rooms, showRoom, bubbles } = chat;
   const actions: CardActions = useMemo(
     () => ({

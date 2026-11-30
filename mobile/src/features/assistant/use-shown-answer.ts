@@ -9,6 +9,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -27,6 +28,7 @@ import {
   withPlan,
 } from './answer-state';
 import { type Frame, frameOf } from './answer-frame';
+import { listsPlans } from './listed-plans';
 import { showing, withKind } from './meal-kinds';
 import { useMenuOpening } from './use-menu-opening';
 import { usePeoplePicking } from './use-people-picking';
@@ -336,7 +338,8 @@ export function useShownAnswer(
     pendingAdd: current.pendingAdd,
     undo: current.kept === null ? null : browsing.undo,
     moving: current.moving,
-    menuFor: current.menu && plan !== null ? plan.id : null,
+    // An event or a 파티 has no menu: a Plan of theirs chosen in words is only chosen.
+    menuFor: current.menu && plan !== null && current.answer !== null && !listsPlans(current.answer) ? plan.id : null,
     ...menu,
   };
 }

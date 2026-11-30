@@ -16,6 +16,8 @@ import type { NextSubQuest, QuestSummary } from './waiting-types';
 // GET /quests/recruiting: an Open or Approval Quest that the User does not hold, with a Sub Quest ahead.
 export interface RecruitingQuest extends QuestSummary {
   nextSubQuest: NextSubQuest;
+  // Every Sub Quest ahead, `nextSubQuest` first (P05 ticket 98); absent from a main server before it.
+  steps?: NextSubQuest[];
 }
 
 // POST /quests/own. `board` exactly when the Join Policy is not `closed`. Its steps as `subQuests`, one or more in their

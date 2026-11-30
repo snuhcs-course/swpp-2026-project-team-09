@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, render, screen } from '@testing-library/react-native';
@@ -11,7 +12,7 @@ import { Text } from 'react-native';
 
 import MapCheck from '@/app/map-check';
 import type { LatLng } from '@/api/types';
-import type { MapBounds, MapProps } from '@/map';
+import { type MapBounds, type MapProps, WHOLE_CAMPUS_ZOOM } from '@/map';
 import { pass } from './support/app';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
@@ -55,8 +56,9 @@ function expectCameraArea(props: MapProps | undefined): void {
   expect(props?.bounds.east).toBeCloseTo(CAMERA_AREA.east, 9);
   // The lowest zoom is still the one at which the view fits inside the campus rectangle.
   expect(props?.fitBounds).toEqual(ON_CAMPUS_RECTANGLE);
-  // Kakao's SDK takes whole levels: pinching out stops at 15.
-  expect(props?.nativeMinLevel).toBe(15);
+  // Out as far as the whole campus (P06 ticket 110): Kakao's SDK takes whole levels, pinching out stops at 13.
+  expect(props?.nativeMinLevel).toBe(13);
+  expect(props?.outerZoom).toBe(WHOLE_CAMPUS_ZOOM);
 }
 
 // Brings 장소 선택's camera to rest at the centre. The main screen's map, under it, shows the campus's places;
@@ -79,7 +81,7 @@ afterEach(() => {
 });
 
 describe('the area the camera may move over', () => {
-  it("is wider than the campus on the main screen, and pinching out stops at Kakao's level 15", async () => {
+  it("is wider than the campus on the main screen, and pinching out stops at Kakao's level 13", async () => {
     givePhone({ permission: 'granted', position: ON_CAMPUS });
     await openMain();
 

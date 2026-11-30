@@ -24,7 +24,9 @@ import {
   walkingMinutes as minutes,
 } from './gathering-travel.js';
 import { type Meeting, meetingOnTheWay } from './merging-point.js';
-import { endOf, keptEndStart } from './gathering-ends.js';
+import { endOf, keptEndStart, type Serving } from './gathering-ends.js';
+
+export { type Serving } from './gathering-ends.js';
 import { PLAN_ORDERS, type PlanOrder } from './plan-order.js';
 
 export { DETOUR_MINUTES } from './merging-point.js';
@@ -54,16 +56,6 @@ export interface GatheringPlace {
   // A Restaurant's own window, from the hours its page gave, in place of the gathering's. For a meal its end is when
   // the food is last served.
   window?: Interval;
-}
-
-// A meal's: the window's end is when the food is last served, not when the meal ends (P05 ticket 46). Everyone is there
-// at least SERVING_CUTOFF_SECONDS before it, and the meal ends at the earliest leave-by, the end the User set
-// (`until`), or LONGEST_MEAL_SECONDS after it starts.
-export interface Serving {
-  until: Date | null;
-  // The end was set on the time card by hand (P01 ticket 51): the meal ends then, when the asker leaves, and when the
-  // time from the earliest start is longer than the longest meal, the start follows the end, not the end the start.
-  keepsEnd?: boolean;
 }
 
 export type OriginBasis = 'timetable' | 'location' | 'chosen';

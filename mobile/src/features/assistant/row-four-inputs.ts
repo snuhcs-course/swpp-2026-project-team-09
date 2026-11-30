@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Plan, PlanInput } from '@/api/assistant-types';
@@ -11,7 +12,7 @@ import { koreaDateKey } from '@/korea-time';
 // The conditions the buttons of an events Plan and a party's Plan recalculate with, with no model. An events Plan's id
 // is its Global Event's.
 
-// "같이 갈 파티": the parties going to the events Plan's event.
+// "파티 찾기": the parties going to the events Plan's event.
 export function partiesOf(plan: Plan): QuestsInput {
   return { kind: 'quests', globalEventId: plan.id, questIds: null };
 }
