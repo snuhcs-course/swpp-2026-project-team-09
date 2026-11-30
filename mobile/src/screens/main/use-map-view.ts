@@ -23,14 +23,14 @@ import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
 import type { ShownLookup } from '@/features/assistant/use-shown-lookup';
 import type { CardView } from '@/features/map/adapter';
 import { useMarkPresses } from '@/features/map/use-interest-marks';
-import type { MapAvatar, MapLine } from '@/map';
+import type { MapAvatar, MapLine, MapMarker } from '@/map';
 import { useMarkOpening } from './answer/opened-mark';
 import { withMealMenu } from './answer-presses';
 import type { ChatSheetControl } from './chat-sheet';
 import type { Room } from './layout';
 import { useAwaySeats } from './library/use-away-seats';
 import {
-  ANSWER_LIMITS,
+  EVERYDAY_LIMITS,
   type AnswerMap,
   type EverydayAvatars,
   ignorePress,
@@ -50,7 +50,7 @@ import type { ReceivedInvitation } from './use-received-invitation';
 import { type MapTouches, usePressedPlace } from './use-pressed-place';
 import type { Selection } from './use-selection';
 import { useLooksAhead } from './use-looks-ahead';
-import { useThings } from './use-things';
+import { type Things, useThings } from './use-things';
 import { useViewport } from './use-viewport';
 import type { GuideMap } from './tutorial/use-guide-map';
 
@@ -68,6 +68,44 @@ function keepingTap(onThing: (id: string) => void, keep: () => void): (id: strin
 function withoutPeople(avatars: readonly MapAvatar[], cards: readonly CardView[]): MapAvatar[] {
   const people = new Set(cards.flatMap(({ id, mark }) => (mark.type === 'person' ? [id] : [])));
   return avatars.filter(({ id }) => !people.has(id));
+}
+
+// What the everyday map draws. From the question sent until the answer is closed (`framed`), whatever the answer draws,
+// no everyday layer is drawn: not the marks of places, events and 파티 (the 식당, 공부공간 and shuttle stop layers
+// included), their halos, a pressed building's round, nor the lines (the shuttle's route, a walking route); the flags
+// and the shuttle's vehicles are left out of `people` already. Only Friends and the User stay (the user's phone,
+// 2026-11-30, P06 ticket 112).
+function everydayLayers(
+  framed: boolean,
+  {
+    things,
+    pressed,
+    lines,
+    people,
+  }: { things: Things; pressed: readonly MapMarker[]; lines: readonly MapLine[]; people: MapAvatar[] },
+): MapView['contents'] {
+  if (framed) {
+    return { markers: [], avatars: people, lines: [], asking: [] };
+  }
+  return { markers: [...things.markers, ...pressed], avatars: people, lines, asking: things.asking };
+}
+
+// The everyday Avatars the map draws: none of people under a received invitation's card; only people, Friends and the
+// other people of the User's Party, while a question is open (`framed`), the flags and the shuttle's vehicles going
+// with the everyday marks.
+function everydayAvatars(
+  avatars: readonly MapAvatar[],
+  cards: readonly CardView[],
+  { unasked, framed }: { unasked: boolean; framed: boolean },
+): readonly MapAvatar[] {
+  if (unasked) {
+    return withoutPeople(avatars, cards);
+  }
+  if (framed) {
+    const people = new Set(cards.flatMap(({ id, mark }) => (mark.type === 'person' ? [id] : [])));
+    return avatars.filter(({ id }) => people.has(id));
+  }
+  return avatars;
 }
 
 export interface Everyday {
@@ -121,7 +159,8 @@ function guidedView(guide: GuideMap, me: Me, around: MapTouches): MapView {
     contents: { markers: guide.markers, lines: guide.lines, avatars: me.avatars },
     onPress: guide.onPress,
     around,
-    ...ANSWER_LIMITS,
+    // As far out as the everyday map, so that opening a guide never pulls a camera in (P06 ticket 110).
+    ...EVERYDAY_LIMITS,
   };
 }
 
@@ -203,11 +242,10 @@ export function useMapView(
   if (way !== null) {
     return { ...way, around };
   }
-  const avatars = unasked ? withoutPeople(things.avatars, cards) : things.avatars;
+  const avatars = everydayAvatars(things.avatars, cards, { unasked, framed: chat.framed });
   const mine = pressableMe(me.avatars, avatars, map.camera, room.stage);
-  const markers = [...things.markers, ...pressed.markers];
   return {
-    contents: { markers, avatars: [...avatars, ...mine], lines, asking: things.asking },
+    contents: everydayLayers(chat.framed, { things, pressed: pressed.markers, lines, people: [...avatars, ...mine] }),
     onPress:
       chat.framed || unasked
         ? ignorePress

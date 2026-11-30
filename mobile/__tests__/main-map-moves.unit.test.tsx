@@ -7,11 +7,12 @@
  * 2026-11-14  Fable 5.2  prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-17  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, renderHook } from '@testing-library/react-native';
 import type { LatLng } from '@/api/types';
-import { type CameraMove, CAMPUS_BOUNDS, centreOf, type FitOptions, ZOOM_OFFSET } from '@/map';
+import { type CameraMove, CAMPUS_BOUNDS, centreOf, type FitOptions, ZOOM_OFFSET, furthestZoom } from '@/map';
 import { type MainMap, useMainMap } from '@/screens/main/use-main-map';
 
 const FIT = 15;
@@ -96,14 +97,27 @@ describe("a move of the main screen's camera before the map is ready", () => {
 });
 
 describe("a move of the main screen's camera that changes nothing", () => {
-  it('is not counted: zoom out on the whole campus and then zoom in is one step in', async () => {
-    const { map, moves, ready } = await open();
+  // P06 ticket 110: the buttons stop at the map's furthest zoom (`furthestZoom`), further out than the fit zoom.
+  it('is not counted: zoom out at the furthest zoom and then zoom in is one step in', async () => {
+    const { map, moves, ready, rest } = await open();
     await ready();
+    await rest(furthestZoom(FIT));
+    moves.length = 0;
 
     map().zoomBy(-1);
     map().zoomBy(1);
 
-    expect(moves.map(({ zoom }) => zoom)).toEqual([FIT, FIT + ZOOM_OFFSET.step]);
+    expect(moves.map(({ zoom }) => zoom)).toEqual([furthestZoom(FIT), furthestZoom(FIT) + ZOOM_OFFSET.step]);
+  });
+
+  it('goes out past the fit zoom from where the map opens, to the furthest zoom and no further', async () => {
+    const { map, moves, ready } = await open();
+    await ready();
+
+    map().zoomBy(-1);
+    map().zoomBy(-1);
+
+    expect(moves.map(({ zoom }) => zoom)).toEqual([FIT - ZOOM_OFFSET.step, furthestZoom(FIT)]);
   });
 
   it('counts a second press from the first while the camera is still moving', async () => {

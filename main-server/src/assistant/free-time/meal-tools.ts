@@ -92,6 +92,7 @@ const friendsInput = z
   })
   .describe('Give meal, or window when the User named a time of their own.');
 
+const OVER = 'It is over already today. Say so, and offer the next meal or the same one tomorrow.';
 export function findFreeFriends({ days, friends }: Pick<FreeTimeServices, 'days' | 'friends'>): Tool {
   return defineTool({
     description:
@@ -104,8 +105,8 @@ export function findFreeFriends({ days, friends }: Pick<FreeTimeServices, 'days'
       found.refuseUnfound('friend', friendIds ?? []);
       const narrowed = meal === undefined ? null : mealWindow(date, meal, window);
       const bounds = narrowed ?? (window === undefined ? null : windowOn(date, window));
-      if (bounds === null) {
-        return noneFound('Give a meal or a window.');
+      if (bounds === null || bounds.end <= now) {
+        return noneFound(bounds === null ? 'Give a meal or a window.' : OVER);
       }
       const freeTime = overlapOf(await freeOn(days, userId, date, now), [bounds]);
       const listed = await friends.list(userId);
