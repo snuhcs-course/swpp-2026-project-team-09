@@ -45,19 +45,21 @@ export function ListBody({
 }): ReactElement {
   const shown = shownOf(tutorial, list);
   return (
-    <View style={styles.rows} testID="tutorial-list-rows">
+    <View style={styles.rows}>
       <CategoryTabs flow={flow} shown={shown} tutorial={tutorial} />
-      {tutorial.quests
-        .filter(({ category }) => category === shown)
-        .map((quest) => (
-          <QuestRow
-            key={quest.key}
-            onPress={() => {
-              flow.openQuest(quest.key);
-            }}
-            quest={quest}
-          />
-        ))}
+      <View style={styles.rows} testID="tutorial-list-rows">
+        {tutorial.quests
+          .filter(({ category }) => category === shown)
+          .map((quest) => (
+            <QuestRow
+              key={quest.key}
+              onPress={() => {
+                flow.openQuest(quest.key);
+              }}
+              quest={quest}
+            />
+          ))}
+      </View>
     </View>
   );
 }

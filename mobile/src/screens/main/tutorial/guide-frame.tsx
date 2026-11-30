@@ -62,7 +62,9 @@ function useLevel(key: string | null): { level: Level; setLevel: (level: Level) 
 // map's top: the answer frame's sheet (`FrameCard`), with its three steps, its drag, and a pull below low that closes
 // it as ✕ does. Its head row is the list's title, or a quest's ‹, category and one-line title, with ✕; under it the
 // category chips or the step tabs, then the quests or the step; a quest's buttons stand in one row over the sheet's
-// bottom, as an answer's main button does. Android's back button goes from a quest to the list and from the list to the
+// bottom, as an answer's main button does, with the sheet's fade over the content and a little room. The list keeps
+// the sheet's three set heights, so that low shows its head and chips alone; a quest's sheet follows its content
+// (`fit`), so that a short step leaves no empty half of the screen. Android's back button goes from a quest to the list and from the list to the
 // map.
 export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): ReactElement | null {
   const open = openOf(flow);
@@ -93,9 +95,10 @@ export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): Rea
       testID="tutorial-guide"
     >
       <FrameCard
-        barRoom={bottom + space[4] + (actions === null ? 0 : ACTIONS_ROOM)}
+        barRoom={bottom + (actions === null ? space[4] : space[2] + ACTIONS_ROOM)}
         chip={head}
         closeLabel="닫기"
+        fit={shown !== null}
         glass={GUIDE_SHEET_GLASS}
         onClose={close}
         onHeight={NO_HEIGHT}

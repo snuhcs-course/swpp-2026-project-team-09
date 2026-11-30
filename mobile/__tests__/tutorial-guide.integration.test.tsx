@@ -81,7 +81,8 @@ describe('the 학생증 guide', () => {
 
     await user.press(button('일반 학생증'));
 
-    expect(screen.getByText('새내기 가이드 · 생활')).toBeVisible();
+    // The head row says the quest's title, with no category word (P06 ticket 94).
+    expect(within(screen.getByTestId('guide-card')).getByText('학생증(S-CARD) 발급받기')).toBeVisible();
     expect(screen.getByText('온라인 신청')).toBeVisible();
     expect(screen.getByText('S-CARD 분실신고')).toBeVisible();
     expect(screen.getByText('여기서 신청')).toBeVisible();

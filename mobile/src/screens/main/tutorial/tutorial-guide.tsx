@@ -49,11 +49,17 @@ export function useShownGuide(flow: TutorialFlow): Shown | null {
   return { flow, quest, guide, view, tone: tutorialCategoryTone };
 }
 
-// The quest's head in the sheet's head row, left of ✕: ‹ to the list, its category, its title on one line cut by
-// the width, and 🌐 for its sites.
+// The quest's sites that the page shows in 🌐: those the step shown does not offer as its own button, so that a link
+// shows once on a page (the user's phone check of 2026-11-30).
+function sitesOf({ quest, guide, view }: Shown): Shown['quest']['links'] {
+  const offered = new Set(stepActionsOf(guide, view).flatMap((action) => (action.kind === 'link' ? [action.url] : [])));
+  return quest.links.filter(({ url }) => !offered.has(url));
+}
+
+// The quest's head in the sheet's head row, left of ✕: ‹ to the list, its title on one line cut by the width, and 🌐
+// for its other sites (the user's phone check of 2026-11-30: no category word).
 export function GuideItemHead({ shown }: { shown: Shown }): ReactElement {
   const { flow, quest } = shown;
-  const category = flow.tutorial?.categories.find(({ key }) => key === quest.category)?.label;
   return (
     <View style={styles.head}>
       <Pressable
@@ -65,11 +71,10 @@ export function GuideItemHead({ shown }: { shown: Shown }): ReactElement {
       >
         <Icon color={color.ink} name="chevronLeft" size={22} />
       </Pressable>
-      {category === undefined ? null : <Text style={styles.kicker}>{category}</Text>}
       <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>
         {quest.title}
       </Text>
-      <WebLinks links={quest.links} />
+      <WebLinks links={sitesOf(shown)} />
     </View>
   );
 }
@@ -158,7 +163,6 @@ const styles = StyleSheet.create({
     marginLeft: -space[2],
     borderRadius: radius.md,
   },
-  kicker: { fontFamily: font.bold, fontSize: 12, lineHeight: 16, color: color.inkMuted },
   title: { flexShrink: 1, fontFamily: font.bold, fontSize: 17, lineHeight: 24, color: color.ink },
   body: { gap: space[3] },
   kindChip: {

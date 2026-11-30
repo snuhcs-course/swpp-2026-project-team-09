@@ -118,3 +118,35 @@ describe("a quest's guide in the sheet", () => {
     expect(screen.getByLabelText(AI_INPUT)).toBeVisible();
   });
 });
+
+// The user's phone check of the one sheet (2026-11-30).
+describe("a quest's guide after the phone check", () => {
+  // The user's phone check of 2026-11-30, item 1: the head's category word goes, and the title has its room.
+  it('says no category in its head', async () => {
+    await openGuide('s-card');
+
+    expect(sheet().queryByText('생활')).toBeNull();
+    expect(sheet().getByText(rowName('s-card'))).toBeVisible();
+  });
+
+  // Item 1's two places of one link: a step's own link is its button, and 🌐 keeps the quest's other sites.
+  it('shows a link once: as the step’s button, and in 🌐 only when the step has no button for it', async () => {
+    const user = await openGuide('s-card');
+    await user.press(button('일반 학생증'));
+    await user.press(sheet().getByRole('button', { name: '외부 사이트 링크' }));
+
+    expect(
+      within(screen.getByTestId('guide-actions')).getByRole('button', { name: 'MySNU (외부 사이트)' }),
+    ).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'MySNU 열기 (외부 사이트)' })).toBeNull();
+    expect(screen.getByRole('link', { name: '학생처 S-CARD 발급 절차 열기 (외부 사이트)' })).toBeVisible();
+  });
+
+  // Item 3: the band under the content is the buttons' row and a little room, with the sheet's fade over the content.
+  it('keeps only the buttons’ row and a little room under the content', async () => {
+    await openGuide('kwanjeong');
+    await layStage(390, 760);
+
+    expect(screen.getByTestId('guide-card-fade')).toHaveStyle({ bottom: 60 });
+  });
+});
