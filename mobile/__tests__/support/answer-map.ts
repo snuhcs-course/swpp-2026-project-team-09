@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, within } from '@testing-library/react-native';
@@ -86,4 +87,16 @@ export async function layAnswerCard(height: number): Promise<void> {
 // Each position once, in an order of its own, to compare sets of points.
 export function distinct(points: readonly LatLng[]): string[] {
   return [...new Set(points.map(({ latitude, longitude }) => `${latitude},${longitude}`))].toSorted();
+}
+
+type Element = ReturnType<typeof screen.getByTestId>;
+
+// Opens a place's menu or spaces from its row (P05 ticket 117): a row not chosen takes two presses, the first choosing
+// it; the chosen one opens at the first.
+export async function openRow(user: { press: (element: Element) => Promise<void> }, row: Element): Promise<void> {
+  const testID = String(row.props.testID);
+  await user.press(row);
+  if (screen.queryByTestId('meal-menu') === null) {
+    await user.press(screen.getAllByTestId(testID).at(-1) ?? row);
+  }
 }
