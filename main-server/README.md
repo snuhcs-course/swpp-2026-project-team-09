@@ -2893,8 +2893,12 @@ Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with noth
     left out. The model reads `[Classes left out: …]` after the User's message, and one rule, `LEFT_OUT_RULES`, says
     so for every kind; the meal rules no longer say it. A meal's `input.skipped` is still read for the apps before.
   - **A time set by hand into the User's own items** (P01 ticket 50, `free-time/hand-overlap.ts`). The app marks a
-    window set on the time card with `window.byHand: true` (meal, meet and study inputs); a window the model writes
-    from the User's words never carries it and stays a range to look in. Only a marked window cuts the asker's own
+    window set on the time card with `window.byHand: true` (meal, meet and study inputs). A window the model writes
+    from the User's words carries it only when it is the plan on screen's own marked window, given again unchanged, for
+    the same kind, day and meal (`carriedWindow`, P05 ticket 114). Any other window stays a range to look in. The
+    line `[Plan on screen: …]` gives the window's `byHand`, and one rule for every planner (`CARRIED_RULE`) keeps the
+    plan's `friendIds` for the next request of the same kind and day. It keeps `from` and `until` too when they are
+    marked `byHand`, for a meal only for the same meal, unless the message says otherwise. Only a marked window cuts the asker's own
     Classes and Quests where it covers them (`cutByWindow`, in `askerItems`); a Friend's items are never cut, and a
     Quest a plan sets aside is taken out of the cut as well. The items keep their own times for the words that name
     them (`ownStart`), and the asker's lane still draws them whole. Each Plan's band then carries

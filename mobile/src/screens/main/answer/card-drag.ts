@@ -3,6 +3,7 @@
  *
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -79,6 +80,8 @@ export interface PanParts {
   scrollY: SharedValue<number>;
   listY: SharedValue<number>;
   reduce: boolean;
+  // 1 while letting go would close the answer, else 0, and told so at each change.
+  past: SharedValue<number>;
   onPast: (past: boolean) => void;
   onClose: () => void;
   // A let-go landing on a step; `started` when its run up already began here, on the UI thread.
@@ -97,7 +100,6 @@ interface PanState {
   // How much of the content showed when the drag started.
   from: SharedValue<number>;
   onHeader: SharedValue<boolean>;
-  wasPast: SharedValue<boolean>;
   // Where the finger came down. Once the drag has taken the touch, a move sideways no longer gives it away (PR 545's
   // review: the card let go under a finger that drifted sideways).
   downX: SharedValue<number>;
@@ -114,7 +116,6 @@ function usePanState(): PanState {
   return {
     from: useSharedValue(0),
     onHeader: useSharedValue(false),
-    wasPast: useSharedValue(false),
     downX: useSharedValue(0),
     downY: useSharedValue(0),
     active: useSharedValue(false),
@@ -152,7 +153,7 @@ function landOf(
 // low, and past the close point the hint says letting go closes the answer.
 function moveCard(parts: PanParts, state: PanState, cardY: number): void {
   'worklet';
-  const { heights, room, offset, drop, closable, closeAt, level, onPast } = parts;
+  const { heights, room, offset, drop, closable, closeAt, level, past, onPast } = parts;
   const at = shownAt(heights, state, cardY);
   if (heights !== null) {
     offset.value = room - clamp(at, heights.low, heights.high);
@@ -160,10 +161,10 @@ function moveCard(parts: PanParts, state: PanState, cardY: number): void {
   if (closable && level === 'low') {
     const below = Math.max(0, (heights?.low ?? 0) - at);
     drop.value = below;
-    const past = below > closeAt;
-    if (past !== state.wasPast.value) {
-      state.wasPast.value = past;
-      scheduleOnRN(onPast, past);
+    const now = below > closeAt ? 1 : 0;
+    if (past.value !== now) {
+      past.value = now;
+      scheduleOnRN(onPast, now === 1);
     }
   }
 }
@@ -306,7 +307,6 @@ export function usePan(parts: PanParts): PanGesture {
     .onStart(() => {
       'worklet';
       state.from.value = heights === null ? 0 : room - offset.value;
-      state.wasPast.value = false;
       state.lastY.value = 0;
       state.cardY.value = 0;
       state.took.value = false;
