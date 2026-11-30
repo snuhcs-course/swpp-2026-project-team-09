@@ -35,7 +35,7 @@ afterEach(() => {
 });
 
 function bubble(): ReturnType<typeof within> {
-  return within(screen.getByTestId('guide-bubble-scroll'));
+  return within(screen.getByTestId('guide-body'));
 }
 
 describe("a guide's place card", () => {

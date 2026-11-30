@@ -46,7 +46,17 @@ function questOf(summary: QuestSummary, next: RecruitingQuest['nextSubQuest'] | 
   };
 }
 
-function madeOf({ title, description, capacity, joinPolicy, board, subQuest, takenAlone }: QuestMaking): Quest {
+function madeOf({
+  title,
+  description,
+  capacity,
+  joinPolicy,
+  board,
+  subQuest,
+  subQuests,
+  takenAlone,
+}: QuestMaking): Quest {
+  const steps = subQuests ?? (subQuest === undefined ? [] : [subQuest]);
   return {
     id: `made-${title}`,
     title,
@@ -55,20 +65,18 @@ function madeOf({ title, description, capacity, joinPolicy, board, subQuest, tak
     capacity,
     joinPolicy,
     holders: [ME],
-    subQuests: [
-      {
-        id: `made-${title}-1`,
-        attending: false,
-        title: subQuest.title,
-        startsAt: subQuest.startsAt ?? null,
-        endsAt: subQuest.endsAt ?? null,
-        place: storedPlace(subQuest.place),
-        completion: 'by_hand',
-        cancelled: false,
-        done: false,
-        ended: false,
-      },
-    ],
+    subQuests: steps.map((step, at) => ({
+      id: `made-${title}-${String(at + 1)}`,
+      attending: false,
+      title: step.title,
+      startsAt: step.startsAt ?? null,
+      endsAt: step.endsAt ?? null,
+      place: storedPlace(step.place),
+      completion: 'by_hand',
+      cancelled: false,
+      done: false,
+      ended: false,
+    })),
     classQuest: false,
     takenAlone: takenAlone === true,
     seatStay: false,

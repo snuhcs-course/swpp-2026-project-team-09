@@ -6,9 +6,27 @@
  ******************************************************************************/
 
 import { type Feature, type FeatureReply, type Presented, type ToolContext } from './feature.js';
+import { OFFER_LABEL } from './lookup/quest-way-tools.js';
 import { askedReply } from './past-time.js';
 import { keptRefusal, lookupBeside } from './refusals/refusals.js';
 import { saidText, warnsOfNoText, wordlessText } from './wordless-reply.js';
+
+// The 새내기 가이드 opens over a reply of words alone (P06 ticket 94): one that draws, shows cards or buttons,
+// proposes, answers several requests or asks back keeps the screen it has. A quest's 가는 길 보기 may go with it.
+function drawsMore(presented: Presented): boolean {
+  return (
+    presented.answer !== null ||
+    presented.lookup !== null ||
+    presented.refusal !== null ||
+    presented.proposal !== null ||
+    presented.cards.length > 0 ||
+    presented.mapButtons.length > 0 ||
+    (presented.answers?.length ?? 0) > 0 ||
+    (presented.steps?.length ?? 0) > 0 ||
+    presented.asks !== undefined ||
+    (presented.offers ?? []).some(({ label }) => label !== OFFER_LABEL)
+  );
+}
 
 // The reply of a run that ended, once the feature has changed what it presented: the model's text, a refusal's lines
 // without any, or what a reply with no words says (wordlessText). A run that asked back about a time that has passed
@@ -29,6 +47,9 @@ export async function replyOf(
   presented.lookup = lookupBeside(presented);
   if (presented.answer !== null || presented.lookup !== null || presented.refusal !== null) {
     delete presented.offers;
+  }
+  if (drawsMore(presented)) {
+    delete presented.guide;
   }
   const said = saidText(text, presented);
   if (said !== '') {

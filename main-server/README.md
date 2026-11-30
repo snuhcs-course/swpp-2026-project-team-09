@@ -3354,6 +3354,12 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
     `content/tutorial.yaml`, the same for every User: never the tutorial's state, a quest's `status` or its `condition`.
     The rules call it 새내기 가이드, information only, and say where its list opens. `findTutorialOrder` (`lookup/`)
     orders every quest with a place, at most five, whatever the User completed in an earlier app.
+    When it runs and the reply is words alone, the reply carries `guide: { questKey }` (P06 ticket 94): the key of the
+    quest it read, or `null` for the whole guide. The app opens that quest's guide, or the guide's list, on its map. A
+    reply carries no `guide` if it draws an answer, a Lookup or a refusal, or carries cards, map buttons, a Proposal,
+    several answers or steps, a question back, or any offer but 가는 길 보기 (`run-reply.ts`). It is a reply field,
+    not a client capability, so either server or app can go first: an app from before it leaves the field and shows
+    the words and 가는 길 보기 as before.
   - A **presenter** puts something real into the reply rather than the model describing it.
     `showOnMap(dining | shuttle)` adds that map button; any other layer goes back to the model as an error. A reply
     that carries a Plan has no map button: the answer already takes the map.

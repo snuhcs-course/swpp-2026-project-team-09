@@ -166,6 +166,9 @@ export interface Presented {
   // The time card findFreeFriends built (P05 ticket 113), presented once every tool has run and only beside nothing
   // else drawn: the tools of one step run together, so a plan may be presented while the card is built.
   freeFriendsCard?: AnswerReply;
+  // The 새내기 가이드's quest the reply opens, or its list (`questKey` null): an app from P06 ticket 94 opens it, and an
+  // older one leaves the field. Only getTutorial writes it.
+  guide?: { questKey: string | null };
 }
 
 // Who asks, when, and what their app knew as they asked, such as where they are.

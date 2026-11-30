@@ -63,10 +63,11 @@ import {
 } from './layout';
 import { MadeQuestLine } from './made-quest-line';
 import { mapChipOf, PastChats } from './past-chats';
-import { type GuideActions, TutorialGuideOverlay } from './tutorial/tutorial-guide';
-import { TutorialList } from './tutorial/tutorial-list';
+import { GuideFrame } from './tutorial/guide-frame';
+import type { GuideActions } from './tutorial/tutorial-guide';
 import { TutorialSheet } from './tutorial/tutorial-sheet';
-import { TutorialPill } from './tutorial/tutorial-pill';
+import { HintLine } from './answer/sheet-hint';
+import { PILL_AWAY, TutorialPill } from './tutorial/tutorial-pill';
 import type { CardAsk } from './use-card-ask';
 import type { UnaskedCards } from './use-map-view';
 import { useMentionFriends } from './use-mentions';
@@ -174,6 +175,7 @@ function EverydayBottom(props: EverydayProps): ReactElement {
         {room.tutorialStart && !keyboardUp && !out ? (
           <TutorialPill bottom={tutorialStartBottom(room)} flow={tutorial} />
         ) : null}
+        {tutorial.away && !out ? <HintLine bottom={tutorialStartBottom(room)} words={PILL_AWAY} /> : null}
       </AwayLayer>
       {firstRun.card === null || keyboardUp || !everyday ? null : (
         <FirstRunAsk card={firstRun.card} onAnswer={firstRun.answer} onHeight={onNoticeHeight} />
@@ -188,16 +190,12 @@ function EverydayBottom(props: EverydayProps): ReactElement {
   );
 }
 
-// The 새내기 가이드's list, its quests' windows, and the guide of a quest, which takes the whole map while it is open.
-function TutorialParts({
-  tutorial,
-  chat,
-  onRoute,
-}: Pick<MapBottomProps, 'tutorial' | 'chat' | 'onRoute'>): ReactElement {
+// The 새내기 가이드's list and quests' guides in one sheet (`GuideFrame`), and the window of a quest without a guide.
+function TutorialParts(props: Pick<MapBottomProps, 'tutorial' | 'chat' | 'onRoute' | 'room'>): ReactElement {
+  const { tutorial, chat, onRoute, room } = props;
   return (
     <>
-      <TutorialGuideOverlay flow={tutorial} onAsk={chat.chat.send} onRoute={onRoute} />
-      <TutorialList flow={tutorial} />
+      <GuideFrame flow={tutorial} onAsk={chat.chat.send} onRoute={onRoute} room={room} />
       <TutorialSheet flow={tutorial} />
     </>
   );
@@ -230,8 +228,8 @@ export function MapBottom(props: MapBottomProps): ReactElement {
   const { onInputHeight, room, tutorial, chat, unasked, away, cardAsk } = props;
   const { invitation, made, scene } = unasked;
   const { lift, keyboardUp } = useKeyboardLift(chat.framed);
-  // While a quest's guide is open it takes the whole map. The AI input stays mounted, hidden, so that a draft is kept.
-  const guided = tutorial.guide !== null;
+  // The 새내기 가이드's list or guide takes the whole map; the AI input stays mounted, hidden, and keeps its draft.
+  const guided = tutorial.guide !== null || tutorial.list !== null;
   // What the AI has ready, which the bar's middle counts while these lines are out of sight (A04 ticket 12).
   useTellReady((mapChipOf(chat)?.kind === 'continue' ? 1 : 0) + unasked.made.waiting);
   const cardShown = invitation.shown || made.shown !== null || scene.shown || chat.recruiting.shown;
