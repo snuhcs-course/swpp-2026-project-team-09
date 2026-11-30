@@ -67,6 +67,7 @@ import { type Everyday, type MapView, useMapView } from './use-map-view';
 import { useReturnedCamera } from './use-camera-back';
 import { useFramedRoom } from './use-room';
 import { type Selection, useSelection } from './use-selection';
+import { useGuideRoute } from './tutorial/use-guide-route';
 import { type TutorialFlow, useTutorialFlow } from './tutorial/use-tutorial-flow';
 import { useGuideGivesWay } from './tutorial/use-guide-flow';
 import { useGuideMap } from './tutorial/use-guide-map';
@@ -196,7 +197,7 @@ function SelectedCard(props: SelectedCardProps & { hidden: boolean }): ReactElem
     );
   }
   // A Quest's scene stands in its card's place.
-  return props.scene.shown ? null : <ThingCard {...props} />;
+  return props.scene.shown || props.chat.recruiting.shown ? null : <ThingCard {...props} />;
 }
 
 // The zoom control gives way to a card at the bottom, the open 편의기능 stack and the answer frame.
@@ -322,6 +323,7 @@ export function MainScreen(): ReactElement {
   const { stack, shuttle, chat, route } = layers;
   const { unasked, framed, taken, firstRun, room, ...bottom } = framedRoom;
   const eventSheets = useEventSheetsOver();
+  const guideRoute = useGuideRoute(guided, route);
   return (
     <View style={styles.screen}>
       <View style={styles.stage}>
@@ -348,9 +350,7 @@ export function MainScreen(): ReactElement {
               chat={chat}
               firstRun={firstRun}
               onParty={party.open}
-              onRoute={(place) => {
-                route.routeTo(place);
-              }}
+              onRoute={guideRoute}
               room={room}
               stack={stack}
               taken={taken}

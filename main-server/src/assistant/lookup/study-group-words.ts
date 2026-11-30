@@ -2,8 +2,10 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { overlapOf } from '../free-time/hand-overlap.js';
 import { type AnswerReply, type Plan, type StudyGroup } from '../dto/answer.dto.js';
 import { hasFinal } from '../gathering/answer-words.js';
 import { addDays } from '../library/booking-rules.js';
@@ -73,6 +75,7 @@ export function studyGroupWords(answer: AnswerReply, others: readonly StudyDateP
       leavesAt: leaveBy === null ? null : clockOf(leaveBy),
     })),
     moreNeeded: group.moreNeeded,
+    ...overlapOf(plan),
     ...(group.opens === null ? {} : { windowOpens: group.opens }),
     ...otherDaysOf(others),
   };

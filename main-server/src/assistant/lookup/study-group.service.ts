@@ -2,8 +2,10 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { cutByWindow } from '../free-time/hand-overlap.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { type Position } from '../../common/geometry.js';
 import { type FriendView } from '../../friends/dto/friend-view.dto.js';
@@ -177,9 +179,13 @@ export class StudyGroupService {
           : {},
       ),
     );
-    const asker = Object.entries(days[0] ?? {}).map(
-      ([date, items]) => [date, skippedOut(items, idsOn(skipped, date))] as const,
-    );
+    const hand = input.window.byHand === true ? input.window : null;
+    const asker = Object.entries(days[0] ?? {}).map(([date, items]) => {
+      const left = skippedOut(items, idsOn(skipped, date));
+      const cut: { items: readonly DayItem[]; cutIds?: readonly string[] } =
+        date === input.date ? cutByWindow(left.items, hand, date) : { items: left.items };
+      return [date, { ...left, ...cut, whole: left.items }] as const;
+    });
     return input.people.map(({ userId, constraints }, index) => ({
       userId,
       name: index === 0 ? '나' : nameOf(named[index - 1]),
@@ -187,7 +193,11 @@ export class StudyGroupService {
       itemsByDate:
         index === 0 ? Object.fromEntries(asker.map(([date, { items }]) => [date, items])) : (days[index] ?? {}),
       ...(index === 0
-        ? { skippedByDate: Object.fromEntries(asker.map(([date, out]) => [date, out.skipped ?? []])) }
+        ? {
+            skippedByDate: Object.fromEntries(asker.map(([date, out]) => [date, out.skipped ?? []])),
+            cutIdsByDate: Object.fromEntries(asker.map(([date, out]) => [date, out.cutIds ?? []])),
+            wholeByDate: Object.fromEntries(asker.map(([date, out]) => [date, out.whole])),
+          }
         : {}),
       constraints,
     }));

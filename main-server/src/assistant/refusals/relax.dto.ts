@@ -3,6 +3,7 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -18,5 +19,11 @@ export type RelaxOffer =
 
 // A meal's window: the start and end the User fixed, and `now` when they said 지금.
 export const mealWindowSchema = z
-  .strictObject({ from: windowClock.nullable(), until: windowClock.nullable(), now: z.boolean().optional() })
+  .strictObject({
+    from: windowClock.nullable(),
+    until: windowClock.nullable(),
+    now: z.boolean().optional(),
+    // Set on the time card by hand (P01 ticket 50): only then may it run into the asker's own items.
+    byHand: z.literal(true).optional(),
+  })
   .refine(({ from, until }) => from === null || until === null || from < until, 'Expected from before until');
