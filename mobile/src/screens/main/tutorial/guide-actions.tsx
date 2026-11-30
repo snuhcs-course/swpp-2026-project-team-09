@@ -9,6 +9,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { TutorialAction } from '@/api/tutorial-types';
 import { color, font, Icon, type IconName, radius, space, type TutorialCategoryTone } from '@/design-system';
+import { ROUTE_BUTTON } from '@/features/map/route-words';
 import { openSite } from './web-links';
 
 const ACTION_ICON: Record<TutorialAction['kind'], IconName> = { route: 'route', link: 'globe', ask: 'spark' };
@@ -37,9 +38,11 @@ function ActionCell({
 }: Omit<ActionsProps, 'actions' | 'primary'> & { action: TutorialAction; filled: boolean }): ReactElement {
   const site = action.kind === 'link';
   const ink = filled ? color.onPrimary : tone.ink;
+  // A route's button says the app's one word for directions, whatever the content calls it.
+  const words = action.kind === 'route' ? ROUTE_BUTTON : action.words;
   return (
     <Pressable
-      accessibilityLabel={site ? `${action.words} (외부 사이트)` : action.words}
+      accessibilityLabel={site ? `${words} (외부 사이트)` : words}
       accessibilityRole="button"
       onPress={() => {
         if (action.kind === 'link') {
@@ -53,7 +56,7 @@ function ActionCell({
       style={[styles.action, filled ? styles.actionSite : styles.actionOther]}
     >
       <Icon color={ink} name={ACTION_ICON[action.kind]} size={18} />
-      <Text style={[styles.actionWords, { color: ink }]}>{action.words}</Text>
+      <Text style={[styles.actionWords, { color: ink }]}>{words}</Text>
     </Pressable>
   );
 }
