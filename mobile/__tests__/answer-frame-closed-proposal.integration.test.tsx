@@ -166,7 +166,7 @@ describe('만들기 of a 비공개 파티', () => {
       { userId: SEO_YEON_HOLDER.id },
       { userId: YU_NA.id },
     ]);
-    expect(toast()).toHaveTextContent('비공개 파티를 만들었어요 · 2명에게 초대 요청');
+    expect(toast()).toHaveTextContent('만들었어요 · 2명에게 초대 요청');
     expect(screen.getByRole('tab', { name: /^내 파티/u })).toBeSelected();
   });
 

@@ -176,7 +176,7 @@ describe('수정 on a Proposal of a 공개 파티', () => {
       },
     ]);
     expect(bodies(`POST /quests/${MY_HIKE.id}/invitations`)).toEqual([{ userId: MIN_JUN_HOLDER.id }]);
-    expect(toast()).toHaveTextContent('파티를 올렸어요 · 1명에게 초대 요청');
+    expect(toast()).toHaveTextContent('올렸어요 · 1명에게 초대 요청');
     expect(screen.getByRole('tab', { name: /^내 파티/u })).toBeSelected();
   });
 });
@@ -218,7 +218,7 @@ describe('수정 on a Proposal of a 비공개 파티 for an event', () => {
       { userId: SEO_YEON_HOLDER.id },
       { userId: YU_NA.id },
     ]);
-    expect(toast()).toHaveTextContent('비공개 파티를 만들었어요 · 2명에게 초대 요청');
+    expect(toast()).toHaveTextContent('만들었어요 · 2명에게 초대 요청');
   });
 
   // The review of 2026-11-28: as the card's own 만들기 does, a Place that holds the event adds no step beside the event's.

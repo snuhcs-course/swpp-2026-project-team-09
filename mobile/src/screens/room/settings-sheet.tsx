@@ -10,6 +10,7 @@ import { Text } from '@/design-system/scaled-text';
 import type { ShownQuest } from '@/api/quest-parts-types';
 import { BottomSheet, Button, color, font, SheetTitle, space } from '@/design-system';
 import { changeOf, formOf, leastCapacity, missingOf, type PartyForm, staysAlone } from '@/features/party/making';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 import { BoardRow, CapacityRow, VisibilityRows } from '../party/form/party-form-fields';
 import { floorOf } from '../party/form/use-form-state';
 import { useQuestChange } from './use-quest-change';
@@ -75,8 +76,8 @@ function SettingsBody({ quest, onClose }: Omit<SettingsSheetProps, 'open'>): Rea
 export function SettingsSheet({ quest, open, onClose }: SettingsSheetProps): ReactElement {
   return (
     <BottomSheet
-      head={<SheetTitle>파티 설정</SheetTitle>}
-      label="파티 설정"
+      head={<SheetTitle>{ROOM_WORDS.settings}</SheetTitle>}
+      label={ROOM_WORDS.settings}
       onClose={onClose}
       open={open}
       testID="settings-sheet"

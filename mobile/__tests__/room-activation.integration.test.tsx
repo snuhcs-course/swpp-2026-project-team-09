@@ -75,7 +75,9 @@ describe("the room's app bar and title", () => {
   it('shows the Leader of an Open Quest the title in place and 파티 설정, with no 수정, 모집글 보기 or badges', async () => {
     await openRoom();
 
-    expect(screen.getByRole('header', { name: '파티' })).toBeVisible();
+    // No noun in the head: the kind is the chip over the title (P06 ticket 90).
+    expect(screen.queryByRole('header', { name: '파티' })).toBeNull();
+    expect(screen.getByTestId('room-kind')).toHaveTextContent('공개 파티');
     expect(screen.getByRole('button', { name: '뒤로' })).toBeVisible();
     // No 수정 in the app bar: the title is typed in place and 파티 설정 opens its sheet (P06 ticket 90).
     expect(screen.queryByRole('button', { name: '수정' })).toBeNull();

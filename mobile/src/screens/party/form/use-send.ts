@@ -37,6 +37,7 @@ import {
   staysAlone,
 } from '@/features/party/making';
 import { refusalWords } from '@/features/quests/refusals';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 import { useAskForPush } from '@/push/push-ask-host';
 import { trackAction } from '@/telemetry';
 
@@ -58,18 +59,16 @@ export async function invite(questId: string, friends: readonly string[]): Promi
   return { count: refused.length, full: refused.some((error) => isRefusal(error, 409, 'QUEST_FULL')) };
 }
 
-// What was done: a Quest taken alone, a 비공개 파티 or a posted one, made or changed.
-function doneOf(form: PartyForm, editing: boolean, alone: boolean): string {
-  if (alone) {
-    return editing ? '퀘스트를 수정했어요' : '퀘스트를 만들었어요';
-  }
+// What was done, with no noun, so that nothing turns on the Quest's kind (`ROOM_WORDS`, P06 ticket 90): changed, made,
+// or posted.
+function doneOf(form: PartyForm, editing: boolean): string {
   if (editing) {
-    return '파티를 수정했어요';
+    return ROOM_WORDS.edited;
   }
-  return form.visibility === 'private' ? '비공개 파티를 만들었어요' : '파티를 올렸어요';
+  return form.visibility === 'private' ? ROOM_WORDS.made : ROOM_WORDS.posted;
 }
 
-// "파티를 올렸어요 · 2명에게 초대 요청", and the Friends the main server refused after it.
+// "올렸어요 · 2명에게 초대 요청", and the Friends the main server refused after it.
 function toastOf(done: string, editing: boolean, invited: number, refused: InviteRefusals): string {
   const main = editing || invited === 0 ? done : `${done} · ${String(invited)}명에게 초대 요청`;
   if (refused.count === 0) {
@@ -168,7 +167,7 @@ export function useSendParty(
     if (invited > 0) {
       askForPush();
     }
-    const toast = toastOf(doneOf(form, quest !== null, alone), quest !== null, invited, refused);
+    const toast = toastOf(doneOf(form, quest !== null), quest !== null, invited, refused);
     return { sent: 'taken', questId, toast, invitesRefused: refused.count > 0, alone };
   };
 }

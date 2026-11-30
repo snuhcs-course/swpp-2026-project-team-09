@@ -25,6 +25,7 @@ import { ErrorState, FullScreenPanel, LoadingState, space, useToast, useToastAbo
 import { PARTY_GONE } from '@/features/notifications/address';
 import { heldAlone } from '@/features/quests/adapter';
 import type { RoomView } from '@/features/quests/room-adapter';
+import { endBody, ROOM_WORDS } from '@/features/quests/room-words';
 import { useRoom } from '@/features/quests/use-room';
 import { useWalkingTimes } from '@/features/quests/use-walking-times';
 import { ActivationBar, showsActivation } from './activation-box';
@@ -52,8 +53,8 @@ function partyOf(room: RoomView): 'leads' | 'member' | 'none' {
   return room.activation.leadsParty ? 'leads' : 'member';
 }
 
-// The question before `나가기` or `파티 없애기`. The Leader's says that a Closed Quest only disappears and that a posted
-// one also takes its post down, and either adds that sharing stops while the Quest's Party is switched on.
+// The question before 파티 나가기 or 없애기 (`ROOM_WORDS`). The Leader's says what removing does, the same for every kind,
+// and either adds that sharing stops while the Quest's Party is switched on.
 function goingAsk(room: RoomView, actions: RoomActions, onLeft: () => void): Ask {
   const party = partyOf(room);
   const switchedOn = room.leads ? room.activation.state !== 'none' : party !== 'none';
@@ -63,30 +64,22 @@ function goingAsk(room: RoomView, actions: RoomActions, onLeft: () => void): Ask
       onLeft();
     }
   };
-  if (heldAlone(room.quest)) {
+  if (room.leads || heldAlone(room.quest)) {
     return {
-      title: '퀘스트를 없앨까요?',
-      body: '퀘스트가 사라져요.',
-      confirm: '퀘스트 없애기',
+      title: ROOM_WORDS.endAsk,
+      body: `${endBody(room.quest.holders.length - 1, room.hasPost)}${live}`,
+      confirm: ROOM_WORDS.end,
       danger: true,
-      onConfirm: () => void actions.endQuest(room.quest.id, party, true).then(leave),
+      onConfirm: () => void actions.endQuest(room.quest.id, party).then(leave),
     };
   }
-  return room.leads
-    ? {
-        title: '파티를 없앨까요?',
-        body: `${room.hasPost ? '파티가 사라지고 모집글도 내려가요.' : '파티가 사라져요.'}${live}`,
-        confirm: '파티 없애기',
-        danger: true,
-        onConfirm: () => void actions.endQuest(room.quest.id, party).then(leave),
-      }
-    : {
-        title: '파티에서 나갈까요?',
-        body: `내 파티 목록에서 사라져요.${live}`,
-        confirm: '나가기',
-        danger: true,
-        onConfirm: () => void actions.leaveQuest(room.quest.id, party).then(leave),
-      };
+  return {
+    title: ROOM_WORDS.leaveAsk,
+    body: `${ROOM_WORDS.leaveBody}${live}`,
+    confirm: ROOM_WORDS.leave,
+    danger: true,
+    onConfirm: () => void actions.leaveQuest(room.quest.id, party).then(leave),
+  };
 }
 
 // A Quest the User no longer holds closes its room, unless the User just left it here. The signed-in layout's
@@ -110,24 +103,13 @@ function useCloseWhenGone(gone: boolean, room: RoomView | undefined, left: { cur
   }, [gone, left, showToast]);
 }
 
-// The words of the page's last row, one each (P06 ticket 90).
-export const PARTY_END = '파티 없애기';
-export const QUEST_END = '퀘스트 없애기';
-export const LEAVE = '나가기';
-
-// The page's last row, the shared danger row: `나가기`, `파티 없애기` for the Leader, or `퀘스트 없애기` for a Quest taken
-// alone, in the scroll: the one pinned action is 파티 활성화 (P06 ticket 90).
+// The page's last row, the shared danger row: 파티 나가기 for a member, 없애기 for the Leader of every kind
+// (`ROOM_WORDS`), in the scroll: the one pinned action is 파티 활성화 (P06 ticket 90).
 function EndRow({ room, onPress }: { room: RoomView; onPress: () => void }): ReactElement {
-  if (!room.leads && !heldAlone(room.quest)) {
-    return (
-      <TextRow icon="userMinus" onPress={onPress} testID="room-end" tone="danger">
-        {LEAVE}
-      </TextRow>
-    );
-  }
+  const leaves = !room.leads && !heldAlone(room.quest);
   return (
-    <TextRow icon="trash" onPress={onPress} testID="room-end" tone="danger">
-      {heldAlone(room.quest) ? QUEST_END : PARTY_END}
+    <TextRow icon={leaves ? 'userMinus' : 'trash'} onPress={onPress} testID="room-end" tone="danger">
+      {leaves ? ROOM_WORDS.leave : ROOM_WORDS.end}
     </TextRow>
   );
 }
@@ -163,11 +145,6 @@ function Body({ room, actions, open, typing, onEnd }: BodyProps): ReactElement {
   );
 }
 
-// The app bar's title, once the room is read: a Quest taken alone is a 퀘스트, any other a 파티.
-function titleOf(room: RoomView): string {
-  return heldAlone(room.quest) ? '퀘스트' : '파티';
-}
-
 // A Quest's room, the frame's `PartyDetail`: what the Holders plan, who comes and whether the Quest's Party runs.
 export function RoomScreen({ questId }: { questId: string }): ReactElement {
   const { data: room, isPending, refetch, gone } = useRoom(questId);
@@ -193,7 +170,8 @@ export function RoomScreen({ questId }: { questId: string }): ReactElement {
       }
       footerHidesForKeyboard
       leave={{ kind: 'back', onPress: leaveRoom }}
-      title={room === undefined ? '' : titleOf(room)}
+      // No noun in the head: the chip over the title says the kind (P06 ticket 90).
+      title=""
     >
       {room === undefined ? null : (
         <Body

@@ -146,7 +146,7 @@ describe('editing', () => {
       },
     ]);
     expect(server.received(`PATCH /quests/${hike.id}`)).toEqual([]);
-    expect(toast()).toHaveTextContent('파티를 수정했어요');
+    expect(toast()).toHaveTextContent('수정했어요');
   });
 });
 
@@ -198,7 +198,7 @@ describe('the toast after posting', () => {
     await user.press(submit('파티 올리기'));
     await pass(500);
 
-    expect(toast()).toHaveTextContent('파티를 올렸어요 · 1명에게 초대 요청');
+    expect(toast()).toHaveTextContent('올렸어요 · 1명에게 초대 요청');
   });
 
   it('says only that a public 파티 was posted when nobody was invited', async () => {
@@ -208,6 +208,6 @@ describe('the toast after posting', () => {
     await user.press(submit('파티 올리기'));
     await pass(500);
 
-    expect(toast()).toHaveTextContent(/^파티를 올렸어요$/u);
+    expect(toast()).toHaveTextContent(/^올렸어요$/u);
   });
 });

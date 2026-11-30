@@ -228,7 +228,7 @@ describe('파티 만들기 on the Restaurant card', () => {
       { userId: MIN_JUN_HOLDER.id },
       { userId: SEO_YEON_HOLDER.id },
     ]);
-    expect(toast()).toHaveTextContent('비공개 파티를 만들었어요 · 2명에게 초대 요청');
+    expect(toast()).toHaveTextContent('만들었어요 · 2명에게 초대 요청');
   });
 });
 

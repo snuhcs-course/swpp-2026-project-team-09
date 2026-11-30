@@ -31,7 +31,7 @@ import {
 import { Button, color, ErrorState, font, FullScreenPanel, LoadingState, space, useToastAbove } from '@/design-system';
 import { type HeldProposal, heldProposal } from '@/features/party/held-proposal';
 import type { Missing } from '@/features/party/making';
-import { heldAlone } from '@/features/quests/adapter';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 import { EventPicker } from './event-field';
 import { FriendSheet } from './friend-sheet';
 import { useKeptHeight } from './kept-height';
@@ -167,8 +167,8 @@ function scrollTo(scroll: ScrollView | null, body: View | null, field: View | nu
 // to a Quest's as 인원 changes (P06 ticket 83, the user on 2026-11-29); only the toast after making says what was made.
 function wordsOf(quest: FormProps['quest'], open: boolean): { title: string; submit: string } {
   if (quest !== null) {
-    // A holder edits a 파티 or a 퀘스트, never a 모집글, by the word rule (P06 ticket 90).
-    return { title: heldAlone(quest) ? '퀘스트 수정' : '파티 수정', submit: '수정 완료' };
+    // No noun, whatever the Quest's kind (`ROOM_WORDS`, P06 ticket 90).
+    return { title: ROOM_WORDS.edit, submit: '수정 완료' };
   }
   return { title: '파티 만들기', submit: open ? '파티 올리기' : '파티 만들기' };
 }
@@ -307,7 +307,7 @@ function EditedForm({ questId }: { questId: string }): ReactElement {
     return <Form eventId={null} friendId={null} proposal={null} quest={quest} questEvent={questEvent} />;
   }
   return (
-    <FullScreenPanel leave={{ kind: 'back', onPress: router.back }} title="파티 수정">
+    <FullScreenPanel leave={{ kind: 'back', onPress: router.back }} title={ROOM_WORDS.edit}>
       {isPending || events.isPending ? <LoadingState /> : <ErrorState onRetry={() => void refetch()} />}
     </FullScreenPanel>
   );

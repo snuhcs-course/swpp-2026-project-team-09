@@ -166,28 +166,28 @@ describe('a request to join', () => {
 
 describe("the Leader's ending sheet", () => {
   it.each([
-    ['a private Quest', PRIVATE, null, '파티가 사라져요.'],
-    ['a public Quest', PUBLIC, null, '파티가 사라지고 모집글도 내려가요.'],
+    ['a private Quest', PRIVATE, null, '멤버 2명의 일정에서도 사라져요.'],
+    ['a public Quest', PUBLIC, null, '멤버 2명의 일정에서도 사라져요. 모집글도 내려가요.'],
     [
       'a private Quest switched on',
       PRIVATE,
       myPicnicParty(ME_ID),
-      '파티가 사라져요. 활성화 중이라 위치 공유도 바로 멈춰요.',
+      '멤버 2명의 일정에서도 사라져요. 활성화 중이라 위치 공유도 바로 멈춰요.',
     ],
     [
       'a public Quest switched on',
       PUBLIC,
       myPicnicParty(ME_ID),
-      '파티가 사라지고 모집글도 내려가요. 활성화 중이라 위치 공유도 바로 멈춰요.',
+      '멤버 2명의 일정에서도 사라져요. 모집글도 내려가요. 활성화 중이라 위치 공유도 바로 멈춰요.',
     ],
   ])('says what ending %s does', async (_what, quest, mine, words) => {
     answerRoom(server, quest);
     answerMyParty(server, mine);
     const user = await openRoom(quest);
 
-    await user.press(screen.getByRole('button', { name: '파티 없애기' }));
+    await user.press(screen.getByRole('button', { name: '없애기' }));
 
-    expect(screen.getByRole('header', { name: '파티를 없앨까요?' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '없앨까요?' })).toBeVisible();
     expect(screen.getByText(words)).toBeVisible();
   });
 
@@ -196,9 +196,9 @@ describe("the Leader's ending sheet", () => {
     server.on('GET /parties', { status: 200, body: [PICNIC_PARTY] });
     const user = await openRoom(PRIVATE);
 
-    await user.press(screen.getByRole('button', { name: '파티 없애기' }));
+    await user.press(screen.getByRole('button', { name: '없애기' }));
 
-    expect(screen.getByText('파티가 사라져요. 활성화 중이라 위치 공유도 바로 멈춰요.')).toBeVisible();
+    expect(screen.getByText('멤버 2명의 일정에서도 사라져요. 활성화 중이라 위치 공유도 바로 멈춰요.')).toBeVisible();
   });
 });
 

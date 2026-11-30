@@ -26,7 +26,7 @@ import { leaveAsk } from './party-asks';
 import { type PartyEntry, usePartyEntry } from './use-party-entry';
 import type { RoomActions } from './use-room-actions';
 
-// The room's one pinned action, 파티 활성화, at the bottom of the screen where 파티 없애기 was (P06 ticket 90, the user's
+// The room's one pinned action, 파티 활성화, at the bottom of the screen where the pinned 없애기 was (P06 ticket 90, the user's
 // 가안). One part for every place that turns a Quest's Party on: the Party scene takes it too. Its states, each in the
 // same place, changing with a short fade:
 // - none running: `파티 활성화` and what it does, or, with no step ahead, faint with why;

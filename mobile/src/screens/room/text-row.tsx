@@ -12,7 +12,7 @@ import { color, font, Icon, type IconName, size, space } from '@/design-system';
 interface TextRowProps {
   children: string;
   onPress: () => void;
-  // `action` blue, as "+ 일정 추가" and "+ 친구 초대"; `danger` red and quiet, as the page's last "파티 없애기".
+  // `action` blue, as "+ 일정 추가" and "+ 친구 초대"; `danger` red and quiet, as the page's last "없애기".
   tone?: 'action' | 'danger';
   disabled?: boolean;
   // Before the words: the danger rows' trash, or the person leaving.
@@ -21,7 +21,7 @@ interface TextRowProps {
 }
 
 // A press that is words alone, at a touch's height, the room's one shape for adding to a list and for removing (P06
-// ticket 90): no pill, no box. The danger row, 파티 없애기, 퀘스트 없애기, 나가기 and 일정 삭제, has its icon, the danger
+// ticket 90): no pill, no box. The danger row, 없애기, 파티 나가기 and 일정 삭제, has its icon, the danger
 // colour and a hairline above it, at the same height and left edge as "+ 일정 추가".
 export function TextRow({
   children,

@@ -7,10 +7,11 @@
 import { type ReactElement, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { color, font, Icon, space, StepRound } from '@/design-system';
+import { color, font, Icon, radius, space, StepRound } from '@/design-system';
 import { heldAlone } from '@/features/quests/adapter';
 import { KIND_WORDS } from '@/features/quests/kind-words';
 import type { RoomView } from '@/features/quests/room-adapter';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 import { PostHost } from '../party/post-content';
 import { TextInPlace, TitleInPlace } from '../party/form/preview-fields';
 import { RoomEvent } from './room-event';
@@ -112,7 +113,7 @@ function SettingsRow({ room }: { room: RoomView }): ReactElement {
   const values = `${quest.joinPolicy === 'closed' ? '비공개' : '공개'} · ${String(quest.capacity)}명`;
   const words = (
     <>
-      <Text style={styles.settingsName}>파티 설정</Text>
+      <Text style={styles.settingsName}>{ROOM_WORDS.settings}</Text>
       <Text style={styles.settingsValues}>{values}</Text>
     </>
   );
@@ -126,7 +127,7 @@ function SettingsRow({ room }: { room: RoomView }): ReactElement {
   return (
     <>
       <Pressable
-        accessibilityLabel={`파티 설정 ${values}`}
+        accessibilityLabel={`${ROOM_WORDS.settings} ${values}`}
         accessibilityRole="button"
         onPress={() => {
           setOpen(true);
@@ -155,7 +156,9 @@ export function Head({ room }: { room: RoomView }): ReactElement {
   const { quest, host, text: description } = room;
   return (
     <View style={styles.head}>
-      <Text style={styles.kind}>{kindOf(room)}</Text>
+      <Text style={styles.kind} testID="room-kind">
+        {kindOf(room)}
+      </Text>
       {editsQuest(room) ? (
         <EditedWords room={room} />
       ) : (
@@ -188,7 +191,18 @@ const styles = StyleSheet.create({
   },
   settingsName: { flex: 1, fontFamily: font.semiBold, fontSize: 15, lineHeight: 22, color: color.ink },
   settingsValues: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: color.inkMuted },
-  kind: { fontFamily: font.semiBold, fontSize: 13, lineHeight: 18, color: color.inkMuted },
+  // The kind's one chip over the title (P06 ticket 90).
+  kind: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: space[2],
+    borderRadius: radius.full,
+    overflow: 'hidden',
+    backgroundColor: color.surfaceSubtle,
+    fontFamily: font.semiBold,
+    fontSize: 12,
+    lineHeight: 22,
+    color: color.inkMuted,
+  },
   title: { fontFamily: font.bold, fontSize: 22, lineHeight: 30, letterSpacing: -0.33, color: color.ink },
   next: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   nextWords: { flex: 1, fontFamily: font.medium, fontSize: 14, lineHeight: 20, color: color.inkMuted },

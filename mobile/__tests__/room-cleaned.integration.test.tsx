@@ -13,7 +13,7 @@ import { sockets } from './support/fake-socket';
 import { pass, screen, shownAddress } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
-import { activationBox, answer, answerRoom, openRoom, PICNIC } from './support/room';
+import { activationBox, answer, answerRoom, ME_HOLDER, openRoom, PICNIC } from './support/room';
 import { askMainServer, JI_WOO, MIN_JUN, PHONE_NOW } from './support/server';
 
 // P06 ticket 90 (the user's phone, 2026-11-30): the room cleaned. No fact twice, the steps as numbered rows that open
@@ -216,12 +216,37 @@ describe('what is pinned and what is last', () => {
     expect(scrollOf(activationBox().getByRole('button', { name: '파티 활성화' }))).toBeNull();
   });
 
-  it('puts 파티 없애기 as the scroll’s last row, the shared danger row with its trash and a line above', async () => {
+  it('puts 없애기 as the scroll’s last row, the shared danger row with its trash and a line above', async () => {
     answerRoom(server);
     await openRoom();
 
-    const end = screen.getByRole('button', { name: '파티 없애기' });
+    const end = screen.getByRole('button', { name: '없애기' });
     expect(scrollOf(end)).not.toBeNull();
     expect(end).toHaveStyle({ borderTopWidth: StyleSheet.hairlineWidth, minHeight: 48 });
+  });
+});
+
+// The action words a room shows its Leader: no noun that turns on the kind, so nothing flips when a Friend joins.
+async function actionWords(quest: typeof PICNIC): Promise<string[]> {
+  answerRoom(server, quest);
+  await openRoom(quest);
+  return [
+    screen.getByTestId('room-settings').props.accessibilityLabel,
+    screen.getByTestId('room-end').props.accessibilityLabel,
+  ].map((label: unknown) => String(label).replace(/ (비공개|공개) · \d명$/u, ''));
+}
+
+describe('the words of the room, the same for every kind (P06 ticket 90)', () => {
+  it('shows a Quest taken alone and a 파티 the same 파티 설정 and 없애기, the kind only on the chip', async () => {
+    const alone = { ...PICNIC, joinPolicy: 'closed' as const, takenAlone: true, capacity: 1, holders: [ME_HOLDER] };
+    const party = { ...PICNIC, id: '9a7e0c1d-0000-4f00-8000-0000000a0099', joinPolicy: 'closed' as const };
+
+    const aloneWords = await actionWords(alone);
+    expect(screen.getByTestId('room-kind')).toHaveTextContent('혼자');
+    const partyWords = await actionWords(party);
+    expect(screen.getByTestId('room-kind')).toHaveTextContent('비공개 파티');
+
+    expect(aloneWords).toEqual(['파티 설정', '없애기']);
+    expect(partyWords).toEqual(aloneWords);
   });
 });

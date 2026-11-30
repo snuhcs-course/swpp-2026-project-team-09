@@ -252,7 +252,7 @@ describe('leaving the room', () => {
     server.on(`DELETE ${QUEST}`, { status: 204 });
     const user = await openRoom(HIS_PICNIC);
 
-    await user.press(screen.getByRole('button', { name: '나가기' }));
+    await user.press(screen.getByRole('button', { name: '파티 나가기' }));
     expect(screen.getByRole('header', { name: '파티에서 나갈까요?' })).toBeVisible();
     expect(
       screen.getByText(
@@ -261,7 +261,7 @@ describe('leaving the room', () => {
           : '내 파티 목록에서 사라져요. 활성화 중이라 위치 공유도 바로 멈춰요.',
       ),
     ).toBeVisible();
-    await answer(user, '나가기');
+    await answer(user, '파티 나가기');
 
     expect(
       server
@@ -286,9 +286,9 @@ describe('ending the Quest from the room', () => {
     server.on(`POST ${QUEST}/end`, { status: 204 });
     const user = await openRoom();
 
-    await user.press(screen.getByRole('button', { name: '파티 없애기' }));
-    expect(screen.getByRole('header', { name: '파티를 없앨까요?' })).toBeVisible();
-    await answer(user, '파티 없애기');
+    await user.press(screen.getByRole('button', { name: '없애기' }));
+    expect(screen.getByRole('header', { name: '없앨까요?' })).toBeVisible();
+    await answer(user, '없애기');
 
     const asked = server.received().map(({ method, path }) => `${method} ${path}`);
     // Less the position the phone sends while the Master Switch is on.
@@ -296,7 +296,7 @@ describe('ending the Quest from the room', () => {
       'POST /lobby',
       ...requests,
     ]);
-    expect(toast()).toHaveTextContent('파티를 없앴어요');
+    expect(toast()).toHaveTextContent(/^없앴어요$/u);
     expect(shownAddress()).toBe('/main');
   });
 });
