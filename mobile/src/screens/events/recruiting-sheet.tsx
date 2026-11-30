@@ -5,6 +5,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -128,6 +129,7 @@ export function RecruitingSheet({ event, quests, onClose, onRow, onRecruit }: Re
       label="파티 찾기/모집"
       onClose={onClose}
       open={event !== null}
+      rows
     >
       {event === null ? null : (
         <View style={styles.body}>
