@@ -37,8 +37,9 @@ export function useAskedList(
     closeGuide();
     closeSheet();
     openList();
-    // Only for a state known: after a read that failed, the list says so and reads it again.
-    if (read !== undefined && read.state !== 'available' && read.state !== 'active') {
+    // Only the pill ✕ put away: a User never offered the guide reads it without being offered it, and after a read
+    // that failed the list says so and reads it again.
+    if (read?.state === 'stopped') {
       bringPillBack();
     }
   });

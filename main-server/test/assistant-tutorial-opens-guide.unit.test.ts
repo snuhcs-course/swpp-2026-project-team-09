@@ -5,9 +5,10 @@
  ******************************************************************************/
 
 import { NO_CONTEXT } from '../src/assistant/dto/answer.dto.js';
-import { type ClientCapability, type Presented, type ToolContext } from '../src/assistant/feature.js';
+import { type ClientCapability, type Feature, type Presented, type ToolContext } from '../src/assistant/feature.js';
 import { FoundIds } from '../src/assistant/found-ids.js';
 import { replyBody } from '../src/assistant/reply-body.js';
+import { replyOf } from '../src/assistant/run-reply.js';
 import { getTutorial } from '../src/assistant/tutorial/get-tutorial.js';
 import { TUTORIAL_RULES } from '../src/assistant/tutorial/tutorial-rules.js';
 import { type TutorialQuest } from '../src/tutorial/tutorial-content.js';
@@ -98,9 +99,36 @@ describe('the reply', () => {
   });
 });
 
+const FEATURE: Feature = { instructions: '', tools: {} };
+
+// What a run with the guide set replies, with `more` in it besides.
+async function guideAfter(more: Partial<Presented>): Promise<unknown> {
+  const context = contextOf(['answer']);
+  Object.assign(context.presented, { guide: { questKey: 'kwanjeong' }, ...more });
+  const reply = await replyOf('관정도서관은 키오스크나 AI로 예약해요.', 'stop', FEATURE, context);
+  return reply?.guide;
+}
+
+describe('the guide of a reply', () => {
+  it("is kept for a reply of words alone, and with the quest's 가는 길 보기", async () => {
+    expect(await guideAfter({})).toEqual({ questKey: 'kwanjeong' });
+    expect(
+      await guideAfter({ offers: [{ kind: 'ask', label: '가는 길 보기', text: '관정도서관 예약하기 가는 길' }] }),
+    ).toEqual({ questKey: 'kwanjeong' });
+  });
+
+  it('is left out of a reply that shows something else, so that the app keeps it on screen', async () => {
+    expect(await guideAfter({ mapButtons: ['shuttle'] })).toBeUndefined();
+    expect(
+      await guideAfter({ offers: [{ kind: 'pick-time', label: '시간 고르기', date: '2026-11-30', free: [] }] }),
+    ).toBeUndefined();
+  });
+});
+
 describe('the rules', () => {
-  it('say the app opens the guide, and the reply is one sentence', () => {
-    expect(TUTORIAL_RULES).toContain('opens');
-    expect(TUTORIAL_RULES).toMatch(/one sentence/u);
+  it('say the app also opens the guide, and keep the answer in words, for an app before it too', () => {
+    expect(TUTORIAL_RULES).toContain('also opens');
+    expect(TUTORIAL_RULES).toContain('never leave out what was asked');
+    expect(TUTORIAL_RULES).not.toMatch(/one sentence/u);
   });
 });

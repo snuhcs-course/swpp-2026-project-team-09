@@ -67,14 +67,11 @@ import { GuideFrame } from './tutorial/guide-frame';
 import type { GuideActions } from './tutorial/tutorial-guide';
 import { TutorialSheet } from './tutorial/tutorial-sheet';
 import { HintLine } from './answer/sheet-hint';
-import { TutorialPill } from './tutorial/tutorial-pill';
+import { PILL_AWAY, TutorialPill } from './tutorial/tutorial-pill';
 import type { CardAsk } from './use-card-ask';
 import type { UnaskedCards } from './use-map-view';
 import { useMentionFriends } from './use-mentions';
 import type { TutorialFlow } from './tutorial/use-tutorial-flow';
-
-// Where the 새내기 가이드 is seen again, said once its pill's ✕ put it away (P06 ticket 94).
-const PILL_AWAY = '내 정보에서 다시 볼 수 있어요';
 
 // The menu panel at the meal served next, at a restaurant's section or at the top of the list.
 export function openMenus(restaurant?: string): void {
@@ -200,11 +197,10 @@ function TutorialParts({
   chat,
   onRoute,
   room,
-  onAnswerHeight,
-}: Pick<MapBottomProps, 'tutorial' | 'chat' | 'onRoute' | 'room' | 'onAnswerHeight'>): ReactElement {
+}: Pick<MapBottomProps, 'tutorial' | 'chat' | 'onRoute' | 'room'>): ReactElement {
   return (
     <>
-      <GuideFrame flow={tutorial} onAsk={chat.chat.send} onHeight={onAnswerHeight} onRoute={onRoute} room={room} />
+      <GuideFrame flow={tutorial} onAsk={chat.chat.send} onRoute={onRoute} room={room} />
       <TutorialSheet flow={tutorial} />
     </>
   );

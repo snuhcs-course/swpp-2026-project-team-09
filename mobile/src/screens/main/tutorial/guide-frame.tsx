@@ -6,6 +6,7 @@
 
 import { type ReactElement, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useIsFocused } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorState, LoadingState, space } from '@/design-system';
 import { useBackToClose } from '@/hooks/use-back-to-close';
@@ -21,9 +22,10 @@ import type { TutorialFlow } from './use-tutorial-flow';
 interface GuideFrameProps extends GuideActions {
   flow: TutorialFlow;
   room: Room;
-  // The frame's card's height, as an answer's card tells it, so that the map's camera keeps clear of it.
-  onHeight: (height: number) => void;
 }
+
+// The guide's camera fits its places over the card's middle step (`guideFitInsets`), so its height goes nowhere.
+const NO_HEIGHT = (): void => undefined;
 
 // What the frame shows: the list on its category, a quest's guide, or nothing.
 function openOf(flow: TutorialFlow): 'list' | 'guide' | null {
@@ -64,7 +66,7 @@ function CardContent({
 // answer's is. The list has its title and categories at the top and the category's quests below; a quest has its title
 // and steps at the top and the step's place, facts and buttons below. Android's back button goes from a quest to the
 // list and from the list to the map.
-export function GuideFrame({ flow, room, onHeight, onRoute, onAsk }: GuideFrameProps): ReactElement | null {
+export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): ReactElement | null {
   const open = openOf(flow);
   const shown = useShownGuide(flow);
   const toQuests = useGuideQuest();
@@ -76,8 +78,10 @@ export function GuideFrame({ flow, room, onHeight, onRoute, onAsk }: GuideFrameP
     setFolded(false);
     setLevel('mid');
   }, [key]);
-  useBackToClose(open === 'list', flow.closeList);
-  useBackToClose(open === 'guide' && shown !== null, flow.backToList);
+  // Android's back button is the guide's only while the map's tab is in front (`use-back-to-close.ts`).
+  const focused = useIsFocused();
+  useBackToClose(focused && open === 'list', flow.closeList);
+  useBackToClose(focused && open === 'guide' && shown !== null, flow.backToList);
   if (open === null) {
     return null;
   }
@@ -90,7 +94,7 @@ export function GuideFrame({ flow, room, onHeight, onRoute, onAsk }: GuideFrameP
     >
       <FrameCard
         barRoom={bottom + space[4]}
-        onHeight={onHeight}
+        onHeight={NO_HEIGHT}
         raising={{ level, setLevel }}
         stageHeight={room.stage?.height ?? null}
         testID="guide-card"

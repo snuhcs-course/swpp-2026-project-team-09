@@ -36,7 +36,6 @@ import type { LatLng } from '@/api/types';
 import { color, useNotReadyToast } from '@/design-system';
 import type { ShuttleLayer } from '@/features/shuttle/use-shuttle';
 import { LIVE_SEATS_WORDS } from '@/features/study/adapter';
-import { showsPill } from '@/features/tutorial/rules';
 import { type PickedEvent, useEventSheetsOver } from '@/screens/events/event-sheets';
 import { useOpenPartyCreate } from '@/screens/events/use-party-create';
 import { FriendList } from './friend-list';
@@ -68,11 +67,10 @@ import { useReturnedCamera } from './use-camera-back';
 import { useFramedRoom } from './use-room';
 import { type Selection, useSelection } from './use-selection';
 import { useGuideRoute } from './tutorial/use-guide-route';
-import { type TutorialFlow, useTutorialFlow } from './tutorial/use-tutorial-flow';
+import type { TutorialFlow } from './tutorial/use-tutorial-flow';
+import { useMainTutorial } from './tutorial/use-main-tutorial';
 import { useGuideGivesWay } from './tutorial/use-guide-flow';
 import { useGuideMap } from './tutorial/use-guide-map';
-import { useAskedList } from './tutorial/use-asked-list';
-import { useAskedGuide } from './tutorial/use-asked-guide';
 import { ZoomControl } from './zoom-control';
 
 interface ListProps {
@@ -243,15 +241,6 @@ function Lists({ hidden, map, room, selection }: { hidden: boolean } & Omit<List
       <QuestList map={map} room={room} selection={selection} />
     </View>
   );
-}
-
-// The 새내기 가이드 over the main screen, and whether its pill shows (not while a card is open). 내 정보's 보기 opens its
-// list.
-function useMainTutorial(selection: Selection, chat: ChatSheetControl): { tutorial: TutorialFlow; start: boolean } {
-  const tutorial = useTutorialFlow();
-  useAskedList(tutorial, selection, chat);
-  useAskedGuide(tutorial, chat);
-  return { tutorial, start: showsPill(tutorial.tutorial) && !selection.open && tutorial.guide === null };
 }
 
 // The main screen, the `Main` frame: the map with the User's own Avatar, the people and places of the map's cards

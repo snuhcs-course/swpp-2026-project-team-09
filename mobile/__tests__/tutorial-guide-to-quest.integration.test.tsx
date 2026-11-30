@@ -74,4 +74,19 @@ describe('퀘스트에 넣기', () => {
     expect(making?.subQuests?.[0]?.place).toMatchObject({ label: '분실물센터' });
     expect(card().getByRole('button', { name: ADDED })).toBeDisabled();
   });
+
+  // #854's review: a press after a failed answer made the Quest under a new key, so twice when the first was kept.
+  it('asks again under the same key after a failure', async () => {
+    const make = jest.spyOn(apiClient, 'makeQuest').mockRejectedValueOnce(new Error('lost'));
+    const user = await openGuide('lost-and-found');
+
+    await user.press(card().getByRole('button', { name: ADD }));
+    await pass(500);
+    await user.press(card().getByRole('button', { name: ADD }));
+    await pass(500);
+
+    expect(make).toHaveBeenCalledTimes(2);
+    expect(make.mock.calls[1]?.[1]).toBe(make.mock.calls[0]?.[1]);
+    expect(card().getByRole('button', { name: ADDED })).toBeDisabled();
+  });
 });

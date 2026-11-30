@@ -14,6 +14,7 @@ import type { Tutorial, TutorialGuide, TutorialGuidePlace, TutorialStep } from '
 import { type GuidePosition, isChoosing, placesOf, stepAt, stepsAtOnePlace, stepsOf } from '@/features/tutorial/guide';
 import { tutorialCategoryTone } from '@/design-system';
 import { type MapCamera, type MapLine, type MapMarker, type MarkerLook, useMarkerImages } from '@/map';
+import { MID_SHARE } from '../answer/card-caps';
 import { listsTop, type Room } from '../layout';
 import type { MainMap } from '../use-main-map';
 import { useGuidePositions } from './guide-places';
@@ -167,12 +168,22 @@ function pinsOf(
 
 // The room the fit leaves at the top, under the lists' top: the top card with its title and steps' tabs and its grip.
 const TOP_CARD = 160;
-// The room the fit leaves at the bottom until the frame's card tells its height, and over that height.
+// The room the fit leaves at the bottom before the stage is laid out.
 const UNDER_CARD = 240;
 const CLEAR = 24;
 
-// The camera's fit: the places between the top card and the frame's card (P06 ticket 94), again once the card tells
-// its height.
+// The fit's room around the guide's places (P06 ticket 94): under the top card, and over the frame's card as it opens,
+// at the middle step, which covers `MID_SHARE` of the screen whatever it holds (`card-caps.ts`). The card tells no
+// height of its own there, so the fit does not wait for one (#854's review).
+export function guideFitInsets(
+  room: Pick<Room, 'stage'>,
+  insetTop: number,
+): { top: number; right: number; bottom: number; left: number } {
+  const card = room.stage === null ? UNDER_CARD : Math.round((room.stage.height + insetTop) * MID_SHARE);
+  return { top: listsTop(insetTop) + TOP_CARD + CLEAR, right: 48, bottom: card + CLEAR, left: 48 };
+}
+
+// The camera's fit: the places between the top card and the frame's card.
 function useGuideCamera(
   guide: TutorialGuide | null,
   view: GuideView | null,
@@ -181,7 +192,6 @@ function useGuideCamera(
 ): void {
   const { map, room, me } = deps;
   const { top: inset } = useSafeAreaInsets();
-  const card = room.answerHeight === null ? null : Math.round(room.answerHeight);
   const fit = useEffectEvent(() => {
     if (guide === null || view === null) {
       return;
@@ -189,12 +199,7 @@ function useGuideCamera(
     const places = placesOf(guide).flatMap((place) => positionOf(place) ?? []);
     const points = guide.withoutUser === true || me === null ? places : [...places, me];
     if (points.length > 0) {
-      map.fitTo(points, {
-        top: listsTop(inset) + TOP_CARD + CLEAR,
-        right: 48,
-        bottom: (card ?? UNDER_CARD) + CLEAR,
-        left: 48,
-      });
+      map.fitTo(points, guideFitInsets(room, inset));
     }
   });
   const key = view === null ? null : `${view.key}:${view.kind ?? ''}`;
@@ -202,7 +207,7 @@ function useGuideCamera(
     if (key !== null) {
       fit();
     }
-  }, [key, guide === null, card === null]);
+  }, [key, guide === null]);
 }
 
 // Closing a guide brings the map back to where the everyday map was when the guide opened, as the answer frame's way

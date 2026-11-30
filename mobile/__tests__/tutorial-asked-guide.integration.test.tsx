@@ -57,11 +57,15 @@ function replyOf(guide: AssistantReply['guide']): ShownAssistantReply {
 
 type User = Awaited<ReturnType<typeof openAsFreshman>>;
 
+async function send(user: User): Promise<void> {
+  await user.type(screen.getByLabelText(AI_INPUT), '관정 예약 어떻게 해?');
+  await user.press(screen.getByRole('button', { name: '보내기' }));
+}
+
 async function ask(guide: AssistantReply['guide']): Promise<User> {
   jest.spyOn(apiClient, 'askAssistant').mockResolvedValue(replyOf(guide));
   const user = await openAsFreshman();
-  await user.type(screen.getByLabelText(AI_INPUT), '관정 예약 어떻게 해?');
-  await user.press(screen.getByRole('button', { name: '보내기' }));
+  await send(user);
   await pass(1000);
   return user;
 }
@@ -87,5 +91,42 @@ describe('a reply that names a guide', () => {
 
     expect(screen.getByLabelText(LIST)).toBeVisible();
     expect(screen.queryByTestId('answer-card')).toBeNull();
+  });
+});
+
+describe('a reply that names a guide, against what else is on screen', () => {
+  // #854's review: the card selected behind the frame made the guide give way at once.
+  it('opens over a card that was open on the map, which closes', async () => {
+    jest.spyOn(apiClient, 'askAssistant').mockResolvedValue(replyOf({ questKey: 'kwanjeong' }));
+    const user = await openAsFreshman();
+    const [friend] = screen.getAllByRole('button', { name: /지도에서 보기$/u });
+    if (friend === undefined) {
+      throw new Error('no Friend on the map');
+    }
+    await user.press(friend);
+    await pass(500);
+    await send(user);
+    await pass(1000);
+
+    expect(within(screen.getByTestId('guide-top-card')).getByText(rowName('kwanjeong'))).toBeVisible();
+  });
+
+  // #854's review: a reply that came while the frame was hidden took the whole map unasked.
+  it('stays a reply when it comes after the frame was closed', async () => {
+    jest.spyOn(apiClient, 'askAssistant').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          setTimeout(() => {
+            resolve(replyOf({ questKey: 'kwanjeong' }));
+          }, 3000);
+        }),
+    );
+    const user = await openAsFreshman();
+    await send(user);
+    await pass(500);
+    await user.press(screen.getByRole('button', { name: '답 닫기' }));
+    await pass(4000);
+
+    expect(screen.queryByTestId('tutorial-guide')).toBeNull();
   });
 });

@@ -5,7 +5,7 @@
  ******************************************************************************/
 
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { apiClient } from '@/api/client';
 import { newIdempotencyKey } from '@/api/idempotency-key';
 import type { QuestMaking } from '@/api/party-types';
@@ -55,19 +55,24 @@ export interface GuideQuest {
   add: (key: string, making: QuestMaking) => void;
 }
 
-// 퀘스트에 넣기: makes the Quest, and the User's Quests are read again. A failure says so in a toast.
+// 퀘스트에 넣기: makes the Quest, and the User's Quests are read again. A failure says so in a toast. A quest keeps one
+// idempotency key until it is made, so that a press after an answer that was lost does not make it twice.
 export function useGuideQuest(): GuideQuest {
   const queryClient = useQueryClient();
   const showToast = useToast();
   const [added, setAdded] = useState<ReadonlySet<string>>(new Set());
   const [adding, setAdding] = useState<string | null>(null);
+  const keys = useRef(new Map<string, string>());
   const add = useCallback(
     (key: string, making: QuestMaking) => {
       setAdding(key);
+      const idempotencyKey = keys.current.get(key) ?? newIdempotencyKey();
+      keys.current.set(key, idempotencyKey);
       apiClient
-        .makeQuest(making, newIdempotencyKey())
+        .makeQuest(making, idempotencyKey)
         .then(
           () => {
+            keys.current.delete(key);
             setAdded((now) => new Set([...now, key]));
             void queryClient.invalidateQueries({ queryKey: QUESTS_KEY });
           },

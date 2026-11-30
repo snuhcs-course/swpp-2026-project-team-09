@@ -61,6 +61,17 @@ describe('the row', () => {
     expect(screen.queryByText(/진행하기|그만하기|끄기|완료/u)).toBeNull();
   });
 
+  // #854's review: 보기 put the pill on the map of a User the guide was never offered to.
+  it("opens the list for a User who is not offered the guide, and puts no pill on that User's map", async () => {
+    const enable = jest.spyOn(apiClient, 'enableTutorial');
+    const user = await openMain();
+    await toMe(user);
+    await pressAndWait(user, SEE);
+
+    expect(screen.getByLabelText(LIST)).toBeVisible();
+    expect(enable).not.toHaveBeenCalled();
+  });
+
   it("stays once the map's pill is hidden, and 보기 opens the list and brings the pill back", async () => {
     const user = await openAsFreshman();
     await pressAndWait(user, HIDE_PILL);

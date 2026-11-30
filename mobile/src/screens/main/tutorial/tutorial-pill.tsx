@@ -18,6 +18,9 @@ import { color, font, Glass, Icon, radius, size, space, tutorialTone } from '@/d
 import { TUTORIAL_START } from '../layout';
 import type { TutorialFlow } from './use-tutorial-flow';
 
+// Where the 새내기 가이드 is seen again, said once its pill's ✕ put it away (P06 ticket 94).
+export const PILL_AWAY = '내 정보에서 다시 볼 수 있어요';
+
 const ROUND = 32;
 const LINE = 20;
 const HIDE = 36;
