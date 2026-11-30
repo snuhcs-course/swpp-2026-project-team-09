@@ -2,12 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-10-05  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { color, Icon, type IconName, radius, shadow } from '@/design-system';
 import { ZOOM_CONTROL } from './layout';
+import { FollowsLowered } from './lowered-away';
 
 interface ZoomControlProps {
   onZoomIn: () => void;
@@ -40,13 +42,15 @@ function Control({ label, icon, iconSize, tint, onPress }: ControlProps): ReactE
 // The `Main` frame's zoom control: zoom in, zoom out and "내 위치로 이동" in one white pill at the right of the map.
 export function ZoomControl({ onZoomIn, onZoomOut, onMyPosition }: ZoomControlProps): ReactElement {
   return (
-    <View style={styles.pill}>
-      <Control icon="plus" iconSize={20} label="확대" onPress={onZoomIn} tint={color.ink} />
-      <View style={styles.divider} />
-      <Control icon="minus" iconSize={20} label="축소" onPress={onZoomOut} tint={color.ink} />
-      <View style={styles.divider} />
-      <Control icon="route" iconSize={18} label="내 위치로 이동" onPress={onMyPosition} tint={color.snuBlue} />
-    </View>
+    <FollowsLowered testID="zoom-follows">
+      <View style={styles.pill}>
+        <Control icon="plus" iconSize={20} label="확대" onPress={onZoomIn} tint={color.ink} />
+        <View style={styles.divider} />
+        <Control icon="minus" iconSize={20} label="축소" onPress={onZoomOut} tint={color.ink} />
+        <View style={styles.divider} />
+        <Control icon="route" iconSize={18} label="내 위치로 이동" onPress={onMyPosition} tint={color.snuBlue} />
+      </View>
+    </FollowsLowered>
   );
 }
 

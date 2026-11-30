@@ -11,11 +11,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import {
-  LONGEST_MEAL_SECONDS,
-  SERVING_CUTOFF_SECONDS,
-  SHORTEST_MEAL_SECONDS,
-} from '../../travel/judgement-constants.js';
+import { SERVING_CUTOFF_SECONDS, SHORTEST_MEAL_SECONDS } from '../../travel/judgement-constants.js';
 import { type FreeInterval } from '../free-time/free-time.js';
 import { aroundShared, earliest, type Interval, latest, sharedTime } from '../free-time/meal-fit.js';
 import {
@@ -28,6 +24,7 @@ import {
   walkingMinutes as minutes,
 } from './gathering-travel.js';
 import { type Meeting, meetingOnTheWay } from './merging-point.js';
+import { endOf, keptEndStart } from './gathering-ends.js';
 import { PLAN_ORDERS, type PlanOrder } from './plan-order.js';
 
 export { DETOUR_MINUTES } from './merging-point.js';
@@ -64,6 +61,9 @@ export interface GatheringPlace {
 // (`until`), or LONGEST_MEAL_SECONDS after it starts.
 export interface Serving {
   until: Date | null;
+  // The end was set on the time card by hand (P01 ticket 51): the meal ends then, when the asker leaves, and when the
+  // time from the earliest start is longer than the longest meal, the start follows the end, not the end the start.
+  keepsEnd?: boolean;
 }
 
 export type OriginBasis = 'timetable' | 'location' | 'chosen';
@@ -173,13 +173,16 @@ export function gather(
     startsBy,
     order = 'walking',
     serving,
-  }: { merging?: boolean; startsBy?: Date; order?: PlanOrder; serving?: Serving } = {},
+    keepsEnd = serving?.keepsEnd === true,
+  }: { merging?: boolean; startsBy?: Date; order?: PlanOrder; serving?: Serving; keepsEnd?: boolean } = {},
 ): Gathering {
   const stretches = sharedTime(
     people.map(({ free }) => free),
     when.window,
   );
-  const plans = stretches.map((stretch) => planIn(stretch, people, places, when, { travel, merging, order, serving }));
+  const plans = stretches.map((stretch) =>
+    planIn(stretch, people, places, when, { travel, merging, order, serving, keepsEnd }),
+  );
   const held =
     startsBy === undefined ? plans : plans.filter(({ shared }) => shared !== null && shared.start <= startsBy);
   const first = plans[0] ?? { shared: null, sides: [], fits: [], dropped: [] };
@@ -194,14 +197,20 @@ function planIn(
   [asker, ...friends]: readonly [GatheringPerson, ...GatheringPerson[]],
   places: GatheringPlaces,
   { window, now }: { window: Interval; now: Date },
-  { travel, merging, order, serving }: { travel: Walking; merging: boolean; order: PlanOrder; serving?: Serving },
+  {
+    travel,
+    merging,
+    order,
+    serving,
+    keepsEnd,
+  }: { travel: Walking; merging: boolean; order: PlanOrder; serving?: Serving; keepsEnd: boolean },
 ): Gathering {
   const sides: [GatheringSide, ...GatheringSide[]] = [
     sideOf(asker, stretch, now),
     ...friends.map((friend) => sideOf(friend, stretch, now)),
   ];
   const candidates = typeof places === 'function' ? places(sides) : places;
-  const all = candidates.map((place) => fitAt(place, sides, window, { travel, merging, serving }));
+  const all = candidates.map((place) => fitAt(place, sides, window, { travel, merging, serving, keepsEnd }));
   const fits = all.filter((fit) => fitsTogether(fit)).toSorted(PLAN_ORDERS[order]);
   const dropped = all.flatMap((fit) => (fitsTogether(fit) ? [] : [dropOf(fit, window, serving)]));
   return { shared: stretch, sides, fits, dropped };
@@ -209,16 +218,6 @@ function planIn(
 
 const fitsTogether = ({ togetherMinutes, start, servedBy }: GatheringFit): boolean =>
   togetherMinutes >= SHORTEST_MEAL_SECONDS / 60 && (servedBy === undefined || start <= servedBy);
-
-// The end a person's stay or a meal has: for a meal, the earliest leave-by, the end the User set, or the longest meal
-// after `from`; else the window's end or a leave-by before it.
-function endOf(leaveBys: readonly Date[], from: Date, window: Interval, serving: Serving | undefined): Date {
-  if (serving === undefined) {
-    return earliest([window.end, ...leaveBys]);
-  }
-  const until = serving.until === null ? [] : [serving.until];
-  return earliest([...leaveBys, ...until, plusMinutes(from, LONGEST_MEAL_SECONDS / 60)]);
-}
 
 function dropOf(fit: GatheringFit, gatheringWindow: Interval, serving: Serving | undefined): GatheringDrop {
   const { key, placeId, togetherMinutes, parts, window: own, start, servedBy } = fit;
@@ -327,7 +326,12 @@ function fitAt(
   { key, placeId, window: own }: GatheringPlace,
   [asker, ...friends]: readonly [GatheringSide, ...GatheringSide[]],
   gatheringWindow: Interval,
-  { travel, merging, serving }: { travel: Walking; merging: boolean; serving: Serving | undefined },
+  {
+    travel,
+    merging,
+    serving,
+    keepsEnd,
+  }: { travel: Walking; merging: boolean; serving: Serving | undefined; keepsEnd: boolean },
 ): GatheringFit {
   const place = { key, placeId };
   const window = own ?? gatheringWindow;
@@ -337,15 +341,21 @@ function fitAt(
   const weighed = [asker, ...friends].map((side) => wayOf(side, earliestMeeting));
   const first = latest([window.start, ...weighed.map((part) => part.canArriveAt ?? part.readyAt)]);
   const arriving = weighed.map((part) => settledShuttle(part, place.placeId, first, travel));
-  const start = latest([window.start, ...arriving.map((part) => part.canArriveAt ?? part.readyAt)]);
-  const end = endOf(
-    arriving.flatMap(({ leaveBy }) => (leaveBy === null ? [] : [leaveBy])),
-    start,
-    window,
+  // A hand-set end is when the asker leaves: their leave-by gives way only for the item it cut (PR 884's review).
+  const givesWay = keepsEnd && asker.next?.start.getTime() === (serving?.until ?? window.end).getTime();
+  const binding = givesWay ? arriving.slice(1) : arriving;
+  const leaveBys = binding.flatMap(({ leaveBy }) => (leaveBy === null ? [] : [leaveBy]));
+  const start = keptEndStart(
+    latest([window.start, ...arriving.map((part) => part.canArriveAt ?? part.readyAt)]),
+    leaveBys,
     serving,
   );
-  // Everyone sets out as late as still has them there at the start, so the meeting moves with the start.
-  const parts = arriving.map((part) => settingOut(part, start));
+  const end = endOf(leaveBys, start, window, serving);
+  // Everyone sets out as late as still has them there at the start, so the meeting moves with the start. Where the
+  // asker's leave-by gave way, they leave at the end kept, which every word of their part says.
+  const parts = arriving.map((part, index) =>
+    settingOut(givesWay && index === 0 ? { ...part, leaveBy: end } : part, start),
+  );
   const meeting =
     earliestMeeting === null ? null : { ...earliestMeeting, at: plusMinutes(start, -earliestMeeting.onwardMinutes) };
   const fit = { ...place, start, end, togetherMinutes: minutesBetween(start, end), meeting, parts };

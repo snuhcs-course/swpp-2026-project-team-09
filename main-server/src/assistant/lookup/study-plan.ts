@@ -147,8 +147,14 @@ function judge({ building, usable }: Fitting, day: StudyDay, args: StudyPlanArgs
     open.length === 0 || close === Number.POSITIVE_INFINITY
       ? null
       : new Date(stay.arrival.getTime() + close * MINUTE_MS);
+  // An end set on the time card by hand is when the User leaves, not when they reach their next item (P01 ticket 51):
+  // the leave-by gives way only for the item that end cut, which starts at it (PR 884's review).
+  const handEnd =
+    until !== null &&
+    args.input.window.byHand === true &&
+    day.next?.start.getTime() === onDay(args.input.date, until).getTime();
   const { end, endsBy } = endOf(stay.arrival, [
-    [stay.leaveBy, 'next'],
+    [handEnd ? null : stay.leaveBy, 'next'],
     [until === null ? null : onDay(args.input.date, until), 'until'],
     [closes, 'close'],
   ]);
