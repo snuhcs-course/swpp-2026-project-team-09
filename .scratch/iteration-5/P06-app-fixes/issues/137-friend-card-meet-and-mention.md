@@ -28,3 +28,8 @@ The app owner on 2026-12-01 decided two changes to a Friend's card on the everyd
 - [x] The answer frame gives no person (`use-card-ask.unit`).
 
 ## Comments
+
+### Agent usage (2026-12-01)
+
+- Agent time: about 3 hours over one session, including two context compactions. Waiting time during the orchestrator's hold is left out. This is an estimate.
+- Tokens: no exact count is available to this session. As a rough guess, one Opus 5.5 session with no subagents used several million input tokens, mostly cache reads, plus a few hundred thousand cache writes and about 100k output tokens. This is an estimate, not a measurement.
