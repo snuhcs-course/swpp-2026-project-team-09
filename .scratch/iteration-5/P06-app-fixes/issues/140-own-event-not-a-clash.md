@@ -8,6 +8,7 @@ Native files: none. Migrations: none. Releases: the main server.
 ## What was wrong
 
 This is the server half of ticket 139's fault: a plan was compared with the User's day while that day held the User's own Quest for the same Global Event. Three places did this:
+
 - The events answer listed an event the User already attends as a clash with their own attending step ("…와 겹쳐요"), and drew that step as busy on the band.
 - The 파티 answer dropped a 파티 for an event the User attends alone as busy with their own Quest for it, which joining takes the place of.
 - A new 파티 for an event counted each person's own Quest for it as busy.
