@@ -199,7 +199,7 @@ describe('what gives way to the Plan', () => {
 
 // Partitions: an answer without a Plan.
 describe('an answer that draws nothing', () => {
-  it("keeps the User's dot but not the everyday marks while it is open, and brings them back on ✕ (P06 ticket 112)", async () => {
+  it("keeps the User's dot but no everyday layer while it is open, and brings them back on ✕ (P06 ticket 112)", async () => {
     // The stored answer with this one field changed: no Plan, and the lines of a day without a menu.
     const answer = {
       ...MEAL_ANSWER_REPLY.answer,
@@ -207,15 +207,20 @@ describe('an answer that draws nothing', () => {
       noPlan: { reason: 'no-menu', lines: [[{ text: '오늘은 여는 식당이 없어요', strong: false }]] },
     };
 
-    const user = await askOnMap(server, { ...MEAL_ANSWER_REPLY, answer });
+    const user = await askOnMap(server, { ...MEAL_ANSWER_REPLY, answer }, turnLayersOn);
 
     expect(screen.queryByLabelText('나 · 3분')).toBeNull();
     expect(mapThings()).toContain(ME);
-    expect(mapThings()).not.toContain(EVENT);
+    // Every everyday layer goes: the marks, the shuttle's stops and vehicle, and its line (the user's phone on #891).
+    expect(mapThings()).not.toEqual(expect.arrayContaining([EVENT]));
+    expect(mapThings()).not.toContain(stopMarker(GATE));
+    expect(mapThings()).not.toContain(vehicleMarker(GATE));
+    expect(mapLines()).not.toContain('shuttle');
 
     await user.press(screen.getByRole('button', { name: CLOSE }));
 
-    expect(mapThings()).toContain(EVENT);
+    expect(mapThings()).toEqual(expect.arrayContaining([EVENT, stopMarker(GATE), vehicleMarker(GATE)]));
+    expect(mapLines()).toContain('shuttle');
   });
 });
 

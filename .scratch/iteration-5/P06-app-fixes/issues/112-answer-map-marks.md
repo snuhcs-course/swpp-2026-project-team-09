@@ -11,7 +11,7 @@ Native files: none. Migrations: none. Releases: the app (an OTA update).
 
 ## What changes
 
-- One rule in `useMapView`: while a question is open (`chat.framed`: from the send, through the wait, until the answer sheet is closed), the everyday marks and their halos are not drawn, whatever the answer is. An answer's own map draws its own marks as before.
+- One rule in `useMapView`: while a question is open (`chat.framed`: from the send, through the wait, until the answer sheet is closed), no everyday layer is drawn (marks, halos, the shuttle and 식당 / 공부공간 layers, the everyday lines), whatever the answer is. An answer's own map draws its own marks as before.
 - Friends' faces and the User's own dot stay as the answer screens have them; the everyday flags and the shuttle's vehicles go with the marks. On close, everything comes back.
 
 ## Acceptance criteria
