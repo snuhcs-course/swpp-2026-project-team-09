@@ -67,19 +67,28 @@ function useHintOnce(name: HintName, canShow: boolean): { shown: boolean; leave:
 
 // `bottom`: the low card's whole height, from the screen's bottom.
 export function SheetHint({ bottom }: { bottom: number }): ReactElement {
-  return <NoticeLine style={[styles.placed, { bottom: bottom + GAP }]} testID="answer-sheet-hint" words={SHEET_HINT} />;
+  return (
+    <NoticeLine
+      lines={1}
+      style={[styles.placed, { bottom: bottom + GAP }]}
+      testID="answer-sheet-hint"
+      words={SHEET_HINT}
+    />
+  );
 }
 
 // A hint of the same look anywhere over the map, `bottom` from the stage's bottom: the notice's line with no button,
 // such as where the 새내기 가이드 is seen again after its pill's ✕ (P06 ticket 94).
 export function HintLine({ words, bottom }: { words: string; bottom: number }): ReactElement {
-  return <NoticeLine style={[styles.placed, { bottom }]} testID="hint-line" words={words} />;
+  return <NoticeLine lines={1} style={[styles.placed, { bottom }]} testID="hint-line" words={words} />;
 }
 
 // Under the time card while people are picked in it, when there are Friends to pick (`friends`).
 export function PickHint({ friends }: { friends: boolean }): ReactElement | null {
   const { shown } = useHintOnce('pick', friends);
-  return shown ? <NoticeLine style={[styles.placed, styles.under]} testID="pick-hint" words={PICK_HINT} /> : null;
+  return shown ? (
+    <NoticeLine lines={1} style={[styles.placed, styles.under]} testID="pick-hint" words={PICK_HINT} />
+  ) : null;
 }
 
 const styles = StyleSheet.create({

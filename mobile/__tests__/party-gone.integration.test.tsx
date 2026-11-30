@@ -6,6 +6,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -42,8 +43,8 @@ const GONE = `${PICNIC.title} 파티가 없어졌어요`;
 const REMOVED = `${PICNIC.title} 파티에서 내보내졌어요`;
 const OUT = `${PICNIC.title} 파티에서 빠졌어요`;
 
-// Longer than a toast is shown.
-const TOAST_GONE_MS = 3000;
+// Longer than a notice is shown, 3000 ms.
+const TOAST_GONE_MS = 3500;
 
 let server: FakeServer;
 

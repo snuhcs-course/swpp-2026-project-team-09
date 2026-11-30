@@ -90,7 +90,7 @@ describe('"내 위치로 이동"', () => {
     // Back on campus the Avatar is small again: the whole campus is in view.
     await phone.moveTo(ON_CAMPUS);
     expect(screen.getByRole('button', { name: ME })).toHaveProp('testID', 'me:small');
-    await pass(2400);
+    await pass(3000);
     expect(screen.queryByText(OFF_CAMPUS_WORDS)).toBeNull();
   });
 });

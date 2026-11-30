@@ -1713,7 +1713,7 @@ The app's look is the team's design system "SNU Now", the one the wireframes are
   A screen with something fixed to its bottom calls `useToastAbove(bottom, inFront, side)` with its place from
   `noticePlace`, as the tabs do; of several screens that say so, the latest still in front wins. The answer sheet's
   hint over its grip, the time card's under it, and the guide's hint over the map (`HintLine`) are drawn with the same
-  `NoticeLine` in places of their own, and take no touch.
+  `NoticeLine` in places of their own, in one line, and take no touch.
 - The app is light only. The design system has no dark theme, so `app.json` says `light`.
 
 A repeated element that the design system lacks becomes a shared component here, not a copy in each screen.

@@ -183,13 +183,15 @@ function ToastShown({
 }
 
 // The notice's line, also the one the hints over the map and the cards are drawn with: ink at 62%, white words, fully
-// rounded, as wide as its words in the middle of where it stands, two lines at most. `style` places it.
+// rounded, as wide as its words in the middle of where it stands, two lines at most, or `lines`. `style` places it.
+// Pressed, it is not one element for a screen reader: its words' live region and its action's button stay reachable.
 export function NoticeLine({
   words,
   icon,
   action,
   onPress,
   live = false,
+  lines = 2,
   style,
   testID,
 }: {
@@ -198,6 +200,7 @@ export function NoticeLine({
   action?: ToastAction & { onDone: () => void };
   onPress?: () => void;
   live?: boolean;
+  lines?: number;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }): ReactElement {
@@ -211,7 +214,7 @@ export function NoticeLine({
       {icon === undefined ? null : (
         <Icon color={color.surface} name={ICON_OF[icon]} size={ICON} testID={`toast-icon-${ICON_OF[icon]}`} />
       )}
-      <Text numberOfLines={2} style={styles.words}>
+      <Text numberOfLines={lines} style={styles.words}>
         {words}
       </Text>
     </View>
@@ -227,7 +230,7 @@ export function NoticeLine({
       {inside}
     </View>
   ) : (
-    <Pressable onPress={onPress} style={[styles.line, style]} testID={testID}>
+    <Pressable accessible={false} onPress={onPress} style={[styles.line, style]} testID={testID}>
       {inside}
     </Pressable>
   );
