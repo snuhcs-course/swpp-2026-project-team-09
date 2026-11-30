@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type PlaceDto } from '../../places/dto/place.dto.js';
@@ -91,6 +92,8 @@ export function gatherToMeet(
   fixedPlaceId: string | null,
   when: { window: Interval; now: Date },
   travel: GatheringTravel,
+  // The end was set on the time card by hand: the meet ends then, the asker leaving then (P01 ticket 51).
+  keepsEnd = false,
 ): Gathering {
   const gathering = gather(
     people,
@@ -103,7 +106,7 @@ export function gatherToMeet(
     },
     when,
     travel,
-    { merging: false, order: 'together' },
+    { merging: false, order: 'together', keepsEnd },
   );
   return { ...gathering, fits: gathering.fits.slice(0, MEET_PLANS_MAX) };
 }
