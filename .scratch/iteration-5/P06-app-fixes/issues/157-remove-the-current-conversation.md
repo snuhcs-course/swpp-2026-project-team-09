@@ -34,3 +34,10 @@ The current conversation's latest question carries the same trash: the same icon
 - [ ] Checked on the phone: ask anything › open the caption › delete the current conversation → the everyday map, with no chip.
 
 ## Comments
+
+### Agent usage (2026-12-01)
+
+- Agent time: about 50 min, one session (open-jump), an estimate. Most of it was integration tests running slowly under a machine load of about 30.
+- Tokens: not readable from this session's tools. The session also covers tickets 134 and 152, so they can't be split per ticket.
+
+PR: #948.
