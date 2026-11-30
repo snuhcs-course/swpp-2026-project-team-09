@@ -58,6 +58,13 @@ export const WHOLE_CAMPUS_ZOOM = 14.3;
 // it at a start, so the camera's own rules hold the view there.
 export const WHOLE_CAMPUS_LEVEL = 13;
 
+// The furthest a campus map's camera goes in a view whose fit zoom is `fitZoom`: its area is the on-campus rectangle
+// doubled each way, one level further out than the fit, and never further than the whole campus. The zoom buttons stop
+// there (TaeHyun79's review of P06 ticket 110).
+export function furthestZoom(fitZoom: number): number {
+  return Math.max(WHOLE_CAMPUS_ZOOM, fitZoom - 1);
+}
+
 // The camera every campus map has: it moves over the camera's area, out as far as the whole campus
 // (`WHOLE_CAMPUS_ZOOM`), and on a native map a pinch out stops at Kakao's level under it. Its fit zoom, by which the
 // marks' detail is counted, is still the one at which the view fits inside the on-campus rectangle.

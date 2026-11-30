@@ -302,9 +302,9 @@ export default function NativeMap(props: MapProps): ReactElement {
   const view = useRef<NativeMapView>(null);
   const gliding = useMotionAllowed();
   const [size, setSize] = useState<Size | null>(null);
-  const { rules, allowed } = useRules(props, size);
+  const { shift, reported, minLevel, open } = useOpeningLevel(nativeMinLevel, useScaleShift(size));
+  const { rules, allowed } = useRules(open ? props : { ...props, outerZoom: undefined }, size);
   const report = useReports(rules, props);
-  const { shift, reported, minLevel } = useOpeningLevel(nativeMinLevel, useScaleShift(size));
   const handedBounds = useMemo(() => sentBounds(allowed, shift, bounds), [allowed, shift, bounds]);
   // A walk along its path carries hundreds of points: they cross to the module only when the lines change.
   const handedLines = useMemo(() => lines.map((line) => nativeLine(line)), [lines]);

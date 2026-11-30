@@ -5,7 +5,7 @@
  ******************************************************************************/
 
 import type { LatLng } from '@/api/types';
-import { CAMPUS_BOUNDS, centreOf, nativeLevelZoom, project } from '@/map';
+import { CAMPUS_BOUNDS, centreOf, furthestZoom, nativeLevelZoom, project, WHOLE_CAMPUS_ZOOM } from '@/map';
 import { EVERYDAY_LIMITS } from '@/screens/main/use-answer-map';
 
 // The user (2026-11-30): "지도를 조금 더 축소할 수 있었으면 … 서울대 전체가 한 화면에 여유롭게 보일 수 있는데까지". The
@@ -40,5 +40,11 @@ describe("the everyday map's furthest zoom", () => {
     const { nativeMinLevel, outerZoom = Number.NEGATIVE_INFINITY } = EVERYDAY_LIMITS;
 
     expect(nativeLevelZoom(nativeMinLevel)).toBeLessThanOrEqual(outerZoom);
+  });
+
+  it('stops the zoom buttons one level further out than the fit zoom, and never past the whole campus', () => {
+    // The tests' view of 750 by 1334, and a phone of 411 by 914 (TaeHyun79's review of #887).
+    expect(furthestZoom(15.838)).toBeCloseTo(14.838, 6);
+    expect(furthestZoom(15.26)).toBe(WHOLE_CAMPUS_ZOOM);
   });
 });
