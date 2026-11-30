@@ -4,6 +4,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { stepEnd } from '@/features/quests/step-end';
@@ -42,10 +43,18 @@ function wordsOf(quest: Quest, place: string): string {
 }
 
 // The fixed things of `date` from the User's Quests (GET /quests: their own, and today's Classes): each Sub Quest of
-// that date, not cancelled, with a start, to its end (`stepEnd`), by its start. A seat taken alone at exactly the band's own span is
-// the booking itself, and is left out.
-export function fixedOnDay(quests: readonly Quest[], date: string, own: Span): FixedThing[] {
+// that date, not cancelled, with a start, to its end (`stepEnd`), by its start. The thing the band is of is left out, so
+// that it never runs into itself: the Quest `itself` names, every step of it (a 파티's scene opened from the User's own
+// 파티, 2026-12-01: its whole span was drawn as an overlap), and a seat taken alone at exactly the band's own span, the
+// booking itself.
+export function fixedOnDay(
+  quests: readonly Quest[],
+  date: string,
+  own: Span,
+  itself: string | null = null,
+): FixedThing[] {
   return quests
+    .filter(({ id }) => id !== itself)
     .flatMap((quest) =>
       quest.subQuests.flatMap((subQuest) => {
         const { id, startsAt, cancelled, place, attending } = subQuest;

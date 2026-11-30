@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -98,6 +99,7 @@ export function QuestSceneFrame({ scene, room, onHeight, onBarHeight }: QuestSce
       onBarHeight={onBarHeight}
       onClose={close}
       onHeight={onHeight}
+      questId={quest.id}
       room={room}
       sceneId={quest.id}
       steps={steps}
@@ -140,6 +142,7 @@ export function RecruitingSceneFrame(props: RecruitingSceneFrameProps): ReactEle
       onBarHeight={onBarHeight}
       onClose={close}
       onHeight={onHeight}
+      questId={quest.id}
       room={room}
       sceneId={quest.id}
       steps={steps}
