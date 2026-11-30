@@ -224,14 +224,18 @@ export const kindTone = {
 
 export type ToneKind = keyof typeof kindTone;
 
-// The 새내기 가이드's look, in the 행사 tab's muted tone (P06 ticket 60): the key colour alone as its accent, for its
-// buttons and its pins, with the greys of `color`. `round` is the 내 정보 row's round and the map pill's.
+// The 새내기 가이드's own colour, a rose on its soft ground (the user's choice of 2026-11-30), apart from the key navy
+// and every kind's tone: its pill, its 편의기능 tile, its list's head, its pins and its marks on the map.
+const guideRose = { ink: '#C2357F', soft: '#FCE8F1' } as const;
+
+// The 새내기 가이드's look (P06 ticket 60): its rose alone as its accent, with the greys of `color`. `round` is the map
+// pill's.
 export const tutorialTone = {
-  ink: color.snuBlue,
+  ink: guideRose.ink,
   words: color.ink,
   ground: color.surface,
   border: color.border,
-  round: color.blue50,
+  round: guideRose.soft,
   // The grey of what is not there yet.
   idle: '#EEF0F5',
   // The faint chevron and arrows.
@@ -242,9 +246,9 @@ export const tutorialTone = {
   link: color.blue600,
 } as const;
 
-// A Tutorial Category's colours: the same for every one, the key colour on the light blue, so that a category is told
-// by its name and its quests' icons alone (P06 ticket 60 took out the five colours the canvas's boards drew).
-export const tutorialCategoryTone = { ink: color.snuBlue, soft: color.blue50 } as const;
+// A Tutorial Category's colours: the same for every one, the guide's rose, so that a category is told by its name and
+// its quests' icons alone (P06 ticket 60 took out the five colours the canvas's boards drew).
+export const tutorialCategoryTone = guideRose;
 
 export type TutorialCategoryTone = typeof tutorialCategoryTone;
 

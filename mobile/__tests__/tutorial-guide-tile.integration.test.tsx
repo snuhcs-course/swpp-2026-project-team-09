@@ -5,6 +5,7 @@
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
+import { processColor, StyleSheet, type ViewStyle } from 'react-native';
 import { pass, screen } from './support/app';
 import { AI_INPUT, button, findButton, LAYERS } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
@@ -102,6 +103,47 @@ describe('the 가이드 tile', () => {
     await pressAndWait(user, LAYERS);
 
     expect(drawsCompass(button(GUIDE_TILE))).toBe(true);
+  });
+});
+
+// The guide's own colour, a rose on its soft ground (the user's choice of 2026-11-30): its marks, not navy.
+const ROSE = '#C2357F';
+const ROSE_SOFT = '#FCE8F1';
+
+// The colours of the icons drawn inside an element, each once, as react-native-svg hands them to the native side.
+function payloadOf(value: unknown): unknown {
+  return typeof value === 'object' && value !== null && 'payload' in value ? value.payload : undefined;
+}
+
+function strokes(element: ReturnType<typeof screen.getByRole>): unknown[] {
+  const groups = element.queryAll(({ props }) => payloadOf(props.stroke) !== undefined);
+  return [...new Set(groups.map(({ props }) => payloadOf(props.stroke)))];
+}
+
+function asNative(hex: string): unknown {
+  return processColor(hex);
+}
+
+describe("the guide's rose", () => {
+  it('fills the tile, with white icon and words, as an ON layer is filled', async () => {
+    const user = await openMain();
+    await pressAndWait(user, LAYERS);
+
+    const tile = button(GUIDE_TILE);
+    expect(tile).toHaveStyle({ backgroundColor: ROSE });
+    expect(StyleSheet.flatten<ViewStyle>([tile.props.style]).boxShadow).toBeUndefined();
+    expect(strokes(tile)).toEqual([asNative('#FFFFFF')]);
+    expect(within(tile).getByText('열기')).toHaveStyle({ color: '#FFFFFF' });
+  });
+
+  it("draws the pill's compass in rose on its soft ground", async () => {
+    await openAsFreshman();
+
+    const pill = button(PILL);
+    expect(strokes(pill)).toEqual([asNative(ROSE)]);
+    expect(
+      pill.queryAll(({ props }) => StyleSheet.flatten<ViewStyle>([props.style]).backgroundColor === ROSE_SOFT),
+    ).toHaveLength(1);
   });
 });
 
