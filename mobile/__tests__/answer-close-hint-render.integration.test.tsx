@@ -20,7 +20,7 @@ import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 
-// P06 ticket 114: "놓으면 지도 화면으로 돌아가요" comes at the close point with no commit of React's. On the emulator the
+// P06 ticket 118: "놓으면 지도 화면으로 돌아가요" comes at the close point with no commit of React's. On the emulator the
 // hint's mount, a commit mid-drag, drew the sheet a frame behind the finger. The hint stands with the card from its start
 // and shows by the UI thread alone. Jest draws no frames, so the test holds the cause: the hint is there before the close
 // point, hidden, and passing it renders neither the hint nor the sheet. Its showing and the drag are judged on the phone.

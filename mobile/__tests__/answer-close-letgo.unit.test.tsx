@@ -12,7 +12,7 @@ import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-han
 import { getAnimatedStyle } from 'react-native-reanimated';
 import { FrameCard } from '@/screens/main/answer/frame-card';
 
-// P06 ticket 114, the user's phone recording: a drag down past the close point and let go showed the sheet back at low,
+// P06 ticket 118, the user's phone recording: a drag down past the close point and let go showed the sheet back at low,
 // under "놓으면 지도 화면으로 돌아가요", for two frames before the answer went. The let-go put the card back at low on the
 // UI thread before React hid the frame. Here the close is told while the card stays mounted, so the test sees where the
 // card stands when the close comes. Jest draws no frames: the flicker itself is judged on the phone.

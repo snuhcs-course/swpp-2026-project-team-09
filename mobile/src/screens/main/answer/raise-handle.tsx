@@ -50,7 +50,7 @@ interface HintPlace {
 
 // The hint while letting go would close the answer, moved down with the card by `drop` as far as `maxDrop`. It stands
 // there from the card's start and only shows while `past` is 1, on the UI thread: its coming is no commit of React's,
-// and any commit mid-drag drew the card where it stood frames before, a step back up under the finger (P06 ticket 114,
+// and any commit mid-drag drew the card where it stood frames before, a step back up under the finger (P06 ticket 118,
 // recorded on the emulator). A screen reader never reads it, as it stands there unseen too.
 export function PastHint({ drop, past, cardHeight, barRoom }: HintPlace & { past: SharedValue<number> }): ReactElement {
   const { bottom, maxDrop } = closeHintPlace(cardHeight, barRoom);

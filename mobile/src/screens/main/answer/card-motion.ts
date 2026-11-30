@@ -42,7 +42,7 @@ export interface CardMotion {
   // The card's drag, anywhere on it, which also scrolls the content where it scrolls.
   pan: PanGesture;
   // Letting go now closes the answer: 1, else 0, read by the hint on the UI thread alone, so that its coming commits
-  // nothing of React's mid-drag (P06 ticket 114).
+  // nothing of React's mid-drag (P06 ticket 118).
   past: SharedValue<number>;
 }
 
@@ -71,7 +71,7 @@ interface MotionInput {
 
 // Past the close point, letting go closes the answer, and the hint says so, whatever the card shows (P04 ticket 63).
 // The let-go leaves the card where the finger left it, and the answer goes from there: taken back to low at once, it
-// stood there, a step up, until the frame went (P06 ticket 114, the user's phone and the emulator). A card still here
+// stood there, a step up, until the frame went (P06 ticket 118, the user's phone and the emulator). A card still here
 // after the close's commit, as when the close only ends picking a place, goes back up to low.
 function useCloseSide(
   raising: Raising,
