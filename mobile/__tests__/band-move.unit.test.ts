@@ -200,6 +200,15 @@ describe('movingWords of two names, of none, and without a label', () => {
     );
   });
 
+  // PR 873's review: since #882 a label may be 파티, which takes 라, not 이라.
+  it('says 파티라 for a Friend’s 파티', () => {
+    const party = lanes.map((lane) =>
+      lane.userId === MINSU ? { ...lane, busy: lane.busy.map((busy) => ({ ...busy, label: '파티' })) } : lane,
+    );
+
+    expect(movingWords(party, stretch('15:20', '15:48'))?.lines[0]?.[1]?.text).toBe('는 15:30부터 파티라');
+  });
+
   it('calls a stretch without its label 일정', () => {
     // 민수's stretches without their labels, as the stored meal answer's bands give them.
     const unlabelled = withMinsu((lane) => ({

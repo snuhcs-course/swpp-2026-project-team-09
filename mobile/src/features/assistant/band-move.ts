@@ -114,7 +114,9 @@ export function movingWords(lanes: readonly Lane[], at: Stretch): { text: string
   const names = absentNames(clashes);
   const last = names.at(-1) ?? first.name;
   const who = `${names.join(', ')}${endsClosed(last) ? '이' : '가'}`;
-  const reason = `${clockOf(first.busy.startAt)}부터 ${first.busy.label ?? '일정'}이라`;
+  const label = first.busy.label ?? '일정';
+  // 이라 after a final consonant (수업이라, 일정이라), 라 after none (파티라).
+  const reason = `${clockOf(first.busy.startAt)}부터 ${label}${endsClosed(label) ? '이라' : '라'}`;
   return {
     text: `${span} · ${who} 안 돼요`,
     lines: [
