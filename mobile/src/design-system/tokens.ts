@@ -22,6 +22,7 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { IconName } from './icon';
@@ -140,21 +141,11 @@ export const halo = {
   me: 'rgba(47, 107, 255, 0.16)',
   // Around the dot of Location Sharing that is on: the `live` colour at 18%.
   live: 'rgba(11, 122, 85, 0.18)',
-  // Around a selected pin: the key colour at 18%.
-  selected: 'rgba(0, 26, 114, 0.18)',
-  // Around a selected dot, as the `Main` frame draws it: the key colour at 25%.
-  selectedDot: 'rgba(0, 26, 114, 0.25)',
   // Around merged study pins, the `Main` board's see-through outer round: the study colour at 20%, with a rim of it
   // at 25%.
   study: 'rgba(3, 105, 161, 0.2)',
   studyRim: 'rgba(3, 105, 161, 0.25)',
-  // Around a chosen tag of the map, as the `Main` board rings it: the key colour at 16%.
-  selectedTag: 'rgba(0, 26, 114, 0.16)',
 } as const;
-
-// The tail under a mark that stands on its tip (P06-96): white, as the group's pill draws it, so that it runs on from
-// the pill's white ring; its shadow, a little under it. One value, so that the single pins can follow it.
-export const markTail = { fill: color.surface, shadow: 'rgba(14, 19, 48, 0.22)' } as const;
 
 // The one mark of the map (P06-128), as the map-marks design of 2026-11-30 sets it. Four sizes, each across its white
 // ring; the glyph and the Bold number inside each (a dot holds none). A chosen or pressed mark grows to `chosen` (a dot

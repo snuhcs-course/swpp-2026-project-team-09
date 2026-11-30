@@ -24,6 +24,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The team's design system "SNU Now", ported to React Native. A screen takes its colours, text styles and shared
@@ -67,7 +68,6 @@ export { RoundNumber } from './round-number';
 export { STEP_ROUND, StepRound, type StepStand } from './step-round';
 export { groupPillBox, KindRounds, MapGroupDot, MapGroupPin } from './map-group-pin';
 export { AskingHalo } from './asking-halo';
-export { MAP_MARK_ROOM, MapMarkBadge } from './map-mark-badge';
 export {
   drawnSize,
   MapMark,
@@ -103,7 +103,7 @@ export {
   eventTone,
   font,
   halo,
-  markTail,
+  mapMark,
   kindTone,
   mapText,
   noticeTone,

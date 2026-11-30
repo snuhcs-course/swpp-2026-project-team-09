@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
@@ -12,7 +13,7 @@ import { OFFICIAL_RECRUITING } from '@/api/mock/data/finding';
 import type { OfficialRecruiting } from '@/api/quest-parts-types';
 import { MapStudyCluster } from '@/design-system/map-study-cluster';
 import { MapPerson } from '@/design-system/map-person';
-import { MapCount } from '@/design-system/map-tag';
+import { MarkBadges } from '@/design-system/map-mark-badges';
 import { MapTutorialStep } from '@/design-system/map-tutorial-pin';
 import { SegmentedTabs } from '@/design-system/segmented-tabs';
 import { QuestSteps } from '@/screens/main/answer/quest-steps';
@@ -72,8 +73,9 @@ describe('a count in a round', () => {
   });
 
   it('is centred in the map’s count badge and a study cluster’s count', async () => {
-    await render(<MapCount count={4} />);
-    expectCentredIn(screen.getByText('4'), 18);
+    // The count's dark pill is 18 high across its white edge of 1.5 (P06-129).
+    await render(<MarkBadges count={4} />);
+    expectCentredIn(screen.getByText('4'), 15);
 
     await render(<MapStudyCluster count={7} />);
     expectCentredIn(screen.getByText('7'), 30);

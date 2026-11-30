@@ -6,9 +6,11 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
+import { color, mapMark, markHalo } from '@/design-system';
 import type { MarkerLook } from '@/map';
 import { LookView, lookName, standsOnTip } from '@/map/marker-looks';
 
@@ -107,9 +109,9 @@ describe("a group's look on the map", () => {
     ]);
   });
 
-  // P06-96: the pill stands on its white tail's tip, at every level.
-  it.each(['pin', 'dot'] as const)('stands on its tip as a %s', (form) => {
-    expect(standsOnTip({ kind: 'group', kinds: ['dining', 'library'], form })).toBe(true);
+  // P06-129: the pill has no tail and sits on its centre, at every level.
+  it.each(['pin', 'dot'] as const)('sits on its centre as a %s', (form) => {
+    expect(standsOnTip({ kind: 'group', kinds: ['dining', 'library'], form })).toBe(false);
   });
 });
 
@@ -125,5 +127,21 @@ describe("a tag's look with its name, from the map's closest level", () => {
 
     await render(<LookView look={party} />);
     expect(screen.getByText('저녁 약속')).toBeVisible();
+  });
+});
+
+// P06-129: a pressed building with no mark was a navy round of 30, as large as an answer's pick, the largest mark on the
+// map. It is the navy dot of 14 with the chosen halo.
+describe("a pressed building's look", () => {
+  it('is the navy dot of 14 with the halo', async () => {
+    await render(<LookView look={{ kind: 'pressed' }} testID="pressed" />);
+
+    expect(screen.getByTestId('pressed:mark')).toHaveStyle({
+      width: 14,
+      height: 14,
+      backgroundColor: color.snuBlue,
+      boxShadow: `${markHalo(color.snuBlue)}, ${mapMark.chosenShadow}`,
+    });
+    expect(lookName({ kind: 'pressed' })).toBe('pressed');
   });
 });

@@ -15,9 +15,10 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { kindTone, MAP_MARK_ROOM } from '@/design-system';
+import { kindTone } from '@/design-system';
 import { type CardView, invitationIdOf, type PlaceKind } from '@/features/map/adapter';
 import { withClusterMarks } from '@/features/map/event-merges';
 import { type InterestMark, markedLook } from '@/features/map/interest-marks';
@@ -187,20 +188,14 @@ export function askingMarks(
     .map((card) => ({ id: card.id, position: card.position, ink: inkOf(card) }));
 }
 
-// A group's pill stands on its tail, so its halo lies around the pill alone, lifted from the place by the tail and half
-// the pill (P06-96). The pill's size follows from its kinds, its level and whether it is selected.
-function pillHalo(
-  card: CardView,
-  detail: ZoomDetail,
-  selected: boolean,
-  asking: boolean,
-): (Size & { lift: number }) | null {
+// A group's pill sits on its centre as every place's mark (P06-129), so its halo lies around the pill. The pill's size
+// follows from its kinds, its level and whether it is selected.
+function pillHalo(card: CardView, detail: ZoomDetail, selected: boolean, asking: boolean): Size | null {
   if (card.mark.type !== 'group') {
     return null;
   }
   const far = detail === 'overview' && card.mark.starred !== true && !asking;
-  const { width, height, tail } = groupPillBox(card.mark.kinds.length, { far, selected });
-  return { width, height, lift: tail + height / 2 };
+  return groupPillBox(card.mark.kinds.length, { far, selected });
 }
 
 // The places whose pill stands for a received invitation among their things, which carries its red dot.
@@ -208,10 +203,9 @@ function askingGroups(cards: readonly CardView[]): ReadonlySet<string> {
   return new Set(cards.filter((card) => card.kind === 'place-group' && asks(card)).map(({ id }) => id));
 }
 
-// The box a mark's look is drawn in: its picture less the clear room around the look and the dot's room. Null until
-// the picture is made.
+// The box a mark's look is drawn in: its picture less the clear room around the look. Null until the picture is made.
 export function markBox({ width, height }: MarkerImage): Size | null {
-  const room = 2 * (IMAGE_MARGIN + MAP_MARK_ROOM);
+  const room = 2 * IMAGE_MARGIN;
   return width > 0 && height > 0 ? { width: width - room, height: height - room } : null;
 }
 
@@ -229,8 +223,7 @@ function shownAsking(cards: readonly CardView[], marks: Marks, detail: ZoomDetai
     const card = byId.get(mark.id);
     const pill = card === undefined ? null : pillHalo(card, detail, drawn.isSelected(card), drawn.groups.has(card.id));
     if (pill !== null) {
-      const { lift, ...box } = pill;
-      return [{ ...mark, box, lift }];
+      return [{ ...mark, box: pill }];
     }
     const picture = drawn.pictures.get(mark.id);
     const box = picture === undefined ? null : markBox(picture);

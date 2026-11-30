@@ -7,6 +7,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MarkerLook } from '@/map';
@@ -118,12 +119,17 @@ describe("an answer's look with a label moved to share an edge", () => {
 // without a label, and a box not laid out yet. Expected values: the brief's anchor, the centre of the 36-point
 // symbol box.
 describe("a look's anchor as shares of its box", () => {
-  it('is the middle of a round thing and of a tag, and the tip of a pin with a tail, whatever the size', () => {
+  // P06-129: no place's mark has a tail; every one sits on its centre.
+  it('is the middle of a round thing, of a tag and of a 공부공간, a 식당 and a shuttle, whatever the size', () => {
     expect(anchorShare({ kind: 'party', form: 'dot' }, { width: 16, height: 16 })).toEqual({ x: 0.5, y: 0.5 });
     expect(anchorShare({ kind: 'party', form: 'pin' }, { width: 26, height: 26 })).toEqual({ x: 0.5, y: 0.5 });
-    expect(anchorShare({ kind: 'library', form: 'pin' }, { width: 22, height: 27 })).toEqual({ x: 0.5, y: 1 });
+    expect(anchorShare({ kind: 'library', form: 'pin' }, { width: 32, height: 32 })).toEqual({ x: 0.5, y: 0.5 });
+    expect(anchorShare({ kind: 'restaurant' }, { width: 32, height: 32 })).toEqual({ x: 0.5, y: 0.5 });
+    expect(anchorShare({ kind: 'shuttle', form: 'pin' }, { width: 32, height: 32 })).toEqual({ x: 0.5, y: 0.5 });
   });
+});
 
+describe("an answer look's anchor as shares of its box", () => {
   it.each([
     ['right', { x: 0.18, y: 0.5 }],
     ['left', { x: 0.82, y: 0.5 }],

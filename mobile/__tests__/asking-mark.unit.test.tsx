@@ -2,12 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, render, renderHook, screen } from '@testing-library/react-native';
-import { StyleSheet, Text, type ViewStyle } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 import { getAnimatedStyle } from 'react-native-reanimated';
-import { AskingHalo, color, kindTone, MapMarkBadge } from '@/design-system';
+import { AskingHalo, color, kindTone, MapGroupPin, MapPin, MarkBadges } from '@/design-system';
 import type { CardView } from '@/features/map/adapter';
 import type { InterestMark } from '@/features/map/interest-marks';
 import { invitationCards } from '@/features/map/invitation-cards';
@@ -37,47 +38,33 @@ const CAMERA: MapCamera = { centre: HALL, zoom: 16 };
 const NEXT = { id: 's1', title: '저녁', startsAt: '2026-10-06T17:40:00+09:00', endsAt: null, place: GATE };
 
 describe('the badge of a mark that asks for an answer', () => {
-  it('is a red dot at its upper right with no "!", for an invitation and for a mark newly posted alike', async () => {
+  it('is a red dot of 12 at its upper right with no "!", for an invitation and for a mark newly posted alike', async () => {
     await render(
       <>
-        <MapMarkBadge asks form="dot">
-          <Text>파티</Text>
-        </MapMarkBadge>
-        <MapMarkBadge form="dot" fresh>
-          <Text>행사</Text>
-        </MapMarkBadge>
+        <MapPin dot kind="party" />
+        <MapGroupPin dot kinds={['official', 'party']} />
       </>,
     );
 
-    const dots = screen.getAllByTestId('asks-dot');
+    const dots = screen.getAllByTestId('mark-dot');
     expect(dots).toHaveLength(2);
     for (const dot of dots) {
-      expect(dot).toHaveStyle({
-        top: 4,
-        right: 4,
-        width: 13,
-        height: 13,
-        borderWidth: 2,
-        backgroundColor: color.danger,
-      });
+      expect(dot).toHaveStyle({ top: -3, right: -3, width: 12, height: 12, backgroundColor: color.danger });
     }
     expect(screen.queryByText('!')).toBeNull();
   });
 
-  it('moves to the upper left on a pin whose count stands at its upper right, so the count stays readable', async () => {
-    await render(
-      <MapMarkBadge counted form="dot" fresh>
-        <Text>행사 3</Text>
-      </MapMarkBadge>,
-    );
+  // P06-129: the dot no longer moves to the upper left for a count; the count is at the lower right.
+  it('stays at the upper right on a mark with a count, the count a dark pill at the lower right', async () => {
+    await render(<MarkBadges count={3} dot testID="m" />);
 
-    expect(screen.getByTestId('asks-dot')).toHaveStyle({ top: 4, left: 4 });
-    expect(screen.getByTestId('asks-dot')).not.toHaveStyle({ right: 4 });
+    expect(screen.getByTestId('m:dot')).toHaveStyle({ top: -3, right: -3, width: 12, backgroundColor: color.danger });
+    expect(screen.getByTestId('m:count')).toHaveStyle({ bottom: -7, right: -11, backgroundColor: color.ink });
   });
 });
 
 describe("a mark's box, for its halo", () => {
-  it('is its picture less the clear room around the look and the dot', () => {
+  it('is its picture less the clear room around the look', () => {
     const image: MarkerImage = {
       look: 'party:pin',
       view: { kind: 'party', form: 'pin' },
@@ -87,7 +74,7 @@ describe("a mark's box, for its halo", () => {
       anchor: { x: 0.5, y: 0.5 },
     };
 
-    expect(markBox(image)).toEqual({ width: 58, height: 20 });
+    expect(markBox(image)).toEqual({ width: 70, height: 32 });
     expect(markBox({ ...image, width: 0, height: 0 })).toBeNull();
   });
 });
