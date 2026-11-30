@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerLine, type AnswerReply, type Plan, type PlanInput } from '../assistant/dto/answer.dto.js';
@@ -56,6 +57,10 @@ function walkOn(plan: Plan, nextWord: NextWord, now: Date): AloneLeaveBy {
   const at = new Date(part.leaveBy);
   const { startAt, place } = part.next;
   const walkMinutes = Math.round((new Date(startAt).getTime() - at.getTime()) / MINUTE_MS);
+  // Leaving after the next item starts, as an end set by hand into it does (PR 884's review): when, and no reminder.
+  if (walkMinutes < 0) {
+    return { facts: null, at: null, line: `${clockOf(at)}엔 나서야 해요` };
+  }
   if (place === null || walkMinutes < LEAVE_BY_WALK_MIN) {
     return { facts: null, at: null, line: `${nextWord}까지 ${String(walkMinutes)}분이라 나설 알림은 없어요` };
   }

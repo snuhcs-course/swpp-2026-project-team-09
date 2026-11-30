@@ -341,8 +341,9 @@ function fitAt(
   const weighed = [asker, ...friends].map((side) => wayOf(side, earliestMeeting));
   const first = latest([window.start, ...weighed.map((part) => part.canArriveAt ?? part.readyAt)]);
   const arriving = weighed.map((part) => settledShuttle(part, place.placeId, first, travel));
-  // A hand-set end is when the asker leaves, not when they reach their next item: their own leave-by gives way to it.
-  const binding = keepsEnd ? arriving.slice(1) : arriving;
+  // A hand-set end is when the asker leaves: their leave-by gives way only for the item it cut (PR 884's review).
+  const givesWay = keepsEnd && asker.next?.start.getTime() === (serving?.until ?? window.end).getTime();
+  const binding = givesWay ? arriving.slice(1) : arriving;
   const leaveBys = binding.flatMap(({ leaveBy }) => (leaveBy === null ? [] : [leaveBy]));
   const start = keptEndStart(
     latest([window.start, ...arriving.map((part) => part.canArriveAt ?? part.readyAt)]),
@@ -350,8 +351,11 @@ function fitAt(
     serving,
   );
   const end = endOf(leaveBys, start, window, serving);
-  // Everyone sets out as late as still has them there at the start, so the meeting moves with the start.
-  const parts = arriving.map((part) => settingOut(part, start));
+  // Everyone sets out as late as still has them there at the start, so the meeting moves with the start. Where the
+  // asker's leave-by gave way, they leave at the end kept, which every word of their part says.
+  const parts = arriving.map((part, index) =>
+    settingOut(givesWay && index === 0 ? { ...part, leaveBy: end } : part, start),
+  );
   const meeting =
     earliestMeeting === null ? null : { ...earliestMeeting, at: plusMinutes(start, -earliestMeeting.onwardMinutes) };
   const fit = { ...place, start, end, togetherMinutes: minutesBetween(start, end), meeting, parts };

@@ -9,8 +9,8 @@ import { type AnswerPerson } from '../src/assistant/gathering/answer-words.js';
 import { plannedWords } from '../src/assistant/gathering/meal-tool-words.js';
 import { PLAN_RULES } from '../src/assistant/gathering/plan-rules.js';
 import { askerItems, NO_ASKER_DAY } from '../src/assistant/steps/step-ahead.js';
-import { answerOf, firstPlan, me, minsu, time } from './meal-answers.js';
-import { readWorld } from './worked-example.js';
+import { answerOf, firstPlan, ME, me, minsu, person, time } from './meal-answers.js';
+import { classAt, readWorld } from './worked-example.js';
 
 // A lunch the User set by hand into their own 13:00 Class (the user, 2026-11-30): it is planned over the Class, the
 // Class still drawn whole on their lane, and the band says what it costs. Partitions: a window into the next Class; the
@@ -93,5 +93,30 @@ describe('A lunch whose end alone was dragged past the next Class', () => {
     expect(band.endAt).toBe(time('13:10'));
     expect(Date.parse(band.endAt) - Date.parse(band.startAt)).toBeLessThanOrEqual(60 * 60_000);
     expect(band.overlap).toMatchObject({ side: 'late' });
+  });
+});
+
+// PR 884's review: the kept end is when the asker leaves, so their part says it, and an item the end did not reach still
+// binds the meal.
+describe('The asker’s part of a lunch whose end was kept', () => {
+  const ENDED = { from: null, until: '13:10', byHand: true as const };
+
+  it('leaves at the end kept, not a walk before the cut Class', () => {
+    const asker = me();
+    const cut = { ...asker, ...askerItems(asker.items, { ...NO_ASKER_DAY, window: ENDED }, DATE) };
+    const [first] = answerOf([cut, minsu()], { fixed: { window: ENDED } }).plans;
+
+    expect(first?.parts.find(({ me: mine }) => mine)?.leaveBy).toBe(time('13:10'));
+  });
+
+  it('ends a walk before a Class the end set did not reach', () => {
+    const asker = person(ME, '유상', [
+      classAt('11:15', '12:05', '제1공학관'),
+      classAt('13:15', '14:05', '자연과학관6'),
+    ]);
+    const cut = { ...asker, ...askerItems(asker.items, { ...NO_ASKER_DAY, window: ENDED }, DATE) };
+    const { band } = firstPlan(answerOf([cut, minsu()], { fixed: { window: ENDED } }));
+
+    expect(Date.parse(band.endAt)).toBeLessThan(Date.parse(time('13:10')));
   });
 });

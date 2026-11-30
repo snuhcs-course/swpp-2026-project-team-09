@@ -38,3 +38,17 @@ describe('A study whose end alone was set by hand into the asker’s 13:00 Class
     expect(first?.endAt).toBe(`${TUESDAY}T13:10:00+09:00`);
   });
 });
+
+// PR 884's review: the asker's leave-by gave way to any next item, also one the end set never reached, and nothing said
+// they would be late for it. It gives way only to the item the window cut, whose start is the end set.
+describe('A next item the end set did not reach', () => {
+  beforeAll(() => readStudySeed());
+
+  it('still ends a study a walk before it', () => {
+    const window = { from: null, until: '13:10', byHand: true as const };
+    const items = [classAt(TUESDAY, '13:15', '14:30', '자연과학관6')];
+    const [first] = asked({ clock: '12:00', items, window }).plans;
+
+    expect(Date.parse(first?.endAt ?? '')).toBeLessThan(Date.parse(`${TUESDAY}T13:10:00+09:00`));
+  });
+});
