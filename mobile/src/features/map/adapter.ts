@@ -27,19 +27,14 @@ import type { LibrarySpace } from '@/api/assistant-types';
 import type { RecruitingQuest } from '@/api/party-types';
 import type { LatLng, ListedGlobalEvent, MyParty, Party, Position, Presence, Quest } from '@/api/types';
 import { type FriendView, keptPositions, minutesOld } from '@/features/friends/adapter';
-import {
-  heldAlone,
-  otherHolders,
-  partyOf,
-  positionOf,
-  type QuestParty,
-  shownSubQuest,
-} from '@/features/quests/adapter';
+import { heldAlone, otherHolders, partyOf, positionOf, type QuestParty } from '@/features/quests/adapter';
+import { shownWhileOn } from '@/features/quests/kept-step';
 import { type RequestFlag, requestFlagOf, requestWords } from '@/features/quests/room-request-flag';
 import { type Shown, whenWhereWho } from './card-lines';
 import { eventCards } from './event-cards';
 import { placeGroupId } from './place-groups';
 import { givenName, shortTitle, withParticle } from './short-name';
+import { ROUTE_BUTTON } from '@/features/map/route-words';
 
 // The icons a card's lines use, by their names in the design system.
 export type CardIcon = 'clock' | 'pin' | 'users' | 'info' | 'route' | 'meal';
@@ -250,7 +245,7 @@ function partyCard(
   others: string,
   { now, meId }: { now: Date; meId: string },
 ): Omit<CardView, 'id' | 'position'> {
-  const subQuest = shownSubQuest(quest);
+  const subQuest = shownWhileOn(quest, party !== null);
   const shown = {
     start: subQuest?.startsAt ?? null,
     end: subQuest?.endsAt ?? null,
@@ -279,7 +274,7 @@ function partyCard(
       ...whenWhereWho(quest, shown),
       ...(party === null && !alone ? [line('info', '활성화에 참여하면 서로 위치가 공유돼요')] : []),
     ],
-    primary: { label: '길찾기', action: 'route' },
+    primary: { label: ROUTE_BUTTON, action: 'route' },
     secondary: null,
   };
 }
@@ -288,12 +283,14 @@ function partyCard(
 // map is the User's own Quests with a place; a listed Party of others has no place to stand on.
 function questCards({ quests, myParty, parties, meId, now }: MapSources): CardView[] {
   return quests.flatMap((quest): CardView[] => {
-    const position = positionOf(shownSubQuest(quest));
+    const party = partyOf(quest, myParty, parties);
+    const shown = shownWhileOn(quest, party !== null);
+    const position = positionOf(shown);
     if (quest.classQuest || position === null) {
       return [];
     }
-    const card = partyCard(quest, partyOf(quest, myParty, parties), otherHolders(quest, meId), { now, meId });
-    const request = requestFlagOf(quest, shownSubQuest(quest)?.startsAt ?? null, now);
+    const card = partyCard(quest, party, otherHolders(quest, meId), { now, meId });
+    const request = requestFlagOf(quest, shown?.startsAt ?? null, now);
     if (request !== null) {
       const marker = { ...card.marker, name: `${requestWords(request)} · ${request.state}` };
       return [{ id: cardId.quest(quest.id), ...card, marker, request, position }];

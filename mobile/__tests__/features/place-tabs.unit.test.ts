@@ -1,0 +1,96 @@
+/*******************************************************************************
+ * AI-generated with Claude
+ *
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ ******************************************************************************/
+
+import { type CardView, cardId } from '@/features/map/adapter';
+import { groupedByPlace } from '@/features/map/place-groups';
+import { cardAtPlace, openingId, shownCardOf } from '@/features/map/place-tabs';
+
+// P06 ticket 92 (the user, 2026-11-30): one card for a place, a tab for each thing there, in the kinds' order.
+
+type Place = Extract<CardView['mark'], { type: 'place' }>['place'];
+
+const HALL = { latitude: 37.45016, longitude: 126.95259 };
+const ELSEWHERE = { latitude: 37.46159, longitude: 126.95104 };
+
+function placeCard(id: string, kind: CardView['kind'], place: Place, title: string, at = HALL): CardView {
+  return {
+    id,
+    kind,
+    mark: { type: 'place', place },
+    marker: { name: title, short: title, count: 0, minutesOld: null },
+    subLabel: '',
+    title,
+    lines: [],
+    primary: null,
+    secondary: null,
+    position: at,
+  };
+}
+
+const DINING = placeCard('dining:p74', 'dining', 'dining', '예술계식당');
+const PARTY = placeCard('party:q1', 'party', 'party', '저녁 같이');
+const EVENT = placeCard('event:e1', 'global-event', 'official', '동아리 박람회');
+const INVITED: CardView = {
+  ...placeCard(cardId.invitation('i1'), 'invitation', 'party', '같이 공부해요'),
+  mark: { type: 'place', place: 'party', asks: true },
+};
+const ALONE = placeCard('dining:p113', 'dining', 'dining', '동원관식당', ELSEWHERE);
+
+const CARDS = groupedByPlace([DINING, INVITED, PARTY, EVENT, ALONE]);
+const GROUP = CARDS.find(({ kind }) => kind === 'place-group');
+
+function selected(id: string): CardView | null {
+  return CARDS.find((card) => card.id === id) ?? null;
+}
+
+describe('a place where several things stand', () => {
+  it('opens on its first thing in the kinds’ order, a received invitation last', () => {
+    const opened = openingId(CARDS, GROUP?.id ?? '');
+
+    expect(opened).toBe(EVENT.id);
+    const { shown, tabs } = shownCardOf(CARDS, selected(opened));
+    expect(shown?.id).toBe(EVENT.id);
+    expect(tabs?.choices.map(({ title }) => title)).toEqual([
+      '동아리 박람회',
+      '저녁 같이',
+      '예술계식당',
+      '같이 공부해요',
+    ]);
+    expect(tabs?.chosen).toBe(EVENT.id);
+  });
+
+  it('keeps its tabs on another thing, which is the one drawn', () => {
+    const { shown, tabs } = shownCardOf(CARDS, selected(DINING.id));
+
+    expect(shown?.id).toBe(DINING.id);
+    expect(tabs?.chosen).toBe(DINING.id);
+    expect(tabs?.choices).toHaveLength(4);
+  });
+});
+
+describe('a thing alone at its place', () => {
+  it('has no tabs', () => {
+    expect(shownCardOf(CARDS, selected(ALONE.id))).toEqual({ shown: ALONE, tabs: null });
+    expect(openingId(CARDS, ALONE.id)).toBe(ALONE.id);
+  });
+});
+
+describe('a press on a building', () => {
+  it('finds the place’s card at the building’s point, the one thing’s, or none', () => {
+    expect(cardAtPlace(CARDS, HALL)?.id).toBe(GROUP?.id);
+    expect(cardAtPlace(CARDS, ELSEWHERE)?.id).toBe(ALONE.id);
+    expect(cardAtPlace(CARDS, { latitude: 37.4, longitude: 126.9 })).toBeUndefined();
+  });
+});
+
+describe('a received invitation at the place of another 파티', () => {
+  it('gives the one kind’s pin the invitation’s red dot', () => {
+    const [group] = groupedByPlace([PARTY, INVITED]);
+
+    expect(group?.kind).toBe('place-group');
+    expect(group?.mark).toEqual({ type: 'place', place: 'party', asks: true });
+  });
+});

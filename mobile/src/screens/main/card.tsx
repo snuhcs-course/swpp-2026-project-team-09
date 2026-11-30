@@ -14,6 +14,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -21,24 +22,13 @@ import { router } from 'expo-router';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import Animated from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { myPartyQuery, questsQuery } from '@/api/queries';
-import {
-  Avatar,
-  Button,
-  color,
-  font,
-  Icon,
-  type IconName,
-  kindTone,
-  radius,
-  shadow,
-  space,
-  text,
-} from '@/design-system';
+import { Avatar, Button, color, font, Icon, type IconName, radius, shadow, space, text } from '@/design-system';
 import { useFriendFacts } from '@/features/assistant/use-tap-answer';
 import { useFriendProfile } from '@/features/friends/use-friend-profile';
 import { type CardMark, type CardView, friendIdOf } from '@/features/map/adapter';
+import type { PlaceTabs } from '@/features/map/place-tabs';
 import { noteOf } from '@/features/quests/room-adapter';
 import { CardFacts } from './card-facts';
 import { FavoriteToggle } from '../events/favorite-toggle';
@@ -46,6 +36,8 @@ import { NoteBubble } from '../room/note-bubble';
 import { Choices, GroupMark } from './card-choices';
 import { CARD, CARD_DROP } from './layout';
 import { useFollowsLowered } from './lowered-away';
+import { PLACE } from './place-looks';
+import { PlaceTabsHead } from './place-tabs-head';
 import { StudyRows } from './study-rows';
 
 // What the card draws of a thing, which a Friend's card has also for a Friend whom the map does not show.
@@ -68,19 +60,9 @@ export interface CardProps {
   // The main button, first among the card's buttons, such as a Friend's "만나고 싶다"; the card's own one is then
   // secondary, and the buttons wrap to a second line where they do not fit.
   lead?: ReactNode;
+  // A tab for each thing at the card's place, which stand in for its head (P06 ticket 92); a press on one selects it.
+  tabs?: PlaceTabs | null;
 }
-
-// A place's kind in the design system: its colour and its icon. A campus service's round is a rounded square, as the
-// frame draws it.
-// Each kind's colour and icon (`kindTone`): a party and a Quest are the party's, a 식당 the meal's.
-const PLACE: Record<Extract<CardMark, { type: 'place' }>['place'], { tint: string; icon: IconName }> = {
-  official: { tint: kindTone.event.ink, icon: kindTone.event.icon },
-  party: { tint: kindTone.party.ink, icon: kindTone.party.icon },
-  quest: { tint: kindTone.party.ink, icon: 'flag' },
-  dining: { tint: kindTone.meal.ink, icon: kindTone.meal.icon },
-  shuttle: { tint: kindTone.shuttle.ink, icon: kindTone.shuttle.icon },
-  library: { tint: kindTone.study.ink, icon: kindTone.study.icon },
-};
 
 // What stands at the card's head: a person's Avatar, with the status for a Friend, the place's icon on a round of its
 // kind's colour, or a group's round of its kinds.
@@ -229,6 +211,8 @@ function Lines({ card, onSeen }: Pick<CardProps, 'card' | 'onSeen'>): ReactEleme
 // A card over the map, as the `MapOverviewSelect` frame draws it: above the AI input's place, every kind alike (P06
 // ticket 77). While the bar's middle lowers the AI, it comes down to the navigation by the input's own slide, and goes
 // back up with it (P06 ticket 81).
+// It takes its content's height at once: one frame serves every card, and a layout animation held over from one card
+// left the next one taller than its box (P06 ticket 99).
 export function CardFrame({ onHeight, children }: Pick<CardProps, 'onHeight'> & { children: ReactNode }): ReactElement {
   const follows = useFollowsLowered(CARD_DROP);
   return (
@@ -246,10 +230,35 @@ export function CardFrame({ onHeight, children }: Pick<CardProps, 'onHeight'> & 
 
 // The card of what was pressed on the map: the leading mark, the sub-label, the title, a person's 한마디, the lines or
 // the choices, and the card's button. A Friend's card is their profile, with its rows among the lines.
-export function Card({ card, onPrimary, onClose, onChoose, onHeight, onSeen, lead }: CardProps): ReactElement {
+export function Card(props: CardProps): ReactElement {
+  const { card, onClose, onChoose, onHeight, tabs = null } = props;
   return (
     <CardFrame onHeight={onHeight}>
-      <Head card={card} onClose={onClose} />
+      {tabs === null ? (
+        <Head card={card} onClose={onClose} />
+      ) : (
+        <PlaceTabsHead
+          close={<CloseButton onClose={onClose} />}
+          event={card.event}
+          onChoose={(id) => onChoose?.(id)}
+          tabs={tabs}
+        />
+      )}
+      {tabs === null ? (
+        <Body {...props} />
+      ) : (
+        <Animated.View entering={FadeIn} key={card.id} style={styles.body}>
+          <Body {...props} />
+        </Animated.View>
+      )}
+    </CardFrame>
+  );
+}
+
+// Under the head: a person's 한마디, the lines or the choices, and the card's button.
+function Body({ card, onPrimary, onChoose, onSeen, lead }: CardProps): ReactElement {
+  return (
+    <>
       <Note mark={card.mark} />
       <Lines card={card} onSeen={onSeen} />
       {card.study === undefined ? null : <StudyRows key={`study:${card.id}`} study={card.study} />}
@@ -264,7 +273,7 @@ export function Card({ card, onPrimary, onClose, onChoose, onHeight, onSeen, lea
           </View>
         )}
       </View>
-    </CardFrame>
+    </>
   );
 }
 
@@ -316,4 +325,5 @@ const styles = StyleSheet.create({
   buttons: { flexDirection: 'row', gap: space[2] },
   wrap: { flexWrap: 'wrap' },
   primary: { flexGrow: 1, flexShrink: 1 },
+  body: { gap: GAP },
 });

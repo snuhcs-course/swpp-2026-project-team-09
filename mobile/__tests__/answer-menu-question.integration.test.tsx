@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -69,6 +70,6 @@ describe('a menu question', () => {
     expect(card().getByText('학생회관식당은 10/3(토) 점심에 휴점이에요.')).toBeOnTheScreen();
     expect(card().queryByText('근거')).toBeNull();
     expect(screen.queryByTestId('meal-menu-back')).toBeNull();
-    expect(screen.queryByRole('button', { name: '길 안내' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '길찾기' })).toBeNull();
   });
 });

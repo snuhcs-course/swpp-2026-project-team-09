@@ -97,7 +97,8 @@ export function endsInTime(start: Date, end: Date | null): end is Date {
   return end !== null && end.getTime() - start.getTime() <= LONGEST_TIMED_SECONDS * 1000;
 }
 
-// When a Sub Quest stops being busy. A step of the User's own has an end on its start's day since P06 ticket 86: only
+// When an attending Sub Quest, or an own step with no end, stops being busy; a step of the User's own with an end is busy
+// to it (`stepItemsOn`, P05 ticket 102). A step of the User's own has an end on its start's day since P06 ticket 86: only
 // the attending step, whose times are its Global Event's, comes here without one.
 export function busyEnd(start: Date, end: Date | null): Date {
   return endsInTime(start, end) ? end : new Date(start.getTime() + OPEN_SUB_QUEST_SECONDS * 1000);

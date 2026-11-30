@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -19,8 +20,8 @@ export const CARD_ROUTE = `GET /quest-invitations/${INVITATION_CARD.id}`;
 export const ACCEPT_ROUTE = `POST /quest-invitations/${INVITATION_CARD.id}/accept`;
 export const DECLINE_ROUTE = `POST /quest-invitations/${INVITATION_CARD.id}/decline`;
 
-// The names a screen reader says for the marks of 민수's own way in the stored card.
-export const OWN_WAY_MARKS = ['12:18 유상과 만남', '63동 · 12:33 학생회관식당에서 식사', '나 · 18분'];
+// The names a screen reader says for the marks of the stored card's two steps, in their order.
+export const PARTY_STEP_MARKS = ['12:18 유상, 민수: 301동 앞에서 만나기', '12:33 학생회관식당에서 식사'];
 
 const STORED: Reply = { status: 200, body: INVITATION_CARD };
 
@@ -50,6 +51,7 @@ export async function openInvitation(invitationId = INVITATION_CARD.id): Promise
   await pass(500);
 }
 
+// The scene of the invitation: its card and the footer of 거절 · 수락 under it.
 export function invitationCard(): ReturnType<typeof within> {
-  return within(screen.getByTestId('invitation-card'));
+  return within(screen.getByTestId('invitation-scene'));
 }

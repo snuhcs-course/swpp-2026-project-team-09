@@ -3056,9 +3056,10 @@ The module (`src/assistant/`) has four parts. Only the adapter knows the SDK:
     day: each Class meeting on that weekday and each timed Sub Quest of a Quest they hold (`UserDayService`, for any
     User). Rooms, Places, coordinates and the reason anyone is busy are never returned.
     - `getMyDay(date)` answers the User's items, each with its id (a Class meeting's is its ClassTime's), name, `kind`
-      (`class`, or `quest` for a Sub Quest, which the rules never call a 수업), start and end. A Sub Quest longer than
-      3 hours, or an attending step whose Global Event has no end, ends 30 minutes after its start; a step of the
-      User's own with a start has its own end.
+      (`class`, or `quest` for a Sub Quest, which the rules never call a 수업), start and end. A step of the User's own is
+      busy for its whole time, however long, and one that started the day before and runs into the day is on it from
+      00:00 (P05 ticket 102). The attending step of a Global Event is on the day it starts, and when it is longer than
+      3 hours or its Global Event has no end, it ends 30 minutes after its start.
     - `findFreeTimeEvents(date, from, to, board?, departurePlace?, departureTime?, leaveBy?)` takes `from` and `to` as an item id, a
       clock time, `now` or `end`. It answers the gaps found, with the names of the items around them and their kinds (`beforeKind`, `afterKind`:
       `class`, `quest` or null), the `total` and every candidate

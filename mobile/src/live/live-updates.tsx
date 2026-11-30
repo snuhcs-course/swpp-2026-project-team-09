@@ -13,6 +13,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, type QueryKey, useQueryClient } from '@tanstack/react-query';
@@ -48,7 +49,7 @@ import { tellInvitationAnswer } from './invitation-answers';
 import { tellLateReport } from './late-reports';
 
 // What each signal of the main server makes the app fetch again.
-const REFETCH: Record<string, readonly QueryKey[]> = {
+export const REFETCH: Record<string, readonly QueryKey[]> = {
   'friends-changed': [FRIENDS_KEY, POSITIONS_KEY, FRIEND_REQUESTS_KEY],
   // The Quests' key also holds the open room's Quest.
   'quests-changed': [
@@ -59,8 +60,9 @@ const REFETCH: Record<string, readonly QueryKey[]> = {
     RECRUITING_KEY,
     MY_JOIN_REQUESTS_KEY,
   ],
-  // Who is in the User's Party changes whom the User sees.
-  'party-changed': [MY_PARTY_KEY, PARTIES_KEY, POSITIONS_KEY],
+  // Who is in the User's Party changes whom the User sees. A Party's end also takes its Quest off the list when every
+  // step of it ended (P06 ticket 97), for every Holder, not only the phone that turned it off.
+  'party-changed': [MY_PARTY_KEY, PARTIES_KEY, POSITIONS_KEY, QUESTS_KEY],
   // A new event or party that matches the User's interests comes with a `notice`, and its mark with the matches.
   'global-events-changed': [GLOBAL_EVENTS_KEY, QUESTS_KEY, interestMatchesQuery.queryKey],
   'room-requests-changed': [ROOM_INBOX_KEY, ROOM_REQUEST_KEY],
