@@ -6,6 +6,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { isDateOnly } from '../events/event-times.js';
 import { defaultEndOf, endOnStartsDay } from '../../quests/step-end.js';
 import { type TravelProvider } from '../../travel/travel.js';
 import { type EventPlan, plusMinutes, type Way, wayAt, wayBy } from '../events/event-fit.js';
@@ -159,7 +160,8 @@ function ownEnd(start: Date, event: NewQuestDay['event']): Date {
   if (event === null) {
     return defaultEndOf(start);
   }
-  if (event.end === null) {
+  // A day with no time of day has no end of its own either (P05 ticket 103).
+  if (event.end === null || isDateOnly(event)) {
     return endOnStartsDay(start, defaultEndOf(latest([start, event.start])));
   }
   return endOnStartsDay(start, event.end);

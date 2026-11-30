@@ -48,13 +48,21 @@ export function fixedOnDay(quests: readonly Quest[], date: string, own: Span): F
   return quests
     .flatMap((quest) =>
       quest.subQuests.flatMap((subQuest) => {
-        const { id, startsAt, cancelled, place } = subQuest;
+        const { id, startsAt, cancelled, place, attending } = subQuest;
         const ends = stepEnd(subQuest);
-        if (startsAt === null || ends === null || cancelled || dateOf(startsAt) !== date) {
+        if (startsAt === null || ends === null || cancelled) {
           return [];
         }
         const endsAt = new Date(ends).toISOString();
-        const start = minutesOf(startsAt);
+        // A step of the User's own that started the day before and runs into it is on it from 00:00 (P05 ticket 102).
+        const before =
+          dateOf(startsAt) < date &&
+          !attending &&
+          (dateOf(endsAt) > date || (dateOf(endsAt) === date && minutesOf(endsAt) > 0));
+        if (dateOf(startsAt) !== date && !before) {
+          return [];
+        }
+        const start = before ? 0 : minutesOf(startsAt);
         const end = dateOf(endsAt) === date ? minutesOf(endsAt) : 24 * 60;
         const booking = quest.takenAlone === true && start === own.start && end === own.end;
         const words = wordsOf(quest, place?.label ?? '');

@@ -7,6 +7,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -25,13 +26,13 @@ import { AI_INPUT, SEND } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerRecalculations, JOB_FAIR } from './support/row-four';
-import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
+import { answerMainScreenAway, askMainServer, PHONE_NOW } from './support/server';
 import { SENT_CAPABILITIES } from './support/capabilities';
 
 const TALK = 'c750f9a0-887e-4dc1-99d1-34b065ff6257';
 
 // What the card of a pressed building leads to (P02 ticket 22), over the fake main server: "여기서
-// 먹기" asks the recalculation and opens its answer in the answer frame, "가는 길" starts the route guidance, and words
+// 먹기" asks the recalculation and opens its answer in the answer frame, "길찾기" starts the route guidance, and words
 // typed under the card go to the Assistant with the Place in the request context.
 
 jest.mock('expo-location');
@@ -64,7 +65,7 @@ beforeEach(async () => {
   await startFresh();
   sockets.length = 0;
   server = await askMainServer({ signedIn: true });
-  answerMainScreen(server);
+  answerMainScreenAway(server);
   server.on('POST /assistant/answers', { status: 200, body: EATEN_HERE });
   givePhone({ permission: 'granted', position: ON_CAMPUS });
 });
@@ -140,7 +141,7 @@ describe('"여기서 먹기" while its answer is on its way', () => {
   });
 });
 
-describe('"가는 길" on the card of a pressed building', () => {
+describe('"길찾기" on the card of a pressed building', () => {
   it('starts the route guidance from the User to the Place and closes the card', async () => {
     // A way found, so that no "길을 찾지 못했어요" takes the guidance's words' place.
     server.on('GET /walking-route', {
@@ -151,7 +152,7 @@ describe('"가는 길" on the card of a pressed building', () => {
     await pressBuilding(server, STUDENT_HALL, TAP_LOOKUPS.a1);
     const before = server.received('GET /walking-route').length;
 
-    await user.press(buildingCard().getByRole('button', { name: '가는 길' }));
+    await user.press(buildingCard().getByRole('button', { name: '길찾기' }));
     await pass(500);
 
     expect(

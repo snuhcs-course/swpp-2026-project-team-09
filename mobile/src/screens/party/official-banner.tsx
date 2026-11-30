@@ -6,6 +6,7 @@
  * 2026-10-23  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
@@ -16,6 +17,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import type { OfficialRecruiting } from '@/api/quest-parts-types';
 import { color, font, Icon, type IconName, radius, space } from '@/design-system';
 import { sidewaysSwipe, swipeStep, TURN_SWIPE } from '@/navigation/swipe-rule';
+import { RoundGlyph } from '@/design-system/round-number';
 import { PhotoView } from './quest-photo';
 
 // 찾기's banner of official recruiting, the `Party` frame's carousel: one at a time, turning every 4 seconds until the
@@ -163,10 +165,10 @@ function Controls({ turning, count }: { turning: Turning; count: number }): Reac
         onPress={togglePlaying}
       />
       <View accessibilityLabel={place} accessible style={styles.count}>
-        <Text style={styles.countWords}>
+        <RoundGlyph height={ROUND} style={styles.countWords}>
           <Text style={styles.countNow}>{String(index + 1)}</Text>
           {` / ${String(count)}`}
-        </Text>
+        </RoundGlyph>
       </View>
     </View>
   );
@@ -244,6 +246,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     backgroundColor: 'rgba(14, 19, 48, 0.35)',
   },
-  countWords: { fontFamily: font.semiBold, fontSize: 12, lineHeight: 16, color: color.onPrimary },
+  countWords: { fontFamily: font.semiBold, fontSize: 12, color: color.onPrimary },
   countNow: { fontFamily: font.bold },
 });

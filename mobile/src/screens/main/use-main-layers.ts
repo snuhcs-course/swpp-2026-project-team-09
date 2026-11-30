@@ -7,6 +7,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -50,7 +51,7 @@ export function useInvitationCards(): { cards: readonly CardView[]; known: boole
 
 // The map's cards, and the 식당, shuttle and 공부공간 layers' while they are on, with the things at one place
 // grouped: a layer turned off takes its things out of the groups. While the whole campus is in view, study pins that
-// would overlap merge, and so do events' pins. The received invitations' cards, the flags of the Quests made from a Plan, and those Quests' own
+// would overlap merge, and so do events' pins. The received invitations with no place, the flags of the Quests made from a Plan, and those Quests' own
 // cards within their flags stand apart from the groups. `ready` once the map's own cards and the invitations are known.
 function useCards(
   layers: { dining: boolean; study: boolean },
@@ -63,9 +64,19 @@ function useCards(
   const { rest, flagged } = useMemo(() => besideFlags(data ?? NO_CARDS, made), [data, made]);
   const diningCards = useDiningCards(layers.dining);
   const studyCards = useStudyCards(layers.study);
+  const invitations = useInvitationCards();
+  // A received invitation marked at a place is one of that place's things (P06 ticket 92); one with no place stays apart.
+  const placed = useMemo(
+    () => invitations.cards.filter(({ mark }) => mark.type === 'place' && mark.asks === true),
+    [invitations.cards],
+  );
+  const unplaced = useMemo(
+    () => invitations.cards.filter((card) => !placed.includes(card)),
+    [invitations.cards, placed],
+  );
   const grouped = useMemo(
-    () => groupedByPlace([...rest, ...diningCards, ...studyCards, ...shuttle.cards]),
-    [rest, diningCards, studyCards, shuttle.cards],
+    () => groupedByPlace([...rest, ...diningCards, ...studyCards, ...shuttle.cards, ...placed]),
+    [rest, diningCards, studyCards, shuttle.cards, placed],
   );
   // Keyed by what merges, not by the zoom: a camera that moves, as a press on a list's row makes it, keeps the same
   // cards unless the merged pins change. A selection waiting for the cards (`selectOrWait`) waits for new cards.
@@ -74,11 +85,7 @@ function useCards(
   const mergesKey = JSON.stringify([merges, eventSets]);
   // `mergesKey` stands for `merges` and `eventSets`, which are new each render.
   const clustered = useMemo(() => clusteredEvents(clusteredStudy(grouped, merges), eventSets), [grouped, mergesKey]);
-  const invitations = useInvitationCards();
-  const cards = useMemo(
-    () => [...clustered, ...flags, ...flagged, ...invitations.cards],
-    [clustered, flags, flagged, invitations.cards],
-  );
+  const cards = useMemo(() => [...clustered, ...flags, ...flagged, ...unplaced], [clustered, flags, flagged, unplaced]);
   return { cards, ready: data !== undefined && invitations.known };
 }
 
@@ -113,7 +120,7 @@ export interface MainLayers {
   chat: ChatSheetControl;
   // The Quests made from a Plan.
   made: readonly MadeQuestView[];
-  // The main screen's one route, whose guidance a Lookup's "길 안내" starts too.
+  // The main screen's one route, whose guidance a Lookup's "길찾기" starts too.
   route: MainRoute;
   // The everyday camera the answer frame's own way out goes back to (`useReturnedCamera`).
   back: CameraBack;
@@ -121,7 +128,7 @@ export interface MainLayers {
 
 // The 편의기능 stack and what its layers put on the map, with the map's own cards, and the conversation, which turns a
 // layer on from a map button and which a card's button may ask, and the main screen's route. The Assistant is told
-// where the User is (`me`), and a Lookup's "길 안내" starts the route's guidance. The frame's own way out brings the
+// where the User is (`me`), and a Lookup's "길찾기" starts the route's guidance. The frame's own way out brings the
 // camera back (`useCameraBack`).
 export function useMainLayers(inFront: boolean, map: MainMap, me: Me): MainLayers {
   const stack = useLayerStack(inFront);

@@ -10,6 +10,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useMemo, useState } from 'react';
@@ -181,8 +182,13 @@ function Lanes({ band, fixed, moving }: LanesProps): ReactElement {
           testID={`time-band-lane-${lane.userId}`}
         >
           <View style={[styles.bar, at > 0 && styles.clear]}>
-            {lane.busy.map((stretch) => (
-              <View key={`busy-${stretch.startAt}`} style={[styles.busy, placeOf(stretch, band.range)]} />
+            {/* The place in the lane too: two stretches may share a start, which the main server merges. */}
+            {lane.busy.map((stretch, index) => (
+              <View
+                key={`busy-${index}-${stretch.startAt}`}
+                style={[styles.busy, placeOf(stretch, band.range)]}
+                testID={`time-band-busy-${lane.userId}`}
+              />
             ))}
             {at === 0 ? <SkippedBlocks range={band.range} skipped={band.skipped} /> : null}
             <Red range={band.range} stretches={redOf(lane, fixed, band, moving)} />

@@ -4,11 +4,13 @@
  * 2026-10-05  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './scaled-text';
+import { RoundGlyph } from './round-number';
 import { Icon, type IconName } from './icon';
 import { color, font, radius, shadow, size, text } from './tokens';
 
@@ -60,7 +62,9 @@ function countWords(badge: number): string {
 function Count({ badge }: { badge: number }): ReactElement {
   return (
     <View style={styles.badge}>
-      <Text style={styles.badgeText}>{countWords(badge)}</Text>
+      <RoundGlyph height={BADGE} style={styles.badgeText}>
+        {countWords(badge)}
+      </RoundGlyph>
     </View>
   );
 }
@@ -116,7 +120,9 @@ function RoundTab({ item, current, onPress }: ItemProps): ReactElement {
           <Icon color={filled ? color.onPrimary : color.snuBlue} name={item.icon} size={ROUND_ICON} />
           {hasCount(item.badge) ? (
             <View style={styles.roundCount} testID="bottom-nav-round-count">
-              <Text style={styles.roundCountText}>{countWords(item.badge)}</Text>
+              <RoundGlyph height={ROUND_COUNT - 2 * ROUND_COUNT_RING} style={styles.roundCountText}>
+                {countWords(item.badge)}
+              </RoundGlyph>
             </View>
           ) : null}
         </View>
@@ -151,6 +157,7 @@ const ROUND_ICON = 28;
 const ROUND_RING = 4;
 // The round tab's count: 20 with its ring of 2, a little smaller than the boards' 22, to sit inside the bar.
 const ROUND_COUNT = 20;
+const ROUND_COUNT_RING = 2;
 
 const styles = StyleSheet.create({
   nav: {
@@ -206,11 +213,11 @@ const styles = StyleSheet.create({
     height: ROUND_COUNT,
     paddingHorizontal: 4,
     borderRadius: radius.full,
-    borderWidth: 2,
+    borderWidth: ROUND_COUNT_RING,
     borderColor: color.snuBlue,
     backgroundColor: color.surface,
   },
-  roundCountText: { fontFamily: font.bold, fontSize: 11, lineHeight: 14, color: color.snuBlue },
+  roundCountText: { fontFamily: font.bold, fontSize: 11, color: color.snuBlue },
   roundOutlinedPressed: { backgroundColor: color.blue50 },
   label: { ...text.caption },
   currentLabel: { fontFamily: font.bold },
@@ -230,7 +237,6 @@ const styles = StyleSheet.create({
   badgeText: {
     fontFamily: font.bold,
     fontSize: 10,
-    lineHeight: BADGE,
     color: color.onPrimary,
   },
 });

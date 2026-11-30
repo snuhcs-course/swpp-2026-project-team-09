@@ -22,6 +22,7 @@ import {
   tutorialTone,
 } from '@/design-system';
 import { openSite } from './web-links';
+import { RoundGlyph } from '@/design-system/round-number';
 
 // The parts of a guide's bubble (the canvas's `MainTut*` boards): the paragraphs, the online step's rows, the chips,
 // the spots' chips, the link button and the step's buttons. A place's facts are `guide-facts.tsx`'s.
@@ -55,9 +56,13 @@ function RowLine({
   const { url } = row;
   const words = (
     <>
-      <Text style={[styles.number, last ? { backgroundColor: tone.ink, color: color.onPrimary } : styles.numberIdle]}>
+      <RoundGlyph
+        height={NUMBER}
+        style={[styles.number, last ? { backgroundColor: tone.ink, color: color.onPrimary } : styles.numberIdle]}
+        width={NUMBER}
+      >
         {String(at + 1)}
-      </Text>
+      </RoundGlyph>
       {url === undefined ? null : <Icon color={tutorialTone.link} name="globe" size={16} />}
       <Text style={[styles.rowWords, url !== undefined && styles.rowLink]}>{row.words}</Text>
       {row.note === undefined ? null : <Text style={[styles.note, { color: tone.ink }]}>{row.note}</Text>}
@@ -211,16 +216,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
   },
   rowIdle: { boxShadow: '0 1px 2px rgba(14, 19, 48, 0.08)' },
-  number: {
-    overflow: 'hidden',
-    width: NUMBER,
-    height: NUMBER,
-    borderRadius: 7,
-    fontFamily: font.bold,
-    fontSize: 11,
-    lineHeight: NUMBER,
-    textAlign: 'center',
-  },
+  number: { overflow: 'hidden', borderRadius: 7, fontFamily: font.bold, fontSize: 11 },
   numberIdle: { backgroundColor: tutorialTone.idle, color: color.inkMuted },
   rowWords: { flex: 1, fontFamily: font.bold, fontSize: 14, lineHeight: 20, color: color.ink },
   rowLink: { color: tutorialTone.link, textDecorationLine: 'underline' },

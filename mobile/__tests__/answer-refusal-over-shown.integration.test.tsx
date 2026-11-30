@@ -91,7 +91,7 @@ function lastAsked(): unknown {
 }
 
 // Partitions: a refusal with a Friend Lookup, whose only offer stands where the Lookup's action would; one with a way
-// Lookup, whose offer stands in place of "길 안내". Each starts with the refusal's lines, its offer beside the input (P04
+// Lookup, whose offer stands in place of "길찾기". Each starts with the refusal's lines, its offer beside the input (P04
 // ticket 05), and the rest under them in the one sheet (P04 ticket 61). Expected values: boards n4 and n20.
 describe('a refusal beside a Lookup', () => {
   it("draws 민수 and puts the refusal's lines in place of the Lookup's, with 만나고 싶다 and ✕ (board n4)", async () => {
@@ -115,18 +115,18 @@ describe('a refusal beside a Lookup', () => {
     expect(lastAsked()).toEqual(expect.arrayContaining([{ role: 'user', text: '민수랑 만나고 싶어' }]));
   });
 
-  it("draws the way to 신양 with the refusal's lines, and 관정 스터디룸 in place of 길 안내 (board n20)", async () => {
+  it("draws the way to 신양 with the refusal's lines, and 관정 스터디룸 in place of 길찾기 (board n20)", async () => {
     const user = await askOnMap(server, copyOf('신양 스터디룸 예약해 줘'));
 
     expect(card().getByText('앱이 예약하는 곳은 관정뿐이에요')).toBeVisible();
-    expect(screen.queryByRole('button', { name: '길 안내' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '길찾기' })).toBeNull();
 
     await raiseCard();
 
     expect(card().getByText('301동에서')).toBeVisible();
     expect(card().getByText('신양학술정보관은 그곳의 방식으로 예약해요')).toBeVisible();
     expect(card().queryByText('신양학술정보관(44-1동)은 여기예요')).toBeNull();
-    expect(screen.queryByRole('button', { name: '길 안내' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '길찾기' })).toBeNull();
     expect(card().getByRole('button', { name: '답 닫기' })).toBeVisible();
 
     await user.press(beside().getByRole('button', { name: '관정 스터디룸' }));
@@ -180,7 +180,7 @@ describe('a way asked about the shuttle when it is not running (board n21)', () 
 
     expect(card().getByText('셔틀은 지금 다니지 않아요 (평일 8–21시)')).toBeVisible();
     expect(card().getByText('(관악사)학부 생활관(919동)까지 걸어서 11분이에요')).toBeVisible();
-    expect(screen.queryByRole('button', { name: '길 안내' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '길찾기' })).toBeNull();
     expect(card().getByRole('button', { name: '답 닫기' })).toBeVisible();
   });
 });

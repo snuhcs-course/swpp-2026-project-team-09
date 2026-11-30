@@ -9,6 +9,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { isDateOnly } from '../events/event-times.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma.service.js';
 import { type PlaceDto } from '../../places/dto/place.dto.js';
@@ -19,7 +20,7 @@ import { TRAVEL_PROVIDER, type TravelProvider } from '../../travel/travel.js';
 import { clockOf } from '../free-time/free-time.js';
 import { UserDayService } from '../free-time/user-day.service.js';
 import { placeLabelOf } from '../gathering/place-naming.js';
-import { koreaDate } from '../korea-time.js';
+import { koreaDate, shortDate } from '../korea-time.js';
 import { othersText } from '../others-text.js';
 import { dayAnswer, type DayAnswer } from './day-lookup.js';
 
@@ -38,8 +39,13 @@ const dayOf = (at: Date, now: Date): string => {
 
 // A Quest in the line: its time, kind, title, place, ref (its id's first 8 characters, which the tools take), whether
 // the User leads it, and the others with their answers.
-function aheadWords({ start, end, kind, title, questId, mine, people }: KeptQuest, place: string): string {
-  const span = end === null ? clockOf(start) : `${clockOf(start)}–${clockOf(end)}`;
+export function aheadWords({ start, end, kind, title, questId, mine, people }: KeptQuest, place: string): string {
+  // A Quest for an event on a day with no time of day is said by its day alone (P05 ticket 103).
+  const span = isDateOnly({ start, end })
+    ? shortDate(koreaDate(start))
+    : end === null
+      ? clockOf(start)
+      : `${clockOf(start)}–${clockOf(end)}`;
   const others = people.map(({ name, answer }) => `${othersText('friend.name', name)} ${answer}`);
   const facts = [`ref ${questId.slice(0, 8)}`, ...(mine ? ['mine'] : []), ...others];
   return `${span} ${kind} ${othersText('quest.title', title)} at ${place} (${facts.join(', ')})`;
