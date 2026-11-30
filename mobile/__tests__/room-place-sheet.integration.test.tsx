@@ -103,7 +103,7 @@ async function openAdd(): Promise<User> {
 async function openEdit(index: number, quest = PICNIC): Promise<User> {
   answerRoom(server, quest);
   const user = await openRoom(quest);
-  await user.press(screen.getAllByRole('button', { name: '일정 수정' })[index]);
+  await user.press(screen.getAllByTestId('plan-step')[index]);
   await pass(500);
   return user;
 }
@@ -142,12 +142,17 @@ describe('어디서 in the room’s 일정 form', () => {
     const user = await openAdd();
     await user.press(screen.getByRole('button', { name: '어디서 장소 검색' }));
 
+    // The place sheet over the 일정 sheet, both standing on the keyboard (P06 ticket 90).
     await showKeyboard(KEYBOARD);
-    expect(screen.getByTestId('sheet-room')).toHaveStyle({ bottom: KEYBOARD });
+    for (const room of screen.getAllByTestId('sheet-room')) {
+      expect(room).toHaveStyle({ bottom: KEYBOARD });
+    }
     expect(screen.getByLabelText('장소 검색')).toBeVisible();
 
     await hideKeyboard();
-    expect(screen.getByTestId('sheet-room')).toHaveStyle({ bottom: 0 });
+    for (const room of screen.getAllByTestId('sheet-room')) {
+      expect(room).toHaveStyle({ bottom: 0 });
+    }
   });
 });
 
