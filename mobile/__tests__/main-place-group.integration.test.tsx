@@ -125,7 +125,8 @@ describe('things of several kinds at one place', () => {
     expect(lookOf(DINNER)).toBe('party:dot');
 
     await toggleDining(user);
-    expect(lookOf(PARTY_AND_DINING)).toBe('group:party+dining:dot');
+    // A group is drawn the same at every level (P06-132).
+    expect(lookOf(PARTY_AND_DINING)).toBe('group:party+dining:pin');
 
     await toggleDining(user);
     expect(lookOf(DINNER)).toBe('party:dot');

@@ -43,7 +43,8 @@ const KWANJEONG = '공부공간 · 관정관';
 const BUSINESS = '공부공간 · 경영학도서관';
 const ENGINEERING = '공부공간 · 제1공학관 · 사용할 수 없어요';
 const HUMANITIES = '공부공간 · 인문대 신양학술정보관';
-const CLUSTER = '공부공간 2곳 묶음 · 눌러서 확대';
+// Two buildings merged by the one rule (P06-132): the study pin with their count, named by the first one's 동.
+const CLUSTER = '공부공간 2개 · 62동 · 눌러서 확대';
 const LOG_IN = '로그인하면 좌석 현황을 볼 수 있어요';
 
 let server: FakeServer;
@@ -127,7 +128,7 @@ describe('the 공부공간 layer', () => {
     await toggleStudy(user);
 
     expect(pin(CLUSTER)).toBeVisible();
-    expect(lookOf(CLUSTER)).toBe('study-cluster:2');
+    expect(lookOf(CLUSTER)).toBe('library:pin:2');
     expect(pin(CENTRAL)).toBeNull();
     expect(pin(KWANJEONG)).toBeNull();
     expect(pin(HUMANITIES)).toBeVisible();
