@@ -6,6 +6,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -66,9 +67,9 @@ function showsPlan(): boolean {
   return main !== null && mapThings().includes(PLAN_PICK);
 }
 
-// A way docks with its "길 안내" beside the input (P04 ticket 05).
+// A way docks with its "길찾기" beside the input (P04 ticket 05).
 function showsLookup(): boolean {
-  return screen.queryByRole('button', { name: '길 안내' }) !== null && mapThings().includes(LOOKUP_PICK);
+  return screen.queryByRole('button', { name: '길찾기' }) !== null && mapThings().includes(LOOKUP_PICK);
 }
 
 // Partitions: a Plan, then a Lookup, then a Plan again, in one conversation. Expected values: the stored answer and the

@@ -7,6 +7,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -261,13 +262,13 @@ describe('board n14: off campus', () => {
     // A note is plain words, wrapping, not a chip to press (P04 ticket 55).
     expect(card().getByText(N14_NOTE)).toBeOnTheScreen();
     expect(card().queryByRole('button', { name: N14_NOTE })).toBeNull();
-    expect(screen.queryByRole('button', { name: '길 안내' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '길찾기' })).toBeNull();
 
     await raiseCard();
 
     expect(card().getByText('24동까지 걸어서 15분')).toBeVisible();
     expect(card().getByText(N14_NOTE)).toBeVisible();
     expect(card().getByRole('button', { name: '답 닫기' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: '길 안내' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '길찾기' })).toBeNull();
   });
 });

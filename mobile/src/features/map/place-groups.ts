@@ -5,6 +5,7 @@
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LatLng } from '@/api/types';
@@ -67,6 +68,9 @@ function groupCard(position: LatLng, members: readonly Member[]): CardView {
   const place = placeName(members);
   const starred = members.some(({ card }) => card.event?.favorite === true);
   const star = starred ? { starred } : {};
+  const asking = members.some(({ card }) => card.mark.type === 'place' && card.mark.asks === true)
+    ? { asks: true }
+    : {};
   const kinds = PLACE_KINDS.filter((kind) => members.some((member) => member.kind === kind));
   // The one kind of a group of one kind, or null.
   const alone = kinds.length === 1 ? (kinds[0] ?? null) : null;
@@ -79,7 +83,8 @@ function groupCard(position: LatLng, members: readonly Member[]): CardView {
   return {
     id: placeGroupId(position),
     kind: 'place-group',
-    mark: alone === null ? { type: 'group', kinds, ...star } : { type: 'place', place: alone, ...star },
+    // A received invitation among one kind's things marks the pin as its own mark does: the red dot (P06 ticket 92).
+    mark: alone === null ? { type: 'group', kinds, ...star } : { type: 'place', place: alone, ...star, ...asking },
     marker: {
       name: `${subLabel} · ${place}`,
       short: shortTitle(place),

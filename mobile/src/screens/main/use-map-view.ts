@@ -36,12 +36,12 @@ import {
   ignorePress,
   useAnswerMap,
   useEverydayLimits,
-  useInvitationMap,
 } from './use-answer-map';
 import { useWalksHeldWhile } from './use-answer-walks';
 import { useLookupMap } from './use-lookup-map';
 import { useMadeSceneMap } from './use-made-scene-map';
 import { pressOnMap } from './use-main-layers';
+import { useInvitationMap } from './use-invitation-map';
 import type { MainMap } from './use-main-map';
 import type { MadeQuestCard } from './use-made-quest-card';
 import { type Me, pressableMe } from './use-me';
@@ -173,7 +173,7 @@ export function useMapView(
   const answer = useDrawnAnswer(chat, map, room, people, me);
   const unasked = invitation.shown || made.shown !== null;
   const cardScene = invitation.shown ? invitation.scene : made.scene;
-  const way = useInvitationMap(cardScene, map, room);
+  const way = useInvitationMap(cardScene, map, room, invitation.shown ? invitation.showStep : null);
   useWalksHeldWhile(chat.framed ? (chat.answer.source ?? chat.lookup.reply) : null, cardScene);
   const limits = useEverydayLimits(map, drawsItsOwnMap({ answer, way, guide }));
   const everyday = answer === null && way === null && !chat.framed && !unasked && guide === null;

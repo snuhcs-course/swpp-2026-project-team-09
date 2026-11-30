@@ -4,10 +4,11 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MapScene } from '@/api/assistant-types';
 import { ApiError } from '@/api/errors';
 import type { InvitationCard } from '@/api/invitation-card-types';
@@ -15,6 +16,7 @@ import { invitationCardQuery, QUEST_INVITATIONS_KEY } from '@/api/queries';
 import type { LatLng } from '@/api/types';
 import { useToast } from '@/design-system';
 import { type CardView, cardId, invitationIdOf } from '@/features/map/adapter';
+import { partySceneOf } from '@/features/party/party-scene';
 import { type PartyActions, usePartyActions } from '../party/use-party-actions';
 import type { Me } from './use-me';
 import type { Selection } from './use-selection';
@@ -26,9 +28,10 @@ export interface ReceivedInvitation {
   card: InvitationCard | null;
   failed: boolean;
   retry: () => void;
-  // The phone told a position outside the campus rectangle, from where the app sends none.
-  offCampus: boolean;
-  // The scene of the invitee's own way, null without one.
+  // The step whose mark on the map was pressed, numbered from 1, until another invitation shows; null for none.
+  step: number | null;
+  showStep: (step: number) => void;
+  // The party scene of the invitation: its steps numbered on the map, null while it is read.
   scene: MapScene | null;
   // 수락 or 거절 of this invitation is on its way: neither takes a press.
   busy: boolean;
@@ -129,12 +132,19 @@ function useGoneOnRead(gone: boolean, closeCard: () => void): void {
   }, [gone, showToast, closeCard, queryClient]);
 }
 
+// The party scene of a card, or none when no step has a place: the everyday map then stays, as nothing is to be
+// fitted.
+function sceneOf(card: InvitationCard | null): MapScene | null {
+  const scene = card === null ? null : partySceneOf(card.steps);
+  return scene === null || scene.places.length === 0 ? null : scene;
+}
+
 // The invitation the User received whose card is selected, shown while the answer frame is not: its card, read
-// from the main server, and the scene of the invitee's own way. An invitation that waits no more closes with a toast.
+// from the main server, and its party scene. An invitation that waits no more closes with a toast.
 export function useReceivedInvitation(
   selection: Selection,
   cards: readonly CardView[],
-  { position, offCampus }: Pick<Me, 'position' | 'offCampus'>,
+  { position }: Pick<Me, 'position'>,
   framed: boolean,
 ): ReceivedInvitation {
   const { selected, close: closeCard } = selection;
@@ -147,15 +157,26 @@ export function useReceivedInvitation(
   const answering = useRef(new Set<string>());
   useEndedOnList(selectedInvitation === null ? null : selectedId, cards, answering);
   const card = invitationId === null ? null : (read.data ?? null);
-  const scene = card?.way?.scene ?? null;
+  const scene = useMemo(() => sceneOf(card), [card]);
+  const [pressed, setPressed] = useState<{ id: string; step: number } | null>(null);
+  const step = pressed !== null && pressed.id === invitationId ? pressed.step : null;
+  const showStep = useCallback(
+    (shown: number): void => {
+      if (invitationId !== null) {
+        setPressed({ id: invitationId, step: shown });
+      }
+    },
+    [invitationId],
+  );
   const answers = useAnswers(card, selectedId, closeCard, answering);
   return {
     shown: invitationId !== null,
     card,
     failed: read.isError && !gone,
     retry: () => void read.refetch(),
-    offCampus,
     scene,
+    step,
+    showStep,
     ...answers,
     closeCard,
   };
