@@ -47,15 +47,15 @@ interface StepProps {
   questTitle: string;
   // Set when the User may change the step: the whole row opens its sheet.
   onEdit: (() => void) | null;
-  // A place picked on the map opens it on a small map (P06 ticket 27).
-  onPlace: (point: PointOnMap) => void;
+  // A place picked on the map opens it on a small map (P06 ticket 27); null leaves it plain words.
+  onPlace: ((point: PointOnMap) => void) | null;
 }
 
 // The step's grey line, its place pressable when it was picked on the map.
 function StepLine({ step, onPlace }: Pick<StepProps, 'step' | 'onPlace'>): ReactElement {
   const { subQuest, time, place } = step;
   const point = place === '' ? null : pointOnMap(subQuest.place);
-  if (point === null) {
+  if (point === null || onPlace === null) {
     return <Text style={styles.line}>{stepLine(step)}</Text>;
   }
   return (
@@ -177,13 +177,21 @@ interface PlanStepsProps {
   questTitle: string;
   // The number of the first row: 2 in 파티 만들기, whose time and place above are the first.
   firstNumber?: number;
+  // False in 파티 만들기: nothing is there to visit yet, and a row's press edits it.
+  placeLinks?: boolean;
   // Null when the User may not change the plan. A step that follows a Global Event takes no change.
   holder: StepsHolder | null;
 }
 
 // A plan's steps as numbered rows, each opening its sheet for whoever may change the plan, then "+ 일정 추가": the
 // room's `일정` and 파티 만들기's 일정 below its time and place (P06 ticket 156).
-export function PlanSteps({ steps, questTitle, firstNumber = 1, holder }: PlanStepsProps): ReactElement {
+export function PlanSteps({
+  steps,
+  questTitle,
+  firstNumber = 1,
+  placeLinks = true,
+  holder,
+}: PlanStepsProps): ReactElement {
   const [editing, setEditing] = useState<Editing>(null);
   const placeOnMap = usePlaceOnMap();
   return (
@@ -199,7 +207,7 @@ export function PlanSteps({ steps, questTitle, firstNumber = 1, holder }: PlanSt
                 }
               : null
           }
-          onPlace={placeOnMap.open}
+          onPlace={placeLinks ? placeOnMap.open : null}
           questTitle={questTitle}
           step={step}
         />

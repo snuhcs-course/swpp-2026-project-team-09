@@ -11,10 +11,10 @@ Native files: none. Migrations: none. Server: no change. Releases: an app OTA up
 ## What changes
 
 - The room's numbered rows, "+ 일정 추가" and its 일정 sheet become one shared component, `PlanSteps` (`src/screens/room/plan-steps.tsx`). The room's `PlanSection` and the new form both use it.
-- In a new 파티 form, `PlanSteps` sits below the time, place and 관련 행사 box, which stays the first 일정; the rows are numbered from 2. A row opens the same sheet, and its 일정 삭제 removes the 일정 before posting. The 일정 are kept in the form (`PartyForm.steps`, `src/features/party/form-steps.ts`). The edit form has no such section, since the room changes the 일정.
+- In a new 파티 form, a grey section title "일정" (as "파티 설정") stands over the time, place and 관련 행사 box, which stays the first 일정, and `PlanSteps` follows it with rows numbered from 2. A row's place is plain words there, with no link to the small map: nothing is there to visit yet, and the row's press edits it. A row opens the same sheet, and its 일정 삭제 removes the 일정 before posting. The 일정 are kept in the form (`PartyForm.steps`, `src/features/party/form-steps.ts`). The edit form has no such section, since the room changes the 일정.
 - Posting is still one press:
   - Without an event, `POST /quests/own` sends `subQuests` (the box's 일정 first, then the rest in order), and the main server makes the 파티 and every 일정 in one transaction. A refusal makes nothing and keeps the form with its 일정. A 파티 with one 일정 still sends `subQuest`, as before.
-  - For an event, attending makes the Quest on its own (`attend` takes no 일정). The form's 일정 are then added one by one in order, after the recruiting and `모이기`, each with its own `Idempotency-Key`. If one is refused, the made 파티's room opens with "일정을 다 저장하지 못했어요. 방에서 다시 추가해 주세요", so the maker always sees the 파티 and what it holds.
+  - For an event, attending makes the Quest on its own (`attend` takes no 일정). The form's 일정 are then added one by one in order, after the recruiting and `모이기`, each with its own `Idempotency-Key`. If one is refused, the made 파티's room opens with "일부 일정을 저장하지 못했어요", so the maker always sees the 파티 and what it holds.
 
 ## Acceptance
 

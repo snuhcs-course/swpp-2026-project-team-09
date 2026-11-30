@@ -75,6 +75,8 @@ describe('일정 at 파티 만들기', () => {
     server.on('POST /quests/own', { status: 201, body: MY_HIKE });
     const user = await openAt('/party-form');
     await fillPublic(user);
+    // The box above is the first 일정, under the section's title.
+    expect(screen.getByText('일정')).toBeVisible();
 
     await addStep(user, '카페에서 쉬기');
     await addStep(user, '저녁 먹기');
@@ -104,7 +106,9 @@ describe('일정 at 파티 만들기', () => {
 
     expect(sentTitles()).toEqual(['보드게임 카페 가실 분', '저녁 먹기']);
   });
+});
 
+describe('일정 at 파티 만들기, a refusal', () => {
   it('keeps the form and its 일정 when posting is refused, and makes nothing', async () => {
     server.on('POST /quests/own', refusal(500, 'INTERNAL'));
     const user = await openAt('/party-form');
@@ -152,6 +156,6 @@ describe('일정 at 파티 만들기 for an event', () => {
     await pass(500);
 
     expect(shownAddress()).toBe(`/room/${MY_CAREER.id}`);
-    expect(toast()).toHaveTextContent('일정을 다 저장하지 못했어요. 방에서 다시 추가해 주세요');
+    expect(toast()).toHaveTextContent('일부 일정을 저장하지 못했어요');
   });
 });
