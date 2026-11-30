@@ -139,9 +139,9 @@ function fitOne(quest: DayQuest, day: QuestDay, travel: TravelProvider): QuestPl
     return null;
   }
   // Busy at its start: the item it lies over, not an arrival at that item's end plus the walk, which would read as a
-  // late arrival ("13:00 파티는 13:53에야 도착해요").
-  const busyWith =
-    stretch.start > step.start ? items.find(({ start, end }) => start <= step.start && end > step.start) : undefined;
+  // late arrival ("13:00 파티는 13:53에야 도착해요"). A day with no time of day has no start at its 00:00, as above.
+  const busyAtStart = stretch.start > step.start && !isDateOnly(event);
+  const busyWith = busyAtStart ? items.find(({ start, end }) => start <= step.start && end > step.start) : undefined;
   if (busyWith !== undefined) {
     return { quest, event, reason: { kind: 'busy', item: busyWith } };
   }

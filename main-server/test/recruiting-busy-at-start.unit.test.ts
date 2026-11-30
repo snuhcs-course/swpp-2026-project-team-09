@@ -62,3 +62,33 @@ describe('A 파티 that starts while the asker is busy', () => {
     expect(dropped.map(({ reason }) => reason)).toEqual(['15:00 파티 · 15:00 일정과 겹쳐요']);
   });
 });
+
+// PR 872's review: a 파티 of an event on a day with no time of day starts at 00:00, where an item over midnight (from
+// the day before, on the day from 00:00) would make the asker "busy at its start"; it can be joined at any time.
+describe('A 파티 of an event on a day with no time of day, after an item over midnight', () => {
+  it('is no clash', () => {
+    const night: DayItem = { ...mine(), id: 'night', start: onDay(DATE, '00:00'), end: onDay(DATE, '01:00') };
+    const expo: DayQuest = {
+      ...other(),
+      id: 'expo',
+      steps: [
+        {
+          start: onDay(DATE, '00:00'),
+          end: onDay(DATE, '23:59'),
+          placeId: id('문화관'),
+          place: '문화관',
+          cancelled: false,
+        },
+      ],
+      eventEnd: onDay(DATE, '23:59'),
+    };
+
+    const { plans, dropped } = fitQuests(
+      { quests: [expo], itemsOn: () => [night], now: NOW, locationPlaceId: null },
+      travel,
+    );
+
+    expect(dropped).toEqual([]);
+    expect(plans.map(({ quest }) => quest.id)).toEqual(['expo']);
+  });
+});
