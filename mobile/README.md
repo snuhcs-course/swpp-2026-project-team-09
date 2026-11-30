@@ -1712,7 +1712,8 @@ and a dimmed one is at 45%. `MarkBadges` draws the signals the same way on every
 badge of 16 at the upper right and the count, a dark pill 18 high, at the lower right.
 
 `MapDot` is a marker from far away, which the frames draw and the design system does not name. A 행사, a 파티 and a
-퀘스트 are `MapTag`'s mark of 24; a campus service is a dot of 14 in its colour, with the halo when selected.
+퀘스트 are `MapTag`'s mark of 24; a campus service, such as a shuttle stop, is a rounded square of 14, as it was before at 13
+(`mapMark.stop`), in its colour inside a white rim, with the halo when selected.
 `MapStudyPin` is the 공부공간 layer's mark of 32 in `svcStudy` with a white open book (`bookOpen`) (grey and dimmed
 for a building the User may not use), and `MapStudyCluster` a light see-through round of that colour with the
 count in a round of it (changelog 11.24 § 4-6; the canvas's sky sank into the map's campus). The 식당 layer's pin is
