@@ -5,6 +5,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { color } from '@/design-system';
@@ -101,8 +102,10 @@ describe("the unread seat book card's 예약 안 함 and session", () => {
     expectNoWrite(library);
   });
 
+  // The login's check finds the session ended too (P06-125).
   it('asks for the login, as before, when the session ended', async () => {
-    library.answerNext('sessionEnded');
+    library.answerNextTo('getSeatBookingList', 'sessionEnded');
+    library.answerNextTo('getMyBookingList', 'sessionEnded');
 
     await askForCards({ server, library }, [SEAT_CARD]);
 
