@@ -159,7 +159,7 @@ describe("the sheet of an invitation's scene", () => {
     expect(within(invitationCard().getByTestId('invitation-card')).queryByRole('button', { name: '수락' })).toBeNull();
     const floor = invitationCard().getByTestId('invitation-frame').children[0];
     expect(typeof floor === 'object' ? floor : null).toHaveStyle({ paddingBottom: 16 + 52 + 16 });
-    expect(invitationCard().getByTestId('invitation-frame-fade')).toHaveStyle({ bottom: 16 + 52 + 16 });
+    expect(invitationCard().getByTestId('invitation-frame-fade')).toHaveStyle({ bottom: 16 + 52 });
   });
 });
 

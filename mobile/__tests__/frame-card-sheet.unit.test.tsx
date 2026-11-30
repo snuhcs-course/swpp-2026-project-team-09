@@ -197,10 +197,10 @@ describe('low over a smaller footer', () => {
     const above = LOW + BAR_ROOM - BARE_ROOM;
     expect(shown()).toBe(above);
     expect(screen.queryByTestId('answer-card-band')).toBeNull();
-    // PR 553's review: fully scrolled at low, the content's end comes clear of the fade.
+    // PR 553's review: fully scrolled at low, the content's end comes to the room's top, clear of the fade under it.
     const style: unknown = screen.getByTestId('card-content').props.contentContainerStyle;
     const { paddingBottom } = StyleSheet.flatten<ViewStyle>(Array.isArray(style) ? style : [style]);
-    expect(paddingBottom).toBe(heightOf('card-content') - above + FADE);
+    expect(paddingBottom).toBe(heightOf('card-content') - above);
   });
 });
 

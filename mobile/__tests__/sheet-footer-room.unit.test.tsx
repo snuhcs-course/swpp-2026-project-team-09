@@ -15,8 +15,10 @@ import { barRoomOver, OPEN_EDGE } from '@/screens/main/answer/frame-card-parts';
 import { listsTop } from '@/screens/main/layout';
 
 // The owner's phone on 2026-11-30: at low, a blank white strip stood between the meal answer's cut list and its main
-// button. The room over a sheet's footer is the sheet's side margin, and the content runs under the fade into it, with
-// no strip of the sheet's colour over it; the three steps' top edges stay where they were.
+// button, and again over a meal with a Friend's "만들고 초대 보내기", its third line of words cut at the floor's top and
+// 16 of white under it. The room over a sheet's footer is the sheet's side margin, and the content runs into it under
+// the fade, which ends at the footer's top: no plain white between the content and the button. The three steps' top
+// edges stay where they were.
 // Expected values: the meal answer's footer top at 120 (the input's 12 and 50, a gap of 8, the main button's row of
 // 50), so the old room of 12 put the sheet's floor at 132; low's top edge over the screen's bottom was 132 + 12 + two
 // lines of 24 + 12 = 204; middle 60% of the stage of 800; high under the folded time card.
@@ -105,14 +107,16 @@ describe('the room over a sheet’s footer', () => {
   it.each([
     ['the meal answer’s footer', MEAL_FOOTER_TOP],
     ['a footer of the input alone', BARE_FOOTER_TOP],
-  ])('lays no strip over %s at low, the fade standing at the room’s top', async (_, footerTop) => {
+  ])('lays no strip over %s at low, the content running under the fade down to the footer', async (_, footerTop) => {
     const barRoom = footerTop + 16;
     await render(card('low', barRoom));
     await layTallContent();
     await settle();
 
     expect(screen.queryByTestId('answer-card-band')).toBeNull();
-    expect(styleOf('card-fade')).toMatchObject({ bottom: barRoom, height: space[3] });
+    // The floor hides the content from the footer's top down, and the fade fills the room over it.
+    expect(styleOf('card-floor')).toMatchObject({ bottom: 0, height: footerTop });
+    expect(styleOf('card-fade')).toMatchObject({ bottom: footerTop, height: OPEN_EDGE });
   });
 
   it('keeps low’s, middle’s, and high’s top edges where they were', async () => {
@@ -129,5 +133,20 @@ describe('the room over a sheet’s footer', () => {
     await view.rerender(card('high', barRoom));
     await settle();
     expect(topEdge(barRoom)).toBe(HIGH_TOP);
+  });
+});
+
+// Partitions: a content taller than low, fully scrolled.
+describe('the end of a long content', () => {
+  it('scrolls a long content’s end to the room’s top, clear of the fade', async () => {
+    const barRoom = MEAL_FOOTER_TOP + 16;
+    await render(card('low', barRoom));
+    await layTallContent();
+    await settle();
+
+    const low = LOW_TOP - barRoom;
+    const style: unknown = screen.getByTestId('card-content').props.contentContainerStyle;
+    const { paddingBottom } = StyleSheet.flatten<ViewStyle>(Array.isArray(style) ? style : [style]);
+    expect(paddingBottom).toBe(Number(styleOf('card-content').height) - low);
   });
 });

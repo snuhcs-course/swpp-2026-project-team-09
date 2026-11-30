@@ -31,8 +31,9 @@ import { type TopStops, topRoomOf } from './top-stops';
 
 // Low shows this many lines of the meal answer's words, at the phone's font size, over the fade.
 export const LOW_LINES = 2;
-// The soft edge where the content passes under the footer.
-export const FADE = space[3];
+// Over the meal answer's two lines at low, where low's top edge was set; the fade itself fills the room over the
+// footer (`OPEN_EDGE`).
+const FADE = space[3];
 // The footer low's top edge is measured over, above the navigation's inset that lifts the input (`MapBottom`): the
 // input bar of one line, and the main button's row above it with its gap (`AiInput`, the button of size "bar", 50
 // high), and 12 over them, where low's edge was set. The sheet keeps the side margin over its footer (`barRoomOver`),
@@ -123,12 +124,6 @@ export function useCaps(props: FrameCardProps, above: number, padTop: number): C
     footer: bottom + FOOTER - barRoom,
   });
   return { low, mid, high, room, fixedSteps: true };
-}
-
-// Under a stepped card's content, the room that lets its last row come clear of the fade; a card without steps shows
-// its content whole, as it did, and tells that height (PR 516's review).
-export function underOf(props: Pick<FrameCardProps, 'raising'>): number {
-  return props.raising === undefined ? 0 : FADE;
 }
 
 // The heights the card runs to. A stepped card stands at its caps whatever its content's height, so that low, middle,
