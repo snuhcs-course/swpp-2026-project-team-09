@@ -187,13 +187,6 @@ describe('a guide on the map', () => {
     expect(screen.queryAllByText(COMPLETION)).toEqual([]);
   });
 
-  it("has its top card in the place of the answer's time bar, 16 from the sides", async () => {
-    await openGuide('lost-and-found');
-
-    // No status bar in the tests: 52 from the stage's top.
-    expect(screen.getByTestId('guide-top-card')).toHaveStyle({ top: 52, left: 16, right: 16 });
-  });
-
   it("goes back to the list on the quest's category with ‹, and closes to the map with ✕", async () => {
     const user = await openGuide('admin-shuttle');
 

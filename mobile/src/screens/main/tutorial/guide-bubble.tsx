@@ -25,7 +25,6 @@ import {
 } from '@/design-system';
 import { type GuidePosition, isChoosing, stepAt } from '@/features/tutorial/guide';
 import { Chips } from './guide-facts';
-import { Actions, type PrimaryAction } from './guide-actions';
 import { About, LinkButton, Rows, Spots } from './guide-parts';
 import { ROUTE_BUTTON } from '@/features/map/route-words';
 
@@ -38,11 +37,6 @@ export interface BubbleProps {
   tone: TutorialCategoryTone;
   onKind: (kind: string) => void;
   onSpot: (spot: number) => void;
-  // 길찾기 of the step, or of the spot shown.
-  onRoute: () => void;
-  onAsk: (words: string) => void;
-  // 퀘스트에 넣기, the last cell of the step's buttons, or of its own under the kinds (P06 ticket 94).
-  primary?: PrimaryAction;
 }
 
 // A kind to choose: its icon, its title and the places on its way.
@@ -127,8 +121,8 @@ function placeOfStep(
 }
 
 function StepBody(props: BubbleProps & { step: TutorialStep; index: number }): ReactElement {
-  const { guide, position, tone, onSpot, onRoute, onAsk, step, index } = props;
-  const { name, sub, chips, actions } = placeOfStep(guide, step, position.spot);
+  const { guide, position, tone, onSpot, step, index } = props;
+  const { name, sub, chips } = placeOfStep(guide, step, position.spot);
   // A place named as its step is named once, in the step's head (P06 ticket 91).
   const placeName = name === step.title ? null : name;
   return (
@@ -144,16 +138,20 @@ function StepBody(props: BubbleProps & { step: TutorialStep; index: number }): R
       {step.spots === undefined ? null : <Spots onPick={onSpot} shown={position.spot} spots={step.spots} tone={tone} />}
       {step.rows === undefined ? null : <Rows rows={step.rows} tone={tone} />}
       {chips === undefined || chips.length === 0 ? null : <Chips chips={chips} />}
-      {actions.length === 0 && props.primary === undefined ? null : (
-        <Actions actions={actions} onAsk={onAsk} onRoute={onRoute} primary={props.primary} tone={tone} />
-      )}
     </>
   );
 }
 
-// What a quest's guide says in the frame's card (P06 ticket 94), which scrolls as the card does: the guide's or the
-// step's paragraphs, then the kinds to choose from, or the step shown with its place, its link, its spots, its rows,
-// its facts and its buttons.
+// The buttons of the step shown, or of its spot: none while a kind is to be chosen. They stand over the sheet's bottom
+// (`GuideItemActions`), not in what scrolls (P06 ticket 94).
+export function stepActionsOf(guide: TutorialGuide, position: GuidePosition): readonly TutorialAction[] {
+  const shown = isChoosing(guide, position.kind) ? null : stepAt(guide, position);
+  return shown === null ? [] : placeOfStep(guide, shown.step, position.spot).actions;
+}
+
+// What a quest's guide says in the sheet (P06 ticket 94), which scrolls as the sheet does: the guide's or the step's
+// paragraphs, then the kinds to choose from, or the step shown with its place, its link, its spots, its rows and its
+// facts.
 export function GuideBody(props: BubbleProps): ReactElement | null {
   const { guide, position, tone, onKind } = props;
   const choosing = isChoosing(guide, position.kind);
@@ -175,9 +173,6 @@ export function GuideBody(props: BubbleProps): ReactElement | null {
           ))
         : null}
       {!choosing && shown !== null ? <StepBody {...props} index={shown.index} step={shown.step} /> : null}
-      {choosing && props.primary !== undefined ? (
-        <Actions actions={[]} onAsk={props.onAsk} onRoute={props.onRoute} primary={props.primary} tone={tone} />
-      ) : null}
     </View>
   );
 }

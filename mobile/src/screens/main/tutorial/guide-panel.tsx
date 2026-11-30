@@ -31,7 +31,7 @@ export interface GuideShown {
   tone: TutorialCategoryTone;
 }
 
-// The steps' tabs of a quest's guide, in its top card under its title (P06 ticket 94): the shown one on light blue and
+// The steps' tabs of a quest's guide, in its sheet under its head row (P06 ticket 94): the shown one on light blue and
 // every other one alike (P06 ticket 76), with no numbers in a guide of places side by side. A tab's name takes a second
 // line rather than being cut. Nothing for a guide of one step, or while a kind is chosen.
 export function GuideSteps({ flow, guide, view, tone }: GuideShown): ReactElement | null {

@@ -12,20 +12,10 @@ import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { LatLng } from '@/api/types';
-import {
-  color,
-  font,
-  Icon,
-  iconOrFlag,
-  type IconName,
-  radius,
-  size,
-  space,
-  tutorialCategoryTone,
-} from '@/design-system';
+import { color, font, Icon, iconOrFlag, radius, size, space, tutorialCategoryTone } from '@/design-system';
 import { kindOf, stepAt } from '@/features/tutorial/guide';
-import { kickerOf } from '@/features/tutorial/rules';
-import { GuideBody } from './guide-bubble';
+import { Actions } from './guide-actions';
+import { GuideBody, stepActionsOf } from './guide-bubble';
 import { type GuideShown, GuideSteps } from './guide-panel';
 import { useGuidePositions } from './guide-places';
 import type { TutorialFlow } from './use-tutorial-flow';
@@ -33,13 +23,11 @@ import { type GuideQuest, questMakingOf } from './use-guide-quest';
 import { WebLinks } from './web-links';
 
 // A quest's guide on the map, in place of its window (the canvas's `MainTutorialCard1`–`6`, `MainTutorialMeal` and
-// `MainTut*` boards), in the answer frame's two cards (`guide-frame.tsx`, P06 ticket 94): its bar and its steps' tabs in
-// the top card, what the step says in the frame's card. The map between them draws the guide's places
-// (`use-guide-map.ts`).
+// `MainTut*` boards), in the guide's one sheet (`guide-frame.tsx`, P06 ticket 94): its head in the sheet's head row,
+// its step tabs and what the step says in the sheet, its buttons over the sheet's bottom. The map draws the guide's
+// places (`use-guide-map.ts`).
 
-const BAR_BUTTON = 36;
-const TILE = 34;
-const BAR = 52;
+const BACK = 36;
 
 export interface GuideActions {
   // 길찾기: the walking route to the place.
@@ -49,55 +37,6 @@ export interface GuideActions {
 }
 
 type Shown = GuideShown;
-
-function BarButton({ label, icon, onPress }: { label: string; icon: IconName; onPress: () => void }): ReactElement {
-  return (
-    <Pressable
-      accessibilityLabel={label}
-      accessibilityRole="button"
-      hitSlop={(size.touchMin - BAR_BUTTON) / 2}
-      onPress={onPress}
-      style={styles.barButton}
-    >
-      <Icon color={icon === 'x' ? color.inkMuted : color.ink} name={icon} size={icon === 'x' ? 20 : 22} />
-    </Pressable>
-  );
-}
-
-// ‹ to the list, the quest's icon, "새내기 가이드 · {category}" over its title, two lines at most, with the chosen
-// kind's chip under it, so that the title has the width between the icon and 🌐 (the user's phone check), 🌐 and ✕.
-function Bar({ flow, quest, guide, view, tone, kicker }: Shown & { kicker: string }): ReactElement {
-  const kind = kindOf(guide, view.kind);
-  return (
-    <View style={styles.bar}>
-      <BarButton icon="chevronLeft" label="새내기 가이드 목록으로" onPress={flow.backToList} />
-      <View style={[styles.tile, { backgroundColor: tone.soft }]}>
-        <Icon color={tone.ink} name={iconOrFlag(quest.icon)} size={20} />
-      </View>
-      <View style={styles.barWords} testID="guide-bar-words">
-        <Text style={styles.barKicker}>{kicker}</Text>
-        <Text numberOfLines={2} style={styles.barTitle}>
-          {quest.title}
-        </Text>
-        {kind === null ? null : (
-          <Pressable
-            accessibilityLabel={`${kind.label} · 종류 다시 고르기`}
-            accessibilityRole="button"
-            onPress={() => {
-              flow.chooseKind(null);
-            }}
-            style={[styles.kindChip, { backgroundColor: tone.soft }]}
-          >
-            <Icon color={tone.ink} name={iconOrFlag(kind.icon)} size={14} />
-            <Text style={[styles.kindWords, { color: tone.ink }]}>{kind.label}</Text>
-          </Pressable>
-        )}
-      </View>
-      <WebLinks links={quest.links} />
-      <BarButton icon="x" label="닫기" onPress={flow.closeGuide} />
-    </View>
-  );
-}
 
 // The guide on screen, with the quest it is of: null while none is open, or its quest has no guide.
 export function useShownGuide(flow: TutorialFlow): Shown | null {
@@ -110,48 +49,93 @@ export function useShownGuide(flow: TutorialFlow): Shown | null {
   return { flow, quest, guide, view, tone: tutorialCategoryTone };
 }
 
-// The quest's top card: its bar, and its steps' tabs unless it is folded to the bar alone.
-export function GuideItemTop({ shown, folded }: { shown: Shown; folded: boolean }): ReactElement {
-  const tutorial = shown.flow.tutorial;
+// The quest's head in the sheet's head row, left of ✕: ‹ to the list, its category, its title on one line cut by
+// the width, and 🌐 for its sites.
+export function GuideItemHead({ shown }: { shown: Shown }): ReactElement {
+  const { flow, quest } = shown;
+  const category = flow.tutorial?.categories.find(({ key }) => key === quest.category)?.label;
   return (
-    <>
-      <Bar {...shown} kicker={tutorial === undefined ? '새내기 가이드' : kickerOf(tutorial, shown.quest)} />
-      {folded ? null : <GuideSteps {...shown} />}
-    </>
+    <View style={styles.head}>
+      <Pressable
+        accessibilityLabel="새내기 가이드 목록으로"
+        accessibilityRole="button"
+        hitSlop={(size.touchMin - BACK) / 2}
+        onPress={flow.backToList}
+        style={styles.back}
+      >
+        <Icon color={color.ink} name="chevronLeft" size={22} />
+      </Pressable>
+      {category === undefined ? null : <Text style={styles.kicker}>{category}</Text>}
+      <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>
+        {quest.title}
+      </Text>
+      <WebLinks links={quest.links} />
+    </View>
   );
 }
 
-// What the step shown says, in the frame's card: 길찾기 draws the way to its place, or the spot's; AI로 예약
-// closes the guide and sends its words. Under it 퀘스트에 넣기 makes the quest a Quest of the User's own, and then says
-// it did (P06 ticket 94).
-export function GuideItemBody({
+// The chosen kind's chip, whose press offers the kinds again.
+function KindChip({ shown }: { shown: Shown }): ReactElement | null {
+  const { flow, guide, view, tone } = shown;
+  const kind = kindOf(guide, view.kind);
+  if (kind === null) {
+    return null;
+  }
+  return (
+    <Pressable
+      accessibilityLabel={`${kind.label} · 종류 다시 고르기`}
+      accessibilityRole="button"
+      onPress={() => {
+        flow.chooseKind(null);
+      }}
+      style={[styles.kindChip, { backgroundColor: tone.soft }]}
+    >
+      <Icon color={tone.ink} name={iconOrFlag(kind.icon)} size={14} />
+      <Text style={[styles.kindWords, { color: tone.ink }]}>{kind.label}</Text>
+    </Pressable>
+  );
+}
+
+// What the sheet holds of a quest: its step tabs, the chosen kind's chip, and what the step shown says.
+export function GuideItemBody({ shown }: { shown: Shown }): ReactElement {
+  const { flow, guide, view, tone } = shown;
+  return (
+    <View style={styles.body}>
+      <GuideSteps {...shown} />
+      <KindChip shown={shown} />
+      <GuideBody guide={guide} onKind={flow.chooseKind} onSpot={flow.pickSpot} position={view} tone={tone} />
+    </View>
+  );
+}
+
+// The quest's buttons over the sheet's bottom: the step's, or its spot's (길찾기 draws the way to its place; AI로 예약
+// closes the guide and sends its words), then 퀘스트에 넣기, which makes the quest a Quest of the User's own and then
+// says it did.
+export function GuideItemActions({
   shown,
   onRoute,
   onAsk,
   toQuests,
 }: { shown: Shown; toQuests: GuideQuest } & GuideActions): ReactElement {
-  const { flow, guide, view, quest } = shown;
+  const { flow, guide, view, quest, tone } = shown;
   const positions = useGuidePositions(true);
   const step = stepAt(guide, view)?.step;
   const spot = step?.spots?.[view.spot];
   const place = spot === undefined ? step?.place : spot.place;
   const added = toQuests.added.has(quest.key);
   return (
-    <GuideBody
-      guide={guide}
+    <Actions
+      actions={stepActionsOf(guide, view)}
       onAsk={(words) => {
         flow.closeGuide();
         onAsk(words);
       }}
-      onKind={flow.chooseKind}
       onRoute={() => {
         const position = place === undefined ? null : positions(place);
         if (position !== null) {
           onRoute({ title: spot?.name ?? step?.name ?? quest.title, position });
         }
       }}
-      onSpot={flow.pickSpot}
-      position={view}
       primary={{
         words: added ? '퀘스트에 넣었어요' : '퀘스트에 넣기',
         disabled: added || toQuests.adding !== null,
@@ -159,37 +143,30 @@ export function GuideItemBody({
           toQuests.add(quest.key, questMakingOf(shown, positions));
         },
       }}
-      tone={shown.tone}
+      tone={tone}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  bar: {
-    zIndex: 2,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[1],
-    minHeight: BAR,
-  },
-  barButton: {
+  head: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[1], minWidth: 0 },
+  back: {
     alignItems: 'center',
     justifyContent: 'center',
-    width: BAR_BUTTON,
-    height: BAR_BUTTON,
+    width: BACK,
+    height: BACK,
+    marginLeft: -space[2],
     borderRadius: radius.md,
   },
-  tile: { alignItems: 'center', justifyContent: 'center', width: TILE, height: TILE, borderRadius: 10 },
-  barWords: { flex: 1, marginLeft: space[1] },
-  barKicker: { fontFamily: font.bold, fontSize: 11, lineHeight: 14, letterSpacing: 0.1, color: color.inkMuted },
-  barTitle: { fontFamily: font.bold, fontSize: 16, lineHeight: 21, color: color.ink },
+  kicker: { fontFamily: font.bold, fontSize: 12, lineHeight: 16, color: color.inkMuted },
+  title: { flexShrink: 1, fontFamily: font.bold, fontSize: 17, lineHeight: 24, color: color.ink },
+  body: { gap: space[3] },
   kindChip: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[1],
     height: 26,
-    marginTop: space[1],
     paddingHorizontal: 10,
     borderRadius: radius.full,
   },

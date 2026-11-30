@@ -74,10 +74,10 @@ describe('a reply that names a guide', () => {
   it("opens that quest's guide with the chat lowered, and closing it brings the chat back", async () => {
     const user = await ask({ questKey: 'kwanjeong' });
 
-    expect(within(screen.getByTestId('guide-top-card')).getByText(rowName('kwanjeong'))).toBeVisible();
+    expect(within(screen.getByTestId('guide-card')).getByText(rowName('kwanjeong'))).toBeVisible();
     expect(screen.queryByTestId('answer-card')).toBeNull();
 
-    await user.press(within(screen.getByTestId('guide-top-card')).getByRole('button', { name: '닫기' }));
+    await user.press(within(screen.getByTestId('guide-card')).getByRole('button', { name: '닫기' }));
     await pass(500);
 
     expect(screen.queryByTestId('tutorial-guide')).toBeNull();
@@ -108,7 +108,7 @@ describe('a reply that names a guide, against what else is on screen', () => {
     await send(user);
     await pass(1000);
 
-    expect(within(screen.getByTestId('guide-top-card')).getByText(rowName('kwanjeong'))).toBeVisible();
+    expect(within(screen.getByTestId('guide-card')).getByText(rowName('kwanjeong'))).toBeVisible();
   });
 
   // #854's review: a reply that came while the frame was hidden took the whole map unasked.

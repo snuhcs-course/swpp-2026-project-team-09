@@ -19,7 +19,7 @@ import Reanimated, {
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
-import { color, radius, shadow, space } from '@/design-system';
+import { color, Glass, radius, shadow, space } from '@/design-system';
 import { type Caps, FADE, heightsOf, underOf, useCaps } from './card-caps';
 import { type Level, type LevelHeights, LEVELS, stepsOf } from './card-levels';
 import { type CardMotion, useCardMotion } from './card-motion';
@@ -262,8 +262,7 @@ export function OpenCard(props: FrameCardProps): ReactElement {
   const { barRoom, testID, children } = props;
   const card = useOpenCard(props);
   const { room, motion } = card;
-  const { drop, offset } = motion;
-  const moved = useMovedStyle(offset, drop);
+  const moved = useMovedStyle(motion.offset, motion.drop);
   // What React holds for the view is where it rests, after the animated style, so that a commit of React's lays the
   // right place again (`useRun`); the UI thread moves it from there.
   const rested = useMemo(() => ({ transform: [{ translateY: motion.rest }] }), [motion.rest]);
@@ -275,9 +274,10 @@ export function OpenCard(props: FrameCardProps): ReactElement {
           onLayout={card.onLayout}
           // The first touch of the card takes the first-time hint away.
           onTouchStart={card.hint.leave}
-          style={[styles.card, moved, rested]}
+          style={[styles.card, props.glass === true && styles.clear, moved, rested]}
           testID={testID}
         >
+          {props.glass === true ? <Glass level="screen" style={styles.glass} /> : null}
           <View style={{ paddingBottom: barRoom }}>
             {props.raising !== undefined || props.onClose !== undefined ? (
               <CardTop onHeight={card.setAbove} props={props} ruled={card.ruled} steps={card.steps} />
@@ -300,11 +300,11 @@ export function OpenCard(props: FrameCardProps): ReactElement {
       {room === null ? null : (
         <>
           <View style={[styles.fade, FADED, { bottom: barRoom }]} testID={`${testID}-fade`} />
-          <LowBand barRoom={barRoom} card={card} offset={offset} />
+          <LowBand barRoom={barRoom} card={card} offset={motion.offset} />
         </>
       )}
       {card.hint.shown ? <SheetHint bottom={card.lowHeight} /> : null}
-      {motion.past ? <CloseHint barRoom={barRoom} cardHeight={card.lowHeight} drop={drop} /> : null}
+      {motion.past ? <CloseHint barRoom={barRoom} cardHeight={card.lowHeight} drop={motion.drop} /> : null}
     </>
   );
 }
@@ -320,6 +320,8 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     boxShadow: shadow.sheet,
   },
+  clear: { backgroundColor: 'transparent' },
+  glass: { ...StyleSheet.absoluteFill, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl },
   content: { paddingHorizontal: OPEN_EDGE },
   parts: { gap: space[3] },
   fade: { position: 'absolute', right: 0, left: 0, height: FADE, pointerEvents: 'none' },

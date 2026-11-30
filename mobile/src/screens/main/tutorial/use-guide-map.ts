@@ -166,13 +166,11 @@ function pinsOf(
   return { pins, guide };
 }
 
-// The room the fit leaves at the top, under the lists' top: the top card with its title and steps' tabs and its grip.
-const TOP_CARD = 160;
 // The room the fit leaves at the bottom before the stage is laid out.
 const UNDER_CARD = 240;
 const CLEAR = 24;
 
-// The fit's room around the guide's places (P06 ticket 94): under the top card, and over the frame's card as it opens,
+// The fit's room around the guide's places (P06 ticket 94): under the lists' top, and over the sheet as it opens,
 // at the middle step, which covers `MID_SHARE` of the screen whatever it holds (`card-caps.ts`). The card tells no
 // height of its own there, so the fit does not wait for one (#854's review).
 export function guideFitInsets(
@@ -180,7 +178,7 @@ export function guideFitInsets(
   insetTop: number,
 ): { top: number; right: number; bottom: number; left: number } {
   const card = room.stage === null ? UNDER_CARD : Math.round((room.stage.height + insetTop) * MID_SHARE);
-  return { top: listsTop(insetTop) + TOP_CARD + CLEAR, right: 48, bottom: card + CLEAR, left: 48 };
+  return { top: listsTop(insetTop) + CLEAR, right: 48, bottom: card + CLEAR, left: 48 };
 }
 
 // The camera's fit: the places between the top card and the frame's card.
@@ -269,6 +267,7 @@ export function useGuideMap(deps: GuideMapDeps): GuideMap | null {
   return {
     markers,
     lines: [...wayOf(drawn.guide, view, ink, positionOf), ...(deps.route === null ? [] : [deps.route])],
+    // A numbered spot pressed changes the guide's sheet to that step or spot (the redesign's 정할 것 3, 가안).
     onPress: (id) => {
       const pin = drawn.pins.find((one) => one.id === id);
       if (pin?.spot !== undefined) {

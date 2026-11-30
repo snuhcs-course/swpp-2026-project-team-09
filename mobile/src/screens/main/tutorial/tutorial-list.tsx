@@ -8,57 +8,32 @@
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { Tutorial } from '@/api/tutorial-types';
-import { color, font, Icon, size, space, tutorialTone } from '@/design-system';
+import { color, font, Icon, space, tutorialTone } from '@/design-system';
 import { Text } from '@/design-system/scaled-text';
 import { CategoryTabs, QuestRow } from './tutorial-list-rows';
 import type { ShownList, TutorialFlow } from './use-tutorial-flow';
-
-const CLOSE = 40;
 
 // The shown category's key: the list's, or the first.
 function shownOf(tutorial: Tutorial | undefined, list: ShownList | null): string {
   return list?.category ?? tutorial?.categories[0]?.key ?? '';
 }
 
-// The list's top card (P06 ticket 94): its flag, its title and ✕, then the categories' tabs; folded, one line,
-// "새내기 가이드 · 생활", and ✕.
-export function ListTop({
-  flow,
-  tutorial,
-  folded,
-}: {
-  flow: TutorialFlow;
-  tutorial: Tutorial | undefined;
-  folded: boolean;
-}): ReactElement {
-  const shown = shownOf(tutorial, flow.list);
-  const label = tutorial?.categories.find(({ key }) => key === shown)?.label;
+// The list's head in the sheet's head row, left of ✕ (P06 ticket 94): its flag and its title.
+export function ListHead(): ReactElement {
   return (
-    <>
-      <View style={styles.head}>
-        <Icon color={tutorialTone.ink} name="flag" size={18} />
-        <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>
-          {folded && label !== undefined ? `새내기 가이드 · ${label}` : '새내기 가이드'}
-        </Text>
-        <Pressable
-          accessibilityLabel="닫기"
-          accessibilityRole="button"
-          hitSlop={(size.touchMin - CLOSE) / 2}
-          onPress={flow.closeList}
-          style={styles.close}
-        >
-          <Icon color={color.inkMuted} name="x" size={22} />
-        </Pressable>
-      </View>
-      {folded || tutorial === undefined ? null : <CategoryTabs flow={flow} shown={shown} tutorial={tutorial} />}
-    </>
+    <View style={styles.head}>
+      <Icon color={tutorialTone.ink} name="flag" size={18} />
+      <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>
+        새내기 가이드
+      </Text>
+    </View>
   );
 }
 
-// The list's quests in the frame's card: the shown category's, a card each, with nothing that counts or ends (P06
-// ticket 76); a press opens a quest's guide.
+// The list in the sheet: the categories' chips, one row that scrolls, then the shown category's quests, a card each,
+// with nothing that counts or ends (P06 ticket 76); a press opens a quest's guide. Pulled low, the chips stay in sight.
 export function ListBody({
   flow,
   tutorial,
@@ -71,6 +46,7 @@ export function ListBody({
   const shown = shownOf(tutorial, list);
   return (
     <View style={styles.rows} testID="tutorial-list-rows">
+      <CategoryTabs flow={flow} shown={shown} tutorial={tutorial} />
       {tutorial.quests
         .filter(({ category }) => category === shown)
         .map((quest) => (
@@ -87,8 +63,7 @@ export function ListBody({
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingLeft: space[2] },
-  title: { flex: 1, fontFamily: font.bold, fontSize: 18, lineHeight: 26, color: color.ink },
-  close: { alignItems: 'center', justifyContent: 'center', width: CLOSE, height: CLOSE },
+  head: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[2], minWidth: 0 },
+  title: { flexShrink: 1, fontFamily: font.bold, fontSize: 18, lineHeight: 26, color: color.ink },
   rows: { gap: space[2] },
 });

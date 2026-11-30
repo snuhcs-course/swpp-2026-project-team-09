@@ -38,8 +38,9 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
+// The quest's buttons, one row over the sheet's bottom (P06 ticket 94).
 function card(): ReturnType<typeof within> {
-  return within(screen.getByTestId('guide-card'));
+  return within(screen.getByTestId('guide-actions'));
 }
 
 describe('퀘스트에 넣기', () => {

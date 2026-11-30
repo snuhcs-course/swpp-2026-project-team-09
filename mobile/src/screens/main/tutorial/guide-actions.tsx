@@ -26,18 +26,21 @@ interface ActionsProps {
   tone: TutorialCategoryTone;
   onRoute: () => void;
   onAsk: (words: string) => void;
-  primary?: PrimaryAction;
+  primary: PrimaryAction;
 }
+
+const ACTION_HEIGHT = 44;
+// The room the row takes over the sheet's bottom, which the sheet keeps under its content.
+export const ACTIONS_ROOM = ACTION_HEIGHT + space[3];
 
 function ActionCell({
   action,
-  filled,
   tone,
   onRoute,
   onAsk,
-}: Omit<ActionsProps, 'actions' | 'primary'> & { action: TutorialAction; filled: boolean }): ReactElement {
+}: Omit<ActionsProps, 'actions' | 'primary'> & { action: TutorialAction }): ReactElement {
   const site = action.kind === 'link';
-  const ink = filled ? color.onPrimary : tone.ink;
+  const ink = tone.ink;
   // A route's button says the app's one word for directions, whatever the content calls it.
   const words = action.kind === 'route' ? ROUTE_BUTTON : action.words;
   return (
@@ -53,7 +56,7 @@ function ActionCell({
           onRoute();
         }
       }}
-      style={[styles.action, filled ? styles.actionSite : styles.actionOther]}
+      style={[styles.action, styles.actionOther]}
     >
       <Icon color={ink} name={ACTION_ICON[action.kind]} size={18} />
       <Text style={[styles.actionWords, { color: ink }]}>{words}</Text>
@@ -69,42 +72,27 @@ function PrimaryCell({ primary }: { primary: PrimaryAction }): ReactElement {
       accessibilityState={{ disabled: primary.disabled }}
       disabled={primary.disabled}
       onPress={primary.onPress}
-      style={[styles.action, styles.actionSite, primary.disabled && styles.actionDone]}
+      style={[styles.action, styles.actionPrimary, primary.disabled && styles.actionDone]}
     >
       <Text style={[styles.actionWords, { color: color.onPrimary }]}>{primary.words}</Text>
     </Pressable>
   );
 }
 
-// The step's buttons as equal cells, two to a row and an odd last one across its row: 길찾기, the AI's and a site's
-// white with a grey line, and 퀘스트에 넣기 after them the one filled in navy (the user's phone check, P06 ticket 94).
-// Without 퀘스트에 넣기 a site's is the filled one.
+// The step's buttons and 퀘스트에 넣기, one row of equal cells over the sheet's bottom (the user's choice of 2026-11-30,
+// 가안): 길찾기, the AI's and a site's white with a grey line, and 퀘스트에 넣기 after them the one filled in navy.
 export function Actions({ actions, primary, ...rest }: ActionsProps): ReactElement {
-  const cells = actions.map((action) => (
-    <ActionCell
-      action={action}
-      filled={primary === undefined && action.kind === 'link'}
-      key={`${action.kind}-${action.words}`}
-      {...rest}
-    />
-  ));
-  if (primary !== undefined) {
-    cells.push(<PrimaryCell key="primary" primary={primary} />);
-  }
-  const rows = Array.from({ length: Math.ceil(cells.length / 2) }, (_, at) => cells.slice(at * 2, at * 2 + 2));
   return (
-    <View style={styles.actionRows}>
-      {rows.map((cellsOfRow, at) => (
-        <View key={String(at)} style={styles.actions} testID={`guide-actions-row-${String(at)}`}>
-          {cellsOfRow}
-        </View>
+    <View style={styles.actions} testID="guide-actions">
+      {actions.map((action) => (
+        <ActionCell action={action} key={`${action.kind}-${action.words}`} {...rest} />
       ))}
+      <PrimaryCell primary={primary} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  actionRows: { gap: space[2] },
   actions: { flexDirection: 'row', gap: space[2] },
   action: {
     flex: 1,
@@ -112,12 +100,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    minHeight: 44,
+    minHeight: ACTION_HEIGHT,
     paddingVertical: space[1],
     paddingHorizontal: space[2],
     borderRadius: radius.md,
   },
-  actionSite: { backgroundColor: color.snuBlue },
+  actionPrimary: { backgroundColor: color.snuBlue },
   actionDone: { opacity: 0.5 },
   actionOther: { borderWidth: 1, borderColor: color.borderStrong, backgroundColor: color.surface },
   actionWords: { flexShrink: 1, fontFamily: font.semiBold, fontSize: 15, lineHeight: 20 },

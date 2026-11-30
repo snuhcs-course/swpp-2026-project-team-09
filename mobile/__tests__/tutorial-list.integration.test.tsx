@@ -72,18 +72,17 @@ describe('the list', () => {
     await pressAndWait(user, PILL);
 
     expect(list().getByRole('header', { name: '새내기 가이드' })).toBeVisible();
-    // At the top: ✕, the categories, and the grip that folds the card (P06 ticket 94).
-    const top = within(screen.getByTestId('guide-top-card')).getAllByRole('button');
-    expect(top.map((each) => String(each.props.accessibilityLabel))).toEqual([
+    // In the one sheet (P06 ticket 94): ✕ in its head row, then the categories and the category's quests.
+    const buttons = within(screen.getByTestId('guide-card')).getAllByRole('button');
+    expect(buttons.map((each) => String(each.props.accessibilityLabel))).toEqual([
       '닫기',
       '생활',
       '공부·학사',
       '이동',
       '건강',
       '문화·여가',
-      '새내기 가이드 접기',
+      ...LIFE,
     ]);
-    // In the frame's card: the category's quests, which scroll with the card.
     const rows = within(screen.getByTestId('tutorial-list-rows')).getAllByRole('button');
     expect(rows.map((each) => String(each.props.accessibilityLabel))).toEqual([...LIFE]);
     expect(list().getByRole('button', { name: '생활' })).toBeSelected();
@@ -99,18 +98,9 @@ describe('the list', () => {
     expect(list().getByRole('button', { name: rowName('kwanjeong') })).toBeVisible();
     expect(list().queryByRole('button', { name: rowName('s-card') })).toBeNull();
   });
-
-  it("stands at the top, in the place of the answer's time bar, 16 from the sides", async () => {
-    const user = await openAsFreshman();
-
-    await pressAndWait(user, PILL);
-
-    // No status bar in the tests: 52 from the stage's top.
-    expect(screen.getByTestId('guide-top-card')).toHaveStyle({ top: 52, left: 16, right: 16 });
-  });
 });
 
-// The list takes the map in the answer frame's two cards (P06 ticket 94): what floats over the map gives way, and
+// The list takes the map in the guide's one sheet (P06 ticket 94): what floats over the map gives way, and
 // comes back as it closes.
 describe('the list over the map', () => {
   it("hides the map's lists and the AI input while it is open, and brings them back as it closes", async () => {
