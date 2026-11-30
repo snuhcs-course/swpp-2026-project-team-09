@@ -1,13 +1,13 @@
 # 153: 길찾기 at the end of the place line on every card
 
 Status: ready-for-human
-Blocked by: 152.
+Blocked by: 158.
 
 Native files: none. Migrations: none. Releases: none.
 
 ## What was wrong
 
-After 152, 길찾기 is still a button-row cell on the own Quest, closed 파티 and building cards. On a building with two or three plans it is a "길찾기 ›" row. So it stands in a different place on each card, and it takes a cell from the card's main actions. The user approved on 2026-12-01: 길찾기 is not in the button row. It is a text link "길찾기 ›" at the end of the place line, in the same place on every card. Only a card whose one action is 길찾기 keeps it as its button.
+After 158, 길찾기 is still a button-row cell on the own Quest, closed 파티 and building cards. On a building with two or three plans it is a "길찾기 ›" row. So it stands in a different place on each card, and it takes a cell from the card's main actions. The user approved on 2026-12-01: 길찾기 is not in the button row. It is a text link "길찾기 ›" at the end of the place line, in the same place on every card. Only a card whose one action is 길찾기 keeps it as its button.
 
 ## What changes
 
@@ -23,7 +23,7 @@ After 152, 길찾기 is still a button-row cell on the own Quest, closed 파티 
 - A press does what the button did: route guidance, then the card closes.
 - No two presses overlap. The map card's place line was not pressable before, and the head's title press is a separate row. On a building, a Friend's line is its own press, so the link never goes on one.
 
-### Every card with a place line, was (152) → now
+### Every card with a place line, was (158) → now
 
 | Card                                                   | Was                                                    | Now                                                      |
 | ------------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------- |
@@ -45,6 +45,6 @@ After 152, 길찾기 is still a button-row cell on the own Quest, closed 파티 
 
 - [x] The map card's link, its place words cut first, its touch area, a Quest's row, 식당, the one-action 공부공간 and a card without a way there (`card-route-line.unit`).
 - [x] The building's link on the way's line, never on a Friend's line, and on a line of its own (`card-route-line.unit`). The actions with the link (`place-card-actions.unit`).
-- [x] Both failed on 152's code: 8 of 13 cases.
+- [x] Both failed on 158's code: 8 of 13 cases.
 
 ## Comments
