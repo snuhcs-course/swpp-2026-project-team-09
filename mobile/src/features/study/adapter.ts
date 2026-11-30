@@ -3,6 +3,7 @@
  *
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LibrarySpace } from '@/api/assistant-types';
@@ -15,6 +16,7 @@ import type { Slot } from '@/library/cards/payloads';
 import { minutesOf } from '@/library/cards/times';
 import type { LibrarySeat } from '@/library/replies';
 import { shortTitle } from '@/features/map/short-name';
+import { ROUTE_BUTTON } from '@/features/map/route-words';
 
 // The 공부공간 layer: one pin per building, its card listing its Study Spaces, and the pins merged while the whole
 // campus is in view.
@@ -53,7 +55,7 @@ function studyCard({ place, name, usable, liveSeats, spaces }: StudyBuilding): C
     title: name,
     lines: [{ icon: 'pin', text: where }],
     primary:
-      liveSeats === null ? { label: '길찾기', action: 'route' } : { label: '좌석 현황', action: 'library-seats' },
+      liveSeats === null ? { label: ROUTE_BUTTON, action: 'route' } : { label: '좌석 현황', action: 'library-seats' },
     secondary: null,
     position: { latitude: place.latitude, longitude: place.longitude },
     study: { rows: spaces.map((space) => rowOf(space)), sectors: liveSeats?.sectors ?? null },

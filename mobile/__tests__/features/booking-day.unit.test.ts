@@ -169,3 +169,25 @@ describe("A seat's band, a Class left out", () => {
     expect(band.skipped).toEqual([{ id: CLASS_302, startAt: at('15:30'), endAt: at('17:15'), label: '302동 수업' }]);
   });
 });
+
+const overnight = (attending: boolean): Quest[] => [
+  quest('n1', '밤샘 해커톤', [{ ...sub(at('20:00', '2026-11-22'), at('10:00'), '301동'), attending }]),
+];
+
+describe('A step that started the day before (P05 ticket 102)', () => {
+  it('is on the day from its start, 00:00, to its end, for a step of the User’s own', () => {
+    expect(fixedOnDay(overnight(false), DATE, { start: 0, end: 0 })).toEqual([
+      expect.objectContaining({ start: 0, end: 10 * 60, words: '밤샘 해커톤' }),
+    ]);
+  });
+
+  it('is not on it for the attending step of a Global Event, nor once it ended the day before', () => {
+    expect(fixedOnDay(overnight(true), DATE, { start: 0, end: 0 })).toEqual([]);
+    const ended = [
+      quest('n2', '전날 모임', [
+        { ...sub(at('20:00', '2026-11-22'), at('23:00', '2026-11-22'), '301동'), attending: false },
+      ]),
+    ];
+    expect(fixedOnDay(ended, DATE, { start: 0, end: 0 })).toEqual([]);
+  });
+});

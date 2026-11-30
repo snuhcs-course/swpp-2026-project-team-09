@@ -6,12 +6,13 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { type ImageSourcePropType, StyleSheet, View, type ViewStyle } from 'react-native';
-import { Text } from './scaled-text';
 import { Avatar } from './avatar';
+import { RoundGlyph } from './round-number';
 import { color, mapText, presence, radius, shadow, text } from './tokens';
 
 // What fills a person's marker: a Friend's status, or `member` for a member of the User's Party who is no Friend.
@@ -114,7 +115,9 @@ export function MapPerson({
       </View>
       {addable ? (
         <View style={styles.badge} testID={testID === undefined ? undefined : `${testID}:badge`}>
-          <Text style={styles.plus}>+</Text>
+          <RoundGlyph height={BADGE} style={styles.plus}>
+            +
+          </RoundGlyph>
         </View>
       ) : null}
       {exact ? (

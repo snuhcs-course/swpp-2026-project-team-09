@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, type userEvent, within } from '@testing-library/react-native';
@@ -131,9 +132,9 @@ const MEAL_FLAG = '63동 ›';
 const BOOKED_ALONE = /^관정 7층 열람실 · 17:00 · \d+번 · 예약됨$/u;
 
 // Partitions: the seat booked; the meal's step after it. Expected values: a lone booking's "예약됨" and its ticket's
-// 가는 길 (P01 ticket 03), and the meal's own button.
+// 길찾기 (P01 ticket 03), and the meal's own button.
 describe('The seat booked from the steps of a seat and a meal', () => {
-  it('keeps the steps, says the seat is booked, and puts its ticket’s 가는 길 beside the input', async () => {
+  it('keeps the steps, says the seat is booked, and puts its ticket’s 길찾기 beside the input', async () => {
     const user = await askSteps();
 
     await user.press(beside('예약하기') ?? screen.getByText('예약하기'));
@@ -146,7 +147,7 @@ describe('The seat booked from the steps of a seat and a meal', () => {
     expect(mark(MEAL_FLAG)).toBe('63동 › · 18:04–18:30');
     // The seat's step shows its own answer, the ticket, and the meal's card waits for its step (P03 ticket 23).
     expect(inFrame().queryByTestId('plan-stepper')).toBeNull();
-    expect(beside('가는 길')).toBeVisible();
+    expect(beside('길찾기')).toBeVisible();
     expect(beside('만들고 초대 보내기')).toBeNull();
   });
 
@@ -179,7 +180,7 @@ describe('The seat booked from the steps of a seat and a meal', () => {
 
     await pressMarker(user, mark(SEAT_FLAG) ?? '');
     await pass(100);
-    expect(beside('가는 길')).toBeVisible();
+    expect(beside('길찾기')).toBeVisible();
   });
 });
 

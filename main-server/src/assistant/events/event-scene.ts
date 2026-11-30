@@ -17,8 +17,9 @@ import { type AnswerPerson, placeLabelOf, withAnd } from '../gathering/answer-wo
 import { skippedBand } from '../free-time/left-out-classes.js';
 import { busyIn, busyLabel } from '../gathering/meal-scene.js';
 import { fixedRange } from '../free-time/band-range.js';
-import { koreaTime } from '../korea-time.js';
+import { koreaDate, koreaTime, shortDate } from '../korea-time.js';
 import { type EventPlan, type EventPlanning, type PlacedEvent, type Way } from './event-fit.js';
+import { isDateOnly } from './event-times.js';
 
 // What the map draws of an event's plan, its time band, and how its Places are called.
 
@@ -129,14 +130,26 @@ function sceneRoutes({ event, origin, there, next }: EventPlan, naming: EventNam
   return routes.filter(({ minutes }) => minutes > 0);
 }
 
-// An event's own times: "06:00–08:00", or "06:00 시작" with no end.
-export function eventTimes({ start, end }: { start: Date; end: Date | null }): string {
+// An event's own times: "06:00–08:00", "06:00 시작" with no end, and its day alone, "11/30(월)" or "11/06(금)–12/27(일)",
+// on a day with no time of day (P05 ticket 103).
+export function eventTimes(event: { start: Date; end: Date | null; span?: { start: Date; end: Date | null } }): string {
+  const { start, end } = event;
+  if (isDateOnly(event)) {
+    const whole = event.span ?? event;
+    const first = shortDate(koreaDate(whole.start));
+    const last = whole.end === null ? first : shortDate(koreaDate(whole.end));
+    return last === first ? first : `${first}–${last}`;
+  }
   return end === null ? `${clockOf(start)} 시작` : `${clockOf(start)}–${clockOf(end)}`;
 }
 
 // The flag of an event under way gives its own times, not the asker's arrival, which would read as its start. The
 // flag carries no day: the app writes the day beside the place's flag itself (P04 ticket 02), and the lines carry it.
+// A day with no time of day has no time on its flag: the app writes the day.
 function flagText({ event, start }: EventPlan): string {
+  if (isDateOnly(event)) {
+    return event.title;
+  }
   const times = event.start < start ? eventTimes(event) : clockOf(start);
   return `${times} ${event.title}`;
 }
@@ -154,13 +167,16 @@ export function sceneOf(plan: EventPlan, naming: EventNaming<NamingArgs>): MapSc
 // Around the event's time, which is fixed (`fixedRange`): the asker's lane, then the others', the asker's Classes left
 // out, and the time they are there.
 export function bandOf(
-  { state, start, end, stayMinutes, clash }: EventPlan,
+  plan: EventPlan,
   naming: EventNaming<NamingArgs>,
   others: readonly AnswerPerson[] = [],
 ): TimeBand {
+  const { state, start, end, stayMinutes, clash } = plan;
   const { now, asker } = naming.args;
   const { from, until } = fixedRange(now, { start, end });
-  const span = `${clockOf(start)}–${clockOf(end)}`;
+  const { event } = plan;
+  // One with no end of its own is told as everywhere else (P05 ticket 103): its start alone, or its day.
+  const span = event.end === null || isDateOnly(event) ? eventTimes(event) : `${clockOf(start)}–${clockOf(end)}`;
   return {
     range: { startAt: koreaTime(from), endAt: koreaTime(until) },
     now: koreaTime(now),
@@ -175,6 +191,8 @@ export function bandOf(
     text:
       state === 'clash' && clash !== null
         ? `${span} · ${withAnd(itemWord(clash))} 겹쳐요`
-        : `${span} · ${stayMinutes}분`,
+        : event.end === null || isDateOnly(event)
+          ? span
+          : `${span} · ${stayMinutes}분`,
   };
 }

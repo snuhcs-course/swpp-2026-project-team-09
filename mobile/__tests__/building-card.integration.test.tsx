@@ -117,13 +117,13 @@ describe("the card of a pressed building, as the main server's card reads", () =
     // P06 ticket 92 (the user, 2026-11-30): no chip ("13:00 수업까지") and no 근거; the Assistant's answers carry them.
     expect(buildingCard().queryByText('13:00 수업까지')).toBeNull();
     expect(buildingCard().queryByRole('button', { name: '근거' })).toBeNull();
-    expect(buttonNames()).toEqual(['닫기', '여기서 먹기', '가는 길']);
+    expect(buttonNames()).toEqual(['닫기', '여기서 먹기', '길찾기']);
   });
 });
 
 // Partitions: a card with the walk and the stay alone (a3), and one with events whose buttons have no screen yet (a2).
 describe("the card of a pressed building with fewer lines, as the main server's card reads", () => {
-  it('reads a3: the walk and the stay, and "가는 길" alone', async () => {
+  it('reads a3: the walk and the stay, and "길찾기" alone', async () => {
     await openMain();
 
     await pressBuilding(server, GRADUATE_HALL, TAP_LOOKUPS.a3);
@@ -133,10 +133,10 @@ describe("the card of a pressed building with fewer lines, as the main server's 
     expect(factLines()).toEqual(['걸어서 8분 · 12:18 도착', '13:00 수업 전까지 33분 머물 수 있어요']);
     expect(buildingCard().queryByText(/드실래요/u)).toBeNull();
     expect(buildingCard().queryByRole('button', { name: '여기서 먹기' })).toBeNull();
-    expect(buildingCard().getByRole('button', { name: '가는 길' })).toBeVisible();
+    expect(buildingCard().getByRole('button', { name: '길찾기' })).toBeVisible();
   });
 
-  it('reads a2: the events, with "행사 보기" and "같이 갈 파티" before "가는 길"', async () => {
+  it('reads a2: the events, with "행사 보기" and "같이 갈 파티" before "길찾기"', async () => {
     await openMain();
 
     await pressBuilding(server, CULTURE_HALL, TAP_LOOKUPS.a2);
@@ -147,7 +147,7 @@ describe("the card of a pressed building with fewer lines, as the main server's 
       '채용박람회 · 17:00까지 열려요',
       '기업 설명회 · 16:00–17:00',
     ]);
-    expect(buttonNames().slice(-3)).toEqual(['행사 보기', '같이 갈 파티', '가는 길']);
+    expect(buttonNames().slice(-3)).toEqual(['행사 보기', '같이 갈 파티', '길찾기']);
   });
 });
 
