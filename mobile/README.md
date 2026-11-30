@@ -2644,6 +2644,16 @@ seat for its time, the phone fills the space of the same kind with the most free
 The chat keeps the room shown with the card, and later requests send the card by the key of that room's book card,
 which names the space and the time and no count.
 
+### 좌석 현황 on 관정관's card (P06 ticket 135)
+
+"좌석 현황" on 관정관's card of the 공부공간 layer sends nothing to the Assistant. It starts a new conversation with the
+app's own turn (`askOwn`): "관정관 좌석 현황" as the User's words, and as the reply the seats bubble a booking's
+"좌석 현황 보기" gives too (`seatsBubble` in `library/own-bubbles.ts`), for the first room of the room list's order
+that the layer's sectors hold, its largest seat space (`firstRoomSpace`: the 7층 열람실). The seats card shows the
+login line and 로그인 without a library session, "다시 시도" after a failed read, the seat map once the seats are read,
+and, while the reading room is closed, one line from its hours, such as "오늘 23:00에 닫았어요 · 내일 07:00에 열어요",
+with no seat map and no read. Words the User types about the seats still go to the Assistant.
+
 ### Privacy
 
 Library data never leaves the phone. The session stays in the web views' cookie jar, which no app code reads; the
