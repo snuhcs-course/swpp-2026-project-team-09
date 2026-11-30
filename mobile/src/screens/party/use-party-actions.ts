@@ -45,8 +45,9 @@ import type { PartyTab } from './party-screen';
 const PARTY_KEYS: readonly QueryKey[] = [RECRUITING_KEY, QUESTS_KEY, MY_JOIN_REQUESTS_KEY, QUEST_INVITATIONS_KEY];
 
 export interface PartyActions {
-  // Joins an Open Quest and shows 내 파티, or asks to join an Approval one.
-  join: (post: PostView) => Promise<void>;
+  // Joins an Open Quest and shows 내 파티, or asks to join an Approval one; whether it went through. `stay` leaves the
+  // User where they are, as the 파티's scene joins in place.
+  join: (post: PostView, stay?: boolean) => Promise<boolean>;
   // Withdraws the request to join the Quest `questId`, from 보낸 신청 or the post.
   withdraw: (requestId: string, questId: string) => Promise<void>;
   // Each gives whether the main server did it. An invitation's card on the map passes itself, which carries no plan.
@@ -165,14 +166,18 @@ export function usePartyActions(): PartyActions {
       }
     };
     return {
-      join: async ({ questId, title, joinPolicy }) => {
+      join: async ({ questId, title, joinPolicy }, stay = false) => {
         if (joinPolicy === 'approval') {
-          await run(() => apiClient.askToJoinQuest(questId), '참여를 신청했어요', undefined, TO_SENT_REQUESTS);
-        } else if (
-          await run(() => joining('joined_directly', () => apiClient.joinQuest(questId)), `${title} 참여 완료`)
-        ) {
+          return run(() => apiClient.askToJoinQuest(questId), '참여를 신청했어요', undefined, TO_SENT_REQUESTS);
+        }
+        const joined = await run(
+          () => joining('joined_directly', () => apiClient.joinQuest(questId)),
+          `${title} 참여 완료`,
+        );
+        if (joined && !stay) {
           showMine();
         }
+        return joined;
       },
       withdraw: (requestId, questId) => withdrawOnce(run, queryClient, requestId, questId),
       accept: ({ id }) =>

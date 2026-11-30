@@ -221,7 +221,12 @@ function Buttons({ card, onPrimary, onDetail, lead }: CardProps): ReactElement {
       ) : null}
       {card.primary === null ? null : (
         <View style={cell} testID="card-button-cell">
-          <Button full onPress={onPrimary} variant={lead === undefined ? 'primary' : 'secondary'}>
+          <Button
+            disabled={card.primary.action === 'join' && card.primary.done === true}
+            full
+            onPress={onPrimary}
+            variant={lead === undefined ? 'primary' : 'secondary'}
+          >
             {card.primary.label}
           </Button>
         </View>

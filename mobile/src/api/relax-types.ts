@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Conditions that cannot be met (P02-14), the same shapes as main-server `assistant/refusals/relax.dto.ts` and the
@@ -21,4 +22,6 @@ export interface MealWindow {
   from: string | null;
   until: string | null;
   now?: boolean;
+  // Set on the time card, which may run into the User's own items (P01 ticket 50).
+  byHand?: true;
 }

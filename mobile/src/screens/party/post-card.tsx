@@ -10,6 +10,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -81,6 +82,10 @@ interface PostCardProps {
   onOpen?: (post: PostView) => void;
   // What its owner adds under the time and the place.
   children?: ReactNode;
+  // What a screen reader says the title's press does. Left out, "모집글 자세히 보기".
+  openWords?: string;
+  // The join button's words and state once a join went or is on its way. Left out, "참여하기" or "참여 신청".
+  joinState?: { label: string; done: boolean; busy: boolean };
 }
 
 interface CardProps {
@@ -112,7 +117,8 @@ function Card({ post, onOpen, children }: CardProps): ReactElement {
 
 // A card of 찾기's 모집 중인 파티: the Global Event's badge when there is one, the title over "when · where", the
 // members' faces with "3/8명" at the end, `관심 없음` and `참여하기`.
-export function PostCard({ post, onJoin, onHide, onWithdraw, onOpen, children }: PostCardProps): ReactElement {
+export function PostCard(props: PostCardProps): ReactElement {
+  const { post, onJoin, onHide, onWithdraw, onOpen, children, openWords = '모집글 자세히 보기', joinState } = props;
   const open = (): void => {
     if (onOpen === undefined) {
       openPost(post.questId);
@@ -130,7 +136,7 @@ export function PostCard({ post, onJoin, onHide, onWithdraw, onOpen, children }:
       <View style={styles.head}>
         <View style={styles.headWords}>
           <Text
-            accessibilityLabel={`${post.title} 모집글 자세히 보기`}
+            accessibilityLabel={`${post.title} ${openWords}`}
             accessibilityRole="button"
             onPress={open}
             style={styles.title}
@@ -148,7 +154,7 @@ export function PostCard({ post, onJoin, onHide, onWithdraw, onOpen, children }:
         </Text>
         <Fill words={post.fill} />
       </View>
-      <CardButtons onHide={onHide} onJoin={onJoin} onWithdraw={onWithdraw} post={post} />
+      <CardButtons joinState={joinState} onHide={onHide} onJoin={onJoin} onWithdraw={onWithdraw} post={post} />
     </Card>
   );
 }
@@ -158,7 +164,8 @@ function waitingRequest({ role }: PostView): string | null {
   return role.kind === 'approval' ? role.requestId : null;
 }
 
-function CardButtons({ post, onJoin, onHide, onWithdraw }: Omit<PostCardProps, 'onOpen' | 'children'>): ReactElement {
+function CardButtons(props: Omit<PostCardProps, 'onOpen' | 'children'>): ReactElement {
+  const { post, onJoin, onHide, onWithdraw, joinState } = props;
   const requestId = onWithdraw === undefined ? null : waitingRequest(post);
   return (
     <View style={styles.buttons}>
@@ -176,12 +183,14 @@ function CardButtons({ post, onJoin, onHide, onWithdraw }: Omit<PostCardProps, '
       <View style={styles.join}>
         {requestId === null ? (
           <Button
+            busy={joinState?.busy ?? false}
+            disabled={joinState?.done ?? false}
             full
             onPress={() => {
               onJoin(post);
             }}
           >
-            {joinLabel(post)}
+            {joinState?.label ?? joinLabel(post)}
           </Button>
         ) : (
           <Button

@@ -7,6 +7,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { MEAL_ANSWER } from '@/api/mock/data/meal-answer';
@@ -62,7 +63,8 @@ describe('the marks of the answer for two people, its first Plan, away from the 
     expect(seen(drawing, 'answer:candidate:학생회관식당')).toEqual({
       name: '후보 3 · 학생회관식당 · 12:33',
       symbol: { type: 'dot', role: 'candidate', number: 3, meal: true, kind: 'meal' },
-      label: label('right', 'candidate', '학생회관식당', { line: '12:33', number: 3, meal: true, kind: 'meal' }),
+      // Its number is on its round alone, not again in its tag (the user's phone, 2026-11-30).
+      label: label('right', 'candidate', '학생회관식당', { line: '12:33', meal: true, kind: 'meal' }),
       planId: '학생회관식당',
     });
   });

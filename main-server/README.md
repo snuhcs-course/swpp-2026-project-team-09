@@ -3088,6 +3088,9 @@ The module (`src/assistant/`) has four parts. Only the adapter knows the SDK:
       time for the next item, at their end or, after a stay of at least 30 minutes, at a leave-by time. What is left out is neither returned nor explained. Or it answers
       `{ "result": "needs", "needs": { "side": "before" | "after", "item", "kind" } }` for an item of the User's without a Place,
       and takes the answer as `departurePlace`, which must come from `resolvePlace` in the same message, or `leaveBy`.
+      Before it asks of the side before, it counts from the Place of the User's position on campus for a gap from now,
+      else from the next item's Place, as the meal's `originOf`, and names it as `countedFrom`; when it must ask,
+      지도에서 고르기 is under the question (P05 ticket 110).
       From off campus, `departureTime` says when the User enters the campus at that Place, and they leave from there
       at that time. These answer only sides without a Place, and nothing of them is stored. A clock time as `to` also limits a
       candidate's end. The numbers are in `src/travel/judgement-constants.ts`.

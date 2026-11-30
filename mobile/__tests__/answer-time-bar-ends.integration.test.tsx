@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AssistantReply, Plan } from '@/api/assistant-types';
@@ -91,14 +92,15 @@ describe("the time card's bar", () => {
     expect(note).toHaveTextContent('· 민수 12:15 302동 수업 끝');
     expect(note.props.numberOfLines).toBe(1);
     expect(note).toHaveStyle({ flex: 1, textAlign: 'left' });
-    expect(bar().queryByText(/13:00 24동 수업/u)).toBeNull();
+    // What starts after it is said too, by its kind (the user, 2026-11-30: "그 뒤에 무슨 일정이 있는지 안보여").
+    expect(bar().getByTestId('time-band-note-right')).toHaveTextContent('13:00 24동 수업 ·');
   });
 
   it('says what starts after the span before its end when nothing bounds it on the left', async () => {
     await askOnMap(server, askedOnMonday(startsAfter));
 
     expect(ends()).toEqual(['11:30', '13:15']);
-    const note = bar().getByTestId('time-band-note');
+    const note = bar().getByTestId('time-band-note-right');
     expect(note).toHaveTextContent('13:00 24동 수업 ·');
     expect(note).toHaveStyle({ textAlign: 'right' });
   });

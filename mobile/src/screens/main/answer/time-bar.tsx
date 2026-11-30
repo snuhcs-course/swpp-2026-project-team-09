@@ -52,6 +52,12 @@ function ignoreDrop(): void {
 }
 
 // In the lists' place, where the round "←" stands when there is no bar (the 2026-11-22 redesign).
+// The day the time card says before its times: the chosen Plan's band's own day, none when it is today ("내일(화)").
+// Each Plan brings its own band, so choosing another candidate moves the card to that candidate's day.
+export function bandDay({ startAt, now }: { startAt: string; now: string }): string {
+  return koreaDayWord(startAt, new Date(now));
+}
+
 export function barTop(inset: number): number {
   return listsTop(inset);
 }
@@ -173,7 +179,7 @@ function TimeCard({
         <View onLayout={onBand} testID="time-card-head">
           <TimeBand
             {...band}
-            day={day ?? koreaDayWord(startAt, new Date(now))}
+            day={day ?? bandDay({ startAt, now })}
             folded
             head={{ right: add === null ? 0 : addWidth, height: BAR_ADD_HEIGHT }}
           />
