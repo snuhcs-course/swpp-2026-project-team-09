@@ -14,7 +14,7 @@ import type { Room } from '../layout';
 import { FrameCard } from '../answer/frame-card';
 import type { Level } from '../answer/card-levels';
 import { OPEN_EDGE } from '../answer/frame-card-parts';
-import { ACTIONS_ROOM } from './guide-actions';
+import { ACTION_HEIGHT } from './guide-actions';
 import { GuideItemActions, GuideItemBody, GuideItemHead, type GuideActions, useShownGuide } from './tutorial-guide';
 import { ListBody, ListHead } from './tutorial-list';
 import { useGuideQuest } from './use-guide-quest';
@@ -24,10 +24,6 @@ interface GuideFrameProps extends GuideActions {
   flow: TutorialFlow;
   room: Room;
 }
-
-// The sheet's surface, still the user's to choose (the redesign's 정할 것 2): opaque, as the answer's sheet; true lays
-// it on the shared glass at the denser, text-heavy level.
-const GUIDE_SHEET_GLASS = false;
 
 // The guide's camera fits its places over the sheet's middle step (`guideFitInsets`), so its height goes nowhere.
 const NO_HEIGHT = (): void => undefined;
@@ -62,8 +58,8 @@ function useLevel(key: string | null): { level: Level; setLevel: (level: Level) 
 // map's top: the answer frame's sheet (`FrameCard`), with its three steps, its drag, and a pull below low that closes
 // it as ✕ does. Its head row is the list's title, or a quest's ‹, category and one-line title, with ✕; under it the
 // category chips or the step tabs, then the quests or the step; a quest's buttons stand in one row over the sheet's
-// bottom, as an answer's main button does, with the sheet's fade over the content and a little room. The sheet keeps
-// its three set heights (the user's 현안 유지). Android's back button goes from a quest to the list and from the list to the
+// bottom, as an answer's main button does, the sheet's side margin over it as over every sheet's footer (P06 ticket
+// 116), with the sheet's fade over the content. The sheet keeps its three set heights (the user's 현안 유지). Android's back button goes from a quest to the list and from the list to the
 // map.
 export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): ReactElement | null {
   const open = openOf(flow);
@@ -94,10 +90,9 @@ export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): Rea
       testID="tutorial-guide"
     >
       <FrameCard
-        barRoom={bottom + (actions === null ? space[4] : space[2] + ACTIONS_ROOM)}
+        barRoom={bottom + (actions === null ? space[4] : space[2] + ACTION_HEIGHT + OPEN_EDGE)}
         chip={head}
         closeLabel="닫기"
-        glass={GUIDE_SHEET_GLASS}
         onClose={close}
         onHeight={NO_HEIGHT}
         raising={{ level, setLevel, close }}

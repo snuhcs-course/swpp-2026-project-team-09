@@ -51,8 +51,6 @@ export interface FrameCardProps {
   skippedLine?: boolean;
   // Low shows the content whole up to the middle step, as while the keyboard is up.
   fit?: boolean;
-  // The sheet lies on the shared glass, at the text-heavy level, instead of opaque white. Left out, opaque.
-  glass?: boolean;
   // Null leaves the card empty.
   children: ReactNode;
 }

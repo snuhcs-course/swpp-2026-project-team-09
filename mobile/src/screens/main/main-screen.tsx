@@ -47,7 +47,6 @@ import { MyCard } from './my-card';
 import { PlaceCard } from './place-card';
 import { QuestList } from './quest-list';
 import { RoomRequestInbox } from './room-consent';
-import type { ChatSheetControl } from './chat-sheet';
 import { type MainLayers, useMainLayers } from './use-main-layers';
 import { type MainMap, useMainMap } from './use-main-map';
 import { type Me, useMe } from './use-me';

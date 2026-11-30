@@ -29,9 +29,8 @@ interface ActionsProps {
   primary: PrimaryAction;
 }
 
-const ACTION_HEIGHT = 44;
-// The room the row takes over the sheet's bottom, which the sheet keeps under its content.
-export const ACTIONS_ROOM = ACTION_HEIGHT + space[2];
+// The row's height, over which the sheet keeps its side margin (`guide-frame.tsx`).
+export const ACTION_HEIGHT = 44;
 
 function ActionCell({
   action,

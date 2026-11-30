@@ -190,14 +190,9 @@ function EverydayBottom(props: EverydayProps): ReactElement {
   );
 }
 
-// The 새내기 가이드's list and its quests' guides in the answer frame's two cards (`GuideFrame`), and the window of a
-// quest without a guide.
-function TutorialParts({
-  tutorial,
-  chat,
-  onRoute,
-  room,
-}: Pick<MapBottomProps, 'tutorial' | 'chat' | 'onRoute' | 'room'>): ReactElement {
+// The 새내기 가이드's list and quests' guides in one sheet (`GuideFrame`), and the window of a quest without a guide.
+function TutorialParts(props: Pick<MapBottomProps, 'tutorial' | 'chat' | 'onRoute' | 'room'>): ReactElement {
+  const { tutorial, chat, onRoute, room } = props;
   return (
     <>
       <GuideFrame flow={tutorial} onAsk={chat.chat.send} onRoute={onRoute} room={room} />
