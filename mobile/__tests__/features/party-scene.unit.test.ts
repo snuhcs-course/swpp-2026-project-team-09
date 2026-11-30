@@ -80,6 +80,22 @@ describe('The time band of a 파티', () => {
     expect(partyBandOf(STEPS, mine, now, DAY)?.lanes[0]?.busy).toEqual([{ startAt: at('19:00'), endAt: at('20:00') }]);
   });
 
+  // The user's phone (2026-11-30): two of the User's own items that begin before the band's range are both cut to its
+  // start, and the scene drew two stretches of one start ("two children with the same key"). They are one stretch.
+  it('makes stretches that overlap or touch once cut to its range one', () => {
+    const mine = [
+      { startAt: at('15:30'), endAt: at('17:15') },
+      { startAt: at('16:00'), endAt: at('17:45') },
+      { startAt: at('17:45'), endAt: at('18:00') },
+      { startAt: at('19:00'), endAt: at('19:30') },
+    ];
+
+    expect(partyBandOf(STEPS, mine, now, DAY)?.lanes[0]?.busy).toEqual([
+      { startAt: at('17:00'), endAt: at('18:00') },
+      { startAt: at('19:00'), endAt: at('19:30') },
+    ]);
+  });
+
   it('is none for a 파티 with no step at a time', () => {
     expect(partyBandOf([step('s3', '저녁', null, null)], [], now, DAY)).toBeNull();
   });

@@ -66,6 +66,21 @@ export function bandDayOf(steps: readonly PartyStep[], gatheringAt: string | nul
   return ahead === undefined ? null : koreaDateKey(new Date(ahead.startsAt));
 }
 
+// The User's stretches cut to the band, by start, those that overlap or touch made one: two items that begin before the
+// range are both cut to its start, and the band draws no two stretches of one start (the user's phone, 2026-11-30).
+function joined(cut: readonly { start: number; end: number }[]): { start: number; end: number }[] {
+  const merged: { start: number; end: number }[] = [];
+  for (const one of cut.toSorted((a, b) => a.start - b.start)) {
+    const last = merged.at(-1);
+    if (last === undefined || one.start > last.end) {
+      merged.push({ ...one });
+    } else if (one.end > last.end) {
+      last.end = one.end;
+    }
+  }
+  return merged;
+}
+
 // The band of the 파티's steps that start on `day`, from the first start to the last end, or null for none.
 export function partyBandOf(
   steps: readonly PartyStep[],
@@ -86,11 +101,12 @@ export function partyBandOf(
   const end = Math.max(...timed.map((one) => one.end));
   const from = start - MARGIN_MINUTES * MINUTE;
   const until = end + MARGIN_MINUTES * MINUTE;
-  const busy = mine.flatMap((span) => {
+  const cut = mine.flatMap((span) => {
     const cutFrom = Math.max(Date.parse(span.startAt), from);
     const cutUntil = Math.min(Date.parse(span.endAt), until);
-    return cutUntil > cutFrom ? [{ startAt: iso(cutFrom), endAt: iso(cutUntil) }] : [];
+    return cutUntil > cutFrom ? [{ start: cutFrom, end: cutUntil }] : [];
   });
+  const busy = joined(cut).map((one) => ({ startAt: iso(one.start), endAt: iso(one.end) }));
   const untimed = steps.filter(({ startsAt }) => startsAt === null).length;
   const span = `${koreaClock(iso(start))}–${koreaClock(iso(end))}`;
   return {
