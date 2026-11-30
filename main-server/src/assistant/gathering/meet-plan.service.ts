@@ -146,7 +146,8 @@ export class MeetPlanService {
     }
     const places = this.placesOf(collected, buildings);
     const when = { window: meetWindow(input), now };
-    const gathering = gatherToMeet([asker, ...others], places, input.placeId, when, this.travel);
+    const keepsEnd = input.window.byHand === true && input.window.until !== null;
+    const gathering = gatherToMeet([asker, ...others], places, input.placeId, when, this.travel, keepsEnd);
     const answer = meetAnswer({
       input,
       now,

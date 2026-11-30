@@ -75,3 +75,23 @@ describe('What the model reads of the lunch set into the Class', () => {
     expect(PLAN_RULES).toContain(OVERLAP_RULE);
   });
 });
+
+// The user's check, 2026-11-30 (picture 211): the end dragged to 13:10 past his 13:00 item, with no start, came back as
+// 12:00–13:00: the meal starts at the earliest arrival and lasts an hour at most. A hand-set end is kept, and the start
+// follows it (P01 ticket 51).
+describe('A lunch whose end alone was dragged past the next Class', () => {
+  const ENDED = { from: null, until: '13:10', byHand: true as const };
+
+  function endAsker(): AnswerPerson {
+    const asker = me();
+    return { ...asker, ...askerItems(asker.items, { ...NO_ASKER_DAY, window: ENDED }, DATE) };
+  }
+
+  it('keeps the end it was dragged to, the start following it, and says it runs into the Class', () => {
+    const { band } = firstPlan(answerOf([endAsker(), minsu()], { fixed: { window: ENDED } }));
+
+    expect(band.endAt).toBe(time('13:10'));
+    expect(Date.parse(band.endAt) - Date.parse(band.startAt)).toBeLessThanOrEqual(60 * 60_000);
+    expect(band.overlap).toMatchObject({ side: 'late' });
+  });
+});
