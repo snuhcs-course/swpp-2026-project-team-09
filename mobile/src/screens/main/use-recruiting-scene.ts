@@ -4,6 +4,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MapScene } from '@/api/assistant-types';
 import type { RecruitingQuest } from '@/api/party-types';
@@ -44,7 +45,9 @@ export function useRecruitingScene(): RecruitingScene {
     back.current?.();
     back.current = null;
   }, []);
-  useBackToClose(quest !== null, close, { edge: false });
+  // Back is the scene's only while the main screen is in front (PR 855's review).
+  const focused = useIsFocused();
+  useBackToClose(quest !== null && focused, close, { edge: false });
   const scene = useMemo(() => (quest === null ? null : placedSceneOf(recruitingStepsOf(quest))), [quest]);
   return { shown: quest !== null, quest, scene, step, showStep: setStep, open, close };
 }
