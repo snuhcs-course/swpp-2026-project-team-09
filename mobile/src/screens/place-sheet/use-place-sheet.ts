@@ -2,12 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Keyboard } from 'react-native';
 import { type PickedPlace, waitForPlace } from '@/features/places/picked-place';
+import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 
 // What the place sheet holds while it is open: its search and the row chosen, which 이 장소로 정하기 sets as the place.
 
@@ -76,7 +77,7 @@ export function usePlaceSheet(
         }
         const set = placeOfChoice(held.choice);
         onSet(set.words, set.picked);
-        Keyboard.dismiss();
+        dismissKeyboard();
         close();
       },
       onClose: close,

@@ -16,11 +16,13 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
 import { type ReactElement, useCallback, useEffect, useState } from 'react';
-import { Keyboard, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { space } from '@/design-system';
 import { stepShowsCard } from '@/features/assistant/step-choice';
 import { turnOf } from '@/features/assistant/turn';
@@ -222,7 +224,7 @@ function Framed(props: FramedProps): ReactElement {
   const { control, barRoom, stageHeight, keyboardUp, onHeight, onBarHeight, stage } = props;
   const { chat, leaving, hide } = control;
   const close = useCallback((): void => {
-    Keyboard.dismiss();
+    dismissKeyboard();
     hide();
   }, [hide]);
   const profile = useProfileOver(lastReply(chat.bubbles)?.id ?? null);

@@ -3,6 +3,7 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Plan, type PlanPart } from '../src/assistant/dto/answer.dto.js';
@@ -85,6 +86,15 @@ const words = (line: { text: string }[]): string => line.map(({ text }) => text)
 // Partitions: a walk on of 5 minutes or more, under 5, nothing next, a next item without a Place, and a time already
 // passed. Expected values: the boards' words and times, worked out
 // by hand.
+describe('the leave-by of a Plan taken alone, leaving after the next item starts', () => {
+  // PR 884's review: an end set by hand into the Class leaves after it starts, which gave "수업까지 -10분이라".
+  it('says only when to leave, and keeps none, when leaving after the next item starts', () => {
+    const late = plan(R301, part({ leaveBy: '2026-11-17T13:10:00+09:00', next: CLASS }));
+
+    expect(aloneLeaveBy(late, '수업', NOW)).toEqual({ facts: null, at: null, line: '13:10엔 나서야 해요' });
+  });
+});
+
 describe('the leave-by of a Plan taken alone', () => {
   it('is kept for 12:45 when the walk on to the Class takes 15 minutes (s4b)', () => {
     const { facts, at, line } = aloneLeaveBy(S1, '수업', NOW);

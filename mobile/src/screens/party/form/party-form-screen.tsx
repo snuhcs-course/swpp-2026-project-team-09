@@ -18,7 +18,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { router, useIsFocused } from 'expo-router';
 import { type ReactElement, type RefObject, useRef, useState } from 'react';
-import { Keyboard, Pressable, type ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, type ScrollView, StyleSheet, View } from 'react-native';
+import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { Text } from '@/design-system/scaled-text';
 import {
   friendsQuery,
@@ -115,7 +116,7 @@ function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactEl
   const { form, change, marked } = state;
   const poster = usePoster(props);
   return (
-    <Pressable accessible={false} onPress={Keyboard.dismiss} style={styles.body}>
+    <Pressable accessible={false} onPress={dismissKeyboard} style={styles.body}>
       <View style={styles.post}>
         <TitleInPlace
           frameRef={frameRef(frames, 'title')}
@@ -189,7 +190,7 @@ function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
   useToastAbove(FOOTER, useIsFocused());
   const words = wordsOf(props.quest, state.form.visibility === 'public');
   const submit = (): void => {
-    Keyboard.dismiss();
+    dismissKeyboard();
     const [first] = state.submit();
     if (first !== undefined) {
       scrollTo(scroll.current, body.current, frames.current[first]);

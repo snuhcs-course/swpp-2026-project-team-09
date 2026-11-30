@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -114,7 +115,7 @@ describe('the words of a card of 내 파티', () => {
 
     const hike = card(MY_HIKE.title);
     expect(hike.getByText(MY_HIKE.title)).toHaveProp('numberOfLines', 2);
-    expect(hike.getByText('20:10 · 7시간 후')).toHaveProp('numberOfLines', 1);
+    expect(hike.getByText('오늘 20:10–21:30')).toHaveProp('numberOfLines', 1);
     expect(hike.getByText('학생회관 (63동)')).toHaveProp('numberOfLines', 2);
     expect(hike.getByText(event.title)).toHaveStyle({ color: color.blue600 });
     expect(hike.getByText(event.title)).toHaveProp('numberOfLines', 1);
