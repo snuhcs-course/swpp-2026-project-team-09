@@ -173,8 +173,9 @@ type Send = (
 // The one way out to the transport. The allow-list and the confirmed press are checked here as in the script. A
 // "session ended" is confirmed before the flag is cleared (P06-125): the hidden view takes any reply that is not
 // JSON, a redirect or a page off the site for it, which one stray reply can give while the site's session works.
-// Once the session is confirmed, a read is sent again once; a write never is, as a second one could book twice, and
-// its outcome is then as unknown as a timed-out write's.
+// Only the site's own "session ended" clears it; a check with no answer fails the call as `network`. Once the session
+// is confirmed, a read is sent again once; a write never is, as a second one could book twice, and its outcome is then
+// as unknown as a timed-out write's.
 function sender(transport: LibraryTransport, flag: LibraryFlag): Send {
   const confirm = sessionConfirmer(transport, () => flag.clear());
   return async (endpoint, body, press = null) => {
@@ -191,8 +192,12 @@ function sender(transport: LibraryTransport, flag: LibraryFlag): Send {
     if (reply.error !== 'sessionEnded') {
       throw new LibraryError(reply.error, endpoint);
     }
-    if (!(await flag.isLoggedIn()) || !(await confirm())) {
+    if (!(await flag.isLoggedIn())) {
       throw new LibraryError('sessionEnded', endpoint);
+    }
+    const found = await confirm();
+    if (found !== 'works') {
+      throw new LibraryError(found === 'ended' ? 'sessionEnded' : 'network', endpoint);
     }
     if (isLibraryWrite(endpoint)) {
       throw new LibraryError('network', endpoint);

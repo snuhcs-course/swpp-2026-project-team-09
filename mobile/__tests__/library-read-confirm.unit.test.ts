@@ -127,6 +127,27 @@ describe('reads that meet "session ended" together', () => {
   });
 });
 
+// #906's review: only the site's own "session ended" ends it. A check with no answer (a timeout, a page that failed
+// to load, a captive page whose certificate is not the site's) says nothing of the session.
+describe('a check that gets no answer', () => {
+  it('keeps the flag and fails the read as network', async () => {
+    library.answerNextTo('getMyBookingList', 'sessionEnded', 'network');
+
+    expect(await failureKind(client.myBookings('20260901', '20261004'))).toBe('network');
+    expect(flag.clears).toBe(0);
+    expect(library.requestsTo('getMyBookingList')).toHaveLength(2);
+  });
+
+  it('checks again for the next call that meets "session ended"', async () => {
+    library.answerNextTo('getMyBookingList', 'sessionEnded', 'network', 'sessionEnded');
+
+    expect(await failureKind(client.myBookings('20260901', '20261004'))).toBe('network');
+    await expect(client.myBookings('20260901', '20261004')).resolves.not.toHaveLength(0);
+    expect(reloads).toBe(2);
+    expect(flag.clears).toBe(0);
+  });
+});
+
 describe('a read after the check', () => {
   it('keeps the flag but gives network when the read meets it again after the check passed', async () => {
     library.answerNextTo('getSectorList', 'sessionEnded', 'sessionEnded');

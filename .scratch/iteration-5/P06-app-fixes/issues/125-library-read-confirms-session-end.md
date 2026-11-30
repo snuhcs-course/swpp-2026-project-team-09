@@ -14,20 +14,22 @@ Which call cleared the flag on the phone is not known: nothing logged it. A real
 
 ## What changes
 
-`sender` confirms a `sessionEnded` before it clears the flag: it loads the hidden page afresh (`reloadPage`, which also leaves an "ended" page) and runs the login's own check (`loginWorks`). Calls that meet `sessionEnded` together share one check.
+`sender` confirms a `sessionEnded` before it clears the flag: it loads the hidden page afresh (`reloadPage`, which also leaves an "ended" page) and runs the login's own check. Calls that meet `sessionEnded` together share one check. Only the site's own "log in" in answer to the check clears the flag; a check with no answer keeps it.
 
 | A call that meets `sessionEnded`                                 | Was                       | Now                                                          |
 | ---------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------ |
 | A read; the check passes                                         | flag cleared, login asked | sent again once, its answer returned, flag kept              |
 | A read; the check passes, the read fails again                   | flag cleared              | `network`, flag kept                                         |
 | A write (`setRoomBooking`, `setCancelBooking`); the check passes | flag cleared              | never sent again; `network`, as a timed-out write, flag kept |
-| Any call; the check fails too                                    | flag cleared              | flag cleared once, `sessionEnded`                            |
+| Any call; the check gets no answer (`network`)                   | flag cleared              | `network`, flag kept; the next `sessionEnded` checks again   |
+| Any call; the site answers the check with its "log in"           | flag cleared              | flag cleared once, `sessionEnded`                            |
 | Any call; the flag was cleared meanwhile                         | flag cleared again        | `sessionEnded`, no check                                     |
 
 ## Acceptance
 
 - [x] A read whose first answer is `sessionEnded` while the check passes resolves with its list and keeps the flag (`library-read-confirm.unit`, failing before).
-- [x] The same with the check failing clears the flag and fails as `sessionEnded` (`library-read-confirm.unit`, failing before).
+- [x] The same with the site answering the check with its "log in" clears the flag and fails as `sessionEnded` (`library-read-confirm.unit`, failing before).
+- [x] A check that gets no answer (`network`) keeps the flag and fails the read as `network`, and the next call that meets `sessionEnded` checks again (`library-read-confirm.unit`, failing before; #906's review).
 - [x] Two reads failing together run one check (`library-read-confirm.unit`, failing before).
 - [x] A write that meets `sessionEnded` is not sent again (`library-read-confirm.unit`).
 - [x] The hidden view's "ended" page is loaded again and the call goes through (`library-read-confirm.unit`, failing before).
@@ -37,5 +39,5 @@ Which call cleared the flag on the phone is not known: nothing logged it. A real
 
 ### Agent usage (2026-11-30)
 
-- Agent time: about 1 hour 10 minutes in one session (an estimate), most of it running the affected test files one at a time.
-- Tokens: an estimate, since the session reports only its context, about 210k at the end. Input about 9M, of which about 8.5M cache reads and about 0.3M cache writes; output about 40k. No subagents.
+- Agent time: about 1 hour 35 minutes in one session (an estimate), most of it running the affected test files one at a time; this includes #906's review round.
+- Tokens: an estimate, since the session reports only its context, about 250k at the end. Input about 14M, of which about 13M cache reads and about 0.4M cache writes; output about 60k. No subagents.
