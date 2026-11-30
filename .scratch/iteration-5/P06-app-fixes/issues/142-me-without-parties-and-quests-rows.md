@@ -2,6 +2,7 @@
 
 Parent: [P06 spec](../spec.md)
 Status: ready-for-human (built; waits for review)
+PRs: #931.
 
 Native files: none. Releases: an app OTA update only.
 
@@ -29,3 +30,8 @@ already has.
 - [ ] On the phone: 내 정보 from top to bottom; the map's Quest list still opens on glass.
 
 ## Comments
+
+### Agent usage (2026-12-01)
+
+- Agent time: about 1 h 30 min in one session, an estimate; most of it went on jest runs under a load average near 17.
+- Tokens: this session's tools do not report its input and output tokens, or the cache reads and writes, so none are recorded here. No subagents were used.
