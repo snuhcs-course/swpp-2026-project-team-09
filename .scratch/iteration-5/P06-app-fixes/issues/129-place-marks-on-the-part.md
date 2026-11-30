@@ -27,7 +27,7 @@ Every place's mark is drawn by `MapMark` (128) and sits on its centre; no tail a
 | Faded interest mark       | 50% (75% named)                     | 45%                                              |
 | Pressed building, no mark | navy round 30                       | navy dot 14 with the halo                        |
 
-All anchors are the centre (`standsOnTip` holds for a person alone, until 130). `markBox` no longer counts a dot's room, and `groupPillBox` has no tail, so an asking halo lies round the pill itself. `markTail`, `halo.selected`, `halo.selectedDot`, `halo.selectedTag`, `MapMarkBadge`, `MAP_MARK_ROOM`, `MapCount` and the literal 1.18s of the place marks are gone. The 공부공간 cluster keeps its look (the merge rule removes it) but takes the chosen halo.
+All anchors are the centre (`standsOnTip` holds for a person alone, until 143). `markBox` no longer counts a dot's room, and `groupPillBox` has no tail, so an asking halo lies round the pill itself. `markTail`, `halo.selected`, `halo.selectedDot`, `halo.selectedTag`, `MapMarkBadge`, `MAP_MARK_ROOM`, `MapCount` and the literal 1.18s of the place marks are gone. The 공부공간 cluster keeps its look (the merge rule removes it) but takes the chosen halo.
 
 ## Acceptance
 

@@ -91,7 +91,7 @@ export type MarkerLook =
   // The User's own Avatar. `small` is its look while the whole campus is in view: three quarters of its size.
   | { kind: 'me'; small?: boolean }
   // A person: a Friend in the status's colour, or a member of the User's Party in the tone `member`. The face round
-  // with the person's letters or photo in it (P06-130). `small` is its look while the whole campus is in view.
+  // with the person's letters or photo in it (P06-143). `small` is its look while the whole campus is in view.
   // `id` is the person's own, which names the look; `name` and `photo` are what is drawn. `stale` is dimmed: the
   // position is old. `addable` carries a "+": a press adds the Friend to the answer on screen. `faded` is dimmed: an
   // answer is up that the person is not in.
@@ -233,7 +233,7 @@ export function hasPhoto(look: MarkerLook): boolean {
 }
 
 // The point of a look's box that stands on its position, as shares of the box's width and height: the middle, as
-// every mark sits on its centre (P06-130), or for an answer's look the centre of its symbol box, and for a meal candidate's minutes the centre of the
+// every mark sits on its centre (P06-143), or for an answer's look the centre of its symbol box, and for a meal candidate's minutes the centre of the
 // capsule's near end, where the candidate's round stands (P04 ticket 83). A box not laid out yet stands on its middle.
 export function anchorShare(look: MarkerLook, { width, height }: Size): { x: number; y: number } {
   if (look.kind !== 'answer' || look.label === null) {

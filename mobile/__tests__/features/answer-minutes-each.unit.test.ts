@@ -37,7 +37,7 @@ const EMULATOR_VIEW: LabelView = {
 };
 
 // A Friend's face drawn at the right of 학생회관식당 (3), clear of its round: the map draws it, so 3's minutes have no room.
-// A face sits on its centre (P06-130), so it stands just beyond the round, where the minutes would run.
+// A face sits on its centre (P06-143), so it stands just beyond the round, where the minutes would run.
 function faceBeside3(): LatLng {
   const round = thingOf(drawingOf(MEAL_ANSWER_MENUS, 0, undefined, EMULATOR_VIEW), 'answer:candidate:학생회관식당');
   const { x, y } = inView(round.position, EMULATOR_VIEW.camera, EMULATOR_VIEW.size);
@@ -48,7 +48,7 @@ function faceBeside3(): LatLng {
 
 // Partitions: a candidate after one without room; faces the map leaves out over the rounds. Expected values: the
 // emulator's view, where 3, 4 and 5 all have room at one side once no face that is not drawn stands in the way; with the
-// faces on their centre (P06-130) 자하연식당 2층's minutes find room at their first side, the right.
+// faces on their centre (P06-143) 자하연식당 2층's minutes find room at their first side, the right.
 describe("a meal candidate's minutes after one without room", () => {
   it('stay where they have room, though the candidate before them has none', () => {
     const view = { ...EMULATOR_VIEW, avoid: [...(EMULATOR_VIEW.avoid ?? []), faceBeside3()] };

@@ -102,7 +102,7 @@ describe("toCards of the User's Party", () => {
   });
 });
 
-// P06-130: the green dot of the exact level is gone, so a person's card no longer carries the level.
+// P06-143: the green dot of the exact level is gone, so a person's card no longer carries the level.
 describe("toCards: a person's face", () => {
   it.each(['exact', 'building'] as const)('a Friend at the level %s → the face with no dot', (level) => {
     const positions = [{ ...measured('min-jun', MINUTE), level }];

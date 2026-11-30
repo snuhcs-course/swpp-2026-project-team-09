@@ -75,7 +75,7 @@ export function boxIn(view: LabelView, position: LatLng, label: AnswerLabel): Vi
 }
 
 // A Friend's face drawn over the map by the map itself (`LabelView.avoid`, an everyday face): a round on its centre, as
-// large as a chosen one (P06-130), with its name under it from the "names" level. A face that is a mark's symbol is a
+// large as a chosen one (P06-143), with its name under it from the "names" level. A face that is a mark's symbol is a
 // circle on its point, as a dot is.
 const FACE_HALF = mapMark.size.chosen / 2;
 const FACE = { half: FACE_HALF, above: FACE_HALF, below: FACE_HALF + text.micro.lineHeight };

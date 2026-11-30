@@ -93,7 +93,7 @@ function minsuSeenAt(source: Source): MapScene {
 }
 
 // Partitions: a Friend at the exact level, at the building level, and from the Timetable; the User's own symbol.
-// Expected values: the plain ring at the exact and the building level (P06-130: the green dot is gone), and the
+// Expected values: the plain ring at the exact and the building level (P06-143: the green dot is gone), and the
 // dashed ring from the Timetable as before.
 describe("a face's level", () => {
   it.each([

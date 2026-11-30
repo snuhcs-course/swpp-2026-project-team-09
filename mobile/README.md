@@ -551,7 +551,7 @@ above the navigation.
   wireframe's order, the later above the earlier: the lists, the zoom control or the card, the controls.
 - **Markers.** `useMapCards()` gives one `CardView` for each thing on the map, and `useThings(cards, detail,
 selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under its card's id. A Friend who can be
-  seen and a member of the User's Party who is no Friend are the map mark's face round at every zoom (`MapPerson`, P06-130), its rim in the
+  seen and a member of the User's Party who is no Friend are the map mark's face round at every zoom (`MapPerson`, P06-143), its rim in the
   status's colour or the Party's: small while the whole campus is in view, at full size from the `pins` level, and with
   the full name under it from the `names` level. A face sits on its centre and carries no dot for how its position was
   measured. A live position's level replaces the one before; one without a level keeps it. A Friend whose position is not known has no marker. The Global Event,
@@ -1718,7 +1718,7 @@ count in a round of it (changelog 11.24 § 4-6; the canvas's sky sank into the m
 `pinDining` coral; its button, card and the chat's restaurant cards are the darker `svcDining` coral, which white
 words read on. 공부공간 shows the open book everywhere.
 
-`MapPerson` is a person on the map, the same on the everyday map and in an answer (P06-130): `MapMark`'s face round,
+`MapPerson` is a person on the map, the same on the everyday map and in an answer (P06-143): `MapMark`'s face round,
 the photo or two letters of the name on a soft ground inside a rim of 2 in a colour of `presence`, 24 in its `small`
 form and 32 otherwise, on its centre. A selected one is 40 with the halo in its rim's colour; a stale or faded one is
 at 45%. `dashed` draws the rim dashed, for a position guessed from the Timetable. `badge` puts a glyph badge of 16 at
@@ -1903,7 +1903,7 @@ for each look and kept for as long as the app runs:
 - Two looks that draw the same picture have the same name, so the pictures stay few: two for each person in each
   tone the person was seen in, a dot and a pin for each kind of place and count, and the selected look of the one
   thing that is selected. No look but an answer's has a label: a name is the map's own text.
-- Every look sits on its middle (`anchor`), people and places alike, since none has a tail (P06-129, P06-130); an
+- Every look sits on its middle (`anchor`), people and places alike, since none has a tail (P06-129, P06-143); an
   answer's look stands on the centre of its symbol box.
 - The main screen asks for every unselected look of its cards when the cards come, so that a change of the level of
   detail finds its pictures made. A selected look is made when something is selected.
