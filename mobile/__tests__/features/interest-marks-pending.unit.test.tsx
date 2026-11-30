@@ -13,7 +13,10 @@ import { freshWrapper, settle } from '../support/queries';
 // phone has said what was opened, the marks are pending and none stands.
 
 jest.mock('@/storage/opened-marks', () => ({
-  readOpenedMarks: (): Promise<string[]> => new Promise(() => undefined),
+  readOpenedMarks: (): Promise<string[]> =>
+    new Promise(() => {
+      // Never answered: the phone has not said what was opened.
+    }),
   keepOpenedMarks: jest.fn(),
 }));
 
