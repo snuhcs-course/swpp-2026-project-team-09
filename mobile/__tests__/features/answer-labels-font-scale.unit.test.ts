@@ -3,6 +3,7 @@
  *
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply } from '@/api/assistant-types';
@@ -116,6 +117,22 @@ describe.each(ANSWER.plans.map(({ place }) => place.label))('%s chosen, at a fon
     // Chosen at the start's own building, with the Friend's face beside it, the chosen place's label (its name and
     // start over its main dish, P04 ticket 74) is narrow enough to clear the face.
     expect(covering).toEqual([]);
+  });
+});
+
+// P06 ticket 113: the chosen place's label keeps its two lines, but where they would cover another label or a face,
+// it says its name and time on one line there. At a font scale of 1.3 with 301동식당 chosen, its two lines would cover
+// 302동식당's number beside it (P04 ticket 51) whatever its side, so it is on one line; the other picks keep two.
+describe("the chosen place's label at a font scale of 1.3", () => {
+  it('is on one line at 301동식당, whose two lines would cover a number, and two lines elsewhere', () => {
+    const lines = ANSWER.plans.map(({ place }, at) => {
+      const { drawing } = chosen(at);
+      const pick = drawing.things.find(({ id }) => id === 'answer:pick');
+      const label = pick?.look.kind === 'answer' ? pick.look.label : null;
+      return [place.label, label?.line === null ? 'one' : 'two'];
+    });
+
+    expect(Object.fromEntries(lines)).toMatchObject({ '301동식당': 'one', '302동식당': 'two' });
   });
 });
 

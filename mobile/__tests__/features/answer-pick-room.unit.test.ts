@@ -114,4 +114,15 @@ describe("the chosen place's label where its strip of map is short", () => {
 
     expect(pickLabel(drawingOf(answer, 0, undefined, nudged))).toMatchObject({ side: 'below', line: DISH });
   });
+
+  // The user's alpha check: the list view and the words view differ only in the sheet's height. At the same camera and
+  // the phone's own font size, the sheet low or at middle, the label says the same.
+  it('says the same two lines whether the sheet stands low or at middle', () => {
+    const answer = withCandidatesAt(BESIDE);
+    const low = drawingOf(answer, 0, undefined, VIEW);
+    const middle = drawingOf(answer, 0, undefined, { ...VIEW, area: { ...AREA, bottom: 330 } });
+
+    expect(pickLabel(low).line).toBe(DISH);
+    expect(pickLabel(middle).line).toBe(DISH);
+  });
 });
