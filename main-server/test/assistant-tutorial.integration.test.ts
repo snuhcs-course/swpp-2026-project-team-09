@@ -5,6 +5,7 @@
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { inject } from 'vitest';
@@ -26,11 +27,16 @@ beforeAll(async () => {
 afterAll(() => stage.stop());
 
 describe('getTutorial', () => {
-  it("answers every quest's content, without turning the tutorial on", async () => {
+  it('answers the list of quests, without turning the tutorial on', async () => {
     expect(await stage.result(user, { tool: 'getTutorial', input: {} })).toEqual({
       result: 'found',
       total: 12,
-      quests: QUEST_KEYS.map((key) => expect.objectContaining({ key }) as unknown),
+      quests: QUEST_KEYS.map((key) => ({
+        key,
+        title: expect.any(String) as unknown,
+        category: expect.any(String) as unknown,
+        brief: expect.any(String) as unknown,
+      })),
     });
     expect(
       await tutorialAfter(postTutorial(stage.app, user, 'quests/s-card/complete', { by: 'button' })),
@@ -38,7 +44,9 @@ describe('getTutorial', () => {
       state: 'off',
     });
   });
+});
 
+describe('getTutorial for one quest', () => {
   it("answers one quest with its places and links, and nothing of the User's progress or of completing it", async () => {
     await tutorialAfter(postTutorial(stage.app, user, 'enable'));
     await tutorialAfter(postTutorial(stage.app, user, 'quests/health-clinic/start'));
@@ -51,19 +59,22 @@ describe('getTutorial', () => {
           key: 'health-clinic',
           order: 8,
           title: '서울대 보건진료소 이용',
+          category: '건강',
           brief: expect.any(String) as unknown,
           body: [expect.stringContaining('학생회관(63동) 3–4층') as unknown],
-          places: [{ place: '63', floor: 3 }],
+          places: [{ place: '63', name: expect.any(String) as unknown, floor: 3 }],
           links: expect.arrayContaining([
             expect.objectContaining({ url: 'https://health4u.snu.ac.kr/index.do' }),
           ]) as unknown,
           facts: expect.arrayContaining([
             expect.objectContaining({ text: expect.stringContaining('02-880-5338') as unknown, checked: '2026-11-02' }),
           ]) as unknown,
+          visit: expect.any(Object) as unknown,
+          guide: expect.any(Object) as unknown,
         },
       ],
     });
-    const all = JSON.stringify(await stage.result(user, { tool: 'getTutorial', input: {} }));
+    const all = JSON.stringify(await stage.result(user, { tool: 'getTutorial', input: { questKey: 'health-clinic' } }));
     for (const word of ['"state"', '"status"', '"condition"', 'completionMessage', 'completed']) {
       expect(all).not.toContain(word);
     }
@@ -71,10 +82,11 @@ describe('getTutorial', () => {
 });
 
 describe('getTutorial refusing', () => {
-  it('answers none for a quest the tutorial does not have, naming those it has', async () => {
+  it('answers none for a quest the tutorial does not have, listing those it has', async () => {
     expect(await stage.result(user, { tool: 'getTutorial', input: { questKey: 'dormitory' } })).toEqual({
       result: 'none',
-      reason: expect.stringContaining(QUEST_KEYS.join(', ')) as unknown,
+      reason: expect.stringContaining('dormitory') as unknown,
+      quests: QUEST_KEYS.map((key) => expect.objectContaining({ key }) as unknown),
     });
   });
 
