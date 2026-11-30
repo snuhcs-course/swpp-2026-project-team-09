@@ -6,6 +6,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -172,19 +173,19 @@ describe('leaving the frame', () => {
     expect(card().getByText(REPLY)).toBeVisible();
   });
 
-  it('hides it once "길 안내" starts the route guidance', async () => {
+  it('hides it once "길찾기" starts the route guidance', async () => {
     const user = await asked(WAY_LOOKUP_REPLY, '문화관이 어디야?');
 
-    await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '길 안내' }));
+    await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '길찾기' }));
     await pass(500);
 
-    // To 문화관, where the Lookup's "길 안내" leads.
+    // To 문화관, where the Lookup's "길찾기" leads.
     expect(server.received('GET /walking-route').at(-1)?.query).toEqual(
       expect.objectContaining({ endLatitude: '37.46159', endLongitude: '126.95104' }),
     );
     expectHidden();
     await reopen(user);
-    expect(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '길 안내' })).toBeVisible();
+    expect(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '길찾기' })).toBeVisible();
   });
 });
 

@@ -4,6 +4,7 @@
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -241,7 +242,7 @@ describe("내 예약's armed step (P01 ticket 21)", () => {
       await pressIn(shown, link);
       const row = within(screen.getByTestId('confirm-row'));
       expect(row.getByText(act)).toHaveStyle({ color: color.danger });
-      expect(dock().queryByRole('button', { name: '가는 길' })).toBeNull();
+      expect(dock().queryByRole('button', { name: '길찾기' })).toBeNull();
 
       await pressIn(row, back);
 

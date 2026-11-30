@@ -4,11 +4,12 @@
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from './scaled-text';
+import { RoundGlyph } from './round-number';
 import { seeThrough } from './see-through';
 import { color, font, halo, radius, text } from './tokens';
 
@@ -24,7 +25,9 @@ export function MapStudyCluster({ count, selected = false }: { count: number; se
       style={[styles.cluster, selected && styles.selectedCluster]}
     >
       <View style={styles.clusterInner}>
-        <Text style={styles.clusterCount}>{count}</Text>
+        <RoundGlyph height={CLUSTER_INNER} style={styles.clusterCount}>
+          {count}
+        </RoundGlyph>
       </View>
     </View>
   );
@@ -54,5 +57,5 @@ const styles = StyleSheet.create({
     backgroundColor: seeThrough(color.svcStudy, 0.92),
     boxShadow: `0 0 0 2px ${color.surface}`,
   },
-  clusterCount: { ...text.micro, fontFamily: font.bold, fontSize: 13, lineHeight: 16, color: color.onPrimary },
+  clusterCount: { ...text.micro, fontFamily: font.bold, fontSize: 13, color: color.onPrimary },
 });

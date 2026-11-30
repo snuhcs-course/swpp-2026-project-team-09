@@ -30,7 +30,7 @@ All other fixed history agrees with the rules: the 25 candidates and 20 cards of
 
 Not open, since the rules decide them, but a reviewer may want to check.
 
-- `parties-held-quests-busy`: all three gaps are in the mentions, the third (16:20–17:00) too, although nothing fits in it. Section 12 says the gap found.
+- `parties-held-quests-busy`: both gaps are in the mentions. Section 12 says the gap found. 공모전 작업 (15:50–19:30) is the asker's own and busy for its whole time since P05 ticket 102, so the third gap it once left (16:20–17:00) is gone.
 - `parties-ambiguous-class`: 컴퓨터구조 has already ended at `now`, but the rules give nothing that picks 컴퓨터그래픽스, so the case asks.
 - `meals-breakfast`: the rules give the words, not the kind of action, so `CHAT`, `REFUSE` and `ASK` are all accepted.
 - `meals-no-shared-time`: 오지호 is in `absent`, following the header's example of Friends who are not free. In `meals-no-restaurant-fits`, 강민재 is not, because he counts as free.

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import request from 'supertest';
@@ -37,7 +38,9 @@ interface DayWithQuests {
   places: { lunch: PlacePoint | undefined; meeting: PlacePoint | undefined };
 }
 
-// A lunch taken alone and a meeting with 민수 at 14:00, made from their Plans on `date`, asked at 10:30.
+// A lunch taken alone and a meeting with 민수 from 14:00 to 15:00, made from their Plans on `date`, asked at 10:30. The
+// meeting has an end of its own: one of the asker's own is busy for its whole time (P05 ticket 102), and a meeting
+// planned with no end would last until either is busy, which keeps the rest of the day.
 async function dayWithQuests(date: string): Promise<DayWithQuests> {
   await stage.asking(date, '10:30');
   await stage.menusOn(date, RESTAURANTS);
@@ -53,7 +56,7 @@ async function dayWithQuests(date: string): Promise<DayWithQuests> {
     kind: 'meet',
     date,
     people: [stage.asker.id, minsu.id].map((userId) => ({ userId, constraints: [] })),
-    window: { from: '14:00', until: null },
+    window: { from: '14:00', until: '15:00' },
     placeId: null,
   };
   const recalculated = await withAccessToken(

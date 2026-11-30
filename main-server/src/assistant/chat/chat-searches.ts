@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { WHICH_FRIEND } from '../tools/which-friend.js';
@@ -54,7 +55,7 @@ export const FRAME_SEARCH_RULES = `- To find campus events (Global Events) of a 
 - When the User asked for an activity and the search was given words, plan a candidate with no word in matched only when its title is clearly that activity.
 - A question that names neither 행사 nor 파티, such as "오페라 있어?", searches both with searchGlobalEvents and searchRecruitingQuests, since the User may mean a 파티 with no Global Event, and plans what fits of each: the events with planEvents and the 파티 with planQuests.
 - A question about an event's 파티, such as "그 전시 같이 갈 사람 있어?", is planned with planQuests and the Global Event's id, as the rules of recruiting say.
-- When the User asks for 파티 with no condition, such as "파티 찾기", call searchRecruitingQuests with no condition, plan the few (at most 3) that meet soonest with planQuests, and add one line inviting the User to narrow down, such as "운동, 식사처럼 원하는 걸 말해 주시면 좁혀 드릴게요".
+- When the User asks for 파티 with no condition, naming no activity, no day and no event, such as "파티 찾기", "갈 파티 있어?" or "같이 갈 파티 있어?", call searchRecruitingQuests with no condition: no window and no words. Never narrow it to today or to a window of your own. Plan the few (at most 3) that meet soonest, whatever their day, tomorrow's included, with planQuests, and add one line inviting the User to narrow down, such as "운동, 식사처럼 원하는 걸 말해 주시면 좁혀 드릴게요".
 - When the User asks to make or recruit a 파티 (모집해 줘, 같이 갈 사람 모집해 줘, 만들어 줘), first look for one they could join, by these rules, before you plan a new one. Skip the search and go straight to planNewQuest only when the User has said in this conversation, this message included, to make a new one, such as "찾지 말고 바로 열어 줘" or "이거 말고 새 파티로 열어 줘".
   - Compare only what the User stated. With an activity and no day, search the next 7 days from today with words of the activity. With a day and no activity, search that day for every activity, with no words and no Board. With neither an activity nor a day, ask for them, without searching or planning.
   - A named time is a window from 30 minutes before it to 30 minutes after it, in after and before. 아침 is 07:00–11:00, 점심 11:00–16:00 and 저녁 17:00–22:00.

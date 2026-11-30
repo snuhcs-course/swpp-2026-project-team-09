@@ -2749,8 +2749,10 @@ Anthropic API as the AI's key says
   neither is known, or when the walking table has no row for that Place. An app that does not know `others` or
   `after` ignores them (`src/assistant/gathering/other-friends.ts`).
   An answer of a meal, a meet, a study alone, a study together or a new party with no plan keeps its time card: its
-  `noPlan.band` has the shape of a Plan's band, everyone's lanes and, but for a new party, the asker's other Friends
-  over the window asked. That is the meal's window narrowed by the window the User set, the day's 09:00–22:00 narrowed
+  `noPlan.band` has the shape of a Plan's band, everyone's lanes and the asker's other Friends over the window asked.
+  A new party's band, with a plan or without, gives the other Friends with their busy stretches and the item they set
+  out after, and `walkMinutes: null`, as its answer has no walking table; the app then takes its own guess of the walk
+  (P05 ticket 99). That is the meal's window narrowed by the window the User set, the day's 09:00–22:00 narrowed
   the same way for a meet, the group study rooms' hours on the date asked for a study together, and the time asked for
   a new party. A study alone's runs from when the User is ready to the end they set, else their next item, else three
   hours on, and its range reaches over that next item (P05 ticket 67). `startAt` is now, rounded up to the minute, once
@@ -3054,9 +3056,11 @@ The module (`src/assistant/`) has four parts. Only the adapter knows the SDK:
     day: each Class meeting on that weekday and each timed Sub Quest of a Quest they hold (`UserDayService`, for any
     User). Rooms, Places, coordinates and the reason anyone is busy are never returned.
     - `getMyDay(date)` answers the User's items, each with its id (a Class meeting's is its ClassTime's), name, `kind`
-      (`class`, or `quest` for a Sub Quest, which the rules never call a 수업), start and end. A Sub Quest longer than
-      3 hours, or an attending step whose Global Event has no end, ends 30 minutes after its start; a step of the
-      User's own with a start has its own end.
+      (`class`, or `quest` for a Sub Quest, which the rules never call a 수업), start and end. A step of the User's own is
+      busy for its whole time, however long, and one that started the day before and runs into the day is on it from
+      00:00 (P05 ticket 102). The attending step of a Global Event is on the day it starts, and when it is longer than
+      3 hours it ends 30 minutes after its start; with a start alone it is busy an hour from its start, and on a day
+      with no time of day it is no item (P05 ticket 103). An own step with a start and no end is busy 30 minutes.
     - `findFreeTimeEvents(date, from, to, board?, departurePlace?, departureTime?, leaveBy?)` takes `from` and `to` as an item id, a
       clock time, `now` or `end`. It answers the gaps found, with the names of the items around them and their kinds (`beforeKind`, `afterKind`:
       `class`, `quest` or null), the `total` and every candidate
@@ -3154,7 +3158,15 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
       It plans the published Global Events of a day the asker can attend between their items (`EventsInput`, kind
       `events`): `EventsPlanService` reads the asker's day, the day's events, and the Places, and `fitEvents` keeps
       those that fit, by when the asker can be there, soonest first, then those that run over several days, then those
-      that clash with an item, and drops those the asker cannot reach in time or stay at for 30 minutes. An event over
+      that clash with an item, and drops those the asker cannot reach in time or stay at for 30 minutes. A Global Event
+      with a start and no end, or on a day with no time of day (stored at 00:00 with no end or one at 23:59), has no
+      end of its own (P05 ticket 103, `events/event-times.ts`): it is attended for up to an hour from its start or the
+      asker's arrival, is never under way, and is over only once its start's day is, as the lists read it. One with a
+      start alone is told by its start ("19:00 시작"), and one on a day by its day ("11/30(월)") with no time words, in
+      the lines, the flag, the band, `[Ahead: …]` and what searchGlobalEvents and resolveGlobalEvent give the model
+      (the days alone, as YYYY-MM-DD). A day with no time of day clashes with no item. In the User's day
+      (`heldSubQuests`, `busySteps`), the attending step of an event with a start alone is busy an hour from its start,
+      and that of an event on a day with no time of day is no item. An event over
       several days is open each day within its hours, read from its start's and its end's clock (`openOn`); one stored
       by dates only, or whose hours cross midnight, stays open around the clock. `eventIds` are accepted only when `searchGlobalEvents` returned them in
       the message. It answers the model `planned` with each plan's title, place, arrival, stay, leave-by, and clash in

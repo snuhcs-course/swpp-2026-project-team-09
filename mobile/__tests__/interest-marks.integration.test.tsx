@@ -159,7 +159,7 @@ describe('the marks', () => {
     }
   });
 
-  it("opens the answer for the mark's events on a tap, as asking does, and the mark loses its red dot", async () => {
+  it("opens the answer for the mark's events on a tap, as asking does, and the opened item leaves the mark", async () => {
     const user = await openMain();
 
     await user.press(screen.getByRole('button', { name: FRESH_MARK }));
@@ -178,9 +178,10 @@ describe('the marks', () => {
     await user.press(screen.getByRole('button', { name: '답 닫기' }));
     await pass(500);
 
+    // The keep rule (2026-11-30): the opened job fair, not starred, left; the hashtag-only company session stays.
     expect(drawn(FRESH_MARK)).toBe(false);
-    expect(drawn(MARK)).toBe(true);
-    expect(looks(MARK, 'fresh')).toBe(false);
+    expect(drawn(MARK)).toBe(false);
+    expect(drawn('기업 설명회')).toBe(true);
     // An answer may have kept or dropped an interest: the matches are read again.
     expect(server.received('GET /interests/matches').length).toBeGreaterThan(1);
   });

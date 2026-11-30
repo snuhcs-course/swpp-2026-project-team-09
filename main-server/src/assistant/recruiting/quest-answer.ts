@@ -19,10 +19,10 @@ import {
 } from '../dto/answer.dto.js';
 import { chipsOf, leaveByWords, partOf, plain } from '../events/event-answer.js';
 import { type Way } from '../events/event-fit.js';
-import { bandOf, byWord, EventNaming, type NamingArgs, sceneOf } from '../events/event-scene.js';
+import { bandOf, byWord, EventNaming, itemWord, type NamingArgs, sceneOf } from '../events/event-scene.js';
 import { clockOf } from '../free-time/free-time.js';
 import { withListedCandidates } from '../listed-candidates.js';
-import { withSubject } from '../gathering/answer-words.js';
+import { withAnd, withSubject } from '../gathering/answer-words.js';
 import { clockWithDay, koreaTime } from '../korea-time.js';
 import { type QuestDrop, type QuestDropReason, type QuestPlan, type QuestPlanning } from './quest-fit.js';
 
@@ -104,6 +104,9 @@ function reasonOf(reason: QuestDropReason, start: Date): string {
   }
   if (reason.kind === 'started') {
     return `${clock} 파티 · 이미 시작했어요`;
+  }
+  if (reason.kind === 'busy') {
+    return `${clock} 파티 · ${clockOf(reason.item.start)} ${withAnd(itemWord(reason.item))} 겹쳐요`;
   }
   return reason.kind === 'late'
     ? `${clock} 파티는 ${clockOf(reason.arriveAt)}에야 도착해요`

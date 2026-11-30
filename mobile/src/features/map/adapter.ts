@@ -34,6 +34,7 @@ import { type Shown, whenWhereWho } from './card-lines';
 import { eventCards } from './event-cards';
 import { placeGroupId } from './place-groups';
 import { givenName, shortTitle, withParticle } from './short-name';
+import { ROUTE_BUTTON } from '@/features/map/route-words';
 
 // The icons a card's lines use, by their names in the design system.
 export type CardIcon = 'clock' | 'pin' | 'users' | 'info' | 'route' | 'meal';
@@ -280,7 +281,7 @@ function partyCard(
       ...whenWhereWho(quest, shown),
       ...(party === null && !alone ? [line('info', '활성화에 참여하면 서로 위치가 공유돼요')] : []),
     ],
-    primary: { label: '길찾기', action: 'route' },
+    primary: { label: ROUTE_BUTTON, action: 'route' },
     secondary: null,
     ...(alone ? {} : { detail: { action: 'room', questId: quest.id } as const }),
   };

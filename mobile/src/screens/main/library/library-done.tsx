@@ -6,6 +6,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -22,9 +23,10 @@ import { FailureNote, Pill, Pills, Said } from './library-parts';
 import { ACT_WORDS, type Acted, BACK_WORDS, ENDED_WORDS, useConfirming } from './use-confirming';
 import type { LibraryCardActions, Write } from './use-library-call';
 import { NOTE } from '../answer/line-types';
+import { ROUTE_BUTTON } from '@/features/map/route-words';
 
 // The done message of a booking (the MainChatLibReserved frame). A seat's is its ticket, booked, with one faint line:
-// the time to confirm it at the 좌석배정기 and "예약 취소 ›". Its main button, beside the input, is 가는 길 while the
+// the time to confirm it at the 좌석배정기 and "예약 취소 ›". Its main button, beside the input, is 길찾기 while the
 // booking is on the map and the route guidance can start, or 예약 취소, in red, once that link was pressed; once
 // cancelled the ticket greys, one sentence says so, and the map's mark goes (P01 ticket 15). A room's keeps its rows
 // and 좌석 현황 보기.
@@ -67,7 +69,7 @@ function useDoneAct(
     return null;
   }
   return {
-    words: '가는 길',
+    words: ROUTE_BUTTON,
     onPress: () => {
       guide(walk.to);
     },

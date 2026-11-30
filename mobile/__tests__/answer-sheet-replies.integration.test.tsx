@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -26,7 +27,7 @@ import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 
 // P04 tickets 05 and 61: every reply stands in one sheet, its words first, laid out once; low shows its top and a drag
-// brings up the rest. A way Lookup has "길 안내" beside the input; the shuttle not running, a refusal, and a failure
+// brings up the rest. A way Lookup has "길찾기" beside the input; the shuttle not running, a refusal, and a failure
 // start with their words, their buttons under them; a procedure in words and a reply with cards stand whole.
 
 jest.mock('expo-location');
@@ -90,16 +91,16 @@ function sentBodies(): unknown[] {
 
 // Partitions: a Lookup the map draws, and one whose answer is words the map does not show.
 describe('a Lookup in the sheet', () => {
-  it('draws a way on the map with "길 안내" beside the input and the model\'s words first in the sheet', async () => {
+  it('draws a way on the map with "길찾기" beside the input and the model\'s words first in the sheet', async () => {
     await askOnMap(server, WAY_LOOKUP_REPLY);
 
     expect(mapThings()).toContain(WAY_FLAG);
-    expect(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '길 안내' })).toBeVisible();
+    expect(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '길찾기' })).toBeVisible();
     expect(card().getByText(WAY_WORDS)).toBeVisible();
     expect(card().getByTestId('lookup-card')).toBeOnTheScreen();
   });
 
-  it('keeps "길 안내" from acting on the turn before while the next reply is on its way', async () => {
+  it('keeps "길찾기" from acting on the turn before while the next reply is on its way', async () => {
     const user = await askOnMap(server, WAY_LOOKUP_REPLY);
     server.on('POST /assistant/messages', { status: 200, body: NOT_RUNNING_LOOKUP_REPLY, afterMs: 5000 });
 
@@ -107,7 +108,7 @@ describe('a Lookup in the sheet', () => {
     await user.press(screen.getByRole('button', { name: '보내기' }));
     await pass(300);
 
-    expect(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '길 안내' })).toBeDisabled();
+    expect(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '길찾기' })).toBeDisabled();
   });
 
   it('says first that the shuttle is not running, with the rest under it, raised by the grip', async () => {

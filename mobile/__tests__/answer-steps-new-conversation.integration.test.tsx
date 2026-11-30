@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, type userEvent, within } from '@testing-library/react-native';
@@ -84,7 +85,7 @@ async function afterSteps(): Promise<User> {
   const user = await openMain();
   await layStage(390, 760);
   await ask(user, STEPS_WORDS, studyLunch());
-  expect(screen.getByRole('button', { name: /^2번 /u })).toBeVisible();
+  expect(screen.getByTestId('step-word-2')).toBeVisible();
   return user;
 }
 
@@ -92,7 +93,7 @@ async function afterSteps(): Promise<User> {
 function expectNoSteps(): void {
   expect(lastContext()).not.toHaveProperty('steps');
   expect(lastContext()).not.toHaveProperty('answers');
-  expect(screen.queryByRole('button', { name: /^1번 /u })).toBeNull();
+  expect(screen.queryByTestId('step-word-1')).toBeNull();
   expect(screen.queryByTestId('steps-top')).toBeNull();
 }
 
@@ -133,7 +134,7 @@ describe('A single answer after the steps of a study place and lunch', () => {
     await pass(300);
     await ask(user, '점심', MEAL_ANSWER_REPLY);
     await pickFromList(user, STEPS_WORDS);
-    expect(screen.getByRole('button', { name: /^1번 /u })).toBeVisible();
+    expect(screen.getByTestId('step-word-1')).toBeVisible();
     await pickFromList(user, '^[^,]*, 점심,');
 
     await ask(user, '고마워', MEAL_ANSWER_REPLY);
