@@ -19,7 +19,6 @@ import { OPEN_EDGE } from '../answer/frame-card-parts';
 import { ACTION_HEIGHT } from './guide-actions';
 import type { GuideShown } from './guide-panel';
 import { GuideItemActions, GuideItemBody, GuideItemHead, type GuideActions, useShownGuide } from './tutorial-guide';
-import type { GuideShown } from './guide-panel';
 import { ListBody, ListHead } from './tutorial-list';
 import { useGuideQuest } from './use-guide-quest';
 import type { TutorialFlow } from './use-tutorial-flow';
