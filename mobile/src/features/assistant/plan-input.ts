@@ -8,6 +8,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MealInput, Plan, PlanInput, PlanPerson } from '@/api/assistant-types';
@@ -92,6 +93,14 @@ export function withDropped(input: PlanInput, bound: 'from' | 'until', at: strin
 // The band moved whole to start at the time `at`, written as `withDropped` writes it.
 export function withMovedStart(input: PlanInput, at: string): PlanInput {
   return isWindowed(input) ? withStart(input, windowClockOn(input.date, at)) : input;
+}
+
+// The band moved whole into the User's own item (P01 ticket 50): both ends fixed, so that the main server plans over the
+// item as the User set it and says what it costs, written as `withDropped` writes them.
+export function withMovedSpan(input: PlanInput, startAt: string, endAt: string): PlanInput {
+  return isWindowed(input)
+    ? { ...input, window: { from: windowClockOn(input.date, startAt), until: windowClockOn(input.date, endAt) } }
+    : input;
 }
 
 // A study answer's conditions with the kind of group study room the User chose on the room ticket (P10 ticket 10);

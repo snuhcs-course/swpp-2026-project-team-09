@@ -9,6 +9,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -23,12 +24,13 @@ import {
   peopleOf,
   withBound,
   withDropped,
+  withMovedSpan,
   withMovedStart,
   withOrigin,
   withoutPerson,
 } from '@/features/assistant/plan-input';
 import { relaxed, timeChipChange } from '@/features/assistant/relaxed-plan';
-import { type BandBound, msOf, onBandDay, type Stretch } from '@/features/assistant/time-band';
+import { type BandBound, msOf, onBandDay, runsIntoOwn, type Stretch } from '@/features/assistant/time-band';
 import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
 import { waitForPlace } from '@/features/places/picked-place';
 
@@ -134,7 +136,12 @@ function moveOf({ frame, setMoving, change }: ShownAnswer): Corrections['move'] 
     const still = frame === null || msOf(at.startAt) === msOf(frame.band.startAt);
     setMoving(letGo && still ? null : at);
     if (letGo && !still) {
-      change((input) => withMovedStart(input, at.startAt), 'move');
+      // Into the User's own item, both ends are fixed, so that the plan goes over it (P01 ticket 50).
+      const into = frame !== null && runsIntoOwn(frame.band, at);
+      change(
+        (input) => (into ? withMovedSpan(input, at.startAt, at.endAt) : withMovedStart(input, at.startAt)),
+        'move',
+      );
     }
   };
 }

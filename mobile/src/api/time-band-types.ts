@@ -4,6 +4,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // A person's lane of a Plan's time band: their busy stretches of the band's day, cut to its range, each saying what it
@@ -51,6 +52,9 @@ export interface TimeBand {
   others?: OtherLane[];
   // A meal's: the asker's Classes left out of it, in time order; absent for none, and from an older main server.
   skipped?: SkippedClass[];
+  // A time the User set by hand that runs into their own items (P01 ticket 50): the one line under the bar, the main
+  // server's ("수업에 10분 늦어요"), with the larger overlap's minutes and side. Absent for none, and from an older server.
+  overlap?: { text: string; minutes: number; side: 'late' | 'early' | 'inside'; itemId: string };
   startAt: string;
   endAt: string;
   text: string;

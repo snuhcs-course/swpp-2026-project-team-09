@@ -34,6 +34,7 @@ import { BandWords, type HeadRoom } from './band-head-words';
 import { HourNotches, UnderTrack } from './band-hour-marks';
 import { NowMark, Red, useShownBand } from './band-track';
 import { type Moved, useMovedBand } from './moved-band';
+import { OverlapLine } from './overlap-line';
 import { SkippedBlocks, SkippedLine } from './skipped-classes';
 
 interface TimeBandProps {
@@ -268,9 +269,26 @@ export function TimeBand(props: TimeBandProps): ReactElement {
           <RedOver band={band} moving={moving} />
         </Track>
       </View>
-      <UnderTrack band={band} folded={folded} />
-      <SkippedLine disabled={disabled} onPutBack={props.onPutBack} skipped={band.skipped} />
+      <BelowTrack band={band} disabled={disabled} folded={folded} moving={moving} onPutBack={props.onPutBack} />
     </View>
+  );
+}
+
+// Under the track: its hour marks, the line of a time set by hand into the User's own items (P01 ticket 50), and the
+// Classes left out.
+function BelowTrack({
+  band,
+  disabled,
+  folded,
+  moving,
+  onPutBack,
+}: Pick<TimeBandProps, 'disabled' | 'folded' | 'moving' | 'onPutBack'> & { band: TimeBandData }): ReactElement {
+  return (
+    <>
+      <UnderTrack band={band} folded={folded ?? false} />
+      <OverlapLine moving={(moving ?? null) !== null} overlap={band.overlap} />
+      <SkippedLine disabled={disabled} onPutBack={onPutBack} skipped={band.skipped} />
+    </>
   );
 }
 

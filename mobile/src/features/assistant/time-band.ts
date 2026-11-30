@@ -10,6 +10,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { BandRules, MealInput, TimeBand } from '@/api/assistant-types';
@@ -257,8 +258,8 @@ export function bandNoteOf(band: TimeBand): BandNote | null {
 const FOLD_MARGIN_MS = 15 * MINUTE_MS;
 
 // The folded bar's track (P04 ticket 14, board 1): the free time around the span, from 15 minutes before what bounds it
-// on the left (the busy stretch that ends last before it, or now) to 15 minutes after what bounds it on the right, within
-// the range.
+// on the left (a Friend's busy stretch that ends last before it, the far start of the User's own, or now) to 15 minutes
+// after what bounds it on the right, within the range.
 export function foldedRangeOf(band: TimeBand): Stretch {
   const { before, after } = edgeMsOf(band);
   const startMs = before === null ? null : Math.max(msOf(band.range.startAt), before - FOLD_MARGIN_MS);
@@ -269,13 +270,31 @@ export function foldedRangeOf(band: TimeBand): Stretch {
   };
 }
 
-// When what bounds the span on each side is, null for the range's own end.
+// When what bounds the span on each side is, null for the range's own end. A Friend's stretch bounds it at its near
+// edge; the User's own is passed, as a time set by hand may run into it (P01 ticket 50), and bounds it at its far edge.
 function edgeMsOf(band: TimeBand): { before: number | null; after: number | null } {
-  const { last, next, nowBefore } = aroundOf(band);
+  const [own] = band.lanes;
+  const start = msOf(band.startAt);
+  const end = msOf(band.endAt);
+  const stretches = band.lanes.flatMap(({ userId, busy }) =>
+    busy.map((stretch) => ({ start: msOf(stretch.startAt), end: msOf(stretch.endAt), mine: userId === own?.userId })),
+  );
+  const befores = stretches.filter((one) => one.end <= start).map((one) => (one.mine ? one.start : one.end));
+  const afters = stretches.filter((one) => one.start >= end).map((one) => (one.mine ? one.end : one.start));
+  const lastEnd = befores.length === 0 ? null : Math.max(...befores);
   const now = msOf(band.now);
-  const lastEnd = last === undefined ? null : msOf(last.endAt);
+  const nowBefore = now >= msOf(band.range.startAt) && now <= start;
   return {
     before: nowBefore && (lastEnd === null || now > lastEnd) ? now : lastEnd,
-    after: next === undefined ? null : msOf(next.startAt),
+    after: afters.length === 0 ? null : Math.min(...afters),
   };
+}
+
+// Whether a span covers any of the User's own busy stretches, the first lane's: a whole move into one fixes its end too,
+// so that the main server plans over it (P01 ticket 50).
+export function runsIntoOwn(band: Pick<TimeBand, 'lanes'>, span: Stretch): boolean {
+  const [own] = band.lanes;
+  const start = msOf(span.startAt);
+  const end = msOf(span.endAt);
+  return (own?.busy ?? []).some((stretch) => msOf(stretch.startAt) < end && msOf(stretch.endAt) > start);
 }
