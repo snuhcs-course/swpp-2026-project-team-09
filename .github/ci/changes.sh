@@ -6,6 +6,7 @@
 # 2026-11-18  Opus 5.5   prompted by fyoon46
 # 2026-11-20  Opus 5.5   prompted by Jaehyun0320
 # 2026-11-21  Opus 5.5   prompted by fyoon46
+# 2026-11-30  Opus 5.5   prompted by fyoon46
 ################################################################################
 
 # Says whether a CI job (.github/workflows/ci.yml) does its work on this run (run=true or run=false) and with which
@@ -22,7 +23,9 @@
 #   (workflow_dispatch), or any other event
 #
 # The basic level gives tests=unit, the full and nightly levels tests=all. mobile-tests, the app's integration tests,
-# take over twenty minutes, so they run at the nightly level only: at the full level that job skips its work.
+# take over twenty minutes, so they run at the nightly level only: at the full level that job skips its work. So do
+# main-server's integration tests, about nine minutes on their containers: at the full level main-server gets
+# tests=unit.
 #
 # The level comes from the event and the ref alone. Any doubt or failure after that gives run=true at that level. A
 # working branch is compared from all its common ancestors with its Main, never with the previous push, whose run may
@@ -133,8 +136,12 @@ decide() {
     if [[ $job == mobile-tests ]]; then
       run=false
       why="$pushed runs the full level, and the app's integration tests run only at the nightly level, nightly and by hand"
+    elif [[ $job == main-server ]]; then
+      tests=unit
+      why="$pushed runs the full level, and main-server's integration tests run only at the nightly level, nightly and \
+by hand"
     else
-      why="$pushed runs the full level: every test but the app's integration tests"
+      why="$pushed runs the full level: every test but the app's and main-server's integration tests"
     fi
     return
   fi
