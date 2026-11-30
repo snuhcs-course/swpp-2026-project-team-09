@@ -3,6 +3,7 @@
  *
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -40,6 +41,7 @@ jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>(
 
 // The site's main page, which it shows before and after the school's login.
 const LIBRARY_MAIN = 'https://k-rsv.snu.ac.kr/NEW_SNU_BOOKING/pc/main';
+const NONE_LINE = '예정된 관정도서관 예약이 없어요';
 const SEAT = bookingRow();
 const SEAT_TICKET = '예약됨 · 오늘 17:00–18:00, 7층 열람실, 좌석 7193번';
 // A group study room tomorrow, read after the seat though booked first.
@@ -144,10 +146,12 @@ describe('예약', () => {
 
 // A seat's stay leaves 오늘 일정 only while 예약 lists its booking.
 describe('a seat’s stay and 예약', () => {
-  it('is hidden with no booking, and its seat stay stays in 오늘 일정', async () => {
+  // Decided on 2026-12-01: with no booking the section stays, saying there is none, on every visit.
+  it('says there is no booking with none, and its seat stay stays in 오늘 일정', async () => {
     await openToday();
 
-    expect(screen.queryByTestId('today-bookings')).toBeNull();
+    expect(bookings().getByText(NONE_LINE)).toBeVisible();
+    expect(bookings().queryByRole('button')).toBeNull();
     expect(day().getByText(STAY.title)).toBeVisible();
   });
 
@@ -169,8 +173,7 @@ describe('a seat’s stay and 예약', () => {
 });
 
 describe('예약 after its 로그인', () => {
-  // Decided on 2026-11-29: a login that finds no booking says so, once, rather than the section going silently.
-  it('says there is no booking right after its 로그인 finds none, and is hidden the next time 오늘 comes to the front', async () => {
+  it('says there is no booking right after its 로그인 finds none, and again the next time 오늘 comes to the front', async () => {
     const user = await openToday({ loggedIn: false });
 
     await user.press(bookings().getByRole('button', { name: '로그인' }));
@@ -180,13 +183,13 @@ describe('예약 after its 로그인', () => {
     await navigate(LIBRARY_MAIN);
     await pass(500);
 
-    expect(bookings().getByText('예정된 관정도서관 예약이 없어요')).toBeVisible();
+    expect(bookings().getByText(NONE_LINE)).toBeVisible();
     expect(bookings().queryByRole('button', { name: '로그인' })).toBeNull();
 
     await user.press(screen.getByRole('tab', { name: '행사' }));
     await user.press(screen.getByRole('tab', { name: /^오늘/u }));
     await pass(500);
-    expect(screen.queryByTestId('today-bookings')).toBeNull();
+    expect(bookings().getByText(NONE_LINE)).toBeVisible();
   });
 });
 
@@ -224,7 +227,7 @@ describe('a press in 예약', () => {
     expectNoWrite(library);
   });
 
-  it('on 예약 취소 arms the cancel, which only the red button sends, and the ticket is gone back on 오늘', async () => {
+  it('on 예약 취소 arms the cancel, which only the red button sends, and back on 오늘 the ticket is gone', async () => {
     library.addBooking(SEAT);
     const user = await openToday();
 
@@ -240,7 +243,8 @@ describe('a press in 예약', () => {
     await user.press(screen.getByRole('button', { name: '답 닫기' }));
     await user.press(screen.getByRole('tab', { name: /^오늘/u }));
     await pass(500);
-    expect(screen.queryByTestId('today-bookings')).toBeNull();
+    expect(bookings().queryByTestId('booked-ticket')).toBeNull();
+    expect(bookings().getByText(NONE_LINE)).toBeVisible();
   });
 });
 
