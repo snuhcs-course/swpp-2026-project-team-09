@@ -37,8 +37,10 @@ import { color, useNotReadyToast } from '@/design-system';
 import type { ShuttleLayer } from '@/features/shuttle/use-shuttle';
 import { LIVE_SEATS_WORDS } from '@/features/study/adapter';
 import { showsPill } from '@/features/tutorial/rules';
-import { type PickedEvent, useEventSheetsOver } from '@/screens/events/event-sheets';
+import type { PickedEvent } from '@/screens/events/event-sheets';
 import { useOpenPartyCreate } from '@/screens/events/use-party-create';
+import type { CardProps } from './card';
+import { useCardSheets } from './card-detail';
 import { FriendList } from './friend-list';
 import { OffMapFriendCard, useOffMapFriends } from './friend-profile';
 import { ROUTE_PADDING, type Room } from './layout';
@@ -92,6 +94,8 @@ interface SelectedCardProps {
   onActiveParty: () => void;
   // "같이 갈 사람 찾기" of an event that 파티 gather for: their sheet, as the 행사 tab opens it.
   onEventParties: (event: PickedEvent) => void;
+  // 자세히 보기 of an event's or a 파티's card, and a press on its name.
+  onDetail: CardProps['onDetail'];
   // 좌석 현황 of 관정관's card asks the Assistant in the chat. No card is shown while the answer frame is.
   chat: ChatSheetControl;
   onHeight: (height: number) => void;
@@ -138,6 +142,7 @@ function ThingCard(props: SelectedCardProps): ReactElement | null {
     <CardOrSeen
       {...withMeet(card, chat)}
       onChoose={selection.select}
+      onDetail={props.onDetail}
       onHeight={onHeight}
       tabs={selection.tabs}
       onPrimary={() => {
@@ -315,8 +320,7 @@ export function MainScreen(): ReactElement {
   const { map, me, layers, selection, party, tutorial, guided, view, atBottom, ...framedRoom } = useMainParts();
   const { stack, shuttle, chat, route } = layers;
   const { unasked, framed, taken, firstRun, room, ...bottom } = framedRoom;
-  // The sheet of the 파티 gathering for an event, which its card's "같이 갈 사람 찾기" opens over the map.
-  const eventSheets = useEventSheetsOver();
+  const cardSheets = useCardSheets();
   return (
     <View style={styles.screen}>
       <View style={styles.stage}>
@@ -330,7 +334,8 @@ export function MainScreen(): ReactElement {
               hidden={guided}
               map={map}
               onActiveParty={party.open}
-              onEventParties={eventSheets.open}
+              onDetail={cardSheets.onDetail}
+              onEventParties={cardSheets.onEventParties}
               onHeight={bottom.setCardHeight}
               route={route}
               selection={selection}
@@ -355,7 +360,7 @@ export function MainScreen(): ReactElement {
         </OverMap>
       </View>
       {party.sheet}
-      {eventSheets.sheet}
+      {cardSheets.sheets}
       <LocationExplanation blocked={me.blocked} onAllow={me.allow} onLater={me.later} visible={me.explaining} />
       <RoomRequestInbox />
     </View>

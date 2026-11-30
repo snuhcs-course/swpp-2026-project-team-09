@@ -185,8 +185,8 @@ describe('the events on the map', () => {
     expect(screen.queryByRole('button', { name: EVENT })).toBeNull();
   });
 
-  // P06 ticket 92: a tab for each event, and the chosen event's ☆ before the ✕, as on its own card.
-  it("has the chosen event's ☆ on a grouped pin's card, for each tab", async () => {
+  // P06 ticket XXX: the chosen event's ☆ after its name, as on its own card, whichever event is chosen.
+  it("has the chosen event's ☆ on a grouped pin's card, for each event", async () => {
     // Today at 15:00, where the career talk is.
     const talk = {
       ...CAREER,
@@ -203,9 +203,9 @@ describe('the events on the map', () => {
 
     expect(screen.getByRole('button', { name: FAVORITE })).toBeVisible();
 
-    await user.press(screen.getByRole('tab', { name: talk.title }));
+    await user.press(within(screen.getByTestId('map-card')).getByRole('button', { name: talk.title }));
 
-    expect(screen.getByRole('tab', { name: talk.title })).toBeSelected();
+    expect(within(screen.getByTestId('map-card')).getByRole('header', { name: talk.title })).toBeVisible();
     expect(screen.getByRole('button', { name: FAVORITE })).toBeVisible();
   });
 });

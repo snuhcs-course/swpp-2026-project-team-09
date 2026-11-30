@@ -24,26 +24,24 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 import { myPartyQuery, questsQuery } from '@/api/queries';
-import { Avatar, Button, color, font, Icon, type IconName, radius, shadow, space, text } from '@/design-system';
+import { Button, color, Icon, type IconName, radius, shadow, space, text } from '@/design-system';
 import { useFriendFacts } from '@/features/assistant/use-tap-answer';
 import { useFriendProfile } from '@/features/friends/use-friend-profile';
-import { type CardMark, type CardView, friendIdOf } from '@/features/map/adapter';
-import type { PlaceTabs } from '@/features/map/place-tabs';
+import { type CardDetail, type CardView, friendIdOf } from '@/features/map/adapter';
+import { othersOf, type PlaceTabs } from '@/features/map/place-tabs';
 import { noteOf } from '@/features/quests/room-adapter';
 import { CardFacts } from './card-facts';
-import { FavoriteToggle } from '../events/favorite-toggle';
 import { NoteBubble } from '../room/note-bubble';
-import { Choices, GroupMark } from './card-choices';
+import { Choices } from './card-choices';
+import { Head } from './card-head';
 import { CARD, CARD_DROP } from './layout';
 import { useFollowsLowered } from './lowered-away';
-import { PLACE } from './place-looks';
-import { PlaceTabsHead } from './place-tabs-head';
 import { StudyRows } from './study-rows';
 
 // What the card draws of a thing, which a Friend's card has also for a Friend whom the map does not show.
 type CardContent = Pick<
   CardView,
-  'id' | 'mark' | 'subLabel' | 'title' | 'lines' | 'primary' | 'study' | 'choices' | 'event'
+  'id' | 'mark' | 'subLabel' | 'title' | 'lines' | 'primary' | 'study' | 'choices' | 'event' | 'detail'
 >;
 
 export interface CardProps {
@@ -60,37 +58,10 @@ export interface CardProps {
   // The main button, first among the card's buttons, such as a Friend's "만나고 싶다"; the card's own one is then
   // secondary, and the buttons wrap to a second line where they do not fit.
   lead?: ReactNode;
-  // A tab for each thing at the card's place, which stand in for its head (P06 ticket 92); a press on one selects it.
+  // The things at the card's place (P06 ticket 92): the head has a small round for each other one, which selects it.
   tabs?: PlaceTabs | null;
-}
-
-// What stands at the card's head: a person's Avatar, with the status for a Friend, the place's icon on a round of its
-// kind's colour, or a group's round of its kinds.
-function Leading({ mark }: { mark: CardMark }): ReactElement {
-  if (mark.type === 'person') {
-    return (
-      <Avatar
-        name={mark.name}
-        source={mark.photo === null ? undefined : { uri: mark.photo }}
-        status={mark.presence ?? undefined}
-      />
-    );
-  }
-  if (mark.type === 'group') {
-    return <GroupMark kinds={mark.kinds} />;
-  }
-  const { tint, icon } = PLACE[mark.place];
-  return (
-    <View
-      style={[
-        styles.round,
-        (mark.place === 'dining' || mark.place === 'library') && styles.service,
-        { backgroundColor: tint },
-      ]}
-    >
-      <Icon color={color.onPrimary} name={icon} size={20} />
-    </View>
-  );
+  // 자세히 보기, beside the card's own button, for a card with a `detail`; a press on the name does the same.
+  onDetail?: (detail: CardDetail) => void;
 }
 
 // A card's ✕, at the end of its head.
@@ -105,39 +76,6 @@ export function CloseButton({ onClose }: Pick<CardProps, 'onClose'>): ReactEleme
     >
       <Icon color={color.inkMuted} name="x" size={20} />
     </Pressable>
-  );
-}
-
-// A Global Event's card has its ☆ left of the X; a place's card that lists events has none, its rows show ★.
-export function Head({
-  card,
-  onClose,
-}: {
-  card: Pick<CardContent, 'mark' | 'subLabel' | 'title'> & Partial<Pick<CardContent, 'event'>>;
-  onClose: () => void;
-}): ReactElement {
-  const { mark, subLabel, title, event } = card;
-  return (
-    <View style={styles.head}>
-      <Leading mark={mark} />
-      <View style={styles.words}>
-        <Text
-          numberOfLines={1}
-          style={
-            mark.type === 'person'
-              ? styles.personLabel
-              : [styles.placeLabel, { color: mark.type === 'group' ? color.inkMuted : PLACE[mark.place].tint }]
-          }
-        >
-          {subLabel}
-        </Text>
-        <Text accessibilityRole="header" numberOfLines={2} style={styles.title}>
-          {title}
-        </Text>
-      </View>
-      {event === undefined ? null : <FavoriteToggle eventId={event.id} style={styles.favorite} />}
-      <CloseButton onClose={onClose} />
-    </View>
   );
 }
 
@@ -234,19 +172,16 @@ export function CardFrame({
 // The card of what was pressed on the map: the leading mark, the sub-label, the title, a person's 한마디, the lines or
 // the choices, and the card's button. A Friend's card is their profile, with its rows among the lines.
 export function Card(props: CardProps): ReactElement {
-  const { card, onClose, onChoose, onHeight, tabs = null } = props;
+  const { card, onClose, onChoose, onHeight, tabs = null, onDetail } = props;
   return (
     <CardFrame fits={tabs !== null} onHeight={onHeight}>
-      {tabs === null ? (
-        <Head card={card} onClose={onClose} />
-      ) : (
-        <PlaceTabsHead
-          close={<CloseButton onClose={onClose} />}
-          event={card.event}
-          onChoose={(id) => onChoose?.(id)}
-          tabs={tabs}
-        />
-      )}
+      <Head
+        card={card}
+        onChoose={onChoose}
+        onClose={onClose}
+        onTitle={detailOf(card, onDetail)}
+        others={tabs === null ? [] : othersOf(tabs)}
+      />
       {tabs === null ? (
         <Body {...props} />
       ) : (
@@ -258,29 +193,57 @@ export function Card(props: CardProps): ReactElement {
   );
 }
 
-// Under the head: a person's 한마디, the lines or the choices, and the card's button.
-function Body({ card, onPrimary, onChoose, onSeen, lead }: CardProps): ReactElement {
+// What 자세히 보기 and a press on the name do, for a card that has a detail.
+function detailOf(card: CardContent, onDetail: CardProps['onDetail']): (() => void) | undefined {
+  const { detail } = card;
+  return detail === undefined || onDetail === undefined
+    ? undefined
+    : () => {
+        onDetail(detail);
+      };
+}
+
+// The card's buttons: a Friend's main one first, the card's own, and 자세히 보기 before it in a cell of the same width
+// where the card has a detail (P06 ticket XXX).
+function Buttons({ card, onPrimary, onDetail, lead }: CardProps): ReactElement {
+  const openDetail = detailOf(card, onDetail);
+  const detailed = openDetail !== undefined;
+  const cell = detailed ? styles.cell : styles.primary;
+  return (
+    <View style={[styles.buttons, lead !== undefined && styles.wrap]}>
+      {lead}
+      {detailed ? (
+        <View style={cell} testID="card-button-cell">
+          <Button full onPress={openDetail} variant="secondary">
+            자세히 보기
+          </Button>
+        </View>
+      ) : null}
+      {card.primary === null ? null : (
+        <View style={cell} testID="card-button-cell">
+          <Button full onPress={onPrimary} variant={lead === undefined ? 'primary' : 'secondary'}>
+            {card.primary.label}
+          </Button>
+        </View>
+      )}
+    </View>
+  );
+}
+
+// Under the head: a person's 한마디, the lines or the choices, and the card's buttons.
+function Body(props: CardProps): ReactElement {
+  const { card, onChoose, onSeen } = props;
   return (
     <>
       <Note mark={card.mark} />
       <Lines card={card} onSeen={onSeen} />
       {card.study === undefined ? null : <StudyRows key={`study:${card.id}`} study={card.study} />}
       <Choices card={card} key={card.id} onChoose={onChoose} />
-      <View style={[styles.buttons, lead !== undefined && styles.wrap]}>
-        {lead}
-        {card.primary === null ? null : (
-          <View style={styles.primary}>
-            <Button full onPress={onPrimary} variant={lead === undefined ? 'primary' : 'secondary'}>
-              {card.primary.label}
-            </Button>
-          </View>
-        )}
-      </View>
+      <Buttons {...props} />
     </>
   );
 }
 
-const ROUND = 40;
 // The frame's X is 44; the room around it brings its touch area to the design system's minimum.
 const CLOSE = 44;
 const CLOSE_HIT_SLOP = 2;
@@ -299,15 +262,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     boxShadow: shadow.mapCard,
   },
-  head: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
-  round: { alignItems: 'center', justifyContent: 'center', width: ROUND, height: ROUND, borderRadius: radius.full },
-  service: { borderRadius: radius.md },
-  words: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
-  // The frame's sub-labels are the caption's size, heavier: a person's in the semi-bold weight and grey, a place's
-  // in the bold weight and its kind's colour.
-  personLabel: { ...text.caption, fontFamily: font.semiBold, color: color.inkMuted },
-  placeLabel: { ...text.caption, fontFamily: font.bold },
-  title: { ...text.title, color: color.ink },
   close: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -317,8 +271,6 @@ const styles = StyleSheet.create({
     marginTop: -space[2],
     marginRight: -space[2],
   },
-  // Beside the X, at its height, with no room between their touch areas taken from the title.
-  favorite: { alignSelf: 'flex-start', marginTop: -space[2], marginRight: -space[3] },
   lines: { gap: space[1] },
   line: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   seen: { minHeight: SEEN_HEIGHT },
@@ -328,5 +280,7 @@ const styles = StyleSheet.create({
   buttons: { flexDirection: 'row', gap: space[2] },
   wrap: { flexWrap: 'wrap' },
   primary: { flexGrow: 1, flexShrink: 1 },
+  // Two buttons side by side, of equal width.
+  cell: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
   body: { gap: GAP },
 });

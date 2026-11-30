@@ -6,7 +6,7 @@
 
 import { type CardView, cardId } from '@/features/map/adapter';
 import { groupedByPlace } from '@/features/map/place-groups';
-import { cardAtPlace, openingId, shownCardOf } from '@/features/map/place-tabs';
+import { cardAtPlace, openingId, othersOf, shownCardOf } from '@/features/map/place-tabs';
 
 // P06 ticket 92 (the user, 2026-11-30): one card for a place, a tab for each thing there, in the kinds' order.
 
@@ -68,6 +68,26 @@ describe('a place where several things stand', () => {
     expect(shown?.id).toBe(DINING.id);
     expect(tabs?.chosen).toBe(DINING.id);
     expect(tabs?.choices).toHaveLength(4);
+  });
+});
+
+// P06 ticket XXX: the head's small rounds are the place's other things; the chosen one leaves the row, the rest keep
+// the kinds' order.
+describe("the place's other things", () => {
+  it('leave out the chosen thing and keep the others in the kinds’ order, whichever is chosen', () => {
+    const first = shownCardOf(CARDS, selected(EVENT.id)).tabs;
+    const middle = shownCardOf(CARDS, selected(DINING.id)).tabs;
+
+    expect(first === null ? null : othersOf(first).map(({ title }) => title)).toEqual([
+      '저녁 같이',
+      '예술계식당',
+      '같이 공부해요',
+    ]);
+    expect(middle === null ? null : othersOf(middle).map(({ title }) => title)).toEqual([
+      '동아리 박람회',
+      '저녁 같이',
+      '같이 공부해요',
+    ]);
   });
 });
 

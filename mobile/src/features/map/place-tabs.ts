@@ -29,6 +29,12 @@ function inKindOrder(choices: readonly PlaceChoice[]): PlaceChoice[] {
   return [...kept, ...choices.filter((choice) => asks(choice))];
 }
 
+// The place's other things, a small round each in the card's head (P06 ticket XXX): the chosen one is left out, the
+// rest keep the kinds' order.
+export function othersOf({ choices, chosen }: PlaceTabs): PlaceChoice[] {
+  return choices.filter(({ id }) => id !== chosen);
+}
+
 // The place's card opens on its first thing; a thing at a place with others opens on its own tab.
 export function shownCardOf(cards: readonly CardView[], selected: CardView | null): ShownCard {
   if (selected === null) {
