@@ -9,10 +9,10 @@ import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { Quest } from '@/api/types';
-import { Button, color, font, space, text } from '@/design-system';
+import { Button, ButtonRow, color, font, space, text } from '@/design-system';
 import { Text } from '@/design-system/scaled-text';
 import { heldAlone } from '@/features/quests/adapter';
-import { PartyOnButton } from '../../me/party-on-button';
+import { usePartyOn } from '../../me/party-on-button';
 import type { Room } from '../layout';
 import { ownTogetherOf, type QuestScene } from '../use-quest-scene';
 import { type RecruitingScene, recruitingStepsOf } from '../use-recruiting-scene';
@@ -28,24 +28,26 @@ export const MANAGE_WORDS = '관리';
 // What a screen reader says for the sheet's ✕.
 const CLOSE_SCENE = '일정 닫기';
 
-// The scene's actions for the User's own: 파티 활성화 as the room's (none for a Quest taken alone, or a Party already
-// on), and 관리, which opens the room.
+// The scene's actions for the User's own: 파티 활성화 as the room's, the main one at the right (none for a Quest taken
+// alone, or a Party already on), and 관리, which opens the room, at its left; 관리 alone is the main one (P05 ticket
+// 116).
 function MineActions({ quest }: { quest: Quest }): ReactElement {
+  const { action, sheets } = usePartyOn(quest.id);
+  const manage = {
+    label: MANAGE_WORDS,
+    onPress: (): void => {
+      router.push(`/room/${quest.id}`);
+    },
+  };
   return (
-    <View style={styles.actions}>
-      <PartyOnButton label="파티 활성화" place={styles.action} questId={quest.id} />
-      <View style={styles.action}>
-        <Button
-          full
-          onPress={() => {
-            router.push(`/room/${quest.id}`);
-          }}
-          variant="secondary"
-        >
-          {MANAGE_WORDS}
-        </Button>
-      </View>
-    </View>
+    <>
+      {action === null ? (
+        <ButtonRow main={manage} size="bar" />
+      ) : (
+        <ButtonRow main={{ ...action, label: '파티 활성화' }} other={manage} size="bar" />
+      )}
+      {sheets}
+    </>
   );
 }
 
@@ -176,6 +178,4 @@ export function SceneFrames({ scene, recruiting, ...frame }: SceneFramesProps): 
 const styles = StyleSheet.create({
   card: { gap: space[3] },
   title: { ...text.title, fontFamily: font.bold, color: color.ink },
-  actions: { flexDirection: 'row', gap: space[2] },
-  action: { flex: 1 },
 });

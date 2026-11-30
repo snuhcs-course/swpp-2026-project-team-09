@@ -13,6 +13,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
@@ -36,13 +37,16 @@ function Proposal({
   bubbleId,
   proposal,
   actions,
+  docked,
 }: {
   bubbleId: number;
   proposal: QuestProposal;
   actions: ProposalActions;
+  docked: boolean;
 }): ReactElement {
   return (
     <ChatProposalCard
+      docked={docked}
       making={actions.makingOf(bubbleId)}
       moved={actions.movedOf(bubbleId, proposal)}
       onEdit={() => {
@@ -86,6 +90,8 @@ interface BubblePartsProps {
   onRetry: (() => void) | null;
   onShowLayer: (layer: MapLayer) => void;
   cardActions: CardActions;
+  // The Proposal whose actions stand in the row over the input, so that its card draws them no more (P05 ticket 116).
+  dockedProposal?: number | null;
 }
 
 // What a bubble holds: its words, then its cards, a booking's done message, its Proposal, its map buttons and 다시 시도.
@@ -96,6 +102,7 @@ export function BubbleParts({
   onRetry,
   onShowLayer,
   cardActions,
+  dockedProposal = null,
 }: BubblePartsProps): ReactElement {
   // Only under an answer: a failure has none.
   const layers = failure === null ? mapButtons : [];
@@ -106,7 +113,9 @@ export function BubbleParts({
       {words}
       {shown.length === 0 ? null : <Cards actions={cardActions} bubbleId={id} cards={shown} own={own} />}
       {done === undefined ? null : <Done actions={cardActions} bubbleId={id} done={done} />}
-      {proposed === null ? null : <Proposal actions={cardActions.proposals} bubbleId={id} proposal={proposed} />}
+      {proposed === null ? null : (
+        <Proposal actions={cardActions.proposals} bubbleId={id} docked={dockedProposal === id} proposal={proposed} />
+      )}
       {layers.map((layer) => (
         <View key={layer} style={styles.below}>
           <Button

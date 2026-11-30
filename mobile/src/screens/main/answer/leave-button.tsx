@@ -5,29 +5,60 @@
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { now } from '@/clock';
-import { color, radius, space, text } from '@/design-system';
+import { color, space, text } from '@/design-system';
 import { leaveOnScreen, leaveWhen, leaveWordsOf } from '@/features/assistant/use-quest-leaving';
 import type { ChatSheetControl } from '../chat-sheet';
 import { FAILURE } from './line-types';
+import type { PlanAction } from './plan-action';
 
-// 취소하기 or 나가기 of the latest reply (P04 ticket 24): a row of the sheet's width under the words. At its left what it cancels, the Quest's title, cut in the middle when long, and
-// its start, never cut; at its right the label in the danger colour. One press does it: the question and the row that
-// names the Quest are the confirmation. It takes no press while the request is on its way and is gone once taken.
-export function LeaveRow({ control }: { control: ChatSheetControl }): ReactElement | null {
-  // Only on the conversation's latest turn: an earlier one reopened from the pill's list cancels nothing.
-  const shown = control.framed && control.latest ? leaveOnScreen(control.chat.bubbles) : null;
-  const state = shown === null ? null : control.leave.stateOf(shown.bubbleId, shown.offer.questId);
+// The Quest a reply offers to cancel or leave, on the conversation's latest turn only: an earlier one reopened from the
+// pill's list cancels nothing (P04 ticket 24).
+function leaveShown(control: ChatSheetControl): ReturnType<typeof leaveOnScreen> {
+  return control.framed && control.latest ? leaveOnScreen(control.chat.bubbles) : null;
+}
+
+// 취소하기 or 나가기 in the row over the input, at the right in the danger colour (P05 ticket 116). One press does it:
+// the question and the line that names the Quest are the confirmation. It takes no press while the request is on its
+// way and is gone once taken.
+export function leaveActionOf(control: ChatSheetControl): PlanAction | null {
+  const shown = leaveShown(control);
   if (shown === null) {
     return null;
   }
   const { bubbleId, offer } = shown;
-  // How the press went, which the dock's line said before P04 ticket 61: taken, the row goes and these words stay.
+  const state = control.leave.stateOf(bubbleId, offer.questId);
+  if (state === 'left') {
+    return null;
+  }
+  const sending = state === 'sending';
+  return {
+    words: sending ? `${offer.label === '나가기' ? '나가는' : '취소하는'} 중이에요` : offer.label,
+    label: `${offer.label}, ${offer.title} · ${leaveWhen(offer.startsAt, now())}`,
+    onPress: () => {
+      control.leave.leave(bubbleId, offer);
+    },
+    disabled: sending || control.chat.waiting,
+    danger: true,
+  };
+}
+
+// What the latest reply cancels or leaves, under its words: the Quest's title, cut in the middle when long, and its
+// start, never cut; then how the press went. Taken, the line goes and the outcome stays.
+export function LeaveRow({ control }: { control: ChatSheetControl }): ReactElement | null {
+  const shown = leaveShown(control);
+  if (shown === null) {
+    return null;
+  }
+  const { bubbleId, offer } = shown;
+  const state = control.leave.stateOf(bubbleId, offer.questId);
+  // How the press went, which the dock's line said before P04 ticket 61: taken, the line goes and these words stay.
   const said = leaveWordsOf(offer, state);
   const outcome =
     said === null ? null : (
@@ -38,32 +69,15 @@ export function LeaveRow({ control }: { control: ChatSheetControl }): ReactEleme
   if (state === 'left') {
     return outcome;
   }
-  const sending = state === 'sending';
-  const disabled = sending || control.chat.waiting;
-  const when = leaveWhen(offer.startsAt, now());
-  const label = sending ? `${offer.label === '나가기' ? '나가는' : '취소하는'} 중이에요` : offer.label;
   return (
     <View style={styles.leave}>
       {outcome}
-      <Pressable
-        accessibilityLabel={`${offer.label}, ${offer.title} · ${when}`}
-        accessibilityRole="button"
-        accessibilityState={{ disabled, busy: sending }}
-        disabled={disabled}
-        onPress={() => {
-          control.leave.leave(bubbleId, offer);
-        }}
-        style={({ pressed }) => [styles.row, pressed && styles.pressed, disabled && styles.disabled]}
-        testID="leave-quest"
-      >
+      <View style={styles.row} testID="leave-quest">
         <Text ellipsizeMode="middle" numberOfLines={1} style={styles.title}>
           {offer.title}
         </Text>
-        <Text numberOfLines={1} style={styles.when}>{` · ${when}`}</Text>
-        <Text numberOfLines={1} style={[styles.label, disabled && styles.muted]}>
-          {label}
-        </Text>
-      </Pressable>
+        <Text numberOfLines={1} style={styles.when}>{` · ${leaveWhen(offer.startsAt, now())}`}</Text>
+      </View>
     </View>
   );
 }
@@ -73,21 +87,7 @@ const styles = StyleSheet.create({
   said: { ...text.body, color: color.ink },
   // A press that failed says so as every failure line does, in red (P01 ticket 19).
   failed: FAILURE,
-  row: {
-    alignSelf: 'stretch',
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 44,
-    paddingHorizontal: space[3],
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.danger,
-    backgroundColor: color.surface,
-  },
-  pressed: { backgroundColor: color.dangerSoft },
-  disabled: { backgroundColor: color.surfaceSunken, borderColor: 'transparent' },
+  row: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center' },
   title: { ...text.body, flexShrink: 1, color: color.ink },
   when: { ...text.body, flexShrink: 0, color: color.ink },
-  label: { ...text.label, flexShrink: 0, marginLeft: 'auto', paddingLeft: space[3], color: color.danger },
-  muted: { color: color.inkMuted },
 });

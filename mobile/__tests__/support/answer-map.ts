@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, within } from '@testing-library/react-native';
@@ -70,6 +71,11 @@ export function mapLines(): string[] {
 
 export function card(): ReturnType<typeof within> {
   return within(screen.getByTestId('answer-card'));
+}
+
+// The one row of the answer's actions over the input (P05 ticket 116).
+export function row(): ReturnType<typeof within> {
+  return within(screen.getByTestId('ai-input-beside'));
 }
 
 // The time bar under the pill, which holds the answer's band (P04 ticket 01).

@@ -12,6 +12,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -57,13 +58,16 @@ interface BelowProps extends Omit<CardProps, 'room'> {
   steps?: boolean;
   // A meal's Plan, whose offers are hint lines over its list (`MealBody`).
   meal: boolean;
+  // Where the card's own actions are told, for the row over the input (P05 ticket 116).
+  act?: TellAct;
+  bubbleId?: number;
 }
 
 // Under the line: the answer's note, the relax buttons of an answer without a Plan, and the answer's offers as buttons.
 // The Plan's band is the time bar's, under the pill, and the main button stands beside the input (`planActionOf`). A
 // meal's Plan has no row of buttons: it says its offers as hint lines over its list, and its note once when a hint says
 // it; a drag is undone by dragging back (P04 ticket 86).
-function Below({ shown, answer, invitation, fix, busy, steps, meal }: BelowProps): ReactElement {
+function Below({ shown, answer, invitation, fix, busy, steps, meal, act, bubbleId }: BelowProps): ReactElement {
   const { plan } = shown;
   const offers = answer.offers ?? [];
   return (
@@ -74,7 +78,7 @@ function Below({ shown, answer, invitation, fix, busy, steps, meal }: BelowProps
       ) : null}
       {meal ? null : <OfferButtons offers={offers} />}
       <PlanStepper busy={busy} shown={shown} steps={steps} />
-      <RowFourButtons busy={busy} invitation={invitation} shown={shown} />
+      <RowFourButtons act={act} bubbleId={bubbleId} busy={busy} invitation={invitation} shown={shown} />
     </>
   );
 }
@@ -267,7 +271,9 @@ export function PlanCard(props: PlanCardProps): ReactElement {
         />
       ) : null}
       <Below
+        act={props.act}
         answer={answer}
+        bubbleId={props.bubbleId}
         busy={busy}
         fix={fix}
         invitation={invitation}

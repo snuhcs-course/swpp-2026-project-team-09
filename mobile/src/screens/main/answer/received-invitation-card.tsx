@@ -8,13 +8,14 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { InvitationCard } from '@/api/invitation-card-types';
-import { Button, color, font, space, text } from '@/design-system';
+import { Button, ButtonRow, color, font, space, text } from '@/design-system';
 import { CloseButton } from './close-button';
 import { PartySteps, Together } from './party-steps';
 import { FAILURE } from './line-types';
@@ -96,19 +97,14 @@ export interface ButtonsProps {
 }
 
 export function InvitationButtons({ busy, onAccept, onDecline }: ButtonsProps): ReactElement {
+  // The one that backs out on the left, both of one width (the 파티 decisions; the one row, P05 ticket 116).
   return (
-    // The one that backs out on the left, both of one width (the 파티 decisions).
-    <View style={styles.buttons} testID="invitation-buttons">
-      <View style={styles.button}>
-        <Button disabled={busy} full onPress={onDecline} variant="secondary">
-          거절
-        </Button>
-      </View>
-      <View style={styles.button}>
-        <Button disabled={busy} full onPress={onAccept}>
-          수락
-        </Button>
-      </View>
+    <View testID="invitation-buttons">
+      <ButtonRow
+        main={{ label: '수락', onPress: onAccept, disabled: busy }}
+        other={{ label: '거절', onPress: onDecline, disabled: busy }}
+        size="bar"
+      />
     </View>
   );
 }
@@ -152,5 +148,4 @@ const styles = StyleSheet.create({
   // A failure, as every failure line is (P01 ticket 19).
   failed: FAILURE,
   buttons: { flexDirection: 'row', gap: space[2] },
-  button: { flex: 1 },
 });

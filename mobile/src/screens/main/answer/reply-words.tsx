@@ -9,6 +9,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -136,7 +137,14 @@ function onScreenCard(props: WordsProps, kind: WordsKind, held: boolean): ReactE
     return <PlanCard {...card} {...group} focus={focus} said={said} steps={steps} />;
   }
   if (kind === 'made' && answer !== null && plan !== null && invitation.made !== null) {
-    return <MadeCard {...{ answer, invitation, onClose, over, plan }} made={invitation.made} />;
+    return (
+      <MadeCard
+        {...{ answer, invitation, onClose, over, plan }}
+        act={props.group?.act}
+        bubbleId={bubble.id}
+        made={invitation.made}
+      />
+    );
   }
   return null;
 }
@@ -175,7 +183,8 @@ export function Words(props: WordsProps): ReactElement {
     );
   }
   if (refusal !== null) {
-    return <RefusalReply onAsk={onAsk} refusal={refusal} />;
+    const act = props.group === undefined ? undefined : { tell: props.group.act, bubbleId: bubble.id };
+    return <RefusalReply act={act} onAsk={onAsk} refusal={refusal} />;
   }
   if (bubble.failure === 'unavailable') {
     return <FailedLines text={bubble.text} />;
