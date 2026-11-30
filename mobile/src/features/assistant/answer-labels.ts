@@ -7,6 +7,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LatLng } from '@/api/types';
@@ -223,7 +224,7 @@ function facesDrawn(view: LabelView, points: readonly MarkPoint[]): ViewArea[] {
 // first. At a view, the first whose box stays inside the area and covers neither another point's symbol box nor a
 // label placed before it, or with none such no label, except a kept one's (`keptAt`); labels at the left and the
 // right of neighbouring marks then share an edge.
-export function placeLabels(
+function placeAllOnce(
   points: readonly MarkPoint[],
   marks: readonly Unplaced[],
   view: LabelView | null,
@@ -258,4 +259,51 @@ export function placeLabels(
     return label;
   });
   return view === null ? labels : sharedEdges(view, marks, labels, symbols);
+}
+
+// The labels of an answer's marks (`placeAllOnce`). A meal pick's label keeps its two lines whatever the sheet's
+// height (P06 ticket 113), but where its two lines, placed before the others, cover another label (a held candidate's
+// number, its own way to be pressed, P04 ticket 51) or a face, the labels are placed again with the pick saying its
+// name and time on one line: the crowded case alone, as at a large font.
+export function placeLabels(
+  points: readonly MarkPoint[],
+  marks: readonly Unplaced[],
+  view: LabelView | null,
+): (AnswerLabel | null)[] {
+  const labels = placeAllOnce(points, marks, view);
+  if (view === null) {
+    return labels;
+  }
+  const people = [...facesDrawn(view, points), ...symbolBoxes(view, points, ({ person = false }) => person)].filter(
+    (box): box is ViewArea => box !== null,
+  );
+  const covering = marks.findIndex((_, at) => pickCovers(view, marks, labels, at, people));
+  if (covering < 0) {
+    return labels;
+  }
+  const shortened = marks.map((mark, at) =>
+    at === covering && mark.words !== null ? { ...mark, words: { ...mark.words, line: null, action: null } } : mark,
+  );
+  return placeAllOnce(points, shortened, view);
+}
+
+// Whether the mark at `at` is a meal pick whose two-line label covers another label or a face.
+function pickCovers(
+  view: LabelView,
+  marks: readonly Unplaced[],
+  labels: readonly (AnswerLabel | null)[],
+  at: number,
+  people: readonly ViewArea[],
+): boolean {
+  const mark = marks[at];
+  const label = labels[at];
+  if (mark?.roundsFirst !== true || label === null || label === undefined || label.line === null) {
+    return false;
+  }
+  const box = boxIn(view, mark.position, label);
+  const others = labels.flatMap((other, index) => {
+    const position = marks[index]?.position;
+    return index === at || other === null || position === undefined ? [] : [boxIn(view, position, other)];
+  });
+  return [...others, ...people].some((other) => overlaps(box, other));
 }
