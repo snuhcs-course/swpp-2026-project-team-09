@@ -21,6 +21,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -109,7 +110,7 @@ export type MarkerLook =
   // `muted` is translucent grey: a study building none of whose spaces the User may use. `starred` draws a pin's
   // icon as the filled star: a Favorite Event, or official events at one place of which one is. `label` is a 행사's,
   // a 파티's or a 퀘스트's short name in its tag. `fresh` and `faded` are an interest mark's (`InterestLook`). `asks`
-  // carries a red "!": a received invitation, which waits for the User's answer (A04 ticket 22).
+  // carries a red dot: a received invitation, which waits for the User's answer (A04 ticket 22).
   | ({
       kind: MapPlaceKind;
       form: MarkerForm;
@@ -350,7 +351,7 @@ function PlacePin({ look }: { look: Extract<MarkerLook, { kind: MapPlaceKind }> 
   return kind === 'library' || kind === 'dining' ? withCount(count, pin) : pin;
 }
 
-// The design system's view of a look, with an interest mark's "!" or fade around a place's or a group's.
+// The design system's view of a look, with an interest mark's red dot or fade around a place's or a group's.
 export function LookView(props: LookViewProps): ReactElement {
   const { look } = props;
   return 'form' in look ? withInterest(look, <PlainLookView {...props} />) : <PlainLookView {...props} />;

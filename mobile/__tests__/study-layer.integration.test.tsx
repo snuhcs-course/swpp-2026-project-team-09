@@ -3,6 +3,7 @@
  *
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -259,7 +260,7 @@ describe("관정관's card without a Library Session, and after a failed read", 
     expect(screen.queryByText(/남은 좌석/u)).toBeNull();
   });
 
-  it('shows the hours alone when the library cannot be read', async () => {
+  it('says the seats could not be read, in the row the reading line took, when the library cannot be read', async () => {
     await markLibraryLoggedIn();
     library.answerNext('network');
     const { card } = await openCard(KWANJEONG);
@@ -267,6 +268,7 @@ describe("관정관's card without a Library Session, and after a failed read", 
 
     expect(card.queryByText(/남은 좌석/u)).toBeNull();
     expect(card.queryByText(LOG_IN)).toBeNull();
+    expect(card.getByText('좌석 현황을 읽지 못했어요')).toBeVisible();
     expect(card.getByText(/^7A·7B·8A열람실 07:00–23:00/u)).toBeVisible();
   });
 

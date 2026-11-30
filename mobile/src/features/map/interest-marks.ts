@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { PlanInput } from '@/api/assistant-types';
@@ -19,7 +20,7 @@ import { placeGroupId } from './place-groups';
 import { shortTitle } from './short-name';
 
 // The marks of the everyday map (P05 ticket 13): only what matches the User's interests stands on it, what stands at
-// one place shares one mark, and a mark carries the red dot and a halo while one of its items is newly posted for the User.
+// one place shares one mark, and a mark carries the red dot while one of its items is newly posted for the User.
 
 // Why items stand on the map, each named by its card's id ("event:<id>", "party:<id>"). `interest`: the matches of the
 // profile's hashtags and the watched interests, with whether a watched interest matched. `today`: a few of today's

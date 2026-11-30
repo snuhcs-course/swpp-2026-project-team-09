@@ -4,6 +4,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { MAX_FONT_SCALE } from '@/design-system/scaled-text';
@@ -16,6 +17,7 @@ import { listsTop } from '@/screens/main/layout';
 import { foldedTimeCardOf } from '@/screens/main/answer/card-caps';
 import { BAR_ADD_HEIGHT } from '@/screens/main/answer/condition-chips';
 import type { Level } from '@/screens/main/answer/card-levels';
+import { HEADER_HEIGHT } from '@/screens/main/answer/card-header';
 import { FrameCard } from '@/screens/main/answer/frame-card';
 import { SheetLinkContext } from '@/screens/main/answer/sheet-link';
 import { TUCK_STRIP } from '@/screens/main/answer/time-card-grip';
@@ -38,6 +40,8 @@ jest.mock('react-native-safe-area-context', () => ({
 
 const STAGE = 800;
 const BAR_ROOM = 132;
+// The header, which the sheet counts from its first render (P06 ticket 134).
+const HEADER = HEADER_HEIGHT + space[2];
 
 function card({ stepsTop, skippedLine }: { stepsTop?: number; skippedLine?: boolean } = {}): React.ReactElement {
   return (
@@ -97,7 +101,7 @@ describe('high’s top edge', () => {
     });
 
     expect(foldedTimeCardOf(1)).toBe(12 + BAR_ADD_HEIGHT + 4 + 20 + 4 + 16 + 4 + 20);
-    expect(high()).toBe(STAGE - listsTop(0) - foldedTimeCardOf(1) - space[2] - BAR_ROOM);
+    expect(high()).toBe(STAGE - listsTop(0) - foldedTimeCardOf(1) - space[2] - BAR_ROOM - HEADER);
   });
 
   it('stands lower with a larger font, by what the time card’s rows of words grow', async () => {
@@ -109,7 +113,7 @@ describe('high’s top edge', () => {
 
     expect(foldedTimeCardOf(1.5)).toBe(foldedTimeCardOf(1) + 8);
     // P06 ticket 78: the words are drawn at most at MAX_FONT_SCALE, so the card is sized at it.
-    expect(high()).toBeCloseTo(STAGE - listsTop(0) - foldedTimeCardOf(MAX_FONT_SCALE) - space[2] - BAR_ROOM);
+    expect(high()).toBeCloseTo(STAGE - listsTop(0) - foldedTimeCardOf(MAX_FONT_SCALE) - space[2] - BAR_ROOM - HEADER);
   });
 });
 
@@ -151,7 +155,7 @@ describe('high under the bar of several requests, the moment the top folds or un
         jest.advanceTimersByTime(1000);
       });
 
-      expect(high()).toBe(STAGE - listsTop(0) - top - space[2] - BAR_ROOM);
+      expect(high()).toBe(STAGE - listsTop(0) - top - space[2] - BAR_ROOM - HEADER);
     },
   );
 });
@@ -180,6 +184,6 @@ describe('the scrolling part as laid out', () => {
       jest.advanceTimersByTime(1000);
     });
 
-    expect(laid()).toBe(STAGE - TUCK_STRIP - space[2] - BAR_ROOM);
+    expect(laid()).toBe(STAGE - TUCK_STRIP - space[2] - BAR_ROOM - HEADER);
   });
 });
