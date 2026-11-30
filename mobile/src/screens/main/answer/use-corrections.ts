@@ -125,7 +125,9 @@ function dropOf({ frame, change }: ShownAnswer): Corrections['drop'] {
     const band = frame?.band;
     change(
       (conditions) =>
-        band === undefined ? withBound(conditions, bound, time) : withDropped(conditions, bound, onBandDay(time, band)),
+        band === undefined
+          ? withBound(conditions, bound, time)
+          : withDropped(conditions, bound, onBandDay(time, band), bound === 'from' ? band.endAt : band.startAt),
       'drag',
     );
   };

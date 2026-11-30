@@ -35,6 +35,13 @@ describe('The folded track', () => {
     expect(foldedRangeOf(BAND)).toEqual({ startAt: at('11:00'), endAt: at('14:05') });
   });
 
+  // PR 873's review: a long item beside the span took the whole track, the span a tenth of it.
+  it('passes a long item of the User’s own by an hour only', () => {
+    const long = { ...BAND, lanes: [{ userId: 'me', name: '나', busy: [stretch('13:00', '22:00')] }] };
+
+    expect(foldedRangeOf(long).endAt).toBe(at('14:15'));
+  });
+
   it('still stops 15 minutes past a Friend’s item, which the User cannot run into', () => {
     const withMinsu = {
       ...BAND,
@@ -68,6 +75,15 @@ describe('withMovedSpan', () => {
   it('fixes both ends of a span moved whole, as clocks on the input’s date, marked as set by hand', () => {
     expect(withMovedSpan(meal, at('12:30'), at('13:10'))).toMatchObject({
       window: { from: '12:30', until: '13:10', byHand: true },
+    });
+  });
+
+  // PR 873's review: "14시 이후에" in words, then the end moved, sent the start as set by hand and cut the Class at 14:00.
+  it('sends the other end where the band has it when the User set it in words', () => {
+    const said = { ...meal, window: { from: '14:00', until: null } };
+
+    expect(withDropped(said, 'until', at('16:00'), at('14:15'))).toMatchObject({
+      window: { from: '14:15', until: '16:00', byHand: true },
     });
   });
 

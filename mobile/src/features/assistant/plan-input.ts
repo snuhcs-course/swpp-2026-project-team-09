@@ -86,8 +86,16 @@ export function withStart(input: PlanInput, time: string): PlanInput {
 
 // An end of the band let go at the time `at`, written as a clock on the input's date: past midnight, hours past 24,
 // which the main server reads on the next day (P01 ticket 49, P05 ticket 91).
-export function withDropped(input: PlanInput, bound: 'from' | 'until', at: string): PlanInput {
-  return isWindowed(input) ? byHand(withBound(input, bound, windowClockOn(input.date, at))) : input;
+// `other`, the other end as the band shows it: one the User set in words, a range to look in, is sent where the plan put
+// it, so that marking this one by hand never moves it (PR 873's review).
+export function withDropped(input: PlanInput, bound: 'from' | 'until', at: string, other?: string): PlanInput {
+  if (!isWindowed(input)) {
+    return input;
+  }
+  const otherBound = bound === 'from' ? 'until' : 'from';
+  const said = input.window.byHand !== true && input.window[otherBound] !== null && other !== undefined;
+  const kept = said ? withBound(input, otherBound, windowClockOn(input.date, other)) : input;
+  return byHand(withBound(kept, bound, windowClockOn(input.date, at)));
 }
 
 // A window set on the time card by hand, which the main server lets run into the User's own items (P01 ticket 50).

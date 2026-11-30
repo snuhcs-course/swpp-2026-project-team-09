@@ -256,6 +256,8 @@ export function bandNoteOf(band: TimeBand): BandNote | null {
 }
 
 const FOLD_MARGIN_MS = 15 * MINUTE_MS;
+// How far the folded track passes into the User's own item, at most.
+const OWN_PASS_MS = 60 * MINUTE_MS;
 
 // The folded bar's track (P04 ticket 14, board 1): the free time around the span, from 15 minutes before what bounds it
 // on the left (a Friend's busy stretch that ends last before it, the far start of the User's own, or now) to 15 minutes
@@ -279,8 +281,13 @@ function edgeMsOf(band: TimeBand): { before: number | null; after: number | null
   const stretches = band.lanes.flatMap(({ userId, busy }) =>
     busy.map((stretch) => ({ start: msOf(stretch.startAt), end: msOf(stretch.endAt), mine: userId === own?.userId })),
   );
-  const befores = stretches.filter((one) => one.end <= start).map((one) => (one.mine ? one.start : one.end));
-  const afters = stretches.filter((one) => one.start >= end).map((one) => (one.mine ? one.end : one.start));
+  // An own item longer than an hour is passed by an hour only, so that the span keeps its room (PR 873's review).
+  const befores = stretches
+    .filter((one) => one.end <= start)
+    .map((one) => (one.mine ? Math.max(one.start, one.end - OWN_PASS_MS) : one.end));
+  const afters = stretches
+    .filter((one) => one.start >= end)
+    .map((one) => (one.mine ? Math.min(one.end, one.start + OWN_PASS_MS) : one.start));
   const lastEnd = befores.length === 0 ? null : Math.max(...befores);
   const now = msOf(band.now);
   const nowBefore = now >= msOf(band.range.startAt) && now <= start;
