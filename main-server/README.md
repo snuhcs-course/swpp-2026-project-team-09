@@ -2562,8 +2562,9 @@ Anthropic API as the AI's key says
   Beside `messages` the app may send `context`, what it knew as the User asked, each part null or left out when it does
   not know it: `location` (`{ "latitude", "longitude" }`, where the User is), `viewport` (`{ "south", "west", "north",`
   `"east" }`, the visible map area), `tapped` (`{ "kind": "place", "placeId" }` or `{ "kind": "friend", "userId" }`),
-  `conditions` (the `PlanInput` of the answer on screen), `planId` (the plan on screen), `planIds` (below), and
-  `mentions` (below). Every tool is given it, and `planMeal` reads its `location`.
+  `conditions` (the `PlanInput` of the answer on screen), `planId` (the plan on screen), `planIds` (below),
+  `mentions` (below), and `card` (`{ "kind": "guide", "key" }`, the 새내기 가이드 item whose card the question was asked
+  from, which the model reads as `[Card: guide <key>]` after the message, P05 ticket 119). Every tool is given it, and `planMeal` reads its `location`.
 
   `planIds` (at most 30) lists the plans of the meal answer on screen in its order, which the app numbers from 1. The
   model reads them as `numbered` in the line `[Plan on screen: …]`, and `choosePlan` chooses one of them by its number
@@ -3346,8 +3347,13 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
     with one `dropped` mark tagged "관정도서관 · 오늘 23:00 닫음 · 내일 07:00부터", `fact: true` and no actions
     (`library/closed-today.ts`, P05 ticket 57). For an app that draws answers, `proposeLibraryBooking` answers the
     same (`refusesClosedToday`, P05 ticket 61); in the text chat it is refused by the hours as before.
-  - `getTutorial(questKey?)` (`tutorial/`, `TUTORIAL_RULES`) answers the 새내기 가이드's content from
+  - `getTutorial(questKey?, title?)` (`tutorial/`, `TUTORIAL_RULES`) answers the 새내기 가이드's content from
     `content/tutorial.yaml`, the same for every User: never the tutorial's state, a quest's `status` or its `condition`.
+    One quest, by its key or its title (exact, then a part with only letters and digits compared), comes whole: its
+    text, category, `visit` hours, places with their seed names, links, facts (sources decoded), and what its guide
+    shows on the map: the kinds, and each step's title, lines, rows, chips, place by name, sites and spots
+    (`guide-for-model.ts`, P05 ticket 119). Without one it answers the list (key, title, category, line); a key or title
+    that fits none answers `none` with that list, and words that fit several list those.
     The rules call it 새내기 가이드, information only, and say where its list opens. `findTutorialOrder` (`lookup/`)
     orders every quest with a place, at most five, whatever the User completed in an earlier app.
     When it runs and the reply is words alone, the reply carries `guide: { questKey }` (P06 ticket 94): the key of the

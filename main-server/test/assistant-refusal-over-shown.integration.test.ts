@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -71,7 +72,7 @@ async function withMinsu(date: string): Promise<Named> {
 const COURSE_REFUSED = {
   kind: 'course-and-room',
   lines: [[plain('과목과 강의실은 보이지 않아요')], [strong('12:15'), plain('에 302동에서 수업이 끝나요')]],
-  offers: [askOffer('만나고 싶다', '민수랑 만나고 싶어')],
+  offers: [askOffer('만나기', '민수랑 만나기')],
 };
 
 describe('"민수 지금 무슨 수업 들어?" (board n4)', () => {

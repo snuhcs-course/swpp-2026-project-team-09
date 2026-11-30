@@ -16,6 +16,7 @@
  ******************************************************************************/
 
 import { type BandOverlap, type BandSides } from '../free-time/hand-overlap.js';
+import { type OpenCard, openCardSchema } from './open-card.dto.js';
 import { type PlanStudy } from './study-plan.dto.js';
 import { z } from 'zod';
 import { type Position } from '../../common/geometry.js';
@@ -56,6 +57,9 @@ export interface RequestContext {
   // The steps on screen, whole and in their order, as the last reply gave them (P05 ticket 74): the server keeps them,
   // and plans a later one again when a step before it changes. Left out by an app that does not say `answers`.
   steps?: ReplyStep[];
+  // The map card the question was asked from, beside its name in the words (P05 ticket 119). Left out by an app before
+  // it, and for a card of a kind that does not send it.
+  card?: OpenCard;
 }
 
 // One of the asker's Classes left out on one day: the id of its time in the Timetable, which repeats every week.
@@ -413,6 +417,7 @@ export const requestContextSchema = z.strictObject({
   skipped: leftOutSchema.optional(),
   answers: z.array(planInputSchema).max(ANSWERS_MAX).optional(),
   steps: replyStepsSchema.optional(),
+  card: openCardSchema.optional(),
 }) satisfies z.ZodType<RequestContext>;
 
 // The body of a recalculation: the changed input, and where the asker is now or why that is not sent.

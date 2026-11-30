@@ -18,7 +18,7 @@ import { type SeedTravel } from '../src/travel/travel.js';
 import { id, place, placeOf, position, readCampus } from './way-example.js';
 import { readFrozenTravel } from './frozen-travel.js';
 
-// The design's row 6, boards a5 and a6: "만나고 싶다" with 민수 on Tuesday 2026-11-17, asked at 12:10, on the seed's
+// The design's row 6, boards a5 and a6: "만나기" with 민수 on Tuesday 2026-11-17, asked at 12:10, on the seed's
 // Places and walking table. The places to meet are 학생회관, two libraries, and 302동식당. Call `readMeetWorld` in a
 // beforeAll first.
 

@@ -125,8 +125,7 @@ Production runs everything below.
 - **Parties (파티)**: a party for a Global Event or a plan of the User's own, with a capacity of 1 to 8 (2 to 8 for a
   공개 파티) and a Join Policy: 공개 파티 recruit on the 식사, 진로, 취미 and 공연 Boards (바로 참여 or 승인 후 참여),
   비공개 파티 only among invited Friends. The 파티 tab with 찾기, the Boards, 내 파티 and 초대, moved between by a
-  sideways swipe; the tab bar's + opens 파티 만들기; a card in 찾기 opens its post; 참여 중인 파티 on 내 정보 opens 내
-  파티 as a screen of its own; join requests and invitations, with 보낸 신청 that the User can take back and waiting
+  sideways swipe; the tab bar's + opens 파티 만들기; a card in 찾기 opens its post; join requests and invitations, with 보낸 신청 that the User can take back and waiting
   invitations the Leader can cancel; the room with the party's steps (일정), walking times, the Leader's controls and
   the hand-over of the Leader's role. A member the Leader removed comes back only by a request the Leader accepts.
   Something a User does alone, a meal, a seat or an event, is a Quest too, with no members.
@@ -153,7 +152,7 @@ Production runs everything below.
     chooses what to ask for;
   - **이대로 초대** makes the 비공개 파티 and its invitations in one step; each invited Friend opens the invitation
     on the map with their own way there and answers 수락 or 거절; the Leader sees the answer in 알림. **여기로** takes a Plan
-    alone, as a Quest of the User's own. **만나고 싶다** on a Friend's card asks for a Plan to meet;
+    alone, as a Quest of the User's own. **만나기** on a Friend's card asks for a Plan to meet;
   - **Lookups on the map**: the way to a Place, a named restaurant's menu and closing time, where a Friend is (only
     what the User's own map shows of them), today's classes, the order to do the tutorial's quests in, and the study
     spaces near what the map shows; an answer's walking routes follow the campus's paths;
@@ -368,7 +367,7 @@ What the demo cannot show, and what is known not to work yet:
   and the Assistant cannot manage an existing party or activate one. Messages go to the model provider, which the
   screen says: through OpenRouter or the Anthropic API, as the key an Administrator chose on the admin site says. The
   User's position goes to the main server for planning and not to the model. A meeting place for an existing party's
-  members, from their positions, is not built; between Friends, 만나고 싶다 plans one.
+  members, from their positions, is not built; between Friends, 만나기 plans one.
 - **Walking and shuttle times are estimates** ([Evaluation](#evaluation)): the walking table is within min(25%,
   2 min) on 16 of 30 test walks, and the shuttle's waits are the operator's fixed values.
 - **관정도서관.** The library's cards need the app 1.0.1 or later, whose native part has the web view. Booking works
