@@ -84,7 +84,6 @@ const TOLD_JOB = new Set(['event:job']);
 describe('the red dot on a mark', () => {
   it.each([
     ['a watched match told and not opened', 'fresh', true, new Set<string>(), TOLD_JOB],
-    ['a watched match told and opened', 'plain', true, TOLD_JOB, TOLD_JOB],
     ['a watched match told while the phone has not said what was opened', 'plain', true, null, TOLD_JOB],
     ['a hashtag match told', 'plain', false, new Set<string>(), TOLD_JOB],
     ['a watched match never told', 'plain', true, new Set<string>(), new Set<string>()],
@@ -92,6 +91,32 @@ describe('the red dot on a mark', () => {
     const [mark] = marksOf(inputs(matches([['job', watched]]), { opened, told }));
 
     expect(mark?.look).toBe(look);
+  });
+
+  // The keep rule (2026-11-30): a match told as newly posted stands with its red dot and halo until it is opened; once
+  // opened it stays, plain, only while its event is starred or the User holds its 파티, and otherwise leaves the map.
+  // It leaves while its answer covers the everyday map, so no mark is seen to vanish.
+  it('leaves the map once opened, a watched match told as newly posted', () => {
+    expect(marksOf(inputs(matches([['job', true]]), { opened: TOLD_JOB, told: TOLD_JOB }))).toEqual([]);
+  });
+
+  // #852's review: a Notification swiped away or cleared by 모두 지우기 brought an opened match back. What the phone
+  // opened holds it gone, whatever became of its Notification.
+  it('stays gone once opened, when its Notification is deleted', () => {
+    expect(marksOf(inputs(matches([['job', true]]), { opened: TOLD_JOB, told: new Set() }))).toEqual([]);
+  });
+
+  it('stays, plain, once opened, while its event is starred or the User holds its 파티', () => {
+    const starred = EVENTS.map((one) => (one.id === 'job' ? { ...one, favorite: true } : one));
+    const told = new Set(['event:job', 'party:run']);
+    const found = matches([['job', true]], [['run', true]]);
+
+    expect(marksOf(inputs(matches([['job', true]]), { opened: TOLD_JOB, told, events: starred }))).toMatchObject([
+      { id: 'event:job', look: 'plain' },
+    ]);
+    expect(marksOf(inputs(found, { opened: told, told, held: new Set(['party:run']) }))).toMatchObject([
+      { id: 'party:run', look: 'plain' },
+    ]);
   });
 
   it('is on a shared mark when one of its items is newly posted, and its name says so', () => {

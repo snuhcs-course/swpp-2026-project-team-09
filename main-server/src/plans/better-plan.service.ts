@@ -9,6 +9,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BadRequestException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
@@ -162,7 +163,7 @@ export class BetterPlanService {
       const moved = movesMeal(locked, plan);
       await tx.quest.update({
         where: { id: questId },
-        data: { title: plan.title, subQuests: { deleteMany: {}, create: inOrder(subQuestsOf(plan)) } },
+        data: { title: plan.title, subQuests: { deleteMany: {}, create: inOrder(subQuestsOf(plan, input)) } },
       });
       if (again.length > 0) {
         await this.makeRoom(questId, locked, plan, tx);

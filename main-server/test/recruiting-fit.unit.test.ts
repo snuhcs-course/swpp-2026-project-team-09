@@ -164,10 +164,11 @@ describe('Reaching a step', () => {
     expect(dropped).toMatchObject([{ reason: { kind: 'started' } }]);
   });
 
-  it('while the asker is in a Class counts the way from the end of that Class', () => {
+  // A late arrival at the end of the item plus the walk read as nonsense on the phone ("13:00 파티는 13:53에야 도착해요").
+  it('while the asker is in a Class at its start is dropped as a clash with that Class', () => {
     const { dropped } = fit([quest('q', [step(DATE, '14:30', 'B')])], { after: [item('14:00', '15:00', 'A')] });
 
-    expect(dropped).toMatchObject([{ reason: { kind: 'late', arriveAt: time('15:10') } }]);
+    expect(dropped).toMatchObject([{ reason: { kind: 'busy', item: { start: time('14:00') } } }]);
   });
 
   it('by the shuttle when the travel provider finds it faster', () => {
