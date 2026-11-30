@@ -36,3 +36,8 @@ The guard sits in the app only. A server refusal is the only way released apps c
 - `recruiting-sheet.tsx` still draws its row badge and fill itself; once #908 (which edits that file) merges, its `Row` should use `OwnPartyMark`.
 
 ## Comments
+
+### Agent usage (2026-12-01)
+
+- Agent time: about 3.5 hours of agent work in one session (an estimate; much of it was integration tests running slowly under a heavy machine load).
+- Tokens: input 17.0M in all: 210 uncached, 16.7M cache reads, 0.24M cache writes. Output 56K. No subagents.
