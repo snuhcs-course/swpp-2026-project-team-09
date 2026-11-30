@@ -16,7 +16,7 @@ import { invitationCardQuery, QUEST_INVITATIONS_KEY } from '@/api/queries';
 import type { LatLng } from '@/api/types';
 import { useToast } from '@/design-system';
 import { type CardView, cardId, invitationIdOf } from '@/features/map/adapter';
-import { partySceneOf } from '@/features/party/party-scene';
+import { placedSceneOf } from '@/features/party/party-scene';
 import { type PartyActions, usePartyActions } from '../party/use-party-actions';
 import type { Me } from './use-me';
 import type { Selection } from './use-selection';
@@ -132,13 +132,6 @@ function useGoneOnRead(gone: boolean, closeCard: () => void): void {
   }, [gone, showToast, closeCard, queryClient]);
 }
 
-// The party scene of a card, or none when no step has a place: the everyday map then stays, as nothing is to be
-// fitted.
-function sceneOf(card: InvitationCard | null): MapScene | null {
-  const scene = card === null ? null : partySceneOf(card.steps);
-  return scene === null || scene.places.length === 0 ? null : scene;
-}
-
 // The invitation the User received whose card is selected, shown while the answer frame is not: its card, read
 // from the main server, and its party scene. An invitation that waits no more closes with a toast.
 export function useReceivedInvitation(
@@ -157,7 +150,7 @@ export function useReceivedInvitation(
   const answering = useRef(new Set<string>());
   useEndedOnList(selectedInvitation === null ? null : selectedId, cards, answering);
   const card = invitationId === null ? null : (read.data ?? null);
-  const scene = useMemo(() => sceneOf(card), [card]);
+  const scene = useMemo(() => (card === null ? null : placedSceneOf(card.steps)), [card]);
   const [pressed, setPressed] = useState<{ id: string; step: number } | null>(null);
   const step = pressed !== null && pressed.id === invitationId ? pressed.step : null;
   const showStep = useCallback(

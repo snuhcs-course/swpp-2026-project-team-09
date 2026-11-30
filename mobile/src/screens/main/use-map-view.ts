@@ -42,6 +42,7 @@ import { useLookupMap } from './use-lookup-map';
 import { useMadeSceneMap } from './use-made-scene-map';
 import { pressOnMap } from './use-main-layers';
 import { useInvitationMap } from './use-invitation-map';
+import type { QuestScene } from './use-quest-scene';
 import type { MainMap } from './use-main-map';
 import type { MadeQuestCard } from './use-made-quest-card';
 import { type Me, pressableMe } from './use-me';
@@ -80,10 +81,20 @@ export interface Everyday {
   guide: GuideMap | null;
 }
 
-// The cards nobody asked for: a received invitation's, and a made Quest's card after inviting.
+// The cards nobody asked for: a received invitation's, a made Quest's card after inviting, and the scene of a Quest of
+// the User's own, which its card's "일정 보기" opens.
 export interface UnaskedCards {
   invitation: ReceivedInvitation;
   made: MadeQuestCard;
+  scene: QuestScene;
+}
+
+// The party scene on screen, an invitation's or a Quest's of the User's own, if either is.
+function shownParty(invitation: ReceivedInvitation, scene: QuestScene): ReceivedInvitation | QuestScene | null {
+  if (invitation.shown) {
+    return invitation;
+  }
+  return scene.shown ? scene : null;
 }
 
 // What the map draws, what a press on it does, and what watches the touches around it.
@@ -164,16 +175,17 @@ export function useMapView(
   map: MainMap,
   room: Room,
   { me, lines, cards, selection, clearRoute, guide }: Everyday,
-  { invitation, made }: UnaskedCards,
+  { invitation, made, scene }: UnaskedCards,
 ): MapView {
   const marks = useMarkPresses(chat.chat, me, cards);
   const things = useThings(cards, map.detail, selection.selected?.id ?? null, marks.byId);
   useViewport(chat, map, room);
   const people = useMemo(() => ({ avatars: things.avatars, cards }), [things.avatars, cards]);
   const answer = useDrawnAnswer(chat, map, room, people, me);
-  const unasked = invitation.shown || made.shown !== null;
-  const cardScene = invitation.shown ? invitation.scene : made.scene;
-  const way = useInvitationMap(cardScene, map, room, invitation.shown ? invitation.showStep : null);
+  const unasked = invitation.shown || made.shown !== null || scene.shown;
+  const party = shownParty(invitation, scene);
+  const cardScene = party?.scene ?? made.scene;
+  const way = useInvitationMap(cardScene, map, room, party?.showStep ?? null);
   useWalksHeldWhile(chat.framed ? (chat.answer.source ?? chat.lookup.reply) : null, cardScene);
   const limits = useEverydayLimits(map, drawsItsOwnMap({ answer, way, guide }));
   const everyday = answer === null && way === null && !chat.framed && !unasked && guide === null;

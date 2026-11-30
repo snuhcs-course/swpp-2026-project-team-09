@@ -11,6 +11,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useLocalSearchParams } from 'expo-router';
@@ -34,7 +35,7 @@ import {
 } from '@/design-system';
 import type { QuestRowView } from '@/features/quests/adapter';
 import { useQuestRows } from '@/features/quests/use-quest-rows';
-import { questRows, type RowLook } from './quest-list-rows';
+import { questRows, rowPressOf, type RowLook } from './quest-list-rows';
 import { listRows, LISTS, listsTop, type Room } from './layout';
 import { CollapseButton, RowWindow } from './list-parts';
 import type { MainMap } from './use-main-map';
@@ -120,18 +121,20 @@ function QuestRow({ row, first, last }: QuestRowProps): ReactElement {
   );
 }
 
-// What a press on a row does. A class's row brings the map to its place at the "names" level, closes an open card
-// as the frame does, and says the class and the place. A booking party's row whose room request is out opens that
-// answer again by the party's address (P10 ticket 13). Any other row opens the Quest's room.
+// What a press on a row does (`rowPressOf`). A class's row brings the map to its place at the "names" level, closes an
+// open card as the frame does, and says the class and the place. A booking party's row whose room request is out opens
+// that answer again by the party's address (P10 ticket 13). Any other row opens the Quest's scene on the map by its
+// address, `?scene=<questId>`, as the list on the whole screen does (`useQuestScene`).
 function usePress({ map, selection }: Pick<QuestListProps, 'map' | 'selection'>): (row: QuestRowView) => void {
   const showToast = useToast();
   return (row) => {
-    if (row.reopens === true) {
+    const does = rowPressOf(row);
+    if (does === 'reopen') {
       router.setParams({ card: `party:${row.id}` });
       return;
     }
-    if (row.kind !== 'class') {
-      router.push(`/room/${row.id}`);
+    if (does === 'scene') {
+      router.setParams({ scene: row.id });
       return;
     }
     if (row.position !== null) {

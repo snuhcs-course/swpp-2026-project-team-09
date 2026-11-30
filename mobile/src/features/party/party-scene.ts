@@ -55,15 +55,49 @@ export function partySceneOf(steps: readonly PartyStep[]): MapScene {
 const endOf = (startsAt: string, endsAt: string | null): number =>
   endsAt === null ? Date.parse(startsAt) + STEP_MINUTES * MINUTE : Date.parse(endsAt);
 
-// The one day the band shows (PR 840's review: an event 파티's attending step runs over the event's weeks): the
-// gathering's day, else that of the first step not over by `now`, else the first timed step's. Null with no timed step.
+const DAY_MS = 24 * 60 * MINUTE;
+const dayStartOf = (day: string): number => Date.parse(`${day}T00:00:00+09:00`);
+
+// The one day the band shows (PR 840's and 855's reviews: an event 파티's attending step runs over the event's weeks):
+// the gathering's day; else that of the first step that starts today or later, one not over first; else today, while a
+// step is under way;
+// else the first timed step's. Null with no timed step.
 export function bandDayOf(steps: readonly PartyStep[], gatheringAt: string | null, now: Date): string | null {
   if (gatheringAt !== null) {
     return koreaDateKey(new Date(gatheringAt));
   }
-  const timed = steps.flatMap(({ startsAt, endsAt }) => (startsAt === null ? [] : [{ startsAt, endsAt }]));
-  const ahead = timed.find(({ startsAt, endsAt }) => endOf(startsAt, endsAt) > now.getTime()) ?? timed[0];
-  return ahead === undefined ? null : koreaDateKey(new Date(ahead.startsAt));
+  const today = koreaDateKey(now);
+  const at = now.getTime();
+  const timed = steps
+    .flatMap(({ startsAt, endsAt }) => (startsAt === null ? [] : [{ startsAt, endsAt }]))
+    .toSorted((one, other) => Date.parse(one.startsAt) - Date.parse(other.startsAt));
+  const days = timed.map(({ startsAt }) => koreaDateKey(new Date(startsAt))).toSorted();
+  const fromToday = timed.filter(({ startsAt }) => koreaDateKey(new Date(startsAt)) >= today);
+  const ahead = fromToday.find(({ startsAt, endsAt }) => endOf(startsAt, endsAt) > at) ?? fromToday[0];
+  if (ahead !== undefined) {
+    return koreaDateKey(new Date(ahead.startsAt));
+  }
+  const underWay = timed.some(({ startsAt, endsAt }) => Date.parse(startsAt) <= at && endOf(startsAt, endsAt) > at);
+  return underWay ? today : (days[0] ?? null);
+}
+
+// The steps the band of `day` spans: those that start on it, each cut at the day's end; with none, those under way
+// over it, cut to the day.
+function stepsOnDay(steps: readonly PartyStep[], day: string): { start: number; end: number }[] {
+  const from = dayStartOf(day);
+  const until = from + DAY_MS;
+  const spans = steps.flatMap(({ startsAt, endsAt }) =>
+    startsAt === null ? [] : [{ start: Date.parse(startsAt), end: endOf(startsAt, endsAt) }],
+  );
+  const starting = spans.filter(({ start }) => start >= from && start < until);
+  const kept = starting.length > 0 ? starting : spans.filter(({ start, end }) => start < until && end > from);
+  return kept.map(({ start, end }) => ({ start: Math.max(start, from), end: Math.min(end, until) }));
+}
+
+// The scene of a 파티, or none when no step has a place: the everyday map then stays, as nothing is to be fitted.
+export function placedSceneOf(steps: readonly PartyStep[]): MapScene | null {
+  const scene = partySceneOf(steps);
+  return scene.places.length === 0 ? null : scene;
 }
 
 // The User's stretches cut to the band, by start, those that overlap or touch made one: two items that begin before the
@@ -81,19 +115,14 @@ function joined(cut: readonly { start: number; end: number }[]): { start: number
   return merged;
 }
 
-// The band of the 파티's steps that start on `day`, from the first start to the last end, or null for none.
+// The band of the 파티's steps on `day` (`stepsOnDay`), from the first start to the last end, or null for none.
 export function partyBandOf(
   steps: readonly PartyStep[],
   mine: readonly OwnSpan[],
   now: Date,
   day: string | null,
 ): TimeBand | null {
-  const timed = steps.flatMap(({ startsAt, endsAt }) => {
-    if (startsAt === null || day === null || koreaDateKey(new Date(startsAt)) !== day) {
-      return [];
-    }
-    return [{ start: Date.parse(startsAt), end: endOf(startsAt, endsAt) }];
-  });
+  const timed = day === null ? [] : stepsOnDay(steps, day);
   if (timed.length === 0) {
     return null;
   }

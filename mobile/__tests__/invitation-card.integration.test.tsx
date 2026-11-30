@@ -81,7 +81,9 @@ describe('the address of a received invitation', () => {
     await openInvitation();
 
     expect(invitationCard().getByText('유상의 파티 초대')).toBeVisible();
-    expect(invitationCard().getByTestId('invitation-title')).toHaveTextContent('12:33 학생회관식당에서 식사');
+    expect(invitationCard().getByTestId('invitation-title')).toHaveTextContent('학생회관식당에서 식사', {
+      exact: true,
+    });
     expect(invitationCard().getByTestId('party-step-1')).toHaveTextContent(FIRST_ROW, { exact: true });
     expect(within(invitationCard().getByTestId('invitation-together')).getByText('1 / 4명')).toBeVisible();
     expect(invitationCard().queryByText('12:15에 수업이 끝나면 바로 나서면 돼요.')).toBeNull();

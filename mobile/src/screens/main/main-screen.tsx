@@ -48,6 +48,8 @@ import { type Away, LoweredSlide, useLoweredAway } from './lowered-away';
 import { type CardAsk, useCardAsk } from './use-card-ask';
 import { MapBottom, openMenus, type Taken } from './map-bottom';
 import { withMeet } from './meet-button';
+import { withSceneLead } from './answer/quest-scene-frame';
+import type { QuestScene } from './use-quest-scene';
 import { MyCard } from './my-card';
 import { PlaceCard } from './place-card';
 import { QuestList } from './quest-list';
@@ -96,6 +98,8 @@ interface SelectedCardProps {
   // 좌석 현황 of 관정관's card asks the Assistant in the chat. No card is shown while the answer frame is.
   chat: ChatSheetControl;
   onHeight: (height: number) => void;
+  // The scene of a Quest of the User's own, which its card's "일정 보기" opens in the card's place.
+  scene: QuestScene;
 }
 
 // What floats over the map, between the phone's status bar and the navigation: each child places itself there, by
@@ -137,7 +141,7 @@ function ThingCard(props: SelectedCardProps): ReactElement | null {
   const { primary } = card;
   return (
     <CardOrSeen
-      {...withMeet(card, chat)}
+      {...withSceneLead(withMeet(card, chat), props.scene)}
       onChoose={selection.select}
       onHeight={onHeight}
       tabs={selection.tabs}
@@ -192,7 +196,8 @@ function SelectedCard(props: SelectedCardProps & { hidden: boolean }): ReactElem
       <OffMapFriendCard chat={chat} onHeight={onHeight} selection={selection} userId={selection.friend} />
     );
   }
-  return <ThingCard {...props} />;
+  // A Quest's scene stands in its card's place.
+  return props.scene.shown ? null : <ThingCard {...props} />;
 }
 
 // The zoom control gives way to a card at the bottom, the open 편의기능 stack and the answer frame.
@@ -312,11 +317,11 @@ function useMainParts(): MainParts {
   return { map, me, layers, selection, party, tutorial, guided, view, atBottom: { away, cardAsk }, ...framedRoom };
 }
 
+// `eventSheets`: the sheet of the 파티 gathering for an event, which its card's "같이 갈 사람 찾기" opens over the map.
 export function MainScreen(): ReactElement {
   const { map, me, layers, selection, party, tutorial, guided, view, atBottom, ...framedRoom } = useMainParts();
   const { stack, shuttle, chat, route } = layers;
   const { unasked, framed, taken, firstRun, room, ...bottom } = framedRoom;
-  // The sheet of the 파티 gathering for an event, which its card's "같이 갈 사람 찾기" opens over the map.
   const eventSheets = useEventSheetsOver();
   const guideRoute = useGuideRoute(guided, route);
   return (
@@ -335,6 +340,7 @@ export function MainScreen(): ReactElement {
               onEventParties={eventSheets.open}
               onHeight={bottom.setCardHeight}
               route={route}
+              scene={unasked.scene}
               selection={selection}
               shuttleLine={shuttle.line}
             />
