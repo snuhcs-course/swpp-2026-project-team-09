@@ -112,3 +112,24 @@ describe('The words of a recalculated answer that name another Plan by its time'
     ).toBe(`13:40에 ${place}${objectParticle(place)} 추천해요.`);
   });
 });
+
+// The orchestrator's addition to PR 932's review: a place named with a space or without its suffix ("학생회관 식당",
+// "학생회관" for 학생회관식당) is still that place.
+describe('The words of a recalculated answer that name another Plan’s place loosely', () => {
+  it('are the Plan on screen’s, for the place written with a space before its suffix', () => {
+    const loose = FIRST.place.label.replace(/식당$/u, ' 식당');
+    const place = SECOND.place.label;
+
+    expect(loose).not.toBe(FIRST.place.label);
+    expect(
+      recalculatedWords(`가까운 ${loose}을 추천해요.`, { ...shown(recalculatedTo([FIRST, SECOND])), plan: SECOND }),
+    ).toBe(`${koreaClock(SECOND.startAt)}에 ${place}${objectParticle(place)} 추천해요.`);
+  });
+
+  it('stay the sentence that names the Plan on screen loosely', () => {
+    const loose = SECOND.place.label.replace(/식당$/u, ' 식당');
+    const said = `가까운 ${loose}을 추천해요.`;
+
+    expect(recalculatedWords(said, { ...shown(recalculatedTo([FIRST, SECOND])), plan: SECOND })).toBe(said);
+  });
+});

@@ -23,7 +23,7 @@ export function recalculatedWords(
   said: string,
   { answer, source, plan }: { answer: AnswerReply | null; source: AnswerReply | null; plan?: Plan | null },
 ): string {
-  const shown = plan ?? answer?.plans[0];
+  const shown = answer === null ? undefined : sentencePlanOf(answer, plan);
   if (answer === null || shown === undefined) {
     return said;
   }
@@ -43,6 +43,11 @@ export function recalculatedWords(
   return `${time}${companyOf(answer)}${place}${objectParticle(place)} 추천해요.`;
 }
 
+// The one choice of which Plan the sentence over an answer speaks of: the Plan on screen, else the answer's first.
+export function sentencePlanOf(answer: AnswerReply, plan: Plan | null | undefined): Plan | undefined {
+  return plan ?? answer.plans[0];
+}
+
 // The reply's Plan the shown one was recalculated from: the same id, else the same place, else the reply's first.
 function sameIn(source: AnswerReply, shown: Plan): Plan | undefined {
   const { plans } = source;
@@ -51,9 +56,20 @@ function sameIn(source: AnswerReply, shown: Plan): Plan | undefined {
   );
 }
 
-// Whether the reply's sentence names a place of its own answer that is not the Plan on screen.
+// A place's name as a sentence may write it: without spaces, and without the suffix "식당" or "앞" the model may drop
+// or write apart ("학생회관 식당", "학생회관" for 학생회관식당).
+function nameKey(label: string): string {
+  return label.replaceAll(/\s/gu, '').replace(/(식당|앞)$/u, '');
+}
+
+// Whether the reply's sentence names a place of its own answer that is not the Plan on screen, loosely (`nameKey`).
 function namesOther(said: string, source: AnswerReply | null, shown: string): boolean {
-  return (source?.plans ?? []).some(({ place }) => place.label !== shown && said.includes(place.label));
+  const words = said.replaceAll(/\s/gu, '');
+  const own = nameKey(shown);
+  return (source?.plans ?? []).some(({ place }) => {
+    const key = nameKey(place.label);
+    return key.length > 1 && key !== own && !own.includes(key) && words.includes(key);
+  });
 }
 
 // Whether the reply's sentence names the start of one of its Plans that is not the Plan on screen's start now.
