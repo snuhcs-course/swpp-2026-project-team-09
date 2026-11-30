@@ -25,6 +25,8 @@ import { chipsOf, leaveByWords, partOf, plain } from '../events/event-answer.js'
 import { bandOf, EventNaming, itemWord, modeOf, type NamingArgs, sceneOf } from '../events/event-scene.js';
 import { clockOf, type FreeInterval } from '../free-time/free-time.js';
 import { type AnswerPerson, unknownOriginChip, withSubject, withToward } from '../gathering/answer-words.js';
+import { otherLane } from '../gathering/meal-scene.js';
+import { setOutOf } from '../gathering/other-friends.js';
 import { clockWithDay, koreaTime } from '../korea-time.js';
 import { type NewQuestPlanning, type PersonWay } from './new-quest-fit.js';
 import { setOutWords } from './quest-answer.js';
@@ -213,9 +215,24 @@ function openBand(band: TimeBand, plan: EventPlan, { args }: Naming): TimeBand {
   return open ? { ...band, text: `${clockOf(plan.start)}부터` } : band;
 }
 
+// The asker's other Friends with their day over the band, for "+ 같이" to offer as a meal's time card does: one busy
+// over the 파티's time shows busy, not free (P05 ticket 99). Where they set out from is the planner's rule for a picked
+// person; the walk is not known here, as the answer has no walking table.
+function withOthers(band: TimeBand, plan: EventPlan, naming: Naming): TimeBand {
+  const { others, input, now, placeId } = naming.args;
+  const label = (id: string): string => naming.placeLabel(id);
+  const range = { from: new Date(band.range.startAt), until: new Date(band.range.endAt), label };
+  const at = { date: input.date, now, placeId };
+  const lanes = others.map((other) => {
+    const friend = { ...other, locationPlaceId: null, walk: (): number | null => null };
+    return otherLane(friend, setOutOf(friend, { start: plan.start, end: plan.end }, at), range);
+  });
+  return { ...band, others: lanes };
+}
+
 // The band of the asker's part, which an answer without a plan keeps too (P05 ticket 65), over the time asked.
 const askerBand = (plan: EventPlan, naming: Naming): TimeBand =>
-  openBand(bandOf(plan, naming, naming.args.people.slice(1)), plan, naming);
+  withOthers(openBand(bandOf(plan, naming, naming.args.people.slice(1)), plan, naming), plan, naming);
 
 function planOf(naming: Naming): Plan {
   const plan = askerPlan(naming);
