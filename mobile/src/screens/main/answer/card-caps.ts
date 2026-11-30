@@ -35,7 +35,8 @@ export const LOW_LINES = 2;
 export const FADE = space[3];
 // The footer low's top edge is measured over, above the navigation's inset that lifts the input (`MapBottom`): the
 // input bar of one line, and the main button's row above it with its gap (`AiInput`, the button of size "bar", 50
-// high), and the room over them (`AnswerFrame`'s `barRoom`). A footer with less, an answer with no main button or the
+// high), and 12 over them, where low's edge was set. The sheet keeps the side margin over its footer (`barRoomOver`),
+// and low's edge stays: the content shows that much less. A footer with less, an answer with no main button or the
 // list of questions open, gives what it lacks to the content.
 const MAIN_ROW = 50;
 const FOOTER = AI_INPUT.bottom + AI_INPUT.height + space[2] + MAIN_ROW + space[3];
@@ -46,18 +47,15 @@ export const MID_SHARE = 0.6;
 export interface Caps extends LevelHeights {
   // The scrolling part's laid-out height: high's under the strip at the stage's top, the most room any top leaves.
   room: number;
-  // At low, the room under the last whole line of words that the footer's band hides, so that no line shows cut in half.
-  band: number;
   // Every step stands at its cap for every content: one top edge for every answer at each step. Else, as for a card
   // without steps or while typing, every step fits a shorter content.
   fixedSteps: boolean;
 }
 
-// Low's height and the band under its whole lines: two lines over the meal answer's footer, more over a smaller one.
-function lowOf(mid: number, padTop: number, { line, footer }: { line: number; footer: number }): [number, number] {
-  const low = Math.min(mid, Math.max(padTop + line + FADE, padTop + LOW_LINES * line + FADE + footer));
-  const lines = Math.max(1, Math.floor((low - padTop - FADE) / line));
-  return [low, Math.max(0, low - padTop - lines * line)];
+// Low's height: two lines over the meal answer's footer, more over a smaller one. Whatever stands at its bottom, a cut
+// line or a cut row, runs under the fade (P06 ticket XXX).
+function lowOf(mid: number, padTop: number, { line, footer }: { line: number; footer: number }): number {
+  return Math.min(mid, Math.max(padTop + line + FADE, padTop + LOW_LINES * line + FADE + footer));
 }
 
 // The place the folded time card takes, as `time-bar.tsx` lays it out: its top padding, the head's row, the track's
@@ -105,7 +103,7 @@ export function useCaps(props: FrameCardProps, above: number, padTop: number): C
   }
   if (raising === undefined) {
     const half = Math.max(LEAST_CONTENT, (contentMaxOf(stageHeight, barRoom) ?? LEAST_CONTENT) - above);
-    return { low: half, mid: half, high: half, room: half, band: 0, fixedSteps: false };
+    return { low: half, mid: half, high: half, room: half, fixedSteps: false };
   }
   const folded = foldedTimeCardOf(fontScale, props.skippedLine);
   const topRoom = topRoomUnder(stops, { stepsTop, unfolded, folded, lists: listsTop(top) });
@@ -118,13 +116,13 @@ export function useCaps(props: FrameCardProps, above: number, padTop: number): C
   // middle, its place on the UI thread came a frame after that layout, and its top edge dipped (P01 ticket 45).
   const room = Math.max(high, free - TUCK_STRIP - space[2]);
   if (fit) {
-    return { low: mid, mid, high, room, band: 0, fixedSteps: false };
+    return { low: mid, mid, high, room, fixedSteps: false };
   }
-  const [low, band] = lowOf(mid, padTop, {
+  const low = lowOf(mid, padTop, {
     line: text.bodyLg.lineHeight * fontScale,
     footer: bottom + FOOTER - barRoom,
   });
-  return { low, mid, high, room, band, fixedSteps: true };
+  return { low, mid, high, room, fixedSteps: true };
 }
 
 // Under a stepped card's content, the room that lets its last row come clear of the fade; a card without steps shows

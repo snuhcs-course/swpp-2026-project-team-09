@@ -9,6 +9,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, fireEvent } from '@testing-library/react-native';
@@ -31,7 +32,9 @@ import { startFresh } from './support/mocks';
 // bar, and lowers again, by a drag anywhere on it or a screen reader's step, and Android's back button lowers a raised
 // card first. The mocks answer. Expected values (P04 ticket 63): low's top edge is the meal answer's with its main
 // button, the content's top padding of 12, two lines of 24, and the fade of 12 at the usual font size; this answer has
-// no main button, so its words take that row's room, the button's 50 and its gap of 8. Middle covers 60% of the stage.
+// no main button, so its words take that row's room, the button's 50 and its gap of 8. Low's edge was set over 12 above
+// the footer; the sheet keeps the side margin of 16 there (P06 ticket XXX), so the words show 4 less. Middle covers 60%
+// of the stage.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -45,7 +48,7 @@ const STAGE = 760;
 // Where the raised card stops: just under the place the folded time card takes, under the lists' top, whether the
 // answer has a time card or not (this one has none), the tests' status bar taking nothing (P04 ticket 63).
 const TOP_ROOM = listsTop(0) + foldedTimeCardOf(1) + space[2];
-const LOW = 12 + 2 * text.bodyLg.lineHeight + 12 + 50 + 8;
+const LOW = 12 + 2 * text.bodyLg.lineHeight + 12 + 50 + 8 - (16 - 12);
 const FLING = FLING_SPEED * 2;
 
 type User = Awaited<ReturnType<typeof openMain>>;

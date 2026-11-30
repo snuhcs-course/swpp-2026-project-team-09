@@ -5,16 +5,17 @@
  * 2026-11-18  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { now } from '@/clock';
-import { space } from '@/design-system';
 import { friendChips } from '@/features/assistant/made-quests';
 import type { MadeQuestView } from '@/features/assistant/use-made-quests';
 import type { Room } from '../layout';
 import { FrameCard } from './frame-card';
+import { barRoomOver } from './frame-card-parts';
 import { InvitedCard } from './invited-card';
 
 interface MadeQuestFrameProps {
@@ -31,7 +32,7 @@ export function MadeQuestFrame({ made, onClose, room, onHeight }: MadeQuestFrame
   const { bottom } = useSafeAreaInsets();
   return (
     <FrameCard
-      barRoom={bottom + space[4]}
+      barRoom={barRoomOver(bottom)}
       onClose={onClose}
       onHeight={onHeight}
       stageHeight={room.stage?.height ?? null}

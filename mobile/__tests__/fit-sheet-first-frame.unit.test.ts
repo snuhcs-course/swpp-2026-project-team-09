@@ -10,7 +10,7 @@ import { type Caps, heightsOf } from '@/screens/main/answer/card-caps';
 // A sheet that fits its content (no fixed steps) stood at its caps on its first frame, before its content was measured.
 // Until then it is its header alone, as an empty content is, and takes the content's height once it is known.
 
-const FIT: Caps = { low: 240, mid: 480, high: 700, room: 700, band: 0, fixedSteps: false };
+const FIT: Caps = { low: 240, mid: 480, high: 700, room: 700, fixedSteps: false };
 const STEPPED: Caps = { ...FIT, fixedSteps: true };
 const PADS = { padTop: 12, under: 20 };
 

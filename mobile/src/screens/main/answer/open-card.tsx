@@ -29,7 +29,6 @@ import { useLayerScroll, useTopOnHold, useTopWhen } from './held-height';
 import { CloseHint } from './raise-handle';
 import { SheetHint, useSheetHint } from './sheet-hint';
 import { useFollowPull } from './sheet-link';
-import { LowBand } from './low-band';
 import { useSteadyState } from './steady';
 
 // The frame's sheet, attached to the bottom of the screen (P04 tickets 52, 57, and 61): one surface whose content is
@@ -108,7 +107,6 @@ interface OpenCardState {
   lowHeight: number;
   hint: ReturnType<typeof useSheetHint>;
   onLayout: (event: LayoutChangeEvent) => void;
-  band: number;
 }
 
 // The sheet's measures: its header's and its content's heights, the caps, and the steps they make.
@@ -160,9 +158,8 @@ function useContentScroll(
   const whole = natural === null ? 0 : natural + under;
   const scrolls = heights !== null && whole > heights[level] + 1;
   // The scroll view is laid out at `room`, high's or more: under the content it needs as much room as the low card
-  // shows less, so that the content scrolls its end clear of the fade there too, and of the band over the footer at low
-  // (PR 553's review).
-  const padBottom = caps === null || heights === null ? 0 : caps.room - heights.low + Math.max(FADE, caps.band);
+  // shows less, so that the content scrolls its end clear of the fade there too (PR 553's review).
+  const padBottom = caps === null || heights === null ? 0 : caps.room - heights.low + FADE;
   return { scroll, scrollY, onScroll, scrolls, whole, padBottom };
 }
 
@@ -198,7 +195,7 @@ function useOpenCard(props: FrameCardProps): OpenCardState {
   const [laid, setLaid] = useState(0);
   const extra = above + barRoom;
   const { scroll, scrollY, onScroll, scrolls, whole, padBottom } = useContentScroll(
-    { ...measures, under: Math.max(underOf(props), measures.caps?.band ?? 0) },
+    { ...measures, under: underOf(props) },
     level,
   );
   // The hint waits until the stage and the content are laid out, so that it shows only over a card with more to show.
@@ -235,7 +232,6 @@ function useOpenCard(props: FrameCardProps): OpenCardState {
     hint,
     lowHeight: heights === null ? laid : extra + heights.low,
     onLayout,
-    band: caps?.band ?? 0,
   };
 }
 
@@ -300,7 +296,7 @@ export function OpenCard(props: FrameCardProps): ReactElement {
       {room === null ? null : (
         <>
           <View style={[styles.fade, FADED, { bottom: barRoom }]} testID={`${testID}-fade`} />
-          <LowBand barRoom={barRoom} card={card} offset={offset} />
+          <View style={[styles.floor, { height: barRoom }]} />
         </>
       )}
       {card.hint.shown ? <SheetHint bottom={card.lowHeight} /> : null}
@@ -323,4 +319,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: OPEN_EDGE },
   parts: { gap: space[3] },
   fade: { position: 'absolute', right: 0, left: 0, height: FADE, pointerEvents: 'none' },
+  // The floor over the footer's room at the screen's bottom, under the input and the main button, which stays while
+  // the card goes under it to close (e2, e3).
+  floor: { position: 'absolute', right: 0, bottom: 0, left: 0, pointerEvents: 'none', backgroundColor: color.surface },
 });
