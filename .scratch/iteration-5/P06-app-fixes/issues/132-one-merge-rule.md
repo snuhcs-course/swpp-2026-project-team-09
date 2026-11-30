@@ -28,3 +28,8 @@ Native files: none. Migrations: none. Releases: the app (an OTA update).
 - [ ] Checked on the phone in the preview build.
 
 ## Comments
+
+### Agent usage (2026-12-01)
+
+- Agent time: about 3 hours over one session (Opus 5.5), from 2026-11-30 23:31 to 2026-12-01 04:45 KST, less a hold of about two hours while the machine was overloaded. Much of that went on waiting for slow test runs. This is an estimate.
+- Tokens: 746 input, 218,322 output. Input cache reads were 62,778,361 and cache writes 979,245. No subagents.
