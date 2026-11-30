@@ -119,6 +119,28 @@ describe('The day of a 파티’s band', () => {
     expect(bandDayOf([MEET], null, new Date(at('20:00', '2026-12-05')))).toBe(DAY);
   });
 
+  // PR 855's review: an event under way since before today stood first, and its day was the band's.
+  it('is the day of the first step that starts today or later, past an event under way', () => {
+    expect(bandDayOf([EXHIBITION, MEET], null, new Date(at('09:00', '2026-11-20')))).toBe(DAY);
+  });
+
+  it('is today while an event is under way and no step starts today or later', () => {
+    expect(bandDayOf([EXHIBITION], null, new Date(at('09:00', '2026-12-05')))).toBe('2026-12-05');
+  });
+
+  it('cuts a step that runs past the day at its end', () => {
+    const late = step('l', '뒤풀이', at('23:00'), null, at('02:00', '2026-12-02'));
+
+    expect(partyBandOf([late], [], new Date(at('09:00')), DAY)).toMatchObject({ endAt: at('00:00', '2026-12-02') });
+  });
+
+  it('spans an event under way over the day, cut to it, when no step starts that day', () => {
+    expect(partyBandOf([EXHIBITION], [], new Date(at('09:00', '2026-12-05')), '2026-12-05')).toMatchObject({
+      startAt: at('00:00', '2026-12-05'),
+      endAt: at('00:00', '2026-12-06'),
+    });
+  });
+
   it('spans only the steps that start on that day, not the event’s weeks', () => {
     const band = partyBandOf([EXHIBITION, MEET], [], new Date(at('09:00')), DAY);
 

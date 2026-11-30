@@ -71,7 +71,8 @@ const NO_FRIENDS: ReadonlySet<string> = new Set();
 interface TogetherProps {
   holders: readonly { name: string }[];
   capacity: number;
-  // How many are in, where it is more than the names known: a recruiting 파티 names its Leader alone.
+  // How many are in, where it is more than the names shown: a recruiting 파티 names its Leader alone, and one's own scene
+  // names the others, counting the User.
   count?: number;
 }
 
