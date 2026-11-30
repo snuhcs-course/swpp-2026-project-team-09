@@ -11,6 +11,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -198,7 +199,7 @@ describe('what gives way to the Plan', () => {
 
 // Partitions: an answer without a Plan.
 describe('an answer that draws nothing', () => {
-  it('keeps the everyday map when the answer has no Plan', async () => {
+  it("keeps the User's dot but not the everyday marks while it is open, and brings them back on ✕ (P06 ticket 112)", async () => {
     // The stored answer with this one field changed: no Plan, and the lines of a day without a menu.
     const answer = {
       ...MEAL_ANSWER_REPLY.answer,
@@ -206,10 +207,14 @@ describe('an answer that draws nothing', () => {
       noPlan: { reason: 'no-menu', lines: [[{ text: '오늘은 여는 식당이 없어요', strong: false }]] },
     };
 
-    await askOnMap(server, { ...MEAL_ANSWER_REPLY, answer });
+    const user = await askOnMap(server, { ...MEAL_ANSWER_REPLY, answer });
 
     expect(screen.queryByLabelText('나 · 3분')).toBeNull();
     expect(mapThings()).toContain(ME);
+    expect(mapThings()).not.toContain(EVENT);
+
+    await user.press(screen.getByRole('button', { name: CLOSE }));
+
     expect(mapThings()).toContain(EVENT);
   });
 });
