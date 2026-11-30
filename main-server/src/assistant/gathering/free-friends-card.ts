@@ -7,9 +7,8 @@
 import { z } from 'zod';
 import { type Position } from '../../common/geometry.js';
 import { type TravelProvider } from '../../travel/travel.js';
-import { type AnswerReply, type MealInput } from '../dto/answer.dto.js';
-import { type Tool } from '../feature.js';
-import { type Drawn } from '../presented.js';
+import { type AnswerReply, type MealInput, type PlanInput } from '../dto/answer.dto.js';
+import { type Presented, type Tool } from '../feature.js';
 import { presentAnswer } from '../presented.js';
 import { type UserDayService } from '../free-time/user-day.service.js';
 import { askerDayOf } from '../steps/step-ahead.js';
@@ -62,19 +61,28 @@ export function freeFriendsInput(
   };
 }
 
-// Presents the card for findFreeFriends when the app draws answers and a meal was named.
+// Presents the card for findFreeFriends when the app draws answers and a meal was named, beside nothing: not in the place
+// of what the run drew already (a plan with 민수, findFriend's Lookup, a refusal) or of that meal's plan on screen, which
+// the words alone keep in sight (PR 897's review). A card that fails is left out, the tool's answer standing.
 export async function presentFreeFriendsCard(
   card: FreeFriendsCard | undefined,
-  presented: Drawn,
+  presented: Presented,
   asked: { userId: string; date: string; meal?: 'lunch' | 'dinner'; window?: { from: string; to: string } },
-  at: { now: Date; location: Position | null },
+  at: { now: Date; location: Position | null; shown: PlanInput | null },
 ): Promise<void> {
-  if (card !== undefined && asked.meal !== undefined) {
-    presentAnswer(
-      presented,
-      await card(asked.userId, freeFriendsInput(asked.userId, asked.date, asked.meal, asked.window), at),
-    );
+  if (card === undefined || asked.meal === undefined || drawsAlready(presented, at.shown, asked)) {
+    return;
   }
+  const input = freeFriendsInput(asked.userId, asked.date, asked.meal, asked.window);
+  const answer = await card(asked.userId, input, at).catch(() => null);
+  if (answer !== null) {
+    presentAnswer(presented, answer);
+  }
+}
+
+function drawsAlready(presented: Presented, shown: PlanInput | null, asked: { date: string; meal?: string }): boolean {
+  const onScreen = shown !== null && shown.kind === 'meal' && shown.date === asked.date && shown.meal === asked.meal;
+  return onScreen || presented.answer !== null || presented.lookup !== null || presented.refusal !== null;
 }
 
 const NONE_MISSING: MissingInputs = { locationMissing: null, noClasses: false };
@@ -113,6 +121,15 @@ export async function freeFriendsCard(
   return freeFriendsCardOf(answer);
 }
 
+// The card for an app that draws answers; none for one that does not.
+export function freeFriendsCardFor(
+  meals: MealPlanService,
+  deps: { days: UserDayService; travel: TravelProvider },
+  drawsAnswers: boolean,
+): FreeFriendsCard | undefined {
+  return drawsAnswers ? (userId, input, at) => freeFriendsCard(meals, deps, userId, input, at) : undefined;
+}
+
 // What findFreeFriends was asked, read again for its card; the tool itself checks it.
 const askedSchema = z.object({
   date: z.string(),
@@ -135,7 +152,7 @@ export function withFreeFriendsCard(tool: Tool, card?: FreeFriendsCard): Tool {
       const result = await tool.run(value, context);
       const asked = askedSchema.safeParse(value);
       if (asked.success && found(result)) {
-        const at = { now: context.now, location: context.context.location };
+        const at = { now: context.now, location: context.context.location, shown: context.context.conditions };
         await presentFreeFriendsCard(card, context.presented, { userId: context.userId, ...asked.data }, at);
       }
       return result;

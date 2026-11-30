@@ -8,7 +8,9 @@ import { type Presented } from '../src/assistant/feature.js';
 import { type Tool, type ToolContext } from '../src/assistant/feature.js';
 import { freeFriendsCardOf, withFreeFriendsCard } from '../src/assistant/gathering/free-friends-card.js';
 import { z } from 'zod';
+import { wordsOnEmptyAnswer } from '../src/assistant/run-reply.js';
 import { saidText, wordlessText } from '../src/assistant/wordless-reply.js';
+import { freeFriendsInput } from '../src/assistant/gathering/free-friends-card.js';
 import { answerOf, me, minsu } from './meal-answers.js';
 import { contextWith } from './steps-fixtures.js';
 import { readWorld } from './worked-example.js';
@@ -98,5 +100,59 @@ describe('findFreeFriends with its card', () => {
 
     expect(context.presented.answer).toBeNull();
     expect(withFreeFriendsCard(bare)).toBe(bare);
+  });
+});
+
+// PR 897's review: with no plan and no line, the app drew neither the card's words nor the model's, and "누구 돼?" showed
+// the time card over an empty sheet. An answer with nothing to read carries the model's words as its one line.
+describe('An answer with nothing to read', () => {
+  const words = '저녁에 민수, 지은이 돼요.';
+
+  it('carries the model’s words as its one line', () => {
+    const shown = wordsOnEmptyAnswer(presented(card()), words);
+
+    expect(shown.answer?.noPlan?.lines).toEqual([[{ text: words, strong: false }]]);
+  });
+
+  it('keeps its own lines when it has some, and a reply with no answer is as it was', () => {
+    const own = answerOf([me(), minsu()], { candidates: [] });
+
+    expect(wordsOnEmptyAnswer(presented(own), words).answer?.noPlan?.lines).toEqual(own.noPlan?.lines);
+    expect(wordsOnEmptyAnswer(presented(null), words).answer).toBeNull();
+  });
+});
+
+// PR 897's review: the card took the place of what another tool had drawn, or of the meal plan on screen. It is
+// presented only when the run has drawn nothing and no meal plan is on screen, and a card that fails leaves the tool's
+// answer as it was. Partitions: a plan drawn earlier in the run; a meal plan on screen; a card that throws.
+describe('The card beside what is already drawn', () => {
+  const found = { result: 'found', friends: [] };
+  const asked = { date: '2026-11-17', meal: 'dinner' };
+
+  it('leaves an answer drawn earlier in the run in its place', async () => {
+    const context = contextOf();
+    const earlier = answerOf([me(), minsu()], {});
+    context.presented.answer = earlier;
+
+    await withFreeFriendsCard(tool(found), () => Promise.resolve(card())).run(asked, context);
+
+    expect(context.presented.answer).toBe(earlier);
+  });
+
+  it('leaves the meal plan on screen in its place', async () => {
+    const context = contextWith({ conditions: freeFriendsInput('me', '2026-11-17', 'dinner') });
+
+    await withFreeFriendsCard(tool(found), () => Promise.resolve(card())).run(asked, context);
+
+    expect(context.presented.answer).toBeNull();
+  });
+
+  it('answers what the tool answered when the card fails', async () => {
+    const context = contextOf();
+
+    const result = await withFreeFriendsCard(tool(found), () => Promise.reject(new Error('down'))).run(asked, context);
+
+    expect(result).toBe(found);
+    expect(context.presented.answer).toBeNull();
   });
 });
