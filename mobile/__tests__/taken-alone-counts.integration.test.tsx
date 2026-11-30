@@ -66,7 +66,7 @@ async function open(address: string): Promise<void> {
 }
 
 // Partitions: the 파티 tab's count. Expected values: the user's word rule of 2026-11-29 (A04 ticket 20): 내 파티 shows
-// the Quest taken alone too, so it counts it with 저녁 약속. 내 정보 counts no parties since P06 ticket 142.
+// the Quest taken alone too, so it counts it with 저녁 약속. 내 정보 counts no parties since P06 ticket 151.
 describe('the counts of parties', () => {
   it('count the Quest taken alone on the 파티 tab', async () => {
     await open('/party');
