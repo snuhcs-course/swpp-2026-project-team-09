@@ -8,10 +8,12 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode, Ref } from 'react';
-import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { Text } from '@/design-system/scaled-text';
 import type { Board } from '@/api/types';
 import { color, eventText, font, Icon, type IconName, radius, space } from '@/design-system';
@@ -27,7 +29,7 @@ import { SmallToggle, StepButton } from './small-controls';
 type Change = (change: Partial<PartyForm>) => void;
 
 function changing(onChange: Change, change: Partial<PartyForm>): void {
-  Keyboard.dismiss();
+  dismissKeyboard();
   onChange(change);
 }
 
@@ -193,7 +195,7 @@ export function FriendsRow({ names, onOpen }: FriendsProps): ReactElement {
           accessibilityLabel={`친구 초대 ${words}`}
           accessibilityRole="button"
           onPress={() => {
-            Keyboard.dismiss();
+            dismissKeyboard();
             onOpen();
           }}
         >

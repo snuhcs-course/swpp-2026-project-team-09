@@ -12,7 +12,8 @@
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useState } from 'react';
-import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { Text } from '@/design-system/scaled-text';
 import type { SubQuestContent } from '@/api/room-types';
 import type { SubQuest } from '@/api/types';
@@ -90,7 +91,7 @@ export function WhenField({
         accessibilityRole="button"
         onPress={() => {
           // The keyboard goes first, so that the sheet is never behind it.
-          Keyboard.dismiss();
+          dismissKeyboard();
           setPicking(true);
         }}
         style={styles.when}
@@ -131,7 +132,7 @@ function PlaceField({ words, picked, onSet }: PlaceFieldProps): ReactElement {
         accessibilityRole="button"
         onPress={() => {
           // The keyboard goes first, so that the sheet is never behind it.
-          Keyboard.dismiss();
+          dismissKeyboard();
           open();
         }}
         style={[styles.when, styles.where]}
