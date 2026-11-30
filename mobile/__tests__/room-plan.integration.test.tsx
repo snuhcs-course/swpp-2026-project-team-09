@@ -76,7 +76,7 @@ describe('일정', () => {
     await openRoom();
 
     expect(screen.getAllByTestId('plan-step')).toHaveLength(2);
-    for (const words of ['오늘 17:40', '301동 앞에서 만나기', '301동 앞', '오늘 18:00–20:00', '피크닉', '자하연']) {
+    for (const words of ['301동 앞에서 만나기', '오늘 17:40 · 301동 앞', '피크닉', '오늘 18:00–20:00 · 자하연']) {
       expect(plan().getByText(words)).toBeVisible();
     }
   });
@@ -114,13 +114,13 @@ describe('the days of 일정', () => {
     answerRoom(server, later);
     await openRoom(later);
 
-    expect(plan().getByText('내일 14:00')).toBeVisible();
-    expect(plan().getByText('10/8(목) 19:00')).toBeVisible();
-    // The time box above 일정 says the next step's day the same way.
-    expect(screen.getAllByText('내일 14:00')).toHaveLength(2);
+    expect(plan().getByText('내일 14:00 · 301동 앞')).toBeVisible();
+    expect(plan().getByText('10/8(목) 19:00 · 자하연')).toBeVisible();
+    // The summary line under the title says the next step's day the same way (P06 ticket 90).
+    expect(screen.getByTestId('room-summary')).toHaveTextContent(/다음 · 내일 14:00 · 301동 앞$/u);
   });
 
-  it('says a step after tomorrow alike in the time box and in 일정', async () => {
+  it('says a step after tomorrow in 일정, once: one step has no summary line', async () => {
     const [, picnic] = PICNIC.subQuests;
     const later = {
       ...PICNIC,
@@ -129,7 +129,8 @@ describe('the days of 일정', () => {
     answerRoom(server, later);
     await openRoom(later);
 
-    expect(screen.getAllByText('10/8(목) 19:00')).toHaveLength(2);
+    expect(screen.getAllByText('10/8(목) 19:00 · 자하연')).toHaveLength(1);
+    expect(screen.queryByTestId('room-summary')).toBeNull();
     expect(screen.queryByText(/10월 8일/u)).toBeNull();
   });
 });
@@ -233,7 +234,7 @@ describe("the Leader's 일정 form, editing and cancelling", () => {
     server.on(`PUT ${STEPS}/${MEET?.id}`, { status: 200, body: MEET });
     const user = await openRoom();
 
-    await user.press(screen.getAllByRole('button', { name: '일정 수정' })[0]);
+    await user.press(screen.getAllByTestId('plan-step')[0]);
     expect(screen.getByDisplayValue('301동 앞에서 만나기')).toBeVisible();
     await user.clear(screen.getByLabelText('내용'));
     await user.type(screen.getByLabelText('내용'), '301동 로비');
@@ -250,12 +251,12 @@ describe("the Leader's 일정 form, editing and cancelling", () => {
     ]);
   });
 
-  it('deletes a Sub Quest at once, without a question and without an undo, as PartyDetail draws it', async () => {
+  it('deletes a Sub Quest from its sheet at once, without a question and without an undo', async () => {
     server.on(`DELETE ${STEPS}/${PICNIC_STEP?.id}`, { status: 204 });
     const user = await openRoom();
 
-    await user.press(screen.getAllByRole('button', { name: '일정 삭제' })[1]);
-    await pass(500);
+    await user.press(screen.getAllByTestId('plan-step')[1]);
+    await answer(user, '일정 삭제');
 
     expect(screen.queryByRole('header', { name: '일정을 삭제할까요?' })).toBeNull();
     expect(screen.queryByRole('button', { name: '삭제' })).toBeNull();
@@ -275,8 +276,8 @@ describe('a refused change of 일정', () => {
     const user = await openRoom();
     const before = server.received(`GET /quests/${PICNIC.id}`).length;
 
-    await user.press(screen.getAllByRole('button', { name: '일정 삭제' })[0]);
-    await pass(500);
+    await user.press(screen.getAllByTestId('plan-step')[0]);
+    await answer(user, '일정 삭제');
 
     expect(toast()).toHaveTextContent(words);
     expect(server.received(`GET /quests/${PICNIC.id}`).length).toBeGreaterThan(before);
@@ -286,7 +287,7 @@ describe('a refused change of 일정', () => {
     server.on(`PUT ${STEPS}/${PICNIC_STEP?.id}`, refusal(404, 'PLACE_NOT_FOUND'));
     const user = await openRoom();
 
-    await user.press(screen.getAllByRole('button', { name: '일정 수정' })[1]);
+    await user.press(screen.getAllByTestId('plan-step')[1]);
     await answer(user, '수정');
 
     expect(toast()).toHaveTextContent('장소를 다시 골라 주세요');

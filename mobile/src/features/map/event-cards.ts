@@ -3,6 +3,7 @@
  *
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { eventTime, recruitingCounts } from '@/features/events/adapter';
@@ -39,6 +40,7 @@ export function eventCards(sources: MapSources): CardView[] {
       secondary: null,
       position: { latitude: event.latitude, longitude: event.longitude },
       event: { id: event.id, favorite: event.favorite },
+      detail: { action: 'event', eventId: event.id },
     };
   });
 }

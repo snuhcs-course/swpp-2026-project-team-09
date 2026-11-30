@@ -5,6 +5,7 @@
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
@@ -83,66 +84,69 @@ describe('the counts of parties', () => {
 // decisions and the review of PR 338 (C): a 퀘스트, with no 파티 활성화 and no 파티 채팅. Since P06 ticket 67 (the user,
 // 2026-11-28: every Quest taken alone but a seat's stay may invite later) it offers 수정, but a seat's stay does not.
 describe('the room of a Quest taken alone', () => {
-  it('is a 퀘스트 with 수정, no 파티 활성화 and no 파티 채팅', async () => {
+  it('is 혼자 by its chip, with the pencil that opens the 파티 form, no 파티 활성화 and no 파티 채팅', async () => {
     await openRoom(TAKEN);
 
-    expect(screen.getByText(TAKEN.title)).toBeVisible();
-    expect(screen.getByRole('header', { name: '퀘스트' })).toBeVisible();
+    expect(screen.getByRole('header', { name: TAKEN.title })).toBeVisible();
+    expect(screen.getByRole('button', { name: '파티 수정' })).toBeVisible();
+    expect(screen.getByTestId('room-kind')).toHaveTextContent('혼자');
+    expect(screen.getByRole('header', { name: '파티' })).toBeVisible();
+    expect(screen.queryByRole('header', { name: '퀘스트' })).toBeNull();
     expect(screen.queryByText(/^파티 · /u)).toBeNull();
     expect(screen.queryByText('내가 만든 파티')).toBeNull();
-    expect(screen.getByRole('button', { name: '수정' })).toBeVisible();
     expect(screen.queryByLabelText('파티 활성화')).toBeNull();
     expect(screen.queryByText('파티 채팅')).toBeNull();
   });
 
-  it("offers no 수정 for a seat's stay, which takes nobody", async () => {
+  it("offers no pencil and no 파티 설정 › for a seat's stay, which takes nobody", async () => {
     const seat = { ...TAKEN, seatStay: true };
     answerRoom(server, seat);
     await openRoom(seat);
 
-    expect(screen.getByRole('header', { name: '퀘스트' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: '수정' })).toBeNull();
+    expect(screen.getByTestId('room-kind')).toHaveTextContent('혼자');
+    expect(screen.queryByRole('button', { name: '파티 수정' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^파티 설정/u })).toBeNull();
+    expect(screen.queryByRole('button', { name: '친구 초대' })).toBeNull();
   });
 
-  it("asks before 퀘스트 없애기, in a 퀘스트's words", async () => {
+  it('asks before 파티 없애기 in the words every kind has (P06 ticket 90)', async () => {
     const user = await openRoom(TAKEN);
 
-    await user.press(screen.getByRole('button', { name: '퀘스트 없애기' }));
+    await user.press(screen.getByRole('button', { name: '파티 없애기' }));
 
-    expect(screen.getByText('퀘스트를 없앨까요?')).toBeVisible();
-    expect(screen.getByText('퀘스트가 사라져요.')).toBeVisible();
+    expect(screen.getByText('파티를 없앨까요?')).toBeVisible();
+    expect(screen.getByText('사라져요.')).toBeVisible();
   });
 });
 
 // Partitions: the read room, the room once ended, and the room while it is read. Expected values: the decisions on the
-// read of PR 339 (4): no 멤버 and so no 파티장, "퀘스트를 없앴어요", and no title until the room is read.
-describe("the room of a Quest taken alone, in a 퀘스트's words", () => {
+// read of PR 339 (4), with the words of P06 ticket 90: no 멤버 and so no 파티장, "파티를 없앴어요", and no kind until read.
+describe('the room of a Quest taken alone, read and ended', () => {
   it('shows no 멤버, so no 파티장', async () => {
     await openRoom(TAKEN);
 
-    expect(screen.getByRole('header', { name: '퀘스트' })).toBeVisible();
+    expect(screen.getByTestId('room-kind')).toHaveTextContent('혼자');
     expect(screen.queryByLabelText('멤버')).toBeNull();
     expect(screen.queryByText('파티장')).toBeNull();
   });
 
-  it('says "퀘스트를 없앴어요" once ended', async () => {
+  it('says "파티를 없앴어요" once ended, the one noun of every kind', async () => {
     server.on(`POST /quests/${TAKEN.id}/end`, { status: 204 });
     const user = await openRoom(TAKEN);
 
-    await user.press(screen.getByRole('button', { name: '퀘스트 없애기' }));
-    await answer(user, '퀘스트 없애기');
+    await user.press(screen.getByRole('button', { name: '파티 없애기' }));
+    await answer(user, '파티 없애기');
 
     expect(server.received(`POST /quests/${TAKEN.id}/end`)).toHaveLength(1);
-    expect(toast()).toHaveTextContent('퀘스트를 없앴어요');
-    expect(toast()).not.toHaveTextContent('파티');
+    expect(toast()).toHaveTextContent(/^파티를 없앴어요$/u);
   });
 
-  it('has no title until the room is read', async () => {
+  it('has no kind until the room is read', async () => {
     server.on(`GET /quests/${TAKEN.id}`, { status: 200, body: TAKEN, afterMs: 3000 });
     await openRoom(TAKEN);
 
-    expect(screen.queryByRole('header', { name: '파티' })).toBeNull();
+    expect(screen.queryByTestId('room-kind')).toBeNull();
     await pass(3000);
-    expect(screen.getByRole('header', { name: '퀘스트' })).toBeVisible();
+    expect(screen.getByTestId('room-kind')).toHaveTextContent('혼자');
   });
 });

@@ -14,6 +14,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -36,36 +37,35 @@ import {
   staysAlone,
 } from '@/features/party/making';
 import { refusalWords } from '@/features/quests/refusals';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 import { useAskForPush } from '@/push/push-ask-host';
 import { trackAction } from '@/telemetry';
 
 const NOT_SAVED = '저장하지 못했어요. 다시 시도해 주세요';
 // Inviting into a 파티 its Holders fill at that moment; one with places left invites any number.
-const FULL_TO_INVITE = '자리가 다 차서 초대할 수 없어요';
+export const FULL_TO_INVITE = '자리가 다 차서 초대할 수 없어요';
 
 // The Friends the main server refused to invite, and whether any was refused because the 파티 was full at that moment,
 // which the toast says in place of the count: the Friends refused otherwise are the same 파티's.
-interface InviteRefusals {
+export interface InviteRefusals {
   count: number;
   full: boolean;
 }
 
-// Invites each Friend.
-async function invite(questId: string, friends: readonly string[]): Promise<InviteRefusals> {
+// Invites each Friend, from the form and from the room's "+ 친구 초대".
+export async function invite(questId: string, friends: readonly string[]): Promise<InviteRefusals> {
   const answers = await Promise.allSettled(friends.map((userId) => apiClient.inviteToQuest(questId, userId)));
   const refused = answers.flatMap((answer) => (answer.status === 'rejected' ? [answer.reason as unknown] : []));
   return { count: refused.length, full: refused.some((error) => isRefusal(error, 409, 'QUEST_FULL')) };
 }
 
-// What was done: a Quest taken alone, a 비공개 파티 or a posted one, made or changed.
-function doneOf(form: PartyForm, editing: boolean, alone: boolean): string {
-  if (alone) {
-    return editing ? '퀘스트를 수정했어요' : '퀘스트를 만들었어요';
-  }
+// What was done, with the one noun 파티 whatever the Quest's kind (`ROOM_WORDS`, P06 ticket 90): changed, made, or
+// posted.
+function doneOf(form: PartyForm, editing: boolean): string {
   if (editing) {
-    return '모집글을 수정했어요';
+    return ROOM_WORDS.edited;
   }
-  return form.visibility === 'private' ? '비공개 파티를 만들었어요' : '파티를 올렸어요';
+  return form.visibility === 'private' ? ROOM_WORDS.made : ROOM_WORDS.posted;
 }
 
 // "파티를 올렸어요 · 2명에게 초대 요청", and the Friends the main server refused after it.
@@ -167,7 +167,7 @@ export function useSendParty(
     if (invited > 0) {
       askForPush();
     }
-    const toast = toastOf(doneOf(form, quest !== null, alone), quest !== null, invited, refused);
+    const toast = toastOf(doneOf(form, quest !== null), quest !== null, invited, refused);
     return { sent: 'taken', questId, toast, invitesRefused: refused.count > 0, alone };
   };
 }

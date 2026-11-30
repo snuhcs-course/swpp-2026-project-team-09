@@ -143,7 +143,7 @@ describe('the 공부공간 layer', () => {
 });
 
 describe('a building where other things stand', () => {
-  it('shares one marker with them, whose card has the building’s tab', async () => {
+  it('shares one marker with them, whose card has the building’s small round', async () => {
     const at302 = PLACES.find(({ id }) => id === 'p302');
     expect(at302).toBeDefined();
     answerStudy([{ ...building('제1공학관'), place: at302 ?? PLACES[0], name: '제2공학관' }]);
@@ -159,7 +159,7 @@ describe('a building where other things stand', () => {
     expect(pin('공부공간 · 제2공학관 · 사용할 수 없어요')).toBeNull();
     await press(user, '식당 1개 · 공부 1개 · 302동');
     await pass(500);
-    await user.press(within(screen.getByTestId('map-card')).getByRole('tab', { name: '제2공학관' }));
+    await user.press(within(screen.getByTestId('map-card')).getByRole('button', { name: '제2공학관' }));
     await pass(500);
 
     expect(within(screen.getByTestId('map-card')).getByText('해동학술정보실')).toBeVisible();

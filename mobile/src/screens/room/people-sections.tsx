@@ -11,6 +11,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -23,9 +24,10 @@ import type { JoinRequest } from '@/api/waiting-types';
 import { Button, color, Dialog, font, space } from '@/design-system';
 import type { MemberView, RoomView } from '@/features/quests/room-adapter';
 import { MemberFriendButton, useFriendPresses } from './member-friend-button';
-import { NoteBubble } from './note-bubble';
+import { NoteLine } from './note-bubble';
 import { OwnNote } from './own-note';
 import { PersonRow } from './person-row';
+import { InviteRow } from './room-invite';
 import { SectionTitle } from './section-title';
 import type { RoomActions } from './use-room-actions';
 
@@ -47,7 +49,7 @@ export function RequestsSection({ room, actions }: SectionProps): ReactElement |
   }
   return (
     <View accessibilityLabel="참여 신청" style={styles.section}>
-      <SectionTitle icon="usersPlus">{`신청 ${requests.length}`}</SectionTitle>
+      <SectionTitle>{`신청 ${requests.length}`}</SectionTitle>
       {requests.map((request, index) => (
         <PersonRow
           department={request.user.department}
@@ -76,7 +78,7 @@ export function InvitationsSection({ room, actions }: SectionProps): ReactElemen
   }
   return (
     <View accessibilityLabel="초대 중" style={styles.section}>
-      <SectionTitle icon="send">{`초대 중 ${invitations.length}`}</SectionTitle>
+      <SectionTitle>{`초대 중 ${invitations.length}`}</SectionTitle>
       {invitations.map((invitation, index) => (
         <PersonRow
           department={invitation.user.department}
@@ -162,7 +164,7 @@ interface MemberRowProps {
   last: boolean;
   // `301동 앞까지 도보 8분` or `301동 앞에 있어요`, after the state of a member who shares.
   walk: string | undefined;
-  // Their 한마디, or the User's pill or form.
+  // The User's 한마디, its pill or its form.
   below: ReactNode;
   onAsk: (action: AskAction) => void;
 }
@@ -179,6 +181,7 @@ function MemberRow({ room, member, last, walk, below, onAsk }: MemberRowProps): 
       line={words.length === 0 ? null : words.join(' · ')}
       lineInk={member.late === null ? (member.state === null ? undefined : STATE_INK[member.state.tone]) : color.quest}
       name={member.name}
+      note={member.me || member.note === null ? null : <NoteLine note={member.note} />}
       onPress={
         member.me || !member.seen
           ? undefined
@@ -233,7 +236,7 @@ function AskDialog({
 // What the User types of their 한마디, null while its form is closed, as the screen's state.
 export type Typing = readonly [typed: string | null, onType: Dispatch<SetStateAction<string | null>>];
 
-// `멤버 {n}`: the Holders, the Leader marked, with what the User sees of each while in the Party and how far each who
+// `멤버 {n}`: the Holders, the Leader marked, each with their 한마디 under the name, then "+ 친구 초대", with what the User sees of each while in the Party and how far each who
 // shares is on foot (`walks`, by id), and the rows' icons, each of which asks first. An Open or Approval Quest shows
 // its fill at the right, as 찾기's card does.
 export function MembersSection({
@@ -245,16 +248,17 @@ export function MembersSection({
   const { members, fill } = room;
   const [ask, setAsk] = useState<Ask | null>(null);
   const [open, setOpen] = useState(false);
+  // Another member's 한마디 stands under their name; the User's own is the pill, the bubble or the form under the row.
   const noteOf = ({ me, note }: MemberView): ReactNode => {
     if (me) {
       const save = (words: string): Promise<boolean> => actions.writeNote(room.quest.id, words);
       return <OwnNote note={note} onSave={save} onType={onType} typed={typed} />;
     }
-    return note === null ? null : <NoteBubble note={note} />;
+    return null;
   };
   return (
     <View accessibilityLabel="멤버" style={styles.section}>
-      <SectionTitle end={fill === null ? null : <Text style={styles.fill}>{fill}</Text>} icon="users">
+      <SectionTitle end={fill === null ? null : <Text style={styles.fill}>{fill}</Text>}>
         {`멤버 ${members.length}`}
       </SectionTitle>
       {members.map((member, index) => (
@@ -271,6 +275,7 @@ export function MembersSection({
           walk={member.state?.tone === 'live' ? walks[member.id] : undefined}
         />
       ))}
+      <InviteRow room={room} />
       <AskDialog
         actions={actions}
         ask={ask}

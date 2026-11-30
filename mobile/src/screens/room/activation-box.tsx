@@ -9,37 +9,46 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { ReactElement } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { type ReactElement, type ReactNode, useEffect, useRef } from 'react';
+import { Animated, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { Avatar, Button, cardStyles, color, font, Icon, shadow, space } from '@/design-system';
+import { Avatar, Button, color, font, Icon, space } from '@/design-system';
 import type { ActivationView, PartyPerson, RoomView } from '@/features/quests/room-adapter';
 import { opensParty } from '@/features/quests/rules';
 import { myUserId } from '@/auth/sign-in';
+import { useMotionAllowed } from '@/hooks/use-reduce-motion';
 import { LiveDot } from '../party/live-dot';
 import type { Ask } from './confirm-sheet';
-import { HelpButton } from '../help-bubble';
-import { ACTIVATION_HELP } from './room-help';
 import { leaveAsk } from './party-asks';
 import { type PartyEntry, usePartyEntry } from './use-party-entry';
 import type { RoomActions } from './use-room-actions';
 
-interface ActivationBoxProps {
+// The room's one pinned action, 파티 활성화, at the bottom of the screen where the pinned 없애기 was (P06 ticket 90, the user's
+// 가안). One part for every place that turns a Quest's Party on: the Party scene takes it too. Its states, each in the
+// same place, changing with a short fade:
+// - none running: `파티 활성화` and what it does, or, with no step ahead, faint with why;
+// - the User in it: "위치 공유 중" with 끄기, and who is in;
+// - the User in it but seen by nobody (a switch off): `위치 공유 켜고 참여` and why;
+// - running without the User: `나도 참여` and who is in.
+
+export const ACTIVATION_WHAT = '켜면 참여한 멤버끼리만 지도에서 서로의 위치를 봐요';
+export const NO_STEP_AHEAD = '남은 일정이 없어서 켤 수 없어요';
+export const NOT_SEEN = '전체 위치 공유가 꺼져 있어서 참여하지 않은 상태예요';
+
+interface ActivationBarProps {
   room: RoomView;
   actions: RoomActions;
   onAsk: (ask: Ask) => void;
 }
 
-interface Steps extends ActivationBoxProps {
-  entry: PartyEntry;
-}
+type Running = Exclude<ActivationView, { state: 'none' }>;
 
-// The Leader of the Party ends it for everyone; a member leaves it. `small`: the way out of the not-in card, under its
-// main button.
-function outButton({ actions, onAsk }: ActivationBoxProps, leadsParty: boolean, small = false): ReactElement {
-  const ask: Ask = leadsParty
+// The Leader of the Party ends it for everyone; a member leaves it. Either asks first.
+function offAsk({ actions }: ActivationBarProps, leadsParty: boolean): Ask {
+  return leadsParty
     ? {
         title: '활성화를 끌까요?',
         body: '모든 멤버의 위치 공유가 멈춰요.\n파티는 그대로 남아요.',
@@ -48,21 +57,9 @@ function outButton({ actions, onAsk }: ActivationBoxProps, leadsParty: boolean, 
         onConfirm: () => void actions.endParty(),
       }
     : leaveAsk(() => void actions.leaveParty());
-  return (
-    <Button
-      centred={small}
-      full={!small}
-      onPress={() => {
-        onAsk(ask);
-      }}
-      variant={small ? 'ghost' : 'danger'}
-    >
-      {leadsParty ? '활성화 끄기' : '활성화에서 나가기'}
-    </Button>
-  );
 }
 
-// The faces of those in, overlapping, and "이서연, 나, 박지호 참여 중".
+// "이서연, 나, 박지호 참여 중" after their faces, overlapping.
 function People({ people }: { people: readonly PartyPerson[] }): ReactElement | null {
   if (people.length === 0) {
     return null;
@@ -77,92 +74,137 @@ function People({ people }: { people: readonly PartyPerson[] }): ReactElement | 
           </View>
         ))}
       </View>
-      <Text numberOfLines={2} style={styles.peopleWords}>
+      <Text numberOfLines={1} style={styles.caption}>
         {words}
       </Text>
     </View>
   );
 }
 
-type Running = Exclude<ActivationView, { state: 'none' }>;
-
-// `활성화 끄기` or `활성화에서 나가기` for the User in; `위치 공유 켜고 참여` for one in whom nobody sees, with a small way out
-// under it; else `나도 참여`.
-function cardButton(props: Steps & { activation: Running }): ReactElement {
-  const { activation } = props;
-  if (activation.state === 'in' && activation.joined) {
-    return outButton(props, activation.leadsParty);
-  }
-  if (activation.state === 'in') {
-    const { switchOn, leadsParty } = activation;
-    return (
-      <View style={styles.notIn}>
-        <Button
-          full
-          onPress={() => {
-            props.entry.shareAgain(switchOn);
-          }}
-        >
-          위치 공유 켜고 참여
-        </Button>
-        {outButton(props, leadsParty, true)}
-      </View>
-    );
-  }
-  const { partyId, title } = activation;
+function Caption({ children, warn = false }: { children: string; warn?: boolean }): ReactElement {
   return (
-    <Button
-      full
-      onPress={() => {
-        props.entry.join(partyId, title, props.room.otherParty);
-      }}
-    >
-      나도 참여
-    </Button>
-  );
-}
-
-// The white card of a running Party: the red light, those in, and the User's way in or out. Outlined as 내 파티's
-// card while the User is in, whom nobody sees while a switch is off.
-function LiveCard(props: Steps & { activation: Running }): ReactElement {
-  const { activation } = props;
-  const member = activation.state === 'in';
-  const joined = member && activation.joined;
-  return (
-    <View style={[cardStyles.card, styles.card, joined && styles.live]} testID="activation-card">
-      <View style={styles.top}>
-        <LiveDot />
-        <Text style={styles.liveWords}>활성화 중</Text>
-        <View style={styles.grow} />
-        <HelpButton help={ACTIVATION_HELP} size={18} />
-      </View>
-      <People people={activation.people} />
-      {member && !joined ? (
-        <View style={styles.off}>
-          <Icon color={color.warning} name="alert" size={14} />
-          <Text style={styles.offWords}>전체 위치 공유가 꺼져 있어서 참여하지 않은 상태예요</Text>
-        </View>
-      ) : null}
-      {cardButton(props)}
+    <View style={styles.captionRow}>
+      {warn ? <Icon color={color.warning} name="alert" size={14} /> : null}
+      <Text style={styles.caption}>{children}</Text>
     </View>
   );
 }
 
-// The room's 활성화: `파티 활성화` with its ? while no Party runs for the Quest, else the card of the running one.
-export function ActivationBox(props: ActivationBoxProps): ReactElement | null {
-  const { room } = props;
-  const entry = usePartyEntry(props.onAsk);
-  const steps: Steps = { ...props, entry };
-  const { activation } = room;
-  if (activation.state === 'none' && !opensParty(room.quest, myUserId())) {
-    return null;
-  }
+// The User in the running Party and seen: "위치 공유 중", 끄기 at its end, and who is in under it.
+function Sharing(props: ActivationBarProps & { leadsParty: boolean; people: readonly PartyPerson[] }): ReactElement {
+  const { onAsk, leadsParty, people } = props;
   return (
-    <View accessibilityLabel="파티 활성화">
-      {activation.state === 'none' ? (
-        <View style={styles.openRow}>
+    <View style={styles.state} testID="activation-on">
+      <View style={styles.onRow}>
+        <LiveDot />
+        <Text style={styles.onWords}>위치 공유 중</Text>
+        <Button
+          label={leadsParty ? '활성화 끄기' : '활성화에서 나가기'}
+          onPress={() => {
+            onAsk(offAsk(props, leadsParty));
+          }}
+          variant="secondary"
+        >
+          끄기
+        </Button>
+      </View>
+      <People people={people} />
+    </View>
+  );
+}
+
+function runningState(props: ActivationBarProps & { entry: PartyEntry; activation: Running }): ReactElement {
+  const { activation, entry, room, onAsk } = props;
+  if (activation.state === 'in' && activation.joined) {
+    return <Sharing {...props} leadsParty={activation.leadsParty} people={activation.people} />;
+  }
+  if (activation.state === 'in') {
+    const { switchOn, leadsParty } = activation;
+    return (
+      <View style={styles.state} testID="activation-unseen">
+        <View style={styles.onRow}>
           <View style={styles.grow}>
             <Button
+              full
+              onPress={() => {
+                entry.shareAgain(switchOn);
+              }}
+            >
+              위치 공유 켜고 참여
+            </Button>
+          </View>
+          <Button
+            label={leadsParty ? '활성화 끄기' : '활성화에서 나가기'}
+            onPress={() => {
+              onAsk(offAsk(props, leadsParty));
+            }}
+            variant="secondary"
+          >
+            끄기
+          </Button>
+        </View>
+        <Caption warn>{NOT_SEEN}</Caption>
+        <People people={activation.people} />
+      </View>
+    );
+  }
+  const { partyId, title, people } = activation;
+  return (
+    <View style={styles.state} testID="activation-join">
+      <Button
+        full
+        onPress={() => {
+          entry.join(partyId, title, room.otherParty);
+        }}
+      >
+        나도 참여
+      </Button>
+      <People people={people} />
+    </View>
+  );
+}
+
+// A short fade each time the bar's state changes, none where motion is reduced.
+function Fade({ shown, children }: { shown: string; children: ReactNode }): ReactElement {
+  const moves = useMotionAllowed();
+  const opacity = useRef(new Animated.Value(1)).current;
+  const last = useRef(shown);
+  useEffect(() => {
+    if (last.current === shown) {
+      return;
+    }
+    last.current = shown;
+    if (!moves) {
+      return;
+    }
+    opacity.setValue(0);
+    Animated.timing(opacity, { toValue: 1, duration: 200, useNativeDriver: true }).start();
+  }, [shown, moves, opacity]);
+  return <Animated.View style={{ opacity }}>{children}</Animated.View>;
+}
+
+// Whether the bar stands at all: a Quest taken alone has no Party to turn on, and only a Holder may open one.
+export function showsActivation(room: RoomView): boolean {
+  return room.activation.state !== 'none' || opensParty(room.quest, myUserId());
+}
+
+// The pinned bar. `onHeight` tells the screen how high it stands, so that a toast stays above it.
+export function ActivationBar(props: ActivationBarProps & { onHeight: (height: number) => void }): ReactElement {
+  const { room, onHeight } = props;
+  const entry = usePartyEntry(props.onAsk);
+  const { activation, stepAhead } = room;
+  return (
+    <View
+      accessibilityLabel="파티 활성화"
+      onLayout={({ nativeEvent }) => {
+        onHeight(nativeEvent.layout.height);
+      }}
+    >
+      <Fade shown={activation.state === 'in' ? `in-${String(activation.joined)}` : activation.state}>
+        {activation.state === 'none' ? (
+          <View style={styles.state} testID="activation-none">
+            <Button
+              disabled={!stepAhead}
               full
               icon="pin"
               onPress={() => {
@@ -171,12 +213,12 @@ export function ActivationBox(props: ActivationBoxProps): ReactElement | null {
             >
               파티 활성화
             </Button>
+            <Caption>{stepAhead ? ACTIVATION_WHAT : NO_STEP_AHEAD}</Caption>
           </View>
-          <HelpButton help={ACTIVATION_HELP} size={20} />
-        </View>
-      ) : (
-        <LiveCard {...steps} activation={activation} />
-      )}
+        ) : (
+          runningState({ ...props, entry, activation })
+        )}
+      </Fade>
       {entry.explanation}
     </View>
   );
@@ -185,22 +227,14 @@ export function ActivationBox(props: ActivationBoxProps): ReactElement | null {
 const FACE_RING = 2;
 
 const styles = StyleSheet.create({
-  openRow: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  state: { gap: space[2] },
   grow: { flex: 1 },
-  card: { gap: space[3] },
-  notIn: { gap: space[1] },
-  live: {
-    borderWidth: 2,
-    borderColor: color.snuBlue,
-    boxShadow: `0 0 0 4px ${color.blue100}, ${shadow.float}`,
-  },
-  top: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  liveWords: { fontFamily: font.bold, fontSize: 15, lineHeight: 22, color: color.ink },
+  onRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  onWords: { flex: 1, fontFamily: font.bold, fontSize: 15, lineHeight: 22, color: color.ink },
+  captionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  caption: { flexShrink: 1, fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: color.inkMuted },
   people: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   faces: { flexDirection: 'row' },
   face: { borderWidth: FACE_RING, borderColor: color.surface, borderRadius: 999 },
   overlap: { marginLeft: -6 - FACE_RING },
-  peopleWords: { flex: 1, fontFamily: font.medium, fontSize: 13, lineHeight: 18, color: color.inkMuted },
-  off: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
-  offWords: { flex: 1, fontFamily: font.medium, fontSize: 13, lineHeight: 18, color: color.inkMuted },
 });

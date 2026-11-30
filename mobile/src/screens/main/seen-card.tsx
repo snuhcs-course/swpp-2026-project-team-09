@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -17,7 +18,8 @@ import { useFriendProfile } from '@/features/friends/use-friend-profile';
 import { useMySwitches } from '@/features/friends/use-my-switches';
 import { type CardMark, friendIdOf } from '@/features/map/adapter';
 import { usePlaceNear } from '@/features/places/use-place-at';
-import { Card, CardFrame, type CardProps, Head, Line } from './card';
+import { Card, CardFrame, type CardProps, Line } from './card';
+import { Head } from './card-head';
 import { placeWords } from './my-card';
 import type { Selection } from './use-selection';
 

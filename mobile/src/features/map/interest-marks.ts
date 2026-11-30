@@ -285,6 +285,7 @@ function partyCards(quest: RecruitingQuest, now: Date): CardView[] {
     lines: [...(startsAt === null ? [] : [line('clock', stepWhen(startsAt, endsAt, now))]), line('pin', place.label)],
     primary: { label: joinPolicy === 'approval' ? '참여 신청' : '참여하기', action: 'post', questId: id },
     secondary: null,
+    detail: { action: 'post', questId: id },
     position: { latitude: place.latitude, longitude: place.longitude },
   };
   return [card];

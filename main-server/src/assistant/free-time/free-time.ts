@@ -36,6 +36,8 @@ export interface DayItem {
   // Null for an item without a Place.
   placeId: string | null;
   isClass: boolean;
+  // A Quest's step whose Quest has other Holders, a 파티; absent or false for a Class and a Quest alone (P01 ticket 52).
+  withOthers?: boolean;
 }
 
 // A stretch of Free Time: its previous item ends where it starts, unless now cut it, and its next item starts where it

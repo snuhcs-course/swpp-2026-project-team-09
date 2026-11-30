@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { pass, screen, shownAddress } from './support/app';
@@ -85,7 +86,7 @@ describe('파티 만들기 from a Friend', () => {
     // The mock answers the making, then the invitation.
     await pass(1000);
 
-    expect(toast()).toHaveTextContent('비공개 파티를 만들었어요 · 1명에게 초대 요청');
+    expect(toast()).toHaveTextContent('파티를 만들었어요 · 1명에게 초대 요청');
   });
 });
 
