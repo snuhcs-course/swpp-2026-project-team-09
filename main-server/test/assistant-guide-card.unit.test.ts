@@ -258,7 +258,9 @@ describe('What the model reads of a card', () => {
       const { instructions, tools } = chatAssistant(services, options);
 
       expect(instructions).toContain(CARD_CONTEXT_RULE);
-      expect(instructions).toContain('Keep answers short');
+      expect(instructions).toContain(
+        'When a tool returns a long text, such as a guide item, a notice or a menu, answer only what was asked, in one or two short sentences, and never retell the rest.',
+      );
       expect(tools.getTutorial?.description).toContain('its title');
       expect(tools.getTutorial?.description).not.toContain('행정관 셔틀');
     }
