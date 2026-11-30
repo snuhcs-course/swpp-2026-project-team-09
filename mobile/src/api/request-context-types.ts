@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Fable 5.2  prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { PlanInput } from './assistant-types';
@@ -30,4 +31,14 @@ export interface RequestContext extends WithLocationMissing {
   steps?: ReplyStep[];
   // The User's Classes the conversation leaves out, as the latest reply gave them (P01 ticket 40). Left out for none.
   skipped?: LeftOutClass[];
+  // The card the User's last message was asked from, by what the main server knows it as (P05 ticket 120): beside its
+  // name in the words, so that the Assistant reads the very item. Only a guide item's card sends it; a main server before
+  // P05 ticket 119 refuses it.
+  card?: OpenCard;
+}
+
+// A 새내기 가이드 item's card, by its key.
+export interface OpenCard {
+  kind: 'guide';
+  key: string;
 }
