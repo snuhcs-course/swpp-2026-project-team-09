@@ -5,6 +5,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { CARRIED_RULE, carriedWindow } from '../carried-conditions.js';
 import { OVERLAP_RULE } from '../free-time/hand-overlap.js';
 import { z } from 'zod';
 import { type StudyInput } from '../dto/answer.dto.js';
@@ -89,10 +90,14 @@ export function planStudy(studyPlans: StudyPlans): Tool {
         what,
         people: [{ userId, constraints: [] }],
         together: false,
-        window: {
-          from: from ?? null,
-          until: untilPastMidnight(until ?? null, from ?? (day === today ? clockOf(now) : null)),
-        },
+        window: carriedWindow(
+          {
+            from: from ?? null,
+            until: untilPastMidnight(until ?? null, from ?? (day === today ? clockOf(now) : null)),
+          },
+          context.conditions,
+          { kind: 'study', date: day },
+        ),
         area,
         minutes: null,
         chosen: { seatSpaceId: null, roomSpaceId: null },
@@ -119,6 +124,7 @@ const studyPlanRules = (
 - 관정 named as the place to study (관정에서 공부할래, 관정 자리 있어?, 16시에 관정 갔다가 저녁 먹을래), a named 관정도서관 space (관정 7층 열람실, 관정 스터디룸) or a booking (관정 7층 예약해 줘, 자리 잡아 줘) stays with the library tools, never planStudy: a seat for today without a start is filled as the library rules say, and with another request in the same message, the steps hold the seat.
 - Your reply is one sentence about the first plan and why it comes first, as planStudy's why says, such as "13:00 수업까지 가장 오래 있을 수 있는 공대 신양학술정보관을 추천해요." The app shows the rest. Never say how many seats are free or how full a place is: only 관정도서관's free seats are known, and the app shows them. Do not call showOnMap for it.
 ${OVERLAP_RULE}
+${CARRIED_RULE}
 - A place whose hours are not known is never said to be open.
 - When planStudy answers none, say its reason in one sentence.
 - A line [Plan on screen: …] of kind study with numbered gives the buildings the app lists, numbered from 1 in that order, and plan the one shown. When the User chooses one of them by its number or its name, or the one shown (2번으로 할게, 신양으로, 관정으로 하자), call choosePlan with number, or with restaurant as the building's name the list gives, and call no planStudy. Your reply is one sentence that it is chosen.

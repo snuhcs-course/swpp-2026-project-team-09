@@ -7,6 +7,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { CARRIED_RULE } from '../carried-conditions.js';
 import { OVERLAP_RULE } from '../free-time/hand-overlap.js';
 import { WHICH_FRIEND } from '../tools/which-friend.js';
 
@@ -31,6 +32,7 @@ export const PLAN_RULES = `A meal is planned on the map: the server decides the 
 - When planMeal answers alreadyIn and the User asked to add those Friends, they are in that meal already (in) or invited to it without an answer yet (invited): say so, such as "지은이는 이미 같이 먹어요." or "지은이에게는 이미 초대를 보냈어요.", and invite nobody again.
 - When planMeal answers related, the User already has those Quests that day, of this meal or with a Friend asked for. Your sentence mentions the one that matters, such as "민수와는 13:00에 약속이 이미 있어요", whether or not it limits the plans; never treat it as free.
 ${OVERLAP_RULE}
+${CARRIED_RULE}
 - When planMeal answers none with busy, say what fills the time, by the User's own items, a Class as 수업 and a Quest as 일정 or by its title, such as "점심 시간엔 13:00까지 수업이 있어요." or "점심 시간엔 13:00까지 일정이 있어요."
 - When planMeal answers none, say plainly why. Name someone busy only if they are a Friend in the plan, and say only when their Class ends or starts, never the course or the room; never name anyone who is not the User's Friend. A day whose menus are not posted yet is not a closed day: say that its menu is not posted yet and comes later, never that no Restaurant is open.
 - When the User asks who is free for a meal ("오늘 점심에 누구 돼?"), call findFreeFriends. Your reply says the User's Free Time in that window and the names of the Friends it returned.
