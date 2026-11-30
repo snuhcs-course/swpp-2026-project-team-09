@@ -24,6 +24,7 @@ import {
   startOfDay,
 } from './free-time.js';
 import { type FreeTimeServices } from './free-time-services.js';
+import { type FreeFriendsCard, withFreeFriendsCard } from '../gathering/free-friends-card.js';
 import { findFreeFriends, findMealRestaurants, showRestaurants } from './meal-tools.js';
 import {
   CLOCK_TIME,
@@ -199,11 +200,12 @@ interface FreeTimeTools {
 }
 
 // `framed`: the app draws events and 파티 on the map, so findFreeTimeEvents's candidates are planned there.
-export function freeTimeTools(services: FreeTimeServices, framed = false): FreeTimeTools {
+// `card`: for an app that draws answers, the time card findFreeFriends shows beside its words (P05 ticket 113).
+export function freeTimeTools(services: FreeTimeServices, framed = false, card?: FreeFriendsCard): FreeTimeTools {
   return {
     getMyDay: getMyDay(services.days),
     findFreeTimeEvents: findFreeTimeEvents(services, framed),
-    findFreeFriends: findFreeFriends(services),
+    findFreeFriends: withFreeFriendsCard(findFreeFriends(services), card),
     findMealRestaurants: findMealRestaurants(services),
     showRestaurants: showRestaurants(),
   };

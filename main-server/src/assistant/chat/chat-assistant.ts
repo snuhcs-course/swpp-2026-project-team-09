@@ -21,6 +21,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { type FreeFriendsCard, freeFriendsCard } from '../gathering/free-friends-card.js';
 import { FriendViewService } from '../../friends/friend-view.service.js';
 import { GlobalEventsService } from '../../global-events/global-events.service.js';
 import { type InterestsService } from '../../interests/interests.service.js';
@@ -309,11 +310,15 @@ function searchTools(services: ChatAssistantServices, framed: boolean): Record<s
 // The chat Assistant of the main screen's input bar (P07): its system prompt and its tools.
 export function chatAssistant(services: ChatAssistantServices, options?: ChatAssistantOptions): Feature {
   const { menus, shuttle, freeTime, library, tutorial } = services;
+  const drawsAnswers = options?.drawsAnswers ?? false;
+  const card: FreeFriendsCard | undefined = drawsAnswers
+    ? (userId, input, at) => freeFriendsCard(services.plans.meals, freeTime, userId, input, at)
+    : undefined;
   const { getMyDay, findFreeTimeEvents, findFreeFriends, findMealRestaurants, showRestaurants } = freeTimeTools(
     freeTime,
     isFramed(options),
+    card,
   );
-  const drawsAnswers = options?.drawsAnswers ?? false;
   const framed = isFramed(options);
   const onMap = withRefusals(
     withLookups(plannedOnMap(services, { findMealRestaurants, showRestaurants }, options), services, drawsAnswers),
