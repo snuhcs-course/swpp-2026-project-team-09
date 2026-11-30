@@ -18,7 +18,7 @@ import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer } from './support/server';
 import { answerShuttle, GATE, lineDashes, shown, stopMarker, toggleShuttle } from './support/shuttle';
 
-// The shuttle layer's notice and its tile outside the service hours (P06 ticket 157), against the fake main server and
+// The shuttle layer's notice and its tile outside the service hours (P06 ticket 159), against the fake main server and
 // the fake socket server, on a phone that asks for less motion.
 
 jest.mock('expo-location');

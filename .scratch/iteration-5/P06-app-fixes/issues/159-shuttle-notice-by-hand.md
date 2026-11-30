@@ -1,4 +1,4 @@
-# 157: The shuttle's notice only on a switch-on by hand, and 운행 종료 on its tile
+# 159: The shuttle's notice only on a switch-on by hand, and 운행 종료 on its tile
 
 Parent: [P06 spec](../spec.md)
 Status: ready-for-human (built; waits for the phone)
