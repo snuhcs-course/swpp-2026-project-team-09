@@ -250,6 +250,7 @@ function Form(props: FormProps): ReactElement {
         <View style={StyleSheet.absoluteFill}>
           <EventPicker
             chosen={state.form.event}
+            editing={state.editing}
             onBack={() => {
               setPicking(false);
             }}
