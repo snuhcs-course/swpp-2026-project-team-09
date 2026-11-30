@@ -141,7 +141,8 @@ export type MarkerLook =
   // with an item's icon. `name` is what a screen reader says.
   | { kind: 'iconGroup'; icons: readonly IconName[]; ink: string; name: string }
   // A place of a tutorial quest's guide, in its category's colour `ink`, with its step's number.
-  | { kind: 'tutorialStep'; shape: TutorialStepShape; ink: string; words?: string }
+  // `faded`: drawn pale, while the step shown has no place (P06 ticket 122).
+  | { kind: 'tutorialStep'; shape: TutorialStepShape; ink: string; words?: string; faded?: boolean }
   // A mark of an answer: its symbol and its label, words included, in one picture.
   | { kind: 'answer'; symbol: AnswerSymbol | null; label: AnswerLabel | null };
 
@@ -155,7 +156,7 @@ export function lookName(look: MarkerLook): string {
     return look.small === true ? 'me:small' : 'me';
   }
   if (look.kind === 'tutorialStep') {
-    return `tutorialStep:${JSON.stringify([look.shape, look.ink, look.words ?? ''])}`;
+    return `tutorialStep:${JSON.stringify([look.shape, look.ink, look.words ?? '', ...(look.faded === true ? ['faded'] : [])])}`;
   }
   if (look.kind === 'answer') {
     return answerName(look.symbol, look.label);
@@ -311,7 +312,7 @@ function PlainLookView({ look, onPhotoSettled, testID }: LookViewProps): ReactEl
     return <MapRestaurant selected={look.selected} />;
   }
   if (look.kind === 'tutorialStep') {
-    return <MapTutorialStep ink={look.ink} shape={look.shape} words={look.words} />;
+    return <MapTutorialStep faded={look.faded} ink={look.ink} shape={look.shape} words={look.words} />;
   }
   if (look.kind === 'answer') {
     return <MapAnswerMark label={look.label} symbol={look.symbol} testID={testID} />;

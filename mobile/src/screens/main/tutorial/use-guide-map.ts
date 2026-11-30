@@ -81,10 +81,15 @@ function chosenLook(step: TutorialStep, number: number): MarkerLook {
 }
 
 // One pin for the steps at one place, with the step's number and name: the step shown as the chosen number with its
-// two-line label (P06 ticket 121), every other one alike, passed or to come, its name under it (P06 ticket 76).
+// two-line label (P06 ticket 121), every other one alike, passed or to come, its name under it (P06 ticket 76); all
+// faded and nameless while the step shown has no place (P06 ticket 122).
 function stepPins(guide: TutorialGuide, position: GuidePosition, ink: string, positionOf: PositionOf): Pin[] {
   const steps = stepsOf(guide, position.kind);
   const now = stepAt(guide, position)?.index ?? 0;
+  // The step shown has no place: every number is faded, and none is chosen (P06 ticket 122).
+  const shownStep = steps[now];
+  const placeless =
+    shownStep?.place === undefined && !(shownStep?.spots ?? []).some(({ place }) => place !== undefined);
   return stepsAtOnePlace(steps).flatMap((group): Pin[] => {
     const first = group[0] ?? 0;
     const shown = group.includes(now);
@@ -96,8 +101,10 @@ function stepPins(guide: TutorialGuide, position: GuidePosition, ink: string, po
     }
     const look: MarkerLook = shown
       ? chosenLook(step, at + 1)
-      : { kind: 'tutorialStep', shape: 'step', ink, words: String(at + 1) };
-    return [{ id: `${GUIDE_PIN}step:${String(at)}`, look, position: place, label: step.name, boxed: shown, step: at }];
+      : { kind: 'tutorialStep', shape: 'step', ink, words: String(at + 1), ...(placeless ? { faded: true } : {}) };
+    // A faded number has no name under it (P06 ticket 122).
+    const boxed = shown || placeless;
+    return [{ id: `${GUIDE_PIN}step:${String(at)}`, look, position: place, label: step.name, boxed, step: at }];
   });
 }
 

@@ -28,14 +28,16 @@ interface MapTutorialStepProps {
   ink: string;
   // The step's number; none on a dot.
   words?: string;
+  // Drawn pale, as an answer's faded mark: the step shown has no place (P06 ticket 122).
+  faded?: boolean;
 }
 
-export function MapTutorialStep({ shape, ink, words }: MapTutorialStepProps): ReactElement {
+export function MapTutorialStep({ shape, ink, words, faded = false }: MapTutorialStepProps): ReactElement {
   const width = STEP_SIZE[shape];
   const ringed = shape === 'now' || shape === 'spotNow';
   const ring = width + (shape === 'now' ? 18 : 16);
   const face = (
-    <View style={[stepStyles.face, { width, height: width, backgroundColor: ink }]}>
+    <View style={[stepStyles.face, { width, height: width, backgroundColor: ink }, faded && stepStyles.faded]}>
       {words === undefined ? null : (
         <RoundGlyph height={width - 2 * STEP_RING} style={[stepStyles.words, { fontSize: shape === 'now' ? 16 : 13 }]}>
           {words}
@@ -65,4 +67,5 @@ const stepStyles = StyleSheet.create({
     boxShadow: shadow.dot,
   },
   words: { fontFamily: font.bold, color: color.onPrimary },
+  faded: { opacity: 0.45 },
 });
