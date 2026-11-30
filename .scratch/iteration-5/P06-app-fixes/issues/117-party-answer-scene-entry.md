@@ -2,7 +2,7 @@
 
 Parent: [P06 spec](../spec.md)
 Status: in-progress
-Blocked by: #883 (P06-107), which this builds on.
+Blocked by: None (#883, P06-107, is in 5.0/Main).
 
 Native files: none. Releases: an app OTA update. No migration.
 
@@ -18,5 +18,13 @@ The user's phone on 2026-11-30 ("갈 파티 있어?"): "목록 누르거나 지�
 ## Acceptance
 
 - [ ] The chosen row opens the scene and shows "›"; an unchosen row only chooses; the chosen mark opens it with "›"; the dropped line has the title (`answer-party-scene-entry.unit`, 8).
+
+## The faults of picture 243 (2026-11-30)
+
+The picture came from a build older than #883's 5e78294b1 (it still has the "›" on the pick that #883 removed). Of its faults:
+- the list missing when the answer's words are empty, the number on both round and tag, the "18:" past a tag's edge, a time with no day: #883 fixed them (the list's gate is `listsPlans`, not the words);
+- a dropped 파티's line naming it by its time alone: this ticket puts its title first; the day comes from `clockWithDay` (#883) when it is not today.
+
+Not in this ticket: the answer's buttons moving into the pinned footer (`queue/answer-buttons-survey.md`), one PR for every kind after the alpha test.
 
 ## Comments
