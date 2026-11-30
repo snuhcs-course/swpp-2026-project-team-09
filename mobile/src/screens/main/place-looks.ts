@@ -7,13 +7,13 @@
 import { type IconName, kindTone } from '@/design-system';
 import type { PlaceKind } from '@/features/map/adapter';
 
-// A place's kind in the design system: its colour and its icon (`kindTone`): a party and a Quest are the party's, a
-// 식당 the meal's.
-export const PLACE: Record<PlaceKind, { tint: string; icon: IconName }> = {
-  official: { tint: kindTone.event.ink, icon: kindTone.event.icon },
-  party: { tint: kindTone.party.ink, icon: kindTone.party.icon },
-  quest: { tint: kindTone.party.ink, icon: 'flag' },
-  dining: { tint: kindTone.meal.ink, icon: kindTone.meal.icon },
-  shuttle: { tint: kindTone.shuttle.ink, icon: kindTone.shuttle.icon },
-  library: { tint: kindTone.study.ink, icon: kindTone.study.icon },
+// A place's kind in the design system: its colour, its pale tint and its icon (`kindTone`): a party and a Quest are
+// the party's, a 식당 the meal's.
+export const PLACE: Record<PlaceKind, { tint: string; soft: string; icon: IconName }> = {
+  official: { tint: kindTone.event.ink, soft: kindTone.event.soft, icon: kindTone.event.icon },
+  party: { tint: kindTone.party.ink, soft: kindTone.party.soft, icon: kindTone.party.icon },
+  quest: { tint: kindTone.party.ink, soft: kindTone.party.soft, icon: 'flag' },
+  dining: { tint: kindTone.meal.ink, soft: kindTone.meal.soft, icon: kindTone.meal.icon },
+  shuttle: { tint: kindTone.shuttle.ink, soft: kindTone.shuttle.soft, icon: kindTone.shuttle.icon },
+  library: { tint: kindTone.study.ink, soft: kindTone.study.soft, icon: kindTone.study.icon },
 };
