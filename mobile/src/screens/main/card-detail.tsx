@@ -37,7 +37,7 @@ function EventDetail({ eventId, open, onClose, onParty }: EventDetailProps): Rea
   );
 }
 
-// What a card's 자세히 보기 and a press on its name open (P06 ticket XXX): an event's detail sheet, or a 파티's 모집글
+// What a card's 자세히 보기 and a press on its name open (P06 ticket 106): an event's detail sheet, or a 파티's 모집글
 // or room. The sheet is mounted from the first press on, so that it closes with its slide.
 function useCardDetail(onParty: (event: PickedEvent) => void): {
   open: (detail: CardDetail) => void;

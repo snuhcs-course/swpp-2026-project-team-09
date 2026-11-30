@@ -137,7 +137,7 @@ function card(): ReturnType<typeof within> {
   return within(screen.getByTestId('map-card'));
 }
 
-// A small round of the card's head, named by its thing's whole title (P06 ticket XXX).
+// A small round of the card's head, named by its thing's whole title (P06 ticket 106).
 function round(name: string): ReturnType<typeof screen.getByRole> {
   return card().getByRole('button', { name });
 }
@@ -152,7 +152,7 @@ function rounds(): unknown[] {
     .filter((name) => !NOT_ROUNDS.has(name));
 }
 
-// P06 ticket XXX (the user, 2026-11-30): the place's card has the single card's head, the chosen thing's big round, kind
+// P06 ticket 106 (the user, 2026-11-30): the place's card has the single card's head, the chosen thing's big round, kind
 // and name, and a small round for each other thing at the place, in the kinds' order. A small round chooses its thing:
 // the head and the lines become that thing's, and the rest keep their order. ✕ closes it.
 describe("the place's card", () => {

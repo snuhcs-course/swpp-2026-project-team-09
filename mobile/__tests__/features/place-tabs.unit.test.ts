@@ -71,7 +71,7 @@ describe('a place where several things stand', () => {
   });
 });
 
-// P06 ticket XXX: the head's small rounds are the place's other things; the chosen one leaves the row, the rest keep
+// P06 ticket 106: the head's small rounds are the place's other things; the chosen one leaves the row, the rest keep
 // the kinds' order.
 describe("the place's other things", () => {
   it('leave out the chosen thing and keep the others in the kinds’ order, whichever is chosen', () => {

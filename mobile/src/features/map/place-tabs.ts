@@ -29,7 +29,7 @@ function inKindOrder(choices: readonly PlaceChoice[]): PlaceChoice[] {
   return [...kept, ...choices.filter((choice) => asks(choice))];
 }
 
-// The place's other things, a small round each in the card's head (P06 ticket XXX): the chosen one is left out, the
+// The place's other things, a small round each in the card's head (P06 ticket 106): the chosen one is left out, the
 // rest keep the kinds' order.
 export function othersOf({ choices, chosen }: PlaceTabs): PlaceChoice[] {
   return choices.filter(({ id }) => id !== chosen);

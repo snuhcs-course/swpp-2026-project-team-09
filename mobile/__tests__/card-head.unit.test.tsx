@@ -9,7 +9,7 @@ import type { ComponentProps } from 'react';
 import type { PlaceChoice } from '@/features/map/place-tabs';
 import { Head } from '@/screens/main/card-head';
 
-// P06 ticket XXX (the user, 2026-11-30): one head for the single card and the place's card. The chosen thing's big
+// P06 ticket 106 (the user, 2026-11-30): one head for the single card and the place's card. The chosen thing's big
 // round, its kind's words and its name on one line, ★ only for what can be kept, a small round for each other thing at
 // the place, and ✕. Partitions: an event alone, an event with others, a 식당 and a 도서관 with others, a long name.
 

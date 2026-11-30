@@ -185,7 +185,7 @@ describe('the events on the map', () => {
     expect(screen.queryByRole('button', { name: EVENT })).toBeNull();
   });
 
-  // P06 ticket XXX: the chosen event's ☆ after its name, as on its own card, whichever event is chosen.
+  // P06 ticket 106: the chosen event's ☆ after its name, as on its own card, whichever event is chosen.
   it("has the chosen event's ☆ on a grouped pin's card, for each event", async () => {
     // Today at 15:00, where the career talk is.
     const talk = {

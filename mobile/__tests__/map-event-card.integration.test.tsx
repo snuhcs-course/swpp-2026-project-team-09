@@ -82,7 +82,7 @@ describe("the map's event card", () => {
   });
 });
 
-// P06 ticket XXX (the user, 2026-11-30): an event's card has two equal cells, 자세히 보기 and 같이 갈 사람 찾기; 자세히
+// P06 ticket 106 (the user, 2026-11-30): an event's card has two equal cells, 자세히 보기 and 같이 갈 사람 찾기; 자세히
 // 보기 and a press on the name open the event's detail sheet over the map, as the 행사 tab opens it.
 describe("the map's event card's 자세히 보기", () => {
   it('stands beside 같이 갈 사람 찾기 in two equal cells, and opens the event’s detail sheet', async () => {

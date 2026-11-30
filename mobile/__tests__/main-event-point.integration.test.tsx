@@ -71,7 +71,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-// The chosen event of the place's card, whose name is its head (P06 ticket XXX).
+// The chosen event of the place's card, whose name is its head (P06 ticket 106).
 function chosen(title: string): ReturnType<typeof screen.queryByRole> {
   return within(screen.getByTestId('map-card')).queryByRole('header', { name: title });
 }

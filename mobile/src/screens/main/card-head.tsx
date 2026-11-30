@@ -88,7 +88,7 @@ interface HeadProps {
   onTitle?: () => void;
 }
 
-// The head of a card over the map, the single card's and a place's alike (P06 ticket XXX): the chosen thing's round,
+// The head of a card over the map, the single card's and a place's alike (P06 ticket 106): the chosen thing's round,
 // its kind and its name on one line, ★ for an event, a small round for each other thing at the place, and ✕. ★, the
 // small rounds and ✕ are cells of one size on the round's centre line.
 export function Head({ card, onClose, others = [], onChoose, onTitle }: HeadProps): ReactElement {

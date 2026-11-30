@@ -1,4 +1,4 @@
-# XXX: One head for the single card and the place's card
+# 106: One head for the single card and the place's card
 
 Parent: [P06 spec](../spec.md)
 Status: ready-for-human

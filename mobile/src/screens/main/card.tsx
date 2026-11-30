@@ -201,7 +201,7 @@ function detailOf(card: CardContent, onDetail: CardProps['onDetail']): (() => vo
 }
 
 // The card's buttons: a Friend's main one first, the card's own, and 자세히 보기 before it in a cell of the same width
-// where the card has a detail (P06 ticket XXX).
+// where the card has a detail (P06 ticket 106).
 function Buttons({ card, onPrimary, onDetail, lead }: CardProps): ReactElement {
   const openDetail = detailOf(card, onDetail);
   const detailed = openDetail !== undefined;
