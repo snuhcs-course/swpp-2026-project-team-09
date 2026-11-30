@@ -70,7 +70,8 @@ export function friendsNamed<Friend extends { name: string; department: string }
     friends.filter((friend) => bare(friend.name).includes(words) && bare(friend.department).includes(departmentWords));
   // A name said with the 이 ending ("지은이랑"), when it matches nobody as it is, is the name without it.
   const said = bare(name);
-  const stripped = said.length > 1 && said.endsWith('이') ? said.slice(0, -1) : said;
+  // Two syllables left at least: one ("영이" → 영) would match a part of anyone's name (PR 890's review).
+  const stripped = said.length > 2 && said.endsWith('이') ? said.slice(0, -1) : said;
   const words = holding(said).length === 0 && holding(stripped).length > 0 ? stripped : said;
   const matched = holding(words);
   const exact = matched.filter((friend) => bare(friend.name) === words);

@@ -31,7 +31,7 @@ describe('A named time in a search', () => {
 describe('"수업 사이" with no Class left today', () => {
   it('is said in a clause, and what is left of the day is searched', () => {
     for (const rules of [freeTimeEventRules(true), freeTimeEventRules(false)]) {
-      expect(rules).toMatch(/수업 사이[^\n]*no item left today[^\n]*what is left of the day/u);
+      expect(rules).toMatch(/수업 사이[^\n]*no item left today[^\n]*what is left of it/u);
     }
   });
 });
@@ -85,5 +85,19 @@ describe('A Friend named with the 이 ending', () => {
     expect(friendsNamed([...friends, { name: '박지은이', department: '' }], '지은이').map(({ name }) => name)).toEqual([
       '박지은이',
     ]);
+  });
+});
+
+// PR 890's review: a two-syllable name with 이 leaves one syllable, which matches someone else's name.
+describe('A two-syllable name ending in 이', () => {
+  it('is never cut to one syllable', () => {
+    expect(friendsNamed([{ name: '이영희', department: '' }], '영이')).toEqual([]);
+  });
+});
+
+// PR 890's review: "내일 수업 사이" is a gap of the day named, not today's.
+describe('"수업 사이" on a day the User names', () => {
+  it('is a gap of that day, today when none is named', () => {
+    expect(freeTimeEventRules(true)).toMatch(/수업 사이[^\n]*that day \(today when none is named\)/u);
   });
 });
