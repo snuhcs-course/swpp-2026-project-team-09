@@ -5,11 +5,13 @@
  * 2026-11-25  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 
 import { ChipRow } from '@/design-system/chip-row';
+import { FindBar } from '@/screens/party/find-bar';
 import { color } from '@/design-system/tokens';
 
 const CHIPS = [
@@ -74,5 +76,75 @@ describe("ChipRow's height", () => {
     await render(<ChipRow chips={CHIPS} onSelect={jest.fn<void, [string]>()} selected="all" />);
 
     expect(screen.getByTestId('chip-row')).toHaveStyle({ flexGrow: 0, flexShrink: 0, paddingVertical: 10 });
+  });
+});
+
+// The row laid out `view` wide around tabs `content` wide, scrolled right by `offset`.
+async function laidOut(view: number, content: number, offset: number): Promise<void> {
+  const row = screen.getByTestId('chip-row');
+  await fireEvent(row, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: view, height: 60 } } });
+  await fireEvent(row, 'contentSizeChange', content, 40);
+  await fireEvent.scroll(row, {
+    nativeEvent: {
+      contentOffset: { x: offset, y: 0 },
+      contentSize: { width: content, height: 40 },
+      layoutMeasurement: { width: view, height: 60 },
+    },
+  });
+}
+
+describe('ChipRow wider than its room', () => {
+  // Partitions: the tabs fit; they overflow, at the start and scrolled to the end. The 새내기 가이드's five
+  // categories cut "문화·여가" at the right edge with nothing to say the row scrolls (the persona test of 2026-11-30, P06
+  // ticket 91).
+  it('fades its right edge while more tabs lie past it', async () => {
+    await render(<ChipRow chips={CHIPS} onSelect={jest.fn<void, [string]>()} selected="all" />);
+
+    await laidOut(300, 480, 0);
+
+    expect(screen.getByTestId('chip-row-fade')).toBeOnTheScreen();
+  });
+
+  it('has no fade once scrolled to the end, nor when the tabs fit', async () => {
+    await render(<ChipRow chips={CHIPS} onSelect={jest.fn<void, [string]>()} selected="all" />);
+
+    await laidOut(300, 480, 180);
+    expect(screen.queryByTestId('chip-row-fade')).toBeNull();
+
+    await laidOut(300, 280, 0);
+    expect(screen.queryByTestId('chip-row-fade')).toBeNull();
+  });
+});
+
+// The fade's stops as "#RRGGBB": the drawing keeps each stop's colour as a number with its opacity on top.
+function stopColours(): string[] {
+  const gradients = screen.container.queryAll((node) => node.type === 'RNSVGLinearGradient');
+  return gradients.flatMap((node) => {
+    const stops: unknown = node.props.gradient;
+    return Array.isArray(stops)
+      ? stops
+          .filter((_, index) => index % 2 === 1)
+          .map((stop) => `#${(Number(stop) & 0xff_ff_ff).toString(16).toUpperCase().padStart(6, '0')}`)
+      : [];
+  });
+}
+
+// #842's review: the fade was white on every screen, and 찾기, on the 파티 tab's grey, laid its own grey fade over a white
+// one (P06 ticket 91).
+describe("ChipRow's fade", () => {
+  it('fades into white unless the screen gives its ground', async () => {
+    await render(<ChipRow chips={CHIPS} onSelect={jest.fn<void, [string]>()} selected="all" />);
+    await laidOut(300, 480, 0);
+
+    expect(new Set(stopColours())).toEqual(new Set([color.surface.toUpperCase()]));
+  });
+
+  it("has 찾기 fade once, into the 파티 tab's grey", async () => {
+    await render(<FindBar board="all" onBoard={jest.fn<void, [string]>()} />);
+    await laidOut(300, 480, 0);
+
+    expect(screen.getAllByTestId('chip-row-fade')).toHaveLength(1);
+    expect(screen.queryByTestId('find-filters-fade')).toBeNull();
+    expect(new Set(stopColours())).toEqual(new Set([color.surfaceSubtle.toUpperCase()]));
   });
 });

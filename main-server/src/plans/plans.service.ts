@@ -9,6 +9,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BadRequestException, Inject, Injectable, Logger } from '@nestjs/common';
@@ -26,6 +27,7 @@ import { type CreatedInvitation, InvitationsService } from '../quests/invitation
 import { ALONE_CAPACITY, QuestsService, type SubQuestColumns } from '../quests/quests.service.js';
 import { partyMade, UsageService } from '../usage/usage.service.js';
 import { heldMealOf } from '../quests/held-meal.js';
+import { defaultEndOf } from '../quests/step-end.js';
 import { refuseHeldMeeting } from '../quests/held-meeting.js';
 import { conflict, sharedQuestHeld } from '../quests/refusals.js';
 import { forgetLeaveBy } from '../quests/taken-alone.js';
@@ -42,17 +44,36 @@ const mealOf = (input: PlanInput): { meal?: MealInput['meal']; meet?: true } => 
   return input.kind === 'meet' ? { meet: true } : {};
 };
 
-// The Sub Quests of a Plan, each ending where the next starts and the last at the Plan's end.
-export const subQuestsOf = ({ subQuests, endAt }: Plan): SubQuestColumns[] =>
-  subQuests.map(({ at, placeId, title }, index) => ({
-    title,
-    startsAt: new Date(at),
-    endsAt: new Date(subQuests[index + 1]?.at ?? endAt),
-    placeId,
-    latitude: null,
-    longitude: null,
-    placeLabel: null,
-  }));
+// When a Plan's last step ends (P05 ticket 108): the Plan's end, its own stay, for a meal (an hour at most), a study place
+// or an end the User set; a meeting with no end set ends an hour after its start, on its day, or sooner when its free
+// stretch does. Its Plan's end is that stretch's, until someone is next busy, and a step of the User's own is busy for
+// its whole time (P05 ticket 102).
+function lastEndOf(start: Date, endAt: string, input: PlanInput | undefined): Date {
+  const end = new Date(endAt);
+  if (input?.kind !== 'meet' || input.window.until !== null) {
+    return end;
+  }
+  const hour = defaultEndOf(start);
+  return hour < end ? hour : end;
+}
+
+// The Sub Quests of a Plan, each ending where the next starts and the last at the Plan's end (`lastEndOf`).
+export const subQuestsOf = (
+  { subQuests, endAt }: Pick<Plan, 'subQuests' | 'endAt'>,
+  input?: PlanInput,
+): SubQuestColumns[] =>
+  subQuests.map(({ at, placeId, title }, index) => {
+    const next = subQuests[index + 1]?.at;
+    return {
+      title,
+      startsAt: new Date(at),
+      endsAt: next === undefined ? lastEndOf(new Date(at), endAt, input) : new Date(next),
+      placeId,
+      latitude: null,
+      longitude: null,
+      placeLabel: null,
+    };
+  });
 
 // A new Quest's steps each run from their start to the Plan's end: everyone meets at the Place as the event or the
 // activity starts there, so no step ends where the next starts.
@@ -106,7 +127,7 @@ export class PlansService {
         await refuseHeldMeeting(tx, userId, meeting, this.clock.now());
       }
       const dropped = await this.replaceHeldMeal(userId, making.input, tx, refuses);
-      const made = await this.quests.createWithSubQuests(plan.title, subQuestsOf(plan), [userId], tx, {
+      const made = await this.quests.createWithSubQuests(plan.title, subQuestsOf(plan, making.input), [userId], tx, {
         capacity: Math.max(CAPACITY_MIN, plan.parts.length),
         ...mealOf(making.input),
       });
@@ -176,7 +197,7 @@ export class PlansService {
       const made =
         input.kind === 'events'
           ? await this.forGlobalEvent(userId, { id: plan.id, title: plan.title }, tx, settings, true)
-          : await this.quests.createWithSubQuests(plan.title, subQuestsOf(plan), [userId], tx, settings);
+          : await this.quests.createWithSubQuests(plan.title, subQuestsOf(plan, input), [userId], tx, settings);
       return { questId: made, replaced: dropped };
     });
     await this.forgetReplaced(userId, replaced);

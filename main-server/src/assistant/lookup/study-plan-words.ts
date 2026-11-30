@@ -5,6 +5,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { overlapOf } from '../free-time/hand-overlap.js';
 import { type AnswerReply, type Plan } from '../dto/answer.dto.js';
 import { hasFinal } from '../gathering/answer-words.js';
 import { groupSentence } from './study-group-words.js';
@@ -69,6 +70,7 @@ export function studyWords(answer: AnswerReply): object {
         walkMinutes: plan.parts[0]?.walkMinutes ?? null,
         stay: `${clockOf(plan.startAt)}–${clockOf(plan.endAt)} (${plan.togetherMinutes}분)`,
         bookable: plan.study?.book !== null && plan.study?.book !== undefined,
+        ...overlapOf(plan),
       };
     }),
     dropped: answer.dropped.map(({ place, reason }) => `${place.label}: ${reason}`),

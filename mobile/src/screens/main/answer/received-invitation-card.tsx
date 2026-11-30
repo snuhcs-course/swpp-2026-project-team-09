@@ -15,7 +15,6 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { InvitationCard } from '@/api/invitation-card-types';
 import { Button, color, font, space, text } from '@/design-system';
-import { koreaClock } from '@/korea-time';
 import { CloseButton } from './close-button';
 import { PartySteps, Together } from './party-steps';
 import { FAILURE } from './line-types';
@@ -42,17 +41,18 @@ export function whoseOf(card: InvitationCard | null): string {
   return card === null ? '파티 초대' : `${card.invitedBy.name}의 파티 초대`;
 }
 
-// The destination step is the one that starts when everyone is together, at that Place.
-function titleOf({ quest, steps, gathering }: InvitationCard): { time: string | null; title: string } {
+// The destination step is the one that starts when everyone is together, at that Place. The title is its name alone:
+// its time stands in its step's line and on the time card (the user's phone, 2026-11-30: "17:00 …" over "1 17:00–18:00").
+function titleOf({ quest, steps, gathering }: InvitationCard): string {
   if (gathering === null) {
-    return { time: null, title: quest.title };
+    return quest.title;
   }
   const at = Date.parse(gathering.startAt);
   const step = steps.find(
     ({ startsAt, place }) =>
       startsAt !== null && Date.parse(startsAt) === at && place?.placeId === gathering.place.placeId,
   );
-  return { time: koreaClock(gathering.startAt), title: step?.title ?? quest.title };
+  return step?.title ?? quest.title;
 }
 
 function Heading({ words, onClose }: { words: string; onClose: () => void }): ReactElement {
@@ -76,15 +76,14 @@ interface InvitationProps extends ButtonsProps {
 // "장소 미정" where a step has none, no name where a step only says the title again), and who comes as the answers'
 // "같이" row; then 거절 · 수락. No way of the User's own is said or drawn: the map shows the steps alone.
 function Invitation({ card, step, framed, busy, onAccept, onDecline }: InvitationProps): ReactElement {
-  const { time, title } = titleOf(card);
+  const title = titleOf(card);
   return (
     <>
       <Text style={styles.title} testID="invitation-title">
-        {time === null ? null : <Text style={styles.time}>{`${time} `}</Text>}
         {title}
       </Text>
       <PartySteps focused={step} steps={card.steps} title={title} />
-      <Together card={card} />
+      <Together capacity={card.quest.capacity} holders={card.holders} />
       {framed ? null : <InvitationButtons busy={busy} onAccept={onAccept} onDecline={onDecline} />}
     </>
   );
@@ -149,7 +148,6 @@ const styles = StyleSheet.create({
   heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[2] },
   whose: { ...text.label, flexShrink: 1, color: color.inkMuted },
   title: { ...text.title, fontFamily: font.bold, color: color.ink },
-  time: { color: color.snuBlue },
   with: { ...text.body, color: color.inkMuted },
   // A failure, as every failure line is (P01 ticket 19).
   failed: FAILURE,

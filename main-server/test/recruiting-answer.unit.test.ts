@@ -138,7 +138,7 @@ function partyWithMinsu(): object {
       '문화관에서 301동까지 걸어서 18분',
       '15:30 수업이라 15:12엔 나서요',
     ],
-    scene: { flags: [{ text: '14:20 채용박람회 같이 가요', role: 'place' }] },
+    scene: { flags: [{ text: '14:20 · 문화관', role: 'place' }] },
     band: { startAt: time(DATE, '14:20'), endAt: time(DATE, '15:12'), text: '14:20–15:12 · 52분' },
     quest: listed('채용박람회 같이 가요', '채용박람회 같이 가요'),
     friendNames: ['민수'],
@@ -234,6 +234,6 @@ describe('A 파티 on another day', () => {
       { text: '내일(토) 18:00 문화관', strong: true },
       { text: ' 파티에', strong: false },
     ]);
-    expect(plans[0]?.scene.flags[0]?.text).toBe('18:00 배드민턴');
+    expect(plans[0]?.scene.flags[0]?.text).toBe('18:00 · 문화관');
   });
 });

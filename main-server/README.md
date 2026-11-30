@@ -2892,6 +2892,20 @@ Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with noth
     with a plan or without one, lists them in `skipped` and the asker's lane leaves them out; a Friend's Class is never
     left out. The model reads `[Classes left out: …]` after the User's message, and one rule, `LEFT_OUT_RULES`, says
     so for every kind; the meal rules no longer say it. A meal's `input.skipped` is still read for the apps before.
+  - **A time set by hand into the User's own items** (P01 ticket 50, `free-time/hand-overlap.ts`). The app marks a
+    window set on the time card with `window.byHand: true` (meal, meet and study inputs); a window the model writes
+    from the User's words never carries it and stays a range to look in. Only a marked window cuts the asker's own
+    Classes and Quests where it covers them (`cutByWindow`, in `askerItems`); a Friend's items are never cut, and a
+    Quest a plan sets aside is taken out of the cut as well. The items keep their own times for the words that name
+    them (`ownStart`), and the asker's lane still draws them whole. Each Plan's band then carries
+    `overlap: { text, minutes, side, itemId, kind }` for what its own times cost, from when the asker leaves for its
+    place to when they reach the next item: `side` is `late` (the next item's start, "수업에 10분 늦어요"), `early`
+    (the end of the item before, "수업에서 10분 일찍 나와요"), `inside` ("수업 시간과 40분 겹쳐요") or `whole`
+    ("수업을 빠져요"); `text` is the card's one line, the larger first, a Quest by its title; `kind` is `수업` or `일정`.
+    It is absent when the Plan keeps clear of every item. The meal, meet and study tool results give the model the
+    same words by kind alone (`overlap`), and one rule line, `OVERLAP_RULE`, has it say them once. An app that does not
+    know `overlap` or `byHand` ignores the one and never sends the other, so it sees answers as before. A meal's band
+    range runs over the time it is served, no longer stopping at the asker's items.
   - **A meet** (`{ "kind": "meet", "date", "people", "window", "placeId" }`, `gathering/meet-plan.service.ts`): the
     earliest stretch between 09:00 and 22:00, from now or `window.from`, that the asker and the Friends share, at the
     place where they

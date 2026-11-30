@@ -14,6 +14,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent } from '@testing-library/react-native';
@@ -121,18 +122,31 @@ describe('the count of "활성 파티"', () => {
 });
 
 describe('a control of the main screen whose feature belongs to another task', () => {
+  it("opens the Quest's room: 활성 파티", async () => {
+    const user = await openMain();
+
+    await press(user, ACTIVE_PARTY);
+    await pass(500);
+
+    expect(shownAddress()).toBe('/room/q-ai');
+    expect(screen.getByRole('header', { name: '파티' })).toBeVisible();
+  });
+});
+
+// The user, 2026-11-30: a row of the Quest list opens the Quest's scene on the map, not its room; its 관리 opens the room.
+describe('a row of the Quest list', () => {
   it.each([
-    ["a Party's row", PARTY_ROW, '/room/q-ai'],
-    ["a Shared Quest's row", DINNER_ROW, '/room/q-dinner'],
-    ['활성 파티', ACTIVE_PARTY, '/room/q-ai'],
-  ] as const)("opens the Quest's room: %s", async (_control, name, address) => {
+    ["a Party's row", PARTY_ROW],
+    ["a Shared Quest's row", DINNER_ROW],
+  ] as const)("opens the Quest's scene on the map: %s", async (_control, name) => {
     const user = await openMain();
 
     await press(user, name);
     await pass(500);
 
-    expect(shownAddress()).toBe(address);
-    expect(screen.getByRole('header', { name: '파티' })).toBeVisible();
+    expect(shownAddress()).toBe('/main');
+    expect(screen.getByTestId('quest-scene-scene')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: '관리' })).toBeEnabled();
   });
 });
 

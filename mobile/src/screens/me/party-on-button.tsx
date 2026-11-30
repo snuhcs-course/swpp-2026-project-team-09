@@ -4,10 +4,12 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
 import { type ReactElement, useState } from 'react';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
 import { myPartyQuery, questsQuery } from '@/api/queries';
 import { myUserId } from '@/auth/sign-in';
 import { Button } from '@/design-system';
@@ -20,7 +22,15 @@ import { usePartyEntry } from '../room/use-party-entry';
 // after the room's question when the User must leave another Party for it, or after '전체 위치 공유를 켤까요?' while the
 // Master Switch is off. None while the User is in the Quest's Party, while that is not known, or for a Quest taken
 // alone, whose Party would show it to Friends.
-export function PartyOnButton({ questId }: { questId: string }): ReactElement | null {
+interface PartyOnButtonProps {
+  questId: string;
+  // Left out, "파티 켜기"; the party scene says "파티 활성화", as the room does.
+  label?: string;
+  // In the party scene: the button fills a place of this style, which is left out with it, and is the main one.
+  place?: StyleProp<ViewStyle>;
+}
+
+export function PartyOnButton({ questId, label = '파티 켜기', place }: PartyOnButtonProps): ReactElement | null {
   const myParty = useQuery(myPartyQuery).data;
   const quest = useQuery(questsQuery).data?.find(({ id }) => id === questId);
   const [ask, setAsk] = useState<Ask | null>(null);
@@ -29,16 +39,20 @@ export function PartyOnButton({ questId }: { questId: string }): ReactElement | 
     return null;
   }
   const otherParty = otherPartyOf(myParty, false, myUserId());
+  const button = (
+    <Button
+      full={place !== undefined}
+      onPress={() => {
+        entry.open(quest, otherParty, false);
+      }}
+      variant={place === undefined ? 'secondary' : 'primary'}
+    >
+      {label}
+    </Button>
+  );
   return (
     <>
-      <Button
-        onPress={() => {
-          entry.open(quest, otherParty, false);
-        }}
-        variant="secondary"
-      >
-        파티 켜기
-      </Button>
+      {place === undefined ? button : <View style={place}>{button}</View>}
       {entry.explanation}
       <ConfirmSheet
         ask={ask}

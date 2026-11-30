@@ -5,6 +5,7 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -108,7 +109,7 @@ export function TutorialGuideOverlay({
   const guide = quest?.guide;
   const positions = useGuidePositions(view !== null);
   const insets = useSafeAreaInsets();
-  useBackToClose(guide !== undefined, flow.closeGuide);
+  useBackToClose(guide !== undefined, flow.backToList);
   if (view === null || quest === undefined || guide === undefined || tutorial === undefined) {
     return null;
   }

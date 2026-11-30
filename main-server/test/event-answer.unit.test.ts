@@ -76,7 +76,7 @@ const jobFairScene = (): object => ({
     { userId: 'me', role: 'me', from: position('24동'), to: position('문화관'), minutes: 4 },
     { userId: 'me', role: 'next', from: position('문화관'), to: position('301동'), minutes: 18 },
   ],
-  flags: [{ at: position('문화관'), text: '10:00–17:00 채용박람회', role: 'place' }],
+  flags: [{ at: position('문화관'), text: '10:00–17:00 · 문화관', role: 'place' }],
 });
 
 const jobFairBand = (): object => ({
@@ -168,7 +168,7 @@ describe('The concert, next', () => {
             mode: 'shuttle',
           },
         ],
-        flags: [{ text: '18:00 동아리 정기공연' }],
+        flags: [{ text: '18:00 · 두레문예관' }],
       },
       band: { text: '18:00 시작' },
       event: { startAt: time('18:00'), endAt: null },

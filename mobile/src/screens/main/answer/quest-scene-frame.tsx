@@ -1,0 +1,118 @@
+/*******************************************************************************
+ * AI-generated with Claude
+ *
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ ******************************************************************************/
+
+import { router } from 'expo-router';
+import type { ReactElement } from 'react';
+import { StyleSheet, View } from 'react-native';
+import type { Quest } from '@/api/types';
+import { Button, color, font, space, text } from '@/design-system';
+import { Text } from '@/design-system/scaled-text';
+import { heldAlone } from '@/features/quests/adapter';
+import { PartyOnButton } from '../../me/party-on-button';
+import type { Room } from '../layout';
+import { ownTogetherOf, type QuestScene } from '../use-quest-scene';
+import { myUserId } from '@/auth/sign-in';
+import { PartySteps, Together } from './party-steps';
+import { SceneFrame } from './scene-frame';
+
+// The one word that opens the room of the User's own 파티 or Quest from its scene (the user, 2026-11-30: "방 열기" read
+// awkwardly), kept here so that it can be changed in one place.
+export const MANAGE_WORDS = '관리';
+
+// What a screen reader says for the sheet's ✕.
+const CLOSE_SCENE = '일정 닫기';
+
+// The scene's actions for the User's own: 파티 활성화 as the room's (none for a Quest taken alone, or a Party already
+// on), and 관리, which opens the room.
+function MineActions({ quest }: { quest: Quest }): ReactElement {
+  return (
+    <View style={styles.actions}>
+      <PartyOnButton label="파티 활성화" place={styles.action} questId={quest.id} />
+      <View style={styles.action}>
+        <Button
+          full
+          onPress={() => {
+            router.push(`/room/${quest.id}`);
+          }}
+          variant="secondary"
+        >
+          {MANAGE_WORDS}
+        </Button>
+      </View>
+    </View>
+  );
+}
+
+// "일정 보기", first among a card's buttons: on the map card of a Quest of the User's own, it opens its scene.
+export const SCHEDULE_WORDS = '일정 보기';
+
+const QUEST_CARD = 'party:';
+
+export function withSceneLead<Props extends { card: { id: string }; lead: ReactElement | undefined }>(
+  props: Props,
+  scene: QuestScene,
+): Props {
+  const { card, lead } = props;
+  if (lead !== undefined || !card.id.startsWith(QUEST_CARD)) {
+    return props;
+  }
+  const questId = card.id.slice(QUEST_CARD.length);
+  const schedule = (
+    <Button
+      onPress={() => {
+        scene.open(questId);
+      }}
+    >
+      {SCHEDULE_WORDS}
+    </Button>
+  );
+  return { ...props, lead: schedule };
+}
+
+interface QuestSceneFrameProps {
+  scene: QuestScene;
+  room: Room;
+  onHeight: (height: number) => void;
+  onBarHeight: (height: number) => void;
+}
+
+// A Quest of the User's own as its party scene (`SceneFrame`): its title, every step, who is in, and the actions of
+// one's own. The scene changes nothing; the room does.
+export function QuestSceneFrame({ scene, room, onHeight, onBarHeight }: QuestSceneFrameProps): ReactElement | null {
+  const { quest, steps, step, close } = scene;
+  if (quest === null) {
+    return null;
+  }
+  const together = ownTogetherOf(quest, myUserId());
+  return (
+    <SceneFrame
+      actions={<MineActions quest={quest} />}
+      closeLabel={CLOSE_SCENE}
+      gatheringAt={null}
+      kicker={heldAlone(quest) ? '내 퀘스트' : '내 파티'}
+      onBarHeight={onBarHeight}
+      onClose={close}
+      onHeight={onHeight}
+      room={room}
+      sceneId={quest.id}
+      steps={steps}
+      testID="quest-scene"
+    >
+      <View style={styles.card} testID="quest-scene-card">
+        <Text style={styles.title}>{quest.title}</Text>
+        <PartySteps focused={step} steps={steps} title={quest.title} />
+        {together === null ? null : <Together {...together} />}
+      </View>
+    </SceneFrame>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { gap: space[3] },
+  title: { ...text.title, fontFamily: font.bold, color: color.ink },
+  actions: { flexDirection: 'row', gap: space[2] },
+  action: { flex: 1 },
+});

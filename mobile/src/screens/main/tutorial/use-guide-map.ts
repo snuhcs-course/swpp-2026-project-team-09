@@ -4,6 +4,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useEffect, useEffectEvent, useMemo, useRef } from 'react';
@@ -101,32 +102,32 @@ function spotPins(guide: TutorialGuide, position: GuidePosition, ink: string, po
   });
 }
 
-// The way from the User through the numbered steps' places: the leg to the step shown in short dots, the others in
-// dashes.
-function wayOf(
-  guide: TutorialGuide,
-  position: GuidePosition,
-  ink: string,
-  me: LatLng | null,
-  positionOf: PositionOf,
-): MapLine[] {
-  if (guide.together === true || isChoosing(guide, position.kind) || me === null) {
+// The way through the numbered steps' places, from the first to the last: the leg to the step shown in short dots, the
+// others in dashes. No leg starts at the User: a straight line from them is no way to walk, so the place's pin stands
+// alone until 길찾기 draws the walking route (P06 ticket 91).
+function wayOf(guide: TutorialGuide, position: GuidePosition, ink: string, positionOf: PositionOf): MapLine[] {
+  if (guide.together === true || isChoosing(guide, position.kind)) {
     return [];
   }
   const now = stepAt(guide, position)?.index ?? 0;
-  let from = me;
+  let from: LatLng | null = null;
   return stepsOf(guide, position.kind).flatMap(({ place }, at): MapLine[] => {
     const to = place === undefined ? null : positionOf(place);
     if (to === null) {
       return [];
     }
-    const leg: MapLine = {
-      id: `${GUIDE_PIN}way:${String(at)}`,
-      points: [from, to],
-      style: at === now ? { color: ink, width: 4, dash: [1, 8] } : { color: ink, width: 3, dash: [6, 6] },
-    };
+    const start = from;
     from = to;
-    return [leg];
+    if (start === null) {
+      return [];
+    }
+    return [
+      {
+        id: `${GUIDE_PIN}way:${String(at)}`,
+        points: [start, to],
+        style: at === now ? { color: ink, width: 4, dash: [1, 8] } : { color: ink, width: 3, dash: [6, 6] },
+      },
+    ];
   });
 }
 
@@ -228,7 +229,7 @@ export function useGuideCameraBack(open: boolean, { map, overMap }: Pick<GuideMa
 }
 
 export function useGuideMap(deps: GuideMapDeps): GuideMap | null {
-  const { flow, me } = deps;
+  const { flow } = deps;
   const { tutorial, guide: view } = flow;
   const positionOf = useGuidePositions(view !== null);
   const drawn = useMemo(
@@ -259,7 +260,7 @@ export function useGuideMap(deps: GuideMapDeps): GuideMap | null {
   });
   return {
     markers,
-    lines: [...wayOf(drawn.guide, view, ink, me, positionOf), ...(deps.route === null ? [] : [deps.route])],
+    lines: [...wayOf(drawn.guide, view, ink, positionOf), ...(deps.route === null ? [] : [deps.route])],
     onPress: (id) => {
       const pin = drawn.pins.find((one) => one.id === id);
       if (pin?.spot !== undefined) {
