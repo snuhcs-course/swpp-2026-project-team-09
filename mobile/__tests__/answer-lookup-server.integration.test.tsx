@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -90,10 +91,10 @@ describe('the basis of a way', () => {
     expect(mapThings()).toContain('13:05 도착 · 5분 늦어요');
   });
 
-  it('draws a way on time, whose main button is "길 안내" until the leave-by notification is drawn', async () => {
+  it('draws a way on time, whose main button is "길찾기" until the leave-by notification is drawn', async () => {
     await askAfterWay(leave);
 
-    expect(beside().getByRole('button', { name: '길 안내' })).toBeVisible();
+    expect(beside().getByRole('button', { name: '길찾기' })).toBeVisible();
     expect(mapThings()).toContain('12:45 나서기');
     expect(card().queryByText('301동 → 24동 걸어서 15분')).toBeNull();
   });

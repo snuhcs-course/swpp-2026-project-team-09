@@ -121,10 +121,10 @@ function AskNew({ onPress }: { onPress: () => void }): ReactElement {
   );
 }
 
-function CloseButton({ onPress }: { onPress: () => void }): ReactElement {
+function CloseButton({ onPress, label }: { onPress: () => void; label: string }): ReactElement {
   return (
     <Pressable
-      accessibilityLabel={CLOSE_ANSWER_LABEL}
+      accessibilityLabel={label}
       accessibilityRole="button"
       hitSlop={(size.touchMin - MARK) / 2}
       onPress={onPress}
@@ -145,13 +145,15 @@ interface CardHeaderProps {
   chip: ReactNode;
   onAskNew: (() => void) | null;
   onClose: (() => void) | null;
+  closeLabel?: string;
 }
 
 // The header's row holds something: a card with none, such as the 새내기 가이드's (P06 ticket 94), has its grip alone.
 const rowed = ({ chip, onAskNew, onClose }: Pick<CardHeaderProps, 'chip' | 'onAskNew' | 'onClose'>): boolean =>
   chip !== null || onAskNew !== null || onClose !== null;
 
-export function CardHeader({ raising, steps, chip, onAskNew, onClose }: CardHeaderProps): ReactElement {
+export function CardHeader(props: CardHeaderProps): ReactElement {
+  const { raising, steps, chip, onAskNew, onClose, closeLabel = CLOSE_ANSWER_LABEL } = props;
   const row = rowed({ chip, onAskNew, onClose });
   return (
     <View style={row ? styles.header : null} testID="answer-card-header">
@@ -160,7 +162,7 @@ export function CardHeader({ raising, steps, chip, onAskNew, onClose }: CardHead
         <View style={styles.row}>
           <View style={styles.chip}>{chip}</View>
           {onAskNew === null ? null : <AskNew onPress={onAskNew} />}
-          {onClose === null ? null : <CloseButton onPress={onClose} />}
+          {onClose === null ? null : <CloseButton label={closeLabel} onPress={onClose} />}
         </View>
       ) : null}
     </View>
@@ -172,12 +174,12 @@ export function CardHeader({ raising, steps, chip, onAskNew, onClose }: CardHead
 // room under the row and takes none of its own, so that drawing it never changes the header's height, which the steps
 // are measured against.
 export function CardTop(p: {
-  props: Pick<FrameCardProps, 'raising' | 'onClose' | 'onAskNew' | 'chip' | 'testID'>;
+  props: Pick<FrameCardProps, 'raising' | 'onClose' | 'onAskNew' | 'chip' | 'testID' | 'closeLabel'>;
   steps: readonly Level[];
   ruled: boolean;
   onHeight: (height: number) => void;
 }): ReactElement {
-  const { raising = null, onClose = null, onAskNew = null, chip = null } = p.props;
+  const { raising = null, onClose = null, onAskNew = null, chip = null, closeLabel } = p.props;
   const row = rowed({ chip, onAskNew, onClose });
   return (
     <View
@@ -187,7 +189,14 @@ export function CardTop(p: {
       style={row ? styles.top : null}
       testID={`${p.props.testID}-top`}
     >
-      <CardHeader chip={chip} onAskNew={onAskNew} onClose={onClose} raising={raising} steps={p.steps} />
+      <CardHeader
+        chip={chip}
+        closeLabel={closeLabel}
+        onAskNew={onAskNew}
+        onClose={onClose}
+        raising={raising}
+        steps={p.steps}
+      />
       {p.ruled && row ? <View style={styles.rule} testID={`${p.props.testID}-rule`} /> : null}
     </View>
   );

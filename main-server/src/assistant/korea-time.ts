@@ -5,6 +5,7 @@
  * 2026-10-18  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Asia/Seoul keeps +09:00 all year.
@@ -62,7 +63,7 @@ const daysBetween = (from: string, to: string): number =>
 const weekdayOf = (date: string): string => WEEKDAY_WORDS[new Date(`${date}T00:00:00Z`).getUTCDay()] ?? '';
 
 // "11/28(금)", with no year.
-function shortDate(date: string): string {
+export function shortDate(date: string): string {
   const [, month, day] = date.split('-').map(Number);
   return `${String(month)}/${String(day)}(${weekdayOf(date)})`;
 }

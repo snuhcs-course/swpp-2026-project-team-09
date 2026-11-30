@@ -4,6 +4,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -93,9 +94,10 @@ function Lane({
   return (
     <View style={styles.lane}>
       <View style={styles.bar}>
-        {lane.busy.map((stretch) => (
+        {/* The place in the lane too: two stretches may share a start, which the main server merges. */}
+        {lane.busy.map((stretch, index) => (
           <View
-            key={`busy-${stretch.startAt}`}
+            key={`busy-${index}-${stretch.startAt}`}
             style={[styles.busy, placeOf(stretch, range)]}
             testID="time-card-busy"
           />

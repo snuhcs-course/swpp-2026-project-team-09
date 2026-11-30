@@ -41,7 +41,7 @@ import { AnswerFrame } from './answer/answer-frame';
 import { AnswerActionButton, answerActionOf } from './answer/plan-action';
 import { AskedExamples } from './answer/asked-examples';
 import { MadeQuestFrame } from './answer/made-quest-frame';
-import { InvitationFrame } from './answer/received-invitation-card';
+import { InvitationFrame } from './answer/invitation-frame';
 import { RowFourProvider } from './answer/row-four-actions';
 import { BottomControls } from './bottom-controls';
 import type { ChatSheetControl } from './chat-sheet';
@@ -318,7 +318,9 @@ function FramedParts(props: FramedProps): ReactElement {
       {!chat.framed && keyboardUp && empty && !away.lowered ? (
         <AskedExamples bottom={examplesBottom(props)} examples={props.examples} onSend={send} />
       ) : null}
-      {invitation.shown ? <InvitationFrame invitation={invitation} onHeight={onAnswerHeight} room={room} /> : null}
+      {invitation.shown ? (
+        <InvitationFrame invitation={invitation} onBarHeight={onTimeBarHeight} onHeight={onAnswerHeight} room={room} />
+      ) : null}
       {made.shown === null ? null : (
         <MadeQuestFrame made={made.shown} onClose={made.closeCard} onHeight={onAnswerHeight} room={room} />
       )}

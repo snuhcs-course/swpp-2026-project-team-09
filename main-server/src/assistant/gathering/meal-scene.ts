@@ -149,14 +149,18 @@ export function busyLabel({ isClass, placeId }: DayItem, placeLabel: (placeId: s
   return isClass && placeId !== null ? `${placeLabel(placeId)} ${itemKind({ isClass })}` : itemKind({ isClass });
 }
 
-// A lane's items in the range, cut to it, without their names. A Plan's band labels each by what it is.
+type Busy = TimeBand['lanes'][number]['busy'];
+
+// A lane's items in the range, cut to it, without their names. A Plan's band labels each by what it is. Items that
+// overlap, such as a Class and a Quest's step from the same time, are one stretch, with the later end and the first
+// one's label, so that no two share a start; ones that only touch stay apart, each with its label.
 export function busyIn(
   items: readonly DayItem[],
   from: Date,
   until: Date,
   placeLabel?: (placeId: string) => string,
-): TimeBand['lanes'][number]['busy'] {
-  return items
+): Busy {
+  const stretches = items
     .filter((item) => item.start < until && item.end > from)
     .toSorted(byStart)
     .map((item) => {
@@ -164,6 +168,16 @@ export function busyIn(
       const endAt = koreaTime(item.end > until ? until : item.end);
       return placeLabel === undefined ? { startAt, endAt } : { startAt, endAt, label: busyLabel(item, placeLabel) };
     });
+  const merged: Busy = [];
+  for (const stretch of stretches) {
+    const last = merged.at(-1);
+    if (last === undefined || stretch.startAt >= last.endAt) {
+      merged.push(stretch);
+    } else if (stretch.endAt > last.endAt) {
+      last.endAt = stretch.endAt;
+    }
+  }
+  return merged;
 }
 
 // How long the meal lasts. It ends when someone must leave, at the end the User set, or an hour after its start, so it

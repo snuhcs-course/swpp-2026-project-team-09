@@ -12,6 +12,7 @@
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
+import { RoundGlyph } from '@/design-system/round-number';
 import type { TutorialGuide, TutorialQuest } from '@/api/tutorial-types';
 import { color, font, radius, space, type TutorialCategoryTone } from '@/design-system';
 import { stepAt, stepsOf } from '@/features/tutorial/guide';
@@ -56,14 +57,16 @@ export function GuideSteps({ flow, guide, view, tone }: GuideShown): ReactElemen
               style={[styles.tab, on ? styles.tabOn : styles.tabOff]}
             >
               {guide.together === true ? null : (
-                <Text
+                <RoundGlyph
+                  height={NUMBER}
                   style={[
                     styles.tabNumber,
                     on ? { backgroundColor: tone.ink, color: color.onPrimary } : styles.numberOff,
                   ]}
+                  width={NUMBER}
                 >
                   {String(at + 1)}
-                </Text>
+                </RoundGlyph>
               )}
               <Text style={[styles.tabWords, on ? [styles.tabWordsOn, { color: tone.ink }] : styles.tabWordsOff]}>
                 {step.tab}
@@ -92,16 +95,7 @@ const styles = StyleSheet.create({
   },
   tabOn: { backgroundColor: color.blue100 },
   tabOff: { borderWidth: 1, borderColor: color.border, backgroundColor: color.surface },
-  tabNumber: {
-    overflow: 'hidden',
-    width: NUMBER,
-    height: NUMBER,
-    borderRadius: radius.full,
-    fontFamily: font.bold,
-    fontSize: 11,
-    lineHeight: NUMBER,
-    textAlign: 'center',
-  },
+  tabNumber: { overflow: 'hidden', borderRadius: radius.full, fontFamily: font.bold, fontSize: 11 },
   numberOff: { backgroundColor: color.border, color: color.inkMuted },
   tabWords: { flexShrink: 1, fontFamily: font.medium, fontSize: 14, lineHeight: 20, textAlign: 'center' },
   tabWordsOn: { fontFamily: font.bold },
