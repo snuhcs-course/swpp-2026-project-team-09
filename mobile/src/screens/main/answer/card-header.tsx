@@ -6,6 +6,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
@@ -32,6 +33,8 @@ const GRIP_TOP = 6;
 const GRIP_HEIGHT = 4;
 const GRIP_ZONE = GRIP_TOP + GRIP_HEIGHT + GRIP_TOP;
 export const HEADER_HEIGHT = GRIP_ZONE + MARK;
+// The room under the header's row, which its hairline lies over.
+const TOP_ROOM = space[2];
 
 // The look the history chip and "＋ 새 대화" share: as high as ✕'s circle, so that the row's three shapes are one height
 // (the user's phone test), and a press area of the least touch size around it.
@@ -169,6 +172,13 @@ export function CardHeader(props: CardHeaderProps): ReactElement {
   );
 }
 
+// The header's height as `CardTop` lays it out: its row and the room under it, or the grip's zone alone. Every part
+// of it has a fixed height, so that the sheet places itself by it before its first layout (P06 ticket 134).
+export function cardTopHeight(props: Pick<FrameCardProps, 'chip' | 'onAskNew' | 'onClose'>): number {
+  const { chip = null, onAskNew = null, onClose = null } = props;
+  return rowed({ chip, onAskNew, onClose }) ? HEADER_HEIGHT + TOP_ROOM : GRIP_ZONE;
+}
+
 // The header, which stays while the content scrolls under it, and a hairline under its row that parts the two, as
 // comment sheets do (the user's phone check): only over a content that shows something. The line lies over the header's
 // room under the row and takes none of its own, so that drawing it never changes the header's height, which the steps
@@ -203,7 +213,7 @@ export function CardTop(p: {
 }
 
 const styles = StyleSheet.create({
-  top: { paddingBottom: space[2] },
+  top: { paddingBottom: TOP_ROOM },
   rule: {
     position: 'absolute',
     right: 0,

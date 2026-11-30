@@ -84,9 +84,11 @@ export function isLine(value: unknown): value is AnswerLine {
 // The Place the input fixed carries each person's part there.
 function isDropped(value: unknown): value is DroppedPlace {
   const parts = field(value, 'parts');
+  const title = field(value, 'title');
   return (
     isPlacePoint(field(value, 'place')) &&
     isText(field(value, 'reason')) &&
+    (title === undefined || isText(title)) &&
     (parts === undefined || listOf(isPart)(parts))
   );
 }

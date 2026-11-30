@@ -13,6 +13,7 @@ import { Text } from '@/design-system/scaled-text';
 import type { Plan, PlanInput } from '@/api/assistant-types';
 import type { RecruitOffer } from '@/api/recruiting-plan-types';
 import { Button, ChoiceGrid, color, type GridChoice, space, text } from '@/design-system';
+import { droppedLine } from '@/features/assistant/dropped-line';
 import { newPartyOf, partiesOf } from '@/features/assistant/row-four-inputs';
 import type { PlanInvitation } from '@/features/assistant/use-plan-invitation';
 import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
@@ -163,7 +164,7 @@ function Cells({ presses, busy }: { presses: Pressed[]; busy: boolean }): ReactE
 }
 
 // The buttons of an events Plan, a party's Plan, and a new party's Plan, in a row of cells of one width, events and
-// parties after what was dropped with its reason in faint ink, since their scene draws none of it; a new party's Plan
+// parties after what was dropped, named once by its title with its reason, in faint ink, since their scene draws none of it; a new party's Plan
 // has its Friends who could come and "만들고 모집하기", which posts it as "이대로 초대" makes a meal's Quest. A 파티 answer
 // with no Plan has the one "새로 모집" the main server offers (alpha S4, 2026-11-30). Nothing for a meal's or a meet's.
 export function RowFourButtons(props: RowFourButtonsProps): ReactElement | null {
@@ -188,9 +189,9 @@ export function RowFourButtons(props: RowFourButtonsProps): ReactElement | null 
   }
   return (
     <>
-      {answer.dropped.map(({ reason }) => (
-        <Text key={reason} style={styles.caption}>
-          {reason}
+      {answer.dropped.map(droppedLine).map((line, index) => (
+        <Text key={`${String(index)}:${line}`} style={styles.caption}>
+          {line}
         </Text>
       ))}
       <Cells busy={props.busy} presses={pressesOf(input, plan, props, { actions, flow })} />

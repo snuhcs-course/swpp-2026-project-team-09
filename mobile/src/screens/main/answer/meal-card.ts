@@ -5,6 +5,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useMemo } from 'react';
@@ -27,6 +28,8 @@ export function useMenuRaising(
   shown: ShownAnswer,
   setRaised: (raised: boolean) => void,
   said: readonly ChatBubble[],
+  // What opens a 파티 answer's 파티 in its scene (`openPartyScene`).
+  openScene?: ShownAnswer['openScene'],
 ): ShownAnswer {
   useRaisedForMenu(shown, setRaised);
   const raising = useMemo(
@@ -36,8 +39,9 @@ export function useMenuRaising(
         shown.openMenu(planId);
         setRaised(true);
       },
+      ...(openScene === undefined ? {} : { openScene }),
     }),
-    [shown, setRaised],
+    [shown, setRaised, openScene],
   );
   // A plan chosen in words opens as a press on its row of the list does (P05 ticket 56).
   useSpokenChoice(said, raising);
