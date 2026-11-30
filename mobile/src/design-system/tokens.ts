@@ -156,6 +156,33 @@ export const halo = {
 // the pill's white ring; its shadow, a little under it. One value, so that the single pins can follow it.
 export const markTail = { fill: color.surface, shadow: 'rgba(14, 19, 48, 0.22)' } as const;
 
+// The one mark of the map (P06-128), as the map-marks design of 2026-11-30 sets it. Four sizes, each across its white
+// ring; the glyph and the Bold number inside each (a dot holds none). A chosen or pressed mark grows to `chosen` (a dot
+// stays a dot) and takes a halo of `halo.width` in its own ink at `halo.alpha` outside its ring. Every dimmed mark is
+// `dimmed`. A candidate not chosen is pale: its kind's soft ground in a rim of `candidateRim` in its ink. The shuttle's
+// rounded square is rounded by `squareRound` of its side. The signals sit at fixed corners of the mark's inside: the
+// red dot and a glyph badge at the upper right, the count at the lower right. A chip on the map is `chip` high.
+export const mapMark = {
+  size: { dot: 14, small: 24, normal: 32, chosen: 40 },
+  glyph: { dot: 0, small: 12, normal: 16, chosen: 20 },
+  number: { dot: 0, small: 11, normal: 13, chosen: 15 },
+  ring: 2,
+  candidateRim: 1.5,
+  squareRound: 0.28,
+  halo: { width: 6, alpha: 0.26 },
+  dimmed: 0.45,
+  shadow: '0 1px 3px rgba(14, 19, 48, 0.32)',
+  chosenShadow: shadow.dot,
+  badge: {
+    dot: { side: 12, inset: -3 },
+    glyph: { side: 16, inset: -5, text: 10 },
+    count: { height: 18, minWidth: 20, padding: 4, edge: 1.5, bottom: -7, right: -11, text: 11 },
+    edge: 2,
+    shadow: '0 1px 3px rgba(14, 19, 48, 0.3)',
+  },
+  chip: { height: 24, text: 12 },
+} as const;
+
 // The glass layer's surfaces, as the changelog of 11.24 (§ 5-1) sets their grounds and its Mf5Kit board draws the
 // rest: the shadows, the map chip's rim, and `line`, the thin light line along a surface's top. Only `Glass`
 // (glass.tsx) reads them: a screen names a level and never these values.
