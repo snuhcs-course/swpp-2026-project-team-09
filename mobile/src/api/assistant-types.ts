@@ -17,6 +17,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Fable 5.2  prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { PersonConstraint } from './constraint-types';
@@ -33,7 +34,7 @@ import type { ReplyOffer } from './reply-offer-types';
 import type { ReplyStep } from './reply-step-types';
 import type { WithMark, WithMissing, WithRefusal } from './refusal-types';
 import type { MealWindow, WithRelax } from './relax-types';
-import type { NewQuestInput, QuestsInput } from './recruiting-plan-types';
+import type { NewQuestInput, QuestsInput, RecruitOffer } from './recruiting-plan-types';
 import type { FlagRole, PlaceRole, RouteRole } from './scene-roles';
 import type { Board, GlobalEvent, JoinPolicy, LatLng } from './types';
 import type { SentProposal } from './sent-proposal';
@@ -242,9 +243,16 @@ export interface AnswerReply extends WithMissing, WithAdding {
   // when none, from other answers, and from a main server before it.
   closed?: ClosedPlace[];
   // `band`, the time card over the window asked for, with everyone's lane, the Friends to add and the Classes left out,
-  // so that a card with no Plan keeps what was asked (P01 ticket 31); absent from a main server before it.
+  // so that a card with no Plan keeps what was asked (P01 ticket 31); absent from a main server before it. `recruit`,
+  // a 파티 answer's 새로 모집 (`RecruitOffer`).
   noPlan:
-    ({ reason: 'no-menu' | 'no-shared-time' | 'no-fit'; lines: AnswerLine[]; band?: TimeBand } & WithRelax) | null;
+    | ({
+        reason: 'no-menu' | 'no-shared-time' | 'no-fit';
+        lines: AnswerLine[];
+        band?: TimeBand;
+        recruit?: RecruitOffer;
+      } & WithRelax)
+    | null;
   // A meal asked with company the User did not name (P04 ticket 73): picking opens on the Plan as the answer arrives.
   // Absent otherwise, when nobody is left to pick, and from a main server before it.
   pickPeople?: true;
@@ -414,6 +422,9 @@ export interface AssistantReply extends WithRefusal {
   clears?: true;
   // The conversation's Classes left out (P01 ticket 40), which the next requests send. A server before it leaves it out.
   skipped?: LeftOutClass[];
+  // The 새내기 가이드's quest the reply read, or its list (`questKey` null), which the app opens (P06 ticket 94). A
+  // server before it leaves it out.
+  guide?: { questKey: string | null };
 }
 
 export type { AskOffer, ReplyOffer } from './reply-offer-types';

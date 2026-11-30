@@ -4,6 +4,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerReply, type LeftOutClass } from './dto/answer.dto.js';
@@ -23,7 +24,7 @@ export function replyBody(
   sent?: readonly LeftOutClass[],
   capabilities: readonly ClientCapability[] = [],
 ): AssistantReplyDto {
-  const { text, mapButtons, cards, proposal, answer, lookup, refusal, offers = [], steps, select } = reply;
+  const { text, mapButtons, cards, proposal, answer, lookup, refusal, offers = [], steps, select, guide } = reply;
   const answers = capabilities.includes('answers') ? (reply.answers ?? []).map((each) => keyed(each)) : null;
   const withdrawn = answers === null ? [] : (reply.withdrawn ?? []);
   const skipped = reply.leftOut ?? (sent === undefined || sent.length === 0 ? undefined : [...sent]);
@@ -46,6 +47,7 @@ export function replyBody(
     ...(chosen ? { select: { planId: select, ...(key === null ? {} : { key }) } } : {}),
     ...(clears ? { clears } : {}),
     ...(skipped === undefined ? {} : { skipped }),
+    ...(guide === undefined ? {} : { guide }),
   };
 }
 

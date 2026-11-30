@@ -8,6 +8,7 @@
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type Ref, useEffect, useEffectEvent, useImperativeHandle, useState } from 'react';
@@ -40,8 +41,11 @@ function useCamera(
   { onCameraIdle, onFitZoom, outerZoom }: Pick<MapProps, 'onCameraIdle' | 'onFitZoom' | 'outerZoom'>,
 ): MapCamera {
   const rules = outerRules(fitRules, outerZoom);
-  const [asked, setAsked] = useState<MapCamera>({ centre: centreOf(rules.bounds), zoom: rules.minZoom });
-  const camera = settle(asked, rules);
+  // Until it is first moved it stands by the fit rules alone, at the fit zoom as before a map could go out further, and
+  // follows the view's size (P06 ticket 110); a move may then take it out to `outerZoom`.
+  const [asked, setAsked] = useState<MapCamera | null>(null);
+  const opening: MapCamera = { centre: centreOf(rules.bounds), zoom: fitRules.minZoom };
+  const camera = asked === null ? settle(opening, fitRules) : settle(asked, rules);
   const { centre, zoom } = camera;
   const fitZoom = lowestZoom(fitRules);
   const report = useEffectEvent(() => {
@@ -62,7 +66,7 @@ function useCamera(
     // A move that changes nothing keeps the camera as it is, and so sends nothing.
     const go = (next: (now: MapCamera) => MapCamera | null): void => {
       setAsked((last) => {
-        const now = settle(last, rules);
+        const now = last === null ? settle(opening, fitRules) : settle(last, rules);
         const then = next(now);
         return then === null || sameCamera(now, then) ? last : then;
       });

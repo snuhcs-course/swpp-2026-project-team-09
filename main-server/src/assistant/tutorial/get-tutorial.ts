@@ -4,6 +4,7 @@
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -13,9 +14,10 @@ import { questWayOffer } from '../lookup/quest-way-tools.js';
 
 // The 새내기 가이드's content as the repository's tutorial.yaml holds it, the same for every User: it is information only
 // (P06 ticket 75), so neither the tutorial's state, a quest's status nor its 완료 조건 reaches the model. Its text is the
-// repository's own, so it is not wrapped as others' text. For an app that draws answers, one quest done at a place gets
-// 가는 길 보기 under the reply (board q11).
-export function getTutorial(tutorial: TutorialService): Tool {
+// repository's own, so it is not wrapped as others' text. The reply names the quest read, or the list for the whole
+// guide, which the app opens; an app that draws answers also gets 가는 길 보기 for one quest done at a place (board
+// q11), which an app before the guide shows. Not a capability: a server refuses one it does not know.
+export function getTutorial(tutorial: Pick<TutorialService, 'quests'>): Tool {
   return defineTool({
     description:
       "Answers the 새내기 가이드 (freshman guide, called 튜토리얼 before): its quests (학생증, 행정관 셔틀, 관정도서관, 보건진료소, 미술관/파워플랜트), each with its text, places and links. Each quest's facts are what its sources state beyond the text, such as the 보건진료소's hours, departments, how to use it, cost and phone, each with its source. Give questKey for one quest, or none for all.",
@@ -31,6 +33,7 @@ export function getTutorial(tutorial: TutorialService): Tool {
         );
       }
       const [one] = chosen;
+      presented.guide = { questKey: questKey ?? null };
       if (questKey !== undefined && one !== undefined && one.places.length > 0 && capabilities.has('answer')) {
         presented.offers = [questWayOffer(one.title)];
       }

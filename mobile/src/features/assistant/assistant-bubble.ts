@@ -6,6 +6,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AssistantReply, ChatMessage, RequestContext } from '@/api/assistant-types';
@@ -45,7 +46,9 @@ export async function answerTo(messages: ChatMessage[], context: RequestContext)
     const chosen = reply.select === undefined ? {} : { select: reply.select.planId, ...keyOf(reply.select) };
     const cleared = reply.clears === true && answer === null && lookup === null ? { clears: true as const } : {};
     const drawn = { answer, lookup, refusal, area: context.viewport, ...chosen, ...cleared };
-    const offered = offers === undefined || offers.length === 0 ? {} : { offers };
+    // The guide a reply opens has the way there, which the reply then does not also offer (P06 ticket 94).
+    const guided = reply.guide === undefined ? {} : { guide: reply.guide };
+    const offered = offers === undefined || offers.length === 0 || reply.guide !== undefined ? {} : { offers };
     const stepped = steps === undefined || steps.length < 2 ? {} : { steps };
     const keyed = { ...answersOf(reply), ...stepped };
     // The conversation's Classes left out, which later requests send (P01 ticket 40).
@@ -58,6 +61,7 @@ export async function answerTo(messages: ChatMessage[], context: RequestContext)
       proposal,
       failure: null,
       ...drawn,
+      ...guided,
       ...offered,
       ...keyed,
       ...kept,

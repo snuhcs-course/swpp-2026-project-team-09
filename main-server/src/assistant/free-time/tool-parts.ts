@@ -8,6 +8,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { type RequestContext } from '../dto/answer.dto.js';
 import { z } from 'zod';
 import { noneFound, type NoneFound } from '../feature.js';
 import { koreaDate } from '../korea-time.js';
@@ -34,7 +35,25 @@ export const dateInput = z.iso.date().describe('The day, a calendar day in Korea
 export const departurePlaceInput = z
   .uuid()
   .optional()
-  .describe('Where the User leaves from, as resolvePlace returned it in this message, after this tool asked by needs.');
+  .describe(
+    'Where the User leaves from, as resolvePlace returned it in this message or as [Tapped: place …] gives it, after this tool asked by needs.',
+  );
+
+// A departurePlace the resolvers did not return: one the User tapped on the map (지도에서 고르기) is theirs too.
+export function unseenDeparture(departurePlace: string | undefined, { tapped }: RequestContext): string[] {
+  if (departurePlace === undefined || (tapped?.kind === 'place' && tapped.placeId === departurePlace)) {
+    return [];
+  }
+  return [departurePlace];
+}
+
+// Whether a tool's needs asks for the side before, the place they leave from: the one 지도에서 고르기 answers.
+export const asksBefore = (needed: object): boolean =>
+  'needs' in needed &&
+  typeof needed.needs === 'object' &&
+  needed.needs !== null &&
+  'side' in needed.needs &&
+  needed.needs.side === 'before';
 
 export const departureTimeInput = clockTime
   .optional()

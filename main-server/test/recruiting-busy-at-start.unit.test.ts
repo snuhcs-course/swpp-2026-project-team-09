@@ -92,3 +92,43 @@ describe('A 파티 of an event on a day with no time of day, after an item over 
     expect(plans.map(({ quest }) => quest.id)).toEqual(['expo']);
   });
 });
+
+// The user's phone, 2026-11-30: "13:00 파티 · 12:30 수업과 겹쳐요" on a day whose Classes are at 09:30 and 15:30. The 파티 was
+// the next day's, over that day's 12:30 Class, and its words named no day, so they read as today's.
+describe('A 파티 of another day that starts while the asker is in a Class', () => {
+  it('says its day before its time', () => {
+    const tomorrow = '2026-11-21';
+    const lesson: DayItem = {
+      id: 'lesson',
+      name: '수업',
+      start: onDay(tomorrow, '12:30'),
+      end: onDay(tomorrow, '13:45'),
+      placeId: id('24동'),
+      isClass: true,
+    };
+    const later: DayQuest = {
+      ...other(),
+      steps: [
+        {
+          start: onDay(tomorrow, '13:00'),
+          end: onDay(tomorrow, '14:00'),
+          placeId: id('문화관'),
+          place: '문화관',
+          cancelled: false,
+        },
+      ],
+    };
+    const fitted = fitQuests({ quests: [later], itemsOn: () => [lesson], now: NOW, locationPlaceId: null }, travel);
+
+    const { dropped } = questAnswer({
+      input: { kind: 'quests', globalEventId: null, questIds: ['other'] },
+      now: NOW,
+      asker: { userId: 'me', name: '유상', me: true, items: [lesson], position: null },
+      planning: fitted,
+      placeOf,
+      listed: new Map(),
+    });
+
+    expect(dropped.map(({ reason }) => reason)).toEqual(['내일(토) 13:00 파티 · 12:30 수업과 겹쳐요']);
+  });
+});

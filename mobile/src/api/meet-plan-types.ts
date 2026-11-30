@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { PlanPerson } from './assistant-types';
@@ -17,7 +18,8 @@ export interface MeetInput {
   date: string;
   // The asker first, then the Friends.
   people: PlanPerson[];
-  window: { from: string | null; until: string | null };
+  // `byHand`: set on the time card, which may run into the User's own items (P01 ticket 50).
+  window: { from: string | null; until: string | null; byHand?: true };
   placeId: string | null;
 }
 

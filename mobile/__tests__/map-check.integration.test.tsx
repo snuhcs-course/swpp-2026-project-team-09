@@ -4,6 +4,7 @@
  * 2026-10-05  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-06  Opus 5.5   prompted by Jaehyun0320
  * 2026-10-06  Fable 5.1  prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen, userEvent } from '@testing-library/react-native';
@@ -45,8 +46,9 @@ describe('the map check for developers', () => {
     expect(screen.getByText('카메라: 37.45800, 126.95400 · 줌 16.84')).toBeVisible();
     await userEvent.press(screen.getByRole('button', { name: '경로에 맞추기' }));
     expect(screen.getByText(/카메라: 37\.4544\d, 126\.9518\d · 줌 17\.\d\d/u)).toBeVisible();
+    // It asks for the lowest zoom, which is now the whole campus (P06 ticket 110): one level out from the fit zoom here.
     await userEvent.press(screen.getByRole('button', { name: '캠퍼스 전체' }));
-    expect(screen.getByText('카메라: 37.45800, 126.95400 · 줌 15.84')).toBeVisible();
+    expect(screen.getByText('카메라: 37.45800, 126.95400 · 줌 14.84')).toBeVisible();
   });
 
   it("moves the User's own Avatar", async () => {

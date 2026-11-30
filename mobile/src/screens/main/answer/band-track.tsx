@@ -44,7 +44,20 @@ export function Red({ stretches, range }: { stretches: readonly Stretch[]; range
   );
 }
 
+const CLASH_LEAST = 6;
+
 const styles = StyleSheet.create({
-  clash: { position: 'absolute', top: 0, bottom: 0, borderRadius: radius.full, backgroundColor: color.warning },
+  // At least CLASH_LEAST wide, so that ten minutes on a two-hour range still shows, with a white edge where it begins and
+  // ends against the band's fill and the grey busy stretch (P01 ticket 50).
+  clash: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    minWidth: CLASH_LEAST,
+    borderWidth: 1,
+    borderColor: color.surface,
+    borderRadius: radius.full,
+    backgroundColor: color.warning,
+  },
   now: { position: 'absolute', top: 0, bottom: 0, width: 2, marginLeft: -1, backgroundColor: color.me },
 });

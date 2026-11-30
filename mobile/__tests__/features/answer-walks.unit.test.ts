@@ -3,6 +3,7 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MapScene } from '@/api/assistant-types';
@@ -11,8 +12,9 @@ import {
   endsOf,
   linesAlongPaths,
   linesOn,
+  pathsOf,
   routeLineId,
-  waitingLines,
+  linesOfEnds,
   walksOf,
   walksToAsk,
 } from '@/features/assistant/answer-walks';
@@ -55,6 +57,13 @@ describe('the walks of a scene', () => {
     expect(walks).toEqual([
       { lineId: 'answer:route:0', role: 'me', from: A, to: B },
       { lineId: 'answer:route:2', role: 'next', from: C, to: A },
+    ]);
+  });
+
+  // PR 883's review: a shuttle Lookup's stretch between two stops comes with no mode, and is ridden.
+  it('takes no shuttle stretch, which comes with no mode', () => {
+    expect(walksOf([route(A, B, { role: 'shuttle' }), route(B, C, { role: 'alt' })])).toEqual([
+      { lineId: 'answer:route:1', role: 'alt', from: B, to: C },
     ]);
   });
 });
@@ -108,10 +117,12 @@ describe('the lines drawn', () => {
     ]);
   });
 
-  it('keeps the straight line while the walk is not answered, and when no path is found', () => {
-    expect(linesAlongPaths(LINES, walks, new Map())).toEqual(LINES);
-    expect(linesAlongPaths(LINES, walks, pathOf({ status: 'ROUTE_RESULT_NOT_FOUND', route: null }))).toEqual(LINES);
-    expect(linesAlongPaths(LINES, walks, pathOf(found(A)))).toEqual(LINES);
+  // The user's phone, 2026-11-30: a way on whose path was not found ran straight across the campus.
+  it('draws no line of a walk answered with no path found, or with a line of one point', () => {
+    expect(linesAlongPaths(LINES, walks, pathOf({ status: 'ROUTE_RESULT_NOT_FOUND', route: null }))).toEqual([
+      LINES[1],
+    ]);
+    expect(linesAlongPaths(LINES, walks, pathOf(found(A)))).toEqual([LINES[1]]);
   });
 
   it('draws two walks of the same ends along the one path', () => {
@@ -137,22 +148,66 @@ describe('the lines drawn', () => {
 
 // P04 ticket 75: a straight line that turns into the path a moment later is not drawn. Partitions: a walk on its way,
 // one of the same ends, one found, one not asked; a line on its way whose path has come.
-describe('the lines of walks on their way', () => {
+describe('the lines of walks of some ends', () => {
   const walks = walksOf([route(A, B), route(A, B, { role: 'friend' }), route(C, D)]);
 
   it('are the lines of every walk whose ends are on their way', () => {
-    expect(waitingLines(walks, new Set([endsOf({ from: A, to: B })]))).toEqual(
+    expect(linesOfEnds(walks, new Set([endsOf({ from: A, to: B })]))).toEqual(
       new Set([routeLineId(0), routeLineId(1)]),
     );
-    expect(waitingLines(walks, new Set())).toEqual(new Set());
+    expect(linesOfEnds(walks, new Set())).toEqual(new Set());
   });
 
-  it('are not drawn until their paths come, while the others are drawn as they are', () => {
+  it('are not drawn while held back, until their paths come, while the others are drawn as they are', () => {
     expect(linesOn(LINES, new Map(), new Set([routeLineId(0)]))).toEqual([LINES[1]]);
     expect(linesOn(LINES, new Map([[routeLineId(0), [A, BEND, B]]]), new Set([routeLineId(0)]))[0]?.points).toEqual([
       A,
       BEND,
       B,
+    ]);
+  });
+});
+
+// PR 883's review: only a walk asked for whose path failed or was not found loses its line. Partitions: a scene of five
+// walks, more than are asked, and a shuttle Lookup's stretch; of the three asked, one found, one with no path and one
+// whose request failed; the two not asked.
+describe('the lines of a scene with more walks than are asked', () => {
+  const E = { latitude: 37.454, longitude: 126.954 };
+  const routes = [route(A, B), route(A, C), route(A, D), route(B, E), route(C, E), route(D, E, { role: 'shuttle' })];
+  const lines: MapLine[] = routes.map(({ from, to }, index) => ({
+    id: routeLineId(index),
+    points: [from, to],
+    style: STYLE,
+  }));
+  const walks = walksOf(routes);
+  const asked = walksToAsk(walks, 3);
+  const answers = new Map<string, WalkingRoute>([
+    [endsOf({ from: A, to: B }), found(A, BEND, B)],
+    [endsOf({ from: A, to: C }), { status: 'ROUTE_RESULT_NOT_FOUND', route: null }],
+  ]);
+
+  it('drops only the walks asked for and lost, and draws the rest as the main server gave them', () => {
+    const lost = linesOfEnds(walks, new Set([endsOf({ from: A, to: C }), endsOf({ from: A, to: D })]));
+
+    const drawn = linesOn(lines, pathsOf(walks, answers), lost);
+
+    expect(asked.map(({ lineId }) => lineId)).toEqual([routeLineId(0), routeLineId(1), routeLineId(2)]);
+    expect(drawn.map(({ id }) => id)).toEqual([routeLineId(0), routeLineId(3), routeLineId(4), routeLineId(5)]);
+    expect(drawn[0]?.points).toEqual([A, BEND, B]);
+    expect(drawn.slice(1)).toEqual(lines.slice(3));
+  });
+
+  it('draws a walk not answered as it is', () => {
+    expect(linesAlongPaths(LINES, walksOf([route(A, B)]), new Map())).toEqual(LINES);
+  });
+
+  it('draws the walks with no answer as they are, as do the lines along the answers given', () => {
+    expect(linesAlongPaths(lines, walks, answers).map(({ id }) => id)).toEqual([
+      routeLineId(0),
+      routeLineId(2),
+      routeLineId(3),
+      routeLineId(4),
+      routeLineId(5),
     ]);
   });
 });

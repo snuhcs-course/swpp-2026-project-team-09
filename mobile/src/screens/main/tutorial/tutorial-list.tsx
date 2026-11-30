@@ -4,22 +4,50 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { Tutorial } from '@/api/tutorial-types';
-import { ErrorState, LoadingState, space } from '@/design-system';
+import { color, font, Icon, space, tutorialTone } from '@/design-system';
+import { Text } from '@/design-system/scaled-text';
 import { CategoryTabs, QuestRow } from './tutorial-list-rows';
-import { PanelHead, TutorialPanel } from './tutorial-panel';
 import type { ShownList, TutorialFlow } from './use-tutorial-flow';
 
-function Page({ tutorial, list, flow }: { tutorial: Tutorial; list: ShownList; flow: TutorialFlow }): ReactElement {
-  const shown = list.category ?? tutorial.categories[0]?.key ?? '';
+// The shown category's key: the list's, or the first.
+function shownOf(tutorial: Tutorial | undefined, list: ShownList | null): string {
+  return list?.category ?? tutorial?.categories[0]?.key ?? '';
+}
+
+// The list's head in the sheet's head row, left of ✕ (P06 ticket 94): its flag and its title.
+export function ListHead(): ReactElement {
   return (
-    <>
+    <View style={styles.head}>
+      <Icon color={tutorialTone.ink} name="flag" size={18} />
+      <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>
+        새내기 가이드
+      </Text>
+    </View>
+  );
+}
+
+// The list in the sheet: the categories' chips, one row that scrolls, then the shown category's quests, a card each,
+// with nothing that counts or ends (P06 ticket 76); a press opens a quest's guide. Pulled low, the chips stay in sight.
+export function ListBody({
+  flow,
+  tutorial,
+  list,
+}: {
+  flow: TutorialFlow;
+  tutorial: Tutorial;
+  list: ShownList | null;
+}): ReactElement {
+  const shown = shownOf(tutorial, list);
+  return (
+    <View style={styles.rows}>
       <CategoryTabs flow={flow} shown={shown} tutorial={tutorial} />
-      <ScrollView contentContainerStyle={styles.rows} style={styles.scroll} testID="tutorial-list-scroll">
+      <View style={styles.rows} testID="tutorial-list-rows">
         {tutorial.quests
           .filter(({ category }) => category === shown)
           .map((quest) => (
@@ -31,33 +59,13 @@ function Page({ tutorial, list, flow }: { tutorial: Tutorial; list: ShownList; f
               quest={quest}
             />
           ))}
-      </ScrollView>
-    </>
-  );
-}
-
-// The 새내기 가이드's list, a glass panel at the top of the map: the shown category's quests under its tabs, and
-// nothing that counts or ends (P06 ticket 76); a press on a quest opens its guide. Android's back button closes it. While
-// the content is not there, as when 내 정보's 보기 opens it without a connection, it says so.
-export function TutorialList({ flow }: { flow: TutorialFlow }): ReactElement | null {
-  const { list, tutorial, failed, retry, closeList } = flow;
-  return (
-    <TutorialPanel label="새내기 가이드" onClose={closeList} open={list !== null}>
-      <PanelHead onClose={closeList} title="새내기 가이드" />
-      {list === null || tutorial === undefined ? (
-        failed ? (
-          <ErrorState onRetry={retry} />
-        ) : (
-          <LoadingState />
-        )
-      ) : (
-        <Page flow={flow} list={list} tutorial={tutorial} />
-      )}
-    </TutorialPanel>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  rows: { gap: space[2], paddingHorizontal: space[4], paddingBottom: space[4] },
-  scroll: { flexShrink: 1 },
+  head: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[2], minWidth: 0 },
+  title: { flexShrink: 1, fontFamily: font.bold, fontSize: 18, lineHeight: 26, color: color.ink },
+  rows: { gap: space[2] },
 });

@@ -13,6 +13,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -113,6 +114,9 @@ export interface AssistantReplyDto {
   refusal: Refusal | null;
   // Buttons under the text of a reply that draws nothing; left out when there are none.
   offers?: ReplyOffer[];
+  // The 새내기 가이드's quest the reply read, or its list (`questKey` null), which an app from P06 ticket 94 opens. Left
+  // out when getTutorial did not run.
+  guide?: { questKey: string | null };
   // Each request of a message that asked for two or more, in time order; left out otherwise (P03).
   steps?: ReplyStep[];
   // The plan of the meal answer on screen the User chose in words, which the app shows, keeping the answer and its

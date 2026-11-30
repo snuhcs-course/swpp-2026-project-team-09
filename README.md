@@ -409,7 +409,7 @@ What the project was built and run with:
 | Android devices        | Emulator: Android 16 (API 36), Google Play, `arm64-v8a`; ARM Android phones                                                                                                                                                     |
 | Device runs            | Maestro 2.11.0 on the Android emulator (API 36, `arm64-v8a`)                                                                                                                                                                    |
 | iOS build (not demo)   | Xcode 27 with the iOS 27 simulator, CocoaPods 1.17                                                                                                                                                                              |
-| Continuous integration | GitHub Actions on `ubuntu-latest`: a pull request and the merge queue run the jobs their changes reach, with unit tests; a main line's push and a Release tag run every test but the app's integration tests, which run nightly |
+| Continuous integration | GitHub Actions on `ubuntu-latest`: a pull request and the merge queue run the jobs their changes reach, with unit tests; a main line's push and a tag add the rest but the app's and main server's integration tests (nightly). |
 | Deployment             | Dev Server: Docker Compose, Caddy; Production: Terraform, Amazon EKS in Seoul; the app: EAS Update                                                                                                                              |
 
 ## Requirements
@@ -749,19 +749,21 @@ Each project has the same four checks. CI runs them at one of three levels, set 
 | ------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------- |
 | Push to a working branch (anything but `<line>/Main`, `main` and `development`) | The jobs its changed paths reach, against `origin/<line>/Main`   | Basic   |
 | Merge queue                                                                     | The jobs its changed paths reach, against the merge group's base | Basic   |
-| Push to `<line>/Main`, `main` or `development`                                  | Every job but `mobile-tests`                                     | Full    |
-| Tag push                                                                        | Every job but `mobile-tests`                                     | Full    |
+| Push to `<line>/Main`, `main` or `development`                                  | Every job but `mobile-tests`; `main-server` with unit tests only | Full    |
+| Tag push                                                                        | Every job but `mobile-tests`; `main-server` with unit tests only | Full    |
 | Run started by hand or by the nightly                                           | Every job                                                        | Nightly |
 
 The basic level runs the four checks with the unit tests only (`pnpm test:unit`). The full level runs every test but
-the app's integration tests, in about ten minutes; the nightly level adds them, in the four `mobile-tests` jobs, which
-take 20 to 35 minutes more. A job left out still starts and reports success under its own name, which the iteration
+the app's and the main server's integration tests, in about five minutes; the nightly level adds them, the main server's
+in its `main-server` job (about nine minutes on its containers) and the app's in the four `mobile-tests` jobs, which take
+20 to 35 minutes more. A job left out still starts and reports success under its own name, which the iteration
 branch's ruleset requires. A Release waits for the full level only
 ([infra/production/README.md](infra/production/README.md), "Following a Release"). The iteration branch's full run goes
 one at a time, on its newest commit, so an integration or end-to-end failure shows only after the merge, and a failure
-of the app's integration tests only in the next run at the nightly level ([The nightly level](#the-nightly-level)): run
-the integration and end-to-end test files you touched before a pull request is ready (in `mobile`,
-`pnpm test:integration <file>`).
+of the app's or the main server's integration tests only in the next run at the nightly level ([The nightly
+level](#the-nightly-level)): run the integration and end-to-end test files you touched before a pull request is ready
+(in `mobile` or `main-server`, `pnpm test:integration <file>`), or start CI at the nightly level on its branch
+(`gh workflow run ci.yml --ref <branch>`), which runs every test there.
 
 A test's level, unit, integration or end-to-end, is in its file name ([ADR
 0007](docs/adr/0007-test-levels-by-what-a-test-starts.md)), and follows what the test starts: a unit test

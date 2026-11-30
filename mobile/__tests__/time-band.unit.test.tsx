@@ -6,6 +6,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -87,12 +88,20 @@ describe('TimeBand drawn', () => {
 
 describe("TimeBand's busy stretches in the window the User fixed", () => {
   // Partitions: a window that fixes its end, with a class inside it, and a window that fixes no bound.
-  it('draws a busy stretch inside the fixed window in the warning colour', async () => {
-    // A window fixed to end at 13:10: 나's class from 13:00 lies inside it.
+  it('draws a busy stretch inside the fixed window in the warning colour, where the span lies over it', async () => {
+    // A window fixed to end at 13:10, and the span reaching it: 나's class from 13:00 lies under its last ten minutes.
+    await show({ fixed: { from: null, until: '13:10' }, band: { ...band, endAt: at('13:10') } });
+
+    expect(screen.getAllByTestId('time-band-clash').length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId('time-band-clash')[0]).toHaveStyle({ backgroundColor: color.warning });
+  });
+
+  // The user's check, 2026-11-30 (picture 211): the end let go at 13:10, the plan back at 13:00, and a piece still drawn
+  // at 13:00–13:10 beside it.
+  it('draws nothing past the span’s ends for a window the plan did not reach', async () => {
     await show({ fixed: { from: null, until: '13:10' } });
 
-    expect(screen.getAllByTestId('time-band-clash')).toHaveLength(1);
-    expect(screen.getByTestId('time-band-clash')).toHaveStyle({ backgroundColor: color.warning });
+    expect(screen.queryByTestId('time-band-clash')).toBeNull();
   });
 
   it('keys a busy stretch and its clash apart, though both start at 13:00', async () => {
@@ -100,7 +109,7 @@ describe("TimeBand's busy stretches in the window the User fixed", () => {
     // drawn in one lane, and React says so when two children of one list share a key.
     const said = jest.spyOn(console, 'error').mockImplementation(noop);
 
-    await show({ fixed: { from: null, until: '13:10' } });
+    await show({ fixed: { from: null, until: '13:10' }, band: { ...band, endAt: at('13:10') } });
 
     expect(said.mock.calls.flat().join(' ')).not.toMatch(/same key/u);
     said.mockRestore();
