@@ -45,3 +45,10 @@ Other candidates ruled out against the frames:
 - [ ] Checked on the phone: open an answer from "이어서" on the everyday map, and the sheet appears at low with no step up.
 
 ## Comments
+
+### Agent usage (2026-12-01)
+
+- Agent time: about 1 h 10 min, one session (open-jump), an estimate. That covers measuring the frames, tracing the cause, the test and the fix, and the checks. Integration tests ran slowly under a machine load of about 20.
+- Tokens: not readable from this session's tools. The session's figures cover tickets 134 and 152 together, so they can't be split per ticket here.
+
+PR: #944.
