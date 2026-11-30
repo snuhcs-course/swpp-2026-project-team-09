@@ -11,10 +11,15 @@ import { joinStateOf } from '@/screens/main/answer/join-in-place';
 // Partitions of the post: Open and Approval, before and after the press; a request that already waits; one the User
 // holds. Expected values: the decisions' words and the post's own "참여하기" / "참여 신청".
 
-type Shown = Pick<PostView, 'joinPolicy' | 'role'>;
+type Shown = Pick<PostView, 'joinPolicy' | 'role' | 'holders' | 'capacity'>;
 
-const OPEN: Shown = { joinPolicy: 'open', role: { kind: 'open' } };
-const APPROVAL: Shown = { joinPolicy: 'approval', role: { kind: 'approval', requestId: null, removed: false } };
+const OPEN: Shown = { joinPolicy: 'open', role: { kind: 'open' }, holders: 2, capacity: 4 };
+const APPROVAL: Shown = {
+  joinPolicy: 'approval',
+  role: { kind: 'approval', requestId: null, removed: false },
+  holders: 2,
+  capacity: 4,
+};
 
 describe('The scene’s join button', () => {
   it.each([
@@ -24,17 +29,24 @@ describe('The scene’s join button', () => {
     ['an Approval 파티 asked', APPROVAL, true, { label: '신청했어요', done: true }],
     [
       'a request that already waits',
-      { joinPolicy: 'approval', role: { kind: 'approval', requestId: 'r1', removed: false } } satisfies Shown,
+      { ...APPROVAL, role: { kind: 'approval', requestId: 'r1', removed: false } } satisfies Shown,
       false,
       { label: '신청했어요', done: true },
     ],
     [
       'a 파티 the User holds',
-      { joinPolicy: 'open', role: { kind: 'holder' } } satisfies Shown,
+      { ...OPEN, role: { kind: 'holder' } } satisfies Shown,
       false,
       { label: '참여했어요', done: true },
     ],
+    ['a full 파티', { ...OPEN, holders: 4 } satisfies Shown, false, { label: '정원이 다 찼어요', done: true }],
   ])('says %s', (_, post, joined, expected) => {
-    expect(joinStateOf(post, joined)).toEqual(expected);
+    expect(joinStateOf(post, { joined, held: false })).toEqual(expected);
+  });
+
+  // PR 859's review: the post reads an Open Quest's role as open whatever the User holds, so a 파티 joined before
+  // (here, or from 찾기) said 참여하기 again; the User's own Quests tell it.
+  it('says 참여했어요 for a 파티 among the User’s own Quests, joined before', () => {
+    expect(joinStateOf(OPEN, { joined: false, held: true })).toEqual({ label: '참여했어요', done: true });
   });
 });
