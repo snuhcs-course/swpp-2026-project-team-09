@@ -22,3 +22,8 @@ A question asked from a card goes as words only, "「name」(kind)에 대해: �
 - [x] `card-sent.unit`.
 
 ## Comments
+
+### Agent usage (2026-12-01)
+
+- Agent time: about 1 h 10 min (an estimate), one session for tickets 119 and 120 together, from about 03:50 to 05:00, much of it waiting on test runs under load. No subagents.
+- Tokens: the app does not report the input/output split or the cache reads and writes for this session. At the end the context held about 292,000 tokens, over roughly 100 turns. Estimate: about 15M input in total, nearly all of it cache reads, about 0.3M cache writes, and about 60,000 output. Split evenly between tickets 119 and 120.
