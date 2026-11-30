@@ -42,6 +42,8 @@ export interface MapMarkProps {
   label?: string;
   // The drawn shape's test id after the mark's: `<testID>:mark`, or `<testID>:<part>`.
   part?: string;
+  // The glyph's test id after the mark's, where a test looks for it: `<testID>:<glyphPart>`.
+  glyphPart?: string;
   testID?: string;
 }
 
@@ -82,7 +84,7 @@ function frameOf(
 
 // What a mark holds: a photo or a person's letters, a number, or a glyph; a dot holds none.
 function Inside(props: MapMarkProps & { step: MarkSize; inside: number }): ReactNode {
-  const { face, number, glyph, filled, step, inside, ink, state, outline = false, shape } = props;
+  const { face, number, glyph, filled, step, inside, ink, state, outline = false, shape, glyphPart, testID } = props;
   const words = state === 'candidate' || outline || shape === 'face' ? ink : color.onPrimary;
   if (face?.source !== undefined) {
     return (
@@ -105,9 +107,11 @@ function Inside(props: MapMarkProps & { step: MarkSize; inside: number }): React
   if (number !== undefined) {
     return <RoundNumber inside={inside} number={number} style={numberStyle} />;
   }
-  return glyph === undefined || step === 'dot' ? null : (
-    <Icon color={words} filled={filled} name={glyph} size={mapMark.glyph[step]} />
-  );
+  if (glyph === undefined || step === 'dot') {
+    return null;
+  }
+  const icon = <Icon color={words} filled={filled} name={glyph} size={mapMark.glyph[step]} />;
+  return glyphPart === undefined || testID === undefined ? icon : <View testID={`${testID}:${glyphPart}`}>{icon}</View>;
 }
 
 // Every mark on the map (P06-128): a round, a face round or a rounded square at one of four sizes, in its kind's ink

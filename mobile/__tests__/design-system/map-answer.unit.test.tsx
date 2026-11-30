@@ -18,11 +18,11 @@ const PLAIN: AnswerLabel = { side: 'right', tone: 'person', title: '민수 · 18
 // Partitions: no symbol, the User, and a Friend's face with a solid or a dashed ring. Expected values: the brief's
 // look of a mark and the wireframes, and ticket 18's letters in a face, the everyday Avatar's.
 describe("MapAnswerMark: a person's symbol", () => {
-  it('keeps a symbol box of 36 by 36 when no symbol is drawn', async () => {
+  it("keeps a symbol box of 40 by 40, the chosen mark's side, when no symbol is drawn", async () => {
     await render(<MapAnswerMark label={PLAIN} symbol={null} testID="mark" />);
 
-    expect(ANSWER_SYMBOL_BOX).toBe(36);
-    expect(screen.getByTestId('mark:symbol')).toHaveStyle({ width: 36, height: 36 });
+    expect(ANSWER_SYMBOL_BOX).toBe(40);
+    expect(screen.getByTestId('mark:symbol')).toHaveStyle({ width: 40, height: 40 });
   });
 
   it("draws the User as the design system's own dot", async () => {
@@ -113,11 +113,11 @@ describe('MapAnswerMark: a dot', () => {
     expect(screen.getByText('3')).toHaveStyle({ color: color.onPrimary });
   });
 
-  it('draws a candidate as a smaller navy round with its number (boards 20 and 21)', async () => {
+  it('draws a candidate as the pale round with its number in navy (P06-131)', async () => {
     await render(<MapAnswerMark label={null} symbol={{ type: 'dot', role: 'candidate', number: 4 }} testID="mark" />);
 
-    expect(screen.getByTestId('mark:dot')).toHaveStyle({ backgroundColor: color.snuBlue });
-    expect(screen.getByText('4')).toBeVisible();
+    expect(screen.getByTestId('mark:dot')).toHaveStyle({ borderColor: color.snuBlue, backgroundColor: color.blue50 });
+    expect(screen.getByText('4')).toHaveStyle({ color: color.snuBlue });
   });
 
   it('draws a Restaurant that does not fit as a small faint round without a number', async () => {
@@ -279,7 +279,7 @@ describe("MapAnswerMark: a meal candidate's minutes beside a spot another mark h
     await render(<MapAnswerMark label={number} symbol={null} testID="mark" />);
 
     expect(screen.getByTestId('mark:label:dot')).toHaveTextContent('7');
-    expect(screen.getByTestId('mark:label:dot')).toHaveStyle({ width: 20, borderColor: color.meal });
+    expect(screen.getByTestId('mark:label:dot')).toHaveStyle({ width: 24, borderColor: color.meal });
     expect(screen.queryByTestId('mark:label:minutes')).toBeNull();
   });
 });

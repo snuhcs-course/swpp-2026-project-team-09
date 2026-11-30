@@ -38,3 +38,8 @@ All anchors are the centre (`standsOnTip` holds for a person alone, until 130). 
 - [x] Every place mark sits on its centre (`marker-looks.unit`, `marker-looks-answer.unit`, failing before).
 
 ## Comments
+
+### Agent usage (2026-12-01)
+
+- Agent time: about 1.5 h, an estimate. One session built 128 to 131 in about 4.5 hours, much of it waiting on tests slowed by the machine's load; this is this ticket's share.
+- Tokens, for the four tickets together (one session, no subagents): input 70,936,151, of which 70,390,707 cache reads and 544,834 cache writes and 610 uncached; output 176,585.

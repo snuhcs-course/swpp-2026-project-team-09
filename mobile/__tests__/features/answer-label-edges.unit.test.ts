@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { MEAL_ANSWER } from '@/api/mock/data/meal-answer';
@@ -67,7 +68,7 @@ function drawnWith(label: string, across: number, down: number, camera = ROOMIER
   return drawingOf(withScene(MEAL_ANSWER, 2, placeMoved(label, at)), 2, NO_STANDINGS, viewAt(camera));
 }
 
-// Partitions: marks 59.5 points apart up and down (in) and 60.5 (out); 20 apart across (in) and 36.5 (out), 40 below
+// Partitions: marks 59.5 points apart up and down (in) and 60.5 (out); 20 apart across (in) and 40.5 (out), past the symbol box of 40 (P06-131), 40 below
 // so that its label at the left stays clear of 3식당's dot; a move that the area's left edge cuts short.
 describe('the bounds of neighbouring marks', () => {
   it("moves the label of 자하연식당 2층, 59.5 below and 20 right of 3식당, 20 away to 3식당's right edge", () => {
@@ -80,7 +81,7 @@ describe('the bounds of neighbouring marks', () => {
 
   it.each([
     ['60.5 below', 20, 60.5],
-    ['36.5 to the right', 36.5, 40],
+    ['40.5 to the right', 40.5, 40],
   ])('leaves the label of 자하연식당 2층 %s 3식당 where it is', (_, across, down) => {
     const { label } = seen(drawnWith('자하연식당 2층', across, down), 'answer:candidate:자하연식당 2층');
 
@@ -90,8 +91,9 @@ describe('the bounds of neighbouring marks', () => {
 
   it('moves a label only as far as the left edge of the area lets it', () => {
     // The next Class 24동, 40 below and 30 right of 3식당, at (178.5, 275.7): "13:00 수업 · 24동", 113 wide, runs
-    // from 45.5 to 158.5. To end on 128.5 it would start at 15.5, so it moves 45.5 − 16 = 29.5, in whole points 29.
-    expect(seen(drawnWith('24동', 30, 40, NEAR_EDGE), NEXT_CLASS).label).toMatchObject({ side: 'left', shift: 29 });
+    // from 43.5 to 156.5, 22 from its point. To end on 3식당's edge it would start past 16, so it moves 43.5 − 16 =
+    // 27.5, in whole points 27.
+    expect(seen(drawnWith('24동', 30, 40, NEAR_EDGE), NEXT_CLASS).label).toMatchObject({ side: 'left', shift: 27 });
   });
 });
 
@@ -111,7 +113,8 @@ function words(title: string): Words {
 }
 
 // The marks of the bounds above placed one by one: 3식당 and 자하연식당 2층 59.5 below and 20 right of it, whose label
-// would move 20 to share 3식당's right edge, from 37.5 to 17.5; and a symbol without a label, 36 square, at (10, 295.2).
+// would move 20 to share 3식당's right edge, from 35.5, but the area's edge at 16 lets it move 19; and a symbol without
+// a label, 40 square, at (10, 295.2).
 function placedWith(symbolAt: number | null): ReturnType<typeof placeLabels> {
   const sides = ['left', 'right', 'below', 'above'] as const;
   const three = seenAt(AT_3.x, AT_3.y);
@@ -129,7 +132,7 @@ function placedWith(symbolAt: number | null): ReturnType<typeof placeLabels> {
 // Partitions: a move with nothing in its way; a move onto another point's symbol box.
 describe('a label moving to share an edge', () => {
   it('moves when nothing is in its way', () => {
-    expect(placedWith(null)[1]).toMatchObject({ side: 'left', shift: 20 });
+    expect(placedWith(null)[1]).toMatchObject({ side: 'left', shift: 19 });
   });
 
   it("stays where it is when the move would cover another point's symbol, from -8 to 28", () => {
@@ -157,8 +160,8 @@ function threes(
   );
 }
 
-// Labels at the right of the point (100, 300), from 120 to 165 and 287 to 313, and of its neighbour (110, 260), from
-// 130 to 175 and 247 to 273: the first moves 10 to start on 130, from 130 to 175. Symbol boxes are 36 square on their
+// Labels at the right of the point (100, 300), from 122 to 167 and 287 to 313, and of its neighbour (110, 260), from
+// 132 to 177 and 247 to 273: the first moves 10 to start on 132, from 132 to 177. Symbol boxes are 40 square on their
 // points.
 const SHARING_RIGHT = [
   { at: [100, 300], sides: ['right'] },
@@ -189,13 +192,13 @@ describe('labels placed one by one at points of a view', () => {
   });
 
   it('moves only the first of two labels that would move towards each other into one place', () => {
-    // At the left of (240, 300), 175 to 220, and of its neighbour (230, 340), 165 to 210 and 327 to 353, the first
-    // moves 10 to end on 210, from 165 to 210. Each move alone clears the other label where it stood (130 to 175
-    // against 175 to 220, and 165 to 210 against 120 to 165), but both would cover each other from 165 to 175.
+    // At the left of (245, 300), 178 to 223, and of its neighbour (235, 340), 168 to 213 and 327 to 353, the first
+    // moves 10 to end on 213, from 168 to 213. Each move alone clears the other label where it stood (132 to 177
+    // against 178 to 223, and 168 to 213 against 122 to 167), but both would cover each other from 168 to 177.
     const [right, , left] = threes([
       ...SHARING_RIGHT,
-      { at: [240, 300], sides: ['left'] },
-      { at: [230, 340], sides: ['left'] },
+      { at: [245, 300], sides: ['left'] },
+      { at: [235, 340], sides: ['left'] },
     ]);
 
     expect(right).toMatchObject({ side: 'right', shift: 10 });

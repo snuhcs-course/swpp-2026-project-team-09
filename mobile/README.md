@@ -1892,8 +1892,11 @@ for each look and kept for as long as the app runs:
     which is new with every answer of the server, is no part of the name;
   - a place of each kind of the design system, as a `dot` from far away or a `pin` from close, a pin with its
     `count` when it has one, `selected` or not, such as `official:dot`, `party:pin:4` and `party:pin:4:selected`;
-  - a mark of an answer (`answer`): `MapAnswerMark`, a symbol box of 36, which may be empty, and a label at one side
-    of it, words included, named by what it draws, such as `answer:[…]`. It stands on the centre of its symbol box.
+  - a mark of an answer (`answer`): `MapAnswerMark`, a symbol box of 40, the chosen mark's side, which may be empty,
+    and a label at one side of it, words included, named by what it draws, such as `answer:[…]`. It stands on the
+    centre of its symbol box. Its numbered marks are `MapMark`'s (P06-131): the chosen place filled at 40 with the
+    halo, a candidate not chosen the pale round of 24 for every kind, a dropped place, a shuttle stop and a Quest
+    already set a dot of 14; the minutes capsule and the chips are 24 high in Bold 12.
 - Two looks that draw the same picture have the same name, so the pictures stay few: two for each person in each
   tone the person was seen in, a dot and a pin for each kind of place and count, and the selected look of the one
   thing that is selected. No look but an answer's has a label: a name is the map's own text.
