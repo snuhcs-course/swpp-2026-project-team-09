@@ -42,6 +42,7 @@ import { AnswerActionButton, answerActionOf } from './answer/plan-action';
 import { AskedExamples } from './answer/asked-examples';
 import { MadeQuestFrame } from './answer/made-quest-frame';
 import { InvitationFrame } from './answer/invitation-frame';
+import { QuestSceneFrame } from './answer/quest-scene-frame';
 import { RowFourProvider } from './answer/row-four-actions';
 import { BottomControls } from './bottom-controls';
 import type { ChatSheetControl } from './chat-sheet';
@@ -234,13 +235,13 @@ function inputStateOf(chat: MapBottomProps['chat']): { listOpen: boolean; inputG
 // and the input is hidden under it.
 export function MapBottom(props: MapBottomProps): ReactElement {
   const { onInputHeight, room, tutorial, chat, unasked, away, cardAsk } = props;
-  const { invitation, made } = unasked;
+  const { invitation, made, scene } = unasked;
   const { lift, keyboardUp } = useKeyboardLift(chat.framed);
   // The 새내기 가이드's list or guide takes the whole map; the AI input stays mounted, hidden, and keeps its draft.
   const guided = tutorial.guide !== null || tutorial.list !== null;
   // What the AI has ready, which the bar's middle counts while these lines are out of sight (A04 ticket 12).
   useTellReady((mapChipOf(chat)?.kind === 'continue' ? 1 : 0) + unasked.made.waiting);
-  const cardShown = invitation.shown || made.shown !== null;
+  const cardShown = invitation.shown || made.shown !== null || scene.shown;
   const { listOpen, inputGone, inputShown } = inputStateOf(chat);
   const inputTop = inputGone ? lift : aiInputTop(room) + lift;
   const about = useAskAbout(chat, cardAsk, keyboardUp);
@@ -299,7 +300,7 @@ type FramedProps = MapBottomProps & {
 function FramedParts(props: FramedProps): ReactElement {
   const { chat, room, unasked, onAnswerHeight, onTimeBarHeight, cardShown, inputTop, keyboardUp, empty, away, send } =
     props;
-  const { invitation, made } = unasked;
+  const { invitation, made, scene } = unasked;
   return (
     <>
       <EverydayBottom {...props} everyday={!chat.framed && !cardShown} keyboardUp={keyboardUp} />
@@ -320,6 +321,9 @@ function FramedParts(props: FramedProps): ReactElement {
       ) : null}
       {invitation.shown ? (
         <InvitationFrame invitation={invitation} onBarHeight={onTimeBarHeight} onHeight={onAnswerHeight} room={room} />
+      ) : null}
+      {scene.shown ? (
+        <QuestSceneFrame onBarHeight={onTimeBarHeight} onHeight={onAnswerHeight} room={room} scene={scene} />
       ) : null}
       {made.shown === null ? null : (
         <MadeQuestFrame made={made.shown} onClose={made.closeCard} onHeight={onAnswerHeight} room={room} />

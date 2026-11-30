@@ -6,6 +6,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerReply } from '../src/assistant/dto/answer.dto.js';
@@ -233,13 +234,14 @@ const rangeOf = (fixed: Fixed): object | undefined =>
   answerOf([me(), minsu()], { fixed }).plans.find(({ id: key }) => key === '302동식당')?.band.range;
 
 describe('The time band under a fixed window', () => {
-  it('reaches out to the half hours around the window', () => {
-    expect(rangeOf(window('11:10', '13:40'))).toEqual({ startAt: time('11:00'), endAt: time('14:00') });
+  it('reaches over the served window around the window', () => {
+    expect(rangeOf(window('11:10', '13:40'))).toEqual({ startAt: time('11:00'), endAt: time('14:30') });
   });
 
-  // Between the asker's Classes, 11:00–11:50 and 13:00–13:50, as lunch can be eaten there (P01 ticket 46).
-  it('stays between the asker’s Classes when the window lies inside it', () => {
-    expect(rangeOf(window('12:10', '12:50'))).toEqual({ startAt: time('11:30'), endAt: time('13:00') });
+  // Past the asker's Classes, 11:00–11:50 and 13:00–13:50, over the time lunch is served: a time set by hand may run
+  // into them (the user, 2026-11-30).
+  it('runs past the asker’s Classes when the window lies between them', () => {
+    expect(rangeOf(window('12:10', '12:50'))).toEqual({ startAt: time('11:30'), endAt: time('14:30') });
   });
 });
 

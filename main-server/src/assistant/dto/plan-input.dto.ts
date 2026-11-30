@@ -29,7 +29,8 @@ export interface MealInput {
   // Everyone of the plan, the asker first.
   people: PlanPerson[];
   // What the User fixed on the time band or in words. `now`: the User said 지금; with `from` too, it was eased to it.
-  window: { from: string | null; until: string | null; now?: boolean };
+  // `byHand`: set on the time card, which may run into the asker's own items (P01 ticket 50).
+  window: { from: string | null; until: string | null; now?: boolean; byHand?: true };
   // The Place the User fixed.
   placeId: string | null;
   // The asker's Classes of the day left out of this plan, as the ids of their times: the meal may use that time. Absent
@@ -58,7 +59,7 @@ export interface StudyInput {
   // Studying together (같이, 스터디, 조모임): the group study room answer, even before any Friend is added. With Friends
   // it is that answer whatever this says; false with the asker alone is the answer alone.
   together: boolean;
-  window: { from: string | null; until: string | null };
+  window: { from: string | null; until: string | null; byHand?: true };
   // The visible map area the User asked within (근처, 이 주변); null for the whole campus. Alone only.
   area: { south: number; west: number; north: number; east: number } | null;
   // With Friends, the length asked ("2시간"); null for from–until, else three hours.
@@ -75,7 +76,7 @@ export interface MeetInput {
   date: string;
   // The asker first, then the Friends.
   people: PlanPerson[];
-  window: { from: string | null; until: string | null };
+  window: { from: string | null; until: string | null; byHand?: true };
   placeId: string | null;
 }
 
@@ -171,7 +172,7 @@ const planPeopleSchema = z
   .max(PEOPLE_MAX);
 
 const windowSchema = z
-  .strictObject({ from: windowClock.nullable(), until: windowClock.nullable() })
+  .strictObject({ from: windowClock.nullable(), until: windowClock.nullable(), byHand: z.literal(true).optional() })
   .refine(({ from, until }) => from === null || until === null || from < until, 'Expected from before until');
 
 const mealInputSchema = z.strictObject({

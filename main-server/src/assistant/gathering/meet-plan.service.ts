@@ -10,6 +10,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { leftOutOf } from '../free-time/hand-overlap.js';
 import { askerDayOf } from '../steps/step-ahead.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { type Position } from '../../common/geometry.js';
@@ -131,7 +132,7 @@ export class MeetPlanService {
     const setAside = held?.result === 'one' && held.meeting.kept.mine ? held.meeting : null;
     const leftOut = new Set([...(at.leftOut ?? []), ...(setAside?.subQuestIds ?? [])]);
     for (const person of [...people, ...otherFriends]) {
-      person.items = person.items.filter(({ id }) => !leftOut.has(id));
+      leftOutOf(person, leftOut);
     }
     const [asker, ...others] = people.map(({ userId, items, position }, index): GatheringPerson => ({
       id: userId,

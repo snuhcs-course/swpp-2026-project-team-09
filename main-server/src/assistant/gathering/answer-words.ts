@@ -11,6 +11,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Position } from '../../common/geometry.js';
@@ -41,6 +42,10 @@ export interface AnswerPerson {
   items: readonly DayItem[];
   // The asker's Classes left out of the plan, which are not in `items`; absent for none.
   skipped?: readonly DayItem[];
+  // A window the asker set by hand cuts their own items where it covers them (`hand-overlap.ts`): the ids of those it
+  // cut, and the items whole for the band's lanes and for what each Plan costs; both absent when it cut nothing.
+  cutIds?: readonly string[];
+  whole?: readonly DayItem[];
   // The position the asker may see of them now (the asker's own for the asker), or null.
   position: Position | null;
   // How much of a Friend the asker sees.

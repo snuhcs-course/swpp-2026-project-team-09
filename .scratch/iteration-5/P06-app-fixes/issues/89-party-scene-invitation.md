@@ -25,10 +25,17 @@ The party scene, as the 파티 decisions of 2026-11-29 settle it (`.scratch/iter
 - [ ] The card's chips, count, steps with places and missing values, and button order (`received-invitation-card.unit`).
 - [ ] The opened invitation draws the steps with no way, the bar on top, and the everyday map when no step has a place (`invitation-card.integration`, `invitation-card-answers.integration`).
 
+## Part 2: a Quest of one's own from its map card
+
+The map card of a Quest the User holds has "일정 보기" first among its buttons; it opens the same scene, kicker "내 파티" (or "내 퀘스트" for one taken alone), with every step, who is in, and the actions of one's own: 파티 활성화 (as the room's; none when taken alone or already on) and "관리" (one constant, `MANAGE_WORDS`), which opens the room. The scene edits nothing. Built on part 1's branch.
+
+- [ ] "일정 보기" on a Quest's card opens its scene; other cards keep theirs (`quest-scene-lead.unit`).
+
 ## Left for a follow-up
 
 - The band's red tint where a step overlaps the User's own day, and the 파티's steps inside the band.
 - GET /quests holds today's Classes only, so a 파티 on another day shows that day's Quests but not its Classes.
+- The AI's party list opening the scene, and a recruiting 파티's every step: the app holds only `nextSubQuest` until the main server sends a recruiting Quest's steps.
 - After 수락, the header "내 파티" and the buttons "길찾기 · 파티 열기" (today 수락 closes the card with a toast, as before).
 
 ## Comments
