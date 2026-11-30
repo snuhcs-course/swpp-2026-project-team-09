@@ -12,6 +12,8 @@ import { shownMinutes, type TravelMode, type TravelProvider } from '../../travel
 import { byStart, clockOf, type DayItem, type FreeInterval, freeTimeOf, onDay } from '../free-time/free-time.js';
 import { earliest, latest } from '../free-time/meal-fit.js';
 import { MINUTE_MS, minutesBetween, originOf, type PersonPart } from '../gathering/gathering.js';
+import { STEP_LENGTH_SECONDS } from '../../quests/step-end.js';
+import { isDateOnly, overAt } from './event-times.js';
 
 // Which Global Events of a day the asker can attend between their items, and how. A way counts its shown minutes, as
 // a meal's plan does, so every time of a plan is a whole minute when the event's are.
@@ -27,6 +29,9 @@ export interface DayEvent {
   place: string | null;
   // An event over several days on one of them (`openOn`): its whole span, while start and end are that day's hours.
   span?: { start: Date; end: Date | null };
+  // A 파티's step read as an event (quest-fit.ts), which keeps a step's reading: with no end it lasts the shortest stay
+  // from its start and is under way after it, not a Global Event's start alone.
+  step?: true;
 }
 
 export type PlacedEvent = DayEvent & { placeId: string };
@@ -82,11 +87,24 @@ const SHORTEST_STAY_MINUTES = SHORTEST_STAY_SECONDS / 60;
 
 export const plusMinutes = (at: Date, count: number): Date => new Date(at.getTime() + count * MINUTE_MS);
 
-// An event with no end is taken as the 공강 cards take a candidate with none: the asker stays the shortest stay.
-const endOf = ({ start, end }: DayEvent): Date => end ?? plusMinutes(start, SHORTEST_STAY_MINUTES);
+// An event with no end of its own (P05 ticket 103): a start alone, or a day with no time of day. It is attended for up
+// to an hour, as a step with a start alone lasts (P06 ticket 86), from its start or when the asker is there.
+const hasNoEnd = (event: DayEvent): boolean => event.step !== true && (event.end === null || isDateOnly(event));
+const STAY_MINUTES = STEP_LENGTH_SECONDS / 60;
 
-// Whether the event is over at `now`, which no plan can then attend.
-export const hasEnded = (event: DayEvent, now: Date): boolean => endOf(event) <= now;
+// Until when the asker stays when there from `start`: its end, else an hour.
+function stayEnd(event: DayEvent, start: Date): Date {
+  if (hasNoEnd(event)) {
+    return plusMinutes(start, STAY_MINUTES);
+  }
+  return event.end ?? plusMinutes(event.start, SHORTEST_STAY_MINUTES);
+}
+
+// When it is over: a step with no end at the end of its shortest stay, else as the one rule says.
+const overOf = (event: DayEvent): Date => (event.step === true ? stayEnd(event, event.start) : overAt(event));
+
+// Whether the event is over at `now`, which no plan can then attend: one with a start alone is over only with its day.
+export const hasEnded = (event: DayEvent, now: Date): boolean => overOf(event) <= now;
 
 export function wayAt(from: string, to: string, departure: Date, travel: TravelProvider): Way {
   if (from === to) {
@@ -118,15 +136,17 @@ export function attempt(event: PlacedEvent, stretch: FreeInterval, day: EventDay
   const origin = originOf({ locationPlaceId: day.locationPlaceId, ownQuests: true }, stretch, day.now);
   const first = origin === null ? null : wayAt(origin.placeId, event.placeId, stretch.start, travel);
   const arriveAt = plusMinutes(stretch.start, first?.minutes ?? 0);
-  const underWay = arriveAt > event.start;
+  const late = arriveAt > event.start;
+  // One with no end of its own is never under way: it is told by its start or its day alone.
+  const underWay = late && !hasNoEnd(event);
   // Before the start they set out as late as still has them there at the start.
-  const there = origin === null || underWay ? first : wayBy(origin.placeId, event.placeId, event.start, travel);
+  const there = origin === null || late ? first : wayBy(origin.placeId, event.placeId, event.start, travel);
   const next = nextOf(event, stretch.next, travel);
   const leaveBy = next === null ? null : plusMinutes(next.item.start, -(next.way?.minutes ?? 0));
-  const start = underWay ? arriveAt : event.start;
-  const end = earliest([endOf(event), leaveBy ?? stretch.end]);
+  const start = late ? arriveAt : event.start;
+  const end = earliest([stayEnd(event, start), overOf(event), leaveBy ?? stretch.end]);
   const stayMinutes = Math.floor(minutesBetween(start, end));
-  const fits = underWay || event.end === null ? stayMinutes >= SHORTEST_STAY_MINUTES : stayMinutes > 0;
+  const fits = late || event.end === null || hasNoEnd(event) ? stayMinutes >= SHORTEST_STAY_MINUTES : stayMinutes > 0;
   return {
     event,
     state: underWay ? 'under-way' : 'not-started',
@@ -135,7 +155,7 @@ export function attempt(event: PlacedEvent, stretch: FreeInterval, day: EventDay
     stayMinutes,
     origin,
     there,
-    leaveAt: there === null ? null : underWay ? stretch.start : plusMinutes(event.start, -there.minutes),
+    leaveAt: there === null ? null : late ? stretch.start : plusMinutes(event.start, -there.minutes),
     next,
     leaveBy,
     arriveAt,
@@ -144,9 +164,14 @@ export function attempt(event: PlacedEvent, stretch: FreeInterval, day: EventDay
 }
 
 // The first item that lies over what is left of the event.
+// A day with no time of day lies over nothing: it can be seen whenever the asker is free.
 function clashOf(event: PlacedEvent, { items, now }: EventDay): DayItem | null {
+  if (hasNoEnd(event) && isDateOnly(event)) {
+    return null;
+  }
   const from = latest([event.start, now]);
-  return items.toSorted(byStart).find(({ start, end }) => start < endOf(event) && end > from) ?? null;
+  const until = stayEnd(event, event.start);
+  return items.toSorted(byStart).find(({ start, end }) => start < until && end > from) ?? null;
 }
 
 // A clash is planned as if the asker went from where they are now or next.
@@ -160,7 +185,7 @@ function clashPlan(
   const origin =
     first === undefined ? null : originOf({ locationPlaceId: day.locationPlaceId, ownQuests: true }, first, day.now);
   const start = latest([event.start, day.now]);
-  const end = endOf(event);
+  const end = stayEnd(event, start);
   const there = origin === null ? null : wayBy(origin.placeId, event.placeId, start, travel);
   return {
     event,
@@ -191,7 +216,7 @@ function fitOne(
   travel: TravelProvider,
 ): EventPlan | EventDrop {
   const attempts = stretches
-    .filter(({ start, end }) => start < endOf(event) && end > event.start)
+    .filter(({ start, end }) => start < overOf(event) && end > event.start)
     .map((stretch) => attempt(event, stretch, day, travel));
   const best = attempts.toSorted((a, b) => Number(b.fits) - Number(a.fits) || b.stayMinutes - a.stayMinutes)[0];
   if (best !== undefined && best.fits) {
