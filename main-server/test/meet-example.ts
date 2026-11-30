@@ -4,19 +4,21 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerReply, type MeetInput } from '../src/assistant/dto/answer.dto.js';
 import { type DayItem, freeTimeOf, onDay } from '../src/assistant/free-time/free-time.js';
 import { type AnswerPerson } from '../src/assistant/gathering/answer-words.js';
+import { withHandFrom } from '../src/assistant/gathering/plan-conditions.js';
 import { type GatheringPerson } from '../src/assistant/gathering/gathering.js';
 import { meetAnswer } from '../src/assistant/gathering/meet-answer.js';
-import { gatherToMeet, meetingPlaces, meetWindow } from '../src/assistant/gathering/meet-gathering.js';
+import { gatherToMeet, meetingPlaces, meetGatheringWindow } from '../src/assistant/gathering/meet-gathering.js';
 import { type SeedTravel } from '../src/travel/travel.js';
 import { id, place, placeOf, position, readCampus } from './way-example.js';
 import { readFrozenTravel } from './frozen-travel.js';
 
-// The design's row 6, boards a5 and a6: "만나고 싶다" with 민수 on Tuesday 2026-11-17, asked at 12:10, on the seed's
+// The design's row 6, boards a5 and a6: "만나기" with 민수 on Tuesday 2026-11-17, asked at 12:10, on the seed's
 // Places and walking table. The places to meet are 학생회관, two libraries, and 302동식당. Call `readMeetWorld` in a
 // beforeAll first.
 
@@ -97,10 +99,12 @@ export function meetOf(people: [MeetPerson, ...MeetPerson[]], fixed: Fixed = {},
     window: fixed.window ?? { from: null, until: null },
     placeId: fixed.placeId ?? null,
   };
-  const [first, ...rest] = people.map(({ userId, items, in: placeName }): GatheringPerson => ({
+  // As `MeetPlanService`: a start set by hand holds the asker, not the meeting's window (P01 ticket 57).
+  const [first, ...rest] = people.map(({ userId, items, in: placeName }, index): GatheringPerson => ({
     id: userId,
     free: freeTimeOf(items, DATE, now),
     locationPlaceId: placeName === null ? null : id(placeName),
+    ...(index === 0 ? withHandFrom({}, input) : {}),
   }));
   if (first === undefined) {
     throw new Error('No asker');
@@ -114,7 +118,7 @@ export function meetOf(people: [MeetPerson, ...MeetPerson[]], fixed: Fixed = {},
     placeOf,
   );
   const keepsEnd = input.window.byHand === true && input.window.until !== null;
-  const when = { window: meetWindow(input), now };
+  const when = { window: meetGatheringWindow(input), now };
   const gathering = gatherToMeet([first, ...rest], places, input.placeId, when, travel, keepsEnd);
   const answerPeople = people.map(({ userId, name, items, in: placeName }): AnswerPerson => ({
     userId,

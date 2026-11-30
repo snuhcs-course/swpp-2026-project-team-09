@@ -15,7 +15,8 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type BandOverlap, type BandSides } from '../free-time/hand-overlap.js';
+import { type BandOverlap, type KeptSpanBand } from '../free-time/hand-overlap.js';
+import { type OpenCard, openCardSchema } from './open-card.dto.js';
 import { type PlanStudy } from './study-plan.dto.js';
 import { z } from 'zod';
 import { type Position } from '../../common/geometry.js';
@@ -56,6 +57,9 @@ export interface RequestContext {
   // The steps on screen, whole and in their order, as the last reply gave them (P05 ticket 74): the server keeps them,
   // and plans a later one again when a step before it changes. Left out by an app that does not say `answers`.
   steps?: ReplyStep[];
+  // The map card the question was asked from, beside its name in the words (P05 ticket 119). Left out by an app before
+  // it, and for a card of a kind that does not send it.
+  card?: OpenCard;
 }
 
 // One of the asker's Classes left out on one day: the id of its time in the Timetable, which repeats every week.
@@ -298,7 +302,7 @@ export interface MapScene {
   flags: { at: Position; text: string; role: FlagRole; placeId?: string }[];
 }
 
-export interface TimeBand {
+export interface TimeBand extends KeptSpanBand {
   range: { startAt: string; endAt: string };
   now: string;
   // A busy stretch of a Plan's band says what it is: "302동 수업", "수업", or "일정".
@@ -321,18 +325,6 @@ export interface TimeBand {
   // A time the User set by hand that runs into their own items (`hand-overlap.ts`, README): the card's one line, with
   // the larger overlap's minutes, side, item and kind. Absent for none; an app before it reads none.
   overlap?: BandOverlap;
-  // What that time does on each side, for the notes under the bar (P01 ticket 57): `leaving`, the span starts inside an
-  // item the User leaves then, with the walk from it; `late`, its end runs into the next item, reached that many minutes
-  // late. Absent for none; an app before it reads none.
-  sides?: BandSides;
-  // How far the card may widen `range` while a handle is held past its edge (P01 ticket 58): a meal's runs past its
-  // serving to the day's limit, as a Restaurant may serve between meals. Absent where it is the range itself; an app
-  // before it widens nothing.
-  reach?: { startAt: string; endAt: string };
-  // The span is the time the User keeps free (P01 ticket 57): `startAt` is when they leave, and `arriveAt` when they reach
-  // the place, where that is later (the map's label says it). Absent where they are the same; an app before it reads the
-  // span alone.
-  arriveAt?: string;
   startAt: string;
   endAt: string;
   text: string;
@@ -415,6 +407,7 @@ export const requestContextSchema = z.strictObject({
   skipped: leftOutSchema.optional(),
   answers: z.array(planInputSchema).max(ANSWERS_MAX).optional(),
   steps: replyStepsSchema.optional(),
+  card: openCardSchema.optional(),
 }) satisfies z.ZodType<RequestContext>;
 
 // The body of a recalculation: the changed input, and where the asker is now or why that is not sent.

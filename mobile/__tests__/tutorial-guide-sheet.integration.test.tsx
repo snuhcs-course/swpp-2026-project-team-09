@@ -109,11 +109,11 @@ describe("a quest's guide in the sheet", () => {
     expect(row.getByRole('button', { name: '퀘스트에 넣기' })).toBeVisible();
   });
 
+  // 관정's first step is at a place, so its sheet opens low (P06 ticket 120): one pull closes it.
   it('closes by a pull below low, back to the map, not the list', async () => {
     await openGuide('kwanjeong');
     await layStage(390, 760);
 
-    await flingDown();
     await flingDown();
 
     expect(screen.queryByTestId('tutorial-guide')).toBeNull();

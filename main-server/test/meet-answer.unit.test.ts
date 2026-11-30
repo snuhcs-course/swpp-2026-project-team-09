@@ -27,7 +27,7 @@ import {
 import { id, point, position } from './way-example.js';
 import { withoutBand } from './no-plan.js';
 
-// "만나고 싶다" through the calculation and its words, on the seed's Places and walking table: boards a5 and a6 of the
+// "만나기" through the calculation and its words, on the seed's Places and walking table: boards a5 and a6 of the
 // design's row 6, a Friend seen through the Timetable only, one whose position is unknown, no time to meet, and the
 // band's busy stretches.
 
@@ -126,6 +126,7 @@ describe("a5's time band", () => {
       ],
       // From when the asker leaves (P01 ticket 57); they meet on arriving.
       arriveAt: time('12:15'),
+      walkMinutes: 3,
       startAt: time('12:12'),
       endAt: time('12:43'),
       text: '12:12–12:43 · 함께 28분',

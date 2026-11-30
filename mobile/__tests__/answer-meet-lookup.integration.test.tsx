@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -34,7 +35,7 @@ import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 import { SENT_CAPABILITIES } from './support/capabilities';
 
 // A Friend Lookup's `meet` action (P02 ticket 24), over the fake main server: the stored real Lookup of "민수 어디야?"
-// (`friend-lookup.json`, board q6), which carries `meet` for 민수, draws "만나고 싶다" as its main button beside
+// (`friend-lookup.json`, board q6), which carries `meet` for 민수, draws "만나기" as its main button beside
 // the input (P04 ticket 05) and asks the same meet as 민수's card does; its answer takes the Lookup's place. Words typed while a meet is
 // on screen carry its conditions. The meet's "민수 ✕" is 빼기 in the card of 민수's face (P04 ticket 03).
 
@@ -76,7 +77,7 @@ afterEach(() => {
 
 // Partitions: the Lookup's buttons, a press on its main one, and the meet's only ✕ after it.
 describe("the meet of a Friend's Lookup (q6)", () => {
-  it('draws "만나고 싶다" as the main button beside the input, and no "닫기" in the dock', async () => {
+  it('draws "만나기" as the main button beside the input, and no "닫기" in the dock', async () => {
     await askOnMap(server, FRIEND_LOOKUP_REPLY);
 
     expect(beside().getByRole('button', { name: MEET })).toBeVisible();
@@ -97,7 +98,7 @@ describe("the meet of a Friend's Lookup (q6)", () => {
         clientCapabilities: SENT_CAPABILITIES,
       },
     ]);
-    expect(pill().getByText('김민수 · 만나고 싶다')).toBeVisible();
+    expect(pill().getByText('김민수 · 만나기')).toBeVisible();
     expect(mapThings()).toContain('302동 앞 · 12:15 만남');
     expect(screen.queryByTestId('lookup-card')).toBeNull();
   });

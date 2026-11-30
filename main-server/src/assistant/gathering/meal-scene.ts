@@ -266,7 +266,8 @@ export function gatheringOverlap(fit: GatheringFit, naming: GatheringNaming): Pi
 // When the asker leaves for a gathering Plan's place (P01 ticket 57): the start they set by hand, else a walk before
 // the start.
 export function askerLeave(fit: Pick<GatheringFit, 'start' | 'parts'>, naming: GatheringNaming): Date {
-  return leaveOf(fit.start, fit.parts[0]?.walkMinutes ?? null, handFromOf(naming.args.input));
+  const { input, now } = naming.args;
+  return leaveOf(fit.start, fit.parts[0]?.walkMinutes ?? null, { handFrom: handFromOf(input), now });
 }
 
 // A gathering Plan's band span, from the asker's leave to its end, and its words: the two clocks, then the length the
@@ -275,10 +276,10 @@ export function gatheringSpan(
   fit: GatheringFit,
   naming: GatheringNaming,
   length: string | null,
-): Pick<TimeBand, 'startAt' | 'endAt' | 'arriveAt' | 'text'> {
+): Pick<TimeBand, 'startAt' | 'endAt' | 'arriveAt' | 'walkMinutes' | 'text'> {
   const leave = askerLeave(fit, naming);
   return {
-    ...keptSpan(leave, fit.start, fit.end),
+    ...keptSpan(leave, { arrival: fit.start, end: fit.end, walkMinutes: fit.parts[0]?.walkMinutes ?? null }),
     text: `${clockOf(leave)}–${clockOf(fit.end)}${length === null ? '' : ` · ${length}`}`,
   };
 }
@@ -290,22 +291,26 @@ export function shownStartOf(naming: GatheringNaming, next: { start: Date; place
 }
 
 export function bandOf(fit: GatheringFit, naming: Naming): TimeBand {
-  const { start, end, togetherMinutes } = fit;
+  const { end, togetherMinutes } = fit;
   const { now, input } = naming.args;
   const { items, skipped = [] } = naming.asker;
   const meal = mealWindow(input.date, input.meal);
   const freed = skipped.length > 0 ? [freedReach(items, skipped, meal.end)] : [];
-  const span = { start, end };
+  // From the leave, so that the bar's own start lies in its range (PR 939's review).
+  const span = { start: askerLeave(fit, naming), end };
   const holds = [...windowHolds(input.date, input.window), ...freed];
   const bounds = mealBounds(span, servedWindow(meal, fit.window));
   const asked = { now, date: input.date, span, bounds, holds };
   const { from, until } = bandRange(asked);
+  const reach = mealReach(asked, { from, until });
+  // The lanes run over the reach, so that what lies past the range shows once it widens (PR 943's review).
+  const lanesUntil = reach.reach === undefined ? until : new Date(reach.reach.endAt);
   return {
     range: { startAt: koreaTime(from), endAt: koreaTime(until) },
-    ...mealReach(asked, { from, until }),
+    ...reach,
     now: koreaTime(now),
-    lanes: lanesOf(naming, from, until),
-    ...othersOf(naming, fit, from, until),
+    lanes: lanesOf(naming, from, lanesUntil),
+    ...othersOf(naming, fit, from, lanesUntil),
     ...(skipped.length === 0 ? {} : { skipped: skippedOf(skipped, naming) }),
     ...gatheringOverlap(fit, naming),
     ...gatheringSpan(fit, naming, minutesSaid(fit) ? `식사 ${togetherMinutes}분` : null),

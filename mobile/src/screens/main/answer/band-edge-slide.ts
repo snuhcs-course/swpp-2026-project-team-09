@@ -106,10 +106,12 @@ export function useEdgeSlide(band: Pick<TimeBand, 'range' | 'reach'>, shown: Str
   return { view, hold, current, release };
 }
 
-// The band a time card draws (`useShownBand`) over the range a handle held past its edge widened.
-export function useSlidBand(given: TimeBand, folded: boolean): { band: TimeBand; slide: EdgeSlide } {
+// The band a time card draws (`useShownBand`) over the range a handle held past its edge widened, and the band before
+// it, `own`, which changes only with the reply: what keeps a handle's place and its handlers goes by it, so that a
+// frame's range does not put the handle back (PR 943's review).
+export function useSlidBand(given: TimeBand, folded: boolean): { band: TimeBand; own: TimeBand; slide: EdgeSlide } {
   const own = useShownBand(given, folded);
   const slide = useEdgeSlide(given, own.range);
   const band = useMemo(() => (slide.view === null ? own : { ...own, range: slide.view }), [own, slide.view]);
-  return { band, slide };
+  return { band, own, slide };
 }

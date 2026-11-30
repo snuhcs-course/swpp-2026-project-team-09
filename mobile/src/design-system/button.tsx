@@ -12,6 +12,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -44,6 +45,7 @@ interface CommonProps {
   // What it asked is on its way: the dots stand in place of the label, in its colour, and it takes no press.
   busy?: boolean;
   onPress?: () => void;
+  testID?: string;
 }
 
 type ButtonProps = CommonProps &
@@ -85,6 +87,7 @@ export function Button({
   busy = false,
   onPress,
   label,
+  testID,
 }: ButtonProps): ReactElement {
   const labelColor = disabled ? color.inkMuted : LABEL_COLOR[variant];
   const alone = children === undefined;
@@ -96,6 +99,7 @@ export function Button({
       disabled={disabled || busy}
       hitSlop={size === 'md' || size === 'cell' ? MD_HIT_SLOP : undefined}
       onPress={onPress}
+      testID={testID}
       style={({ pressed }): StyleProp<ViewStyle> => [
         styles.base,
         styles[size],

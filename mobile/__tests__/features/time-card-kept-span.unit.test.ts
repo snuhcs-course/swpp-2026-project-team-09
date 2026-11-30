@@ -4,17 +4,15 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { MealInput, TimeBand } from '@/api/assistant-types';
-import { MEAL_ANSWER_ALONE } from '@/api/mock/data/meal-answers';
+import type { TimeBand } from '@/api/assistant-types';
 import { shownWordsOf } from '@/features/assistant/band-words';
-import { withDropped } from '@/features/assistant/plan-input';
 import { bandNotesOf, droppedAt } from '@/features/assistant/time-band';
+import { redOf } from '@/screens/main/answer/band-body';
 
 // The time card's bar is the time the User keeps free (P01 ticket 57, the user's "1 가", 2026-12-01): the start handle
-// is when they leave, the end when they leave the place; a handle moves itself alone, stops while dragged where it may
-// not go, and the notes say what a span set into an item costs. Partitions: each handle at its least; a drop of each
-// end with the other set or not; the notes with a start inside an item, an end past the next, and neither; the words
-// while dragging. Expected values: picture 286's lunch, leaving the 13:00–14:00 Class at 13:30, 10 minutes' walk,
+// is when they leave, the end when they leave the place; a handle stops while dragged where it may not go, and the notes
+// say what a span set into an item costs. Partitions: each handle at its least, with a walk alone and with a wait; the
+// notes with a start inside an item, an end past the next, and neither; the words while dragging. Expected values: picture 286's lunch, leaving the 13:00–14:00 Class at 13:30, 10 minutes' walk,
 // 수의대식당 13:40–14:40, worked by hand.
 
 const at = (clock: string): string => `2026-12-01T${clock}:00+09:00`;
@@ -48,20 +46,24 @@ describe('A handle dragged to its least', () => {
   });
 });
 
-const MEAL_ANSWER_ALONE_INPUT = MEAL_ANSWER_ALONE.input;
+// PR 939's review: with a start set by hand the meal may wait for a Friend, and the gap to the arrival is not all walk.
+describe('A handle with a wait before the meal', () => {
+  const waiting = { ...BAND, startAt: at('12:00'), arriveAt: at('12:50'), walkMinutes: 5, endAt: at('13:20') };
 
-describe('A drop of one end', () => {
-  const meal: MealInput = { ...MEAL_ANSWER_ALONE_INPUT, date: '2026-12-01', window: { from: null, until: null } };
+  it('stops the start a walk, not the wait, and 15 minutes before the end', () => {
+    expect(droppedAt('from', 1, waiting)).toBe('13:00');
+  });
 
-  it('sends the other end where the bar has it, so that a handle moves itself alone', () => {
-    expect(withDropped(meal, 'until', at('14:20'), at('13:30'))).toMatchObject({
-      window: { from: '13:30', until: '14:20', byHand: true },
-    });
-    const set: MealInput = { ...meal, window: { from: '13:30', until: null, byHand: true } };
+  it('still stops the end 15 minutes after the arrival', () => {
+    expect(droppedAt('until', 0, waiting)).toBe('13:05');
+  });
 
-    expect(withDropped(set, 'from', at('13:20'), at('14:40'))).toMatchObject({
-      window: { from: '13:20', until: '14:40', byHand: true },
-    });
+  it('says the meal from its arrival while the start is dragged', () => {
+    const words = shownWordsOf(waiting, { startAt: at('12:30'), endAt: at('13:20') }, 'from')
+      .map(({ text }) => text)
+      .join('');
+
+    expect(words).toBe('12:30–13:20 · 식사 30분');
   });
 });
 
@@ -73,9 +75,33 @@ describe('The notes under the bar', () => {
   });
 
   it('say how late the end reaches the next item', () => {
-    const band = { ...BAND, endAt: at('15:00'), sides: { late: { minutes: 20 } } };
+    const band = { ...BAND, endAt: at('15:00'), sides: { late: { minutes: 20, startAt: at('14:50') } } };
 
     expect(bandNotesOf(band).right).toBe('14:50 301동 수업에 20분 늦음');
+  });
+
+  // PR 939's review: the first item after the span's start is not always the one reached late.
+  it('name the item the main server says is reached late, one starting with the span too', () => {
+    const lanes = [
+      {
+        userId: 'me',
+        name: '나',
+        busy: [
+          { startAt: at('12:30'), endAt: at('13:45'), label: '83동 수업' },
+          { startAt: at('15:30'), endAt: at('16:45'), label: '301동 수업' },
+        ],
+      },
+    ];
+    const band = {
+      ...BAND,
+      lanes,
+      startAt: at('12:30'),
+      arriveAt: at('12:40'),
+      endAt: at('13:10'),
+      sides: { late: { minutes: 50, startAt: at('12:30') } },
+    };
+
+    expect(bandNotesOf(band).right).toBe('12:30 83동 수업에 50분 늦음');
   });
 
   it('stay as they were with no overlap', () => {
@@ -92,5 +118,26 @@ describe('The words while a handle is dragged', () => {
       .join('');
 
     expect(words).toBe('13:30–14:30 · 식사 50분');
+  });
+});
+
+// PR 939's review: a Friend's lane is read from the stay, not from the User's walk before it.
+describe('A Friend busy during the User’s walk alone', () => {
+  it('is drawn red nowhere, though the span starts inside their Class', () => {
+    const minsu = {
+      userId: 'minsu',
+      name: '민수',
+      busy: [{ startAt: at('11:00'), endAt: at('12:15'), label: '수업' }],
+    };
+    const band = {
+      ...BAND,
+      lanes: [{ userId: 'me', name: '나', busy: [] }, minsu],
+      startAt: at('12:12'),
+      arriveAt: at('12:15'),
+      walkMinutes: 3,
+      endAt: at('13:00'),
+    };
+
+    expect(redOf(minsu, { from: '12:12', until: null }, band, null)).toEqual([]);
   });
 });

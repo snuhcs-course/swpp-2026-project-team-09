@@ -25,6 +25,15 @@ describe("the guide's fit", () => {
     expect(insets.top).toBeGreaterThanOrEqual(40 + listsTop(40));
   });
 
+  // A step at a place opens the sheet low (P06 ticket 120): the places fit over the low sheet, not the middle one.
+  it('leaves the low sheet its room for an item that opens low', () => {
+    const stage = { stage: { width: 390, height: 760 } };
+    const low = guideFitInsets(stage, 40, { level: 'low', insetBottom: 24 });
+
+    expect(low.bottom).toBeGreaterThanOrEqual(24 + 264);
+    expect(low.bottom).toBeLessThan(guideFitInsets(stage, 40).bottom);
+  });
+
   it('leaves a room of its own before the stage is laid out', () => {
     expect(guideFitInsets({ stage: null }, 40).bottom).toBeGreaterThan(0);
   });

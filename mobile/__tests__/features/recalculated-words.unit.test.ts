@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply } from '@/api/assistant-types';
@@ -65,5 +66,49 @@ describe('The words of a recalculated answer', () => {
 
   it('are the reply’s sentence for an answer with no Plan', () => {
     expect(recalculatedWords('없어요.', shown(recalculatedTo([])))).toBe('없어요.');
+  });
+});
+
+// Partitions: the Plan on screen not the first, with the sentence of another place or without words; a sentence of
+// the Plan on screen, whose time is kept.
+describe('The words of a recalculated answer on another Plan than the first', () => {
+  it('are about the Plan on screen, not the first, once recalculated (P01 ticket 56)', () => {
+    // Picture 286: dragged on 수의대식당, the first after the drag 동원관식당 at 13:33; the sentence named the first.
+    const kept = { ...SECOND, startAt: '2026-10-07T13:40:00+09:00' };
+    const first = { ...FIRST, startAt: '2026-10-07T13:33:00+09:00' };
+    const place = SECOND.place.label;
+
+    expect(recalculatedWords(SAID, { ...shown(recalculatedTo([first, kept])), plan: kept })).toBe(
+      `13:40에 ${place}${objectParticle(place)} 추천해요.`,
+    );
+    expect(recalculatedWords('', { ...shown(recalculatedTo([first, kept])), plan: kept })).toBe(
+      `13:40에 ${place}${objectParticle(place)} 추천해요.`,
+    );
+  });
+
+  it('stay the reply’s sentence when it names the Plan on screen, which kept its time', () => {
+    const said = `${SECOND.place.label}도 좋아요.`;
+
+    expect(recalculatedWords(said, { ...shown(recalculatedTo([FIRST, SECOND])), plan: SECOND })).toBe(said);
+  });
+});
+
+// PR 932's review: a sentence that names the first Plan by its time but not by its label ("학생회관 식당" for
+// 학생회관식당, an event's title) stayed over another Plan moved elsewhere.
+describe('The words of a recalculated answer that name another Plan by its time', () => {
+  it('are the Plan on screen’s, when the sentence holds a time of the reply’s that is not its own now', () => {
+    const first = { ...FIRST, startAt: '2026-10-07T12:15:00+09:00' };
+    const second = { ...SECOND, startAt: '2026-10-07T12:30:00+09:00' };
+    const reply = { ...MEAL_ANSWER_ALONE, plans: [first, second] };
+    const moved = { ...second, startAt: '2026-10-07T13:40:00+09:00' };
+    const place = SECOND.place.label;
+
+    expect(
+      recalculatedWords('12:15에 가까운 식당을 추천해요.', {
+        answer: { ...MEAL_ANSWER_ALONE, plans: [first, moved] },
+        source: reply,
+        plan: moved,
+      }),
+    ).toBe(`13:40에 ${place}${objectParticle(place)} 추천해요.`);
   });
 });

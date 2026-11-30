@@ -21,6 +21,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LibrarySpace } from '@/api/assistant-types';
@@ -172,6 +173,7 @@ export interface StudyDetail {
 }
 
 const FRIEND_CARD = 'friend:';
+const MEMBER_CARD = 'party-member:';
 const INVITATION_CARD = 'invitation:';
 
 // A card's id from the id of what it shows, for a part of a screen that holds the thing and not its card.
@@ -180,7 +182,7 @@ export const cardId = {
   placeGroup: placeGroupId,
   quest: (questId: string): string => `party:${questId}`,
   friend: (userId: string): string => `${FRIEND_CARD}${userId}`,
-  partyMember: (userId: string): string => `party-member:${userId}`,
+  partyMember: (userId: string): string => `${MEMBER_CARD}${userId}`,
   dining: (placeId: string): string => `dining:${placeId}`,
   shuttleStop: (stopId: string): string => `shuttle-stop:${stopId}`,
   shuttleVehicle: (carId: string): string => `shuttle-vehicle:${carId}`,
@@ -192,6 +194,11 @@ export const cardId = {
 // The Friend's user id of a card's id, which a marker or an Avatar on the map carries, or null for anything else.
 export function friendIdOf(id: string): string | null {
   return id.startsWith(FRIEND_CARD) ? id.slice(FRIEND_CARD.length) : null;
+}
+
+// The user id of a 파티 member's card's id, or null for anything else.
+export function memberIdOf(id: string): string | null {
+  return id.startsWith(MEMBER_CARD) ? id.slice(MEMBER_CARD.length) : null;
 }
 
 // The invitation's id of a card's id, or null for anything else.

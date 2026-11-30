@@ -6,8 +6,9 @@
 
 import { type AnswerPerson } from '../src/assistant/gathering/answer-words.js';
 import { askerItems, NO_ASKER_DAY } from '../src/assistant/steps/step-ahead.js';
-import { answerOf, firstPlan, me, time } from './meal-answers.js';
-import { readWorld } from './worked-example.js';
+import { answerOf, firstPlan, me, ME, person, time } from './meal-answers.js';
+import { answerFor, readUnmetWorld } from './unmet-answers.js';
+import { classAt, myDay, readWorld, restaurants } from './worked-example.js';
 
 // A lunch has no right limit at the end of its serving (P01 ticket 58, the user's "2 나", 2026-12-01: a Restaurant
 // added later may serve between lunch and dinner): its band may be widened on the card to the day's limit, `reach`,
@@ -43,5 +44,41 @@ describe('A lunch whose start was set by hand past every Restaurant’s serving'
     expect(answer.plans).toEqual([]);
     expect(answer.dropped.length).toBeGreaterThan(0);
     expect(answer.noPlan?.band?.reach?.endAt).toBe(time('23:30'));
+  });
+});
+
+// PR 943's review.
+describe('A lunch set past every Restaurant’s serving, their hours known', () => {
+  beforeAll(() => readUnmetWorld());
+
+  it('drops each Restaurant with its reason, not saying the User has no free time', () => {
+    const window = { from: '15:30', until: null, byHand: true as const };
+    const hours = restaurants().map(() => ({ opensAt: '11:00', closesAt: '14:00' }));
+    const answer = answerFor({ people: [me()], clock: '11:50', window, hours });
+
+    expect(answer.plans).toEqual([]);
+    expect(answer.dropped.length).toBeGreaterThan(0);
+    expect(JSON.stringify(answer.noPlan)).not.toContain('비는 시간이 없어요');
+  });
+});
+
+describe('A lunch’s band with nothing planned, set past the serving', () => {
+  it('keeps the span the User set, and a range that holds it', () => {
+    const window = { from: '15:30', until: '16:30', byHand: true as const };
+    const band = answerOf([cutAsker(window)], { fixed: { window } }).noPlan?.band;
+
+    expect([band?.startAt, band?.endAt]).toEqual([time('15:30'), time('16:30')]);
+    expect(Date.parse(band?.range.endAt ?? '')).toBeGreaterThanOrEqual(Date.parse(time('16:30')));
+  });
+});
+
+describe('The lanes of a lunch’s band', () => {
+  it('run over its reach, so that what lies past the serving is drawn when the range widens', () => {
+    const later = person(ME, '유상', [...myDay(), classAt('15:00', '16:15', '제1공학관')]);
+    const { band } = firstPlan(answerOf([later]));
+
+    expect(band.lanes[0]?.busy).toContainEqual(
+      expect.objectContaining({ startAt: time('15:00'), endAt: time('16:15') }),
+    );
   });
 });

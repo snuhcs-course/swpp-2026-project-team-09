@@ -6,6 +6,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Hours } from '../../menus/restaurant-hours.js';
@@ -22,7 +23,7 @@ import {
   MINUTE_MS,
   type Serving,
 } from './gathering.js';
-import { servingWindowOf, servingOf } from './plan-conditions.js';
+import { servingWindowOf, servingOf, startSaid } from './plan-conditions.js';
 
 // The calculation of a meal whose conditions cannot all be met (P02-14): a Restaurant's own hours, a meal "now"
 // (지금) that nobody can make and the conditions to ease, and the asker alone free now too briefly to eat.
@@ -68,7 +69,7 @@ export function withHours(
   hours: readonly (Hours | null)[],
 ): { places: GatheringPlace[]; window: Interval; opensAt: Date } {
   const meal = servingWindowOf(input);
-  const { date, window: fixed } = input;
+  const { date } = input;
   const served = mealWindow(date, input.meal).start;
   if (hours.every((each) => each === null)) {
     return { places: [...places], window: meal, opensAt: served };
@@ -78,7 +79,8 @@ export function withHours(
     if (own === null) {
       return { ...place, window: meal };
     }
-    const start = fixed.from === null ? [] : [onDay(date, fixed.from)];
+    const said = startSaid(input);
+    const start = said === null ? [] : [onDay(date, said)];
     const window = { start: latest([onDay(date, own.opensAt), ...start]), end: onDay(date, own.closesAt) };
     return { ...place, window };
   });

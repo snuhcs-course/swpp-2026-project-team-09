@@ -11,7 +11,15 @@ import { useEffect, useEffectEvent, useMemo, useRef } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { LatLng } from '@/api/types';
 import type { Tutorial, TutorialGuide, TutorialGuidePlace, TutorialStep } from '@/api/tutorial-types';
-import { type GuidePosition, isChoosing, placesOf, stepAt, stepsAtOnePlace, stepsOf } from '@/features/tutorial/guide';
+import {
+  atPlace,
+  type GuidePosition,
+  isChoosing,
+  markedPlacesOf,
+  stepAt,
+  stepsAtOnePlace,
+  stepsOf,
+} from '@/features/tutorial/guide';
 import { tutorialCategoryTone } from '@/design-system';
 import { type FitPadding, type MapCamera, type MapLine, type MapMarker, type MarkerLook, useMarkerImages } from '@/map';
 import { MID_SHARE } from '../answer/card-caps';
@@ -141,21 +149,24 @@ function pinsOf(
 const UNDER_CARD = 240;
 const CLEAR = 24;
 
-// The fit's room around the guide's places (P06 ticket 94): under the lists' top, and over the sheet as it opens,
-// at the middle step, which covers `MID_SHARE` of the screen whatever it holds (`card-caps.ts`). The card tells no
-// height of its own there, so the fit does not wait for one (#854's review).
+// The guide's sheet at its low step, at the usual font size: its head, its low content and the footer's row with its
+// room (#854's review measured 264).
+const LOW_SHEET = 264;
+
+// The fit's room around the guide's places (P06 ticket 94): under the lists' top, and over the sheet at the height it
+// opens at: the middle step, which covers `MID_SHARE` of the screen whatever it holds (`card-caps.ts`), or the low one
+// for an item that opens at a place (P06 ticket 120). The card tells no height of its own there, so the fit does not
+// wait for one (#854's review).
 export function guideFitInsets(
   room: Pick<Room, 'stage'>,
   insetTop: number,
+  opening?: { level: 'low' | 'mid'; insetBottom: number },
 ): { top: number; right: number; bottom: number; left: number } {
-  const card = room.stage === null ? UNDER_CARD : Math.round((room.stage.height + insetTop) * MID_SHARE);
+  const middle = room.stage === null ? UNDER_CARD : Math.round((room.stage.height + insetTop) * MID_SHARE);
+  const card = opening?.level === 'low' ? opening.insetBottom + LOW_SHEET : middle;
   // The map starts at the screen's top, under the status bar, which the lists' top does not count (#854's review).
   return { top: insetTop + listsTop(insetTop) + CLEAR, right: 48, bottom: card + CLEAR, left: 48 };
 }
-
-// The guide's sheet lowered for 길찾기, at the usual font size: its head, its low content and the footer's row with
-// its room (#854's review measured 264).
-const LOW_SHEET = 264;
 
 // 길찾기's fit in a guide (#854's review): the everyday map's room at the top and the sides, and over the guide's low
 // sheet at the bottom, so that both ends of the way show over it.
@@ -163,7 +174,8 @@ export function guideRoutePadding(insetBottom: number): FitPadding {
   return { ...ROUTE_PADDING, bottom: insetBottom + LOW_SHEET + CLEAR };
 }
 
-// The camera's fit: the places between the top card and the frame's card.
+// The camera's fit: the item's numbered marks between the top and the frame's card, at the height it opens at (P06
+// ticket 120).
 function useGuideCamera(
   guide: TutorialGuide | null,
   view: GuideView | null,
@@ -171,15 +183,16 @@ function useGuideCamera(
   positionOf: PositionOf,
 ): void {
   const { map, room, me } = deps;
-  const { top: inset } = useSafeAreaInsets();
+  const { top: inset, bottom } = useSafeAreaInsets();
   const fit = useEffectEvent(() => {
     if (guide === null || view === null) {
       return;
     }
-    const places = placesOf(guide).flatMap((place) => positionOf(place) ?? []);
+    const places = markedPlacesOf(guide, view.kind).flatMap((place) => positionOf(place) ?? []);
     const points = guide.withoutUser === true || me === null ? places : [...places, me];
+    const level = atPlace(guide, view) ? 'low' : 'mid';
     if (points.length > 0) {
-      map.fitTo(points, guideFitInsets(room, inset));
+      map.fitTo(points, guideFitInsets(room, inset, { level, insetBottom: bottom }));
     }
   });
   const key = view === null ? null : `${view.key}:${view.kind ?? ''}`;

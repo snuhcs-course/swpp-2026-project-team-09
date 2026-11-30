@@ -34,7 +34,7 @@ import { BandOnTrack, followed, percent, placeOf, redOf, Track, useWholeMove, wo
 import { BandWords, type HeadRoom } from './band-head-words';
 import { HourNotches, UnderTrack } from './band-hour-marks';
 import { type EdgeSlide, useSlidBand } from './band-edge-slide';
-import { NowMark, Red } from './band-track';
+import { BAR_HEIGHT, Hatch, NowMark, Red } from './band-track';
 import { type Moved, useMovedBand } from './moved-band';
 import { SkippedBlocks, SkippedLine } from './skipped-classes';
 
@@ -66,7 +66,6 @@ interface TimeBandProps {
 }
 
 export const LANE_HEIGHT = 20;
-const BAR_HEIGHT = 8;
 // A handle takes a touch this wide, and its drag begins only on a sideways move, so that the card still scrolls over
 // the band.
 const HANDLE_TOUCH = 44;
@@ -224,8 +223,8 @@ function Lanes({ band, fixed, moving }: LanesProps): ReactElement {
   );
 }
 
-// The parts of the busy stretches the span covers, red on their lanes over the band and its handles, which would hide
-// them. While it is moved, everyone's, following the finger; else the User's own alone, where a time set by hand runs
+// The parts of the busy stretches the span covers, hatched on their lanes over the band, which would hide them, and
+// under its handles, which stay on top (the user's 가안, 2026-11-30). While it is moved, everyone's, following the finger; else the User's own alone, where a time set by hand runs
 // into his items, which reads from the bar with no words (the user, 2026-11-30: "그냥 겹친다는 UI를 잘 보이게만").
 function RedOver({ band, moving }: Pick<LanesProps, 'band' | 'moving'>): ReactElement | null {
   const span = moving ?? { startAt: band.startAt, endAt: band.endAt };
@@ -237,9 +236,7 @@ function RedOver({ band, moving }: Pick<LanesProps, 'band' | 'moving'>): ReactEl
     <View style={styles.over} testID="time-band-red">
       {lanes.map((lane, at) => (
         <View key={lane.userId} style={[styles.lane, at > 0 && styles.stacked]} testID={`time-band-red-${lane.userId}`}>
-          <View style={styles.redBar}>
-            <Red range={band.range} stretches={clashesAt([lane], span)} />
-          </View>
+          <Hatch clashes={clashesAt([lane], span)} range={band.range} />
         </View>
       ))}
     </View>
@@ -251,9 +248,9 @@ function RedOver({ band, moving }: Pick<LanesProps, 'band' | 'moving'>): ReactEl
 // move it whole. Folded, the track runs over the free time around the span; else over the whole range.
 export function TimeBand(props: TimeBandProps): ReactElement {
   const { band: given, fixed, focus, disabled, onDrop, handles = true, moving = null, onMove, folded = false } = props;
-  const { band, slide } = useSlidBand(given, folded);
+  const { band, own, slide } = useSlidBand(given, folded);
   const [trackWidth, setTrackWidth] = useState(0);
-  const moved = useMovedBand(band, disabled, onDrop);
+  const moved = useMovedBand(own, disabled, onDrop);
   const whole = useWholeMove(band, trackWidth, disabled, onMove);
   const shown = moving ?? moved.shown;
   const follows = followed(moving, moved);
@@ -280,9 +277,9 @@ export function TimeBand(props: TimeBandProps): ReactElement {
         <Track onWidth={setTrackWidth} whole={whole}>
           <Lanes band={band} fixed={fixed} moving={follows} />
           <BandOnTrack {...props} band={band} moving={moving} shown={shown} />
+          <RedOver band={band} moving={follows} />
           {handles ? handle('from') : null}
           {handles ? handle('until') : null}
-          <RedOver band={band} moving={follows} />
         </Track>
       </View>
       <BelowTrack band={band} disabled={disabled} folded={folded} onPutBack={props.onPutBack} />
@@ -315,7 +312,6 @@ const styles = StyleSheet.create({
   clear: { backgroundColor: 'transparent' },
   busy: { position: 'absolute', top: 0, bottom: 0, borderRadius: radius.full, backgroundColor: color.borderStrong },
   over: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, pointerEvents: 'none' },
-  redBar: { height: BAR_HEIGHT },
   handle: {
     position: 'absolute',
     top: 0,

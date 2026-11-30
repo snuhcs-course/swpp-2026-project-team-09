@@ -158,6 +158,7 @@ describe('Lunch with 민수 and 지은: the map', () => {
   });
 });
 
+// The band runs from when the asker leaves (P01 ticket 57), and widens to `reach` (P01 ticket 58).
 describe('Lunch with 민수 and 지은: the time band and the other places', () => {
   // The band runs to the asker's 13:00 Class, where lunch can no longer be eaten (P01 ticket 46); it ran to 13:30 and
   // drew that Class and 지은's at its end.
@@ -186,8 +187,8 @@ describe('Lunch with 민수 and 지은: the time band and the other places', () 
           ],
         },
       ],
-      // The bar is the time the asker keeps free, from when they leave (P01 ticket 57); the meal starts on arriving.
       arriveAt: time('12:33'),
+      walkMinutes: 15,
       startAt: time('12:18'),
       endAt: time('12:55'),
       text: '12:18–12:55 · 식사 22분',

@@ -19,13 +19,14 @@ import { type GatheringPerson } from './gathering.js';
 export type PersonConditions = Pick<GatheringPerson, 'chosenPlaceId' | 'notBefore' | 'leaveBy'>;
 
 // A start set on the time card by hand is when the asker leaves (P01 ticket 57), not when the meal starts: it holds the
-// asker, as their "not before", and narrows no window. A start said in words still starts the meal.
+// asker, as their "not before", and not the window the gathering plans in. A start said in words still starts the meal.
+// The bands and the steps still read the start the User set (`windowOf`, PR 939's review).
 export function handFromOf({ date, window }: Pick<MealInput, 'date' | 'window'>): Date | null {
   return window.byHand === true && window.from !== null ? onDay(date, window.from) : null;
 }
 
-// The start the User fixed for the meal itself: one said in words.
-const startSaid = ({ window }: Pick<MealInput, 'window'>): string | null =>
+// The start the User fixed for the meal itself, which the gathering plans from: one said in words.
+export const startSaid = ({ window }: Pick<MealInput, 'window'>): string | null =>
   window.byHand === true ? null : window.from;
 
 // When the asker wanted to start, and the start past which they arrive late: the start said in words and the window's;
@@ -33,11 +34,12 @@ const startSaid = ({ window }: Pick<MealInput, 'window'>): string | null =>
 export function startAsked(
   input: Pick<MealInput, 'date' | 'window'>,
   walkMinutes: number | null,
-  held: Interval,
+  { held, now }: { held: Interval; now: Date },
 ): { wanted: Date; lateAfter: Date } | null {
   const hand = handFromOf(input);
   if (hand !== null) {
-    const wanted = new Date(hand.getTime() + (walkMinutes ?? 0) * 60_000);
+    // A start set before now is now: the asker cannot leave earlier (PR 939's review).
+    const wanted = new Date(latest([hand, now]).getTime() + (walkMinutes ?? 0) * 60_000);
     return { wanted, lateAfter: latest([held.start, wanted]) };
   }
   return input.window.from === null ? null : { wanted: onDay(input.date, input.window.from), lateAfter: held.start };
@@ -76,12 +78,10 @@ export const servingOf = (input: MealInput): { until: Date | null; keepsEnd: boo
 });
 
 // The meal's window narrowed on each side the User fixed. It may come out empty.
-export function windowOf(input: MealInput): Interval {
-  const { date, meal, window } = input;
+export function windowOf({ date, meal, window }: MealInput): Interval {
   const { start, end } = mealWindow(date, meal);
-  const from = startSaid(input);
   return {
-    start: from === null ? start : latest([start, onDay(date, from)]),
+    start: window.from === null ? start : latest([start, onDay(date, window.from)]),
     end: window.until === null ? end : earliest([end, onDay(date, window.until)]),
   };
 }

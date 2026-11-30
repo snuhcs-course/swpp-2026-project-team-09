@@ -6,6 +6,8 @@
 
 import { type AnswerReply } from '../src/assistant/dto/answer.dto.js';
 import { type AnswerPerson } from '../src/assistant/gathering/answer-words.js';
+import { meetWindow } from '../src/assistant/gathering/meet-gathering.js';
+import { windowOf } from '../src/assistant/gathering/plan-conditions.js';
 import { askerItems, NO_ASKER_DAY } from '../src/assistant/steps/step-ahead.js';
 import { answerOf, firstPlan, me, time } from './meal-answers.js';
 import * as meet from './meet-example.js';
@@ -94,11 +96,11 @@ describe('A meet whose start was set by hand', () => {
   beforeAll(() => meet.readMeetWorld());
 
   it('keeps the start where it was dropped, as a meal does', () => {
-    const window = { from: '12:00', until: null, byHand: true as const };
+    const window = { from: '12:30', until: null, byHand: true as const };
     const [plan] = meet.meetOf([meet.me(), meet.minsu()], { window }).plans;
 
-    expect(plan?.band.startAt).toBe(meet.time('12:00'));
-    expect(plan?.band.arriveAt).toBe(plan?.startAt);
+    expect(plan?.band.startAt).toBe(meet.time('12:30'));
+    expect(plan?.band.arriveAt ?? plan?.band.startAt).toBe(plan?.startAt);
   });
 });
 
@@ -112,5 +114,53 @@ describe('A study’s bar', () => {
     expect(walk).toBeGreaterThan(0);
     expect(Date.parse(plan?.band.startAt ?? '')).toBe(Date.parse(plan?.startAt ?? '') - walk * MINUTE);
     expect(plan?.band.arriveAt).toBe(plan?.startAt);
+  });
+});
+
+// PR 939's review.
+describe('A start set by hand, for what else reads it', () => {
+  beforeAll(() => readWorld());
+
+  it('still starts the window the bands and the steps read, for a meal and a meet', () => {
+    const window = { from: '13:10', until: '14:10', byHand: true as const };
+    const meal = answerOf([cutAsker(null)]).input;
+
+    expect(meal.kind === 'meal' && windowOf({ ...meal, window }).start.toISOString()).toBe(
+      new Date(time('13:10')).toISOString(),
+    );
+    expect(meetWindow({ date: meet.DATE, window }).start).toEqual(meet.at('13:10'));
+  });
+
+  it('is now once it has passed, the bar never starting before now', () => {
+    const plan = lunch({ from: '11:00', until: null, byHand: true });
+
+    expect(Date.parse(plan.band.startAt)).toBeGreaterThanOrEqual(Date.parse(time('11:50')));
+    expect(JSON.stringify(plan.lines)).not.toContain('에야 도착해요');
+  });
+});
+
+describe('The late note’s item', () => {
+  beforeAll(() => readWorld());
+
+  it('is named by its start, so that the app finds it on the lane', () => {
+    const plan = lunch({ from: '12:00', until: '13:10', byHand: true });
+
+    expect(plan.band.sides?.late?.startAt).toBe(time('13:00'));
+  });
+});
+
+describe('A bar with a walk before an opening', () => {
+  beforeAll(() => meet.readMeetWorld());
+
+  it('lies inside its range, which runs from the leave', () => {
+    const [plan] = meet.meetOf([meet.me([]), meet.minsu()], {}, meet.at('08:30')).plans;
+
+    expect(Date.parse(plan?.band.range.startAt ?? '')).toBeLessThanOrEqual(Date.parse(plan?.band.startAt ?? ''));
+  });
+
+  it('says the asker’s own walk beside the arrival', () => {
+    const [plan] = meet.meetOf([meet.me([]), meet.minsu()], {}, meet.at('08:30')).plans;
+
+    expect(plan?.band.walkMinutes).toBe(plan?.parts[0]?.walkMinutes);
   });
 });
