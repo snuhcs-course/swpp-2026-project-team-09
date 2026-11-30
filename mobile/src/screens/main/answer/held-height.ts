@@ -74,7 +74,7 @@ export function useLayerScroll(
 
 // While a reply is on its way (`hold`) the content starts at its top, where the new question stands, however far the
 // reply before was scrolled. It keeps no height of that reply: the sheet stood at the old answer's height and then
-// dropped to the new one's (P06 ticket XXX, the user's phone).
+// dropped to the new one's (P06 ticket 102, the user's phone).
 export function useTopOnHold(hold: boolean, scroll: { current: Pick<ScrollView, 'scrollTo'> | null }): void {
   useEffect(() => {
     if (hold) {

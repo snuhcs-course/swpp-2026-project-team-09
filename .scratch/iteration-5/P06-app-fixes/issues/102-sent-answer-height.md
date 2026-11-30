@@ -1,4 +1,4 @@
-# XXX: The answer sheet is as tall as what it shows right after a question
+# 102: The answer sheet is as tall as what it shows right after a question
 
 Parent: [P06 spec](../spec.md)
 Status: ready-for-human (built; waits for review)
@@ -14,11 +14,11 @@ The sheet's content kept its last height while a reply was on its way (`useHeldH
 
 ## What changes
 
-| Place                                    | Was                                           | Now                                              |
-| ---------------------------------------- | --------------------------------------------- | ------------------------------------------------ |
-| The answer sheet while a reply is coming | the old answer's height around the dots       | as tall as the question and the dots             |
-| Its scroll when a question is sent       | back to the top                               | unchanged                                        |
-| The invitation's and a made 파티's sheets | never held a height (same `OpenCard`, no hold) | unchanged                                        |
+| Place                                     | Was                                            | Now                                  |
+| ----------------------------------------- | ---------------------------------------------- | ------------------------------------ |
+| The answer sheet while a reply is coming  | the old answer's height around the dots        | as tall as the question and the dots |
+| Its scroll when a question is sent        | back to the top                                | unchanged                            |
+| The invitation's and a made 파티's sheets | never held a height (same `OpenCard`, no hold) | unchanged                            |
 
 Left as they are, each a decided hold of a content still under the one shown: a menu opened over the meal list pads the list's height so that closing it comes back to the pressed row (P04 ticket 87); 파티 만들기's page keeps its tallest height so rows that leave do not pull the page (P06 ticket 66).
 
