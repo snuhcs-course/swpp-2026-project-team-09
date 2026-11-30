@@ -3,6 +3,7 @@
  *
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -137,13 +138,15 @@ interface LetGoRun {
 
 // The run of a let-go (`back`): to its step with the finger's speed, or none when that speed points away from the step,
 // so that no frame goes back. A toss up begins its run on the UI thread (`card-drag`): `back` only keeps its step, and
-// `landed` ends it. `arrive` is told at the run's end, with where the card rests.
+// `landed` ends it, in either order. `arrive` is told at the run's end, with where the card rests.
 function useLetGoRun(p: LetGoRun): {
   back: (to: Level, velocity?: number, started?: boolean, arrive?: () => void) => void;
   landed: (to: Level) => void;
 } {
   const { heights, room, offset, reduce, aimed, running, setRest, settle } = p;
   const arriving = useRef<(() => void) | null>(null);
+  // A toss's run that ended before `back` kept its step: the grip's word and the camera waited for a step never told.
+  const landedFirst = useRef<Level | null>(null);
   const back = useCallback(
     (to: Level, velocity = 0, started = false, arrive: (() => void) | null = null) => {
       if (heights === null || room === null) {
@@ -155,6 +158,14 @@ function useLetGoRun(p: LetGoRun): {
       arriving.current = arrive;
       if (started) {
         aimed.current = at;
+        // The toss's run may have ended before its step reached React: it is told now (P06 ticket 147).
+        if (landedFirst.current === to) {
+          landedFirst.current = null;
+          setRest(at);
+          settle(to);
+          arriving.current = null;
+          arrive?.();
+        }
         return;
       }
       const toward = (at - offset.value) * velocity > 0 ? velocity : 0;
@@ -173,6 +184,8 @@ function useLetGoRun(p: LetGoRun): {
         settle(to);
         arriving.current?.();
         arriving.current = null;
+      } else {
+        landedFirst.current = to;
       }
     },
     [heights, room, aimed, setRest, settle],

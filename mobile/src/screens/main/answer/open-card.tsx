@@ -132,7 +132,8 @@ function useMeasures(props: FrameCardProps): {
   const above = header ?? 0;
   const [natural, setNatural] = useSteadyState(null);
   const caps = useCaps(props, above, padTop);
-  const heights = caps === null ? null : heightsOf(caps, natural, { padTop, under: underOf(props) });
+  const heights =
+    caps === null ? null : heightsOf(caps, natural, { padTop, under: underOf(props), capHigh: props.capHigh });
   // Before the stage is laid out every step is offered; laid out, those of different heights.
   const steps = heights === null ? LEVELS : stepsOf(heights);
   return { padTop, above, setAbove, natural, setNatural, caps, heights, steps };

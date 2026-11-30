@@ -2,13 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ErrorState, LoadingState, space } from '@/design-system';
+import { ErrorState, LoadingState, RISE, space, useRise } from '@/design-system';
 import { useBackToClose } from '@/hooks/use-back-to-close';
 import type { Room } from '../layout';
 import { FrameCard } from '../answer/frame-card';
@@ -27,6 +28,18 @@ interface GuideFrameProps extends GuideActions {
 
 // The guide's camera fits its places over the sheet's middle step (`guideFitInsets`), so its height goes nowhere.
 const NO_HEIGHT = (): void => undefined;
+
+// The sheet and its buttons come up from below as the guide opens, with the app's sheet slide (P06 ticket 147); a
+// change between the list and a quest moves only the sheet's step.
+function Risen({ children }: { children: ReactNode }): ReactElement {
+  const progress = useRise();
+  const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [RISE, 0] });
+  return (
+    <Animated.View style={[styles.frame, { transform: [{ translateY }] }]} testID="guide-rise">
+      {children}
+    </Animated.View>
+  );
+}
 
 // What the sheet shows: the list on its category, a quest's guide, or nothing.
 function openOf(flow: TutorialFlow): 'list' | 'guide' | null {
@@ -94,19 +107,22 @@ export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): Rea
       style={styles.frame}
       testID="tutorial-guide"
     >
-      <FrameCard
-        barRoom={bottom + (actions === null ? space[4] : space[2] + ACTION_HEIGHT + OPEN_EDGE)}
-        chip={head}
-        closeLabel="닫기"
-        onClose={close}
-        onHeight={NO_HEIGHT}
-        raising={{ level, setLevel, close }}
-        stageHeight={room.stage?.height ?? null}
-        testID="guide-card"
-      >
-        {content}
-      </FrameCard>
-      {actions === null ? null : <View style={[styles.actions, { bottom: bottom + space[2] }]}>{actions}</View>}
+      <Risen>
+        <FrameCard
+          capHigh
+          barRoom={bottom + (actions === null ? space[4] : space[2] + ACTION_HEIGHT + OPEN_EDGE)}
+          chip={head}
+          closeLabel="닫기"
+          onClose={close}
+          onHeight={NO_HEIGHT}
+          raising={{ level, setLevel, close }}
+          stageHeight={room.stage?.height ?? null}
+          testID="guide-card"
+        >
+          {content}
+        </FrameCard>
+        {actions === null ? null : <View style={[styles.actions, { bottom: bottom + space[2] }]}>{actions}</View>}
+      </Risen>
     </View>
   );
 }

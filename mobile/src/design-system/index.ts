@@ -24,6 +24,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The team's design system "SNU Now", ported to React Native. A screen takes its colours, text styles and shared
@@ -93,7 +94,7 @@ export { EmptyState, ErrorState, LoadingState } from './states';
 export { InputBox, type InputBoxProps, type InputLook } from './input-box';
 export { TextEntry, type TextEntryProps } from './text-entry';
 export { TextField } from './text-field';
-export { useSlide } from './use-slide';
+export { RISE, useRise, useSlide } from './use-slide';
 export { WaitingDots } from './waiting-dots';
 export { type ToastAction, ToastProvider, useNotReadyToast, useToast, useToastAbove } from './toast';
 export {

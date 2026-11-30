@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useEffect, useState } from 'react';
@@ -10,6 +11,8 @@ import { useReduceMotion } from '@/hooks/use-reduce-motion';
 
 // The frames' slide of a panel or a sheet.
 const SLIDE_MS = 280;
+// How far below its place a sheet starts its slide.
+export const RISE = 600;
 
 // How far a panel or a sheet is in, from 0 to 1, and whether it is drawn: it stays drawn while it slides out. Where
 // the phone asks for less motion it appears and goes at once.
@@ -47,4 +50,14 @@ export function useSlide(open: boolean): { shown: boolean; progress: Animated.Va
     };
   }, [open, reduceMotion, progress]);
   return { shown, progress };
+}
+
+// A sheet that is drawn open from its first frame slides up as `useSlide` slides one in (P06 ticket 147): from 0 to 1
+// after it is drawn, at once where the phone asks for less motion.
+export function useRise(): Animated.Value {
+  const [risen, setRisen] = useState(false);
+  useEffect(() => {
+    setRisen(true);
+  }, []);
+  return useSlide(risen).progress;
 }
