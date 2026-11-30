@@ -30,7 +30,7 @@ function stepPlaces(step: TutorialStep): Placed[] {
 function offCampus(): string[] {
   return TUTORIAL_CONTENT.flatMap((quest) => {
     const steps = [...(quest.guide?.steps ?? []), ...(quest.guide?.kinds ?? []).flatMap(({ steps: own }) => own)];
-    const places: Placed[] = [...quest.places, ...steps.flatMap(stepPlaces)];
+    const places: Placed[] = [...quest.places, ...steps.flatMap((step) => stepPlaces(step))];
     return places.flatMap((place) => {
       const at = positionOf(place);
       const { south, west, north, east } = CAMPUS_BOUNDS;
