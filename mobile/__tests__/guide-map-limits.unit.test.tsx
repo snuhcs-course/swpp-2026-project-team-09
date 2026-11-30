@@ -3,11 +3,12 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { renderHook } from '@testing-library/react-native';
 import { createRef } from 'react';
-import type { MapCamera, MapHandle } from '@/map';
+import { type MapCamera, type MapHandle, WHOLE_CAMPUS_ZOOM } from '@/map';
 import { useEverydayLimits } from '@/screens/main/use-answer-map';
 import type { MainMap } from '@/screens/main/use-main-map';
 import { drawsItsOwnMap } from '@/screens/main/use-map-view';
@@ -54,7 +55,9 @@ describe('the map while a guide is open', () => {
     expect(drawsItsOwnMap({ answer: null, way: null, guide: null })).toBe(false);
   });
 
-  it("does not glide the guide's fit back in, as it does once nothing is drawn", async () => {
+  // The everyday map now goes out as far as the whole campus (WHOLE_CAMPUS_ZOOM, P06 ticket 110): a guide's fit closer
+  // than that stays where it rests once the guide is gone; one further out glides in to it.
+  it("keeps the guide's fit once the guide is gone, inside the everyday map's range", async () => {
     const moves: MapCamera[] = [];
     const { rerender } = await renderHook(
       ({ drawn }: { drawn: boolean }) => useEverydayLimits(mapAt(GUIDE_FIT, moves), drawn),
@@ -62,10 +65,22 @@ describe('the map while a guide is open', () => {
         initialProps: { drawn: drawsItsOwnMap({ answer: null, way: null, guide: GUIDE }) },
       },
     );
-    expect(moves).toEqual([]);
 
     await rerender({ drawn: drawsItsOwnMap({ answer: null, way: null, guide: null }) });
 
-    expect(moves).toEqual([{ centre: GUIDE_FIT.centre, zoom: FIT_ZOOM }]);
+    expect(moves).toEqual([]);
+  });
+
+  it('glides a fit further out than the whole campus in to it once the guide is gone', async () => {
+    const moves: MapCamera[] = [];
+    const far = { ...GUIDE_FIT, zoom: WHOLE_CAMPUS_ZOOM - 0.5 };
+    const { rerender } = await renderHook(
+      ({ drawn }: { drawn: boolean }) => useEverydayLimits(mapAt(far, moves), drawn),
+      { initialProps: { drawn: true } },
+    );
+
+    await rerender({ drawn: false });
+
+    expect(moves).toEqual([{ centre: far.centre, zoom: WHOLE_CAMPUS_ZOOM }]);
   });
 });

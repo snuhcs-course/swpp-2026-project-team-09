@@ -24,6 +24,8 @@ export {
   MIN_ZOOM,
   NATIVE_MIN_LEVEL,
   nativeLevelZoom,
+  WHOLE_CAMPUS_LEVEL,
+  WHOLE_CAMPUS_ZOOM,
   ZOOM_OFFSET,
   type ZoomDetail,
   zoomDetail,

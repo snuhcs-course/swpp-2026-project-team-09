@@ -26,7 +26,14 @@ import type { Ways } from '@/features/assistant/shuttle-legs';
 import type { PlanInvitation } from '@/features/assistant/use-plan-invitation';
 import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
 import type { CardView } from '@/features/map/adapter';
-import { type MapAvatar, type MapLine, type MapMarker, type MarkerLook, NATIVE_MIN_LEVEL } from '@/map';
+import {
+  type MapAvatar,
+  type MapLine,
+  type MapMarker,
+  type MarkerLook,
+  WHOLE_CAMPUS_LEVEL,
+  WHOLE_CAMPUS_ZOOM,
+} from '@/map';
 import { ignoreMark, type OnMark, planPress, pressableWhile, takesNoPress } from './answer-presses';
 import type { ShownAskingMark } from './asking-layer';
 import {
@@ -145,18 +152,19 @@ export interface AnswerMap {
 type Limits = Pick<AnswerMap, 'nativeMinLevel' | 'outerZoom'>;
 
 export const ANSWER_LIMITS: Limits = { nativeMinLevel: ANSWER_MIN_LEVEL, outerZoom: ANSWER_OUTER_ZOOM };
-const EVERYDAY_LIMITS: Limits = { nativeMinLevel: NATIVE_MIN_LEVEL };
+// The everyday map, and a 새내기 가이드 quest's guide, go out until the whole campus and 연주대 are in view.
+export const EVERYDAY_LIMITS: Limits = { nativeMinLevel: WHOLE_CAMPUS_LEVEL, outerZoom: WHOLE_CAMPUS_ZOOM };
 // A native map measures its camera back with a little noise: a zoom less than this under the lowest zoom is at it, as
 // the module counts it (`CameraRules.same`).
 const STILL_ZOOM = 0.01;
 
 // The limits of the everyday map's camera. A camera an answer or a received invitation's way left further out than the
-// everyday map's lowest zoom first glides in to that zoom at the same centre, and the answer's limits stay until it
+// everyday map's furthest zoom (`WHOLE_CAMPUS_ZOOM`) first glides in to it at the same centre, and the answer's limits stay until it
 // rests there: dropped at once, they would make the native map jump back.
 export function useEverydayLimits({ camera, fitZoom, moveTo }: MainMap, drawn: boolean): Limits {
   const target =
-    !drawn && camera !== null && fitZoom !== null && camera.zoom < fitZoom - STILL_ZOOM
-      ? { centre: camera.centre, zoom: fitZoom }
+    !drawn && camera !== null && fitZoom !== null && camera.zoom < WHOLE_CAMPUS_ZOOM - STILL_ZOOM
+      ? { centre: camera.centre, zoom: WHOLE_CAMPUS_ZOOM }
       : null;
   const out = target !== null;
   const glide = useEffectEvent(() => {

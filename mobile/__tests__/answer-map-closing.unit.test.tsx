@@ -2,11 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { renderHook } from '@testing-library/react-native';
 import { createRef } from 'react';
-import type { MapCamera, MapHandle } from '@/map';
+import { type MapCamera, type MapHandle, WHOLE_CAMPUS_LEVEL, WHOLE_CAMPUS_ZOOM } from '@/map';
 import { useEverydayLimits } from '@/screens/main/use-answer-map';
 import type { MainMap } from '@/screens/main/use-main-map';
 import { FIRST_CAMERA } from './support/answer-view';
@@ -14,7 +15,6 @@ import { FIRST_CAMERA } from './support/answer-view';
 // The emulator's numbers: the everyday map's lowest zoom, the fit zoom the map tells, is 15.26 in its view of 411 by
 // 914; the camera of the stored answer's first Plan under the card of 406 rests further out, at 14.9638.
 const FIT_ZOOM = 15.26;
-const AT_LOWEST: MapCamera = { centre: FIRST_CAMERA.centre, zoom: FIT_ZOOM };
 
 function nothing(): void {
   // A move the test does not follow.
@@ -64,42 +64,54 @@ async function render(moves: MapCamera[], given: Given): Promise<Closing> {
   };
 }
 
-// Partitions: closed with the camera further out than the lowest zoom, and resting there after the glide or short of
-// it; closed at the lowest zoom within the 0.01 a native map's measure differs by, and closer. Expected values: the
-// answer's limits (Kakao's level 14 and the outer zoom 14.765) and the everyday map's (level 15, no outer zoom), from
-// the spec's "Closing the answer".
+// Partitions: closed with the camera where an answer's Plan rests (further out than the fit zoom, closer than the whole
+// campus), and further out than the whole campus, resting there after the glide or short of it; closed at the whole
+// campus's zoom within the 0.01 a native map's measure differs by, and closer. The everyday map goes out to the whole
+// campus (WHOLE_CAMPUS_ZOOM, Kakao's level 13; P06 ticket 110), so an answer's camera, which goes no further out than
+// its own outer zoom (14.765), stays where it rests.
+const EVERYDAY = { nativeMinLevel: WHOLE_CAMPUS_LEVEL, outerZoom: WHOLE_CAMPUS_ZOOM };
+const AT_WHOLE: MapCamera = { centre: FIRST_CAMERA.centre, zoom: WHOLE_CAMPUS_ZOOM };
+const FAR: MapCamera = { centre: FIRST_CAMERA.centre, zoom: WHOLE_CAMPUS_ZOOM - 0.5 };
+
 describe('the everyday map once an answer is closed', () => {
-  it("glides in to the lowest zoom first, and drops the answer's limits once the camera rests there", async () => {
+  it("stays where the answer's camera rests, with the everyday map's limits", async () => {
     const moves: MapCamera[] = [];
     const closing = await render(moves, { camera: FIRST_CAMERA, drawn: true });
-    expect(moves).toEqual([]);
 
     await closing.rerender({ camera: FIRST_CAMERA, drawn: false });
 
-    expect(moves).toEqual([AT_LOWEST]);
-    expect(closing.limits().nativeMinLevel).toBe(14);
-    expect(closing.limits().outerZoom).toBeCloseTo(14.765, 6);
-
-    await closing.rerender({ camera: AT_LOWEST, drawn: false });
-
-    expect(closing.limits()).toEqual({ nativeMinLevel: 15 });
-    expect(moves).toEqual([AT_LOWEST]);
+    expect(moves).toEqual([]);
+    expect(closing.limits()).toEqual(EVERYDAY);
   });
 
-  it('glides in again when the camera rests short of the lowest zoom', async () => {
+  it("glides a camera further out than the whole campus in to it, and drops the answer's limits once it rests there", async () => {
     const moves: MapCamera[] = [];
-    const closing = await render(moves, { camera: FIRST_CAMERA, drawn: true });
-    await closing.rerender({ camera: FIRST_CAMERA, drawn: false });
+    const closing = await render(moves, { camera: FAR, drawn: true });
 
-    await closing.rerender({ camera: { ...FIRST_CAMERA, zoom: 15.1 }, drawn: false });
+    await closing.rerender({ camera: FAR, drawn: false });
 
-    expect(moves).toEqual([AT_LOWEST, AT_LOWEST]);
+    expect(moves).toEqual([AT_WHOLE]);
     expect(closing.limits().nativeMinLevel).toBe(14);
+
+    await closing.rerender({ camera: AT_WHOLE, drawn: false });
+
+    expect(closing.limits()).toEqual(EVERYDAY);
+    expect(moves).toEqual([AT_WHOLE]);
+  });
+
+  it('glides in again when the camera rests short of the whole campus', async () => {
+    const moves: MapCamera[] = [];
+    const closing = await render(moves, { camera: FAR, drawn: true });
+    await closing.rerender({ camera: FAR, drawn: false });
+
+    await closing.rerender({ camera: { ...FAR, zoom: WHOLE_CAMPUS_ZOOM - 0.2 }, drawn: false });
+
+    expect(moves).toEqual([AT_WHOLE, AT_WHOLE]);
   });
 
   it.each([
-    ['0.005 under the lowest zoom', FIT_ZOOM - 0.005],
-    ['closer than the lowest zoom', FIT_ZOOM + 0.5],
+    ['0.005 under the whole campus', WHOLE_CAMPUS_ZOOM - 0.005],
+    ['closer than the fit zoom', FIT_ZOOM + 0.5],
   ])("drops the answer's limits at once, with no move, for a camera %s", async (_, zoom) => {
     const moves: MapCamera[] = [];
     const camera = { ...FIRST_CAMERA, zoom };
@@ -107,7 +119,7 @@ describe('the everyday map once an answer is closed', () => {
 
     await closing.rerender({ camera, drawn: false });
 
-    expect(closing.limits()).toEqual({ nativeMinLevel: 15 });
+    expect(closing.limits()).toEqual(EVERYDAY);
     expect(moves).toEqual([]);
   });
 });

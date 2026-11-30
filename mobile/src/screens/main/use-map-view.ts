@@ -30,7 +30,7 @@ import type { ChatSheetControl } from './chat-sheet';
 import type { Room } from './layout';
 import { useAwaySeats } from './library/use-away-seats';
 import {
-  ANSWER_LIMITS,
+  EVERYDAY_LIMITS,
   type AnswerMap,
   type EverydayAvatars,
   ignorePress,
@@ -121,7 +121,8 @@ function guidedView(guide: GuideMap, me: Me, around: MapTouches): MapView {
     contents: { markers: guide.markers, lines: guide.lines, avatars: me.avatars },
     onPress: guide.onPress,
     around,
-    ...ANSWER_LIMITS,
+    // As far out as the everyday map, so that a quest whose places reach 연주대 shows them whole (P06 ticket 110).
+    ...EVERYDAY_LIMITS,
   };
 }
 

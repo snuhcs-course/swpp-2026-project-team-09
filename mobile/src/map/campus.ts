@@ -6,6 +6,7 @@
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LatLng } from '@/api/types';
@@ -48,14 +49,25 @@ export function nativeLevelZoom(level: number): number {
   return level + KAKAO_LEVEL_ZOOM;
 }
 
-// The camera every campus map has: it moves over the camera's area, no further out than the zoom at which the view
-// fits inside the on-campus rectangle, and on a native map a pinch out stops at Kakao's level 15.
+// The furthest every campus map goes out (P06 ticket 110, the user on 2026-11-30): the whole campus and 연주대 stand in
+// one phone's view with room around them, about 2.2 km across on a phone 360 points wide. It is further out than the
+// fit zoom, by which the marks' detail is still counted, so the map shows its overview there.
+export const WHOLE_CAMPUS_ZOOM = 14.3;
+
+// Kakao's level under it, which a pinch out stops at: its zoom stays under `WHOLE_CAMPUS_ZOOM` however Kakao measures
+// it at a start, so the camera's own rules hold the view there.
+export const WHOLE_CAMPUS_LEVEL = 13;
+
+// The camera every campus map has: it moves over the camera's area, out as far as the whole campus and 연주대
+// (`WHOLE_CAMPUS_ZOOM`), and on a native map a pinch out stops at Kakao's level under it. Its fit zoom, by which the
+// marks' detail is counted, is still the one at which the view fits inside the on-campus rectangle.
 export const CAMPUS_CAMERA = {
   bounds: CAMERA_BOUNDS,
   fitBounds: CAMPUS_BOUNDS,
   minZoom: MIN_ZOOM,
   maxZoom: MAX_ZOOM,
-  nativeMinLevel: NATIVE_MIN_LEVEL,
+  nativeMinLevel: WHOLE_CAMPUS_LEVEL,
+  outerZoom: WHOLE_CAMPUS_ZOOM,
 } as const satisfies Partial<MapProps>;
 
 export function centreOf({ south, west, north, east }: MapBounds): LatLng {
