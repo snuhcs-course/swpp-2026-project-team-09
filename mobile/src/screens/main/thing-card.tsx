@@ -96,7 +96,8 @@ export function ThingCard(props: SelectedCardProps): ReactElement | null {
   if (card === null || chat.framed || card.kind === 'invitation' || card.kind === 'made-quest') {
     return join.sheet;
   }
-  return <ShownCard {...props} card={card} join={join} />;
+  // One per card: the meet asked from a card is dropped with it, as `usePlanAsk` drops an answer by its unmount.
+  return <ShownCard {...props} card={card} join={join} key={card.id} />;
 }
 
 function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin }): ReactElement {

@@ -12,7 +12,7 @@ import type { CardDetail, CardView } from '@/features/map/adapter';
 import { Card, cardRow } from '@/screens/main/card';
 
 // P06 ticket 106 and the card button rules of 2026-12-01: a card's buttons are two equal cells at most, the card's own
-// action the main one on the right, filled, and its added action (a Friend's "만나고 싶다", a Quest's "일정 보기"), else
+// action the main one on the right, filled, and its added action (a Friend's "만나기", a Quest's "일정 보기"), else
 // 자세히 보기, the outlined one on the left. 길찾기 is never the main one beside another action. Partitions: own and
 // detail, own and added, own alone, 길찾기 and added, a join on its way, a join done.
 
@@ -80,16 +80,16 @@ describe("a card's buttons", () => {
     expect(shownRow()).toEqual({ other: '일정 보기', main: '파티 열기' });
   });
 
-  it('make a Friend’s 파티 만들기 the main one, with 만나고 싶다 on the left', async () => {
+  it('make a Friend’s 파티 만들기 the main one, with 만나기 on the left', async () => {
     const friend: CardView = {
       ...DINNER,
       id: 'friend:u1',
       primary: { label: '파티 만들기', action: 'private-party', userId: 'u1' },
     };
     const { detail: _left, ...withoutDetail } = friend;
-    await shown(withoutDetail, { label: '만나고 싶다', onPress: noop });
+    await shown(withoutDetail, { label: '만나기', onPress: noop });
 
-    expect(shownRow()).toEqual({ other: '만나고 싶다', main: '파티 만들기' });
+    expect(shownRow()).toEqual({ other: '만나기', main: '파티 만들기' });
   });
 
   it('give the row to the card’s own action alone', async () => {

@@ -75,7 +75,7 @@ export function useOffMapFriends(): OffMapFriends {
 }
 
 // The card of a Friend whom the map does not show, which a row of the friend list opens over the everyday map: their
-// profile, with what the app holds of them, and "만나고 싶다".
+// profile, with what the app holds of them, and "만나기".
 export function OffMapFriendCard({
   userId,
   selection,

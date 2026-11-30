@@ -97,6 +97,7 @@ export function QuestSceneFrame({ scene, room, onHeight, onBarHeight }: QuestSce
       onBarHeight={onBarHeight}
       onClose={close}
       onHeight={onHeight}
+      questId={quest.id}
       room={room}
       sceneId={quest.id}
       steps={steps}
@@ -139,6 +140,7 @@ export function RecruitingSceneFrame(props: RecruitingSceneFrameProps): ReactEle
       onBarHeight={onBarHeight}
       onClose={close}
       onHeight={onHeight}
+      questId={quest.id}
       room={room}
       sceneId={quest.id}
       steps={steps}

@@ -8,6 +8,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -24,13 +25,13 @@ import { sockets } from './support/fake-socket';
 import { layStage } from './support/lists';
 import { pressMarker } from './support/made-quest';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
-import { press } from './support/markers';
+import { DINNER as DINNER_MARK, press } from './support/markers';
 import { answerFriendsWithMinSu, friendCard, MEET, meetFromCard, meetWith, MIN_SU, pill, row } from './support/meet';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, MIN_JUN, PHONE_NOW } from './support/server';
 import { SENT_CAPABILITIES } from './support/capabilities';
 
-// "만나고 싶다" on a Friend's card of the everyday map (P02 ticket 24), over the fake main server, which answers the meet
+// "만나기" on a Friend's card of the everyday map (P02 ticket 24), over the fake main server, which answers the meet
 // with the stored real answer of board a5 (`meet-answer.json`): the button down to the request, the answer drawn as a
 // Plan. Expected values: the ticket's input, and the stored answer, whose words differ from the board's (P01 ticket 18,
 // "Differences from the boards"). The Plan's place, people, start, and basis are read from its marks on the map, its
@@ -74,7 +75,7 @@ const PICK = '302동 앞 · 12:15 만남';
 
 type User = Awaited<ReturnType<typeof openMain>>;
 
-// "만나고 싶다" on 김민준's face, with the stage laid out so that a mark's card opens at a press.
+// "만나기" on 김민준's face, with the stage laid out so that a mark's card opens at a press.
 async function meetMinJun(): Promise<User> {
   const user = await openMain();
   await layStage(390, 760);
@@ -97,7 +98,7 @@ function meetAsked(friendId: string): object {
 
 // Partitions: the card of a face and the card of a Friend whom the map does not show; the answer that comes, and a
 // request that fails.
-describe('"만나고 싶다" on a Friend\'s card', () => {
+describe('"만나기" on a Friend\'s card', () => {
   it('stands first among the buttons of a face\'s card, right under its lines and before "파티 만들기"', async () => {
     const user = await openMain();
 
@@ -117,7 +118,7 @@ describe('"만나고 싶다" on a Friend\'s card', () => {
 
     expect(recalculations(server)).toEqual([meetAsked(MIN_JUN.id)]);
     expect(server.received('POST /assistant/messages')).toEqual([]);
-    expect(pill().getByText('김민준 · 만나고 싶다')).toBeVisible();
+    expect(pill().getByText('김민준 · 만나기')).toBeVisible();
     expect(screen.queryByTestId('map-card')).toBeNull();
   });
 
@@ -128,7 +129,7 @@ describe('"만나고 싶다" on a Friend\'s card', () => {
     await meetFromCard(user);
 
     expect(recalculations(server)).toEqual([meetAsked(MIN_SU.id)]);
-    expect(pill().getByText('김민수 · 만나고 싶다')).toBeVisible();
+    expect(pill().getByText('김민수 · 만나기')).toBeVisible();
   });
 
   it('says that it failed and keeps the card when the recalculation fails', async () => {
@@ -141,6 +142,23 @@ describe('"만나고 싶다" on a Friend\'s card', () => {
     expect(screen.getByText(NOT_ANSWERED)).toBeVisible();
     expect(screen.queryByTestId('answer-caption')).toBeNull();
     expect(friendCard().getByRole('header', { name: MIN_JUN.name })).toBeVisible();
+  });
+});
+
+// Partitions: a card that gives way to another before the meet's answer comes.
+describe('a meet asked from a card that gave way', () => {
+  // PR 935's review: the meet lived on in the card's place after the card gave way, as nothing remounted it.
+  it('drops the answer of a meet whose card gave way to another card before it came', async () => {
+    server.on('POST /assistant/answers', { status: 200, body: MEET_ANSWER, afterMs: 3000 });
+    const user = await openMain();
+    await press(user, MIN_JUN.name);
+    await user.press(friendCard().getByRole('button', { name: MEET }));
+
+    await press(user, DINNER_MARK);
+    await pass(4000);
+
+    expect(friendCard().getByRole('header', { name: '저녁 약속' })).toBeVisible();
+    expect(screen.queryByTestId('answer-caption')).toBeNull();
   });
 });
 

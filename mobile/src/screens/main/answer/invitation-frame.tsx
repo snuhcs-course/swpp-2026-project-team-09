@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -33,6 +34,7 @@ export function InvitationFrame({ invitation, room, onHeight, onBarHeight }: Inv
       onBarHeight={onBarHeight}
       onClose={closeCard}
       onHeight={onHeight}
+      questId={card?.quest.id ?? null}
       room={room}
       sceneId={card?.id ?? null}
       steps={card?.steps ?? null}

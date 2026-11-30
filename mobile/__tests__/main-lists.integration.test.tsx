@@ -7,6 +7,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -237,28 +238,32 @@ describe("the main screen's Quest list", () => {
 });
 
 describe("a press on a class's row", () => {
-  it('brings the map to its place at the level where names show, and says the class and the place', async () => {
+  it('brings the map to its place at the level where names show, and opens the card at its building, with no notice', async () => {
     const user = await openMain();
     const before = placeOf(EVENT);
 
     await press(user, CLASS_ROW);
+    await pass(500);
 
     // The Global Event stands on the class's building: from the names level its tag holds its short name, no words
-    // are under it, and the map moved.
-    expect(lookOf(EVENT)).toBe('official:pin:starred:label="AI 커리어"');
+    // are under it, and the map moved. A press on the building opens the event's card there (P06 ticket 92), and so
+    // does the row (P06 ticket 138); the row keeps saying the room beside it.
+    expect(lookOf(EVENT)).toBe('official:pin:starred:selected:label="AI 커리어"');
     expect(wordsUnder(EVENT, 'AI 커리어')).toBeNull();
     expect(placeOf(EVENT)).not.toEqual(before);
-    expect(screen.getByText('자료구조 · 301동 118호')).toBeVisible();
-    await pass(2400);
+    expect(screen.getAllByTestId('map-card')).toHaveLength(1);
     expect(screen.queryByText('자료구조 · 301동 118호')).toBeNull();
+    expect(button(CLASS_ROW)).toHaveTextContent('301동 118호', { exact: false });
   });
 
-  it('closes a card that is open, as the frame does', async () => {
+  it('opens that card in place of one that is open', async () => {
     const user = await openMain();
     await press(user, FRIEND);
 
     await press(user, CLASS_ROW);
+    await pass(500);
 
-    expect(screen.queryByTestId('map-card')).toBeNull();
+    expect(screen.getAllByTestId('map-card')).toHaveLength(1);
+    expect(screen.queryByRole('header', { name: '김민준' })).toBeNull();
   });
 });

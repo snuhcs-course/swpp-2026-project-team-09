@@ -6,6 +6,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -132,15 +133,16 @@ describe("the Quest list on the whole screen's rows", () => {
 });
 
 describe('a press of a row of the Quest list on the whole screen', () => {
-  it("brings the map to a class's place, as the floating list does", async () => {
+  it("brings the map to a class's place and opens the card at its building, as the floating list does", async () => {
     const user = await openQuests();
 
     await user.press(screen.getByRole('button', { name: CLASS }));
-    await pass(0);
+    await pass(500);
 
     expect(screen.queryByRole('header', { name: '퀘스트 3' })).toBeNull();
     expect(screen.getByRole('tab', { name: '지도' })).toBeSelected();
-    expect(screen.getByText('자료구조 · 301동 118호')).toBeVisible();
+    expect(screen.getByTestId('map-card')).toBeOnTheScreen();
+    expect(screen.queryByText('자료구조 · 301동 118호')).toBeNull();
   });
 
   it('shows 지도 also when the screen was opened from another tab', async () => {
@@ -151,10 +153,10 @@ describe('a press of a row of the Quest list on the whole screen', () => {
     });
 
     await user.press(screen.getByRole('button', { name: CLASS }));
-    await pass(0);
+    await pass(500);
 
     expect(screen.getByRole('tab', { name: '지도' })).toBeSelected();
-    expect(screen.getByText('자료구조 · 301동 118호')).toBeVisible();
+    expect(screen.getByTestId('map-card')).toBeOnTheScreen();
   });
 
   // The user, 2026-11-30: not the room; the scene's 관리 opens it.
@@ -230,19 +232,5 @@ describe("the Quest list on the whole screen's states", () => {
     expect(screen.getByLabelText('불러오는 중')).toBeVisible();
     await pass(1000);
     expect(screen.getByRole('button', { name: CLASS })).toBeVisible();
-  });
-});
-
-describe('the Quest list opened from 내 정보', () => {
-  it('is white, since 내 정보 and not the map lies under it (A04 ticket 08)', async () => {
-    const user = await openMain();
-    await user.press(screen.getByRole('tab', { name: '내 정보' }));
-    await pass(500);
-
-    await user.press(screen.getByRole('button', { name: '내 퀘스트' }));
-    await pass(0);
-
-    expect(screen.getByRole('header', { name: '퀘스트 3' })).toBeVisible();
-    expect(screen.getByTestId('full-screen-panel')).toHaveStyle({ backgroundColor: '#FFFFFF' });
   });
 });

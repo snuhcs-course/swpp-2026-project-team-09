@@ -80,7 +80,8 @@ function Frame({ step, icon, title, lines, more, later, primary, foot, onHeight 
         </View>
       </View>
       {more}
-      <ButtonRow main={primary} other={{ label: LATER, onPress: later }} />
+      {/* "초대 링크 보내기" with its icon does not fit half the card at a larger font (PR 935's review). */}
+      <ButtonRow main={primary} other={{ label: LATER, onPress: later }} stackWhenLong />
       <Text style={styles.foot}>{foot}</Text>
     </Animated.View>
   );

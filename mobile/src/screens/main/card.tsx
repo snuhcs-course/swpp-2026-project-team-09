@@ -57,7 +57,7 @@ export interface CardProps {
   onHeight?: (height: number) => void;
   // A press on what the User sees of a Friend. Left out, it opens 위치 공유.
   onSeen?: () => void;
-  // The card's added action, such as a Friend's "만나고 싶다" or a Quest's "일정 보기": the outlined one beside the
+  // The card's added action, such as a Friend's "만나기" or a Quest's "일정 보기": the outlined one beside the
   // card's own, in place of 자세히 보기.
   extra?: RowAction;
   // The things at the card's place (P06 ticket 92): the head has a small round for each other one, which selects it.
@@ -204,7 +204,7 @@ function detailOf(card: CardContent, onDetail: CardProps['onDetail']): (() => vo
 }
 
 // The card's row by the card button rules (2026-12-01): its own action is the main one, filled on the right; its
-// added action (a Friend's "만나고 싶다", a Quest's "일정 보기"), else 자세히 보기 where it has a detail, is the outlined
+// added action (a Friend's "만나기", a Quest's "일정 보기"), else 자세히 보기 where it has a detail, is the outlined
 // one on the left. 길찾기 is never the main one beside another action.
 export function cardRow(
   card: Pick<CardContent, 'primary'>,

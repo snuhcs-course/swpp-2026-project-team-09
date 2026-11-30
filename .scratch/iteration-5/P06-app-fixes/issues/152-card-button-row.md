@@ -1,4 +1,4 @@
-# 143: Every card over the map on the one button row, and three faults of the 파티 cards
+# 152: Every card over the map on the one button row, and three faults of the 파티 cards
 
 Status: ready-for-human
 Blocked by: nothing.
@@ -7,7 +7,7 @@ Native files: none. Migrations: none. Releases: none.
 
 ## What was wrong
 
-The cards over the everyday map draw their buttons with one `Button`, but each card sets its own count, order, fill and width rule. On some cards the main button is on the left (일정 보기, 만나고 싶다, a building's first plan, 파티 활성화), on others it is on the right (자세히 보기 · 같이 갈 사람 찾기, 거절 · 수락). Widths come in five forms (equal by `flexBasis: 0`, equal by `flex: 1`, as wide as the words plus the rest, a ghost beside `flex: 1`, as wide as the words on the left). A building's card can show up to four cells.
+The cards over the everyday map draw their buttons with one `Button`, but each card sets its own count, order, fill and width rule. On some cards the main button is on the left (일정 보기, 만나기, a building's first plan, 파티 활성화), on others it is on the right (자세히 보기 · 같이 갈 사람 찾기, 거절 · 수락). Widths come in five forms (equal by `flexBasis: 0`, equal by `flex: 1`, as wide as the words plus the rest, a ghost beside `flex: 1`, as wide as the words on the left). A building's card can show up to four cells.
 
 The survey also found three faults:
 
@@ -27,7 +27,7 @@ The card button rules the user approved on 2026-12-01:
 - `ButtonRow` and `ActionRow` (ticket 142) are the one part. A card names its `main` and `other` actions (`RowAction`), and the part decides the order, the fill and the width.
 - `cardRow` (`screens/main/card.tsx`) is the one rule for the map card:
   - The card's own action is the main one.
-  - The added action (a Friend's 만나고 싶다, a Quest's 일정 보기) is the other. Where there is none, 자세히 보기 is the other.
+  - The added action (a Friend's 만나기, a Quest's 일정 보기) is the other. Where there is none, 자세히 보기 is the other.
   - 길찾기 is never the main action beside another one.
 - `placeActions` (`screens/main/place-card.tsx`): the first plan is the main one and the second is the other. 길찾기 takes the first place left. Each action after those is a row of the card.
 - `usePartyOn` and `useMeet` hand their action to the row instead of drawing their own buttons.
@@ -39,7 +39,7 @@ Not changed: the head's small rounds and "+n"; the first-run card's words and st
 
 ### Every card, was → now
 
-Main is in **bold**. "길찾기" keeps its place as a cell in this ticket, and 144 moves it to the place line.
+Main is in **bold**. "길찾기" keeps its place as a cell in this ticket, and 153 moves it to the place line.
 
 | Card                                       | Was (left → right)                                                       | Now (left → right)                                                    |
 | ------------------------------------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------------- |
@@ -54,7 +54,7 @@ Main is in **bold**. "길찾기" keeps its place as a cell in this ticket, and 1
 | 공부공간 with live seats (관정관)          | **좌석 현황**, full                                                      | same                                                                  |
 | Shuttle vehicle                            | **노선 보기**, full                                                      | same                                                                  |
 | Shuttle stop, clusters, place group        | none                                                                     | none                                                                  |
-| Friend (on the map, from the list)         | **만나고 싶다** (words) · 파티 만들기 (outlined), wraps                  | 만나고 싶다 · **파티 만들기**, equal                                  |
+| Friend (on the map, from the list)         | **만나기** (words) · 파티 만들기 (outlined), wraps                  | 만나기 · **파티 만들기**, equal                                  |
 | Friend profile over an answer              | **파티 만들기**, full                                                    | same                                                                  |
 | 파티 member, not a Friend                  | **파티 열기**, full                                                      | same                                                                  |
 | 어디까지 보이나 (`SeenCard`)               | 바꾸기, outlined, as wide as its words                                   | 바꾸기, outlined, full                                                |
@@ -79,5 +79,7 @@ Main is in **bold**. "길찾기" keeps its place as a cell in this ticket, and 1
 - [x] Fault (a): `quest-scene-action.unit`. It failed before because `withSceneAction` and `owns` did not exist; the old `withSceneLead` added 일정 보기 to every `party:` id.
 - [x] Fault (b): `main-card.integration`, "reads 파티 열기…". It failed before: "참여하기" was shown.
 - [x] Fault (c): `join-flow.unit`, "shows the map's card's 참여하기 as busy…". It failed before: no button was busy.
+- [x] Found in review: a meet asked from a Friend's card was answered over the card that took its place, because the card's place stayed mounted. Each card now mounts on its own (`key`). Tested in `answer-meet.integration`, "drops the answer of a meet whose card gave way…", which failed before the key.
+- [x] Found in review: the long-words check of the part (ticket 142) left out the row's padding and an action's icon. It now measures the cells inside the padding and counts the icon and its gap (`design-system/button-row.unit`). The first-run row stacks when "초대 링크 보내기" and its icon do not fit half the card.
 
 ## Comments
