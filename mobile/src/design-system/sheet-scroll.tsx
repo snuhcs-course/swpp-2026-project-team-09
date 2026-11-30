@@ -22,19 +22,21 @@ type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>;
 
 // Where the content stands, kept for the sheet as it scrolls and where a drag or a fling of it ends. A scroll that comes
 // or goes starts it again at 0: content left with no scroll cannot keep the sheet from the pull (P06 ticket 126).
+// It hangs on the shared value alone, the same on every render, not on the body, which each render makes anew.
 function useKeepTop(body: SheetBody | null): (event: ScrollEvent) => void {
+  const scrollTop = body?.scrollTop ?? null;
   useEffect(() => {
     const reset = (): void => {
-      if (body !== null) {
-        body.scrollTop.value = 0;
+      if (scrollTop !== null) {
+        scrollTop.value = 0;
       }
     };
     reset();
     return reset;
-  }, [body]);
+  }, [scrollTop]);
   return (event) => {
-    if (body !== null) {
-      body.scrollTop.value = Math.max(0, event.nativeEvent.contentOffset.y);
+    if (scrollTop !== null) {
+      scrollTop.value = Math.max(0, event.nativeEvent.contentOffset.y);
     }
   };
 }

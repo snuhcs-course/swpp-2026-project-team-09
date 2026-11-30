@@ -167,6 +167,28 @@ describe("the body's pull after a scroll", () => {
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+});
+
+describe("the body's pull while the content stays", () => {
+  it('keeps the scroll through a render of the open sheet that keeps its content', async () => {
+    const onClose = jest.fn<void, []>();
+    const { rerender } = await render(
+      <Sheet onClose={onClose} open>
+        {LONG}
+      </Sheet>,
+    );
+    await laySheet(LABEL, 400);
+    await scrollTo(200);
+
+    await rerender(
+      <Sheet onClose={onClose} open>
+        {LONG}
+      </Sheet>,
+    );
+    await dragBody(150);
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
 
   it('takes the sheet once the scrolled list gives way to an empty state while open', async () => {
     const onClose = jest.fn<void, []>();
