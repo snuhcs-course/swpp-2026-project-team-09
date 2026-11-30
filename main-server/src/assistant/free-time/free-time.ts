@@ -5,6 +5,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Weekday } from '../../generated/prisma/client.js';
@@ -38,6 +39,14 @@ export interface DayItem {
   isClass: boolean;
   // A Quest's step whose Quest has other Holders, a 파티; absent or false for a Class and a Quest alone (P01 ticket 52).
   withOthers?: boolean;
+  // The Global Event the step's Quest is for; absent for a Class and a Quest of one's own.
+  globalEventId?: string;
+}
+
+// The items of a day apart from those of the Global Event a plan is of (2026-12-01: an event the User already attends
+// read as clashing with their own Quest for it): a plan never runs into itself, and runs into anything else.
+export function apartFrom(items: readonly DayItem[], globalEventId?: string): readonly DayItem[] {
+  return globalEventId === undefined ? items : items.filter((item) => item.globalEventId !== globalEventId);
 }
 
 // A stretch of Free Time: its previous item ends where it starts, unless now cut it, and its next item starts where it

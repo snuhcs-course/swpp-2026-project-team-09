@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
@@ -19,7 +20,7 @@ import { TRAVEL_PROVIDER, type TravelProvider } from '../../travel/travel.js';
 import { UsersService } from '../../users/users.service.js';
 import { type AnswerReply, type LeftOutClass, type NewQuestInput } from '../dto/answer.dto.js';
 import { openOn } from '../events/event-fit.js';
-import { dateOf, type DayItem, onDay } from '../free-time/free-time.js';
+import { apartFrom, dateOf, type DayItem, onDay } from '../free-time/free-time.js';
 import { idsOn, skippedOut } from '../free-time/left-out-classes.js';
 import { UserDayService } from '../free-time/user-day.service.js';
 import { type AnswerPerson } from '../gathering/answer-words.js';
@@ -174,8 +175,9 @@ export class NewQuestPlanService {
       throw refused("Only the asker's Friends can be in a plan");
     }
     const named: Pick<FriendView, 'id' | 'name'>[] = [{ id: askerId, name: asker.name }, ...friends];
+    // Each day apart from the person's own steps for the Global Event, which the 파티 takes the place of.
     const dayOf = async (userId: string): Promise<AnswerPerson> => {
-      const items = await this.days.itemsOn(userId, date);
+      const items = [...apartFrom(await this.days.itemsOn(userId, date), globalEventId ?? undefined)];
       return {
         userId,
         name: named.find(({ id }) => id === userId)?.name ?? '',

@@ -15,6 +15,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -158,6 +159,8 @@ export type SubQuestContent = Pick<SubQuestDto, 'id' | 'startsAt' | 'endsAt' | '
   questTitle: string;
   // Its Quest has other Holders: a 파티, which the User's day calls 파티, else 일정 (P01 ticket 52).
   withOthers?: boolean;
+  // The Global Event its Quest is for; absent for a Quest of the User's own.
+  globalEventId?: string;
 };
 
 // Every Holder's progress, from which the reader's own is picked.
@@ -229,11 +232,10 @@ export function toPlaceDto({
 }
 
 export function subQuestContentsOf({ title, subQuests, globalEvent, holders }: StoredQuest): SubQuestContent[] {
-  const withOthers = holders.length > 1;
+  const held = { withOthers: holders.length > 1, ...(globalEvent === null ? {} : { globalEventId: globalEvent.id }) };
   return subQuests.map((subQuest) => {
-    const { startsAt, endsAt, place, cancelled } = contentOf(subQuest, globalEvent);
-    const { id, attending } = subQuest;
-    return { id, questTitle: title, startsAt, endsAt, place, cancelled, attending, withOthers };
+    const { title: _eventTitle, ...content } = contentOf(subQuest, globalEvent);
+    return { id: subQuest.id, questTitle: title, ...content, attending: subQuest.attending, ...held };
   });
 }
 
