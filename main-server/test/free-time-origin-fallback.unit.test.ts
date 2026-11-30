@@ -30,6 +30,7 @@ const item = (start: string, end: string, placeId: string | null): DayItem => ({
 function run(
   items: DayItem[],
   request: RequestContext = NO_CONTEXT,
+  given: Record<string, string> = {},
 ): { answer: Promise<unknown>; context: ToolContext } {
   const presented: Presented = { mapButtons: [], cards: [], proposal: null, answer: null, lookup: null, refusal: null };
   const context: ToolContext = {
@@ -56,7 +57,7 @@ function run(
   };
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- stand-ins with the calls the tool makes
   const tool = freeTimeTools(services as unknown as FreeTimeServices, true).findFreeTimeEvents;
-  return { answer: tool.run({ date: DATE, from: 'now', to: '15:30' }, context), context };
+  return { answer: tool.run({ date: DATE, from: 'now', to: '15:30', ...given }, context), context };
 }
 
 const none = (): Promise<never[]> => Promise.resolve([]);
@@ -81,5 +82,27 @@ describe('findFreeTimeEvents with no Place for the item before the gap', () => {
 
     expect(await answer).toMatchObject({ result: 'needs', needs: { side: 'before' } });
     expect(context.presented.offers).toEqual([expect.objectContaining({ kind: 'pick-place' })]);
+  });
+});
+
+// PR 893's review.
+describe('The picker and the Place it gives', () => {
+  it('is never under the question about the side after, which asks for a time', async () => {
+    const { answer, context } = run([item('09:30', '10:45', 'P302'), item('15:30', '16:45', null)]);
+
+    expect(await answer).toMatchObject({ result: 'needs', needs: { side: 'after' } });
+    expect(context.presented.offers).toBeUndefined();
+  });
+
+  it('takes the Place tapped on the map as where the User leaves from', async () => {
+    const tapped = {
+      ...NO_CONTEXT,
+      tapped: { kind: 'place' as const, placeId: '00000000-0000-4000-8000-000000000001' },
+    };
+    const { answer } = run([item('09:30', '10:45', null), item('15:30', '16:45', 'P302')], tapped, {
+      departurePlace: '00000000-0000-4000-8000-000000000001',
+    });
+
+    expect(await answer).toMatchObject({ result: 'found' });
   });
 });

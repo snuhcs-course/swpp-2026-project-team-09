@@ -6,6 +6,7 @@
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -47,6 +48,7 @@ import {
   neededOf,
   noDay,
   outOfReach,
+  unseenDeparture,
 } from './tool-parts.js';
 import { UserDayService } from './user-day.service.js';
 
@@ -256,7 +258,7 @@ export function findMealRestaurants({ days, friends, menus, restaurantPlaces, tr
         return noDay(date);
       }
       found.refuseUnfound('friend', friendIds);
-      found.refuseUnfound('place', departurePlace === undefined ? [] : [departurePlace]);
+      found.refuseUnfound('place', unseenDeparture(departurePlace, context.context));
       const collected = await menus.findByDate(date);
       if (collected.length === 0) {
         return { ...noneFound(`No menu was collected for ${date}.`), why: 'no-menu' };

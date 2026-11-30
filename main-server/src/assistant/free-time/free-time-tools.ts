@@ -39,6 +39,8 @@ import {
   neededOf,
   noDay,
   outOfReach,
+  asksBefore,
+  unseenDeparture,
 } from './tool-parts.js';
 import { cardKey, type JudgedCandidate } from './travel-boxes.js';
 import { UserDayService } from './user-day.service.js';
@@ -183,9 +185,7 @@ function findFreeTimeEvents({ days, ...services }: FreeTimeServices, framed: boo
       if (outOfReach(date, now)) {
         return noDay(date);
       }
-      if (conditions.departurePlace !== undefined) {
-        found.refuseUnfound('place', [conditions.departurePlace]);
-      }
+      found.refuseUnfound('place', unseenDeparture(conditions.departurePlace, context.context));
       const items = await days.itemsOn(userId, date);
       const start = timeOf(from, { date, items, now }, (item) => item.end);
       const end = timeOf(to, { date, items, now }, (item) => item.start);
@@ -198,7 +198,7 @@ function findFreeTimeEvents({ days, ...services }: FreeTimeServices, framed: boo
       const needed = neededOf(parts, { departurePlace, leaveBy });
       if (needed !== null) {
         // Asked where they leave from: 지도에서 고르기 under the question, never a bare sentence.
-        const picked = departurePlace === undefined && (await offerPicks(context, () => Promise.resolve([PICK_PLACE])));
+        const picked = asksBefore(needed) && (await offerPicks(context, () => Promise.resolve([PICK_PLACE])));
         return picked ? { ...needed, note: PICK_NOTE } : needed;
       }
       const clockEnd = CLOCK_TIME.test(to) ? to : null;
