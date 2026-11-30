@@ -167,7 +167,7 @@ function scrollTo(scroll: ScrollView | null, body: View | null, field: View | nu
 // to a Quest's as 인원 changes (P06 ticket 83, the user on 2026-11-29); only the toast after making says what was made.
 function wordsOf(quest: FormProps['quest'], open: boolean): { title: string; submit: string } {
   if (quest !== null) {
-    // No noun, whatever the Quest's kind (`ROOM_WORDS`, P06 ticket 90).
+    // 파티 수정 for every kind, as making reads 파티 만들기 (`ROOM_WORDS`, P06 ticket 90).
     return { title: ROOM_WORDS.edit, submit: '수정 완료' };
   }
   return { title: '파티 만들기', submit: open ? '파티 올리기' : '파티 만들기' };

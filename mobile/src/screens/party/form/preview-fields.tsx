@@ -4,7 +4,6 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
- * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, Ref } from 'react';
@@ -25,8 +24,6 @@ interface InPlaceProps {
   // Marked in red, with its line under it.
   marked: boolean;
   frameRef: Ref<View>;
-  // The field is left: the room, which edits its title and text in place, saves it then (P06 ticket 90).
-  onDone?: () => void;
 }
 
 // The placeholder, grey with a red asterisk where it is required, drawn under the empty field: a field's own
@@ -47,7 +44,7 @@ function Placeholder({ words, required, style }: { words: string; required: bool
 
 // The title in the room's title style, typed in place: a press puts the caret there, and a press elsewhere drops the
 // keyboard with the words left as they are.
-export function TitleInPlace({ value, onChange, marked, frameRef, onDone }: InPlaceProps): ReactElement {
+export function TitleInPlace({ value, onChange, marked, frameRef }: InPlaceProps): ReactElement {
   return (
     <View style={styles.field}>
       <View ref={frameRef} style={[markStyles.frame, marked && markStyles.marked]} testID="title-box">
@@ -56,8 +53,6 @@ export function TitleInPlace({ value, onChange, marked, frameRef, onDone }: InPl
             {value === '' ? <Placeholder required style={styles.title} words="제목을 입력하세요" /> : null}
             <TextEntry
               accessibilityLabel="제목"
-              onBlur={onDone}
-              returnKeyType="done"
               maxLength={TITLE_MOST}
               onChangeText={onChange}
               placeholder="제목을 입력하세요"
@@ -83,7 +78,6 @@ export function TextInPlace({
   marked,
   frameRef,
   required,
-  onDone,
 }: InPlaceProps & { required: boolean }): ReactElement {
   return (
     <View style={styles.field}>
@@ -93,7 +87,6 @@ export function TextInPlace({
             {value === '' ? <Placeholder required={required} style={styles.text} words={HINT} /> : null}
             <TextEntry
               accessibilityLabel="본문"
-              onBlur={onDone}
               maxLength={TEXT_MOST}
               multiline
               onChangeText={onChange}

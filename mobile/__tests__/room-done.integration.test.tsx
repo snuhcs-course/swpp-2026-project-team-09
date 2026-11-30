@@ -100,7 +100,7 @@ describe("일정's orange step in the 파티 form", () => {
 
     await openAt(`/party-form?questId=${PICNIC.id}`);
 
-    expect(screen.getByRole('header', { name: '수정' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '파티 수정' })).toBeVisible();
     // The form's row draws the step's range (P06 ticket 88).
     expect(screen.getByText('오늘 18:00–20:00')).toBeVisible();
     expect(screen.queryByText('오늘 17:40')).toBeNull();

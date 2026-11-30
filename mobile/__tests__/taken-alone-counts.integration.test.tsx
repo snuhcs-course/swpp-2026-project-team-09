@@ -84,10 +84,11 @@ describe('the counts of parties', () => {
 // decisions and the review of PR 338 (C): a 퀘스트, with no 파티 활성화 and no 파티 채팅. Since P06 ticket 67 (the user,
 // 2026-11-28: every Quest taken alone but a seat's stay may invite later) it offers 수정, but a seat's stay does not.
 describe('the room of a Quest taken alone', () => {
-  it('is 혼자 by its chip, with its title typed in place, no 파티 활성화 and no 파티 채팅', async () => {
+  it('is 혼자 by its chip, with the pencil that opens the 파티 form, no 파티 활성화 and no 파티 채팅', async () => {
     await openRoom(TAKEN);
 
-    expect(screen.getByDisplayValue(TAKEN.title)).toBeVisible();
+    expect(screen.getByRole('header', { name: TAKEN.title })).toBeVisible();
+    expect(screen.getByRole('button', { name: '파티 수정' })).toBeVisible();
     expect(screen.getByTestId('room-kind')).toHaveTextContent('혼자');
     expect(screen.queryByRole('header', { name: '퀘스트' })).toBeNull();
     expect(screen.queryByText(/^파티 · /u)).toBeNull();
@@ -96,13 +97,13 @@ describe('the room of a Quest taken alone', () => {
     expect(screen.queryByText('파티 채팅')).toBeNull();
   });
 
-  it("offers no field and no 파티 설정 › for a seat's stay, which takes nobody", async () => {
+  it("offers no pencil and no 파티 설정 › for a seat's stay, which takes nobody", async () => {
     const seat = { ...TAKEN, seatStay: true };
     answerRoom(server, seat);
     await openRoom(seat);
 
     expect(screen.getByTestId('room-kind')).toHaveTextContent('혼자');
-    expect(screen.queryByLabelText('제목')).toBeNull();
+    expect(screen.queryByRole('button', { name: '파티 수정' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^파티 설정/u })).toBeNull();
     expect(screen.queryByRole('button', { name: '친구 초대' })).toBeNull();
   });

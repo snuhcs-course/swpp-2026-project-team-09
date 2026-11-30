@@ -4,6 +4,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { router } from 'expo-router';
 import { type ReactElement, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
@@ -13,10 +14,8 @@ import { KIND_WORDS } from '@/features/quests/kind-words';
 import type { RoomView } from '@/features/quests/room-adapter';
 import { ROOM_WORDS } from '@/features/quests/room-words';
 import { PostHost } from '../party/post-content';
-import { TextInPlace, TitleInPlace } from '../party/form/preview-fields';
 import { RoomEvent } from './room-event';
 import { SettingsSheet } from './settings-sheet';
-import { useQuestChange } from './use-quest-change';
 
 // The room's head (P06 ticket 90, moved out of `room-screen.tsx` for its length).
 
@@ -51,57 +50,20 @@ function editsQuest(room: RoomView): boolean {
   return room.leads && room.quest.seatStay !== true;
 }
 
-// The title or the text as typed, kept while the field is in use and set again from the Quest once it is left.
-function useDraft(stored: string): [string, (words: string) => void, () => void] {
-  const [draft, setDraft] = useState<string | null>(null);
-  return [
-    draft ?? stored,
-    setDraft,
-    () => {
-      setDraft(null);
-    },
-  ];
-}
-
-// For whoever may change them, the title and the text are 파티 만들기's own fields, each with its pencil, typed in place
-// (P06 ticket 90, the user: "그 화면에서 바로 될줄 알았는데"): leaving the field saves what changed, and an emptied title
-// comes back as it was.
-function EditedWords({ room }: { room: RoomView }): ReactElement {
-  const { quest } = room;
-  const changeQuest = useQuestChange();
-  const [title, setTitle, dropTitle] = useDraft(quest.title);
-  const [text, setText, dropText] = useDraft(quest.description);
+// The small pencil after the title, which 파티 만들기 also draws: a press opens the 파티 form filled with the Quest, one
+// form for making and changing it, for every kind (P06 ticket 90, the user: "파티 만들기의 UI를 재활용하는게 best").
+function Pencil({ room }: { room: RoomView }): ReactElement {
   return (
-    <>
-      <TitleInPlace
-        frameRef={null}
-        marked={false}
-        onChange={setTitle}
-        onDone={() => {
-          const next = title.trim();
-          dropTitle();
-          if (next !== '' && next !== quest.title) {
-            void changeQuest(quest.id, { title: next });
-          }
-        }}
-        value={title}
-      />
-      {room.host === null ? null : <PostHost line={room.host.line} name={room.host.name} />}
-      <TextInPlace
-        frameRef={null}
-        marked={false}
-        onChange={setText}
-        onDone={() => {
-          const next = text.trim();
-          dropText();
-          if (next !== quest.description) {
-            void changeQuest(quest.id, { description: next });
-          }
-        }}
-        required={false}
-        value={text}
-      />
-    </>
+    <Pressable
+      accessibilityLabel={ROOM_WORDS.edit}
+      accessibilityRole="button"
+      hitSlop={space[3]}
+      onPress={() => {
+        router.push({ pathname: '/party-form', params: { questId: room.quest.id } });
+      }}
+    >
+      <Icon color={color.inkSubtle} name="pencil" size={18} />
+    </Pressable>
   );
 }
 
@@ -149,9 +111,8 @@ function SettingsRow({ room }: { room: RoomView }): ReactElement {
   );
 }
 
-// The kind word and the title, the maker without a time, the Quest's text, the summary line of a Quest of several
-// steps, the event's line, and '파티 설정'. No screen opens from here: what may be changed is changed in place (P06
-// ticket 90). The app bar's right end is kept for "지도에서 보기" once the Party scene is in.
+// The kind's chip and the title with its pencil, the maker without a time, the Quest's text, the summary line of a
+// Quest of several steps, the event's line, and '파티 설정' (P06 ticket 90). The app bar's right end is kept for "지도에서 보기" once the Party scene is in.
 export function Head({ room }: { room: RoomView }): ReactElement {
   const { quest, host, text: description } = room;
   return (
@@ -159,17 +120,14 @@ export function Head({ room }: { room: RoomView }): ReactElement {
       <Text style={styles.kind} testID="room-kind">
         {kindOf(room)}
       </Text>
-      {editsQuest(room) ? (
-        <EditedWords room={room} />
-      ) : (
-        <>
-          <Text accessibilityRole="header" style={styles.title}>
-            {quest.title}
-          </Text>
-          {host === null ? null : <PostHost line={host.line} name={host.name} />}
-          {description === '' ? null : <Text style={styles.description}>{description}</Text>}
-        </>
-      )}
+      <View style={styles.titleLine}>
+        <Text accessibilityRole="header" style={[styles.title, styles.grow]}>
+          {quest.title}
+        </Text>
+        {editsQuest(room) ? <Pencil room={room} /> : null}
+      </View>
+      {host === null ? null : <PostHost line={host.line} name={host.name} />}
+      {description === '' ? null : <Text style={styles.description}>{description}</Text>}
       <Summary room={room} />
       {quest.globalEvent === null ? null : <RoomEvent event={quest.globalEvent} />}
       {quest.classQuest ? null : <SettingsRow room={room} />}
@@ -179,6 +137,8 @@ export function Head({ room }: { room: RoomView }): ReactElement {
 
 const styles = StyleSheet.create({
   head: { gap: space[3] },
+  titleLine: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
+  grow: { flex: 1 },
   pressed: { opacity: 0.6 },
   settings: {
     flexDirection: 'row',

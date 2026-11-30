@@ -101,7 +101,7 @@ describe("the room's head", () => {
     // The room is no post: the maker's row has no time (P06 ticket 90).
     expect(screen.queryByText(/시간 전$/u)).toBeNull();
     expect(screen.getByText('공개 파티')).toBeVisible();
-    expect(screen.getByDisplayValue('자하연에서 피크닉 해요')).toBeVisible();
+    expect(screen.getByText('자하연에서 피크닉 해요')).toBeVisible();
     expect(screen.queryByLabelText('태그')).toBeNull();
     // The summary line says the next step once; 일정 says each step's.
     expect(screen.getByTestId('room-summary')).toHaveTextContent(/다음 · 오늘 17:40 · 301동 앞$/u);
@@ -113,7 +113,7 @@ describe("the room's head", () => {
 
     await openRoom(PRIVATE);
 
-    expect(screen.getByDisplayValue('우리끼리 자하연에서 만나요')).toBeVisible();
+    expect(screen.getByText('우리끼리 자하연에서 만나요')).toBeVisible();
     expect(screen.queryByText('비공개')).toBeNull();
     expect(screen.queryByText('파티 · 3명')).toBeNull();
   });
@@ -296,12 +296,12 @@ describe('파티 채팅', () => {
 });
 
 describe('what the frame does not draw, which the room keeps', () => {
-  it('keeps the edit (the title in place), handing over the role and a member who opens the map', async () => {
+  it('keeps the edit (the title pencil), handing over the role and a member who opens the map', async () => {
     answerMyParty(server, myPicnicParty(ME_ID));
 
     await openRoom();
 
-    expect(screen.getByLabelText('제목')).toBeVisible();
+    expect(screen.getByRole('button', { name: '파티 수정' })).toBeVisible();
     expect(screen.getByRole('button', { name: '김민준님에게 파티장 넘기기' })).toBeVisible();
     // The row itself, read as the name and its line, not its buttons ("김민준님 …").
     expect(within(screen.getByLabelText('멤버')).getByRole('button', { name: /^김민준(?: · |$)/u })).toBeVisible();

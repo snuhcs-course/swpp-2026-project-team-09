@@ -4,7 +4,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { fireEvent, within } from '@testing-library/react-native';
+import { within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
@@ -88,8 +88,8 @@ describe('the head', () => {
     expect(screen.queryByTestId('room-summary')).toBeNull();
     expect(screen.getAllByText('시간 미정 · 장소 미정')).toHaveLength(1);
     expect(plan().getByText('시간 미정 · 장소 미정')).toBeVisible();
-    expect(screen.getByDisplayValue('사진용')).toBeVisible();
-    expect(screen.queryByText('사진용')).toBeNull();
+    // The title alone says 사진용: the step's row does not say it again.
+    expect(screen.getAllByText('사진용')).toHaveLength(1);
   });
 
   it('with several, says the next step with its number, and the maker with no time', async () => {
@@ -176,20 +176,18 @@ describe('what stays in sight', () => {
   });
 });
 
-describe('the head changed in place', () => {
-  it('changes the title in place and saves it once the field is left, with no 수정 in the app bar', async () => {
+describe('changing the head', () => {
+  it('opens the 파티 form filled with the Quest from the pencil after the title, titled 파티 수정', async () => {
     answerRoom(server);
-    server.on(`PATCH /quests/${PICNIC.id}`, { status: 200, body: { ...PICNIC, title: '자하연 소풍' } });
+    server.on(`GET /quests/${PICNIC.id}`, { status: 200, body: PICNIC });
     const user = await openRoom();
 
-    expect(screen.queryByRole('button', { name: '수정' })).toBeNull();
-    await user.clear(screen.getByLabelText('제목'));
-    await user.type(screen.getByLabelText('제목'), '자하연 소풍');
-    await fireEvent(screen.getByLabelText('제목'), 'blur');
+    await user.press(screen.getByRole('button', { name: '파티 수정' }));
     await pass(500);
 
-    expect(server.received(`PATCH /quests/${PICNIC.id}`).map(({ body }) => body)).toEqual([{ title: '자하연 소풍' }]);
-    expect(shownAddress()).toBe(`/room/${PICNIC.id}`);
+    expect(shownAddress()).toBe(`/party-form?questId=${PICNIC.id}`);
+    expect(screen.getByRole('header', { name: '파티 수정' })).toBeVisible();
+    expect(screen.getByLabelText('제목')).toHaveDisplayValue(PICNIC.title);
   });
 
   it('opens 파티 설정 in a sheet of its own, which saves only the settings', async () => {

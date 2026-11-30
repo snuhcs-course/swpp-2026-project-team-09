@@ -216,7 +216,7 @@ describe('파티 모집글 of a Quest the User holds', () => {
     await user.press(screen.getByRole('button', { name: '수정하기' }));
     await pass(500);
 
-    expect(screen.getByRole('header', { name: '수정' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '파티 수정' })).toBeVisible();
     expect(screen.getByDisplayValue(MY_HIKE.title)).toBeVisible();
   });
 });

@@ -20,8 +20,8 @@ export const ROOM_WORDS = {
   end: '없애기',
   endAsk: '없앨까요?',
   ended: '없앴어요',
-  // The edit screen, where it still opens.
-  edit: '수정',
+  // The 파티 form when it changes a Quest, of every kind, as it reads 파티 만들기 when it makes one.
+  edit: '파티 수정',
   edited: '수정했어요',
   made: '만들었어요',
   posted: '올렸어요',

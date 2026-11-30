@@ -105,7 +105,7 @@ describe("a tapped push of a 파티's own news", () => {
 
     expect(movesOf(spies)).toEqual([JSON.stringify(ROOM)]);
     expect(shownAddress()).toBe(ROOM);
-    expect(screen.getByDisplayValue(PICNIC.title)).toBeVisible();
+    expect(screen.getByText(PICNIC.title)).toBeVisible();
   });
 
   it('opens the room over a screen above the tabs, and 뒤로 comes back to it', async () => {
