@@ -13,6 +13,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -240,6 +241,7 @@ function Form(props: FormProps): ReactElement {
         <View style={StyleSheet.absoluteFill}>
           <EventPicker
             chosen={state.form.event}
+            editing={state.editing}
             onBack={() => {
               setPicking(false);
             }}

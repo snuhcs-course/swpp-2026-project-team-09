@@ -111,8 +111,8 @@ export interface CardView {
   // hold and joins in place, `done` once it went; `active-party` opens the room of the User's Party's
   // Quest; `recruit` opens the sheet of the Quests gathering for the Global Event, or 파티 만들기 for it when
   // `recruiting` is 0; `private-party` opens it as 비공개 with the Friend invited.
-  // `menu` opens the menu panel at the restaurant. `shuttle-line` shows the shuttle's whole line. `library-seats` asks
-  // the Assistant for 관정관's seats in the chat. `not-ready` says "준비 중이에요":
+  // `menu` opens the menu panel at the restaurant. `shuttle-line` shows the shuttle's whole line. `library-seats` shows
+  // 관정관's seats in the app's own turn of the chat, with nothing sent to the Assistant. `not-ready` says "준비 중이에요":
   // the feature belongs to another task. Null for a card without one.
   primary:
     | { label: string; action: 'route' | 'active-party' | 'not-ready' | 'shuttle-line' | 'library-seats' }
