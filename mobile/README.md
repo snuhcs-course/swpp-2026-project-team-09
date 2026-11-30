@@ -660,8 +660,10 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   - A Quest's row has the round with its icon, the kicker, the title and the time with the place, and the rail joins
     the rounds. The adapter says the row's `tone`, and `QuestRound` draws it (changelog 11.24 § 4-1): a class is a
     clock on grey; every Party is one navy round at 70%, a person for `open` (공개) and a lock for `closed` (비공개),
-    which a screen reader names. A class's kicker is grey, a Party's near-black (`questTone`). A press on a class's row brings the map to its place at the `names` level,
-    closes an open card and says "<title> · <place>", "자료구조 · 301동 118호". A booking party's row whose room
+    which a screen reader names. A class's kicker is grey, a Party's near-black (`questTone`). A press on a class's row brings the map to its place at the `names` level
+    and opens that building's card, as a press on the building does, in place of an open card (P06 ticket 138); a
+    class without a Place, or one the Places do not hold, closes an open card and says "<title> · <place>",
+    "자료구조 · 301동 118호". A booking party's row whose room
     request is out opens that answer again (P10 ticket 13). A 파티's or a Quest alone's row opens its party scene on the
     map (`rowPressOf`, by the main screen's address `?scene=<questId>`), whose 관리 opens the room (P06 ticket 89).
     Without a Quest the list says "오늘 일정 없음".
@@ -1142,8 +1144,8 @@ while every unread one is among the five it shows; otherwise "알림 모두 보�
 오늘's **예약** (`src/screens/today/bookings.tsx`, A04 ticket 11) stands between 오늘 일정 and 지난 알림: the
 관정도서관 bookings of today to three days on that are booked or in use, soonest first, read with `getMyBookingList`
 once each time 오늘 comes to the front and never polled, each as 내 예약's ticket (`BookedTicket`) with its confirm
-time and "예약 취소 ›" or "반납 ›". It is hidden while it is read and with none, except right after its own 로그인
-finds none, when it says "예정된 관정도서관 예약이 없어요". Logged out, or the session ended, it is one line, "관정도서관에
+time and "예약 취소 ›" or "반납 ›". It is hidden only while it is read; with none it says "예정된 관정도서관 예약이
+없어요" on every visit (A04 ticket 27). Logged out, or the session ended, it is one line, "관정도서관에
 로그인하면 예약이 보여요" with 로그인; a read that failed, "예약을 불러오지 못했어요" with 다시 시도. While it lists the
 bookings, a seat's stay Quest (`seat-stays.ts`) leaves 오늘 일정. A press on a ticket goes to the map with the AI raised
 by `/main?myBookings=open`, and a link by `/main?myBookings=<BSEQNO>:cancel` or `:return`: the map starts a new
@@ -1222,8 +1224,9 @@ mark the Quest while they run, are not told; what happened before the app starte
   opens 파티 만들기 in its edit mode;
 - the Badges, "파티 · {holders}/{capacity}명" or "파티 · {holders}명" for a Closed Quest, "내가 만든 파티", "비공개" and
   the Global Event's title, the title, and the Quest's description in a quote box when it has one; for a Quest with a
-  Global Event, the event as the design system's `EventCard` (`room-event.tsx`) under the title, whose press opens the
-  행사 tab marked at it;
+  Global Event, the event's line under the title (`EventLine` in `post-content.tsx`, as the 모집글 draws it), whose
+  press shows the 행사 tab's detail sheet over the room; an event the 행사 list does not hold is plain words with no
+  press;
 - the box `파티 활성화` (`activation-box.tsx`). `활성화` is the domain Party opened for the Quest. While none runs,
   any Holder opens it (`POST /parties`, closed, for 8, titled as the Quest) after the sheet "파티를 활성화할까요?",
   which also says when the User leaves another Party for it and when the Master Switch is off; a Party another Holder

@@ -226,7 +226,7 @@ describe('the activity rows', () => {
     expect(shownAddress()).toBe('/me/friends');
   });
 
-  // P06 ticket 142 (the user, 2026-12-01): 참여 중인 파티 is the 파티 tab's 내 파티, and 내 퀘스트 the map's Quest list.
+  // P06 ticket 151 (the user, 2026-12-01): 참여 중인 파티 is the 파티 tab's 내 파티, and 내 퀘스트 the map's Quest list.
   it('have no 참여 중인 파티 and no 내 퀘스트', async () => {
     await openMe();
 

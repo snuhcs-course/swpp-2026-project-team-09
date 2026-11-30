@@ -53,7 +53,7 @@ function interestCountOf(interests: WatchedInterest[] | null): string {
 }
 
 // The ways from 내 정보 to the User's Friends and interests; their Parties are the 파티 tab's 내 파티 and their Quests the
-// map's Quest list (P06 ticket 142).
+// map's Quest list (P06 ticket 151).
 export function ActivityCard(): ReactElement {
   const friends = useQuery({ ...friendsQuery, select: friendCountOf }).data ?? '';
   const interests = useQuery({ ...interestsQuery, select: interestCountOf }).data ?? '';

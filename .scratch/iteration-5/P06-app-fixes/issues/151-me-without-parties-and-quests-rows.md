@@ -1,8 +1,8 @@
-# 142: 내 정보 without 참여 중인 파티 and 내 퀘스트
+# 151: 내 정보 without 참여 중인 파티 and 내 퀘스트
 
 Parent: [P06 spec](../spec.md)
-Status: ready-for-human (built; waits for review)
-PRs: #931.
+Status: ready-for-human (built; waits for the phone)
+PRs: #931 (merged as P06-142; renumbered 151, since #926 had 142 first).
 
 Native files: none. Releases: an app OTA update only.
 
