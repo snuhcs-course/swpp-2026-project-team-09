@@ -10,6 +10,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerLine, type AnswerReply, type ConditionChip, type Plan } from '../dto/answer.dto.js';
@@ -77,7 +78,9 @@ export function untilChip(
 ): ConditionChip | null {
   const until = mine === undefined ? null : itemAt(naming.asker.items, mine.next);
   const { end } = askerFixed(naming.args.input);
-  if (end !== null && end < ownEnd && (until === null || end < until.start)) {
+  // An item the window set by hand cut is not where the plan stops: the end set is (PR 871's review).
+  const cut = until !== null && 'cut' in until && until.cut !== undefined;
+  if (end !== null && (cut || (end < ownEnd && (until === null || end < until.start)))) {
     return { kind: 'until', text: `${clockOf(end)}까지`, userId: null };
   }
   if (until === null) {

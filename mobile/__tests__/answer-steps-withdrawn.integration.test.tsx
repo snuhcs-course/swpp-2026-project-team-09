@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, type userEvent, within } from '@testing-library/react-native';
@@ -95,7 +96,7 @@ async function asked(): Promise<User> {
   const user = await openMain();
   await layStage(390, 760);
   await ask(user, WORDS, twoMeals());
-  await user.press(screen.getByRole('button', { name: /^2번 /u }));
+  await user.press(screen.getByTestId('step-word-2'));
   await pass(300);
   return user;
 }
@@ -111,8 +112,8 @@ describe('A reply that withdrew a step of lunch and dinner', () => {
     await ask(user, '저녁은 다다음주 월요일로', ended([DINNER_KEY]));
 
     expect(screen.getByText(/계획할 수 없어요/u)).toBeVisible();
-    expect(screen.queryByRole('button', { name: /^2번 /u })).toBeNull();
-    expect(screen.getByRole('button', { name: /^1번 /u })).toBeSelected();
+    expect(screen.queryByTestId('step-word-2')).toBeNull();
+    expect(screen.getByTestId('step-word-1')).toBeSelected();
     expect(bandWords()).toHaveTextContent(new RegExp(LUNCH_BAND, 'u'));
   });
 
@@ -134,7 +135,7 @@ describe('A reply that withdrew a step of lunch and dinner', () => {
 
     await ask(user, '우리 학교 밖 맛집', ended([LUNCH_KEY, DINNER_KEY], true));
 
-    expect(screen.queryByRole('button', { name: /^1번 /u })).toBeNull();
+    expect(screen.queryByTestId('step-word-1')).toBeNull();
     expect(screen.queryByTestId('time-card-head')).toBeNull();
   });
 });

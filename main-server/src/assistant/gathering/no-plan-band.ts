@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerReply, type MeetInput, type TimeBand } from '../dto/answer.dto.js';
@@ -79,7 +80,7 @@ export function withBand(noPlan: AnswerReply['noPlan'], bandOf: () => TimeBand):
 export function mealNoPlanBand(naming: Naming): TimeBand {
   const { input, now, others } = naming.args;
   const asked = windowOf(input);
-  const { items, skipped = [] } = naming.asker;
+  const { skipped = [] } = naming.asker;
   const label = (placeId: string): string => naming.placeLabel(placeId);
   const meal = mealWindow(input.date, input.meal);
   const window = asked.start < asked.end ? asked : meal;
@@ -88,7 +89,7 @@ export function mealNoPlanBand(naming: Naming): TimeBand {
     ...othersWithoutPlace(others, { from, until, label }),
     ...(skipped.length === 0 ? {} : { skipped: skippedOf(skipped, naming) }),
   });
-  return windowBand(window, now, rows, { hours: mealBounds(window, meal, items) });
+  return windowBand(window, now, rows, { hours: mealBounds(window, meal) });
 }
 
 // A meeting's: the day's hours as the User narrowed them, or the day's own when that left none, over the day's hours,

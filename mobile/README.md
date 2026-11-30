@@ -661,8 +661,9 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
     the rounds. The adapter says the row's `tone`, and `QuestRound` draws it (changelog 11.24 § 4-1): a class is a
     clock on grey; every Party is one navy round at 70%, a person for `open` (공개) and a lock for `closed` (비공개),
     which a screen reader names. A class's kicker is grey, a Party's near-black (`questTone`). A press on a class's row brings the map to its place at the `names` level,
-    closes an open card and says "<title> · <place>", "자료구조 · 301동 118호"; any other row opens the Quest's
-    room.
+    closes an open card and says "<title> · <place>", "자료구조 · 301동 118호". A booking party's row whose room
+    request is out opens that answer again (P10 ticket 13). A 파티's or a Quest alone's row opens its party scene on the
+    map (`rowPressOf`, by the main screen's address `?scene=<questId>`), whose 관리 opens the room (P06 ticket 89).
     Without a Quest the list says "오늘 일정 없음".
   - While a list's data is loading, and after a failure, its pill has no number and the list has no rows.
 - **The controls above the navigation** (`bottom-controls.tsx`): "활성 파티", shown only while the User is in a Party, with "<n>명 공유 중" for
@@ -1013,7 +1014,9 @@ for a Quest without a start.
 A Quest whose Sub Quests all ended (past their end time) or were cancelled is not shown; marks of done do not count.
 A row is 72 high: the round of 40 (`QuestRound`, solid, one navy for every Party), the kind ("강의", "공개 파티", "비공개 파티 · 김민준"), the
 title, the place and the time. A class's row closes the screen and goes back to the map by `/main?quest=<id>`, which the
-Quest list on the map carries out as a press of its own row; any other row opens the Quest's room above it. Without a
+Quest list on the map carries out as a press of its own row. A booking party's row whose room request is out goes back
+and opens that answer again (`/main?card=party:<id>`). A 파티's or a Quest alone's row goes back and opens its party scene
+on the map (`rowPressOf`, `/main?scene=<questId>`), whose 관리 opens the room. Without a
 Quest it says "퀘스트가 없어요"; while the Quests load and after a failure it shows the shared states.
 
 **내 정보** (`src/screens/me/me-screen.tsx`, the `Profile` frame) has four cards from the top; its bell went, and its

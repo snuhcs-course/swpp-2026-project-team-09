@@ -8,6 +8,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { shownStartOf } from './meal-scene.js';
 import { itemKind } from '../free-time/item-words.js';
 import { SHORTEST_MEAL_SECONDS } from '../../travel/judgement-constants.js';
 import { type AnswerLine, type DroppedPlace, type PlanPart } from '../dto/answer.dto.js';
@@ -42,7 +43,7 @@ export function partOf(part: PersonPart, naming: GatheringNaming): PlanPart {
       next === null
         ? null
         : {
-            startAt: koreaTime(next.start),
+            startAt: koreaTime(shownStartOf(naming, next)),
             place: next.placeId === null ? null : naming.placePoint(next.placeId),
             ...(next.by === 'shuttle' ? { by: 'shuttle' as const } : {}),
           },
@@ -101,7 +102,7 @@ function leaveLine(
       return `${clockOf(leaveBy)}엔 나서야 해요`;
     }
     const isClass = itemAt(naming.personOf(part.personId).items, next)?.isClass === true;
-    return `${clockOf(next.start)} ${itemKind({ isClass })}에 가려면 ${clockOf(leaveBy)}엔 나서야 해요`;
+    return `${clockOf(shownStartOf(naming, next))} ${itemKind({ isClass })}에 가려면 ${clockOf(leaveBy)}엔 나서야 해요`;
   }
   const { date, window: fixed } = naming.args.input;
   const fixedEnd = fixed.until !== null && onDay(date, fixed.until).getTime() === window.end.getTime();
