@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, type userEvent, within } from '@testing-library/react-native';
@@ -84,7 +85,7 @@ async function asked(): Promise<User> {
 }
 
 async function choose(user: User, number: number): Promise<void> {
-  await user.press(screen.getByRole('button', { name: new RegExp(`^${String(number)}번 `, 'u') }));
+  await user.press(screen.getByTestId(`step-word-${String(number)}`));
   await pass(300);
 }
 
@@ -95,7 +96,7 @@ const bandWords = (): ReturnType<typeof screen.getByTestId> =>
 describe('The steps of a study place and lunch', () => {
   it('open at the study from 07:00, and each step shows its own answer in the time card', async () => {
     const user = await asked();
-    expect(screen.getByRole('button', { name: /^1번 /u })).toBeSelected();
+    expect(screen.getByTestId('step-word-1')).toBeSelected();
     expect(bandWords()).toHaveTextContent(new RegExp(STUDY_BAND, 'u'));
 
     await choose(user, 2);
