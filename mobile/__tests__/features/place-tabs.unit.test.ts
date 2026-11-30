@@ -6,7 +6,7 @@
 
 import { type CardView, cardId } from '@/features/map/adapter';
 import { groupedByPlace } from '@/features/map/place-groups';
-import { cardAtPlace, openingId, shownCardOf } from '@/features/map/place-tabs';
+import { cardAtPlace, nextOf, openingId, othersOf, shownCardOf } from '@/features/map/place-tabs';
 
 // P06 ticket 92 (the user, 2026-11-30): one card for a place, a tab for each thing there, in the kinds' order.
 
@@ -71,6 +71,26 @@ describe('a place where several things stand', () => {
   });
 });
 
+// P06 ticket 106: the head's small rounds are the place's other things; the chosen one leaves the row, the rest keep
+// the kinds' order.
+describe("the place's other things", () => {
+  it('leave out the chosen thing and keep the others in the kinds’ order, whichever is chosen', () => {
+    const first = shownCardOf(CARDS, selected(EVENT.id)).tabs;
+    const middle = shownCardOf(CARDS, selected(DINING.id)).tabs;
+
+    expect(first === null ? null : othersOf(first).map(({ title }) => title)).toEqual([
+      '저녁 같이',
+      '예술계식당',
+      '같이 공부해요',
+    ]);
+    expect(middle === null ? null : othersOf(middle).map(({ title }) => title)).toEqual([
+      '동아리 박람회',
+      '저녁 같이',
+      '같이 공부해요',
+    ]);
+  });
+});
+
 describe('a thing alone at its place', () => {
   it('has no tabs', () => {
     expect(shownCardOf(CARDS, selected(ALONE.id))).toEqual({ shown: ALONE, tabs: null });
@@ -92,5 +112,21 @@ describe('a received invitation at the place of another 파티', () => {
 
     expect(group?.kind).toBe('place-group');
     expect(group?.mark).toEqual({ type: 'place', place: 'party', asks: true });
+  });
+});
+
+describe('"+n" on a place with more things than the head has cells', () => {
+  it('brings every other thing in turn, going round past the one whose round shows', () => {
+    const choices = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, kind: 'official' as const, title: id, detail: '' }));
+    const seen: string[] = [];
+    let chosen = 'a';
+    for (let press = 0; press < 4; press += 1) {
+      const tabs = { choices, chosen };
+      chosen = nextOf(tabs, othersOf(tabs)[0]?.id) ?? chosen;
+      seen.push(chosen);
+    }
+
+    // From a, whose own round then shows first: c, d, e, then b; a is always one press away on its round.
+    expect(seen).toEqual(['c', 'd', 'e', 'b']);
   });
 });
