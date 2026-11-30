@@ -21,7 +21,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { freeFriendsCardFor } from '../gathering/free-friends-card.js';
+import { freeFriendsCardFor, presentingFreeFriendsCard } from '../gathering/free-friends-card.js';
 import { FriendViewService } from '../../friends/friend-view.service.js';
 import { GlobalEventsService } from '../../global-events/global-events.service.js';
 import { type InterestsService } from '../../interests/interests.service.js';
@@ -335,7 +335,7 @@ export function chatAssistant(services: ChatAssistantServices, options?: ChatAss
     instructions: instructionsOf(planned.rules, libraryRulesOf(studies), drawsAnswers, framed),
     requestInstructions: requestInstructionsOf,
     cardsAfterRun: ({ presented, judged }) => withTravelBoxes(presented.cards, judged),
-    ...(drawsAnswers ? { afterRun: stepsAfterRun(services) } : {}),
+    ...(drawsAnswers ? { afterRun: presentingFreeFriendsCard(stepsAfterRun(services)) } : {}),
     libraryCatalogue: library.catalogue,
     tools: {
       getMenus: getMenus(menus),

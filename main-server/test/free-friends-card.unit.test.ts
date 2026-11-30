@@ -6,10 +6,17 @@
 
 import { type Presented } from '../src/assistant/feature.js';
 import { type Tool, type ToolContext } from '../src/assistant/feature.js';
-import { freeFriendsCardOf, withFreeFriendsCard } from '../src/assistant/gathering/free-friends-card.js';
+import {
+  freeFriendsCardOf,
+  presentFreeFriendsCard,
+  withFreeFriendsCard,
+} from '../src/assistant/gathering/free-friends-card.js';
 import { z } from 'zod';
 import { wordsOnEmptyAnswer } from '../src/assistant/run-reply.js';
 import { saidText, wordlessText } from '../src/assistant/wordless-reply.js';
+import { presentAnswer, presentLookup } from '../src/assistant/presented.js';
+import { refusalOf } from '../src/assistant/refusals/refusals.js';
+import { type AnswerReply, type Lookup } from '../src/assistant/dto/answer.dto.js';
 import { freeFriendsInput } from '../src/assistant/gathering/free-friends-card.js';
 import { answerOf, me, minsu } from './meal-answers.js';
 import { contextWith } from './steps-fixtures.js';
@@ -74,25 +81,35 @@ const tool = (result: object): Tool => ({ description: '', input: z.object({}), 
 // The steps' context, its own drawing kept to be read after.
 const contextOf = (): ToolContext => contextWith({});
 
+// A run of the tool alone, ended: the card kept is presented once every tool has run.
+async function runEnded(wrapped: Tool, value: object, context: ToolContext): Promise<unknown> {
+  const result = await wrapped.run(value, context);
+  presentFreeFriendsCard(context.presented);
+  return result;
+}
+
 describe('findFreeFriends with its card', () => {
   it('answers what the tool answers, and presents the card when someone is free for the meal', async () => {
     const context = contextOf();
     const found = { result: 'found', friends: [] };
     const wrapped = withFreeFriendsCard(tool(found), () => Promise.resolve(card()));
 
-    expect(await wrapped.run({ date: '2026-11-17', meal: 'dinner' }, context)).toBe(found);
+    expect(await runEnded(wrapped, { date: '2026-11-17', meal: 'dinner' }, context)).toBe(found);
     expect(context.presented.answer?.plans).toEqual([]);
+    expect(context.presented.freeFriendsCard).toBeUndefined();
   });
 
   it('presents nothing for an answer of none, a window with no meal, or an app that draws no answers', async () => {
     const context = contextOf();
     const none = { result: 'none', reason: '…' };
 
-    await withFreeFriendsCard(tool(none), () => Promise.resolve(card())).run(
+    await runEnded(
+      withFreeFriendsCard(tool(none), () => Promise.resolve(card())),
       { date: '2026-11-17', meal: 'dinner' },
       context,
     );
-    await withFreeFriendsCard(tool({ result: 'found' }), () => Promise.resolve(card())).run(
+    await runEnded(
+      withFreeFriendsCard(tool({ result: 'found' }), () => Promise.resolve(card())),
       { date: '2026-11-17', window: { from: '18:00', to: '19:00' } },
       context,
     );
@@ -134,7 +151,11 @@ describe('The card beside what is already drawn', () => {
     const earlier = answerOf([me(), minsu()], {});
     context.presented.answer = earlier;
 
-    await withFreeFriendsCard(tool(found), () => Promise.resolve(card())).run(asked, context);
+    await runEnded(
+      withFreeFriendsCard(tool(found), () => Promise.resolve(card())),
+      asked,
+      context,
+    );
 
     expect(context.presented.answer).toBe(earlier);
   });
@@ -142,7 +163,11 @@ describe('The card beside what is already drawn', () => {
   it('leaves the meal plan on screen in its place', async () => {
     const context = contextWith({ conditions: freeFriendsInput('me', '2026-11-17', 'dinner') });
 
-    await withFreeFriendsCard(tool(found), () => Promise.resolve(card())).run(asked, context);
+    await runEnded(
+      withFreeFriendsCard(tool(found), () => Promise.resolve(card())),
+      asked,
+      context,
+    );
 
     expect(context.presented.answer).toBeNull();
   });
@@ -150,9 +175,98 @@ describe('The card beside what is already drawn', () => {
   it('answers what the tool answered when the card fails', async () => {
     const context = contextOf();
 
-    const result = await withFreeFriendsCard(tool(found), () => Promise.reject(new Error('down'))).run(asked, context);
+    const failing = withFreeFriendsCard(tool(found), () => Promise.reject(new Error('down')));
+    const result = await runEnded(failing, asked, context);
 
     expect(result).toBe(found);
+    expect(context.presented.answer).toBeNull();
+  });
+});
+
+// One turn of the event loop.
+const tick = (): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+
+// planMeal of the same step, which presents its plan while the card is still being built.
+const planMealOf = (plan: AnswerReply): Tool => ({
+  description: '',
+  input: z.object({}),
+  run: async (_, context) => {
+    await tick();
+    presentAnswer(context.presented, plan);
+    return { result: 'planned' };
+  },
+});
+
+// The card, built over two turns: findFreeFriends has looked at what was drawn before planMeal presents.
+const slowCard = async (): Promise<AnswerReply> => {
+  await tick();
+  await tick();
+  return card();
+};
+
+// PR 897's review: the tools of one step run together, so a plan presented while the card was being built was
+// replaced by it ("민수랑 저녁 먹자. 또 누구 돼?": planMeal and findFreeFriends in one step).
+describe('The card and a plan of the same step', () => {
+  it('leaves the plan drawn, whichever tool finishes first', async () => {
+    const context = contextOf();
+    const plan = answerOf([me(), minsu()], {});
+    const findFreeFriends = withFreeFriendsCard(tool({ result: 'found' }), slowCard);
+
+    await Promise.all([
+      findFreeFriends.run({ date: '2026-11-17', meal: 'dinner' }, context),
+      planMealOf(plan).run({}, context),
+    ]);
+    presentFreeFriendsCard(context.presented);
+
+    expect(context.presented.answer).toBe(plan);
+  });
+});
+
+const DAY_LOOKUP: Lookup = {
+  kind: 'day',
+  chips: [],
+  lines: [],
+  basis: [],
+  scene: { people: [], places: [], routes: [], flags: [] },
+  band: null,
+  actions: [],
+};
+
+const drawLookup = (shown: Presented): void => {
+  presentLookup(shown, DAY_LOOKUP);
+};
+const drawRefusal = (shown: Presented): void => {
+  shown.refusal = refusalOf('which-friend', { lines: ['민수가 두 명이에요.'], offers: [] });
+};
+const drawLayerButton = (shown: Presented): void => {
+  shown.mapButtons.push('dining');
+};
+const drawOffers = (shown: Presented): void => {
+  shown.offers = [{ kind: 'quest', label: '방', questId: 'q' }];
+};
+
+// The card was presented as soon as it was built, so a question or buttons that came after it found an answer drawn and
+// stood aside ("저녁에 누구 돼? 지은이랑 먹을래" with two 지은이 asked nothing). Partitions: a Lookup, a refusal, a layer's
+// button, buttons under the words.
+describe('The card beside what is drawn later in the run', () => {
+  it.each([
+    ['a Lookup', drawLookup],
+    ['a refusal', drawRefusal],
+    ['a layer’s button', drawLayerButton],
+    ['buttons under the words', drawOffers],
+  ])('stays out beside %s', async (_, draw) => {
+    const context = contextOf();
+
+    await withFreeFriendsCard(tool({ result: 'found' }), () => Promise.resolve(card())).run(
+      { date: '2026-11-17', meal: 'dinner' },
+      context,
+    );
+    draw(context.presented);
+    presentFreeFriendsCard(context.presented);
+
     expect(context.presented.answer).toBeNull();
   });
 });

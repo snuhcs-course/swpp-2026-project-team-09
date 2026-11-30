@@ -15,6 +15,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -162,6 +163,9 @@ export interface Presented {
   // The question back of a time of today the User named that has passed, and its buttons (P05 ticket 80): the reply is
   // they alone and draws nothing. Only `past-time.ts` writes it.
   asks?: { text: string; offers: AskOffer[] };
+  // The time card findFreeFriends built (P05 ticket 113), presented once every tool has run and only beside nothing
+  // else drawn: the tools of one step run together, so a plan may be presented while the card is built.
+  freeFriendsCard?: AnswerReply;
 }
 
 // Who asks, when, and what their app knew as they asked, such as where they are.

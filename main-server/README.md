@@ -3098,9 +3098,10 @@ The module (`src/assistant/`) has four parts. Only the adapter knows the SDK:
       (`gathering/free-friends-card.ts`, P05 ticket 113). It is a meal `answer` with `plans: []`, no Restaurant dropped
       or closed, and `noPlan: { reason: 'no-fit', band }`. The band has the meal's window, the User's lane, and their
       Friends in `others` for "+ 같이", and none of them chosen. The reply carries the model's words as the card's one line
-      in `noPlan.lines`, as for any answer with no plan and no line (`run-reply.ts`). The card is left out when the run
-      has already drawn an answer, a Lookup or a refusal, or when that meal's plan is on screen (`conditions`). It is also
-      left out when building it fails. An app that does not draw answers gets the words alone, as before.
+      in `noPlan.lines`, as for any answer with no plan and no line (`run-reply.ts`). The tool only builds the card; it is
+      presented once every tool of the run has run, since the tools of one step run together. It is left out when the run
+      drew an answer, a Lookup, a refusal, a layer's button or buttons under the words, whichever tool finished first, or
+      when that meal's plan is on screen (`conditions`). It is also left out when building it fails. An app that does not draw answers gets the words alone, as before.
     - `findMealRestaurants(date, meal, friendIds, window?, departurePlace?, departureTime?, leaveBy?)` answers the time shared, the
       oldest `collectedAt` of the day and the Restaurants that fit, in order (`free-time/meal-fit.ts`): each with its key,
       name, Place, its served lines (neither notes nor closures), `start`, `eatingMinutes` and each person's way. A Restaurant is one with

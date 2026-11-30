@@ -23,6 +23,7 @@ A Friend chosen asks the meal with them, as on a meal answer. The initial select
 ## Acceptance
 
 - [x] `free-friends-card.unit`: the card, the words kept, presented only when found for a meal, and a meal answer with no plan of its own unchanged.
+- [x] The card is presented once every tool has run, beside nothing else drawn: a plan presented by another tool of the same step stays (`free-friends-card.unit`, PR 897's review).
 - [ ] Seen by the user in the phone build.
 
 ## Comments
