@@ -70,6 +70,24 @@ function withoutPeople(avatars: readonly MapAvatar[], cards: readonly CardView[]
   return avatars.filter(({ id }) => !people.has(id));
 }
 
+// The everyday Avatars the map draws: none of people under a received invitation's card; only people, Friends and the
+// other people of the User's Party, while a question is open (`framed`), the flags and the shuttle's vehicles going
+// with the everyday marks.
+function everydayAvatars(
+  avatars: readonly MapAvatar[],
+  cards: readonly CardView[],
+  { unasked, framed }: { unasked: boolean; framed: boolean },
+): readonly MapAvatar[] {
+  if (unasked) {
+    return withoutPeople(avatars, cards);
+  }
+  if (framed) {
+    const people = new Set(cards.flatMap(({ id, mark }) => (mark.type === 'person' ? [id] : [])));
+    return avatars.filter(({ id }) => people.has(id));
+  }
+  return avatars;
+}
+
 export interface Everyday {
   me: Me;
   lines: readonly MapLine[];
@@ -203,11 +221,14 @@ export function useMapView(
   if (way !== null) {
     return { ...way, around };
   }
-  const avatars = unasked ? withoutPeople(things.avatars, cards) : things.avatars;
+  const avatars = everydayAvatars(things.avatars, cards, { unasked, framed: chat.framed });
   const mine = pressableMe(me.avatars, avatars, map.camera, room.stage);
-  const markers = [...things.markers, ...pressed.markers];
+  // From the question sent until the answer is closed, whatever the answer draws, the everyday marks are not drawn:
+  // only Friends and the User stay (the user's phone, 2026-11-30, P06 ticket 112).
+  const markers = chat.framed ? [] : [...things.markers, ...pressed.markers];
+  const asking = chat.framed ? [] : things.asking;
   return {
-    contents: { markers, avatars: [...avatars, ...mine], lines, asking: things.asking },
+    contents: { markers, avatars: [...avatars, ...mine], lines, asking },
     onPress:
       chat.framed || unasked
         ? ignorePress
