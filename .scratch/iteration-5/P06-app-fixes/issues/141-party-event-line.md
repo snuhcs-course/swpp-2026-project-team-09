@@ -36,3 +36,8 @@ The detail opened from a 모집글 or the room has only "원문 보기" (when th
 - [x] An event the list does not hold, or whose list failed, is plain words without › or press, in the 모집글 and the room (`party-find-sheet.integration`, `party-post.integration`, `room-event.integration`, failing before).
 
 ## Comments
+
+### Agent usage (2026-12-01)
+
+- Agent time: about 1 hour 10 minutes in one session (an estimate), most of it waiting on the tests under a loaded machine.
+- Tokens (estimated from the session's context, no subagents): input about 5.6M, of which about 5.4M cache reads and 0.17M cache writes; output about 25k.
