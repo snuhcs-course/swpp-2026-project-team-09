@@ -4,9 +4,12 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { overlapBand, ownStart, planOverlaps } from '../free-time/hand-overlap.js';
+import { keptSpan, leaveOf } from '../free-time/kept-span.js';
+import { handFromOf } from '../gathering/plan-conditions.js';
 import { type StudyBuildingDto, type StudySpaceDto } from '../../study-spaces/dto/study-spaces.dto.js';
 import { type Opening } from '../../study-spaces/study-hours.js';
 import { shownMinutes } from '../../travel/travel.js';
@@ -283,16 +286,20 @@ function bandOf({ stay, end, building, hours }: Ranked, { now, way, input, other
   const { from, until } = bandRange({ now, date, span, bounds: hours, holds: windowHolds(date, window) });
   const label = (placeId: string): string => naming.placeLabel(placeId);
   const plan = { date: input.date, now, placeId: building.place.id, start: stay.arrival, end };
+  // The bar is the time the User keeps free, from when they leave (P01 ticket 57).
+  const leave = leaveOf(stay.arrival, stay.walkMinutes, handFromOf(input));
   return {
     range: { startAt: koreaTime(from), endAt: koreaTime(until) },
     now: koreaTime(now),
     lanes: [{ userId: way.me.userId, name: '나', busy: busyIn(way.me.whole ?? way.me.items, from, until, label) }],
     ...studyOthers(others, plan, { from, until, label }),
     ...skippedBand(way.me.skipped, (item) => busyLabel(item, label)),
-    ...overlapBand(planOverlaps(way.me.whole, way.me.cutIds, studySpan(stay, end, day.next))),
-    startAt: koreaTime(stay.arrival),
-    endAt: koreaTime(end),
-    text: `${clockOf(stay.arrival)}–${clockOf(end)} · ${lengthWords(Math.round((end.getTime() - stay.arrival.getTime()) / MINUTE_MS))}`,
+    ...overlapBand(
+      planOverlaps(way.me.whole, way.me.cutIds, { ...studySpan(stay, end, day.next), leaveAt: leave }),
+      stay.walkMinutes,
+    ),
+    ...keptSpan(leave, stay.arrival, end),
+    text: `${clockOf(leave)}–${clockOf(end)} · ${lengthWords(Math.round((end.getTime() - stay.arrival.getTime()) / MINUTE_MS))}`,
   };
 }
 

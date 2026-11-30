@@ -12,9 +12,10 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type BandOverlap } from '../free-time/hand-overlap.js';
+import { type BandOverlap, type BandSides } from '../free-time/hand-overlap.js';
 import { type PlanStudy } from './study-plan.dto.js';
 import { z } from 'zod';
 import { type Position } from '../../common/geometry.js';
@@ -320,6 +321,14 @@ export interface TimeBand {
   // A time the User set by hand that runs into their own items (`hand-overlap.ts`, README): the card's one line, with
   // the larger overlap's minutes, side, item and kind. Absent for none; an app before it reads none.
   overlap?: BandOverlap;
+  // What that time does on each side, for the notes under the bar (P01 ticket 57): `leaving`, the span starts inside an
+  // item the User leaves then, with the walk from it; `late`, its end runs into the next item, reached that many minutes
+  // late. Absent for none; an app before it reads none.
+  sides?: BandSides;
+  // The span is the time the User keeps free (P01 ticket 57): `startAt` is when they leave, and `arriveAt` when they reach
+  // the place, where that is later (the map's label says it). Absent where they are the same; an app before it reads the
+  // span alone.
+  arriveAt?: string;
   startAt: string;
   endAt: string;
   text: string;

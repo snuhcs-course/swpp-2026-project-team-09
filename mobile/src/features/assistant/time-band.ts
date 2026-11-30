@@ -11,6 +11,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { BandRules, MealInput, TimeBand } from '@/api/assistant-types';
@@ -29,6 +30,7 @@ interface Band {
   range: Stretch;
   startAt: string;
   endAt: string;
+  arriveAt?: string;
   rules?: BandRules;
 }
 
@@ -110,12 +112,17 @@ function stepUp(ms: number, step: number): number {
   return Math.ceil(ms / step) * step;
 }
 
+// The walk inside the span, from leaving to arriving (P01 ticket 57); none from an older main server.
+export function walkMsOf(band: Pick<Band, 'startAt' | 'arriveAt'>): number {
+  return band.arriveAt === undefined ? 0 : Math.max(msOf(band.arriveAt) - msOf(band.startAt), 0);
+}
+
 // Where a handle may stand: inside the range from its earliest start, at least the shortest length from the other
-// handle, and at most the longest.
+// handle after the walk to the place, and at most the longest.
 function kept(ms: number, bound: BandBound, band: Band): number {
   const { leastMinutes, mostMinutes } = rulesOf(band);
   const step = stepMsOf(band);
-  const least = leastMinutes * MINUTE_MS;
+  const least = leastMinutes * MINUTE_MS + walkMsOf(band);
   const most = mostMinutes === null ? Number.POSITIVE_INFINITY : mostMinutes * MINUTE_MS;
   const [lowest, highest] =
     bound === 'from'
@@ -243,6 +250,10 @@ export interface BandNote {
 }
 
 export function bandNoteOf(band: TimeBand): BandNote | null {
+  const leaving = leavingWords(band);
+  if (leaving !== null) {
+    return { side: 'left', words: leaving };
+  }
   const { last, next, nowBefore } = aroundOf(band);
   if (last !== undefined && !(nowBefore && msOf(band.now) > msOf(last.endAt))) {
     return { side: 'left', words: `${last.who}${clockOf(last.endAt)} ${last.label ?? '일정'} 끝` };
@@ -267,7 +278,32 @@ export function bandNotesOf(band: TimeBand): { left: string | null; right: strin
       ? `${clockOf(band.now)} 지금`
       : null;
   const right = next === undefined ? null : `${next.who}${clockOf(next.startAt)} ${next.label ?? '일정'}`;
-  return { left, right };
+  return { left: leavingWords(band) ?? left, right: lateWords(band) ?? right };
+}
+
+// A span set into the User's own items says what it costs on each side, from the main server's facts (P01 ticket 57):
+// "13:30 83동 수업에서 나옴 · 걷기 10분" for a start inside an item, "14:50 301동 수업에 20분 늦음" for an end past
+// the next. Null without them.
+function leavingWords(band: TimeBand): string | null {
+  const leaving = band.sides?.leaving;
+  const start = msOf(band.startAt);
+  const item = band.lanes[0]?.busy.find(({ startAt, endAt }) => msOf(startAt) < start && msOf(endAt) > start);
+  if (leaving === undefined || item === undefined) {
+    return null;
+  }
+  const walk =
+    leaving.walkMinutes === null || leaving.walkMinutes === 0 ? '' : ` · 걷기 ${String(leaving.walkMinutes)}분`;
+  return `${clockOf(band.startAt)} ${item.label ?? '일정'}에서 나옴${walk}`;
+}
+
+function lateWords(band: TimeBand): string | null {
+  const late = band.sides?.late;
+  const start = msOf(band.startAt);
+  const item = band.lanes[0]?.busy.find(({ startAt }) => msOf(startAt) > start);
+  if (late === undefined || item === undefined) {
+    return null;
+  }
+  return `${clockOf(item.startAt)} ${item.label ?? '일정'}에 ${String(late.minutes)}분 늦음`;
 }
 
 const FOLD_MARGIN_MS = 15 * MINUTE_MS;

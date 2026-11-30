@@ -4,6 +4,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MealInput, TimeBand } from '@/api/assistant-types';
@@ -233,6 +234,17 @@ describe('the span the combined bar previews', () => {
       endAt: at('12:58'),
       text: '12:30–12:58 · 식사 28분',
     });
+  });
+
+  // P01 ticket 57: the span holds the walk from leaving to arriving, and the words say the meal's own length.
+  it('says the meal’s own length, the walk inside the span left out', () => {
+    const lanes = [
+      { userId: 'me', name: '나', busy: [] },
+      { userId: 'minsu', name: '민수', busy: [busy('11:30', '12:30')] },
+    ];
+    const walking = { ...BAND, arriveAt: new Date(Date.parse(BAND.startAt) + 10 * 60_000).toISOString() };
+
+    expect(previewOf(walking, lanes).text).toBe('12:30–12:58 · 식사 18분');
   });
 
   it('ends at the next busy stretch of a checked person', () => {

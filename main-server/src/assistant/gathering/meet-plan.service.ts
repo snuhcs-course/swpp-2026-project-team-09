@@ -8,6 +8,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { leftOutOf } from '../free-time/hand-overlap.js';
@@ -33,7 +34,7 @@ import { MealPlanService } from './meal-plan.service.js';
 import { meetAnswer } from './meet-answer.js';
 import { gatherToMeet, meetingPlaces, meetWindow } from './meet-gathering.js';
 import { locationPlaceOf, otherFriendsOf } from './other-friends.js';
-import { conditionsOf } from './plan-conditions.js';
+import { conditionsOf, withHandFrom } from './plan-conditions.js';
 
 // 학생회관's Place number.
 const STUDENT_CENTER = '63';
@@ -139,7 +140,9 @@ export class MeetPlanService {
       free: freeTimeOf(items, date, now),
       locationPlaceId: index === 0 ? this.meals.placeIdAt(position) : locationPlaceOf(friends[index - 1]),
       ...(index === 0 ? { ownQuests: true as const } : {}),
-      ...conditionsOf(input.people[index]?.constraints ?? [], date),
+      ...(index === 0
+        ? withHandFrom(conditionsOf(input.people[0]?.constraints ?? [], date), input)
+        : conditionsOf(input.people[index]?.constraints ?? [], date)),
     }));
     if (asker === undefined) {
       throw new Error('A plan has its asker');

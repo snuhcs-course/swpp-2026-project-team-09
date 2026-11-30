@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type TimeBand } from '../dto/answer.dto.js';
@@ -46,6 +47,13 @@ export interface BandOverlap {
   side: HandOverlap['side'];
   itemId: string;
   kind: ItemKind;
+}
+
+// What a Plan's own times do on each side of its band (P01 ticket 57): it starts inside an item the User leaves then
+// (`leaving`, with the walk from it), or its end runs into the next item (`late`, by that many minutes).
+export interface BandSides {
+  leaving?: { walkMinutes: number | null };
+  late?: { minutes: number };
 }
 
 // One item against the window: what is left of it, cut where the window covers it. One covered whole is taken out, so
@@ -153,13 +161,30 @@ function wordsOf(word: string, { minutes, side }: Pick<HandOverlap, 'minutes' | 
     : `${word}${hasFinal(word) ? '을' : '를'} 빠져요`;
 }
 
-// The one line under a Plan's bar, the larger overlap first; nothing for none.
-export function overlapBand(overlaps: readonly HandOverlap[]): Pick<TimeBand, 'overlap'> {
+// Each side's overlap, for the notes under the bar: an item under way when the User leaves (`early`, or `inside` one
+// that holds the whole span), and the next item reached late.
+function sidesOf(overlaps: readonly HandOverlap[], walkMinutes: number | null): Pick<TimeBand, 'sides'> {
+  const leaving = overlaps.some(({ side }) => side === 'early' || side === 'inside');
+  const late = overlaps.find(({ side }) => side === 'late');
+  const sides = {
+    ...(leaving ? { leaving: { walkMinutes } } : {}),
+    ...(late === undefined ? {} : { late: { minutes: late.minutes } }),
+  };
+  return Object.keys(sides).length === 0 ? {} : { sides };
+}
+
+// The one line under a Plan's bar, the larger overlap first, and each side's; nothing for none. `walkMinutes`, the
+// asker's walk to the place.
+export function overlapBand(
+  overlaps: readonly HandOverlap[],
+  walkMinutes: number | null = null,
+): Pick<TimeBand, 'overlap' | 'sides'> {
   const [first] = overlaps;
   if (first === undefined) {
     return {};
   }
   return {
+    ...sidesOf(overlaps, walkMinutes),
     overlap: {
       text: overlaps.map((one) => wordsOf(one.word, one)).join(' · '),
       minutes: first.minutes,
@@ -206,6 +231,6 @@ export function datedOverlap(
     | undefined,
   date: string,
   span: { leaveAt: Date; arriveAt: Date },
-): Pick<TimeBand, 'overlap'> {
+): Pick<TimeBand, 'overlap' | 'sides'> {
   return overlapBand(planOverlaps(asker?.wholeByDate?.[date], asker?.cutIdsByDate?.[date], span));
 }

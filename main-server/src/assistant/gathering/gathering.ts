@@ -9,6 +9,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { SERVING_CUTOFF_SECONDS, SHORTEST_MEAL_SECONDS } from '../../travel/judgement-constants.js';
@@ -24,7 +25,7 @@ import {
   walkingMinutes as minutes,
 } from './gathering-travel.js';
 import { type Meeting, meetingOnTheWay } from './merging-point.js';
-import { endOf, keptEndStart, type Serving } from './gathering-ends.js';
+import { endOf, type Serving } from './gathering-ends.js';
 
 export { type Serving } from './gathering-ends.js';
 import { PLAN_ORDERS, type PlanOrder } from './plan-order.js';
@@ -337,11 +338,7 @@ function fitAt(
   const givesWay = keepsEnd && asker.next?.start.getTime() === (serving?.until ?? window.end).getTime();
   const binding = givesWay ? arriving.slice(1) : arriving;
   const leaveBys = binding.flatMap(({ leaveBy }) => (leaveBy === null ? [] : [leaveBy]));
-  const start = keptEndStart(
-    latest([window.start, ...arriving.map((part) => part.canArriveAt ?? part.readyAt)]),
-    leaveBys,
-    serving,
-  );
+  const start = latest([window.start, ...arriving.map((part) => part.canArriveAt ?? part.readyAt)]);
   const end = endOf(leaveBys, start, window, serving);
   // Everyone sets out as late as still has them there at the start, so the meeting moves with the start. Where the
   // asker's leave-by gave way, they leave at the end kept, which every word of their part says.

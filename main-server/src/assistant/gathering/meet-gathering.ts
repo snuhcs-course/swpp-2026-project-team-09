@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type PlaceDto } from '../../places/dto/place.dto.js';
@@ -36,7 +37,8 @@ export function meetHours(date: string): Interval {
 export function meetWindow({ date, window }: Pick<MeetInput, 'date' | 'window'>): Interval {
   const { start, end } = meetHours(date);
   return {
-    start: window.from === null ? start : latest([start, onDay(date, window.from)]),
+    // A start set by hand is when the asker leaves, which holds them, not the meeting (P01 ticket 57).
+    start: window.from === null || window.byHand === true ? start : latest([start, onDay(date, window.from)]),
     end: window.until === null ? end : earliest([end, onDay(date, window.until)]),
   };
 }

@@ -9,6 +9,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MealInput, Plan, PlanInput, PlanPerson } from '@/api/assistant-types';
@@ -86,15 +87,15 @@ export function withStart(input: PlanInput, time: string): PlanInput {
 
 // An end of the band let go at the time `at`, written as a clock on the input's date: past midnight, hours past 24,
 // which the main server reads on the next day (P01 ticket 49, P05 ticket 91).
-// `other`, the other end as the band shows it: one the User set in words, a range to look in, is sent where the plan put
-// it, so that marking this one by hand never moves it (PR 873's review).
+// `other`, the other end as the band shows it, is sent where it is, so that a handle moves itself alone (P01 ticket 57,
+// the user's "1 가": the end handle never moves the start, nor the start the end; before, PR 873's review, only one the
+// User set in words).
 export function withDropped(input: PlanInput, bound: 'from' | 'until', at: string, other?: string): PlanInput {
   if (!isWindowed(input)) {
     return input;
   }
   const otherBound = bound === 'from' ? 'until' : 'from';
-  const said = input.window.byHand !== true && input.window[otherBound] !== null && other !== undefined;
-  const kept = said ? withBound(input, otherBound, windowClockOn(input.date, other)) : input;
+  const kept = other === undefined ? input : withBound(input, otherBound, windowClockOn(input.date, other));
   return byHand(withBound(kept, bound, windowClockOn(input.date, at)));
 }
 

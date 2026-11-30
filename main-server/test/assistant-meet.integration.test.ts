@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -95,7 +96,8 @@ const a5Band = (time: (clock: string) => string): object => ({
       ],
     },
   ],
-  text: '12:15–12:43 · 함께 28분',
+  // From when the asker leaves (P01 ticket 57); they meet on arriving at 12:15.
+  text: '12:12–12:43 · 함께 28분',
 });
 
 // What the model is told of a5's first Plan: the place's name, clock times, minutes, and names.

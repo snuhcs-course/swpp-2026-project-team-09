@@ -9,6 +9,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -184,9 +185,11 @@ describe('Lunch with 민수 and 지은: the time band and the other places', () 
           ],
         },
       ],
-      startAt: time('12:33'),
+      // The bar is the time the asker keeps free, from when they leave (P01 ticket 57); the meal starts on arriving.
+      arriveAt: time('12:33'),
+      startAt: time('12:18'),
       endAt: time('12:55'),
-      text: '12:33–12:55 · 식사 22분',
+      text: '12:18–12:55 · 식사 22분',
     });
   });
 
