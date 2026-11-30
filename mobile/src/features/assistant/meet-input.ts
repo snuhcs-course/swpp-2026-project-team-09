@@ -2,13 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { PlanInput } from '@/api/assistant-types';
 import type { MeetInput } from '@/api/meet-plan-types';
 import { koreaDateKey } from '@/korea-time';
 
-// What "만나고 싶다" asks: when the asker and the Friend are both free on the day in Korea, and where they meet, with
+// What "만나기" asks: when the asker and the Friend are both free on the day in Korea, and where they meet, with
 // nothing fixed.
 export function meetInput(askerId: string, friendId: string, at: Date): MeetInput {
   return {

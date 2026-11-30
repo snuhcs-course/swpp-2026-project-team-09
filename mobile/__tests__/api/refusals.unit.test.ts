@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { KIM_MINSU, LEE_MINSU, WHICH_MINSU, whichFriend } from '../support/which-friend';
@@ -53,7 +54,7 @@ describe('the check of a refusal', () => {
     ['of an unknown kind', { kind: 'other' }],
     ['without its lines', { lines: undefined }],
     ['with a line of another shape', { lines: [['캠퍼스 안의 일만 도와 드려요.']] }],
-    ['with an offer of an unknown kind', { offers: [{ kind: 'meet', label: '만나고 싶다', userId: 'u' }] }],
+    ['with an offer of an unknown kind', { offers: [{ kind: 'meet', label: '만나기', userId: 'u' }] }],
     ['with an ask without its words', { offers: [{ kind: 'ask', label: '배고파' }] }],
     ['with an open of an unknown screen', { offers: [{ kind: 'open', label: '설정', screen: 'settings' }] }],
   ])('refuses a refusal %s', (_, broken) => {

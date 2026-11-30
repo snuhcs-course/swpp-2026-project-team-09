@@ -691,7 +691,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   Assistant works, the card keeps the height it had and shows the question with the waiting dots (`WaitingDots`, read
   aloud as "보는 중") and the round stop button "그만" in place of the reply; the bar stays, and a message sent then
   takes the waiting question back, as anywhere else. A card's button whose answer is on its way ("여기서 먹기",
-  "만나고 싶다") shows the dots in place of its label (`Button`'s `busy`). A reply whose answer has a Plan shows the
+  "만나기") shows the dots in place of its label (`Button`'s `busy`). A reply whose answer has a Plan shows the
   Plan's two lines (`answer-lines.tsx`) in place of the model's sentence. A reply to a message that asked for two or
   more things ("관정 갔다가 저녁") lists its `steps` above, numbered in time order (`reply-steps.tsx`): each one's time,
   title and where it sets out from, "예약 카드는 아래에 있어요" for a booking, and the reason of a step that was not
