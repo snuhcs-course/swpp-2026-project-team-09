@@ -2,13 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useState } from 'react';
 import type { Tapped } from '@/api/lookup-types';
 import { type CardContext, contextOfCard, contextOfPlace } from '@/features/assistant/card-context';
 import type { ChatBubble } from '@/features/assistant/use-chat';
-import type { CardView } from '@/features/map/adapter';
+import { type CardView, friendIdOf, memberIdOf } from '@/features/map/adapter';
 import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { placeWords } from './my-card';
 import type { Selection } from './use-selection';
@@ -16,7 +17,8 @@ import type { Selection } from './use-selection';
 // A card of the everyday map as the chat's context (P06 ticket 85). The open card is what the input asks about; once
 // the input takes the focus, or the keyboard comes up with the focus in it, the card folds into the chip over it, so that the card and the
 // keyboard are never up together. Only on the everyday map: an answer on screen keeps the card it hides. A Friend's or
-// a 파티 member's card attaches nothing: it closes as the keyboard comes up. One card is attached at a time, for the
+// a 파티 member's card attaches nothing: it closes as the keyboard comes up, and the input mentions that person
+// instead, as "@" would (P06 ticket 137). One card is attached at a time, for the
 // next message from the map; the conversation that message starts is the one it lasts for, and only there do its
 // follow-ups go with it. Any other conversation coming on screen before it is sent, 새 대화, or taking up another
 // conversation drops it.
@@ -26,8 +28,9 @@ export interface CardAsk {
   attached: CardContext | null;
   // The open card that would attach once the input takes the focus.
   open: CardContext | null;
-  // The input took the focus, or the keyboard came up.
-  onFocus: () => void;
+  // The input took the focus, or the keyboard came up. Gives the user id of the person whose card it closed on the
+  // everyday map, a Friend's, with their mark or without, or a 파티 member's, whom the input mentions; null otherwise.
+  onFocus: () => string | null;
   // A message goes with the attached card: the conversation it starts is the card's.
   onSend: () => void;
   // The chip's ✕.
@@ -50,7 +53,7 @@ interface Held {
 }
 
 // What the hook reads of the map's selection: the open card, a pressed building, and the ways to close and open them.
-export type CardSelection = Pick<Selection, 'place' | 'open' | 'close' | 'select' | 'selectPlace'> & {
+export type CardSelection = Pick<Selection, 'place' | 'friend' | 'open' | 'close' | 'select' | 'selectPlace'> & {
   selected: Pick<CardView, 'id' | 'kind' | 'title'> | null;
 };
 
@@ -59,6 +62,11 @@ function openContextOf(selection: CardSelection): CardContext | null {
     return contextOfCard(selection.selected);
   }
   return selection.place === null ? null : contextOfPlace(selection.place, placeWords(selection.place));
+}
+
+function personOf(selection: CardSelection): string | null {
+  const id = selection.selected?.id;
+  return (id === undefined ? null : (friendIdOf(id) ?? memberIdOf(id))) ?? selection.friend;
 }
 
 // What is held, as the conversation on screen now has it: bound to the conversation its message started; kept while
@@ -104,12 +112,13 @@ export function useCardAsk(
     open,
     onFocus: () => {
       if (framed || !selection.open) {
-        return;
+        return null;
       }
       if (open !== null) {
         setHeld({ context: open, bound: null, sending: false, before: first });
       }
       selection.close();
+      return personOf(selection);
     },
     onSend: () => {
       if (now !== null && attached !== null && now.bound === null) {

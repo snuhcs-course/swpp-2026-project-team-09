@@ -6,6 +6,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -71,7 +72,7 @@ afterEach(() => {
 
 type User = Awaited<ReturnType<typeof openMain>>;
 
-// Asks "만나고 싶다" from 민수's card, then drags the band's body from 12:15 to 12:30 on a track laid four points a
+// Asks "만나기" from 민수's card, then drags the band's body from 12:15 to 12:30 on a track laid four points a
 // minute, and lets it go; the main server answers the second request with a6.
 async function letGoAt1230(): Promise<User> {
   const user = await openMain();

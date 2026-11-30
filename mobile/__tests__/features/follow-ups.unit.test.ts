@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-17  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply, ConditionChip, MealInput } from '@/api/assistant-types';
@@ -86,7 +87,7 @@ describe('under a meet and a day’s events', () => {
 
     expect(followUpsOf(reply({ answer, recalculated: true }), NOW)).toEqual([
       '김민수랑 같이 밥 먹자',
-      '김민수랑 내일 만나고 싶어',
+      '김민수랑 내일 만나기',
     ]);
   });
 

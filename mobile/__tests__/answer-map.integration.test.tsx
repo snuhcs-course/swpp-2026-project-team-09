@@ -12,6 +12,7 @@
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -21,6 +22,7 @@ import { MEAL_ANSWER_REPLY } from '@/api/mock/data/meal-answer';
 import { color, space, text } from '@/design-system';
 import * as answerCamera from '@/features/assistant/answer-camera';
 import * as projection from '@/map/projection';
+import { HEADER_HEIGHT } from '@/screens/main/answer/card-header';
 import { AI_INPUT as INPUT } from '@/screens/main/layout';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
@@ -243,9 +245,17 @@ const FIRST_PLAN_POINTS = distinct([
 // its own height.
 
 // The low card with no content measured (P04 tickets 61 and 63): one top edge for every answer, the meal answer's, its
-// footer with the main button's row (50, over a gap of 8), and two lines over the fade.
+// header with the room under its row (P06 ticket 134), its footer with the main button's row (50, over a gap of 8), and
+// two lines over the fade.
 const LOW_CARD =
-  INPUT.bottom + INPUT.height + space[2] + 50 + space[3] + (space[3] + 2 * text.bodyLg.lineHeight + space[3]);
+  HEADER_HEIGHT +
+  space[2] +
+  INPUT.bottom +
+  INPUT.height +
+  space[2] +
+  50 +
+  space[3] +
+  (space[3] + 2 * text.bodyLg.lineHeight + space[3]);
 
 function padding(cardHeight: number): object {
   return { top: 8 + 24, right: 64, bottom: cardHeight + 8 + 66, left: 64 };

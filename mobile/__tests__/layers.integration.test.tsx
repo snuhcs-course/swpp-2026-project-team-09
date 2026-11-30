@@ -6,15 +6,17 @@
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { screen as found } from '@testing-library/react-native';
+import { screen as found, within } from '@testing-library/react-native';
 import { holdBackButton } from './support/back';
 import { pass, screen, startApp } from './support/app';
 import { button, findButton, LAYERS } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { FRIEND, NOT_READY, press } from './support/markers';
 import { startFresh } from './support/mocks';
+import { GUIDE_TILE, LIST } from './support/tutorial';
 
 // The 편의기능 stack of the `MainLayers` frame, against the mocks.
 
@@ -234,6 +236,46 @@ describe('the layers, when the app starts again', () => {
     await press(user, LAYERS);
 
     expect(toggle('식당 켜기')).toHaveTextContent('식당OFF');
+  });
+});
+
+// The 새내기 가이드's tile at the stack's top (P06 ticket 124): it opens, it does not toggle.
+describe("the stack's 가이드 tile", () => {
+  it('stands at the top, above 공부공간, a button that says 열기', async () => {
+    const user = await openMain();
+    await press(user, LAYERS);
+
+    expect(button(GUIDE_TILE)).toHaveTextContent('가이드열기');
+    expect(button(GUIDE_TILE)).not.toHaveProp('accessibilityState', expect.objectContaining({ checked: false }));
+    const names = within(screen.getByLabelText(STACK))
+      .getAllByText(/^(?:식당|셔틀버스|공부공간|가이드)$/u)
+      .map((element) => String(element.props.children));
+    expect(names).toEqual(['식당', '셔틀버스', '공부공간', '가이드']);
+  });
+
+  it("closes the stack and opens the guide's list on its first category", async () => {
+    const user = await openMain();
+    await press(user, LAYERS);
+
+    await press(user, GUIDE_TILE);
+    await pass(500);
+
+    expect(stack()).toBeNull();
+    const list = screen.getByLabelText(LIST);
+    expect(within(list).getByRole('button', { name: '생활' })).toBeSelected();
+    await user.press(within(list).getByRole('button', { name: '닫기' }));
+    await pass(500);
+    expect(button(LAYERS)).toBeCollapsed();
+    expect(stack()).toBeNull();
+  });
+
+  it('draws no dot under the 편의기능 button', async () => {
+    const user = await openMain();
+    await press(user, LAYERS);
+    await press(user, GUIDE_TILE);
+    await pass(500);
+
+    expect(found.queryAllByTestId('layer-dot')).toHaveLength(0);
   });
 });
 

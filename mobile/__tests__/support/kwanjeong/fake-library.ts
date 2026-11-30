@@ -5,6 +5,7 @@
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LibraryErrorKind } from '@/library/call-script';
@@ -78,6 +79,7 @@ export class FakeLibrary {
   readonly requests: FakeRequest[] = [];
   readonly logouts: number[] = [];
   private nextErrors: LibraryErrorKind[] = [];
+  private readonly nextErrorsTo = new Map<LibraryEndpoint, LibraryErrorKind[]>();
   private failBookingWith: string | null = null;
   private readonly taken = new Set<string>();
   private lastBseqno = 2000000;
@@ -168,6 +170,11 @@ export class FakeLibrary {
     this.nextErrors.push(...errors);
   }
 
+  // The next calls to `endpoint` answer these error kinds, one each, in order; other calls are answered as usual.
+  answerNextTo(endpoint: LibraryEndpoint, ...errors: LibraryErrorKind[]): void {
+    this.nextErrorsTo.set(endpoint, [...(this.nextErrorsTo.get(endpoint) ?? []), ...errors]);
+  }
+
   refuseBookings(message: string): void {
     this.failBookingWith = message;
   }
@@ -183,7 +190,7 @@ export class FakeLibrary {
 
   answer(endpoint: LibraryEndpoint, body: Body): TransportReply {
     this.requests.push({ endpoint, body });
-    const error = this.nextErrors.shift();
+    const error = this.nextErrorsTo.get(endpoint)?.shift() ?? this.nextErrors.shift();
     if (error !== undefined) {
       return { ok: false, error };
     }

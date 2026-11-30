@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type InterestMark, marksOf, sourcesOf } from '@/features/map/interest-marks';
@@ -93,7 +94,7 @@ describe('the red dot on a mark', () => {
     expect(mark?.look).toBe(look);
   });
 
-  // The keep rule (2026-11-30): a match told as newly posted stands with its red dot and halo until it is opened; once
+  // The keep rule (2026-11-30): a match told as newly posted stands with its red dot until it is opened; once
   // opened it stays, plain, only while its event is starred or the User holds its 파티, and otherwise leaves the map.
   // It leaves while its answer covers the everyday map, so no mark is seen to vanish.
   it('leaves the map once opened, a watched match told as newly posted', () => {

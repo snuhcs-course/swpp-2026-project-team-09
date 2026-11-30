@@ -156,6 +156,33 @@ export const halo = {
 // the pill's white ring; its shadow, a little under it. One value, so that the single pins can follow it.
 export const markTail = { fill: color.surface, shadow: 'rgba(14, 19, 48, 0.22)' } as const;
 
+// The one mark of the map (P06-128), as the map-marks design of 2026-11-30 sets it. Four sizes, each across its white
+// ring; the glyph and the Bold number inside each (a dot holds none). A chosen or pressed mark grows to `chosen` (a dot
+// stays a dot) and takes a halo of `halo.width` in its own ink at `halo.alpha` outside its ring. Every dimmed mark is
+// `dimmed`. A candidate not chosen is pale: its kind's soft ground in a rim of `candidateRim` in its ink. The shuttle's
+// rounded square is rounded by `squareRound` of its side. The signals sit at fixed corners of the mark's inside: the
+// red dot and a glyph badge at the upper right, the count at the lower right. A chip on the map is `chip` high.
+export const mapMark = {
+  size: { dot: 14, small: 24, normal: 32, chosen: 40 },
+  glyph: { dot: 0, small: 12, normal: 16, chosen: 20 },
+  number: { dot: 0, small: 11, normal: 13, chosen: 15 },
+  ring: 2,
+  candidateRim: 1.5,
+  squareRound: 0.28,
+  halo: { width: 6, alpha: 0.26 },
+  dimmed: 0.45,
+  shadow: '0 1px 3px rgba(14, 19, 48, 0.32)',
+  chosenShadow: shadow.dot,
+  badge: {
+    dot: { side: 12, inset: -3 },
+    glyph: { side: 16, inset: -5, text: 10 },
+    count: { height: 18, minWidth: 20, padding: 4, edge: 1.5, bottom: -7, right: -11, text: 11 },
+    edge: 2,
+    shadow: '0 1px 3px rgba(14, 19, 48, 0.3)',
+  },
+  chip: { height: 24, text: 12 },
+} as const;
+
 // The glass layer's surfaces, as the changelog of 11.24 (§ 5-1) sets their grounds and its Mf5Kit board draws the
 // rest: the shadows, the map chip's rim, and `line`, the thin light line along a surface's top. Only `Glass`
 // (glass.tsx) reads them: a screen names a level and never these values.
@@ -181,6 +208,10 @@ export const glass = {
   darkChip: { ground: 'rgba(14, 19, 48, 0.48)' },
   line: 'inset 0 1px 0 rgba(255, 255, 255, 0.85)',
 } as const;
+
+// The hatch over the part of a time card's span that runs into the User's own item: the restaurant marks' red (the
+// user's 가안, 2026-11-30, red chosen over grey).
+export const overlapHatch: string = color.meal;
 
 // The colour that says what a person is doing: a status's dot on an Avatar, a row's dot in the friend list and the
 // fill of a person's marker on the map. `member` is a member of the User's Party who is not a Friend.
@@ -224,14 +255,18 @@ export const kindTone = {
 
 export type ToneKind = keyof typeof kindTone;
 
-// The 새내기 가이드's look, in the 행사 tab's muted tone (P06 ticket 60): the key colour alone as its accent, for its
-// buttons and its pins, with the greys of `color`. `round` is the 내 정보 row's round and the map pill's.
+// The 새내기 가이드's own colour, a rose on its soft ground (the user's choice of 2026-11-30), apart from the key navy
+// and every kind's tone: its pill, its 편의기능 tile, its list's head, its pins and its marks on the map.
+const guideRose = { ink: '#C2357F', soft: '#FCE8F1' } as const;
+
+// The 새내기 가이드's look (P06 ticket 60): its rose alone as its accent, with the greys of `color`. `round` is the map
+// pill's.
 export const tutorialTone = {
-  ink: color.snuBlue,
+  ink: guideRose.ink,
   words: color.ink,
   ground: color.surface,
   border: color.border,
-  round: color.blue50,
+  round: guideRose.soft,
   // The grey of what is not there yet.
   idle: '#EEF0F5',
   // The faint chevron and arrows.
@@ -242,9 +277,9 @@ export const tutorialTone = {
   link: color.blue600,
 } as const;
 
-// A Tutorial Category's colours: the same for every one, the key colour on the light blue, so that a category is told
-// by its name and its quests' icons alone (P06 ticket 60 took out the five colours the canvas's boards drew).
-export const tutorialCategoryTone = { ink: color.snuBlue, soft: color.blue50 } as const;
+// A Tutorial Category's colours: the same for every one, the guide's rose, so that a category is told by its name and
+// its quests' icons alone (P06 ticket 60 took out the five colours the canvas's boards drew).
+export const tutorialCategoryTone = guideRose;
 
 export type TutorialCategoryTone = typeof tutorialCategoryTone;
 

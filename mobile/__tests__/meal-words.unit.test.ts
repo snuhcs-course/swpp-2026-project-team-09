@@ -5,6 +5,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { MEAL_ANSWER_MENUS } from '@/api/mock/data/meal-answer-menus';
@@ -45,11 +46,10 @@ describe('the meal words', () => {
     expect(mealWordsOf(WORDS, { ...SECOND, answer: korean })).toBe(WORDS);
   });
 
-  it('stay the Assistant’s words once the answer is recalculated at the same first place, whichever is chosen', () => {
+  it('stay the Assistant’s words once the answer is recalculated at the place they name', () => {
     const recalculated = { ...MEAL_ANSWER_MENUS, plans: [...MEAL_ANSWER_MENUS.plans] };
 
     expect(mealWordsOf(WORDS, { ...FIRST, answer: recalculated })).toBe(WORDS);
-    expect(mealWordsOf(WORDS, { ...SECOND, answer: recalculated })).toBe(WORDS);
     expect(mealWordsOf(WORDS, { ...FIRST, answer: recalculated })).not.toMatch(/ · 걸음 /u);
   });
 
@@ -70,6 +70,16 @@ describe('the meal words', () => {
 
     expect(mealWordsOf('', { answer: kept, source: MEAL_ANSWER_MENUS, plan: first ?? null })).toMatch(
       /^김민수와 시간이 맞는 곳은 302동식당뿐이에요 · \d{2}:\d{2}/u,
+    );
+  });
+});
+
+describe('the meal words once recalculated on another Plan than the first', () => {
+  it('are about the Plan on screen once the answer is recalculated on another place (P01 ticket 56)', () => {
+    const recalculated = { ...MEAL_ANSWER_MENUS, plans: [...MEAL_ANSWER_MENUS.plans] };
+
+    expect(mealWordsOf(WORDS, { ...SECOND, answer: recalculated })).toMatch(
+      /^\d{2}:\d{2}에 김민수와 301동식당을 추천해요\.$/u,
     );
   });
 });

@@ -565,7 +565,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   that gather for it (`GET /quests/recruiting`) when they are more than one. Of the Global Events, only Favorite Events
   stand on the map (`src/features/map/event-pins.ts`), unless the interest marks keep them: once the main server
   answers the matches, every event goes to the marks, which keep one mark per place for what matches a watched
-  interest, with a red dot and a halo on what is new (`src/features/map/interest-marks.ts`). A match of a watched interest leaves the map once opened, unless its event is starred or the User holds its 파티; a match of a profile hashtag stands, plain, until it ends. The others are in the 행사 tab only. A
+  interest, with a red dot on what is new (`src/features/map/interest-marks.ts`). A match of a watched interest leaves the map once opened, unless its event is starred or the User holds its 파티; a match of a profile hashtag stands, plain, until it ends. The others are in the 행사 tab only. A
   Favorite Event is the official pin with a filled star at every zoom, and so is a place one of whose events is one.
   With the whole campus in view, events' pins that would overlap merge, as study pins do
   (`src/features/map/event-merges.ts`), into one official pin with their count, the star when one is a Favorite Event,
@@ -660,8 +660,10 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   - A Quest's row has the round with its icon, the kicker, the title and the time with the place, and the rail joins
     the rounds. The adapter says the row's `tone`, and `QuestRound` draws it (changelog 11.24 § 4-1): a class is a
     clock on grey; every Party is one navy round at 70%, a person for `open` (공개) and a lock for `closed` (비공개),
-    which a screen reader names. A class's kicker is grey, a Party's near-black (`questTone`). A press on a class's row brings the map to its place at the `names` level,
-    closes an open card and says "<title> · <place>", "자료구조 · 301동 118호". A booking party's row whose room
+    which a screen reader names. A class's kicker is grey, a Party's near-black (`questTone`). A press on a class's row brings the map to its place at the `names` level
+    and opens that building's card, as a press on the building does, in place of an open card (P06 ticket 138); a
+    class without a Place, or one the Places do not hold, closes an open card and says "<title> · <place>",
+    "자료구조 · 301동 118호". A booking party's row whose room
     request is out opens that answer again (P10 ticket 13). A 파티's or a Quest alone's row opens its party scene on the
     map (`rowPressOf`, by the main screen's address `?scene=<questId>`), whose 관리 opens the room (P06 ticket 89).
     Without a Quest the list says "오늘 일정 없음".
@@ -691,7 +693,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   Assistant works, the card keeps the height it had and shows the question with the waiting dots (`WaitingDots`, read
   aloud as "보는 중") and the round stop button "그만" in place of the reply; the bar stays, and a message sent then
   takes the waiting question back, as anywhere else. A card's button whose answer is on its way ("여기서 먹기",
-  "만나고 싶다") shows the dots in place of its label (`Button`'s `busy`). A reply whose answer has a Plan shows the
+  "만나기") shows the dots in place of its label (`Button`'s `busy`). A reply whose answer has a Plan shows the
   Plan's two lines (`answer-lines.tsx`) in place of the model's sentence. A reply to a message that asked for two or
   more things ("관정 갔다가 저녁") lists its `steps` above, numbered in time order (`reply-steps.tsx`): each one's time,
   title and where it sets out from, "예약 카드는 아래에 있어요" for a booking, and the reason of a step that was not
@@ -742,6 +744,12 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   - While an answer is on screen, a meal's Plan included, a press on a building that is none of its marks does
     nothing; the answer's own marks, its numbered candidates included, and Friends' faces keep their presses
     (`use-map-view.ts`).
+  - A 파티 answer's list follows the meal answer's rule: a press on a row not chosen chooses it and its mark, and the
+    chosen row and the chosen mark's label end with "›", a press on either opening that 파티's scene as a post card of
+    the chat does, the frame giving way and coming back when it closes (`openPartyScene`, `useRecruitingFrom`). A
+    dropped candidate's line, a 파티's or an event's, names it once by its title, then its reason (`droppedLine`).
+  - A map label that opens something at a press keeps its "›" (or the meal's "메뉴 ›") whatever its words' length: the
+    words are cut with "…", never the "›" (`CutRow` in `map-answer-label.tsx`).
   - A Restaurant card of a 공강에 밥 answer (`chat-restaurant-cards.tsx`) shows the name, "63동 · 오늘 점심", "식사 가능 시간
     N분", the first two menu lines with "외 N개", a chip per person, "{name} {도보|셔틀} N분" or "{name} —", with the
     longest highlighted, and 파티 만들기, which opens the party form filled from the card's Proposal as 수정 does, with
@@ -899,12 +907,15 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   who watches no interest sees "관심을 맡기면 맞는 행사를 알려 드려요" at the left, 8 above the row of buttons or the
   새내기 가이드's pill, or in the row's place for a User in no Party (`InterestsHint`), which opens the interests
   card again; the friend list and the map's credit stand above it.
-- **The 편의기능 stack** (`layers.tsx`, the `MainLayers` frame). The button, "편의기능 (식당 · 셔틀버스)", opens and
-  closes it and says whether it is open; it is navy with a white icon while the stack is open, and under its icon a
-  dot of 5 in each colour of a layer that is on. The stack rises 8 above it, or appears at once where the phone asks
-  for less motion: from the bottom up the toggles 식당 and 셔틀버스, 60 by 64, read as toggle buttons "식당 켜기" or
-  "식당 끄기", filled with their layer's colour while on; above them the tile 메뉴 ("메뉴 보기"), which closes the
-  stack and opens the menu panel at the meal served next. A transparent scrim over the map ("편의기능 레이어 닫기")
+- **The 편의기능 stack** (`layers.tsx`, the `MainLayers` frame). The button, "편의기능 (식당 · 셔틀버스 · 공부공간 ·
+  가이드)", opens and closes it and says whether it is open; it is navy with a white icon while the stack is open, and
+  under its icon a dot of 5 in each colour of a layer that is on. The stack rises 8 above it, or appears at once where
+  the phone asks for less motion: from the bottom up the toggles 식당, 셔틀버스 and 공부공간, 60 by 64
+  (`layer-tiles.tsx`), read as toggle buttons "식당 켜기" or "식당 끄기", filled with their layer's colour while on;
+  above them the 새내기 가이드's tile, the compass, 가이드 and 열기 in white on the guide's rose (`tutorialTone`) ("가이드 열기"), which closes the
+  stack and opens the guide's list, as the pill does. The pill at the bottom left is the guide's first way in; its ✕
+  puts it away for good, on the account, and says "편의기능에서 다시 볼 수 있어요" for four seconds; from then on the
+  guide opens from this tile, or from a reply of the Assistant that names it. A transparent scrim over the map ("편의기능 레이어 닫기")
   and Android's back button close it, the button before a card under it; the zoom control is hidden while it is
   open. The phone keeps which layers are on for each User (`src/storage/map-layers.ts`), a map button's turning one
   on included, so that they start as the User left them: off until that is read, and all off for a User with nothing
@@ -1057,8 +1068,8 @@ count is on 오늘 (A04 tickets 09 and 10):
   알림은 가지 않아요"), "건물까지만" leaves it on and sends `lowerFriendLevels('building')` ("모든 친구에게 지금 있는
   건물까지만 보여요"), and "취소" leaves it on; each sends `recordMasterOffAsked`. Its last row, "위치 공유 보기", opens
   the 위치 공유 screen. At `/me?show=sharing` the screen scrolls to the card and outlines it for 1.2 s;
-- "친구 관리 {n}" (친구 관리), "참여 중인 파티 {n}" (파티 at 내 파티), "내 퀘스트" (the Quest list on the
-  whole screen), and "관심사 {n}" (관심사, with the number of watched interests).
+- "친구 관리 {n}" (친구 관리) and "관심사 {n}" (관심사, with the number of watched interests). The User's Parties are
+  the 파티 tab's 내 파티, and their Quests the map's Quest list on the whole screen.
 
 위치 공유 (`/me/location-sharing`, `src/screens/me/location-sharing-screen.tsx`, P02 ticket 11, board n7b), from the
 card's "위치 공유 보기", has no switch of its own and starts with "친구마다". While the Master Switch is off, "친구마다"
@@ -1133,8 +1144,8 @@ while every unread one is among the five it shows; otherwise "알림 모두 보�
 오늘's **예약** (`src/screens/today/bookings.tsx`, A04 ticket 11) stands between 오늘 일정 and 지난 알림: the
 관정도서관 bookings of today to three days on that are booked or in use, soonest first, read with `getMyBookingList`
 once each time 오늘 comes to the front and never polled, each as 내 예약's ticket (`BookedTicket`) with its confirm
-time and "예약 취소 ›" or "반납 ›". It is hidden while it is read and with none, except right after its own 로그인
-finds none, when it says "예정된 관정도서관 예약이 없어요". Logged out, or the session ended, it is one line, "관정도서관에
+time and "예약 취소 ›" or "반납 ›". It is hidden only while it is read; with none it says "예정된 관정도서관 예약이
+없어요" on every visit (A04 ticket 27). Logged out, or the session ended, it is one line, "관정도서관에
 로그인하면 예약이 보여요" with 로그인; a read that failed, "예약을 불러오지 못했어요" with 다시 시도. While it lists the
 bookings, a seat's stay Quest (`seat-stays.ts`) leaves 오늘 일정. A press on a ticket goes to the map with the AI raised
 by `/main?myBookings=open`, and a link by `/main?myBookings=<BSEQNO>:cancel` or `:return`: the map starts a new
@@ -1213,8 +1224,9 @@ mark the Quest while they run, are not told; what happened before the app starte
   opens 파티 만들기 in its edit mode;
 - the Badges, "파티 · {holders}/{capacity}명" or "파티 · {holders}명" for a Closed Quest, "내가 만든 파티", "비공개" and
   the Global Event's title, the title, and the Quest's description in a quote box when it has one; for a Quest with a
-  Global Event, the event as the design system's `EventCard` (`room-event.tsx`) under the title, whose press opens the
-  행사 tab marked at it;
+  Global Event, the event's line under the title (`EventLine` in `post-content.tsx`, as the 모집글 draws it), whose
+  press shows the 행사 tab's detail sheet over the room; an event the 행사 list does not hold is plain words with no
+  press;
 - the box `파티 활성화` (`activation-box.tsx`). `활성화` is the domain Party opened for the Quest. While none runs,
   any Holder opens it (`POST /parties`, closed, for 8, titled as the Quest) after the sheet "파티를 활성화할까요?",
   which also says when the User leaves another Party for it and when the Master Switch is off; a Party another Holder
@@ -2423,7 +2435,8 @@ session stays on the phone is [ADR 0012](../docs/adr/0012-a-third-partys-session
 ```text
 site.ts              the site's addresses, the allow-list, and which pages belong to the site
 client.ts            the library client: one function per call, over a transport (`createLibraryClient`)
-transport.ts         what a transport is: `call(endpoint, body)` and `logout()`
+transport.ts         what a transport is: `call(endpoint, body)`, `logout()` and, for the hidden view, `reloadPage()`
+session-confirm.ts   the session's check (`loginWorks`) and the confirmation of a "session ended" a call met
 hidden-transport.ts  the app's one transport, the hidden web view: waits for its page, injects, matches the reply
 hidden-view.tsx      the hidden web view, mounted at the app's root while the flag is set
 call-script.ts       the one fixed script injected per call, and the message protocol
@@ -2462,8 +2475,9 @@ anything else with `notAllowed`.
 
 `setSeatReturn` is not used and is not on the list: no button of the site uses it, and a return is `setCancelBooking`.
 A write is sent only with the `ConfirmedPress` a card's confirm button makes (`confirmedPress()`); without one the
-client throws `notAllowed` and nothing reaches the site. The client retries nothing by itself: a write that timed out
-is never sent again, and the card reloads 내 예약 to show what happened. The hidden view's page has 20 seconds to load,
+client throws `notAllowed` and nothing reaches the site. The client never sends a write again by itself: a write that
+timed out is never sent again, and the card reloads 내 예약 to show what happened. The one call it sends again is a read
+that met `sessionEnded` while the session's check found the session working (below). The hidden view's page has 20 seconds to load,
 and each call 15 seconds, after which it counts as `network`.
 
 A call fails with a `LibraryError` whose `kind` is one of:
@@ -2479,8 +2493,22 @@ reaches a log or an error report.
 
 ### The session ended
 
-On `sessionEnded` the client clears the flag, which unmounts the hidden view, and the card shows "관정도서관 로그인이
-끝났어요. 다시 로그인해 주세요." with 로그인. 로그인 opens the login again (`retryAfterLogin`), and after it the action the
+The hidden view takes any reply that is not JSON, a redirect or a page off the site for `sessionEnded`, which one
+stray reply can give while the site's session works. So on `sessionEnded` the client first confirms it (P06-125): it
+loads the hidden view's page afresh (`reloadPage()`, which also leaves a page that landed off the site) and runs the
+login's own check (`session-confirm.ts`). The calls that meet `sessionEnded` together share one check.
+
+- The check finds the session working: a read is sent again once and its answer returned, and the flag is kept. A read
+  that meets `sessionEnded` again then fails as `network`. A write is never sent again, since a second one could book
+  twice; it fails as `network`, its outcome as unknown as a timed-out write's.
+- The site answers the check with its own "log in" (`sessionEnded`): the client clears the flag, once for all the calls
+  that met it, which unmounts the hidden view, and the call fails as `sessionEnded`.
+- The check gets no answer (`network`: a timeout, a page that failed to load, such as a captive page whose
+  certificate is not the site's): the flag is kept and the call fails as `network`. The next call that meets
+  `sessionEnded` checks again.
+- The flag was already cleared under the call (a logout): the call fails as `sessionEnded`, with no check.
+
+A card whose call failed as `sessionEnded` shows "관정도서관 로그인이 끝났어요. 다시 로그인해 주세요." with 로그인. 로그인 opens the login again (`retryAfterLogin`), and after it the action the
 User pressed is tried once more; a second failure is the card's to show.
 
 The login opens `…/pc/main` in a visible web view and injects nothing into it. It is done once the view is back on
@@ -2565,6 +2593,8 @@ A test tells it to fail with:
 
 - `answerNext('sessionEnded' | 'network' | 'notAllowed', …)`: the next calls answer these error kinds, one each, in
   order;
+- `answerNextTo(endpoint, …errors)`: the next calls to that endpoint answer these error kinds, one each, in order,
+  before `answerNext`'s; a session that ended for good answers the call and the session's check (`getMyBookingList`);
 - `refuseBookings(message)`: `setRoomBooking` answers the site's `bookingFailInfo` with the message;
 - `takeSeat(seatNo)`: the seat shows as taken, and booking it is refused with "이미 예약된 좌석입니다.";
 - `refuseUser(schoolNo)`: `getUserCheck` does not know that 학번;

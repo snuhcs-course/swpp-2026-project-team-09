@@ -5,6 +5,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { kindShown } from '@/features/assistant/meal-kinds';
@@ -35,5 +36,5 @@ export function mealWordsOf(said: string, shown: Pick<ShownAnswer, 'answer' | 's
     const who = withFriendsOf(answer);
     return `${who === null ? '시간이 맞는 곳은' : `${who} 시간이 맞는 곳은`} ${plan.place.label}뿐이에요 · ${note}`;
   }
-  return recalculatedWords(words, { answer, source });
+  return recalculatedWords(words, { answer, source, plan });
 }

@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -74,7 +75,7 @@ export function useOffMapFriends(): OffMapFriends {
 }
 
 // The card of a Friend whom the map does not show, which a row of the friend list opens over the everyday map: their
-// profile, with what the app holds of them, and "만나고 싶다".
+// profile, with what the app holds of them, and "만나기".
 export function OffMapFriendCard({
   userId,
   selection,

@@ -3,6 +3,7 @@
  *
  * 2026-11-01  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { clearLibraryLoggedIn, isLibraryLoggedIn } from './flag';
@@ -20,14 +21,16 @@ import { isLibraryEndpoint, isLibraryWrite, LIBRARY_ROOM_FORM, type LibraryEndpo
 import type { LibraryTransport } from './transport';
 import { LibraryError } from './errors';
 import { ConfirmedPress } from './press';
+import { sessionConfirmer } from './session-confirm';
 
 export { isLibraryError, LIBRARY_FAILURE_TEXT, LibraryError, type LibraryFailure } from './errors';
 export { ConfirmedPress, confirmedPress } from './press';
+export { loginWorks } from './session-confirm';
 
 // The one way the app talks to 관정도서관: every read and write goes through a transport, the hidden web view in the
 // app. The client never sees the session; it gets back the parsed JSON or an error kind. A session that ended clears
-// the "logged in" flag. Nothing here retries by itself: a write that timed out is never sent again, and the card
-// reloads 내 예약 to show what happened.
+// the "logged in" flag, once confirmed (`sender`). Nothing here retries a write: a write that timed out is never sent
+// again, and the card reloads 내 예약 to show what happened.
 
 export interface SeatBooking {
   kind: 'seat';
@@ -167,8 +170,14 @@ type Send = (
   press?: ConfirmedPress | null,
 ) => Promise<unknown>;
 
-// The one way out to the transport. The allow-list and the confirmed press are checked here as in the script.
+// The one way out to the transport. The allow-list and the confirmed press are checked here as in the script. A
+// "session ended" is confirmed before the flag is cleared (P06-125): the hidden view takes any reply that is not
+// JSON, a redirect or a page off the site for it, which one stray reply can give while the site's session works.
+// Only the site's own "session ended" clears it; a check with no answer fails the call as `network`. Once the session
+// is confirmed, a read is sent again once; a write never is, as a second one could book twice, and its outcome is then
+// as unknown as a timed-out write's.
 function sender(transport: LibraryTransport, flag: LibraryFlag): Send {
+  const confirm = sessionConfirmer(transport, () => flag.clear());
   return async (endpoint, body, press = null) => {
     if (!isLibraryEndpoint(endpoint) || (isLibraryWrite(endpoint) && !(press instanceof ConfirmedPress))) {
       throw new LibraryError('notAllowed', endpoint);
@@ -180,10 +189,24 @@ function sender(transport: LibraryTransport, flag: LibraryFlag): Send {
     if (reply.ok) {
       return reply.result;
     }
-    if (reply.error === 'sessionEnded') {
-      await flag.clear();
+    if (reply.error !== 'sessionEnded') {
+      throw new LibraryError(reply.error, endpoint);
     }
-    throw new LibraryError(reply.error, endpoint);
+    if (!(await flag.isLoggedIn())) {
+      throw new LibraryError('sessionEnded', endpoint);
+    }
+    const found = await confirm();
+    if (found !== 'works') {
+      throw new LibraryError(found === 'ended' ? 'sessionEnded' : 'network', endpoint);
+    }
+    if (isLibraryWrite(endpoint)) {
+      throw new LibraryError('network', endpoint);
+    }
+    const again = await transport.call(endpoint, body);
+    if (again.ok) {
+      return again.result;
+    }
+    throw new LibraryError(again.error === 'sessionEnded' ? 'network' : again.error, endpoint);
   };
 }
 
@@ -302,14 +325,4 @@ export async function retryAfterLogin<T>(logIn: () => Promise<LoginOutcome>, act
     throw new LibraryError('noSession', null);
   }
   return action();
-}
-
-// Whether the session the login left works: one read through the transport, the User's own bookings for `today`
-// (YYYYMMDD), answers with the site's JSON. The login starts from the site's main page, which the site may serve
-// before it sends the User to the school's login, so reaching that page is not enough. The site's "log in" (HTTP 999,
-// a redirect, a page that is not JSON) or any other failure is no session. It goes around the flag, which is set only
-// once this answers.
-export async function loginWorks(transport: LibraryTransport, today: string): Promise<boolean> {
-  const reply = await transport.call('getMyBookingList', { start: today, end: today });
-  return reply.ok && isRecord(reply.result) && 'bookingList' in reply.result;
 }

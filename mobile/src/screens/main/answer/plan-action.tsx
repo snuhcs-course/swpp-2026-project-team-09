@@ -8,6 +8,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -153,7 +154,7 @@ export function PlanActionButton({ action }: { action: PlanAction }): ReactEleme
 }
 
 // The answer's main button beside the input: the Plan's, else that of the Lookup on screen when it docks ("길찾기",
-// "길찾기", "만나고 싶다", or the first offer of a refusal beside it), else a reply's 파티 수정하기 (P04 ticket 25).
+// "길찾기", "만나기", or the first offer of a refusal beside it), else a reply's 파티 수정하기 (P04 ticket 25).
 export type AnswerAction =
   | { kind: 'plan'; plan: PlanAction }
   | { kind: 'lookup'; lookup: Lookup; refusal: Refusal | null }

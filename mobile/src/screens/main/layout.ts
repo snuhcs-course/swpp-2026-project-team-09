@@ -16,6 +16,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { space } from '@/design-system';
@@ -218,7 +219,8 @@ function underCredit(room: Room): number {
 // The 편의기능 button: a round of 48 at the right of that row, 16 from the side.
 export const LAYERS_BUTTON = { right: space[4], bottom: BUTTON_ROW.bottom, size: 48 } as const;
 
-// The stack of layers over it: toggles of 60 in a padding of 6, centred over the button and 8 above it.
+// The stack over it: four tiles of 60 by 64, the three layers' toggles and the 새내기 가이드's (P06 ticket 124), 6 apart
+// in a padding of 6, 286 high, centred over the button and 8 above it.
 const STACK_WIDTH = 60 + 2 * 6;
 export const LAYER_STACK = {
   right: LAYERS_BUTTON.right + (LAYERS_BUTTON.size - STACK_WIDTH) / 2,

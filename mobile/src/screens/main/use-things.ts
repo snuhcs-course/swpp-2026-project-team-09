@@ -15,6 +15,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { kindTone, MAP_MARK_ROOM } from '@/design-system';
@@ -168,22 +169,12 @@ function inkOf({ mark }: CardView): string {
   return (mark.type === 'place' ? INK[mark.place] : undefined) ?? kindTone.party.ink;
 }
 
-// A group's or merged events' mark keeps its dot from far away, without a halo.
-function merged({ kind, mark }: CardView): boolean {
-  return kind === 'event-cluster' || mark.type === 'group';
-}
-
-// The marks with a halo (A04 ticket 22): the received invitations marked at a place, and the marks newly posted for the
-// User, in their kind's colour, but from far away no group's or merged events'. An answered invitation and an opened
-// mark are no longer such, so the halo goes with the dot.
-export function askingMarks(
-  cards: readonly CardView[],
-  marks: Marks = NO_MARKS,
-  detail: ZoomDetail = 'pins',
-): AskingMark[] {
+// The marks with a halo (A04 ticket 22): those that wait for the User's answer, the received invitations marked at a
+// place or among a pill's things, in their kind's colour. A mark newly posted for the User keeps its red dot without a
+// halo (2026-11-30). An answered invitation is no longer such, so the halo goes with the dot.
+export function askingMarks(cards: readonly CardView[]): AskingMark[] {
   return cards
-    .filter((card) => card.within === undefined)
-    .filter((card) => asks(card) || (marks.get(card.id)?.look === 'fresh' && !(detail === 'overview' && merged(card))))
+    .filter((card) => card.within === undefined && asks(card))
     .map((card) => ({ id: card.id, position: card.position, ink: inkOf(card) }));
 }
 
@@ -223,9 +214,9 @@ interface Drawn {
 
 // The marks with a halo, each with the box its halo lies around: a group's pill from its size, any other from its
 // picture once it is made.
-function shownAsking(cards: readonly CardView[], marks: Marks, detail: ZoomDetail, drawn: Drawn): ShownAskingMark[] {
+function shownAsking(cards: readonly CardView[], detail: ZoomDetail, drawn: Drawn): ShownAskingMark[] {
   const byId = new Map(cards.map((card) => [card.id, card]));
-  return askingMarks(cards, marks, detail).flatMap((mark) => {
+  return askingMarks(cards).flatMap((mark) => {
     const card = byId.get(mark.id);
     const pill = card === undefined ? null : pillHalo(card, detail, drawn.isSelected(card), drawn.groups.has(card.id));
     if (pill !== null) {
@@ -242,7 +233,7 @@ function shownAsking(cards: readonly CardView[], marks: Marks, detail: ZoomDetai
 // "names" level, in the map's own text, and a Friend seen at the exact level a green dot. The selected one is drawn
 // selected and above the others. A thing within a place has no marker: the place's stands for it, and is selected while
 // the thing is, as a made Quest's flag for its Quest. A card that stands for an
-// interest mark (`marks`, by card id) has the mark's name and its "!" or fade. A received invitation is marked at its
+// interest mark (`marks`, by card id) has the mark's name and its red dot or fade. A received invitation is marked at its
 // next step's place with a red dot and a halo (A04 ticket 22); one without a place has none.
 export function useThings(
   all: readonly CardView[],
@@ -282,6 +273,6 @@ export function useThings(
     }
   }
   const pictures = new Map(markers.map(({ id, image }) => [id, image]));
-  const asking = shownAsking(cards, marks, detail, { pictures, groups, isSelected });
+  const asking = shownAsking(cards, detail, { pictures, groups, isSelected });
   return { markers, avatars, asking };
 }

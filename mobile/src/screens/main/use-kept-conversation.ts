@@ -7,6 +7,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useMemo, useState } from 'react';
@@ -80,13 +81,13 @@ function useShowing(chat: Chat, show: () => void, end: number | undefined): Show
   const { send, sendNew, askApp, addRecalculated, addOwn, askOwn, resume } = chat;
   return useMemo(
     (): Showing => ({
-      send: (text, tapped, mentions) => {
+      send: (text, tapped, mentions, card) => {
         show();
-        send(text, tapped, mentions);
+        send(text, tapped, mentions, card);
       },
-      sendNew: (text, tapped, mentions) => {
+      sendNew: (text, tapped, mentions, card) => {
         show();
-        sendNew(text, tapped, mentions);
+        sendNew(text, tapped, mentions, card);
       },
       askApp: (asked, reply, fromCard) => {
         show();

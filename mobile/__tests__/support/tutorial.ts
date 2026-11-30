@@ -7,6 +7,7 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -23,6 +24,11 @@ export const HIDE_PILL = '새내기 가이드 숨기기';
 export const SHEET = '새내기 가이드 안내';
 export const LIST = '새내기 가이드';
 export const TO_LIST = '새내기 가이드 목록으로';
+// The 편의기능 stack's tile that opens the list (P06 ticket 124).
+export const GUIDE_TILE = '가이드 열기';
+// The needle of the design system's compass, the guide's icon.
+export const COMPASS_NEEDLE = 'M15.5 8.5l-1.9 5.1-5.1 1.9 1.9-5.1z';
+export const FLAG_CLOTH = 'M5 4h12l-2.5 4L17 12H5';
 
 export type User = Awaited<ReturnType<typeof openMain>>;
 

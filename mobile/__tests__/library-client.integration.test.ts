@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-01  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -253,7 +254,8 @@ describe('the session', () => {
   });
 
   it('clears the flag when the session ended, and retries the pressed action once after the login', async () => {
-    library.answerNext('sessionEnded');
+    // The write, then the login's check that confirms it (P06-125).
+    library.answerNext('sessionEnded', 'sessionEnded');
 
     expect((await failureOf(book())).kind).toBe('sessionEnded');
     await expect(isLibraryLoggedIn()).resolves.toBe(false);

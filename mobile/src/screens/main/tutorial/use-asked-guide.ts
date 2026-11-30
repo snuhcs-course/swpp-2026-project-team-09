@@ -41,8 +41,8 @@ function useArrivedGuide({ said, asking, framed }: Asked, open: (questKey: strin
   }, [asking, replyId]);
 }
 
-// A reply that names the 새내기 가이드 (P06 ticket 94): the frame leaves, as 내 정보's 보기 has it leave
-// (`useAskedList`), with a card selected on the map closed, and the quest's guide opens, or the list for the guide
+// A reply that names the 새내기 가이드 (P06 ticket 94): the frame leaves, with a card selected on the map closed, and
+// the quest's guide opens, or the list for the guide
 // itself or a quest the content does not have. Once what it opened closes, the chat comes back, unless something else
 // took the map (`selection.open`), which keeps it.
 export function useAskedGuide(

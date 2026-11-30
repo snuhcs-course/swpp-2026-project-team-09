@@ -87,10 +87,9 @@ function readTutorial(answer: Promise<Tutorial>): Promise<Tutorial> {
   return answer.then(withReadableGuides);
 }
 
-type TutorialClient = Pick<ApiClient, 'getTutorial' | 'stopTutorial' | 'enableTutorial'>;
+type TutorialClient = Pick<ApiClient, 'getTutorial' | 'stopTutorial'>;
 
 export const tutorialClient: TutorialClient = {
   getTutorial: () => readTutorial(call('GET', '/tutorial', isTutorial)),
   stopTutorial: () => readTutorial(call('POST', '/tutorial/stop', isTutorial)),
-  enableTutorial: () => readTutorial(call('POST', '/tutorial/enable', isTutorial)),
 };
