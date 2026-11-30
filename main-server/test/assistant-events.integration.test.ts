@@ -119,7 +119,7 @@ describe('The worked example', () => {
     const answer = answerIn(response.body);
     expect(summary(answer)).toEqual([
       `채용박람회 ${time('13:54')}–${time('15:12')} (78)`,
-      `동아리 정기공연 ${time('18:00')}–${time('18:30')} (30)`,
+      `동아리 정기공연 ${time('18:00')}–${time('19:00')} (60)`,
       `기업 설명회 ${time('16:00')}–${time('17:00')} (60)`,
     ]);
     expect(answer.plans.map(({ id }) => id)).toEqual([ids.jobFair, ids.concert, ids.session]);
@@ -156,7 +156,7 @@ describe('What the model is given', () => {
           title: '<data label="globalEvent.title">동아리 정기공연</data>',
           place: '<data label="globalEvent.place">두레문예관</data>',
           arrive: '18:00',
-          stayMinutes: 30,
+          stayMinutes: 60,
           leaveBy: null,
           clash: null,
         },
