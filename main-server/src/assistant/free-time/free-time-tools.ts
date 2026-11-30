@@ -26,7 +26,8 @@ import {
   startOfDay,
 } from './free-time.js';
 import { type FreeTimeServices } from './free-time-services.js';
-import { findFreeFriends, findMealRestaurants, showRestaurants } from './meal-tools.js';
+import { findFreeFriends, findMealRestaurants } from './meal-tools.js';
+import { showRestaurants } from './restaurant-card.js';
 import {
   CLOCK_TIME,
   clockTime,

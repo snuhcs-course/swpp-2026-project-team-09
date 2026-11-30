@@ -17,10 +17,9 @@ import { closureNotices, servedLines } from '../../menus/open-rule.js';
 import { RestaurantPlaces } from '../../menus/restaurant-places.js';
 import { type TravelProvider } from '../../travel/travel.js';
 import { type ClosedPlace } from '../dto/answer.dto.js';
-import { CARDS_MAX, defineTool, noneFound, type Tool, type ToolContext } from '../feature.js';
+import { defineTool, noneFound, type Tool, type ToolContext } from '../feature.js';
 import { koreaTime } from '../korea-time.js';
 import { othersText } from '../others-text.js';
-import { freshIds } from '../tools/fresh-ids.js';
 import { clockOf, endOfDay, type FreeInterval, freeTimeOf, onDay } from './free-time.js';
 import { type FreeTimeServices } from './free-time-services.js';
 import {
@@ -294,30 +293,6 @@ export function findMealRestaurants({ days, friends, menus, restaurantPlaces, tr
         shared: intervalAnswers(shared, date),
         restaurants: fitting.map((restaurant) => restaurantAnswer(restaurant)),
       };
-    },
-  });
-}
-
-const showInput = z.object({
-  keys: z
-    .array(z.string().min(1))
-    .min(1)
-    .max(CARDS_MAX)
-    .describe('The keys of the Restaurants to show, as findMealRestaurants returned them.'),
-});
-
-// A presenter: it adds the cards the server built for the Restaurants, in the order findMealRestaurants returned them.
-export function showRestaurants(): Tool {
-  return defineTool({
-    description:
-      "Shows Restaurants under your reply as cards with their menu, each person's Travel Time and 파티 만들기. Give only keys that findMealRestaurants returned in this message. Do not repeat the cards' details in your text.",
-    input: showInput,
-    run: ({ keys }, { found, presented, restaurants }) => {
-      found.refuseUnfound('restaurant', keys);
-      const fresh = freshIds(presented, 'restaurant', keys);
-      const cards = [...restaurants.values()].filter(({ restaurant }) => fresh.includes(restaurant.key));
-      presented.cards.push(...cards);
-      return Promise.resolve({ result: 'shown', keys: cards.map(({ restaurant }) => restaurant.key) });
     },
   });
 }
