@@ -73,17 +73,11 @@ async function read(): Promise<Tutorial> {
   return body();
 }
 
-export const mockTutorial: Pick<ApiClient, 'getTutorial' | 'stopTutorial' | 'enableTutorial'> = {
+export const mockTutorial: Pick<ApiClient, 'getTutorial' | 'stopTutorial'> = {
   getTutorial: () => answer('getTutorial', read),
   stopTutorial: () =>
     answer('stopTutorial', () => {
       stopped = true;
-      return body();
-    }),
-  enableTutorial: () =>
-    answer('enableTutorial', () => {
-      enabled = true;
-      stopped = false;
       return body();
     }),
 };

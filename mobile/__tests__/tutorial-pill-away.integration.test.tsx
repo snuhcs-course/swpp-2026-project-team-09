@@ -13,7 +13,8 @@ import { HIDE_PILL, openAsFreshman, PILL, pressAndWait } from './support/tutoria
 // The pill's ✕ puts the 새내기 가이드 away and says, in one translucent line with no button, where it can be seen
 // again (the user's choice of 2026-11-30, P06 ticket 94).
 
-const AWAY = '내 정보에서 다시 볼 수 있어요';
+// The 편의기능 stack's 가이드 tile opens it again (P06 ticket 124).
+const AWAY = '편의기능에서 다시 볼 수 있어요';
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({

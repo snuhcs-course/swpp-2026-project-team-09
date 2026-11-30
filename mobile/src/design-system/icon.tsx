@@ -13,6 +13,7 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -47,6 +48,8 @@ const ICONS = {
     { path: 'M16.5 14c2.5.3 4.5 2.4 4.5 5' },
   ],
   flag: [{ path: 'M5 21V4' }, { path: 'M5 4h12l-2.5 4L17 12H5' }],
+  // The 새내기 가이드's, apart from 퀘스트's flag (P06 ticket 124).
+  compass: [{ circle: [12, 12, 9] }, { path: 'M15.5 8.5l-1.9 5.1-5.1 1.9 1.9-5.1z' }],
   user: [{ circle: [12, 8, 4] }, { path: 'M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8' }],
   plus: [{ path: 'M12 5v14' }, { path: 'M5 12h14' }],
   send: [{ path: 'M4 12 20 4l-6 16-3-7z' }, { path: 'M11 13l9-9' }],

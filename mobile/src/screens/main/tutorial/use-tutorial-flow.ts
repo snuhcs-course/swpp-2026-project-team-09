@@ -11,7 +11,7 @@
  ******************************************************************************/
 
 import { useCallback, useState } from 'react';
-import { type TutorialRead, useBringPillBack, useHidePill, useTutorial } from '@/features/tutorial/use-tutorial';
+import { type TutorialRead, useHidePill, useTutorial } from '@/features/tutorial/use-tutorial';
 import { type TutorialGuideFlow, useGuideFlow } from './use-guide-flow';
 
 // The 새내기 가이드's list: one Tutorial Category's quests; null is the first category.
@@ -23,7 +23,7 @@ export interface TutorialFlow extends TutorialGuideFlow, TutorialRead {
   list: ShownList | null;
   // The key of the quest whose window is open, for a quest without a guide.
   sheet: string | null;
-  // The map's pill, and 보기 of 내 정보: the list, on the first category.
+  // The map's pill and the 편의기능 stack's 가이드 tile: the list, on the first category.
   openList: () => void;
   // A category's tab.
   showCategory: (category: string) => void;
@@ -37,8 +37,6 @@ export interface TutorialFlow extends TutorialGuideFlow, TutorialRead {
   hidePill: () => void;
   hiding: boolean;
   away: boolean;
-  // 내 정보's 보기 puts the pill back (P06 ticket 94).
-  bringPillBack: () => void;
 }
 
 // A row of the list: the quest's guide, or its window without one; the list closes.
@@ -63,7 +61,6 @@ export function useTutorialFlow(): TutorialFlow {
   const read = useTutorial();
   const { tutorial, retry } = read;
   const pill = useHidePill();
-  const bringPillBack = useBringPillBack();
   const [list, setList] = useState<ShownList | null>(null);
   const [sheet, setSheet] = useState<string | null>(null);
   const openList = (): void => {
@@ -88,7 +85,6 @@ export function useTutorialFlow(): TutorialFlow {
   return {
     ...read,
     ...pill,
-    bringPillBack,
     ...guide,
     list,
     sheet,
