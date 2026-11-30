@@ -938,9 +938,12 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   in loop order, and has no button; a vehicle's says "셔틀버스 · 운행 중", "교내 순환 셔틀" and
   "{stop}에 있어요 · 다음 정류장 {next}", follows the vehicle's sets and closes when it goes, and "노선 보기" fits the
   camera to the whole line and closes the card. Outside weekdays from 08:00 to 21:00 in Korea's time
-  (`SERVICE_HOURS`), a toast with the bus icon says "지금은 셔틀버스가 운행하지 않아요 · 평일 08:00–21:00" for 3.5
-  seconds: each time the layer is turned on, and once when the hours end while it is on (checked every 5 seconds).
-  Nothing else at the bottom moves for it. Turning the layer off takes everything away and closes a stop's or a
+  (`SERVICE_HOURS`), a notice says "지금은 셔틀버스가 운행하지 않아요 · 평일 08:00–21:00" only when the User turns the layer
+  on by hand (its tile or a chat's map button): never at the app's start with the layer left on, never when the hours
+  end, never after a fetch recovers. While the shuttle is not in service the 셔틀버스 tile of the 편의기능 stack reads
+  "운행 종료" in place of ON or OFF, by the phone's clock checked every 5 seconds whether the layer is on or off, with no
+  request (`useShuttleInService`): the off tile's grey ground, its icon and words in the shuttle's colour while the
+  layer is on. Nothing else at the bottom moves for it. Turning the layer off takes everything away and closes a stop's or a
   vehicle's card.
 - **How a vehicle travels.** The operator reports a vehicle only at a stop. A vehicle seen for the first time is
   placed at its stop. One reported at a new stop travels there along the line in the line's direction, the order of
