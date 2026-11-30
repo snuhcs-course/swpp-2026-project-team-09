@@ -7,6 +7,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -163,7 +164,7 @@ describe('the card while the keyboard is up', () => {
     await showKeyboard(KEYBOARD);
 
     expect(screen.queryByTestId('question-list')).toBeNull();
-    expect(card().queryByRole('button', { name: '길 안내' })).toBeNull();
+    expect(card().queryByRole('button', { name: '길찾기' })).toBeNull();
   });
 
   it("gives a sentence's reply its first line alone", async () => {

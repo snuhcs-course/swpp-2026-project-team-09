@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -15,10 +16,11 @@ import type { TakenAlone } from '@/api/plan-quest-types';
 import { Button, color, space, text } from '@/design-system';
 import { AnswerLines } from './answer-lines';
 import { useRowFourActions } from './row-four-actions';
+import { ROUTE_BUTTON } from '@/features/map/route-words';
 
 interface TakenCardProps {
   taken: TakenAlone;
-  // The Plan taken, whose Place "길 안내" guides the User to.
+  // The Plan taken, whose Place "길찾기" guides the User to.
   plan: Plan;
   dropping: boolean;
   onAgain: () => void;
@@ -34,7 +36,7 @@ function walkTo(plan: Plan): PlacePoint | null {
 
 // The card of a Plan taken alone with "여기로" (boards s4 and s4b, the design's 6.3 Alone 3; board 5 of the 2026-11-22
 // redesign): where the User goes and whether they will be told when to leave. Each button does what its word says:
-// "확인", the main one, closes the answer; "길 안내" starts the route guidance to the Place, and while it cannot start
+// "확인", the main one, closes the answer; "길찾기" starts the route guidance to the Place, and while it cannot start
 // (off campus, or without the location) it is disabled with the reason under it, in place of a toast; none when the
 // User is there already. "다시 고르기" is a small text button under them.
 export function TakenCard({ taken, plan, dropping, onAgain, onClose, over = [] }: TakenCardProps): ReactElement {
@@ -54,7 +56,7 @@ export function TakenCard({ taken, plan, dropping, onAgain, onClose, over = [] }
               }}
               variant="secondary"
             >
-              길 안내
+              {ROUTE_BUTTON}
             </Button>
           </View>
         )}

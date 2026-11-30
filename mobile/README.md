@@ -736,8 +736,8 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
     `meet`, and `events`, and the map's visible area at rest as `viewport` (`useViewport`: the stage under the status
     bar at the camera, null until both are known). A `study` Lookup ("이 근처") outlines the area its request sent,
     leaves the camera where it is, and adds the free seats the phone reads from its own library session to the flag
-    towards 관정 (`study-area.ts`, `use-away-seats.ts`); its card's main button reads "가는 길", and its `ask` action
-    "관정 보기" sends its words as the User's.
+    towards 관정 (`study-area.ts`, `use-away-seats.ts`); its card's main button reads "길찾기" (`ROUTE_BUTTON`, as
+    every button that starts the directions), and its `ask` action "관정 보기" sends its words as the User's.
   - While an answer is on screen, a meal's Plan included, a press on a building that is none of its marks does
     nothing; the answer's own marks, its numbered candidates included, and Friends' faces keep their presses
     (`use-map-view.ts`).
@@ -1109,8 +1109,8 @@ Iteration 2 (P06), and commit `2f4f201` holds its code.
 화요일") and one page that scrolls once, drawn anew each time it comes to the front: 답할 것 N, the rows of what waits
 as 알림 lists them, the invitations first and three at most with "답할 것 N개 모두 보기 ›" to the rest, an invitation
 with 거절 and 수락 through 파티 > 초대's calls, hidden when nothing waits; 오늘 일정,
-today's rows of `useQuestRows()` in time order, those over by now folded into "지난 일정 N개 ▾" above a "지금
-HH:MM" mark, and one line for tomorrow, "내일 N개 · 강의 1, 파티 1", or "오늘 일정 없음" (a press does what the map's
+today's rows of `useQuestRows()` in time order, those over by now folded into "지난 일정 N개 ▾" above the ones to
+come, with no mark for now between them, and one line for tomorrow, "내일 N개 · 강의 1, 파티 1", or "오늘 일정 없음" (a press does what the map's
 Quest row does, by the main screen's address for a class). The main server leaves out a Quest whose every step ended
 and sends today's Class Quests only, so the classes already over and tomorrow's classes come from the timetable
 (`useWeek()`); a 파티 already over is not listed; and 지난 알림, the newest five kept Notifications,

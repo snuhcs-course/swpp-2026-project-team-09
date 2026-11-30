@@ -22,7 +22,7 @@ Every number of the judgement.
 | ------------------------------------------------------------------ | ---------------------------------- |
 | Arrival margin, for parties and for meals                          | 1 minute                           |
 | Shortest stay at a candidate with no end or longer than 3 hours    | 30 minutes                         |
-| Length of a busy Sub Quest with no end or longer than 3 hours      | 30 minutes                         |
+| Length of a busy attending Sub Quest with no end or over 3 hours   | 30 minutes                         |
 | Longest candidate or Sub Quest taken at its own end                | 3 hours                            |
 | Reach of the nearest Place point                                   | 150 m                              |
 | Reach of the place lookup from a wall                              | 20 m                               |
@@ -47,7 +47,7 @@ The items of a User on a day are:
 - each Class meeting on that weekday;
 - each timed Sub Quest of a Quest the User holds. The attending Sub Quest of a Quest for a Global Event takes the Global Event's start and end.
 
-A Sub Quest with a start and no end, or one longer than 3 hours, is busy for 30 minutes from its start. Exactly 3 hours is not longer. The server gives a step written with a start and its end left out an end an hour later (P06 ticket 86), so such a step is one sent with a null end on purpose, the attending one of a Global Event with no end, or a row kept from before; the world's steps with no end are sent with a null end. A Sub Quest with no start, or a cancelled one, is ignored. An active Party blocks nothing.
+A step of the User's own with a start and an end is busy for its whole time, however long, and one that started the day before and runs into the day is busy on it from 00:00 to its end (P05 ticket 102). The attending Sub Quest of a Global Event, and an own step with a start and no end, are busy for 30 minutes from their start when they have no end or are longer than 3 hours; such a step is on the day it starts only. Exactly 3 hours is not longer. The server gives a step written with a start and its end left out an end an hour later (P06 ticket 86), so such a step is one sent with a null end on purpose, the attending one of a Global Event with no end, or a row kept from before; the world's steps with no end are sent with a null end. A Sub Quest with no start, or a cancelled one, is ignored. An active Party blocks nothing.
 
 A Quest counts as held only by its Holders. Asking to join does not make anyone a Holder.
 
