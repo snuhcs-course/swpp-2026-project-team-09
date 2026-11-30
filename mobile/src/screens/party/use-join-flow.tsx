@@ -5,7 +5,7 @@
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
-import { type ReactElement, useCallback, useState } from 'react';
+import { type ReactElement, useCallback, useEffect, useState } from 'react';
 import { friendsQuery, myJoinRequestsQuery, questRemovalsQuery, questsQuery } from '@/api/queries';
 import { entryPost, hasRoom, type PostEntry, type PostView } from '@/features/party/posts';
 import { JoinSheet } from './join-sheet';
@@ -65,12 +65,21 @@ function useEntryPost(): (quest: PostEntry) => PostView {
   );
 }
 
+const NONE_JOINED: ReadonlySet<string> = new Set();
+
 export function useJoinFlow(): JoinFlow {
   const actions = usePartyActions();
   const postOf = useEntryPost();
   const quests = useQuery(questsQuery).data;
+  const requests = useQuery(myJoinRequestsQuery).data;
   const [asking, setAsking] = useState<PostView | null>(null);
-  const [joined, setJoined] = useState<ReadonlySet<string>>(new Set());
+  const [joined, setJoined] = useState<ReadonlySet<string>>(NONE_JOINED);
+  // What was joined stands only until the User's Quests and requests come back from the main server, which they do
+  // after every join (`PARTY_KEYS`): then they say it, and a request taken back or a 파티 left reads as it is (PR 859's
+  // review).
+  useEffect(() => {
+    setJoined(NONE_JOINED);
+  }, [quests, requests]);
   const [busy, setBusy] = useState<string | null>(null);
   const join = async (chosen: PostView): Promise<void> => {
     setBusy(chosen.questId);
