@@ -12,10 +12,10 @@ import type * as FakeSocketModule from './support/fake-socket';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { pass, screen, shownAddress } from './support/app';
-import { answerEvents, CAREER, MAJOR, MY_CAREER } from './support/events';
+import { answerEvents, CAREER, MAJOR, MY_CAREER, pickEvent } from './support/events';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
-import { openAt } from './support/party';
+import { MY_HIKE, openAt } from './support/party';
 import { MIN_JUN_HOLDER, toast } from './support/room';
 import { askMainServer, DINNER, PHONE_NOW } from './support/server';
 
@@ -174,5 +174,20 @@ describe('sending for an event the User turns out to hold a 파티 for', () => {
     expect(server.received(`PATCH /quests/${ALONE.id}`)).toEqual([]);
     expect(shownAddress()).toBe(`/party-form?questId=${ALONE.id}`);
     expect(toast()).toHaveTextContent('이 행사에 내 파티가 이미 있어요');
+  });
+});
+
+describe('the edit form’s picker', () => {
+  it('lets a 파티 without an event take the time and place of one the User holds another 파티 for', async () => {
+    answerEvents(server, { quests: [DINNER, ALONE, MY_HIKE] });
+    server.on(`GET /quests/${MY_HIKE.id}`, { status: 200, body: MY_HIKE });
+    const user = await openAt(`/party-form?questId=${MY_HIKE.id}`);
+    await user.press(screen.getByRole('button', { name: '관련 행사 고르기' }));
+
+    expect(screen.queryByText('내 파티')).toBeNull();
+    await pickEvent(user, CAREER);
+
+    expect(shownAddress()).toBe(`/party-form?questId=${MY_HIKE.id}`);
+    expect(screen.getByRole('button', { name: '언제 오늘 18:00–20:00' })).toBeVisible();
   });
 });

@@ -53,11 +53,13 @@ interface Opened {
 interface EventsProps {
   search: string;
   chosen: FormEvent | null;
+  // An edit attends no event, so its picker marks none as the User's own 파티.
+  editing: boolean;
   onOpen: (opened: Opened) => void;
 }
 
 // Every event, as the 행사 tab orders them by their start, or with a search those that match it.
-function Events({ search, chosen, onOpen }: EventsProps): ReactElement {
+function Events({ search, chosen, editing, onOpen }: EventsProps): ReactElement {
   const sources = useEventSources();
   const quests = useQuery(questsQuery).data ?? [];
   const openOwnParty = useOpenOwnParty();
@@ -76,7 +78,7 @@ function Events({ search, chosen, onOpen }: EventsProps): ReactElement {
     <View>
       {views.map((view) => {
         const event = eventOf(events, view.id);
-        const own = ownPartyFor(quests, view.id);
+        const own = editing ? null : ownPartyFor(quests, view.id);
         return event === undefined ? null : (
           <PickerRow
             chosen={chosen?.id === view.id}
@@ -161,18 +163,19 @@ interface PickerProps {
   chosen: FormEvent | null;
   onPick: (event: FormEvent | null) => void;
   onBack: () => void;
+  editing: boolean;
 }
 
 // 관련 행사 고르기, the event picker of 파티 만들기: the search and every event in one list. A row opens the 행사 tab's
 // sheet over it, whose "이 행사 추가" picks the event, and whose "행사 빼기" takes the chosen one out.
-export function EventPicker({ chosen, onPick, onBack }: PickerProps): ReactElement {
+export function EventPicker({ chosen, onPick, onBack, editing }: PickerProps): ReactElement {
   const [search, setSearch] = useState('');
   const [opened, setOpened] = useState<Opened | null>(null);
   return (
     <FullScreenPanel inner leave={{ kind: 'back', onPress: onBack }} title="관련 행사 고르기">
       <View style={styles.picker}>
         <SearchField label="행사 검색" onChangeText={setSearch} placeholder={EVENT_SEARCH_HINT} value={search} />
-        <Events chosen={chosen} onOpen={setOpened} search={search} />
+        <Events chosen={chosen} editing={editing} onOpen={setOpened} search={search} />
       </View>
       <EventDetailSheet
         action={{
