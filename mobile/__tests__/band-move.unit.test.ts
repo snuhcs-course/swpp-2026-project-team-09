@@ -184,19 +184,29 @@ describe('movingWords of one name', () => {
     );
   });
 
-  it("says 내가 for the User alone, and the class's own start", () => {
-    expect(movingWords(lanes, stretch('13:20', '13:48'))).toEqual(
-      words('13:20–13:48 · 내가 안 돼요', '나', '는 13:00부터 24동 수업이라'),
-    );
+  // The User's own Class is no stop: a time set by hand may run into it, and the bar alone shows it (P01 ticket 50; the
+  // user, 2026-11-30: "텍스트 자체가 필요없고").
+  it("gives no words over the User's own Class alone", () => {
+    expect(movingWords(lanes, stretch('13:20', '13:48'))).toBeNull();
   });
 });
 
 describe('movingWords of two names, of none, and without a label', () => {
-  // Partitions: two names; a stretch without its label; a band that overlaps nobody.
-  it('joins two names, and says why from the first lane', () => {
+  // Partitions: the User's own and a Friend's; a stretch without its label; a band that overlaps nobody.
+  // Over the User's own Class and 민수's, only 민수 is a stop (P01 ticket 50).
+  it("names only the Friends over both, and says why from the first Friend's stretch", () => {
     expect(movingWords(lanes, stretch('16:40', '17:08'))).toEqual(
-      words('16:40–17:08 · 나, 민수가 안 돼요', '나', '는 17:00부터 58동 수업이라'),
+      words('16:40–17:08 · 민수가 안 돼요', '민수', '는 15:30부터 302동 수업이라'),
     );
+  });
+
+  // PR 873's review: since #882 a label may be 파티, which takes 라, not 이라.
+  it('says 파티라 for a Friend’s 파티', () => {
+    const party = lanes.map((lane) =>
+      lane.userId === MINSU ? { ...lane, busy: lane.busy.map((busy) => ({ ...busy, label: '파티' })) } : lane,
+    );
+
+    expect(movingWords(party, stretch('15:20', '15:48'))?.lines[0]?.[1]?.text).toBe('는 15:30부터 파티라');
   });
 
   it('calls a stretch without its label 일정', () => {

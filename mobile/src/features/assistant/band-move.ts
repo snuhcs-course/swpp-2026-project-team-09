@@ -101,22 +101,24 @@ export function chipsWhileMoved(
 }
 
 // The band's words and the card's lines while the band overlaps someone's busy stretch; null while it overlaps none.
-// The User's lane is the first.
+// The User's lane is the first. Their own items are no stop since a time set by hand may run into them (P01 ticket 50),
+// and the bar alone shows it, with no words; a Friend's stretch is still a stop, said by name.
 export function movingWords(lanes: readonly Lane[], at: Stretch): { text: string; lines: AnswerLine[] } | null {
-  const clashes = clashesAt(lanes, at);
+  const own = lanes[0]?.userId;
+  const clashes = clashesAt(lanes, at).filter(({ userId }) => userId !== own);
+  const span = `${clockOf(at.startAt)}–${clockOf(at.endAt)}`;
   const [first] = clashes;
   if (first === undefined) {
     return null;
   }
   const names = absentNames(clashes);
   const last = names.at(-1) ?? first.name;
-  const who =
-    names.length === 1 && first.userId === lanes[0]?.userId
-      ? '내가'
-      : `${names.join(', ')}${endsClosed(last) ? '이' : '가'}`;
-  const reason = `${clockOf(first.busy.startAt)}부터 ${first.busy.label ?? '일정'}이라`;
+  const who = `${names.join(', ')}${endsClosed(last) ? '이' : '가'}`;
+  const label = first.busy.label ?? '일정';
+  // 이라 after a final consonant (수업이라, 일정이라), 라 after none (파티라).
+  const reason = `${clockOf(first.busy.startAt)}부터 ${label}${endsClosed(label) ? '이라' : '라'}`;
   return {
-    text: `${clockOf(at.startAt)}–${clockOf(at.endAt)} · ${who} 안 돼요`,
+    text: `${span} · ${who} 안 돼요`,
     lines: [
       [
         { text: first.name, strong: true },

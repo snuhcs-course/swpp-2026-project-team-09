@@ -4,13 +4,17 @@
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-21  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { z } from 'zod';
 import { JoinPolicy } from '../../generated/prisma/client.js';
 import { type MenuLineDto } from '../../menus/dto/restaurant-menus.dto.js';
 import { type Hours } from '../../menus/restaurant-hours.js';
 import { type PlaceDto } from '../../places/dto/place.dto.js';
+import { CARDS_MAX, defineTool, type Tool } from '../feature.js';
 import { koreaTime } from '../korea-time.js';
+import { freshIds } from '../tools/fresh-ids.js';
 import { type ProposalFriend, type QuestProposal } from '../proposal.js';
 import { type HandledMeal, type MealFit, type TravelShown } from './meal-fit.js';
 
@@ -87,4 +91,28 @@ export function restaurantCard(
       proposal: mealProposal(restaurant, { meal, start, invitees }),
     },
   };
+}
+
+const showInput = z.object({
+  keys: z
+    .array(z.string().min(1))
+    .min(1)
+    .max(CARDS_MAX)
+    .describe('The keys of the Restaurants to show, as findMealRestaurants returned them.'),
+});
+
+// A presenter: it adds the cards the server built for the Restaurants, in the order findMealRestaurants returned them.
+export function showRestaurants(): Tool {
+  return defineTool({
+    description:
+      "Shows Restaurants under your reply as cards with their menu, each person's Travel Time and 파티 만들기. Give only keys that findMealRestaurants returned in this message. Do not repeat the cards' details in your text.",
+    input: showInput,
+    run: ({ keys }, { found, presented, restaurants }) => {
+      found.refuseUnfound('restaurant', keys);
+      const fresh = freshIds(presented, 'restaurant', keys);
+      const cards = [...restaurants.values()].filter(({ restaurant }) => fresh.includes(restaurant.key));
+      presented.cards.push(...cards);
+      return Promise.resolve({ result: 'shown', keys: cards.map(({ restaurant }) => restaurant.key) });
+    },
+  });
 }

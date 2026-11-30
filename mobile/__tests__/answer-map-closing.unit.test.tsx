@@ -2,11 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { renderHook } from '@testing-library/react-native';
 import { createRef } from 'react';
-import type { MapCamera, MapHandle } from '@/map';
+import { type MapCamera, type MapHandle, WHOLE_CAMPUS_LEVEL, WHOLE_CAMPUS_ZOOM } from '@/map';
 import { useEverydayLimits } from '@/screens/main/use-answer-map';
 import type { MainMap } from '@/screens/main/use-main-map';
 import { FIRST_CAMERA } from './support/answer-view';
@@ -15,6 +16,7 @@ import { FIRST_CAMERA } from './support/answer-view';
 // 914; the camera of the stored answer's first Plan under the card of 406 rests further out, at 14.9638.
 const FIT_ZOOM = 15.26;
 const AT_LOWEST: MapCamera = { centre: FIRST_CAMERA.centre, zoom: FIT_ZOOM };
+const EVERYDAY = { nativeMinLevel: WHOLE_CAMPUS_LEVEL, outerZoom: WHOLE_CAMPUS_ZOOM };
 
 function nothing(): void {
   // A move the test does not follow.
@@ -82,7 +84,7 @@ describe('the everyday map once an answer is closed', () => {
 
     await closing.rerender({ camera: AT_LOWEST, drawn: false });
 
-    expect(closing.limits()).toEqual({ nativeMinLevel: 15 });
+    expect(closing.limits()).toEqual(EVERYDAY);
     expect(moves).toEqual([AT_LOWEST]);
   });
 
@@ -107,7 +109,22 @@ describe('the everyday map once an answer is closed', () => {
 
     await closing.rerender({ camera, drawn: false });
 
-    expect(closing.limits()).toEqual({ nativeMinLevel: 15 });
+    expect(closing.limits()).toEqual(EVERYDAY);
     expect(moves).toEqual([]);
+  });
+});
+
+// P06 ticket 110: the everyday map now goes out to the whole campus by a pinch. Only an answer's closing glides back in;
+// the User's own pinch out stays where it is.
+describe('the everyday map pinched out by the User', () => {
+  it('stays at the whole campus, with no glide, as nothing was drawn', async () => {
+    const moves: MapCamera[] = [];
+    const pinched = { ...FIRST_CAMERA, zoom: WHOLE_CAMPUS_ZOOM };
+    const closing = await render(moves, { camera: AT_LOWEST, drawn: false });
+
+    await closing.rerender({ camera: pinched, drawn: false });
+
+    expect(moves).toEqual([]);
+    expect(closing.limits()).toEqual(EVERYDAY);
   });
 });

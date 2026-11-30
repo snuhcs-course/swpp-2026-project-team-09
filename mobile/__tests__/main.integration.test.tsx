@@ -8,6 +8,7 @@
  * 2026-10-17  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { pass, screen } from './support/app';
@@ -128,16 +129,26 @@ describe('the zoom buttons', () => {
     expect(screen.getByRole('button', { name: ME })).toHaveProp('testID', 'me:small');
   });
 
-  it('do not zoom out further than the whole campus', async () => {
+  // P06 ticket 110: the map opens at the fit zoom as before, and 축소 goes out past it to the map's furthest zoom, one
+  // level further out in this view of 750 by 1334 (14.84 from 15.84), and no further.
+  it('zoom out from where the map opens to the whole campus, and no further', async () => {
     givePhone({ permission: 'granted', position: ON_CAMPUS });
     const user = await openMain();
-    const far = placeOf(ME);
+    const opened = placeOf(ME);
 
     await user.press(screen.getByRole('button', { name: '축소' }));
-    expect(placeOf(ME)).toEqual(far);
+    const out = placeOf(ME);
+    expect(out.left - 375).toBeCloseTo((opened.left - 375) / 1.5, 3);
+
+    await user.press(screen.getByRole('button', { name: '축소' }));
+    const furthest = placeOf(ME);
+    expect(furthest.left - 375).toBeCloseTo((opened.left - 375) / 2, 3);
+
+    await user.press(screen.getByRole('button', { name: '축소' }));
+    expect(placeOf(ME)).toEqual(furthest);
 
     // The press that did nothing is not counted: one press of zoom in is still one step.
     await user.press(screen.getByRole('button', { name: '확대' }));
-    expect(placeOf(ME).left - 375).toBeCloseTo((far.left - 375) * 1.5, 3);
+    expect(placeOf(ME).left - 375).toBeCloseTo((furthest.left - 375) * 1.5, 3);
   });
 });
