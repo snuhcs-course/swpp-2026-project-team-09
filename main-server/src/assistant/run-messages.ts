@@ -5,9 +5,10 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { contextLines } from './context-lines.js';
+import { cardLines, contextLines } from './context-lines.js';
 import { type CardReference, type ChatMessage, type Request } from './feature.js';
 import { clockOfMinutes, minutesOfClock } from './library/booking-rules.js';
 import { appTitleOf } from './library/app-names.js';
@@ -72,6 +73,7 @@ export function messagesFor(
   const last = messages.length - 1;
   const lines = [
     ...mentionLines(context.mentions),
+    ...cardLines(context.card),
     ...(capabilities.includes('answer') ? [...contextLines(context), ...ahead] : []),
   ];
   return messages.map((message, index) => {

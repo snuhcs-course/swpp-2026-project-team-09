@@ -5,17 +5,19 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, type ReactNode, useEffect, useState } from 'react';
+import { type ReactElement, type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorState, LoadingState, space } from '@/design-system';
+import { atPlace } from '@/features/tutorial/guide';
 import { useBackToClose } from '@/hooks/use-back-to-close';
 import type { Room } from '../layout';
 import { FrameCard } from '../answer/frame-card';
 import type { Level } from '../answer/card-levels';
 import { OPEN_EDGE } from '../answer/frame-card-parts';
 import { ACTION_HEIGHT } from './guide-actions';
+import type { GuideShown } from './guide-panel';
 import { GuideItemActions, GuideItemBody, GuideItemHead, type GuideActions, useShownGuide } from './tutorial-guide';
 import type { GuideShown } from './guide-panel';
 import { ListBody, ListHead } from './tutorial-list';
@@ -27,7 +29,7 @@ interface GuideFrameProps extends GuideActions {
   room: Room;
 }
 
-// The guide's camera fits its places over the sheet's middle step (`guideFitInsets`), so its height goes nowhere.
+// The guide's camera fits its places over the height the sheet opens at (`guideFitInsets`), so its height goes nowhere.
 const NO_HEIGHT = (): void => undefined;
 
 // A quest and each of its steps stand over the list as a layer of the sheet's content (P06 ticket 148): each opens at
@@ -59,13 +61,55 @@ function ListContent({ flow }: { flow: TutorialFlow }): ReactElement {
   return <ListBody flow={flow} list={list} tutorial={tutorial} />;
 }
 
-// The sheet's level, back to the middle for each list and quest opened.
-function useLevel(key: string | null): { level: Level; setLevel: (level: Level) => void } {
-  const [level, setLevel] = useState<Level>('mid');
+interface Levels {
+  level: Level;
+  // A level the guide sets itself, such as 길찾기's low.
+  setLevel: (level: Level) => void;
+  // A level the User sets by hand, a drag or a screen reader's step, kept across the item's steps.
+  byHand: (level: Level) => void;
+}
+
+// The sheet's level (P06 ticket 120): for each item opened, and each step of it, low at a place and middle without one
+// (`atPlace`); the list at the middle. A level set by hand stays while the User moves between the steps of one item,
+// and goes with the item.
+function useLevel(item: string | null, step: string | null, opening: Level): Levels {
+  const [level, setLevel] = useState<Level>(opening);
+  const hand = useRef(false);
+  const open = useEffectEvent((kept: boolean) => {
+    if (!kept) {
+      hand.current = false;
+    }
+    if (!hand.current) {
+      setLevel(opening);
+    }
+  });
   useEffect(() => {
-    setLevel('mid');
-  }, [key]);
-  return { level, setLevel };
+    open(false);
+  }, [item]);
+  useEffect(() => {
+    open(true);
+  }, [step]);
+  return {
+    level,
+    setLevel,
+    byHand: (chosen) => {
+      hand.current = true;
+      setLevel(chosen);
+    },
+  };
+}
+
+// What the level follows: the item open, the step shown, and the level it opens at.
+function levelKeysOf(
+  flow: TutorialFlow,
+  open: 'list' | 'guide' | null,
+  shown: GuideShown | null,
+): [string | null, string | null, Level] {
+  if (open !== 'guide' || shown === null) {
+    return [open, null, 'mid'];
+  }
+  const { guide, view } = shown;
+  return [flow.guide?.key ?? null, `${view.kind ?? ''}:${String(view.step)}`, atPlace(guide, view) ? 'low' : 'mid'];
 }
 
 // The 새내기 가이드 in one shared bottom sheet (the user's choice of 2026-11-30, 가안, P06 ticket 94), nothing over the
@@ -80,7 +124,7 @@ export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): Rea
   const shown = useShownGuide(flow);
   const toQuests = useGuideQuest();
   const { bottom } = useSafeAreaInsets();
-  const { level, setLevel } = useLevel(open === 'guide' ? (flow.guide?.key ?? null) : open);
+  const { level, setLevel, byHand } = useLevel(...levelKeysOf(flow, open, shown));
   // Android's back button is the guide's only while the map's tab is in front (`use-back-to-close.ts`).
   const focused = useIsFocused();
   useBackToClose(focused && open === 'list', flow.closeList);
@@ -115,7 +159,7 @@ export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): Rea
         {...itemLayer(flow, shown)}
         onClose={close}
         onHeight={NO_HEIGHT}
-        raising={{ level, setLevel, close }}
+        raising={{ level, setLevel: byHand, close }}
         stageHeight={room.stage?.height ?? null}
         testID="guide-card"
       >

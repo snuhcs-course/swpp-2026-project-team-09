@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactNode } from 'react';
@@ -9,6 +10,7 @@ import { StyleSheet, View } from 'react-native';
 import { USER_MESSAGE_MAX } from '@/api/assistant-types';
 import type { Tapped } from '@/api/lookup-types';
 import type { Mention } from '@/api/mention-types';
+import type { OpenCard } from '@/api/request-context-types';
 import { space } from '@/design-system';
 import { askedWith, type CardContext, CONTEXT_KINDS, contextPlaceholder } from '@/features/assistant/card-context';
 import type { AskedExample } from './answer/asked-examples';
@@ -43,7 +45,7 @@ export interface AskAbout {
 export function askAbout(
   chat: ChatSheetControl,
   ask: CardAsk,
-  send: (text: string, mentions?: readonly Mention[], tapped?: Tapped) => void,
+  send: (text: string, mentions?: readonly Mention[], tapped?: Tapped, card?: OpenCard) => void,
   { action, keyboardUp, screenSize }: { action: ReactNode; keyboardUp: boolean; screenSize: ScreenSize },
 ): AskAbout {
   const { attached } = ask;
@@ -57,7 +59,7 @@ export function askAbout(
       if (attached !== null) {
         ask.onSend();
       }
-      send(askedWith(attached, text), mentions, ask.tapped);
+      send(askedWith(attached, text), mentions, ask.tapped, attached?.sent);
     },
     maxLength: USER_MESSAGE_MAX - askedWith(attached, '').length,
     beside:
