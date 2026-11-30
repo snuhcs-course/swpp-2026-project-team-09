@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, render, renderHook, screen } from '@testing-library/react-native';
@@ -13,7 +14,7 @@ import type { InterestMark } from '@/features/map/interest-marks';
 import { invitationCards } from '@/features/map/invitation-cards';
 import { inView, type MapCamera, type MarkerImage, type ZoomDetail } from '@/map';
 import { AskingLayer, useMapRest } from '@/screens/main/asking-layer';
-import { askingMarks, markBox } from '@/screens/main/use-things';
+import { askingMarks, markBox, type Things, useThings } from '@/screens/main/use-things';
 import { RECEIVED } from './support/invitation-cards';
 import { GATE, HALL } from './support/map-sources';
 
@@ -101,21 +102,6 @@ describe('the marks that ask for an answer', () => {
     expect(askingMarks(invitationCards([]))).toEqual([]);
   });
 
-  it("are the marks newly posted too, in their kind's colour, but not a group's or merged events' from far away", () => {
-    const cards = [
-      card('event:e1', 'global-event', { type: 'place', place: 'official' }),
-      card('place:p1', 'place-group', { type: 'group', kinds: ['official', 'party'] }),
-      card('event-cluster:c1', 'event-cluster', { type: 'place', place: 'official' }),
-      card('event:e2', 'global-event', { type: 'place', place: 'official' }),
-    ];
-    const marks = new Map(['event:e1', 'place:p1', 'event-cluster:c1'].map((id) => [id, fresh(id)]));
-    const ids = (detail: ZoomDetail): string[] => askingMarks(cards, marks, detail).map(({ id }) => id);
-
-    expect(askingMarks(cards, marks, 'pins')[0]).toEqual({ id: 'event:e1', position: HALL, ink: kindTone.event.ink });
-    expect(ids('pins')).toEqual(['event:e1', 'place:p1', 'event-cluster:c1']);
-    expect(ids('overview')).toEqual(['event:e1']);
-  });
-
   // P06-96: a received invitation at a place with other things is one of the pill's things; the pill carries its halo.
   it("are a group's pill when a received invitation is among its things, at every level", () => {
     const group = {
@@ -127,9 +113,41 @@ describe('the marks that ask for an answer', () => {
       within: 'place:p1',
     };
 
-    expect(askingMarks([group, invitation], new Map(), 'overview')).toEqual([
-      { id: 'place:p1', position: HALL, ink: kindTone.party.ink },
-    ]);
+    expect(askingMarks([group, invitation])).toEqual([{ id: 'place:p1', position: HALL, ink: kindTone.party.ink }]);
+  });
+});
+
+// The user's decision of 2026-11-30 (map-marks proposal, "가로 진행하자"): the halo is for a mark that waits for the
+// User's answer alone. A mark newly posted for the User keeps its red dot and has no halo, at every level.
+const looks = (things: Things): string[] => things.markers.map(({ image }) => image.look);
+const ids = (things: Things): string[] => things.asking.map(({ id }) => id);
+
+describe('the halo against the red dot', () => {
+  const pill = card('place:p1', 'place-group', { type: 'group', kinds: ['official', 'party'] });
+  const invitation = {
+    ...card('invitation:i1', 'invitation', { type: 'place', place: 'party', asks: true }),
+    within: 'place:p1',
+  };
+  const asked = {
+    ...pill,
+    choices: [{ id: 'invitation:i1', kind: 'party', title: '저녁', detail: '' }] satisfies CardView['choices'],
+  };
+
+  it.each<ZoomDetail>(['overview', 'pins', 'names'])('is not on a fresh mark, which keeps its dot (%s)', async (at) => {
+    const { result } = await renderHook(() => useThings([pill], at, null, new Map([['place:p1', fresh('place:p1')]])));
+
+    expect(looks(result.current)).toEqual([expect.stringContaining('fresh')]);
+    expect(ids(result.current)).toEqual([]);
+  });
+
+  it('is on a mark that asks, with its dot, and both go once the invitation is answered', async () => {
+    const asking = await renderHook(() => useThings([asked, invitation], 'pins', null));
+    const answered = await renderHook(() => useThings([pill], 'pins', null));
+
+    expect(looks(asking.result.current)).toEqual([expect.stringContaining('asks')]);
+    expect(ids(asking.result.current)).toEqual(['place:p1']);
+    expect(looks(answered.result.current)).toEqual([expect.not.stringContaining('asks')]);
+    expect(ids(answered.result.current)).toEqual([]);
   });
 });
 

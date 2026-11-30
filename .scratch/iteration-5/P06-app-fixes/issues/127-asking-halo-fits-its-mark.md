@@ -35,12 +35,26 @@ Checked on the emulator after the change, in a local-only build where every plac
 
 Not changed: the glow is drawn over the map, so it lies over the part of the red dot that stands out of the mark (visible in the owner's picture). The halo's colour and the dot are being redesigned with the map-marks system (P06-128), so that is left to it.
 
+## The halo only for a mark that asks (second commit)
+
+The user's decision of 2026-11-30 on the map-marks proposal's last open choice: the breathing halo is drawn only for a mark that waits for the User's answer (a received invitation, `asks`, alone or among a pill's things). A mark newly posted for the User keeps its red dot and gets no halo. `askingMarks` in `use-things.ts` drops its "or fresh" half and with it the far-away rule for groups and merged events, which only that half used. The dot's rules and the halo's colour (`inkOf`) are unchanged.
+
+| Mark                                        | Was                                              | Now            |
+| ------------------------------------------- | ------------------------------------------------ | -------------- |
+| Fresh mark, `pins` and `names`              | red dot + halo                                   | red dot        |
+| Fresh mark, `overview`                      | red dot (+ halo unless a group or merged events) | red dot        |
+| Received invitation at a place or in a pill | red dot + halo                                   | red dot + halo |
+| Answered invitation                         | neither                                          | neither        |
+
+The comments that still said a red "!" (`marker-looks.tsx`, `event-merges.ts`, `use-things.ts`) or a halo on a fresh mark (`interest-marks.ts`, `interest-marks.unit`) and the mobile README's sentence on interest marks now say a red dot.
+
 ## Acceptance
 
 - [x] A halo grows the same 1.28 out of every side of a round, a far round, a named tag's capsule and a group's pill, and is its box again at the end of the breath (`asking-halo.unit`, failing before: 3.88 at a capsule's ends).
 - [x] Still, a halo is the mark's shape: the same reach on every side, corners half its height (`asking-halo.unit`, failing before).
 - [x] A named tag's halo box is its capsule, centred on its place (`asking-halo.unit`).
 - [x] The boxes of today's rounds and pills, the layer's placing and its rest stay as they were (`asking-mark.unit`).
+- [x] A fresh mark keeps its red dot and has no halo at `overview`, `pins` and `names`; a mark that asks has both; an answered invitation has neither (`asking-mark.unit`, failing before at `pins` and `names`).
 - [ ] The owner sees the named tag's halo hug the capsule on the phone after the OTA update.
 
 ## Comments
