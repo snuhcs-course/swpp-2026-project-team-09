@@ -1897,8 +1897,8 @@ for each look and kept for as long as the app runs:
 - Two looks that draw the same picture have the same name, so the pictures stay few: two for each person in each
   tone the person was seen in, a dot and a pin for each kind of place and count, and the selected look of the one
   thing that is selected. No look but an answer's has a label: a name is the map's own text.
-- A person's marker and a pin stand on their tip, the bottom of their view; a dot and the User's own Avatar sit on
-  their middle (`anchor`).
+- Every look sits on its middle (`anchor`), people and places alike, since none has a tail (P06-129, P06-130); an
+  answer's look stands on the centre of its symbol box.
 - The main screen asks for every unselected look of its cards when the cards come, so that a change of the level of
   detail finds its pictures made. A selected look is made when something is selected.
 - `useMarkerImages(looks)` answers one `MarkerImage` for each look, in the order asked. An image names its look at
