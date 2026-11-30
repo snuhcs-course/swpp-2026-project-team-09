@@ -43,9 +43,30 @@ export function placeOf(stretch: Stretch, range: Stretch): { left: DimensionValu
 
 // What a lane draws red under the band: the parts of its busy stretches inside the window the User fixed, and none
 // while the band is moved whole, when the parts it covers are drawn over it.
+// Only where the span itself lies over a busy stretch: a window the User set that the plan did not reach draws nothing
+// past the span's ends (the user's check, 2026-11-30, picture 211: a piece left at 13:00–13:10 beside a stretch that
+// ended at 13:00).
 export function redOf(lane: Lane, fixed: MealInput['window'], band: TimeBand, moving: Stretch | null): Stretch[] {
-  return moving === null ? clashes(lane.busy, fixed, band) : [];
+  if (moving !== null) {
+    return [];
+  }
+  const start = msOfTime(band.startAt);
+  const end = msOfTime(band.endAt);
+  return clashes(lane.busy, fixed, band).flatMap((stretch) => {
+    const from = Math.max(msOfTime(stretch.startAt), start);
+    const until = Math.min(msOfTime(stretch.endAt), end);
+    return from < until
+      ? [
+          {
+            startAt: from === start ? band.startAt : stretch.startAt,
+            endAt: until === end ? band.endAt : stretch.endAt,
+          },
+        ]
+      : [];
+  });
 }
+
+const msOfTime = (time: string): number => Date.parse(time);
 
 // The band where a handle has it, while dragged or held after it is let go, and that handle; the Plan's band and none
 // otherwise.
