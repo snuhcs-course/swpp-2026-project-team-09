@@ -16,13 +16,13 @@ A working branch's push and the merge queue already run its unit tests only (`pn
 
 The other jobs' `pnpm test` in the same Main run:
 
-| Job | What `pnpm test` runs | Step |
-|---|---|---|
-| `main-server` | unit and integration (containers) | 543 s |
-| `flow-tests` | end-to-end flows across the three servers in Docker | 149 s |
-| `admin` | unit and integration | 29 s |
-| `socket-server` | unit and integration (a Redis container) | 12 s |
-| `worker-server` | unit and integration | 8 s |
+| Job             | What `pnpm test` runs                               | Step  |
+| --------------- | --------------------------------------------------- | ----- |
+| `main-server`   | unit and integration (containers)                   | 543 s |
+| `flow-tests`    | end-to-end flows across the three servers in Docker | 149 s |
+| `admin`         | unit and integration                                | 29 s  |
+| `socket-server` | unit and integration (a Redis container)            | 12 s  |
+| `worker-server` | unit and integration                                | 8 s   |
 
 Only `main-server`'s is slow, so only it moves.
 
