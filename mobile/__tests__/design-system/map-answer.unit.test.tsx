@@ -35,11 +35,11 @@ describe("MapAnswerMark: the symbol in its box's middle", () => {
 });
 
 describe("MapAnswerMark: a person's symbol", () => {
-  it("keeps a symbol box of 40 by 40, the chosen mark's side, when no symbol is drawn", async () => {
+  it("keeps a symbol box of 32 by 32, the chosen mark's side, when no symbol is drawn", async () => {
     await render(<MapAnswerMark label={PLAIN} symbol={null} testID="mark" />);
 
-    expect(ANSWER_SYMBOL_BOX).toBe(40);
-    expect(screen.getByTestId('mark:symbol')).toHaveStyle({ width: 40, height: 40 });
+    expect(ANSWER_SYMBOL_BOX).toBe(32);
+    expect(screen.getByTestId('mark:symbol')).toHaveStyle({ width: 32, height: 32 });
   });
 
   it("draws the User as the design system's own dot", async () => {

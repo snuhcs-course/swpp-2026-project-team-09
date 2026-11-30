@@ -38,12 +38,12 @@ function expectCentredIn(number: Shown, inside: number): void {
 
 // Partitions: a meal candidate's coral round, a navy candidate's, a pick's, a capsule's round, and a label's badge.
 // Expected values: each round's size less its white ring of 2; a candidate's less its rim of 1.5 alone, with no white
-// ring since P04 ticket 91. Since P06-131 every candidate is the pale round of 24 and the pick 40.
+// ring since P04 ticket 91. Since P06-131 every candidate is the pale round of 24 and the pick 32 (P06-152).
 describe('a number in a round on the map', () => {
   it.each([
     ['a meal candidate’s coral round', { type: 'dot', role: 'candidate', number: 3, meal: true }, 21],
     ['a candidate’s navy round', { type: 'dot', role: 'candidate', number: 3 }, 21],
-    ['the pick’s round', { type: 'dot', role: 'pick', number: 3, meal: true }, 36],
+    ['the pick’s round', { type: 'dot', role: 'pick', number: 3, meal: true }, 28],
   ] as const)('keeps its size and is centred in %s', async (_, symbol: AnswerSymbol, inside) => {
     await render(<MapAnswerMark label={null} symbol={symbol} />);
 

@@ -103,7 +103,7 @@ function NamedTag({
 
 // A 파티, a 퀘스트 or a 행사 on the map (P06-61, P06-71, P06-129): the map mark, 32 from close and 24 from far away, a
 // 파티 and a 퀘스트 filled with a white icon, a 행사 white in a ring of its colour. From the "names" level it grows into
-// a capsule with its name. A chosen one is 40 with the halo. It sits on its centre.
+// a capsule with its name. A chosen one is 32 with the halo. It sits on its centre.
 function BoldTag(props: MapTagProps): ReactElement {
   const { kind, label, count = 0, selected = false, icon, filled = false, far = false, dot = false } = props;
   if (label !== undefined && !far) {

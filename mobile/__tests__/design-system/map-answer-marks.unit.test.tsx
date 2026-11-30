@@ -10,27 +10,27 @@ import { ANSWER_SYMBOL_BOX, type AnswerLabel, CAPSULE, MapAnswerMark, markHalo }
 import { color, font, kindTone, mapMark } from '@/design-system/tokens';
 
 // P06-131: an answer's numbered marks on the one mark part (the map-marks design of 2026-11-30), as the meal answer
-// draws them: the chosen place filled at 40 with the halo, a candidate not chosen pale at 24, a dropped one a dot of 14.
+// draws them: the chosen place filled at 32, the standard size (P06-152), with the halo, a candidate not chosen pale at 24, a dropped one a dot of 14.
 describe("an answer's chosen place", () => {
   it.each([
     ['a meal', { meal: true }, kindTone.meal.ink],
     ['a 파티', {}, kindTone.party.ink],
     ['a 행사', { kind: 'event' }, kindTone.event.ink],
-  ] as const)('is %s filled at 40 with the halo in its tone and a white Bold number of 15', async (_, how, ink) => {
+  ] as const)('is %s filled at 32 with the halo in its tone and a white Bold number of 13', async (_, how, ink) => {
     await render(<MapAnswerMark label={null} symbol={{ type: 'dot', role: 'pick', number: 1, ...how }} testID="m" />);
 
     expect(screen.getByTestId('m:dot')).toHaveStyle({
-      width: 40,
-      height: 40,
+      width: 32,
+      height: 32,
       borderWidth: 2,
       borderColor: color.surface,
       backgroundColor: ink,
       boxShadow: `${markHalo(ink)}, ${mapMark.chosenShadow}`,
     });
-    expect(screen.getByText('1')).toHaveStyle({ fontFamily: font.bold, fontSize: 15, color: color.onPrimary });
+    expect(screen.getByText('1')).toHaveStyle({ fontFamily: font.bold, fontSize: 13, color: color.onPrimary });
   });
 
-  it('holds a step glyph of 20 in place of a number', async () => {
+  it('holds a step glyph of 16 in place of a number', async () => {
     await render(
       <MapAnswerMark
         label={null}
@@ -40,7 +40,7 @@ describe("an answer's chosen place", () => {
     );
 
     expect(screen.getByTestId('m:icon')).toBeOnTheScreen();
-    expect(screen.getByTestId('m:dot')).toHaveStyle({ width: 40 });
+    expect(screen.getByTestId('m:dot')).toHaveStyle({ width: 32 });
   });
 
   it('has a symbol box as wide as the chosen mark', () => {

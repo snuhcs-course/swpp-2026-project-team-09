@@ -59,9 +59,9 @@ function spanIn(points: readonly LatLng[], camera: MapCamera | undefined): { top
 
 // Partitions: the answer comes; the Plan on screen changes; the card grows; the answer is closed. Expected values:
 // at the lowest zoom every point is 425.7 high and the Plans' own points 370.8 (see `answer-camera.unit.test.ts`).
-// The first Plan's area holds every point; the third Plan's under a card of 380, from 32 to 502, holds its own. The
+// The first Plan's area holds every point; the third Plan's under a card of 380, from 30 to 504, holds its own. The
 // top is the stage's, 0, with nothing over it (the way back is in the card, P04 ticket 52), and the 8 of ticket 08's
-// area with 26 for the marks.
+// area with 22 for the marks.
 describe("the answer's camera", () => {
   it('goes in one move to the fit of every point of the first Plan, and asks the map for no fit', async () => {
     const asked: Asked = { fits: 0, cameras: [] };
@@ -70,10 +70,10 @@ describe("the answer's camera", () => {
     expect(asked.fits).toBe(0);
     expect(asked.cameras).toHaveLength(1);
     const { top, bottom } = spanIn(drawingOf(MEAL_ANSWER, 0).points, asked.cameras[0]);
-    // 34 and 564 with the 8 of ticket 08's area at the top and at the bottom, and 26 for the marks: half the symbol box
-    // of 40 (P06-131) and a margin of 6.
-    expect(top).toBeCloseTo(34, 0);
-    expect(bottom).toBeCloseTo(564, 0);
+    // 30 and 568 with the 8 of ticket 08's area at the top and at the bottom, and 22 for the marks: half the symbol box
+    // of 32 (P06-152) and a margin of 6.
+    expect(top).toBeCloseTo(30, 0);
+    expect(bottom).toBeCloseTo(568, 0);
   });
 
   it('moves again for another Plan, and when the card grows', async () => {
@@ -85,9 +85,9 @@ describe("the answer's camera", () => {
 
     await rerender({ ...FIRST, shown: shownAt(2), room: { ...ROOM, answerHeight: 380 } });
     expect(asked.cameras).toHaveLength(3);
-    // The area from 32 to 502 is 470 high, more than the Plan's own 370.85, so they are fitted inside it, closer in.
+    // The area from 30 to 504 is 474 high, more than the Plan's own 370.85, so they are fitted inside it, closer in.
     const { top, bottom } = spanIn(drawingOf(MEAL_ANSWER, 2).own, asked.cameras[2]);
-    expect({ inside: top >= 32 && bottom <= 502 }).toEqual({ inside: true });
+    expect({ inside: top >= 30 && bottom <= 504 }).toEqual({ inside: true });
     expect(bottom - top).toBeGreaterThan(370.85);
   });
 

@@ -7,6 +7,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { MEAL_ANSWER } from '@/api/mock/data/meal-answer';
@@ -74,10 +75,11 @@ describe("the first Plan's labels at the emulator's camera", () => {
     });
   });
 
-  it("puts the pick's two lines above 302동 when the area ends two points higher, over 301동's symbol", () => {
-    // Below would end at 500, 2 past 498; above, 184.4 to 289.4 and 368 to 414, it covers 301동's symbol box (217.5
-    // to 253.5, 379.1 to 415.1) but stays inside the area, and the pick's label is never left out (ticket 25).
-    const shorter = drawingOf(MEAL_ANSWER, 0, NO_STANDINGS, viewAt(FIRST_CAMERA, { ...AREA, bottom: AREA.bottom - 2 }));
+  it("puts the pick's two lines above 302동 when the area ends four points higher, over 301동's symbol", () => {
+    // Below would end at 498, 2 past 496; above, 184.4 to 289.4 and 370 to 416, it covers 301동's symbol box (219.5
+    // to 251.5, 381.1 to 413.1) but stays inside the area, and the pick's label is never left out (ticket 25). The
+    // symbol box is 32 since P06-152.
+    const shorter = drawingOf(MEAL_ANSWER, 0, NO_STANDINGS, viewAt(FIRST_CAMERA, { ...AREA, bottom: AREA.bottom - 4 }));
 
     expect(seen(shorter, 'answer:pick').label).toMatchObject({ side: 'above', line: '12:15 점심' });
   });

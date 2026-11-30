@@ -38,11 +38,11 @@ describe('MapPerson', () => {
     expect(screen.getByTestId('person:face')).toHaveStyle({ width: 24, height: 24 });
   });
 
-  it('is 40 with the halo in its rim colour when chosen, not 1.18 times larger with a navy ring', async () => {
+  it('is 32 with the halo in its rim colour when chosen, not 1.18 times larger with a navy ring', async () => {
     await render(<MapPerson name="김민준" selected testID="person" tone="moving" />);
 
     expect(screen.getByTestId('person:face')).toHaveStyle({
-      width: 40,
+      width: 32,
       borderColor: presence.moving,
       boxShadow: `${markHalo(presence.moving)}, ${mapMark.chosenShadow}`,
     });

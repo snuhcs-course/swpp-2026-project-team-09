@@ -12,10 +12,12 @@ import { color, font, kindTone, mapMark } from '@/design-system/tokens';
 
 // P06-128: the map-marks design of 2026-11-30, one mark for every kind.
 describe('the tokens of the map mark', () => {
-  it('has four sizes, the glyphs and Bold numbers inside them, one ring, one halo and one dim', () => {
-    expect(mapMark.size).toEqual({ dot: 14, small: 24, normal: 32, chosen: 40 });
-    expect(mapMark.glyph).toEqual({ dot: 0, small: 12, normal: 16, chosen: 20 });
-    expect(mapMark.number).toEqual({ dot: 0, small: 11, normal: 13, chosen: 15 });
+  // P06-152, the owner on his phone: a chosen mark of 40 was too large. Chosen is the standard 32, told by its fill,
+  // its halo and its label.
+  it('has three sizes, chosen the standard one, the glyphs and Bold numbers inside them, one ring, one halo, one dim', () => {
+    expect(mapMark.size).toEqual({ dot: 14, small: 24, normal: 32, chosen: 32 });
+    expect(mapMark.glyph).toEqual({ dot: 0, small: 12, normal: 16, chosen: 16 });
+    expect(mapMark.number).toEqual({ dot: 0, small: 11, normal: 13, chosen: 13 });
     expect(mapMark.ring).toBe(2);
     expect(mapMark.candidateRim).toBe(1.5);
     expect(mapMark.halo).toEqual({ width: 6, alpha: 0.26 });
@@ -29,9 +31,9 @@ describe('the tokens of the map mark', () => {
     expect(mapMark.chip).toEqual({ height: 24, text: 12 });
   });
 
-  it('grows a chosen mark one step to 40, and keeps a chosen dot a dot', () => {
-    expect(markSide('small', 'chosen')).toBe(40);
-    expect(markSide('normal', 'chosen')).toBe(40);
+  it('draws a chosen mark at the standard 32, a far one grown to it, and keeps a chosen dot a dot', () => {
+    expect(markSide('small', 'chosen')).toBe(32);
+    expect(markSide('normal', 'chosen')).toBe(32);
     expect(markSide('normal')).toBe(32);
     expect(markSide('dot', 'chosen')).toBe(14);
   });
@@ -56,12 +58,12 @@ describe('the map mark', () => {
     });
   });
 
-  it('draws a chosen mark at 40 with the halo outside its white ring, in its own ink', async () => {
+  it('draws a chosen mark at 32 with the halo outside its white ring, in its own ink', async () => {
     await render(<MapMark glyph="bookOpen" ink={kindTone.study.ink} size="normal" state="chosen" testID="m" />);
 
     expect(screen.getByTestId('m:mark')).toHaveStyle({
-      width: 40,
-      height: 40,
+      width: 32,
+      height: 32,
       borderWidth: 2,
       borderColor: color.surface,
       boxShadow: `${markHalo(kindTone.study.ink)}, ${mapMark.chosenShadow}`,
@@ -100,10 +102,10 @@ describe('the numbers of the map mark', () => {
     expect(screen.getByText('2')).toHaveStyle({ fontFamily: font.bold, fontSize: 11, color: ink });
   });
 
-  it('writes a chosen number Bold 15 in white', async () => {
+  it('writes a chosen number Bold 13 in white', async () => {
     await render(<MapMark ink={kindTone.meal.ink} number={1} size="small" state="chosen" />);
 
-    expect(screen.getByText('1')).toHaveStyle({ fontFamily: font.bold, fontSize: 15, color: color.onPrimary });
+    expect(screen.getByText('1')).toHaveStyle({ fontFamily: font.bold, fontSize: 13, color: color.onPrimary });
   });
 });
 
