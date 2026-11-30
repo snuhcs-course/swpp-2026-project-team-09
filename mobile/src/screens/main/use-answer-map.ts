@@ -13,7 +13,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { useEffect, useEffectEvent, useMemo } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import type { AnswerReply, MapScene } from '@/api/assistant-types';
 import type { LatLng } from '@/api/types';
 import type { Draft } from '@/features/assistant/answer-groups';
@@ -158,14 +158,26 @@ export const EVERYDAY_LIMITS: Limits = { nativeMinLevel: WHOLE_CAMPUS_LEVEL, out
 // the module counts it (`CameraRules.same`).
 const STILL_ZOOM = 0.01;
 
-// The limits of the everyday map's camera. A camera an answer or a received invitation's way left further out than the
-// everyday map's furthest zoom (`WHOLE_CAMPUS_ZOOM`) first glides in to it at the same centre, and the answer's limits stay until it
-// rests there: dropped at once, they would make the native map jump back.
+// Whether an answer, a way or a guide has just been taken off the map, and the camera it left further out than the fit
+// zoom has not yet come back in: only then does the everyday map glide in, so that a User's own pinch out to the whole
+// campus is never pulled back.
+function useJustClosed(drawn: boolean, back: boolean): boolean {
+  const [state, setState] = useState({ drawn, closing: false });
+  if (state.drawn !== drawn) {
+    setState({ drawn, closing: !drawn });
+  } else if (state.closing && back) {
+    setState({ drawn, closing: false });
+  }
+  return state.drawn === drawn ? state.closing && !back : !drawn && !back;
+}
+
+// The limits of the everyday map's camera. A camera an answer, a received invitation's way or a guide left further out
+// than the fit zoom glides back in to it at the same centre once that is closed, as before the map could go out to the
+// whole campus; the answer's limits stay until it rests there: dropped at once, they would make the native map jump.
 export function useEverydayLimits({ camera, fitZoom, moveTo }: MainMap, drawn: boolean): Limits {
-  const target =
-    !drawn && camera !== null && fitZoom !== null && camera.zoom < WHOLE_CAMPUS_ZOOM - STILL_ZOOM
-      ? { centre: camera.centre, zoom: WHOLE_CAMPUS_ZOOM }
-      : null;
+  const back = camera === null || fitZoom === null || camera.zoom >= fitZoom - STILL_ZOOM;
+  const closing = useJustClosed(drawn, back);
+  const target = closing && camera !== null && fitZoom !== null ? { centre: camera.centre, zoom: fitZoom } : null;
   const out = target !== null;
   const glide = useEffectEvent(() => {
     if (target !== null) {

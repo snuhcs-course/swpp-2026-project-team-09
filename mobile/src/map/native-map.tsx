@@ -10,6 +10,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { requireNativeView } from 'expo';
@@ -31,6 +32,7 @@ import { useMotionAllowed } from '@/hooks/use-reduce-motion';
 import { IMAGE_MARGIN } from './marker-images';
 import { NATIVE_MAP_MODULE } from './native-module';
 import { type CameraRules, fit, lowestZoom, outerRules, project, type Size, unproject } from './projection';
+import { useOpeningLevel } from './opening-level';
 import { sentToView } from './view-calls';
 import type {
   FitOptions,
@@ -302,7 +304,7 @@ export default function NativeMap(props: MapProps): ReactElement {
   const [size, setSize] = useState<Size | null>(null);
   const { rules, allowed } = useRules(props, size);
   const report = useReports(rules, props);
-  const { shift, reported } = useScaleShift(size);
+  const { shift, reported, minLevel } = useOpeningLevel(nativeMinLevel, useScaleShift(size));
   const handedBounds = useMemo(() => sentBounds(allowed, shift, bounds), [allowed, shift, bounds]);
   // A walk along its path carries hundreds of points: they cross to the module only when the lines change.
   const handedLines = useMemo(() => lines.map((line) => nativeLine(line)), [lines]);
@@ -328,7 +330,7 @@ export default function NativeMap(props: MapProps): ReactElement {
         looks={LOOKS}
         markers={markers.map((marker) => thing(marker, 0))}
         maxZoom={maxZoom}
-        minLevel={nativeMinLevel ?? null}
+        minLevel={minLevel}
         minZoom={allowed === null ? minZoom : lowestZoom(allowed) - Math.max(0, shift)}
         onCameraIdle={({ nativeEvent: { latitude, longitude, zoom } }) => {
           reported();

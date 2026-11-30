@@ -21,13 +21,16 @@ Two limits held it: the camera's rules went no further out than the zoom at whic
 | The area the camera may move over | half a campus past each edge            | unchanged                                                                 |
 | The marks' detail                 | counted from the fit zoom               | unchanged: further out than it, the overview (dots, merged pins)          |
 | A 새내기 가이드 quest's guide     | the answer's limits (level 14, 14.765)  | the same limits as every campus map                                       |
-| Closing an answer                 | glided back in to the fit zoom          | stays where it rests: an answer goes no further out than 14.765           |
+| Closing an answer or a guide      | glided back in to the fit zoom          | unchanged: glides back in to the fit zoom, only at the close              |
 
 Only JS: the native module takes any whole level through its `minLevel` prop. The everyday map, 장소 선택, 개인 영역 and the map check share `CAMPUS_CAMERA`.
+
+The opening camera is Main's (the user: "초기 화면은 기존처럼 어느정도 확대된 상태였으면 좋겠어"). Kakao opens a map at its own level, which the module holds to the lowest: so each map holds level 15 until it has told its first camera (`useOpeningLevel`), and only a pinch reaches level 13. The locate button and `showCampus` count from the fit zoom, unchanged.
 
 ## Acceptance
 
 - [x] At its furthest zoom a 360-point view holds the whole campus with 16 points of room, and Kakao's level stops under that zoom (`whole-campus-zoom.unit`, failing before).
+- [x] A map opens at level 15 and lowers to 13 once its first camera is told (`map-opening-level.unit`); closing an answer still glides back to the fit zoom, and a pinch out is never pulled back (`answer-map-closing.unit`).
 - [ ] Checked on the phone: the whole campus in one screen; the marks at that zoom.
 
 ## Comments
