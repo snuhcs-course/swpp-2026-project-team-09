@@ -7,8 +7,10 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { overlapBand } from '../free-time/hand-overlap.js';
 import { SHORTEST_MEAL_SECONDS } from '../../travel/judgement-constants.js';
 import {
   type AnswerLine,
@@ -104,6 +106,7 @@ function bandOf(fit: GatheringFit, naming: MeetNaming): TimeBand {
     lanes: lanesOf(naming, from, until),
     ...othersOf(naming, fit, from, until),
     ...skippedBand(skipped, (item) => busyLabel(item, (placeId) => naming.placeLabel(placeId))),
+    ...overlapBand(naming.asker.overlaps),
     startAt: koreaTime(start),
     endAt: koreaTime(end),
     text: `${clockOf(start)}–${clockOf(end)}${minutesSaid(fit) ? ` · 함께 ${togetherMinutes}분` : ''}`,

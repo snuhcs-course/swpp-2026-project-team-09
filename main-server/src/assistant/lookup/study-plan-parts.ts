@@ -3,8 +3,10 @@
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { overlapBand } from '../free-time/hand-overlap.js';
 import { type StudyBuildingDto, type StudySpaceDto } from '../../study-spaces/dto/study-spaces.dto.js';
 import { type Opening } from '../../study-spaces/study-hours.js';
 import { shownMinutes } from '../../travel/travel.js';
@@ -272,9 +274,10 @@ function bandOf({ stay, end, building, hours }: Ranked, { now, way, input, other
   return {
     range: { startAt: koreaTime(from), endAt: koreaTime(until) },
     now: koreaTime(now),
-    lanes: [{ userId: way.me.userId, name: '나', busy: busyIn(way.me.items, from, until, label) }],
+    lanes: [{ userId: way.me.userId, name: '나', busy: busyIn(way.me.whole ?? way.me.items, from, until, label) }],
     ...studyOthers(others, plan, { from, until, label }),
     ...skippedBand(way.me.skipped, (item) => busyLabel(item, label)),
+    ...overlapBand(way.me.overlaps),
     startAt: koreaTime(stay.arrival),
     endAt: koreaTime(end),
     text: `${clockOf(stay.arrival)}–${clockOf(end)} · ${lengthWords(Math.round((end.getTime() - stay.arrival.getTime()) / MINUTE_MS))}`,

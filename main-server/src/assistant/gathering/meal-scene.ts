@@ -18,6 +18,7 @@ import { type MapScene, type TimeBand } from '../dto/answer.dto.js';
 import { byStart, clockOf, type DayItem } from '../free-time/free-time.js';
 import { type Interval, mealWindow } from '../free-time/meal-fit.js';
 import { bandRange, mealBounds, windowHolds } from '../free-time/band-range.js';
+import { overlapBand } from '../free-time/hand-overlap.js';
 import { koreaTime } from '../korea-time.js';
 import {
   type GatheringNaming,
@@ -188,10 +189,10 @@ export function mealSpan({ togetherMinutes }: GatheringFit): string {
 
 // Each person's lane over the range, the asker's named 나.
 export function lanesOf(naming: GatheringNaming, from: Date, until: Date): TimeBand['lanes'] {
-  return naming.args.people.map(({ userId, name, me, items }) => ({
+  return naming.args.people.map(({ userId, name, me, items, whole }) => ({
     userId,
     name: me ? '나' : name,
-    busy: busyIn(items, from, until, (placeId) => naming.placeLabel(placeId)),
+    busy: busyIn(whole ?? items, from, until, (placeId) => naming.placeLabel(placeId)),
   }));
 }
 
@@ -250,7 +251,7 @@ export function bandOf(fit: GatheringFit, naming: Naming): TimeBand {
   const freed = skipped.length > 0 ? [freedReach(items, skipped, meal.end)] : [];
   const span = { start, end };
   const holds = [...windowHolds(input.date, input.window), ...freed];
-  const bounds = mealBounds(span, servedWindow(meal, fit.window), items);
+  const bounds = mealBounds(span, servedWindow(meal, fit.window));
   const { from, until } = bandRange({ now, date: input.date, span, bounds, holds });
   return {
     range: { startAt: koreaTime(from), endAt: koreaTime(until) },
@@ -258,6 +259,7 @@ export function bandOf(fit: GatheringFit, naming: Naming): TimeBand {
     lanes: lanesOf(naming, from, until),
     ...othersOf(naming, fit, from, until),
     ...(skipped.length === 0 ? {} : { skipped: skippedOf(skipped, naming) }),
+    ...overlapBand(naming.asker.overlaps),
     startAt: koreaTime(start),
     endAt: koreaTime(end),
     text: `${clockOf(start)}–${clockOf(end)}${minutesSaid(fit) ? ` · 식사 ${togetherMinutes}분` : ''}`,

@@ -3,8 +3,10 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { type HandOverlap } from '../free-time/hand-overlap.js';
 import { type Position } from '../../common/geometry.js';
 import { type PlaceDto } from '../../places/dto/place.dto.js';
 import { type ShuttleStopDto } from '../../shuttle/dto/shuttle-route.dto.js';
@@ -23,7 +25,15 @@ import { type ReportedShuttle, shuttleTrip, type ShuttleTrip } from './shuttle-t
 export interface WayArgs {
   now: Date;
   // `skipped`: the asker's Classes the conversation leaves out, which are not in `items` (P05 ticket 70).
-  me: { userId: string; name: string; items: readonly DayItem[]; skipped?: readonly DayItem[] };
+  // `overlaps` and `whole`: what a window the User fixed took of their own items, and those items whole for drawing.
+  me: {
+    userId: string;
+    name: string;
+    items: readonly DayItem[];
+    skipped?: readonly DayItem[];
+    overlaps?: readonly HandOverlap[];
+    whole?: readonly DayItem[];
+  };
   // Where the app says the User is, with the Place it is in or the nearest within 150 m and whether it is on campus,
   // or null when it sent none.
   location: { at: Position; placeId: string | null; onCampus: boolean } | null;

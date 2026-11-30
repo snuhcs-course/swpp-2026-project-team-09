@@ -1,0 +1,54 @@
+/*******************************************************************************
+ * AI-generated with Claude
+ *
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ ******************************************************************************/
+
+import { type AnswerPerson } from '../src/assistant/gathering/answer-words.js';
+import { askerItems, NO_ASKER_DAY } from '../src/assistant/steps/step-ahead.js';
+import { answerOf, firstPlan, me, minsu, time } from './meal-answers.js';
+import { readWorld } from './worked-example.js';
+
+// A lunch the User set by hand into their own 13:00 Class (the user, 2026-11-30): it is planned over the Class, the
+// Class still drawn whole on their lane, and the band says what it costs. Partitions: a window into the next Class; the
+// same day with no window, the Assistant's own. Expected values: worked by hand on the stored day (Classes 11:00–11:50
+// and 13:00–13:50).
+
+beforeAll(() => readWorld());
+
+const WINDOW = { from: '12:20', until: '13:10' };
+// The stored day's date, as the meal answers' times are written.
+const DATE = time('00:00').slice(0, 10);
+
+// The asker as the planners read them: their items cut by the window, and those items whole.
+function cutAsker(window: typeof WINDOW | null): AnswerPerson {
+  const asker = me();
+  return { ...asker, ...askerItems(asker.items, { ...NO_ASKER_DAY, window }, DATE) };
+}
+
+describe('A lunch set by hand into the next Class', () => {
+  // Its end leaves the walk to the Class, reached at 13:10, the end set: 10 minutes late.
+  it('is planned to reach the Class at the end set, and its band says 수업에 10분 늦어요', () => {
+    const { band } = firstPlan(answerOf([cutAsker(WINDOW), minsu()], { fixed: { window: WINDOW } }));
+
+    expect(Date.parse(band.endAt)).toBeGreaterThan(Date.parse(time('12:20')));
+    expect(band.overlap).toMatchObject({ text: '수업에 10분 늦어요', minutes: 10, side: 'late' });
+  });
+
+  it('still draws the Class whole on the asker’s lane', () => {
+    const { band } = firstPlan(answerOf([cutAsker(WINDOW), minsu()], { fixed: { window: WINDOW } }));
+
+    expect(band.lanes[0]?.busy).toContainEqual(
+      expect.objectContaining({ startAt: time('13:00'), endAt: time('13:50') }),
+    );
+  });
+});
+
+describe('The same lunch with no window, the Assistant’s own', () => {
+  it('keeps clear of the Class and says nothing', () => {
+    const { band } = firstPlan(answerOf([cutAsker(null), minsu()]));
+
+    expect(Date.parse(band.endAt)).toBeLessThanOrEqual(Date.parse(time('13:00')));
+    expect(band.overlap).toBeUndefined();
+  });
+});
