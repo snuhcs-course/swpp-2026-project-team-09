@@ -34,7 +34,6 @@ import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color } from '@/design-system';
 import type { ShuttleLayer } from '@/features/shuttle/use-shuttle';
-import { showsPill } from '@/features/tutorial/rules';
 import { useEventSheetsOver } from '@/screens/events/event-sheets';
 import { FriendList } from './friend-list';
 import { OffMapFriendCard, useOffMapFriends } from './friend-profile';
@@ -48,7 +47,6 @@ import { MyCard } from './my-card';
 import { PlaceCard } from './place-card';
 import { QuestList } from './quest-list';
 import { RoomRequestInbox } from './room-consent';
-import type { ChatSheetControl } from './chat-sheet';
 import { type MainLayers, useMainLayers } from './use-main-layers';
 import { type MainMap, useMainMap } from './use-main-map';
 import { type Me, useMe } from './use-me';
@@ -61,10 +59,10 @@ import { useReturnedCamera } from './use-camera-back';
 import { useFramedRoom } from './use-room';
 import { type Selection, useSelection } from './use-selection';
 import { useGuideRoute } from './tutorial/use-guide-route';
-import { type TutorialFlow, useTutorialFlow } from './tutorial/use-tutorial-flow';
+import type { TutorialFlow } from './tutorial/use-tutorial-flow';
+import { useMainTutorial } from './tutorial/use-main-tutorial';
 import { useGuideGivesWay } from './tutorial/use-guide-flow';
-import { useGuideMap } from './tutorial/use-guide-map';
-import { useAskedList } from './tutorial/use-asked-list';
+import { guideRoutePadding, useGuideMap } from './tutorial/use-guide-map';
 import { type SelectedCardProps, ThingCard } from './thing-card';
 import { ZoomControl } from './zoom-control';
 
@@ -167,14 +165,6 @@ function Lists({ hidden, map, room, selection }: { hidden: boolean } & Omit<List
   );
 }
 
-// The 새내기 가이드 over the main screen, and whether its pill shows (not while a card is open). 내 정보's 보기 opens its
-// list.
-function useMainTutorial(selection: Selection, chat: ChatSheetControl): { tutorial: TutorialFlow; start: boolean } {
-  const tutorial = useTutorialFlow();
-  useAskedList(tutorial, selection, chat);
-  return { tutorial, start: showsPill(tutorial.tutorial) && !selection.open && tutorial.guide === null };
-}
-
 // The main screen, the `Main` frame: the map with the User's own Avatar, the people and places of the map's cards
 // and the route; over it the friend list, the Quest list, the zoom control or the selected thing's card, and the
 // controls above the navigation. It is the first tab: the bottom navigation under it is the tabs', and it stays
@@ -201,7 +191,7 @@ type MainParts = {
   selection: Selection;
   party: ReturnType<typeof useActivePartyRoom>;
   tutorial: TutorialFlow;
-  // A 새내기 가이드 quest's guide is open: it takes the whole map.
+  // The 새내기 가이드's list or a quest's guide is open: it takes the whole map.
   guided: boolean;
   // What the bottom of the map shares with the card at the bottom: the AI's input sliding away while the bar's middle
   // lowers it, which an open card's or the first run's comes down with (P06 ticket 81), and the open card and the one
@@ -222,15 +212,16 @@ function useMainParts(): MainParts {
   const party = useActivePartyRoom();
   useAskedByAddress(ready ? cards : null, map, selection, chat);
   const { tutorial, start } = useMainTutorial(selection, chat);
-  const guided = tutorial.guide !== null;
+  // The 새내기 가이드's list or a quest's guide takes the whole map, in the answer frame's two cards (P06 ticket 94).
+  const guided = tutorial.guide !== null || tutorial.list !== null;
   const framedRoom = useFramedRoom(selection, layers, me, {
     tutorialStart: start,
     guided,
     tutorialOpen: tutorial.list !== null || tutorial.sheet !== null,
   });
   const overMap = selection.open || framedRoom.framed;
-  useGuideGivesWay(guided, overMap, tutorial.closeGuide);
   const { room, unasked } = framedRoom;
+  useGuideGivesWay(guided, overMap, tutorial.closeAll);
   const routeLines = useRouteLines(shuttle, route);
   const guide = useGuideMap({ flow: tutorial, map, room, me: me.position, route: route.line, overMap });
   const view = useMapView(chat, map, room, { me, ...routeLines, cards, selection, guide }, unasked);
@@ -246,7 +237,7 @@ export function MainScreen(): ReactElement {
   const { stack, shuttle, chat, route } = layers;
   const { unasked, framed, taken, firstRun, room, ...bottom } = framedRoom;
   const eventSheets = useEventSheetsOver();
-  const guideRoute = useGuideRoute(guided, route);
+  const guideRoute = useGuideRoute(tutorial.guide !== null, route, guideRoutePadding(useSafeAreaInsets().bottom));
   return (
     <View style={styles.screen}>
       <View style={styles.stage}>

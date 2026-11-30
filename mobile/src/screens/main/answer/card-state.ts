@@ -4,9 +4,11 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useEffect, useState } from 'react';
+import type { SharedValue } from 'react-native-reanimated';
 import type { ChatSheetControl } from '../chat-sheet';
 import type { QuestionsOpen } from './card-questions';
 import type { Level } from './card-levels';
@@ -107,9 +109,9 @@ export function backOf({ list, control, level, lower, leave }: BackLayers): () =
 export function useAnswerRaising(
   control: ChatSheetControl,
   leave: () => void,
-  onPast: (past: boolean) => void,
+  past: SharedValue<number>,
 ): { raising: Raising; list: QuestionsOpen; back: () => void } {
   const { level, setLevel, lower, list } = useCardState(control.card, control.chat.bubbles.at(-1)?.id ?? null);
-  const raising: Raising = { level, setLevel, close: leave, onPast };
+  const raising: Raising = { level, setLevel, close: leave, past };
   return { raising, list, back: backOf({ list, control, level, lower, leave }) };
 }

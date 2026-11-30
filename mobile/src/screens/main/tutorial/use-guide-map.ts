@@ -13,8 +13,9 @@ import type { LatLng } from '@/api/types';
 import type { Tutorial, TutorialGuide, TutorialGuidePlace, TutorialStep } from '@/api/tutorial-types';
 import { type GuidePosition, isChoosing, placesOf, stepAt, stepsAtOnePlace, stepsOf } from '@/features/tutorial/guide';
 import { tutorialCategoryTone } from '@/design-system';
-import { type MapCamera, type MapLine, type MapMarker, type MarkerLook, useMarkerImages } from '@/map';
-import { listsTop, type Room } from '../layout';
+import { type FitPadding, type MapCamera, type MapLine, type MapMarker, type MarkerLook, useMarkerImages } from '@/map';
+import { MID_SHARE } from '../answer/card-caps';
+import { listsTop, ROUTE_PADDING, type Room } from '../layout';
 import type { MainMap } from '../use-main-map';
 import { useGuidePositions } from './guide-places';
 import type { GuideView } from './use-guide-flow';
@@ -102,35 +103,6 @@ function spotPins(guide: TutorialGuide, position: GuidePosition, ink: string, po
   });
 }
 
-// The way through the numbered steps' places, from the first to the last: the leg to the step shown in short dots, the
-// others in dashes. No leg starts at the User: a straight line from them is no way to walk, so the place's pin stands
-// alone until 길찾기 draws the walking route (P06 ticket 91).
-function wayOf(guide: TutorialGuide, position: GuidePosition, ink: string, positionOf: PositionOf): MapLine[] {
-  if (guide.together === true || isChoosing(guide, position.kind)) {
-    return [];
-  }
-  const now = stepAt(guide, position)?.index ?? 0;
-  let from: LatLng | null = null;
-  return stepsOf(guide, position.kind).flatMap(({ place }, at): MapLine[] => {
-    const to = place === undefined ? null : positionOf(place);
-    if (to === null) {
-      return [];
-    }
-    const start = from;
-    from = to;
-    if (start === null) {
-      return [];
-    }
-    return [
-      {
-        id: `${GUIDE_PIN}way:${String(at)}`,
-        points: [start, to],
-        style: at === now ? { color: ink, width: 4, dash: [1, 8] } : { color: ink, width: 3, dash: [6, 6] },
-      },
-    ];
-  });
-}
-
 export interface GuideMap {
   markers: MapMarker[];
   lines: MapLine[];
@@ -165,11 +137,33 @@ function pinsOf(
   return { pins, guide };
 }
 
-// The room the fit leaves at the bottom: the steps' tabs, 68 high and 24 above the edge, and a pin's name over them.
-const UNDER_TABS = 140;
-const UNDER_NOTHING = 80;
+// The room the fit leaves at the bottom before the stage is laid out.
+const UNDER_CARD = 240;
+const CLEAR = 24;
 
-// The camera's fit: the places between the bubble and the tabs, or the screen's bottom where there are none.
+// The fit's room around the guide's places (P06 ticket 94): under the lists' top, and over the sheet as it opens,
+// at the middle step, which covers `MID_SHARE` of the screen whatever it holds (`card-caps.ts`). The card tells no
+// height of its own there, so the fit does not wait for one (#854's review).
+export function guideFitInsets(
+  room: Pick<Room, 'stage'>,
+  insetTop: number,
+): { top: number; right: number; bottom: number; left: number } {
+  const card = room.stage === null ? UNDER_CARD : Math.round((room.stage.height + insetTop) * MID_SHARE);
+  // The map starts at the screen's top, under the status bar, which the lists' top does not count (#854's review).
+  return { top: insetTop + listsTop(insetTop) + CLEAR, right: 48, bottom: card + CLEAR, left: 48 };
+}
+
+// The guide's sheet lowered for 길찾기, at the usual font size: its head, its low content and the footer's row with
+// its room (#854's review measured 264).
+const LOW_SHEET = 264;
+
+// 길찾기's fit in a guide (#854's review): the everyday map's room at the top and the sides, and over the guide's low
+// sheet at the bottom, so that both ends of the way show over it.
+export function guideRoutePadding(insetBottom: number): FitPadding {
+  return { ...ROUTE_PADDING, bottom: insetBottom + LOW_SHEET + CLEAR };
+}
+
+// The camera's fit: the places between the top card and the frame's card.
 function useGuideCamera(
   guide: TutorialGuide | null,
   view: GuideView | null,
@@ -184,14 +178,8 @@ function useGuideCamera(
     }
     const places = placesOf(guide).flatMap((place) => positionOf(place) ?? []);
     const points = guide.withoutUser === true || me === null ? places : [...places, me];
-    const height = room.stage?.height ?? 760;
     if (points.length > 0) {
-      map.fitTo(points, {
-        top: Math.round(height * 0.48) + listsTop(inset),
-        right: 48,
-        bottom: stepsOf(guide, view.kind).length > 1 ? UNDER_TABS : UNDER_NOTHING,
-        left: 48,
-      });
+      map.fitTo(points, guideFitInsets(room, inset));
     }
   });
   const key = view === null ? null : `${view.key}:${view.kind ?? ''}`;
@@ -242,7 +230,6 @@ export function useGuideMap(deps: GuideMapDeps): GuideMap | null {
   if (drawn === null || view === null || tutorial === undefined) {
     return null;
   }
-  const { ink } = tutorialCategoryTone;
   const markers = drawn.pins.flatMap((pin, at): MapMarker[] => {
     const image = images[at];
     return image === undefined
@@ -260,7 +247,9 @@ export function useGuideMap(deps: GuideMapDeps): GuideMap | null {
   });
   return {
     markers,
-    lines: [...wayOf(drawn.guide, view, ink, positionOf), ...(deps.route === null ? [] : [deps.route])],
+    // No line of the guide's own: a real walking way (길찾기's route) or none (the audit of 2026-11-30).
+    lines: deps.route === null ? [] : [deps.route],
+    // A numbered spot pressed changes the guide's sheet to that step or spot (the redesign's 정할 것 3, 가안).
     onPress: (id) => {
       const pin = drawn.pins.find((one) => one.id === id);
       if (pin?.spot !== undefined) {

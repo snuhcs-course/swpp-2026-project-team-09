@@ -26,7 +26,7 @@ import { type CardMotion, useCardMotion } from './card-motion';
 import { CONTENT_TOP, type FrameCardProps, LOWERED, OPEN_EDGE } from './frame-card-parts';
 import { CardTop } from './card-header';
 import { useLayerScroll, useTopOnHold, useTopWhen } from './held-height';
-import { CloseHint } from './raise-handle';
+import { PastHint } from './raise-handle';
 import { SheetHint, useSheetHint } from './sheet-hint';
 import { useFollowPull } from './sheet-link';
 import { LowBand } from './low-band';
@@ -304,7 +304,7 @@ export function OpenCard(props: FrameCardProps): ReactElement {
         </>
       )}
       {card.hint.shown ? <SheetHint bottom={card.lowHeight} /> : null}
-      {motion.past ? <CloseHint barRoom={barRoom} cardHeight={card.lowHeight} drop={drop} /> : null}
+      <PastHint barRoom={barRoom} cardHeight={card.lowHeight} drop={drop} past={motion.past} />
     </>
   );
 }

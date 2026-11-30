@@ -3,6 +3,7 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
@@ -64,8 +65,8 @@ export function useGuideFlow(
 }
 
 // A guide gives way to what opens over the map while it is open: a selected card (a tapped 파티 or invitation push),
-// an invitation's or a made Quest's card, or the answer frame. The guide closes, so that its bar and panel never stay
-// over a map that draws something else.
+// an invitation's or a made Quest's card, or the answer frame. The guide closes, so that its sheet never stays over a
+// map that draws something else.
 export function useGuideGivesWay(open: boolean, otherOpen: boolean, closeGuide: () => void): void {
   const close = useEffectEvent(closeGuide);
   useEffect(() => {

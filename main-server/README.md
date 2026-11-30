@@ -2893,8 +2893,12 @@ Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with noth
     left out. The model reads `[Classes left out: …]` after the User's message, and one rule, `LEFT_OUT_RULES`, says
     so for every kind; the meal rules no longer say it. A meal's `input.skipped` is still read for the apps before.
   - **A time set by hand into the User's own items** (P01 ticket 50, `free-time/hand-overlap.ts`). The app marks a
-    window set on the time card with `window.byHand: true` (meal, meet and study inputs); a window the model writes
-    from the User's words never carries it and stays a range to look in. Only a marked window cuts the asker's own
+    window set on the time card with `window.byHand: true` (meal, meet and study inputs). A window the model writes
+    from the User's words carries it only when it is the plan on screen's own marked window, given again unchanged, for
+    the same kind, day and meal (`carriedWindow`, P05 ticket 114). Any other window stays a range to look in. The
+    line `[Plan on screen: …]` gives the window's `byHand`, and one rule for every planner (`CARRIED_RULE`) keeps the
+    plan's `friendIds` for the next request of the same kind and day. It keeps `from` and `until` too when they are
+    marked `byHand`, for a meal only for the same meal, unless the message says otherwise. Only a marked window cuts the asker's own
     Classes and Quests where it covers them (`cutByWindow`, in `askerItems`); a Friend's items are never cut, and a
     Quest a plan sets aside is taken out of the cut as well. The items keep their own times for the words that name
     them (`ownStart`), and the asker's lane still draws them whole. Each Plan's band then carries
@@ -3346,6 +3350,12 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
     `content/tutorial.yaml`, the same for every User: never the tutorial's state, a quest's `status` or its `condition`.
     The rules call it 새내기 가이드, information only, and say where its list opens. `findTutorialOrder` (`lookup/`)
     orders every quest with a place, at most five, whatever the User completed in an earlier app.
+    When it runs and the reply is words alone, the reply carries `guide: { questKey }` (P06 ticket 94): the key of the
+    quest it read, or `null` for the whole guide. The app opens that quest's guide, or the guide's list, on its map. A
+    reply carries no `guide` if it draws an answer, a Lookup or a refusal, or carries cards, map buttons, a Proposal,
+    several answers or steps, a question back, or any offer but 가는 길 보기 (`run-reply.ts`). It is a reply field,
+    not a client capability, so either server or app can go first: an app from before it leaves the field and shows
+    the words and 가는 길 보기 as before.
   - A **presenter** puts something real into the reply rather than the model describing it.
     `showOnMap(dining | shuttle)` adds that map button; any other layer goes back to the model as an error. A reply
     that carries a Plan has no map button: the answer already takes the map.

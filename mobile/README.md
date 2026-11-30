@@ -905,12 +905,15 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   who watches no interest sees "관심을 맡기면 맞는 행사를 알려 드려요" at the left, 8 above the row of buttons or the
   새내기 가이드's pill, or in the row's place for a User in no Party (`InterestsHint`), which opens the interests
   card again; the friend list and the map's credit stand above it.
-- **The 편의기능 stack** (`layers.tsx`, the `MainLayers` frame). The button, "편의기능 (식당 · 셔틀버스)", opens and
-  closes it and says whether it is open; it is navy with a white icon while the stack is open, and under its icon a
-  dot of 5 in each colour of a layer that is on. The stack rises 8 above it, or appears at once where the phone asks
-  for less motion: from the bottom up the toggles 식당 and 셔틀버스, 60 by 64, read as toggle buttons "식당 켜기" or
-  "식당 끄기", filled with their layer's colour while on; above them the tile 메뉴 ("메뉴 보기"), which closes the
-  stack and opens the menu panel at the meal served next. A transparent scrim over the map ("편의기능 레이어 닫기")
+- **The 편의기능 stack** (`layers.tsx`, the `MainLayers` frame). The button, "편의기능 (식당 · 셔틀버스 · 공부공간 ·
+  가이드)", opens and closes it and says whether it is open; it is navy with a white icon while the stack is open, and
+  under its icon a dot of 5 in each colour of a layer that is on. The stack rises 8 above it, or appears at once where
+  the phone asks for less motion: from the bottom up the toggles 식당, 셔틀버스 and 공부공간, 60 by 64
+  (`layer-tiles.tsx`), read as toggle buttons "식당 켜기" or "식당 끄기", filled with their layer's colour while on;
+  above them the 새내기 가이드's tile, the compass, 가이드 and 열기 in white on the guide's rose (`tutorialTone`) ("가이드 열기"), which closes the
+  stack and opens the guide's list, as the pill does. The pill at the bottom left is the guide's first way in; its ✕
+  puts it away for good, on the account, and says "편의기능에서 다시 볼 수 있어요" for four seconds; from then on the
+  guide opens from this tile, or from a reply of the Assistant that names it. A transparent scrim over the map ("편의기능 레이어 닫기")
   and Android's back button close it, the button before a card under it; the zoom control is hidden while it is
   open. The phone keeps which layers are on for each User (`src/storage/map-layers.ts`), a map button's turning one
   on included, so that they start as the User left them: off until that is read, and all off for a User with nothing
@@ -2429,7 +2432,8 @@ session stays on the phone is [ADR 0012](../docs/adr/0012-a-third-partys-session
 ```text
 site.ts              the site's addresses, the allow-list, and which pages belong to the site
 client.ts            the library client: one function per call, over a transport (`createLibraryClient`)
-transport.ts         what a transport is: `call(endpoint, body)` and `logout()`
+transport.ts         what a transport is: `call(endpoint, body)`, `logout()` and, for the hidden view, `reloadPage()`
+session-confirm.ts   the session's check (`loginWorks`) and the confirmation of a "session ended" a call met
 hidden-transport.ts  the app's one transport, the hidden web view: waits for its page, injects, matches the reply
 hidden-view.tsx      the hidden web view, mounted at the app's root while the flag is set
 call-script.ts       the one fixed script injected per call, and the message protocol
@@ -2468,8 +2472,9 @@ anything else with `notAllowed`.
 
 `setSeatReturn` is not used and is not on the list: no button of the site uses it, and a return is `setCancelBooking`.
 A write is sent only with the `ConfirmedPress` a card's confirm button makes (`confirmedPress()`); without one the
-client throws `notAllowed` and nothing reaches the site. The client retries nothing by itself: a write that timed out
-is never sent again, and the card reloads 내 예약 to show what happened. The hidden view's page has 20 seconds to load,
+client throws `notAllowed` and nothing reaches the site. The client never sends a write again by itself: a write that
+timed out is never sent again, and the card reloads 내 예약 to show what happened. The one call it sends again is a read
+that met `sessionEnded` while the session's check found the session working (below). The hidden view's page has 20 seconds to load,
 and each call 15 seconds, after which it counts as `network`.
 
 A call fails with a `LibraryError` whose `kind` is one of:
@@ -2485,8 +2490,22 @@ reaches a log or an error report.
 
 ### The session ended
 
-On `sessionEnded` the client clears the flag, which unmounts the hidden view, and the card shows "관정도서관 로그인이
-끝났어요. 다시 로그인해 주세요." with 로그인. 로그인 opens the login again (`retryAfterLogin`), and after it the action the
+The hidden view takes any reply that is not JSON, a redirect or a page off the site for `sessionEnded`, which one
+stray reply can give while the site's session works. So on `sessionEnded` the client first confirms it (P06-125): it
+loads the hidden view's page afresh (`reloadPage()`, which also leaves a page that landed off the site) and runs the
+login's own check (`session-confirm.ts`). The calls that meet `sessionEnded` together share one check.
+
+- The check finds the session working: a read is sent again once and its answer returned, and the flag is kept. A read
+  that meets `sessionEnded` again then fails as `network`. A write is never sent again, since a second one could book
+  twice; it fails as `network`, its outcome as unknown as a timed-out write's.
+- The site answers the check with its own "log in" (`sessionEnded`): the client clears the flag, once for all the calls
+  that met it, which unmounts the hidden view, and the call fails as `sessionEnded`.
+- The check gets no answer (`network`: a timeout, a page that failed to load, such as a captive page whose
+  certificate is not the site's): the flag is kept and the call fails as `network`. The next call that meets
+  `sessionEnded` checks again.
+- The flag was already cleared under the call (a logout): the call fails as `sessionEnded`, with no check.
+
+A card whose call failed as `sessionEnded` shows "관정도서관 로그인이 끝났어요. 다시 로그인해 주세요." with 로그인. 로그인 opens the login again (`retryAfterLogin`), and after it the action the
 User pressed is tried once more; a second failure is the card's to show.
 
 The login opens `…/pc/main` in a visible web view and injects nothing into it. It is done once the view is back on
@@ -2571,6 +2590,8 @@ A test tells it to fail with:
 
 - `answerNext('sessionEnded' | 'network' | 'notAllowed', …)`: the next calls answer these error kinds, one each, in
   order;
+- `answerNextTo(endpoint, …errors)`: the next calls to that endpoint answer these error kinds, one each, in order,
+  before `answerNext`'s; a session that ended for good answers the call and the session's check (`getMyBookingList`);
 - `refuseBookings(message)`: `setRoomBooking` answers the site's `bookingFailInfo` with the message;
 - `takeSeat(seatNo)`: the seat shows as taken, and booking it is refused with "이미 예약된 좌석입니다.";
 - `refuseUser(schoolNo)`: `getUserCheck` does not know that 학번;

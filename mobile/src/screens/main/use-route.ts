@@ -5,6 +5,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useFocusEffect } from 'expo-router';
@@ -13,7 +14,7 @@ import type { LatLng } from '@/api/types';
 import { kindTone, useToast } from '@/design-system';
 import { useWalkingRoute } from '@/features/map/use-walking-route';
 import { useNextQuest } from '@/features/quests/use-next-quest';
-import type { LineStyle, MapLine } from '@/map';
+import type { FitPadding, LineStyle, MapLine } from '@/map';
 import { ROUTE_PADDING } from './layout';
 import type { MainMap } from './use-main-map';
 import type { Me } from './use-me';
@@ -31,8 +32,9 @@ export interface MainRoute {
   // ends into view and says "…까지 길 안내". Without a position to start from it draws nothing and answers false:
   // it shows the explanation before the location prompt when the permission is missing, and otherwise brings the
   // map to the place and says why, "캠퍼스 밖에 있어요" off campus. Nothing is drawn later for it either, when the
-  // position comes: neither this way nor the opening one.
-  routeTo: (place: { title: string; position: LatLng }) => boolean;
+  // position comes: neither this way nor the opening one. `padding` fits the way into what a sheet leaves of the map,
+  // such as the 새내기 가이드's (`ROUTE_PADDING` by default).
+  routeTo: (place: { title: string; position: LatLng }, padding?: FitPadding) => boolean;
   // A tap on empty map (P15 ticket 55): drops the line that is drawn or on its way, whoever asked for it. A drawn
   // opening route is not drawn by itself again until the screen starts anew: it is asked once a start of the screen,
   // and the screen stays mounted while the app runs. With nothing drawn or asked it changes nothing: an opening route
@@ -101,7 +103,7 @@ export function useRoute(map: MainMap, me: Me): MainRoute {
       showToast(NO_WAY);
     }
   }, [failed, showToast]);
-  const routeTo: MainRoute['routeTo'] = ({ title, position }) => {
+  const routeTo: MainRoute['routeTo'] = ({ title, position }, padding = ROUTE_PADDING) => {
     asked.current = true;
     if (me.permission === 'checking') {
       return false;
@@ -114,7 +116,7 @@ export function useRoute(map: MainMap, me: Me): MainRoute {
     }
     wanted.current = true;
     ask(from, position);
-    map.fitTo([from, position], ROUTE_PADDING);
+    map.fitTo([from, position], padding);
     showToast(`${title}까지 길 안내`);
     return true;
   };

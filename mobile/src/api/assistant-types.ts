@@ -422,6 +422,9 @@ export interface AssistantReply extends WithRefusal {
   clears?: true;
   // The conversation's Classes left out (P01 ticket 40), which the next requests send. A server before it leaves it out.
   skipped?: LeftOutClass[];
+  // The 새내기 가이드's quest the reply read, or its list (`questKey` null), which the app opens (P06 ticket 94). A
+  // server before it leaves it out.
+  guide?: { questKey: string | null };
 }
 
 export type { AskOffer, ReplyOffer } from './reply-offer-types';
