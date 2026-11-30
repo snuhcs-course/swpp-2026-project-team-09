@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -187,7 +188,7 @@ export function useMarkPresses(chat: Chat, where: Where, cards: readonly CardVie
         if (ended === 'shown') {
           keepOpened(queryClient, shown);
         } else if (ended === 'failed') {
-          showToast(NOT_ANSWERED);
+          showToast(NOT_ANSWERED, { icon: 'failure' });
         }
       });
   };

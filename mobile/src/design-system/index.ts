@@ -97,7 +97,16 @@ export { TextEntry, type TextEntryProps } from './text-entry';
 export { TextField } from './text-field';
 export { useSlide } from './use-slide';
 export { WaitingDots } from './waiting-dots';
-export { type ToastAction, ToastProvider, useNotReadyToast, useToast, useToastAbove } from './toast';
+export {
+  NoticeLine,
+  type NoticeIcon,
+  type NoticeOptions,
+  type ToastAction,
+  ToastProvider,
+  useNotReadyToast,
+  useToast,
+  useToastAbove,
+} from './toast';
 export {
   classColors,
   color,

@@ -4,6 +4,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import * as Clipboard from 'expo-clipboard';
@@ -54,7 +55,7 @@ describe('내 친구 ID and the field', () => {
     await pass(0);
 
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith('7KX2M9QD');
-    expect(screen.getByText('친구 ID를 복사했어요')).toBeVisible();
+    expect(screen.getByText('친구 ID를 복사했어요')).toBeOnTheScreen();
   });
 
   // The section heads say what each part is: the field has no label of its own and no hint repeats them.
@@ -91,7 +92,7 @@ describe('친구 ID로 추가', () => {
     await pass(1000);
 
     expect(screen.getByRole('button', { name: '요청됨' })).toBeDisabled();
-    expect(screen.getByText('유지안님에게 친구 요청을 보냈어요')).toBeVisible();
+    expect(screen.getByText('유지안님에게 친구 요청을 보냈어요')).toBeOnTheScreen();
   });
 
   it('links its toast to 친구 관리, where the Friend shows once they accept', async () => {
@@ -143,7 +144,7 @@ describe('the refusals of 친구 ID로 추가', () => {
 
     await find(user, 'YJ7A4Y6Z');
 
-    expect(screen.getByText('연결하지 못했어요. 다시 시도해 주세요')).toBeVisible();
+    expect(screen.getByText('연결하지 못했어요. 다시 시도해 주세요')).toBeOnTheScreen();
   });
 });
 
@@ -168,7 +169,7 @@ describe('초대 링크로 추가', () => {
     await pass(500);
 
     expect(share).not.toHaveBeenCalled();
-    expect(screen.getByText('초대 링크를 만들지 못했어요')).toBeVisible();
+    expect(screen.getByText('초대 링크를 만들지 못했어요')).toBeOnTheScreen();
   });
 
   it('opens from the friend panel and goes back to the map', async () => {

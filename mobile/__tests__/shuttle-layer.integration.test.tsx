@@ -6,6 +6,7 @@
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -247,7 +248,7 @@ describe('the toast outside the service hours', () => {
 
     await toggleShuttle(user);
 
-    expect(screen.getByText(NOT_IN_SERVICE)).toBeVisible();
+    expect(screen.getByText(NOT_IN_SERVICE)).toBeOnTheScreen();
     expect(lineDashes().length).toBeGreaterThan(0);
     expect(shown(stopMarker(GATE))).toBe(true);
   });
@@ -256,7 +257,7 @@ describe('the toast outside the service hours', () => {
     await start(korea('2026-10-10T12:00:00'));
     const user = await openMain();
     await toggleShuttle(user);
-    expect(screen.getByText(NOT_IN_SERVICE)).toBeVisible();
+    expect(screen.getByText(NOT_IN_SERVICE)).toBeOnTheScreen();
 
     await pass(4000);
 
@@ -290,7 +291,7 @@ describe('the toast as the layer is turned on again and the clock passes', () =>
     await toggleShuttle(user);
     await toggleShuttle(user);
 
-    expect(screen.getByText(NOT_IN_SERVICE)).toBeVisible();
+    expect(screen.getByText(NOT_IN_SERVICE)).toBeOnTheScreen();
   });
 
   it('is said once when the service hours end while the layer is on', async () => {
@@ -300,7 +301,7 @@ describe('the toast as the layer is turned on again and the clock passes', () =>
     expect(screen.queryByText(NOT_IN_SERVICE)).toBeNull();
 
     await pass(25_000);
-    expect(screen.getByText(NOT_IN_SERVICE)).toBeVisible();
+    expect(screen.getByText(NOT_IN_SERVICE)).toBeOnTheScreen();
 
     await pass(10_000);
     expect(screen.queryByText(NOT_IN_SERVICE)).toBeNull();

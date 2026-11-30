@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useEffect, useRef } from 'react';
@@ -14,7 +15,7 @@ export function useLayerFailureToast(on: boolean, failedAt: number, words: strin
   const seen = useRef(failedAt);
   useEffect(() => {
     if (on && failedAt > seen.current) {
-      showToast(words);
+      showToast(words, { icon: 'failure' });
     }
     seen.current = failedAt;
   }, [on, failedAt, words, showToast]);

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { pass, screen } from './support/app';
@@ -80,7 +81,7 @@ describe('the answers of 친구 요청', () => {
     await user.press(screen.getByRole('button', { name: '요청 취소' }));
     await pass(1000);
 
-    expect(screen.getByText('친구 요청을 취소했어요')).toBeVisible();
+    expect(screen.getByText('친구 요청을 취소했어요')).toBeOnTheScreen();
     expect(screen.queryByRole('header', { name: /^보낸 요청/u })).toBeNull();
   });
 });

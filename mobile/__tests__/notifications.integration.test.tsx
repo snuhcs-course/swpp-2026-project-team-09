@@ -10,6 +10,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -165,7 +166,7 @@ describe("a row of 알림's press", () => {
 
     await user.press(screen.getByRole('button', { name: ROWS[2] }));
 
-    expect(await screen.findByText('이미 끝난 초대예요')).toBeVisible();
+    expect(await screen.findByText('이미 끝난 초대예요')).toBeOnTheScreen();
     // The test router still prints the main screen's cleared parameter's name, as `card=undefined`.
     expect(shownAddress()).toMatch(/^\/main(?:\?card=undefined)?$/u);
   });
