@@ -13,8 +13,9 @@ import { Text } from '@/design-system/scaled-text';
 import { heldAlone } from '@/features/quests/adapter';
 import { PartyOnButton } from '../../me/party-on-button';
 import type { Room } from '../layout';
-import type { QuestScene } from '../use-quest-scene';
+import { ownTogetherOf, type QuestScene } from '../use-quest-scene';
 import { type RecruitingScene, recruitingStepsOf } from '../use-recruiting-scene';
+import { myUserId } from '@/auth/sign-in';
 import { JoinInPlace } from './join-in-place';
 import { PartySteps, Together } from './party-steps';
 import { SceneFrame } from './scene-frame';
@@ -87,6 +88,7 @@ export function QuestSceneFrame({ scene, room, onHeight, onBarHeight }: QuestSce
   if (quest === null) {
     return null;
   }
+  const together = ownTogetherOf(quest, myUserId());
   return (
     <SceneFrame
       actions={<MineActions quest={quest} />}
@@ -104,7 +106,7 @@ export function QuestSceneFrame({ scene, room, onHeight, onBarHeight }: QuestSce
       <View style={styles.card} testID="quest-scene-card">
         <Text style={styles.title}>{quest.title}</Text>
         <PartySteps focused={step} steps={quest.subQuests} title={quest.title} />
-        <Together capacity={quest.capacity} holders={quest.holders} />
+        {together === null ? null : <Together {...together} />}
       </View>
     </SceneFrame>
   );
