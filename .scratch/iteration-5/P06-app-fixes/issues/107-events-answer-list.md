@@ -39,6 +39,9 @@ The user's phone on 2026-11-30 ("오늘 갈 만한 행사 있어?", "이번 주�
 - One way style with the leg's minutes for every answer kind (meal's), and shuttle rides along the road for non-meal answers.
 - "나" shown only when the origin is the User's position now.
 - Clause 1's one gap: with location off, the main server still starts from a Class that ended up to 20 minutes ago.
+- A meal by the shuttle: the straight `[route.from, route.to]` while its legs are unknown, and the `??` fallback for walks never asked for (`shuttle-legs.ts`).
+- A seat booking's scene has no ways, so its "걸음 N분" stays when its line is dropped (`use-made-scene-map.ts`).
+- The sentence over a list opened with no words, or after "파티 찾기", is the meal's or the events'; it should be the list's own (its kind and count), with staleness checked by kind.
 - How many candidates each kind has, and how a period's are chosen: the user is settling that rule first (`CANDIDATE-COUNTS.md`).
 
 ## Comments
