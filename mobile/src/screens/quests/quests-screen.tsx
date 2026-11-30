@@ -35,6 +35,7 @@ import type { QuestRowView } from '@/features/quests/adapter';
 import { toQuestGroups } from '@/features/quests/quest-groups';
 import { useQuestRows } from '@/features/quests/use-quest-rows';
 import { useCoverMap } from '@/screens/main/map-cover';
+import { rowPressOf } from '@/screens/main/quest-list-rows';
 import { now } from '@/clock';
 
 type Filter = 'all' | 'class' | 'party';
@@ -59,18 +60,13 @@ function QuestRow({ row, onPress }: { row: QuestRowView; onPress: () => void }):
   );
 }
 
-// What a press on a row does. A class's row closes this screen and brings the map to the class's place, by the main
-// screen's address (`/main?quest=…`), as its row on the map does. A booking party's row whose room request is out
-// closes it and opens that answer again (`/main?card=party:…`, P10 ticket 13). Any other row opens the Quest's room
-// above it.
+// What a press on a row does (`rowPressOf`), each by the main screen's address, closing this screen: a class's row
+// brings the map to the class's place (`/main?quest=…`), as its row on the map does; a booking party's row whose room
+// request is out opens that answer again (`/main?card=party:…`, P10 ticket 13); any other row opens the Quest's scene
+// on the map (`/main?scene=…`), as its row on the map does.
 function press(row: QuestRowView): void {
-  if (row.kind === 'class') {
-    router.dismissTo({ pathname: '/main', params: { quest: row.id } });
-  } else if (row.reopens === true) {
-    router.dismissTo({ pathname: '/main', params: { card: `party:${row.id}` } });
-  } else {
-    router.push(`/room/${row.id}`);
-  }
+  const params = { class: { quest: row.id }, reopen: { card: `party:${row.id}` }, scene: { scene: row.id } };
+  router.dismissTo({ pathname: '/main', params: params[rowPressOf(row)] });
 }
 
 interface GroupsProps {
