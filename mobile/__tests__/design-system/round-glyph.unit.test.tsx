@@ -113,7 +113,7 @@ describe('a number or initials in a round', () => {
   });
 
   it('is centred in the "+" of a person who can be added', async () => {
-    // P06-130: the glyph badge is 16 across its white edge of 2.
+    // P06-143: the glyph badge is 16 across its white edge of 2.
     await render(<MapPerson badge="add" name="김민준" tone="free" />);
 
     expectCentredIn(screen.getByText('+'), 12);

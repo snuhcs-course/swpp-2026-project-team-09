@@ -17,6 +17,23 @@ const PLAIN: AnswerLabel = { side: 'right', tone: 'person', title: '민수 · 18
 
 // Partitions: no symbol, the User, and a Friend's face with a solid or a dashed ring. Expected values: the brief's
 // look of a mark and the wireframes, and ticket 18's letters in a face, the everyday Avatar's.
+// TaeHyun79's review of #923: the map mark keeps to its start (`alignSelf: 'flex-start'`), which beat the symbol box's
+// centring, so a face of 32 in the box of 36 stood 2 left of its place. Whatever it draws sits in the box's middle.
+describe("MapAnswerMark: the symbol in its box's middle", () => {
+  it.each([
+    ['a face', { type: 'face', name: '김민준', dashed: false }],
+    ['a dropped dot', { type: 'dot', role: 'dropped', number: null }],
+  ] as const)('centres %s across the box', async (_, symbol) => {
+    await render(<MapAnswerMark label={null} symbol={symbol} testID="mark" />);
+
+    const [held] = screen.getByTestId('mark:symbol').children;
+    if (held === undefined || typeof held === 'string') {
+      throw new Error('The symbol box holds nothing');
+    }
+    expect(held).toHaveStyle({ alignSelf: 'center' });
+  });
+});
+
 describe("MapAnswerMark: a person's symbol", () => {
   it("keeps a symbol box of 40 by 40, the chosen mark's side, when no symbol is drawn", async () => {
     await render(<MapAnswerMark label={PLAIN} symbol={null} testID="mark" />);
@@ -31,7 +48,7 @@ describe("MapAnswerMark: a person's symbol", () => {
     expect(screen.getByLabelText('내 위치')).toBeVisible();
   });
 
-  // P06-130: the everyday map's face round, 32.
+  // P06-143: the everyday map's face round, 32.
   it("draws a Friend as a round of 32 with the everyday Avatar's letters and a solid ring", async () => {
     await render(<MapAnswerMark label={null} symbol={{ type: 'face', name: '김민준', dashed: false }} testID="mark" />);
 
@@ -80,7 +97,7 @@ describe("MapAnswerMark: a Friend's badge", () => {
   });
 });
 
-// P06-130: an answer's face is the everyday map's face round; the green dot of the exact level is gone.
+// P06-143: an answer's face is the everyday map's face round; the green dot of the exact level is gone.
 describe("MapAnswerMark: a Friend's face", () => {
   it('draws the face round of 32 in the friend green, with no green dot', async () => {
     await render(<MapAnswerMark label={null} symbol={{ type: 'face', name: '지은', dashed: false }} testID="mark" />);

@@ -114,7 +114,7 @@ describe('a face on the leg', () => {
     expect(overlaps(labelBox(view, leg), faceBox(view, straight.position))).toBe(false);
   });
 
-  // P06-130: a face sits on its centre, so the face over the minutes is the one whose point is in the minutes' box.
+  // P06-143: a face sits on its centre, so the face over the minutes is the one whose point is in the minutes' box.
   it('gives way when it stands over the minutes', () => {
     const view = viewWith();
     const drawing = drawingOf(CROWDED, CHOSEN, undefined, view, PATHS);

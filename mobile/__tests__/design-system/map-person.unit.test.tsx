@@ -12,7 +12,7 @@ import { render, screen, within } from '@testing-library/react-native';
 
 import { color, MapDot, MapPerson, mapMark, markHalo, presence } from '@/design-system';
 
-// P06-130: a person is the map mark's face round, on the everyday map and in an answer alike: no teardrop, no 1.18, no
+// P06-143: a person is the map mark's face round, on the everyday map and in an answer alike: no teardrop, no 1.18, no
 // double ring, no green dot.
 describe('MapPerson', () => {
   it("shows the person's letters and is read by the name", async () => {

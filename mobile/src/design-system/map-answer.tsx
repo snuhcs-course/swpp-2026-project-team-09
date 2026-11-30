@@ -247,7 +247,12 @@ export function MapAnswerMark({
       testID={testID}
     >
       <View style={styles.box} testID={partOf(testID, 'symbol')}>
-        {symbol === null ? null : <MarkSymbol symbol={symbol} testID={testID} />}
+        {symbol === null ? null : (
+          // In the box's middle: the map mark keeps to its start, which would beat the box's centring.
+          <View style={styles.held}>
+            <MarkSymbol symbol={symbol} testID={testID} />
+          </View>
+        )}
       </View>
       {label === null ? null : <SideLabel label={label} testID={partOf(testID, 'label')} />}
     </View>
@@ -260,6 +265,7 @@ const styles = StyleSheet.create({
   mark: { alignSelf: 'flex-start', alignItems: 'center', gap: GAP },
   faded: { opacity: mapMark.dimmed },
   box: { alignItems: 'center', justifyContent: 'center', width: ANSWER_SYMBOL_BOX, height: ANSWER_SYMBOL_BOX },
+  held: { alignSelf: 'center' },
   next: {
     width: NEXT_SQUARE,
     height: NEXT_SQUARE,

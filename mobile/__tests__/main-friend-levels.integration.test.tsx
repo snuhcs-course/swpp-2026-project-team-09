@@ -81,7 +81,7 @@ function live({ userId, latitude, longitude }: Position): Omit<Position, 'level'
   return { userId, latitude: latitude + 0.0001, longitude, measuredAt: new Date(Date.now()).toISOString() };
 }
 
-// P06-130: the green dot of the exact level is gone; a face says no level.
+// P06-143: the green dot of the exact level is gone; a face says no level.
 function dotted(name: string): boolean {
   return String(lookOf(name)).split(':').includes('exact');
 }
@@ -115,7 +115,7 @@ afterEach(() => {
 
 // Partitions: a Friend at the exact level, one at the building level, and one at the Timetable only; a fresh position,
 // one dimmed after two minutes, and a fresh one after it. Expected values: the map-marks design of 2026-11-30, the
-// face round with no green dot at any level (P06-130), and row 6's decision D10.
+// face round with no green dot at any level (P06-143), and row 6's decision D10.
 describe("a Friend's face on the everyday map", () => {
   it('carries no green dot at the exact or the building level, and is not drawn from the Timetable', async () => {
     await openLiveOnMap();

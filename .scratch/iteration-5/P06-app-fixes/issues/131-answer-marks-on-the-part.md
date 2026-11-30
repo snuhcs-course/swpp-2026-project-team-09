@@ -1,7 +1,7 @@
 # 131: Answers' and scenes' marks on the one mark part
 
 Status: ready-for-human
-Blocked by: 130 (built on it).
+Blocked by: 143 (built on it).
 
 Native files: none. Migrations: none. Releases: an app OTA update only.
 
@@ -35,5 +35,5 @@ Every kind of answer takes the meal answer's candidate, as the design asks: one 
 
 ### Agent usage (2026-12-01)
 
-- Agent time: about 1 h, an estimate. One session built 128 to 131 in about 4.5 hours, much of it waiting on tests slowed by the machine's load; this is this ticket's share.
+- Agent time: about 1 h, an estimate. One session built 128, 129, 143 and 131 in about 4.5 hours, much of it waiting on tests slowed by the machine's load; this is this ticket's share.
 - Tokens, for the four tickets together (one session, no subagents): input 70,936,151, of which 70,390,707 cache reads and 544,834 cache writes and 610 uncached; output 176,585.

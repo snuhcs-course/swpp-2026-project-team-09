@@ -10,7 +10,7 @@ import { MapPerson } from './map-person';
 
 export type FaceBadge = 'waiting' | 'accepted';
 
-// A person's face in an answer mark's symbol box (P06-130): the everyday map's face (`MapPerson`) in the Friend's
+// A person's face in an answer mark's symbol box (P06-143): the everyday map's face (`MapPerson`) in the Friend's
 // green, dashed when the position comes from the Timetable, with a "?" or "✓" badge at the upper right.
 export function FaceSymbol({
   name,

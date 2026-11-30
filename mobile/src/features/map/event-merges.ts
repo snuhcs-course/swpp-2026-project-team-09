@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { CardView } from './adapter';
@@ -76,7 +77,7 @@ function clusterLook(looks: readonly MarkLook[]): MarkLook {
 }
 
 // The interest marks with one more for each merged pin that holds a marked event, under the pin's own name, so that a
-// new match keeps its "!" while the whole campus is in view (the main screen's things).
+// new match keeps its red dot while the whole campus is in view (the main screen's things).
 export function withClusterMarks(cards: readonly CardView[], marks: Marks): Marks {
   const merged = cards.flatMap((card): [string, InterestMark][] => {
     if (card.kind !== 'event-cluster') {

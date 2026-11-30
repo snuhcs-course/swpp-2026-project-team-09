@@ -55,7 +55,7 @@ describe("a person's look on the map", () => {
   });
 });
 
-// Partitions: a person's look with the "+" and without it. P06-130: the green dot of a Friend at the exact level is
+// Partitions: a person's look with the "+" and without it. P06-143: the green dot of a Friend at the exact level is
 // gone; a person is the face round on its centre.
 describe("a person's look drawn", () => {
   it('carries the "+" of a Friend who can be added, and none without it', async () => {
