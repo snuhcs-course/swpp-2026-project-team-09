@@ -27,3 +27,9 @@ Nothing, now. Only 내 정보's 보기 called `enableTutorial`. Once ✕ puts th
 - [x] 내 정보 has no 새내기 가이드 row.
 
 ## Comments
+
+### Agent usage (2026-11-30)
+
+- Agent time: about 1 hour 15 minutes, in one session (an estimate).
+- Tokens: the context window held about 273k tokens at the end (203k of them messages). The session does not expose the cumulative input and output split, nor its cache reads and writes, so those are not recorded here. No subagents ran.
+- PR 907. Emulator pictures: the stack with four tiles, the tile opening the list, and 내 정보 without the row.
