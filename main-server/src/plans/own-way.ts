@@ -8,6 +8,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { itemClock } from '../assistant/free-time/item-words.js';
 import { itemKind } from '../assistant/free-time/item-words.js';
 import { type AnswerLine, type MapScene, type PlacePoint } from '../assistant/dto/answer.dto.js';
 import { clockOf, type DayItem, freeTimeOf } from '../assistant/free-time/free-time.js';
@@ -245,7 +246,7 @@ function sceneOf(way: Way, walkMinutes: number, args: OwnWayArgs): MapScene {
   const { next, meeting } = way;
   if (next !== null && next.placeId !== null) {
     const point = placePoint(next.placeId, placeOf);
-    const clock = next.isClass ? `${clockOf(next.start)} 수업` : clockOf(next.start);
+    const clock = itemClock(clockOf(next.start), next);
     places.push({ place: point, role: 'next', tag: `${clock} · ${point.label}` });
     routes.push({
       userId: invitee.id,

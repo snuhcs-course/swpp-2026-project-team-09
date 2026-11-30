@@ -5,6 +5,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -20,6 +21,7 @@ import { objectParticle } from '@/features/map/short-name';
 import { hasRoom, type PostView } from '@/features/party/posts';
 import { REMOVED_CAPTION } from '@/features/quests/refusals';
 import type { Ask } from '../room/confirm-sheet';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 import { useRoomActions } from '../room/use-room-actions';
 import { useFindActions, usePartyActions, withdrawAsk } from './use-party-actions';
 
@@ -51,7 +53,7 @@ function OwnButtons({ questId, onEnd }: { questId: string; onEnd: () => void }):
     <View style={styles.buttons}>
       <View style={styles.button}>
         <Button full onPress={onEnd} size="lg" variant="danger">
-          없애기
+          {ROOM_WORDS.end}
         </Button>
       </View>
       <View style={styles.button}>
@@ -121,14 +123,14 @@ function Footer({ post, onJoin, onHide, onWithdraw, onEnd }: FooterProps): React
   );
 }
 
-// `없애기` ends the Quest as the room's `파티 없애기` does, then `onGone`.
+// `파티 없애기` ends the Quest as the room's does, in its words (`ROOM_WORDS`), then `onGone`.
 function useEndAsk(questId: string, onGone: () => void): () => Ask {
   const myParty = useQuery(myPartyQuery).data ?? null;
   const roomActions = useRoomActions();
   return () => ({
-    title: '파티를 없앨까요?',
-    body: '모집글과 파티가 함께 사라져요.',
-    confirm: '없애기',
+    title: ROOM_WORDS.endAsk,
+    body: '모집글과 함께 사라져요.',
+    confirm: ROOM_WORDS.end,
     danger: true,
     onConfirm: () =>
       void roomActions.endQuest(questId, partyOf(questId, myParty)).then((ended) => {
@@ -147,7 +149,7 @@ function hideQuestion(title: string): string {
 interface PostFooterProps {
   post: PostView;
   onJoin: () => void;
-  // Asks before `신청 취소` and `없애기`.
+  // Asks before `신청 취소` and `파티 없애기`.
   onAsk: (ask: Ask) => void;
   // Once the post is hidden or ended: the screen goes back, the sheet closes.
   onGone: () => void;

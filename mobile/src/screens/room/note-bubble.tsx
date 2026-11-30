@@ -3,6 +3,7 @@
  *
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -51,6 +52,20 @@ export function NoteBubble({ note, onEdit }: NoteBubbleProps): ReactElement {
   );
 }
 
+// Another member's 한마디 as one quiet line under their name, “words” and how long ago (P06 ticket 90).
+export function NoteLine({ note }: { note: HolderNote }): ReactElement {
+  const ago = agoWords(note.notedAt, new Date(useNow(MINUTE_MS)));
+  return (
+    <View accessibilityLabel={`${note.text} · ${ago}`} accessible style={styles.noteLine}>
+      {/* The words their own Text, in the quotes. */}
+      <Text style={styles.quote}>
+        “<Text>{note.text}</Text>”
+      </Text>
+      <Text style={styles.ago}>{ago}</Text>
+    </View>
+  );
+}
+
 // Takes what the User presses, 36 high, to the least height of a touch.
 export const NOTE_SLOP = { top: 6, bottom: 6 };
 
@@ -70,4 +85,6 @@ const styles = StyleSheet.create({
   own: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: 36, backgroundColor: color.blue50 },
   words: { flexShrink: 1, fontFamily: font.medium, fontSize: 14, lineHeight: 20, color: color.ink },
   ago: { ...text.caption, paddingBottom: 2, color: color.inkMuted },
+  noteLine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: space[2] },
+  quote: { flexShrink: 1, fontFamily: font.medium, fontSize: 13, lineHeight: 18, color: color.ink },
 });

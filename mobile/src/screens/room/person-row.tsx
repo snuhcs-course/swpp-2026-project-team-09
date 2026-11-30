@@ -5,6 +5,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
@@ -23,6 +24,8 @@ export interface PersonRowProps {
   leader?: boolean;
   // Beside the name, such as `전에 내보낸 멤버`.
   mark?: string;
+  // Their 한마디, one line under the name (P06 ticket 90).
+  note?: ReactNode;
   dimmed?: boolean;
   // The list's last row, with no line under it.
   last?: boolean;
@@ -52,6 +55,7 @@ export function PersonRow({
   lineInk,
   leader = false,
   mark,
+  note = null,
   dimmed = false,
   last = false,
   onPress,
@@ -68,6 +72,7 @@ export function PersonRow({
           <Text style={styles.department}>{department}</Text>
         </View>
         {line === null ? null : <Text style={[styles.line, { color: lineInk ?? color.inkMuted }]}>{line}</Text>}
+        {note}
       </View>
     </>
   );
@@ -103,7 +108,7 @@ const styles = StyleSheet.create({
   lastBox: { borderBottomWidth: 0 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   person: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[3] },
-  alone: { minHeight: 64 },
+  alone: { minHeight: 56, paddingVertical: space[2] },
   overBelow: { paddingTop: OVER_BELOW.top, paddingBottom: OVER_BELOW.bottom },
   below: { paddingBottom: space[3] },
   face: { borderRadius: radius.full },

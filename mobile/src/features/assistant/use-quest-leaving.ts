@@ -73,7 +73,7 @@ export function leaveWordsOf(offer: LeaveQuestOffer, state: LeaveState | null): 
   return null;
 }
 
-// As the room's 나가기 and 파티 없애기 do, with their `outOfParty`, the User first gets out of the Quest's live 파티, so that
+// As the room's 파티 나가기 and 없애기 do, with their `outOfParty`, the User first gets out of the Quest's live 파티, so that
 // sharing a position with its members stops (PR 454's review): its Leader ends it when the Quest is cancelled for
 // all, and anyone else leaves it.
 async function outOfItsParty(questId: string, forAll: boolean): Promise<void> {

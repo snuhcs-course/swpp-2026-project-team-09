@@ -85,7 +85,7 @@ export interface OtherParty {
   leads: boolean;
 }
 
-// The 모집글's Leader row: "김하늘" over "컴퓨터공학부 · 19시간 전".
+// The maker's row: "김하늘" over "컴퓨터공학부", with no time, as the room is no post (P06 ticket 90).
 export interface HostView {
   name: string;
   line: string;
@@ -104,6 +104,14 @@ export interface RoomView {
   // "장소 미정".
   time: string;
   place: string;
+  // The one line under the title, in place of the time and place box (P06 ticket 90): with several steps the orange
+  // one's, "오늘 15:00–16:00 · 제2공학관", with its number and its name unless the name only repeats the title. Null
+  // with one step or none, which 일정's row alone says (the user's phone, 2026-11-30), and with none ahead.
+  summary: RoomSummary | null;
+  // A step that has not passed, by the main server's own rule (`hasSubQuestsAhead`: its end is ahead or it has none):
+  // without one, 파티 활성화 cannot be turned on (QUEST_ENDED). Not the room's grey, which also greys a step without
+  // an end once a later one starts (PR 843's review).
+  stepAhead: boolean;
   destination: RoomDestination | null;
   editsPlan: boolean;
   activation: ActivationView;
@@ -113,6 +121,13 @@ export interface RoomView {
   members: MemberView[];
   // "3/4명" for an Open or Approval Quest, or null.
   fill: string | null;
+}
+
+export interface RoomSummary {
+  line: string;
+  number: number;
+  // Null when the name only repeats the title.
+  title: string | null;
 }
 
 export interface RoomSources {
@@ -233,14 +248,31 @@ export function otherPartyOf(myParty: MyParty | null, inParty: boolean, meId: st
   return { title: myParty.title, leads: myParty.members.some(({ id, leader }) => id === meId && leader) };
 }
 
-function hostOf({ leader, createdAt }: ShownQuest, now: Date): HostView | null {
-  if (leader === null) {
+function hostOf({ leader }: ShownQuest): HostView | null {
+  return leader === null ? null : { name: leader.name, line: leader.department };
+}
+
+export const NO_TIME = '시간 미정';
+export const NO_PLACE = '장소 미정';
+
+// A step's one grey line: "오늘 15:00–16:00 · 제2공학관", "시간 미정 · 장소 미정".
+export function stepLine({ time, place }: Pick<PlanStepView, 'time' | 'place'>): string {
+  return `${time === '' ? NO_TIME : time} · ${place === '' ? NO_PLACE : place}`;
+}
+
+// A step's name, unless it only says the Quest's title again (P06 ticket 90).
+export function ownTitle(step: PlanStepView, title: string): string | null {
+  const name = step.subQuest.title.trim();
+  return name === '' || name === title.trim() ? null : name;
+}
+
+function summaryOf(plan: readonly PlanStepView[], title: string): RoomSummary | null {
+  const index = plan.findIndex(({ next }) => next);
+  const orange = plan[index];
+  if (plan.length < 2 || orange === undefined) {
     return null;
   }
-  return {
-    name: leader.name,
-    line: createdAt === null ? leader.department : `${leader.department} · ${agoWords(createdAt, now)}`,
-  };
+  return { line: stepLine(orange), number: index + 1, title: ownTitle(orange, title) };
 }
 
 export function toRoom(sources: RoomSources): RoomView {
@@ -260,10 +292,14 @@ export function toRoom(sources: RoomSources): RoomView {
     quest,
     leads: quest.leader?.id === meId,
     hasPost: !closed,
-    host: hostOf(quest, now),
+    host: hostOf(quest),
     text: quest.description,
     time: stepWhen(start, end, now),
     place: orange === undefined || orange.place === '' ? '장소 미정' : orange.place,
+    summary: summaryOf(plan, quest.title),
+    stepAhead: quest.subQuests.some(
+      ({ cancelled, ended, endsAt }) => !cancelled && !ended && (endsAt === null || Date.parse(endsAt) > now.getTime()),
+    ),
     destination: destinationOf(plan),
     editsPlan: editsSubQuests(quest, meId),
     activation,

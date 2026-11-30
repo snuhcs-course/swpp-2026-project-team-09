@@ -88,7 +88,7 @@ describe("the room's 일정 with a step of words alone", () => {
     await openRoom(quest);
 
     expect(plan().getByText('장보기')).toBeVisible();
-    expect(plan().getByText('시간 미정')).toBeVisible();
-    expect(plan().getByText('장소 미정')).toBeVisible();
+    // One grey line under the name (P06 ticket 90).
+    expect(plan().getByText('시간 미정 · 장소 미정')).toBeVisible();
   });
 });

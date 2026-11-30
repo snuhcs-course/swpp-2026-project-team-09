@@ -141,12 +141,14 @@ describe('a Sub Quest whose place is words alone', () => {
   it('shows its words, and keeps them or names a Place when edited', async () => {
     answerRoom(server, typed);
     const user = await openRoom(typed);
-    expect(within(screen.getByLabelText('일정')).getByText('서울대입구역')).toBeVisible();
+    expect(within(screen.getByLabelText('일정')).getByText(/ · 서울대입구역$/u)).toBeVisible();
 
-    await user.press(screen.getAllByRole('button', { name: '일정 수정' })[0]);
+    // A step's whole row opens its sheet (P06 ticket 90).
+    await user.press(screen.getAllByTestId('plan-step')[0]);
     expect(screen.getByRole('button', { name: '어디서 서울대입구역' })).toBeVisible();
     await answer(user, '수정');
-    await user.press(screen.getAllByRole('button', { name: '일정 수정' })[0]);
+    // A step's whole row opens its sheet (P06 ticket 90).
+    await user.press(screen.getAllByTestId('plan-step')[0]);
     await setPlace(user, '301동');
     await answer(user, '수정');
 
@@ -161,7 +163,8 @@ describe('a point picked on the map', () => {
   it('goes as words alone once other words are kept with 이름만 쓰기, as on the 파티 form', async () => {
     const user = await openRoom();
 
-    await user.press(screen.getAllByRole('button', { name: '일정 수정' })[0]);
+    // A step's whole row opens its sheet (P06 ticket 90).
+    await user.press(screen.getAllByTestId('plan-step')[0]);
     await setPlace(user, '301동 앞 로비');
     await answer(user, '수정');
 
@@ -194,9 +197,9 @@ describe('the place of a Sub Quest in 일정', () => {
     await openRoom(typed);
 
     const plan = within(screen.getByLabelText('일정'));
-    expect(plan.getByText('서울대입구역')).toBeVisible();
+    expect(plan.getByText(/ · 서울대입구역$/u)).toBeVisible();
     expect(plan.queryByRole('button', { name: '서울대입구역' })).toBeNull();
-    expect(plan.getByText('자하연')).toBeVisible();
+    expect(plan.getByText(/ · 자하연$/u)).toBeVisible();
     expect(plan.queryByRole('button', { name: '자하연' })).toBeNull();
     expect(plan.queryByTestId('place-chevron', { includeHiddenElements: true })).toBeNull();
   });

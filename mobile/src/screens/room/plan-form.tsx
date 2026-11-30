@@ -185,12 +185,16 @@ export function PlanForm({ editing, onCancel, onSave }: PlanFormProps): ReactEle
         words={words}
       />
       <View style={styles.buttons}>
-        <Button onPress={onCancel} variant="secondary">
-          취소
-        </Button>
-        <Button disabled={title.trim() === '' || saving} onPress={save}>
-          {editing === null ? '추가' : '수정'}
-        </Button>
+        <View style={styles.button}>
+          <Button full onPress={onCancel} size="lg" variant="secondary">
+            취소
+          </Button>
+        </View>
+        <View style={styles.button}>
+          <Button disabled={title.trim() === '' || saving} full onPress={save} size="lg">
+            {editing === null ? '추가' : '수정'}
+          </Button>
+        </View>
       </View>
     </View>
   );
@@ -199,14 +203,7 @@ export function PlanForm({ editing, onCancel, onSave }: PlanFormProps): ReactEle
 const FIELD = 50;
 
 const styles = StyleSheet.create({
-  form: {
-    gap: 14,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: color.border,
-    borderRadius: radius.lg,
-    backgroundColor: color.surfaceSubtle,
-  },
+  form: { gap: 14 },
   field: { gap: space[1] },
   label: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 20, color: color.ink },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
@@ -226,5 +223,6 @@ const styles = StyleSheet.create({
   // `언제`'s box, with the pin before the words and the tag and the chevron after them.
   where: { justifyContent: 'flex-start', gap: 10 },
   whereWords: { flex: 1, minWidth: 0 },
-  buttons: { flexDirection: 'row', justifyContent: 'flex-end', gap: space[2] },
+  buttons: { flexDirection: 'row', gap: space[2], marginTop: space[1] },
+  button: { flex: 1 },
 });

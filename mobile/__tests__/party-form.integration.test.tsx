@@ -244,7 +244,7 @@ describe('a private 파티', () => {
       joinPolicy: 'closed',
       subQuest: { title: '저녁 같이' },
     });
-    expect(toast()).toHaveTextContent('비공개 파티를 만들었어요 · 1명에게 초대 요청');
+    expect(toast()).toHaveTextContent('파티를 만들었어요 · 1명에게 초대 요청');
   });
 
   it('opens from a Friend as 비공개 with the Friend chosen, and invites the Friend once made', async () => {
@@ -260,7 +260,7 @@ describe('a private 파티', () => {
     expect(server.received(`POST /quests/${MY_HIKE.id}/invitations`).map(({ body }) => body)).toEqual([
       { userId: MIN_JUN_HOLDER.id },
     ]);
-    expect(toast()).toHaveTextContent('비공개 파티를 만들었어요 · 1명에게 초대 요청');
+    expect(toast()).toHaveTextContent('파티를 만들었어요 · 1명에게 초대 요청');
   });
 });
 
@@ -270,7 +270,8 @@ describe('the edit mode', () => {
     server.on(`PATCH /quests/${MY_HIKE.id}`, { status: 200, body: MY_HIKE });
     const user = await openAt(`/party-form?questId=${MY_HIKE.id}`);
 
-    expect(screen.getByRole('header', { name: '모집글 수정' })).toBeVisible();
+    // By the word rule a holder's edit is 파티 수정, never 모집글 수정 (P06 ticket 90).
+    expect(screen.getByRole('header', { name: '파티 수정' })).toBeVisible();
     await user.clear(screen.getByLabelText('제목'));
     await user.type(screen.getByLabelText('제목'), '관악산 등산');
     await user.press(screen.getByText('승인 후 참여'));
@@ -282,6 +283,6 @@ describe('the edit mode', () => {
       joinPolicy: 'approval',
     });
     expect(server.received(`POST /quests/${MY_HIKE.id}/invitations`)).toHaveLength(1);
-    expect(toast()).toHaveTextContent('모집글을 수정했어요');
+    expect(toast()).toHaveTextContent('파티를 수정했어요');
   });
 });
