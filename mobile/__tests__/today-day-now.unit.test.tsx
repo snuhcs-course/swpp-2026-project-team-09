@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
@@ -33,6 +34,7 @@ function mockRow(id: string, time: string, over: boolean): QuestRowView {
     ended: false,
     over,
     position: null,
+    placeId: null,
   };
 }
 
