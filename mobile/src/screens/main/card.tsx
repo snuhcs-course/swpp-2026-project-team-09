@@ -267,7 +267,12 @@ function Body({ card, onPrimary, onChoose, onSeen, lead }: CardProps): ReactElem
         {lead}
         {card.primary === null ? null : (
           <View style={styles.primary}>
-            <Button full onPress={onPrimary} variant={lead === undefined ? 'primary' : 'secondary'}>
+            <Button
+              disabled={card.primary.action === 'join' && card.primary.done === true}
+              full
+              onPress={onPrimary}
+              variant={lead === undefined ? 'primary' : 'secondary'}
+            >
               {card.primary.label}
             </Button>
           </View>

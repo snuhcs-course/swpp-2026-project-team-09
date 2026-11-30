@@ -14,14 +14,12 @@
 
 import type { ShownRecruitingQuest } from '@/api/quest-parts-types';
 import { useQuery } from '@tanstack/react-query';
-import { type ReactElement, useMemo, useState } from 'react';
+import { type ReactElement, useMemo } from 'react';
 import type { PlacePoint, QuestProposal } from '@/api/assistant-types';
 import { questsQuery } from '@/api/queries';
 import type { Chat } from '@/features/assistant/use-chat';
-import type { PostView } from '@/features/party/posts';
 import { EventSheets, useEventSheets } from '../events/event-sheets';
-import { JoinSheet } from '../party/join-sheet';
-import { usePartyActions } from '../party/use-party-actions';
+import { useJoinFlow } from '../party/use-join-flow';
 import type { CardActions, ProposalActions } from './chat-cards';
 import type { TellAct } from './library/act-stage';
 import type { Tell } from './library/booking-stage';
@@ -45,7 +43,7 @@ function useEventCards(onOpenEvent: (globalEventId: string) => void): {
 }
 
 // What the Quest cards of the answers do. Their join button opens 찾기's join confirmation over the chat, which stays
-// open under it, and joining an Open Quest shows 내 파티 over the main screen, as it does from 찾기.
+// open under it, and joins in place.
 function useQuestCards(
   onOpenPost: (questId: string) => void,
   onOpenScene: ((quest: ShownRecruitingQuest) => void) | undefined,
@@ -53,22 +51,18 @@ function useQuestCards(
   actions: QuestCardActions;
   sheet: ReactElement;
 } {
-  const [joining, setJoining] = useState<PostView | null>(null);
-  const partyActions = usePartyActions();
+  const flow = useJoinFlow();
+  const { ask, stateOf } = flow;
   const actions = useMemo(
-    () => ({ open: onOpenPost, join: setJoining, ...(onOpenScene === undefined ? {} : { scene: onOpenScene }) }),
-    [onOpenPost, onOpenScene],
+    () => ({
+      open: onOpenPost,
+      join: ask,
+      joinState: stateOf,
+      ...(onOpenScene === undefined ? {} : { scene: onOpenScene }),
+    }),
+    [onOpenPost, onOpenScene, ask, stateOf],
   );
-  const sheet = (
-    <JoinSheet
-      onClose={() => {
-        setJoining(null);
-      }}
-      onJoin={(chosen) => void partyActions.join(chosen)}
-      post={joining}
-    />
-  );
-  return { actions, sheet };
+  return { actions, sheet: flow.sheet };
 }
 
 // Where the cards of an answer lead, and the Proposal card's 만들기 and 수정.

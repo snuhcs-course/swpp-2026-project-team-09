@@ -4,21 +4,23 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply } from '@/api/assistant-types';
 import { QUESTS_ANSWER } from '@/api/mock/data/quests-answer';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
-import { pass, shownAddress } from './support/app';
+import { pass, screen, shownAddress } from './support/app';
 import { card, mapThings } from './support/answer-map';
 import { recalculations } from './support/answer-correct';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
+import { answer, toast } from './support/room';
 import { answerRecalculations, ASKER, chats, firstPlan, JOB_FAIR, QUESTS_REPLY, sayOnMap } from './support/row-four';
-import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
+import { answerMainScreen, askMainServer, DINNER, PHONE_NOW } from './support/server';
 import { SENT_CAPABILITIES } from './support/capabilities';
 
 // A recruiting parties' answer in the answer frame (P02 ticket 30, boards Join 1 to 3 and Together 5 to 7), over the
@@ -108,30 +110,41 @@ describe("a recruiting parties' answer (board Join 1)", () => {
     await user.press(card().getByRole('button', { name: '참여하기' }));
     await pass(500);
 
-    expect(shownAddress()).toBe(`/post/${MIN_SU_PARTY.id}`);
+    expect(screen.getByText(`‘${MIN_SU_PARTY.title}’에 참여할까요?`)).toBeVisible();
   });
 });
 
-// Partitions: an Open Quest and an Approval one.
+// Partitions: an Open Quest and an Approval one. Joining from every entry asks with the join confirmation at once and
+// joins in place (2026-11-30): the post does not open.
 describe("joining from a party's Plan (boards Join 3 and Together 6)", () => {
-  it('"참여하기" opens the party\'s post and joins nothing', async () => {
+  it('"참여하기" asks first, joins nothing before the answer, and joins in place', async () => {
+    server.on(`POST /quests/${party.id}/join`, { status: 201, body: DINNER });
     const user = await sayOnMap(server, ASKED, QUESTS_REPLY);
+    const address = shownAddress();
 
     await user.press(card().getByRole('button', { name: '참여하기' }));
     await pass(500);
 
-    expect(shownAddress()).toBe(`/post/${party.id}`);
+    expect(screen.getByText(`‘${party.title}’에 참여할까요?`)).toBeVisible();
     expect(server.received().filter(({ method, path }) => method === 'POST' && path.includes('/join'))).toEqual([]);
+
+    await answer(user, '참여하기');
+
+    expect(server.received(`POST /quests/${party.id}/join`)).toHaveLength(1);
+    expect(toast()).toHaveTextContent(`${party.title} 참여 완료`);
+    expect(shownAddress()).toBe(address);
   });
 
-  it('says "참여 신청" for an Approval Quest, and opens its post too', async () => {
+  it('says "참여 신청" for an Approval Quest, and asks with the same confirmation', async () => {
     const user = await sayOnMap(server, ASKED, { ...QUESTS_REPLY, answer: APPROVAL });
+    const address = shownAddress();
     expect(card().queryByRole('button', { name: '참여하기' })).toBeNull();
 
     await user.press(card().getByRole('button', { name: '참여 신청' }));
     await pass(500);
 
-    expect(shownAddress()).toBe(`/post/${party.id}`);
+    expect(screen.getByText(`‘${party.title}’에 참여할까요?`)).toBeVisible();
+    expect(shownAddress()).toBe(address);
   });
 });
 

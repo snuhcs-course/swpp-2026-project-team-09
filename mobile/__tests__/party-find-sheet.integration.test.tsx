@@ -3,6 +3,7 @@
  *
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -98,7 +99,7 @@ describe('a press of a card', () => {
 });
 
 describe('joining from the sheet', () => {
-  it('closes the sheet, joins an Open Quest through the join sheet, and shows 내 파티', async () => {
+  it('closes the sheet, joins an Open Quest through the join sheet, and stays on 찾기', async () => {
     server.on(`POST /quests/${RUN.id}/join`, { status: 201, body: DINNER });
     const user = await openSheet(RUN.title);
 
@@ -110,7 +111,7 @@ describe('joining from the sheet', () => {
 
     expect(server.received(`POST /quests/${RUN.id}/join`)).toHaveLength(1);
     expect(toast()).toHaveTextContent(`${RUN.title} 참여 완료`);
-    expect(screen.getByRole('tab', { name: /^내 파티/u })).toBeSelected();
+    expect(screen.getByRole('tab', { name: '찾기' })).toBeSelected();
   });
 
   it('asks to join an Approval Quest', async () => {

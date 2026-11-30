@@ -5,6 +5,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -20,6 +21,7 @@ import { objectParticle } from '@/features/map/short-name';
 import { hasRoom, type PostView } from '@/features/party/posts';
 import { REMOVED_CAPTION } from '@/features/quests/refusals';
 import type { Ask } from '../room/confirm-sheet';
+import { joinLabel } from './post-card';
 import { useRoomActions } from '../room/use-room-actions';
 import { useFindActions, usePartyActions, withdrawAsk } from './use-party-actions';
 
@@ -33,8 +35,15 @@ function partyOf(questId: string, myParty: MyParty | null): 'leads' | 'member' |
   return myParty.members.some(({ id, leader }) => id === myUserId() && leader) ? 'leads' : 'member';
 }
 
+interface JoinButton {
+  label: string;
+  done: boolean;
+  busy: boolean;
+}
+
 interface FooterProps {
   post: PostView;
+  join: JoinButton;
   onJoin: () => void;
   onHide: () => void;
   onWithdraw: (requestId: string) => void;
@@ -69,18 +78,18 @@ function OwnButtons({ questId, onEnd }: { questId: string; onEnd: () => void }):
   );
 }
 
-// The join button's words: a full 파티 takes no one, whichever way it is entered.
-function joinWords(post: PostView): string {
+// The join button before any press: a full 파티 takes no one, whichever way it is entered.
+function joinButtonOf(post: PostView): JoinButton {
   if (!hasRoom(post)) {
-    return '정원이 다 찼어요';
+    return { label: '정원이 다 찼어요', done: true, busy: false };
   }
-  return post.joinPolicy === 'approval' ? '참여 신청' : '참여하기';
+  return { label: joinLabel(post), done: false, busy: false };
 }
 
 // What the reader can do: join or ask, or hide another's post with `관심 없음`; wait on a request; end or edit the
 // post; or nothing. A full 파티 shows `정원이 다 찼어요`, disabled, in place of joining; a Holder or a waiting request
 // shows its own state first.
-function Footer({ post, onJoin, onHide, onWithdraw, onEnd }: FooterProps): ReactElement {
+function Footer({ post, join, onJoin, onHide, onWithdraw, onEnd }: FooterProps): ReactElement {
   const { role } = post;
   if (role.kind === 'holder') {
     return <Note>이미 참여 중인 파티예요</Note>;
@@ -111,8 +120,8 @@ function Footer({ post, onJoin, onHide, onWithdraw, onEnd }: FooterProps): React
           관심 없음
         </Button>
         <View style={styles.button}>
-          <Button disabled={!hasRoom(post)} full onPress={onJoin} size="lg">
-            {joinWords(post)}
+          <Button busy={join.busy} disabled={join.done} full onPress={onJoin} size="lg">
+            {join.label}
           </Button>
         </View>
       </View>
@@ -146,6 +155,8 @@ function hideQuestion(title: string): string {
 
 interface PostFooterProps {
   post: PostView;
+  // The join button once a join went or is on its way. Left out, as before any press.
+  joinState?: JoinButton;
   onJoin: () => void;
   // Asks before `신청 취소` and `없애기`.
   onAsk: (ask: Ask) => void;
@@ -155,7 +166,7 @@ interface PostFooterProps {
 
 // The footer with what it does. `관심 없음` asks in a dialog first, since a hidden post does not come back; `신청 취소`
 // asks as 보낸 신청 does.
-export function PostFooter({ post, onJoin, onAsk, onGone }: PostFooterProps): ReactElement {
+export function PostFooter({ post, joinState, onJoin, onAsk, onGone }: PostFooterProps): ReactElement {
   const { withdraw } = usePartyActions();
   const findActions = useFindActions();
   const endAsk = useEndAsk(post.questId, onGone);
@@ -169,6 +180,7 @@ export function PostFooter({ post, onJoin, onAsk, onGone }: PostFooterProps): Re
         onHide={() => {
           setHiding(true);
         }}
+        join={joinState ?? joinButtonOf(post)}
         onJoin={onJoin}
         onWithdraw={(requestId) => {
           onAsk(withdrawAsk({ requestId, questId: post.questId, title: post.title }, withdraw));

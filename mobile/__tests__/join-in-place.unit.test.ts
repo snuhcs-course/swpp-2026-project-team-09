@@ -5,7 +5,7 @@
  ******************************************************************************/
 
 import type { PostView } from '@/features/party/posts';
-import { joinStateOf } from '@/screens/main/answer/join-in-place';
+import { joinStateOf } from '@/screens/party/use-join-flow';
 
 // The 파티 decisions of 2026-11-29: a recruiting 파티's scene joins in place, "신청했어요" for an Approval one.
 // Partitions of the post: Open and Approval, before and after the press; a request that already waits; one the User

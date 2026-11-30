@@ -267,8 +267,8 @@ export function askOf({ events, parties }: InterestMark, now: Date): MarkAsk {
   };
 }
 
-// A recruiting party's card, worded as an open Party's: its members, and 참여하기 (참여 신청 for an Approval Quest) to
-// its post, where a User who does not hold it joins.
+// A recruiting party's card, worded as an open Party's: its members, and 참여하기 (참여 신청 for an Approval Quest),
+// which joins in place.
 function partyCards(quest: RecruitingQuest, now: Date): CardView[] {
   const { id, title, holderCount, capacity, joinPolicy } = quest;
   const { startsAt, endsAt, place } = quest.nextSubQuest;
@@ -283,7 +283,7 @@ function partyCards(quest: RecruitingQuest, now: Date): CardView[] {
     subLabel: `파티 · ${holderCount}/${capacity}명`,
     title,
     lines: [...(startsAt === null ? [] : [line('clock', stepWhen(startsAt, endsAt, now))]), line('pin', place.label)],
-    primary: { label: joinPolicy === 'approval' ? '참여 신청' : '참여하기', action: 'post', questId: id },
+    primary: { label: joinPolicy === 'approval' ? '참여 신청' : '참여하기', action: 'join', questId: id },
     secondary: null,
     position: { latitude: place.latitude, longitude: place.longitude },
   };
