@@ -9,6 +9,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -17,7 +18,6 @@ import { Text } from '@/design-system/scaled-text';
 import { newIdempotencyKey } from '@/api/idempotency-key';
 import type { SubQuestContent } from '@/api/room-types';
 import type { SubQuest } from '@/api/types';
-import { useIsFocused } from 'expo-router';
 import {
   BottomSheet,
   color,
@@ -138,13 +138,10 @@ function saveStep(
 // is deleted at once, without a question, as before.
 function StepSheet({ room, actions, editing, onClose }: SheetProps): ReactElement {
   const questId = room.quest.id;
-  // The map that 어디서 opens is pushed over the room: the sheet gives way to it and keeps what was typed.
-  const inFront = useIsFocused();
   const name = editing?.kind === 'edit' ? '일정 수정' : '일정 추가';
   return (
     <BottomSheet
       head={<SheetTitle>{name}</SheetTitle>}
-      hidden={!inFront}
       label={name}
       onClose={onClose}
       open={editing !== null}

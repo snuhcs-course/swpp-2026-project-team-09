@@ -9,6 +9,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useCallback, useMemo, useState } from 'react';
@@ -18,6 +19,7 @@ import { GestureDetector, type PanGesture } from 'react-native-gesture-handler';
 import Reanimated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useBackToClose } from '@/hooks/use-back-to-close';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
+import { useScreenInFront } from '@/hooks/use-screen-in-front';
 import { useInsets } from './insets';
 import { Overlay } from './overlay';
 import { type SheetPull, useBodyPan, useScrollTop, useSheetPan, useSheetPull } from './sheet-pull';
@@ -39,8 +41,8 @@ interface BottomSheetProps {
   // True for a body that starts with rows divided by lines: the first starts right at the head's rule, as the rows
   // follow each other, with no room above it (P06 ticket 126).
   rows?: boolean;
-  // While another screen is in front, such as the map a field inside it opened: the sheet stays open with what was
-  // typed in it, but draws nothing and takes no touch and no back button (P06 ticket 90, PR 843's review).
+  // Kept open but not drawn, for a reason of the caller's. While a screen pushed over the sheet's own screen is in front,
+  // the sheet is hidden so by itself.
   hidden?: boolean;
   // The whole sheet's, head and body.
   testID?: string;
@@ -57,6 +59,14 @@ function useLastContent(open: boolean, children: ReactNode): ReactNode {
     setLast(children);
   }
   return open ? children : last;
+}
+
+// A screen the sheet opened, such as a 파티's post from a row, is pushed over the sheet's screen. The sheet stays open
+// under it with its content and scroll, draws nothing, takes no touch and no back button, and shows again as it was
+// once back returns to its screen (P06 tickets 90 and 156). So a sheet opens a screen without closing first.
+function useHidden(held: boolean): boolean {
+  const inFront = useScreenInFront();
+  return held || !inFront;
 }
 
 // How the sheet closes, by one call of `onClose`: Android's back while it is open, and the taps and the drag, which do
@@ -193,10 +203,11 @@ export function BottomSheet({
   head,
   pullBody = true,
   rows,
-  hidden = false,
+  hidden: held = false,
   testID,
   children,
 }: BottomSheetProps): ReactElement | null {
+  const hidden = useHidden(held);
   const { shown, progress } = useSlide(open);
   const { keyboard, bottom } = useStand();
   const close = useClose(open, onClose, hidden);
