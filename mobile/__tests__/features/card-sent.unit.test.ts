@@ -42,7 +42,7 @@ function askOf(attached: CardContext | null): CardAsk {
   return {
     attached,
     open: null,
-    onFocus: nothing,
+    onFocus: () => null,
     onSend: nothing,
     drop: nothing,
     reopen: nothing,
