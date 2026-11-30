@@ -68,13 +68,15 @@ const NO_FRIENDS: ReadonlySet<string> = new Set();
 
 // Who is in so far, as the answers' "같이" row with its adding switched off: "같이", the people as chips, and how many of
 // how many in grey.
-export function Together({
-  holders,
-  capacity,
-}: {
+interface TogetherProps {
   holders: readonly { name: string }[];
   capacity: number;
-}): ReactElement {
+  // How many are in, where it is more than the names shown: a recruiting 파티 names its Leader alone, and one's own scene
+  // names the others, counting the User.
+  count?: number;
+}
+
+export function Together({ holders, capacity, count = holders.length }: TogetherProps): ReactElement {
   const chips = holders.map(({ name }) => ({ kind: 'person' as const, text: name, userId: null }));
   return (
     <View style={styles.together} testID="invitation-together">
@@ -86,7 +88,7 @@ export function Together({
           chips={chips}
           corner={null}
           disabled
-          extra={<Text style={styles.count}>{`${holders.length} / ${capacity}명`}</Text>}
+          extra={<Text style={styles.count}>{`${count} / ${capacity}명`}</Text>}
           friendIds={NO_FRIENDS}
           onAdd={ignore}
           onOrigin={ignore}

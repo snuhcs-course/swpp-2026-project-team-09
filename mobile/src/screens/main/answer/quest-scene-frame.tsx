@@ -82,7 +82,7 @@ interface QuestSceneFrameProps {
 // A Quest of the User's own as its party scene (`SceneFrame`): its title, every step, who is in, and the actions of
 // one's own. The scene changes nothing; the room does.
 export function QuestSceneFrame({ scene, room, onHeight, onBarHeight }: QuestSceneFrameProps): ReactElement | null {
-  const { quest, step, close } = scene;
+  const { quest, steps, step, close } = scene;
   if (quest === null) {
     return null;
   }
@@ -98,12 +98,12 @@ export function QuestSceneFrame({ scene, room, onHeight, onBarHeight }: QuestSce
       onHeight={onHeight}
       room={room}
       sceneId={quest.id}
-      steps={quest.subQuests}
+      steps={steps}
       testID="quest-scene"
     >
       <View style={styles.card} testID="quest-scene-card">
         <Text style={styles.title}>{quest.title}</Text>
-        <PartySteps focused={step} steps={quest.subQuests} title={quest.title} />
+        <PartySteps focused={step} steps={steps} title={quest.title} />
         {together === null ? null : <Together {...together} />}
       </View>
     </SceneFrame>

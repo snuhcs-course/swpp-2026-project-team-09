@@ -16,6 +16,7 @@ function sceneOpening(open: (questId: string) => void): QuestScene {
   return {
     shown: false,
     quest: null,
+    steps: [],
     scene: null,
     step: null,
     showStep: jest.fn<undefined, [number]>(),
