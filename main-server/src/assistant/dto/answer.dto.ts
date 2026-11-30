@@ -11,8 +11,10 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { type BandOverlap } from '../free-time/hand-overlap.js';
 import { type PlanStudy } from './study-plan.dto.js';
 import { z } from 'zod';
 import { type Position } from '../../common/geometry.js';
@@ -315,6 +317,9 @@ export interface TimeBand {
   // `MealInput.skipped`), whole, labelled as a lane's busy stretch, in a Plan's band of any kind. They are in no lane.
   // Absent for none.
   skipped?: { id: string; startAt: string; endAt: string; label: string }[];
+  // A time the User set by hand that runs into their own items (`hand-overlap.ts`, README): the card's one line, with
+  // the larger overlap's minutes, side, item and kind. Absent for none; an app before it reads none.
+  overlap?: BandOverlap;
   startAt: string;
   endAt: string;
   text: string;

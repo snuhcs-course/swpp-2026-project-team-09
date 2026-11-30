@@ -7,6 +7,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, within } from '@testing-library/react-native';
@@ -215,7 +216,8 @@ describe('waiting for the reply (n18)', () => {
     expect(input()).toHaveProp('placeholder', '이어서 말하기');
   });
 
-  it('keeps the card as high as the reply before while the next one is on its way', async () => {
+  // P06 ticket 105 (follows 102, the user's phone, 2026-11-30): the card stood at the reply before's height, then dropped.
+  it('keeps no height of the reply before while the next one is on its way', async () => {
     const user = await openMain();
     await ask(user);
     // The card's height is its content's, measured on the parts under its top's padding of 12 (P04 ticket 52).
@@ -224,7 +226,7 @@ describe('waiting for the reply (n18)', () => {
     await send(user, '한식');
     await layParts(108);
 
-    expect(screen.getByTestId('answer-card-parts')).toHaveStyle({ minHeight: 408 });
+    expect(screen.getByTestId('answer-card-parts')).not.toHaveStyle({ minHeight: 408 });
   });
 
   it("starts at the top of the card, where the next question's caption stands, however far the reply was scrolled", async () => {

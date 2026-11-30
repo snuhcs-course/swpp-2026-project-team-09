@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerReply, type PlanPerson, type StudyInput } from '../dto/answer.dto.js';
@@ -62,6 +63,10 @@ export interface GroupPerson {
   itemsByDate: Readonly<Record<string, readonly DayItem[]>>;
   // The asker's Classes the conversation leaves out, by date, which their items no longer hold (P05 ticket 70).
   skippedByDate?: Readonly<Record<string, readonly DayItem[]>>;
+  // On the input's date, a window set on the card by hand cut the asker's own items (P01 ticket 50): the ids it cut and
+  // those items whole, for the lanes and for what the plan costs; absent when it cut nothing.
+  cutIdsByDate?: Readonly<Record<string, readonly string[]>>;
+  wholeByDate?: Readonly<Record<string, readonly DayItem[]>>;
   constraints: PlanPerson['constraints'];
 }
 

@@ -5,6 +5,7 @@
  * 2026-10-17  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -12,7 +13,7 @@ import { router } from 'expo-router';
 import { mockClient } from '@/api/mock/client';
 import { QUESTS } from '@/api/mock/data/quests';
 import type { Quest } from '@/api/types';
-import { pass, screen, shownAddress } from './support/app';
+import { pass, screen } from './support/app';
 import { holdBackButton } from './support/back';
 import { FULL_SCREEN } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
@@ -156,14 +157,15 @@ describe('a press of a row of the Quest list on the whole screen', () => {
     expect(screen.getByText('자료구조 · 301동 118호')).toBeVisible();
   });
 
-  it("opens a Quest's room above it for any other row", async () => {
+  // The user, 2026-11-30: not the room; the scene's 관리 opens it.
+  it("closes it and opens the Quest's scene on the map for any other row", async () => {
     const user = await openQuests();
 
     await user.press(screen.getByRole('button', { name: DINNER }));
     await pass(500);
 
-    expect(shownAddress()).toBe('/room/q-dinner');
-    expect(screen.getByRole('header', { name: '저녁 약속' })).toBeVisible();
+    expect(screen.getByRole('tab', { name: '지도' })).toBeSelected();
+    expect(screen.getByTestId('quest-scene-scene')).toBeOnTheScreen();
   });
 });
 

@@ -6,6 +6,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useFontScale } from '@/design-system/scaled-text';
@@ -136,19 +137,23 @@ export function underOf(props: Pick<FrameCardProps, 'raising'>): number {
 // and high are three clear steps for every answer, a short one included, the content at the top and room under it
 // (P04 ticket 63, boards k1 and k3). A card without steps, or while typing, runs as far as its content and the room
 // under it (`under`), up to each cap. A content that lays out nothing below its top padding takes no room: the card is
-// its header alone.
+// its header alone; so does a fitting card's content until it is measured.
 export function heightsOf(
   caps: Caps,
   natural: number | null,
   { padTop, under }: { padTop: number; under: number },
 ): LevelHeights {
-  if (natural !== null && natural <= padTop + 0.5) {
+  if (caps.fixedSteps) {
+    return natural !== null && natural <= padTop + 0.5
+      ? { low: 0, mid: 0, high: 0 }
+      : { low: caps.low, mid: caps.mid, high: caps.high };
+  }
+  // A content not measured yet takes no room either: the card would stand at its caps for a frame, then drop to the
+  // content's height (P06 ticket 104, a 파티 scene on the user's phone).
+  if (natural === null || natural <= padTop + 0.5) {
     return { low: 0, mid: 0, high: 0 };
   }
-  if (caps.fixedSteps) {
-    return { low: caps.low, mid: caps.mid, high: caps.high };
-  }
-  const fit = (cap: number): number => (natural === null ? cap : Math.min(cap, natural + under));
+  const fit = (cap: number): number => Math.min(cap, natural + under);
   const high = fit(caps.high);
   const mid = Math.min(fit(caps.mid), high);
   return { low: Math.min(fit(caps.low), mid), mid, high };

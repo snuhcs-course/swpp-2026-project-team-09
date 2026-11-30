@@ -68,11 +68,13 @@ function useCardDetail(onParty: (event: PickedEvent) => void): {
 
 // The sheets a map card opens over the map: the 파티 gathering for an event, which its "같이 갈 사람 찾기" opens, and
 // what its 자세히 보기 opens.
-export function useCardSheets(): {
+export interface CardSheets {
   onEventParties: (event: PickedEvent) => void;
   onDetail: (detail: CardDetail) => void;
   sheets: ReactElement;
-} {
+}
+
+export function useCardSheets(): CardSheets {
   const eventSheets = useEventSheetsOver();
   const detail = useCardDetail(eventSheets.open);
   return {

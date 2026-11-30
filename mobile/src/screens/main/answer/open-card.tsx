@@ -6,6 +6,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -24,7 +25,7 @@ import { type Level, type LevelHeights, LEVELS, stepsOf } from './card-levels';
 import { type CardMotion, useCardMotion } from './card-motion';
 import { CONTENT_TOP, type FrameCardProps, LOWERED, OPEN_EDGE } from './frame-card-parts';
 import { CardTop } from './card-header';
-import { useHeldHeight, useLayerScroll, useTopWhen } from './held-height';
+import { useLayerScroll, useTopOnHold, useTopWhen } from './held-height';
 import { CloseHint } from './raise-handle';
 import { SheetHint, useSheetHint } from './sheet-hint';
 import { useFollowPull } from './sheet-link';
@@ -59,7 +60,7 @@ interface ScrollingProps {
 // The part that scrolls under the card's header, laid out once at `room`, its parts measured as they are laid out.
 function Scrolling(p: ScrollingProps): ReactElement {
   const { props, room, padTop, padBottom, scrolls, scroll, onScroll, onNatural } = p;
-  const { minHeight, onContentSizeChange } = useHeldHeight(props.hold === true, scroll);
+  useTopOnHold(props.hold === true, scroll);
   useTopWhen(props.atTop === true, scroll);
   return (
     // The card's drag scrolls it (`useCardMotion`): it takes no touch of its own.
@@ -79,9 +80,8 @@ function Scrolling(p: ScrollingProps): ReactElement {
         onLayout={({ nativeEvent }: LayoutChangeEvent) => {
           const height = nativeEvent.layout.height + padTop;
           onNatural(height);
-          onContentSizeChange(0, height);
         }}
-        style={[styles.parts, minHeight === undefined ? null : { minHeight: minHeight - padTop }]}
+        style={styles.parts}
         testID={`${props.testID}-parts`}
       >
         {props.children}
@@ -137,7 +137,7 @@ function useMeasures(props: FrameCardProps): {
 
 // The content's scroll view, how far it is scrolled, and its whole height with the fade's room under it, by which it
 // scrolls at each step as far as it has more than shows there. It keeps its place when the card changes step; a new
-// question starts it at its top (`useHeldHeight`).
+// question starts it at its top (`useTopOnHold`).
 function useContentScroll(
   {
     caps,

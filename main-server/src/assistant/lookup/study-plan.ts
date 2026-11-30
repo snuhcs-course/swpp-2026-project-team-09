@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type StudyBuildingDto, type StudySpaceDto } from '../../study-spaces/dto/study-spaces.dto.js';
@@ -233,7 +234,7 @@ function noPlanBand({ input, way, now, others }: StudyPlanArgs, { ready, next }:
   const naming = new WayNaming(way);
   const label = (placeId: string): string => naming.placeLabel(placeId);
   const rows = (from: Date, until: Date): BandRows => ({
-    lanes: [{ userId: way.me.userId, name: '나', busy: busyIn(way.me.items, from, until, label) }],
+    lanes: [{ userId: way.me.userId, name: '나', busy: busyIn(way.me.whole ?? way.me.items, from, until, label) }],
     ...othersWithoutPlace(others, { from, until, label }),
     ...skippedBand(way.me.skipped, (item) => busyLabel(item, label)),
   });

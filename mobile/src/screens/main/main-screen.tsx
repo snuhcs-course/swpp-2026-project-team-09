@@ -37,10 +37,8 @@ import { color, useNotReadyToast } from '@/design-system';
 import type { ShuttleLayer } from '@/features/shuttle/use-shuttle';
 import { LIVE_SEATS_WORDS } from '@/features/study/adapter';
 import { showsPill } from '@/features/tutorial/rules';
-import type { PickedEvent } from '@/screens/events/event-sheets';
 import { useOpenPartyCreate } from '@/screens/events/use-party-create';
-import type { CardProps } from './card';
-import { useCardSheets } from './card-detail';
+import { type CardSheets, useCardSheets } from './card-detail';
 import { FriendList } from './friend-list';
 import { OffMapFriendCard, useOffMapFriends } from './friend-profile';
 import { ROUTE_PADDING, type Room } from './layout';
@@ -50,6 +48,8 @@ import { type Away, LoweredSlide, useLoweredAway } from './lowered-away';
 import { type CardAsk, useCardAsk } from './use-card-ask';
 import { MapBottom, openMenus, type Taken } from './map-bottom';
 import { withMeet } from './meet-button';
+import { withSceneLead } from './answer/quest-scene-frame';
+import type { QuestScene } from './use-quest-scene';
 import { MyCard } from './my-card';
 import { PlaceCard } from './place-card';
 import { QuestList } from './quest-list';
@@ -93,13 +93,14 @@ interface SelectedCardProps {
   // The shuttle's line, which "노선 보기" brings into view.
   shuttleLine: readonly LatLng[];
   onActiveParty: () => void;
-  // "같이 갈 사람 찾기" of an event that 파티 gather for: their sheet, as the 행사 tab opens it.
-  onEventParties: (event: PickedEvent) => void;
-  // 자세히 보기 of an event's or a 파티's card, and a press on its name.
-  onDetail: CardProps['onDetail'];
+  // What a card opens over the map: the sheet of the 파티 that gather for an event ("같이 갈 사람 찾기"), as the 행사 tab
+  // opens it, and 자세히 보기 or a press on the card's name.
+  sheets: CardSheets;
   // 좌석 현황 of 관정관's card asks the Assistant in the chat. No card is shown while the answer frame is.
   chat: ChatSheetControl;
   onHeight: (height: number) => void;
+  // The scene of a Quest of the User's own, which its card's "일정 보기" opens in the card's place.
+  scene: QuestScene;
 }
 
 // What floats over the map, between the phone's status bar and the navigation: each child places itself there, by
@@ -131,7 +132,7 @@ function OverMap({ children, onStage }: OverMapProps): ReactElement {
 // Friend's "파티 만들기" 파티 만들기 as 비공개 with the Friend invited. Every other button belongs to another task and says that it is not ready. A
 // choice, such as an event at a place, opens its own card.
 function ThingCard(props: SelectedCardProps): ReactElement | null {
-  const { selection, map, route, shuttleLine, onActiveParty, onEventParties, chat, onHeight } = props;
+  const { selection, map, route, shuttleLine, onActiveParty, sheets, chat, onHeight } = props;
   const showNotReady = useNotReadyToast();
   const openPartyCreate = useOpenPartyCreate();
   const { shown: card, close: onClose } = selection;
@@ -141,9 +142,9 @@ function ThingCard(props: SelectedCardProps): ReactElement | null {
   const { primary } = card;
   return (
     <CardOrSeen
-      {...withMeet(card, chat)}
+      {...withSceneLead(withMeet(card, chat), props.scene)}
       onChoose={selection.select}
-      onDetail={props.onDetail}
+      onDetail={sheets.onDetail}
       onHeight={onHeight}
       tabs={selection.tabs}
       onPrimary={() => {
@@ -163,7 +164,7 @@ function ThingCard(props: SelectedCardProps): ReactElement | null {
         } else if (primary.action === 'active-party') {
           onActiveParty();
         } else if (primary.action === 'recruit' && primary.recruiting > 0) {
-          onEventParties({ id: primary.eventId, title: card.title });
+          sheets.onEventParties({ id: primary.eventId, title: card.title });
         } else if (primary.action === 'recruit') {
           openPartyCreate(primary.eventId);
         } else if (primary.action === 'private-party') {
@@ -197,7 +198,8 @@ function SelectedCard(props: SelectedCardProps & { hidden: boolean }): ReactElem
       <OffMapFriendCard chat={chat} onHeight={onHeight} selection={selection} userId={selection.friend} />
     );
   }
-  return <ThingCard {...props} />;
+  // A Quest's scene stands in its card's place.
+  return props.scene.shown ? null : <ThingCard {...props} />;
 }
 
 // The zoom control gives way to a card at the bottom, the open 편의기능 stack and the answer frame.
@@ -317,6 +319,7 @@ function useMainParts(): MainParts {
   return { map, me, layers, selection, party, tutorial, guided, view, atBottom: { away, cardAsk }, ...framedRoom };
 }
 
+// `cardSheets`: what a card opens over the map, an event's 파티 sheet and its 자세히 보기.
 export function MainScreen(): ReactElement {
   const { map, me, layers, selection, party, tutorial, guided, view, atBottom, ...framedRoom } = useMainParts();
   const { stack, shuttle, chat, route } = layers;
@@ -336,10 +339,10 @@ export function MainScreen(): ReactElement {
               hidden={guided}
               map={map}
               onActiveParty={party.open}
-              onDetail={cardSheets.onDetail}
-              onEventParties={cardSheets.onEventParties}
+              sheets={cardSheets}
               onHeight={bottom.setCardHeight}
               route={route}
+              scene={unasked.scene}
               selection={selection}
               shuttleLine={shuttle.line}
             />

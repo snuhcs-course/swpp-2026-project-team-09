@@ -18,7 +18,10 @@ import { type MapScene, type TimeBand } from '../dto/answer.dto.js';
 import { byStart, clockOf, type DayItem } from '../free-time/free-time.js';
 import { type Interval, mealWindow } from '../free-time/meal-fit.js';
 import { bandRange, mealBounds, windowHolds } from '../free-time/band-range.js';
+import { overlapBand, ownStart, planOverlaps } from '../free-time/hand-overlap.js';
 import { koreaTime } from '../korea-time.js';
+
+const MINUTE_MS = 60_000;
 import {
   type GatheringNaming,
   itemAt,
@@ -74,7 +77,9 @@ function scenePlaces(fit: GatheringFit, naming: GatheringNaming): MapScene['plac
   const next = fit.parts[0]?.next ?? null;
   if (next !== null && next.placeId !== null) {
     const clock =
-      itemAt(naming.asker.items, next)?.isClass === true ? `${clockOf(next.start)} 수업` : clockOf(next.start);
+      itemAt(naming.asker.items, next)?.isClass === true
+        ? `${clockOf(shownStartOf(naming, next))} 수업`
+        : clockOf(shownStartOf(naming, next));
     const tag = `${clock} · ${naming.placeLabel(next.placeId)}`;
     places.push({ place: naming.placePoint(next.placeId), role: 'next', tag });
   }
@@ -188,10 +193,10 @@ export function mealSpan({ togetherMinutes }: GatheringFit): string {
 
 // Each person's lane over the range, the asker's named 나.
 export function lanesOf(naming: GatheringNaming, from: Date, until: Date): TimeBand['lanes'] {
-  return naming.args.people.map(({ userId, name, me, items }) => ({
+  return naming.args.people.map(({ userId, name, me, items, whole }) => ({
     userId,
     name: me ? '나' : name,
-    busy: busyIn(items, from, until, (placeId) => naming.placeLabel(placeId)),
+    busy: busyIn(whole ?? items, from, until, (placeId) => naming.placeLabel(placeId)),
   }));
 }
 
@@ -242,6 +247,25 @@ function servedWindow(meal: Interval, own: Interval | undefined): Interval {
 // asker can eat the meal in, between their items and while it is served, so that a lunch can be dragged anywhere it can
 // be eaten that day. It reaches out to the window the User fixed, and over the time a Class left out frees. `now` is
 // given as it is, even outside the range.
+// What a gathering Plan's own times cost of the asker's items a window set by hand cut (P01 ticket 50): from when they
+// leave for the Plan's place to when they reach their next item, each by its walk.
+export function gatheringOverlap(fit: GatheringFit, naming: GatheringNaming): Pick<TimeBand, 'overlap'> {
+  const { whole, cutIds } = naming.asker;
+  const mine = fit.parts[0];
+  if (cutIds === undefined || mine === undefined) {
+    return {};
+  }
+  const leaveAt = new Date(fit.start.getTime() - (mine.walkMinutes ?? 0) * MINUTE_MS);
+  const arriveAt = new Date(fit.end.getTime() + (mine.next?.walkMinutes ?? 0) * MINUTE_MS);
+  return overlapBand(planOverlaps(whole, cutIds, { leaveAt, arriveAt }));
+}
+
+// The start of the asker's next item as they know it, before a window set by hand cut it.
+export function shownStartOf(naming: GatheringNaming, next: { start: Date; placeId: string | null }): Date {
+  const item = itemAt(naming.asker.items, next);
+  return item === null ? next.start : ownStart(item);
+}
+
 export function bandOf(fit: GatheringFit, naming: Naming): TimeBand {
   const { start, end, togetherMinutes } = fit;
   const { now, input } = naming.args;
@@ -250,7 +274,7 @@ export function bandOf(fit: GatheringFit, naming: Naming): TimeBand {
   const freed = skipped.length > 0 ? [freedReach(items, skipped, meal.end)] : [];
   const span = { start, end };
   const holds = [...windowHolds(input.date, input.window), ...freed];
-  const bounds = mealBounds(span, servedWindow(meal, fit.window), items);
+  const bounds = mealBounds(span, servedWindow(meal, fit.window));
   const { from, until } = bandRange({ now, date: input.date, span, bounds, holds });
   return {
     range: { startAt: koreaTime(from), endAt: koreaTime(until) },
@@ -258,6 +282,7 @@ export function bandOf(fit: GatheringFit, naming: Naming): TimeBand {
     lanes: lanesOf(naming, from, until),
     ...othersOf(naming, fit, from, until),
     ...(skipped.length === 0 ? {} : { skipped: skippedOf(skipped, naming) }),
+    ...gatheringOverlap(fit, naming),
     startAt: koreaTime(start),
     endAt: koreaTime(end),
     text: `${clockOf(start)}–${clockOf(end)}${minutesSaid(fit) ? ` · 식사 ${togetherMinutes}분` : ''}`,
