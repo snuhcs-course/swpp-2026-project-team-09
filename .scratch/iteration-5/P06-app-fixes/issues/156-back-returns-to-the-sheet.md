@@ -40,3 +40,8 @@ The answer frame on the map is not a sheet: a pushed screen covers it, and back 
 - [x] 파티 만들기's place sheet → 지도에서 직접 고르기 → back returns to the sheet with its search (`party-form-place-sheet.integration`, failing before).
 
 ## Comments
+
+### Agent usage (2026-12-01)
+
+- Agent time: about 1 hour 15 minutes in one session, plus 3 minutes of a survey subagent (an estimate), most of it waiting on the tests under a loaded machine.
+- Tokens (estimated from the session's context; the session also did tickets 148 and 149, split evenly): input about 8M, of which about 7.8M cache reads and 0.06M cache writes; output about 20k. The survey subagent: about 145k tokens.
