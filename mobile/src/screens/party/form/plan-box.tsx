@@ -8,7 +8,8 @@
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useState } from 'react';
-import { Keyboard, Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { Text } from '@/design-system/scaled-text';
 import { color, font, Icon, type IconName, radius } from '@/design-system';
 import type { FormEvent } from '@/features/party/making';
@@ -46,7 +47,7 @@ function Row({ icon, label, words, unset, onPress, navy = false, badge }: RowPro
       accessibilityLabel={label}
       accessibilityRole="button"
       onPress={() => {
-        Keyboard.dismiss();
+        dismissKeyboard();
         onPress();
       }}
       style={rowStyle}

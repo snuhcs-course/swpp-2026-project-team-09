@@ -4,10 +4,12 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { Text } from '@/design-system/scaled-text';
 import { color, font, Icon, type IconName, radius } from '@/design-system';
 
@@ -39,7 +41,7 @@ export function SmallToggle<Key extends string>({
             accessibilityState={{ checked: on }}
             key={option.key}
             onPress={() => {
-              Keyboard.dismiss();
+              dismissKeyboard();
               onSelect(option.key);
             }}
             style={[styles.part, on && styles.partOn]}

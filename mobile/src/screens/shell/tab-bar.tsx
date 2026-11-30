@@ -5,11 +5,13 @@
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import type { ReactElement } from 'react';
-import { Keyboard, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomNav, type BottomNavItem, color, shadow } from '@/design-system';
 import { useBellCount } from '@/features/notifications/use-notices';
@@ -73,7 +75,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps): ReactElement |
           }
           if (route === 'main') {
             // The keyboard goes down with the input it was up for.
-            Keyboard.dismiss();
+            dismissKeyboard();
             setRaised(current === 'main' ? !raised : true);
           }
           if (route !== current) {

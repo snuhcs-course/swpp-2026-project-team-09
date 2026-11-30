@@ -7,10 +7,12 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Keyboard, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { Text } from '@/design-system/scaled-text';
 import { now } from '@/clock';
 import { space } from '@/design-system';
@@ -172,7 +174,7 @@ function FollowUps({ control }: { control: ChatSheetControl }): ReactElement | n
     <FollowUpChips
       onAsk={(words) => {
         // As every send from the input does, so that the card shows the reply.
-        Keyboard.dismiss();
+        dismissKeyboard();
         chat.send(words);
       }}
       reply={reply}
