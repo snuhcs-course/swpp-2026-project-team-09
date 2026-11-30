@@ -76,6 +76,19 @@ describe('the footer', () => {
   });
 });
 
+describe('길찾기', () => {
+  // #854's review: the way was drawn behind the sheet at its middle step.
+  it('lowers the sheet, so that the way it draws shows over it', async () => {
+    const user = await openGuide('lost-and-found');
+    expect(screen.getByTestId('answer-card-handle')).toHaveProp('accessibilityValue', { text: '중간' });
+
+    await user.press(within(screen.getByTestId('guide-actions')).getByRole('button', { name: '길찾기' }));
+    await pass(500);
+
+    expect(screen.getByTestId('answer-card-handle')).toHaveProp('accessibilityValue', { text: '작게' });
+  });
+});
+
 describe('the tabs and headings', () => {
   it('number the tabs of places side by side, as the marks on the map', async () => {
     await openGuide('art-museum');

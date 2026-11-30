@@ -75,13 +75,18 @@ export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): Rea
     return null;
   }
   const close = open === 'list' ? flow.closeList : flow.closeGuide;
+  // 길찾기 lowers the sheet, so that the way it draws shows over it (#854's review).
+  const route: GuideActions['onRoute'] = (place) => {
+    setLevel('low');
+    onRoute(place);
+  };
   let head: ReactNode = <ListHead />;
   let content: ReactNode = <ListContent flow={flow} />;
   let actions: ReactNode = null;
   if (shown !== null) {
     head = <GuideItemHead shown={shown} />;
-    content = <GuideItemBody onRoute={onRoute} shown={shown} />;
-    actions = <GuideItemActions onAsk={onAsk} onRoute={onRoute} shown={shown} toQuests={toQuests} />;
+    content = <GuideItemBody onRoute={route} shown={shown} />;
+    actions = <GuideItemActions onAsk={onAsk} onRoute={route} shown={shown} toQuests={toQuests} />;
   }
   return (
     <View

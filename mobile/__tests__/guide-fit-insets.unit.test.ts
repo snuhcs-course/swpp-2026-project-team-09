@@ -5,6 +5,7 @@
  ******************************************************************************/
 
 import { MID_SHARE } from '@/screens/main/answer/card-caps';
+import { listsTop } from '@/screens/main/layout';
 import { guideFitInsets } from '@/screens/main/tutorial/use-guide-map';
 
 // The guide's fit leaves the frame's card its room as the card opens, at the middle step (#854's review): it used to
@@ -15,6 +16,13 @@ describe("the guide's fit", () => {
     const insets = guideFitInsets({ stage: { width: 390, height: 760 } }, 40);
 
     expect(insets.bottom).toBeGreaterThanOrEqual((760 + 40) * MID_SHARE);
+  });
+
+  // #854's review: the map starts at the screen's top, under the status bar, which the lists' top does not count.
+  it("leaves the status bar and the lists' top over the places", () => {
+    const insets = guideFitInsets({ stage: { width: 390, height: 760 } }, 40);
+
+    expect(insets.top).toBeGreaterThanOrEqual(40 + listsTop(40));
   });
 
   it('leaves a room of its own before the stage is laid out', () => {

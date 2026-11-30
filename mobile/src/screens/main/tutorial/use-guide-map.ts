@@ -149,7 +149,8 @@ export function guideFitInsets(
   insetTop: number,
 ): { top: number; right: number; bottom: number; left: number } {
   const card = room.stage === null ? UNDER_CARD : Math.round((room.stage.height + insetTop) * MID_SHARE);
-  return { top: listsTop(insetTop) + CLEAR, right: 48, bottom: card + CLEAR, left: 48 };
+  // The map starts at the screen's top, under the status bar, which the lists' top does not count (#854's review).
+  return { top: insetTop + listsTop(insetTop) + CLEAR, right: 48, bottom: card + CLEAR, left: 48 };
 }
 
 // The camera's fit: the places between the top card and the frame's card.

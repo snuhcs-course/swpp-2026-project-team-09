@@ -8,6 +8,7 @@ import { within } from '@testing-library/react-native';
 import { pass, screen } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
+import { button } from './support/lists';
 import { openGuide, rowName } from './support/tutorial';
 import { apiClient } from '@/api/client';
 
@@ -75,7 +76,9 @@ describe('퀘스트에 넣기', () => {
     expect(making?.subQuests?.[0]?.place).toMatchObject({ label: '분실물센터' });
     expect(card().getByRole('button', { name: ADDED })).toBeDisabled();
   });
+});
 
+describe('퀘스트에 넣기 after a failure', () => {
   // #854's review: a press after a failed answer made the Quest under a new key, so twice when the first was kept.
   it('asks again under the same key after a failure', async () => {
     const make = jest.spyOn(apiClient, 'makeQuest').mockRejectedValueOnce(new Error('lost'));
@@ -89,5 +92,20 @@ describe('퀘스트에 넣기', () => {
     expect(make).toHaveBeenCalledTimes(2);
     expect(make.mock.calls[1]?.[1]).toBe(make.mock.calls[0]?.[1]);
     expect(card().getByRole('button', { name: ADDED })).toBeDisabled();
+  });
+
+  // #854's review: the same key with another body is refused as a reused key, so a changed body takes a new one.
+  it('takes a new key when what it makes changed after a failure', async () => {
+    const make = jest.spyOn(apiClient, 'makeQuest').mockRejectedValueOnce(new Error('lost'));
+    const user = await openGuide('s-card');
+
+    await user.press(card().getByRole('button', { name: ADD }));
+    await pass(500);
+    await user.press(button('금융 학생증 (체크카드)'));
+    await user.press(card().getByRole('button', { name: ADD }));
+    await pass(500);
+
+    expect(make).toHaveBeenCalledTimes(2);
+    expect(make.mock.calls[1]?.[1]).not.toBe(make.mock.calls[0]?.[1]);
   });
 });
