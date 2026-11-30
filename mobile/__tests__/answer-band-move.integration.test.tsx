@@ -7,6 +7,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -73,7 +74,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-// Asks "만나고 싶다" from 민수's card and lays the band's track out.
+// Asks "만나기" from 민수's card and lays the band's track out.
 async function meetMinSu(): Promise<void> {
   const user = await openMain();
   await press(user, row(MIN_SU));

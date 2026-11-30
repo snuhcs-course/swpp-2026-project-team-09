@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -15,7 +16,7 @@ import { COURSE, MealPlanStage, type Named, resolve, ROOM } from './meal-plan.js
 import { answerIn, recalculate, toolNames } from './plan-answers.js';
 import { type Step } from './scripted-model.js';
 
-// "만나고 싶다" at the Assistant's endpoint with the scripted model and at the recalculation, over the started server with
+// "만나기" at the Assistant's endpoint with the scripted model and at the recalculation, over the started server with
 // the seed's walking table, Places, and study spaces: boards a5 and a6 of the design's row 6 (a Tuesday at 12:10), what
 // the model is given, and an app that does not draw a meet. Each test works on a Tuesday of March 2086.
 

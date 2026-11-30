@@ -153,7 +153,7 @@ Production runs everything below.
     chooses what to ask for;
   - **이대로 초대** makes the 비공개 파티 and its invitations in one step; each invited Friend opens the invitation
     on the map with their own way there and answers 수락 or 거절; the Leader sees the answer in 알림. **여기로** takes a Plan
-    alone, as a Quest of the User's own. **만나고 싶다** on a Friend's card asks for a Plan to meet;
+    alone, as a Quest of the User's own. **만나기** on a Friend's card asks for a Plan to meet;
   - **Lookups on the map**: the way to a Place, a named restaurant's menu and closing time, where a Friend is (only
     what the User's own map shows of them), today's classes, the order to do the tutorial's quests in, and the study
     spaces near what the map shows; an answer's walking routes follow the campus's paths;
@@ -368,7 +368,7 @@ What the demo cannot show, and what is known not to work yet:
   and the Assistant cannot manage an existing party or activate one. Messages go to the model provider, which the
   screen says: through OpenRouter or the Anthropic API, as the key an Administrator chose on the admin site says. The
   User's position goes to the main server for planning and not to the model. A meeting place for an existing party's
-  members, from their positions, is not built; between Friends, 만나고 싶다 plans one.
+  members, from their positions, is not built; between Friends, 만나기 plans one.
 - **Walking and shuttle times are estimates** ([Evaluation](#evaluation)): the walking table is within min(25%,
   2 min) on 16 of 30 test walks, and the shuttle's waits are the operator's fixed values.
 - **관정도서관.** The library's cards need the app 1.0.1 or later, whose native part has the web view. Booking works

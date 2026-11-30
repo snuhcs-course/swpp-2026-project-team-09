@@ -3,6 +3,7 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -14,9 +15,9 @@ import type { FakeServer } from './fake-server';
 import type { openMain } from './main';
 import { JI_WOO, ME_ID, MIN_JUN } from './server';
 
-// "만나고 싶다" (P02 ticket 24), against the fake main server.
+// "만나기" (P02 ticket 24), against the fake main server.
 
-export const MEET = '만나고 싶다';
+export const MEET = '만나기';
 
 // 민수 of board a5 as a Friend of the fake main server: the user id of 민수 in the stored answers, seen at the building
 // level, without a position the map shows.
@@ -70,7 +71,7 @@ export function row(friend: Friend): string {
 
 type User = Awaited<ReturnType<typeof openMain>>;
 
-// Presses "만나고 싶다" on the open card of a Friend, and waits for the answer.
+// Presses "만나기" on the open card of a Friend, and waits for the answer.
 export async function meetFromCard(user: User): Promise<void> {
   await user.press(friendCard().getByRole('button', { name: MEET }));
   await pass(500);
