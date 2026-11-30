@@ -11,6 +11,7 @@ import type { MapScene } from '@/api/assistant-types';
 import { questsQuery } from '@/api/queries';
 import type { Quest } from '@/api/types';
 import { placedSceneOf } from '@/features/party/party-scene';
+import { heldAlone } from '@/features/quests/adapter';
 import { useBackToClose } from '@/hooks/use-back-to-close';
 import type { Selection } from './use-selection';
 
@@ -71,4 +72,17 @@ function useAskedScene(open: (questId: string) => void): void {
     router.setParams({ scene: undefined });
     open(scene);
   }, [scene, open]);
+}
+
+// Who the 같이 row of one's own scene names: the others who are in, the count taking in the User too (the user's phone,
+// 2026-11-30: one's own name alone as a chip read oddly). None for a Quest taken alone, which gathers nobody.
+export function ownTogetherOf(
+  quest: Pick<Quest, 'holders' | 'capacity' | 'takenAlone'>,
+  meId: string,
+): { holders: Quest['holders']; count: number; capacity: number } | null {
+  if (heldAlone(quest)) {
+    return null;
+  }
+  const holders = quest.holders.filter(({ id }) => id !== meId);
+  return { holders, count: quest.holders.length, capacity: quest.capacity };
 }
