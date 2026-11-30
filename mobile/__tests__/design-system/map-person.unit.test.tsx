@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen, within } from '@testing-library/react-native';
@@ -261,12 +262,12 @@ describe('MapPerson: where the green dot stands', () => {
 });
 
 describe('MapDot', () => {
-  it("is a campus service's square, 4 larger when it is selected", async () => {
+  // Its size and halo are the map mark's, which map-tag.unit pins (P06-129).
+  it("is a campus service's dot, read as selected when it is selected", async () => {
     const { rerender } = await render(<MapDot kind="shuttle" />);
-    expect(screen.getByLabelText('셔틀버스')).toHaveStyle({ width: 13, height: 13 });
+    expect(screen.getByLabelText('셔틀버스')).not.toBeSelected();
 
     await rerender(<MapDot kind="shuttle" selected />);
-    expect(screen.getByLabelText('셔틀버스')).toHaveStyle({ width: 17, height: 17 });
     expect(screen.getByLabelText('셔틀버스')).toBeSelected();
   });
 

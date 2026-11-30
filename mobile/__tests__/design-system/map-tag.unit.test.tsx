@@ -128,6 +128,16 @@ describe('the markers of the campus services', () => {
     await render(<MapDot kind="shuttle" />);
     expect(drawn('셔틀버스')).toHaveStyle({ width: 14, height: 14, backgroundColor: kindTone.shuttle.ink });
   });
+
+  it('keeps a chosen stop a dot of 14, with the halo in its purple', async () => {
+    await render(<MapDot kind="shuttle" selected />);
+
+    expect(drawn('셔틀버스')).toHaveStyle({
+      width: 14,
+      height: 14,
+      boxShadow: `${markHalo(kindTone.shuttle.ink)}, ${mapMark.chosenShadow}`,
+    });
+  });
 });
 
 // P06-96, P06-129: a pill split into the kinds' own parts, with no name and no tail.
