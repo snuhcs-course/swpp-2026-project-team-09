@@ -44,7 +44,7 @@ describe("내 정보's cards", () => {
   it("draw a line between the activity rows and none under any card's last row", async () => {
     await openMe();
 
-    for (const name of ['새내기 가이드', '친구 관리 12', '참여 중인 파티 2', '내 퀘스트', '탭 안내 다시 보기']) {
+    for (const name of ['친구 관리 12', '참여 중인 파티 2', '내 퀘스트', '탭 안내 다시 보기']) {
       expect(screen.getByRole('button', { name })).not.toHaveStyle({ borderBottomWidth: 1 });
     }
     expect(screen.getByRole('button', { name: /^관심사/u })).not.toHaveStyle({ borderBottomWidth: 1 });

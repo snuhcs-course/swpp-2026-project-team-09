@@ -1,0 +1,99 @@
+/*******************************************************************************
+ * AI-generated with Claude
+ *
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ ******************************************************************************/
+
+import type { ReactElement } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { RoundGlyph } from './round-number';
+import { color, font, mapMark, radius } from './tokens';
+
+// A person's glyph badge: `add` a "+" (a press adds the person), `accepted` a "✓", `waiting` a "?".
+export type MarkGlyphBadge = 'add' | 'accepted' | 'waiting';
+
+export interface MarkSignals {
+  // Something new, or an invitation waiting for the User's answer: the red dot.
+  dot?: boolean;
+  glyph?: MarkGlyphBadge;
+  count?: number;
+}
+
+const GLYPH: Record<MarkGlyphBadge, { words: string; ground: string }> = {
+  add: { words: '+', ground: color.snuBlue },
+  accepted: { words: '✓', ground: color.friend },
+  waiting: { words: '?', ground: color.inkMuted },
+};
+
+const { badge } = mapMark;
+
+function partOf(testID: string | undefined, part: string): string | undefined {
+  return testID === undefined ? undefined : `${testID}:${part}`;
+}
+
+// The signals on a mark or a pill (P06-128), one part at fixed corners of its inside: the red dot or a glyph badge at
+// the upper right, the count, a dark pill, at the lower right. A glyph badge takes the upper right before the dot.
+export function MarkBadges({ dot = false, glyph, count = 0, testID }: MarkSignals & { testID?: string }): ReactElement {
+  return (
+    <>
+      {glyph === undefined ? null : (
+        <View style={[styles.glyph, { backgroundColor: GLYPH[glyph].ground }]} testID={partOf(testID, 'badge')}>
+          <RoundGlyph height={badge.glyph.side - 2 * badge.edge} style={styles.glyphText}>
+            {GLYPH[glyph].words}
+          </RoundGlyph>
+        </View>
+      )}
+      {dot && glyph === undefined ? <View style={styles.dot} testID={partOf(testID, 'dot')} /> : null}
+      {count > 0 ? (
+        <View style={styles.count} testID={partOf(testID, 'count')}>
+          <RoundGlyph height={badge.count.height - 2 * badge.count.edge} style={styles.countText}>
+            {count}
+          </RoundGlyph>
+        </View>
+      ) : null}
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  dot: {
+    position: 'absolute',
+    top: badge.dot.inset,
+    right: badge.dot.inset,
+    width: badge.dot.side,
+    height: badge.dot.side,
+    borderRadius: radius.full,
+    borderWidth: badge.edge,
+    borderColor: color.surface,
+    backgroundColor: color.danger,
+  },
+  glyph: {
+    position: 'absolute',
+    top: badge.glyph.inset,
+    right: badge.glyph.inset,
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: badge.glyph.side,
+    height: badge.glyph.side,
+    borderRadius: radius.full,
+    borderWidth: badge.edge,
+    borderColor: color.surface,
+  },
+  glyphText: { fontFamily: font.bold, fontSize: badge.glyph.text, color: color.onPrimary },
+  count: {
+    position: 'absolute',
+    bottom: badge.count.bottom,
+    right: badge.count.right,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: badge.count.minWidth,
+    height: badge.count.height,
+    paddingHorizontal: badge.count.padding,
+    borderRadius: radius.full,
+    borderWidth: badge.count.edge,
+    borderColor: color.surface,
+    backgroundColor: color.ink,
+    boxShadow: badge.shadow,
+  },
+  countText: { fontFamily: font.bold, fontSize: badge.count.text, color: color.onPrimary },
+});

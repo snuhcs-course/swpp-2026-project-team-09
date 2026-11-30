@@ -16,10 +16,10 @@
 
 import { type ReactElement, useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
-import { Text } from '@/design-system/scaled-text';
-import { color, font, Icon, type IconName, kindTone, radius, shadow, useSlide } from '@/design-system';
+import { color, Icon, kindTone, radius, shadow, useSlide } from '@/design-system';
 import { useBackToClose } from '@/hooks/use-back-to-close';
 import { keepMapLayers, readMapLayers } from '@/storage/map-layers';
+import { GuideTile, LayerToggle, type Toggle } from './layer-tiles';
 import { LAYER_STACK, LAYERS_BUTTON } from './layout';
 import { FollowsLowered } from './lowered-away';
 
@@ -138,33 +138,10 @@ export function useLayerStack(inFront: boolean): LayerStack {
   };
 }
 
-interface Toggle {
-  label: string;
-  icon: IconName;
-  tint: string;
-  on: boolean;
-  onPress: () => void;
-}
-
-function LayerToggle({ label, icon, tint, on, onPress }: Toggle): ReactElement {
-  const ink = on ? color.onPrimary : color.inkMuted;
-  return (
-    <Pressable
-      accessibilityLabel={`${label} ${on ? '끄기' : '켜기'}`}
-      accessibilityRole="togglebutton"
-      accessibilityState={{ checked: on }}
-      onPress={onPress}
-      style={[styles.tile, { backgroundColor: on ? tint : color.surfaceSubtle }]}
-    >
-      <Icon color={ink} name={icon} size={22} />
-      <Text style={[styles.label, { color: ink }]}>{label}</Text>
-      <Text style={[styles.state, { color: ink }, !on && styles.stateOff]}>{on ? 'ON' : 'OFF'}</Text>
-    </Pressable>
-  );
-}
-
 interface LayerControlsProps {
   stack: LayerStack;
+  // The 새내기 가이드's list, as its pill opens it.
+  onGuide: () => void;
 }
 
 // The button, navy while the stack is open, with a dot in the colour of each layer that is on.
@@ -179,7 +156,7 @@ function LayersButton({
 }): ReactElement {
   return (
     <Pressable
-      accessibilityLabel="편의기능 (식당 · 셔틀버스 · 공부공간)"
+      accessibilityLabel="편의기능 (식당 · 셔틀버스 · 공부공간 · 가이드)"
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
       aria-expanded={open}
@@ -196,11 +173,9 @@ function LayersButton({
   );
 }
 
-// The 편의기능 button and the stack of the `MainLayers` frame, which rises above it: the toggles from the bottom up,
-// 식당, 셔틀버스 and 공부공간. The menus open from a 식당 pin's 메뉴 보기. A transparent scrim over the map closes it.
-export function LayerControls({ stack }: LayerControlsProps): ReactElement {
-  const { shown, progress } = useSlide(stack.open);
-  const toggles: Toggle[] = [
+// The layers' toggles, from the bottom up.
+function togglesOf(stack: LayerStack): Toggle[] {
+  return [
     { label: '식당', icon: 'meal', tint: kindTone.meal.ink, on: stack.layers.dining, onPress: stack.toggleDining },
     {
       label: '셔틀버스',
@@ -217,6 +192,14 @@ export function LayerControls({ stack }: LayerControlsProps): ReactElement {
       onPress: stack.toggleStudy,
     },
   ];
+}
+
+// The 편의기능 button and the stack of the `MainLayers` frame, which rises above it: the toggles from the bottom up,
+// 식당, 셔틀버스 and 공부공간, and at the top the 새내기 가이드's tile, which closes the stack and opens the guide's list
+// (P06 ticket 124). The menus open from a 식당 pin's 메뉴 보기. A transparent scrim over the map closes it.
+export function LayerControls({ stack, onGuide }: LayerControlsProps): ReactElement {
+  const { shown, progress } = useSlide(stack.open);
+  const toggles = togglesOf(stack);
   const rise = progress.interpolate({ inputRange: [0, 1], outputRange: [RISE, 0] });
   return (
     <>
@@ -238,6 +221,12 @@ export function LayerControls({ stack }: LayerControlsProps): ReactElement {
             {toggles.map((toggle) => (
               <LayerToggle key={toggle.label} {...toggle} />
             ))}
+            <GuideTile
+              onPress={() => {
+                stack.close();
+                onGuide();
+              }}
+            />
           </Animated.View>
         ) : null}
         <LayersButton on={toggles.filter(({ on }) => on)} onPress={stack.toggleOpen} open={stack.open} />
@@ -247,7 +236,6 @@ export function LayerControls({ stack }: LayerControlsProps): ReactElement {
 }
 
 const RISE = 16;
-const TILE = { width: 60, height: 64 } as const;
 const DOT = 5;
 
 const styles = StyleSheet.create({
@@ -263,17 +251,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     boxShadow: shadow.mapCard,
   },
-  tile: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 1,
-    width: TILE.width,
-    height: TILE.height,
-    borderRadius: 14,
-  },
-  label: { fontFamily: font.semiBold, fontSize: 11, lineHeight: 14 },
-  state: { fontFamily: font.bold, fontSize: 9, lineHeight: 12, letterSpacing: 0.54, opacity: 0.9 },
-  stateOff: { opacity: 0.7 },
   button: {
     position: 'absolute',
     right: LAYERS_BUTTON.right,

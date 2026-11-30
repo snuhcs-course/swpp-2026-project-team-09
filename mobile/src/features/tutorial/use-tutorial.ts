@@ -75,19 +75,3 @@ export function useHidePill(): { hiding: boolean; hidePill: () => void; away: bo
   }, [queryClient, showToast]);
   return { hiding, hidePill, away };
 }
-
-// Puts the pill back on the map, on the account, for 내 정보's 보기 (P06 ticket 94): the answer replaces the cached
-// tutorial. A failure leaves the pill as it was; the list opens all the same.
-export function useBringPillBack(): () => void {
-  const queryClient = useQueryClient();
-  return useCallback(() => {
-    apiClient.enableTutorial().then(
-      (tutorial) => {
-        queryClient.setQueryData<Tutorial>(TUTORIAL_KEY, tutorial);
-      },
-      () => {
-        // The pill stays away; 보기 still opened the list.
-      },
-    );
-  }, [queryClient]);
-}

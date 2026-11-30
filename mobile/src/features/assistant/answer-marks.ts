@@ -43,7 +43,7 @@ import { answerTone } from './answer-tone';
 import { type Placed, thingsInOrder } from './answer-things';
 import { NO_STANDINGS, type Standing, standingWords } from './invited-friends';
 import { candidateDraft, leftOutByRank, pickDraft, sideRank } from './answer-candidates';
-import { listsPlans } from './listed-plans';
+import { listsPlans, partyOf } from './listed-plans';
 import { kindShown } from './meal-kinds';
 import { overPriceIds } from './meal-price';
 import { drawsMeal, hiddenRoutes, mealDrafts, sceneLines, wayMinutesDrafts } from './meal-marks';
@@ -343,7 +343,8 @@ export function drawingOf(
             line: `${group.room.name} · ${String(group.people)}명`,
           },
         }),
-    opens: listsPlans(answer) ? false : 'pick',
+    // A 파티's pick opens its scene (`openPartyScene`); an event's opens nothing.
+    opens: listsPlans(answer) && partyOf(answer, plan) === null ? false : 'pick',
     framesAll: listsPlans(answer),
     number: planIndex + 1,
     plans: answer.plans,

@@ -42,7 +42,7 @@ async function controlsAt(slide: number): Promise<void> {
   await render(
     <LoweredSlide value={makeMutable(slide)}>
       <ZoomControl onMyPosition={noop} onZoomIn={noop} onZoomOut={noop} />
-      <LayerControls stack={STACK} />
+      <LayerControls onGuide={noop} stack={STACK} />
     </LoweredSlide>,
   );
 }

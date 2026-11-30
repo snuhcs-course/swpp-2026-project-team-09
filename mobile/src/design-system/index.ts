@@ -68,6 +68,17 @@ export { STEP_ROUND, StepRound, type StepStand } from './step-round';
 export { groupPillBox, KindRounds, MapGroupDot, MapGroupPin } from './map-group-pin';
 export { AskingHalo } from './asking-halo';
 export { MAP_MARK_ROOM, MapMarkBadge } from './map-mark-badge';
+export {
+  drawnSize,
+  MapMark,
+  type MapMarkProps,
+  markHalo,
+  type MarkShape,
+  markSide,
+  type MarkSize,
+  type MarkState,
+} from './map-mark';
+export { type MarkGlyphBadge, MarkBadges, type MarkSignals } from './map-mark-badges';
 export { MapTutorialStep, type TutorialStepShape } from './map-tutorial-pin';
 export { MapDot, MapPin, type MapPinKind, type MapPlaceKind, placeKindLook } from './map-pin';
 export { MapRestaurant, MapStudyPin } from './map-service-pin';
