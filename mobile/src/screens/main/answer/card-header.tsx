@@ -5,6 +5,7 @@
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
@@ -146,15 +147,22 @@ interface CardHeaderProps {
   onClose: (() => void) | null;
 }
 
+// The header's row holds something: a card with none, such as the 새내기 가이드's (P06 ticket 94), has its grip alone.
+const rowed = ({ chip, onAskNew, onClose }: Pick<CardHeaderProps, 'chip' | 'onAskNew' | 'onClose'>): boolean =>
+  chip !== null || onAskNew !== null || onClose !== null;
+
 export function CardHeader({ raising, steps, chip, onAskNew, onClose }: CardHeaderProps): ReactElement {
+  const row = rowed({ chip, onAskNew, onClose });
   return (
-    <View style={styles.header} testID="answer-card-header">
+    <View style={row ? styles.header : null} testID="answer-card-header">
       {raising === null ? <View style={styles.zone} /> : <Grip raising={raising} steps={steps} />}
-      <View style={styles.row}>
-        <View style={styles.chip}>{chip}</View>
-        {onAskNew === null ? null : <AskNew onPress={onAskNew} />}
-        {onClose === null ? null : <CloseButton onPress={onClose} />}
-      </View>
+      {row ? (
+        <View style={styles.row}>
+          <View style={styles.chip}>{chip}</View>
+          {onAskNew === null ? null : <AskNew onPress={onAskNew} />}
+          {onClose === null ? null : <CloseButton onPress={onClose} />}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -170,16 +178,17 @@ export function CardTop(p: {
   onHeight: (height: number) => void;
 }): ReactElement {
   const { raising = null, onClose = null, onAskNew = null, chip = null } = p.props;
+  const row = rowed({ chip, onAskNew, onClose });
   return (
     <View
       onLayout={({ nativeEvent }: LayoutChangeEvent) => {
         p.onHeight(nativeEvent.layout.height);
       }}
-      style={styles.top}
+      style={row ? styles.top : null}
       testID={`${p.props.testID}-top`}
     >
       <CardHeader chip={chip} onAskNew={onAskNew} onClose={onClose} raising={raising} steps={p.steps} />
-      {p.ruled ? <View style={styles.rule} testID={`${p.props.testID}-rule`} /> : null}
+      {p.ruled && row ? <View style={styles.rule} testID={`${p.props.testID}-rule`} /> : null}
     </View>
   );
 }

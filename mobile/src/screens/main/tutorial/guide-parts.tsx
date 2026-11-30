@@ -10,17 +10,8 @@
 import { Fragment, type ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import type { TutorialAction, TutorialRow, TutorialSpot } from '@/api/tutorial-types';
-import {
-  color,
-  font,
-  Icon,
-  type IconName,
-  radius,
-  space,
-  type TutorialCategoryTone,
-  tutorialTone,
-} from '@/design-system';
+import type { TutorialRow, TutorialSpot } from '@/api/tutorial-types';
+import { color, font, Icon, radius, space, type TutorialCategoryTone, tutorialTone } from '@/design-system';
 import { openSite } from './web-links';
 
 // The parts of a guide's bubble (the canvas's `MainTut*` boards): the paragraphs, the online step's rows, the chips,
@@ -153,47 +144,6 @@ export function LinkButton({ words, url }: { words: string; url: string }): Reac
   );
 }
 
-const ACTION_ICON: Record<TutorialAction['kind'], IconName> = { route: 'route', link: 'globe', ask: 'spark' };
-
-interface ActionsProps {
-  actions: readonly TutorialAction[];
-  tone: TutorialCategoryTone;
-  onRoute: () => void;
-  onAsk: (words: string) => void;
-}
-
-// The step's buttons side by side: 길찾기 and the Assistant's white with a grey line, a site's in navy.
-export function Actions({ actions, tone, onRoute, onAsk }: ActionsProps): ReactElement {
-  return (
-    <View style={styles.actions}>
-      {actions.map((action) => {
-        const site = action.kind === 'link';
-        const ink = site ? color.onPrimary : tone.ink;
-        return (
-          <Pressable
-            accessibilityLabel={site ? `${action.words} (외부 사이트)` : action.words}
-            accessibilityRole="button"
-            key={`${action.kind}-${action.words}`}
-            onPress={() => {
-              if (action.kind === 'link') {
-                openSite(action.url);
-              } else if (action.kind === 'ask') {
-                onAsk(action.ask);
-              } else {
-                onRoute();
-              }
-            }}
-            style={[styles.action, site ? styles.actionSite : styles.actionOther]}
-          >
-            <Icon color={ink} name={ACTION_ICON[action.kind]} size={18} />
-            <Text style={[styles.actionWords, { color: ink }]}>{action.words}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   about: { gap: 6, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: color.border },
   aboutWords: { fontFamily: font.medium, fontSize: 14, lineHeight: 21, color: color.inkMuted },
@@ -258,19 +208,4 @@ const styles = StyleSheet.create({
   },
   linkWords: { flex: 1, fontFamily: font.semiBold, fontSize: 15, lineHeight: 20, color: color.snuBlue },
   linkHost: { fontFamily: font.semiBold, fontSize: 12, lineHeight: 16, color: color.inkMuted },
-  actions: { flexDirection: 'row', gap: space[2] },
-  action: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    minHeight: 44,
-    paddingVertical: space[1],
-    paddingHorizontal: space[2],
-    borderRadius: radius.md,
-  },
-  actionSite: { backgroundColor: color.snuBlue },
-  actionOther: { borderWidth: 1, borderColor: color.borderStrong, backgroundColor: color.surface },
-  actionWords: { flexShrink: 1, fontFamily: font.semiBold, fontSize: 15, lineHeight: 20 },
 });

@@ -24,7 +24,8 @@ import {
 } from '@/design-system';
 import { type GuidePosition, isChoosing, stepAt } from '@/features/tutorial/guide';
 import { Chips } from './guide-facts';
-import { About, Actions, LinkButton, Rows, Spots } from './guide-parts';
+import { Actions, type PrimaryAction } from './guide-actions';
+import { About, LinkButton, Rows, Spots } from './guide-parts';
 
 const NUMBER = 26;
 const KIND_TILE = 44;
@@ -38,6 +39,8 @@ export interface BubbleProps {
   // 길찾기 of the step, or of the spot shown.
   onRoute: () => void;
   onAsk: (words: string) => void;
+  // 퀘스트에 넣기, the last cell of the step's buttons, or of its own under the kinds (P06 ticket 94).
+  primary?: PrimaryAction;
 }
 
 // A kind to choose: its icon, its title and the places on its way.
@@ -135,7 +138,9 @@ function StepBody(props: BubbleProps & { step: TutorialStep; index: number }): R
       {step.spots === undefined ? null : <Spots onPick={onSpot} shown={position.spot} spots={step.spots} tone={tone} />}
       {step.rows === undefined ? null : <Rows rows={step.rows} tone={tone} />}
       {chips === undefined || chips.length === 0 ? null : <Chips chips={chips} />}
-      {actions.length === 0 ? null : <Actions actions={actions} onAsk={onAsk} onRoute={onRoute} tone={tone} />}
+      {actions.length === 0 && props.primary === undefined ? null : (
+        <Actions actions={actions} onAsk={onAsk} onRoute={onRoute} primary={props.primary} tone={tone} />
+      )}
     </>
   );
 }
@@ -164,6 +169,9 @@ export function GuideBody(props: BubbleProps): ReactElement | null {
           ))
         : null}
       {!choosing && shown !== null ? <StepBody {...props} index={shown.index} step={shown.step} /> : null}
+      {choosing && props.primary !== undefined ? (
+        <Actions actions={[]} onAsk={props.onAsk} onRoute={props.onRoute} primary={props.primary} tone={tone} />
+      ) : null}
     </View>
   );
 }

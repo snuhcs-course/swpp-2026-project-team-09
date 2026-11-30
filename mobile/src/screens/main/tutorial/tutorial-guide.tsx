@@ -13,7 +13,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { LatLng } from '@/api/types';
 import {
-  Button,
   color,
   font,
   Icon,
@@ -65,8 +64,8 @@ function BarButton({ label, icon, onPress }: { label: string; icon: IconName; on
   );
 }
 
-// ‹ to the list, the quest's icon, "새내기 가이드 · {category}" over its title, which takes a second line when it needs
-// one, the chosen kind's chip, 🌐 and ✕.
+// ‹ to the list, the quest's icon, "새내기 가이드 · {category}" over its title, two lines at most, with the chosen
+// kind's chip under it, so that the title has the width between the icon and 🌐 (the user's phone check), 🌐 and ✕.
 function Bar({ flow, quest, guide, view, tone, kicker }: Shown & { kicker: string }): ReactElement {
   const kind = kindOf(guide, view.kind);
   return (
@@ -75,23 +74,25 @@ function Bar({ flow, quest, guide, view, tone, kicker }: Shown & { kicker: strin
       <View style={[styles.tile, { backgroundColor: tone.soft }]}>
         <Icon color={tone.ink} name={iconOrFlag(quest.icon)} size={20} />
       </View>
-      <View style={styles.barWords}>
+      <View style={styles.barWords} testID="guide-bar-words">
         <Text style={styles.barKicker}>{kicker}</Text>
-        <Text style={styles.barTitle}>{quest.title}</Text>
+        <Text numberOfLines={2} style={styles.barTitle}>
+          {quest.title}
+        </Text>
+        {kind === null ? null : (
+          <Pressable
+            accessibilityLabel={`${kind.label} · 종류 다시 고르기`}
+            accessibilityRole="button"
+            onPress={() => {
+              flow.chooseKind(null);
+            }}
+            style={[styles.kindChip, { backgroundColor: tone.soft }]}
+          >
+            <Icon color={tone.ink} name={iconOrFlag(kind.icon)} size={14} />
+            <Text style={[styles.kindWords, { color: tone.ink }]}>{kind.label}</Text>
+          </Pressable>
+        )}
       </View>
-      {kind === null ? null : (
-        <Pressable
-          accessibilityLabel={`${kind.label} · 종류 다시 고르기`}
-          accessibilityRole="button"
-          onPress={() => {
-            flow.chooseKind(null);
-          }}
-          style={[styles.kindChip, { backgroundColor: tone.soft }]}
-        >
-          <Icon color={tone.ink} name={iconOrFlag(kind.icon)} size={14} />
-          <Text style={[styles.kindWords, { color: tone.ink }]}>{kind.label}</Text>
-        </Pressable>
-      )}
       <WebLinks links={quest.links} />
       <BarButton icon="x" label="닫기" onPress={flow.closeGuide} />
     </View>
@@ -136,45 +137,38 @@ export function GuideItemBody({
   const place = spot === undefined ? step?.place : spot.place;
   const added = toQuests.added.has(quest.key);
   return (
-    <View style={styles.body}>
-      <GuideBody
-        guide={guide}
-        onAsk={(words) => {
-          flow.closeGuide();
-          onAsk(words);
-        }}
-        onKind={flow.chooseKind}
-        onRoute={() => {
-          const position = place === undefined ? null : positions(place);
-          if (position !== null) {
-            onRoute({ title: spot?.name ?? step?.name ?? quest.title, position });
-          }
-        }}
-        onSpot={flow.pickSpot}
-        position={view}
-        tone={shown.tone}
-      />
-      <Button
-        disabled={added || toQuests.adding !== null}
-        full
-        label={added ? '퀘스트에 넣었어요' : '퀘스트에 넣기'}
-        onPress={() => {
+    <GuideBody
+      guide={guide}
+      onAsk={(words) => {
+        flow.closeGuide();
+        onAsk(words);
+      }}
+      onKind={flow.chooseKind}
+      onRoute={() => {
+        const position = place === undefined ? null : positions(place);
+        if (position !== null) {
+          onRoute({ title: spot?.name ?? step?.name ?? quest.title, position });
+        }
+      }}
+      onSpot={flow.pickSpot}
+      position={view}
+      primary={{
+        words: added ? '퀘스트에 넣었어요' : '퀘스트에 넣기',
+        disabled: added || toQuests.adding !== null,
+        onPress: () => {
           toQuests.add(quest.key, questMakingOf(shown, positions));
-        }}
-      >
-        {added ? '퀘스트에 넣었어요' : '퀘스트에 넣기'}
-      </Button>
-    </View>
+        },
+      }}
+      tone={shown.tone}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  body: { gap: space[3] },
   bar: {
     zIndex: 2,
     flexDirection: 'row',
     alignItems: 'center',
-    // Small, so that a title beside a kind's chip takes two lines, not three, at a width of 390.
     gap: space[1],
     minHeight: BAR,
   },
@@ -190,10 +184,12 @@ const styles = StyleSheet.create({
   barKicker: { fontFamily: font.bold, fontSize: 11, lineHeight: 14, letterSpacing: 0.1, color: color.inkMuted },
   barTitle: { fontFamily: font.bold, fontSize: 16, lineHeight: 21, color: color.ink },
   kindChip: {
+    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[1],
-    height: 30,
+    height: 26,
+    marginTop: space[1],
     paddingHorizontal: 10,
     borderRadius: radius.full,
   },
