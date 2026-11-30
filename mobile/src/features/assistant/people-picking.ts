@@ -5,6 +5,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { PlanInput, TimeBand } from '@/api/assistant-types';
@@ -148,7 +149,9 @@ export function pickRowsOf({ band, picked, walks, friends }: RowsSource): PickRo
     walks.has(userId) ? (walks.get(userId) ?? null) : (friends.find(({ id }) => id === userId)?.walkMinutes ?? null);
   const lanes = [
     ...people.map((lane) => row(lane, walkOf(lane.userId))),
-    ...(band.others ?? []).map((other) => row(other, other.walkMinutes, other.after ?? null)),
+    // A walk sent as null is one the main server does not know (a new 파티's band has no walking table): the phone's
+    // guess stands in, as for a Friend it sent no lane for.
+    ...(band.others ?? []).map((other) => row(other, other.walkMinutes ?? walkOf(other.userId), other.after ?? null)),
   ];
   return [
     ...lanes,

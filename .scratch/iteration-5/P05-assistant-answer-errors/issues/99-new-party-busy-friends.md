@@ -12,11 +12,12 @@ Found by the AI-chat bug hunt (events, 파티, invitations, interests), by readi
 ## What changes
 
 - The new 파티's band carries `others`: each other Friend of the asker with their busy stretches over the band and the item they set out after, by the meal's `otherLane` and `setOutOf` (`recruiting/new-quest-answer.ts`, `withOthers`). The app's picker marks and orders them as it does for a meal.
-- Left: their walk minutes are `null` (not known), as the new 파티's answer has no walking table; a meal's band gives them.
+- Their walk minutes are `null` (not known), as the new 파티's answer has no walking table. The app's picker then takes the phone's own guess of the walk, as for a Friend the server sent no lane for (`pickRowsOf`, PR 860's review): a free Friend keeps "걸음 4분", not "위치 모름".
 
 ## Acceptance criteria
 
 - [x] `new-quest-answer.unit` (+1, red first): 지은 in a Class over 18:00 comes with that busy stretch and "38동 수업" as where she sets out after; 민수 with none.
+- [x] `people-picking-where-from.unit` (+1, red first): a walk sent as null takes the phone's guess, after a Class too.
 - [ ] Checked on the phone after the server is released.
 
 ## Comments
