@@ -904,7 +904,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   under its icon a dot of 5 in each colour of a layer that is on. The stack rises 8 above it, or appears at once where
   the phone asks for less motion: from the bottom up the toggles 식당, 셔틀버스 and 공부공간, 60 by 64
   (`layer-tiles.tsx`), read as toggle buttons "식당 켜기" or "식당 끄기", filled with their layer's colour while on;
-  above them the 새내기 가이드's tile, the compass, 가이드 and 열기 outlined in navy ("가이드 열기"), which closes the
+  above them the 새내기 가이드's tile, the compass, 가이드 and 열기 in white on the guide's rose (`tutorialTone`) ("가이드 열기"), which closes the
   stack and opens the guide's list, as the pill does. The pill at the bottom left is the guide's first way in; its ✕
   puts it away for good, on the account, and says "편의기능에서 다시 볼 수 있어요" for four seconds; from then on the
   guide opens from this tile, or from a reply of the Assistant that names it. A transparent scrim over the map ("편의기능 레이어 닫기")
