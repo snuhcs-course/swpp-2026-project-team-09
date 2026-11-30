@@ -3,6 +3,7 @@
  *
  * 2026-10-17  Opus 5.5   prompted by TaeHyun79
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by Jaehyun0320
  ******************************************************************************/
 
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -116,13 +117,16 @@ it('`docker compose config` with the demo profile lists `demo-seed` and `demo-wa
   expect(plain).not.toContain('demo-menus');
 });
 
-it('`docker compose config` shows the proxy as the only service with a published port, every service with `restart: unless-stopped`, and the json-file log limits on every service.', async () => {
+it('`docker compose config` shows the proxy as the only service with a published port, on 80 and 443, every service with `restart: unless-stopped`, and the json-file log limits on every service.', async () => {
   const { services } = await config(DEPLOYED);
   const publishing = Object.entries(services).filter(([, service]) => (service.ports ?? []).length > 0);
 
   expect(publishing.map(([name]) => name)).toEqual(['proxy']);
-  // On every address of the server, which no host_ip means.
-  expect(services.proxy?.ports).toEqual([{ target: 80, published: '80' }]);
+  // On every address of the server, which no host_ip means. 443 answers only where SITE_ADDRESS names a host.
+  expect(services.proxy?.ports).toEqual([
+    { target: 80, published: '80' },
+    { target: 443, published: '443' },
+  ]);
   for (const [name, service] of Object.entries(services)) {
     expect({ name, restart: service.restart }).toEqual({ name, restart: 'unless-stopped' });
     expect({ name, logging: service.logging }).toEqual({

@@ -8,6 +8,7 @@
 # 2026-11-15  Opus 5.5   prompted by AhnJinYoung
 # 2026-11-20  Opus 5.5   prompted by Jaehyun0320
 # 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+# 2026-11-30  Opus 5.5   prompted by Jaehyun0320
 ################################################################################
 
 # The Dev Server's stack: compose.yaml with this file over it, and the settings file as Compose's --env-file
@@ -97,10 +98,19 @@ services:
   proxy:
     <<: *deployed
     build: infra/proxy
+    # Unset, :80, plain HTTP; a host name turns on HTTPS for it (infra/proxy/Caddyfile).
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
     ports:
       - '80:80'
-    # The folders, not the files, so that a file replaced by a rename is seen.
+      - '443:443'
+    # The folders, not the files, so that a file replaced by a rename is seen. caddy-data keeps the certificate and its
+    # account across a recreated container, so that Let's Encrypt is not asked again each deploy.
     volumes:
       - ${DEPLOY_STATUS_DIR}:/srv/deploy-status:ro
       - ${DEPLOY_APK_DIR}:/srv/apk:ro
+      - caddy-data:/data
     # No depends_on: the status and the APKs stay reachable while a server is down.
+
+volumes:
+  caddy-data:

@@ -6,6 +6,10 @@ the tip of `development`: nothing pushes to it
 ([ADR 0003](../../docs/adr/0003-the-dev-server-pulls-its-deployments.md),
 [ADR 0004](../../docs/adr/0004-compose-not-kubernetes-on-the-course-servers.md)).
 
+A second server runs the same deployment from `development`: [the AWS Dev Server](#the-aws-dev-server), at
+`https://dev.snunow.com`, where the team tries new features and looks into problems while Production stays on its last
+Release for the testers. Everything below holds for both, except what that section names.
+
 ## The Dev Server
 
 Every team member reaches it as `ssh swpp-b` with their own key, from the university's network only, and has `sudo`
@@ -258,31 +262,32 @@ details, so the run cannot tell that a person started it, and a `held` or `ci-fa
 
 To apply the demo refresh now: `sudo systemctl start snu-now-demo-refresh`.
 
-## Moving `development` to `2.0/Main`
+## Moving `development` to the iteration branch
 
-The Dev Server follows `development` and nothing else. `2.0/Main` is the reviewed iteration branch; `development` only
-ever receives it, by a fast-forward. After a pull request is merged into `2.0/Main`, from any checkout:
+The Dev Servers follow `development` and nothing else. The iteration branch, such as `5.0/Main`, is the reviewed one;
+`development` only ever receives it, by a fast-forward. The `development` workflow
+(`.github/workflows/development.yml`) makes that fast-forward on every push to an iteration branch `<N>.0/Main`, so
+within a minute or two of a merge the Dev Servers see the new tip and deploy it once its CI on the iteration branch has
+passed. When `development` is not behind the pushed commit, such as after a push to an older iteration's branch, the
+run leaves it and says so in a notice.
+
+By hand, from any checkout, the same fast-forward is:
 
 ```bash
 git fetch origin
-git switch development
-git merge --ff-only origin/2.0/Main
-git push origin development
+git push origin origin/5.0/Main:development
 ```
 
-`git switch development` creates the local branch from `origin/development` the first time. Within a minute the Dev
-Server sees the new tip. A commit whose run on the iteration branch has passed deploys at once; otherwise it waits for
-that run or for the run that the push to `development` starts, and one success of each check is enough.
+Git refuses the push when it is not a fast-forward.
 
 No pull request ever targets `development`. The repository allows only squash merges, so a pull request would put a
-new commit on `development` that `2.0/Main` lacks, and from then on the two branches drift and the fast-forward
-fails. `development` also has no protection rule: whatever reaches it deploys.
+new commit on `development` that the iteration branch lacks, and from then on the two branches drift and the
+fast-forward fails. `development` also has no protection rule: whatever reaches it deploys.
 
-If `git merge --ff-only` refuses, `development` holds a commit that `2.0/Main` lacks. When only the local branch
-does, `git switch --force-create development origin/development` and merge again. When `origin/development` does,
-someone pushed to it directly: bring that change into `2.0/Main` with a pull request, then put `development` back on
-it with `git push --force-with-lease origin origin/2.0/Main:development`. The Dev Server follows a forced push as it
-follows any other.
+If the workflow's notice says `development` is not behind a push to the current iteration branch, `development` holds a
+commit that the branch lacks: someone pushed to it directly. Bring that change into the iteration branch with a pull
+request, then put `development` back on it with `git push --force-with-lease origin origin/5.0/Main:development`. The
+Dev Servers follow a forced push as they follow any other.
 
 ## Restoring a dump
 
@@ -400,7 +405,7 @@ has run.
 A deploy run waits only for the five server checks, not for `deploy-scripts`, so a commit that breaks `deploy.sh`
 itself deploys like any other. Every later run is then the broken script's and fails, until a fixed commit reaches
 `development`, and a script that no longer fetches never takes the fix by itself. To get back quickly, revert the
-commit on `2.0/Main` in a pull request, [move `development`](#moving-development-to-20main), and put the checkout on
+commit on the iteration branch in a pull request, which [moves `development`](#moving-development-to-the-iteration-branch), and put the checkout on
 the new tip by hand, so that the next run is the fixed script's and deploys the tip once its checks pass:
 
 ```bash
@@ -466,6 +471,55 @@ mkdir -p main-server/eval/shuttle-days
 scp 'swpp-b:/srv/team/shuttle-log/*.csv' main-server/eval/shuttle-days/
 gzip main-server/eval/shuttle-days/*.csv
 ```
+
+## The AWS Dev Server
+
+An EC2 instance in a team member's AWS account, kept apart from Production's account A, in Seoul (`ap-northeast-2`).
+The account is on AWS's Free plan: its credits pay, nothing is ever charged to the card, and the account closes when
+the credits run out or six months after sign-up, whichever comes first, unless its owner moves it to the Paid plan. A
+budget in the account emails its owner as the spend grows.
+
+| What           | Value                                                                                  |
+| -------------- | -------------------------------------------------------------------------------------- |
+| Address        | `https://dev.snunow.com`; plain HTTP redirects to it                                   |
+| Instance       | `snunow-dev`, `m7i-flex.large` (2 vCPUs, 8 GiB), Ubuntu 24.04 on UTC, 30 GB gp3        |
+| Public IP      | `3.35.201.189`, an Elastic IP, so that it survives a stop and start                    |
+| Security group | `snunow-dev`: 22 for ssh, 80 and 443 from anywhere                                     |
+| ssh            | `ssh ubuntu@dev.snunow.com`, with a key in `ubuntu`'s `~/.ssh/authorized_keys`; `sudo` |
+| Team group     | `snunow-team`, which `ubuntu` belongs to                                               |
+
+It differs from server B in three settings of its settings file:
+
+- `SITE_ADDRESS=dev.snunow.com` makes the proxy fetch that name's certificate from Let's Encrypt, renew it, answer
+  HTTPS on 443 and redirect HTTP there (`infra/proxy/Caddyfile`). The certificate lives in the Docker volume
+  `snu-now_caddy-data`, so a deploy does not ask for it again. Server B leaves `SITE_ADDRESS` out and answers plain
+  HTTP on 80, as before.
+- `PUBLIC_URL=https://dev.snunow.com`.
+- Its own Kakao, OpenRouter and other keys, filled in by a person as in [Filling the settings](#filling-the-settings).
+
+`dev.snunow.com` is an A record to `3.35.201.189` in the `snunow.com` hosted zone of account A, which holds the domain.
+It was added by hand, not by Terraform, so Production's applies leave it alone. Should the Elastic IP change, update it:
+
+```bash
+ZONE_ID=$(aws route53 list-hosted-zones-by-name --dns-name snunow.com --query 'HostedZones[0].Id' --output text)
+aws route53 change-resource-record-sets --hosted-zone-id "$ZONE_ID" --change-batch '{"Changes": [{"Action": "UPSERT",
+  "ResourceRecordSet": {"Name": "dev.snunow.com", "Type": "A", "TTL": 300, "ResourceRecords": [{"Value": "<ip>"}]}}]}'
+```
+
+**Its first setup** was [First setup](#first-setup) with a team group of its own, before the settings were filled in:
+
+```bash
+sudo groupadd snunow-team
+sudo usermod -aG snunow-team ubuntu
+sudo install -d -g snunow-team -m 2775 /srv/team
+sudo BOOTSTRAP_TEAM_GROUP=snunow-team bash bootstrap.sh
+```
+
+then `SITE_ADDRESS` and `PUBLIC_URL` as above, and the `CHANGE_ME`s.
+
+**Adding a team member's ssh key.** Someone already on the server appends the member's public key, the one line of
+their `~/.ssh/id_ed25519.pub` or similar, to `/home/ubuntu/.ssh/authorized_keys`. Team members also have an IAM user
+each in the account, for the EC2 console: stopping, starting or resizing the instance.
 
 ## Server A
 

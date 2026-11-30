@@ -2,11 +2,12 @@
 # AI-generated with Claude
 #
 # 2026-10-17  Opus 5.5   prompted by TaeHyun79
+# 2026-11-30  Opus 5.5   prompted by Jaehyun0320
 ################################################################################
 
-# The Dev Server's one address (compose.deploy.yaml), in plain HTTP. The main server defines no route under /apk/ or
-# /deploy-status: this proxy answers those two itself, and a route there would never be reached.
-:80 {
+# The Dev Server's routes. The main server defines no route under /apk/ or /deploy-status: this proxy answers those two
+# itself, and a route there would never be reached.
+(routes) {
 	# WebSocket upgrades included. Caddy puts no time limit on an upgraded connection, so a WebSocket lives until the
 	# ingress or one of its ends closes it.
 	handle /socket.io/* {
@@ -28,4 +29,16 @@
 	handle {
 		reverse_proxy main-server:3000
 	}
+}
+
+# The server's public address, SITE_ADDRESS in the settings file (compose.deploy.yaml). Unset, it is :80, plain HTTP
+# for any host name, as on a course server behind the course's ingress. A host name, such as dev.snunow.com, makes
+# Caddy fetch and renew that name's certificate from Let's Encrypt, answer HTTPS on 443 and redirect HTTP to it.
+{$SITE_ADDRESS::80} {
+	import routes
+}
+
+# The deploy run's checks reach the proxy on the server's loopback, in plain HTTP, whatever the public address is.
+http://127.0.0.1 {
+	import routes
 }
