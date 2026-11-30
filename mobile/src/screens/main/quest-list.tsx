@@ -12,6 +12,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useLocalSearchParams } from 'expo-router';
@@ -185,7 +186,7 @@ export function QuestList({ map, selection, room }: QuestListProps): ReactElemen
         <QuestPill
           count={rows === undefined ? null : rows.length}
           onFullScreen={() => {
-            router.push({ pathname: '/quests', params: { over: 'map' } });
+            router.push('/quests');
           }}
         />
       </View>

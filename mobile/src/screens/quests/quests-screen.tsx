@@ -11,9 +11,10 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { type ReactElement, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
@@ -98,15 +99,12 @@ function Groups({ rows, onPress }: GroupsProps): ReactElement {
   );
 }
 
-// The User's Quests on the whole screen, the `MainQuests` frame, on glass over the map when opened from it (A04 ticket 08): every Quest that has not ended, by the day it starts, with chips that filter classes and Parties. A Quest taken alone
+// The User's Quests on the whole screen, the `MainQuests` frame, on glass over the map it opens from (A04 ticket 08): every Quest that has not ended, by the day it starts, with chips that filter classes and Parties. A Quest taken alone
 // is under 전체 only.
 export function QuestsScreen(): ReactElement {
   const { data, isPending, refetch } = useQuestRows();
   const [filter, setFilter] = useState<Filter>('all');
-  // Opened from the map's Quest list (`?over=map`), it lies on glass over the map; from 내 정보's 내 퀘스트 it is white,
-  // since 내 정보 would show through.
-  const overMap = useLocalSearchParams<{ over?: string }>().over === 'map';
-  useCoverMap(overMap);
+  useCoverMap(true);
   const quests = data?.filter(({ ended }) => !ended);
   const classes = quests?.filter(({ kind }) => kind === 'class') ?? [];
   const parties = quests?.filter(({ kind }) => kind === 'party') ?? [];
@@ -114,7 +112,7 @@ export function QuestsScreen(): ReactElement {
   return (
     <FullScreenPanel
       count={quests === undefined ? undefined : quests.length}
-      glass={overMap}
+      glass
       leave={{ kind: 'close', onPress: router.back }}
       title="퀘스트"
       under={

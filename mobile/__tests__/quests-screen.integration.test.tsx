@@ -6,6 +6,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -230,19 +231,5 @@ describe("the Quest list on the whole screen's states", () => {
     expect(screen.getByLabelText('불러오는 중')).toBeVisible();
     await pass(1000);
     expect(screen.getByRole('button', { name: CLASS })).toBeVisible();
-  });
-});
-
-describe('the Quest list opened from 내 정보', () => {
-  it('is white, since 내 정보 and not the map lies under it (A04 ticket 08)', async () => {
-    const user = await openMain();
-    await user.press(screen.getByRole('tab', { name: '내 정보' }));
-    await pass(500);
-
-    await user.press(screen.getByRole('button', { name: '내 퀘스트' }));
-    await pass(0);
-
-    expect(screen.getByRole('header', { name: '퀘스트 3' })).toBeVisible();
-    expect(screen.getByTestId('full-screen-panel')).toHaveStyle({ backgroundColor: '#FFFFFF' });
   });
 });

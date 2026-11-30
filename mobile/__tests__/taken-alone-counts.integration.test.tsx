@@ -6,6 +6,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
@@ -64,19 +65,13 @@ async function open(address: string): Promise<void> {
   await pass(500);
 }
 
-// Partitions: the 파티 tab's count, and 내 정보's. Expected values: the user's word rule of 2026-11-29 (A04 ticket 20):
-// 내 파티 shows the Quest taken alone too, so both count it with 저녁 약속.
+// Partitions: the 파티 tab's count. Expected values: the user's word rule of 2026-11-29 (A04 ticket 20): 내 파티 shows
+// the Quest taken alone too, so it counts it with 저녁 약속. 내 정보 counts no parties since P06 ticket 142.
 describe('the counts of parties', () => {
   it('count the Quest taken alone on the 파티 tab', async () => {
     await open('/party');
 
     expect(screen.getByRole('tab', { name: /^내 파티/u })).toHaveTextContent(/2/u);
-  });
-
-  it('count the Quest taken alone in 내 정보', async () => {
-    await open('/me');
-
-    expect(screen.getByRole('button', { name: '참여 중인 파티 2' })).toBeVisible();
   });
 });
 
