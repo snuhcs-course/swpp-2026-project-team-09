@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -26,8 +27,8 @@ import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 
 // An answer's walking routes follow the paths (P15 ticket 56), against the fake main server: the walks of the Plan on
-// screen are asked of `GET /walking-route`, a few at most, and drawn along the line it gives once it comes, and
-// straight when none comes. A Plan that leaves the screen gives its requests up. Its paths are held only while its
+// screen are asked of `GET /walking-route`, a few at most, and drawn along the line it gives once it comes, and not at
+// all when none comes, never straight (the user's phone, 2026-11-30). A Plan that leaves the screen gives its requests up. Its paths are held only while its
 // answer is on screen: a place of it chosen again asks nothing, and the answer closed and shown again asks again (P04
 // ticket 75).
 
@@ -119,31 +120,29 @@ describe("an answer's walks", () => {
     await askOnMap(server, MEAL_ANSWER_REPLY);
     await pass(500);
 
-    expect(mapLines()).toEqual(['answer:route:0', 'answer:route:1']);
+    expect(mapLines()).toEqual(['answer:route:0']);
     expect(strokesOf('answer:route:0')).toEqual(
       Array.from({ length: 3 }, (): unknown => expect.objectContaining({ height: 5, backgroundColor: color.snuBlue })),
     );
-    expect(strokesOf('answer:route:1')).toHaveLength(1);
   });
 
-  it('keeps the straight line when the request fails', async () => {
+  it('draws no line when the request fails', async () => {
     server.on(WALKING_ROUTE, { status: 500, body: { statusCode: 500, message: 'Internal Server Error' } });
     await askOnMap(server, MEAL_ANSWER_REPLY);
     await pass(3000);
 
     expect(server.received(WALKING_ROUTE).some((request) => endsAt(request, RESTAURANT))).toBe(true);
-    expect(strokesOf('answer:route:0')).toEqual([
-      expect.objectContaining({ height: 5, backgroundColor: color.snuBlue }),
-    ]);
+    expect(screen.queryByTestId('line:answer:route:0')).toBeNull();
   });
 
-  it('keeps the straight line when no path is found', async () => {
+  it('draws no line when no path is found', async () => {
+    server.on(WALKING_ROUTE, { status: 200, body: { status: 'ROUTE_RESULT_NOT_FOUND', route: null } });
     await askOnMap(server, MEAL_ANSWER_REPLY);
     await pass(500);
 
     expect(server.received(WALKING_ROUTE).some((request) => endsAt(request, CLASS))).toBe(true);
-    expect(strokesOf('answer:route:0')).toHaveLength(1);
-    expect(strokesOf('answer:route:1')).toHaveLength(1);
+    expect(screen.queryByTestId('line:answer:route:0')).toBeNull();
+    expect(screen.queryByTestId('line:answer:route:1')).toBeNull();
   });
 });
 
@@ -179,7 +178,7 @@ function askedFor(walks: readonly Route[]): Received[] {
 // Expected values: `WALKS_PER_SCENE` requests in the scene's order, one for both walks of the same ends, none for the
 // ride, and the walks that were found drawn whatever the others did.
 describe('how many walks are asked', () => {
-  it('asks the first few walks once each, never a shuttle ride, and keeps the rest straight', async () => {
+  it('asks the first few walks once each, never a shuttle ride, and draws none of the rest', async () => {
     server.on(WALKING_ROUTE, (request) => pathOf(request));
     const ride: Route = { ...MY_WALK, to: CLASS, mode: 'shuttle' };
     const again: Route = { ...MY_WALK, role: 'friend' };
@@ -191,8 +190,8 @@ describe('how many walks are asked', () => {
     expect(server.received(WALKING_ROUTE).some((request) => endsAt(request, CLASS))).toBe(false);
     expect(strokesOf('answer:route:0')).toHaveLength(3);
     expect(strokesOf('answer:route:1')).toHaveLength(3);
-    expect(strokesOf('answer:route:4')).toHaveLength(1);
-    expect(strokesOf('answer:route:6')).toHaveLength(1);
+    expect(screen.queryByTestId('line:answer:route:4')).toBeNull();
+    expect(screen.queryByTestId('line:answer:route:6')).toBeNull();
   });
 
   it('draws the walks that were found when another fails', async () => {
@@ -203,7 +202,7 @@ describe('how many walks are asked', () => {
     await pass(3000);
 
     expect(strokesOf('answer:route:0')).toHaveLength(3);
-    expect(strokesOf('answer:route:1')).toHaveLength(1);
+    expect(screen.queryByTestId('line:answer:route:1')).toBeNull();
     expect(strokesOf('answer:route:2')).toHaveLength(3);
   });
 });

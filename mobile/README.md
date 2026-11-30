@@ -754,9 +754,17 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   else of the everyday map: each mark is an `answer` look, one symbol at a point and its label at the first free side,
   and a candidate's mark takes a press, which shows its Plan; each route is a solid line. A walked route (one whose
   `mode` is absent or `walk`, never a shuttle's ride) follows the path `GET /walking-route` gives for its two ends,
-  joined onto them, in its own colour and width. It is not drawn while that is on its way, and stays straight when it
-  fails and when no path is found (`useAnswerWalks`, `use-answer-walks.ts`; P15 ticket 56 and P04 ticket 75, pending
-  the owner's decision on Kakao's rule). Only the scene on screen is asked, at most `WALKS_PER_SCENE` (3) walks, each
+  joined onto them, in its own colour and width. It is not drawn while that is on its way, nor when it fails or no path
+  is found, and neither are its minutes: never a straight line (`useAnswerWalks`, `use-answer-walks.ts`, `linesOn`).
+  **The way of an answer**, for every kind (meal, study, seat, meet, events, 파티): (1) only the chosen candidate's
+  way is drawn, on its own day, from where the User will be just before it: today with none of their items between
+  now and it, their position now ("나"); otherwise the place of their item before it that day; neither known (another
+  day with no item before it, an item with no place, location off), no way at all, only the candidate's mark and flag
+  (the main server's `originOf`, which sends no person of the User and no way then). (2) With a start, the walked path
+  to the candidate with its minutes, and the way on to their next item with a place that day, as the meal answer draws
+  them; a way not found is not drawn. (3) Choosing another candidate draws that candidate's own scene, its way and its
+  start. (4) The time card is on the chosen candidate's day and says the day when it is not today (`bandDay`).
+  Only the scene on screen is asked, at most `WALKS_PER_SCENE` (3) walks, each
   pair of ends once, the people's ways before the way on to the next Class; a scene that leaves the screen gives its
   requests up. A path is held only while the answer that draws it is on screen, in the running app's memory
   (`useWalksHeldWhile`), so a place of that answer chosen again asks nothing and draws its path at once; a new answer

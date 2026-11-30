@@ -3,6 +3,7 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MapScene } from '@/api/assistant-types';
@@ -108,10 +109,13 @@ describe('the lines drawn', () => {
     ]);
   });
 
-  it('keeps the straight line while the walk is not answered, and when no path is found', () => {
-    expect(linesAlongPaths(LINES, walks, new Map())).toEqual(LINES);
-    expect(linesAlongPaths(LINES, walks, pathOf({ status: 'ROUTE_RESULT_NOT_FOUND', route: null }))).toEqual(LINES);
-    expect(linesAlongPaths(LINES, walks, pathOf(found(A)))).toEqual(LINES);
+  // The user's phone, 2026-11-30: a way on whose path was not found ran straight across the campus.
+  it('draws no line of a walk not answered, with no path found, or with a line of one point', () => {
+    expect(linesAlongPaths(LINES, walks, new Map())).toEqual([LINES[1]]);
+    expect(linesAlongPaths(LINES, walks, pathOf({ status: 'ROUTE_RESULT_NOT_FOUND', route: null }))).toEqual([
+      LINES[1],
+    ]);
+    expect(linesAlongPaths(LINES, walks, pathOf(found(A)))).toEqual([LINES[1]]);
   });
 
   it('draws two walks of the same ends along the one path', () => {

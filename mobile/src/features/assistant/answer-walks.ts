@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MapScene, Plan } from '@/api/assistant-types';
@@ -79,13 +80,18 @@ export function pathsOf(walks: readonly Walk[], found: ReadonlyMap<string, Walki
 
 // The lines to draw: each walk's line along the path the walking route service found for its two ends (`found`, by
 // `endsOf`), joined onto its ends, in the line's own colour, width and style. A line whose walk was not found yet,
-// failed, or found no path stays the straight line from its start to its end, as does every line that is not a walk.
+// failed, or found no path is not drawn (`linesOn`); every line that is not a walk is drawn as it is.
 export function linesAlongPaths(
   lines: readonly MapLine[],
   walks: readonly Walk[],
   found: ReadonlyMap<string, WalkingRoute>,
 ): MapLine[] {
-  return linesOn(lines, pathsOf(walks, found));
+  return linesOn(lines, pathsOf(walks, found), walkLineIds(walks));
+}
+
+// The ids of the walks' lines, which are drawn only along their paths.
+export function walkLineIds(walks: readonly Walk[]): Set<string> {
+  return new Set(walks.map(({ lineId }) => lineId));
 }
 
 // The ids of the lines of the walks whose paths are on their way: those whose ends (`endsOf`) are `waiting`.
@@ -93,22 +99,20 @@ export function waitingLines(walks: readonly Walk[], waiting: ReadonlySet<string
   return new Set(walks.flatMap((walk) => (waiting.has(endsOf(walk)) ? [walk.lineId] : [])));
 }
 
-const NONE_WAITING: ReadonlySet<string> = new Set();
-
-// The lines with those of `paths`, by their ids, along their paths; those `waiting` for a path not drawn until it
-// comes (P04 ticket 75), so that no straight line shows and turns into the path a moment later; the others as they
-// are.
+// The lines with those of `paths`, by their ids, along their paths. A walk's line (`walked`) is drawn only along its
+// path: while the path is on its way (P04 ticket 75), and when it failed or found none, nothing is drawn, never a
+// straight line across the campus (the user's phone, 2026-11-30). The others are drawn as they are.
 export function linesOn(
   lines: readonly MapLine[],
   paths: ReadonlyMap<string, readonly LatLng[]>,
-  waiting: ReadonlySet<string> = NONE_WAITING,
+  walked: ReadonlySet<string>,
 ): MapLine[] {
   return lines.flatMap((line) => {
     const points = paths.get(line.id);
     if (points !== undefined) {
       return [{ ...line, points }];
     }
-    return waiting.has(line.id) ? [] : [line];
+    return walked.has(line.id) ? [] : [line];
   });
 }
 

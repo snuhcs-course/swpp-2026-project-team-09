@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type FetchStatus, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -19,6 +20,7 @@ import {
   pathsOf,
   type Walk,
   waitingLines,
+  walkLineIds,
   walksOf,
   walksToAsk,
 } from '@/features/assistant/answer-walks';
@@ -111,12 +113,12 @@ export function useWalksHeldWhile(frame: object | null, card: object | null): vo
   }, [client, frame, card]);
 }
 
-// A scene's lines with its walks along their paths (`useWalkPaths`), joined onto their ends. A walk's line is not
-// drawn while its path is on its way, and stays straight when it fails or finds no path.
+// A scene's lines with its walks along their paths (`useWalkPaths`), joined onto their ends. A walk's line is drawn
+// only along its path: not while it is on its way, nor when it fails or finds none (`linesOn`).
 export function useAnswerWalks(lines: readonly MapLine[], routes: MapScene['routes']): readonly MapLine[] {
   const walks = useMemo(() => walksOf(routes), [routes]);
-  const { paths, waiting } = useWalkPaths(walks);
-  return useMemo(() => withDots(linesOn(lines, paths, waiting)), [lines, paths, waiting]);
+  const { paths } = useWalkPaths(walks);
+  return useMemo(() => withDots(linesOn(lines, paths, walkLineIds(walks))), [lines, paths, walks]);
 }
 
 const NO_ROUTES: MapScene['routes'] = [];

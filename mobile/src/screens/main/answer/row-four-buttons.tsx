@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -44,7 +45,8 @@ function recruit(input: PlanInput, plan: Plan, { change }: ShownAnswer, { ask }:
 }
 
 // An events Plan's "여기로", which takes it alone as "이대로 초대" makes a Plan with a Friend and is the main one,
-// "같이 갈 파티", and "새로 모집"; a party's Plan's "참여하기" or "참여 신청", which opens its post, and "새로 모집".
+// "파티 찾기", which asks for the 파티 going to it, and "새로 모집"; a party's Plan's "참여하기" or "참여 신청", which opens
+// its post, and "새로 모집". Each is four letters at most, so that three fit one row on one line each.
 function pressesOf(input: PlanInput, plan: Plan, props: RowFourButtonsProps, actions: RowFourActions): Pressed[] {
   const { shown, invitation } = props;
   if (input.kind === 'events') {
@@ -52,7 +54,7 @@ function pressesOf(input: PlanInput, plan: Plan, props: RowFourButtonsProps, act
     return [
       { label: '여기로', onPress: invitation.invite },
       {
-        label: '같이 갈 파티',
+        label: '파티 찾기',
         onPress: () => {
           shown.change(() => parties);
         },
@@ -137,8 +139,14 @@ export function RowFourButtons(props: RowFourButtonsProps): ReactElement | null 
       ))}
       <View style={styles.row} testID="row-four-buttons">
         {pressesOf(input, plan, props, actions).map(({ label, onPress }, index) => (
-          <View key={label} style={styles.cell}>
-            <Button disabled={props.busy} full onPress={onPress} variant={index === 0 ? 'primary' : 'secondary'}>
+          <View key={label} style={styles.cell} testID="row-four-cell">
+            <Button
+              disabled={props.busy}
+              full
+              onPress={onPress}
+              size="cell"
+              variant={index === 0 ? 'primary' : 'secondary'}
+            >
               {label}
             </Button>
           </View>
@@ -150,7 +158,7 @@ export function RowFourButtons(props: RowFourButtonsProps): ReactElement | null 
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space[2] },
-  cell: { flex: 1 },
+  cell: { flex: 1, minWidth: 0 },
   candidates: { gap: space[2] },
   caption: { ...text.caption, color: color.inkMuted },
 });

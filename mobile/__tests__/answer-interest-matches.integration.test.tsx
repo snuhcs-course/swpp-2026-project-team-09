@@ -66,7 +66,7 @@ describe('what matches the User’s interests', () => {
     await sayOnMap(server, '내 관심사에 맞는 거 다 보여 줘', reply);
 
     expect(mapThings()).toContain('채용박람회 · 13:54 채용박람회');
-    expect(card().getByRole('button', { name: '같이 갈 파티' })).toBeEnabled();
+    expect(card().getByRole('button', { name: '파티 찾기' })).toBeEnabled();
   });
 
   it('draws the Quests answer of "관심사에 맞는 파티 보여 줘"', async () => {

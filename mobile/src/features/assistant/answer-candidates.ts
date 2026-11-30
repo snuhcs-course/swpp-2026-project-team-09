@@ -5,6 +5,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Cuisine, MapScene, Plan } from '@/api/assistant-types';
@@ -16,6 +17,7 @@ import type { LatLng } from '@/api/types';
 import { type Draft, restOf, SIDE_ORDER } from './answer-groups';
 import { inside, type LabelView } from './answer-labels';
 import { addedWalk, fadedPlan } from './answer-walks';
+import { withDayOf } from './listed-plans';
 import { serves } from './meal-kinds';
 import { dishWords, menuLine } from './meal-menus';
 import { mealPickLabel } from './meal-pick';
@@ -182,7 +184,7 @@ export function candidateDraft(
     return mealDraft(plan, index + 1, item);
   }
   const number = plan === undefined ? null : index + 1;
-  const time = plan === undefined ? null : koreaClock(plan.startAt);
+  const time = plan === undefined ? null : withDayOf(plan, koreaClock(plan.startAt));
   const sub = menuLine(plan?.menu, kind);
   const said = [time, sub].flatMap((words) => words ?? []);
   const symbol: AnswerSymbol = { type: 'dot', role: 'candidate', number, ...(listed ? { meal: true } : {}) };

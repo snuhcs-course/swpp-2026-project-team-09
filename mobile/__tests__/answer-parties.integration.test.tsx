@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply } from '@/api/assistant-types';
@@ -67,7 +68,7 @@ const APPROVAL: AnswerReply = {
   plans: [{ ...party, quest: quest === undefined ? undefined : { ...quest, joinPolicy: 'approval' } }],
 };
 
-// The parties of the job fair, as "같이 갈 파티" of row 4's first Plan asks for them.
+// The parties of the job fair, as "파티 찾기" of row 4's first Plan asks for them.
 const FAIR_PARTIES: AnswerReply = {
   ...QUESTS_ANSWER,
   input: { kind: 'quests', globalEventId: JOB_FAIR, questIds: null },

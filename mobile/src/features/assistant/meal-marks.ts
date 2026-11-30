@@ -5,6 +5,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply, MapScene, Plan } from '@/api/assistant-types';
@@ -109,6 +110,14 @@ function legPlaces(line: readonly LatLng[]): { position: LatLng; overFaces: bool
   ];
 }
 
+// A walk whose path is known to be missing, as it failed or found none: its line is not drawn (`linesOn`), so neither
+// are its minutes. Ways that were never asked for (no `waiting`) know nothing yet.
+function lostWalk({ paths, legs, waiting }: Ways, index: number): boolean {
+  const id = routeLineId(index);
+  const ride = legs.some((leg) => leg.index === index);
+  return waiting !== undefined && !ride && !paths.has(id) && !waiting.has(id);
+}
+
 // A leg's label, the whole leg's minutes: "12분", by the shuttle too, which a screen reader says "셔틀 12분" (P04 ticket
 // 80); dark for the way there and pale for the way on (`legToneOf`). It may stand anywhere along its leg as drawn
 // (`either`) and keeps clear of the legs' lines. Its id carries its words, so that a leg whose words
@@ -120,6 +129,9 @@ function legDrafts(
   hidden: ReadonlySet<number>,
 ): Draft[] {
   return legsOf(scene, hidden).flatMap(({ route: { minutes, mode, role }, index }): Draft[] => {
+    if (lostWalk(ways, index)) {
+      return [];
+    }
     const title = `${String(minutes)}분`;
     const id = `answer:leg:${String(index)}:${title}`;
     return legPlaces(legLine(scene, index, ways)).map(({ position, overFaces }) => ({
@@ -227,7 +239,7 @@ export function mealDrafts(
 // The lines of a scene's routes. A meal Plan's way there is a dark thin line and its way on a pale band, each by the
 // shuttle as its walks and its ride (`shuttleRouteLines`), the bands first, so that the native map, which draws a later
 // line on top, lays each line over the band of a way on that shares its road (P04 ticket 76). The rest keep their own
-// style, in their order.
+// style, in their order, but a ride by the shuttle, which only a meal Plan's ways draw along its road.
 export function sceneLines(
   scene: MapScene,
   meal: boolean,
@@ -243,6 +255,10 @@ export function sceneLines(
     const on = leg && role === 'next';
     if (leg && mode === 'shuttle') {
       return [{ on, lines: shuttleRouteLines(route, index, ways, on) }];
+    }
+    // A shuttle's ride of an answer drawn without the shuttle's road would be a straight line: none is drawn.
+    if (mode === 'shuttle') {
+      return [];
     }
     const style = leg ? (on ? LEG_STYLES.walkOn : LEG_STYLES.walkThere) : ROUTE_STYLES[role];
     return [{ on, lines: [{ id: routeLineId(index), points: [from, to], style }] }];
