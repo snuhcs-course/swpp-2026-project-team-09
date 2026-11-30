@@ -62,7 +62,7 @@ import { useGuideRoute } from './tutorial/use-guide-route';
 import type { TutorialFlow } from './tutorial/use-tutorial-flow';
 import { useMainTutorial } from './tutorial/use-main-tutorial';
 import { closeScenes, useGuideGivesWay } from './tutorial/use-guide-flow';
-import { useGuideMap } from './tutorial/use-guide-map';
+import { guideRoutePadding, useGuideMap } from './tutorial/use-guide-map';
 import { type SelectedCardProps, ThingCard } from './thing-card';
 import { ZoomControl } from './zoom-control';
 
@@ -239,7 +239,7 @@ export function MainScreen(): ReactElement {
   const { stack, shuttle, chat, route } = layers;
   const { unasked, framed, taken, firstRun, room, ...bottom } = framedRoom;
   const eventSheets = useEventSheetsOver();
-  const guideRoute = useGuideRoute(tutorial.guide !== null, route);
+  const guideRoute = useGuideRoute(tutorial.guide !== null, route, guideRoutePadding(useSafeAreaInsets().bottom));
   return (
     <View style={styles.screen}>
       <View style={styles.stage}>
