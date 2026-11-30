@@ -97,8 +97,9 @@ function planOf(plan: QuestPlan, naming: Naming): Plan {
   };
 }
 
-function reasonOf(reason: QuestDropReason, start: Date): string {
-  const clock = clockOf(start);
+// The 파티's time with its day when it is not today's, so that a clash with another day's item never reads as today's.
+function reasonOf(reason: QuestDropReason, start: Date, now: Date): string {
+  const clock = clockWithDay(start, now);
   if (reason.kind === 'full') {
     return `${clock} 파티 · 자리가 다 찼어요`;
   }
@@ -114,7 +115,11 @@ function reasonOf(reason: QuestDropReason, start: Date): string {
 }
 
 function droppedOf({ quest, event, reason }: QuestDrop, naming: Naming): DroppedPlace {
-  return { place: naming.eventPoint(event), reason: reasonOf(reason, event.start), title: quest.title };
+  return {
+    place: naming.eventPoint(event),
+    reason: reasonOf(reason, event.start, naming.args.now),
+    title: quest.title,
+  };
 }
 
 // The search found none that fit, of the activity asked for when there is one, or none of those it found can be

@@ -7,6 +7,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { KeptQuest, MapScene } from '@/api/assistant-types';
@@ -267,7 +268,9 @@ export function unplaced(
           ...(draft.toneKind === undefined ? {} : { kind: draft.toneKind }),
           ...(draft.study === true ? { study: true } : {}),
           ...(draft.clock === true ? { clock: true } : {}),
-          number: group === 'candidate' || symbol === null ? number : null,
+          // A number stands in the tag only where its mark's round is not drawn: a candidate's round carries its own
+          // (the user's phone, 2026-11-30: "②" on the round and again in the tag).
+          number: symbol === null ? number : null,
         };
   const { sides = SIDES[group], clearOf, either, always = false, overFaces = false } = draft;
   return {

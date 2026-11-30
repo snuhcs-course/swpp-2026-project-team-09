@@ -6,10 +6,11 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
+import { type StyleProp, StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
 import { Text, useFontScale } from './scaled-text';
 import { Icon } from './icon';
 import type { AnswerLabel } from './map-answer';
@@ -22,6 +23,16 @@ const WAY_FLAGS = new Set<AnswerLabel['tone']>(['leave', 'late', 'shuttle']);
 const STUDY_BOOK = 14;
 // A meal candidate's number badge: its coral rim (P04 ticket 90).
 const MEAL_BADGE_RIM = 1.5;
+
+// A label's line: gold under a pick's title, purple under a stop's, and a candidate's kept whole beside its name.
+function lineStyle(tone: AnswerLabel['tone'], note: string | null): StyleProp<TextStyle> {
+  return [
+    styles.line,
+    tone === 'pick' && note === null && styles.pickLine,
+    tone === 'stop' && styles.stopLine,
+    tone === 'candidate' && styles.candidateLine,
+  ];
+}
 
 // A label's title and its line: a candidate's side by side, with its dishes under them (`sub`).
 function LabelWords({ tone, title, line, sub = null, note = null, action = null }: AnswerLabel): ReactElement {
@@ -46,10 +57,7 @@ function LabelWords({ tone, title, line, sub = null, note = null, action = null 
         {note === null ? null : <Text style={styles.note}>{` ${note}`}</Text>}
       </Text>
       {line === null ? null : (
-        <Text
-          numberOfLines={1}
-          style={[styles.line, tone === 'pick' && note === null && styles.pickLine, tone === 'stop' && styles.stopLine]}
-        >
+        <Text numberOfLines={1} style={lineStyle(tone, note)}>
           {line}
           {action === null ? null : <Text style={styles.action}>{` ${action}`}</Text>}
         </Text>
@@ -161,7 +169,10 @@ const styles = StyleSheet.create({
   // to press.
   candidateLabel: { borderWidth: 1.5 },
   inline: { flexDirection: 'row', alignItems: 'baseline', gap: space[1] },
-  candidateTitle: { fontFamily: mapText.smallTitle.fontFamily },
+  // A long name gives way and is cut; the time beside it keeps its width inside the tag, where it ran past the tag's
+  // edge and showed cut there ("18:", the user's phone, 2026-11-30).
+  candidateTitle: { flexShrink: 1, fontFamily: mapText.smallTitle.fontFamily },
+  candidateLine: { flexShrink: 0 },
   // A Quest already set (P04 ticket 20): grey, apart from the candidates, with no number.
   keptLabel: { borderWidth: 1.5, borderColor: color.inkMuted },
   keptTitle: { fontFamily: mapText.smallTitle.fontFamily, color: color.inkMuted },

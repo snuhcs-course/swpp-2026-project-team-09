@@ -11,6 +11,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -21,6 +22,7 @@ import { WaitingDots } from './waiting-dots';
 import { color, font, radius, size as sizes, space, text } from './tokens';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive';
+type Size = 'md' | 'lg' | 'bar' | 'cell';
 
 interface CommonProps {
   // One `primary` per screen or sheet; everything else is `secondary` or `ghost`. `danger` is for an action that
@@ -28,8 +30,10 @@ interface CommonProps {
   // dialog that confirms it.
   variant?: Variant;
   // `md` is 40 points high inside a 48-point touch area; `lg` is the full-width button at the foot of a sheet or form;
-  // `bar` is the answer's main button beside the AI input: the input's own height and fully rounded corners.
-  size?: 'md' | 'lg' | 'bar';
+  // `bar` is the answer's main button beside the AI input: the input's own height and fully rounded corners. `cell` is
+  // one of a row of equal cells: an `md` button's height and type with narrow sides, its words on one line, which
+  // their row keeps short enough to fit a third of a phone's width at the largest font.
+  size?: Size;
   // Stretches to the container's width.
   full?: boolean;
   // Stands in the middle of the container's width, where it would otherwise stand at its start.
@@ -90,7 +94,7 @@ export function Button({
       accessibilityRole="button"
       accessibilityState={{ disabled: disabled || busy, busy }}
       disabled={disabled || busy}
-      hitSlop={size === 'md' ? MD_HIT_SLOP : undefined}
+      hitSlop={size === 'md' || size === 'cell' ? MD_HIT_SLOP : undefined}
       onPress={onPress}
       style={({ pressed }): StyleProp<ViewStyle> => [
         styles.base,
@@ -110,14 +114,22 @@ export function Button({
           {icon === undefined ? null : (
             <Icon color={labelColor} name={icon} size={alone ? ICON_ALONE : size === 'md' ? 18 : 20} />
           )}
-          {alone ? null : (
-            <Text style={[size === 'md' ? styles.label : styles.labelLg, styles.words, { color: labelColor }]}>
-              {children}
-            </Text>
-          )}
+          {alone ? null : <Words color={labelColor} size={size} words={children} />}
         </>
       )}
     </Pressable>
+  );
+}
+
+// A button's words, on one line in a `cell`, else wrapping within the button.
+function Words({ words, size, color: tint }: { words: string; size: Size; color: string }): ReactElement {
+  return (
+    <Text
+      numberOfLines={size === 'cell' ? 1 : undefined}
+      style={[size === 'md' || size === 'cell' ? styles.label : styles.labelLg, styles.words, { color: tint }]}
+    >
+      {words}
+    </Text>
   );
 }
 
@@ -133,6 +145,7 @@ const styles = StyleSheet.create({
   },
   // Heights are the least: words that do not fit on a line wrap, and the button grows to hold them (P06 ticket 59).
   md: { minHeight: MD_HEIGHT, paddingHorizontal: space[4], paddingVertical: space[1] },
+  cell: { minHeight: MD_HEIGHT, paddingHorizontal: space[2], paddingVertical: space[1] },
   lg: { minHeight: sizes.button, paddingHorizontal: space[5], paddingVertical: space[2] },
   bar: { minHeight: BAR_HEIGHT, paddingHorizontal: space[5], paddingVertical: space[2], borderRadius: radius.full },
   full: { alignSelf: 'stretch' },

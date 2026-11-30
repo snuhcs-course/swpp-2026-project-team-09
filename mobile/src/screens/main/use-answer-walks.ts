@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type FetchStatus, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -16,9 +17,10 @@ import type { WalkingRoute } from '@/api/walking-route-types';
 import {
   endsOf,
   linesOn,
+  linesOfEnds,
+  noPath,
   pathsOf,
   type Walk,
-  waitingLines,
   walksOf,
   walksToAsk,
 } from '@/features/assistant/answer-walks';
@@ -43,24 +45,48 @@ interface Answer {
   // On its way: asked, neither answered nor failed yet, and not held while the phone is offline, when the line stays
   // straight.
   waiting: boolean;
+  // Failed, or answered with no path.
+  lost: boolean;
 }
 
 function answersOf(
-  results: readonly { data: WalkingRoute | undefined; isPending: boolean; fetchStatus: FetchStatus }[],
+  results: readonly {
+    data: WalkingRoute | undefined;
+    isPending: boolean;
+    isError: boolean;
+    fetchStatus: FetchStatus;
+  }[],
 ): Answer[] {
-  return results.map(({ data, isPending, fetchStatus }) => ({
+  return results.map(({ data, isPending, isError, fetchStatus }) => ({
     route: data,
     waiting: isPending && fetchStatus === 'fetching',
+    lost: data === undefined ? isError : noPath(data),
   }));
 }
 
 export interface WalkState {
   paths: Ways['paths'];
   waiting: ReadonlySet<string>;
+  lost: ReadonlySet<string>;
 }
 
-// The paths of a scene's walks, by their lines' ids, once found, and the lines of those still on their way. Only the
-// scene on screen is asked for: at most `WALKS_PER_SCENE` walks, each pair of ends once, never a shuttle's ride.
+// The ends of the walks asked for whose answers say `which`.
+function endsWhere(
+  asked: readonly Walk[],
+  results: readonly Answer[],
+  which: (answer: Answer) => boolean,
+): Set<string> {
+  return new Set(
+    asked.flatMap((walk, at) => {
+      const answer = results[at];
+      return answer !== undefined && which(answer) ? [endsOf(walk)] : [];
+    }),
+  );
+}
+
+// The paths of a scene's walks, by their lines' ids, once found, the lines of those still on their way, and those of
+// the walks asked for that failed or found no path. Only the scene on screen is asked for: at most `WALKS_PER_SCENE`
+// walks, each pair of ends once, never a shuttle's ride.
 // Kakao's policy keeps a route from being stored: a path is held only while the answer that draws it is on screen
 // (`useWalksHeldWhile`), in the running app's memory, so that a place of that answer chosen again asks nothing (P04
 // ticket 75). A request whose scene leaves the screen is given up (the query's `signal`). A failure is retried as the
@@ -89,13 +115,19 @@ export function useWalkPaths(walks: readonly Walk[]): WalkState {
       ),
     [asked, results],
   );
-  const waiting = useMemo(
-    () => new Set(asked.flatMap((walk, at) => (results[at]?.waiting ? [endsOf(walk)] : []))),
-    [asked, results],
-  );
   return useMemo(
-    () => ({ paths: pathsOf(walks, found), waiting: waitingLines(walks, waiting) }),
-    [walks, found, waiting],
+    () => ({
+      paths: pathsOf(walks, found),
+      waiting: linesOfEnds(
+        walks,
+        endsWhere(asked, results, ({ waiting }) => waiting),
+      ),
+      lost: linesOfEnds(
+        walks,
+        endsWhere(asked, results, ({ lost }) => lost),
+      ),
+    }),
+    [walks, found, asked, results],
   );
 }
 
@@ -112,11 +144,12 @@ export function useWalksHeldWhile(frame: object | null, card: object | null): vo
 }
 
 // A scene's lines with its walks along their paths (`useWalkPaths`), joined onto their ends. A walk's line is not
-// drawn while its path is on its way, and stays straight when it fails or finds no path.
+// drawn while its path is on its way, nor once it was asked for and failed or found none (`linesOn`); a walk past
+// those asked for is drawn as the main server gave it.
 export function useAnswerWalks(lines: readonly MapLine[], routes: MapScene['routes']): readonly MapLine[] {
   const walks = useMemo(() => walksOf(routes), [routes]);
-  const { paths, waiting } = useWalkPaths(walks);
-  return useMemo(() => withDots(linesOn(lines, paths, waiting)), [lines, paths, waiting]);
+  const { paths, waiting, lost } = useWalkPaths(walks);
+  return useMemo(() => withDots(linesOn(lines, paths, new Set([...waiting, ...lost]))), [lines, paths, waiting, lost]);
 }
 
 const NO_ROUTES: MapScene['routes'] = [];
@@ -132,6 +165,6 @@ export function useMealWays(plan: Plan | undefined): Ways {
     [plan, byShuttle, shuttle],
   );
   const walks = useMemo(() => [...walksOf(routes), ...shuttleWalks(legs)], [routes, legs]);
-  const { paths, waiting } = useWalkPaths(walks);
-  return useMemo(() => ({ paths, waiting, legs }), [paths, waiting, legs]);
+  const { paths, waiting, lost } = useWalkPaths(walks);
+  return useMemo(() => ({ paths, waiting, lost, legs }), [paths, waiting, lost, legs]);
 }
