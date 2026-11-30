@@ -255,6 +255,21 @@ export function bandNoteOf(band: TimeBand): BandNote | null {
     : { side: 'right', words: `${next.who}${clockOf(next.startAt)} ${next.label ?? '일정'}` };
 }
 
+// What bounds the span on each side, both said under the bar (the user, 2026-11-30: "그 뒤에 무슨 일정이 있는지
+// 안보여"): on the left, as `bandNoteOf` says it; on the right, the busy stretch that starts first after it, "13:00 파티",
+// by its lane's label, its kind and never a title. Null for a side with nothing.
+export function bandNotesOf(band: TimeBand): { left: string | null; right: string | null } {
+  const { last, next, nowBefore } = aroundOf(band);
+  const lastFirst = last !== undefined && !(nowBefore && msOf(band.now) > msOf(last.endAt));
+  const left = lastFirst
+    ? `${last.who}${clockOf(last.endAt)} ${last.label ?? '일정'} 끝`
+    : nowBefore
+      ? `${clockOf(band.now)} 지금`
+      : null;
+  const right = next === undefined ? null : `${next.who}${clockOf(next.startAt)} ${next.label ?? '일정'}`;
+  return { left, right };
+}
+
 const FOLD_MARGIN_MS = 15 * MINUTE_MS;
 // How far the folded track passes into the User's own item, at most.
 const OWN_PASS_MS = 60 * MINUTE_MS;

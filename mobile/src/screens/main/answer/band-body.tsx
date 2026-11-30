@@ -19,7 +19,7 @@ import type { MealInput, TimeBand } from '@/api/assistant-types';
 import { color, radius, space, text } from '@/design-system';
 import { bandMoved, bandStepped, movingWords } from '@/features/assistant/band-move';
 import { type BandWordsPart, shownWordsOf } from '@/features/assistant/band-words';
-import { type BandBound, bandNoteOf, clashes, clockOf, shareOf, type Stretch } from '@/features/assistant/time-band';
+import { type BandBound, bandNotesOf, clashes, clockOf, shareOf, type Stretch } from '@/features/assistant/time-band';
 
 // The time band on its track, which a drag on its lanes moves whole (P02 ticket 25).
 
@@ -176,24 +176,25 @@ interface EndsProps {
 }
 
 // Under the track (P04 ticket 82, the user's 나안): its start at the left end and its end at the right end, and folded,
-// between them what bounds the span (`bandNoteOf`), after the start time or, bounded on the right alone, before the end
-// time, on one line cut short before the other time.
+// between them what bounds the span on each side (`bandNotesOf`): after the start time what ends before it, before the
+// end time what starts after it, each cut short in its half.
 export function Ends({ band, folded }: EndsProps): ReactElement {
-  const note = folded ? bandNoteOf(band) : null;
+  const notes = folded ? bandNotesOf(band) : { left: null, right: null };
   return (
     <View style={styles.ends}>
       <Text style={styles.end} testID="time-band-start">
         {clockOf(band.range.startAt)}
       </Text>
-      {note === null ? null : (
-        <Text
-          numberOfLines={1}
-          style={[styles.end, styles.note, note.side === 'right' && styles.noteRight]}
-          testID="time-band-note"
-        >
-          {note.side === 'left' ? '· ' : null}
-          <Text>{note.words}</Text>
-          {note.side === 'right' ? ' ·' : null}
+      {notes.left === null ? null : (
+        <Text numberOfLines={1} style={[styles.end, styles.note]} testID="time-band-note">
+          {'· '}
+          <Text>{notes.left}</Text>
+        </Text>
+      )}
+      {notes.right === null ? null : (
+        <Text numberOfLines={1} style={[styles.end, styles.note, styles.noteRight]} testID="time-band-note-right">
+          <Text>{notes.right}</Text>
+          {' ·'}
         </Text>
       )}
       <Text style={styles.end} testID="time-band-end">

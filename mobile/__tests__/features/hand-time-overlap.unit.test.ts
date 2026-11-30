@@ -11,7 +11,7 @@
 
 import type { MealInput, TimeBand } from '@/api/assistant-types';
 import { withDropped, withMovedSpan, withMovedStart } from '@/features/assistant/plan-input';
-import { foldedRangeOf, runsIntoOwn } from '@/features/assistant/time-band';
+import { bandNotesOf, foldedRangeOf, runsIntoOwn } from '@/features/assistant/time-band';
 
 const at = (clock: string): string => `2026-11-18T${clock}:00+09:00`;
 const stretch = (start: string, end: string): { startAt: string; endAt: string; label: string } => ({
@@ -92,5 +92,22 @@ describe('withMovedSpan', () => {
       window: { from: null, until: '13:10', byHand: true },
     });
     expect(withMovedStart(meal, at('12:30'))).toMatchObject({ window: { from: '12:30', until: null, byHand: true } });
+  });
+});
+
+// The user's check, 2026-11-30 (picture 196): lunch 12:00–12:54 before his own 공개 파티 at 13:00, and nothing said of
+// what comes after. Both sides are said under the bar, the right by its kind.
+describe('bandNotesOf', () => {
+  it('says what starts after the span by its kind, beside what ends before it', () => {
+    const lunch: TimeBand = {
+      ...BAND,
+      now: at('11:00'),
+      range: { startAt: at('11:00'), endAt: at('14:30') },
+      lanes: [{ userId: 'me', name: '나', busy: [{ startAt: at('13:00'), endAt: at('15:00'), label: '파티' }] }],
+      startAt: at('12:00'),
+      endAt: at('12:54'),
+    };
+
+    expect(bandNotesOf(lunch)).toEqual({ left: '11:00 지금', right: '13:00 파티' });
   });
 });
