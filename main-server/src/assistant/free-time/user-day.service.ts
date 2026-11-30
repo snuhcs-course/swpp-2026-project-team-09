@@ -25,13 +25,13 @@ export function stepItemsOn(
   placeIdOf: (place: SubQuestContent['place']) => string | null,
 ): DayItem[] {
   const dayStart = startOfDay(date);
-  return subQuests.flatMap(({ id, questTitle, startsAt, endsAt, place, cancelled, attending }) => {
+  return subQuests.flatMap(({ id, questTitle, startsAt, endsAt, place, cancelled, attending, withOthers }) => {
     const start = dateOf(startsAt);
     const stored = dateOf(endsAt);
     if (cancelled || start === null) {
       return [];
     }
-    const item = { id, name: questTitle, placeId: placeIdOf(place), isClass: false };
+    const item = { id, name: questTitle, placeId: placeIdOf(place), isClass: false, withOthers: withOthers === true };
     if (attending || stored === null) {
       return koreaDate(start) === date ? [{ ...item, start, end: busyEnd(start, stored) }] : [];
     }

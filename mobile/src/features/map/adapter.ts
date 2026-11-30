@@ -146,7 +146,13 @@ export interface CardView {
   muted?: boolean;
   // For a Global Event's card: the event, and whether the User starred it, which its ☆ shows and changes.
   event?: { id: string; favorite: boolean };
+  // For a Global Event or a 파티: what its card's 자세히 보기 and a press on its name open.
+  detail?: CardDetail;
 }
+
+// An event's detail sheet, as the 행사 tab opens it; a 파티's 모집글 (`post`), or the room of one the User holds that has
+// none (`room`).
+export type CardDetail = { action: 'event'; eventId: string } | { action: 'post' | 'room'; questId: string };
 
 // One Study Space as its building's card lists it. `refusal` is what a press on a space the User may not use says,
 // "경영대학 학생만 사용할 수 있어요"; null for one the User may use.
@@ -235,6 +241,7 @@ function openPartyCard(
     lines: whenWhereWho(quest, shown),
     primary: { label: party.mine ? '파티 열기' : '참여하기', action: 'room', questId: quest.id },
     secondary: null,
+    detail: { action: 'post', questId: quest.id },
   };
 }
 
@@ -278,6 +285,7 @@ function partyCard(
     ],
     primary: { label: ROUTE_BUTTON, action: 'route' },
     secondary: null,
+    ...(alone ? {} : { detail: { action: 'room', questId: quest.id } as const }),
   };
 }
 

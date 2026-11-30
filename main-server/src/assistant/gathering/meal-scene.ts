@@ -13,7 +13,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { itemKind } from '../free-time/item-words.js';
+import { itemClock, itemKind } from '../free-time/item-words.js';
 import { type MapScene, type TimeBand } from '../dto/answer.dto.js';
 import { byStart, clockOf, type DayItem } from '../free-time/free-time.js';
 import { type Interval, mealWindow } from '../free-time/meal-fit.js';
@@ -76,10 +76,10 @@ function scenePlaces(fit: GatheringFit, naming: GatheringNaming): MapScene['plac
   }
   const next = fit.parts[0]?.next ?? null;
   if (next !== null && next.placeId !== null) {
-    const clock =
-      itemAt(naming.asker.items, next)?.isClass === true
-        ? `${clockOf(shownStartOf(naming, next))} 수업`
-        : clockOf(shownStartOf(naming, next));
+    const clock = itemClock(
+      clockOf(shownStartOf(naming, next)),
+      itemAt(naming.asker.items, next) ?? { isClass: false },
+    );
     const tag = `${clock} · ${naming.placeLabel(next.placeId)}`;
     places.push({ place: naming.placePoint(next.placeId), role: 'next', tag });
   }
@@ -150,8 +150,8 @@ export function sceneOf(fit: GatheringFit, naming: GatheringNaming, word: string
 }
 
 // What a busy stretch is, never its name: a Class by its Place, a Class without one, or a Sub Quest.
-export function busyLabel({ isClass, placeId }: DayItem, placeLabel: (placeId: string) => string): string {
-  return isClass && placeId !== null ? `${placeLabel(placeId)} ${itemKind({ isClass })}` : itemKind({ isClass });
+export function busyLabel(item: DayItem, placeLabel: (placeId: string) => string): string {
+  return item.isClass && item.placeId !== null ? `${placeLabel(item.placeId)} ${itemKind(item)}` : itemKind(item);
 }
 
 type Busy = TimeBand['lanes'][number]['busy'];

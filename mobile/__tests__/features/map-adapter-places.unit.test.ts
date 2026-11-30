@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: a Global Event alone and at a shared point; a Quest alone, with a Friend, with others' Party, with the
@@ -41,6 +42,8 @@ describe('toCards of a Global Event', () => {
       secondary: null,
       position: HALL,
       event: { id: 'e1', favorite: true },
+      // P06 ticket 106: 자세히 보기 opens the event's own detail.
+      detail: { action: 'event', eventId: 'e1' },
     });
   });
 

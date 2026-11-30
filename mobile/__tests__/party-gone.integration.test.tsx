@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -173,8 +174,8 @@ describe("the User's own leave or end", () => {
     const user = await openRoom(HIS_PICNIC);
     await connect();
 
-    await user.press(screen.getByRole('button', { name: '나가기' }));
-    await answer(user, '나가기');
+    await user.press(screen.getByRole('button', { name: '파티 나가기' }));
+    await answer(user, '파티 나가기');
     await questsChanged();
 
     expect(server.received(`DELETE /quests/${PICNIC.id}`)).toHaveLength(1);
@@ -221,8 +222,8 @@ describe("a refused leave of the User's own", () => {
     server.on(`DELETE /quests/${PICNIC.id}`, refusal(500));
     const user = await openRoom(HIS_PICNIC);
     await connect();
-    await user.press(screen.getByRole('button', { name: '나가기' }));
-    await answer(user, '나가기');
+    await user.press(screen.getByRole('button', { name: '파티 나가기' }));
+    await answer(user, '파티 나가기');
     await pass(TOAST_GONE_MS);
 
     removeUser();

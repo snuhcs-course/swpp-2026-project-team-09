@@ -14,6 +14,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, type QueryKey, useQueryClient } from '@tanstack/react-query';
@@ -31,6 +32,7 @@ import {
 import type { SubQuestContent } from '@/api/room-types';
 import type { MyParty, Quest, SubQuest } from '@/api/types';
 import type { JoinRequest } from '@/api/waiting-types';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 import { useToast } from '@/design-system';
 import { useDeclineParty } from '@/features/parties/declined';
 import { leavingOnPurpose } from '@/features/quests/leaving';
@@ -74,10 +76,9 @@ export interface RoomActions {
   handOver: (questId: string, member: MemberView) => Promise<void>;
   // True once the main server took it.
   writeNote: (questId: string, words: string) => Promise<boolean>;
-  // `party` is how the User is in the Quest's Party, and `alone` whether the Quest is taken alone, a 퀘스트 in its
-  // words. True once the Quest is left.
+  // `party` is how the User is in the Quest's Party. True once the Quest is left. Their toasts are `ROOM_WORDS`'.
   leaveQuest: (questId: string, party: 'leads' | 'member' | 'none') => Promise<boolean>;
-  endQuest: (questId: string, party: 'leads' | 'member' | 'none', alone?: boolean) => Promise<boolean>;
+  endQuest: (questId: string, party: 'leads' | 'member' | 'none') => Promise<boolean>;
 }
 
 // The Party another Holder opened for the Quest at the same moment, which the refusal names.
@@ -265,17 +266,14 @@ function peopleActions({ run }: Tools): PeopleActions {
         run(async () => {
           await outOfParty(party, false);
           await apiClient.dropQuest(questId);
-        }, '파티에서 나왔어요'),
+        }, ROOM_WORDS.left),
       ),
-    endQuest: (questId, party, alone = false) =>
+    endQuest: (questId, party) =>
       leavingOnPurpose(questId, () =>
-        run(
-          async () => {
-            await outOfParty(party, true);
-            await apiClient.endQuest(questId);
-          },
-          alone ? '퀘스트를 없앴어요' : '파티를 없앴어요',
-        ),
+        run(async () => {
+          await outOfParty(party, true);
+          await apiClient.endQuest(questId);
+        }, ROOM_WORDS.ended),
       ),
   };
 }
