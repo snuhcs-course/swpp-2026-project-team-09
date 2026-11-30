@@ -25,6 +25,9 @@ const STILL = 0.6;
 const BLUR = 9;
 const SPREAD = 2;
 const GLOW = 0.6;
+// How far the box grows out of every side at the full breath: a 32 round's growth at 1.08 times. A share of the size
+// would grow a named tag's or a pill's ends three times as far as its top and bottom (P06-127).
+const BREATH_OUT = 1.28;
 
 interface AskingHaloProps {
   ink: string;
@@ -54,10 +57,17 @@ export function AskingHalo({ ink, width, height, testID }: AskingHaloProps): Rea
       breath.value = STILL;
     };
   }, [breathing, breath]);
-  const look = useAnimatedStyle(() => ({
-    opacity: interpolate(breath.value, [0, 1], [0.55, 1]),
-    transform: [{ scale: interpolate(breath.value, [0, 1], [1, 1.08]) }],
-  }));
+  const look = useAnimatedStyle(() => {
+    const out = interpolate(breath.value, [0, 1], [0, BREATH_OUT]);
+    return {
+      opacity: interpolate(breath.value, [0, 1], [0.55, 1]),
+      left: -out,
+      top: -out,
+      width: width + out * 2,
+      height: height + out * 2,
+      borderRadius: height / 2 + out,
+    };
+  });
   const shape = {
     width,
     height,

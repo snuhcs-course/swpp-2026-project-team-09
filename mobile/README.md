@@ -565,7 +565,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   that gather for it (`GET /quests/recruiting`) when they are more than one. Of the Global Events, only Favorite Events
   stand on the map (`src/features/map/event-pins.ts`), unless the interest marks keep them: once the main server
   answers the matches, every event goes to the marks, which keep one mark per place for what matches a watched
-  interest, with a red dot and a halo on what is new (`src/features/map/interest-marks.ts`). A match of a watched interest leaves the map once opened, unless its event is starred or the User holds its 파티; a match of a profile hashtag stands, plain, until it ends. The others are in the 행사 tab only. A
+  interest, with a red dot on what is new (`src/features/map/interest-marks.ts`). A match of a watched interest leaves the map once opened, unless its event is starred or the User holds its 파티; a match of a profile hashtag stands, plain, until it ends. The others are in the 행사 tab only. A
   Favorite Event is the official pin with a filled star at every zoom, and so is a place one of whose events is one.
   With the whole campus in view, events' pins that would overlap merge, as study pins do
   (`src/features/map/event-merges.ts`), into one official pin with their count, the star when one is a Favorite Event,
