@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -13,8 +14,7 @@ import { heldAlone } from '@/features/quests/adapter';
 import { KIND_WORDS } from '@/features/quests/kind-words';
 import type { RoomView } from '@/features/quests/room-adapter';
 import { ROOM_WORDS } from '@/features/quests/room-words';
-import { PostHost } from '../party/post-content';
-import { RoomEvent } from './room-event';
+import { EventLine, PostHost } from '../party/post-content';
 import { SettingsSheet } from './settings-sheet';
 
 // The room's head (P06 ticket 90, moved out of `room-screen.tsx` for its length).
@@ -129,7 +129,7 @@ export function Head({ room }: { room: RoomView }): ReactElement {
       {host === null ? null : <PostHost line={host.line} name={host.name} />}
       {description === '' ? null : <Text style={styles.description}>{description}</Text>}
       <Summary room={room} />
-      {quest.globalEvent === null ? null : <RoomEvent event={quest.globalEvent} />}
+      {quest.globalEvent === null ? null : <EventLine event={quest.globalEvent} />}
       {quest.classQuest ? null : <SettingsRow room={room} />}
     </View>
   );
