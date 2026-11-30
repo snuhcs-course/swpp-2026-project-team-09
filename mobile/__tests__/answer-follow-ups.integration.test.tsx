@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -14,7 +15,7 @@ import type * as FakeSocketModule from './support/fake-socket';
 import { pass, screen } from './support/app';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
-import { hideKeyboard, KEYBOARD, quietDismiss, showKeyboard } from './support/keyboard';
+import { KEYBOARD, quietDismiss, showKeyboard } from './support/keyboard';
 import { AI_INPUT } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
@@ -96,10 +97,8 @@ describe('the follow-ups of the reply', () => {
 
     expect(JSON.stringify(lastSent())).toContain(JSON.stringify({ role: 'user', text: NEXT }));
     expect(dismiss).toHaveBeenCalled();
-    // While typing the caption gives way (P04 ticket 35); the press puts the keyboard down, and the caption then names
-    // what was sent. The tests' phone has no keyboard of its own to put down.
-    expect(screen.queryByTestId('answer-caption')).toBeNull();
-    await hideKeyboard();
+    // The press puts the keyboard down at once, before the phone tells of it (P06 ticket XXX): the caption names what
+    // was sent.
     expect(within(screen.getByTestId('answer-caption')).getByText(NEXT)).toBeVisible();
   });
 

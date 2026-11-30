@@ -9,7 +9,8 @@
 
 import { useIsFocused } from 'expo-router';
 import { type ReactElement, useCallback, useState } from 'react';
-import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { Text } from '@/design-system/scaled-text';
 import { color, font, Icon, type IconName, radius, shadow, size, space } from '@/design-system';
 import { readAsked } from '@/features/assistant/card-context';
@@ -126,7 +127,7 @@ export function PastChats({ control, chip, bottom, stageHeight }: PastChatsProps
         accessibilityState={chip.kind === 'past' ? { expanded: open } : undefined}
         hitSlop={(size.touchMin - PAST_CHATS.height) / 2}
         onPress={() => {
-          Keyboard.dismiss();
+          dismissKeyboard();
           if (chip.kind === 'continue') {
             control.showAgain?.();
           } else {
