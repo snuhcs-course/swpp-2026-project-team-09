@@ -172,6 +172,10 @@ function StepSheet({ holder, editing, onClose }: SheetProps): ReactElement {
   );
 }
 
+function AddRow({ shown, onAdd }: { shown: boolean; onAdd: () => void }): ReactElement | null {
+  return shown ? <TextRow onPress={onAdd}>+ 일정 추가</TextRow> : null;
+}
+
 interface PlanStepsProps {
   steps: readonly PlanStepView[];
   questTitle: string;
@@ -179,6 +183,8 @@ interface PlanStepsProps {
   firstNumber?: number;
   // False in 파티 만들기: nothing is there to visit yet, and a row's press edits it.
   placeLinks?: boolean;
+  // False once the plan holds as many steps as it may: "+ 일정 추가" is left out.
+  addable?: boolean;
   // Null when the User may not change the plan. A step that follows a Global Event takes no change.
   holder: StepsHolder | null;
 }
@@ -190,6 +196,7 @@ export function PlanSteps({
   questTitle,
   firstNumber = 1,
   placeLinks = true,
+  addable = true,
   holder,
 }: PlanStepsProps): ReactElement {
   const [editing, setEditing] = useState<Editing>(null);
@@ -215,13 +222,12 @@ export function PlanSteps({
       {placeOnMap.sheet}
       {holder === null ? null : (
         <>
-          <TextRow
-            onPress={() => {
+          <AddRow
+            onAdd={() => {
               setEditing({ kind: 'add', key: newIdempotencyKey() });
             }}
-          >
-            + 일정 추가
-          </TextRow>
+            shown={addable}
+          />
           <StepSheet
             editing={editing}
             holder={holder}

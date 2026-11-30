@@ -9,7 +9,7 @@ import { StyleSheet, View } from 'react-native';
 import { now } from '@/clock';
 import { Text } from '@/design-system/scaled-text';
 import { color, font, space } from '@/design-system';
-import { formPlanOf, formStepOf, withoutStep, withStep } from '@/features/party/form-steps';
+import { canAddStep, formPlanOf, formStepOf, withoutStep, withStep } from '@/features/party/form-steps';
 import type { FormStep } from '@/features/party/making';
 import { PlanSteps, type StepsHolder } from '../../room/plan-steps';
 
@@ -25,7 +25,8 @@ interface FormStepsProps {
   editing: boolean;
   steps: FormStep[];
   title: string;
-  onChange: (steps: FormStep[]) => void;
+  // Applied to the list as it is when a save lands, which may come after another 일정 was added.
+  onChange: (update: (steps: FormStep[]) => FormStep[]) => void;
 }
 
 // 파티 만들기's `일정`: the box of the time and place, the first, then the room's numbered rows from 2, "+ 일정 추가"
@@ -37,11 +38,12 @@ export function FormSteps({ children, editing, steps, title, onChange }: FormSte
   const holder: StepsHolder = {
     save: (sheet, content, where) => {
       const id = sheet.kind === 'edit' ? sheet.subQuest.id : `step-${sheet.key}`;
-      onChange(withStep(steps, formStepOf(id, content, where)));
+      const step = formStepOf(id, content, where);
+      onChange((held) => withStep(held, step));
       return Promise.resolve(true);
     },
     remove: (subQuest) => {
-      onChange(withoutStep(steps, subQuest.id));
+      onChange((held) => withoutStep(held, subQuest.id));
     },
     note: null,
   };
@@ -51,6 +53,7 @@ export function FormSteps({ children, editing, steps, title, onChange }: FormSte
       {children}
       <View style={styles.steps}>
         <PlanSteps
+          addable={canAddStep(steps)}
           firstNumber={2}
           holder={holder}
           placeLinks={false}

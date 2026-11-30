@@ -20,6 +20,13 @@ function shownPlace(words: string, picked: PickedPlace | null): SubQuest['place'
   return words === '' ? null : { placeId: null, label: words, latitude: null, longitude: null };
 }
 
+// The most 일정 a 파티 is made with, the first among them (`MAX_STEPS` of the main server's `makeQuestSchema`).
+export const MOST_STEPS = 20;
+
+export function canAddStep(steps: readonly FormStep[]): boolean {
+  return steps.length + 1 < MOST_STEPS;
+}
+
 // The step as its row shows it and its sheet opens it again, by the id it keeps in the form.
 export function formStepOf(
   id: string,

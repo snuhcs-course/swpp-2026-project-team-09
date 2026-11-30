@@ -65,7 +65,8 @@ export interface FormProps {
 
 export interface FormState {
   form: PartyForm;
-  change: (next: Partial<PartyForm>) => void;
+  // A change, or one worked out from the form as it is then, so that a late one keeps what came before it.
+  change: (next: Partial<PartyForm> | ((held: PartyForm) => Partial<PartyForm>)) => void;
   friends: Friend[];
   chosen: string[];
   setChosen: (ids: string[]) => void;
@@ -283,7 +284,7 @@ export function useFormState(props: FormProps): FormState {
   return {
     form: shown,
     change: (next) => {
-      setForm((held) => ({ ...held, ...next }));
+      setForm((held) => ({ ...held, ...(typeof next === 'function' ? next(held) : next) }));
     },
     friends,
     chosen: shownChosen,

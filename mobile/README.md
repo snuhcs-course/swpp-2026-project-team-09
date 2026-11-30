@@ -1291,11 +1291,14 @@ invitations (`초대 {n}`, red).
 - **일정 at 파티 만들기** (P06 ticket 161): the time and place box is the 파티's first 일정, under a grey "일정" title as "파티
   설정"'s. Below it a new form shows the room's own `PlanSteps` (`room/plan-steps.tsx`): rows numbered from 2, their
   place plain words with no map link, "+ 일정 추가" and the same 일정 sheet, whose
-  일정 삭제 takes one out before posting. They are kept in the form (`steps`, `src/features/party/form-steps.ts`)
+  일정 삭제 takes one out before posting. "+ 일정 추가" goes at 20 일정, the main server's most. They are kept in the form (`steps`, `src/features/party/form-steps.ts`)
   and sent in the one press: without an event in `POST /quests/own` as `subQuests` in their order, which the main
   server makes with the 파티 in one transaction, so a refusal makes nothing and keeps the form; for an event, attending
   makes the Quest alone, so they follow it one by one with their own `Idempotency-Key`, and one refused opens the
   made 파티's room with "일부 일정을 저장하지 못했어요".
+- **A second press after a lost answer** (`form/use-retry.ts`, P06 ticket 161) finishes the 파티 the main server may
+  already have made: the form, or the Proposal card, sends the same `Idempotency-Key` again while the 파티 is unchanged,
+  and attends an event it already attended without taking the Quest found for it as a 파티 held from before.
 - **From a Friend** (the frame `PartyAppt`): `파티 만들기` on a Friend's card on the map and the Friend panel's
   `{name}님과 파티 만들기` open `/party-form?friendId=<id>`, the form as 비공개 with that Friend chosen under `친구 초대`.
   Making it posts the Closed Quest and invites the Friend, with the toast `비공개 파티를 만들었어요 · 1명에게 초대 요청`.

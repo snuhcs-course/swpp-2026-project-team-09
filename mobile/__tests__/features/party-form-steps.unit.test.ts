@@ -7,7 +7,7 @@
 // The 일정 that 파티 만들기 holds after its time and place (P06 ticket 161): how a row shows one, how the list changes,
 // and how they are sent with the 파티.
 
-import { formStepOf, withoutStep, withStep } from '@/features/party/form-steps';
+import { canAddStep, formStepOf, MOST_STEPS, withoutStep, withStep } from '@/features/party/form-steps';
 import { emptyForm, makingOf } from '@/features/party/making';
 
 const CAFE = { title: '카페에서 쉬기', startsAt: null, endsAt: null };
@@ -57,5 +57,17 @@ describe('makingOf with 일정', () => {
     const made = makingOf({ ...form, steps: [formStepOf('a', CAFE, none), formStepOf('b', DINNER, none)] });
     expect(made.subQuest).toBeUndefined();
     expect(made.subQuests).toEqual([{ title: '보드게임' }, CAFE, DINNER]);
+  });
+});
+
+function stepsOf(count: number): ReturnType<typeof formStepOf>[] {
+  return Array.from({ length: count }, (_, at) => formStepOf(String(at), CAFE, { words: '', picked: null }));
+}
+
+describe('canAddStep', () => {
+  it('stops at the main server’s most, the first 일정 above the rows among them', () => {
+    expect(MOST_STEPS).toBe(20);
+    expect(canAddStep(stepsOf(18))).toBe(true);
+    expect(canAddStep(stepsOf(19))).toBe(false);
   });
 });

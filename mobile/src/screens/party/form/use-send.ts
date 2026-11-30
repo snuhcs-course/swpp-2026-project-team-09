@@ -42,6 +42,7 @@ import { refusalWords } from '@/features/quests/refusals';
 import { ROOM_WORDS } from '@/features/quests/room-words';
 import { useAskForPush } from '@/push/push-ask-host';
 import { trackAction } from '@/telemetry';
+import { useRetry } from './use-retry';
 
 const NOT_SAVED = '저장하지 못했어요. 다시 시도해 주세요';
 // Inviting into a 파티 its Holders fill at that moment; one with places left invites any number.
@@ -125,16 +126,21 @@ async function finishAttended(attended: Quest, form: PartyForm, elsewhere: boole
 }
 
 // Attending would hand back the 파티 the User already holds for the event, which the form must not change: the User's
-// Quests are read afresh first, as the 파티 may have been made on another device since the form opened.
+// Quests are read afresh first, as the 파티 may have been made on another device since the form opened. An event this
+// form already attended is attended again: the Quest found may be the one that attending made, its answer lost.
 async function attend(
   queryClient: QueryClient,
   form: PartyForm,
   eventId: string,
+  attended: Set<string>,
 ): Promise<{ attended: Quest } | { held: Sending }> {
-  const own = ownPartyFor(await queryClient.query({ ...questsQuery, staleTime: 0 }), eventId);
+  const own = attended.has(eventId)
+    ? null
+    : ownPartyFor(await queryClient.query({ ...questsQuery, staleTime: 0 }), eventId);
   if (own !== null) {
     return { held: { sent: 'held', own, toast: OWN_PARTY_WORDS[own.kind] } };
   }
+  attended.add(eventId);
   return { attended: await making(form, () => apiClient.attendGlobalEvent(eventId, attendingTitleOf(form))) };
 }
 
@@ -175,6 +181,7 @@ export function useSendParty(
 ): (form: PartyForm, friends: readonly string[], plan: PlanChange | null, elsewhere?: boolean) => Promise<Sending> {
   const queryClient = useQueryClient();
   const askForPush = useAskForPush();
+  const retry = useRetry();
   const refetch = (): void => {
     refetchAfter(queryClient);
   };
@@ -187,9 +194,10 @@ export function useSendParty(
         await change(quest, form, plan, alone);
         questId = quest.id;
       } else if (form.event === null) {
-        questId = (await making(form, () => apiClient.makeQuest(makingOf(form, alone), newIdempotencyKey()))).id;
+        const made = makingOf(form, alone);
+        questId = (await making(form, () => apiClient.makeQuest(made, retry.keyFor(made)))).id;
       } else {
-        const answer = await attend(queryClient, form, form.event.id);
+        const answer = await attend(queryClient, form, form.event.id, retry.attended);
         if ('held' in answer) {
           return answer.held;
         }
@@ -199,6 +207,7 @@ export function useSendParty(
     } catch (error) {
       return { sent: 'refused', toast: refusalWords(error, {}, NOT_SAVED) };
     }
+    retry.done();
     const left = attended === null ? null : await finishAttended(attended, form, elsewhere);
     if (left !== null) {
       refetch();

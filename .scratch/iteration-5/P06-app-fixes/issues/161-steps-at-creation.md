@@ -16,12 +16,19 @@ Native files: none. Migrations: none. Server: no change. Releases: an app OTA up
   - Without an event, `POST /quests/own` sends `subQuests` (the box's 일정 first, then the rest in order), and the main server makes the 파티 and every 일정 in one transaction. A refusal makes nothing and keeps the form with its 일정. A 파티 with one 일정 still sends `subQuest`, as before.
   - For an event, attending makes the Quest on its own (`attend` takes no 일정). The form's 일정 are then added one by one in order, after the recruiting and `모이기`, each with its own `Idempotency-Key`. If one is refused, the made 파티's room opens with "일부 일정을 저장하지 못했어요", so the maker always sees the 파티 and what it holds.
 
+- A second press of 파티 올리기 after a lost answer finishes the 파티 the main server may already have made (`form/use-retry.ts`), taken from #924's review:
+  - Without an event, the form sends the same `Idempotency-Key` while the 파티 is unchanged, so the main server answers with the 파티 it made.
+  - For an event, an event this form already attended is attended again, and the Quest found is filled in instead of being opened as a 파티 held from before.
+
 ## Acceptance
 
 - [x] Two 일정 added in the form are posted with the 파티, in order, in one request (`party-form-steps.integration`, failing before).
 - [x] An 일정 removed before posting is not sent (`party-form-steps.integration`, failing before).
 - [x] A refused post makes nothing and keeps the form and its 일정 (`party-form-steps.integration`, failing before).
 - [x] For an event, the 일정 follow the attend in order; a refused one opens the room and says so (`party-form-steps.integration`, failing before).
+- [x] A second press after a lost answer sends the same key, or attends again and fills in the Quest (`party-form-lost-answer.integration`, failing before).
+- [x] An 일정 added while an earlier one waits for its place to be named is kept (`party-form-steps.integration`, failing before).
+- [x] "+ 일정 추가" goes at 20 일정, the main server's most (`canAddStep`, `features/party-form-steps.unit`).
 - [x] `formStepOf`, `withStep`, `withoutStep` and `makingOf` with 일정 (`features/party-form-steps.unit`).
 - [x] The room's 일정 section is unchanged (`room-plan.integration`, `room-plan-untimed.integration`).
 

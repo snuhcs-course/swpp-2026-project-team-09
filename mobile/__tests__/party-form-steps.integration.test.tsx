@@ -128,6 +128,30 @@ describe('일정 at 파티 만들기, a refusal', () => {
   });
 });
 
+describe('일정 at 파티 만들기, a slow save', () => {
+  it('keeps an 일정 added while an earlier one waited for its place to be named', async () => {
+    // The Places that name the typed words come back late.
+    server.on('GET /places', { status: 200, body: [], afterMs: 5000 });
+    const user = await openAt('/party-form');
+    await fillPublic(user);
+    await user.press(screen.getByRole('button', { name: '일정 추가' }));
+    await user.type(screen.getByLabelText('내용'), '카페에서 쉬기');
+    await user.press(within(screen.getByTestId('step-sheet')).getByRole('button', { name: /^어디서 /u }));
+    await user.type(screen.getByLabelText('장소 검색'), '녹두 카페');
+    await user.press(screen.getByRole('button', { name: '‘녹두 카페’ 이름만 쓰기' }));
+    await user.press(screen.getByRole('button', { name: '이 장소로 정하기' }));
+    await user.press(screen.getByRole('button', { name: '추가' }));
+    await user.press(screen.getByRole('button', { name: '취소' }));
+
+    await addStep(user, '저녁 먹기');
+    await pass(6000);
+
+    expect(screen.getAllByTestId('plan-step')).toHaveLength(2);
+    expect(screen.getByText('카페에서 쉬기')).toBeVisible();
+    expect(screen.getByText('저녁 먹기')).toBeVisible();
+  });
+});
+
 describe('일정 at 파티 만들기 for an event', () => {
   it('adds them after attending, in their order', async () => {
     server.on('POST /quests', { status: 201, body: MY_CAREER });

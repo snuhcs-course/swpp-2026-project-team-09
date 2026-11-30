@@ -140,8 +140,8 @@ function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactEl
       </View>
       <FormSteps
         editing={state.editing}
-        onChange={(steps) => {
-          change({ steps });
+        onChange={(update) => {
+          change((held) => ({ steps: update(held.steps) }));
         }}
         steps={form.steps}
         title={form.title}
