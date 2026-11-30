@@ -325,7 +325,7 @@ export function useChatSheet(turnOn: (layer: MapLayer) => void, where: Where, st
       act: libraryAct.tell,
     },
     ...onScreen,
-    answer: useMenuRaising(onScreen.answer, card.setRaised, chat.bubbles),
+    answer: useMenuRaising(onScreen.answer, card.setRaised, chat.bubbles, recruiting.openScene),
     lookup: useShownLookup(sceneBubbles, start, kept.hide),
     ...shown,
     ...steps,

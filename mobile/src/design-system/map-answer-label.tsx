@@ -9,7 +9,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { type StyleProp, StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
 import { Text, useFontScale } from './scaled-text';
 import { Icon } from './icon';
@@ -34,33 +34,69 @@ function lineStyle(tone: AnswerLabel['tone'], note: string | null): StyleProp<Te
   ];
 }
 
+// What a press on a mark opens, said at its title's end (`withOpenMarks`, a 파티's or a scene's pick).
+const OPENS = ' ›';
+
+// Words on one line, cut with "…" past the label's width, and what a press opens after them, which keeps its width
+// (the user's phone, 2026-11-30: "[Alpha] 알고리즘 스터디 (백준 루…" lost its "›" with the words). One rule for every
+// label: a title that ends with "›" and a line with its `action` ("메뉴 ›").
+function CutRow(props: {
+  words: ReactNode;
+  opens: string | null;
+  style: StyleProp<TextStyle>;
+  opensStyle?: StyleProp<TextStyle>;
+}): ReactElement {
+  const { words, opens, style, opensStyle } = props;
+  if (opens === null) {
+    return (
+      <Text numberOfLines={1} style={style}>
+        {words}
+      </Text>
+    );
+  }
+  return (
+    <View style={styles.cutRow}>
+      <Text numberOfLines={1} style={[style, styles.cut]}>
+        {words}
+      </Text>
+      <Text style={[style, opensStyle, styles.kept]}>{` ${opens}`}</Text>
+    </View>
+  );
+}
+
+function titleStyle(tone: AnswerLabel['tone']): StyleProp<TextStyle> {
+  return [
+    tone === 'pick' ? styles.pickTitle : styles.title,
+    tone === 'candidate' && styles.candidateTitle,
+    tone === 'meeting' && styles.meetingTitle,
+    tone === 'dropped' && styles.droppedTitle,
+    tone === 'kept' && styles.keptTitle,
+    WAY_FLAGS.has(tone) && styles.flagTitle,
+    tone === 'late' && styles.lateTitle,
+    tone === 'shuttle' && styles.shuttleTitle,
+    LEG_TITLES[tone],
+  ];
+}
+
 // A label's title and its line: a candidate's side by side, with its dishes under them (`sub`).
 function LabelWords({ tone, title, line, sub = null, note = null, action = null }: AnswerLabel): ReactElement {
   const candidate = tone === 'candidate';
+  const opens = title.endsWith(OPENS);
+  const titleWords = opens ? title.slice(0, -OPENS.length) : title;
   const head = (
     <>
-      <Text
-        numberOfLines={1}
-        style={[
-          tone === 'pick' ? styles.pickTitle : styles.title,
-          candidate && styles.candidateTitle,
-          tone === 'meeting' && styles.meetingTitle,
-          tone === 'dropped' && styles.droppedTitle,
-          tone === 'kept' && styles.keptTitle,
-          WAY_FLAGS.has(tone) && styles.flagTitle,
-          tone === 'late' && styles.lateTitle,
-          tone === 'shuttle' && styles.shuttleTitle,
-          LEG_TITLES[tone],
-        ]}
-      >
-        {title}
-        {note === null ? null : <Text style={styles.note}>{` ${note}`}</Text>}
-      </Text>
+      <CutRow
+        opens={opens ? OPENS.trim() : null}
+        style={titleStyle(tone)}
+        words={
+          <>
+            {titleWords}
+            {note === null ? null : <Text style={styles.note}>{` ${note}`}</Text>}
+          </>
+        }
+      />
       {line === null ? null : (
-        <Text numberOfLines={1} style={lineStyle(tone, note)}>
-          {line}
-          {action === null ? null : <Text style={styles.action}>{` ${action}`}</Text>}
-        </Text>
+        <CutRow opens={action} opensStyle={styles.action} style={lineStyle(tone, note)} words={line} />
       )}
     </>
   );
@@ -182,6 +218,9 @@ const styles = StyleSheet.create({
   lateLabel: { backgroundColor: color.dangerSoft },
   shuttleLabel: { backgroundColor: color.svcShuttleSoft },
   words: { flexShrink: 1 },
+  cutRow: { flexDirection: 'row', alignItems: 'baseline', flexShrink: 1 },
+  cut: { flexShrink: 1 },
+  kept: { flexShrink: 0 },
   title: { ...mapText.rowLine, color: color.ink },
   pickTitle: { ...mapText.buttonTitle, color: color.ink },
   meetingTitle: { fontFamily: mapText.smallTitle.fontFamily, color: color.onPrimary },

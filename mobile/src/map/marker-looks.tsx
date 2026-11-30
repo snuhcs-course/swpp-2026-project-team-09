@@ -111,7 +111,7 @@ export type MarkerLook =
   // `muted` is translucent grey: a study building none of whose spaces the User may use. `starred` draws a pin's
   // icon as the filled star: a Favorite Event, or official events at one place of which one is. `label` is a 행사's,
   // a 파티's or a 퀘스트's short name in its tag. `fresh` and `faded` are an interest mark's (`InterestLook`). `asks`
-  // carries a red "!": a received invitation, which waits for the User's answer (A04 ticket 22).
+  // carries a red dot: a received invitation, which waits for the User's answer (A04 ticket 22).
   | ({
       kind: MapPlaceKind;
       form: MarkerForm;

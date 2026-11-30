@@ -17,6 +17,7 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { stepEnd } from './step-end';
@@ -72,6 +73,8 @@ export interface QuestRowView {
   over: boolean;
   // Where the map goes on a press. Null for a Quest without a place.
   position: LatLng | null;
+  // The Place it is at, whose card a Class's row opens. Null for words alone and a Quest without a place.
+  placeId: string | null;
 }
 
 export interface QuestSources {
@@ -356,6 +359,7 @@ export function toQuestRows(sources: QuestSources): QuestRowView[] {
       ended: subQuest === null && quest.subQuests.length > 0,
       over: subQuest === null ? quest.subQuests.length > 0 : (stepEnd(subQuest) ?? Infinity) <= now.getTime(),
       position: positionOf(subQuest),
+      placeId: subQuest?.place?.placeId ?? null,
     };
     if (request !== null) {
       row.reopens = true;
