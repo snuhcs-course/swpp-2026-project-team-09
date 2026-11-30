@@ -21,8 +21,9 @@
 
 import { useIsFocused } from 'expo-router';
 import { type ReactElement, useCallback, useEffect, useState } from 'react';
-import { Keyboard, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Reanimated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { space } from '@/design-system';
 import { stepShowsCard } from '@/features/assistant/step-choice';
 import { turnOf } from '@/features/assistant/turn';
@@ -224,7 +225,7 @@ function Framed(props: FramedProps): ReactElement {
   const { control, barRoom, stageHeight, keyboardUp, onHeight, onBarHeight, stage } = props;
   const { chat, leaving, hide } = control;
   const close = useCallback((): void => {
-    Keyboard.dismiss();
+    dismissKeyboard();
     hide();
   }, [hide]);
   const profile = useProfileOver(lastReply(chat.bubbles)?.id ?? null);

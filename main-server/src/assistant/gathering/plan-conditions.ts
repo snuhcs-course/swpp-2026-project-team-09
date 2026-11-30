@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type MealInput, type PersonConstraint } from '../dto/answer.dto.js';
@@ -26,6 +27,12 @@ export function servingWindowOf({ date, meal, window }: MealInput): Interval {
 // The end the User fixed for the meal, or null.
 export const untilOf = ({ date, window }: MealInput): Date | null =>
   window.until === null ? null : onDay(date, window.until);
+
+// A meal's serving end and whether the end was set on the card by hand, which the meal keeps.
+export const servingOf = (input: MealInput): { until: Date | null; keepsEnd: boolean } => ({
+  until: untilOf(input),
+  keepsEnd: input.window.byHand === true && input.window.until !== null,
+});
 
 // The meal's window narrowed on each side the User fixed. It may come out empty.
 export function windowOf({ date, meal, window }: MealInput): Interval {

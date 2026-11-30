@@ -1,4 +1,4 @@
-# XXX: The sheet stays under the finger as the close hint comes
+# 114: The sheet stays under the finger as the close hint comes
 
 Parent: [P06 spec](../spec.md)
 Status: ready-for-human

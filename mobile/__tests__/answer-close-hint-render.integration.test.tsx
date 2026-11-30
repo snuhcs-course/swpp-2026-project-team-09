@@ -20,7 +20,7 @@ import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 
-// P06 ticket XXX, the user's phone: dragged down past the close point, the sheet flashed up to low once as
+// P06 ticket 114, the user's phone: dragged down past the close point, the sheet flashed up to low once as
 // "놓으면 지도 화면으로 돌아가요" came. The hint's coming re-rendered the sheet, and that commit laid the place React holds,
 // low's, over the dragged one for a frame. Jest draws no animated place, so the test holds the cause: the hint's coming
 // re-renders no sheet. The flash itself is judged on the phone.

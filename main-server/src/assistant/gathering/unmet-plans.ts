@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Hours } from '../../menus/restaurant-hours.js';
@@ -21,7 +22,7 @@ import {
   MINUTE_MS,
   type Serving,
 } from './gathering.js';
-import { servingWindowOf, untilOf } from './plan-conditions.js';
+import { servingWindowOf, servingOf } from './plan-conditions.js';
 
 // The calculation of a meal whose conditions cannot all be met (P02-14): a Restaurant's own hours, a meal "now"
 // (지금) that nobody can make and the conditions to ease, and the asker alone free now too briefly to eat.
@@ -163,7 +164,7 @@ export function gatherMeal(
 ): Gathered {
   const when = { window, now };
   const startsBy = startsByOf(input, now);
-  const serving = { until: untilOf(input) };
+  const serving = servingOf(input);
   const gathering = gather(people, places, when, travel, { startsBy, serving });
   const [asker] = people;
   const aloneFits = people.length === 1 ? [] : gather([asker], places, when, travel, { startsBy, serving }).fits;

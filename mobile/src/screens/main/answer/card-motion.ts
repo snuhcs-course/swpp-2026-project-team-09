@@ -41,7 +41,7 @@ export interface CardMotion {
   // The card's drag, anywhere on it, which also scrolls the content where it scrolls.
   pan: PanGesture;
   // Letting go now closes the answer: 1, else 0. Told to the hint alone (`listen`), so that its coming renders no
-  // sheet: that render laid the place React holds, low's, over the dragged one for a frame (P06 ticket XXX).
+  // sheet: that render laid the place React holds, low's, over the dragged one for a frame (P06 ticket 114).
   past: SharedValue<number>;
   listen: (shows: ((shown: boolean) => void) | null) => void;
 }

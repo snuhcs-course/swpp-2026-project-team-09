@@ -5,11 +5,11 @@
  ******************************************************************************/
 
 import { useState } from 'react';
-import { Keyboard } from 'react-native';
 import type { Tapped } from '@/api/lookup-types';
 import { type CardContext, contextOfCard, contextOfPlace } from '@/features/assistant/card-context';
 import type { ChatBubble } from '@/features/assistant/use-chat';
 import type { CardView } from '@/features/map/adapter';
+import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { placeWords } from './my-card';
 import type { Selection } from './use-selection';
 
@@ -123,7 +123,7 @@ export function useCardAsk(
       if (source === undefined) {
         return;
       }
-      Keyboard.dismiss();
+      dismissKeyboard();
       setHeld(null);
       if ('card' in source) {
         selection.select(source.card);

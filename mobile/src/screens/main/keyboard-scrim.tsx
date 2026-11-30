@@ -2,13 +2,15 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Keyboard, Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 
 function putDown(): void {
-  Keyboard.dismiss();
+  dismissKeyboard();
 }
 
 // A transparent scrim over the stage while the keyboard is up: a press on it only puts the keyboard down. It takes the

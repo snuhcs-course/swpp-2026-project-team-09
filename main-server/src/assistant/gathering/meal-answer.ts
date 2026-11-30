@@ -38,7 +38,7 @@ import { bandOf, mealSpan, sceneOf } from './meal-scene.js';
 import { missingParts, nearestFirst } from './missing-inputs.js';
 import { mealNoPlanBand, withBand } from './no-plan-band.js';
 import { notPostedLines } from './not-posted.js';
-import { conditionsOf, type PersonConditions, servingWindowOf, untilOf, windowOf } from './plan-conditions.js';
+import { conditionsOf, type PersonConditions, servingWindowOf, servingOf, windowOf } from './plan-conditions.js';
 import { droppedOf, partOf, unfitLines } from './plan-parts.js';
 import { notNowPlan, timeChip, unmetBasis, unmetLines } from './unmet-words.js';
 
@@ -131,7 +131,7 @@ function noPlanOf(naming: Naming): AnswerReply['noPlan'] {
   const unfit = unfitLines(naming, servingWindowOf(input), {
     word: meal,
     stay: '먹어요',
-    serving: { until: untilOf(input) },
+    serving: servingOf(input),
   });
   return { reason: 'no-fit', lines: unfit ?? [plain('시간 안에 다녀올 수 있는 식당이 없어요')] };
 }

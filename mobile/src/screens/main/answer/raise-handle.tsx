@@ -50,7 +50,7 @@ interface HintPlace {
 
 // The hint while letting go would close the answer. It holds whether it shows itself, and hands the drag its setter
 // (`listen`), so that its coming and going render nothing else: a render of the sheet mid-drag laid the place React
-// holds, low's, over the dragged one for a frame (P06 ticket XXX).
+// holds, low's, over the dragged one for a frame (P06 ticket 114).
 export function PastHint({
   listen,
   ...place
