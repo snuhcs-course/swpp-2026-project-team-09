@@ -10,6 +10,7 @@
 import type { ReactElement } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
+import { RoundGlyph } from '@/design-system/round-number';
 import type { TutorialAction, TutorialGuide, TutorialKind, TutorialStep } from '@/api/tutorial-types';
 import {
   color,
@@ -23,7 +24,8 @@ import {
   tutorialTone,
 } from '@/design-system';
 import { type GuidePosition, isChoosing, stepAt } from '@/features/tutorial/guide';
-import { About, Actions, Chips, LinkButton, Rows, Spots } from './guide-parts';
+import { Chips } from './guide-facts';
+import { About, Actions, LinkButton, Rows, Spots } from './guide-parts';
 import { ROUTE_BUTTON } from '@/features/map/route-words';
 
 const NUMBER = 26;
@@ -85,7 +87,11 @@ function StepHead({
 }): ReactElement {
   return (
     <View style={styles.head}>
-      {number === null ? null : <Text style={[styles.number, { backgroundColor: tone.ink }]}>{number}</Text>}
+      {number === null ? null : (
+        <RoundGlyph height={NUMBER} style={[styles.number, { backgroundColor: tone.ink }]} width={NUMBER}>
+          {number}
+        </RoundGlyph>
+      )}
       <Text style={styles.title}>{step.title}</Text>
       {step.optional === true ? <Text style={styles.optional}>선택</Text> : null}
     </View>
@@ -120,12 +126,14 @@ function placeOfStep(
 function StepBody(props: BubbleProps & { step: TutorialStep; index: number }): ReactElement {
   const { guide, position, tone, onSpot, onRoute, onAsk, step, index } = props;
   const { name, sub, chips, actions } = placeOfStep(guide, step, position.spot);
+  // A place named as its step is named once, in the step's head (P06 ticket 91).
+  const placeName = name === step.title ? null : name;
   return (
     <>
       <StepHead number={guide.together === true ? null : String(index + 1)} step={step} tone={tone} />
       {name === null ? null : (
         <View>
-          <Text style={styles.place}>{name}</Text>
+          {placeName === null ? null : <Text style={styles.place}>{placeName}</Text>}
           {sub === null ? null : <Text style={styles.sub}>{sub}</Text>}
         </View>
       )}
@@ -207,13 +215,9 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   number: {
     overflow: 'hidden',
-    width: NUMBER,
-    height: NUMBER,
     borderRadius: radius.full,
     fontFamily: font.bold,
     fontSize: 14,
-    lineHeight: NUMBER,
-    textAlign: 'center',
     color: color.onPrimary,
   },
   title: { flex: 1, fontFamily: font.bold, fontSize: 17, lineHeight: 24, color: color.ink },

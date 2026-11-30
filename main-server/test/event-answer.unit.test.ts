@@ -76,7 +76,7 @@ const jobFairScene = (): object => ({
     { userId: 'me', role: 'me', from: position('24동'), to: position('문화관'), minutes: 4 },
     { userId: 'me', role: 'next', from: position('문화관'), to: position('301동'), minutes: 18 },
   ],
-  flags: [{ at: position('문화관'), text: '10:00–17:00 채용박람회', role: 'place' }],
+  flags: [{ at: position('문화관'), text: '10:00–17:00 · 문화관', role: 'place' }],
 });
 
 const jobFairBand = (): object => ({
@@ -146,8 +146,8 @@ describe('The concert, next', () => {
       id: 'concert',
       place: point('두레문예관'),
       startAt: time('18:00'),
-      endAt: time('18:30'),
-      togetherMinutes: 30,
+      endAt: time('19:00'),
+      togetherMinutes: 60,
       parts: [{ walkMinutes: 18, leaveAt: time('17:42'), leaveBy: null, next: null, mode: 'shuttle' }],
       lines: [
         [
@@ -168,9 +168,9 @@ describe('The concert, next', () => {
             mode: 'shuttle',
           },
         ],
-        flags: [{ text: '18:00 동아리 정기공연' }],
+        flags: [{ text: '18:00 · 두레문예관' }],
       },
-      band: { text: '18:00–18:30 · 30분' },
+      band: { text: '18:00 시작' },
       event: { startAt: time('18:00'), endAt: null },
     });
   });
@@ -246,13 +246,11 @@ describe('The lines', () => {
 });
 
 describe('What was dropped', () => {
+  // An event with a start alone is still offered after its start (P05 ticket 103), so only the short one is dropped.
   it('names the event and why, at its place', () => {
     const { dropped } = answerOf(myDay(), [event('짧은 행사', '13:00', '14:20'), event('공연', '13:52', null)]);
 
-    expect(dropped).toEqual([
-      { place: point('문화관'), reason: '짧은 행사 · 26분밖에 못 있어요', title: '짧은 행사' },
-      { place: point('문화관'), reason: '공연 · 13:54에야 도착해요', title: '공연' },
-    ]);
+    expect(dropped).toEqual([{ place: point('문화관'), reason: '짧은 행사 · 26분밖에 못 있어요', title: '짧은 행사' }]);
   });
 });
 

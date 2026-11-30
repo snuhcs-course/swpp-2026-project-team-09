@@ -6,6 +6,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { isDateOnly } from '../events/event-times.js';
 import { type TravelProvider } from '../../travel/travel.js';
 import { attempt, type EventPlan, type EventPlanning, type PlacedEvent } from '../events/event-fit.js';
 import { type DayItem, type FreeInterval, freeTimeOf } from '../free-time/free-time.js';
@@ -41,7 +42,12 @@ export interface DayQuest {
 export type QuestPlan = EventPlan & { quest: DayQuest };
 
 export type QuestDropReason =
-  { kind: 'started' } | { kind: 'late'; arriveAt: Date } | { kind: 'short'; minutes: number } | { kind: 'full' };
+  | { kind: 'started' }
+  | { kind: 'late'; arriveAt: Date }
+  | { kind: 'short'; minutes: number }
+  | { kind: 'full' }
+  // The asker is busy with one of their own items at its start.
+  | { kind: 'busy'; item: DayItem };
 
 export interface QuestDrop {
   quest: DayQuest;
@@ -104,6 +110,8 @@ const eventOf = (quest: DayQuest, { start, end, placeId, place }: TimedStep): Pl
   end: laterEnd(end, quest.eventEnd),
   placeId,
   place,
+  // A step keeps a step's reading, unless it is a day with no time of day's attending step (P05 ticket 103).
+  ...(isDateOnly({ start, end: laterEnd(end, quest.eventEnd) }) ? {} : { step: true as const }),
 });
 
 // The stretch of Free Time the step starts in, or else the first after it: the asker comes once the item ends.
@@ -120,7 +128,8 @@ function fitOne(quest: DayQuest, day: QuestDay, travel: TravelProvider): QuestPl
   if (quest.full === true) {
     return { quest, event, reason: { kind: 'full' } };
   }
-  if (step.start < day.now) {
+  // A day with no time of day has not started at its 00:00 (P05 ticket 103).
+  if (step.start < day.now && !isDateOnly(event)) {
     return { quest, event, reason: { kind: 'started' } };
   }
   const date = koreaDate(step.start);
@@ -128,6 +137,13 @@ function fitOne(quest: DayQuest, day: QuestDay, travel: TravelProvider): QuestPl
   const stretch = stretchFor(freeTimeOf(items, date, day.now), step.start);
   if (stretch === undefined) {
     return null;
+  }
+  // Busy at its start: the item it lies over, not an arrival at that item's end plus the walk, which would read as a
+  // late arrival ("13:00 파티는 13:53에야 도착해요"). A day with no time of day has no start at its 00:00, as above.
+  const busyAtStart = stretch.start > step.start && !isDateOnly(event);
+  const busyWith = busyAtStart ? items.find(({ start, end }) => start <= step.start && end > step.start) : undefined;
+  if (busyWith !== undefined) {
+    return { quest, event, reason: { kind: 'busy', item: busyWith } };
   }
   const {
     arriveAt,

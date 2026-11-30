@@ -235,3 +235,32 @@ describe('No time everyone can meet', () => {
     expect(withoutBand(noPlan)).toEqual({ reason: 'no-fit', lines: [plain('그 시간엔 모일 수 없어요')] });
   });
 });
+
+// "+ 같이" offers the asker's other Friends with their day, as a meal's time card does: one in a Class over the 파티's
+// time shows busy, not free (P05 ticket 99).
+describe('The Friends a new party could add', () => {
+  it('come with their busy stretches over the band', () => {
+    const { plans } = answerOf({
+      date: THURSDAY,
+      now: onDay(THURSDAY, '16:45'),
+      at: ['체육관', '체육관'],
+      title: '배드민턴',
+      event: null,
+      time: '18:00',
+      people: [person('me', '유상', [classOn(THURSDAY, ['15:30', '16:45'], '301동')])],
+      others: [person('jieun', '지은', [classOn(THURSDAY, ['17:30', '18:30'], '38동')]), person('minsu', '민수', [])],
+    });
+
+    expect(plans[0]?.band.others).toEqual([
+      {
+        userId: 'jieun',
+        name: '지은',
+        busy: [{ startAt: time(THURSDAY, '17:30'), endAt: time(THURSDAY, '18:30'), label: '38동 수업' }],
+        walkMinutes: null,
+        // She sets out from 38동 once her Class ends.
+        after: '38동 수업',
+      },
+      { userId: 'minsu', name: '민수', busy: [], walkMinutes: null },
+    ]);
+  });
+});
