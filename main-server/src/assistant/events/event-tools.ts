@@ -6,6 +6,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -106,6 +107,9 @@ const KIND_FRAMED =
   'find them with searchGlobalEvents as the rules above say, and call planEvents with the day and their ids as eventIds';
 const NOT_CARDS = 'Do not show the events with showGlobalEvents or showOnMap: the app already draws them.';
 const NOT_FRAMED = 'Do not call showOnMap for them: the app already draws them.';
+const ONE_SENTENCE = `Your reply is one sentence about the first plan only, such as "채용박람회에 13:54에 도착해서 78분 볼 수 있어요." ${NOT_CARDS}`;
+// An app that lists them says their words by the rule of every listed answer (`LISTED_ANSWER_RULE`).
+const LISTED = `Your words are as the rule of the words over a list says, such as "18:00 AI 커리어 설명회가 가장 가까워요." ${NOT_FRAMED}`;
 
 export const eventRules = (
   framed: boolean,
@@ -113,7 +117,7 @@ export const eventRules = (
 
 - When the User asks what is on or worth seeing today or on a day (오늘 볼 만한 거 있어?, 내일 뭐 해?), call planEvents with the day (today when they name none).
 - When they ask for a kind of event (공연 있어?, 채용 행사 갈 만한 거), ${framed ? KIND_FRAMED : KIND_SEARCHED}.
-- The app draws the plans and writes their times, ways, and minutes itself, the first one first. Your reply is one sentence about the first plan only, such as ${framed ? '"18:00 AI 커리어 설명회가 가장 가까워요."' : '"채용박람회에 13:54에 도착해서 78분 볼 수 있어요."'} ${framed ? NOT_FRAMED : NOT_CARDS}
+- The app draws the plans and writes their times, ways, and minutes itself, the first one first. ${framed ? LISTED : ONE_SENTENCE}
 - When planEvents answers none, say plainly that there is no event the User can attend that day.`;
 
 export const EVENT_RULES = eventRules(false);
