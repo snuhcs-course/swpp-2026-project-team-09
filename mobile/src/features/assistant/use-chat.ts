@@ -174,6 +174,9 @@ export interface Chat {
   clearEarlier: () => void;
   // A kept conversation's trash: erases that one, by its id.
   removeEarlier: (id: number) => void;
+  // The current conversation's trash: erases it, a question on its way dropped, and keeps nothing of it (P06
+  // ticket 157).
+  removeCurrent: () => void;
   // 그만: takes back the question on its way, and drops its reply when it comes.
   stop: () => void;
   // Adds the app's own bubble, which no request sends.
