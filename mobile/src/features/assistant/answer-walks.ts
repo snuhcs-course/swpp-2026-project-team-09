@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MapScene, Plan } from '@/api/assistant-types';
@@ -168,7 +169,7 @@ export function fixedBefore(plan: Pick<Plan, 'band' | 'parts' | 'startAt'>): Fix
 }
 
 // Where a person of a Plan sets out from, as the answer used it: the end of a fixed thing of theirs at its place (a
-// Class or a Quest ending between now and the Plan's start), the place alone when no such thing ends there in that
+// Class or a Quest ending between now and the Plan's start, or one the Plan was moved to run into), the place alone when no such thing ends there in that
 // time, as an older reply gives for a Class already over, their own position, or null when it is not known.
 export type StartPoint =
   | { kind: 'item'; at: string; label: string | null; place: string }
@@ -187,7 +188,12 @@ export function startOf(plan: Pick<Plan, 'band' | 'parts' | 'startAt'>, userId?:
   const now = Date.parse(plan.band.now);
   const start = Date.parse(plan.startAt);
   const lane = plan.band.lanes.find((one) => one.userId === part.userId);
-  const item = (lane?.busy ?? []).findLast(({ endAt }) => Date.parse(endAt) >= now && Date.parse(endAt) <= start);
+  // One the meal was moved to run into counts too: where the User sets out from and when it ends did not change (the
+  // user's check, 2026-11-30, picture 240: "18:00 303동" became "303동").
+  const end = Date.parse(plan.band.endAt);
+  const item = (lane?.busy ?? []).findLast(
+    ({ startAt, endAt }) => Date.parse(endAt) >= now && Date.parse(startAt) < start && Date.parse(endAt) < end,
+  );
   return item === undefined
     ? { kind: 'place', place: origin.place.label }
     : { kind: 'item', at: item.endAt, label: item.label ?? null, place: origin.place.label };

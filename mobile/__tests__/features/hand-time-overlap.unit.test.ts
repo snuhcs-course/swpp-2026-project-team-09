@@ -111,3 +111,34 @@ describe('bandNotesOf', () => {
     expect(bandNotesOf(lunch)).toEqual({ left: '11:00 지금', right: '13:00 파티' });
   });
 });
+
+// The user's check, 2026-11-30 (picture 240): dinner dragged to start at 17:46 over his 파티 until 18:00, and "· 18:00 파티
+// 끝" gone from under the bar. While the span runs into an item, the note still names that item's edge, by its kind.
+// Partitions: an overlap at the start, at the end, and on both sides; expected values from the proposal's mock.
+describe('bandNotesOf while the span runs into an item', () => {
+  const dinner = (startAt: string, endAt: string, busy: TimeBand['lanes'][number]['busy']): TimeBand => ({
+    ...BAND,
+    now: at('16:00'),
+    range: { startAt: at('17:00'), endAt: at('19:30') },
+    lanes: [{ userId: 'me', name: '나', busy }],
+    startAt: at(startAt),
+    endAt: at(endAt),
+  });
+  const party = { startAt: at('17:00'), endAt: at('18:00'), label: '파티' };
+  const lesson = { startAt: at('18:40'), endAt: at('19:30'), label: '수업' };
+
+  it('names the end of the item the start runs into', () => {
+    expect(bandNotesOf(dinner('17:46', '18:46', [party]))).toEqual({ left: '18:00 파티 끝', right: null });
+  });
+
+  it('names the start of the item the end runs into', () => {
+    expect(bandNotesOf(dinner('18:20', '19:20', [lesson]))).toEqual({ left: null, right: '18:40 수업' });
+  });
+
+  it('names both when the span runs into an item on each side', () => {
+    expect(bandNotesOf(dinner('17:50', '18:50', [party, lesson]))).toEqual({
+      left: '18:00 파티 끝',
+      right: '18:40 수업',
+    });
+  });
+});

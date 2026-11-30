@@ -98,6 +98,7 @@ export {
   noticeTone,
   onKey,
   onPhoto,
+  overlapHatch,
   presence,
   questTone,
   radius,
