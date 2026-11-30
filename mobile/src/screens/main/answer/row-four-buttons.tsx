@@ -163,7 +163,7 @@ function Cells({ presses, busy }: { presses: Pressed[]; busy: boolean }): ReactE
 }
 
 // The buttons of an events Plan, a party's Plan, and a new party's Plan, in a row of cells of one width, events and
-// parties after what was dropped with its reason in faint ink, since their scene draws none of it; a new party's Plan
+// parties after what was dropped with its title and reason in faint ink, since their scene draws none of it; a new party's Plan
 // has its Friends who could come and "만들고 모집하기", which posts it as "이대로 초대" makes a meal's Quest. A 파티 answer
 // with no Plan has the one "새로 모집" the main server offers (alpha S4, 2026-11-30). Nothing for a meal's or a meet's.
 export function RowFourButtons(props: RowFourButtonsProps): ReactElement | null {
@@ -188,9 +188,9 @@ export function RowFourButtons(props: RowFourButtonsProps): ReactElement | null 
   }
   return (
     <>
-      {answer.dropped.map(({ reason }) => (
+      {answer.dropped.map(({ reason, title }) => (
         <Text key={reason} style={styles.caption}>
-          {reason}
+          {title === undefined ? reason : `${title} · ${reason}`}
         </Text>
       ))}
       <Cells busy={props.busy} presses={pressesOf(input, plan, props, { actions, flow })} />

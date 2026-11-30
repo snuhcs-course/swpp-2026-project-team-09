@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { PlacePoint } from './assistant-types';
@@ -35,6 +36,9 @@ export interface PlanPart {
 export interface DroppedPlace {
   place: PlacePoint;
   reason: string;
+  // A dropped 파티's title, which its line names it by (the user's phone, 2026-11-30: "13:00 파티" alone said not which);
+  // left out, as a place's.
+  title?: string;
   // Each person's part there, given for the Place the input fixed (`placeId`).
   parts?: PlanPart[];
 }
