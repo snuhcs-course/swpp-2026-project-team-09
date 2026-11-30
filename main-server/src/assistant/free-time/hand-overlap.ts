@@ -187,10 +187,9 @@ export function overlapOf({ band }: { band: Pick<TimeBand, 'overlap'> }): { over
   return overlap === undefined ? {} : { overlap: wordsOf(overlap.kind, overlap) };
 }
 
-// The one line of every planner's rules for it: the sentence says what the card says, once, and never calls the plan
-// free (P01 ticket 50).
+// The one line of every planner's rules for it: the sentence says what the card says, once (P01 ticket 50).
 export const OVERLAP_RULE =
-  '- When the first plan has overlap, the time the User set on the card runs into their own item: say it once, as overlap says it, in your sentence or as the one sentence after it, such as "1시에 가면 수업에 10분 늦어요.", and never say the plan fits their day or that they are free then.';
+  '- A plan with overlap answers a time the User set on the card: say its overlap once, as it is written, in your sentence or as the one after it, such as "수업에 10분 늦어요.".';
 
 // A person's day with these items left out, the window's cut of them too: the Quest a plan sets aside goes when the new
 // one is made, so it is neither said nor drawn in the way (PR 871's review).
