@@ -7,11 +7,12 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { Image, type ImageSourcePropType, StyleSheet, View } from 'react-native';
-import { Text } from './scaled-text';
+import { RoundGlyph } from './round-number';
 import { color, font, presence, radius, size as sizes } from './tokens';
 
 export type PresenceStatus = 'free' | 'class' | 'moving' | 'on' | 'off';
@@ -72,9 +73,9 @@ export function Avatar({ name, source, size = 'md', status, ring, onPhotoSettled
       style={[styles.avatar, { width: diameter, height: diameter }, ring === 'friend' && styles.friendRing]}
     >
       {source === undefined ? (
-        <Text style={[styles.initials, { fontSize: INITIALS_SIZE[size], lineHeight: INITIALS_SIZE[size] }]}>
+        <RoundGlyph height={diameter} style={[styles.initials, { fontSize: INITIALS_SIZE[size] }]}>
           {initials(name)}
-        </Text>
+        </RoundGlyph>
       ) : (
         <Image onError={onPhotoSettled} onLoad={onPhotoSettled} source={source} style={styles.photo} />
       )}

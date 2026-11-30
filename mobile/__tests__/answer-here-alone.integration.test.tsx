@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -147,7 +148,7 @@ describe('"일정에 넣기" on a Plan where the User is (s1 → s4b)', () => {
     expect(card().getByText('12:45에 나설 시각을 알려 드릴게요')).toBeVisible();
     expect(card().getByRole('button', { name: '다시 고르기' })).toBeVisible();
     expect(card().getByRole('button', { name: '확인' })).toBeVisible();
-    expect(card().queryByRole('button', { name: '길 안내' })).toBeNull();
+    expect(card().queryByRole('button', { name: '길찾기' })).toBeNull();
     expect(screen.queryByRole('button', { name: TAKE })).toBeNull();
     expect(card().queryByText(/파티/u)).toBeNull();
   });
@@ -178,9 +179,9 @@ describe('"일정에 넣기" on a Plan where the User is (s1 → s4b)', () => {
   });
 });
 
-// Partitions: the Plan the User walks to, and "길 안내". Expected values: boards s2 and s4.
+// Partitions: the Plan the User walks to, and "길찾기". Expected values: boards s2 and s4.
 describe('"일정에 넣기" on a Plan the User walks to (s2 → s4)', () => {
-  it('says no leave-by is kept for a short walk on, and "길 안내" guides the User to the Restaurant', async () => {
+  it('says no leave-by is kept for a short walk on, and "길찾기" guides the User to the Restaurant', async () => {
     server.on('POST /plans', { status: 201, body: madeAlone(S4) });
     const user = await askOnMap(server, REPLY, () => layStage(390, 760));
     await pressMarker(user, '후보 2 · 학생회관식당 · 12:05');
@@ -191,7 +192,7 @@ describe('"일정에 넣기" on a Plan the User walks to (s2 → s4)', () => {
     expect(card().getByText('학생회관식당으로 가요')).toBeVisible();
     expect(card().getByText('수업까지 1분이라 나설 알림은 없어요')).toBeVisible();
 
-    await user.press(card().getByRole('button', { name: '길 안내' }));
+    await user.press(card().getByRole('button', { name: '길찾기' }));
     await pass(500);
 
     expect(findWalkingRoute).toHaveBeenLastCalledWith(ON_CAMPUS, HAKGWAN);

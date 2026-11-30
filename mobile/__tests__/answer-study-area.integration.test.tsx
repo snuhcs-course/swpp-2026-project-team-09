@@ -6,6 +6,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -144,13 +145,12 @@ describe('the visible area in a request', () => {
 // Partitions: the sheet low and raised, and the map with and without a library session. Expected values: the copy of
 // board a9, and the seats the fake library holds.
 describe("board a9's answer", () => {
-  it('starts with the model\'s words, "관정 보기" under them, and "가는 길" beside the input (P04 tickets 05, 18, 61)', async () => {
+  it('starts with the model\'s words, "관정 보기" under them, and "길찾기" beside the input (P04 tickets 05, 18, 61)', async () => {
     await askOnMap(server, REPLY);
 
     expect(card().getByText(REPLY.text)).toBeVisible();
     expect(card().getByRole('button', { name: '관정 보기' })).toBeOnTheScreen();
-    expect(beside().getByRole('button', { name: '가는 길' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: '길 안내' })).toBeNull();
+    expect(beside().getByRole('button', { name: '길찾기' })).toBeVisible();
   });
 
   it('raises the chips, the two lines, "관정 보기", under the card’s ✕', async () => {
@@ -165,8 +165,8 @@ describe("board a9's answer", () => {
     expect(card().getByText('빈 자리 수는 관정만 알 수 있어요')).toBeVisible();
     expect(card().getByRole('button', { name: '관정 보기' })).toBeVisible();
     expect(card().getByRole('button', { name: '답 닫기' })).toBeVisible();
-    expect(card().queryByRole('button', { name: '가는 길' })).toBeNull();
-    expect(beside().getByRole('button', { name: '가는 길' })).toBeVisible();
+    expect(card().queryByRole('button', { name: '길찾기' })).toBeNull();
+    expect(beside().getByRole('button', { name: '길찾기' })).toBeVisible();
   });
 });
 
@@ -203,10 +203,10 @@ describe("board a9's map", () => {
 
 // Partitions: each button, and ✕. Expected values: the pick's position, and the words of row 7 board q13.
 describe("board a9's buttons", () => {
-  it('"가는 길" starts the route guidance to the pick and returns to the everyday map', async () => {
+  it('"길찾기" starts the route guidance to the pick and returns to the everyday map', async () => {
     const user = await askOnMap(server, REPLY);
 
-    await user.press(beside().getByRole('button', { name: '가는 길' }));
+    await user.press(beside().getByRole('button', { name: '길찾기' }));
     await pass(500);
 
     expect(findWalkingRoute).toHaveBeenLastCalledWith(ON_CAMPUS, SHINYANG);

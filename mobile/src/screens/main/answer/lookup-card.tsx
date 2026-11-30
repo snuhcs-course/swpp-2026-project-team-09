@@ -8,6 +8,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -32,6 +33,7 @@ import { ReadOnlyChip } from './condition-chips';
 import { MenuViewCard } from './meal-menu';
 import { type ButtonOffer, isButton, pressOffer } from './refusal-reply';
 import { lookupDocks } from './words-rest';
+import { ROUTE_BUTTON } from '@/features/map/route-words';
 
 // As high as the answer's chips, whose touch area "근거" shares.
 const CHIP_HEIGHT = 34;
@@ -87,7 +89,7 @@ interface ButtonsProps {
   onAsk: (words: string) => void;
 }
 
-// "길 안내" and any `ask` beside it; none when the Lookup has neither. The card closes by ✕ (P04 ticket 52).
+// "길찾기" and any `ask` beside it; none when the Lookup has neither. The card closes by ✕ (P04 ticket 52).
 function Buttons({ main, asks, onAsk }: ButtonsProps): ReactElement | null {
   if (main === null && asks.length === 0) {
     return null;
@@ -125,14 +127,14 @@ interface LookupCardProps {
   addRecalculated: Chat['addRecalculated'];
 }
 
-// The refusal's first offer, else "길 안내" or "만나고 싶다" when the Lookup has it.
+// The refusal's first offer, else "길찾기" or "만나고 싶다" when the Lookup has it.
 export function lookupMainOf(lookup: Lookup, refusal: Refusal | null): ButtonOffer | GuideAction | MeetAction | null {
   return refusal?.offers.find(isButton) ?? mainActionOf(lookup);
 }
 
 type MainArgs = Pick<LookupCardProps, 'lookup' | 'shown' | 'refusal' | 'onAsk' | 'addRecalculated'>;
 
-// The Lookup's main button, in its card or beside the input. A `study` Lookup's ("이 근처") reads "가는 길".
+// The Lookup's main button, in its card or beside the input. Its directions read "길찾기" (`ROUTE_BUTTON`), whatever the Lookup.
 export function useLookupMain({ lookup, shown, refusal, onAsk, addRecalculated }: MainArgs): MainButton | null {
   const meet = useLookupMeet(lookup, addRecalculated);
   const main = lookupMainOf(lookup, refusal);
@@ -149,7 +151,7 @@ export function useLookupMain({ lookup, shown, refusal, onAsk, addRecalculated }
   }
   if (main.kind === 'guide') {
     return {
-      label: lookup.kind === 'study' ? '가는 길' : '길 안내',
+      label: ROUTE_BUTTON,
       onPress: () => {
         shown.guide(main.to);
       },

@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -11,6 +12,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { SubQuest } from '@/api/types';
 import { color, radius, space, text } from '@/design-system';
+import { RoundGlyph } from '@/design-system/round-number';
 import { koreaClock } from '@/korea-time';
 
 // The least each part takes: a large font makes them grow, never cuts them (the user's phone, 2026-11-28: "11:3").
@@ -43,7 +45,9 @@ export function QuestSteps({ steps }: { steps: readonly Step[] }): ReactElement 
       {steps.map(({ id, title, startsAt }, index) => (
         <View key={id} style={styles.step}>
           <View style={styles.number}>
-            <Text style={styles.numberLabel}>{index + 1}</Text>
+            <RoundGlyph height={STEP_NUMBER} style={styles.numberLabel}>
+              {index + 1}
+            </RoundGlyph>
           </View>
           <Text numberOfLines={1} style={[styles.start, startsAt === null && styles.unseen]}>
             {startsAt === null ? NO_START : koreaClock(startsAt)}

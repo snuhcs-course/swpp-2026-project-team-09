@@ -26,6 +26,7 @@ import { type PlanAction, usePlanAsk } from './use-plan-ask';
 import type { MainRoute } from './use-route';
 import type { Selection } from './use-selection';
 import { FAILURE } from './answer/line-types';
+import { ROUTE_BUTTON } from '@/features/map/route-words';
 
 type GuideAction = Extract<LookupAction, { kind: 'guide' }>;
 
@@ -71,7 +72,7 @@ interface ButtonsProps {
   onGuide: (action: GuideAction) => void;
 }
 
-// Each `plan` by its label, then the way as "가는 길", in cells of one width; the first is the main one.
+// Each `plan` by its label, then the way as "길찾기", in cells of one width; the first is the main one.
 function Buttons({ actions, plan, onGuide }: ButtonsProps): ReactElement {
   const guide = actions.find((action): action is GuideAction => action.kind === 'guide');
   const plans = shownPlans(actions);
@@ -101,7 +102,7 @@ function Buttons({ actions, plan, onGuide }: ButtonsProps): ReactElement {
             }}
             variant={plans.length === 0 ? 'primary' : 'secondary'}
           >
-            가는 길
+            {ROUTE_BUTTON}
           </Button>
         </View>
       )}
@@ -143,7 +144,7 @@ function NotYet({ failed, onRetry }: { failed: boolean; onRetry: () => void }): 
 
 // The card of a building pressed on the everyday map (P02 ticket 22): the Place's name while the main server is
 // asked, with the waiting dots ("보는 중이에요"), then its card. A failure says so, with "다시 시도". A Friend's line opens that
-// Friend's card, "가는 길" starts the route guidance and closes the card, and a `plan` button opens its answer in
+// Friend's card, "길찾기" starts the route guidance and closes the card, and a `plan` button opens its answer in
 // the frame.
 export function PlaceCard({ place, selection, chat, route, onHeight }: PlaceCardProps): ReactElement {
   const tap = useTapAnswer({ kind: 'place', placeId: place.id });

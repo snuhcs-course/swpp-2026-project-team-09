@@ -6,11 +6,12 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from './scaled-text';
+import { RoundGlyph } from './round-number';
 import { color, font, radius, shadow } from './tokens';
 
 // How a place of a Tutorial Quest's guide stands on the map (the canvas's `MainTut*` boards): the step shown (`now`),
@@ -19,6 +20,7 @@ import { color, font, radius, shadow } from './tokens';
 export type TutorialStepShape = 'now' | 'step' | 'dot' | 'spot' | 'spotNow';
 
 const STEP_SIZE = { now: 36, step: 28, dot: 18, spot: 18, spotNow: 30 } as const;
+const STEP_RING = 3;
 
 interface MapTutorialStepProps {
   shape: TutorialStepShape;
@@ -35,7 +37,9 @@ export function MapTutorialStep({ shape, ink, words }: MapTutorialStepProps): Re
   const face = (
     <View style={[stepStyles.face, { width, height: width, backgroundColor: ink }]}>
       {words === undefined ? null : (
-        <Text style={[stepStyles.words, { fontSize: shape === 'now' ? 16 : 13 }]}>{words}</Text>
+        <RoundGlyph height={width - 2 * STEP_RING} style={[stepStyles.words, { fontSize: shape === 'now' ? 16 : 13 }]}>
+          {words}
+        </RoundGlyph>
       )}
     </View>
   );
@@ -55,10 +59,10 @@ const stepStyles = StyleSheet.create({
   face: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 3,
+    borderWidth: STEP_RING,
     borderColor: color.surface,
     borderRadius: radius.full,
     boxShadow: shadow.dot,
   },
-  words: { fontFamily: font.bold, lineHeight: 18, color: color.onPrimary },
+  words: { fontFamily: font.bold, color: color.onPrimary },
 });

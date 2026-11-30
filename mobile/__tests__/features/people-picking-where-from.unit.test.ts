@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { TimeBand } from '@/api/assistant-types';
@@ -71,5 +72,29 @@ describe('a row’s right side while picking', () => {
 
   it('reads as before from an older main server, which sends no item to set out after', () => {
     expect(pickStateOf({ reason: null, walkMinutes: 3, after: null }).words).toBe('걸음 3분');
+  });
+});
+
+// A walk the main server sends as null is one it does not know, as a new 파티's band has no walking table (PR 860's
+// review): the row takes the phone's own guess of it, as for a Friend the server sent no lane for.
+describe('a row whose walk the main server does not know', () => {
+  it('takes the phone’s guess, after a Class too, and stays "위치 모름" without one', () => {
+    const band = bandAt('17:00', '18:00', [
+      { userId: 'kth', name: '김태현', busy: [], walkMinutes: null, after: '83동 수업' },
+      { userId: 'lsj', name: '이서준', busy: [], walkMinutes: null },
+      { userId: 'ajy', name: '안진영', busy: [], walkMinutes: null },
+    ]);
+    const friends = [
+      { id: 'kth', name: '김태현', walkMinutes: 6 },
+      { id: 'lsj', name: '이서준', walkMinutes: 4 },
+      { id: 'ajy', name: '안진영', walkMinutes: null },
+    ];
+    const rows = pickRowsOf({ band, picked: [], walks: new Map(), friends });
+
+    expect(inOrder(rows, openOrderOf(rows)).map((row) => `${row.name} ${pickStateOf(row).words}`)).toEqual([
+      '이서준 걸음 4분',
+      '김태현 83동 수업 뒤 · 걸음 6분',
+      '안진영 위치 모름',
+    ]);
   });
 });

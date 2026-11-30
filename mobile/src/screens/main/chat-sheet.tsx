@@ -86,7 +86,7 @@ export interface ChatSheetControl extends Omit<KeptConversation, 'chat'>, MarkOp
   // the time of (P04 ticket 07), and what the card tells of its seat and main action.
   booking: ShownBooking | null;
   bookingStage: BookingStage;
-  // What a booking's ticket offers beside the input: 가는 길, 반납하기, or 예약 취소 (P01 ticket 15).
+  // What a booking's ticket offers beside the input: 길찾기, 반납하기, or 예약 취소 (P01 ticket 15).
   libraryAct: ActStage;
   // The requests of the turn on screen when it answered several, drawn as numbered flags, and the index of the one
   // whose detail and action are shown: the step due first until a press on another's flag (P04 ticket 09).
@@ -101,7 +101,7 @@ export interface ChatSheetControl extends Omit<KeptConversation, 'chat'>, MarkOp
   leave: QuestLeaving;
   // A Place picked on the map, or a time on the wheel, that a reply asked for (P04 ticket 26).
   pick: Picking;
-  // Why the Assistant is sent no position, which also keeps "길 안내" from starting: null while one is known.
+  // Why the Assistant is sent no position, which also keeps "길찾기" from starting: null while one is known.
   locationMissing: LocationMissing;
   // Whether the frame's card is raised, which a press on a Lookup's mark on the map does too.
   card: CardRaise;
@@ -288,7 +288,7 @@ function hidesOf(pick: Picking, hide: () => void): Pick<ChatSheetControl, 'hide'
 // draws of it. A card that leads elsewhere leaves the frame as it is: an event card opens the 행사 tab at the event, as
 // the room's event does; a Quest card opens the post, as 찾기's card does; a Proposal, once made, shows 내 파티, as the
 // party form does, and its 수정, like a Restaurant card's 파티 만들기, opens that form. A map button leaves the frame
-// and turns its layer on with `turnOn`, the map's own layers. A Lookup's "길 안내" starts the route guidance with
+// and turns its layer on with `turnOn`, the map's own layers. A Lookup's "길찾기" starts the route guidance with
 // `start` and leaves the frame once it started. Leaving keeps the conversation (`useKeptConversation`).
 export function useChatSheet(turnOn: (layer: MapLayer) => void, where: Where, start: StartGuidance): ChatSheetControl {
   const shownNow = useRef<ShownAnswer | null>(null);

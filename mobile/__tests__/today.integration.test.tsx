@@ -3,6 +3,7 @@
  *
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -207,14 +208,14 @@ describe('오늘 일정 on a phone with larger words', () => {
 });
 
 describe('오늘 일정', () => {
-  it('folds the rows over into one line, marks now, and has one line for tomorrow', async () => {
+  it('folds the rows over into one line, with no line for now, and has one line for tomorrow', async () => {
     const user = await openToday();
     const day = section('day');
 
     expect(day.getByRole('button', { name: '지난 일정 2개' })).toBeCollapsed();
     expect(day.queryByText('선형대수')).toBeNull();
     expect(day.getByText('알고리즘')).toBeVisible();
-    expect(day.getByText('지금 13:00')).toBeVisible();
+    expect(day.queryByText('지금 13:00')).toBeNull();
     expect(day.getByText(DINNER.title)).toBeVisible();
     expect(day.getByText('20:10')).toBeVisible();
     expect(day.getByText('내일 2개 · 강의 1, 파티 1')).toBeVisible();

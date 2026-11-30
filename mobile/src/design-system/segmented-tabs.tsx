@@ -10,6 +10,7 @@ import { type ReactElement, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Icon, type IconName } from './icon';
 import { Text } from './scaled-text';
+import { RoundGlyph } from './round-number';
 import { color, font, radius, space } from './tokens';
 
 export interface Segment<Key extends string> {
@@ -62,7 +63,9 @@ function Tab<Key extends string>({
         {label}
       </Text>
       {counted ? (
-        <Text style={[styles.count, current && styles.countCurrent, alert && styles.countAlert]}>{count}</Text>
+        <RoundGlyph height={COUNT} style={[styles.count, current && styles.countCurrent, alert && styles.countAlert]}>
+          {count}
+        </RoundGlyph>
       ) : null}
       {current ? <View style={styles.underline} /> : null}
     </Pressable>
@@ -147,8 +150,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     fontFamily: font.bold,
     fontSize: 11,
-    lineHeight: COUNT,
-    textAlign: 'center',
     color: color.inkMuted,
     backgroundColor: color.surfaceSunken,
   },

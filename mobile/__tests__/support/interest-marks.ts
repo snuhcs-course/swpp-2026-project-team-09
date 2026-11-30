@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { InterestMatches } from '@/api/interest-types';
@@ -95,6 +96,7 @@ export function inputs(found: InterestMatches, more: Partial<MarkInputs> = {}): 
     recruiting: RECRUITING,
     told: new Set(),
     opened: new Set(),
+    held: new Set(),
     ...more,
   };
 }

@@ -18,6 +18,7 @@ import {
   interestsQuery,
   lobbyQuery,
   notificationsQuery,
+  questsQuery,
   recruitingQuestsQuery,
 } from '@/api/queries';
 import type { LocationMissing } from '@/api/refusal-types';
@@ -29,7 +30,7 @@ import { useToast } from '@/design-system';
 import type { Chat } from '@/features/assistant/use-chat';
 import { useNow } from '@/hooks/use-now';
 import { keepOpenedMarks, readOpenedMarks } from '@/storage/opened-marks';
-import type { CardView } from './adapter';
+import { type CardView, cardId } from './adapter';
 import { askOf, cardsWithMarks, type InterestMark, marksAlone, marksOf, sourcesOf, toldItems } from './interest-marks';
 
 // The interest marks of the everyday map (P05 ticket 13), and what a press on one does.
@@ -67,32 +68,39 @@ interface Read {
   recruiting: readonly RecruitingQuest[];
   kept: readonly KeptNotification[];
   opened: readonly string[] | null;
+  held: ReadonlySet<string>;
   at: number;
 }
 
-function marksFrom({ matches, watchesSomething, events, recruiting, kept, opened, at }: Read): InterestMark[] {
+function marksFrom({ matches, watchesSomething, events, recruiting, kept, opened, held, at }: Read): InterestMark[] {
   return marksOf({
     sources: sourcesOf(matches, watchesSomething, events, new Date(at)),
     events,
     recruiting,
     told: toldItems(kept),
     opened: opened === null ? null : new Set(opened),
+    held,
   });
 }
 
 // The marks from the matches, the hashtags and the watched interests, the events and recruiting Quests the map
-// draws, the kept Notifications, and the items opened on this phone. A failed read of the Notifications only means no
+// draws, the kept Notifications, the items opened on this phone, and the Quests the User holds. A failed read of the Notifications only means no
 // red dot, and a failed read of the opened items counts as none opened.
 export function useInterestMarks(): InterestMarks {
   const at = useNow(MINUTE_MS);
   const matches = useQuery(interestMatchesQuery);
   const watched = useQuery(interestsQuery);
   const hashtags = useQuery(lobbyQuery).data?.profile.hashtags ?? [];
-  const kept = useQuery(notificationsQuery).data ?? NO_NOTIFICATIONS;
+  const notices = useQuery(notificationsQuery);
+  const kept = notices.data ?? NO_NOTIFICATIONS;
   const events = useQuery(globalEventsQuery);
   const recruiting = useQuery(recruitingQuestsQuery);
   const opened = useQuery(openedQuery);
-  const pending = [matches, watched, events, recruiting].some(({ isPending }) => isPending);
+  const mine = useQuery(questsQuery);
+  const quests = mine.data;
+  const held = useMemo(() => new Set((quests ?? []).map(({ id }) => cardId.quest(id))), [quests]);
+  // Nothing is drawn that will leave: the marks wait for what the phone opened, the Notifications and the Quests held.
+  const pending = [matches, watched, events, recruiting, notices, opened, mine].some(({ isPending }) => isPending);
   const found = !pending && !matches.isError ? (matches.data ?? null) : null;
   const watchesSomething = hashtags.length > 0 || (watched.data?.length ?? 0) > 0;
   const openedIds = opened.data ?? (opened.isError ? NONE_OPENED : null);
@@ -107,9 +115,10 @@ export function useInterestMarks(): InterestMarks {
             recruiting: recruiting.data ?? NO_RECRUITING,
             kept,
             opened: openedIds,
+            held,
             at,
           }),
-    [found, watchesSomething, events.data, recruiting.data, kept, openedIds, at],
+    [found, watchesSomething, events.data, recruiting.data, kept, openedIds, held, at],
   );
   const shownRecruiting = recruiting.data ?? NO_RECRUITING;
   return useMemo(() => ({ marks, pending, recruiting: shownRecruiting }), [marks, pending, shownRecruiting]);

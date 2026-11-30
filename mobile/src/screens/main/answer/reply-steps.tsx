@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -12,6 +13,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { ReplyStep } from '@/api/assistant-types';
 import { color, kindTone, radius, space, text } from '@/design-system';
+import { RoundGlyph } from '@/design-system/round-number';
 import { stepTone } from '@/features/assistant/answer-tone';
 
 const BADGE = 20;
@@ -44,7 +46,9 @@ function StepRow({ step, order }: { step: ReplyStep; order: number }): ReactElem
   return (
     <View style={styles.row} testID={`reply-step-${order}`}>
       <View style={[styles.badge, { backgroundColor: kindTone[stepTone(step)].ink }]}>
-        <Text style={styles.badgeText}>{order}</Text>
+        <RoundGlyph height={BADGE} style={styles.badgeText}>
+          {order}
+        </RoundGlyph>
       </View>
       <View style={styles.words}>
         <Text style={[styles.title, done ? null : styles.titleNot]}>
