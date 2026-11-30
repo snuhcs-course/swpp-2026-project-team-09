@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, type Ref, useCallback, useRef } from 'react';
@@ -24,7 +25,7 @@ interface FullScreenPanelProps {
   count?: number;
   // "뒤로" for a screen pushed from the right, "닫기" for one that came up from the bottom.
   leave: { kind: 'back' | 'close'; onPress: () => void };
-  // A head as a tab's: the title in the tabs' style at the left, the line under it, and the way out at the right.
+  // A head as a tab's: the title in the tabs' style at the left and the way out at the right.
   tabHead?: boolean;
   actions?: ReactNode;
   // What stays under the app bar while the body scrolls, such as a row of chips.
@@ -34,7 +35,7 @@ interface FullScreenPanelProps {
   // The footer gives its place to the body while the keyboard is up, for a footer nobody needs while typing, as the
   // room's 나가기 under its chat. Otherwise it stands right above the keyboard, as a form's button does.
   footerHidesForKeyboard?: boolean;
-  // A grey ground under the app bar, for a body of cards, as 프로필 편집 and 알림 have.
+  // A grey ground under the app bar, for a body of cards, as 프로필 편집 and 알림 have. The head's rule is its edge.
   subtle?: boolean;
   // The body, for a screen that scrolls it to a part, and how far it is scrolled, for one that keeps that place.
   scrollRef?: Ref<ScrollView>;
@@ -111,13 +112,15 @@ function PanelBody({ body, padding, subtle, children }: PanelBodyProps): ReactEl
       ref={body.ref}
       {...body.scrollProps}
       style={[styles.body, subtle && styles.subtle]}
+      testID="full-screen-panel-body"
     >
       <View ref={body.content}>{children}</View>
     </ScrollView>
   );
 }
 
-// A screen above the tabs, as the frames draw one: white, an app bar with a way out, a body that scrolls and an
+// A screen above the tabs, as the frames draw one: white, an app bar with a way out and the rule under it, as every
+// full screen's head has (P06 ticket 149), a body that scrolls and an
 // optional footer, inside the phone's safe area. The stack slides it in (`app/(signed-in)/_layout.tsx`). While the
 // phone's keyboard is up the panel ends at its top, so that the footer stands right above it and the body, shorter,
 // scrolls the field being typed in into view; Android draws the app under the keyboard and moves nothing itself.
@@ -146,7 +149,7 @@ export function FullScreenPanel({
   const shown = footer !== undefined && !(footerHidesForKeyboard && keyboard > 0);
   const content = (
     <>
-      <AppBar {...{ actions, count, leave, title }} clear={glass} leaveAtEnd={tabHead} line={tabHead} />
+      <AppBar {...{ actions, count, leave, title }} clear={glass} leaveAtEnd={tabHead} />
       {under}
       <PanelBody body={body} padding={shown ? null : bottom} subtle={subtle}>
         {children}
@@ -172,7 +175,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.surface },
   glass: { flex: 1 },
   body: { flex: 1 },
-  subtle: { backgroundColor: color.surfaceSubtle, borderTopWidth: 1, borderTopColor: color.border },
+  subtle: { backgroundColor: color.surfaceSubtle },
   footer: {
     paddingTop: space[3],
     paddingHorizontal: space[4],
