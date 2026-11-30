@@ -25,7 +25,7 @@ import { NO_ANSWER } from './support/no-answer';
 // The user's phone, 2026-11-30 ("갈 파티 있어?"): a 파티 answer's chosen label on the map opened nothing, and its list's
 // rows only chose a Plan, so its 파티's scene opened from the chat's post cards alone. Now the row already chosen and the
 // chosen Plan's mark open that scene, as a post card does; an events answer keeps what it did. A dropped 파티's line
-// names the 파티 it speaks of.
+// names the thing it speaks of once, by its title, for a 파티 and an event alike.
 
 type Open = (quest: ShownRecruitingQuest) => void;
 
@@ -147,30 +147,51 @@ const INVITATION: PlanInvitation = {
   left: null,
 };
 
-function shownWith(dropped: AnswerReply['dropped']): ShownAnswer {
-  const answer: AnswerReply = { ...PARTIES, dropped };
-  return { ...NO_ANSWER, source: answer, answer, plan: FIRST, index: 0 };
+function shownWith(dropped: AnswerReply['dropped'], source: AnswerReply = PARTIES): ShownAnswer {
+  const answer: AnswerReply = { ...source, dropped };
+  return { ...NO_ANSWER, source: answer, answer, plan: source.plans[0] ?? null, index: 0 };
 }
 
-// Partitions: a dropped 파티 with its title, one from a main server that sends none. Expected values: the stored
-// answer's dropped reason, after the title when there is one.
-describe("a 파티 answer's dropped line", () => {
-  const reason = QUESTS_ANSWER.dropped[0]?.reason ?? '';
+async function renderDropped(dropped: AnswerReply['dropped'], source?: AnswerReply): Promise<void> {
+  await render(<RowFourButtons busy={false} invitation={INVITATION} shown={shownWith(dropped, source)} />, {
+    wrapper: Providers,
+  });
+}
 
-  it('names the 파티 by its title before its reason', async () => {
-    const dropped = QUESTS_ANSWER.dropped.map((one) => ({ ...one, title: '[Alpha] 배드민턴 같이 칠 사람' }));
-    await render(<RowFourButtons busy={false} invitation={INVITATION} shown={shownWith(dropped)} />, {
-      wrapper: Providers,
-    });
+// PR 905's review: the main server's reason for a dropped event already begins with its title (event-answer.ts
+// droppedOf), a dropped 파티's does not (quest-answer.ts droppedOf), and both send the title. Partitions: a 파티 with its
+// title, one from a main server that sends none, an event whose reason names it, two 파티 dropped for one reason.
+// Expected values: the thing named once by its title, then the main server's reason.
+describe("a dropped candidate's line", () => {
+  const reason = QUESTS_ANSWER.dropped[0]?.reason ?? '';
+  const place = QUESTS_ANSWER.dropped[0]?.place ?? { placeId: null, label: '체육관', latitude: 0, longitude: 0 };
+
+  it('names a 파티 by its title before its reason', async () => {
+    await renderDropped([{ place, reason, title: '[Alpha] 배드민턴 같이 칠 사람' }]);
 
     expect(screen.getByText(`[Alpha] 배드민턴 같이 칠 사람 · ${reason}`)).toBeVisible();
   });
 
   it('says the reason alone without a title', async () => {
-    await render(<RowFourButtons busy={false} invitation={INVITATION} shown={shownWith(QUESTS_ANSWER.dropped)} />, {
-      wrapper: Providers,
-    });
+    await renderDropped(QUESTS_ANSWER.dropped);
 
     expect(screen.getByText(reason)).toBeVisible();
+  });
+
+  it('names an event once, as its reason already does', async () => {
+    await renderDropped([{ place, reason: '채용박람회 · 14:05에야 도착해요', title: '채용박람회' }], EVENTS_ANSWER);
+
+    expect(screen.getByText('채용박람회 · 14:05에야 도착해요')).toBeVisible();
+    expect(screen.queryByText(/채용박람회 · 채용박람회/u)).toBeNull();
+  });
+
+  it('draws two 파티 dropped for one reason as two lines', async () => {
+    await renderDropped([
+      { place, reason, title: '배드민턴' },
+      { place, reason, title: '테니스' },
+    ]);
+
+    expect(screen.getByText(`배드민턴 · ${reason}`)).toBeVisible();
+    expect(screen.getByText(`테니스 · ${reason}`)).toBeVisible();
   });
 });

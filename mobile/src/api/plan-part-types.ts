@@ -36,8 +36,8 @@ export interface PlanPart {
 export interface DroppedPlace {
   place: PlacePoint;
   reason: string;
-  // A dropped 파티's title, which its line names it by (the user's phone, 2026-11-30: "13:00 파티" alone said not which);
-  // left out, as a place's.
+  // A dropped 파티's or event's title, which its line names it by once (the user's phone, 2026-11-30: "13:00 파티" alone
+  // said not which; an event's reason already begins with it); left out, as a place's.
   title?: string;
   // Each person's part there, given for the Place the input fixed (`placeId`).
   parts?: PlanPart[];
