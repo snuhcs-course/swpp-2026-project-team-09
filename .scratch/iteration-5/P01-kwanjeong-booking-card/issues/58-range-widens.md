@@ -27,3 +27,11 @@ Decided by the user, 2026-12-01 (points 6 and 7, "2 나"):
 - [x] App `band-reach.unit` (the module was new, so it failed first) and `band-edge-slide.unit`.
 
 ## Comments
+
+### Agent usage (2026-12-01)
+
+One Claude Code session (Opus 5.5, no subagents) built P01-56, P01-57 and P01-58 together, from 2026-12-01 04:05 to 06:35 KST, about 2.5 hours of agent time. The share below is an estimate by the work each took.
+
+- Agent time: about 40 minutes (estimate).
+- Tokens (this ticket's estimated share of the session's): input 150 uncached, with 21.5M cache reads and 123k cache writes; output 58k.
+- The whole session: input 512 uncached, 80,777,365 cache reads, 463,384 cache writes; output 216,510.
