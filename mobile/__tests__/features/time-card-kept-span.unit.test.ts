@@ -7,6 +7,7 @@
 import type { TimeBand } from '@/api/assistant-types';
 import { shownWordsOf } from '@/features/assistant/band-words';
 import { bandNotesOf, droppedAt } from '@/features/assistant/time-band';
+import { redOf } from '@/screens/main/answer/band-body';
 
 // The time card's bar is the time the User keeps free (P01 ticket 57, the user's "1 가", 2026-12-01): the start handle
 // is when they leave, the end when they leave the place; a handle stops while dragged where it may not go, and the notes
@@ -117,5 +118,26 @@ describe('The words while a handle is dragged', () => {
       .join('');
 
     expect(words).toBe('13:30–14:30 · 식사 50분');
+  });
+});
+
+// PR 939's review: a Friend's lane is read from the stay, not from the User's walk before it.
+describe('A Friend busy during the User’s walk alone', () => {
+  it('is drawn red nowhere, though the span starts inside their Class', () => {
+    const minsu = {
+      userId: 'minsu',
+      name: '민수',
+      busy: [{ startAt: at('11:00'), endAt: at('12:15'), label: '수업' }],
+    };
+    const band = {
+      ...BAND,
+      lanes: [{ userId: 'me', name: '나', busy: [] }, minsu],
+      startAt: at('12:12'),
+      arriveAt: at('12:15'),
+      walkMinutes: 3,
+      endAt: at('13:00'),
+    };
+
+    expect(redOf(minsu, { from: '12:12', until: null }, band, null)).toEqual([]);
   });
 });
