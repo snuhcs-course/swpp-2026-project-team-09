@@ -41,35 +41,35 @@ Not changed: the head's small rounds and "+n"; the first-run card's words and st
 
 Main is in **bold**. "길찾기" keeps its place as a cell in this ticket, and 153 moves it to the place line.
 
-| Card                                       | Was (left → right)                                                       | Now (left → right)                                                    |
-| ------------------------------------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| 행사                                       | 자세히 보기 · **같이 갈 사람 찾기**, equal                               | same                                                                  |
-| Recruiting 파티 of others                  | **일정 보기** (as wide as its words) · 참여하기 (outlined, the rest)     | 자세히 보기 · **참여하기**, equal; busy while joining                 |
-| Own open 파티, leader                      | **일정 보기** (words) · 파티 열기 (outlined)                             | 일정 보기 · **파티 열기**, equal                                      |
-| Open 파티 held, not leader                 | **일정 보기** (words) · 참여하기 (outlined, opened the room)             | 일정 보기 · **파티 열기**, equal                                      |
-| Closed 파티 / shared Quest                 | **일정 보기** (words) · 길찾기 (outlined)                                | 길찾기 · **일정 보기**, equal                                         |
-| Own Quest held alone                       | **일정 보기** (words) · 길찾기 (outlined)                                | 길찾기 · **일정 보기**, equal                                         |
-| 식당                                       | **메뉴 보기**, full                                                      | same                                                                  |
-| 공부공간, no live seats                    | **길찾기**, full                                                         | same                                                                  |
-| 공부공간 with live seats (관정관)          | **좌석 현황**, full                                                      | same                                                                  |
-| Shuttle vehicle                            | **노선 보기**, full                                                      | same                                                                  |
-| Shuttle stop, clusters, place group        | none                                                                     | none                                                                  |
-| Friend (on the map, from the list)         | **만나기** (words) · 파티 만들기 (outlined), wraps                  | 만나기 · **파티 만들기**, equal                                  |
-| Friend profile over an answer              | **파티 만들기**, full                                                    | same                                                                  |
-| 파티 member, not a Friend                  | **파티 열기**, full                                                      | same                                                                  |
-| 어디까지 보이나 (`SeenCard`)               | 바꾸기, outlined, as wide as its words                                   | 바꾸기, outlined, full                                                |
-| 내 위치 (`MyCard`)                         | 바꾸기, outlined, as wide as its words                                   | 바꾸기, outlined, full                                                |
-| Building: meal                             | **여기서 먹기** · 길찾기                                                 | 길찾기 · **여기서 먹기**, equal                                       |
-| Building: events                           | **행사 보기** · 같이 갈 파티 · 길찾기, three cells                       | 같이 갈 파티 · **행사 보기**; row "길찾기 ›"                          |
-| Building: meal and events                  | **여기서 먹기** · 행사 보기 · 같이 갈 파티 · 길찾기, four cells          | 행사 보기 · **여기서 먹기**; rows "같이 갈 파티 ›", "길찾기 ›"        |
-| Building, nothing there                    | **길찾기**, full                                                         | same                                                                  |
-| Building, failed                           | 다시 시도, outlined, as wide as its words                                | same                                                                  |
-| Received invitation                        | 거절 · **수락**, equal                                                   | same (the part)                                                       |
-| Own 파티's scene, not on                   | **파티 활성화** · 관리, equal                                            | 관리 · **파티 활성화**, equal                                         |
-| Own Quest's scene, alone or Party on       | 관리, outlined, full                                                     | same (the part)                                                       |
-| Recruiting 파티's scene                    | **참여하기**, full, busy                                                 | same (the part)                                                       |
-| First-run card                             | 나중에 (text, as wide as its words) · **main** (the rest)                | 나중에 (outlined) · **main**, equal                                   |
-| Consent notice                             | words, then 철회 outlined on the right, as wide as its words             | words, then 철회 outlined in the danger colour, full                  |
+| Card                                 | Was (left → right)                                                   | Now (left → right)                                             |
+| ------------------------------------ | -------------------------------------------------------------------- | -------------------------------------------------------------- |
+| 행사                                 | 자세히 보기 · **같이 갈 사람 찾기**, equal                           | same                                                           |
+| Recruiting 파티 of others            | **일정 보기** (as wide as its words) · 참여하기 (outlined, the rest) | 자세히 보기 · **참여하기**, equal; busy while joining          |
+| Own open 파티, leader                | **일정 보기** (words) · 파티 열기 (outlined)                         | 일정 보기 · **파티 열기**, equal                               |
+| Open 파티 held, not leader           | **일정 보기** (words) · 참여하기 (outlined, opened the room)         | 일정 보기 · **파티 열기**, equal                               |
+| Closed 파티 / shared Quest           | **일정 보기** (words) · 길찾기 (outlined)                            | 길찾기 · **일정 보기**, equal                                  |
+| Own Quest held alone                 | **일정 보기** (words) · 길찾기 (outlined)                            | 길찾기 · **일정 보기**, equal                                  |
+| 식당                                 | **메뉴 보기**, full                                                  | same                                                           |
+| 공부공간, no live seats              | **길찾기**, full                                                     | same                                                           |
+| 공부공간 with live seats (관정관)    | **좌석 현황**, full                                                  | same                                                           |
+| Shuttle vehicle                      | **노선 보기**, full                                                  | same                                                           |
+| Shuttle stop, clusters, place group  | none                                                                 | none                                                           |
+| Friend (on the map, from the list)   | **만나기** (words) · 파티 만들기 (outlined), wraps                   | 만나기 · **파티 만들기**, equal                                |
+| Friend profile over an answer        | **파티 만들기**, full                                                | same                                                           |
+| 파티 member, not a Friend            | **파티 열기**, full                                                  | same                                                           |
+| 어디까지 보이나 (`SeenCard`)         | 바꾸기, outlined, as wide as its words                               | 바꾸기, outlined, full                                         |
+| 내 위치 (`MyCard`)                   | 바꾸기, outlined, as wide as its words                               | 바꾸기, outlined, full                                         |
+| Building: meal                       | **여기서 먹기** · 길찾기                                             | 길찾기 · **여기서 먹기**, equal                                |
+| Building: events                     | **행사 보기** · 같이 갈 파티 · 길찾기, three cells                   | 같이 갈 파티 · **행사 보기**; row "길찾기 ›"                   |
+| Building: meal and events            | **여기서 먹기** · 행사 보기 · 같이 갈 파티 · 길찾기, four cells      | 행사 보기 · **여기서 먹기**; rows "같이 갈 파티 ›", "길찾기 ›" |
+| Building, nothing there              | **길찾기**, full                                                     | same                                                           |
+| Building, failed                     | 다시 시도, outlined, as wide as its words                            | same                                                           |
+| Received invitation                  | 거절 · **수락**, equal                                               | same (the part)                                                |
+| Own 파티's scene, not on             | **파티 활성화** · 관리, equal                                        | 관리 · **파티 활성화**, equal                                  |
+| Own Quest's scene, alone or Party on | 관리, outlined, full                                                 | same (the part)                                                |
+| Recruiting 파티's scene              | **참여하기**, full, busy                                             | same (the part)                                                |
+| First-run card                       | 나중에 (text, as wide as its words) · **main** (the rest)            | 나중에 (outlined) · **main**, equal                            |
+| Consent notice                       | words, then 철회 outlined on the right, as wide as its words         | words, then 철회 outlined in the danger colour, full           |
 
 ## Acceptance
 
