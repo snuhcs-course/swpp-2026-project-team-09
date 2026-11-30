@@ -41,6 +41,19 @@ function Risen({ children }: { children: ReactNode }): ReactElement {
   );
 }
 
+// Android's back button is the guide's only while the map's tab is in front (`use-back-to-close.ts`): from a quest to
+// the list, from the list to the map.
+function useGuideBack(flow: TutorialFlow, open: 'list' | 'guide' | null, shown: boolean): void {
+  const focused = useIsFocused();
+  useBackToClose(focused && open === 'list', flow.closeList);
+  useBackToClose(focused && open === 'guide' && shown, flow.backToList);
+}
+
+// A quest's buttons over the sheet's bottom.
+function Footer({ actions, bottom }: { actions: ReactNode; bottom: number }): ReactElement | null {
+  return actions === null ? null : <View style={[styles.actions, { bottom: bottom + space[2] }]}>{actions}</View>;
+}
+
 // What the sheet shows: the list on its category, a quest's guide, or nothing.
 function openOf(flow: TutorialFlow): 'list' | 'guide' | null {
   if (flow.guide !== null) {
@@ -72,18 +85,16 @@ function useLevel(key: string | null): { level: Level; setLevel: (level: Level) 
 // it as ✕ does. Its head row is the list's title, or a quest's ‹, category and one-line title, with ✕; under it the
 // category chips or the step tabs, then the quests or the step; a quest's buttons stand in one row over the sheet's
 // bottom, as an answer's main button does, the sheet's side margin over it as over every sheet's footer (P06 ticket
-// 116), with the sheet's fade over the content. The sheet keeps its three set heights (the user's 현안 유지). Android's back button goes from a quest to the list and from the list to the
-// map.
+// 116), with the sheet's fade over the content. The sheet keeps its three set heights (the user's 현안 유지), its high
+// one stopping at a shorter content, and comes up with the app's sheet slide (P06 ticket 147). Android's back button
+// goes from a quest to the list and from the list to the map.
 export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): ReactElement | null {
   const open = openOf(flow);
   const shown = useShownGuide(flow);
   const toQuests = useGuideQuest();
   const { bottom } = useSafeAreaInsets();
   const { level, setLevel } = useLevel(open === 'guide' ? (flow.guide?.key ?? null) : open);
-  // Android's back button is the guide's only while the map's tab is in front (`use-back-to-close.ts`).
-  const focused = useIsFocused();
-  useBackToClose(focused && open === 'list', flow.closeList);
-  useBackToClose(focused && open === 'guide' && shown !== null, flow.backToList);
+  useGuideBack(flow, open, shown !== null);
   if (open === null || (open === 'guide' && shown === null)) {
     return null;
   }
@@ -121,7 +132,7 @@ export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): Rea
         >
           {content}
         </FrameCard>
-        {actions === null ? null : <View style={[styles.actions, { bottom: bottom + space[2] }]}>{actions}</View>}
+        <Footer actions={actions} bottom={bottom} />
       </Risen>
     </View>
   );

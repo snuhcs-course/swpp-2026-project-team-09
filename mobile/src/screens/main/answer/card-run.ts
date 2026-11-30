@@ -136,6 +136,21 @@ interface LetGoRun {
   settle: (level: Level) => void;
 }
 
+// A let-go's run at its step: React holds the place, the step settles, and the let-go hears it.
+function arrived(
+  at: number,
+  to: Level,
+  {
+    setRest,
+    settle,
+    arrive,
+  }: { setRest: (rest: number) => void; settle: (level: Level) => void; arrive: (() => void) | null },
+): void {
+  setRest(at);
+  settle(to);
+  arrive?.();
+}
+
 // The run of a let-go (`back`): to its step with the finger's speed, or none when that speed points away from the step,
 // so that no frame goes back. A toss up begins its run on the UI thread (`card-drag`): `back` only keeps its step, and
 // `landed` ends it, in either order. `arrive` is told at the run's end, with where the card rests.
@@ -161,18 +176,14 @@ function useLetGoRun(p: LetGoRun): {
         // The toss's run may have ended before its step reached React: it is told now (P06 ticket 147).
         if (landedFirst.current === to) {
           landedFirst.current = null;
-          setRest(at);
-          settle(to);
           arriving.current = null;
-          arrive?.();
+          arrived(at, to, { setRest, settle, arrive });
         }
         return;
       }
       const toward = (at - offset.value) * velocity > 0 ? velocity : 0;
       runTo(offset, at, { reduce, aimed, velocity: toward }, () => {
-        setRest(at);
-        settle(to);
-        arrive?.();
+        arrived(at, to, { setRest, settle, arrive });
       });
     },
     [heights, room, offset, reduce, aimed, running, setRest, settle],
