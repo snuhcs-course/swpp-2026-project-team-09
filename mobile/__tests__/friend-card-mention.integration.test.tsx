@@ -4,7 +4,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, within } from '@testing-library/react-native';
 import { color } from '@/design-system';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
@@ -84,7 +84,8 @@ describe('The input taking the focus with a Friend’s card open', () => {
     expect(screen.queryByTestId('context-chip')).toBeNull();
     expect(screen.getByLabelText(AI_INPUT)).toHaveTextContent(`${MENTION} `);
     expect(screen.getByText(MENTION)).toHaveStyle({ color: color.friend });
-    await user.type(screen.getByLabelText(AI_INPUT), '내일 뭐해?', { skipBlur: true });
+    // Words typed after the mention, as the field reports them: its whole text.
+    await fireEvent.changeText(screen.getByLabelText(AI_INPUT), `${MENTION} 내일 뭐해?`);
     await user.press(screen.getByRole('button', { name: SEND }));
     await pass(500);
     const [sent] = server.received('POST /assistant/messages');
@@ -121,7 +122,8 @@ describe('The input taking the focus, with no mention put in', () => {
   it('puts nothing in once the card was closed before the focus', async () => {
     const user = await openMain();
     await friendCardOpen(user);
-    await press(user, '카드 닫기');
+    await user.press(within(screen.getByTestId('map-card')).getByRole('button', { name: '닫기' }));
+    expect(screen.queryByTestId('map-card')).toBeNull();
 
     await focusInput();
 
