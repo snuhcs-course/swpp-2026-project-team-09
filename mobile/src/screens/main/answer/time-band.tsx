@@ -29,7 +29,7 @@ import {
   type Stretch,
   stepped,
 } from '@/features/assistant/time-band';
-import { BandOnTrack, percent, placeOf, redOf, Track, useWholeMove, wordsOf } from './band-body';
+import { BandOnTrack, followed, percent, placeOf, redOf, Track, useWholeMove, wordsOf } from './band-body';
 import { BandWords, type HeadRoom } from './band-head-words';
 import { HourNotches, UnderTrack } from './band-hour-marks';
 import { NowMark, Red, useShownBand } from './band-track';
@@ -242,6 +242,7 @@ export function TimeBand(props: TimeBandProps): ReactElement {
   const moved = useMovedBand(band, disabled, onDrop);
   const whole = useWholeMove(band, trackWidth, disabled, onMove);
   const shown = moving ?? moved.shown;
+  const follows = followed(moving, moved);
   const handle = (bound: BandBound): ReactElement => (
     <Handle
       band={band}
@@ -262,14 +263,14 @@ export function TimeBand(props: TimeBandProps): ReactElement {
       <BandWords day={day} head={props.head} parts={wordsOf(band, moving, moved)} />
       <View style={styles.lanes}>
         <Track onWidth={setTrackWidth} whole={whole}>
-          <Lanes band={band} fixed={fixed} moving={moving} />
+          <Lanes band={band} fixed={fixed} moving={follows} />
           <BandOnTrack {...props} band={band} moving={moving} shown={shown} />
           {handles ? handle('from') : null}
           {handles ? handle('until') : null}
-          <RedOver band={band} moving={moving} />
+          <RedOver band={band} moving={follows} />
         </Track>
       </View>
-      <BelowTrack band={band} disabled={disabled} folded={folded} moving={moving} onPutBack={props.onPutBack} />
+      <BelowTrack band={band} disabled={disabled} folded={folded} moving={follows} onPutBack={props.onPutBack} />
     </View>
   );
 }

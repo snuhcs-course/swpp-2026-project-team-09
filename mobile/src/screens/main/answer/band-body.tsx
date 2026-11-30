@@ -54,6 +54,12 @@ export interface HeldBand {
   bound: BandBound | null;
 }
 
+// The span the red follows: the band moved whole, else the band where a handle has it, so that the part over the User's
+// own items follows the finger while the words wait for the new answer (P01 ticket 50); none when nothing is moved.
+export function followed(moving: Stretch | null | undefined, held: HeldBand): Stretch | null {
+  return moving ?? (held.bound === null ? null : held.shown);
+}
+
 // The words over the band: while it is moved whole, who cannot come over someone's busy stretch (P02 ticket 25), else
 // its words where it is (P01 ticket 44), so that the time reached shows while it is dragged; else its words where a
 // handle has it (P04 ticket 30).
