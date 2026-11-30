@@ -115,7 +115,7 @@ quests:
       - text: 비금융 카드를 다시 받으려면 학생지원센터에 신분증을 들고 가 종이 신청서를 쓰면 평균 5분 안에 받아요. 금융기능 카드는 우리은행에서 다시 발급받은 뒤 학생지원센터에서 학생 정보를 넣어요.
         source: https://student.snu.ac.kr/%ec%86%8c%ec%8b%9d%c2%b7%ec%95%8c%eb%a6%bc/faq/s-card/
         checked: 2026-12-01
-      - text: 카드형 S-CARD를 5번 넘게 다시 발급받으면 이후 발급이 제한될 수 있어요.
+      - text: 카드형 S-CARD를 5번 이상 다시 발급받으면 이후 발급이 제한될 수 있어요.
         source: https://student.snu.ac.kr/%ec%86%8c%ec%8b%9d%c2%b7%ec%95%8c%eb%a6%bc/faq/s-card/
         checked: 2026-12-01
       - text: 모바일 S-CARD는 '서울대학교' 앱에서 마이스누 아이디로 로그인해 만들고, 카드형 S-CARD의 보조 수단이에요. 처음 만든 뒤 1개월 안에 카드형 S-CARD를 받아야 계속 쓸 수 있어요.
@@ -455,7 +455,7 @@ quests:
       - text: 관정관 5층 옥상정원은 평일에만 열고, 5–9월은 08:00–21:00, 10–4월은 08:00–19:00이에요.
         source: https://lib.snu.ac.kr/about/hour-directions/hours/central/
         checked: 2026-12-01
-      - text: 중앙도서관은 설 연휴와 추석 연휴를 빼고 연중 열어요.
+      - text: 관정관 열람실과 그룹스터디룸은 설 연휴와 추석 연휴에 닫아요. 본관 3열람실은 연휴에도 07:00–23:00에 열고, 그 안의 3A열람실은 24시간 열어요.
         source: https://lib.snu.ac.kr/about/hour-directions/hours/central/
         checked: 2026-12-01
       - text: 학부생과 대학원생은 그룹스터디룸, 열람실 같은 도서관 시설을 도서관별, 유형별로 예약하고 신청할 수 있어요.
