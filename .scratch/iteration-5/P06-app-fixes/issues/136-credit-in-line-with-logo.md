@@ -31,3 +31,8 @@ The credit's text stands 4.5 above the inset's bottom instead of 8 (`CREDIT_BOTT
 - [ ] On the phone, the small map in a 파티 post's place sheet: the credit and the logo on one line, and whether the credit is still cut by the map's edge (not found in the code: the box is 220 high with a radius of 16, and the credit's left 8 stays clear of the corner).
 
 ## Comments
+
+### Agent usage (2026-12-01)
+
+- Agent time: about 2 h 10 min in one session (00:33–02:44), most of it local jest runs on a heavily loaded Mac; the work itself was about 40 min. An estimate.
+- Tokens: an estimate, as the app shows only the context, not the totals. Input about 7.5 M, of which about 7.2 M cache reads and 0.2 M cache writes; output about 30 k. No subagents.
