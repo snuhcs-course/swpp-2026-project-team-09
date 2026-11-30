@@ -6,27 +6,45 @@
 
 import { type TimeBand } from '../dto/answer.dto.js';
 import { type DayItem, onDay } from './free-time.js';
-import { itemKind } from './item-words.js';
+import { type ItemKind, itemKind } from './item-words.js';
 
-// A time the User set by hand may run into their own items (the user, 2026-11-30: "허용하되 고지하는 식으로"): the
-// window they fixed cuts the asker's own Classes and Quests where it covers them, and the answer says what that costs.
-// A Friend's items are never cut, and an answer with no window, the Assistant's own, keeps clear of every item.
+// A time the User set by hand on the time card may run into their own items (the user, 2026-11-30: "허용하되 고지하는
+// 식으로"): the window cuts the asker's own Classes and Quests where it covers them, and each Plan's band says what its
+// own times cost. A Friend's items are never cut. A window in the User's words is a range to look in and cuts nothing
+// (`askerDayOf`, PR 871's review).
 
 const MINUTE_MS = 60_000;
-
-// What the window takes of one item: `late`, the start of an item after the plan's start; `early`, the end of an item
-// that began before it; `inside`, the window wholly within an item.
-export interface HandOverlap {
-  itemId: string;
-  // 수업, or a Quest's own title.
-  word: string;
-  minutes: number;
-  side: 'late' | 'early' | 'inside';
-}
 
 export interface FixedWindow {
   from: string | null;
   until: string | null;
+}
+
+// An item a window cut, its own times kept for the words that name it (PR 871's review: "13:10 수업까지" for a Class at
+// 13:00).
+export type CutItem = DayItem & { cut?: { start: Date; end: Date } };
+
+// When an item starts as the User knows it, cut or not.
+export const ownStart = (item: CutItem): Date => item.cut?.start ?? item.start;
+
+// What a Plan's own times take of one item: `late`, its start; `early`, its end; `inside`, a stretch within it; `whole`,
+// all of it.
+export interface HandOverlap {
+  itemId: string;
+  isClass: boolean;
+  // 수업, or a Quest's own title for the card.
+  word: string;
+  minutes: number;
+  side: 'late' | 'early' | 'inside' | 'whole';
+}
+
+// A Plan band's overlap: the card's one line, with the larger overlap's minutes, side, item and kind.
+export interface BandOverlap {
+  text: string;
+  minutes: number;
+  side: HandOverlap['side'];
+  itemId: string;
+  kind: ItemKind;
 }
 
 const QUEST_TITLE_MOST = 10;
@@ -40,93 +58,151 @@ function wordOf(item: DayItem): string {
   return title.length > QUEST_TITLE_MOST ? `${title.slice(0, QUEST_TITLE_MOST)}…` : title;
 }
 
-const minutesOf = (from: Date, until: Date): number => Math.round((until.getTime() - from.getTime()) / MINUTE_MS);
-
-// One item against the window: what is left of it, and what the window took.
-function cutOne(
-  item: DayItem,
-  from: Date | null,
-  until: Date | null,
-): { kept: DayItem[]; overlap: HandOverlap | null } {
-  const after = from ?? item.start;
-  const before = until ?? item.end;
-  const start = item.start > after ? item.start : after;
-  const end = item.end < before ? item.end : before;
+// One item against the window: what is left of it, cut where the window covers it. One covered whole stays as a moment
+// at the window's end, so that the plan still ends in time to walk to its place and its words still name it.
+function cutOne(item: DayItem, from: Date | null, until: Date | null): CutItem[] {
   const covers = (from === null || item.end > from) && (until === null || item.start < until);
-  if (!covers || start >= end || (from === null && until === null)) {
-    return { kept: [item], overlap: null };
+  if (!covers) {
+    return [item];
   }
-  const base = { itemId: item.id, word: wordOf(item), minutes: minutesOf(start, end) };
+  const cut = { cut: { start: item.start, end: item.end } };
   const headLeft = from !== null && item.start < from;
   const tailLeft = until !== null && item.end > until;
   if (headLeft && tailLeft) {
-    const kept = [
-      { ...item, end: from },
-      { ...item, start: until },
+    return [
+      { ...item, end: from, ...cut },
+      { ...item, start: until, ...cut },
     ];
-    return { kept, overlap: { ...base, side: 'inside' } };
   }
   if (headLeft) {
-    return { kept: [{ ...item, end: from }], overlap: { ...base, side: 'early' } };
+    return [{ ...item, end: from, ...cut }];
   }
   if (tailLeft) {
-    return { kept: [{ ...item, start: until }], overlap: { ...base, side: 'late' } };
+    return [{ ...item, start: until, ...cut }];
   }
-  return { kept: [], overlap: { ...base, side: 'late' } };
+  return until === null ? [] : [{ ...item, start: until, end: until, ...cut }];
 }
 
-// The asker's items with the window the User fixed cut out of them, and what it took, the larger first. With only a
-// start fixed, an item under way at it ends there; with only an end, an item under way at it starts there.
+// The asker's items with the window cut out of them, and the ids of those it cut. With only a start fixed, an item under
+// way at it ends there; with only an end fixed, an item under way at it starts there.
 export function cutByWindow(
   items: readonly DayItem[],
   window: FixedWindow | null | undefined,
   date: string,
-): { items: readonly DayItem[]; overlaps?: readonly HandOverlap[] } {
+): { items: readonly CutItem[]; cutIds?: readonly string[] } {
   if (window === null || window === undefined || (window.from === null && window.until === null)) {
     return { items };
   }
   const from = window.from === null ? null : onDay(date, window.from);
   const until = window.until === null ? null : onDay(date, window.until);
-  const cut = items.map((item) =>
-    from !== null && until === null && item.start >= from
-      ? { kept: [item], overlap: null }
-      : until !== null && from === null && item.end <= until
-        ? { kept: [item], overlap: null }
-        : cutOne(item, from, until),
-  );
-  const overlaps = cut
-    .flatMap(({ overlap }) => (overlap === null || overlap.minutes <= 0 ? [] : [overlap]))
-    .toSorted((a, b) => b.minutes - a.minutes);
-  const kept = cut.flatMap(({ kept: left }) => left).toSorted((a, b) => a.start.getTime() - b.start.getTime());
-  return overlaps.length === 0 ? { items } : { items: kept, overlaps };
+  const kept = items.flatMap((item): CutItem[] => {
+    if (
+      (from !== null && until === null && item.start >= from) ||
+      (until !== null && from === null && item.end <= until)
+    ) {
+      return [item];
+    }
+    return cutOne(item, from, until);
+  });
+  const cutIds = items
+    .filter(({ id }) => !kept.some((one) => one.id === id && one.cut === undefined))
+    .map(({ id }) => id);
+  return cutIds.length === 0
+    ? { items }
+    : { items: kept.toSorted((a, b) => a.start.getTime() - b.start.getTime()), cutIds };
 }
 
-// One overlap in words: "수업에 10분 늦어요", "수업에서 10분 일찍 나와요", "수업 시간과 40분 겹쳐요".
-function overlapWords({ word, minutes, side }: HandOverlap): string {
+const minutesOf = (from: Date, until: Date): number => Math.round((until.getTime() - from.getTime()) / MINUTE_MS);
+
+// What one Plan's own times cost of the items the window cut: from when the asker leaves the item before (`leaveAt`) to
+// when they reach the next (`arriveAt`), against each item whole. The larger first; none when the Plan keeps clear.
+export function planOverlaps(
+  whole: readonly DayItem[] | undefined,
+  cutIds: readonly string[] | undefined,
+  { leaveAt, arriveAt }: { leaveAt: Date; arriveAt: Date },
+): HandOverlap[] {
+  const ids = new Set(cutIds ?? []);
+  return (whole ?? [])
+    .filter(({ id }) => ids.has(id))
+    .flatMap((item): HandOverlap[] => {
+      const base = { itemId: item.id, isClass: item.isClass, word: wordOf(item) };
+      if (item.start >= leaveAt && item.end <= arriveAt) {
+        return [{ ...base, minutes: minutesOf(item.start, item.end), side: 'whole' }];
+      }
+      if (item.start >= leaveAt && item.start < arriveAt) {
+        return [{ ...base, minutes: minutesOf(item.start, arriveAt), side: 'late' }];
+      }
+      if (item.end > leaveAt && item.end <= arriveAt) {
+        return [{ ...base, minutes: minutesOf(leaveAt, item.end), side: 'early' }];
+      }
+      if (item.start < leaveAt && item.end > arriveAt) {
+        return [{ ...base, minutes: minutesOf(leaveAt, arriveAt), side: 'inside' }];
+      }
+      return [];
+    })
+    .filter(({ minutes }) => minutes > 0)
+    .toSorted((a, b) => b.minutes - a.minutes);
+}
+
+// Whether a word ends in a final consonant, for its particle.
+function hasFinal(word: string): boolean {
+  const last = word.codePointAt(word.length - 1) ?? 0;
+  return last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0;
+}
+
+// One overlap in words: "수업에 10분 늦어요", "수업에서 10분 일찍 나와요", "수업 시간과 40분 겹쳐요", "수업을 빠져요".
+function wordsOf(word: string, { minutes, side }: Pick<HandOverlap, 'minutes' | 'side'>): string {
   if (side === 'late') {
     return `${word}에 ${String(minutes)}분 늦어요`;
   }
-  return side === 'early'
-    ? `${word}에서 ${String(minutes)}분 일찍 나와요`
-    : `${word} 시간과 ${String(minutes)}분 겹쳐요`;
+  if (side === 'early') {
+    return `${word}에서 ${String(minutes)}분 일찍 나와요`;
+  }
+  return side === 'inside'
+    ? `${word} 시간과 ${String(minutes)}분 겹쳐요`
+    : `${word}${hasFinal(word) ? '을' : '를'} 빠져요`;
 }
 
-// The one line under the time card's bar, the larger overlap first; nothing for none.
-export function overlapBand(overlaps: readonly HandOverlap[] | undefined): Pick<TimeBand, 'overlap'> {
-  const [first] = overlaps ?? [];
+// The one line under a Plan's bar, the larger overlap first; nothing for none.
+export function overlapBand(overlaps: readonly HandOverlap[]): Pick<TimeBand, 'overlap'> {
+  const [first] = overlaps;
   if (first === undefined) {
     return {};
   }
-  const text = (overlaps ?? []).map((one) => overlapWords(one)).join(' · ');
-  return { overlap: { text, minutes: first.minutes, side: first.side, itemId: first.itemId } };
+  return {
+    overlap: {
+      text: overlaps.map((one) => wordsOf(one.word, one)).join(' · '),
+      minutes: first.minutes,
+      side: first.side,
+      itemId: first.itemId,
+      kind: itemKind(first),
+    },
+  };
 }
 
-// What the model reads of a plan whose time the User set runs into their own item: the line's words; nothing for none.
+// What the model reads of a Plan whose times run into the User's own item: the larger one, by its kind alone, so that
+// no title another User wrote reaches it outside the delimiters (PR 871's review); nothing for none.
 export function overlapOf({ band }: { band: Pick<TimeBand, 'overlap'> }): { overlap?: string } {
-  return band.overlap === undefined ? {} : { overlap: band.overlap.text };
+  const { overlap } = band;
+  return overlap === undefined ? {} : { overlap: wordsOf(overlap.kind, overlap) };
 }
 
 // The one line of every planner's rules for it: the sentence says what the card says, once, and never calls the plan
 // free (P01 ticket 50).
 export const OVERLAP_RULE =
-  '- When the first plan has overlap, the time the User set runs into their own item: say it once, as overlap says it, in your sentence or as the one sentence after it, such as "1시에 가면 수업에 10분 늦어요.", and never say the plan fits their day or that they are free then.';
+  '- When the first plan has overlap, the time the User set on the card runs into their own item: say it once, as overlap says it, in your sentence or as the one sentence after it, such as "1시에 가면 수업에 10분 늦어요.", and never say the plan fits their day or that they are free then.';
+
+// A person's day with these items left out, the window's cut of them too: the Quest a plan sets aside goes when the new
+// one is made, so it is neither said nor drawn in the way (PR 871's review).
+export function leftOutOf(
+  person: { items: readonly DayItem[]; whole?: readonly DayItem[]; cutIds?: readonly string[] },
+  ids: ReadonlySet<string>,
+): void {
+  person.items = person.items.filter(({ id }) => !ids.has(id));
+  if (person.whole !== undefined) {
+    person.whole = person.whole.filter(({ id }) => !ids.has(id));
+  }
+  if (person.cutIds !== undefined) {
+    person.cutIds = person.cutIds.filter((id) => !ids.has(id));
+  }
+}

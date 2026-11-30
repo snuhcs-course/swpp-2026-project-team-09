@@ -10,7 +10,6 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { overlapBand } from '../free-time/hand-overlap.js';
 import { SHORTEST_MEAL_SECONDS } from '../../travel/judgement-constants.js';
 import {
   type AnswerLine,
@@ -27,7 +26,7 @@ import { endedByItem, type GatheringFit, minutesSaid } from './gathering.js';
 import { basisOf, meetingOf, originChip, personChips, subQuestsOf, untilChip } from './meal-answer.js';
 import { skippedBand } from '../free-time/left-out-classes.js';
 import { bandRange, windowHolds } from '../free-time/band-range.js';
-import { busyLabel, lanesOf, othersOf, sceneOf } from './meal-scene.js';
+import { busyLabel, gatheringOverlap, lanesOf, othersOf, sceneOf } from './meal-scene.js';
 import { meetHours, meetWindow } from './meet-gathering.js';
 import { meetNoPlanBand, withBand } from './no-plan-band.js';
 import { droppedOf, partOf, unfitLines } from './plan-parts.js';
@@ -106,7 +105,7 @@ function bandOf(fit: GatheringFit, naming: MeetNaming): TimeBand {
     lanes: lanesOf(naming, from, until),
     ...othersOf(naming, fit, from, until),
     ...skippedBand(skipped, (item) => busyLabel(item, (placeId) => naming.placeLabel(placeId))),
-    ...overlapBand(naming.asker.overlaps),
+    ...gatheringOverlap(fit, naming),
     startAt: koreaTime(start),
     endAt: koreaTime(end),
     text: `${clockOf(start)}–${clockOf(end)}${minutesSaid(fit) ? ` · 함께 ${togetherMinutes}분` : ''}`,

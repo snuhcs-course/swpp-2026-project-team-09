@@ -14,7 +14,6 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type HandOverlap } from '../free-time/hand-overlap.js';
 import { type Position } from '../../common/geometry.js';
 import { type PlaceDto } from '../../places/dto/place.dto.js';
 import { SHORTEST_MEAL_SECONDS } from '../../travel/judgement-constants.js';
@@ -43,9 +42,9 @@ export interface AnswerPerson {
   items: readonly DayItem[];
   // The asker's Classes left out of the plan, which are not in `items`; absent for none.
   skipped?: readonly DayItem[];
-  // A window the asker fixed by hand cuts their own items where it covers them (`hand-overlap.ts`): what it took, and
-  // the items whole for the band's lanes, which still draw them; both absent when it took nothing.
-  overlaps?: readonly HandOverlap[];
+  // A window the asker set by hand cuts their own items where it covers them (`hand-overlap.ts`): the ids of those it
+  // cut, and the items whole for the band's lanes and for what each Plan costs; both absent when it cut nothing.
+  cutIds?: readonly string[];
   whole?: readonly DayItem[];
   // The position the asker may see of them now (the asker's own for the asker), or null.
   position: Position | null;

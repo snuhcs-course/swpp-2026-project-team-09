@@ -15,7 +15,7 @@ import {
   type PlanPerson,
   type ReplyStep,
 } from '../dto/answer.dto.js';
-import { cutByWindow, type FixedWindow, type HandOverlap } from '../free-time/hand-overlap.js';
+import { cutByWindow, type FixedWindow } from '../free-time/hand-overlap.js';
 import { idsOn, skippedOut } from '../free-time/left-out-classes.js';
 import { movedStepSentence } from './plan-steps.js';
 import { keyOf } from './steps-on-screen.js';
@@ -79,12 +79,19 @@ export const askerDayOf = (
     people,
     skipped,
     window,
-  }: { date: string; people: readonly PlanPerson[]; skipped?: readonly string[]; window?: FixedWindow },
+  }: {
+    date: string;
+    people: readonly PlanPerson[];
+    skipped?: readonly string[];
+    window?: FixedWindow & { byHand?: true };
+  },
   leftOut: readonly LeftOutClass[] = [],
 ): AskerDay => ({
   skippedIds: [...(skipped ?? []), ...idsOn(leftOut, date)],
   constraints: people[0]?.constraints ?? [],
-  window: window ?? null,
+  // Only a window set on the time card by hand cuts the asker's items: one in the User's words is a range to look in,
+  // planned around them (PR 871's review).
+  window: window?.byHand === true ? window : null,
 });
 
 // The asker's items: the step ahead among them, the Classes left out taken out, and cut where the window the User fixed
@@ -96,12 +103,12 @@ export function askerItems(
 ): {
   items: readonly DayItem[];
   skipped?: readonly DayItem[];
-  overlaps?: readonly HandOverlap[];
+  cutIds?: readonly string[];
   whole?: readonly DayItem[];
 } {
   const left = skippedOut([...withStepAhead(items, constraints, date)], skippedIds);
   const cut = cutByWindow(left.items, window, date);
-  return cut.overlaps === undefined ? left : { ...left, ...cut, whole: left.items };
+  return cut.cutIds === undefined ? left : { ...left, ...cut, whole: left.items };
 }
 
 // An event open for hours, four or more or over several days (a fair, an exhibition), which the asker may come to at

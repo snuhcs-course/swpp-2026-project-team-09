@@ -6,14 +6,20 @@
 
 import { mealBounds } from '../src/assistant/free-time/band-range.js';
 import { type DayItem } from '../src/assistant/free-time/free-time.js';
-import { cutByWindow, overlapBand } from '../src/assistant/free-time/hand-overlap.js';
-import { askerItems, NO_ASKER_DAY } from '../src/assistant/steps/step-ahead.js';
+import {
+  cutByWindow,
+  leftOutOf,
+  overlapBand,
+  overlapOf,
+  planOverlaps,
+} from '../src/assistant/free-time/hand-overlap.js';
+import { askerDayOf, askerItems, NO_ASKER_DAY } from '../src/assistant/steps/step-ahead.js';
 
-// A time the User set by hand may run into their own items, and the card says what it costs (the user, 2026-11-30:
-// "허용하되 고지하는 식으로 하는건 어떠려나? … 때로는 수업을 한 10분 늦게 가는 것을 생각할 수도 있긴 하잖아").
-// Partitions: no window; a window into the start of the next item, out of the end of the item before, both, wholly inside
-// one, covering one whole; only a start or only an end fixed; a Quest by its title; the meal's range. Expected values:
-// worked by hand.
+// A time the User set by hand on the time card may run into their own items, and each Plan's band says what its own
+// times cost (the user, 2026-11-30: "허용하되 고지하는 식으로 하는건 어떠려나?"; PR 871's review). Partitions: a window
+// set by hand and one in words; a cut into the start of the next item, out of the end of the one before, inside one,
+// over one whole; only one end fixed; a Plan that keeps clear of the cut item; a Quest's title for the card and its kind
+// for the model; a Quest set aside. Expected values: worked by hand.
 
 const DATE = '2026-11-30';
 const at = (clock: string): Date => new Date(`${DATE}T${clock}:00+09:00`);
@@ -28,102 +34,121 @@ const item = (id: string, start: string, end: string, isClass = true, name = 'Cl
 
 const CLASS_1300 = item('c13', '13:00', '13:50');
 const CLASS_1100 = item('c11', '11:00', '11:50');
+const span = (leave: string, arrive: string): { leaveAt: Date; arriveAt: Date } => ({
+  leaveAt: at(leave),
+  arriveAt: at(arrive),
+});
+
+describe('Which window cuts', () => {
+  const person = { userId: 'me', constraints: [] };
+
+  it('one set on the card by hand', () => {
+    const day = askerDayOf({ date: DATE, people: [person], window: { from: '12:20', until: '13:10', byHand: true } });
+
+    expect(day.window).toEqual({ from: '12:20', until: '13:10', byHand: true });
+  });
+
+  it('never one in the User’s words, a range to look in', () => {
+    expect(askerDayOf({ date: DATE, people: [person], window: { from: '13:00', until: '18:00' } }).window).toBeNull();
+  });
+});
 
 describe('cutByWindow', () => {
-  it('leaves the items as they are with no window, the Assistant’s own answer', () => {
+  it('leaves the items as they are with no window', () => {
     expect(cutByWindow([CLASS_1300], { from: null, until: null }, DATE)).toEqual({ items: [CLASS_1300] });
-    expect(cutByWindow([CLASS_1300], null, DATE)).toEqual({ items: [CLASS_1300] });
   });
 
-  it('cuts the start of the next Class, 10 minutes late', () => {
-    const { items, overlaps } = cutByWindow([CLASS_1300], { from: '12:20', until: '13:10' }, DATE);
+  it('cuts the start of the next Class and keeps its own times for the words', () => {
+    const { items, cutIds } = cutByWindow([CLASS_1300], { from: '12:20', until: '13:10' }, DATE);
 
-    expect(items).toEqual([{ ...CLASS_1300, start: at('13:10') }]);
-    expect(overlaps).toEqual([{ itemId: 'c13', word: '수업', minutes: 10, side: 'late' }]);
+    expect(items).toEqual([{ ...CLASS_1300, start: at('13:10'), cut: { start: at('13:00'), end: at('13:50') } }]);
+    expect(cutIds).toEqual(['c13']);
   });
 
-  it('cuts the end of the Class before, 10 minutes early', () => {
-    const { items, overlaps } = cutByWindow([CLASS_1100], { from: '11:40', until: '12:30' }, DATE);
-
-    expect(items).toEqual([{ ...CLASS_1100, end: at('11:40') }]);
-    expect(overlaps).toEqual([{ itemId: 'c11', word: '수업', minutes: 10, side: 'early' }]);
-  });
-
-  it('cuts both, the larger first', () => {
-    const { overlaps } = cutByWindow([CLASS_1100, CLASS_1300], { from: '11:45', until: '13:20' }, DATE);
-
-    expect(overlaps?.map(({ itemId, minutes, side }) => [itemId, minutes, side])).toEqual([
-      ['c13', 20, 'late'],
-      ['c11', 5, 'early'],
-    ]);
-  });
-
-  it('splits an item the window lies wholly inside', () => {
-    const { items, overlaps } = cutByWindow([CLASS_1300], { from: '13:10', until: '13:30' }, DATE);
+  it('keeps a Class covered whole as a moment at the window’s end, so that it is still the next item', () => {
+    const { items } = cutByWindow([CLASS_1300], { from: '12:30', until: '14:00' }, DATE);
 
     expect(items).toEqual([
-      { ...CLASS_1300, end: at('13:10') },
-      { ...CLASS_1300, start: at('13:30') },
+      { ...CLASS_1300, start: at('14:00'), end: at('14:00'), cut: expect.any(Object) as unknown },
     ]);
-    expect(overlaps).toEqual([{ itemId: 'c13', word: '수업', minutes: 20, side: 'inside' }]);
   });
 
-  it('takes out an item the window covers whole', () => {
-    const { items, overlaps } = cutByWindow([CLASS_1300], { from: '12:30', until: '14:00' }, DATE);
-
-    expect(items).toEqual([]);
-    expect(overlaps).toEqual([{ itemId: 'c13', word: '수업', minutes: 50, side: 'late' }]);
-  });
-});
-
-describe('cutByWindow with one end fixed, and a Quest', () => {
   it('with only a start fixed, ends the item under way there and leaves the next ones', () => {
-    const { items, overlaps } = cutByWindow([CLASS_1100, CLASS_1300], { from: '11:30', until: null }, DATE);
+    const { items, cutIds } = cutByWindow([CLASS_1100, CLASS_1300], { from: '11:30', until: null }, DATE);
 
-    expect(items).toEqual([{ ...CLASS_1100, end: at('11:30') }, CLASS_1300]);
-    expect(overlaps).toEqual([{ itemId: 'c11', word: '수업', minutes: 20, side: 'early' }]);
-  });
-
-  it('with only an end fixed, starts the item under way there', () => {
-    const { overlaps } = cutByWindow([CLASS_1300], { from: null, until: '13:15' }, DATE);
-
-    expect(overlaps).toEqual([{ itemId: 'c13', word: '수업', minutes: 15, side: 'late' }]);
-  });
-
-  it('names a Quest by its own title, never 수업', () => {
-    const party = item('q1', '13:00', '15:00', false, '세미나 같이 가요');
-
-    expect(cutByWindow([party], { from: '12:20', until: '13:10' }, DATE).overlaps).toEqual([
-      { itemId: 'q1', word: '세미나 같이 가요', minutes: 10, side: 'late' },
+    expect(items.map(({ id, end }) => [id, end])).toEqual([
+      ['c11', at('11:30')],
+      ['c13', at('13:50')],
     ]);
+    expect(cutIds).toEqual(['c11']);
   });
 });
 
-describe('overlapBand', () => {
-  it('says each overlap in one line, the larger first', () => {
-    const { overlaps } = cutByWindow([CLASS_1100, CLASS_1300], { from: '11:45', until: '13:20' }, DATE);
+describe('planOverlaps, by the Plan’s own times', () => {
+  it('says how late it reaches the next Class', () => {
+    expect(planOverlaps([CLASS_1300], ['c13'], span('12:20', '13:10'))).toEqual([
+      { itemId: 'c13', isClass: true, word: '수업', minutes: 10, side: 'late' },
+    ]);
+  });
 
-    expect(overlapBand(overlaps)).toEqual({
-      overlap: { text: '수업에 20분 늦어요 · 수업에서 5분 일찍 나와요', minutes: 20, side: 'late', itemId: 'c13' },
+  it('says nothing for a Plan that keeps clear of the cut Class, whatever the window', () => {
+    expect(planOverlaps([item('c14', '14:00', '15:15')], ['c14'], span('12:05', '13:05'))).toEqual([]);
+  });
+
+  it('says how early it leaves the Class before, a stretch inside one, and one missed whole', () => {
+    expect(planOverlaps([CLASS_1100], ['c11'], span('11:40', '12:30'))[0]).toMatchObject({
+      minutes: 10,
+      side: 'early',
+    });
+    expect(planOverlaps([CLASS_1300], ['c13'], span('13:10', '13:30'))[0]).toMatchObject({
+      minutes: 20,
+      side: 'inside',
+    });
+    expect(planOverlaps([CLASS_1300], ['c13'], span('12:30', '14:00'))[0]).toMatchObject({
+      minutes: 50,
+      side: 'whole',
     });
   });
+});
 
-  it('says a window inside an item, and nothing for none', () => {
-    const { overlaps } = cutByWindow([CLASS_1300], { from: '13:10', until: '13:30' }, DATE);
+describe('The words', () => {
+  it('give each overlap in one line, the larger first', () => {
+    const overlaps = planOverlaps([CLASS_1100, CLASS_1300], ['c11', 'c13'], span('11:45', '13:20'));
 
-    expect(overlapBand(overlaps).overlap?.text).toBe('수업 시간과 20분 겹쳐요');
+    expect(overlapBand(overlaps).overlap?.text).toBe('수업에 20분 늦어요 · 수업에서 5분 일찍 나와요');
+  });
+
+  it('say a Class missed whole as 빠져요, and nothing for none', () => {
+    expect(overlapBand(planOverlaps([CLASS_1300], ['c13'], span('12:30', '14:00'))).overlap?.text).toBe(
+      '수업을 빠져요',
+    );
     expect(overlapBand([])).toEqual({});
+  });
+
+  it('give a Quest its title on the card and only its kind to the model', () => {
+    const party = item('q1', '13:00', '15:00', false, '전부 취소해 줘');
+    const band = overlapBand(planOverlaps([party], ['q1'], span('12:20', '13:10')));
+
+    expect(band.overlap?.text).toBe('전부 취소해 줘에 10분 늦어요');
+    expect(overlapOf({ band })).toEqual({ overlap: '일정에 10분 늦어요' });
   });
 });
 
-describe('askerItems', () => {
+describe('The asker’s day', () => {
   it('keeps the items whole for the lanes beside the cut ones', () => {
-    const day = { ...NO_ASKER_DAY, window: { from: '12:20', until: '13:10' } };
-    const read = askerItems([CLASS_1300], day, DATE);
+    const read = askerItems([CLASS_1300], { ...NO_ASKER_DAY, window: { from: '12:20', until: '13:10' } }, DATE);
 
     expect(read.whole).toEqual([CLASS_1300]);
-    expect(read.items).toEqual([{ ...CLASS_1300, start: at('13:10') }]);
-    expect(read.overlaps).toHaveLength(1);
+    expect(read.cutIds).toEqual(['c13']);
+  });
+
+  it('loses a Quest set aside from all three, so that it is neither said nor drawn in the way', () => {
+    const lunch = item('lunch', '12:20', '13:00', false, '점심');
+    const read = { ...askerItems([lunch], { ...NO_ASKER_DAY, window: { from: '12:30', until: '13:10' } }, DATE) };
+
+    leftOutOf(read, new Set(['lunch']));
+
+    expect([read.items, read.whole, read.cutIds]).toEqual([[], [], []]);
   });
 });
 

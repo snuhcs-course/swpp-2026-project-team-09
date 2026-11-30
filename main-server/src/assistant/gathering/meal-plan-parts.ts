@@ -5,8 +5,10 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { leftOutOf } from '../free-time/hand-overlap.js';
 import { type HeldMeal } from '../../quests/held-meal.js';
 import { type KeptQuest } from '../../quests/kept-quests.js';
 import { type AnswerReply, type MealInput } from '../dto/answer.dto.js';
@@ -39,11 +41,14 @@ export function freedReach(left: readonly DayItem[], skipped: readonly DayItem[]
   return next !== undefined && next.start < mealEnd ? next.start : mealEnd;
 }
 
-// Leaves these Sub Quests out of everyone's day.
-export function leaveOut(people: readonly { items: readonly DayItem[] }[], subQuestIds: readonly string[]): void {
+// Leaves these Sub Quests out of everyone's day, a window's cut of them too (`leftOutOf`).
+export function leaveOut(
+  people: readonly { items: readonly DayItem[]; whole?: readonly DayItem[]; cutIds?: readonly string[] }[],
+  subQuestIds: readonly string[],
+): void {
   const leftOut = new Set(subQuestIds);
   for (const person of people) {
-    person.items = person.items.filter(({ id }) => !leftOut.has(id));
+    leftOutOf(person, leftOut);
   }
 }
 

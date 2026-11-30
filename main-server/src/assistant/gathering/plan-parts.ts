@@ -8,6 +8,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { shownStartOf } from './meal-scene.js';
 import { itemKind } from '../free-time/item-words.js';
 import { SHORTEST_MEAL_SECONDS } from '../../travel/judgement-constants.js';
 import { type AnswerLine, type DroppedPlace, type PlanPart } from '../dto/answer.dto.js';
@@ -42,7 +43,7 @@ export function partOf(part: PersonPart, naming: GatheringNaming): PlanPart {
       next === null
         ? null
         : {
-            startAt: koreaTime(next.start),
+            startAt: koreaTime(shownStartOf(naming, next)),
             place: next.placeId === null ? null : naming.placePoint(next.placeId),
             ...(next.by === 'shuttle' ? { by: 'shuttle' as const } : {}),
           },

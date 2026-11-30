@@ -6,7 +6,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { overlapBand } from '../free-time/hand-overlap.js';
+import { overlapBand, ownStart, planOverlaps } from '../free-time/hand-overlap.js';
 import { type StudyBuildingDto, type StudySpaceDto } from '../../study-spaces/dto/study-spaces.dto.js';
 import { type Opening } from '../../study-spaces/study-hours.js';
 import { shownMinutes } from '../../travel/travel.js';
@@ -128,7 +128,7 @@ export function chipsOf(
 ): ConditionChip[] {
   const naming = new WayNaming(way);
   const { from, until } = input.window;
-  const due = next === null ? null : `${dueWords({ at: next.start, isClass: next.isClass })}까지`;
+  const due = next === null ? null : `${dueWords({ at: ownStart(next), isClass: next.isClass })}까지`;
   const end = until === null ? due : `${shownClock(until)}까지`;
   return [
     ...(start === null ? [] : [chip('origin', `${naming.from({ start })}에서`)]),
@@ -146,7 +146,7 @@ function linesOf({ spots: [best], open, stay, endsBy }: Ranked, { day, input }: 
   const lines: AnswerLine[] = [[strong(best.space.name), ...(closes === '' ? [] : [plain(closes)])]];
   const { next } = day;
   if (endsBy === 'next' && next !== null) {
-    lines.push([plain(`${dueWords({ at: next.start, isClass: next.isClass })} 전 ${durationWords(stay.minutes)}`)]);
+    lines.push([plain(`${dueWords({ at: ownStart(next), isClass: next.isClass })} 전 ${durationWords(stay.minutes)}`)]);
   }
   if (endsBy === 'until' && input.window.until !== null) {
     lines.push([plain(`${shownClock(input.window.until)}까지 ${durationWords(stay.minutes)}`)]);
@@ -186,7 +186,7 @@ function partOf({ stay }: Ranked, { way, day: { start, ready, next } }: PlanCont
     next:
       next === null
         ? null
-        : { startAt: koreaTime(next.start), place: next.placeId === null ? null : naming.placePoint(next.placeId) },
+        : { startAt: koreaTime(ownStart(next)), place: next.placeId === null ? null : naming.placePoint(next.placeId) },
   };
 }
 
@@ -210,7 +210,7 @@ function onwardOf(placeId: string, { way, day: { next } }: PlanContext): Onward 
 function placesOf(index: number, onward: Onward | null, { way, day, ordered, faded }: PlanContext): MapScene['places'] {
   const naming = new WayNaming(way);
   const { next } = day;
-  const due = next === null ? null : dueWords({ at: next.start, isClass: next.isClass });
+  const due = next === null ? null : dueWords({ at: ownStart(next), isClass: next.isClass });
   return [
     ...ordered.map((one, order) => ({
       place: pointOf(one.building),
@@ -277,7 +277,7 @@ function bandOf({ stay, end, building, hours }: Ranked, { now, way, input, other
     lanes: [{ userId: way.me.userId, name: '나', busy: busyIn(way.me.whole ?? way.me.items, from, until, label) }],
     ...studyOthers(others, plan, { from, until, label }),
     ...skippedBand(way.me.skipped, (item) => busyLabel(item, label)),
-    ...overlapBand(way.me.overlaps),
+    ...overlapBand(planOverlaps(way.me.whole, way.me.cutIds, { leaveAt: stay.arrival, arriveAt: end })),
     startAt: koreaTime(stay.arrival),
     endAt: koreaTime(end),
     text: `${clockOf(stay.arrival)}–${clockOf(end)} · ${lengthWords(Math.round((end.getTime() - stay.arrival.getTime()) / MINUTE_MS))}`,
