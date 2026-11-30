@@ -12,10 +12,12 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { GlobalEvent, Quest } from '@/api/types';
 import type { RecruitingQuest } from '@/api/party-types';
+import type { PointOnMap } from '@/features/places/point-on-map';
 import { heldAlone, shownSubQuest } from '@/features/quests/adapter';
 import { placeWithRoom } from '@/features/quests/booked-room';
 import { matchesWords } from '@/features/search/matches-words';
@@ -87,6 +89,9 @@ export interface EventView {
   source: string | null;
   time: string;
   place: string | null;
+  // Where the place is, which its words in the detail sheet open on a small map. A published event always has a
+  // position, so only an event without a place's words has none.
+  point: PointOnMap | null;
   sourceUrl: string | null;
   // The recruiting Quests for it that the User can join, as the map card and the chat card count them: "모집 중인 파티
   // {n}" and the 파티 모집 중 filter.
@@ -168,6 +173,10 @@ export function toEventViews(
       source: announcers.find(({ eventId }) => eventId === event.id)?.announcer ?? null,
       time: eventTime(event, now),
       place: event.place,
+      point:
+        event.place === null
+          ? null
+          : { label: event.place, position: { latitude: event.latitude, longitude: event.longitude } },
       sourceUrl: event.sourceUrl,
       recruiting: counts.get(event.id) ?? 0,
       mine: quests.some((quest) => quest.globalEvent?.id === event.id && !heldAlone(quest)),
