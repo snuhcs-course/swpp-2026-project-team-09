@@ -22,8 +22,9 @@ import { ApiError } from '@/api/errors';
 // The 새내기 가이드 row of 내 정보 (P06 ticket 76), against the mocks: there for every User, and its 보기 goes to the map and
 // opens the list.
 
-const SEE = '새내기 가이드 보기';
-const LINE = '학교생활에 필요한 정보를 모았어요';
+// The row's name: the whole row is pressed, as 내 정보's other rows are (P06 ticket 94).
+const SEE = '새내기 가이드';
+const OLD_LINE = '학교생활에 필요한 정보를 모았어요';
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -49,15 +50,16 @@ async function toMe(user: User): Promise<void> {
 }
 
 describe('the row', () => {
-  it('is there for a User who is not offered the guide, with 보기 alone', async () => {
+  it('is there for a User who is not offered the guide, one row like the others: its name and ›', async () => {
     const user = await openMain();
     expect(findButton(PILL)).toBeNull();
 
     await toMe(user);
 
-    expect(screen.getByText('새내기 가이드')).toBeVisible();
-    expect(screen.getByText(LINE)).toBeVisible();
     expect(button(SEE)).toBeVisible();
+    // The user's phone check of 2026-11-30: no 보기 button and no second line.
+    expect(findButton('새내기 가이드 보기')).toBeNull();
+    expect(screen.queryByText(OLD_LINE)).toBeNull();
     expect(screen.queryByText(/진행하기|그만하기|끄기|완료/u)).toBeNull();
   });
 
