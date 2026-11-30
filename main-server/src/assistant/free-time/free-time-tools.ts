@@ -9,7 +9,9 @@
 
 import { z } from 'zod';
 import { QuestBoard } from '../../generated/prisma/client.js';
-import { defineTool, noneFound, type Tool } from '../feature.js';
+import { defineTool, noneFound, type Tool, type ToolContext } from '../feature.js';
+import { originOf } from '../gathering/gathering.js';
+import { offerPicks, PICK_NOTE, PICK_PLACE } from '../tools/pick-offers.js';
 import { koreaTime } from '../korea-time.js';
 import { othersText } from '../others-text.js';
 import { type AskedInterval, fittingCandidates } from './candidates.js';
@@ -150,17 +152,39 @@ const FOUND_SHOWN =
 const FOUND_PLANNED =
   'Plan the 파티 with planQuests and the Global Events with planEvents, by their ids. The app draws the way there and when to leave.';
 
+// Where a gap whose item before has no Place is counted from, as the meal counts (`originOf`): the position's Place on
+// campus for a gap from now, else the next item's Place (P05 ticket 110). Null when there is none, and then the User is
+// asked where they leave from.
+function countedFrom(
+  parts: readonly AskedInterval[],
+  { now, context }: Pick<ToolContext, 'now' | 'context'>,
+  places: FreeTimeServices['places'],
+): { placeId: string; from: 'location' | 'next' } | null {
+  const part = parts.find(({ previous }) => previous !== null && previous.placeId === null);
+  if (part === undefined) {
+    return null;
+  }
+  const locationPlaceId = context.location === null ? null : (places.at(context.location)?.place.id ?? null);
+  const origin = originOf({ locationPlaceId, ownQuests: true }, part, now);
+  if (origin !== null) {
+    return { placeId: origin.placeId, from: 'location' };
+  }
+  const nextPlaceId = part.next?.placeId ?? null;
+  return nextPlaceId === null ? null : { placeId: nextPlaceId, from: 'next' };
+}
+
 function findFreeTimeEvents({ days, ...services }: FreeTimeServices, framed: boolean): Tool {
   return defineTool({
-    description: `Finds the gap or gaps of the User's day between from and to, and every recruiting 파티 and published Global Event the User can reach in them and still leave in time, soonest first. Answers result 'found' with the gaps (start, end, and the names and kinds of the items before and after: class, or quest for a Quest, which is never a 수업) and the candidates with their total; or result 'needs' with the side (before or after) and the item without a Place, for which ask the User and call again with departurePlace or leaveBy; or result 'none' with the reason. ${framed ? FOUND_PLANNED : FOUND_SHOWN}`,
+    description: `Finds the gap or gaps of the User's day between from and to, and every recruiting 파티 and published Global Event the User can reach in them and still leave in time, soonest first. Answers result 'found' with the gaps (start, end, and the names and kinds of the items before and after: class, or quest for a Quest, which is never a 수업) and the candidates with their total; or result 'needs' with the side (before or after) and the item without a Place, for which ask the User and call again with departurePlace or leaveBy; or result 'none' with the reason. When the item before a gap has no Place, it counts from where the User is on campus, else from the next item's Place, and gives countedFrom: say in a clause where it counted from, such as "302동(다음 수업)에서 출발한다고 보고". ${framed ? FOUND_PLANNED : FOUND_SHOWN}`,
     input,
-    run: async (conditions, { userId, now, found, judged }) => {
-      const { date, from, to, board, departurePlace, departureTime, leaveBy } = conditions;
+    run: async (conditions, context) => {
+      const { userId, now, found, judged } = context;
+      const { date, from, to, board, departureTime, leaveBy } = conditions;
       if (outOfReach(date, now)) {
         return noDay(date);
       }
-      if (departurePlace !== undefined) {
-        found.refuseUnfound('place', [departurePlace]);
+      if (conditions.departurePlace !== undefined) {
+        found.refuseUnfound('place', [conditions.departurePlace]);
       }
       const items = await days.itemsOn(userId, date);
       const start = timeOf(from, { date, items, now }, (item) => item.end);
@@ -169,9 +193,13 @@ function findFreeTimeEvents({ days, ...services }: FreeTimeServices, framed: boo
         return noneFound('No item of that day has this id. Call getMyDay for the ids of that day.');
       }
       const parts = askedParts(freeTimeOf(items, date, now), start, end);
-      const needed = neededOf(parts, conditions);
+      const counted = conditions.departurePlace === undefined ? countedFrom(parts, context, services.places) : null;
+      const departurePlace = conditions.departurePlace ?? counted?.placeId;
+      const needed = neededOf(parts, { departurePlace, leaveBy });
       if (needed !== null) {
-        return needed;
+        // Asked where they leave from: 지도에서 고르기 under the question, never a bare sentence.
+        const picked = departurePlace === undefined && (await offerPicks(context, () => Promise.resolve([PICK_PLACE])));
+        return picked ? { ...needed, note: PICK_NOTE } : needed;
       }
       const clockEnd = CLOCK_TIME.test(to) ? to : null;
       const search = { date, clockEnd, board, departurePlace, departureTime, leaveBy };
@@ -185,6 +213,9 @@ function findFreeTimeEvents({ days, ...services }: FreeTimeServices, framed: boo
         gaps: parts.map((part) => gapAnswer(part, date)),
         total: candidates.length,
         candidates: candidates.map((candidate) => candidateAnswer(candidate)),
+        ...(counted === null
+          ? {}
+          : { countedFrom: { place: services.places.byId(counted.placeId)?.name ?? null, from: counted.from } }),
       };
     },
   });
