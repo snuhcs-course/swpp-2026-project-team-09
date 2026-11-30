@@ -70,8 +70,8 @@ function groupLook(
   return { kind: 'group', kinds: mark.kinds, form: far && !starred && !invited ? 'dot' : 'pin', selected, ...badge };
 }
 
-// A card's look at a level of detail. A person is the frames' teardrop at every level, small while the whole campus is
-// in view, dimmed while their position is old, and with a green dot for a Friend seen at the exact level. A place is a
+// A card's look at a level of detail. A person is the face round at every level, small while the whole campus is in
+// view, and dimmed while their position is old. A place is a
 // dot there, a pin with its count closer, and from the "names" level a 행사, a 파티 and a 퀘스트 have their short name
 // in their tag; a restaurant, a study building and the shuttle's stops and vehicles look
 // the same at every level: a stop a dot and a vehicle a pin, so that a vehicle standing at its stop is seen, and stops
@@ -103,8 +103,7 @@ function lookOf(
   }
   if (mark.type === 'person') {
     const { id, name, photo, presence, stale } = mark;
-    const dot = mark.exact === true ? { exact: true } : {};
-    return { kind: 'person', id, tone: presence ?? 'member', small: far, selected, stale, ...dot, name, photo };
+    return { kind: 'person', id, tone: presence ?? 'member', small: far, selected, stale, name, photo };
   }
   const starred = mark.starred === true;
   if (mark.type === 'group') {
@@ -232,7 +231,7 @@ function shownAsking(cards: readonly CardView[], marks: Marks, detail: ZoomDetai
 }
 
 // Turns the cards into what the map shows at a level of detail. A person has their full name under them from the
-// "names" level, in the map's own text, and a Friend seen at the exact level a green dot. The selected one is drawn
+// "names" level, in the map's own text. The selected one is drawn
 // selected and above the others. A thing within a place has no marker: the place's stands for it, and is selected while
 // the thing is, as a made Quest's flag for its Quest. A card that stands for an
 // interest mark (`marks`, by card id) has the mark's name and its "!" or fade. A received invitation is marked at its

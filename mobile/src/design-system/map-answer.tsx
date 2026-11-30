@@ -11,6 +11,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -37,10 +38,9 @@ export { ANSWER_SYMBOL_BOX, answerLabelBox, CAPSULE, MEAL_NUMBER } from './map-a
 
 export type AnswerSymbol =
   | { type: 'me' }
-  // `dashed`: the position comes from the Timetable. `exact`: a green dot at the face's lower right, the position
-  // measured at the exact level. `badge`: a "?" (`waiting`) or a "✓" (`accepted`) at the face's upper right; the
-  // caller says what it means.
-  | { type: 'face'; name: string; dashed: boolean; badge?: FaceBadge; exact?: boolean }
+  // `dashed`: the position comes from the Timetable. `badge`: a "?" (`waiting`) or a "✓" (`accepted`) at the face's
+  // upper right; the caller says what it means.
+  | { type: 'face'; name: string; dashed: boolean; badge?: FaceBadge }
   // `faded`: drawn pale. `meal`: a listed answer's place (P04 ticket 85): the pick solid with a white number, a
   // candidate soft with a rim and number in its kind's colour; left out, a candidate a small dot. `kind`: the kind
   // whose colour the pick and a candidate take (`kindTone`); left out, a study answer's with `study`, a meal's with

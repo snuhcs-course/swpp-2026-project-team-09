@@ -11,7 +11,7 @@
  ******************************************************************************/
 
 import type { MarkerLook } from '@/map';
-import { anchorShare, lookName, standsOnTip } from '@/map/marker-looks';
+import { anchorShare, lookName } from '@/map/marker-looks';
 
 const PICK: MarkerLook = {
   kind: 'answer',
@@ -58,8 +58,7 @@ describe("an answer's look on the map", () => {
       { ...FACE, symbol: { type: 'face', name: '민수', dashed: false } },
       { ...FACE, symbol: { type: 'face', name: '민수', dashed: true, badge: 'waiting' } },
       { ...FACE, symbol: { type: 'face', name: '민수', dashed: true, badge: 'accepted' } },
-      { ...FACE, symbol: { type: 'face', name: '민수', dashed: false, exact: true } },
-      { ...FACE, symbol: { type: 'face', name: '민수', dashed: false, exact: true, badge: 'accepted' } },
+      { ...FACE, symbol: { type: 'face', name: '민수', dashed: false, badge: 'accepted' } },
       { ...FACE, symbol: { type: 'me' } },
       { ...FACE, symbol: null },
       { ...FACE, label: null },
@@ -83,19 +82,8 @@ describe("an answer's look on the map", () => {
     expect(new Set(looks.map((look) => lookName(look))).size).toBe(looks.length);
   });
 
-  it('never stands on a tip', () => {
-    expect(standsOnTip(PICK)).toBe(false);
-  });
-});
-
-// Partitions: a face whose `exact` is false and one without it. Expected value: P02 ticket 20, two looks that draw
-// one picture share a name.
-describe("an answer's face without the green dot", () => {
-  it('has one name whether `exact` is false or left out', () => {
-    const plain: MarkerLook = { ...FACE, symbol: { type: 'face', name: '민수', dashed: false } };
-    const notExact: MarkerLook = { ...FACE, symbol: { type: 'face', name: '민수', dashed: false, exact: false } };
-
-    expect(lookName(notExact)).toBe(lookName(plain));
+  it('sits on the centre of its symbol box without a label', () => {
+    expect(anchorShare({ ...PICK, label: null }, { width: 36, height: 36 })).toEqual({ x: 0.5, y: 0.5 });
   });
 });
 

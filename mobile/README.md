@@ -551,11 +551,10 @@ above the navigation.
   wireframe's order, the later above the earlier: the lists, the zoom control or the card, the controls.
 - **Markers.** `useMapCards()` gives one `CardView` for each thing on the map, and `useThings(cards, detail,
 selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under its card's id. A Friend who can be
-  seen and a member of the User's Party who is no Friend are the wireframe's teardrop at every zoom, in the status's
-  colour or the Party's: small while the whole campus is in view, at full size from the `pins` level, and with the
-  full name under it from the `names` level. A Friend whose position is at the exact level (`Position.level`) carries
-  a green dot at the face, none at the building level or while dimmed. A live position's level replaces the one before; one without a
-  level keeps it. A Friend whose position is not known has no marker. The Global Event,
+  seen and a member of the User's Party who is no Friend are the map mark's face round at every zoom (`MapPerson`, P06-130), its rim in the
+  status's colour or the Party's: small while the whole campus is in view, at full size from the `pins` level, and with
+  the full name under it from the `names` level. A face sits on its centre and carries no dot for how its position was
+  measured. A live position's level replaces the one before; one without a level keeps it. A Friend whose position is not known has no marker. The Global Event,
   the User's Party and a Shared Quest are `MapTag`'s map mark (`MapMark`, P06-129): a round of 24 while the whole
   campus is in view and of 32 from the `pins` level, a 파티 and a 퀘스트 filled with a white icon, a 행사 white inside a
   ring of its colour; from the `names` level a capsule of that height with the icon and the short name, drawn into the
@@ -775,8 +774,8 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   the shuttle's vehicles, and the User's own Avatar give way; the Avatars of Friends and of the other people of the
   User's Party stay, but for those of the Plan's people, whom the marks draw, and those near one of the Plan's own
   marks, which they would lie over (`nearOwnMark`). A face shows two characters of the name, so its tag leaves out a
-  name that short ("18분" beside the face "민수"). A face's ring says how the Friend is seen: a green dot at its lower
-  right for the source `exact`, a plain ring for `building`, and a dashed one for `timetable`. The looks of every Plan
+  name that short ("18분" beside the face "민수"). A face's rim says how the Friend is seen: solid for a measured
+  position (`exact` or `building`), dashed for one guessed from the Timetable (`timetable`). The looks of every Plan
   are asked for when the answer comes. The camera
   goes in one glide to where `answerCamera` (`src/features/assistant/answer-camera.ts`) works it out for the view:
   the fit of the answer's points between the pill and the card, with the room the marks there need (`roomsOf`) and 64
@@ -1713,11 +1712,11 @@ count in a round of it (changelog 11.24 § 4-6; the canvas's sky sank into the m
 `pinDining` coral; its button, card and the chat's restaurant cards are the darker `svcDining` coral, which white
 words read on. 공부공간 shows the open book everywhere.
 
-`MapPerson` is a person on the map, which the `Main` wireframe draws and the design system does not name: a teardrop
-filled with a colour of `presence`, with the person's small Avatar in it, 24 wide in its `small` form and 36
-otherwise. Its box ends at its tip. A selected one is 1.18 times as large, inside a white ring and a ring of the key
-colour. `exact` puts a green dot of 11 on the drop's rim at the face's lower right, outside the Avatar, and `addable` a
-"+" at its upper right; with either the box grows at the sides and the top, and the tip keeps its place. `presence`
+`MapPerson` is a person on the map, the same on the everyday map and in an answer (P06-130): `MapMark`'s face round,
+the photo or two letters of the name on a soft ground inside a rim of 2 in a colour of `presence`, 24 in its `small`
+form and 32 otherwise, on its centre. A selected one is 40 with the halo in its rim's colour; a stale or faded one is
+at 45%. `dashed` draws the rim dashed, for a position guessed from the Timetable. `badge` puts a glyph badge of 16 at
+its upper right: "+" (`add`), "✓" (`accepted`) or "?" (`waiting`). `presence`
 names the colours of what a person is doing: `free`, `class`, `moving` and `off`, the statuses, which an Avatar's dot
 uses too, and `member`, a member of the User's Party who is no Friend.
 

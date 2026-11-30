@@ -3,6 +3,7 @@
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { crowdedMealAnswer } from '@/api/mock/data/crowded-meal';
@@ -11,7 +12,7 @@ import { metresBetween } from '@/features/assistant/answer-drawing';
 import { faceBox, labelBoxAt, type LabelView, overlaps } from '@/features/assistant/answer-labels';
 import { type AnswerDrawing, drawingOf } from '@/features/assistant/answer-marks';
 import { routeLineId } from '@/features/assistant/answer-walks';
-import { type MapAvatar, unmadeImage, ZOOM_OFFSET } from '@/map';
+import { atPoint, type MapAvatar, unmadeImage, ZOOM_OFFSET } from '@/map';
 import { heldView, labelViewOf } from '@/screens/main/answer-framing';
 import { facesClearOf } from '@/screens/main/use-answer-faces';
 import { LOWEST, SIZE, STATUS_BAR } from '../support/answer-view';
@@ -113,18 +114,22 @@ describe('a face on the leg', () => {
     expect(overlaps(labelBox(view, leg), faceBox(view, straight.position))).toBe(false);
   });
 
+  // P06-130: a face sits on its centre, so the face over the minutes is the one whose point is in the minutes' box.
   it('gives way when it stands over the minutes', () => {
     const view = viewWith();
     const drawing = drawingOf(CROWDED, CHOSEN, undefined, view, PATHS);
     const leg = legOf(drawing);
+    const box = labelBox(view, leg);
+    const middle = { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 };
+    const position = atPoint(middle, view.camera, view.size);
     const over: MapAvatar = {
       id: 'avatar:friend',
       name: '태오',
-      position: leg.position,
+      position,
       image: unmadeImage({ kind: 'me' }),
       glideMs: 0,
     };
-    expect(overlaps(labelBox(view, leg), faceBox(view, leg.position))).toBe(true);
+    expect(overlaps(box, faceBox(view, position))).toBe(true);
     expect(facesClearOf([over], drawing, view)).toEqual([]);
   });
 });
