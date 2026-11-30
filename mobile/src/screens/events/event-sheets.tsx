@@ -4,6 +4,7 @@
  * 2026-10-18  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -15,6 +16,7 @@ import type { RecruitRowView } from '@/features/events/adapter';
 import { openPost } from '../party/post-card';
 import { RecruitingSheet } from './recruiting-sheet';
 import { useOpenPartyCreate } from './use-party-create';
+import { CardDetailHost } from '../main/card-detail';
 
 // The sheets an event's card opens, wherever the card is drawn: the 행사 tab, and the Assistant's answers in the chat.
 // They were the 행사 tab's own until the chat drew its cards too.
@@ -73,5 +75,12 @@ export function EventSheets({ sheets, quests }: { sheets: EventSheetsState; ques
 export function useEventSheetsOver(): { open: (event: PickedEvent) => void; sheet: ReactElement } {
   const sheets = useEventSheets();
   const quests = useQuery(questsQuery).data ?? [];
-  return { open: sheets.setRecruitEvent, sheet: <EventSheets quests={quests} sheets={sheets} /> };
+  // A map card's 자세히 보기 shows the event's detail with them (P06 ticket 106).
+  const sheet = (
+    <>
+      <EventSheets quests={quests} sheets={sheets} />
+      <CardDetailHost onParty={sheets.setRecruitEvent} />
+    </>
+  );
+  return { open: sheets.setRecruitEvent, sheet };
 }

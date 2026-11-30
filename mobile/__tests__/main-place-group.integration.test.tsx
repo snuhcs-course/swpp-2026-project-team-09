@@ -23,8 +23,8 @@ import { startFresh } from './support/mocks';
 import { askMainServer, PHONE_NOW } from './support/server';
 
 // Things of several kinds at one place on the main screen's map: one marker with a small circle for each kind, whose
-// card has a tab for each thing. The Shared Quest "저녁 약속" stands at 학생회관 (63동),
-// whose Place has 학생회관식당 while the 식당 layer is on.
+// card has the chosen thing's head and a small round for each other thing. The Shared Quest "저녁 약속" stands at
+// 학생회관 (63동), whose Place has 학생회관식당 while the 식당 layer is on.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -133,33 +133,47 @@ describe('things of several kinds at one place', () => {
   });
 });
 
-// The card's tabs, apart from the bottom bar's, which are tabs too.
 function card(): ReturnType<typeof within> {
   return within(screen.getByTestId('map-card'));
 }
 
-function tab(name: string): ReturnType<typeof screen.getByRole> {
-  return card().getByRole('tab', { name });
+// A small round of the card's head, named by its thing's whole title (P06 ticket 106).
+function round(name: string): ReturnType<typeof screen.getByRole> {
+  return card().getByRole('button', { name });
 }
 
-// P06 ticket 92 (the user, 2026-11-30): the place's card has a tab for each thing, in the kinds' order; the tab row is
-// its head, and under it the chosen thing's own lines and button. ✕ closes it.
+const NOT_ROUNDS = new Set<unknown>(['즐겨찾기', '닫기', '자세히 보기', '같이 갈 사람 찾기', '길찾기', '메뉴 보기']);
+
+// The head's buttons between ★ and ✕: the small rounds, in their order.
+function rounds(): unknown[] {
+  return card()
+    .getAllByRole('button')
+    .map((button): unknown => button.props.accessibilityLabel)
+    .filter((name) => !NOT_ROUNDS.has(name));
+}
+
+// P06 ticket 106 (the user, 2026-11-30): the place's card has the single card's head, the chosen thing's big round, kind
+// and name, and a small round for each other thing at the place, in the kinds' order. A small round chooses its thing:
+// the head and the lines become that thing's, and the rest keep their order. ✕ closes it.
 describe("the place's card", () => {
-  it('has a tab for each thing, the first chosen, and another tab shows that thing’s own lines and button', async () => {
+  it('opens on the first thing with a small round for the other, which swaps the chosen thing', async () => {
     answerEvents(server, { events: [FAIR] });
     const user = await openMain();
 
     await press(user, EVENT_AND_PARTY);
 
-    expect(card().getAllByRole('tab')).toHaveLength(2);
-    expect(tab('저녁 약속')).not.toBeSelected();
-    expect(tab('동아리 박람회')).toBeSelected();
+    expect(card().queryByRole('tab')).toBeNull();
+    expect(card().getByRole('header', { name: '동아리 박람회' })).toBeVisible();
+    expect(card().getByTestId('card-lead-official')).toBeOnTheScreen();
+    expect(rounds()).toEqual(['저녁 약속']);
     expect(screen.queryByRole('header', { name: '학생회관' })).toBeNull();
     expect(screen.queryByText('행사 1개 · 파티 1개')).toBeNull();
 
-    await user.press(tab('저녁 약속'));
+    await user.press(round('저녁 약속'));
 
-    expect(tab('저녁 약속')).toBeSelected();
+    expect(card().getByRole('header', { name: '저녁 약속' })).toBeVisible();
+    expect(card().getByTestId('card-lead-party')).toBeOnTheScreen();
+    expect(rounds()).toEqual(['동아리 박람회']);
     expect(card().getByText('김민준 · 2/2명')).toBeVisible();
     expect(screen.getByRole('button', { name: '길찾기' })).toBeVisible();
     expect(screen.getAllByTestId('map-card')).toHaveLength(1);
@@ -171,15 +185,18 @@ describe("the place's card", () => {
     expect(screen.queryByTestId('map-card')).toBeNull();
   });
 
-  it('has the restaurant’s tab, whose button opens the menus', async () => {
+  it('keeps the others in the kinds’ order whichever is chosen, and the restaurant’s button opens the menus', async () => {
     answerEvents(server, { events: [FAIR] });
     const user = await openMain();
     await toggleDining(user);
 
     await press(user, WITH_DINING);
-    await user.press(tab('학생회관식당'));
+    expect(rounds()).toEqual(['저녁 약속', '학생회관식당']);
+    await user.press(round('학생회관식당'));
 
-    expect(tab('학생회관식당')).toBeSelected();
+    expect(card().getByRole('header', { name: '학생회관식당' })).toBeVisible();
+    expect(rounds()).toEqual(['동아리 박람회', '저녁 약속']);
+    expect(card().queryByRole('button', { name: '즐겨찾기' })).toBeNull();
     expect(screen.getByRole('button', { name: '메뉴 보기' })).toBeVisible();
   });
 });

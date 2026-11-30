@@ -6,6 +6,7 @@
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -74,9 +75,9 @@ function section(name: string): ReturnType<typeof within> {
   return within(screen.getByLabelText(name));
 }
 
-// A list's title icon, which a screen reader skips.
-function titleIcon(name: string, icon: string): ReturnType<typeof screen.getByTestId> {
-  return section(name).getByTestId(`section-icon-${icon}`, { includeHiddenElements: true });
+// A list's title is its words alone, with no icon tile (P06 ticket 90).
+function titleIcons(name: string): unknown[] {
+  return section(name).queryAllByTestId(/^section-icon-/u, { includeHiddenElements: true });
 }
 
 // Every row but the last has a line under it.
@@ -98,7 +99,7 @@ describe('신청', () => {
     const user = await openRoom(APPROVAL);
 
     expect(section('참여 신청').getByRole('header', { name: '신청 2' })).toBeVisible();
-    expect(titleIcon('참여 신청', 'usersPlus')).toBeTruthy();
+    expect(titleIcons('참여 신청')).toEqual([]);
     expect(section('참여 신청').queryByText('20분 전')).toBeNull();
     expect(section('참여 신청').queryByText('10분 전')).toBeNull();
     expectLinesBetween('참여 신청');
@@ -138,7 +139,7 @@ describe('초대 중', () => {
     const user = await openRoom();
 
     expect(section('초대 중').getByRole('header', { name: '초대 중 1' })).toBeVisible();
-    expect(titleIcon('초대 중', 'send')).toBeTruthy();
+    expect(titleIcons('초대 중')).toEqual([]);
     expect(section('초대 중').queryByText('응답 대기')).toBeNull();
     expectLinesBetween('초대 중');
     await user.press(section('초대 중').getByRole('button', { name: '초대 취소' }));
@@ -194,7 +195,7 @@ describe('멤버', () => {
     await openRoom(WITH_JI_WOO);
 
     expect(section('멤버').getByRole('header', { name: '멤버 4' })).toBeVisible();
-    expect(titleIcon('멤버', 'users')).toBeTruthy();
+    expect(titleIcons('멤버')).toEqual([]);
     expect(section('멤버').getByText('4/6명')).toHaveStyle({ color: color.party });
     expect(section('멤버').queryByText('2자리 남음')).toBeNull();
     // The crown alone marks the Leader: no pill of words, and a screen reader still says 파티장.
@@ -251,7 +252,7 @@ describe('leaving the room', () => {
     server.on(`DELETE ${QUEST}`, { status: 204 });
     const user = await openRoom(HIS_PICNIC);
 
-    await user.press(screen.getByRole('button', { name: '나가기' }));
+    await user.press(screen.getByRole('button', { name: '파티 나가기' }));
     expect(screen.getByRole('header', { name: '파티에서 나갈까요?' })).toBeVisible();
     expect(
       screen.getByText(
@@ -260,7 +261,7 @@ describe('leaving the room', () => {
           : '내 파티 목록에서 사라져요. 활성화 중이라 위치 공유도 바로 멈춰요.',
       ),
     ).toBeVisible();
-    await answer(user, '나가기');
+    await answer(user, '파티 나가기');
 
     expect(
       server
@@ -295,7 +296,7 @@ describe('ending the Quest from the room', () => {
       'POST /lobby',
       ...requests,
     ]);
-    expect(toast()).toHaveTextContent('파티를 없앴어요');
+    expect(toast()).toHaveTextContent(/^파티를 없앴어요$/u);
     expect(shownAddress()).toBe('/main');
   });
 });

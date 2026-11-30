@@ -146,7 +146,7 @@ describe('editing', () => {
       },
     ]);
     expect(server.received(`PATCH /quests/${hike.id}`)).toEqual([]);
-    expect(toast()).toHaveTextContent('모집글을 수정했어요');
+    expect(toast()).toHaveTextContent('파티를 수정했어요');
   });
 });
 

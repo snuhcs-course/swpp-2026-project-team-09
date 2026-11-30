@@ -71,10 +71,14 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-// A row of the card of the merged marker, a Favorite Event's with ★.
-// An event's tab on the place's card (P06 ticket 92), apart from the bottom bar's tabs.
-function listed(title: string): ReturnType<typeof screen.queryByRole> {
-  return within(screen.getByTestId('map-card')).queryByRole('tab', { name: title });
+// The chosen event of the place's card, whose name is its head (P06 ticket 106).
+function chosen(title: string): ReturnType<typeof screen.queryByRole> {
+  return within(screen.getByTestId('map-card')).queryByRole('header', { name: title });
+}
+
+// Another event at the point, a small round of the head named by its title.
+function other(title: string): ReturnType<typeof screen.queryByRole> {
+  return within(screen.getByTestId('map-card')).queryByRole('button', { name: title });
 }
 
 describe('Global Events at one point', () => {
@@ -102,14 +106,14 @@ describe('Global Events at one point', () => {
 });
 
 describe("the merged marker's card", () => {
-  it('has a tab for each event at the point, the first chosen with its own lines and actions', async () => {
+  it('opens on the first event at the point, with its own lines and actions, and a small round for the other', async () => {
     answerEvents(server, { events: [STARRED, TALK] });
     const user = await openMain();
 
     await press(user, TWO_AT_ONE_POINT);
 
-    expect(listed('AI 커리어 설명회')).toBeSelected();
-    expect(listed('컴퓨터공학부 취업 특강')).not.toBeSelected();
+    expect(chosen('AI 커리어 설명회')).toBeVisible();
+    expect(other('컴퓨터공학부 취업 특강')).toBeVisible();
     expect(screen.getByText('오늘 18:00–20:00')).toBeVisible();
     expect(screen.getAllByTestId('map-card')).toHaveLength(1);
     // The merged marker stands for the chosen event, and looks selected.
@@ -139,9 +143,9 @@ describe('the merged marker, as events come and go', () => {
       socket.send('global-events-changed');
     });
 
-    // The same marker: its card stays open, with a tab for the new event.
+    // The same marker: its card stays open, with a small round for the new event.
     expect(lookOf(THREE_AT_ONE_POINT)).toBe('official:pin:3:starred:selected');
-    expect(listed('딥러닝 세미나')).toBeVisible();
+    expect(other('딥러닝 세미나')).toBeVisible();
 
     server.on('GET /global-events', { status: 200, body: [TALK, SEMINAR] });
     await socketServer((socket) => {
@@ -150,8 +154,9 @@ describe('the merged marker, as events come and go', () => {
 
     // The chosen event left: the card stays on the place's first event that is left.
     expect(lookOf(TWO_AT_ONE_POINT)).toBe('official:pin:2:starred:selected');
-    expect(listed('AI 커리어 설명회')).toBeNull();
-    expect(listed('컴퓨터공학부 취업 특강')).toBeSelected();
+    expect(chosen('AI 커리어 설명회')).toBeNull();
+    expect(other('AI 커리어 설명회')).toBeNull();
+    expect(chosen('컴퓨터공학부 취업 특강')).toBeVisible();
 
     server.on('GET /global-events', { status: 200, body: [STARRED] });
     await socketServer((socket) => {

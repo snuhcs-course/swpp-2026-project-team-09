@@ -2,8 +2,10 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { within } from '@testing-library/react-native';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import type { FakeServer } from './support/fake-server';
@@ -77,6 +79,48 @@ describe("the map's event card", () => {
     await pass(500);
 
     expect(shownAddress()).toBe(`/post/${SEO_YEON_GOING.id}`);
+  });
+});
+
+// P06 ticket 106 (the user, 2026-11-30): an event's card has two equal cells, 자세히 보기 and 같이 갈 사람 찾기; 자세히
+// 보기 and a press on the name open the event's detail sheet over the map, as the 행사 tab opens it.
+describe("the map's event card's 자세히 보기", () => {
+  it('stands beside 같이 갈 사람 찾기 in two equal cells, and opens the event’s detail sheet', async () => {
+    answerEvents(server, { events: [{ ...CAREER, favorite: true }] });
+    const user = await openMain();
+    await zoomIn(user, 2);
+    await press(user, EVENT);
+
+    const cells = screen.getAllByTestId('card-button-cell');
+    // Each cell's button, by the words it shows.
+    const words = cells.map((cell) =>
+      within(cell)
+        .queryAllByText(/./u)
+        .map(({ props }): unknown => props.children)
+        .join(''),
+    );
+    expect(words).toEqual(['자세히 보기', '같이 갈 사람 찾기']);
+    for (const cell of cells) {
+      expect(cell).toHaveStyle({ flexGrow: 1, flexBasis: 0 });
+    }
+    await press(user, '자세히 보기');
+    await pass(500);
+
+    const sheet = within(screen.getByTestId('event-detail'));
+    expect(sheet.getByRole('header', { name: CAREER.title })).toBeVisible();
+    expect(sheet.getByRole('button', { name: '모집 중인 파티 2' })).toBeVisible();
+  });
+
+  it('opens the same sheet from a press on the event’s name', async () => {
+    answerEvents(server, { events: [{ ...CAREER, favorite: true }] });
+    const user = await openMain();
+    await zoomIn(user, 2);
+    await press(user, EVENT);
+
+    await user.press(within(screen.getByTestId('map-card')).getByRole('header', { name: CAREER.title }));
+    await pass(500);
+
+    expect(within(screen.getByTestId('event-detail')).getByRole('header', { name: CAREER.title })).toBeVisible();
   });
 });
 

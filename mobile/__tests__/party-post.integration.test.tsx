@@ -10,6 +10,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -196,16 +197,16 @@ describe('파티 모집글 of a Quest the User holds', () => {
     expect(screen.queryByRole('button', { name: '참여하기' })).toBeNull();
   });
 
-  it('lets the Leader end it with 없애기, for every Holder', async () => {
+  it('lets the Leader end it with 파티 없애기, for every Holder', async () => {
     server.on(`POST /quests/${MY_HIKE.id}/end`, { status: 204 });
     const user = await openAt(`/post/${MY_HIKE.id}`);
 
-    await user.press(screen.getByRole('button', { name: '없애기' }));
-    expect(screen.getByText('모집글과 파티가 함께 사라져요.')).toBeVisible();
-    await answer(user, '없애기');
+    await user.press(screen.getByRole('button', { name: '파티 없애기' }));
+    expect(screen.getByText('모집글과 함께 사라져요.')).toBeVisible();
+    await answer(user, '파티 없애기');
 
     expect(server.received(`POST /quests/${MY_HIKE.id}/end`)).toHaveLength(1);
-    expect(toast()).toHaveTextContent('파티를 없앴어요');
+    expect(toast()).toHaveTextContent(/^파티를 없앴어요$/u);
   });
 
   it('opens the form in its edit mode with 수정하기', async () => {
@@ -215,7 +216,7 @@ describe('파티 모집글 of a Quest the User holds', () => {
     await user.press(screen.getByRole('button', { name: '수정하기' }));
     await pass(500);
 
-    expect(screen.getByRole('header', { name: '모집글 수정' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '파티 수정' })).toBeVisible();
     expect(screen.getByDisplayValue(MY_HIKE.title)).toBeVisible();
   });
 });

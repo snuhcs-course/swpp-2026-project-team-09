@@ -9,7 +9,6 @@
 
 import { within } from '@testing-library/react-native';
 import type { Quest } from '@/api/types';
-import { color } from '@/design-system';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import type { FakeServer } from './support/fake-server';
@@ -42,10 +41,6 @@ jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>(
 const [MEET] = PICNIC.subQuests;
 // 18:10 in Korea: 피크닉 started at 18:00, so the meeting before it, which has no end, is behind.
 const DURING_PICNIC = new Date('2026-10-06T09:10:00.000Z');
-const HELP = [
-  '일정을 추가·수정·삭제하면 다른 멤버에게 알림이 가요',
-  '행사를 골라 만든 일정은 행사를 따라가서 고칠 수 없어요',
-];
 
 let server: FakeServer;
 
@@ -68,43 +63,34 @@ function steps(): ReturnType<typeof within>[] {
 }
 
 describe("일정's grey and orange", () => {
-  it('keeps a step the User marked done orange, with no ✓, and its ? opens the help', async () => {
+  it('keeps a step the User marked done orange, with no ✓ and no ?', async () => {
     const marked: Quest = {
       ...HIS_PICNIC,
       subQuests: HIS_PICNIC.subQuests.map((one) => (one.id === MEET?.id ? { ...one, done: true } : one)),
     };
     answerRoom(server, marked);
-    const user = await openRoom(marked);
+    await openRoom(marked);
 
+    // The round says where a step stands, in place of the orange clock and time (P06 ticket 90).
     const [first, second] = steps();
-    expect(screen.getAllByTestId('plan-step')[0]).not.toHaveStyle({ opacity: 0.45 });
-    expect(first?.getByText('오늘 17:40')).toHaveStyle({ color: color.party });
-    expect(second?.getByText('오늘 18:00–20:00')).not.toHaveStyle({ color: color.party });
+    expect(first?.getByTestId('step-round-now')).toBeVisible();
+    expect(second?.getByTestId('step-round-ahead')).toBeVisible();
     expect(screen.queryByRole('button', { name: '완료로 표시' })).toBeNull();
     expect(screen.queryByRole('button', { name: '완료 취소' })).toBeNull();
-
-    await user.press(screen.getByRole('button', { name: '일정 도움말' }));
-    for (const line of HELP) {
-      expect(screen.getByText(line)).toBeVisible();
-    }
-    // The lines the user took out on 2026-11-27.
-    expect(screen.queryByText(/도보 시간과 도착 알림에 쓰여요$/u)).toBeNull();
-    expect(screen.queryByText('내 파티 목록의 시간과 장소도 일정에서 가져와요')).toBeNull();
+    expect(screen.queryByRole('button', { name: '일정 도움말' })).toBeNull();
   });
 
-  it('greys a step without an end once the next one starts, and the time and place box follows', async () => {
+  it('greys a step without an end once the next one starts, and the summary line follows', async () => {
     jest.setSystemTime(DURING_PICNIC);
     answerRoom(server, HIS_PICNIC);
     await openRoom(HIS_PICNIC);
 
     const [first, second] = steps();
-    expect(screen.getAllByTestId('plan-step')[0]).toHaveStyle({ opacity: 0.45 });
-    expect(first?.getByText('오늘 17:40')).not.toHaveStyle({ color: color.party });
-    expect(second?.getByText('오늘 18:00–20:00')).toHaveStyle({ color: color.party });
-    // The room's next time above 일정 says the orange step's start and end, as its row does (#844).
-    expect(screen.getAllByText('오늘 18:00–20:00')).toHaveLength(2);
-    // The greyed step keeps its own time; the room's next time above 일정 no longer says it.
-    expect(screen.getAllByText('오늘 17:40')).toHaveLength(1);
+    expect(first?.getByTestId('step-round-over')).toBeVisible();
+    expect(second?.getByTestId('step-round-now')).toBeVisible();
+    expect(screen.getByTestId('room-summary')).toHaveTextContent(/다음 · 오늘 18:00–20:00 · 자하연$/u);
+    // The greyed step keeps its own time; the summary line no longer says it.
+    expect(screen.getAllByText('오늘 17:40 · 301동 앞')).toHaveLength(1);
   });
 });
 
@@ -114,7 +100,7 @@ describe("일정's orange step in the 파티 form", () => {
 
     await openAt(`/party-form?questId=${PICNIC.id}`);
 
-    expect(screen.getByRole('header', { name: '모집글 수정' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '파티 수정' })).toBeVisible();
     // The form's row draws the step's range (P06 ticket 88).
     expect(screen.getByText('오늘 18:00–20:00')).toBeVisible();
     expect(screen.queryByText('오늘 17:40')).toBeNull();

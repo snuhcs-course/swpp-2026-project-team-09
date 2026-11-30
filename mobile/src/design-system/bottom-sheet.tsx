@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useCallback, useMemo, useState } from 'react';
@@ -35,6 +36,9 @@ interface BottomSheetProps {
   // False for a body of wheels to scroll, which a pull down would take from them: then only the handle and the head
   // drag the sheet.
   pullBody?: boolean;
+  // While another screen is in front, such as the map a field inside it opened: the sheet stays open with what was
+  // typed in it, but draws nothing and takes no touch and no back button (P06 ticket 90, PR 843's review).
+  hidden?: boolean;
   // The whole sheet's, head and body.
   testID?: string;
   children: ReactNode;
@@ -53,14 +57,14 @@ function useLastContent(open: boolean, children: ReactNode): ReactNode {
 }
 
 // How the sheet closes, by one call of `onClose`: Android's back while it is open, and the taps and the drag, which do
-// nothing while it slides out.
-function useClose(open: boolean, onClose: () => void): () => void {
-  useBackToClose(open, onClose);
+// nothing while it slides out. Hidden, it keeps its place for the back button and lets it through.
+function useClose(open: boolean, onClose: () => void, hidden: boolean): () => void {
+  useBackToClose(open, onClose, { paused: hidden });
   return useCallback(() => {
-    if (open) {
+    if (open && !hidden) {
       onClose();
     }
-  }, [open, onClose]);
+  }, [open, hidden, onClose]);
 }
 
 interface ScrimProps {
@@ -173,12 +177,13 @@ export function BottomSheet({
   label,
   head,
   pullBody = true,
+  hidden = false,
   testID,
   children,
 }: BottomSheetProps): ReactElement | null {
   const { shown, progress } = useSlide(open);
   const { keyboard, bottom } = useStand();
-  const close = useClose(open, onClose);
+  const close = useClose(open, onClose, hidden);
   const content = useLastContent(open, children);
   const top = useLastContent(open, head) ?? undefined;
   const sheet = useSheetPull(open, shown, close);
@@ -193,7 +198,7 @@ export function BottomSheet({
   return (
     <Overlay>
       {/* Sliding out, it lets touches through to the screen under it. */}
-      <View style={[styles.layer, { pointerEvents: open ? 'auto' : 'none' }]}>
+      <View style={[styles.layer, { pointerEvents: open ? 'auto' : 'none' }, hidden && styles.hidden]}>
         <Scrim label={label} onPress={close} progress={progress} sheet={sheet} />
         <View style={[styles.room, { bottom: keyboard }]} testID="sheet-room">
           <Animated.View style={[styles.room, styles.whole, { transform: [{ translateY: risen }] }]}>
@@ -219,6 +224,7 @@ export function BottomSheet({
 
 const styles = StyleSheet.create({
   layer: { ...StyleSheet.absoluteFill },
+  hidden: { display: 'none' },
   scrim: { flex: 1, backgroundColor: color.scrim },
   // Where the sheet stands: the whole screen, or what the keyboard leaves of it. Touches above the sheet go to the scrim.
   room: { position: 'absolute', top: 0, right: 0, left: 0, pointerEvents: 'box-none' },

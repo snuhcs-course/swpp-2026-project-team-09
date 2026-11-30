@@ -156,6 +156,8 @@ export interface RecruitingQuestDto extends QuestSummaryDto {
 // A Sub Quest's content, the attending one's read from its Global Event, with its Quest's title.
 export type SubQuestContent = Pick<SubQuestDto, 'id' | 'startsAt' | 'endsAt' | 'place' | 'cancelled' | 'attending'> & {
   questTitle: string;
+  // Its Quest has other Holders: a 파티, which the User's day calls 파티, else 일정 (P01 ticket 52).
+  withOthers?: boolean;
 };
 
 // Every Holder's progress, from which the reader's own is picked.
@@ -226,10 +228,12 @@ export function toPlaceDto({
   return placeLabel === null ? null : { placeId: null, label: placeLabel, latitude, longitude };
 }
 
-export function subQuestContentsOf({ title, subQuests, globalEvent }: StoredQuest): SubQuestContent[] {
+export function subQuestContentsOf({ title, subQuests, globalEvent, holders }: StoredQuest): SubQuestContent[] {
+  const withOthers = holders.length > 1;
   return subQuests.map((subQuest) => {
     const { startsAt, endsAt, place, cancelled } = contentOf(subQuest, globalEvent);
-    return { id: subQuest.id, questTitle: title, startsAt, endsAt, place, cancelled, attending: subQuest.attending };
+    const { id, attending } = subQuest;
+    return { id, questTitle: title, startsAt, endsAt, place, cancelled, attending, withOthers };
   });
 }
 

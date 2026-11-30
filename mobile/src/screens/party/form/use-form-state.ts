@@ -14,6 +14,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -230,7 +231,7 @@ function startChosen({ quest, friendId, proposal }: FormProps): string[] {
 }
 
 // Why `인원` goes no lower: the Friends invited, the members an edited Quest has, or 공개's two.
-function floorOf(holders: number, invited: number, form: PartyForm, editing: boolean): string | null {
+export function floorOf(holders: number, invited: number, form: PartyForm, editing: boolean): string | null {
   const least = leastCapacity(holders, 0, form.visibility);
   if (invited > 0 && holders + invited >= least) {
     return '나와 초대한 친구를 포함해요';

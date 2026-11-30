@@ -66,3 +66,20 @@ describe('itemKind', () => {
     expect(itemKind({ isClass: false })).toBe('일정');
   });
 });
+
+// The user's check, 2026-11-30 (picture 196): his own 공개 파티 at 13:00 read "13:00 140동" on the map and "13:00 140동
+// 일정까지" in the sentence. A Quest with others is named 파티 on both (P01 ticket 52).
+const party = (): AnswerReply => fromHome({ ...questAt('15:30', '17:00', '제2공학관'), withOthers: true });
+
+describe('The next item a 파티', () => {
+  it('is marked on the map by its time and kind', () => {
+    const [first] = party().plans;
+
+    expect(first?.scene.places.find(({ role }) => role === 'next')?.tag).toBe('15:30 파티 · 302동');
+  });
+
+  it('is told to the model and written as 파티', () => {
+    expect(orderWords(party().plans).order).toContain("the User's next item, 15:30 302동 파티 (a Quest");
+    expect(wordlessMealSentence(party())).toContain('15:30 302동 파티까지');
+  });
+});
