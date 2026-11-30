@@ -6,6 +6,7 @@
  ******************************************************************************/
 
 import { type TimeBand } from '../dto/answer.dto.js';
+import { koreaTime } from '../korea-time.js';
 import { type DayItem, onDay } from './free-time.js';
 import { type ItemKind, itemKind } from './item-words.js';
 
@@ -38,6 +39,8 @@ export interface HandOverlap {
   word: string;
   minutes: number;
   side: 'late' | 'early' | 'inside' | 'whole';
+  // When the item starts as the User knows it, uncut, for the note that names it (PR 939's review).
+  start: Date;
 }
 
 // A Plan band's overlap: the card's one line, with the larger overlap's minutes, side, item and kind.
@@ -53,7 +56,8 @@ export interface BandOverlap {
 // (`leaving`, with the walk from it), or its end runs into the next item (`late`, by that many minutes).
 export interface BandSides {
   leaving?: { walkMinutes: number | null };
-  late?: { minutes: number };
+  // `startAt`, when the item reached late starts, by which the app finds it on the lane.
+  late?: { minutes: number; startAt: string };
 }
 
 // One item against the window: what is left of it, cut where the window covers it. One covered whole is taken out, so
@@ -123,7 +127,13 @@ export function planOverlaps(
   return (whole ?? [])
     .filter(({ id }) => ids.has(id))
     .flatMap((item): HandOverlap[] => {
-      const base = { itemId: item.id, isClass: item.isClass, withOthers: item.withOthers, word: itemKind(item) };
+      const base = {
+        itemId: item.id,
+        isClass: item.isClass,
+        withOthers: item.withOthers,
+        word: itemKind(item),
+        start: item.start,
+      };
       if (item.start >= leaveAt && item.end <= arriveAt) {
         return [{ ...base, minutes: minutesOf(item.start, item.end), side: 'whole' }];
       }
@@ -168,7 +178,7 @@ function sidesOf(overlaps: readonly HandOverlap[], walkMinutes: number | null): 
   const late = overlaps.find(({ side }) => side === 'late');
   const sides = {
     ...(leaving ? { leaving: { walkMinutes } } : {}),
-    ...(late === undefined ? {} : { late: { minutes: late.minutes } }),
+    ...(late === undefined ? {} : { late: { minutes: late.minutes, startAt: koreaTime(late.start) } }),
   };
   return Object.keys(sides).length === 0 ? {} : { sides };
 }

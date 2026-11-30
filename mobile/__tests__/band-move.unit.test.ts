@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerLine, ConditionChip, TimeBand } from '@/api/assistant-types';
@@ -188,6 +189,17 @@ describe('movingWords of one name', () => {
   // user, 2026-11-30: "텍스트 자체가 필요없고").
   it("gives no words over the User's own Class alone", () => {
     expect(movingWords(lanes, stretch('13:20', '13:48'))).toBeNull();
+  });
+});
+
+// PR 939's review: the span starts with the User's own walk, which a Friend's time does not bound (P01 ticket 57).
+describe('movingWords over a span that starts with the walk', () => {
+  it('gives no words for a Friend busy during the walk alone', () => {
+    expect(movingWords(lanes, stretch('16:40', '17:20'), 10 * 60_000)).toBeNull();
+  });
+
+  it('still names a Friend busy once the meal has begun', () => {
+    expect(movingWords(lanes, stretch('16:30', '17:20'), 10 * 60_000)?.text).toBe('16:30–17:20 · 민수가 안 돼요');
   });
 });
 

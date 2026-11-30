@@ -184,7 +184,7 @@ function missedLine({ key, start, end, parts, window: own }: GatheringFit, namin
   const { date, window } = input;
   const held = own ?? windowOf(input);
   const meal = mealWord(naming);
-  const asked = startAsked(input, parts[0]?.walkMinutes ?? null, held);
+  const asked = startAsked(input, parts[0]?.walkMinutes ?? null, { held, now: naming.args.now });
   if (asked !== null) {
     if (start > asked.lateAfter) {
       const last = lastToArrive(parts);

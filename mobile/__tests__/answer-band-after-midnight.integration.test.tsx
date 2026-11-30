@@ -118,8 +118,7 @@ describe('a band across midnight let go', () => {
     // 30 minutes on: 00:00 to 00:30.
     await dragHandle('until', 60);
 
-    // The start is sent where the bar has it, so that the end moves alone (P01 ticket 57).
-    expect(askedWindow()).toEqual({ from: '23:30', until: '24:30', byHand: true });
+    expect(askedWindow()).toEqual({ from: null, until: '24:30', byHand: true });
   });
 
   it('asks the band moved whole past midnight from "24:00"', async () => {
@@ -137,7 +136,7 @@ describe('a band wholly after midnight', () => {
 
     await dragHandle('from', 40);
 
-    expect(askedWindow()).toEqual({ from: '24:30', until: '25:00', byHand: true });
+    expect(askedWindow()).toEqual({ from: '24:30', until: null, byHand: true });
   });
 
   it('shows no hour past 23 in any word the User reads while it is held', async () => {

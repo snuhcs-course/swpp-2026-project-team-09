@@ -14,18 +14,29 @@ import { koreaTime } from '../korea-time.js';
 
 const MINUTE_MS = 60_000;
 
-// When the asker leaves: the start set by hand, else a walk before arriving, or the arrival when the walk is unknown.
-export function leaveOf(arrival: Date, walkMinutes: number | null, handFrom: Date | null): Date {
-  if (handFrom !== null && handFrom <= arrival) {
-    return handFrom;
+// When the asker leaves: the start set by hand, now when that has passed (PR 939's review), else a walk before arriving,
+// or the arrival when the walk is unknown.
+export function leaveOf(
+  arrival: Date,
+  walkMinutes: number | null,
+  { handFrom, now }: { handFrom: Date | null; now: Date },
+): Date {
+  const hand = handFrom === null || handFrom > now ? handFrom : now;
+  if (hand !== null && hand <= arrival) {
+    return hand;
   }
   return new Date(arrival.getTime() - (walkMinutes ?? 0) * MINUTE_MS);
 }
 
-// The band's span, with the arrival beside it where it is later than the leave.
-export function keptSpan(leave: Date, arrival: Date, end: Date): Pick<TimeBand, 'startAt' | 'endAt' | 'arriveAt'> {
+// The band's span, with the arrival and the asker's own walk beside it where the arrival is later than the leave: the
+// gap may hold a wait too, for a Friend or an opening (PR 939's review).
+export function keptSpan(
+  leave: Date,
+  { arrival, end, walkMinutes }: { arrival: Date; end: Date; walkMinutes: number | null },
+): Pick<TimeBand, 'startAt' | 'endAt' | 'arriveAt' | 'walkMinutes'> {
+  const walk = walkMinutes === null ? {} : { walkMinutes };
   return {
-    ...(arrival > leave ? { arriveAt: koreaTime(arrival) } : {}),
+    ...(arrival > leave ? { arriveAt: koreaTime(arrival), ...walk } : {}),
     startAt: koreaTime(leave),
     endAt: koreaTime(end),
   };

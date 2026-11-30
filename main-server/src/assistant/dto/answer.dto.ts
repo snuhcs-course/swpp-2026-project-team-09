@@ -329,6 +329,8 @@ export interface TimeBand {
   // the place, where that is later (the map's label says it). Absent where they are the same; an app before it reads the
   // span alone.
   arriveAt?: string;
+  // The asker's walk inside the span, beside `arriveAt`; the rest of the gap is a wait.
+  walkMinutes?: number;
   startAt: string;
   endAt: string;
   text: string;

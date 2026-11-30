@@ -282,12 +282,12 @@ export function studySpan(stay: StudyStay, end: Date, next: DayItem | null): { l
 function bandOf({ stay, end, building, hours }: Ranked, { now, way, input, others, day }: PlanContext): TimeBand {
   const naming = new WayNaming(way);
   const { date, window } = input;
-  const span = { start: stay.arrival, end };
+  // The bar is the time the User keeps free, from when they leave (P01 ticket 57), which its range holds.
+  const leave = leaveOf(stay.arrival, stay.walkMinutes, { handFrom: handFromOf(input), now });
+  const span = { start: leave, end };
   const { from, until } = bandRange({ now, date, span, bounds: hours, holds: windowHolds(date, window) });
   const label = (placeId: string): string => naming.placeLabel(placeId);
   const plan = { date: input.date, now, placeId: building.place.id, start: stay.arrival, end };
-  // The bar is the time the User keeps free, from when they leave (P01 ticket 57).
-  const leave = leaveOf(stay.arrival, stay.walkMinutes, handFromOf(input));
   return {
     range: { startAt: koreaTime(from), endAt: koreaTime(until) },
     now: koreaTime(now),
@@ -298,7 +298,7 @@ function bandOf({ stay, end, building, hours }: Ranked, { now, way, input, other
       planOverlaps(way.me.whole, way.me.cutIds, { ...studySpan(stay, end, day.next), leaveAt: leave }),
       stay.walkMinutes,
     ),
-    ...keptSpan(leave, stay.arrival, end),
+    ...keptSpan(leave, { arrival: stay.arrival, end, walkMinutes: stay.walkMinutes }),
     text: `${clockOf(leave)}–${clockOf(end)} · ${lengthWords(Math.round((end.getTime() - stay.arrival.getTime()) / MINUTE_MS))}`,
   };
 }

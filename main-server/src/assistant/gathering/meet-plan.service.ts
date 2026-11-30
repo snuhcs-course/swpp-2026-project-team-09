@@ -32,7 +32,7 @@ import { type AnswerPerson } from './answer-words.js';
 import { type GatheringPerson, type GatheringPlace, MINUTE_MS } from './gathering.js';
 import { MealPlanService } from './meal-plan.service.js';
 import { meetAnswer } from './meet-answer.js';
-import { gatherToMeet, meetingPlaces, meetWindow } from './meet-gathering.js';
+import { gatherToMeet, meetGatheringWindow, meetingPlaces } from './meet-gathering.js';
 import { locationPlaceOf, otherFriendsOf } from './other-friends.js';
 import { conditionsOf, withHandFrom } from './plan-conditions.js';
 
@@ -148,7 +148,7 @@ export class MeetPlanService {
       throw new Error('A plan has its asker');
     }
     const places = this.placesOf(collected, buildings);
-    const when = { window: meetWindow(input), now };
+    const when = { window: meetGatheringWindow(input), now };
     const keepsEnd = input.window.byHand === true && input.window.until !== null;
     const gathering = gatherToMeet([asker, ...others], places, input.placeId, when, this.travel, keepsEnd);
     const answer = meetAnswer({

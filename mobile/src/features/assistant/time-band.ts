@@ -16,6 +16,9 @@
 
 import type { BandRules, MealInput, TimeBand } from '@/api/assistant-types';
 import { koreaClock } from '@/korea-time';
+import { stayStartMsOf, walkMsOf } from './band-walk';
+
+export { stayStartMsOf, walkMsOf } from './band-walk';
 
 // The time band's arithmetic. Its times are Korea time with the offset, and the window's are "HH:MM".
 
@@ -31,6 +34,7 @@ interface Band {
   startAt: string;
   endAt: string;
   arriveAt?: string;
+  walkMinutes?: number;
   rules?: BandRules;
 }
 
@@ -112,26 +116,21 @@ function stepUp(ms: number, step: number): number {
   return Math.ceil(ms / step) * step;
 }
 
-// The walk inside the span, from leaving to arriving (P01 ticket 57); none from an older main server.
-export function walkMsOf(band: Pick<Band, 'startAt' | 'arriveAt'>): number {
-  return band.arriveAt === undefined ? 0 : Math.max(msOf(band.arriveAt) - msOf(band.startAt), 0);
-}
-
 // Where a handle may stand: inside the range from its earliest start, at least the shortest length from the other
 // handle after the walk to the place, and at most the longest.
 function kept(ms: number, bound: BandBound, band: Band): number {
   const { leastMinutes, mostMinutes } = rulesOf(band);
   const step = stepMsOf(band);
-  const least = leastMinutes * MINUTE_MS + walkMsOf(band);
+  const least = leastMinutes * MINUTE_MS;
   const most = mostMinutes === null ? Number.POSITIVE_INFINITY : mostMinutes * MINUTE_MS;
   const [lowest, highest] =
     bound === 'from'
       ? [
           Math.max(stepUp(earliestMsOf(band), step), stepUp(msOf(band.endAt) - most, step)),
-          stepDown(msOf(band.endAt) - least, step),
+          stepDown(msOf(band.endAt) - least - walkMsOf(band), step),
         ]
       : [
-          stepUp(msOf(band.startAt) + least, step),
+          stepUp(stayStartMsOf(band, band) + least, step),
           Math.min(stepDown(msOf(band.range.endAt), step), stepDown(msOf(band.startAt) + most, step)),
         ];
   return Math.min(Math.max(ms, lowest), highest);
@@ -298,8 +297,7 @@ function leavingWords(band: TimeBand): string | null {
 
 function lateWords(band: TimeBand): string | null {
   const late = band.sides?.late;
-  const start = msOf(band.startAt);
-  const item = band.lanes[0]?.busy.find(({ startAt }) => msOf(startAt) > start);
+  const item = band.lanes[0]?.busy.find(({ startAt }) => late !== undefined && msOf(startAt) === msOf(late.startAt));
   if (late === undefined || item === undefined) {
     return null;
   }

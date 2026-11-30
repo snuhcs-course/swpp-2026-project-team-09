@@ -12,6 +12,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -29,6 +30,7 @@ import { MealList, mealCard } from './meal-list';
 import { MealMenu } from './meal-menu';
 import { mealWordsOf } from './meal-words';
 import { recalculatedWords } from '@/features/assistant/recalculated-words';
+import { walkMsOf } from '@/features/assistant/time-band';
 import { OfferButtons } from './offer-buttons';
 import { PlanStepper } from './plan-stepper';
 import { KindChips } from './kind-chips';
@@ -91,7 +93,7 @@ export function linesOf(
   if (over.length > 0) {
     return over;
   }
-  const words = plan === null || moving === null ? null : movingWords(plan.band.lanes, moving);
+  const words = plan === null || moving === null ? null : movingWords(plan.band.lanes, moving, walkMsOf(plan.band));
   return words?.lines ?? (plan === null ? (answer.noPlan?.lines ?? []) : []);
 }
 

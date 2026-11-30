@@ -13,7 +13,7 @@ import type { PlanInput, TimeBand } from '@/api/assistant-types';
 import type { BandLane } from '@/api/time-band-types';
 import { hasPeople, peopleOf } from './plan-input';
 import { lengthWords } from '@/library/cards/slot-band';
-import { bandTimeAt, clockAt, msOf, walkMsOf } from './time-band';
+import { bandTimeAt, clockAt, msOf, stayStartMsOf, walkMsOf } from './time-band';
 
 // People picked in the time card (P04 ticket 64): after "＋ 같이" the User checks and unchecks Friends, the combined
 // bar following each check, and the conditions change once, at 완료, with everyone checked.
@@ -254,8 +254,11 @@ function previewWords(text: string, span: { from: string; until: string; minutes
 // length ("18:15–18:56 · 식사 41분"). A preview only: the answer to 완료 brings the Plan's own (P04 ticket 64).
 export function previewOf(band: TimeBand, lanes: readonly BandLane[]): Pick<TimeBand, 'startAt' | 'endAt' | 'text'> {
   const busy = lanes.flatMap((lane) => lane.busy).map(({ startAt, endAt }) => [msOf(startAt), msOf(endAt)] as const);
-  const length = msOf(band.endAt) - msOf(band.startAt);
-  let start = msOf(band.startAt);
+  // The people are read against the stay, from its arrival, and the walk goes back in front of where it lands (P01
+  // ticket 57, PR 939's review).
+  const stay = stayStartMsOf(band, band);
+  const length = msOf(band.endAt) - stay;
+  let start = stay;
   for (let moved = true; moved;) {
     moved = false;
     for (const [from, until] of busy) {
@@ -270,10 +273,10 @@ export function previewOf(band: TimeBand, lanes: readonly BandLane[]): Pick<Time
   if (end <= start) {
     return { startAt: band.startAt, endAt: band.endAt, text: band.text };
   }
-  const [from, until] = [clockAt(start), clockAt(end)];
-  // The meal's own length, the walk inside the span left out (P01 ticket 57).
-  const minutes = Math.round((end - start - walkMsOf(band)) / 60_000);
-  const moved = start !== msOf(band.startAt) || end !== msOf(band.endAt);
+  const leave = start === stay ? msOf(band.startAt) : start - walkMsOf(band);
+  const [from, until] = [clockAt(leave), clockAt(end)];
+  const minutes = Math.round((end - start) / 60_000);
+  const moved = leave !== msOf(band.startAt) || end !== msOf(band.endAt);
   const text = previewWords(band.text, { from, until, minutes }, moved);
-  return { startAt: bandTimeAt(start), endAt: bandTimeAt(end), text };
+  return { startAt: bandTimeAt(leave), endAt: bandTimeAt(end), text };
 }
