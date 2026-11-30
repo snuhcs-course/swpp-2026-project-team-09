@@ -5,7 +5,7 @@
  ******************************************************************************/
 
 import { act, screen } from '@testing-library/react-native';
-import { DeviceEventEmitter } from 'react-native';
+import { DeviceEventEmitter, StyleSheet, type ViewStyle } from 'react-native';
 import { State } from 'react-native-gesture-handler';
 import { getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 import { MEAL_ANSWER_MENUS_REPLY } from '@/api/mock/data/meal-answer-menus';
@@ -20,10 +20,10 @@ import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 
-// P06 ticket 114, the user's phone: dragged down past the close point, the sheet flashed up to low once as
-// "놓으면 지도 화면으로 돌아가요" came. The hint's coming re-rendered the sheet, and that commit laid the place React holds,
-// low's, over the dragged one for a frame. Jest draws no animated place, so the test holds the cause: the hint's coming
-// re-renders no sheet. The flash itself is judged on the phone.
+// P06 ticket 114: "놓으면 지도 화면으로 돌아가요" comes at the close point with no commit of React's. On the emulator the
+// hint's mount, a commit mid-drag, drew the sheet a frame behind the finger. The hint stands with the card from its start
+// and shows by the UI thread alone. Jest draws no frames, so the test holds the cause: the hint is there before the close
+// point, hidden, and passing it renders neither the hint nor the sheet. Its showing and the drag are judged on the phone.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -79,18 +79,30 @@ async function holdDrag(): Promise<(dy: number) => Promise<void>> {
   };
 }
 
+function hint(): ReturnType<typeof screen.getByTestId> {
+  return screen.getByTestId('answer-close-hint', { includeHiddenElements: true });
+}
+
+// The hint's opacity as laid out: the UI thread changes it from there.
+function opacityOfHint(): number {
+  const style: unknown = hint().props.style;
+  return Number(StyleSheet.flatten<ViewStyle>(Array.isArray(style) ? style : [style]).opacity);
+}
+
 describe('the close hint while the sheet is dragged below low', () => {
-  it('comes past the close point without rendering the sheet again', async () => {
+  it('stands hidden before the close point, and passes it rendering neither the hint nor the sheet again', async () => {
     await askOnMap(server, MEAL_ANSWER_MENUS_REPLY);
     await layStage(390, 760);
     const move = await holdDrag();
     await move(20);
-    // The sheet's props as React last rendered them: a render of the sheet gives its view new ones.
-    const rendered: unknown = screen.getByTestId('answer-card').props.style;
+    expect(opacityOfHint()).toBe(0);
+    // The props as React last rendered them: a render gives a view new ones.
+    const card: unknown = screen.getByTestId('answer-card').props.style;
+    const shown: unknown = hint().props.style;
 
     await move(200);
 
-    expect(screen.getByTestId('answer-close-hint')).toBeOnTheScreen();
-    expect(screen.getByTestId('answer-card').props.style).toBe(rendered);
+    expect(hint().props.style).toBe(shown);
+    expect(screen.getByTestId('answer-card').props.style).toBe(card);
   });
 });

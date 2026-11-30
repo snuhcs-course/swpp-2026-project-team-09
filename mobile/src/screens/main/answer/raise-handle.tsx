@@ -10,7 +10,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, useEffect, useState } from 'react';
+import type { ReactElement } from 'react';
 import { StyleSheet } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import Reanimated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
@@ -48,29 +48,23 @@ interface HintPlace {
   barRoom: number;
 }
 
-// The hint while letting go would close the answer. It holds whether it shows itself, and hands the drag its setter
-// (`listen`), so that its coming and going render nothing else: a render of the sheet mid-drag laid the place React
-// holds, low's, over the dragged one for a frame (P06 ticket 114).
-export function PastHint({
-  listen,
-  ...place
-}: HintPlace & { listen: (shows: ((shown: boolean) => void) | null) => void }): ReactElement | null {
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    listen(setShown);
-    return (): void => {
-      listen(null);
-    };
-  }, [listen]);
-  return shown ? <CloseHint {...place} /> : null;
-}
-
-// The hint while letting go would close the answer, moved down with the card by `drop` as far as `maxDrop`.
-function CloseHint({ drop, cardHeight, barRoom }: HintPlace): ReactElement {
+// The hint while letting go would close the answer, moved down with the card by `drop` as far as `maxDrop`. It stands
+// there from the card's start and only shows while `past` is 1, on the UI thread: its coming is no commit of React's,
+// and any commit mid-drag drew the card where it stood frames before, a step back up under the finger (P06 ticket 114,
+// recorded on the emulator). A screen reader never reads it, as it stands there unseen too.
+export function PastHint({ drop, past, cardHeight, barRoom }: HintPlace & { past: SharedValue<number> }): ReactElement {
   const { bottom, maxDrop } = closeHintPlace(cardHeight, barRoom);
-  const down = useAnimatedStyle(() => ({ transform: [{ translateY: Math.min(Math.max(drop.value, 0), maxDrop) }] }));
+  const down = useAnimatedStyle(() => ({
+    opacity: past.value,
+    transform: [{ translateY: Math.min(Math.max(drop.value, 0), maxDrop) }],
+  }));
   return (
-    <Reanimated.View style={[styles.hint, { bottom }, down]} testID="answer-close-hint">
+    <Reanimated.View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[styles.hint, { bottom }, down]}
+      testID="answer-close-hint"
+    >
       <Text style={styles.hintWords}>{CLOSE_HINT}</Text>
     </Reanimated.View>
   );

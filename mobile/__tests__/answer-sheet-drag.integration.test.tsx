@@ -4,6 +4,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
@@ -193,7 +194,8 @@ describe('the low card', () => {
 
     expect(screen.getByTestId('answer-caption')).toBeVisible();
     expect(grip()).toBeCollapsed();
-    expect(screen.queryByTestId('answer-close-hint')).toBeNull();
+    // The hint stands with the card, hidden until the close point.
+    expect(screen.getByTestId('answer-close-hint', { includeHiddenElements: true })).toHaveStyle({ opacity: 0 });
   });
 
   it('closes on a fling down once the stage is laid out', async () => {
