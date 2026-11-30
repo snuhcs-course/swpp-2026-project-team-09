@@ -26,3 +26,8 @@ Native files: none. Migrations: none. Server: no change. Releases: an app OTA up
 - [x] The room's 일정 section is unchanged (`room-plan.integration`, `room-plan-untimed.integration`).
 
 ## Comments
+
+### Agent usage (2026-12-01)
+
+- Agent time: about 1.5 hours in one session (an estimate). It includes the #924 review fix made first in the same stretch, and slow emulator runs under a heavy machine load.
+- Tokens: input 46.6M in all: 428 uncached, 46.2M cache reads, 0.33M cache writes. Output 92K. No subagents.
