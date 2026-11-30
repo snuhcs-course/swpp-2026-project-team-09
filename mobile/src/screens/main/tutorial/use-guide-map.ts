@@ -19,9 +19,11 @@ import { listsTop, ROUTE_PADDING, type Room } from '../layout';
 import type { MainMap } from '../use-main-map';
 import { useGuidePositions } from './guide-places';
 import type { GuideView } from './use-guide-flow';
+import { useListMarks } from './use-list-marks';
 import type { TutorialFlow } from './use-tutorial-flow';
 
-// What the map draws while a quest's guide is open (the canvas's `MainTut*` boards): the guide's places as its pins,
+// What the map draws while the list is open: its category's items (`use-list-marks.ts`, P06 ticket 119). What it draws
+// while a quest's guide is open (the canvas's `MainTut*` boards): the guide's places as its pins,
 // and, for numbered steps, the way from the User through them; nothing else of the everyday map but the User. The
 // camera fits every place of the guide, and the User unless the guide leaves them out, once as the guide opens and as a
 // kind is chosen: the map stays as the steps change.
@@ -225,10 +227,12 @@ export function useGuideMap(deps: GuideMapDeps): GuideMap | null {
     [tutorial, view, positionOf],
   );
   const images = useMarkerImages(drawn?.pins.map(({ look }) => look) ?? []);
-  useGuideCameraBack(view !== null, deps);
+  const list = useListMarks(deps, guideFitInsets);
+  useGuideCameraBack(view !== null || flow.list !== null, deps);
   useGuideCamera(drawn?.guide ?? null, view, deps, positionOf);
   if (drawn === null || view === null || tutorial === undefined) {
-    return null;
+    // The list's items, while the list is open (P06 ticket 119).
+    return list === null ? null : { ...list, lines: [] };
   }
   const markers = drawn.pins.flatMap((pin, at): MapMarker[] => {
     const image = images[at];

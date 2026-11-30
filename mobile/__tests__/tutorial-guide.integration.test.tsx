@@ -12,7 +12,8 @@ import { openBrowserAsync } from 'expo-web-browser';
 import { pass, screen } from './support/app';
 import { AI_INPUT, button, findButton } from './support/lists';
 import { givePhone, ON_CAMPUS } from './support/main';
-import { FRIEND } from './support/markers';
+import { mapThings } from './support/answer-map';
+import { DINNER, FRIEND } from './support/markers';
 import { startFresh } from './support/mocks';
 import { LIST, openGuide, pressAndWait, rowName, TO_LIST } from './support/tutorial';
 import { apiClient } from '@/api/client';
@@ -174,12 +175,14 @@ describe("a guide's pins", () => {
 });
 
 describe('a guide on the map', () => {
-  it('takes the whole map: the lists, the input and the people give way', async () => {
+  // The everyday marks go by the rule of a question open, which keeps Friends' faces (P06 tickets 112 and 119).
+  it('takes the whole map: the lists, the input and the everyday marks give way, Friends stay', async () => {
     await openGuide('lost-and-found');
 
     expect(screen.queryByLabelText(AI_INPUT)).toBeNull();
     expect(screen.queryByTestId('quest-list')).toBeNull();
-    expect(findButton(FRIEND)).toBeNull();
+    expect(mapThings()).not.toContain(DINNER);
+    expect(findButton(FRIEND)).not.toBeNull();
     expect(screen.queryAllByTestId(STEP_PIN)).toHaveLength(1);
   });
 

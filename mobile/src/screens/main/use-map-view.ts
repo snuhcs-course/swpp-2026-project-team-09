@@ -72,9 +72,9 @@ function withoutPeople(avatars: readonly MapAvatar[], cards: readonly CardView[]
 }
 
 // What the everyday map draws. From the question sent until the answer is closed (`framed`), whatever the answer draws,
-// no everyday layer is drawn: not the marks of places, events and 파티 (the 식당, 공부공간 and shuttle stop layers
-// included), their halos, a pressed building's round, nor the lines (the shuttle's route, a walking route); the flags
-// and the shuttle's vehicles are left out of `people` already. Only Friends and the User stay (the user's phone,
+// and while the 새내기 가이드 is open (P06 ticket 119), no everyday layer is drawn: not the marks of places, events and
+// 파티 (the 식당, 공부공간 and shuttle stop layers included), their halos, a pressed building's round, nor the lines
+// (the shuttle's route, a walking route); the flags and the shuttle's vehicles are left out of `people` already. Only Friends and the User stay (the user's phone,
 // 2026-11-30, P06 ticket 112).
 function everydayLayers(
   framed: boolean,
@@ -153,10 +153,15 @@ export function drawsItsOwnMap(drawn: { answer: object | null; way: object | nul
   return drawn.answer !== null || drawn.way !== null || drawn.guide !== null;
 }
 
-// A 새내기 가이드 quest's guide: its pins and its lines in place of everything else, and the User's own Avatar.
-function guidedView(guide: GuideMap, me: Me, around: MapTouches): MapView {
+// The 새내기 가이드's list or a quest's guide: its marks and its lines over what the everyday map keeps while a question
+// is open (`everydayLayers`), Friends and the User (P06 ticket 119).
+function guidedView(guide: GuideMap, kept: MapView['contents'], around: MapTouches): MapView {
   return {
-    contents: { markers: guide.markers, lines: guide.lines, avatars: me.avatars },
+    contents: {
+      markers: [...kept.markers, ...guide.markers],
+      lines: [...kept.lines, ...guide.lines],
+      avatars: kept.avatars,
+    },
     onPress: guide.onPress,
     around,
     // As far out as the everyday map, so that opening a guide never pulls a camera in (P06 ticket 110).
@@ -233,8 +238,12 @@ export function useMapView(
   const tapClears = everyday ? clearRoute : undefined;
   const pressed = usePressedPlace(map.camera, target, chat.setTapped, everyday || picking, things.markers, tapClears);
   const around = pressed.touches;
+  const hidden = chat.framed || guide !== null;
+  const avatars = everydayAvatars(things.avatars, cards, { unasked, framed: hidden });
+  const mine = pressableMe(me.avatars, avatars, map.camera, room.stage);
+  const contents = everydayLayers(hidden, { things, pressed: pressed.markers, lines, people: [...avatars, ...mine] });
   if (guide !== null && !chat.framed) {
-    return guidedView(guide, me, around);
+    return guidedView(guide, contents, around);
   }
   if (answer !== null) {
     return { ...answer, around };
@@ -242,10 +251,8 @@ export function useMapView(
   if (way !== null) {
     return { ...way, around };
   }
-  const avatars = everydayAvatars(things.avatars, cards, { unasked, framed: chat.framed });
-  const mine = pressableMe(me.avatars, avatars, map.camera, room.stage);
   return {
-    contents: everydayLayers(chat.framed, { things, pressed: pressed.markers, lines, people: [...avatars, ...mine] }),
+    contents,
     onPress:
       chat.framed || unasked
         ? ignorePress

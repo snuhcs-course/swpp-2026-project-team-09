@@ -12,7 +12,7 @@
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from './scaled-text';
-import { Icon } from './icon';
+import { Icon, type IconName } from './icon';
 import { type MapPlaceKind, placeKindLook } from './map-kinds';
 import { TAG } from './map-tag';
 import { color, font, halo, markTail, radius, shadow } from './tokens';
@@ -82,7 +82,20 @@ export function groupPillBox(
   return { width: parts * box + (parts - 1) * SEAM + ring * 2, height: box + ring * 2, tail: tail - TAIL_TUCK };
 }
 
-interface GroupTagProps extends GroupProps {
+// One coloured part of a pill: its colour and its white icon.
+interface PillPart {
+  key: string;
+  fill: string;
+  icon: IconName;
+  // The icon drawn filled: the official part's star.
+  filled?: boolean;
+}
+
+interface GroupTagProps {
+  parts: readonly PillPart[];
+  // What a screen reader says for the pill.
+  name: string;
+  selected?: boolean;
   // From far away, while the whole campus is in view: the smaller pill.
   far?: boolean;
 }
@@ -106,18 +119,17 @@ function Tail({ half, high }: { half: number; high: number }): ReactElement {
   );
 }
 
-// Several kinds of things at one place (P06-96): a pill split into the kinds' own colours, each part with its icon in
-// white, in the app's order of kinds, parted by thin white seams, inside a white ring of 2 on the map dot's shadow, and
-// a white tail at its foot whose tip stands on the place. Four kinds or more: three coloured parts and a white end part
-// with "+N". No name at any level. A selected one is `SELECTED_SCALE` larger, with the selected pin's ring. A screen
-// reader says the kinds' names.
-function GroupTag({ kinds, selected = false, starred = false, far = false }: GroupTagProps): ReactElement {
+// Several things at one place (P06-96): a pill split into their own colours, each part with its icon in white, parted
+// by thin white seams, inside a white ring of 2 on the map dot's shadow, and a white tail at its foot whose tip stands on
+// the place. Four parts or more: three coloured parts and a white end part with "+N". No name at any level. A selected
+// one is `SELECTED_SCALE` larger, with the selected pin's ring.
+function GroupTag({ parts, name, selected = false, far = false }: GroupTagProps): ReactElement {
   const { box, icon, ring, tailHalf, tail } = sizes(far, selected);
-  const shown = kinds.length > PILL_PARTS + 1 ? kinds.slice(0, PILL_PARTS) : kinds;
-  const more = kinds.length - shown.length;
+  const shown = parts.length > PILL_PARTS + 1 ? parts.slice(0, PILL_PARTS) : parts;
+  const more = parts.length - shown.length;
   return (
     <View
-      accessibilityLabel={kindNames(kinds)}
+      accessibilityLabel={name}
       accessibilityRole="image"
       accessibilityState={{ selected }}
       accessible
@@ -131,19 +143,15 @@ function GroupTag({ kinds, selected = false, starred = false, far = false }: Gro
         ]}
         testID="group-pill"
       >
-        {shown.map((kind, index) => {
-          const { fill, icon: kindIcon } = placeKindLook(kind);
-          const star = starred && kind === 'official';
-          return (
-            <View
-              key={kind}
-              style={[styles.part, { width: box, height: box, backgroundColor: fill }, index > 0 && styles.seam]}
-              testID="group-pill-part"
-            >
-              <Icon color={color.onPrimary} filled={star} name={star ? 'star' : kindIcon} size={icon} />
-            </View>
-          );
-        })}
+        {shown.map((part, index) => (
+          <View
+            key={part.key}
+            style={[styles.part, { width: box, height: box, backgroundColor: part.fill }, index > 0 && styles.seam]}
+            testID="group-pill-part"
+          >
+            <Icon color={color.onPrimary} filled={part.filled} name={part.icon} size={icon} />
+          </View>
+        ))}
         {more > 0 ? (
           <View style={[styles.part, styles.seam, styles.more, { width: box, height: box }]}>
             <Text style={[styles.moreText, { fontSize: far ? 9 : 11 }]}>{`+${more}`}</Text>
@@ -155,14 +163,37 @@ function GroupTag({ kinds, selected = false, starred = false, far = false }: Gro
   );
 }
 
+// The kinds' parts, in the app's order of kinds; `starred` draws the official part's star.
+function kindParts(kinds: readonly MapPlaceKind[], starred: boolean): PillPart[] {
+  return kinds.map((kind) => {
+    const { fill, icon } = placeKindLook(kind);
+    const star = starred && kind === 'official';
+    return { key: kind, fill, icon: star ? 'star' : icon, filled: star };
+  });
+}
+
 // From close: the pill 28 high inside its ring. `starred` draws the official part's star.
-export function MapGroupPin(props: GroupProps): ReactElement {
-  return <GroupTag {...props} />;
+export function MapGroupPin({ kinds, selected, starred = false }: GroupProps): ReactElement {
+  return <GroupTag name={kindNames(kinds)} parts={kindParts(kinds, starred)} selected={selected} />;
 }
 
 // From far away, when the whole campus is in view: the pill 20 high inside its ring.
 export function MapGroupDot({ kinds, selected = false }: GroupProps): ReactElement {
-  return <GroupTag far kinds={kinds} selected={selected} />;
+  return <GroupTag far name={kindNames(kinds)} parts={kindParts(kinds, false)} selected={selected} />;
+}
+
+// Things of one colour at one place, each part with its own icon (the 새내기 가이드's items whose marks would overlap,
+// P06 ticket 119): the same pill, every part in `ink`. A screen reader says `name`.
+export function MapIconGroupPin({
+  icons,
+  ink,
+  name,
+}: {
+  icons: readonly IconName[];
+  ink: string;
+  name: string;
+}): ReactElement {
+  return <GroupTag name={name} parts={icons.map((icon, at) => ({ key: `${String(at)}:${icon}`, fill: ink, icon }))} />;
 }
 
 const KIND = 16;

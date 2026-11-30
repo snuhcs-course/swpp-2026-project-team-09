@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LatLng } from '@/api/types';
@@ -31,15 +32,15 @@ function apart(one: LatLng, other: LatLng, zoom: number): number {
 
 // The ids of each set of two or more of the `mergeable` cards that would overlap at this zoom, in the cards' order:
 // a card joins the first set whose first card is near it. Without a zoom, none.
-export function overlapSets(
-  cards: readonly CardView[],
+export function overlapSets<Card extends Pick<CardView, 'id' | 'position'>>(
+  cards: readonly Card[],
   zoom: number | null,
-  mergeable: (card: CardView) => boolean,
+  mergeable: (card: Card) => boolean,
 ): string[][] {
   if (zoom === null) {
     return [];
   }
-  const seeds: CardView[][] = [];
+  const seeds: Card[][] = [];
   for (const card of cards) {
     if (mergeable(card)) {
       const near = seeds.find(

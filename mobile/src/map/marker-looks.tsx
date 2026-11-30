@@ -29,11 +29,13 @@ import {
   CAPSULE,
   type AnswerLabel,
   type AnswerSymbol,
+  type IconName,
   type LabelSide,
   MapAnswerMark,
   MapDot,
   MapGroupDot,
   MapGroupPin,
+  MapIconGroupPin,
   MapMarkBadge,
   MapPerson,
   MapPin,
@@ -61,6 +63,7 @@ import type { Size } from './projection';
 //   also with the star or the red dot of an invitation among them;
 // - the same places and sets with the red dot of a mark newly posted or faded (`fresh`, `faded`);
 // - one for each shape, colour and number of a guide's places.
+// - one for each set of the 새내기 가이드 list's items merged into a pill.
 // No other look holds a name or a label: a person's name is the map's own text under the marker (`text` of
 // `MapMarker`).
 //
@@ -134,6 +137,9 @@ export type MarkerLook =
       starred?: boolean;
       asks?: boolean;
     } & InterestLook)
+  // Items of the 새내기 가이드's list whose marks would overlap (P06 ticket 119): the group's pill, every part in `ink`
+  // with an item's icon. `name` is what a screen reader says.
+  | { kind: 'iconGroup'; icons: readonly IconName[]; ink: string; name: string }
   // A place of a tutorial quest's guide, in its category's colour `ink`, with its step's number.
   | { kind: 'tutorialStep'; shape: TutorialStepShape; ink: string; words?: string }
   // A mark of an answer: its symbol and its label, words included, in one picture.
@@ -153,6 +159,9 @@ export function lookName(look: MarkerLook): string {
   }
   if (look.kind === 'answer') {
     return answerName(look.symbol, look.label);
+  }
+  if (look.kind === 'iconGroup') {
+    return `iconGroup:${JSON.stringify([look.icons, look.ink, look.name])}`;
   }
   const selected = look.selected === true && 'selected';
   if (look.kind === 'restaurant') {
@@ -239,7 +248,7 @@ export function hasPhoto(look: MarkerLook): boolean {
 // place, a group's pill, and a 공부공간's and the shuttle's pin. Everything else sits on its middle: a round thing, and
 // the tags of a 행사, a 파티 and a 퀘스트.
 export function standsOnTip(look: MarkerLook): boolean {
-  if (look.kind === 'person' || look.kind === 'restaurant' || look.kind === 'group') {
+  if (look.kind === 'person' || look.kind === 'restaurant' || look.kind === 'group' || look.kind === 'iconGroup') {
     return true;
   }
   return (look.kind === 'library' || look.kind === 'shuttle') && look.form === 'pin';
@@ -313,6 +322,9 @@ function PlainLookView({ look, onPhotoSettled, testID }: LookViewProps): ReactEl
     ) : (
       <MapGroupPin kinds={look.kinds} selected={look.selected} starred={look.starred} />
     );
+  }
+  if (look.kind === 'iconGroup') {
+    return <MapIconGroupPin icons={look.icons} ink={look.ink} name={look.name} />;
   }
   if (look.kind === 'study-cluster') {
     return <MapStudyCluster count={look.count} selected={look.selected} />;

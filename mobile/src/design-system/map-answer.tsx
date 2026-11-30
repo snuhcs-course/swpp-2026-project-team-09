@@ -122,19 +122,29 @@ type DotSymbol = Extract<AnswerSymbol, { type: 'dot' }>;
 
 // A listed answer's other candidate (P04 ticket 85): a soft ground in a rim, and a number, in its kind's colour. The
 // rim is its outside edge, with no white ring or shadow around it: the round and its number take that room (P04 ticket
-// 91).
+// 91). With an icon in place of a number, the round is the pick's size, so that the icon reads (P06 ticket 119).
 function MealCandidate({
   number,
   kind,
+  icon,
   testID,
 }: {
   number: number | null;
   kind: ToneKind;
+  icon?: IconName;
   testID?: string;
 }): ReactElement {
   const { ink, soft } = kindTone[kind];
   return (
-    <View style={[styles.mealCandidate, { borderColor: ink, backgroundColor: soft }]} testID={testID}>
+    <View
+      style={[
+        styles.mealCandidate,
+        icon !== undefined && styles.iconCandidate,
+        { borderColor: ink, backgroundColor: soft },
+      ]}
+      testID={testID}
+    >
+      {icon === undefined ? null : <Icon color={ink} name={icon} size={STUDY_BOOK} />}
       {number === null ? null : (
         <RoundNumber inside={MEAL_INSIDE} number={number} style={[styles.mealNumber, { color: ink }]} />
       )}
@@ -157,7 +167,7 @@ function Dot(symbol: DotSymbol & { testID?: string }): ReactElement {
   const { role, number, meal = false, study = false, icon, testID } = symbol;
   const kind = markTone(symbol);
   if (meal && role === 'candidate') {
-    return <MealCandidate kind={kind} number={number} testID={testID} />;
+    return <MealCandidate icon={icon} kind={kind} number={number} testID={testID} />;
   }
   const inside = (DOT_SIZES[role] ?? CANDIDATE_ROUND) - 2 * RING;
   const studyPick = study && role === 'pick';
@@ -290,6 +300,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     borderWidth: MEAL_RIM,
   },
+  iconCandidate: { width: PICK_DOT, height: PICK_DOT },
   mealNumber: { fontFamily: mapText.smallTitle.fontFamily, fontSize: MEAL_NUMBER },
   capsule: {
     alignSelf: 'flex-start',

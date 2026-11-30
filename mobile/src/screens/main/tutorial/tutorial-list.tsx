@@ -16,7 +16,7 @@ import { CategoryTabs, QuestRow } from './tutorial-list-rows';
 import type { ShownList, TutorialFlow } from './use-tutorial-flow';
 
 // The shown category's key: the list's, or the first.
-function shownOf(tutorial: Tutorial | undefined, list: ShownList | null): string {
+export function shownCategory(tutorial: Tutorial | undefined, list: ShownList | null): string {
   return list?.category ?? tutorial?.categories[0]?.key ?? '';
 }
 
@@ -34,6 +34,7 @@ export function ListHead(): ReactElement {
 
 // The list in the sheet: the categories' chips, one row that scrolls, then the shown category's quests, a card each,
 // with nothing that counts or ends (P06 ticket 76); a press opens a quest's guide. Pulled low, the chips stay in sight.
+// The row of the item chosen on the map is highlighted (P06 ticket 119).
 export function ListBody({
   flow,
   tutorial,
@@ -43,7 +44,7 @@ export function ListBody({
   tutorial: Tutorial;
   list: ShownList | null;
 }): ReactElement {
-  const shown = shownOf(tutorial, list);
+  const shown = shownCategory(tutorial, list);
   return (
     <View style={styles.rows}>
       <CategoryTabs flow={flow} shown={shown} tutorial={tutorial} />
@@ -52,6 +53,7 @@ export function ListBody({
           .filter(({ category }) => category === shown)
           .map((quest) => (
             <QuestRow
+              chosen={list?.chosen === quest.key}
               key={quest.key}
               onPress={() => {
                 flow.openQuest(quest.key);

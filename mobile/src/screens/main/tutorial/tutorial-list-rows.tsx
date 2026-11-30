@@ -5,6 +5,7 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -52,11 +53,25 @@ export function CategoryTabs({
   );
 }
 
-// A quest's card: its icon on the light blue tile, its title, its brief, and the chevron.
-export function QuestRow({ quest, onPress }: { quest: TutorialQuest; onPress: () => void }): ReactElement {
+// A quest's card: its icon on the light blue tile, its title, its brief, and the chevron. The item chosen on the map
+// has the navy edge (P06 ticket 119).
+export function QuestRow({
+  quest,
+  chosen = false,
+  onPress,
+}: {
+  quest: TutorialQuest;
+  chosen?: boolean;
+  onPress: () => void;
+}): ReactElement {
   return (
-    <Pressable accessibilityLabel={quest.title} accessibilityRole="button" onPress={onPress}>
-      <Glass level="inner" style={styles.row}>
+    <Pressable
+      accessibilityLabel={quest.title}
+      accessibilityRole="button"
+      accessibilityState={{ selected: chosen }}
+      onPress={onPress}
+    >
+      <Glass level="inner" style={[styles.row, chosen && styles.chosen]}>
         <View style={styles.tile}>
           <Icon color={tone.ink} name={iconOrFlag(quest.icon)} size={22} />
         </View>
@@ -82,6 +97,7 @@ const styles = StyleSheet.create({
     borderColor: color.border,
     borderRadius: radius.lg,
   },
+  chosen: { borderColor: tone.ink },
   tile: {
     alignItems: 'center',
     justifyContent: 'center',

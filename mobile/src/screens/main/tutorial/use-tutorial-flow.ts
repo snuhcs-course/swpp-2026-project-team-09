@@ -17,6 +17,8 @@ import { type TutorialGuideFlow, useGuideFlow } from './use-guide-flow';
 // The 새내기 가이드's list: one Tutorial Category's quests; null is the first category.
 export interface ShownList {
   category: string | null;
+  // The item whose mark was pressed on the map: its mark has its label and its row is highlighted (P06 ticket 119).
+  chosen?: string | null;
 }
 
 export interface TutorialFlow extends TutorialGuideFlow, TutorialRead {
@@ -25,8 +27,10 @@ export interface TutorialFlow extends TutorialGuideFlow, TutorialRead {
   sheet: string | null;
   // The map's pill, and 보기 of 내 정보: the list, on the first category.
   openList: () => void;
-  // A category's tab.
+  // A category's tab, which lets the chosen item go.
   showCategory: (category: string) => void;
+  // A mark of the list pressed on the map.
+  chooseItem: (key: string) => void;
   closeList: () => void;
   // Closes the guide and the list, as what comes over the map takes it.
   closeAll: () => void;
@@ -76,6 +80,9 @@ export function useTutorialFlow(): TutorialFlow {
   const showCategory = useCallback((category: string) => {
     setList((shown) => (shown === null ? shown : { category }));
   }, []);
+  const chooseItem = useCallback((key: string) => {
+    setList((shown) => (shown === null ? shown : { ...shown, chosen: key }));
+  }, []);
   const closeList = useCallback(() => {
     setList(null);
   }, []);
@@ -94,6 +101,7 @@ export function useTutorialFlow(): TutorialFlow {
     sheet,
     openList,
     showCategory,
+    chooseItem,
     closeList,
     closeAll: () => {
       guide.closeGuide();
