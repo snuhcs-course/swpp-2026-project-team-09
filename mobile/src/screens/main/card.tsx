@@ -37,6 +37,7 @@ import { Head } from './card-head';
 import { CARD, CARD_DROP } from './layout';
 import { useFollowsLowered } from './lowered-away';
 import { StudyRows } from './study-rows';
+import { openCardDetail } from './card-detail';
 
 // What the card draws of a thing, which a Friend's card has also for a Friend whom the map does not show.
 type CardContent = Pick<
@@ -193,10 +194,10 @@ export function Card(props: CardProps): ReactElement {
 // What 자세히 보기 and a press on the name do, for a card that has a detail.
 function detailOf(card: CardContent, onDetail: CardProps['onDetail']): (() => void) | undefined {
   const { detail } = card;
-  return detail === undefined || onDetail === undefined
+  return detail === undefined
     ? undefined
     : () => {
-        onDetail(detail);
+        (onDetail ?? openCardDetail)(detail);
       };
 }
 

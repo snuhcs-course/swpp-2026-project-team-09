@@ -5,11 +5,11 @@
  ******************************************************************************/
 
 import { router } from 'expo-router';
-import { type ReactElement, useState } from 'react';
+import { type ReactElement, useEffect, useSyncExternalStore } from 'react';
 import { useEventView } from '@/features/events/use-events';
 import type { CardDetail } from '@/features/map/adapter';
 import { EventDetailSheet } from '../events/event-detail-sheet';
-import { type PickedEvent, useEventSheetsOver } from '../events/event-sheets';
+import type { PickedEvent } from '../events/event-sheets';
 
 interface EventDetailProps {
   eventId: string;
@@ -38,53 +38,53 @@ function EventDetail({ eventId, open, onClose, onParty }: EventDetailProps): Rea
 }
 
 // What a card's 자세히 보기 and a press on its name open (P06 ticket 106): an event's detail sheet, or a 파티's 모집글
-// or room. The sheet is mounted from the first press on, so that it closes with its slide.
-function useCardDetail(onParty: (event: PickedEvent) => void): {
-  open: (detail: CardDetail) => void;
-  sheet: ReactElement | null;
-} {
-  const [shown, setShown] = useState<{ eventId: string; open: boolean } | null>(null);
-  return {
-    open: (detail) => {
-      if (detail.action === 'event') {
-        setShown({ eventId: detail.eventId, open: true });
-      } else {
-        router.push(detail.action === 'room' ? `/room/${detail.questId}` : `/post/${detail.questId}`);
-      }
-    },
-    sheet:
-      shown === null ? null : (
-        <EventDetail
-          eventId={shown.eventId}
-          onClose={() => {
-            setShown({ ...shown, open: false });
-          }}
-          onParty={onParty}
-          open={shown.open}
-        />
-      ),
+// or room. The event shown is kept here, apart from the screen, and its sheet stands with the event sheets the map
+// already holds (`CardDetailHost`), so the map screen itself carries none of it. Once opened, the sheet stays mounted
+// so that it closes with its slide.
+type Shown = { eventId: string; open: boolean } | null;
+
+let shown: Shown = null;
+const listeners = new Set<() => void>();
+
+function show(next: Shown): void {
+  shown = next;
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
+function forget(): void {
+  show(null);
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
   };
 }
 
-// The sheets a map card opens over the map: the 파티 gathering for an event, which its "같이 갈 사람 찾기" opens, and
-// what its 자세히 보기 opens.
-export interface CardSheets {
-  onEventParties: (event: PickedEvent) => void;
-  onDetail: (detail: CardDetail) => void;
-  sheets: ReactElement;
+export function openCardDetail(detail: CardDetail): void {
+  if (detail.action === 'event') {
+    show({ eventId: detail.eventId, open: true });
+  } else {
+    router.push(detail.action === 'room' ? `/room/${detail.questId}` : `/post/${detail.questId}`);
+  }
 }
 
-export function useCardSheets(): CardSheets {
-  const eventSheets = useEventSheetsOver();
-  const detail = useCardDetail(eventSheets.open);
-  return {
-    onEventParties: eventSheets.open,
-    onDetail: detail.open,
-    sheets: (
-      <>
-        {eventSheets.sheet}
-        {detail.sheet}
-      </>
-    ),
-  };
+// The event's detail sheet, whose party button opens the sheet of the 파티 that gather for it (`onParty`). Gone with
+// the screen that holds it, it forgets the event.
+export function CardDetailHost({ onParty }: { onParty: (event: PickedEvent) => void }): ReactElement | null {
+  const current = useSyncExternalStore(subscribe, () => shown);
+  useEffect(() => forget, []);
+  return current === null ? null : (
+    <EventDetail
+      eventId={current.eventId}
+      onClose={() => {
+        show({ ...current, open: false });
+      }}
+      onParty={onParty}
+      open={current.open}
+    />
+  );
 }
