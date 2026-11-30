@@ -17,6 +17,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useRef, useState } from 'react';
@@ -82,6 +83,8 @@ export interface ChatBubble {
   lookup?: Lookup | null;
   refusal?: Refusal | null;
   offers?: ReplyOffer[];
+  // The 새내기 가이드's quest, or its list, the reply opens (P06 ticket 94). Not sent back.
+  guide?: { questKey: string | null };
   // Each request of the message, in time order, when it asked for two or more (P03). They are not sent back.
   steps?: ReplyStep[];
   // An answer the app asked from a card (P10 ticket 15): taking every Friend out of it takes its turn back, which shows

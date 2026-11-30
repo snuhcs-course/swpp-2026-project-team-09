@@ -3,6 +3,7 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -12,7 +13,7 @@ import { type TutorialOrderService } from './tutorial-order.service.js';
 // A Tutorial Quest's facts in words first, with 가는 길 보기 under them, and the way there, the stay, and the way on to
 // the next item when it is pressed (P01-14, boards q11 and q12).
 
-const OFFER_LABEL = '가는 길 보기';
+export const OFFER_LABEL = '가는 길 보기';
 
 // The words the button sends, which the rules send to findWay with the quest.
 export const questWayText = (title: string): string => `${title} 가는 길`;

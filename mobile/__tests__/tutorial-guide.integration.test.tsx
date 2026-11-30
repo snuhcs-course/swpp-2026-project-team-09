@@ -4,6 +4,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -66,13 +67,14 @@ describe('the 학생증 guide', () => {
 
     expect(button('일반 학생증')).toBeVisible();
     expect(button('금융 학생증 (체크카드)')).toBeVisible();
-    expect(screen.getByText('MySNU')).toBeVisible();
+    // MySNU is on the way of 일반, and a site row of the page (the audit of 2026-11-30).
+    expect(screen.getAllByText('MySNU').length).toBeGreaterThan(0);
     expect(screen.getAllByText('학생지원센터').length).toBeGreaterThan(0);
     expect(screen.queryByLabelText('단계')).toBeNull();
     expect(screen.queryByText('종류를 골라 주세요')).toBeNull();
     expect(screen.queryAllByTestId(STEP_PIN)).toHaveLength(2);
-    // On a low screen or with a large font the bubble's words scroll.
-    expect(screen.getByTestId('guide-bubble-scroll')).toBeVisible();
+    // The words are in the frame's card, which scrolls them on a low screen or with a large font (P06 ticket 94).
+    expect(within(screen.getByTestId('guide-card')).getByTestId('guide-body')).toBeVisible();
   });
 
   it("walks 일반's steps with the tabs alone, and has nothing to complete", async () => {
@@ -80,7 +82,8 @@ describe('the 학생증 guide', () => {
 
     await user.press(button('일반 학생증'));
 
-    expect(screen.getByText('새내기 가이드 · 생활')).toBeVisible();
+    // The head row says the quest's title, with no category word (P06 ticket 94).
+    expect(within(screen.getByTestId('guide-card')).getByText('학생증(S-CARD) 발급받기')).toBeVisible();
     expect(screen.getByText('온라인 신청')).toBeVisible();
     expect(screen.getByText('S-CARD 분실신고')).toBeVisible();
     expect(screen.getByText('여기서 신청')).toBeVisible();
@@ -116,11 +119,12 @@ describe("the 학생증 guide's choice", () => {
 });
 
 describe('a guide of places side by side', () => {
-  it("shows 상담's tabs without numbers, and a spot's facts once pressed", async () => {
+  it("shows 상담's tabs numbered as its marks, and a spot's facts once pressed", async () => {
     const user = await openGuide('counseling-center');
 
     expect(['마음', '인권', '단과대', '생활 지원'].map((name) => tab(name))).toHaveLength(4);
-    expect(within(tab('마음')).queryByText('1')).toBeNull();
+    // Numbered as the marks on the map (the audit of 2026-11-30).
+    expect(within(tab('마음')).getByText('1')).toBeVisible();
     expect(screen.getByText('SNU Call 02-880-8080 · 24시간')).toBeVisible();
 
     await user.press(tab('단과대'));
@@ -186,13 +190,6 @@ describe('a guide on the map', () => {
     expect(screen.queryAllByText(COMPLETION)).toEqual([]);
   });
 
-  it("stands at the top, in the place of the answer's time bar, 16 from the sides", async () => {
-    await openGuide('lost-and-found');
-
-    // No status bar in the tests: 52 from the screen's top.
-    expect(screen.getByTestId('tutorial-guide')).toHaveStyle({ paddingTop: 52, paddingHorizontal: 16 });
-  });
-
   it("goes back to the list on the quest's category with ‹, and closes to the map with ✕", async () => {
     const user = await openGuide('admin-shuttle');
 
@@ -205,10 +202,10 @@ describe('a guide on the map', () => {
     expect(screen.getByLabelText(AI_INPUT)).toBeVisible();
   });
 
-  it('closes and asks the Assistant with 어시스턴트에게 부탁', async () => {
+  it('closes and asks the AI with AI로 예약', async () => {
     const user = await openGuide('kwanjeong');
 
-    await user.press(button('어시스턴트에게 부탁'));
+    await user.press(button('AI로 예약'));
     await pass(1000);
 
     expect(findButton(TO_LIST)).toBeNull();

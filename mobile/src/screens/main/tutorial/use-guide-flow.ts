@@ -3,9 +3,10 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { useCallback, useEffect, useEffectEvent, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Tutorial } from '@/api/tutorial-types';
 import type { GuidePosition } from '@/features/tutorial/guide';
 
@@ -63,13 +64,42 @@ export function useGuideFlow(
   };
 }
 
+// Closes the 파티 scenes a guide opens over: one's own, and a recruiting one without bringing its answer back.
+export function closeScenes(
+  own: { shown: boolean; close: () => void },
+  recruiting: { shown: boolean; dismiss: () => void },
+): void {
+  if (own.shown) {
+    own.close();
+  }
+  if (recruiting.shown) {
+    recruiting.dismiss();
+  }
+}
+
 // A guide gives way to what opens over the map while it is open: a selected card (a tapped 파티 or invitation push),
-// an invitation's or a made Quest's card, or the answer frame. The guide closes, so that its bar and panel never stay
-// over a map that draws something else.
-export function useGuideGivesWay(open: boolean, otherOpen: boolean, closeGuide: () => void): void {
+// an invitation's or a made Quest's card, or the answer frame. The guide closes, so that its sheet never stays over a
+// map that draws something else. What was already there when the guide opened, such as a 파티's scene, closes instead
+// (`closeUnder`): 내 정보's 새내기 가이드 opens the list over it (#854's review).
+export function useGuideGivesWay(
+  open: boolean,
+  otherOpen: boolean,
+  closeGuide: () => void,
+  closeUnder?: () => void,
+): void {
   const close = useEffectEvent(closeGuide);
+  const clearUnder = useEffectEvent(() => {
+    closeUnder?.();
+  });
+  const was = useRef({ open, otherOpen });
   useEffect(() => {
-    if (open && otherOpen) {
+    const before = was.current;
+    was.current = { open, otherOpen };
+    if (open && !before.open) {
+      if (otherOpen) {
+        clearUnder();
+      }
+    } else if (open && otherOpen && !before.otherOpen) {
       close();
     }
   }, [open, otherOpen]);

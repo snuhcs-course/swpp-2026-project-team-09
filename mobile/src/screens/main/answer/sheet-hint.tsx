@@ -4,6 +4,7 @@
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useEffect, useState } from 'react';
@@ -68,6 +69,16 @@ export function SheetHint({ bottom }: { bottom: number }): ReactElement {
   return (
     <Text style={[styles.hint, { bottom: bottom + GAP }]} testID="answer-sheet-hint">
       {SHEET_HINT}
+    </Text>
+  );
+}
+
+// A hint of the same look anywhere over the map, `bottom` from the stage's bottom: one translucent line with no button,
+// such as where the 새내기 가이드 is seen again after its pill's ✕ (P06 ticket 94).
+export function HintLine({ words, bottom }: { words: string; bottom: number }): ReactElement {
+  return (
+    <Text numberOfLines={1} style={[styles.hint, { bottom }]} testID="hint-line">
+      {words}
     </Text>
   );
 }

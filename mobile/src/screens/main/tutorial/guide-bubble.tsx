@@ -8,9 +8,8 @@
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { RoundGlyph } from '@/design-system/round-number';
 import type { TutorialAction, TutorialGuide, TutorialKind, TutorialStep } from '@/api/tutorial-types';
 import {
   color,
@@ -23,12 +22,11 @@ import {
   type TutorialCategoryTone,
   tutorialTone,
 } from '@/design-system';
-import { type GuidePosition, isChoosing, stepAt } from '@/features/tutorial/guide';
+import { type GuidePosition, isChoosing, stepAt, stepsOf } from '@/features/tutorial/guide';
 import { Chips } from './guide-facts';
-import { About, Actions, LinkButton, Rows, Spots } from './guide-parts';
+import { About, LinkButton, Rows, Spots } from './guide-parts';
 import { ROUTE_BUTTON } from '@/features/map/route-words';
 
-const NUMBER = 26;
 const KIND_TILE = 44;
 
 export interface BubbleProps {
@@ -37,9 +35,6 @@ export interface BubbleProps {
   tone: TutorialCategoryTone;
   onKind: (kind: string) => void;
   onSpot: (spot: number) => void;
-  // 길찾기 of the step, or of the spot shown.
-  onRoute: () => void;
-  onAsk: (words: string) => void;
 }
 
 // A kind to choose: its icon, its title and the places on its way.
@@ -76,22 +71,11 @@ function KindOption({
 }
 
 // The step's number and title, with 선택 for a step the User may leave out.
-function StepHead({
-  step,
-  number,
-  tone,
-}: {
-  step: TutorialStep;
-  number: string | null;
-  tone: TutorialCategoryTone;
-}): ReactElement {
+// The step's title, with 선택 for a step the User may leave out. Its number is the tab's, so it has none; and over
+// tabs it shows only when it says more than its tab (the audit of 2026-11-30).
+function StepHead({ step }: { step: TutorialStep }): ReactElement {
   return (
     <View style={styles.head}>
-      {number === null ? null : (
-        <RoundGlyph height={NUMBER} style={[styles.number, { backgroundColor: tone.ink }]} width={NUMBER}>
-          {number}
-        </RoundGlyph>
-      )}
       <Text style={styles.title}>{step.title}</Text>
       {step.optional === true ? <Text style={styles.optional}>선택</Text> : null}
     </View>
@@ -115,22 +99,26 @@ function placeOfStep(
     return { name: shown.name, sub: shown.sub ?? null, chips: shown.chips, actions: route };
   }
   const named = step.name !== undefined && (guide.together !== true || step.showName === true);
+  const actions = step.actions ?? [];
+  // A step at a place always offers 길찾기 (the audit of 2026-11-30): after its own buttons when it has none for it.
+  const routed = step.place === undefined || actions.some(({ kind }) => kind === 'route');
   return {
     name: named ? (step.name ?? null) : null,
     sub: named ? (step.sub ?? null) : null,
     chips: step.chips,
-    actions: step.actions ?? [],
+    actions: routed ? actions : [...actions, { kind: 'route', words: ROUTE_BUTTON }],
   };
 }
 
-function StepBody(props: BubbleProps & { step: TutorialStep; index: number }): ReactElement {
-  const { guide, position, tone, onSpot, onRoute, onAsk, step, index } = props;
-  const { name, sub, chips, actions } = placeOfStep(guide, step, position.spot);
+function StepBody(props: BubbleProps & { step: TutorialStep }): ReactElement {
+  const { guide, position, tone, onSpot, step } = props;
+  const tabbed = stepsOf(guide, position.kind).length > 1;
+  const { name, sub, chips } = placeOfStep(guide, step, position.spot);
   // A place named as its step is named once, in the step's head (P06 ticket 91).
   const placeName = name === step.title ? null : name;
   return (
     <>
-      <StepHead number={guide.together === true ? null : String(index + 1)} step={step} tone={tone} />
+      {tabbed && step.title === step.tab && step.optional !== true ? null : <StepHead step={step} />}
       {name === null ? null : (
         <View>
           {placeName === null ? null : <Text style={styles.place}>{placeName}</Text>}
@@ -141,45 +129,47 @@ function StepBody(props: BubbleProps & { step: TutorialStep; index: number }): R
       {step.spots === undefined ? null : <Spots onPick={onSpot} shown={position.spot} spots={step.spots} tone={tone} />}
       {step.rows === undefined ? null : <Rows rows={step.rows} tone={tone} />}
       {chips === undefined || chips.length === 0 ? null : <Chips chips={chips} />}
-      {actions.length === 0 ? null : <Actions actions={actions} onAsk={onAsk} onRoute={onRoute} tone={tone} />}
     </>
   );
 }
 
-// The bubble under the guide's bar, whose words scroll when they do not fit: the guide's or the step's paragraphs,
-// then the kinds to choose from, or the step shown with its place, its link, its spots, its rows, its chips and its
-// buttons.
-export function GuideBubble(props: BubbleProps): ReactElement | null {
+// The buttons of the step shown, or of its spot: none while a kind is to be chosen. They stand over the sheet's bottom
+// (`GuideItemActions`), not in what scrolls (P06 ticket 94).
+export function stepActionsOf(guide: TutorialGuide, position: GuidePosition): readonly TutorialAction[] {
+  const shown = isChoosing(guide, position.kind) ? null : stepAt(guide, position);
+  return shown === null ? [] : placeOfStep(guide, shown.step, position.spot).actions;
+}
+
+// What a quest's guide says in the sheet (P06 ticket 94), which scrolls as the sheet does: the guide's or the step's
+// paragraphs, then the kinds to choose from, or the step shown with its place, its link, its spots, its rows and its
+// facts.
+export function GuideBody(props: BubbleProps): ReactElement | null {
   const { guide, position, tone, onKind } = props;
   const choosing = isChoosing(guide, position.kind);
   const shown = stepAt(guide, position);
   const about = shown?.step.about ?? guide.about;
   return (
-    <Glass level="panel" style={styles.bubble}>
-      <ScrollView contentContainerStyle={styles.content} testID="guide-bubble-scroll">
-        {about === undefined || choosing ? null : <About paragraphs={about} />}
-        {choosing
-          ? (guide.kinds ?? []).map((kind) => (
-              <KindOption
-                key={kind.key}
-                kind={kind}
-                onPress={() => {
-                  onKind(kind.key);
-                }}
-                tone={tone}
-              />
-            ))
-          : null}
-        {!choosing && shown !== null ? <StepBody {...props} index={shown.index} step={shown.step} /> : null}
-      </ScrollView>
-    </Glass>
+    <View style={styles.content} testID="guide-body">
+      {about === undefined || choosing ? null : <About paragraphs={about} />}
+      {choosing
+        ? (guide.kinds ?? []).map((kind) => (
+            <KindOption
+              key={kind.key}
+              kind={kind}
+              onPress={() => {
+                onKind(kind.key);
+              }}
+              tone={tone}
+            />
+          ))
+        : null}
+      {!choosing && shown !== null ? <StepBody {...props} step={shown.step} /> : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 10, padding: 14 },
-  // It shrinks, and its words scroll, on a low screen or with a large font: the panel under it stays in sight.
-  bubble: { flexShrink: 1, overflow: 'hidden', borderRadius: radius.xl },
+  content: { gap: 10 },
   kind: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -213,13 +203,6 @@ const styles = StyleSheet.create({
     color: color.inkMuted,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  number: {
-    overflow: 'hidden',
-    borderRadius: radius.full,
-    fontFamily: font.bold,
-    fontSize: 14,
-    color: color.onPrimary,
-  },
   title: { flex: 1, fontFamily: font.bold, fontSize: 17, lineHeight: 24, color: color.ink },
   optional: {
     overflow: 'hidden',

@@ -4,6 +4,7 @@
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { TutorialQuest } from '@/api/tutorial-types';
@@ -128,7 +129,6 @@ export const LAST_QUESTS: readonly TutorialQuest[] = [
     ],
     places: [
       { point: { latitude: 37.4472146, longitude: 126.9498331 }, label: '등산로 입구 (건설환경종합연구소 정류장)' },
-      { point: { latitude: 37.4447713, longitude: 126.9645611 }, label: '연주대 (관악산 정상)' },
     ],
     links: [
       {

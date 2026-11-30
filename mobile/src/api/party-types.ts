@@ -20,14 +20,16 @@ export interface RecruitingQuest extends QuestSummary {
   steps?: NextSubQuest[];
 }
 
-// POST /quests/own. `board` exactly when the Join Policy is not `closed`.
+// POST /quests/own. `board` exactly when the Join Policy is not `closed`. Its steps as `subQuests`, one or more in their
+// order (P06 ticket 82), or as one `subQuest`.
 export interface QuestMaking {
   title: string;
   description: string;
   capacity: number;
   joinPolicy: JoinPolicy;
   board?: Board;
-  subQuest: Partial<SubQuestContent> & { title: string };
+  subQuest?: Partial<SubQuestContent> & { title: string };
+  subQuests?: (Partial<SubQuestContent> & { title: string })[];
   // A Quest taken alone, Closed with no board and for one: a to-do of the User's own (P05 ticket 87).
   takenAlone?: boolean;
 }

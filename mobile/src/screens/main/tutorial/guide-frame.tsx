@@ -1,0 +1,117 @@
+/*******************************************************************************
+ * AI-generated with Claude
+ *
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ ******************************************************************************/
+
+import { type ReactElement, type ReactNode, useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useIsFocused } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ErrorState, LoadingState, space } from '@/design-system';
+import { useBackToClose } from '@/hooks/use-back-to-close';
+import type { Room } from '../layout';
+import { FrameCard } from '../answer/frame-card';
+import type { Level } from '../answer/card-levels';
+import { OPEN_EDGE } from '../answer/frame-card-parts';
+import { ACTION_HEIGHT } from './guide-actions';
+import { GuideItemActions, GuideItemBody, GuideItemHead, type GuideActions, useShownGuide } from './tutorial-guide';
+import { ListBody, ListHead } from './tutorial-list';
+import { useGuideQuest } from './use-guide-quest';
+import type { TutorialFlow } from './use-tutorial-flow';
+
+interface GuideFrameProps extends GuideActions {
+  flow: TutorialFlow;
+  room: Room;
+}
+
+// The guide's camera fits its places over the sheet's middle step (`guideFitInsets`), so its height goes nowhere.
+const NO_HEIGHT = (): void => undefined;
+
+// What the sheet shows: the list on its category, a quest's guide, or nothing.
+function openOf(flow: TutorialFlow): 'list' | 'guide' | null {
+  if (flow.guide !== null) {
+    return 'guide';
+  }
+  return flow.list === null ? null : 'list';
+}
+
+// The list's quests under its category chips, or while the content is not there what it says of that.
+function ListContent({ flow }: { flow: TutorialFlow }): ReactElement {
+  const { tutorial, list } = flow;
+  if (tutorial === undefined) {
+    return flow.failed ? <ErrorState onRetry={flow.retry} /> : <LoadingState />;
+  }
+  return <ListBody flow={flow} list={list} tutorial={tutorial} />;
+}
+
+// The sheet's level, back to the middle for each list and quest opened.
+function useLevel(key: string | null): { level: Level; setLevel: (level: Level) => void } {
+  const [level, setLevel] = useState<Level>('mid');
+  useEffect(() => {
+    setLevel('mid');
+  }, [key]);
+  return { level, setLevel };
+}
+
+// The 새내기 가이드 in one shared bottom sheet (the user's choice of 2026-11-30, 가안, P06 ticket 94), nothing over the
+// map's top: the answer frame's sheet (`FrameCard`), with its three steps, its drag, and a pull below low that closes
+// it as ✕ does. Its head row is the list's title, or a quest's ‹, category and one-line title, with ✕; under it the
+// category chips or the step tabs, then the quests or the step; a quest's buttons stand in one row over the sheet's
+// bottom, as an answer's main button does, the sheet's side margin over it as over every sheet's footer (P06 ticket
+// 116), with the sheet's fade over the content. The sheet keeps its three set heights (the user's 현안 유지). Android's back button goes from a quest to the list and from the list to the
+// map.
+export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): ReactElement | null {
+  const open = openOf(flow);
+  const shown = useShownGuide(flow);
+  const toQuests = useGuideQuest();
+  const { bottom } = useSafeAreaInsets();
+  const { level, setLevel } = useLevel(open === 'guide' ? (flow.guide?.key ?? null) : open);
+  // Android's back button is the guide's only while the map's tab is in front (`use-back-to-close.ts`).
+  const focused = useIsFocused();
+  useBackToClose(focused && open === 'list', flow.closeList);
+  useBackToClose(focused && open === 'guide' && shown !== null, flow.backToList);
+  if (open === null || (open === 'guide' && shown === null)) {
+    return null;
+  }
+  const close = open === 'list' ? flow.closeList : flow.closeGuide;
+  // 길찾기 lowers the sheet, so that the way it draws shows over it (#854's review).
+  const route: GuideActions['onRoute'] = (place) => {
+    setLevel('low');
+    onRoute(place);
+  };
+  let head: ReactNode = <ListHead />;
+  let content: ReactNode = <ListContent flow={flow} />;
+  let actions: ReactNode = null;
+  if (shown !== null) {
+    head = <GuideItemHead shown={shown} />;
+    content = <GuideItemBody onRoute={route} shown={shown} />;
+    actions = <GuideItemActions onAsk={onAsk} onRoute={route} shown={shown} toQuests={toQuests} />;
+  }
+  return (
+    <View
+      accessibilityLabel={open === 'list' ? '새내기 가이드' : undefined}
+      style={styles.frame}
+      testID="tutorial-guide"
+    >
+      <FrameCard
+        barRoom={bottom + (actions === null ? space[4] : space[2] + ACTION_HEIGHT + OPEN_EDGE)}
+        chip={head}
+        closeLabel="닫기"
+        onClose={close}
+        onHeight={NO_HEIGHT}
+        raising={{ level, setLevel, close }}
+        stageHeight={room.stage?.height ?? null}
+        testID="guide-card"
+      >
+        {content}
+      </FrameCard>
+      {actions === null ? null : <View style={[styles.actions, { bottom: bottom + space[2] }]}>{actions}</View>}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  frame: { ...StyleSheet.absoluteFill, pointerEvents: 'box-none' },
+  actions: { position: 'absolute', right: OPEN_EDGE, left: OPEN_EDGE },
+});
