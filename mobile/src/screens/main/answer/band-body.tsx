@@ -19,7 +19,7 @@ import type { MealInput, TimeBand } from '@/api/assistant-types';
 import { color, radius, space, text } from '@/design-system';
 import { bandMoved, bandStepped, movingWords } from '@/features/assistant/band-move';
 import { type BandWordsPart, shownWordsOf } from '@/features/assistant/band-words';
-import { type BandBound, bandNoteOf, clashes, clockOf, shareOf, type Stretch } from '@/features/assistant/time-band';
+import { type BandBound, bandNotesOf, clashes, clockOf, shareOf, type Stretch } from '@/features/assistant/time-band';
 
 // The time band on its track, which a drag on its lanes moves whole (P02 ticket 25).
 
@@ -43,15 +43,42 @@ export function placeOf(stretch: Stretch, range: Stretch): { left: DimensionValu
 
 // What a lane draws red under the band: the parts of its busy stretches inside the window the User fixed, and none
 // while the band is moved whole, when the parts it covers are drawn over it.
+// Only where the span itself lies over a busy stretch: a window the User set that the plan did not reach draws nothing
+// past the span's ends (the user's check, 2026-11-30, picture 211: a piece left at 13:00–13:10 beside a stretch that
+// ended at 13:00).
 export function redOf(lane: Lane, fixed: MealInput['window'], band: TimeBand, moving: Stretch | null): Stretch[] {
-  return moving === null ? clashes(lane.busy, fixed, band) : [];
+  if (moving !== null) {
+    return [];
+  }
+  const start = msOfTime(band.startAt);
+  const end = msOfTime(band.endAt);
+  return clashes(lane.busy, fixed, band).flatMap((stretch) => {
+    const from = Math.max(msOfTime(stretch.startAt), start);
+    const until = Math.min(msOfTime(stretch.endAt), end);
+    return from < until
+      ? [
+          {
+            startAt: from === start ? band.startAt : stretch.startAt,
+            endAt: until === end ? band.endAt : stretch.endAt,
+          },
+        ]
+      : [];
+  });
 }
+
+const msOfTime = (time: string): number => Date.parse(time);
 
 // The band where a handle has it, while dragged or held after it is let go, and that handle; the Plan's band and none
 // otherwise.
 export interface HeldBand {
   shown: Stretch;
   bound: BandBound | null;
+}
+
+// The span the red follows: the band moved whole, else the band where a handle has it, so that the part over the User's
+// own items follows the finger while the words wait for the new answer (P01 ticket 50); none when nothing is moved.
+export function followed(moving: Stretch | null | undefined, held: HeldBand): Stretch | null {
+  return moving ?? (held.bound === null ? null : held.shown);
 }
 
 // The words over the band: while it is moved whole, who cannot come over someone's busy stretch (P02 ticket 25), else
@@ -170,24 +197,25 @@ interface EndsProps {
 }
 
 // Under the track (P04 ticket 82, the user's 나안): its start at the left end and its end at the right end, and folded,
-// between them what bounds the span (`bandNoteOf`), after the start time or, bounded on the right alone, before the end
-// time, on one line cut short before the other time.
+// between them what bounds the span on each side (`bandNotesOf`): after the start time what ends before it, before the
+// end time what starts after it, each cut short in its half.
 export function Ends({ band, folded }: EndsProps): ReactElement {
-  const note = folded ? bandNoteOf(band) : null;
+  const notes = folded ? bandNotesOf(band) : { left: null, right: null };
   return (
     <View style={styles.ends}>
       <Text style={styles.end} testID="time-band-start">
         {clockOf(band.range.startAt)}
       </Text>
-      {note === null ? null : (
-        <Text
-          numberOfLines={1}
-          style={[styles.end, styles.note, note.side === 'right' && styles.noteRight]}
-          testID="time-band-note"
-        >
-          {note.side === 'left' ? '· ' : null}
-          <Text>{note.words}</Text>
-          {note.side === 'right' ? ' ·' : null}
+      {notes.left === null ? null : (
+        <Text numberOfLines={1} style={[styles.end, styles.note]} testID="time-band-note">
+          {'· '}
+          <Text>{notes.left}</Text>
+        </Text>
+      )}
+      {notes.right === null ? null : (
+        <Text numberOfLines={1} style={[styles.end, styles.note, styles.noteRight]} testID="time-band-note-right">
+          <Text>{notes.right}</Text>
+          {' ·'}
         </Text>
       )}
       <Text style={styles.end} testID="time-band-end">
