@@ -25,7 +25,7 @@ export interface FrameCardProps {
   stageHeight: number | null;
   onHeight: (height: number) => void;
   testID: string;
-  // Keeps the content's height, while a reply is on its way.
+  // A reply is on its way: the content starts at its top, as tall as what it shows.
   hold?: boolean;
   // Brings the content to its top each time it turns true.
   atTop?: boolean;
