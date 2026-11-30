@@ -6,6 +6,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -64,11 +65,14 @@ export function friendsNamed<Friend extends { name: string; department: string }
   name: string,
   department?: string,
 ): Friend[] {
-  const words = bare(name);
   const departmentWords = bare(department ?? '');
-  const matched = friends.filter(
-    (friend) => bare(friend.name).includes(words) && bare(friend.department).includes(departmentWords),
-  );
+  const holding = (words: string): Friend[] =>
+    friends.filter((friend) => bare(friend.name).includes(words) && bare(friend.department).includes(departmentWords));
+  // A name said with the 이 ending ("지은이랑"), when it matches nobody as it is, is the name without it.
+  const said = bare(name);
+  const stripped = said.length > 1 && said.endsWith('이') ? said.slice(0, -1) : said;
+  const words = holding(said).length === 0 && holding(stripped).length > 0 ? stripped : said;
+  const matched = holding(words);
   const exact = matched.filter((friend) => bare(friend.name) === words);
   const alsoCalledSo = matched.some((friend) => bare(friend.name) !== words && givenName(bare(friend.name)) === words);
   return exact.length > 0 && !alsoCalledSo ? exact : matched;
