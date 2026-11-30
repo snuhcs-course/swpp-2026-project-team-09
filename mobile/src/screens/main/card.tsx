@@ -28,7 +28,7 @@ import { Button, color, Icon, type IconName, radius, shadow, space, text } from 
 import { useFriendFacts } from '@/features/assistant/use-tap-answer';
 import { useFriendProfile } from '@/features/friends/use-friend-profile';
 import { type CardDetail, type CardView, friendIdOf } from '@/features/map/adapter';
-import { othersOf, type PlaceTabs } from '@/features/map/place-tabs';
+import { nextOf, othersOf, type PlaceTabs } from '@/features/map/place-tabs';
 import { noteOf } from '@/features/quests/room-adapter';
 import { CardFacts } from './card-facts';
 import { NoteBubble } from '../room/note-bubble';
@@ -178,6 +178,7 @@ export function Card(props: CardProps): ReactElement {
         onChoose={onChoose}
         onClose={onClose}
         onTitle={detailOf(card, onDetail)}
+        next={tabs === null ? undefined : nextOf(tabs, othersOf(tabs)[0]?.id)}
         others={tabs === null ? [] : othersOf(tabs)}
       />
       {tabs === null ? (

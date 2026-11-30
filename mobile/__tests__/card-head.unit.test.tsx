@@ -86,3 +86,34 @@ describe("the card's head", () => {
     expect(onTitle).toHaveBeenCalledTimes(1);
   });
 });
+
+// TaeHyun79's review of #881: a place with many things pushed the name out of the head, then ✕ off the card.
+describe('the head of a place with many things', () => {
+  const MANY: PlaceChoice[] = [
+    ...OTHERS,
+    { id: 'library:p302', kind: 'library', title: '302동 열람실', detail: '' },
+    { id: 'event:e2', kind: 'official', title: '취업 특강', detail: '' },
+    { id: 'event:e3', kind: 'official', title: '딥러닝 세미나', detail: '' },
+  ];
+
+  it('shows two cells at most, the first thing and "+n" for the rest, and ✕ always', async () => {
+    await show({ others: MANY });
+
+    expect(buttonNames()).toEqual(['즐겨찾기', '세미나 같이 갈 사람 구해요', '다른 4개', '닫기']);
+  });
+
+  it('chooses with "+n" the thing it is given as next', async () => {
+    const onChoose = jest.fn<void, [string]>();
+    await show({ others: MANY, onChoose, next: 'library:p302' });
+
+    await userEvent.setup().press(screen.getByRole('button', { name: '다른 4개' }));
+
+    expect(onChoose).toHaveBeenCalledWith('library:p302');
+  });
+
+  it('keeps two things as two rounds, with no "+n"', async () => {
+    await show({ others: OTHERS });
+
+    expect(screen.queryByRole('button', { name: /^다른 /u })).toBeNull();
+  });
+});

@@ -6,7 +6,7 @@
 
 import { type CardView, cardId } from '@/features/map/adapter';
 import { groupedByPlace } from '@/features/map/place-groups';
-import { cardAtPlace, openingId, othersOf, shownCardOf } from '@/features/map/place-tabs';
+import { cardAtPlace, nextOf, openingId, othersOf, shownCardOf } from '@/features/map/place-tabs';
 
 // P06 ticket 92 (the user, 2026-11-30): one card for a place, a tab for each thing there, in the kinds' order.
 
@@ -112,5 +112,21 @@ describe('a received invitation at the place of another 파티', () => {
 
     expect(group?.kind).toBe('place-group');
     expect(group?.mark).toEqual({ type: 'place', place: 'party', asks: true });
+  });
+});
+
+describe('"+n" on a place with more things than the head has cells', () => {
+  it('brings every other thing in turn, going round past the one whose round shows', () => {
+    const choices = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, kind: 'official' as const, title: id, detail: '' }));
+    const seen: string[] = [];
+    let chosen = 'a';
+    for (let press = 0; press < 4; press += 1) {
+      const tabs = { choices, chosen };
+      chosen = nextOf(tabs, othersOf(tabs)[0]?.id) ?? chosen;
+      seen.push(chosen);
+    }
+
+    // From a, whose own round then shows first: c, d, e, then b; a is always one press away on its round.
+    expect(seen).toEqual(['c', 'd', 'e', 'b']);
   });
 });

@@ -7,6 +7,7 @@
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Avatar, color, font, Icon, radius, space, text } from '@/design-system';
+import { RoundGlyph } from '@/design-system/round-number';
 import { Text } from '@/design-system/scaled-text';
 import type { CardMark, CardView } from '@/features/map/adapter';
 import type { PlaceChoice } from '@/features/map/place-tabs';
@@ -64,6 +65,27 @@ function SmallRound({ choice, onChoose }: { choice: PlaceChoice; onChoose: (id: 
   );
 }
 
+// The rest of a place's things past the first, as one round: "+n", read "다른 n개". A press chooses the next of them,
+// the head keeps room for the name and ✕; a press chooses the next thing in the place's order (TaeHyun79's review of #881).
+function MoreRound({ count, onMore }: { count: number; onMore: () => void }): ReactElement {
+  return (
+    <Pressable
+      accessibilityLabel={`다른 ${String(count)}개`}
+      accessibilityRole="button"
+      hitSlop={HIT_SLOP}
+      onPress={onMore}
+      style={({ pressed }) => [styles.cell, pressed && styles.pressed]}
+    >
+      <RoundGlyph height={SMALL} style={[styles.small, styles.more]} width={SMALL}>
+        {`+${String(count)}`}
+      </RoundGlyph>
+    </Pressable>
+  );
+}
+
+// Two cells at most for the place's other things: both as rounds, or the first and "+n" for the rest.
+const MOST_ROUNDS = 2;
+
 function Close({ onClose }: { onClose: () => void }): ReactElement {
   return (
     <Pressable
@@ -84,6 +106,8 @@ interface HeadProps {
   // The other things at the card's place, in the kinds' order; none on a single card.
   others?: readonly PlaceChoice[];
   onChoose?: (id: string) => void;
+  // What "+n" chooses, where the place has more things than the head has cells (`nextOf`).
+  next?: string;
   // A press on the name, which opens what 자세히 보기 opens.
   onTitle?: () => void;
 }
@@ -91,7 +115,7 @@ interface HeadProps {
 // The head of a card over the map, the single card's and a place's alike (P06 ticket 106): the chosen thing's round,
 // its kind and its name on one line, ★ for an event, a small round for each other thing at the place, and ✕. ★, the
 // small rounds and ✕ are cells of one size on the round's centre line.
-export function Head({ card, onClose, others = [], onChoose, onTitle }: HeadProps): ReactElement {
+export function Head({ card, onClose, others = [], onChoose, onTitle, next }: HeadProps): ReactElement {
   const { mark, subLabel, title, event } = card;
   return (
     <View style={styles.head}>
@@ -114,9 +138,19 @@ export function Head({ card, onClose, others = [], onChoose, onTitle }: HeadProp
       {event === undefined ? null : <FavoriteToggle eventId={event.id} style={styles.cell} />}
       <View style={styles.grow} />
       <View style={styles.trail}>
-        {others.map((choice) => (
+        {(others.length > MOST_ROUNDS ? others.slice(0, 1) : others).map((choice) => (
           <SmallRound choice={choice} key={choice.id} onChoose={(id) => onChoose?.(id)} />
         ))}
+        {others.length > MOST_ROUNDS ? (
+          <MoreRound
+            count={others.length - 1}
+            onMore={() => {
+              if (next !== undefined) {
+                onChoose?.(next);
+              }
+            }}
+          />
+        ) : null}
         <Close onClose={onClose} />
       </View>
     </View>
@@ -152,5 +186,6 @@ const styles = StyleSheet.create({
   trail: { flexDirection: 'row', alignItems: 'center', marginRight: -space[2] },
   cell: { alignItems: 'center', justifyContent: 'center', width: CELL, height: CELL },
   small: { alignItems: 'center', justifyContent: 'center', width: SMALL, height: SMALL, borderRadius: radius.full },
+  more: { fontFamily: font.bold, fontSize: 12, color: color.inkMuted, backgroundColor: color.surfaceSunken },
   pressed: { opacity: 0.6 },
 });
