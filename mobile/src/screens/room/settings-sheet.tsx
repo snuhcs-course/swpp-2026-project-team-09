@@ -23,6 +23,16 @@ interface SettingsSheetProps {
   onClose: () => void;
 }
 
+// What the sheet waits for: a text and a board only when it turns a 비공개 Quest 공개, as 파티 만들기 asks of a new
+// 공개 파티. One already 공개 without them, which the main server keeps, still changes its 인원 or 참여 방식 (PR 843's
+// review).
+export function settingsMissing(quest: ShownQuest, shown: PartyForm): ('description' | 'board')[] {
+  if (quest.joinPolicy !== 'closed' || shown.visibility !== 'public') {
+    return [];
+  }
+  return missingOf(shown).filter((one): one is 'description' | 'board' => one === 'description' || one === 'board');
+}
+
 // The form as shown and sent: its 인원 raised to the least the 공개 범위 and the Holders allow.
 function shownOf(form: PartyForm, holders: number): { shown: PartyForm; least: number } {
   const least = leastCapacity(holders, 0, form.visibility);
@@ -37,8 +47,7 @@ function SettingsBody({ quest, onClose }: Omit<SettingsSheetProps, 'open'>): Rea
   const holders = quest.holders.length;
   const { shown, least } = shownOf(form, holders);
   const change = changeOf(quest, shown, staysAlone(shown, 0, quest));
-  const missing = missingOf(shown);
-  const blocked = missing.includes('description') || missing.includes('board');
+  const missing = settingsMissing(quest, shown);
   const onChange = (next: Partial<PartyForm>): void => {
     setForm((now) => ({ ...now, ...next }));
   };
@@ -52,7 +61,7 @@ function SettingsBody({ quest, onClose }: Omit<SettingsSheetProps, 'open'>): Rea
       {missing.includes('description') ? <Text style={styles.caption}>{NEEDS_TEXT}</Text> : null}
       <Button
         busy={saving}
-        disabled={blocked || Object.keys(change).length === 0}
+        disabled={missing.length > 0 || Object.keys(change).length === 0}
         full
         onPress={() => {
           setSaving(true);

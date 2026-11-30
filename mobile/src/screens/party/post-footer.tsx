@@ -53,7 +53,7 @@ function OwnButtons({ questId, onEnd }: { questId: string; onEnd: () => void }):
     <View style={styles.buttons}>
       <View style={styles.button}>
         <Button full onPress={onEnd} size="lg" variant="danger">
-          없애기
+          {ROOM_WORDS.end}
         </Button>
       </View>
       <View style={styles.button}>
@@ -123,7 +123,7 @@ function Footer({ post, onJoin, onHide, onWithdraw, onEnd }: FooterProps): React
   );
 }
 
-// `없애기` ends the Quest as the room's 없애기 does, in its words (`ROOM_WORDS`), then `onGone`.
+// `파티 없애기` ends the Quest as the room's does, in its words (`ROOM_WORDS`), then `onGone`.
 function useEndAsk(questId: string, onGone: () => void): () => Ask {
   const myParty = useQuery(myPartyQuery).data ?? null;
   const roomActions = useRoomActions();
@@ -149,7 +149,7 @@ function hideQuestion(title: string): string {
 interface PostFooterProps {
   post: PostView;
   onJoin: () => void;
-  // Asks before `신청 취소` and `없애기`.
+  // Asks before `신청 취소` and `파티 없애기`.
   onAsk: (ask: Ask) => void;
   // Once the post is hidden or ended: the screen goes back, the sheet closes.
   onGone: () => void;

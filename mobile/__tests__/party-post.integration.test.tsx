@@ -197,7 +197,7 @@ describe('파티 모집글 of a Quest the User holds', () => {
     expect(screen.queryByRole('button', { name: '참여하기' })).toBeNull();
   });
 
-  it('lets the Leader end it with 없애기, for every Holder', async () => {
+  it('lets the Leader end it with 파티 없애기, for every Holder', async () => {
     server.on(`POST /quests/${MY_HIKE.id}/end`, { status: 204 });
     const user = await openAt(`/post/${MY_HIKE.id}`);
 

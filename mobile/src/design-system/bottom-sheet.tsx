@@ -57,14 +57,14 @@ function useLastContent(open: boolean, children: ReactNode): ReactNode {
 }
 
 // How the sheet closes, by one call of `onClose`: Android's back while it is open, and the taps and the drag, which do
-// nothing while it slides out.
-function useClose(open: boolean, onClose: () => void): () => void {
-  useBackToClose(open, onClose);
+// nothing while it slides out. Hidden, it keeps its place for the back button and lets it through.
+function useClose(open: boolean, onClose: () => void, hidden: boolean): () => void {
+  useBackToClose(open, onClose, { paused: hidden });
   return useCallback(() => {
-    if (open) {
+    if (open && !hidden) {
       onClose();
     }
-  }, [open, onClose]);
+  }, [open, hidden, onClose]);
 }
 
 interface ScrimProps {
@@ -183,7 +183,7 @@ export function BottomSheet({
 }: BottomSheetProps): ReactElement | null {
   const { shown, progress } = useSlide(open);
   const { keyboard, bottom } = useStand();
-  const close = useClose(open && !hidden, onClose);
+  const close = useClose(open, onClose, hidden);
   const content = useLastContent(open, children);
   const top = useLastContent(open, head) ?? undefined;
   const sheet = useSheetPull(open, shown, close);
