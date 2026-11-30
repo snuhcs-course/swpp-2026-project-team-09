@@ -31,11 +31,22 @@ The map card of a Quest the User holds has "일정 보기" first among its butto
 
 - [ ] "일정 보기" on a Quest's card opens its scene; other cards keep theirs (`quest-scene-lead.unit`).
 
+## Part 3: a recruiting 파티 from the AI's list
+
+A recruiting 파티's card in the Assistant's answer opens its scene instead of its post: the frame gives way, kept, and comes back as it was when the scene closes (✕, back, a drag down). The scene shows its steps (all those ahead from a main server with P05 ticket 98, else the next one), its Leader with how many are in, and 참여하기 (참여 신청 for an Approval Quest), which opens its post to join as the card did. Built on part 2's branch.
+
+- [ ] A recruiting Quest's steps, from `steps` or its next one, and the check of `steps` (`api/recruiting-steps.unit`).
+
+## Part 4: 참여하기 in place
+
+The recruiting scene's 참여하기 joins an Open 파티 at once and 참여 신청 asks to join an Approval one, in place: the scene stays, and the button then says "참여했어요" or "신청했어요" and takes no more presses; a request that already waits says "신청했어요" from the start. Built on part 3's branch.
+
+- [ ] The button's words and state for each case (`join-in-place.unit`).
+
 ## Left for a follow-up
 
 - The band's red tint where a step overlaps the User's own day, and the 파티's steps inside the band.
 - GET /quests holds today's Classes only, so a 파티 on another day shows that day's Quests but not its Classes.
-- The AI's party list opening the scene, and a recruiting 파티's every step: the app holds only `nextSubQuest` until the main server sends a recruiting Quest's steps.
 - After 수락, the header "내 파티" and the buttons "길찾기 · 파티 열기" (today 수락 closes the card with a toast, as before).
 
 ## Comments

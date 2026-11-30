@@ -195,7 +195,7 @@ describe("a2's buttons on the card of 문화관", () => {
     ]);
     expect(screen.getByTestId('answer-caption')).toHaveTextContent('73동 · 행사 보기', { exact: false });
     expect(screen.getByTestId('time-bar')).toBeOnTheScreen();
-    expect(card().getByRole('button', { name: '같이 갈 파티' })).toBeEnabled();
+    expect(card().getByRole('button', { name: '파티 찾기' })).toBeEnabled();
   });
 
   it('"같이 갈 파티" asks the recalculation for the job fair\'s parties and opens their answer', async () => {
