@@ -304,7 +304,7 @@ export function OpenCard(props: FrameCardProps): ReactElement {
         </>
       )}
       {card.hint.shown ? <SheetHint bottom={card.lowHeight} /> : null}
-      <PastHint barRoom={barRoom} cardHeight={card.lowHeight} drop={drop} listen={motion.listen} />
+      <PastHint barRoom={barRoom} cardHeight={card.lowHeight} drop={drop} past={motion.past} />
     </>
   );
 }

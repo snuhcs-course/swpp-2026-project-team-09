@@ -80,9 +80,8 @@ export interface PanParts {
   scrollY: SharedValue<number>;
   listY: SharedValue<number>;
   reduce: boolean;
-  // 1 while letting go would close the answer, else 0, and told so at each change.
+  // 1 while letting go would close the answer, else 0.
   past: SharedValue<number>;
-  onPast: (past: boolean) => void;
   onClose: () => void;
   // A let-go landing on a step; `started` when its run up already began here, on the UI thread.
   onLetGo: (to: Level, velocity: number, started: boolean) => void;
@@ -153,7 +152,7 @@ function landOf(
 // low, and past the close point the hint says letting go closes the answer.
 function moveCard(parts: PanParts, state: PanState, cardY: number): void {
   'worklet';
-  const { heights, room, offset, drop, closable, closeAt, level, past, onPast } = parts;
+  const { heights, room, offset, drop, closable, closeAt, level, past } = parts;
   const at = shownAt(heights, state, cardY);
   if (heights !== null) {
     offset.value = room - clamp(at, heights.low, heights.high);
@@ -161,11 +160,7 @@ function moveCard(parts: PanParts, state: PanState, cardY: number): void {
   if (closable && level === 'low') {
     const below = Math.max(0, (heights?.low ?? 0) - at);
     drop.value = below;
-    const now = below > closeAt ? 1 : 0;
-    if (past.value !== now) {
-      past.value = now;
-      scheduleOnRN(onPast, now === 1);
-    }
+    past.value = below > closeAt ? 1 : 0;
   }
 }
 
