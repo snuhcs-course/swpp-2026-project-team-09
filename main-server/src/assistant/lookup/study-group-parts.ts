@@ -3,8 +3,10 @@
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { datedOverlap } from '../free-time/hand-overlap.js';
 import {
   type AnswerLine,
   type AnswerReply,
@@ -186,13 +188,14 @@ function bandOf({ booking, minutes }: GroupPick, args: GroupAnswerArgs): TimeBan
   const holds = windowHolds(date, args.input.window);
   const { from, until } = bandRange({ now: args.now, date, span: { start, end }, bounds: hours, holds });
   const label = args.placeLabel;
+  const asker = args.people.find(({ me }) => me);
   return {
     range: { startAt: koreaTime(from), endAt: koreaTime(until) },
     now: koreaTime(args.now),
-    lanes: args.people.map(({ userId, name, me, itemsByDate }) => ({
+    lanes: args.people.map(({ userId, name, me, itemsByDate, wholeByDate }) => ({
       userId,
       name: me ? '나' : name,
-      busy: busyIn(itemsByDate[booking.date] ?? [], from, until, label),
+      busy: busyIn(wholeByDate?.[date] ?? itemsByDate[date] ?? [], from, until, label),
     })),
     ...studyOthers(
       args.others,
@@ -200,6 +203,7 @@ function bandOf({ booking, minutes }: GroupPick, args: GroupAnswerArgs): TimeBan
       { from, until, label },
     ),
     ...askerSkipped(args, booking.date),
+    ...datedOverlap(asker, date, { leaveAt: start, arriveAt: end }),
     startAt: koreaTime(start),
     endAt: koreaTime(end),
     text: `${booking.start}–${booking.end} · ${durationWords(minutes)}`,

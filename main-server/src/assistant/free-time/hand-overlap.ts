@@ -206,3 +206,17 @@ export function leftOutOf(
     person.cutIds = person.cutIds.filter((id) => !ids.has(id));
   }
 }
+
+// What a dated plan's own times cost of the asker's items a window set by hand cut on `date` (studying together).
+export function datedOverlap(
+  asker:
+    | {
+        wholeByDate?: Readonly<Record<string, readonly DayItem[]>>;
+        cutIdsByDate?: Readonly<Record<string, readonly string[]>>;
+      }
+    | undefined,
+  date: string,
+  span: { leaveAt: Date; arriveAt: Date },
+): Pick<TimeBand, 'overlap'> {
+  return overlapBand(planOverlaps(asker?.wholeByDate?.[date], asker?.cutIdsByDate?.[date], span));
+}
