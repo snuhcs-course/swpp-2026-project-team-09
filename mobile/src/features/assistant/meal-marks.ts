@@ -110,12 +110,9 @@ function legPlaces(line: readonly LatLng[]): { position: LatLng; overFaces: bool
   ];
 }
 
-// A walk whose path is known to be missing, as it failed or found none: its line is not drawn (`linesOn`), so neither
-// are its minutes. Ways that were never asked for (no `waiting`) know nothing yet.
-function lostWalk({ paths, legs, waiting }: Ways, index: number): boolean {
-  const id = routeLineId(index);
-  const ride = legs.some((leg) => leg.index === index);
-  return waiting !== undefined && !ride && !paths.has(id) && !waiting.has(id);
+// A walk asked for whose path failed or was not found: its line is not drawn (`linesOn`), so neither are its minutes.
+function lostWalk({ lost }: Ways, index: number): boolean {
+  return lost?.has(routeLineId(index)) === true;
 }
 
 // A leg's label, the whole leg's minutes: "12분", by the shuttle too, which a screen reader says "셔틀 12분" (P04 ticket

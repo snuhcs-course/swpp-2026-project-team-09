@@ -28,10 +28,12 @@ export interface Walk {
 }
 
 // The routes of a scene that are walked, in the scene's order: those without a mode and those whose mode is 'walk'. A
-// shuttle's ride is not.
+// shuttle's ride is not, nor a shuttle Lookup's stretch between two stops, which comes with no mode.
 export function walksOf(routes: MapScene['routes']): Walk[] {
   return routes.flatMap(({ role, from, to, mode }, index) =>
-    mode === undefined || mode === 'walk' ? [{ lineId: routeLineId(index), role, from, to }] : [],
+    role !== 'shuttle' && (mode === undefined || mode === 'walk')
+      ? [{ lineId: routeLineId(index), role, from, to }]
+      : [],
   );
 }
 
@@ -65,6 +67,11 @@ function joined(walk: Walk, path: readonly LatLng[]): LatLng[] {
   ];
 }
 
+// Whether an answer of the walking route service gives no path to draw: none found, or a line of one point.
+export function noPath(route: WalkingRoute): boolean {
+  return route.status !== 'OK' || route.route.line.length < 2;
+}
+
 // The paths found for a scene's walks (`found`, by `endsOf`), joined onto their ends, by their lines' ids. A walk not
 // found yet, failed, or with no path is not in it.
 export function pathsOf(walks: readonly Walk[], found: ReadonlyMap<string, WalkingRoute>): Map<string, LatLng[]> {
@@ -79,40 +86,36 @@ export function pathsOf(walks: readonly Walk[], found: ReadonlyMap<string, Walki
 }
 
 // The lines to draw: each walk's line along the path the walking route service found for its two ends (`found`, by
-// `endsOf`), joined onto its ends, in the line's own colour, width and style. A line whose walk was not found yet,
-// failed, or found no path is not drawn (`linesOn`); every line that is not a walk is drawn as it is.
+// `endsOf`), joined onto its ends, in the line's own colour, width and style. A walk answered with no path is not
+// drawn (`linesOn`); a walk with no answer, and every line that is not a walk, is drawn as it is.
 export function linesAlongPaths(
   lines: readonly MapLine[],
   walks: readonly Walk[],
   found: ReadonlyMap<string, WalkingRoute>,
 ): MapLine[] {
-  return linesOn(lines, pathsOf(walks, found), walkLineIds(walks));
+  const lost = new Set([...found].flatMap(([ends, route]) => (noPath(route) ? [ends] : [])));
+  return linesOn(lines, pathsOf(walks, found), linesOfEnds(walks, lost));
 }
 
-// The ids of the walks' lines, which are drawn only along their paths.
-export function walkLineIds(walks: readonly Walk[]): Set<string> {
-  return new Set(walks.map(({ lineId }) => lineId));
+// The ids of the lines of the walks whose ends (`endsOf`) are among `ends`.
+export function linesOfEnds(walks: readonly Walk[], ends: ReadonlySet<string>): Set<string> {
+  return new Set(walks.flatMap((walk) => (ends.has(endsOf(walk)) ? [walk.lineId] : [])));
 }
 
-// The ids of the lines of the walks whose paths are on their way: those whose ends (`endsOf`) are `waiting`.
-export function waitingLines(walks: readonly Walk[], waiting: ReadonlySet<string>): Set<string> {
-  return new Set(walks.flatMap((walk) => (waiting.has(endsOf(walk)) ? [walk.lineId] : [])));
-}
-
-// The lines with those of `paths`, by their ids, along their paths. A walk's line (`walked`) is drawn only along its
-// path: while the path is on its way (P04 ticket 75), and when it failed or found none, nothing is drawn, never a
-// straight line across the campus (the user's phone, 2026-11-30). The others are drawn as they are.
+// The lines with those of `paths`, by their ids, along their paths. A walk's line `held` back is not drawn: while its
+// path is on its way (P04 ticket 75), and once it was asked for and failed or found none, never a straight line across
+// the campus (the user's phone, 2026-11-30). The others, a walk not asked for among them, are drawn as they are.
 export function linesOn(
   lines: readonly MapLine[],
   paths: ReadonlyMap<string, readonly LatLng[]>,
-  walked: ReadonlySet<string>,
+  held: ReadonlySet<string>,
 ): MapLine[] {
   return lines.flatMap((line) => {
     const points = paths.get(line.id);
     if (points !== undefined) {
       return [{ ...line, points }];
     }
-    return walked.has(line.id) ? [] : [line];
+    return held.has(line.id) ? [] : [line];
   });
 }
 

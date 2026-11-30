@@ -7,7 +7,7 @@
 import type { AnswerReply, Plan } from '@/api/assistant-types';
 import { EVENTS_ANSWER } from '@/api/mock/data/events-answer';
 import { drawingOf } from '@/features/assistant/answer-marks';
-import { linesOn, routeLineId, walkLineIds, walksOf } from '@/features/assistant/answer-walks';
+import { linesOn, routeLineId, walksOf } from '@/features/assistant/answer-walks';
 import { bandDay } from '@/screens/main/answer/time-bar';
 
 // The answer frame's rule for a way (`mobile/README.md`, the user's decision of 2026-11-30): the way of the chosen
@@ -43,15 +43,16 @@ describe('the way of an answer', () => {
     expect(drawing.things.some(({ id }) => id === 'answer:me')).toBe(false);
   });
 
-  // Clause 2: a walk whose path was not found is not drawn, never as a straight line.
-  it('draws nothing of a walk with no path', () => {
+  // Clause 2: a walk asked for whose path was not found is not drawn, never as a straight line.
+  it('draws nothing of a walk asked for with no path', () => {
     const routes = plan(0).scene.routes;
     const lines = drawingOf(EVENTS_ANSWER, 0).lines;
+    const lost = new Set(walksOf(routes).map(({ lineId }) => lineId));
 
     const path = [routes[0]?.from, routes[0]?.to].flatMap((point) => point ?? []);
 
-    expect(linesOn(lines, new Map(), walkLineIds(walksOf(routes)))).toEqual([]);
-    expect(linesOn(lines, new Map([[routeLineId(0), path]]), walkLineIds(walksOf(routes)))).toHaveLength(1);
+    expect(linesOn(lines, new Map(), lost)).toEqual([]);
+    expect(linesOn(lines, new Map([[routeLineId(0), path]]), lost)).toHaveLength(1);
   });
 
   // Clause 3: choosing another candidate draws that candidate's own way, from its own start.

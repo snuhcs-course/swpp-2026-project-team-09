@@ -753,9 +753,11 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   it has a Plan, the map draws what `drawingOf` (`src/features/assistant/answer-marks.ts`) gives for it, and nothing
   else of the everyday map: each mark is an `answer` look, one symbol at a point and its label at the first free side,
   and a candidate's mark takes a press, which shows its Plan; each route is a solid line. A walked route (one whose
-  `mode` is absent or `walk`, never a shuttle's ride) follows the path `GET /walking-route` gives for its two ends,
-  joined onto them, in its own colour and width. It is not drawn while that is on its way, nor when it fails or no path
-  is found, and neither are its minutes: never a straight line (`useAnswerWalks`, `use-answer-walks.ts`, `linesOn`).
+  `mode` is absent or `walk`, never a shuttle's ride nor a shuttle Lookup's stretch between two stops) follows the path
+  `GET /walking-route` gives for its two ends, joined onto them, in its own colour and width. It is not drawn while
+  that is on its way, nor once it was asked for and failed or no path was found, and neither are its minutes: never a
+  straight line (`useAnswerWalks`, `use-answer-walks.ts`, `linesOn`). A walk past those asked for is drawn as the main
+  server gave it.
   **The way of an answer**, for every kind (meal, study, seat, meet, events, 파티): (1) only the chosen candidate's
   way is drawn, on its own day, from where the User will be just before it: today with none of their items between
   now and it, their position now ("나"); otherwise the place of their item before it that day; neither known (another

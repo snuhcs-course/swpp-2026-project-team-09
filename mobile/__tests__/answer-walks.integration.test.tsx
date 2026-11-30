@@ -28,7 +28,8 @@ import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 
 // An answer's walking routes follow the paths (P15 ticket 56), against the fake main server: the walks of the Plan on
 // screen are asked of `GET /walking-route`, a few at most, and drawn along the line it gives once it comes, and not at
-// all when none comes, never straight (the user's phone, 2026-11-30). A Plan that leaves the screen gives its requests up. Its paths are held only while its
+// all when none comes, never straight (the user's phone, 2026-11-30); the walks past those asked as the main server
+// gave them. A Plan that leaves the screen gives its requests up. Its paths are held only while its
 // answer is on screen: a place of it chosen again asks nothing, and the answer closed and shown again asks again (P04
 // ticket 75).
 
@@ -176,9 +177,10 @@ function askedFor(walks: readonly Route[]): Received[] {
 
 // Partitions: more walks than are asked for, two walks of the same ends, a shuttle's ride; a failure among them.
 // Expected values: `WALKS_PER_SCENE` requests in the scene's order, one for both walks of the same ends, none for the
-// ride, and the walks that were found drawn whatever the others did.
+// ride, the walks that were found drawn whatever the others did, and the walks not asked drawn as the main server
+// gave them (PR 883's review).
 describe('how many walks are asked', () => {
-  it('asks the first few walks once each, never a shuttle ride, and draws none of the rest', async () => {
+  it('asks the first few walks once each, never a shuttle ride, and draws the rest as they are', async () => {
     server.on(WALKING_ROUTE, (request) => pathOf(request));
     const ride: Route = { ...MY_WALK, to: CLASS, mode: 'shuttle' };
     const again: Route = { ...MY_WALK, role: 'friend' };
@@ -190,7 +192,7 @@ describe('how many walks are asked', () => {
     expect(server.received(WALKING_ROUTE).some((request) => endsAt(request, CLASS))).toBe(false);
     expect(strokesOf('answer:route:0')).toHaveLength(3);
     expect(strokesOf('answer:route:1')).toHaveLength(3);
-    expect(screen.queryByTestId('line:answer:route:4')).toBeNull();
+    expect(strokesOf('answer:route:4')).toHaveLength(1);
     expect(screen.queryByTestId('line:answer:route:6')).toBeNull();
   });
 
