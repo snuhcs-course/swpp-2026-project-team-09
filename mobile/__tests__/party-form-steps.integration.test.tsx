@@ -1,0 +1,157 @@
+/*******************************************************************************
+ * AI-generated with Claude
+ *
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
+ ******************************************************************************/
+
+import { within } from '@testing-library/react-native';
+import type * as SecureStoreFake from './support/secure-store';
+import type * as FakeSocketModule from './support/fake-socket';
+import { type FakeServer, refusal } from './support/fake-server';
+import { sockets } from './support/fake-socket';
+import { pass, screen, shownAddress } from './support/app';
+import { answerEvents, CAREER, MY_CAREER } from './support/events';
+import { givePhone, ON_CAMPUS } from './support/main';
+import { startFresh } from './support/mocks';
+import { answerParty, MY_HIKE, openAt } from './support/party';
+import { fillPublic } from './support/party-form';
+import { answer, toast } from './support/room';
+import { askMainServer, PHONE_NOW } from './support/server';
+
+// 파티 만들기 takes more 일정 below its time and place: the room's numbered rows, "+ 일정 추가" and its sheet, sent
+// with the 파티 in one press.
+
+jest.mock('expo-location');
+jest.mock('@/hooks/use-reduce-motion', () => ({
+  useReduceMotion: (): boolean => true,
+  useMotionAllowed: (): boolean => false,
+  useReduceMotionSetting: (): boolean => true,
+}));
+jest.mock('@/auth/google', () => ({
+  googleAvailable: jest.fn<boolean, []>(),
+  askGoogle: jest.fn(),
+  forgetGoogle: jest.fn(),
+}));
+jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>('./support/secure-store'));
+jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
+
+let server: FakeServer;
+
+type User = Awaited<ReturnType<typeof openAt>>;
+
+async function addStep(user: User, title: string): Promise<void> {
+  await user.press(screen.getByRole('button', { name: '일정 추가' }));
+  await user.type(screen.getByLabelText('내용'), title);
+  await answer(user, '추가');
+}
+
+// The names of the 일정 rows, after their numbers.
+function stepRows(): unknown[] {
+  return screen.queryAllByTestId('plan-step').map((row) => within(row).queryAllByText(/./u)[1]?.props.children);
+}
+
+function sentTitles(): unknown {
+  const [made] = server.received('POST /quests/own');
+  return (made?.body as { subQuests?: { title: string }[] } | undefined)?.subQuests?.map(({ title }) => title);
+}
+
+beforeEach(async () => {
+  jest.useFakeTimers({ now: PHONE_NOW });
+  await startFresh();
+  sockets.length = 0;
+  server = await askMainServer({ signedIn: true });
+  answerParty(server);
+  answerEvents(server);
+  givePhone({ permission: 'granted', position: ON_CAMPUS });
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+describe('일정 at 파티 만들기', () => {
+  it('numbers the 일정 after the time and place, and posts them with the 파티 in their order', async () => {
+    server.on('POST /quests/own', { status: 201, body: MY_HIKE });
+    const user = await openAt('/party-form');
+    await fillPublic(user);
+
+    await addStep(user, '카페에서 쉬기');
+    await addStep(user, '저녁 먹기');
+    expect(stepRows()).toEqual(['카페에서 쉬기', '저녁 먹기']);
+    expect(screen.getByRole('button', { name: /^2 카페에서 쉬기/u })).toBeVisible();
+    expect(screen.getByRole('button', { name: /^3 저녁 먹기/u })).toBeVisible();
+    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await pass(500);
+
+    expect(server.received('POST /quests/own')).toHaveLength(1);
+    expect(sentTitles()).toEqual(['보드게임 카페 가실 분', '카페에서 쉬기', '저녁 먹기']);
+    expect(server.received(`POST /quests/${MY_HIKE.id}/sub-quests`)).toEqual([]);
+  });
+
+  it('takes an 일정 out before posting, with the sheet’s 일정 삭제', async () => {
+    server.on('POST /quests/own', { status: 201, body: MY_HIKE });
+    const user = await openAt('/party-form');
+    await fillPublic(user);
+    await addStep(user, '카페에서 쉬기');
+    await addStep(user, '저녁 먹기');
+
+    await user.press(screen.getByRole('button', { name: /^2 카페에서 쉬기/u }));
+    await user.press(screen.getByRole('button', { name: '일정 삭제' }));
+    expect(stepRows()).toEqual(['저녁 먹기']);
+    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await pass(500);
+
+    expect(sentTitles()).toEqual(['보드게임 카페 가실 분', '저녁 먹기']);
+  });
+
+  it('keeps the form and its 일정 when posting is refused, and makes nothing', async () => {
+    server.on('POST /quests/own', refusal(500, 'INTERNAL'));
+    const user = await openAt('/party-form');
+    await fillPublic(user);
+    await addStep(user, '카페에서 쉬기');
+
+    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await pass(500);
+
+    expect(toast()).toHaveTextContent('저장하지 못했어요. 다시 시도해 주세요');
+    expect(shownAddress()).toBe('/party-form');
+    expect(stepRows()).toEqual(['카페에서 쉬기']);
+  });
+});
+
+describe('일정 at 파티 만들기 for an event', () => {
+  it('adds them after attending, in their order', async () => {
+    server.on('POST /quests', { status: 201, body: MY_CAREER });
+    server.on(`PATCH /quests/${MY_CAREER.id}`, { status: 200, body: MY_CAREER });
+    server.on(`POST /quests/${MY_CAREER.id}/sub-quests`, { status: 201, body: MY_CAREER.subQuests[0] });
+    const user = await openAt(`/party-form?eventId=${CAREER.id}`);
+    await fillPublic(user);
+    await addStep(user, '카페에서 쉬기');
+    await addStep(user, '저녁 먹기');
+
+    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await pass(500);
+
+    const added = server.received(`POST /quests/${MY_CAREER.id}/sub-quests`);
+    expect(added.map(({ body }) => (body as { title: string }).title)).toEqual(['카페에서 쉬기', '저녁 먹기']);
+    expect(new Set(added.map(({ idempotencyKey }) => idempotencyKey)).size).toBe(2);
+  });
+
+  it('opens the made 파티’s room and says so when an 일정 is not added', async () => {
+    server.on('POST /quests', { status: 201, body: MY_CAREER });
+    server.on(`PATCH /quests/${MY_CAREER.id}`, { status: 200, body: MY_CAREER });
+    server.on(`GET /quests/${MY_CAREER.id}`, { status: 200, body: MY_CAREER });
+    server.on(`GET /quests/${MY_CAREER.id}/invitations`, { status: 200, body: [] });
+    server.on(`POST /quests/${MY_CAREER.id}/sub-quests`, refusal(500, 'INTERNAL'));
+    const user = await openAt(`/party-form?eventId=${CAREER.id}`);
+    await fillPublic(user);
+    await addStep(user, '카페에서 쉬기');
+
+    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await pass(500);
+
+    expect(shownAddress()).toBe(`/room/${MY_CAREER.id}`);
+    expect(toast()).toHaveTextContent('일정을 다 저장하지 못했어요. 방에서 다시 추가해 주세요');
+  });
+});

@@ -15,6 +15,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -101,6 +102,27 @@ async function recruitFor(attended: Quest, form: PartyForm, elsewhere: boolean):
   }
 }
 
+export const STEPS_NOT_SAVED = '일정을 다 저장하지 못했어요. 방에서 다시 추가해 주세요';
+
+// The words of the room's toast when what follows attending fails, or null when it all went through. Attending makes
+// the Quest alone, so the form's 일정 after the event's follow it one by one, in their order (P06 ticket 156).
+async function finishAttended(attended: Quest, form: PartyForm, elsewhere: boolean): Promise<string | null> {
+  try {
+    await recruitFor(attended, form, elsewhere);
+  } catch (error) {
+    return refusalWords(error, {}, NOT_SAVED);
+  }
+  try {
+    for (const { content } of form.steps) {
+      // oxlint-disable-next-line no-await-in-loop -- the 일정 keep their order
+      await apiClient.addSubQuest(attended.id, content, newIdempotencyKey());
+    }
+  } catch {
+    return STEPS_NOT_SAVED;
+  }
+  return null;
+}
+
 // A 파티 made, for the usage data: by attending a Global Event too, whether or not it made a new Quest.
 function making<Answer>(form: PartyForm, request: () => Promise<Answer>): Promise<Answer> {
   return trackAction({ action: 'party_creation', visibility: form.visibility }, request);
@@ -153,13 +175,10 @@ export function useSendParty(
     } catch (error) {
       return { sent: 'refused', toast: refusalWords(error, {}, NOT_SAVED) };
     }
-    if (attended !== null) {
-      try {
-        await recruitFor(attended, form, elsewhere);
-      } catch (error) {
-        refetch();
-        return { sent: 'room', questId, toast: refusalWords(error, {}, NOT_SAVED) };
-      }
+    const left = attended === null ? null : await finishAttended(attended, form, elsewhere);
+    if (left !== null) {
+      refetch();
+      return { sent: 'room', questId, toast: left };
     }
     const refused = await invite(questId, friends);
     const invited = friends.length - refused.count;

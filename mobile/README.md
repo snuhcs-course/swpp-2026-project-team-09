@@ -1235,7 +1235,7 @@ mark the Quest while they run, are not told; what happened before the app starte
   "활성화 끄기" for its Leader (`POST /parties/mine/end`) or "활성화에서 나가기". A Party running without the User
   names its Leader, with "거절" and "참여"; "거절" sends nothing and is kept on the phone by the Party's id
   (`declinedParties` of `src/storage/kept.ts`), so the box then says "활성화 중인 파티예요" with "참여";
-- `일정` (`plan-section.tsx`): the Sub Quests by their start, the next one in the Party's colour, the ended ones and
+- `일정` (`plan-section.tsx`, its rows, "+ 일정 추가" and sheet in `plan-steps.tsx`): the Sub Quests by their start, the next one in the Party's colour, the ended ones and
   those done dimmed; "완료로 표시" for every Holder, and on one done "완료 취소", which unmarks it; "+ 추가",
   "일정 수정" and "일정 삭제" for the Leader alone. The rules of who edits Sub Quests and who opens the Party are in
   one module, `src/features/quests/rules.ts`. The inline form
@@ -1288,6 +1288,13 @@ invitations (`초대 {n}`, red).
   with a fresh `Idempotency-Key`, then invite each chosen Friend and show 내 파티. The rules of the body and of what
   changed are in `src/features/party/making.ts`. The edit mode leaves out `언제` and `어디서`, which the room's 일정
   changes, sends `PATCH /quests/:questId` with what changed and invites the newly chosen Friends.
+- **일정 at 파티 만들기** (P06 ticket 156): the time and place box is the 파티's first 일정. Below it a new form shows the
+  room's own `PlanSteps` (`room/plan-steps.tsx`): rows numbered from 2, "+ 일정 추가" and the same 일정 sheet, whose
+  일정 삭제 takes one out before posting. They are kept in the form (`steps`, `src/features/party/form-steps.ts`)
+  and sent in the one press: without an event in `POST /quests/own` as `subQuests` in their order, which the main
+  server makes with the 파티 in one transaction, so a refusal makes nothing and keeps the form; for an event, attending
+  makes the Quest alone, so they follow it one by one with their own `Idempotency-Key`, and one refused opens the
+  made 파티's room with "일정을 다 저장하지 못했어요. 방에서 다시 추가해 주세요".
 - **From a Friend** (the frame `PartyAppt`): `파티 만들기` on a Friend's card on the map and the Friend panel's
   `{name}님과 파티 만들기` open `/party-form?friendId=<id>`, the form as 비공개 with that Friend chosen under `친구 초대`.
   Making it posts the Closed Quest and invites the Friend, with the toast `비공개 파티를 만들었어요 · 1명에게 초대 요청`.

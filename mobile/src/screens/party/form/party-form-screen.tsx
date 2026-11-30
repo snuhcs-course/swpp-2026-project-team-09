@@ -13,6 +13,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -37,6 +38,7 @@ import { EventPicker } from './event-field';
 import { FriendSheet } from './friend-sheet';
 import { useKeptHeight } from './kept-height';
 import { BoardRow, CapacityRow, FriendsRow, VisibilityRows } from './party-form-fields';
+import { FormSteps } from './form-steps';
 import { PlanBox } from './plan-box';
 import { PosterRow, TextInPlace, TitleInPlace } from './preview-fields';
 import { proposalStart } from './proposal-start';
@@ -110,8 +112,8 @@ interface PreviewProps {
   onChooseEvent: () => void;
 }
 
-// The page, from the top: the title, the poster, the text, the box of the time, the place and the event, and
-// '파티 설정'. A press outside a field drops the keyboard, and the words typed stay.
+// The page, from the top: the title, the poster, the text, the box of the time, the place and the event, a new 파티's
+// 일정 after it, and '파티 설정'. A press outside a field drops the keyboard, and the words typed stay.
 function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactElement {
   const { form, change, marked } = state;
   const poster = usePoster(props);
@@ -143,6 +145,15 @@ function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactEl
         place={{ words: state.words, picked: state.picked, onWords: state.setWords, onPicked: state.setPicked }}
         time={form.startsAt === null ? null : { startsAt: form.startsAt, endsAt: form.endsAt }}
       />
+      {state.editing ? null : (
+        <FormSteps
+          onChange={(steps) => {
+            change({ steps });
+          }}
+          steps={form.steps}
+          title={form.title}
+        />
+      )}
       <Settings frames={frames} state={state} />
     </Pressable>
   );
