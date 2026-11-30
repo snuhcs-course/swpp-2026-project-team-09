@@ -42,7 +42,12 @@ export interface DayQuest {
 export type QuestPlan = EventPlan & { quest: DayQuest };
 
 export type QuestDropReason =
-  { kind: 'started' } | { kind: 'late'; arriveAt: Date } | { kind: 'short'; minutes: number } | { kind: 'full' };
+  | { kind: 'started' }
+  | { kind: 'late'; arriveAt: Date }
+  | { kind: 'short'; minutes: number }
+  | { kind: 'full' }
+  // The asker is busy with one of their own items at its start.
+  | { kind: 'busy'; item: DayItem };
 
 export interface QuestDrop {
   quest: DayQuest;
@@ -132,6 +137,13 @@ function fitOne(quest: DayQuest, day: QuestDay, travel: TravelProvider): QuestPl
   const stretch = stretchFor(freeTimeOf(items, date, day.now), step.start);
   if (stretch === undefined) {
     return null;
+  }
+  // Busy at its start: the item it lies over, not an arrival at that item's end plus the walk, which would read as a
+  // late arrival ("13:00 파티는 13:53에야 도착해요").
+  const busyWith =
+    stretch.start > step.start ? items.find(({ start, end }) => start <= step.start && end > step.start) : undefined;
+  if (busyWith !== undefined) {
+    return { quest, event, reason: { kind: 'busy', item: busyWith } };
   }
   const {
     arriveAt,

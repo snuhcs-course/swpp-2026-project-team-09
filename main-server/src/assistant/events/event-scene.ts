@@ -145,13 +145,15 @@ export function eventTimes(event: { start: Date; end: Date | null; span?: { star
 
 // The flag of an event under way gives its own times, not the asker's arrival, which would read as its start. The
 // flag carries no day: the app writes the day beside the place's flag itself (P04 ticket 02), and the lines carry it.
-// A day with no time of day has no time on its flag: the app writes the day.
-function flagText({ event, start }: EventPlan): string {
+// The pick's mark shows the title from its tag, so the flag is the second line: the time and the place, never the
+// title again. A day with no time of day has no time on its flag: its place alone.
+function flagText({ event, start }: EventPlan, naming: EventNaming<NamingArgs>): string {
+  const place = naming.eventWords(event);
   if (isDateOnly(event)) {
-    return event.title;
+    return place;
   }
   const times = event.start < start ? eventTimes(event) : clockOf(start);
-  return `${times} ${event.title}`;
+  return `${times} · ${place}`;
 }
 
 export function sceneOf(plan: EventPlan, naming: EventNaming<NamingArgs>): MapScene {
@@ -160,7 +162,7 @@ export function sceneOf(plan: EventPlan, naming: EventNaming<NamingArgs>): MapSc
     people: scenePeople(plan, naming),
     places: scenePlaces(plan, naming),
     routes: sceneRoutes(plan, naming),
-    flags: [{ at: naming.position(event.placeId), text: flagText(plan), role: 'place' }],
+    flags: [{ at: naming.position(event.placeId), text: flagText(plan, naming), role: 'place' }],
   };
 }
 
