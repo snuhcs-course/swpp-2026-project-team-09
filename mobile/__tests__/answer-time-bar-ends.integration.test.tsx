@@ -3,6 +3,7 @@
  *
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AssistantReply, Plan } from '@/api/assistant-types';
@@ -87,7 +88,8 @@ describe("the time card's bar", () => {
   it('says its start and its end, and between them what bounds the span on the left, cut short on one line', async () => {
     await askOnMap(server, MEAL_ANSWER_REPLY);
 
-    expect(ends()).toEqual(['12:00', '13:15']);
+    // The track passes the User's own 13:00 Class to the range's end (P01 ticket 50).
+    expect(ends()).toEqual(['12:00', '13:30']);
     const note = bar().getByTestId('time-band-note');
     expect(note).toHaveTextContent('· 민수 12:15 302동 수업 끝');
     expect(note.props.numberOfLines).toBe(1);
@@ -99,7 +101,7 @@ describe("the time card's bar", () => {
   it('says what starts after the span before its end when nothing bounds it on the left', async () => {
     await askOnMap(server, askedOnMonday(startsAfter));
 
-    expect(ends()).toEqual(['11:30', '13:15']);
+    expect(ends()).toEqual(['11:30', '13:30']);
     const note = bar().getByTestId('time-band-note-right');
     expect(note).toHaveTextContent('13:00 24동 수업 ·');
     expect(note).toHaveStyle({ textAlign: 'right' });
@@ -118,7 +120,8 @@ describe("the time card's bar", () => {
   it('says its start and its end over a Lookup too', async () => {
     await askOnMap(server, MENU_LOOKUP_REPLY);
 
-    expect(ends()).toEqual(['11:35', '13:15']);
+    // The User's own item before it is passed too, to the range's start.
+    expect(ends()).toEqual(['11:30', '13:30']);
     expect(bar().getByTestId('time-band-note')).toHaveTextContent('· 11:50 일정 끝');
   });
 });
