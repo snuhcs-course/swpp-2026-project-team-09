@@ -3,6 +3,7 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { createContext, type ReactElement, type ReactNode, use } from 'react';
@@ -11,7 +12,7 @@ import type { LocationMissing } from '@/api/refusal-types';
 import type { ChatSheetControl } from '../chat-sheet';
 
 // What an events Plan's and a party's Plan's buttons do beyond a recalculation: words sent to the Assistant as typed,
-// and the route guidance a Lookup's "길 안내" starts, which closes the answer once it started.
+// and the route guidance a Lookup's "길찾기" starts, which closes the answer once it started.
 export interface RowFourActions {
   ask: (words: string) => void;
   guide: (to: PlacePoint) => void;

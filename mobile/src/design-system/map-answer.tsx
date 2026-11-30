@@ -10,12 +10,12 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { Text } from './scaled-text';
-import { initials } from './avatar';
 import { Icon, type IconName } from './icon';
 import { MapPin } from './map-pin';
 import {
@@ -28,6 +28,7 @@ import {
   MEAL_NUMBER,
   RING,
 } from './map-answer-box';
+import { FaceSymbol, type FaceBadge } from './map-answer-face';
 import { MapAnswerLabel } from './map-answer-label';
 import { RoundNumber } from './round-number';
 import { color, kindTone, mapText, radius, shadow, space, text, type ToneKind } from './tokens';
@@ -59,7 +60,7 @@ export type AnswerSymbol =
       icon?: IconName;
     };
 
-export type FaceBadge = 'waiting' | 'accepted';
+export type { FaceBadge } from './map-answer-face';
 
 export type LabelSide = 'above' | 'below' | 'left' | 'right';
 
@@ -184,22 +185,7 @@ function MarkSymbol({ symbol, testID }: { symbol: AnswerSymbol; testID?: string 
     return <MapPin kind="me" />;
   }
   if (symbol.type === 'face') {
-    return (
-      <>
-        <View
-          style={[styles.face, { borderStyle: symbol.dashed ? 'dashed' : 'solid' }]}
-          testID={partOf(testID, 'face')}
-        >
-          <Text style={styles.letters}>{initials(symbol.name)}</Text>
-        </View>
-        {symbol.exact === true ? <View style={styles.exact} testID={partOf(testID, 'exact')} /> : null}
-        {symbol.badge === undefined ? null : (
-          <View style={[styles.faceBadge, styles[symbol.badge]]} testID={partOf(testID, 'badge')}>
-            <Text style={styles.number}>{symbol.badge === 'waiting' ? '?' : '✓'}</Text>
-          </View>
-        )}
-      </>
-    );
+    return <FaceSymbol {...symbol} testID={testID} />;
   }
   return <Dot {...symbol} testID={partOf(testID, 'dot')} />;
 }
@@ -276,25 +262,11 @@ export function MapAnswerMark({
 const CANDIDATE_DOT = CANDIDATE_ROUND;
 const SMALL_DOT = 14;
 const NEXT_SQUARE = 18;
-const FACE_BADGE = 14;
-const EXACT_DOT = 11;
 
 const styles = StyleSheet.create({
   mark: { alignSelf: 'flex-start', alignItems: 'center', gap: GAP },
   faded: { opacity: 0.45 },
   box: { alignItems: 'center', justifyContent: 'center', width: ANSWER_SYMBOL_BOX, height: ANSWER_SYMBOL_BOX },
-  face: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: ANSWER_SYMBOL_BOX,
-    height: ANSWER_SYMBOL_BOX,
-    borderRadius: radius.full,
-    borderWidth: RING,
-    borderColor: color.friend,
-    backgroundColor: color.friendSoft,
-    boxShadow: shadow.dot,
-  },
-  letters: { ...mapText.smallTitle, color: color.ink },
   dot: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -309,29 +281,6 @@ const styles = StyleSheet.create({
   next: { width: NEXT_SQUARE, height: NEXT_SQUARE, borderRadius: radius.sm, backgroundColor: color.snuBlue },
   stop: { width: SMALL_DOT, height: SMALL_DOT, backgroundColor: color.svcShuttle },
   kept: { width: SMALL_DOT, height: SMALL_DOT, backgroundColor: color.inkMuted },
-  faceBadge: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: FACE_BADGE,
-    height: FACE_BADGE,
-    borderRadius: radius.full,
-  },
-  exact: {
-    position: 'absolute',
-    right: 0,
-    bottom: 0,
-    width: EXACT_DOT,
-    height: EXACT_DOT,
-    borderRadius: radius.full,
-    borderWidth: RING,
-    borderColor: color.surface,
-    backgroundColor: color.live,
-  },
-  waiting: { backgroundColor: color.inkMuted },
-  accepted: { backgroundColor: color.friend },
   pickNumber: { ...mapText.smallTitle, color: color.onPrimary },
   mealCandidate: {
     alignItems: 'center',

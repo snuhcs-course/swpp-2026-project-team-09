@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -18,7 +19,7 @@ import { askForCards, SEAT_CARD, startLibraryChat } from './support/library-chat
 import { layStage } from './support/lists';
 
 // A seat booked on the map (P01 ticket 15): the done message is the seat's ticket, booked, with one line that says when
-// to confirm it at the 좌석배정기, which is the booked start + 30 minutes, and "예약 취소 ›"; 가는 길 stands beside the
+// to confirm it at the 좌석배정기, which is the booked start + 30 minutes, and "예약 취소 ›"; 길찾기 stands beside the
 // input in place of 확인. "예약 취소 ›" turns it into 예약 취소, which cancels the booking, greys the ticket, and takes
 // the map's mark away.
 
@@ -82,7 +83,7 @@ async function booked(): Promise<Awaited<ReturnType<typeof askForCards>>> {
 }
 
 describe('a seat booked on the map', () => {
-  it('is its ticket, booked, with the time to confirm it and the walk there, and 가는 길 beside the input', async () => {
+  it('is its ticket, booked, with the time to confirm it and the walk there, and 길찾기 beside the input', async () => {
     await booked();
     const done = within(screen.getByTestId('library-done'));
 
@@ -92,10 +93,11 @@ describe('a seat booked on the map', () => {
     for (const gone of ['✓ 예약했어요', '카드에서 확인해 주세요.', /예약 번호/u, /다 쓰면 꼭 반납해 주세요/u]) {
       expect(screen.queryByText(gone)).toBeNull();
     }
-    for (const gone of ['좌석 현황 보기', '길 안내', '확인']) {
+    // A Lookup's own 길찾기 is gone: the one beside the input is the ticket's.
+    for (const gone of ['좌석 현황 보기', '확인']) {
       expect(screen.queryByRole('button', { name: gone })).toBeNull();
     }
-    expect(dock().getByRole('button', { name: '가는 길' })).toBeEnabled();
+    expect(dock().getByRole('button', { name: '길찾기' })).toBeEnabled();
     expect(mapThings()).toContainEqual(expect.stringMatching(BOOKED_MARK));
     expect(within(screen.getByTestId('answer-card')).getByRole('button', { name: '답 닫기' })).toBeVisible();
     // The done message speaks for the reply, which takes no room over the ticket: the ticket is the card's first part,
@@ -121,14 +123,14 @@ describe('a seat booked on the map', () => {
     expect(done.getByText('예약을 취소했어요.')).toBeVisible();
     expect(done.getByLabelText(/^취소됨 · 오늘 17:00–18:00, 7층 열람실, 좌석 \d+번$/u)).toBeVisible();
     expect(mapThings().some((thing) => BOOKED_MARK.test(thing))).toBe(false);
-    expect(screen.queryByRole('button', { name: '가는 길' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '길찾기' })).toBeNull();
     // The reply's own words do not come back once the booking has left the map.
     expect(screen.queryByText('카드에서 확인해 주세요.')).toBeNull();
   });
 });
 
 describe('the step to cancel a booked seat (P01 ticket 21)', () => {
-  it('stands as ✕ and a red 예약 취소 beside the input, and ✕ steps back to 가는 길 and "예약 취소 ›" with nothing sent', async () => {
+  it('stands as ✕ and a red 예약 취소 beside the input, and ✕ steps back to 길찾기 and "예약 취소 ›" with nothing sent', async () => {
     const { user } = await booked();
 
     await user.press(screen.getByRole('button', { name: '예약 취소 ›' }));
@@ -137,7 +139,7 @@ describe('the step to cancel a booked seat (P01 ticket 21)', () => {
     const row = within(screen.getByTestId('confirm-row'));
     expect(row.getByRole('button', { name: '취소하지 않기' })).toBeEnabled();
     expect(row.getByRole('button', { name: '예약 취소' })).toBeEnabled();
-    expect(screen.queryByRole('button', { name: '가는 길' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '길찾기' })).toBeNull();
 
     await user.press(row.getByRole('button', { name: '취소하지 않기' }));
     await pass(500);
@@ -145,7 +147,7 @@ describe('the step to cancel a booked seat (P01 ticket 21)', () => {
     expect(library.requestsTo('setCancelBooking')).toEqual([]);
     expect(screen.queryByTestId('confirm-row')).toBeNull();
     expect(screen.getByRole('button', { name: '예약 취소 ›' })).toBeVisible();
-    expect(dock().getByRole('button', { name: '가는 길' })).toBeEnabled();
+    expect(dock().getByRole('button', { name: '길찾기' })).toBeEnabled();
   });
 });
 

@@ -7,6 +7,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -151,8 +152,8 @@ export function PlanActionButton({ action }: { action: PlanAction }): ReactEleme
   );
 }
 
-// The answer's main button beside the input: the Plan's, else that of the Lookup on screen when it docks ("길 안내",
-// "가는 길", "만나고 싶다", or the first offer of a refusal beside it), else a reply's 파티 수정하기 (P04 ticket 25).
+// The answer's main button beside the input: the Plan's, else that of the Lookup on screen when it docks ("길찾기",
+// "길찾기", "만나고 싶다", or the first offer of a refusal beside it), else a reply's 파티 수정하기 (P04 ticket 25).
 export type AnswerAction =
   | { kind: 'plan'; plan: PlanAction }
   | { kind: 'lookup'; lookup: Lookup; refusal: Refusal | null }
@@ -204,7 +205,7 @@ export function bookingActionOf({ booking, bookingStage, framed, chat }: ChatShe
   return { words: seen.words, onPress: press, disabled: seen.disabled || chat.waiting };
 }
 
-// A booking's ticket's main button (P01 ticket 15): after a booking, 가는 길, or 예약 취소 once its "예약 취소 ›" was
+// A booking's ticket's main button (P01 ticket 15): after a booking, 길찾기, or 예약 취소 once its "예약 취소 ›" was
 // pressed; a return card's 반납하기; a cancel card's 예약 취소. Only that of the bubble on screen, the last.
 export function libraryActOf({ framed, chat, libraryAct }: ChatSheetControl): PlanAction | null {
   const { seen, press } = libraryAct;
@@ -216,7 +217,7 @@ export function libraryActOf({ framed, chat, libraryAct }: ChatSheetControl): Pl
 }
 
 // Of several requests (P04 ticket 09), the button is the shown step's action: its booking's, then its ticket's once
-// booked (가는 길, 예약 취소; P10 ticket 29), or its Plan's, else the one its card tells, as a group study room's does
+// booked (길찾기, 예약 취소; P10 ticket 29), or its Plan's, else the one its card tells, as a group study room's does
 // alone (P10 ticket 16): the chains one request's button takes. None while a Lookup takes the map, whose own button
 // the dock then shows (P03 ticket 23, rule 7).
 function stepActionOf(control: ChatSheetControl): PlanAction | null {

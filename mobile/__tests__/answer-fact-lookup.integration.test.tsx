@@ -3,6 +3,7 @@
  *
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen } from '@testing-library/react-native';
@@ -56,13 +57,13 @@ describe('a menu answer', () => {
 
     expect(lookup.actions.some(({ kind }) => kind === 'guide')).toBe(true);
     expect(screen.queryByTestId('ai-input-beside')).toBeNull();
-    expect(screen.queryByRole('button', { name: '길 안내' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '길찾기' })).toBeNull();
   });
 
-  it('keeps 길 안내 beside the input without the field, as before', async () => {
+  it('keeps 길찾기 beside the input without the field, as before', async () => {
     await askOnMap(server, MENU_LOOKUP_REPLY);
 
-    expect(screen.getByRole('button', { name: '길 안내' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: '길찾기' })).toBeOnTheScreen();
   });
 
   // Kept from the menu question's Lookup before P04 ticket 72 (PR 573's review): a Lookup's band stands on the time

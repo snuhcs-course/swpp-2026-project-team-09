@@ -4,6 +4,7 @@
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -42,11 +43,12 @@ import {
   useConfirming,
 } from './use-confirming';
 import { type LibraryCardActions, pendingMark, useLibraryLoad, useLogInReload, type Write } from './use-library-call';
+import { ROUTE_BUTTON } from '@/features/map/route-words';
 
 // The cards that act on the User's own bookings (P01 ticket 15), each booking as its ticket, and the main button
 // beside the input. A return card finds the seat in use, else a seat booked and not yet confirmed at the 좌석배정기,
 // which it offers to cancel instead; a cancel card finds the bookings its target names; 내 예약 lists those booked or
-// in use, each with "예약 취소 ›" or "반납 ›" under it, and offers 가는 길. Each sends setCancelBooking only on its
+// in use, each with "예약 취소 ›" or "반납 ›" under it, and offers 길찾기. Each sends setCancelBooking only on its
 // main button; none has a 그만두기, which the answer's ✕ is.
 
 interface CardProps {
@@ -228,7 +230,7 @@ function MyBookingAct({
   );
 }
 
-// 가는 길 to 관정관 while a booking is held and the route guidance can start.
+// 길찾기 to 관정관 while a booking is held and the route guidance can start.
 function useGuideTold(held: boolean): ActTold | null {
   const { guide, cannotGuide } = useRowFourActions();
   const building = useQuery(placesQuery).data?.find(({ number }) => number === LIBRARY_PLACE);
@@ -244,7 +246,7 @@ function useGuideTold(held: boolean): ActTold | null {
   const onPress = (): void => {
     guide(to);
   };
-  return { words: '가는 길', onPress, disabled: false, danger: false };
+  return { words: ROUTE_BUTTON, onPress, disabled: false, danger: false };
 }
 
 // The act armed as the card opens, as 오늘's "예약 취소 ›" or "반납 ›" asks (A04 ticket 11): once the bookings are read,

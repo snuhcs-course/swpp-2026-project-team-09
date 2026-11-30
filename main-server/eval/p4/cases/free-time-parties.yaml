@@ -3,6 +3,7 @@
 #
 # 2026-10-31  Opus 5.5   prompted by TaeHyun79
 # 2026-11-01  Opus 5.5   prompted by TaeHyun79
+# 2026-11-30  Opus 5.5   prompted by fyoon46
 ################################################################################
 
 # 공강 파티: finding a gap and what fits in it. The fixed histories write the earlier turns as the app sends them back,
@@ -978,7 +979,6 @@
           ['13:00', 1시],
           ['13:30', 1시 30분, 1시 반],
           ['15:50', 3시 50분],
-          ['16:20', 4시 20분],
           ['17:00', 5시],
           [6개, 여섯 개, 6건],
         ]
@@ -990,7 +990,6 @@
         gaps:
           - { start: '10:45', end: '13:00', before: 컴퓨터구조, after: 수요일 점심 모임 }
           - { start: '13:30', end: '15:50', before: 수요일 점심 모임, after: 공모전 작업 }
-          - { start: '16:20', end: '17:00', before: 공모전 작업, after: 캡스톤디자인 }
         candidates:
           - {
               kind: quest,

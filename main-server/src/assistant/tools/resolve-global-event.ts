@@ -2,12 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-10-18  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
 import { GlobalEventsService } from '../../global-events/global-events.service.js';
 import { defineTool, type Tool } from '../feature.js';
-import { koreaTime } from '../korea-time.js';
+import { timesForModel } from '../events/event-times.js';
 import { othersText } from '../others-text.js';
 import { givenIds, resolved } from './resolved.js';
 
@@ -57,7 +58,7 @@ export function resolveGlobalEvent(globalEvents: GlobalEventsService): Tool {
         events.map((event) => ({
           id: event.id,
           title: othersText('globalEvent.title', event.title),
-          startsAt: event.startsAt === null ? null : koreaTime(new Date(event.startsAt)),
+          startsAt: timesForModel(event.startsAt, event.endsAt).startsAt,
           place: event.place === null ? null : othersText('globalEvent.place', event.place),
         })),
         `No published Global Event still to come has a title holding ${words}${period === undefined ? '' : ` from ${from} to ${to}`}.`,
