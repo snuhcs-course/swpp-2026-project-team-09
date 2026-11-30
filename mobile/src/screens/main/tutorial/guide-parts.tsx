@@ -10,13 +10,11 @@
 import { Fragment, type ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import type { TutorialAction, TutorialChip, TutorialRow, TutorialSpot } from '@/api/tutorial-types';
+import type { TutorialAction, TutorialRow, TutorialSpot } from '@/api/tutorial-types';
 import {
   color,
-  eventTone,
   font,
   Icon,
-  iconOrFlag,
   type IconName,
   radius,
   space,
@@ -27,7 +25,7 @@ import { openSite } from './web-links';
 import { RoundGlyph } from '@/design-system/round-number';
 
 // The parts of a guide's bubble (the canvas's `MainTut*` boards): the paragraphs, the online step's rows, the chips,
-// the spots' chips, the link button and the step's buttons.
+// the spots' chips, the link button and the step's buttons. A place's facts are `guide-facts.tsx`'s.
 
 const NUMBER = 22;
 
@@ -96,19 +94,6 @@ export function Rows({ rows, tone }: { rows: readonly TutorialRow[]; tone: Tutor
           {at === 0 ? null : <View style={styles.joint} />}
           <RowLine at={at} last={at === rows.length - 1} row={row} tone={tone} />
         </Fragment>
-      ))}
-    </View>
-  );
-}
-
-export function Chips({ chips }: { chips: readonly TutorialChip[] }): ReactElement {
-  return (
-    <View style={styles.wrap}>
-      {chips.map(({ icon, words }) => (
-        <View key={`${icon}-${words}`} style={styles.chip}>
-          <Icon color={eventTone.words} name={iconOrFlag(icon)} size={15} />
-          <Text style={styles.chipWords}>{words}</Text>
-        </View>
       ))}
     </View>
   );
@@ -246,19 +231,6 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    minHeight: 30,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    borderWidth: 1,
-    borderColor: color.border,
-    borderRadius: 10,
-    backgroundColor: color.surface,
-  },
-  chipWords: { flexShrink: 1, fontFamily: font.semiBold, fontSize: 13, lineHeight: 18, color: eventTone.words },
   spot: {
     justifyContent: 'center',
     minHeight: 32,

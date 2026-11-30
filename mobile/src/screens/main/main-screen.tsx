@@ -65,6 +65,7 @@ import { type Everyday, type MapView, useMapView } from './use-map-view';
 import { useReturnedCamera } from './use-camera-back';
 import { useFramedRoom } from './use-room';
 import { type Selection, useSelection } from './use-selection';
+import { useGuideRoute } from './tutorial/use-guide-route';
 import { type TutorialFlow, useTutorialFlow } from './tutorial/use-tutorial-flow';
 import { useGuideGivesWay } from './tutorial/use-guide-flow';
 import { useGuideMap } from './tutorial/use-guide-map';
@@ -317,6 +318,7 @@ export function MainScreen(): ReactElement {
   const { unasked, framed, taken, firstRun, room, ...bottom } = framedRoom;
   // The sheet of the 파티 gathering for an event, which its card's "같이 갈 사람 찾기" opens over the map.
   const eventSheets = useEventSheetsOver();
+  const guideRoute = useGuideRoute(guided, route);
   return (
     <View style={styles.screen}>
       <View style={styles.stage}>
@@ -342,9 +344,7 @@ export function MainScreen(): ReactElement {
               chat={chat}
               firstRun={firstRun}
               onParty={party.open}
-              onRoute={(place) => {
-                route.routeTo(place);
-              }}
+              onRoute={guideRoute}
               room={room}
               stack={stack}
               taken={taken}

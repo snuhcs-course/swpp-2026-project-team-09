@@ -24,7 +24,8 @@ import {
   tutorialTone,
 } from '@/design-system';
 import { type GuidePosition, isChoosing, stepAt } from '@/features/tutorial/guide';
-import { About, Actions, Chips, LinkButton, Rows, Spots } from './guide-parts';
+import { Chips } from './guide-facts';
+import { About, Actions, LinkButton, Rows, Spots } from './guide-parts';
 import { ROUTE_BUTTON } from '@/features/map/route-words';
 
 const NUMBER = 26;
@@ -125,12 +126,14 @@ function placeOfStep(
 function StepBody(props: BubbleProps & { step: TutorialStep; index: number }): ReactElement {
   const { guide, position, tone, onSpot, onRoute, onAsk, step, index } = props;
   const { name, sub, chips, actions } = placeOfStep(guide, step, position.spot);
+  // A place named as its step is named once, in the step's head (P06 ticket 91).
+  const placeName = name === step.title ? null : name;
   return (
     <>
       <StepHead number={guide.together === true ? null : String(index + 1)} step={step} tone={tone} />
       {name === null ? null : (
         <View>
-          <Text style={styles.place}>{name}</Text>
+          {placeName === null ? null : <Text style={styles.place}>{placeName}</Text>}
           {sub === null ? null : <Text style={styles.sub}>{sub}</Text>}
         </View>
       )}
