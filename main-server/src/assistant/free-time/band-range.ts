@@ -2,10 +2,11 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { koreaDate } from '../korea-time.js';
-import { type DayItem, endOfDay, onDay } from './free-time.js';
+import { endOfDay, onDay } from './free-time.js';
 import { type Interval } from './meal-fit.js';
 
 // The range a time card draws a band over (P01 ticket 43): the stretch of the day its span can be dragged to, the same
@@ -38,20 +39,12 @@ export interface RangeBounds {
   closes: Date | null;
 }
 
-// A meal's bounds (P01 ticket 46), as a study's are its place's hours: the stretch of the day it can be eaten in, from
-// the end of the asker's item before the plan, no earlier than the meal is served, to the start of their next item, no
-// later than it is served. `served` is the meal's window, or wider where the plan's Restaurant serves longer.
-export function mealBounds(
-  span: Interval,
-  served: Interval,
-  items: readonly Pick<DayItem, 'start' | 'end'>[],
-): { opens: Date; closes: Date } {
-  const before = items.filter(({ end }) => end <= span.start).map(({ end }) => end.getTime());
-  const after = items.filter(({ start }) => start >= span.end).map(({ start }) => start.getTime());
-  return {
-    opens: new Date(Math.max(served.start.getTime(), ...before)),
-    closes: new Date(Math.min(served.end.getTime(), ...after)),
-  };
+// A meal's bounds (P01 ticket 46), as a study's are its place's hours: the stretch of the day it can be eaten in, when
+// the meal is served. `served` is the meal's window, or wider where the plan's Restaurant serves longer. The asker's own
+// items no longer end it (the user, 2026-11-30): a time set by hand may run into them, and the card says so
+// (`hand-overlap.ts`).
+export function mealBounds(_span: Interval, served: Interval): { opens: Date; closes: Date } {
+  return { opens: served.start, closes: served.end };
 }
 
 // A fixed band's stretch (`fixedRange`): from an hour before its span to half an hour past it.

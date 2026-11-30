@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { bandRange, fixedRange, mealBounds } from '../src/assistant/free-time/band-range.js';
@@ -101,32 +102,32 @@ describe("A time card's range at the day's end and outside the hours", () => {
 // Restaurant's own window that reaches past the meal's.
 const LUNCH = span('11:00', '14:30');
 const DINNER = span('17:00', '19:30');
-const classAt = (start: string, end: string, date = DAY): { start: Date; end: Date } => span(start, end, date);
 
 describe("A meal's bounds and its range", () => {
   const lunch = span('11:30', '12:30', NEXT);
   const served = span('11:00', '14:30', NEXT);
 
-  it('run from the end of a Class before to the start of a Class after, asked the day before', () => {
+  // The asker's own Classes no longer end it: a time set by hand may run into them (the user, 2026-11-30).
+  it('run over the whole served window, past a Class before and a Class after, asked the day before', () => {
     const between = span('12:00', '13:00', NEXT);
-    const bounds = mealBounds(between, served, [classAt('09:00', '11:40', NEXT), classAt('13:30', '15:00', NEXT)]);
+    const bounds = mealBounds(between, served);
 
-    expect(bounds).toEqual({ opens: at('11:40', NEXT), closes: at('13:30', NEXT) });
-    expect(bandRange({ now: at('16:01'), date: NEXT, span: between, bounds })).toEqual(range('11:30', '13:30', NEXT));
+    expect(bounds).toEqual({ opens: at('11:00', NEXT), closes: at('14:30', NEXT) });
+    expect(bandRange({ now: at('16:01'), date: NEXT, span: between, bounds })).toEqual(range('11:00', '14:30', NEXT));
   });
 
   it('start when the meal is served, not at the end of a Class before it', () => {
-    expect(mealBounds(lunch, served, [classAt('09:00', '10:45', NEXT)]).opens).toEqual(at('11:00', NEXT));
+    expect(mealBounds(lunch, served).opens).toEqual(at('11:00', NEXT));
   });
 
   it('run over the whole meal with nothing before or after, so a lunch can be dragged anywhere it is served', () => {
-    const bounds = mealBounds(lunch, served, []);
+    const bounds = mealBounds(lunch, served);
 
     expect(bandRange({ now: at('16:01'), date: NEXT, span: lunch, bounds })).toEqual(range('11:00', '14:30', NEXT));
   });
 
   it('hold the window the User fixed without ending at it: a lunch until 13:00 can still be dragged later', () => {
-    const bounds = mealBounds(lunch, served, [classAt('09:00', '10:45', NEXT)]);
+    const bounds = mealBounds(lunch, served);
     const holds = [at('13:00', NEXT)];
 
     expect(bandRange({ now: at('16:01'), date: NEXT, span: lunch, bounds, holds })).toEqual(
@@ -138,7 +139,7 @@ describe("A meal's bounds and its range", () => {
 describe("A meal's range today, and a Restaurant's own hours", () => {
   it('start at now today, when it is later than the item before', () => {
     const today = span('12:00', '13:00');
-    const bounds = mealBounds(today, LUNCH, [classAt('09:00', '10:45')]);
+    const bounds = mealBounds(today, LUNCH);
 
     expect(bandRange({ now: at('11:50'), date: DAY, span: today, bounds })).toEqual(range('11:30', '14:30'));
   });
@@ -146,14 +147,14 @@ describe("A meal's range today, and a Restaurant's own hours", () => {
   it('give a late dinner what is left of it today', () => {
     const late = span('19:10', '19:30');
 
-    expect(bandRange({ now: at('19:10'), date: DAY, span: late, bounds: mealBounds(late, DINNER, []) })).toEqual(
+    expect(bandRange({ now: at('19:10'), date: DAY, span: late, bounds: mealBounds(late, DINNER) })).toEqual(
       range('19:00', '19:30'),
     );
   });
 
   it('end at the Restaurant’s own closing when it serves later than the meal’s window', () => {
     const lunch = span('11:30', '12:30', NEXT);
-    const bounds = mealBounds(lunch, { start: at('11:00', NEXT), end: at('15:00', NEXT) }, []);
+    const bounds = mealBounds(lunch, { start: at('11:00', NEXT), end: at('15:00', NEXT) });
 
     expect(bounds.closes).toEqual(at('15:00', NEXT));
   });
