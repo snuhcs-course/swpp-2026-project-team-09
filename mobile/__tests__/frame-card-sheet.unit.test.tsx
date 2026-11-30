@@ -188,7 +188,7 @@ describe('low over a smaller footer', () => {
   });
 
   // P04 ticket 63: an answer without a main button gives that row's room to its words. What stands at low's bottom runs
-  // under the fade, with no strip of the sheet's colour over it (P06 ticket XXX).
+  // under the fade, with no strip of the sheet's colour over it (P06 ticket 116).
   it('keeps the top edge over a footer without a main button, its content running under the fade', async () => {
     await render(card('low', undefined, BARE_ROOM));
     await layContent(1000);

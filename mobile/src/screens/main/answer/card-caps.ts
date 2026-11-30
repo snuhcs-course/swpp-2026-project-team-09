@@ -53,7 +53,7 @@ export interface Caps extends LevelHeights {
 }
 
 // Low's height: two lines over the meal answer's footer, more over a smaller one. Whatever stands at its bottom, a cut
-// line or a cut row, runs under the fade (P06 ticket XXX).
+// line or a cut row, runs under the fade (P06 ticket 116).
 function lowOf(mid: number, padTop: number, { line, footer }: { line: number; footer: number }): number {
   return Math.min(mid, Math.max(padTop + line + FADE, padTop + LOW_LINES * line + FADE + footer));
 }

@@ -145,7 +145,7 @@ describe("the sheet of an invitation's scene", () => {
   });
 
   // The owner's phone on 2026-11-30: the room between the sheet's content and the buttons is the sheet's side margin,
-  // 16, as under them (P06 ticket XXX).
+  // 16, as under them (P06 ticket 116).
   it('stands 거절 · 수락 in a footer above the screen’s bottom, the side margin over it', async () => {
     await openMain();
     await layStage(390, 760);

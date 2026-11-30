@@ -1,4 +1,4 @@
-# XXX: The room over a sheet's footer is the side margin, with no blank strip
+# 116: The room over a sheet's footer is the side margin, with no blank strip
 
 Parent: [P06 spec](../spec.md)
 Status: ready-for-human

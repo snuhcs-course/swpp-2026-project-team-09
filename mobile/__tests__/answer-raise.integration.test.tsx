@@ -33,7 +33,7 @@ import { startFresh } from './support/mocks';
 // card first. The mocks answer. Expected values (P04 ticket 63): low's top edge is the meal answer's with its main
 // button, the content's top padding of 12, two lines of 24, and the fade of 12 at the usual font size; this answer has
 // no main button, so its words take that row's room, the button's 50 and its gap of 8. Low's edge was set over 12 above
-// the footer; the sheet keeps the side margin of 16 there (P06 ticket XXX), so the words show 4 less. Middle covers 60%
+// the footer; the sheet keeps the side margin of 16 there (P06 ticket 116), so the words show 4 less. Middle covers 60%
 // of the stage.
 
 jest.mock('expo-location');

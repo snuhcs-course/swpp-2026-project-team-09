@@ -74,7 +74,7 @@ export const LOWERED: Raising = {
 
 // The bottom sheet's content inset from the screen's sides, in every state, and the time bar's: everything in it starts
 // and ends on it, and ✕, the stop button, and the input end on it (P04 ticket 52). It is also the room between the
-// content's faded end and the footer under it (P06 ticket XXX).
+// content's faded end and the footer under it (P06 ticket 116).
 export const OPEN_EDGE = AI_INPUT.side;
 
 // A sheet's `barRoom` over its footer, whose top stands `footerTop` over the stage's bottom: the footer, then the side
