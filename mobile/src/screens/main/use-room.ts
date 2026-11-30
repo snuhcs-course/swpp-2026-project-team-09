@@ -29,6 +29,7 @@ import type { MainLayers } from './use-main-layers';
 import { useMadeQuestCard } from './use-made-quest-card';
 import type { UnaskedCards } from './use-map-view';
 import { useQuestScene } from './use-quest-scene';
+import { useRecruitingGivesWay } from './use-recruiting-scene';
 import type { Me } from './use-me';
 import { useReceivedInvitation } from './use-received-invitation';
 import type { Selection } from './use-selection';
@@ -145,6 +146,7 @@ export function useFramedRoom(
   const invitation = useReceivedInvitation(selection, cards, me, chat.framed);
   const madeCard = useMadeQuestCard(selection, made, me, chat.framed);
   const scene = useQuestScene(selection, chat.framed || invitation.shown || chat.recruiting.shown);
+  useRecruitingGivesWay(chat.recruiting, selection, invitation.shown);
   const framed = chat.framed || invitation.shown || madeCard.shown !== null || scene.shown || chat.recruiting.shown;
   useHideTabBarOnMain(framed || guided);
   const madeLine = madeCard.first !== null;

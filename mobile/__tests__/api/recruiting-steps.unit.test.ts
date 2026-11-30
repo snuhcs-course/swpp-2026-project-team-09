@@ -34,6 +34,14 @@ describe('The steps of a recruiting 파티', () => {
     expect(recruitingStepsOf({ ...QUEST, steps: [NEXT, LATER] }).map(({ id }) => id)).toEqual(['s1', 's2']);
   });
 
+  // PR 858's review: the Quest's own order put the event first, the 모이기 before it second.
+  it('are in the order of their starts, those with none last', () => {
+    const event = { ...NEXT, id: 'e', startsAt: '2026-12-01T09:00:00.000Z' };
+    const meet = { ...NEXT, id: 'm', startsAt: '2026-12-01T08:40:00.000Z' };
+
+    expect(recruitingStepsOf({ ...QUEST, steps: [LATER, event, meet] }).map(({ id }) => id)).toEqual(['m', 'e', 's2']);
+  });
+
   it('are its next one alone from a main server that sends none', () => {
     expect(recruitingStepsOf(QUEST)).toEqual([NEXT]);
   });

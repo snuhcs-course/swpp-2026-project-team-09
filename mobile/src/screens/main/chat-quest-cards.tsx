@@ -52,6 +52,7 @@ export function ChatQuestCards({ cards, actions }: ChatQuestCardsProps): ReactEl
               actions.scene(quest);
             }
           }}
+          openWords={actions.scene === undefined ? undefined : '일정 보기'}
           post={entryPost(quest, requests, friends, removedIds)}
         >
           <ChatTravelBox box={box} />

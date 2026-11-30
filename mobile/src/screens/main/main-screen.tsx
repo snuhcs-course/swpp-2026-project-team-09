@@ -197,7 +197,7 @@ function SelectedCard(props: SelectedCardProps & { hidden: boolean }): ReactElem
     );
   }
   // A Quest's scene stands in its card's place.
-  return props.scene.shown ? null : <ThingCard {...props} />;
+  return props.scene.shown || props.chat.recruiting.shown ? null : <ThingCard {...props} />;
 }
 
 // The zoom control gives way to a card at the bottom, the open 편의기능 stack and the answer frame.
