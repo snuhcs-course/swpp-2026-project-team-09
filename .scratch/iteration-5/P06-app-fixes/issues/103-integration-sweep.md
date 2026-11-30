@@ -1,4 +1,4 @@
-# 102: The app's integration tests follow the steps without numbers and the bar button that grows with the font
+# 103: The app's integration tests follow the steps without numbers and the bar button that grows with the font
 
 Status: ready-for-human
 

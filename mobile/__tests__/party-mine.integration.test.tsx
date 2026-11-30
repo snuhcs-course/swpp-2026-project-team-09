@@ -11,6 +11,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -121,7 +122,7 @@ describe('내 파티', () => {
     expect(card(DINNER.title).getByText('2명')).toBeVisible();
     expect(card(MY_HIKE.title).getByText('취미 게시판')).toBeVisible();
     expect(card(MY_HIKE.title).getByText('1/6명')).toBeVisible();
-    expect(card(MY_HIKE.title).getByText('20:10 · 7시간 후')).toBeVisible();
+    expect(card(MY_HIKE.title).getByText('오늘 20:10–21:30')).toBeVisible();
     expect(card(MY_HIKE.title).getByText('학생회관 (63동)')).toBeVisible();
     expect(card('내일 점심').getByText('내일 12:00')).toBeVisible();
   });

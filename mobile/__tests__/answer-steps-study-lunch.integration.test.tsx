@@ -89,6 +89,9 @@ async function choose(user: User, number: number): Promise<void> {
   await pass(300);
 }
 
+const mealRow = (number: number): ReturnType<typeof screen.getByTestId> =>
+  screen.getByTestId(`meal-row-${String(number)}`);
+
 // The time card's words, which read the stretch of its answer's band.
 const bandWords = (): ReturnType<typeof screen.getByTestId> =>
   within(screen.getByTestId('time-card-head')).getByTestId('time-band-words');
@@ -112,14 +115,17 @@ describe('The steps of a study place and lunch', () => {
   it("keep lunch's plan browsed while the study is chosen", async () => {
     const user = await asked();
     await choose(user, 2);
-    await user.press(within(screen.getByTestId('plan-stepper')).getByLabelText('다음 후보'));
+    // A step lists its plans with no pager: the candidate is chosen in the meal's list (P03 ticket 25).
+    await user.press(mealRow(2));
     await pass(300);
-    expect(screen.getByTestId('plan-count')).toHaveTextContent('2/3');
+    await user.press(screen.getByTestId('meal-menu-back'));
+    await pass(300);
+    expect(mealRow(2)).toBeSelected();
 
     await choose(user, 1);
     await choose(user, 2);
 
-    expect(screen.getByTestId('plan-count')).toHaveTextContent('2/3');
+    expect(mealRow(2)).toBeSelected();
   });
 
   it('tell a follow-up both answers in the order of the steps, and the steps whole', async () => {
