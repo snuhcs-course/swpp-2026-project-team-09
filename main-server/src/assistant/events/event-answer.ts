@@ -96,7 +96,7 @@ function linesOf(plan: EventPlan, naming: EventNaming): AnswerLine[] {
     return [first, plain(`${clockOf(clash.start)} ${withAnd(itemWord(clash))} 겹쳐요`)];
   }
   if (state === 'not-started') {
-    // A day with no time of day is told by its day alone (P05 ticket 101).
+    // A day with no time of day is told by its day alone (P05 ticket 103).
     const when = isDateOnly(event) ? eventTimes(event) : `${clockWithDay(event.start, naming.args.now)} 시작`;
     const first: AnswerLine = [
       { text: event.title, strong: true },

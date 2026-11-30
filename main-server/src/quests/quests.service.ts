@@ -168,7 +168,7 @@ export class QuestsService {
       where: { holders: { some: { userId } }, seatStay: false },
       include: QUEST_INCLUDE,
     });
-    // As the User's day reads them: an attending step busy for its event's times (P05 ticket 101).
+    // As the User's day reads them: an attending step busy for its event's times (P05 ticket 103).
     return busySteps(quests.flatMap((quest) => subQuestContentsOf(quest)));
   }
 

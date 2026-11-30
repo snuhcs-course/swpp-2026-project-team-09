@@ -9,7 +9,7 @@ import { type DayEvent, type EventPlan, fitEvents } from '../src/assistant/event
 import { clockOf, type DayItem } from '../src/assistant/free-time/free-time.js';
 import { at, DATE, id, placeOf, readExample, travel } from './events-example.js';
 
-// P05 ticket 101 in the events answer. A Global Event with a start and no end is told by its start alone ("19:00
+// P05 ticket 103 in the events answer. A Global Event with a start and no end is told by its start alone ("19:00
 // 시작"), never as under way or over on its day, and is attended for up to an hour. One on a day with no time of day
 // is told by its day alone ("11/20(금)"), with no time words, and clashes with nothing.
 

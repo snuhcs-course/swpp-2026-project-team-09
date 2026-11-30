@@ -50,7 +50,7 @@ function candidateOf(
     id: event.id,
     title: othersText('globalEvent.title', event.title),
     // A published event has a start, and the search leaves out any without one. A day with no time of day is its days
-    // alone (P05 ticket 101).
+    // alone (P05 ticket 103).
     ...timesForModel(event.startsAt, event.endsAt),
     place: event.place === null ? null : othersText('globalEvent.place', event.place),
     description: othersText('globalEvent.description', event.description.slice(0, DESCRIPTION_MAX)),

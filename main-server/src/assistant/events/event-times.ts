@@ -9,7 +9,7 @@ import { type SubQuestContent } from '../../quests/dto/quest.dto.js';
 import { clockOf } from '../free-time/free-time.js';
 import { koreaDate, koreaTime } from '../korea-time.js';
 
-// A Global Event's times as the Assistant reads them (P05 ticket 101), one rule for every reader:
+// A Global Event's times as the Assistant reads them (P05 ticket 103), one rule for every reader:
 // - With a start and no end: told by its start alone ("19:00 시작"). It is over only once its start's day is, so it is
 //   offered all that day and never called under way. The attending step of a Quest for it is busy for an hour from
 //   its start, as a step with a start alone (P06 ticket 86).

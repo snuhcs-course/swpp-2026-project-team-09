@@ -8,7 +8,7 @@ import { busySteps } from '../src/assistant/events/event-times.js';
 import { UserDayService } from '../src/assistant/free-time/user-day.service.js';
 import { type SubQuestContent } from '../src/quests/dto/quest.dto.js';
 
-// P05 ticket 101: the attending step of a Quest for a Global Event is busy for the event's times; an hour from a start
+// P05 ticket 103: the attending step of a Quest for a Global Event is busy for the event's times; an hour from a start
 // with no end, never 30 minutes or the rest of the day; and not at all for a day with no time of day. A step of the
 // User's own keeps its own times. The steps reach the day as `heldSubQuests` gives them, through `busySteps`.
 

@@ -131,7 +131,7 @@ function sceneRoutes({ event, origin, there, next }: EventPlan, naming: EventNam
 }
 
 // An event's own times: "06:00–08:00", "06:00 시작" with no end, and its day alone, "11/30(월)" or "11/06(금)–12/27(일)",
-// on a day with no time of day (P05 ticket 101).
+// on a day with no time of day (P05 ticket 103).
 export function eventTimes(event: { start: Date; end: Date | null; span?: { start: Date; end: Date | null } }): string {
   const { start, end } = event;
   if (isDateOnly(event)) {
@@ -175,7 +175,7 @@ export function bandOf(
   const { now, asker } = naming.args;
   const { from, until } = fixedRange(now, { start, end });
   const { event } = plan;
-  // One with no end of its own is told as everywhere else (P05 ticket 101): its start alone, or its day.
+  // One with no end of its own is told as everywhere else (P05 ticket 103): its start alone, or its day.
   const span = event.end === null || isDateOnly(event) ? eventTimes(event) : `${clockOf(start)}–${clockOf(end)}`;
   return {
     range: { startAt: koreaTime(from), endAt: koreaTime(until) },

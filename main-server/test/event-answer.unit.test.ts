@@ -246,7 +246,7 @@ describe('The lines', () => {
 });
 
 describe('What was dropped', () => {
-  // An event with a start alone is still offered after its start (P05 ticket 101), so only the short one is dropped.
+  // An event with a start alone is still offered after its start (P05 ticket 103), so only the short one is dropped.
   it('names the event and why, at its place', () => {
     const { dropped } = answerOf(myDay(), [event('짧은 행사', '13:00', '14:20'), event('공연', '13:52', null)]);
 

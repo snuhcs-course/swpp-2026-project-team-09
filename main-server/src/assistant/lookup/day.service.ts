@@ -40,7 +40,7 @@ const dayOf = (at: Date, now: Date): string => {
 // A Quest in the line: its time, kind, title, place, ref (its id's first 8 characters, which the tools take), whether
 // the User leads it, and the others with their answers.
 export function aheadWords({ start, end, kind, title, questId, mine, people }: KeptQuest, place: string): string {
-  // A Quest for an event on a day with no time of day is said by its day alone (P05 ticket 101).
+  // A Quest for an event on a day with no time of day is said by its day alone (P05 ticket 103).
   const span = isDateOnly({ start, end })
     ? shortDate(koreaDate(start))
     : end === null

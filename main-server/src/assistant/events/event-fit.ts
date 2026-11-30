@@ -87,7 +87,7 @@ const SHORTEST_STAY_MINUTES = SHORTEST_STAY_SECONDS / 60;
 
 export const plusMinutes = (at: Date, count: number): Date => new Date(at.getTime() + count * MINUTE_MS);
 
-// An event with no end of its own (P05 ticket 101): a start alone, or a day with no time of day. It is attended for up
+// An event with no end of its own (P05 ticket 103): a start alone, or a day with no time of day. It is attended for up
 // to an hour, as a step with a start alone lasts (P06 ticket 86), from its start or when the asker is there.
 const hasNoEnd = (event: DayEvent): boolean => event.step !== true && (event.end === null || isDateOnly(event));
 const STAY_MINUTES = STEP_LENGTH_SECONDS / 60;

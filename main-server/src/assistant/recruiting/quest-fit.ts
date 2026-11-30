@@ -105,7 +105,7 @@ const eventOf = (quest: DayQuest, { start, end, placeId, place }: TimedStep): Pl
   end: laterEnd(end, quest.eventEnd),
   placeId,
   place,
-  // A step keeps a step's reading, unless it is a day with no time of day's attending step (P05 ticket 101).
+  // A step keeps a step's reading, unless it is a day with no time of day's attending step (P05 ticket 103).
   ...(isDateOnly({ start, end: laterEnd(end, quest.eventEnd) }) ? {} : { step: true as const }),
 });
 
@@ -123,7 +123,7 @@ function fitOne(quest: DayQuest, day: QuestDay, travel: TravelProvider): QuestPl
   if (quest.full === true) {
     return { quest, event, reason: { kind: 'full' } };
   }
-  // A day with no time of day has not started at its 00:00 (P05 ticket 101).
+  // A day with no time of day has not started at its 00:00 (P05 ticket 103).
   if (step.start < day.now && !isDateOnly(event)) {
     return { quest, event, reason: { kind: 'started' } };
   }

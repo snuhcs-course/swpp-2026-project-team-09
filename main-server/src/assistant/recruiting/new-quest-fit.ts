@@ -160,7 +160,7 @@ function ownEnd(start: Date, event: NewQuestDay['event']): Date {
   if (event === null) {
     return defaultEndOf(start);
   }
-  // A day with no time of day has no end of its own either (P05 ticket 101).
+  // A day with no time of day has no end of its own either (P05 ticket 103).
   if (event.end === null || isDateOnly(event)) {
     return endOnStartsDay(start, defaultEndOf(latest([start, event.start])));
   }

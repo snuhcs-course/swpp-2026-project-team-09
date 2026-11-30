@@ -10,7 +10,7 @@ import { fitQuests } from '../src/assistant/recruiting/quest-fit.js';
 import { aheadWords } from '../src/assistant/lookup/day.service.js';
 import { DATE, id, myDay, NOW, readExample, travel } from './events-example.js';
 
-// P05 ticket 101 in the 파티 answers: a 파티 for an event on a day with no time of day has not "started" at 00:00, and a
+// P05 ticket 103 in the 파티 answers: a 파티 for an event on a day with no time of day has not "started" at 00:00, and a
 // new 파티 for one stays an hour, not until 23:59.
 
 beforeAll(() => readExample());

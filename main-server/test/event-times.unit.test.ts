@@ -6,7 +6,7 @@
 
 import { attendingBusy, isDateOnly, isStartOnly, overAt, timesForModel } from '../src/assistant/events/event-times.js';
 
-// P05 ticket 101: one rule for a Global Event with a start and no end, and for one on a day with no time of day.
+// P05 ticket 103: one rule for a Global Event with a start and no end, and for one on a day with no time of day.
 
 const at = (text: string): Date => new Date(`${text}:00+09:00`);
 

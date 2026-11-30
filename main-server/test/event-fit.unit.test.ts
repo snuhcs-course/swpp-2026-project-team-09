@@ -143,7 +143,7 @@ describe('An event that has not started', () => {
     ]);
   });
 
-  // P05 ticket 101: one with a start alone is never under way or over on its day, and is attended for an hour.
+  // P05 ticket 103: one with a start alone is never under way or over on its day, and is attended for an hour.
   it('with no end is still offered when the asker arrives after its start, from their arrival, not as under way', () => {
     const { plans, dropped } = fit([event('concert', '13:59', null)]);
 
