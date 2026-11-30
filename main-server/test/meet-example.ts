@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerReply, type MeetInput } from '../src/assistant/dto/answer.dto.js';
@@ -112,7 +113,9 @@ export function meetOf(people: [MeetPerson, ...MeetPerson[]], fixed: Fixed = {},
     },
     placeOf,
   );
-  const gathering = gatherToMeet([first, ...rest], places, input.placeId, { window: meetWindow(input), now }, travel);
+  const keepsEnd = input.window.byHand === true && input.window.until !== null;
+  const when = { window: meetWindow(input), now };
+  const gathering = gatherToMeet([first, ...rest], places, input.placeId, when, travel, keepsEnd);
   const answerPeople = people.map(({ userId, name, items, in: placeName }): AnswerPerson => ({
     userId,
     name,
