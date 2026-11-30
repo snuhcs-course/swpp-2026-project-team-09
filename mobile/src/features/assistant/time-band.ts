@@ -226,12 +226,13 @@ function aroundOf(band: TimeBand): {
   const start = msOf(band.startAt);
   const end = msOf(band.endAt);
   // An item the span runs into counts on its side too, so that its edge is still said while they overlap (the user's
-  // check, 2026-11-30, picture 240): on the left one begun before the span, on the right one ending after it.
+  // check, 2026-11-30, picture 240): on the left one begun before the span and ending inside it, on the right any begun
+  // after its start, one wholly inside it included (picture 245: "19:10 파티" inside 17:46–19:30).
   const [last] = all
     .filter(({ startAt, endAt }) => msOf(startAt) < start && msOf(endAt) < end)
     .toSorted((a, b) => msOf(b.endAt) - msOf(a.endAt));
   const [next] = all
-    .filter(({ startAt, endAt }) => msOf(startAt) > start && msOf(endAt) > end)
+    .filter(({ startAt }) => msOf(startAt) > start)
     .toSorted((a, b) => msOf(a.startAt) - msOf(b.startAt));
   const now = msOf(band.now);
   return { last, next, nowBefore: now >= msOf(band.range.startAt) && now <= start };

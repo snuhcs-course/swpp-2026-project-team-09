@@ -213,7 +213,7 @@ function RedOver({ band, moving }: Pick<LanesProps, 'band' | 'moving'>): ReactEl
     <View style={styles.over} testID="time-band-red">
       {lanes.map((lane, at) => (
         <View key={lane.userId} style={[styles.lane, at > 0 && styles.stacked]} testID={`time-band-red-${lane.userId}`}>
-          <Hatch range={band.range} stretches={clashesAt([lane], span)} />
+          <Hatch clashes={clashesAt([lane], span)} range={band.range} />
         </View>
       ))}
     </View>

@@ -10,7 +10,7 @@
 // with no handles, and the phone's largest font. Expected values: the cases of the proposal's mock, a dinner on a
 // 17:00–19:30 range with the User's 파티 until 18:00 and 수업 from 18:40.
 
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Dimensions, StyleSheet, type ViewStyle } from 'react-native';
 import type { TimeBand as TimeBandData } from '@/api/assistant-types';
 import { overlapHatch } from '@/design-system';
@@ -55,6 +55,11 @@ function flatOf(given: unknown): ViewStyle {
   return StyleSheet.flatten<ViewStyle>(Array.isArray(style) ? style : [style]);
 }
 
+// The part laid out at a width on the phone, the band's full height.
+async function laidOut(part: ReturnType<typeof screen.getByTestId>, width: number): Promise<void> {
+  await fireEvent(part, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width, height: 20 } } });
+}
+
 const hatches = (): ReturnType<typeof screen.getAllByTestId> => screen.queryAllByTestId('time-band-hatch');
 
 function placeOf(index: number): {
@@ -83,6 +88,10 @@ describe('The hatch over the User’s own item', () => {
     expect(sharesOf(0).left).toBeCloseTo(46 / 150, 5);
     expect(sharesOf(0).width).toBeCloseTo(14 / 150, 5);
     expect(placeOf(0)).toMatchObject({ top: 0, bottom: 0 });
+    const [part] = hatches();
+    if (part !== undefined) {
+      await laidOut(part, 37);
+    }
     expect(screen.getByTestId('time-band-hatch-stripes')).toBeOnTheScreen();
     expect(screen.getByTestId('time-band-hatch-through')).toBeOnTheScreen();
     expect(screen.queryByTestId('time-band-clash')).toBeNull();
@@ -148,5 +157,42 @@ describe('The hatch at the phone’s largest font', () => {
     const lane = screen.getByTestId(`time-band-red-${ME}`);
     expect(flatOf(lane.props.style)).toMatchObject({ height: 20 });
     expect(placeOf(0)).toMatchObject({ top: 0, bottom: 0 });
+  });
+});
+
+// The user's check, 2026-11-30 (picture 245): dinner set by hand to 17:46–19:30 over his 파티 until 18:00 and a 파티 of his
+// at 19:10–19:20 inside it. The right part was hatched only over its first 8 points with the rest of its grey bar bare:
+// the stripes kept the size they were first drawn at, a sliver while the end was dragged, as the part grew.
+describe('An own item wholly inside a span set by hand', () => {
+  const inside = { startAt: at('19:10'), endAt: at('19:20'), label: '파티' };
+
+  it('is hatched as wide as the item, beside the part over the start', async () => {
+    await show(bandOf('17:46', '19:30', [PARTY, inside]));
+
+    expect(hatches()).toHaveLength(2);
+    expect(sharesOf(1).left).toBeCloseTo(130 / 150, 5);
+    expect(sharesOf(1).width).toBeCloseTo(10 / 150, 5);
+  });
+
+  it('draws its stripes at the size the part is laid out at, and again when it grows', async () => {
+    await show(bandOf('17:46', '19:30', [PARTY, inside]));
+    const part = hatches()[1];
+
+    if (part === undefined) {
+      throw new Error('no part over the item inside');
+    }
+    await laidOut(part, 8);
+    await laidOut(part, 22);
+
+    const stripes = screen.getAllByTestId('time-band-hatch-stripes').at(-1);
+    expect(stripes?.props).toMatchObject({ width: 22, height: 20 });
+  });
+
+  it('runs the grey bar under the stripes with the item’s round ends where the item ends inside the span', async () => {
+    await show(bandOf('17:46', '19:30', [PARTY, inside]));
+
+    const [overStart, overInside] = screen.getAllByTestId('time-band-hatch-through');
+    expect(flatOf(overInside?.props.style)).toMatchObject({ borderTopLeftRadius: 999, borderTopRightRadius: 999 });
+    expect(flatOf(overStart?.props.style)).toMatchObject({ borderTopRightRadius: 999, borderTopLeftRadius: 0 });
   });
 });

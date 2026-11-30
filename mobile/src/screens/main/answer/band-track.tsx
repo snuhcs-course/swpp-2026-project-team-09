@@ -5,11 +5,12 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { type ReactElement, useId, useMemo, useState } from 'react';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 import Svg, { Defs, Pattern, Rect } from 'react-native-svg';
 import type { TimeBand } from '@/api/assistant-types';
 import { color, overlapHatch, radius } from '@/design-system';
+import type { Clash } from '@/features/assistant/band-move';
 import { foldedRangeOf, shareOf, type Stretch } from '@/features/assistant/time-band';
 import { percent, placeOf } from './band-body';
 
@@ -48,30 +49,68 @@ export function Red({ stretches, range }: { stretches: readonly Stretch[]; range
 // The part of the span over the User's own item (the user's 가안, 2026-11-30): at the band's full height, diagonal
 // stripes in `overlapHatch` with clear gaps, through which the item's grey bar is seen running on under it, so that what
 // it runs into and how far reads with no words. At least HATCH_LEAST wide, so that ten minutes still shows a stripe.
-export function Hatch({ stretches, range }: { stretches: readonly Stretch[]; range: Stretch }): ReactElement {
+export function Hatch({ clashes, range }: { clashes: readonly Clash[]; range: Stretch }): ReactElement {
   return (
     <>
-      {stretches.map((stretch) => (
-        <View key={`hatch-${stretch.startAt}`} style={[styles.hatch, placeOf(stretch, range)]} testID="time-band-hatch">
-          <View style={styles.through} testID="time-band-hatch-through" />
-          <Svg height="100%" style={StyleSheet.absoluteFill} testID="time-band-hatch-stripes" width="100%">
-            <Defs>
-              <Pattern
-                height={STRIPE_EVERY}
-                id="hatch"
-                patternTransform="rotate(45)"
-                patternUnits="userSpaceOnUse"
-                width={STRIPE_EVERY}
-              >
-                <Rect fill={overlapHatch} height={STRIPE_EVERY} width={STRIPE_WIDTH} />
-              </Pattern>
-            </Defs>
-            <Rect fill="url(#hatch)" height="100%" width="100%" />
-          </Svg>
-        </View>
+      {clashes.map((clash) => (
+        <HatchPart clash={clash} key={`hatch-${clash.startAt}`} range={range} />
       ))}
     </>
   );
+}
+
+// The stripes are drawn at the size the part is laid out at, and drawn again when it changes: a pattern sized "100%"
+// kept the size it was first drawn at, a sliver while an end was dragged, and left the rest of the part bare (the
+// user's check, 2026-11-30, picture 245).
+function HatchPart({ clash, range }: { clash: Clash; range: Stretch }): ReactElement {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const id = `hatch${useId().replaceAll(/[^A-Za-z0-9]/gu, '')}`;
+  return (
+    <View
+      onLayout={({ nativeEvent: { layout } }) => {
+        setSize({ width: layout.width, height: layout.height });
+      }}
+      style={[styles.hatch, placeOf(clash, range)]}
+      testID="time-band-hatch"
+    >
+      <View style={[styles.through, throughEnds(clash)]} testID="time-band-hatch-through" />
+      {size.width === 0 ? null : (
+        <Svg
+          height={size.height}
+          key={`${String(size.width)}x${String(size.height)}`}
+          style={StyleSheet.absoluteFill}
+          testID="time-band-hatch-stripes"
+          width={size.width}
+        >
+          <Defs>
+            <Pattern
+              height={STRIPE_EVERY}
+              id={id}
+              patternTransform="rotate(45)"
+              patternUnits="userSpaceOnUse"
+              width={STRIPE_EVERY}
+            >
+              <Rect fill={overlapHatch} height={STRIPE_EVERY} width={STRIPE_WIDTH} />
+            </Pattern>
+          </Defs>
+          <Rect fill={`url(#${id})`} height={size.height} width={size.width} />
+        </Svg>
+      )}
+    </View>
+  );
+}
+
+// The grey bar under the stripes takes the item's round end where the item itself ends inside the part, and runs on
+// square where the item goes on past the span, so that it reads as the same bar as the item's outside the band.
+function throughEnds({ startAt, endAt, busy }: Clash): ViewStyle {
+  const left = startAt === busy.startAt ? radius.full : 0;
+  const right = endAt === busy.endAt ? radius.full : 0;
+  return {
+    borderTopLeftRadius: left,
+    borderBottomLeftRadius: left,
+    borderTopRightRadius: right,
+    borderBottomRightRadius: right,
+  };
 }
 
 const CLASH_LEAST = 6;

@@ -141,4 +141,14 @@ describe('bandNotesOf while the span runs into an item', () => {
       right: '18:40 수업',
     });
   });
+
+  // Picture 245: the 파티 at 19:10–19:20 inside dinner 17:46–19:30 left the right end bare.
+  it('names an item wholly inside the span on the right, by its start', () => {
+    const inside = { startAt: at('19:10'), endAt: at('19:20'), label: '파티' };
+
+    expect(bandNotesOf(dinner('17:46', '19:30', [party, inside]))).toEqual({
+      left: '18:00 파티 끝',
+      right: '19:10 파티',
+    });
+  });
 });
