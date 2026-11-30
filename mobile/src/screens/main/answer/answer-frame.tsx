@@ -21,7 +21,8 @@
 
 import { useIsFocused } from 'expo-router';
 import { type ReactElement, useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import Reanimated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { space } from '@/design-system';
 import { stepShowsCard } from '@/features/assistant/step-choice';
@@ -229,8 +230,9 @@ function Framed(props: FramedProps): ReactElement {
   }, [hide]);
   const profile = useProfileOver(lastReply(chat.bubbles)?.id ?? null);
   const profileShown = profile.friend !== null && !keyboardUp;
-  const [past, setPast] = useState(false);
-  const { raising, list, back } = useAnswerRaising(control, close, setPast);
+  const past = useSharedValue(0);
+  const faded = useAnimatedStyle(() => ({ opacity: past.value === 1 ? FADED : 1 }));
+  const { raising, list, back } = useAnswerRaising(control, close, past);
   useBackToClose(useIsFocused(), profileShown ? profile.hide : back, { edge: false });
   const { actions, sheets } = useCardActions(chat, leaving);
   const focus = useBandFocus();
@@ -242,9 +244,9 @@ function Framed(props: FramedProps): ReactElement {
   return (
     <FriendProfileOver keyboardUp={keyboardUp} profile={profile}>
       <SheetLinkContext value={link}>
-        <View style={[styles.top, past && styles.faded]}>
+        <Reanimated.View style={[styles.top, faded]}>
           {barShown ? <TopBar control={control} focus={focus} onClose={close} onHeight={bar.onHeight} /> : null}
-        </View>
+        </Reanimated.View>
         <AnswerCard
           barRoom={barRoom}
           cardActions={actions}
@@ -291,8 +293,10 @@ export function AnswerFrame(props: AnswerFrameProps): ReactElement | null {
   ) : null;
 }
 
+// "←" and the bar's opacity while the card is dragged past the close point.
+const FADED = 0.35;
+
 const styles = StyleSheet.create({
   // "←" and the bar, which fade while the card is dragged down to close (P04 ticket 12).
   top: { ...StyleSheet.absoluteFill, pointerEvents: 'box-none' },
-  faded: { opacity: 0.35 },
 });
