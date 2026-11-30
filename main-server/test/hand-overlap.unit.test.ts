@@ -13,6 +13,7 @@ import {
   overlapOf,
   planOverlaps,
 } from '../src/assistant/free-time/hand-overlap.js';
+import { studySpan } from '../src/assistant/lookup/study-plan-parts.js';
 import { askerDayOf, askerItems, NO_ASKER_DAY } from '../src/assistant/steps/step-ahead.js';
 
 // A time the User set by hand on the time card may run into their own items, and each Plan's band says what its own
@@ -65,12 +66,17 @@ describe('cutByWindow', () => {
     expect(cutIds).toEqual(['c13']);
   });
 
-  it('keeps a Class covered whole as a moment at the window’s end, so that it is still the next item', () => {
-    const { items } = cutByWindow([CLASS_1300], { from: '12:30', until: '14:00' }, DATE);
+  // PR 871's review: a moment in its place hid the item that really follows.
+  it('takes out a Class covered whole, so that the item after it is the next, and still names it as cut', () => {
+    const after = item('c15', '14:00', '15:00');
+    const { items, cutIds } = cutByWindow(
+      [item('c12', '12:30', '13:45'), after],
+      { from: '12:30', until: '14:00' },
+      DATE,
+    );
 
-    expect(items).toEqual([
-      { ...CLASS_1300, start: at('14:00'), end: at('14:00'), cut: expect.any(Object) as unknown },
-    ]);
+    expect(items).toEqual([after]);
+    expect(cutIds).toEqual(['c12']);
   });
 
   it('with only a start fixed, ends the item under way there and leaves the next ones', () => {
@@ -159,6 +165,20 @@ describe("A meal's range", () => {
     expect(mealBounds({ start: at('12:00'), end: at('12:30') }, served)).toEqual({
       opens: at('11:00'),
       closes: at('16:00'),
+    });
+  });
+});
+
+// PR 871's review: a study's overlap took neither walk, so a Class ten minutes away reached at 13:10 said nothing.
+describe("A study's span", () => {
+  it('runs from leaving for the place to reaching the next item, by both walks', () => {
+    const stay = { walkMinutes: 5, arrival: at('12:25'), leaveBy: at('13:00'), minutes: 35 };
+    const next = { ...CLASS_1300, start: at('13:10') };
+
+    expect(studySpan(stay, at('13:00'), next)).toEqual({ leaveAt: at('12:20'), arriveAt: at('13:10') });
+    expect(planOverlaps([CLASS_1300], ['c13'], studySpan(stay, at('13:00'), next))[0]).toMatchObject({
+      minutes: 10,
+      side: 'late',
     });
   });
 });

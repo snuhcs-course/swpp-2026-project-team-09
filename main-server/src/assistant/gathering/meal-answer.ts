@@ -80,7 +80,7 @@ export function untilChip(
   const { end } = askerFixed(naming.args.input);
   // An item the window set by hand cut is not where the plan stops: the end set is (PR 871's review).
   const cut = until !== null && 'cut' in until && until.cut !== undefined;
-  if (end !== null && end < ownEnd && (until === null || end < until.start || cut)) {
+  if (end !== null && (cut || (end < ownEnd && (until === null || end < until.start)))) {
     return { kind: 'until', text: `${clockOf(end)}까지`, userId: null };
   }
   if (until === null) {

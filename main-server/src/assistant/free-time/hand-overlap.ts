@@ -58,8 +58,8 @@ function wordOf(item: DayItem): string {
   return title.length > QUEST_TITLE_MOST ? `${title.slice(0, QUEST_TITLE_MOST)}…` : title;
 }
 
-// One item against the window: what is left of it, cut where the window covers it. One covered whole stays as a moment
-// at the window's end, so that the plan still ends in time to walk to its place and its words still name it.
+// One item against the window: what is left of it, cut where the window covers it. One covered whole is taken out, so
+// that the item after it is the next (PR 871's review); `cutIds` and `whole` still say it was missed.
 function cutOne(item: DayItem, from: Date | null, until: Date | null): CutItem[] {
   const covers = (from === null || item.end > from) && (until === null || item.start < until);
   if (!covers) {
@@ -80,7 +80,7 @@ function cutOne(item: DayItem, from: Date | null, until: Date | null): CutItem[]
   if (tailLeft) {
     return [{ ...item, start: until, ...cut }];
   }
-  return until === null ? [] : [{ ...item, start: until, end: until, ...cut }];
+  return [];
 }
 
 // The asker's items with the window cut out of them, and the ids of those it cut. With only a start fixed, an item under

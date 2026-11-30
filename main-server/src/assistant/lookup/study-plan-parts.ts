@@ -21,7 +21,7 @@ import {
   type StudySpot,
   type TimeBand,
 } from '../dto/answer.dto.js';
-import { clockOf, shownClock } from '../free-time/free-time.js';
+import { clockOf, type DayItem, shownClock } from '../free-time/free-time.js';
 import { MINUTE_MS } from '../gathering/gathering.js';
 import { type OtherFriend } from '../gathering/answer-words.js';
 import { skippedBand } from '../free-time/left-out-classes.js';
@@ -145,10 +145,12 @@ function linesOf({ spots: [best], open, stay, endsBy }: Ranked, { day, input }: 
   const closes = closesWords(best.hours);
   const lines: AnswerLine[] = [[strong(best.space.name), ...(closes === '' ? [] : [plain(closes)])]];
   const { next } = day;
-  if (endsBy === 'next' && next !== null) {
+  // A next item the window set by hand cut is not where the stay stops: the end set is (PR 871's review).
+  const cut = next !== null && 'cut' in next && next.cut !== undefined;
+  if (endsBy === 'next' && next !== null && !cut) {
     lines.push([plain(`${dueWords({ at: ownStart(next), isClass: next.isClass })} 전 ${durationWords(stay.minutes)}`)]);
   }
-  if (endsBy === 'until' && input.window.until !== null) {
+  if ((endsBy === 'until' || cut) && input.window.until !== null) {
     lines.push([plain(`${shownClock(input.window.until)}까지 ${durationWords(stay.minutes)}`)]);
   }
   if (!open) {
@@ -264,7 +266,17 @@ function sceneOf(ranked: Ranked, index: number, context: PlanContext): MapScene 
   };
 }
 
-function bandOf({ stay, end, building, hours }: Ranked, { now, way, input, others }: PlanContext): TimeBand {
+// From when the asker leaves for the place (the arrival less the walk there) to when they reach the next item (the end
+// plus the walk on), as a meal's and a meet's overlap reads (PR 871's review).
+export function studySpan(stay: StudyStay, end: Date, next: DayItem | null): { leaveAt: Date; arriveAt: Date } {
+  const walkOn = next === null || stay.leaveBy === null ? 0 : next.start.getTime() - stay.leaveBy.getTime();
+  return {
+    leaveAt: new Date(stay.arrival.getTime() - stay.walkMinutes * MINUTE_MS),
+    arriveAt: new Date(end.getTime() + Math.max(walkOn, 0)),
+  };
+}
+
+function bandOf({ stay, end, building, hours }: Ranked, { now, way, input, others, day }: PlanContext): TimeBand {
   const naming = new WayNaming(way);
   const { date, window } = input;
   const span = { start: stay.arrival, end };
@@ -277,7 +289,7 @@ function bandOf({ stay, end, building, hours }: Ranked, { now, way, input, other
     lanes: [{ userId: way.me.userId, name: '나', busy: busyIn(way.me.whole ?? way.me.items, from, until, label) }],
     ...studyOthers(others, plan, { from, until, label }),
     ...skippedBand(way.me.skipped, (item) => busyLabel(item, label)),
-    ...overlapBand(planOverlaps(way.me.whole, way.me.cutIds, { leaveAt: stay.arrival, arriveAt: end })),
+    ...overlapBand(planOverlaps(way.me.whole, way.me.cutIds, studySpan(stay, end, day.next))),
     startAt: koreaTime(stay.arrival),
     endAt: koreaTime(end),
     text: `${clockOf(stay.arrival)}–${clockOf(end)} · ${lengthWords(Math.round((end.getTime() - stay.arrival.getTime()) / MINUTE_MS))}`,

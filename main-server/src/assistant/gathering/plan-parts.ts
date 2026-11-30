@@ -102,7 +102,7 @@ function leaveLine(
       return `${clockOf(leaveBy)}엔 나서야 해요`;
     }
     const isClass = itemAt(naming.personOf(part.personId).items, next)?.isClass === true;
-    return `${clockOf(next.start)} ${itemKind({ isClass })}에 가려면 ${clockOf(leaveBy)}엔 나서야 해요`;
+    return `${clockOf(shownStartOf(naming, next))} ${itemKind({ isClass })}에 가려면 ${clockOf(leaveBy)}엔 나서야 해요`;
   }
   const { date, window: fixed } = naming.args.input;
   const fixedEnd = fixed.until !== null && onDay(date, fixed.until).getTime() === window.end.getTime();
