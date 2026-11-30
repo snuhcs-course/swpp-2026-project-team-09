@@ -291,7 +291,7 @@ export function shownStartOf(naming: GatheringNaming, next: { start: Date; place
 }
 
 export function bandOf(fit: GatheringFit, naming: Naming): TimeBand {
-  const { start, end, togetherMinutes } = fit;
+  const { end, togetherMinutes } = fit;
   const { now, input } = naming.args;
   const { items, skipped = [] } = naming.asker;
   const meal = mealWindow(input.date, input.meal);

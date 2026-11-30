@@ -32,11 +32,13 @@ export function recalculatedWords(
   const moved = was !== undefined && was.startAt !== shown.startAt;
   // A sentence of another place is replaced with one that says when too, as it no longer says the time it was about.
   const other = recalculated && namesOther(said, source, shown.place.label);
-  const oldTime = was !== undefined && moved && said.includes(koreaClock(was.startAt));
+  // A time of the reply's that is not the shown Plan's now: the one it moved from, or another Plan's, which a sentence may
+  // name by its time alone (PR 932's review).
+  const oldTime = recalculated && namesOtherTime(said, source, shown.startAt);
   if (said !== '' && !other && !oldTime) {
     return said;
   }
-  const time = moved || other ? `${koreaClock(shown.startAt)}에 ` : '';
+  const time = moved || other || oldTime ? `${koreaClock(shown.startAt)}에 ` : '';
   const place = shown.place.label;
   return `${time}${companyOf(answer)}${place}${objectParticle(place)} 추천해요.`;
 }
@@ -52,6 +54,12 @@ function sameIn(source: AnswerReply, shown: Plan): Plan | undefined {
 // Whether the reply's sentence names a place of its own answer that is not the Plan on screen.
 function namesOther(said: string, source: AnswerReply | null, shown: string): boolean {
   return (source?.plans ?? []).some(({ place }) => place.label !== shown && said.includes(place.label));
+}
+
+// Whether the reply's sentence names the start of one of its Plans that is not the Plan on screen's start now.
+function namesOtherTime(said: string, source: AnswerReply | null, shown: string): boolean {
+  const own = koreaClock(shown);
+  return (source?.plans ?? []).some(({ startAt }) => koreaClock(startAt) !== own && said.includes(koreaClock(startAt)));
 }
 
 // "김민수와 ", "김민수 외 2명과 ": the answer's Friends as its chips name them, or nothing for the User alone.

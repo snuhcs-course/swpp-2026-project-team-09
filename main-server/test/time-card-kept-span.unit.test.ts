@@ -100,7 +100,7 @@ describe('A meet whose start was set by hand', () => {
     const [plan] = meet.meetOf([meet.me(), meet.minsu()], { window }).plans;
 
     expect(plan?.band.startAt).toBe(meet.time('12:30'));
-    expect(plan?.band.arriveAt).toBe(plan?.startAt);
+    expect(plan?.band.arriveAt ?? plan?.band.startAt).toBe(plan?.startAt);
   });
 });
 

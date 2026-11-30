@@ -89,7 +89,7 @@ function linesOf(fit: GatheringFit, now: Date): AnswerLine[] {
 
 // Over the day's hours of a meeting (P01 ticket 43): the stretch of the day the band can be dragged over.
 function bandOf(fit: GatheringFit, naming: MeetNaming): TimeBand {
-  const { start, end, togetherMinutes } = fit;
+  const { end, togetherMinutes } = fit;
   const { now, input } = naming.args;
   const { skipped } = naming.asker;
   const hours = meetHours(input.date);

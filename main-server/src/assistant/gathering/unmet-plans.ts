@@ -69,7 +69,7 @@ export function withHours(
   hours: readonly (Hours | null)[],
 ): { places: GatheringPlace[]; window: Interval; opensAt: Date } {
   const meal = servingWindowOf(input);
-  const { date, window: fixed } = input;
+  const { date } = input;
   const served = mealWindow(date, input.meal).start;
   if (hours.every((each) => each === null)) {
     return { places: [...places], window: meal, opensAt: served };

@@ -2912,6 +2912,26 @@ Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with noth
     same words (`overlap`), and one rule line, `OVERLAP_RULE`, has it say them once. An app that does not
     know `overlap` or `byHand` ignores the one and never sends the other, so it sees answers as before. A meal's band
     range runs over the time it is served, no longer stopping at the asker's items.
+  - **The bar is the time the User keeps free** (P01 ticket 57, `free-time/kept-span.ts`). A meal's, a meet's and a
+    study's band span runs from when the asker leaves to the end: `band.startAt` is the leave, and `band.text` keeps the
+    stay's own length ("12:18–12:55 · 식사 22분" for a meal at 12:33). The leave is the start set by hand (now, once it
+    has passed), else a walk before the arrival. The band's range is made from the leave, so it holds the bar. Where
+    the arrival is later, the band carries `arriveAt`, when the asker reaches the place (the map's label), and
+    `walkMinutes`, their own walk; the rest of that gap is a wait, for a Friend or an opening. A group study's and a
+    booking's band is the booking itself, with neither.
+    - A start set by hand (`window.byHand` with `from`) is when the asker leaves. In the gathering it is the asker's
+      "not before" (`withHandFrom`), so the meal or meeting starts a walk after it, and it no longer narrows the window
+      the gathering plans in (`servingWindowOf`, `meetGatheringWindow`). The bands and the steps still read the window
+      the User set (`windowOf`, `meetWindow`). A start said in words still starts the meal. "…에야 도착해요" is said
+      only past the walk from it (`startAsked`).
+    - An end set by hand moves the end alone: the meal ends then, however long, and its start is where it is with no
+      hand. Before, the start followed the end to an hour before it.
+    - `band.sides` says what that time does on each side, for the app's notes under the bar: `leaving: { walkMinutes }`
+      when the span starts inside an item ("13:30 83동 수업에서 나옴 · 걷기 10분"), and `late: { minutes, startAt }`
+      when its end reaches the next item late ("14:50 301동 수업에 20분 늦음"), `startAt` being that item's own start.
+      `overlap` stays for the model's words.
+    - An app before this reads the new span as plain times: its handle sits at the leave, and it ignores `arriveAt`,
+      `walkMinutes` and `sides`. Deploy the main server before the app that reads them.
   - **A meet** (`{ "kind": "meet", "date", "people", "window", "placeId" }`, `gathering/meet-plan.service.ts`): the
     earliest stretch between 09:00 and 22:00, from now or `window.from`, that the asker and the Friends share, at the
     place where they

@@ -15,7 +15,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type BandOverlap, type BandSides } from '../free-time/hand-overlap.js';
+import { type BandOverlap, type KeptSpanBand } from '../free-time/hand-overlap.js';
 import { type OpenCard, openCardSchema } from './open-card.dto.js';
 import { type PlanStudy } from './study-plan.dto.js';
 import { z } from 'zod';
@@ -302,7 +302,7 @@ export interface MapScene {
   flags: { at: Position; text: string; role: FlagRole; placeId?: string }[];
 }
 
-export interface TimeBand {
+export interface TimeBand extends KeptSpanBand {
   range: { startAt: string; endAt: string };
   now: string;
   // A busy stretch of a Plan's band says what it is: "302동 수업", "수업", or "일정".
@@ -325,16 +325,6 @@ export interface TimeBand {
   // A time the User set by hand that runs into their own items (`hand-overlap.ts`, README): the card's one line, with
   // the larger overlap's minutes, side, item and kind. Absent for none; an app before it reads none.
   overlap?: BandOverlap;
-  // What that time does on each side, for the notes under the bar (P01 ticket 57): `leaving`, the span starts inside an
-  // item the User leaves then, with the walk from it; `late`, its end runs into the next item, reached that many minutes
-  // late. Absent for none; an app before it reads none.
-  sides?: BandSides;
-  // The span is the time the User keeps free (P01 ticket 57): `startAt` is when they leave, and `arriveAt` when they reach
-  // the place, where that is later (the map's label says it). Absent where they are the same; an app before it reads the
-  // span alone.
-  arriveAt?: string;
-  // The asker's walk inside the span, beside `arriveAt`; the rest of the gap is a wait.
-  walkMinutes?: number;
   startAt: string;
   endAt: string;
   text: string;

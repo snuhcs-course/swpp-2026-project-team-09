@@ -92,3 +92,23 @@ describe('The words of a recalculated answer on another Plan than the first', ()
     expect(recalculatedWords(said, { ...shown(recalculatedTo([FIRST, SECOND])), plan: SECOND })).toBe(said);
   });
 });
+
+// PR 932's review: a sentence that names the first Plan by its time but not by its label ("학생회관 식당" for
+// 학생회관식당, an event's title) stayed over another Plan moved elsewhere.
+describe('The words of a recalculated answer that name another Plan by its time', () => {
+  it('are the Plan on screen’s, when the sentence holds a time of the reply’s that is not its own now', () => {
+    const first = { ...FIRST, startAt: '2026-10-07T12:15:00+09:00' };
+    const second = { ...SECOND, startAt: '2026-10-07T12:30:00+09:00' };
+    const reply = { ...MEAL_ANSWER_ALONE, plans: [first, second] };
+    const moved = { ...second, startAt: '2026-10-07T13:40:00+09:00' };
+    const place = SECOND.place.label;
+
+    expect(
+      recalculatedWords('12:15에 가까운 식당을 추천해요.', {
+        answer: { ...MEAL_ANSWER_ALONE, plans: [first, moved] },
+        source: reply,
+        plan: moved,
+      }),
+    ).toBe(`13:40에 ${place}${objectParticle(place)} 추천해요.`);
+  });
+});

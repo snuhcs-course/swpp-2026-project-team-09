@@ -60,6 +60,17 @@ export interface BandSides {
   late?: { minutes: number; startAt: string };
 }
 
+// What a band says of its span as the time kept free (P01 ticket 57, `kept-span.ts`), each absent where it says
+// nothing; an app before them reads none.
+export interface KeptSpanBand {
+  // What that time does on each side, for the notes under the bar.
+  sides?: BandSides;
+  // When the asker reaches the place, where it is later than the leave (`startAt`), and their own walk; the rest of
+  // that gap is a wait, for a Friend or an opening.
+  arriveAt?: string;
+  walkMinutes?: number;
+}
+
 // One item against the window: what is left of it, cut where the window covers it. One covered whole is taken out, so
 // that the item after it is the next (PR 871's review); `cutIds` and `whole` still say it was missed.
 function cutOne(item: DayItem, from: Date | null, until: Date | null): CutItem[] {
