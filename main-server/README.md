@@ -2736,15 +2736,15 @@ Anthropic API as the AI's key says
   start they fixed as `at`. With `at`, the model is told `asked`: whether the first plan starts then, and when it does
   not, who of the plan is busy then and until when (a Friend by name only, the asker by their own Class or Quest too);
   the first plan is the nearest time everyone can be there. A busy
-  stretch of a Plan's time band carries a `label`: `302동 수업` for a Class with a Place, `수업` without one, and `일정`
-  for a Sub Quest. A meal's or a meet's Plan band also carries `others`, for picking people in the app's time card: one
+  stretch of a Plan's time band carries a `label`: `302동 수업` for a Class with a Place, `수업` without one, `파티`
+  for a Sub Quest of a Quest with other Holders, and `일정` for one alone (P01 ticket 52). A meal's or a meet's Plan band also carries `others`, for picking people in the app's time card: one
   entry for each Friend of the asker who is not in the conditions, in the order of the asker's Friends. Each has `busy`,
   the Friend's busy stretches cut to the band's range and labelled as the lanes' are, at every location level, and
   `walkMinutes`, the walk to the Plan's place from where the Friend sets out for it. That is found by the planner's rule
   for a picked person (`originOf`), on the Friend's Free Time that holds the Plan's span, or for a Friend busy at its
   start, the stretch they come free in: the Place of the item before it while that item keeps them until then, else
   the Place the Friend view puts them in, else that of an item that ended at most 15 minutes before now. When it is an
-  item's Place, `after` says that item as a busy stretch's label (`83동 수업`, `수업`, `일정`), never its name; it
+  item's Place, `after` says that item as a busy stretch's label (`83동 수업`, `수업`, `파티`, `일정`), never its name; it
   reveals no more than a picked person's lane and the words of where they set out from. `walkMinutes` is `null` when
   neither is known, or when the walking table has no row for that Place. An app that does not know `others` or
   `after` ignores them (`src/assistant/gathering/other-friends.ts`).

@@ -73,8 +73,13 @@ function nextItemOf(
     return null;
   }
   const clock = clockOf(next.startAt);
-  const isClass = scene.places.some(({ role, tag }) => role === 'next' && tag?.startsWith(`${clock} 수업`) === true);
-  return { words: itemAtWords(clock, { isClass }, next.place.label), isClass };
+  // The mark's tag says the item's kind after its clock ("13:00 파티 · 140동", `itemClock`).
+  const tag = scene.places.find(
+    ({ role, tag: words }) => role === 'next' && words?.startsWith(`${clock} `) === true,
+  )?.tag;
+  const kind = tag?.slice(clock.length + 1).split(' ')[0];
+  const item = { isClass: kind === '수업', withOthers: kind === '파티' };
+  return { words: itemAtWords(clock, item, next.place.label), isClass: item.isClass };
 }
 
 export function nextItemWords(plan: OrderedPlan, part: Pick<PlanPart, 'next'>): string | null {

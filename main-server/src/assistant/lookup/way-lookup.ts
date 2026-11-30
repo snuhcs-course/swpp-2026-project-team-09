@@ -5,8 +5,10 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { itemClock } from '../free-time/item-words.js';
 import {
   type AnswerLine,
   type ConditionChip,
@@ -142,7 +144,7 @@ function placeOf(way: Way, naming: WayNaming): MapScene['places'][number] {
   const point = naming.labelledPoint(toPlaceId, label);
   return next === null
     ? { place: point, role: 'pick', tag: label }
-    : { place: point, role: 'next', tag: `${clockOf(next.start)}${next.isClass ? ' 수업' : ''} · ${label}` };
+    : { place: point, role: 'next', tag: `${itemClock(clockOf(next.start), next)} · ${label}` };
 }
 
 function sceneOf(way: Way, naming: WayNaming): MapScene {
