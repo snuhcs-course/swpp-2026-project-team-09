@@ -86,7 +86,7 @@ describe('파티 만들기 from a Friend', () => {
     // The mock answers the making, then the invitation.
     await pass(1000);
 
-    expect(toast()).toHaveTextContent('만들었어요 · 1명에게 초대 요청');
+    expect(toast()).toHaveTextContent('파티를 만들었어요 · 1명에게 초대 요청');
   });
 });
 

@@ -224,7 +224,7 @@ describe('만들기', () => {
       board: 'meal',
       subQuest: { title: LUNCH.title, startsAt: LUNCH.startsAt },
     });
-    expect(toast()).toHaveTextContent('올렸어요');
+    expect(toast()).toHaveTextContent('파티를 올렸어요');
     expect(toastIcon()).toBe('check');
     expect(screen.getByRole('tab', { name: /^내 파티/u })).toBeSelected();
   });

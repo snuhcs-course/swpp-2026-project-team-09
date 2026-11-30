@@ -185,9 +185,9 @@ describe("the Leader's ending sheet", () => {
     answerMyParty(server, mine);
     const user = await openRoom(quest);
 
-    await user.press(screen.getByRole('button', { name: '없애기' }));
+    await user.press(screen.getByRole('button', { name: '파티 없애기' }));
 
-    expect(screen.getByRole('header', { name: '없앨까요?' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '파티를 없앨까요?' })).toBeVisible();
     expect(screen.getByText(words)).toBeVisible();
   });
 
@@ -196,7 +196,7 @@ describe("the Leader's ending sheet", () => {
     server.on('GET /parties', { status: 200, body: [PICNIC_PARTY] });
     const user = await openRoom(PRIVATE);
 
-    await user.press(screen.getByRole('button', { name: '없애기' }));
+    await user.press(screen.getByRole('button', { name: '파티 없애기' }));
 
     expect(screen.getByText('멤버 2명의 일정에서도 사라져요. 활성화 중이라 위치 공유도 바로 멈춰요.')).toBeVisible();
   });

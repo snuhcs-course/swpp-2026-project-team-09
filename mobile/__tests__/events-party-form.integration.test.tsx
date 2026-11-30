@@ -161,7 +161,7 @@ describe('recruiting for an event', () => {
       { description: '설명회 끝나고 저녁도 같이 먹어요', capacity: 4, joinPolicy: 'open', board: 'career' },
     ]);
     expect(server.received(`POST /quests/${MY_CAREER.id}/sub-quests`)).toEqual([]);
-    expect(toast()).toHaveTextContent('올렸어요');
+    expect(toast()).toHaveTextContent('파티를 올렸어요');
     expect(screen.getByRole('tab', { name: /^내 파티/u })).toBeSelected();
   });
 

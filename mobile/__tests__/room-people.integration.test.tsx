@@ -286,9 +286,9 @@ describe('ending the Quest from the room', () => {
     server.on(`POST ${QUEST}/end`, { status: 204 });
     const user = await openRoom();
 
-    await user.press(screen.getByRole('button', { name: '없애기' }));
-    expect(screen.getByRole('header', { name: '없앨까요?' })).toBeVisible();
-    await answer(user, '없애기');
+    await user.press(screen.getByRole('button', { name: '파티 없애기' }));
+    expect(screen.getByRole('header', { name: '파티를 없앨까요?' })).toBeVisible();
+    await answer(user, '파티 없애기');
 
     const asked = server.received().map(({ method, path }) => `${method} ${path}`);
     // Less the position the phone sends while the Master Switch is on.
@@ -296,7 +296,7 @@ describe('ending the Quest from the room', () => {
       'POST /lobby',
       ...requests,
     ]);
-    expect(toast()).toHaveTextContent(/^없앴어요$/u);
+    expect(toast()).toHaveTextContent(/^파티를 없앴어요$/u);
     expect(shownAddress()).toBe('/main');
   });
 });

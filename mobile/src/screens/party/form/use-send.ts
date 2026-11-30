@@ -59,8 +59,8 @@ export async function invite(questId: string, friends: readonly string[]): Promi
   return { count: refused.length, full: refused.some((error) => isRefusal(error, 409, 'QUEST_FULL')) };
 }
 
-// What was done, with no noun, so that nothing turns on the Quest's kind (`ROOM_WORDS`, P06 ticket 90): changed, made,
-// or posted.
+// What was done, with the one noun 파티 whatever the Quest's kind (`ROOM_WORDS`, P06 ticket 90): changed, made, or
+// posted.
 function doneOf(form: PartyForm, editing: boolean): string {
   if (editing) {
     return ROOM_WORDS.edited;
@@ -68,7 +68,7 @@ function doneOf(form: PartyForm, editing: boolean): string {
   return form.visibility === 'private' ? ROOM_WORDS.made : ROOM_WORDS.posted;
 }
 
-// "올렸어요 · 2명에게 초대 요청", and the Friends the main server refused after it.
+// "파티를 올렸어요 · 2명에게 초대 요청", and the Friends the main server refused after it.
 function toastOf(done: string, editing: boolean, invited: number, refused: InviteRefusals): string {
   const main = editing || invited === 0 ? done : `${done} · ${String(invited)}명에게 초대 요청`;
   if (refused.count === 0) {

@@ -75,8 +75,8 @@ describe("the room's app bar and title", () => {
   it('shows the Leader of an Open Quest the title with its pencil and 파티 설정, with no 모집글 보기 or badges', async () => {
     await openRoom();
 
-    // No noun in the head: the kind is the chip over the title (P06 ticket 90).
-    expect(screen.queryByRole('header', { name: '파티' })).toBeNull();
+    // 파티 in the head for every kind; the kind is the chip over the title (P06 ticket 90).
+    expect(screen.getByRole('header', { name: '파티' })).toBeVisible();
     expect(screen.getByTestId('room-kind')).toHaveTextContent('공개 파티');
     expect(screen.getByRole('button', { name: '뒤로' })).toBeVisible();
     // The pencil after the title opens the 파티 form, and 파티 설정 its sheet (P06 ticket 90).

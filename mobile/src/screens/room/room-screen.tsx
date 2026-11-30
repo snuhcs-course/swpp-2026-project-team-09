@@ -53,7 +53,7 @@ function partyOf(room: RoomView): 'leads' | 'member' | 'none' {
   return room.activation.leadsParty ? 'leads' : 'member';
 }
 
-// The question before 파티 나가기 or 없애기 (`ROOM_WORDS`). The Leader's says what removing does, the same for every kind,
+// The question before 파티 나가기 or 파티 없애기 (`ROOM_WORDS`). The Leader's says what removing does, the same for every kind,
 // and either adds that sharing stops while the Quest's Party is switched on.
 function goingAsk(room: RoomView, actions: RoomActions, onLeft: () => void): Ask {
   const party = partyOf(room);
@@ -103,7 +103,7 @@ function useCloseWhenGone(gone: boolean, room: RoomView | undefined, left: { cur
   }, [gone, left, showToast]);
 }
 
-// The page's last row, the shared danger row: 파티 나가기 for a member, 없애기 for the Leader of every kind
+// The page's last row, the shared danger row: 파티 나가기 for a member, 파티 없애기 for the Leader of every kind
 // (`ROOM_WORDS`), in the scroll: the one pinned action is 파티 활성화 (P06 ticket 90).
 function EndRow({ room, onPress }: { room: RoomView; onPress: () => void }): ReactElement {
   const leaves = !room.leads && !heldAlone(room.quest);
@@ -170,8 +170,7 @@ export function RoomScreen({ questId }: { questId: string }): ReactElement {
       }
       footerHidesForKeyboard
       leave={{ kind: 'back', onPress: leaveRoom }}
-      // No noun in the head: the chip over the title says the kind (P06 ticket 90).
-      title=""
+      title={room === undefined ? '' : ROOM_WORDS.title}
     >
       {room === undefined ? null : (
         <Body

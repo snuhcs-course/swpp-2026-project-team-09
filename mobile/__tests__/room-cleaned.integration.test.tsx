@@ -218,7 +218,7 @@ describe('what is pinned and what is last', () => {
     answerRoom(server);
     await openRoom();
 
-    const end = screen.getByRole('button', { name: '없애기' });
+    const end = screen.getByRole('button', { name: '파티 없애기' });
     expect(scrollOf(end)).not.toBeNull();
     expect(end).toHaveStyle({ borderTopWidth: StyleSheet.hairlineWidth, minHeight: 48 });
   });
@@ -229,13 +229,14 @@ async function actionWords(quest: typeof PICNIC): Promise<string[]> {
   answerRoom(server, quest);
   await openRoom(quest);
   return [
+    screen.queryByRole('header', { name: '파티' }) === null ? '' : '파티',
     screen.getByTestId('room-settings').props.accessibilityLabel,
     screen.getByTestId('room-end').props.accessibilityLabel,
   ].map((label: unknown) => String(label).replace(/ (비공개|공개) · \d명$/u, ''));
 }
 
 describe('the words of the room, the same for every kind (P06 ticket 90)', () => {
-  it('shows a Quest taken alone and a 파티 the same 파티 설정 and 없애기, the kind only on the chip', async () => {
+  it('shows a Quest taken alone and a 파티 the same 파티, 파티 설정 and 파티 없애기, the kind only on the chip', async () => {
     const alone = { ...PICNIC, joinPolicy: 'closed' as const, takenAlone: true, capacity: 1, holders: [ME_HOLDER] };
     const party = { ...PICNIC, id: '9a7e0c1d-0000-4f00-8000-0000000a0099', joinPolicy: 'closed' as const };
 
@@ -244,7 +245,7 @@ describe('the words of the room, the same for every kind (P06 ticket 90)', () =>
     const partyWords = await actionWords(party);
     expect(screen.getByTestId('room-kind')).toHaveTextContent('비공개 파티');
 
-    expect(aloneWords).toEqual(['파티 설정', '없애기']);
+    expect(aloneWords).toEqual(['파티', '파티 설정', '파티 없애기']);
     expect(partyWords).toEqual(aloneWords);
   });
 });

@@ -78,7 +78,7 @@ describe('파티 만들기 under 비공개 with nobody invited', () => {
       expect.objectContaining({ title: '혼자 시험 공부', takenAlone: true, capacity: 1, joinPolicy: 'closed' }),
       expect.any(String),
     );
-    expect(toast()).toHaveTextContent('만들었어요');
+    expect(toast()).toHaveTextContent('파티를 만들었어요');
     // The user (2026-11-30): "여전히 파티에 남아야지". It lands in 내 파티, where a Quest taken alone shows too (#829).
     expect(shownAddress()).toBe('/party?tab=mine');
   });
@@ -151,6 +151,6 @@ describe('파티 만들기 under 비공개 with a Friend chosen', () => {
     await pass(1000);
 
     expect(making).toHaveBeenCalledWith(expect.not.objectContaining({ takenAlone: true }), expect.any(String));
-    expect(toast()).toHaveTextContent('만들었어요 · 1명에게 초대 요청');
+    expect(toast()).toHaveTextContent('파티를 만들었어요 · 1명에게 초대 요청');
   });
 });
