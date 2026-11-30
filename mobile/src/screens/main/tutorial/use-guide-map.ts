@@ -13,9 +13,9 @@ import type { LatLng } from '@/api/types';
 import type { Tutorial, TutorialGuide, TutorialGuidePlace, TutorialStep } from '@/api/tutorial-types';
 import { type GuidePosition, isChoosing, placesOf, stepAt, stepsAtOnePlace, stepsOf } from '@/features/tutorial/guide';
 import { tutorialCategoryTone } from '@/design-system';
-import { type MapCamera, type MapLine, type MapMarker, type MarkerLook, useMarkerImages } from '@/map';
+import { type FitPadding, type MapCamera, type MapLine, type MapMarker, type MarkerLook, useMarkerImages } from '@/map';
 import { MID_SHARE } from '../answer/card-caps';
-import { listsTop, type Room } from '../layout';
+import { listsTop, ROUTE_PADDING, type Room } from '../layout';
 import type { MainMap } from '../use-main-map';
 import { useGuidePositions } from './guide-places';
 import type { GuideView } from './use-guide-flow';
@@ -151,6 +151,16 @@ export function guideFitInsets(
   const card = room.stage === null ? UNDER_CARD : Math.round((room.stage.height + insetTop) * MID_SHARE);
   // The map starts at the screen's top, under the status bar, which the lists' top does not count (#854's review).
   return { top: insetTop + listsTop(insetTop) + CLEAR, right: 48, bottom: card + CLEAR, left: 48 };
+}
+
+// The guide's sheet lowered for 길찾기, at the usual font size: its head, its low content and the footer's row with
+// its room (#854's review measured 264).
+const LOW_SHEET = 264;
+
+// 길찾기's fit in a guide (#854's review): the everyday map's room at the top and the sides, and over the guide's low
+// sheet at the bottom, so that both ends of the way show over it.
+export function guideRoutePadding(insetBottom: number): FitPadding {
+  return { ...ROUTE_PADDING, bottom: insetBottom + LOW_SHEET + CLEAR };
 }
 
 // The camera's fit: the places between the top card and the frame's card.

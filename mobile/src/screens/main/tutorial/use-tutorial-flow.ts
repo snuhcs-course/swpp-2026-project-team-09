@@ -28,6 +28,8 @@ export interface TutorialFlow extends TutorialGuideFlow, TutorialRead {
   // A category's tab.
   showCategory: (category: string) => void;
   closeList: () => void;
+  // Closes the guide and the list, as what comes over the map takes it.
+  closeAll: () => void;
   // A row of the list: the quest's guide, or its window without one.
   openQuest: (key: string) => void;
   closeSheet: () => void;
@@ -93,6 +95,10 @@ export function useTutorialFlow(): TutorialFlow {
     openList,
     showCategory,
     closeList,
+    closeAll: () => {
+      guide.closeGuide();
+      closeList();
+    },
     openQuest: (key) => {
       openQuestOf(tutorial, key, { setList, setSheet, openGuide: guide.openGuide });
     },

@@ -14,25 +14,27 @@ import type { TutorialFlow } from './use-tutorial-flow';
 type Asked = Pick<ChatSheetControl, 'said' | 'asking' | 'framed' | 'leaveFrame' | 'showAgain'>;
 
 // The guide a reply names, once: only a reply to a request sent from the frame on screen, with the map's tab in front,
-// opens it when it comes. One that comes while the frame is hidden or another tab is in front stays a reply, and a
-// conversation taken up again opens nothing (#854's review).
+// opens it when it comes. One that comes while the frame is hidden or another tab is in front stays a reply. The reply
+// must be newer than every bubble there was when the request went out (bubble ids only grow), so that a conversation
+// taken up again while a reply is on its way opens nothing (#854's review).
 function useArrivedGuide({ said, asking, framed }: Asked, open: (questKey: string | null) => void): void {
   const focused = useIsFocused();
   const reply = lastReply(said);
   const replyId = reply?.id ?? null;
   const questKey = reply?.guide === undefined ? undefined : reply.guide.questKey;
-  // The reply there was when the request went out, while it is on its way; null while none is.
-  const before = useRef<{ id: number | null } | null>(null);
+  // The newest bubble there was when the request went out, while it is on its way; null while none is.
+  const before = useRef<{ id: number } | null>(null);
   const arrived = useEffectEvent(() => {
     const was = before.current;
     before.current = null;
-    if (was !== null && replyId !== was.id && questKey !== undefined && framed && focused) {
+    if (was !== null && replyId !== null && replyId > was.id && questKey !== undefined && framed && focused) {
       open(questKey);
     }
   });
+  const newest = useEffectEvent(() => Math.max(-1, ...said.map(({ id }) => id)));
   useEffect(() => {
     if (asking) {
-      before.current ??= { id: replyId };
+      before.current ??= { id: newest() };
     } else {
       arrived();
     }
