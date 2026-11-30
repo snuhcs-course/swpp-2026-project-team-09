@@ -18,7 +18,7 @@ import { itemClock, itemKind } from '../free-time/item-words.js';
 import { type MapScene, type TimeBand } from '../dto/answer.dto.js';
 import { byStart, clockOf, type DayItem } from '../free-time/free-time.js';
 import { type Interval, mealWindow } from '../free-time/meal-fit.js';
-import { bandRange, mealBounds, windowHolds } from '../free-time/band-range.js';
+import { bandRange, mealBounds, mealReach, windowHolds } from '../free-time/band-range.js';
 import { overlapBand, ownStart, planOverlaps } from '../free-time/hand-overlap.js';
 import { keptSpan, leaveOf } from '../free-time/kept-span.js';
 import { handFromOf } from './plan-conditions.js';
@@ -298,9 +298,11 @@ export function bandOf(fit: GatheringFit, naming: Naming): TimeBand {
   const span = { start, end };
   const holds = [...windowHolds(input.date, input.window), ...freed];
   const bounds = mealBounds(span, servedWindow(meal, fit.window));
-  const { from, until } = bandRange({ now, date: input.date, span, bounds, holds });
+  const asked = { now, date: input.date, span, bounds, holds };
+  const { from, until } = bandRange(asked);
   return {
     range: { startAt: koreaTime(from), endAt: koreaTime(until) },
+    ...mealReach(asked, { from, until }),
     now: koreaTime(now),
     lanes: lanesOf(naming, from, until),
     ...othersOf(naming, fit, from, until),

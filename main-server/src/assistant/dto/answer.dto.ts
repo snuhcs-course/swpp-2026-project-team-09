@@ -325,6 +325,10 @@ export interface TimeBand {
   // item the User leaves then, with the walk from it; `late`, its end runs into the next item, reached that many minutes
   // late. Absent for none; an app before it reads none.
   sides?: BandSides;
+  // How far the card may widen `range` while a handle is held past its edge (P01 ticket 58): a meal's runs past its
+  // serving to the day's limit, as a Restaurant may serve between meals. Absent where it is the range itself; an app
+  // before it widens nothing.
+  reach?: { startAt: string; endAt: string };
   // The span is the time the User keeps free (P01 ticket 57): `startAt` is when they leave, and `arriveAt` when they reach
   // the place, where that is later (the map's label says it). Absent where they are the same; an app before it reads the
   // span alone.

@@ -165,6 +165,7 @@ describe('Lunch with 민수 and 지은: the time band and the other places', () 
   it("gives a time band from 11:30 to 14:30 with each person's busy time in it", () => {
     expect(firstPlan(withBoth()).band).toEqual({
       range: { startAt: time('11:30'), endAt: time('14:30') },
+      reach: { startAt: time('11:30'), endAt: time('23:30') },
       now: time('11:50'),
       lanes: [
         {

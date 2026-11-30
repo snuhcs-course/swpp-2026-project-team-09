@@ -4,12 +4,13 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerReply, type MeetInput, type TimeBand } from '../dto/answer.dto.js';
 import { clockOf } from '../free-time/free-time.js';
 import { type Interval, mealWindow } from '../free-time/meal-fit.js';
-import { bandRange, mealBounds, type RangeBounds } from '../free-time/band-range.js';
+import { bandRange, mealBounds, mealReach, type RangeBounds } from '../free-time/band-range.js';
 import { koreaDate, koreaTime } from '../korea-time.js';
 import { type GatheringArgs, type GatheringNaming, type Naming, type OtherFriend } from './answer-words.js';
 import { MINUTE_MS } from './gathering.js';
@@ -89,7 +90,10 @@ export function mealNoPlanBand(naming: Naming): TimeBand {
     ...othersWithoutPlace(others, { from, until, label }),
     ...(skipped.length === 0 ? {} : { skipped: skippedOf(skipped, naming) }),
   });
-  return windowBand(window, now, rows, { hours: mealBounds(window, meal) });
+  const band = windowBand(window, now, rows, { hours: mealBounds(window, meal) });
+  const from = new Date(band.range.startAt);
+  const reachAsked = { now, date: input.date, span: window, bounds: mealBounds(window, meal) };
+  return { ...band, ...mealReach(reachAsked, { from, until: new Date(band.range.endAt) }) };
 }
 
 // A meeting's: the day's hours as the User narrowed them, or the day's own when that left none, over the day's hours,
