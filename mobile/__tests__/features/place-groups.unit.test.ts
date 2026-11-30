@@ -4,10 +4,11 @@
  * 2026-10-22  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { CardView } from '@/features/map/adapter';
-import { groupedByPlace } from '@/features/map/place-groups';
+import { mergedMarks } from '@/features/map/place-groups';
 
 // The things that stand at one place on the main map, grouped into one marker whose card lists them by kind.
 
@@ -79,7 +80,7 @@ const GROUP_ID = 'place:37.45016,126.95259';
 
 describe('things at the same coordinates', () => {
   it('become one group of their kinds, which stands where the first was and lists each by its kind', () => {
-    const cards = groupedByPlace([EVENT, PARTY]);
+    const cards = mergedMarks([EVENT, PARTY], null);
 
     expect(cards.map(({ id }) => id)).toEqual([GROUP_ID, EVENT.id, PARTY.id]);
     const [group, event, party] = cards;
@@ -102,7 +103,7 @@ describe('things at the same coordinates', () => {
   });
 
   it('group across every kind of place: a Shared Quest as a Party, a Quest held alone, a restaurant, a stop', () => {
-    const [group] = groupedByPlace([STOP, DINING, RUN, DINNER, PARTY, EVENT]);
+    const [group] = mergedMarks([STOP, DINING, RUN, DINNER, PARTY, EVENT], null);
 
     expect(group).toMatchObject({
       mark: { type: 'group', kinds: ['official', 'party', 'quest', 'dining', 'shuttle'] },
@@ -123,13 +124,13 @@ describe('things at the same coordinates', () => {
 
 describe('a group of things at one place', () => {
   it("is named by a restaurant's Place, a Party's place or a stop when no event says where", () => {
-    expect(groupedByPlace([PARTY, DINING])[0]?.title).toBe('301동');
-    expect(groupedByPlace([PARTY, DINNER])[0]?.title).toBe('301동 식당 앞');
-    expect(groupedByPlace([PARTY, STOP])[0]?.title).toBe('301동 정류장');
+    expect(mergedMarks([PARTY, DINING], null)[0]?.title).toBe('301동');
+    expect(mergedMarks([PARTY, DINNER], null)[0]?.title).toBe('301동 식당 앞');
+    expect(mergedMarks([PARTY, STOP], null)[0]?.title).toBe('301동 정류장');
   });
 
   it("of one kind only is that kind's pin with their count, as Global Events at one point were", () => {
-    const [group] = groupedByPlace([EVENT, TALK]);
+    const [group] = mergedMarks([EVENT, TALK], null);
 
     expect(group).toMatchObject({
       id: GROUP_ID,
@@ -151,7 +152,7 @@ const STARRED: CardView = {
 
 describe('a group with a Favorite Event among its things', () => {
   it("of one kind is the official pin with the star, its count and ★ on that event's row only", () => {
-    const [group] = groupedByPlace([{ ...EVENT, event: { id: 'e1', favorite: false } }, STARRED]);
+    const [group] = mergedMarks([{ ...EVENT, event: { id: 'e1', favorite: false } }, STARRED], null);
 
     expect(group).toMatchObject({
       mark: { type: 'place', place: 'official', starred: true },
@@ -164,7 +165,7 @@ describe('a group with a Favorite Event among its things', () => {
   });
 
   it('of several kinds has the star too', () => {
-    expect(groupedByPlace([PARTY, STARRED])[0]?.mark).toEqual({
+    expect(mergedMarks([PARTY, STARRED], null)[0]?.mark).toEqual({
       type: 'group',
       kinds: ['official', 'party'],
       starred: true,
@@ -172,24 +173,24 @@ describe('a group with a Favorite Event among its things', () => {
   });
 
   it('has no star when none of its events is one', () => {
-    expect(groupedByPlace([EVENT, TALK])[0]?.mark).toEqual({ type: 'place', place: 'official' });
-    expect(groupedByPlace([EVENT, PARTY])[0]?.mark).toEqual({ type: 'group', kinds: ['official', 'party'] });
+    expect(mergedMarks([EVENT, TALK], null)[0]?.mark).toEqual({ type: 'place', place: 'official' });
+    expect(mergedMarks([EVENT, PARTY], null)[0]?.mark).toEqual({ type: 'group', kinds: ['official', 'party'] });
   });
 });
 
 describe('the grouping', () => {
   it('never takes in an Avatar: people and shuttle vehicles move, and stay as they are', () => {
-    expect(groupedByPlace([FRIEND, EVENT, MEMBER, BUS])).toEqual([FRIEND, EVENT, MEMBER, BUS]);
+    expect(mergedMarks([FRIEND, EVENT, MEMBER, BUS], null)).toEqual([FRIEND, EVENT, MEMBER, BUS]);
   });
 
   it('makes no group of one, and none of things that are only near each other', () => {
     const near = { ...PARTY, position: FRONT };
 
-    expect(groupedByPlace([EVENT, near])).toEqual([EVENT, near]);
+    expect(mergedMarks([EVENT, near], null)).toEqual([EVENT, near]);
   });
 
   it('names a group by its place alone, so that it stays while things come to it and leave it', () => {
-    expect(groupedByPlace([PARTY, DINING])[0]?.id).toBe(GROUP_ID);
-    expect(groupedByPlace([STOP, EVENT, TALK])[0]?.id).toBe(GROUP_ID);
+    expect(mergedMarks([PARTY, DINING], null)[0]?.id).toBe(GROUP_ID);
+    expect(mergedMarks([STOP, EVENT, TALK], null)[0]?.id).toBe(GROUP_ID);
   });
 });

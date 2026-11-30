@@ -101,18 +101,18 @@ describe('the marks that ask for an answer', () => {
     expect(askingMarks(invitationCards([]))).toEqual([]);
   });
 
-  it("are the marks newly posted too, in their kind's colour, but not a group's or merged events' from far away", () => {
+  it("are the marks newly posted too, in their kind's colour, but not a pill's or a group's over several places from far away", () => {
     const cards = [
       card('event:e1', 'global-event', { type: 'place', place: 'official' }),
       card('place:p1', 'place-group', { type: 'group', kinds: ['official', 'party'] }),
-      card('event-cluster:c1', 'event-cluster', { type: 'place', place: 'official' }),
+      { ...card('group:c1', 'place-group', { type: 'place', place: 'official' }), cluster: [HALL, HALL] },
       card('event:e2', 'global-event', { type: 'place', place: 'official' }),
     ];
-    const marks = new Map(['event:e1', 'place:p1', 'event-cluster:c1'].map((id) => [id, fresh(id)]));
+    const marks = new Map(['event:e1', 'place:p1', 'group:c1'].map((id) => [id, fresh(id)]));
     const ids = (detail: ZoomDetail): string[] => askingMarks(cards, marks, detail).map(({ id }) => id);
 
     expect(askingMarks(cards, marks, 'pins')[0]).toEqual({ id: 'event:e1', position: HALL, ink: kindTone.event.ink });
-    expect(ids('pins')).toEqual(['event:e1', 'place:p1', 'event-cluster:c1']);
+    expect(ids('pins')).toEqual(['event:e1', 'place:p1', 'group:c1']);
     expect(ids('overview')).toEqual(['event:e1']);
   });
 

@@ -5,7 +5,7 @@
  ******************************************************************************/
 
 import { type CardView, cardId } from '@/features/map/adapter';
-import { groupedByPlace } from '@/features/map/place-groups';
+import { mergedMarks } from '@/features/map/place-groups';
 import { cardAtPlace, nextOf, openingId, othersOf, shownCardOf } from '@/features/map/place-tabs';
 
 // P06 ticket 92 (the user, 2026-11-30): one card for a place, a tab for each thing there, in the kinds' order.
@@ -39,7 +39,7 @@ const INVITED: CardView = {
 };
 const ALONE = placeCard('dining:p113', 'dining', 'dining', '동원관식당', ELSEWHERE);
 
-const CARDS = groupedByPlace([DINING, INVITED, PARTY, EVENT, ALONE]);
+const CARDS = mergedMarks([DINING, INVITED, PARTY, EVENT, ALONE], null);
 const GROUP = CARDS.find(({ kind }) => kind === 'place-group');
 
 function selected(id: string): CardView | null {
@@ -108,7 +108,7 @@ describe('a press on a building', () => {
 
 describe('a received invitation at the place of another 파티', () => {
   it('gives the one kind’s pin the invitation’s red dot', () => {
-    const [group] = groupedByPlace([PARTY, INVITED]);
+    const [group] = mergedMarks([PARTY, INVITED], null);
 
     expect(group?.kind).toBe('place-group');
     expect(group?.mark).toEqual({ type: 'place', place: 'party', asks: true });

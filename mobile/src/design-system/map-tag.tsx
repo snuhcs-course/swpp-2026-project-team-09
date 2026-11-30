@@ -46,12 +46,17 @@ function isSolidKind(kind: MapPlaceKind): boolean {
   return kind === 'party' || kind === 'quest';
 }
 
-// People who joined, or events clustered here: a white badge at a pin's top right.
+// A count above 9 is "9+": each count drawn is a picture a native map keeps (P06-132).
+export function countWords(count: number): string {
+  return count > 9 ? '9+' : String(count);
+}
+
+// People who joined, or things merged here: a white badge at a pin's top right.
 export function MapCount({ count }: { count: number }): ReactElement | null {
   return count > 0 ? (
     <View style={styles.count}>
       <RoundGlyph height={COUNT} style={styles.countText}>
-        {count}
+        {countWords(count)}
       </RoundGlyph>
     </View>
   ) : null;

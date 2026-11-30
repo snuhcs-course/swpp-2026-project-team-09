@@ -9,7 +9,6 @@
 import type { LibrarySpace } from '@/api/assistant-types';
 import type { StudyBuilding, StudySpace } from '@/api/study-types';
 import { type CardView, cardId, type StudyRow } from '@/features/map/adapter';
-import { middleOf, mergedCards, overlapSets } from '@/features/map/overlap';
 import { seatState } from '@/library/cards/seats';
 import { tappedSlot } from '@/library/cards/made';
 import type { Slot } from '@/library/cards/payloads';
@@ -18,8 +17,8 @@ import type { LibrarySeat } from '@/library/replies';
 import { shortTitle } from '@/features/map/short-name';
 import { ROUTE_BUTTON } from '@/features/map/route-words';
 
-// The 공부공간 layer: one pin per building, its card listing its Study Spaces, and the pins merged while the whole
-// campus is in view.
+// The 공부공간 layer: one pin per building, its card listing its Study Spaces. Its pins merge with the others by the
+// one rule (`mark-groups.ts`).
 
 export const NO_HOURS = '운영 시간 확인 필요';
 export const LIVE_SEATS_WORDS = '관정도서관 좌석 현황 보여줘';
@@ -65,49 +64,6 @@ function studyCard({ place, name, usable, liveSeats, spaces }: StudyBuilding): C
 
 export function toStudyCards(buildings: readonly StudyBuilding[]): CardView[] {
   return buildings.map((building) => studyCard(building));
-}
-
-// --- Merging while the whole campus is in view ---
-
-export function studyClusterId(first: CardView): string {
-  return `study-cluster:${first.id}`;
-}
-
-function clusterCard(members: readonly CardView[]): CardView {
-  const [first] = members;
-  if (first === undefined) {
-    throw new Error('A cluster has members');
-  }
-  const count = members.length;
-  return {
-    id: studyClusterId(first),
-    kind: 'study-cluster',
-    mark: { type: 'place', place: 'library' },
-    marker: { name: `공부공간 ${count}곳 묶음 · 눌러서 확대`, short: `공부공간 ${count}곳`, count, minutesOld: null },
-    subLabel: `공부공간 ${count}곳`,
-    title: `공부공간 ${count}곳`,
-    lines: [],
-    primary: null,
-    secondary: null,
-    position: middleOf(members.map(({ position }) => position)),
-    cluster: members.map((member) => member.position),
-  };
-}
-
-// Which study pins would overlap at this zoom: the ids of each set of two or more, in the cards' order. A building
-// within a place's group keeps to the group. Without a zoom, none. The main screen keys its cards by these sets, so
-// that a move of the camera that merges nothing new leaves the cards as they were.
-export function studyMerges(cards: readonly CardView[], zoom: number | null): string[][] {
-  return overlapSets(cards, zoom, (card) => card.kind === 'study' && card.within === undefined);
-}
-
-// The cards with each set of `studyMerges` merged: the cluster's card comes where its first building's would, and each
-// building's card stays, within the cluster, so that it has no marker of its own. With no set, the same cards.
-export function clusteredStudy(
-  cards: readonly CardView[],
-  merges: readonly (readonly string[])[],
-): readonly CardView[] {
-  return mergedCards(cards, merges, clusterCard);
 }
 
 // --- 관정관's seats ---
