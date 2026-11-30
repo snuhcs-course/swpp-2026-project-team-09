@@ -49,16 +49,16 @@ export function nativeLevelZoom(level: number): number {
   return level + KAKAO_LEVEL_ZOOM;
 }
 
-// The furthest every campus map goes out (P06 ticket 110, the user on 2026-11-30): the whole campus and 연주대 stand in
-// one phone's view with room around them, about 2.2 km across on a phone 360 points wide. It is further out than the
-// fit zoom, by which the marks' detail is still counted, so the map shows its overview there.
+// The furthest every campus map goes out (P06 ticket 110, the user on 2026-11-30): the whole campus stands in one
+// phone's view with room around it, about 2.2 km across on a phone 360 points wide. It is further out than the fit
+// zoom, by which the marks' detail is still counted, so the map shows its overview there.
 export const WHOLE_CAMPUS_ZOOM = 14.3;
 
 // Kakao's level under it, which a pinch out stops at: its zoom stays under `WHOLE_CAMPUS_ZOOM` however Kakao measures
 // it at a start, so the camera's own rules hold the view there.
 export const WHOLE_CAMPUS_LEVEL = 13;
 
-// The camera every campus map has: it moves over the camera's area, out as far as the whole campus and 연주대
+// The camera every campus map has: it moves over the camera's area, out as far as the whole campus
 // (`WHOLE_CAMPUS_ZOOM`), and on a native map a pinch out stops at Kakao's level under it. Its fit zoom, by which the
 // marks' detail is counted, is still the one at which the view fits inside the on-campus rectangle.
 export const CAMPUS_CAMERA = {

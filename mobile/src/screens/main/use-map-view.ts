@@ -121,7 +121,7 @@ function guidedView(guide: GuideMap, me: Me, around: MapTouches): MapView {
     contents: { markers: guide.markers, lines: guide.lines, avatars: me.avatars },
     onPress: guide.onPress,
     around,
-    // As far out as the everyday map, so that a quest whose places reach 연주대 shows them whole (P06 ticket 110).
+    // As far out as the everyday map, so that opening a guide never pulls a camera in (P06 ticket 110).
     ...EVERYDAY_LIMITS,
   };
 }

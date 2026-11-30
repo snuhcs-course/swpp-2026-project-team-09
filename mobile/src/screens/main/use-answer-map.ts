@@ -152,7 +152,7 @@ export interface AnswerMap {
 type Limits = Pick<AnswerMap, 'nativeMinLevel' | 'outerZoom'>;
 
 export const ANSWER_LIMITS: Limits = { nativeMinLevel: ANSWER_MIN_LEVEL, outerZoom: ANSWER_OUTER_ZOOM };
-// The everyday map, and a 새내기 가이드 quest's guide, go out until the whole campus and 연주대 are in view.
+// The everyday map, and a 새내기 가이드 quest's guide, go out until the whole campus is in view.
 export const EVERYDAY_LIMITS: Limits = { nativeMinLevel: WHOLE_CAMPUS_LEVEL, outerZoom: WHOLE_CAMPUS_ZOOM };
 // A native map measures its camera back with a little noise: a zoom less than this under the lowest zoom is at it, as
 // the module counts it (`CameraRules.same`).

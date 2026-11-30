@@ -56,7 +56,7 @@ function expectCameraArea(props: MapProps | undefined): void {
   expect(props?.bounds.east).toBeCloseTo(CAMERA_AREA.east, 9);
   // The lowest zoom is still the one at which the view fits inside the campus rectangle.
   expect(props?.fitBounds).toEqual(ON_CAMPUS_RECTANGLE);
-  // Out as far as the whole campus and 연주대 (P06 ticket 110): Kakao's SDK takes whole levels, pinching out stops at 13.
+  // Out as far as the whole campus (P06 ticket 110): Kakao's SDK takes whole levels, pinching out stops at 13.
   expect(props?.nativeMinLevel).toBe(13);
   expect(props?.outerZoom).toBe(WHOLE_CAMPUS_ZOOM);
 }
