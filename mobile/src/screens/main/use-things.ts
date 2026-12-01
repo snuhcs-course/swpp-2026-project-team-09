@@ -273,7 +273,7 @@ export function useThings(
         text: wordsOf(card, detail),
         order: isSelected(card) ? SELECTED_ORDER : card.kind === 'shuttle-stop' ? DOT_ORDER : MARK_ORDER,
       };
-      if (card.mark.type === 'person' || card.glideMs !== undefined) {
+      if (card.mark.type === 'person' || card.mark.type === 'faces' || card.glideMs !== undefined) {
         avatars.push({ ...thing, glideMs: card.glideMs ?? POSITION_EVERY_MS });
       } else if (isFlag(card)) {
         avatars.push({ ...thing, order: FLAG_ORDER, glideMs: 0 });

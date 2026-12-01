@@ -56,14 +56,14 @@ function Leading({ mark }: { mark: CardMark }): ReactElement {
 }
 
 // Another thing at the card's place, a soft round of its kind: a press makes it the chosen one.
-// A person among faces at one point (P06-176): their face, small, in their status's colour.
-function SmallFace({ face }: { face: GroupFace }): ReactElement {
+// A person among faces at one point (P06-176): their face in their status's colour, a place's round's size.
+function SmallFace({ face, testID }: { face: GroupFace; testID: string }): ReactElement {
   return (
     <MapPerson
       name={face.name}
-      small
       source={face.photo === null ? undefined : { uri: face.photo }}
       spoken={false}
+      testID={testID}
       tone={face.presence ?? 'member'}
     />
   );
@@ -81,7 +81,7 @@ function SmallRound({ choice, onChoose }: { choice: PlaceChoice; onChoose: (id: 
         }}
         style={({ pressed }) => [styles.cell, pressed && styles.pressed]}
       >
-        {choice.face === undefined ? null : <SmallFace face={choice.face} />}
+        {choice.face === undefined ? null : <SmallFace face={choice.face} testID={`choice:${choice.id}`} />}
       </Pressable>
     );
   }

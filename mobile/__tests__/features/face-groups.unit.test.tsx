@@ -4,12 +4,15 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { render, screen } from '@testing-library/react-native';
+import { render, renderHook, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import type { LatLng } from '@/api/types';
 import { MapFacePill } from '@/design-system';
 import type { CardView } from '@/features/map/adapter';
 import { faceGroupId, withFaceGroups } from '@/features/map/face-groups';
 import { shownCardOf } from '@/features/map/place-tabs';
+import { Head } from '@/screens/main/card-head';
+import { useThings } from '@/screens/main/use-things';
 
 // Friends at exactly one point are one pill of their faces (P06-176, the owner, 2026-12-01): those who share only the
 // building they are in stand at its one point and covered each other whole. Three faces at most and "+N"; a press opens
@@ -72,6 +75,33 @@ describe('faces at one point', () => {
     expect(withFaceGroups(one)).toEqual(one);
     expect(withFaceGroups(near)).toEqual(near);
     expect(withFaceGroups(withPlace)).toEqual(withPlace);
+  });
+});
+
+describe('a pill of faces among the other marks', () => {
+  // The map draws every Avatar above every marker: the pill is a person's mark, so it stands over a place's round
+  // beside it, as one face does (the owner's emulator check, 2026-12-01: a study round covered 지호).
+  it('stand among the Avatars, above the places beside them', async () => {
+    const cards = withFaceGroups([study, friend('a', '김지민', LIBRARY), friend('b', '이민준', LIBRARY)]);
+    const { result } = await renderHook(() => useThings(cards, 'names', null));
+
+    expect(result.current.avatars.map(({ id }) => id)).toContain(faceGroupId({ position: LIBRARY }));
+    expect(result.current.markers.map(({ id }) => id)).toEqual(['study:62']);
+  });
+
+  // The head's small rounds are one size: a face is as large as a place's round and "+n" (the owner, 2026-12-01).
+  it("give each other face in the head a place's round's size", async () => {
+    const cards = withFaceGroups([friend('a', '김지민', LIBRARY), friend('b', '이민준', LIBRARY)]);
+    const { shown, tabs } = shownCardOf(cards, cards[0] ?? null);
+    if (shown === null || tabs === null) {
+      throw new Error('no card');
+    }
+    await render(<Head card={shown} onClose={jest.fn<undefined, []>()} others={tabs.choices.slice(1)} />);
+
+    expect(StyleSheet.flatten(screen.getByTestId('choice:friend:b:face').props.style)).toMatchObject({
+      width: 32,
+      height: 32,
+    });
   });
 });
 
