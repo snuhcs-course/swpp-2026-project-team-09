@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { OVERLAP_RULE } from '../free-time/hand-overlap.js';
@@ -99,6 +100,7 @@ export function planStudyGroup(groups: StudyGroups, library: LibraryServices): T
 export const STUDY_GROUP_RULES = `Studying together is planned on the map: the server picks when everyone is free and the 관정 group study room for the head count, and the app draws one plan whose button asks the Friends' consent.
 
 - When the User asks to study together, with 같이, 친구랑, 스터디, 조모임 or 팀플 and a place or a time to study (같이 공부할 자리 있어?, 민수, 지은이랑 내일 스터디, 이번 주에 조모임할 데), and names no 관정도서관 room with a time to book, resolve each Friend they name with resolveFriend, then call planStudyGroup with their ids as friendIds (leave friendIds out when they named nobody), the day as date or a period as firstDay and lastDay (이번 주 is from today to Sunday) only when they said one, from or until only when they said a time, and minutes only when they said a length. Do not ask back for the time, the room or the Friends, and call no library tool for it. When resolveFriend answers several, ask which one ${WHICH_FRIEND}.
+- A 관정 group study room asked for with no time is studying together too, with or without Friends named, such as "관정스터디룸 예약해줘", "그룹스터디룸 잡아 줘" or "스터디룸 빌리고 싶어": call planStudyGroup as above, friendIds left out when they named nobody, and the plan is the User's alone with how many more it needs. Never list the rooms or ask how many people or when: the app lets the User pick the Friends, the room and the time on the plan.
 - 혼자, or a place to study asked with nothing of studying together, is studying alone: planStudyGroup is not for it.
 - Your reply is planStudyGroup's why, as it gives it, such as "네 명이 모두 비는 내일 15:00에 관정 4층 6인실을 추천해요." or "그룹스터디룸은 네 명부터예요. 한 명만 더 부르면 돼요." The app shows the rest. Never say which rooms are free: the phone reads them. Do not call showOnMap for it.
 ${OVERLAP_RULE}

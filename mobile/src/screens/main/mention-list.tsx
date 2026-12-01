@@ -3,12 +3,13 @@
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { Pressable, ScrollView, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { Avatar, color, radius, shadow, space, text } from '@/design-system';
+import { Avatar, color, radius, space, text, glassPanel } from '@/design-system';
 import { AI_INPUT } from './layout';
 import type { MentionFriend, Mentions } from './use-mentions';
 
@@ -74,14 +75,13 @@ export function MentionList({ mention, bottom }: MentionListProps): ReactElement
 
 const styles = StyleSheet.create({
   list: {
+    ...glassPanel,
     position: 'absolute',
     right: AI_INPUT.side,
     left: AI_INPUT.side,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: color.border,
-    backgroundColor: color.surface,
-    boxShadow: shadow.float,
     overflow: 'hidden',
   },
   rows: { paddingVertical: LIST_PADDING },

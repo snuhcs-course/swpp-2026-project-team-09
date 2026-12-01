@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { shownMinutes } from '../../travel/travel.js';
@@ -13,8 +14,9 @@ import { KWANJEONG_PLACE_NUMBER, type LibrarySpace } from './catalogue.js';
 import { type LibraryServices } from './library-parts.js';
 import { fillSeat, type NamedLength, type SeatFacts, type SeatFill } from './seat-arrival.js';
 
-// A seat for today without a start, filled from when the User arrives at 관정관 (proposeLibraryBooking), from the User's
-// day without the Classes the conversation leaves out (P05 ticket 70).
+// A seat, or a room other than a group study room (P05 ticket 123), for today without a start, filled from when the
+// User arrives at 관정관 (proposeLibraryBooking), from the User's day without the Classes the conversation leaves out
+// (P05 ticket 70).
 
 export interface Filling {
   facts: SeatFacts;
@@ -42,7 +44,11 @@ async function seatFacts(
   };
 }
 
-// A seat for today without a start is filled; anything else is checked as asked.
+// A group study room is left to the answer together, which counts its people (P05 ticket 123).
+const GROUP_STUDY_ROOM = 'group-study-room';
+
+// A seat, or a room other than a group study room, for today without a start is filled; anything else is checked as
+// asked.
 async function fillingOf(
   services: LibraryServices,
   context: ToolContext,
@@ -51,7 +57,13 @@ async function fillingOf(
   skipped: readonly string[],
 ): Promise<Filling | null> {
   const { hours } = space;
-  if (space.unit !== 'seat' || hours === null || asked.start !== undefined || asked.date !== koreaDate(context.now)) {
+  if (
+    space.unit === null ||
+    space.kind === GROUP_STUDY_ROOM ||
+    hours === null ||
+    asked.start !== undefined ||
+    asked.date !== koreaDate(context.now)
+  ) {
     return null;
   }
   const facts = await seatFacts(services.arrival, context, skipped);

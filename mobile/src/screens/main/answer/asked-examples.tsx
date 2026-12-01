@@ -8,12 +8,13 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { color, Icon, type IconName, kindTone, radius, shadow, size, space, text } from '@/design-system';
+import { color, Icon, type IconName, kindTone, radius, size, space, text, glassPanel } from '@/design-system';
 
 // The asks the agentic map answers best, each tried against the main server's Assistant (P02 ticket 36): a meal's
 // Plan, the day's events, and a seat. Each with an icon in its kind's colour (`kindTone`).
@@ -76,6 +77,7 @@ const styles = StyleSheet.create({
   above: { position: 'absolute', right: space[4], left: space[4], gap: space[2], pointerEvents: 'box-none' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2], pointerEvents: 'box-none' },
   chip: {
+    ...glassPanel,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[1],
@@ -84,8 +86,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     borderWidth: 1,
     borderColor: color.borderStrong,
-    backgroundColor: color.surface,
-    boxShadow: shadow.float,
   },
   pressed: { opacity: 0.6 },
   label: { ...text.label, color: color.ink },
