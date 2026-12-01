@@ -15,6 +15,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useMemo } from 'react';
@@ -29,14 +30,7 @@ import { withMealMenu } from './answer-presses';
 import type { ChatSheetControl } from './chat-sheet';
 import type { Room } from './layout';
 import { useAwaySeats } from './library/use-away-seats';
-import {
-  EVERYDAY_LIMITS,
-  type AnswerMap,
-  type EverydayAvatars,
-  ignorePress,
-  useAnswerMap,
-  useEverydayLimits,
-} from './use-answer-map';
+import { EVERYDAY_LIMITS, type AnswerMap, type EverydayAvatars, ignorePress, useAnswerMap } from './use-answer-map';
 import { useWalksHeldWhile } from './use-answer-walks';
 import { useLookupMap } from './use-lookup-map';
 import { useMadeSceneMap } from './use-made-scene-map';
@@ -146,13 +140,6 @@ function onMap({ framed, answer, lookup }: ChatSheetControl): { answer: ShownAns
     : { answer: { ...answer, answer: null, plan: null }, lookup: { ...lookup, lookup: null, reply: null } };
 }
 
-// Whether the map draws something of its own in place of the everyday map: an answer or a Lookup, an invitation's or a
-// made Quest's way, or a 새내기 가이드 quest's guide. While it does, the answer's limits hold and the everyday map's
-// glide back in to the lowest zoom waits, so that a fit further out than the whole campus stays where it rests.
-export function drawsItsOwnMap(drawn: { answer: object | null; way: object | null; guide: GuideMap | null }): boolean {
-  return drawn.answer !== null || drawn.way !== null || drawn.guide !== null;
-}
-
 // A 새내기 가이드 quest's guide: its pins and its lines in place of everything else, and the User's own Avatar.
 function guidedView(guide: GuideMap, me: Me, around: MapTouches): MapView {
   return {
@@ -226,7 +213,6 @@ export function useMapView(
   const cardScene = party?.scene ?? made.scene;
   const way = useInvitationMap(cardScene, map, room, party?.showStep ?? null);
   useWalksHeldWhile(chat.framed ? (chat.answer.source ?? chat.lookup.reply) : null, cardScene);
-  const limits = useEverydayLimits(map, drawsItsOwnMap({ answer, way, guide }));
   const everyday = answer === null && way === null && !chat.framed && !unasked && guide === null;
   useLooksAhead(everyday);
   const { target, picking } = pressTarget(chat, unasked, selection);
@@ -251,6 +237,8 @@ export function useMapView(
         ? ignorePress
         : keepingTap(marks.pressing(pressOnMap(cards, map, selection)), pressed.keep),
     around,
-    ...limits,
+    // The everyday map goes out further than an answer may (P06 ticket 110), so whatever camera an answer, a way or a
+    // guide left stays where it is once they close (P06 ticket 179).
+    ...EVERYDAY_LIMITS,
   };
 }

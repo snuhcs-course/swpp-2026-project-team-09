@@ -45,7 +45,7 @@ const BUSINESS = '공부공간 · 경영학도서관';
 const ENGINEERING = '공부공간 · 제1공학관 · 사용할 수 없어요';
 const HUMANITIES = '공부공간 · 인문대 신양학술정보관';
 // Two buildings merged by the one rule (P06-132): the study pin with their count, named by the first one's 동.
-const CLUSTER = '공부공간 2개 · 62동 · 눌러서 확대';
+const CLUSTER = '공부공간 2개 · 62동 중앙도서관 본관 · 눌러서 확대';
 const LOG_IN = '로그인하면 좌석 현황을 볼 수 있어요';
 
 let server: FakeServer;
@@ -159,7 +159,7 @@ describe('a building where other things stand', () => {
     await zoomIn(user, 2);
 
     expect(pin('공부공간 · 제2공학관 · 사용할 수 없어요')).toBeNull();
-    await press(user, '식당 1개 · 공부 1개 · 302동');
+    await press(user, '식당 1개 · 공부 1개 · 302동 제2공학관');
     await pass(500);
     await user.press(within(screen.getByTestId('map-card')).getByRole('button', { name: '제2공학관' }));
     await pass(500);
@@ -173,7 +173,7 @@ describe("a building's card", () => {
     const { card } = await openCard(BUSINESS);
 
     expect(card.getByRole('header', { name: '경영학도서관' })).toBeVisible();
-    expect(card.getByText('58동')).toBeVisible();
+    expect(card.getByText('58동 SK경영관')).toBeVisible();
     expect(card.getByText('자유열람석')).toBeVisible();
     expect(card.getAllByText('07:00–23:00')).toHaveLength(2);
     expect(card.getByText('운영 시간 확인 필요')).toBeVisible();

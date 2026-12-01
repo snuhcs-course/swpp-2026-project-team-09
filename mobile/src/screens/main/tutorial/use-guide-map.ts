@@ -6,6 +6,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useEffect, useEffectEvent, useMemo, useRef } from 'react';
@@ -131,10 +132,9 @@ function useSceneView(map: MainMap, room: Room): LabelView | null {
   }, [camera, width, height, top, bottom, fontScale]);
 }
 
-// Closing a guide brings the map back to where the everyday map was when the guide opened, as the answer frame's way
-// out does (`use-camera-back.ts`), unless the guide gave way to something over the map (`overMap`): a card selected by
-// a push or by `?person=`, which brought the camera to its own place, the answer frame or a card nobody asked for,
-// whose own camera then holds.
+// Closing a guide brings the map back to where the everyday map was when the guide opened, unless the guide gave way to
+// something over the map (`overMap`): a card selected by a push or by `?person=`, which brought the camera to its own
+// place, the answer frame or a card nobody asked for, whose own camera then holds.
 export function useGuideCameraBack(open: boolean, { map, overMap }: Pick<GuideMapDeps, 'map' | 'overMap'>): void {
   const everyday = useRef<MapCamera | null>(null);
   const wasOpen = useRef(false);
