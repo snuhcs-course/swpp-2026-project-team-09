@@ -50,7 +50,6 @@ import type { Room } from './layout';
 import { facesClearOf, othersOf, useFacePoints, useFaces } from './use-answer-faces';
 
 export { othersOf };
-import { connectedEnds, useRouteEnds } from './route-with-card';
 import { useAnswerWalks, useMealWays } from './use-answer-walks';
 import type { MainMap } from './use-main-map';
 import { looksKey, useMadeDrawing, useRestedView } from './use-rested-labels';
@@ -210,8 +209,6 @@ export function useDrawnMap(
   const things = drawing?.things ?? [];
   useFramedCamera(base, shown, frame, map, framing);
   const lines = useAnswerWalks(drawing?.lines ?? NO_LINES, routes);
-  // An answer's one way has the rounds of every way drawn at its two ends (P06-189); several ways have none.
-  const ends = useRouteEnds(useMemo(() => connectedEnds(lines), [lines]));
   if (base === null || drawing === null || things.length === 0) {
     return null;
   }
@@ -222,7 +219,7 @@ export function useDrawnMap(
       ? []
       : [{ id, name: thing.name, position, image, order, passive: planId === null && !pressable(id) }];
   });
-  return { markers: [...markers, ...ends], lines, drawing: base, placed: drawing, view };
+  return { markers, lines, drawing: base, placed: drawing, view };
 }
 
 export function ignorePress(): void {

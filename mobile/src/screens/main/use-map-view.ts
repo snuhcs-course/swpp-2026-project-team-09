@@ -108,8 +108,6 @@ function everydayAvatars(
 export interface Everyday {
   me: Me;
   lines: readonly MapLine[];
-  // The open and filled rounds at the ends of the way drawn (P06-189).
-  routeEnds: readonly MapMarker[];
   // Clears the walking route: a tap on empty map of the everyday map calls it.
   clearRoute: () => void;
   cards: readonly CardView[];
@@ -225,7 +223,7 @@ export function useMapView(
   chat: ChatSheetControl,
   map: MainMap,
   room: Room,
-  { me, lines, routeEnds, cards: everydayCards, selection, clearRoute, guide }: Everyday,
+  { me, lines, cards: everydayCards, selection, clearRoute, guide }: Everyday,
   { invitation, made, scene }: UnaskedCards,
 ): MapView {
   const unasked = invitation.shown || made.shown !== null || scene.shown || chat.recruiting.shown;
@@ -255,12 +253,7 @@ export function useMapView(
   const avatars = everydayAvatars(things.avatars, cards, { unasked, framed: chat.framed });
   const mine = pressableMe(me.avatars, avatars, map.camera, room.stage);
   return {
-    contents: everydayLayers(chat.framed, {
-      things,
-      pressed: [...pressed.markers, ...routeEnds],
-      lines,
-      people: [...avatars, ...mine],
-    }),
+    contents: everydayLayers(chat.framed, { things, pressed: pressed.markers, lines, people: [...avatars, ...mine] }),
     onPress:
       chat.framed || unasked
         ? ignorePress

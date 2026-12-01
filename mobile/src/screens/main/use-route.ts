@@ -23,7 +23,6 @@ import { toShuttleView } from '@/features/shuttle/adapter';
 import { useNextQuest } from '@/features/quests/use-next-quest';
 import { type FitPadding, type LineStyle, MAIN_GATE, type MapLine } from '@/map';
 import { ROUTE_PADDING } from './layout';
-import { connectedEnds } from './route-with-card';
 import type { MainMap } from './use-main-map';
 import type { Me } from './use-me';
 
@@ -43,8 +42,6 @@ export interface MainRoute {
   line: MapLine | null;
   // Every line of the route: the walk, or the walk to the shuttle, its ride and the walk on (P06-173).
   lines: readonly MapLine[];
-  // Where the way drawn starts and ends, marked by an open and a filled round (P06-189); null while none is drawn.
-  ends: { start: LatLng; end: LatLng } | null;
   // "길찾기": draws the way the answer measured (P06-173), from `from` when it gives one, such as the main gate off
   // campus, else from the User's position, to the place, by the shuttle's ride when it gives one, in place of the line
   // that is drawn; brings the whole way into view, with no toast (P06-189); the same way pressed again only brings it into view again. Without a start it draws nothing and answers false:
@@ -243,5 +240,5 @@ export function useRoute(map: MainMap, me: Me): MainRoute {
     drawn.current = null;
     dismiss();
   }, [dismiss]);
-  return { line: legs.first, lines: legs.lines, ends: connectedEnds(legs.lines), routeTo, clear: drop };
+  return { line: legs.first, lines: legs.lines, routeTo, clear: drop };
 }

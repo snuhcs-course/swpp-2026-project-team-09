@@ -36,9 +36,6 @@ const DINNER_PLACE = { latitude: 37.45907, longitude: 126.95023 };
 const AI_QUEST_PLACE = { latitude: 37.45091, longitude: 126.95289 };
 const AI_QUEST = '파티 · AI 커리어 설명회';
 const GUIDING = '저녁 약속까지 길 안내';
-// The two ends of a drawn way, as a screen reader names them.
-const ROUTE_START = '출발';
-const ROUTE_END = '도착';
 
 let findWalkingRoute = jest.spyOn(apiClient, 'findWalkingRoute');
 
@@ -132,10 +129,10 @@ describe('a Quest whose place is words alone', () => {
 });
 
 // P06-189, the owner's choice 가 (2026-12-02): a route belongs to its card. 길찾기 keeps the card open and draws the way
-// above it, with an open round at its start and a filled one at its end; nothing toasts for a way drawn; the way goes
+// above it; nothing toasts for a way drawn; the way goes
 // with its card; a second press brings the whole way into view again.
 describe('"길찾기"', () => {
-  it('keeps the card open, draws the way with its two ends, and says nothing', async () => {
+  it('keeps the card open, draws the way, and says nothing', async () => {
     givePhone({ permission: 'granted', position: ON_CAMPUS });
     const user = await openMain();
     await press(user, DINNER);
@@ -146,9 +143,6 @@ describe('"길찾기"', () => {
     expect(findWalkingRoute).toHaveBeenLastCalledWith(ON_CAMPUS, DINNER_PLACE);
     await pass(500);
     expect(screen.getAllByLabelText(ROUTE)).toHaveLength(1);
-    // The ends take no press: they are images, named for a screen reader.
-    expect(screen.getByRole('image', { name: ROUTE_START })).toHaveProp('testID', 'route-start');
-    expect(screen.getByRole('image', { name: ROUTE_END })).toHaveProp('testID', 'route-end');
     expect(screen.queryByText(GUIDING)).toBeNull();
   });
 });
@@ -165,7 +159,6 @@ describe('"길찾기", with its card', () => {
     await pass(500);
 
     expect(screen.queryByLabelText(ROUTE)).toBeNull();
-    expect(screen.queryByLabelText(ROUTE_END)).toBeNull();
   });
 
   it('asks no new way on a second press, and brings the way into view again', async () => {

@@ -52,7 +52,7 @@ import { RoomRequestInbox } from './room-consent';
 import { type MainLayers, useMainLayers } from './use-main-layers';
 import { type MainMap, useMainMap } from './use-main-map';
 import { type Me, useMe } from './use-me';
-import { useCardRoute, useRouteEnds } from './route-with-card';
+import { useCardRoute } from './route-with-card';
 import { useActivePartyRoom } from './use-active-party-room';
 import { useMapCovered } from './map-cover';
 import { useAskedByAddress } from './use-asked-card';
@@ -149,9 +149,9 @@ function MainZoomControl({ map, me }: { map: MainMap; me: Me }): ReactElement {
 
 // The walking route, and the shuttle's line under it; and the route's clearing, for a tap on empty map (P15 ticket
 // 55).
-function useRouteLines(shuttle: ShuttleLayer, route: MainRoute): Pick<Everyday, 'lines' | 'routeEnds' | 'clearRoute'> {
+function useRouteLines(shuttle: ShuttleLayer, route: MainRoute): Pick<Everyday, 'lines' | 'clearRoute'> {
   const lines = useMemo(() => [...shuttle.lines, ...route.lines], [shuttle.lines, route.lines]);
-  return { lines, routeEnds: useRouteEnds(route.ends), clearRoute: route.clear };
+  return { lines, clearRoute: route.clear };
 }
 
 // The friend list and the Quest list, which give way to a card at the top.
