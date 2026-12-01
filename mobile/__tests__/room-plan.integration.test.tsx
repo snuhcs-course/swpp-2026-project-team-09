@@ -77,7 +77,13 @@ describe('일정', () => {
 
     expect(screen.getAllByTestId('plan-step')).toHaveLength(2);
     // The Quest's one day in the title, each step its clock alone (P06 ticket 180).
-    for (const words of ['오늘 · 10월 6일 (화)', '301동 앞에서 만나기', '17:40 · 301동 앞', '피크닉', '18:00–20:00 · 자하연']) {
+    for (const words of [
+      '오늘 · 10월 6일 (화)',
+      '301동 앞에서 만나기',
+      '17:40 · 301동 앞',
+      '피크닉',
+      '18:00–20:00 · 자하연',
+    ]) {
       expect(plan().getByText(words)).toBeVisible();
     }
   });

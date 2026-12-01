@@ -12,6 +12,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, fireEvent, within } from '@testing-library/react-native';
@@ -21,17 +22,16 @@ import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
-import { pass, screen } from './support/app';
+import { pass, screen, shownAddress } from './support/app';
 import { socketServer, theSocket } from './support/live';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
-import { answer } from './support/room';
-import { answerParty, cardName, CODING, invitationTo, JAZZ, openAt, RUN } from './support/party';
-import { askMainServer, PHONE_NOW } from './support/server';
+import { answerParty, cardName, CODING, invitationTo, JAZZ, MY_HIKE, openAt, RUN } from './support/party';
+import { askMainServer, DINNER, PHONE_NOW } from './support/server';
 
 // 찾기: the board filters and the plain cards, against the fake main server (P06 ticket 12). The app bar's search and
 // 파티 만들기 are in `party-header-search`.
-// The 모집글 a card opens is in `party-find-sheet`.
+// The 모집글 a card opens is in `party-find-sheet`. The User's own recruiting 파티 is among the cards (P06 ticket 180).
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -93,15 +93,60 @@ describe('what 찾기 no longer has', () => {
     expect(screen.queryByRole('button', { name: /^전체 게시판/u })).toBeNull();
   });
 
-  it('says nothing of the hidden posts', async () => {
+  it('has no 관심 없음 on the 모집글, so no post is hidden', async () => {
     const user = await openAt('/party');
 
     await user.press(screen.getByLabelText(cardName(RUN.title)));
-    await user.press(within(screen.getByLabelText('파티 모집글')).getByRole('button', { name: '관심 없음' }));
-    await answer(user, '숨기기');
 
-    expect(screen.queryByText(RUN.title)).toBeNull();
+    expect(within(screen.getByLabelText('파티 모집글')).queryByRole('button', { name: '관심 없음' })).toBeNull();
     expect(screen.queryByText(/^숨긴 파티/u)).toBeNull();
+  });
+});
+
+describe('the User’s own recruiting 파티 in 찾기', () => {
+  it('lists it with 내 파티 in the board’s place, the newest first with the others', async () => {
+    setAnswers({ quests: [DINNER, MY_HIKE] });
+    await openAt('/party');
+
+    const hike = card(MY_HIKE.title);
+    expect(hike.getByText('내 파티')).toBeVisible();
+    expect(hike.queryByText('취미 게시판')).toBeNull();
+    expect(hike.getByText('1/6명')).toBeVisible();
+    expect(screen.queryByLabelText(cardName(DINNER.title))).toBeNull();
+    expect(card(RUN.title).queryByText('내 파티')).toBeNull();
+    const titles = screen
+      .getAllByText(/^(관악산 아침|버들골 저녁|알고리즘|재즈 동아리)/u)
+      .map(({ props }) => String(props.children));
+    expect(titles).toEqual([MY_HIKE.title, RUN.title, CODING.title, JAZZ.title]);
+  });
+
+  it('opens its room, not the 모집글 sheet', async () => {
+    setAnswers({ quests: [MY_HIKE] });
+    const user = await openAt('/party');
+
+    await user.press(screen.getByLabelText(cardName(MY_HIKE.title)));
+    await pass(500);
+
+    expect(shownAddress()).toBe(`/room/${MY_HIKE.id}`);
+    expect(screen.queryByLabelText('파티 모집글')).toBeNull();
+  });
+
+  it('leaves out one with no step ahead, and one that is 비공개', async () => {
+    const [step] = MY_HIKE.subQuests;
+    const over = {
+      ...MY_HIKE,
+      subQuests:
+        step === undefined
+          ? []
+          : [{ ...step, startsAt: '2026-10-05T10:00:00.000Z', endsAt: '2026-10-05T11:00:00.000Z' }],
+    };
+    setAnswers({
+      quests: [over, { ...MY_HIKE, id: 'closed-hike', title: '관악산 아침 비공개', joinPolicy: 'closed' }],
+    });
+    await openAt('/party');
+
+    expect(within(screen.getByTestId('find-list')).queryByText('내 파티')).toBeNull();
+    expect(shownTitles()).toEqual([RUN.title, CODING.title, JAZZ.title]);
   });
 });
 

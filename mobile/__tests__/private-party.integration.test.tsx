@@ -9,6 +9,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { pass, screen, shownAddress } from './support/app';
@@ -50,10 +51,10 @@ async function openFromPanel(): Promise<User> {
   return user;
 }
 
-// 파티 만들기 as 비공개, with 김민준 chosen under 친구 초대.
+// 퀘스트 만들기 as 비공개, with 김민준 chosen under 친구 초대.
 function expectPresetToMinJun(): void {
   expect(shownAddress()).toBe('/party-form?friendId=f1');
-  expect(screen.getByRole('header', { name: '파티 만들기' })).toBeVisible();
+  expect(screen.getByRole('header', { name: '퀘스트 만들기' })).toBeVisible();
   expect(screen.getByRole('radio', { name: '비공개' })).toBeChecked();
   expect(screen.getByRole('button', { name: '친구 초대 김민준' })).toBeVisible();
 }

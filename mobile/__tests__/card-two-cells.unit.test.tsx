@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -12,7 +13,7 @@ import type { CardDetail, CardView } from '@/features/map/adapter';
 import { Card, cardRow } from '@/screens/main/card';
 
 // P06 ticket 106 and the card button rules of 2026-12-01: a card's buttons are two equal cells at most, the card's own
-// action the main one on the right, filled, and its added action (a Friend's "만나기", a Quest's "일정 보기"), else
+// action the main one on the right, filled, and its added action (a Friend's "만나기", a Quest's "퀘스트 보기"), else
 // 자세히 보기, the outlined one on the left. 길찾기 is never the main one beside another action. Partitions: own and
 // detail, own and added, own alone, 길찾기 and added, a join on its way, a join done.
 

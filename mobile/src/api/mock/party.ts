@@ -7,6 +7,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -19,6 +20,7 @@ import { RECRUITING_QUESTS } from './data/boards';
 import { frameTime, ME } from './data/frame';
 import { GLOBAL_EVENTS, QUESTS } from './data/quests';
 import { QUEST_INVITATIONS } from './data/waiting';
+import { keepMadeQuest } from './plan-quest';
 import { storedPlace } from './room';
 
 // The 파티 tab's operations as the main server answers them. As the room's, the mock keeps no change.
@@ -177,7 +179,12 @@ export const mockParty: MockParty = {
   listMyJoinRequests: () => answer('listMyJoinRequests', () => [], []),
   listQuestRemovals: () => answer('listQuestRemovals', () => [], []),
   withdrawJoinRequest: () => nothing('withdrawJoinRequest'),
-  makeQuest: (making) => answer('makeQuest', () => madeOf(making)),
+  makeQuest: (making) =>
+    answer('makeQuest', () => {
+      const made = madeOf(making);
+      keepMadeQuest(made);
+      return made;
+    }),
   attendGlobalEvent: (globalEventId, title) =>
     answer(
       'attendGlobalEvent',

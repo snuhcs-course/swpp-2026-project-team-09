@@ -10,6 +10,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -144,9 +145,10 @@ describe('수정 on a Proposal of a 공개 파티', () => {
     expect(shownAddress()).toBe('/party-form?fromProposal=1');
     expect(screen.getByLabelText('제목')).toHaveDisplayValue(LUNCH.title);
     expect(screen.getByLabelText('본문')).toHaveDisplayValue(LUNCH.description);
-    expect(screen.getByRole('button', { name: '언제 내일 12:00–13:00' })).toBeVisible();
+    // P06 ticket 180: the day is 날짜's, and the time and the place the 일정's first row.
+    expect(screen.getByRole('button', { name: /^날짜 내일 · 10월 7일/u })).toBeVisible();
+    expect(within(screen.getByTestId('plan-steps')).getByText(/^12:00.* · 학생회관$/u)).toBeVisible();
     expect(screen.getByText('5명')).toBeVisible();
-    expect(screen.getByRole('button', { name: '어디서 학생회관' })).toBeVisible();
     expect(screen.getByRole('radio', { name: '공개' })).toBeChecked();
     expect(screen.getByRole('radio', { name: '승인 후 참여' })).toBeChecked();
     expect(screen.getByRole('radio', { name: '식사 게시판' })).toBeChecked();
@@ -198,8 +200,9 @@ describe('수정 on a Proposal of a 비공개 파티 for an event', () => {
     expect(screen.queryByRole('radio', { name: /게시판$/u })).toBeNull();
     expect(screen.getByRole('button', { name: `관련 행사 ${CAREER.title}` })).toBeVisible();
     expect(screen.getByLabelText('제목')).toHaveDisplayValue(CLOSED.title);
-    expect(screen.getByRole('button', { name: '언제 오늘 17:00–18:00' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '어디서 301동 대강당' })).toBeVisible();
+    // The event gives the day and the 일정's first row (P06 ticket 180).
+    expect(screen.getByLabelText(/^날짜 오늘 · 10월 6일/u)).toBeVisible();
+    expect(within(screen.getByTestId('plan-steps')).getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
     expect(screen.getByText('4명')).toBeVisible();
     expect(screen.getByRole('button', { name: `친구 초대 ${SEO_YEON_HOLDER.name}, ${YU_NA.name}` })).toBeVisible();
   });

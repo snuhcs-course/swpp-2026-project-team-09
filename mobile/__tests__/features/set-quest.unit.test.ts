@@ -3,6 +3,7 @@
  *
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MealSet } from '@/api/assistant-types';
@@ -82,7 +83,7 @@ describe('the words of a Quest already set', () => {
     ['meal-lunch', '잡힌 점심 12:16'],
     ['meal-dinner', '잡힌 저녁 12:16'],
     ['meet', '잡힌 퀘스트 12:16'],
-    ['event', '잡힌 일정 12:16'],
+    ['event', '잡힌 퀘스트 12:16'],
   ] as const)('tag a %s "%s"', (kind, tag) => {
     expect(keptTagOf({ kind, startAt: AT })).toBe(tag);
   });

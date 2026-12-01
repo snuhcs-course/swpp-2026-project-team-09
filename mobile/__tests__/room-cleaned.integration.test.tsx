@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -93,24 +94,24 @@ describe('the head', () => {
     expect(screen.getAllByText('사진용')).toHaveLength(1);
   });
 
-  it('with several, says the next step with its number, and the maker with no time', async () => {
+  it('with several, has no summary line either: the 일정 says the day once, and the maker has no time', async () => {
     answerRoom(server);
     await openRoom();
 
-    expect(screen.getByTestId('room-summary')).toHaveTextContent(
-      /^1\s*301동 앞에서 만나기\s+다음 · 오늘 17:40 · 301동 앞$/u,
-    );
+    expect(screen.queryByTestId('room-summary')).toBeNull();
+    expect(plan().getByText('오늘 · 10월 6일 (화)')).toBeVisible();
+    expect(screen.getAllByText('17:40 · 301동 앞')).toHaveLength(1);
     expect(screen.queryByText(/시간 전|방금/u)).toBeNull();
     expect(screen.getByText('공개 파티')).toBeVisible();
   });
 });
 
 describe('일정', () => {
-  it('lists numbered rows with one grey line each, a step with its end as "오늘 18:00–20:00"', async () => {
+  it('lists numbered rows with one grey line each, a step with its end as "18:00–20:00"', async () => {
     answerRoom(server);
     await openRoom();
 
-    expect(plan().getByText('오늘 18:00–20:00 · 자하연')).toBeVisible();
+    expect(plan().getByText('18:00–20:00 · 자하연')).toBeVisible();
     expect(plan().getByTestId('step-round-now')).toBeVisible();
     expect(plan().queryByLabelText('일정 삭제')).toBeNull();
   });
@@ -178,7 +179,7 @@ describe('what stays in sight', () => {
 });
 
 describe('changing the head', () => {
-  it('opens the 파티 form filled with the Quest from the pencil after the title, titled 파티 수정', async () => {
+  it('opens the 파티 form filled with the Quest from the pencil after the title, titled 퀘스트 수정', async () => {
     answerRoom(server);
     server.on(`GET /quests/${PICNIC.id}`, { status: 200, body: PICNIC });
     const user = await openRoom();
@@ -230,7 +231,7 @@ async function actionWords(quest: typeof PICNIC): Promise<string[]> {
   answerRoom(server, quest);
   await openRoom(quest);
   return [
-    screen.queryByRole('header', { name: '파티' }) === null ? '' : '파티',
+    screen.queryByRole('header', { name: '퀘스트' }) === null ? '' : '퀘스트',
     screen.getByTestId('room-settings').props.accessibilityLabel,
     screen.getByTestId('room-end').props.accessibilityLabel,
   ].map((label: unknown) => String(label).replace(/ (비공개|공개) · \d명$/u, ''));
@@ -245,10 +246,10 @@ describe('the words of the room, the same for every kind (P06 ticket 90)', () =>
       '혼자',
     ],
     ['a 파티', { ...PICNIC, id: '9a7e0c1d-0000-4f00-8000-0000000a0099', joinPolicy: 'closed' as const }, '비공개 파티'],
-  ])('shows %s the same 파티, 파티 설정 and 퀘스트 없애기, the kind only on the chip', async (_kind, quest, chip) => {
+  ])('shows %s the same 퀘스트, 파티 설정 and 퀘스트 없애기, the kind only on the chip', async (_kind, quest, chip) => {
     const words = await actionWords(quest);
 
     expect(screen.getByTestId('room-kind')).toHaveTextContent(chip);
-    expect(words).toEqual(['파티', '파티 설정', '퀘스트 없애기']);
+    expect(words).toEqual(['퀘스트', '파티 설정', '퀘스트 없애기']);
   });
 });

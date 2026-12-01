@@ -213,7 +213,7 @@ function cardOf(quest: Quest, sources: MineSources, past: boolean): MineCardView
 
 // The User's 파티: their Quests but the Class Quests and the Quests taken alone, which are no 파티 and stay on the map's
 // list and 오늘 (P06 ticket 180), then the past ones.
-function isParty(quest: Quest): boolean {
+export function isParty(quest: Quest): boolean {
   return !quest.classQuest && !heldAlone(quest);
 }
 

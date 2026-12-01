@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -18,8 +19,8 @@ import { fillPublic } from './support/party-form';
 import { answer, toast } from './support/room';
 import { askMainServer, PHONE_NOW } from './support/server';
 
-// 파티 만들기 takes more 일정 below its time and place: the room's numbered rows, "+ 일정 추가" and its sheet, sent
-// with the 파티 in one press.
+// 퀘스트 만들기 takes more 일정 after its first, the form's own time and place (P06 ticket 180): the room's numbered
+// rows, "+ 일정 추가" and its sheet, sent with the 파티 in one press.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -35,6 +36,8 @@ jest.mock('@/auth/google', () => ({
 jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>('./support/secure-store'));
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
 
+const FIRST_HINT = '시간과 장소를 정해 주세요';
+
 let server: FakeServer;
 
 type User = Awaited<ReturnType<typeof openAt>>;
@@ -45,7 +48,7 @@ async function addStep(user: User, title: string): Promise<void> {
   await answer(user, '추가');
 }
 
-// The 일정 rows, each with its name, in order.
+// The 일정 rows, each with its name, in order: the first's hint while its time and place are unset, then the added.
 function expectRows(names: readonly string[]): void {
   const rows = screen.queryAllByTestId('plan-step');
   expect(rows).toHaveLength(names.length);
@@ -79,12 +82,13 @@ describe('일정 at 파티 만들기', () => {
     server.on('POST /quests/own', { status: 201, body: MY_HIKE });
     const user = await openAt('/party-form');
     await fillPublic(user);
-    // The box above is the first 일정, under the section's title.
+    // The first 일정 is the form's own time and place, under the section's title.
     expect(screen.getByText('일정')).toBeVisible();
+    expectRows([FIRST_HINT]);
 
     await addStep(user, '카페에서 쉬기');
     await addStep(user, '저녁 먹기');
-    expectRows(['카페에서 쉬기', '저녁 먹기']);
+    expectRows([FIRST_HINT, '카페에서 쉬기', '저녁 먹기']);
     expect(screen.getByRole('button', { name: /^2 카페에서 쉬기/u })).toBeVisible();
     expect(screen.getByRole('button', { name: /^3 저녁 먹기/u })).toBeVisible();
     await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
@@ -104,7 +108,7 @@ describe('일정 at 파티 만들기', () => {
 
     await user.press(screen.getByRole('button', { name: /^2 카페에서 쉬기/u }));
     await user.press(screen.getByRole('button', { name: '일정 삭제' }));
-    expectRows(['저녁 먹기']);
+    expectRows([FIRST_HINT, '저녁 먹기']);
     await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
@@ -124,7 +128,7 @@ describe('일정 at 파티 만들기, a refusal', () => {
 
     expect(toast()).toHaveTextContent('저장하지 못했어요. 다시 시도해 주세요');
     expect(shownAddress()).toBe('/party-form');
-    expectRows(['카페에서 쉬기']);
+    expectRows([FIRST_HINT, '카페에서 쉬기']);
   });
 });
 
@@ -146,7 +150,7 @@ describe('일정 at 파티 만들기, a slow save', () => {
     await addStep(user, '저녁 먹기');
     await pass(6000);
 
-    expect(screen.getAllByTestId('plan-step')).toHaveLength(2);
+    expect(screen.getAllByTestId('plan-step')).toHaveLength(3);
     expect(screen.getByText('카페에서 쉬기')).toBeVisible();
     expect(screen.getByText('저녁 먹기')).toBeVisible();
   });
