@@ -38,7 +38,7 @@ import type { MyJoinRequest } from '@/api/waiting-types';
 import { myUserId } from '@/auth/sign-in';
 import { now } from '@/clock';
 import { declinedPartiesQuery } from '@/features/parties/declined';
-import { findPosts, type Reasons, reasonsFor } from './finding';
+import { findPosts, overlapOf } from './finding';
 import { type MineCardView, toMineCards } from './mine';
 import { entryPost, hasRoom, type PostView, questPost } from './posts';
 
@@ -97,8 +97,8 @@ export function useCompanionSeekers(): ScreenData<CompanionSeeker[]> {
 
 export interface PostDetailView {
   post: PostView;
-  // 추천 이유, for a post the User may join; null for one they hold.
-  reasons: Reasons | null;
+  // The line when a step falls in one of the User's Classes, for a post the User may join (`overlapOf`).
+  overlap: string | null;
 }
 
 // 파티 모집글: a Quest the User holds, or a recruiting one, with the reasons it is recommended. Null when neither list
@@ -122,8 +122,8 @@ export function usePost(questId: string): ScreenData<PostDetailView | null> {
         return null;
       }
       const mayJoin = post.role.kind === 'open' || post.role.kind === 'approval';
-      const reasons = mayJoin ? reasonsFor(post, { classes: classes.data ?? null, today: now() }) : null;
-      return { post, reasons };
+      const overlap = mayJoin ? overlapOf(post.steps, classes.data ?? null) : null;
+      return { post, overlap };
     },
     [friends, classes, removals],
   );

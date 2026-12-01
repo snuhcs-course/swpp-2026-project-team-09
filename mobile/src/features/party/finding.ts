@@ -9,14 +9,14 @@
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { Board, TimetableClass, Weekday } from '@/api/types';
+import type { Board, SubQuest, TimetableClass, Weekday } from '@/api/types';
 import { NO_RESULTS } from '@/design-system';
 import { matchesWords } from '@/features/search/matches-words';
-import { koreaClock, koreaDaysAfter, koreaMinutes, koreaWeekday, koreaWeekdayName } from '@/korea-time';
+import { koreaClock, koreaMinutes, koreaWeekday } from '@/korea-time';
 import { boardName } from './boards';
 import type { PostView } from './posts';
 
-// 찾기's search and order, and the reasons 파티 모집글 gives for recommending a post.
+// 찾기's search and order, and the 모집글's line when a step falls in one of the User's Classes.
 
 // Whether the post's title, text or place hold the words, spaces and every '#' left out.
 export function matchesSearch(post: PostView, search: string): boolean {
@@ -42,12 +42,6 @@ export function noPostsWords(board: BoardFilter): string {
   return board === 'all' ? NO_RESULTS : `${boardName(board)}에 모집 중인 파티가 없어요`;
 }
 
-export interface Reasons {
-  time: string;
-  // Null when no Friend is among the members.
-  friend: string | null;
-}
-
 const WEEKDAYS: readonly Weekday[] = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
 function minutesOf(clock: string): number {
@@ -55,66 +49,26 @@ function minutesOf(clock: string): number {
   return hour * 60 + minute;
 }
 
-// "오늘", "내일", or "목요일".
-function dayWords(start: Date, today: Date): string {
-  const days = koreaDaysAfter(today, start);
-  if (days === 0) {
-    return '오늘';
+// The 모집글's one line under its `일정` (P06 ticket 180, in place of 추천 이유): the first step that starts during one of
+// the User's Classes, "10:00 고급컴퓨터구조 수업과 겹쳐요"; null when none does or the timetable could not be read.
+export function overlapOf(
+  steps: readonly Pick<SubQuest, 'startsAt'>[],
+  classes: readonly TimetableClass[] | null,
+): string | null {
+  for (const { startsAt } of steps) {
+    if (startsAt !== null && classes !== null) {
+      const start = new Date(startsAt);
+      const weekday = WEEKDAYS[koreaWeekday(start)];
+      const minute = koreaMinutes(start);
+      const during = classes.find(({ times }) =>
+        times.some(
+          (time) => time.weekday === weekday && minutesOf(time.startTime) <= minute && minute < minutesOf(time.endTime),
+        ),
+      );
+      if (during !== undefined) {
+        return `${koreaClock(startsAt)} ${during.courseName} 수업과 겹쳐요`;
+      }
+    }
   }
-  return days === 1 ? '내일' : `${koreaWeekdayName(start)}요일`;
-}
-
-// Whether the User's timetable leaves the post's time free: the class at that time, or the last one before it. Null
-// classes are a timetable that could not be read.
-export function timeReason(startsAt: string | null, classes: readonly TimetableClass[] | null, today: Date): string {
-  if (startsAt === null) {
-    return '아직 시간이 정해지지 않았어요.';
-  }
-  if (classes === null) {
-    return '시간표를 불러오지 못했어요.';
-  }
-  const start = new Date(startsAt);
-  const weekday = WEEKDAYS[koreaWeekday(start)];
-  const minute = koreaMinutes(start);
-  const clock = koreaClock(startsAt);
-  const day = dayWords(start, today);
-  const times = classes.flatMap(({ courseName, times: classTimes }) =>
-    classTimes
-      .filter((time) => time.weekday === weekday)
-      .map(({ startTime, endTime }) => ({ courseName, startTime, endTime })),
-  );
-  const during = times.find(({ startTime, endTime }) => minutesOf(startTime) <= minute && minute < minutesOf(endTime));
-  if (during !== undefined) {
-    return `${day} ${clock}에는 ${during.courseName} 수업이 있어요.`;
-  }
-  const ended = times
-    .map(({ endTime }) => endTime)
-    .filter((endTime) => minutesOf(endTime) <= minute)
-    .toSorted((one, other) => minutesOf(other) - minutesOf(one))[0];
-  if (ended !== undefined) {
-    return `${day} 수업이 ${ended}에 끝나서 ${clock}에 비어 있어요.`;
-  }
-  // A day with no Class at all, such as a Sunday, is free all day, not "until" the 파티's time.
-  return times.length === 0 ? `${day}은 수업이 없는 날이에요.` : `${day}은 ${clock}까지 수업이 없어서 비어 있어요.`;
-}
-
-// "친구 최유나님이 모집했어요.", or the Friends who joined.
-function friendReason({ leader, friends }: PostView): string | null {
-  if (friends.length === 0) {
-    return null;
-  }
-  return friends[0] === leader.name
-    ? `친구 ${leader.name}님이 모집했어요.`
-    : `친구 ${friends.join(', ')}님이 참여하고 있어요.`;
-}
-
-// 추천 이유: whether the User's timetable leaves the time free, and the Friends among the members.
-export function reasonsFor(
-  post: PostView,
-  { classes, today }: { classes: readonly TimetableClass[] | null; today: Date },
-): Reasons {
-  return {
-    time: timeReason(post.startsAt, classes, today),
-    friend: friendReason(post),
-  };
+  return null;
 }

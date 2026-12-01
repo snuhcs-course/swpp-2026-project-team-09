@@ -68,7 +68,7 @@ export function PostScreen({ questId }: { questId: string }): ReactElement {
       {post === null ? <EmptyState words="파티를 찾을 수 없어요" /> : null}
       {detail === undefined || detail === null ? null : (
         <View style={styles.body}>
-          <PostContent post={detail.post} reasons={detail.reasons} />
+          <PostContent post={detail.post} overlap={detail.overlap} />
         </View>
       )}
       {flow.sheet}

@@ -22,7 +22,6 @@ import type { PostDetailView } from '@/features/party/use-party';
 import { agoWords, stepViewsOf } from '@/features/quests/room-adapter';
 import { EventDetailSheet } from '../events/event-detail-sheet';
 import { Fill } from './post-card';
-import { PostReasons } from './post-reasons';
 import { PlanSteps } from '../room/plan-steps';
 
 // What 찾기's cards, 찾기's 모집글 sheet and the 모집글 screen show of a post. The stand-in photo and tags stay off
@@ -121,9 +120,9 @@ export function PostHead({ post }: { post: PostView }): ReactElement {
 }
 
 // The 모집글 (P06 ticket 180): its head unless `headed` is false (the sheet draws it as its head), the Leader, the
-// description, the room's `일정` under the Quest's day, whose event step opens the event, the members in a grey box,
-// and 추천 이유.
-export function PostContent({ post, reasons, headed = true }: PostDetailView & { headed?: boolean }): ReactElement {
+// description, the room's `일정` under the Quest's day, whose event step opens the event, the line when a step falls in
+// one of the User's Classes, and the members in a grey box.
+export function PostContent({ post, overlap, headed = true }: PostDetailView & { headed?: boolean }): ReactElement {
   return (
     <View style={styles.content}>
       {headed ? <PostHead post={post} /> : null}
@@ -139,10 +138,10 @@ export function PostContent({ post, reasons, headed = true }: PostDetailView & {
         questTitle={post.title}
         steps={stepViewsOf(post.steps, now())}
       />
+      {overlap === null ? null : <Text style={styles.overlap}>{overlap}</Text>}
       <InfoBox>
         <InfoLine icon="users">{post.members}</InfoLine>
       </InfoBox>
-      {reasons === null ? null : <PostReasons reasons={reasons} />}
     </View>
   );
 }
@@ -173,4 +172,5 @@ const styles = StyleSheet.create({
   hostName: { fontFamily: font.semiBold, fontSize: 15, lineHeight: 22, color: color.ink },
   hostLine: { fontFamily: font.medium, fontSize: 12, lineHeight: 16, color: color.inkMuted },
   description: { fontFamily: font.regular, fontSize: 15, lineHeight: 22, color: color.ink },
+  overlap: { marginTop: -space[2], fontFamily: font.medium, fontSize: 13, lineHeight: 18, color: color.warning },
 });

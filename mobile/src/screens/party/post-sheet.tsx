@@ -44,7 +44,7 @@ function SheetBody({ questId, onJoin, onAsk }: Omit<PostSheetProps, 'onClose'> &
   return (
     <View style={styles.body}>
       <SheetScroll contentContainerStyle={styles.content} style={styles.scroll}>
-        <PostContent headed={false} post={post} reasons={detail.reasons} />
+        <PostContent headed={false} post={post} overlap={detail.overlap} />
       </SheetScroll>
       <PostFooter
         onAsk={onAsk}
