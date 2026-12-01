@@ -4,6 +4,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useRef, useState } from 'react';
@@ -79,9 +80,9 @@ export function useConversations(
     [putAside, show],
   );
   const sendNew = useCallback(
-    (...[text, tapped, mentions]: Parameters<Chat['send']>): void => {
+    (...[text, tapped, mentions, card]: Parameters<Chat['send']>): void => {
       startNew();
-      send(text, tapped, mentions);
+      send(text, tapped, mentions, card);
     },
     [send, startNew],
   );

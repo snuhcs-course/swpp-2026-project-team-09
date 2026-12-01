@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, type userEvent, within } from '@testing-library/react-native';
@@ -115,10 +116,9 @@ describe('The steps of a study place and lunch', () => {
   it("keep lunch's plan browsed while the study is chosen", async () => {
     const user = await asked();
     await choose(user, 2);
-    // A step lists its plans with no pager: the candidate is chosen in the meal's list (P03 ticket 25).
+    // A step lists its plans with no pager: the candidate is chosen in the meal's list (P03 ticket 25), at the first
+    // press (P05 ticket 117).
     await user.press(mealRow(2));
-    await pass(300);
-    await user.press(screen.getByTestId('meal-menu-back'));
     await pass(300);
     expect(mealRow(2)).toBeSelected();
 

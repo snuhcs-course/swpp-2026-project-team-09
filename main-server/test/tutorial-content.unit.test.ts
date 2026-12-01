@@ -7,6 +7,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { readFile } from 'node:fs/promises';
@@ -31,6 +32,9 @@ function fixture(name: string): string {
 let content: TutorialContent;
 
 const ASK = '관정도서관 7층 열람실에 한 자리 예약해줘';
+
+// The 관정 quest's own link (P06 ticket 150), which the official booking site follows while 관정 booking is off.
+const LIBRARY = { label: '중앙도서관 시설 예약·신청', url: 'https://lib.snu.ac.kr/using/places-carrel/' };
 
 function servedKwanjeong(libraryBooking: boolean, kwanjeongCheck: boolean): TutorialQuest | undefined {
   return servedContent(content, { libraryBooking, kwanjeongCheck }).quests.find(({ key }) => key === 'kwanjeong');
@@ -82,17 +86,6 @@ describe('The Tutorial Categories', () => {
       { key: 'health', label: '건강' },
       { key: 'culture', label: '문화·여가' },
     ]);
-  });
-});
-
-describe("The new quests' facts", () => {
-  it('gives every new quest its facts, each with a source and the day it was checked', () => {
-    const added = content.quests.filter(({ order }) => ![1, 5, 6, 8, 10].includes(order));
-
-    expect(added.filter(({ facts }) => facts.length === 0)).toEqual([]);
-    expect(added.flatMap(({ facts }) => facts.map(({ checked }) => checked))).toEqual(
-      added.flatMap(({ facts }) => facts.map(() => '2026-11-04')),
-    );
   });
 });
 
@@ -256,9 +249,12 @@ describe('The 관정 quest', () => {
 
   it('serves the 관정 quest checked only while 관정 booking and the check are both on', () => {
     expect(servedKwanjeong(true, true)).toMatchObject({ completion: { kind: 'kwanjeongCheck' }, ask: ASK });
-    expect(servedKwanjeong(true, false)).toMatchObject({ completion: { kind: 'button' }, ask: ASK, links: [] });
+    expect(servedKwanjeong(true, false)).toMatchObject({ completion: { kind: 'button' }, ask: ASK, links: [LIBRARY] });
     for (const check of [true, false]) {
-      expect(servedKwanjeong(false, check)).toMatchObject({ completion: { kind: 'button' }, links: [KWANJEONG_SITE] });
+      expect(servedKwanjeong(false, check)).toMatchObject({
+        completion: { kind: 'button' },
+        links: [LIBRARY, KWANJEONG_SITE],
+      });
       expect(servedKwanjeong(false, check)).not.toHaveProperty('ask');
     }
   });

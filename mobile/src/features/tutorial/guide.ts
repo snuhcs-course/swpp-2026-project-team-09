@@ -3,6 +3,7 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { TutorialGuide, TutorialGuidePlace, TutorialKind, TutorialStep } from '@/api/tutorial-types';
@@ -59,6 +60,37 @@ export function placesOf(guide: TutorialGuide): TutorialGuidePlace[] {
     }
   }
   return places;
+}
+
+// The places of the item's numbered marks, for the camera to fit them all (P06 ticket 120): the chosen kind's steps and
+// their spots, or every kind's while a kind is to be chosen.
+export function markedPlacesOf(guide: TutorialGuide, kind: string | null): TutorialGuidePlace[] {
+  if (isChoosing(guide, kind)) {
+    return placesOf(guide);
+  }
+  const places: TutorialGuidePlace[] = [];
+  for (const { place, spots } of stepsOf(guide, kind)) {
+    if (place !== undefined) {
+      places.push(place);
+    }
+    for (const spot of spots ?? []) {
+      if (spot.place !== undefined) {
+        places.push(spot.place);
+      }
+    }
+  }
+  return places;
+}
+
+// Whether the step shown stands at a place, its own or the spot shown's: the sheet then opens low, so that the map
+// leads, and middle otherwise, to read the step (P06 ticket 120). None while a kind is to be chosen.
+export function atPlace(guide: TutorialGuide, position: GuidePosition): boolean {
+  if (isChoosing(guide, position.kind)) {
+    return false;
+  }
+  const step = stepAt(guide, position)?.step;
+  const spot = step?.spots?.[position.spot];
+  return (spot?.place ?? step?.place) !== undefined;
 }
 
 function samePlace(one: TutorialGuidePlace, other: TutorialGuidePlace): boolean {

@@ -162,7 +162,8 @@ describe('high under the bar of several requests, the moment the top folds or un
 
 // The same fault's class: whatever moved high laid the sheet out again, and at low or middle its top edge dipped for a
 // frame. It is laid out at one height, the most room any top leaves. Partitions: one request, with and without the line
-// of left-out Classes; several at each stop. Expected value: under the strip at the stage's top, and the gap.
+// of left-out Classes; several at each stop. Expected value: the screen's height (top inset 0 here) under the strip and
+// its gap, whatever the stage (P06 ticket 152).
 describe('the scrolling part as laid out', () => {
   it.each([
     { top: 'one request', stop: null, skippedLine: false },
@@ -184,6 +185,6 @@ describe('the scrolling part as laid out', () => {
       jest.advanceTimersByTime(1000);
     });
 
-    expect(laid()).toBe(STAGE - TUCK_STRIP - space[2] - BAR_ROOM - HEADER);
+    expect(laid()).toBe(Dimensions.get('screen').height - TUCK_STRIP - space[2] - BAR_ROOM - HEADER);
   });
 });

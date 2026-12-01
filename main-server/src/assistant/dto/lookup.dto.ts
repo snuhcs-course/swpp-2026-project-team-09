@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type {
@@ -93,7 +94,7 @@ export type LookupAction =
   | { kind: 'guide'; to: PlacePoint }
   // A leave-by notification at `at`.
   | { kind: 'remind'; at: string; text: string }
-  // 만나고 싶다
+  // 만나기
   | { kind: 'meet'; userId: string }
   // Sent to POST /assistant/answers.
   | { kind: 'plan'; label: string; input: PlanInput }

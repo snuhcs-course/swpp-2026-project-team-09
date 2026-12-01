@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -16,7 +17,7 @@ import { AiInput } from '@/screens/main/ai-input';
 const noop = (): void => undefined;
 const KEYBOARD = 300;
 
-async function inputWith(onFocus: () => void): Promise<(lift: number) => Promise<void>> {
+async function inputWith(onFocus: () => string | null): Promise<(lift: number) => Promise<void>> {
   await render(<AiInput lift={0} onFocus={onFocus} onHeight={noop} onSend={noop} />);
   return async (lift) => {
     await screen.rerender(<AiInput lift={lift} onFocus={onFocus} onHeight={noop} onSend={noop} />);
@@ -25,7 +26,7 @@ async function inputWith(onFocus: () => void): Promise<(lift: number) => Promise
 
 describe("The map's AI input asking to fold the open card", () => {
   it('does not ask for the keyboard of another field', async () => {
-    const onFocus = jest.fn<void, []>();
+    const onFocus = jest.fn<string | null, []>(() => null);
     const keyboard = await inputWith(onFocus);
 
     await keyboard(KEYBOARD);
@@ -34,7 +35,7 @@ describe("The map's AI input asking to fold the open card", () => {
   });
 
   it('asks when it takes the focus', async () => {
-    const onFocus = jest.fn<void, []>();
+    const onFocus = jest.fn<string | null, []>(() => null);
     await inputWith(onFocus);
 
     await fireEvent(screen.getByLabelText('AI에게 메시지'), 'focus');
@@ -43,7 +44,7 @@ describe("The map's AI input asking to fold the open card", () => {
   });
 
   it('asks again when the keyboard comes up with the focus kept in it', async () => {
-    const onFocus = jest.fn<void, []>();
+    const onFocus = jest.fn<string | null, []>(() => null);
     const keyboard = await inputWith(onFocus);
     await fireEvent(screen.getByLabelText('AI에게 메시지'), 'focus');
     await keyboard(KEYBOARD);
@@ -56,7 +57,7 @@ describe("The map's AI input asking to fold the open card", () => {
   });
 
   it('does not ask once the focus went to another field', async () => {
-    const onFocus = jest.fn<void, []>();
+    const onFocus = jest.fn<string | null, []>(() => null);
     const keyboard = await inputWith(onFocus);
     await fireEvent(screen.getByLabelText('AI에게 메시지'), 'focus');
     await fireEvent(screen.getByLabelText('AI에게 메시지'), 'blur');

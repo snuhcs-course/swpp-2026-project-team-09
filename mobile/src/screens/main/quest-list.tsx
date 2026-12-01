@@ -221,7 +221,7 @@ export function QuestList({ map, selection, room }: QuestListProps): ReactElemen
         <QuestPill
           count={rows === undefined ? null : rows.length}
           onFullScreen={() => {
-            router.push({ pathname: '/quests', params: { over: 'map' } });
+            router.push('/quests');
           }}
         />
       </View>
