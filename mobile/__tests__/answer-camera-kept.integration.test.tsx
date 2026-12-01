@@ -109,6 +109,9 @@ describe("the frame's own way out", () => {
     await user.type(screen.getByLabelText(AI_INPUT), '배고파');
     await user.press(screen.getByRole('button', { name: '보내기' }));
     await pass(500);
+    // The reply is drawn as that pass ends, and its camera moves 120 ms later while the card has told no height
+    // (`framed-camera.ts`, P06 ticket 179).
+    await pass(500);
     const answered = cameraNow(placed);
     expect(answered).not.toBe(before);
 
