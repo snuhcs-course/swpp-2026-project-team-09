@@ -12,6 +12,7 @@
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { router } from 'expo-router';
 import { type ReactElement, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import type { OfficialRecruiting } from '@/api/quest-parts-types';
@@ -90,8 +91,13 @@ function useFindSheets(): FindSheets {
     setOpened(null);
   };
   return {
-    open: ({ questId }) => {
-      setOpened(questId);
+    // The User's own 파티 opens its room, as the 모집글 of it does (P06 ticket 180).
+    open: ({ questId, role }) => {
+      if (role.kind === 'leader') {
+        router.push(`/room/${questId}`);
+      } else {
+        setOpened(questId);
+      }
     },
     joinOfficial: setOfficial,
     sheets: (

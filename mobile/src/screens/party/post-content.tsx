@@ -36,11 +36,23 @@ export function PostTag({ words }: { words: string }): ReactElement {
   );
 }
 
-// The board, small, and the fill at the other end: the top of a card and of the 모집글.
-export function PostTop({ post }: { post: Pick<PostView, 'board' | 'fill'> }): ReactElement {
+// The board, small, and the fill at the other end: the top of a card and of the 모집글. `mine`: 찾기's card of the
+// User's own 파티, tagged 내 파티 in the board's place, as the 행사 tab's recruiting sheet marks it (P06 ticket 180).
+export function PostTop({
+  post,
+  mine = false,
+}: {
+  post: Pick<PostView, 'board' | 'fill'>;
+  mine?: boolean;
+}): ReactElement {
   return (
     <View style={styles.top}>
-      {post.board === null ? null : <PostTag words={boardName(post.board)} />}
+      {mine ? (
+        <View style={[styles.board, styles.mine]}>
+          <Text style={[styles.boardWords, styles.mineWords]}>내 파티</Text>
+        </View>
+      ) : null}
+      {!mine && post.board !== null ? <PostTag words={boardName(post.board)} /> : null}
       <View style={styles.grow} />
       <Fill words={post.fill} />
     </View>
@@ -164,6 +176,8 @@ const styles = StyleSheet.create({
     backgroundColor: color.surfaceSubtle,
   },
   boardWords: { fontFamily: font.medium, fontSize: 11, lineHeight: 14, color: color.inkMuted },
+  mine: { borderColor: color.friendSoft, backgroundColor: color.friendSoft },
+  mineWords: { fontFamily: font.semiBold, color: color.friend },
   content: { gap: space[4] },
   head: { gap: space[2] },
   title: { ...text.titleLg, color: color.ink },

@@ -38,7 +38,7 @@ export function FindCard({ post, onOpen }: FindCardProps): ReactElement {
       style={({ pressed }) => [cardStyles.card, styles.card, pressed && styles.pressed]}
       testID={`post-${post.questId}`}
     >
-      <PostTop post={post} />
+      <PostTop mine={post.role.kind === 'leader'} post={post} />
       <Text style={styles.title}>{post.title}</Text>
       <View style={styles.lines}>
         <InfoLine icon="clock" lines={1} small>
