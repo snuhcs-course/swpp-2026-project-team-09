@@ -2888,8 +2888,8 @@ Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with noth
     `POST /assistant/answers` take `skipped: [{ date, classId }]`, and every reply of an app that draws answers gives
     the conversation's list back as `skipped`, which the app sends with its next message. Every tool that reads the
     asker's day takes `skipClasses` and `attendClasses`: `planMeal`, `planMeet`, `planStudy`, `planStudyGroup`,
-    `planEvents`, `planQuests`, `planNewQuest`, and `proposeLibraryBooking` for a seat for today without a start, whose
-    arrival and time to leave read the day as left. `leaveClassesOut` names them with nothing to plan. Each band,
+    `planEvents`, `planQuests`, `planNewQuest`, and `proposeLibraryBooking` for a seat, or a room other than a group
+    study room, for today without a start, whose arrival and time to leave read the day as left. `leaveClassesOut` names them with nothing to plan. Each band,
     with a plan or without one, lists them in `skipped` and the asker's lane leaves them out; a Friend's Class is never
     left out. The model reads `[Classes left out: …]` after the User's message, and one rule, `LEFT_OUT_RULES`, says
     so for every kind; the meal rules no longer say it. A meal's `input.skipped` is still read for the apps before.
@@ -3329,11 +3329,12 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
     in whole steps. The filled request goes through the same check; the card's first note says what it was filled
     for, and `shown` adds `arrival` (`at`, the Place's name as `from`, `walkMinutes`) and `leaveBy` (when to leave
     for the next Class or Sub Quest with a Place that starts before the booking ends, or null, also when that time is
-    not later than the arrival). A room, a named start or another day is checked as before, and any other app is asked
-    for the time. For the same app, words that fit several bookable seat spaces are not asked back: `findLibrarySpace`
+    not later than the arrival). A named start or another day is checked as before, a room on another day with no time
+    is asked for it, and any other app is asked for the time. For the same app, words that fit several bookable seat spaces are not asked back: `findLibrarySpace`
     answers `found` with only the first of them, in the catalogue's order with `7F-7A-zone2` first, its card's notes
     say "맞는 곳이 N곳이라 첫 곳으로 채웠어요", and the phone's room chip lets the User choose another; several rooms
-    are still asked about. The card's space carries the
+    are still asked about, except the group study rooms asked with no time, which go to `planStudyGroup` for an app
+    that says `study-group`. The card's space carries the
     catalogue's `kind`, by which the phone groups the seat spaces of a floor. For the same app, a question about the
     free seats of a seat space ("관정 7층 자리 있어?") or its 좌석 현황 is asked as that seat (P05 ticket 61):
     `findLibrarySpace`, then `proposeLibraryBooking`, whose book card the phone draws as the seat ticket with its free

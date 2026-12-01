@@ -14,6 +14,7 @@ import {
 } from '../src/assistant/library/library-rules.js';
 import { STUDY_GROUP_RULES } from '../src/assistant/lookup/study-group-tools.js';
 import { STUDY_PLAN_RULES } from '../src/assistant/lookup/study-plan-tools.js';
+import { TUTORIAL_RULES } from '../src/assistant/tutorial/tutorial-rules.js';
 import { chatServicesWithoutData } from './chat-services.js';
 
 // On the user's phone (2026-12-01, Production), "관정스터디룸 예약해줘" was answered in words alone: the six group
@@ -52,7 +53,9 @@ describe('A group study room asked for with no time', () => {
       expect(rules).toContain('For such a room on a later day with no time, ask for it');
     },
   );
+});
 
+describe("A group study room asked for with no time, in a study-group app's whole prompt", () => {
   // PR 963's review: the study plan's rules kept 관정 스터디룸 with the library tools in the same prompt.
   it("is planStudyGroup's in the study plan's rules of an app that says study-plan and study-group", async () => {
     const { instructions } = chatAssistant(await chatServicesWithoutData(), {
@@ -75,6 +78,12 @@ describe('A group study room asked for with no time', () => {
 
     expect(instructions).toContain('"관정스터디룸 예약해줘", "그룹스터디룸 잡아 줘"');
     expect(Object.keys(tools)).toContain('planStudyGroup');
+  });
+
+  // PR 963's review: the 새내기 가이드's rules sent every 관정도서관 booking to the library tools.
+  it('is not sent to the library tools by the 새내기 가이드 rules', () => {
+    expect(TUTORIAL_RULES).not.toContain('is booked with the library tools');
+    expect(TUTORIAL_RULES).toContain('goes to the tool the library rules name for it');
   });
 });
 
