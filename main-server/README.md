@@ -2939,6 +2939,7 @@ Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with noth
     and the other Friends' stretches run over the reach, so what lies past the range is there once it widens. A time
     past a Restaurant's serving drops that Restaurant as a dropped row with its reason. With none left, the answer has
     no plan, and its band keeps the span set by hand, past the serving too, in a range that holds it (`handSpanOf`).
+    A start set by hand that has passed counts as now there, as for a Plan's bar.
     A meet's and a study's range is already the day's hours or the place's, and they carry no `reach`.
   - **A meet** (`{ "kind": "meet", "date", "people", "window", "placeId" }`, `gathering/meet-plan.service.ts`): the
     earliest stretch between 09:00 and 22:00, from now or `window.from`, that the asker and the Friends share, at the
