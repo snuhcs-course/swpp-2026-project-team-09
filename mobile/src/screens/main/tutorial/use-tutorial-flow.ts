@@ -69,7 +69,7 @@ export function useTutorialFlow(): TutorialFlow {
   const read = useTutorial();
   const { tutorial, retry } = read;
   const pill = useHidePill(tutorial);
-  const toQuests = useGuideQuest();
+  const toQuests = useGuideQuest(tutorial?.quests);
   const [list, setList] = useState<ShownList | null>(null);
   const [sheet, setSheet] = useState<string | null>(null);
   const openList = (): void => {
