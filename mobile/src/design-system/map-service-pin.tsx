@@ -16,10 +16,13 @@ export function MapRestaurant({
   selected = false,
   dot = false,
   count = 0,
+  far = false,
 }: {
   selected?: boolean;
   dot?: boolean;
   count?: number;
+  // With the whole campus in view: the far look, as every mark (P06-169).
+  far?: boolean;
 }): ReactElement {
   return (
     <MapMark
@@ -27,7 +30,7 @@ export function MapRestaurant({
       ink={kindTone.meal.ink}
       label={count > 0 ? `식당 ${count}` : '식당'}
       signals={{ count, dot }}
-      size="normal"
+      size={far ? 'small' : 'normal'}
       state={selected ? 'chosen' : 'resting'}
     />
   );
@@ -40,11 +43,14 @@ export function MapGuide({
   dot = false,
   count = 0,
   name = '새내기 가이드',
+  far = false,
 }: {
   selected?: boolean;
   dot?: boolean;
   count?: number;
   name?: string;
+  // With the whole campus in view: the far look, as every mark (P06-169).
+  far?: boolean;
 }): ReactElement {
   return (
     <MapMark
@@ -52,7 +58,7 @@ export function MapGuide({
       ink={kindTone.guide.ink}
       label={count > 0 ? `새내기 가이드 ${count}` : name}
       signals={{ count, dot }}
-      size="normal"
+      size={far ? 'small' : 'normal'}
       state={selected ? 'chosen' : 'resting'}
     />
   );
@@ -67,6 +73,8 @@ interface StudyPinProps {
   dot?: boolean;
   // Study buildings merged here (P06-132).
   count?: number;
+  // With the whole campus in view: the far look, as every mark (P06-169).
+  far?: boolean;
 }
 
 // A building of the 공부공간 layer: the map mark in the study colour with a white open book.
@@ -76,6 +84,7 @@ export function MapStudyPin({
   muted = false,
   dot = false,
   count = 0,
+  far = false,
 }: StudyPinProps): ReactElement {
   return (
     <MapMark
@@ -83,7 +92,7 @@ export function MapStudyPin({
       ink={muted ? color.inkSubtle : kindTone.study.ink}
       label={count > 0 ? `${name} ${count}` : name}
       signals={{ count, dot }}
-      size="normal"
+      size={far ? 'small' : 'normal'}
       state={selected ? 'chosen' : muted ? 'dimmed' : 'resting'}
     />
   );

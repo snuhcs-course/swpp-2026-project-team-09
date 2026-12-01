@@ -18,9 +18,12 @@ import { questInvitationsQuery } from '@/api/queries';
 import { type MadeQuestView, useMadeQuests } from '@/features/assistant/use-made-quests';
 import { useDiningCards } from '@/features/dining/use-dining';
 import type { CardView } from '@/features/map/adapter';
+import type { ZoomDetail } from '@/map';
+import { ZOOM_OFFSET } from '@/map/campus';
 import { invitationCards } from '@/features/map/invitation-cards';
 import { besideFlags, madeQuestCards } from '@/features/map/made-quest-cards';
-import { groupsKey, markGroups } from '@/features/map/mark-groups';
+import { groupsKey, markGroups, partingZoom, partsAt } from '@/features/map/mark-groups';
+import { middleOf } from '@/features/map/overlap';
 import { groupedCards } from '@/features/map/place-groups';
 import { useMapCards } from '@/features/map/use-map-cards';
 import { type ShuttleLayer, useShuttle } from '@/features/shuttle/use-shuttle';
@@ -29,8 +32,7 @@ import { useGuideCards } from './tutorial/use-guide-cards';
 import { type ChatSheetControl, useChatSheet } from './chat-sheet';
 import { type CameraBack, useCameraBack } from './use-camera-back';
 import { type LayerStack, useLayerStack } from './layers';
-import { ROUTE_PADDING } from './layout';
-import type { MainMap } from './use-main-map';
+import type { MainMap, ZoomLevel } from './use-main-map';
 import type { Me } from './use-me';
 import { type MainRoute, useRoute } from './use-route';
 import type { Selection } from './use-selection';
@@ -91,21 +93,73 @@ function useCards(
   return { cards, ready: data !== undefined && invitations.known };
 }
 
-// A press on the map: a group over several places brings its members into view, a booking party's flag opens its answer again by the
-// party's address (P10 ticket 13), and anything else is selected.
-export function pressOnMap(cards: readonly CardView[], map: MainMap, selection: Selection): (id: string) => void {
+// The levels a press on a group can go to, from the furthest out.
+const LEVELS: readonly ZoomLevel[] = ['pins', 'names', 'close'];
+
+// The level a press on a group over several places goes to (P06-169, the owner): the first level closer than the
+// camera at which its things come apart by the map's own piling, so that one press parts them; null when no level
+// does. Without the fit zoom yet, one level in.
+export function partingLevel(
+  things: readonly CardView[],
+  detail: ZoomDetail,
+  fitZoom: number | null,
+  zoomNow: number | null = null,
+): ZoomLevel | null {
+  const further = LEVELS.slice(detail === 'overview' ? 0 : detail === 'pins' ? 1 : 2);
+  if (fitZoom === null) {
+    return further[0] ?? null;
+  }
+  return (
+    further.find((level) => {
+      const zoom = fitZoom + ZOOM_OFFSET[level];
+      return (zoomNow === null || zoom > zoomNow) && partsAt(things, zoom);
+    }) ?? null
+  );
+}
+
+// The things within a group, in the map's order.
+function thingsOf(cards: readonly CardView[], group: CardView): CardView[] {
+  return cards.filter(({ within }) => within === group.id);
+}
+
+// A press on the map: a group over several places goes to the first level that parts it, on its place; when no level
+// does, to the closest zoom past the camera's that does, on the middle of its things; never further out. A group at
+// one place opens its card. A booking party's flag opens its answer again by the party's address (P10 ticket 13), and
+// anything else is selected.
+export function pressOnMap(
+  cards: readonly CardView[],
+  map: Pick<MainMap, 'camera' | 'detail' | 'fitZoom' | 'goTo' | 'moveTo'>,
+  selection: Pick<Selection, 'select'>,
+): (id: string) => void {
   return (id) => {
     const pressed = cards.find((card) => card.id === id);
-    const cluster = pressed?.cluster;
     if (pressed?.request !== undefined) {
       router.setParams({ card: id });
-    } else if (cluster === undefined) {
+      return;
+    }
+    if (pressed === undefined || pressed.cluster === undefined) {
+      selection.select(id);
+      return;
+    }
+    const things = thingsOf(cards, pressed);
+    const zoomNow = map.camera?.zoom ?? null;
+    const level = partingLevel(things, map.detail, map.fitZoom, zoomNow);
+    if (level !== null) {
+      map.goTo(pressed.position, level, true);
+      return;
+    }
+    const from = map.fitZoom === null ? null : Math.max(map.fitZoom + ZOOM_OFFSET.close, (zoomNow ?? 0) + PAST);
+    const zoom = from === null ? null : partingZoom(things, from);
+    if (zoom === null) {
       selection.select(id);
     } else {
-      map.fitGroup(cluster, ROUTE_PADDING);
+      map.moveTo({ centre: middleOf(things.map(({ position }) => position)), zoom });
     }
   };
 }
+
+// How far past the camera's zoom a press looks, so that it always moves.
+const PAST = 0.05;
 
 export interface MainLayers {
   stack: LayerStack;

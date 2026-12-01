@@ -10,7 +10,7 @@
 
 import { render, screen, within } from '@testing-library/react-native';
 
-import { color, MapDot, MapPerson, mapMark, markHalo, presence } from '@/design-system';
+import { color, MapPerson, MapPin, mapMark, MapStop, markHalo, presence } from '@/design-system';
 
 // P06-143: a person is the map mark's face round, on the everyday map and in an answer alike: no teardrop, no 1.18, no
 // double ring, no green dot.
@@ -107,21 +107,21 @@ describe('MapPerson: the glyph badges', () => {
   );
 });
 
-describe('MapDot', () => {
-  // Its size and halo are the map mark's, which map-tag.unit pins (P06-129).
-  it("is a campus service's dot, read as selected when it is selected", async () => {
-    const { rerender } = await render(<MapDot kind="shuttle" />);
+describe('the far marks', () => {
+  // Their size and halo are the map mark's, which map-tag.unit pins (P06-129, P06-169).
+  it('is a shuttle stop, read as selected when it is selected', async () => {
+    const { rerender } = await render(<MapStop />);
     expect(screen.getByLabelText('셔틀버스')).not.toBeSelected();
 
-    await rerender(<MapDot kind="shuttle" selected />);
+    await rerender(<MapStop selected />);
     expect(screen.getByLabelText('셔틀버스')).toBeSelected();
   });
 
   it("is a 파티's tag from far away, read by its kind and marked selected", async () => {
-    const { rerender } = await render(<MapDot kind="party" />);
+    const { rerender } = await render(<MapPin far kind="party" />);
     expect(screen.getByLabelText('파티')).not.toBeSelected();
 
-    await rerender(<MapDot kind="party" selected />);
+    await rerender(<MapPin far kind="party" selected />);
     expect(screen.getByLabelText('파티')).toBeSelected();
   });
 });
