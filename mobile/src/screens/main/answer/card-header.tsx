@@ -13,7 +13,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { type AccessibilityActionInfo, type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { color, Icon, radius, size, space, text } from '@/design-system';
-import type { Level } from './card-levels';
+import { type Level, stepOf } from './card-levels';
 import { type FrameCardProps, OPEN_EDGE } from './frame-card-parts';
 import type { Raising } from './raise-handle';
 
@@ -59,7 +59,7 @@ export const chipLook = StyleSheet.create({
 // down a step, and close (P04 ticket 63). Only the steps that can act now are offered (PR 516's review).
 function actionsOf(raising: Raising, steps: readonly Level[]): AccessibilityActionInfo[] {
   const { level, close } = raising;
-  const at = Math.max(0, steps.indexOf(level));
+  const at = Math.max(0, steps.indexOf(stepOf(steps, level)));
   return [
     ...(at < steps.length - 1 ? [{ name: 'increment', label: '답 크게 보기' }] : []),
     ...(at > 0 ? [{ name: 'decrement', label: '답 작게 보기' }] : []),
@@ -69,7 +69,7 @@ function actionsOf(raising: Raising, steps: readonly Level[]): AccessibilityActi
 
 function adjust(raising: Raising, steps: readonly Level[], action: string): void {
   const { level, setLevel, close } = raising;
-  const at = Math.max(0, steps.indexOf(level));
+  const at = Math.max(0, steps.indexOf(stepOf(steps, level)));
   const up = steps[at + 1];
   const down = steps[at - 1];
   if (action === 'increment' && up !== undefined) {
@@ -85,7 +85,7 @@ const SAID: Record<Level, string> = { low: '작게', mid: '중간', high: '크�
 
 // The grip, with no words under it (P04 ticket 61): a drag anywhere on the card moves it, and a screen reader steps it.
 function Grip({ raising, steps }: { raising: Raising; steps: readonly Level[] }): ReactElement {
-  const { level } = raising;
+  const level = stepOf(steps, raising.level);
   return (
     <View
       accessibilityActions={actionsOf(raising, steps)}
