@@ -3,8 +3,10 @@
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import type { NoticeOptions } from '@/design-system';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { apiClient } from '@/api/client';
@@ -19,7 +21,10 @@ import type { ProposalMaking } from './chat-proposal-card';
 // 바꾸기 of a 파티 already made (P04 ticket 25), and the step it was worked out from (ticket 27): the step is read when
 // the change comes and again on 바꾸기, which sends nothing when they differ.
 
-const STALE_CHANGE = '파티가 그사이 바뀌었어요. 다시 물어봐 주세요';
+// Says a notice, as `useToast` gives it.
+type Say = (words: string, options?: NoticeOptions) => void;
+
+const STALE_CHANGE = '파티가 바뀌었어요. 다시 물어봐 주세요';
 
 // What a change rests on: the step's time, end, and place.
 function stepKeyOf({ startsAt, endsAt, place }: SubQuest): string {
@@ -92,11 +97,11 @@ export function changedWords({ told }: ProposalChange): string {
 }
 
 // 바꾸기 sends the main server's step as it is to the room's 일정 수정: true once it is taken.
-function changeParty({ questId, subQuestId, step }: ProposalChange, say: (words: string) => void): Promise<boolean> {
+function changeParty({ questId, subQuestId, step }: ProposalChange, say: Say): Promise<boolean> {
   return apiClient.editSubQuest(questId, subQuestId, step).then(
     () => true,
     (error: unknown) => {
-      say(refusalWords(error));
+      say(refusalWords(error), { icon: 'failure' });
       return false;
     },
   );
@@ -105,7 +110,7 @@ function changeParty({ questId, subQuestId, step }: ProposalChange, say: (words:
 interface Changing {
   sending: Set<number>;
   mark: (bubbleId: number, state: ProposalMaking) => void;
-  say: (words: string) => void;
+  say: Say;
   onMade: (bubbleId: number, questId: string) => void;
   latest: boolean;
   // The step as it stood when the bubble's change came, null when it could not be read.
@@ -124,7 +129,7 @@ function changeWith({
 }: Changing): (bubbleId: number, made: ProposalChange) => void {
   return (bubbleId, made) => {
     if (!latest) {
-      say(EARLIER_CHANGE);
+      say(EARLIER_CHANGE, { icon: 'failure' });
       return;
     }
     if (sending.has(bubbleId)) {
@@ -136,14 +141,14 @@ function changeWith({
       if (!still) {
         sending.delete(bubbleId);
         mark(bubbleId, 'stale');
-        say(STALE_CHANGE);
+        say(STALE_CHANGE, { icon: 'failure' });
         return;
       }
       const changed = await changeParty(made, say);
       sending.delete(bubbleId);
       mark(bubbleId, changed ? 'made' : 'ready');
       if (changed) {
-        say(changedWords(made));
+        say(changedWords(made), { icon: 'success' });
         onMade(bubbleId, made.questId);
       }
     });

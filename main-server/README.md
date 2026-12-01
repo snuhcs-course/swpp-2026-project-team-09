@@ -2562,8 +2562,9 @@ Anthropic API as the AI's key says
   Beside `messages` the app may send `context`, what it knew as the User asked, each part null or left out when it does
   not know it: `location` (`{ "latitude", "longitude" }`, where the User is), `viewport` (`{ "south", "west", "north",`
   `"east" }`, the visible map area), `tapped` (`{ "kind": "place", "placeId" }` or `{ "kind": "friend", "userId" }`),
-  `conditions` (the `PlanInput` of the answer on screen), `planId` (the plan on screen), `planIds` (below), and
-  `mentions` (below). Every tool is given it, and `planMeal` reads its `location`.
+  `conditions` (the `PlanInput` of the answer on screen), `planId` (the plan on screen), `planIds` (below),
+  `mentions` (below), and `card` (`{ "kind": "guide", "key" }`, the 새내기 가이드 item whose card the question was asked
+  from, which the model reads as `[Card: guide <key>]` after the message, P05 ticket 119). Every tool is given it, and `planMeal` reads its `location`.
 
   `planIds` (at most 30) lists the plans of the meal answer on screen in its order, which the app numbers from 1. The
   model reads them as `numbered` in the line `[Plan on screen: …]`, and `choosePlan` chooses one of them by its number
@@ -2792,9 +2793,12 @@ Anthropic API as the AI's key says
     (50) that day in Korea, without calling the model. Redis counts them under `assistant:messages:<userId>:<date>`.
   - **The reply's text** is the text of the model's steps in order, a step that repeats the one before it left out,
     since the model may write beside a tool call and close with a line or with nothing. A run that wrote no text but
-    shows cards, map buttons or a Proposal says `아래에서 확인해 보세요.` above them, and the server logs that it did, as
-    `The Assistant answered with its fixed sentence: no step had text (finish reason stop, 2 cards, 0 map buttons, no
-Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with nothing else shown says nothing instead
+    shows an answer with Plans says one sentence of the app's kind from its first Plan (`wordless-reply.ts`): a meal's
+    or a study's names the place, an events, 파티 or meet answer's names the Plan's title (`채용박람회를 추천해요.`), and
+    a new 파티's its place and title (`체육관에서 배드민턴 파티를 모집할 수 있어요.`). Any other run without text that shows
+    cards, map buttons, a Proposal or an answer with no Plan says `아래에서 확인해 보세요.` above them. Either way the
+    server logs that no step had text, as `The Assistant answered with its fixed sentence: no step had text (finish
+reason stop, 2 cards, 0 map buttons, no Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with nothing else shown says nothing instead
     (`text: ""`, `wordless-reply.ts`): the map says its Place, minutes and times, and the rules have the model write a
     sentence beside a way only for what the map cannot say, such as a late arrival, the shuttle, or a closed gate.
   - **The Approval line** (P12, `approval-line.ts`): when the cards show a Quest whose Join Policy is Approval and the
@@ -2893,8 +2897,12 @@ Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with noth
     left out. The model reads `[Classes left out: …]` after the User's message, and one rule, `LEFT_OUT_RULES`, says
     so for every kind; the meal rules no longer say it. A meal's `input.skipped` is still read for the apps before.
   - **A time set by hand into the User's own items** (P01 ticket 50, `free-time/hand-overlap.ts`). The app marks a
-    window set on the time card with `window.byHand: true` (meal, meet and study inputs); a window the model writes
-    from the User's words never carries it and stays a range to look in. Only a marked window cuts the asker's own
+    window set on the time card with `window.byHand: true` (meal, meet and study inputs). A window the model writes
+    from the User's words carries it only when it is the plan on screen's own marked window, given again unchanged, for
+    the same kind, day and meal (`carriedWindow`, P05 ticket 114). Any other window stays a range to look in. The
+    line `[Plan on screen: …]` gives the window's `byHand`, and one rule for every planner (`CARRIED_RULE`) keeps the
+    plan's `friendIds` for the next request of the same kind and day. It keeps `from` and `until` too when they are
+    marked `byHand`, for a meal only for the same meal, unless the message says otherwise. Only a marked window cuts the asker's own
     Classes and Quests where it covers them (`cutByWindow`, in `askerItems`); a Friend's items are never cut, and a
     Quest a plan sets aside is taken out of the cut as well. The items keep their own times for the words that name
     them (`ownStart`), and the asker's lane still draws them whole. Each Plan's band then carries
@@ -2907,6 +2915,35 @@ Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with noth
     same words (`overlap`), and one rule line, `OVERLAP_RULE`, has it say them once. An app that does not
     know `overlap` or `byHand` ignores the one and never sends the other, so it sees answers as before. A meal's band
     range runs over the time it is served, no longer stopping at the asker's items.
+  - **The bar is the time the User keeps free** (P01 ticket 57, `free-time/kept-span.ts`). A meal's, a meet's and a
+    study's band span runs from when the asker leaves to the end: `band.startAt` is the leave, and `band.text` keeps the
+    stay's own length ("12:18–12:55 · 식사 22분" for a meal at 12:33). The leave is the start set by hand (now, once it
+    has passed), else a walk before the arrival. The band's range is made from the leave, so it holds the bar. Where
+    the arrival is later, the band carries `arriveAt`, when the asker reaches the place (the map's label), and
+    `walkMinutes`, their own walk; the rest of that gap is a wait, for a Friend or an opening. A group study's and a
+    booking's band is the booking itself, with neither.
+    - A start set by hand (`window.byHand` with `from`) is when the asker leaves. In the gathering it is the asker's
+      "not before" (`withHandFrom`), so the meal or meeting starts a walk after it, and it no longer narrows the window
+      the gathering plans in (`servingWindowOf`, `meetGatheringWindow`). The bands and the steps still read the window
+      the User set (`windowOf`, `meetWindow`). A start said in words still starts the meal. "…에야 도착해요" is said
+      only past the walk from it (`startAsked`).
+    - An end set by hand moves the end alone: the meal ends then, however long, and its start is where it is with no
+      hand. Before, the start followed the end to an hour before it.
+    - `band.sides` says what that time does on each side, for the app's notes under the bar: `leaving: { walkMinutes }`
+      when the span starts inside an item ("83동 수업 중 나옴"), and `late: { minutes, startAt }`
+      when its end reaches the next item late ("301동 수업 20분 늦음"), `startAt` being that item's own start.
+      `overlap` stays for the model's words.
+    - An app before this reads the new span as plain times: its handle sits at the leave, and it ignores `arriveAt`,
+      `walkMinutes` and `sides`. Deploy the main server before the app that reads them.
+  - **A meal's range widens past its serving** (P01 ticket 58, `mealReach` in `free-time/band-range.ts`). A meal's
+    band, with a plan or without one, carries `reach: { startAt, endAt }` when it runs past `range`. It runs from the
+    range's start to the day's last half hour (23:30), as `bandRange` gives it with no closing: the app widens its track
+    that far while a handle is held past an edge. `range` stays the serving window that an older app draws. The lanes
+    and the other Friends' stretches run over the reach, so what lies past the range is there once it widens. A time
+    past a Restaurant's serving drops that Restaurant as a dropped row with its reason. With none left, the answer has
+    no plan, and its band keeps the span set by hand, past the serving too, in a range that holds it (`handSpanOf`).
+    A start set by hand that has passed counts as now there, as for a Plan's bar.
+    A meet's and a study's range is already the day's hours or the place's, and they carry no `reach`.
   - **A meet** (`{ "kind": "meet", "date", "people", "window", "placeId" }`, `gathering/meet-plan.service.ts`): the
     earliest stretch between 09:00 and 22:00, from now or `window.from`, that the asker and the Friends share, at the
     place where they
@@ -3342,10 +3379,21 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
     with one `dropped` mark tagged "관정도서관 · 오늘 23:00 닫음 · 내일 07:00부터", `fact: true` and no actions
     (`library/closed-today.ts`, P05 ticket 57). For an app that draws answers, `proposeLibraryBooking` answers the
     same (`refusesClosedToday`, P05 ticket 61); in the text chat it is refused by the hours as before.
-  - `getTutorial(questKey?)` (`tutorial/`, `TUTORIAL_RULES`) answers the 새내기 가이드's content from
+  - `getTutorial(questKey?, title?)` (`tutorial/`, `TUTORIAL_RULES`) answers the 새내기 가이드's content from
     `content/tutorial.yaml`, the same for every User: never the tutorial's state, a quest's `status` or its `condition`.
+    One quest, by its key or its title (exact, then a part with only letters and digits compared), comes whole: its
+    text, category, `visit` hours, places with their seed names, links, facts (sources decoded), and what its guide
+    shows on the map: the kinds, and each step's title, lines, rows, chips, place by name, sites and spots
+    (`guide-for-model.ts`, P05 ticket 119). Without one it answers the list (key, title, category, line); a key or title
+    that fits none answers `none` with that list, and words that fit several list those.
     The rules call it 새내기 가이드, information only, and say where its list opens. `findTutorialOrder` (`lookup/`)
     orders every quest with a place, at most five, whatever the User completed in an earlier app.
+    When it runs and the reply is words alone, the reply carries `guide: { questKey }` (P06 ticket 94): the key of the
+    quest it read, or `null` for the whole guide. The app opens that quest's guide, or the guide's list, on its map. A
+    reply carries no `guide` if it draws an answer, a Lookup or a refusal, or carries cards, map buttons, a Proposal,
+    several answers or steps, a question back, or any offer but 가는 길 보기 (`run-reply.ts`). It is a reply field,
+    not a client capability, so either server or app can go first: an app from before it leaves the field and shows
+    the words and 가는 길 보기 as before.
   - A **presenter** puts something real into the reply rather than the model describing it.
     `showOnMap(dining | shuttle)` adds that map button; any other layer goes back to the model as an error. A reply
     that carries a Plan has no map button: the answer already takes the map.

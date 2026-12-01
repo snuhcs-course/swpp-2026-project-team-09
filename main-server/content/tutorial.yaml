@@ -9,6 +9,7 @@
 # 2026-11-28  Opus 5.5   prompted by AhnJinYoung
 # 2026-11-29  Opus 5.5   prompted by AhnJinYoung
 # 2026-11-30  Opus 5.5   prompted by fyoon46
+# 2026-12-01  Opus 5.5   prompted by fyoon46
 ################################################################################
 
 # The 새내기 가이드 (README.md: Tutorial). The server checks this file when it starts and serves it with GET /tutorial,
@@ -87,6 +88,42 @@ quests:
       hours:
         - days: [monday, tuesday, wednesday, thursday, friday]
           open: ['09:00-17:50']
+    # Read on 2026-12-01 (P06 ticket 150). Left out, as neither page states it: whether the card or a new one costs
+    # anything.
+    facts:
+      - text: 학생은 마이스누 → 캠퍼스복지 → S-CARD(학생증) → S-CARD 분실신고에서 비금융 S-CARD를 온라인으로 신청해요. 승인에 최대 1일이 걸려서, 신청한 다음 날 받으러 가요.
+        source: https://student.snu.ac.kr/%eb%8c%80%ed%95%99%ec%83%9d%ed%99%9c/%ea%b8%b0%ed%83%80/s-card/%eb%b0%9c%ea%b8%89-%ec%a0%88%ec%b0%a8/
+        checked: 2026-12-01
+      - text: 받으러 갈 때는 신분증(주민등록증, 운전면허증, 기한이 남은 여권 등)을 가져가요.
+        source: https://student.snu.ac.kr/%ec%86%8c%ec%8b%9d%c2%b7%ec%95%8c%eb%a6%bc/faq/s-card/
+        checked: 2026-12-01
+      - text: 학생지원센터는 67동 두레문예관 2층 201호에 있고, 점심시간 없이 평일 09:00–17:50에 발급해요. 늦어도 17:40까지 도착해야 해요.
+        source: https://student.snu.ac.kr/%ec%86%8c%ec%8b%9d%c2%b7%ec%95%8c%eb%a6%bc/faq/s-card/
+        checked: 2026-12-01
+      - text: 학생지원센터는 주말, (임시)공휴일, 명절 연휴, 개교기념일(10월 15일)에는 쉬어요.
+        source: https://student.snu.ac.kr/%ec%86%8c%ec%8b%9d%c2%b7%ec%95%8c%eb%a6%bc/faq/s-card/
+        checked: 2026-12-01
+      - text: 카드형 S-CARD는 한 사람에 한 장이라, 금융기능과 비금융 중 하나만 가질 수 있어요. 금융기능 S-CARD는 학내 우리은행(4동 신양학술정보관)에서 발급해요.
+        source: https://student.snu.ac.kr/%eb%8c%80%ed%95%99%ec%83%9d%ed%99%9c/%ea%b8%b0%ed%83%80/s-card/%eb%b0%9c%ea%b8%89-%ec%a0%88%ec%b0%a8/
+        checked: 2026-12-01
+      - text: 국내교류학생과 국제교환학생은 금융기능 S-CARD를 받을 수 없고, 비금융 S-CARD만 받을 수 있어요.
+        source: https://student.snu.ac.kr/%ec%86%8c%ec%8b%9d%c2%b7%ec%95%8c%eb%a6%bc/faq/s-card/
+        checked: 2026-12-01
+      - text: 잃어버리면 마이스누 → 캠퍼스복지 → S-CARD(학생증) → S-CARD 분실신고에서 ID 기능을 정지해요. 금융기능 S-CARD는 우리카드 콜센터(02-1588-9955)에도 분실신고해야 해요.
+        source: https://student.snu.ac.kr/%eb%8c%80%ed%95%99%ec%83%9d%ed%99%9c/%ea%b8%b0%ed%83%80/s-card/%eb%b0%9c%ea%b8%89-%ec%a0%88%ec%b0%a8/
+        checked: 2026-12-01
+      - text: 비금융 카드를 다시 받으려면 학생지원센터에 신분증을 들고 가 종이 신청서를 쓰면 평균 5분 안에 받아요. 금융기능 카드는 우리은행에서 다시 발급받은 뒤 학생지원센터에서 학생 정보를 넣어요.
+        source: https://student.snu.ac.kr/%ec%86%8c%ec%8b%9d%c2%b7%ec%95%8c%eb%a6%bc/faq/s-card/
+        checked: 2026-12-01
+      - text: 카드형 S-CARD를 5번 이상 다시 발급받으면 이후 발급이 제한될 수 있어요.
+        source: https://student.snu.ac.kr/%ec%86%8c%ec%8b%9d%c2%b7%ec%95%8c%eb%a6%bc/faq/s-card/
+        checked: 2026-12-01
+      - text: 모바일 S-CARD는 '서울대학교' 앱에서 마이스누 아이디로 로그인해 만들고, 카드형 S-CARD의 보조 수단이에요. 처음 만든 뒤 1개월 안에 카드형 S-CARD를 받아야 계속 쓸 수 있어요.
+        source: https://student.snu.ac.kr/%ec%86%8c%ec%8b%9d%c2%b7%ec%95%8c%eb%a6%bc/faq/s-card/
+        checked: 2026-12-01
+      - text: 새 학기(3월, 9월) 2주차까지는 학생지원센터와 우리은행에 사람이 많아 발급이 늦어질 수 있어요. 그동안은 모바일 S-CARD를 먼저 쓰는 게 좋아요.
+        source: https://student.snu.ac.kr/%eb%8c%80%ed%95%99%ec%83%9d%ed%99%9c/%ea%b8%b0%ed%83%80/s-card/%eb%b0%9c%ea%b8%89-%ec%a0%88%ec%b0%a8/
+        checked: 2026-12-01
     # The board MainTutorialCard1–6. The steps follow student.snu.ac.kr › S-CARD › 발급 절차 (read again on
     # 2026-11-18): one card a person, 일반 or 금융; the MySNU menu to apply in is named S-CARD 분실신고.
     guide:
@@ -185,7 +222,10 @@ quests:
         url: https://student.snu.ac.kr/%eb%8c%80%ed%95%99%ec%83%9d%ed%99%9c/%ec%8b%9d%ec%83%9d%ed%99%9c/%ec%b2%9c%ec%9b%90%ec%9d%98%ec%8b%9d%ec%83%a4/
       - label: 서울대학교 생활협동조합
         url: https://snuco.snu.ac.kr/
-    # Left out, as the page does not state it: which restaurant serves which meal, and when.
+    # Left out, as no page states it: who may use it beyond "모든 학생", how to pay (the guide's kiosk and card lines
+    # are the board's), and on which days and in the vacation it runs. Which restaurant serves which meal at 1,000원 is
+    # left out too: the 학생처 page says 아침·점심·저녁, and the co-op's menu of 2026-12-01 shows 1,000원 only for
+    # 301동's breakfast, so the menu's fact below names its day.
     facts:
       - text: 2015년 국내 대학 최초로 도입됐고, 지금은 아침·점심·저녁 하루 세 끼를 1,000원에 제공해요.
         source: https://student.snu.ac.kr/%eb%8c%80%ed%95%99%ec%83%9d%ed%99%9c/%ec%8b%9d%ec%83%9d%ed%99%9c/%ec%b2%9c%ec%9b%90%ec%9d%98%ec%8b%9d%ec%83%a4/
@@ -193,6 +233,15 @@ quests:
       - text: 학기 중 하루 평균 약 2,500명이 이용해요.
         source: https://student.snu.ac.kr/%eb%8c%80%ed%95%99%ec%83%9d%ed%99%9c/%ec%8b%9d%ec%83%9d%ed%99%9c/%ec%b2%9c%ec%9b%90%ec%9d%98%ec%8b%9d%ec%83%a4/
         checked: 2026-11-04
+      - text: 2026년 12월 1일 생협 식단 기준으로 301동식당의 천원의 아침밥은 08:20부터 준비한 수량이 다 나갈 때까지 카페 안쪽 피키피커스에서 받아 가는 테이크아웃 전용이고, 학생증을 가져가야 해요.
+        source: https://snuco.snu.ac.kr/foodmenu/
+        checked: 2026-12-01
+      - text: 생협 식당안내의 개강 기준 운영시간으로 학생회관식당(63동 1층)은 평일 08:00–10:00, 11:00–14:30, 17:00–19:00, 토요일 11:30–14:00, 17:00–19:00에 열고 휴일에는 쉬어요.
+        source: https://snuco.snu.ac.kr/%ec%8b%9d%eb%8b%b9%ec%95%88%eb%82%b4/
+        checked: 2026-12-01
+      - text: 생협 식당안내의 개강 기준 운영시간으로 301동식당(301동 지하)은 평일 점심에 열고, 토요일과 휴일에는 쉬어요.
+        source: https://snuco.snu.ac.kr/%ec%8b%9d%eb%8b%b9%ec%95%88%eb%82%b4/
+        checked: 2026-12-01
     # The board MainTutorialMeal.
     guide:
       together: true
@@ -248,7 +297,8 @@ quests:
       note: 분실물센터는 09:00–18:00에 열어요
       hours:
         - open: ['09:00-18:00']
-    # Left out, as the notice does not state it: the days it opens (weekends and holidays).
+    # Left out, as the notice does not state it: the days it opens (weekends and holidays). Read again on 2026-12-01:
+    # the notice is of 2025-01-03 and still says the same.
     facts:
       - text: 캠퍼스안전반 분실물센터는 아시아연구소 1층, 국민은행 옆에 있어요. 09:00–18:00에 운영하고 전화는 02-880-8114예요.
         source: https://student.snu.ac.kr/%EC%86%8C%EC%8B%9D%C2%B7%EC%95%8C%EB%A6%BC/%EA%B3%B5%EC%A7%80%EC%82%AC%ED%95%AD/?mod=document&uid=153
@@ -308,7 +358,9 @@ quests:
       hours:
         - days: [monday, tuesday, wednesday, thursday, friday]
           open: ['09:00-18:00']
-    # Left out, as the page does not state it: the longest a laptop may be borrowed.
+    # Left out, as neither the page nor its 운영지침 (2023.12) states it: the longest a student may borrow a laptop.
+    # Whether a loan can be extended is left out too: the 운영지침's 제6조 allows one extension when no one waits,
+    # and its 제7조 allows none without the 정보화본부장's leave.
     facts:
       - text: 학생 개인용 노트북은 하루 1,000원이에요. 마이스누 → 캠퍼스·복지 → IT서비스 → 장비/SW대여 → 장비신청에서 신청해요.
         source: https://ist.snu.ac.kr/%ec%a0%84%ec%82%b0%ec%9e%a5%eb%b9%84%eb%8c%80%ec%97%ac/
@@ -322,6 +374,24 @@ quests:
       - text: 기종은 삼성 NT750XGK(15.6인치), LG그램 15ZG90R(15인치), LG그램 14Z90S(14인치)이고, Windows 11에 한글과 MS Office 등이 깔려 있어요.
         source: https://ist.snu.ac.kr/%ec%a0%84%ec%82%b0%ec%9e%a5%eb%b9%84%eb%8c%80%ec%97%ac/
         checked: 2026-11-04
+      - text: 재학생, 교수, 직원이 빌릴 수 있어요.
+        source: https://ist.snu.ac.kr/%ec%a0%84%ec%82%b0%ec%9e%a5%eb%b9%84%eb%8c%80%ec%97%ac/
+        checked: 2026-12-01
+      - text: 신청하면 메일로 대여비를 알려 줘요. 빌리기 전에 계좌이체로 내거나, 빌릴 때 현장에서 카드로 내요.
+        source: https://ist.snu.ac.kr/%ec%a0%84%ec%82%b0%ec%9e%a5%eb%b9%84%eb%8c%80%ec%97%ac/
+        checked: 2026-12-01
+      - text: 받으러 갈 때는 본인임을 알 수 있는 사진이 붙은 신분증을 가져가요.
+        source: https://ist.snu.ac.kr/wp-content/uploads/sites/186/2024/01/%EC%84%9C%EC%9A%B8%EB%8C%80%ED%95%99%EA%B5%90-%EC%A0%95%EB%B3%B4%ED%99%94%EB%B3%B8%EB%B6%80-%EC%9E%A5%EB%B9%84-%EB%8C%80%EC%97%AC%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%9A%B4%EC%98%81%EC%A7%80%EC%B9%A82023.12.pdf
+        checked: 2026-12-01
+      - text: 늦게 돌려주면 반납하고 연체료를 낼 때까지 장비를 빌릴 수 없고, 수강신청이나 증명서 발급 같은 학사행정 서비스가 제한될 수 있어요.
+        source: https://ist.snu.ac.kr/wp-content/uploads/sites/186/2024/01/%EC%84%9C%EC%9A%B8%EB%8C%80%ED%95%99%EA%B5%90-%EC%A0%95%EB%B3%B4%ED%99%94%EB%B3%B8%EB%B6%80-%EC%9E%A5%EB%B9%84-%EB%8C%80%EC%97%AC%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%9A%B4%EC%98%81%EC%A7%80%EC%B9%A82023.12.pdf
+        checked: 2026-12-01
+      - text: 장비를 잃어버리거나 망가뜨리면 같은 물품으로 변상해야 해요.
+        source: https://ist.snu.ac.kr/%ec%a0%84%ec%82%b0%ec%9e%a5%eb%b9%84%eb%8c%80%ec%97%ac/
+        checked: 2026-12-01
+      - text: 문의는 정보화본부 IT서비스센터 02-880-8282, itsc@snu.ac.kr이에요.
+        source: https://ist.snu.ac.kr/%ec%a0%84%ec%82%b0%ec%9e%a5%eb%b9%84%eb%8c%80%ec%97%ac/
+        checked: 2026-12-01
     # The boards MainTutLaptop1–2.
     guide:
       steps:
@@ -353,8 +423,11 @@ quests:
     icon: book
     title: 관정도서관 예약하기
     brief: 관정도서관 열람실을 예약하고 이용해 보세요.
+    # *unsourced*: the second and third lines (30분 안에 확인, and the limits for missing it) are on no public page of
+    # the library's (read on 2026-12-01); its rules sit behind the booking site's login, which is not opened. The facts
+    # below leave them out.
     body:
-      - 관정도서관은 관정도서관 내부 키오스크에 로그인한 후 좌석을 예약하거나, 관정도서관 공식 앱, 또는 이 SNU Now에서 어시스턴트에게 부탁해 예약을 진행할 수 있어요. 관정도서관을 이용해보세요!
+      - 관정도서관은 관정도서관 내부 키오스크에 로그인한 후 좌석을 예약하거나, 관정도서관 공식 앱, 또는 이 SNU Now의 AI에게 부탁해 예약을 진행할 수 있어요. 관정도서관을 이용해보세요!
       - 열람실 좌석은 예약한 뒤 30분 안에 좌석배정기(키오스크)에서 확인해야 해요. 확인하지 않으면 자동으로 반납돼요.
       - 확인하지 않거나 반납하지 않은 일이 한 달에 5번이면 10일 동안 예약할 수 없어요. 그룹스터디룸은 1시간 안에 들어가지 않으면 취소되고, 7일에 3번이면 3일 동안 예약할 수 없어요.
       - 사용 다했으면 꼭 반납처리를 해주세요! 저한테 말해주셔도 되고 키오스크를 이용해 반납하셔도 돼요!
@@ -367,7 +440,34 @@ quests:
     completionMessage: 관정도서관 이용은 어떠셨나요? 도서관을 자주 이용해 보아요!
     places:
       - place: '62-1'
-    links: []
+    links:
+      - label: 중앙도서관 시설 예약·신청
+        url: https://lib.snu.ac.kr/using/places-carrel/
+    # Read on 2026-12-01 (P06 ticket 150). Left out, as no public page states it: how long a seat booking lasts and
+    # whether it extends, the group study rooms' size and longest booking, and whether visitors may use the rooms.
+    facts:
+      - text: 관정관 7·8층 열람실과 캐럴, 3층 스터디가든, 2층 헤리티지 라운지는 평일과 토요일·일요일·공휴일 모두 07:00–23:00에 열어요.
+        source: https://lib.snu.ac.kr/about/hour-directions/hours/central/
+        checked: 2026-12-01
+      - text: 관정관 그룹스터디룸(2·4층)과 6층 정보검색실은 평일과 토요일·일요일·공휴일 모두 09:00–23:00에 열어요.
+        source: https://lib.snu.ac.kr/about/hour-directions/hours/central/
+        checked: 2026-12-01
+      - text: 관정관 5층 옥상정원은 평일에만 열고, 5–9월은 08:00–21:00, 10–4월은 08:00–19:00이에요.
+        source: https://lib.snu.ac.kr/about/hour-directions/hours/central/
+        checked: 2026-12-01
+      - text: 관정관 열람실과 그룹스터디룸은 설 연휴와 추석 연휴에 닫아요. 본관 3열람실은 연휴에도 07:00–23:00에 열고, 그 안의 3A열람실은 24시간 열어요.
+        source: https://lib.snu.ac.kr/about/hour-directions/hours/central/
+        checked: 2026-12-01
+      - text: 학부생과 대학원생은 그룹스터디룸, 열람실 같은 도서관 시설을 도서관별, 유형별로 예약하고 신청할 수 있어요.
+        source: https://lib.snu.ac.kr/using/userguide-membership/students/student/
+        checked: 2026-12-01
+      - text: 매일 새벽 2:30–4:00에는 S카드 서버 점검으로 좌석을 예약할 수 없어요.
+        source: https://lib.snu.ac.kr/using/places-carrel/
+        checked: 2026-12-01
+      - text: 졸업생은 졸업생출입증(1년 10,000원)이나 동문회원으로 관정관 7·8층 열람실을 쓸 수 있고, 좌석은 열람실 좌석 배정 키오스크에서만 배정받아요.
+        source: https://lib.snu.ac.kr/using/userguide-membership/alumni/alumni-service/
+        checked: 2026-12-01
+
     # The boards MainTutKw1–3. The buttons that ask the Assistant are left out while 관정 booking is off.
     guide:
       steps:
@@ -381,7 +481,7 @@ quests:
             - { icon: phone, words: 관정 앱 }
             - { icon: spark, words: AI }
           actions:
-            - { kind: ask, words: 어시스턴트에게 부탁, ask: 관정도서관 7층 열람실에 한 자리 예약해줘 }
+            - { kind: ask, words: AI로 예약, ask: 관정도서관 7층 열람실에 한 자리 예약해줘 }
             - { kind: route, words: 길찾기 }
         - tab: 확인
           title: 30분 안에 확인
@@ -394,12 +494,12 @@ quests:
         - tab: 반납
           title: 다 쓰면 반납
           place: { place: '62-1' }
-          name: 키오스크 · 어시스턴트
+          name: 키오스크 · AI
           sub: 둘 중 편한 곳에서
           chips:
             - { icon: info, words: 한 달 5번 놓치면 10일 정지 }
           actions:
-            - { kind: ask, words: 어시스턴트에게 반납, ask: 관정도서관 좌석 반납해줘 }
+            - { kind: ask, words: AI로 반납, ask: 관정도서관 좌석 반납해줘 }
 
   - key: admin-shuttle
     order: 6
@@ -407,6 +507,8 @@ quests:
     icon: bus
     title: 행정관 셔틀 이용하기
     brief: 행정관 앞에서 셔틀을 타 보세요.
+    # *unsourced*: the first line's 카카오맵 '메가커피' and the second line's buses are the board's; the shuttle page
+    # names neither. The facts below leave them out.
     body:
       - 행정관 셔틀은 행정관 잔디광장 아래 정류장에서 타요. 카카오맵에서 '메가커피'를 검색하면 정류장을 찾기 쉬워요.
       - 셔틀 대신 5511, 5513, 5516번 버스를 타도 돼요.
@@ -420,12 +522,38 @@ quests:
           latitude: 37.460938
           longitude: 126.950312
         label: 행정관 셔틀 정류장 (행정관 잔디광장 아래)
-    links: []
+    links:
+      - label: 셔틀버스 노선 및 시간
+        url: https://www.snu.ac.kr/about/gwanak/shuttles/shuttle_stops
+    # Read on 2026-12-01 (P06 ticket 150). Left out, as the page does not state it: the fare, the days of the week, and
+    # an exact first and last bus (it gives hours with intervals).
+    facts:
+      - text: 행정관 잔디광장 앞에서는 통학셔틀이 서울대입구역, 그리고 대학동(서울정보학교 인근 세븐일레븐 앞)과 중간에 서지 않고 오가요.
+        source: https://www.snu.ac.kr/about/gwanak/shuttles/shuttle_stops
+        checked: 2026-12-01
+      - text: 학기와 계절학기 중 행정관–서울대입구역 셔틀은 07:00–08:00 15분, 08:00–11:00 3–5분(계절학기 4–6분), 11:00–15:00 10분, 15:00–19:00 3–5분(계절학기 4–6분) 간격으로 다녀요.
+        source: https://www.snu.ac.kr/about/gwanak/shuttles/shuttle_stops
+        checked: 2026-12-01
+      - text: 방학 중 행정관–서울대입구역 셔틀은 08:00–11:00 5–8분, 11:00–15:00 10분, 15:00–19:00 5–8분 간격으로 다녀요.
+        source: https://www.snu.ac.kr/about/gwanak/shuttles/shuttle_stops
+        checked: 2026-12-01
+      - text: 학기와 계절학기 중 행정관–대학동 셔틀은 07:00–08:00 15분, 08:00–11:00 6분, 11:00–19:00 10분 간격이고, 방학 중에는 08:00–09:00에만 10–12분 간격으로 다녀요.
+        source: https://www.snu.ac.kr/about/gwanak/shuttles/shuttle_stops
+        checked: 2026-12-01
+      - text: 사당역(4번 출구 남태령 방면 350m) → 행정관 셔틀은 학기 중 08:00–11:00에 10분, 계절학기와 방학 중에는 15분 간격이에요.
+        source: https://www.snu.ac.kr/about/gwanak/shuttles/shuttle_stops
+        checked: 2026-12-01
+      - text: 셔틀은 캠퍼스관리과가 맡고, 전화는 (02) 880-5135예요.
+        source: https://www.snu.ac.kr/about/gwanak/shuttles/shuttle_stops
+        checked: 2026-12-01
+
     # The board MainTutAdmin.
     guide:
       steps:
         - tab: 정류장
           title: 행정관 셔틀
+          about:
+            - "카카오맵에서 '메가커피'를 검색하면 정류장을 찾기 쉬워요.\n셔틀 대신 5511, 5513, 5516번 버스를 타도 돼요."
           place: { point: { latitude: 37.460938, longitude: 126.950312 } }
           name: 행정관 셔틀 정류장
           sub: 행정관 잔디광장 아래
@@ -462,7 +590,9 @@ quests:
         url: https://www.snu.ac.kr/about/gwanak/shuttles/shuttle_stops
       - label: 시험기간 셔틀 증차 및 심야셔틀 노선 변경 안내 (컴퓨터공학부 공지)
         url: https://cse.snu.ac.kr/ko/community/notice/25702
-    # Left out, as the page says only 학기중: whether the 심야셔틀 runs in the vacation.
+    # Left out, as the page says only 학기중: whether the 심야셔틀 runs in the vacation. Left out too, as no page states
+    # it: the fare, and whether either night line runs on weekends outside the exam periods. The exam-period facts end
+    # on 2026-12-14 and say so in their words, as the schema has no expiry; they come out after that day.
     facts:
       - text: 야간 도서관 셔틀은 연중 21:10, 21:40, 22:10, 22:40, 23:10에 행정관 앞에서 출발해요. 서울대입구역으로 바로 가는 차와 대학동(서울정보학교 인근 세븐일레븐 앞)으로 바로 가는 차가 있어요.
         source: https://www.snu.ac.kr/about/gwanak/shuttles/shuttle_stops
@@ -470,10 +600,10 @@ quests:
       - text: 심야셔틀은 학기 중 24:00–02:00에 30분 간격으로 다니는 25인승이에요. 에너지자원신기술연구소 → 301동 → 302동 → 38동 → 농생대 → 자연대 → 정문 → 경영대 → 수의대 → 국제대학원 → 기숙사 → BK국제관 → 낙성대(인헌초) → 서울대입구역(3번 출구)으로 가요.
         source: https://www.snu.ac.kr/about/gwanak/shuttles/shuttle_stops
         checked: 2026-11-04
-      - text: 2026년 시험기간(1차 10/12–10/30, 2차 11/30–12/14, 주말·공휴일 제외)에는 심야셔틀 1대가 302동에서 23:40, 00:15, 00:50, 01:25, 02:00에 35분 간격으로 출발해요. 302동 → 301동 → 에너지자원신기술연구소 → 38동 → 농생대 → 자연대 → 정문 → 경영대 → 수의대 → 국제대학원 → 노천강당 → 기숙사 → BK국제관 → 낙성대(인헌초) → 서울대입구역으로 가요.
+      - text: 2026년 시험기간(1차 10/12–10/30, 2차 11/30부터 2026년 12월 14일까지, 주말·공휴일 제외)에는 심야셔틀 1대가 302동에서 23:40, 00:15, 00:50, 01:25, 02:00에 35분 간격으로 출발해요. 302동 → 301동 → 에너지자원신기술연구소 → 38동 → 농생대 → 자연대 → 정문 → 경영대 → 수의대 → 국제대학원 → 노천강당 → 기숙사 → BK국제관 → 낙성대(인헌초) → 서울대입구역으로 가요.
         source: https://cse.snu.ac.kr/ko/community/notice/25702
         checked: 2026-11-04
-      - text: 2026년 시험기간에는 야간 도서관 셔틀의 행정관 → 서울대입구역 노선이 2대에서 3대로 늘어요. 행정관 → 대학동은 2대 그대로이고, 출발 시간은 같아요.
+      - text: 2026년 시험기간(2026년 12월 14일까지, 주말·공휴일 제외)에는 야간 도서관 셔틀의 행정관 → 서울대입구역 노선이 2대에서 3대로 늘어요. 행정관 → 대학동은 2대 그대로이고, 출발 시간은 같아요.
         source: https://cse.snu.ac.kr/ko/community/notice/25702
         checked: 2026-11-04
     # The boards MainTutNight1–3. The 심야셔틀 leaves from 에너지자원신기술연구소, which the map has no pin for.
@@ -570,6 +700,13 @@ quests:
       - text: 대표전화는 02-880-5338이에요.
         source: https://health4u.snu.ac.kr/operation/guide/_/view.do
         checked: 2026-11-02
+      - text: 서울대학교 구성원만 이용할 수 있어요. 재적생(교환학생, 계절학기 수강생 포함), 교직원, 연구원 등이 대상이에요.
+        source: https://health4u.snu.ac.kr/operation/objectOfUtilizatio/_/view.do
+        checked: 2026-12-01
+      - text: 이용하는 때를 기준으로 학내 구성원만 이용할 수 있어서 졸업생은 이용할 수 없어요.
+        source: https://health4u.snu.ac.kr/noti/faq/_/list.do
+        checked: 2026-12-01
+
     # The board MainTutClinic.
     guide:
       steps:
@@ -611,7 +748,8 @@ quests:
     links:
       - label: 대학생활문화원 프로그램 안내
         url: https://www.snu.ac.kr/campuslife/aid/programs
-    # Left out, as the page does not state it: whether counselling costs anything.
+    # Left out, as no page states it (read again on 2026-12-01, with 학생처's 심리상담 page): whether counselling costs
+    # anything, its hours, and whether graduate students may use it.
     facts:
       - text: 대학생활문화원은 학생회관(63동) 5층에 있어요. 전화는 (02) 880-5501, (02) 880-5497이에요.
         source: https://www.snu.ac.kr/campuslife/aid/programs
@@ -718,9 +856,21 @@ quests:
         url: http://www.snumoa.org/
       - label: 파워플랜트
         url: https://culture.snu.ac.kr/event/powerplant365/
-    # The boards MainTutArt1–2.
+    # Read on 2026-12-01 (P06 ticket 150). Left out: the 미술관's hours, closed days and fee, as its site
+    # (snumoa.org) did not open (its certificate names another host) and no other official page states them; and
+    # 파워플랜트's hours and fee, which 문화예술원's pages do not state.
+    facts:
+      - text: 파워플랜트(68동 제1파워플랜트)는 40년 동안 캠퍼스에 난방과 전기를 공급하던 건물로, 2022년에 교내에 문화를 공급하는 실험공간으로 바뀌었어요.
+        source: https://culture.snu.ac.kr/spaces/
+        checked: 2026-12-01
+      - text: 파워플랜트는 서울대학교 문화예술원의 공간이고, 사용 공간은 351.85m²(약 107평)예요.
+        source: https://culture.snu.ac.kr/spaces/
+        checked: 2026-12-01
+
     guide:
       together: true
+      about:
+        - 서울대학교 미술관(151동)과 파워플랜트(68동)에서 전시를 볼 수 있어요. 지금 하는 전시는 각 홈페이지에서 확인해 보세요.
       steps:
         - tab: 미술관
           title: 서울대학교 미술관
@@ -759,7 +909,8 @@ quests:
     links:
       - label: 학생처 연습실 안내
         url: https://student.snu.ac.kr/%eb%8c%80%ed%95%99%ec%83%9d%ed%99%9c/%eb%ac%b8%ed%99%94%c2%b7%ec%98%88%ec%88%a0/%ec%97%b0%ec%8a%b5%ec%8b%a4/
-    # Left out, as the page does not state it: whether a room costs anything, and what each room holds.
+    # Left out, as the page does not state it (read again on 2026-12-01): whether a room costs anything, what each room
+    # holds, and the hours the rooms can be used.
     facts:
       - text: NH농협두레문예관(67동) 연습실은 총 7개 호실이고, 학내 학생단체(동아리)나 재학생 개인이 예약해 쓸 수 있어요.
         source: https://student.snu.ac.kr/%eb%8c%80%ed%95%99%ec%83%9d%ed%99%9c/%eb%ac%b8%ed%99%94%c2%b7%ec%98%88%ec%88%a0/%ec%97%b0%ec%8a%b5%ec%8b%a4/
@@ -790,6 +941,8 @@ quests:
             - { kind: link, words: 예약하샤, url: 'https://ssims.snu.ac.kr/index.do' }
         - tab: 연습
           title: 연습실 가기
+          about:
+            - "NH농협두레문예관(67동)에는 연습실 7개 호실이 있어요.\n동아리뿐 아니라 재학생 개인도 예약할 수 있어요."
           place: { place: '67' }
           name: 두레문예관
           sub: 67동 · 연습실 7개
@@ -821,10 +974,6 @@ quests:
           latitude: 37.4472146
           longitude: 126.9498331
         label: 등산로 입구 (건설환경종합연구소 정류장)
-      - point:
-          latitude: 37.4447713
-          longitude: 126.9645611
-        label: 연주대 (관악산 정상)
     links:
       - label: 관악산 등산 코스 (서울등산관광센터)
         url: https://seoulhiking.or.kr/theme/basic/img/mountain_gwanaksan-kr.pdf
@@ -839,24 +988,21 @@ quests:
       - text: 2026년 3월 기사에 따르면 주말과 공휴일에는 연주대 정상에서 사진을 찍으려고 1시간가량 줄을 서기도 해요.
         source: https://www.hankyung.com/article/2026030487117
         checked: 2026-11-04
-    # The boards MainTutTrail1–2. The map fits the two places without the User.
+    # The board MainTutTrail1. The trail's entrance alone: 연주대 lies off campus (the user on 2026-11-30), so it is
+    # named in words, with no mark. The map fits the entrance without the User.
     guide:
       withoutUser: true
       steps:
         - tab: 입구
           title: 등산로 입구
+          about:
+            - '이 입구에서 도림천계곡을 따라 관악산 정상 연주대까지 올라가요. 연주대는 캠퍼스 밖이라 지도에는 입구만 있어요.'
           place: { point: { latitude: 37.4472146, longitude: 126.9498331 } }
           name: 등산로 입구
           sub: 5513 건설환경종합연구소 정류장
           chips:
             - { icon: bus, words: '5513' }
             - { icon: info, words: 편한 신발 }
+            - { icon: clock, words: 해 지기 전에 하산 }
           actions:
             - { kind: route, words: 길찾기 }
-        - tab: 연주대
-          title: 연주대까지
-          place: { point: { latitude: 37.4447713, longitude: 126.9645611 } }
-          name: 연주대 →
-          sub: 관악산 정상 · 도림천계곡 따라
-          chips:
-            - { icon: clock, words: 해 지기 전에 하산 }

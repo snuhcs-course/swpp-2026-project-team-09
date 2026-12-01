@@ -5,10 +5,12 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { markHalo } from './map-mark';
 import { RoundGlyph } from './round-number';
 import { seeThrough } from './see-through';
 import { color, font, halo, radius, text } from './tokens';
@@ -47,7 +49,7 @@ const styles = StyleSheet.create({
     backgroundColor: halo.study,
     boxShadow: RIM,
   },
-  selectedCluster: { boxShadow: `${RIM}, 0 0 0 4px ${halo.selected}` },
+  selectedCluster: { boxShadow: `${RIM}, ${markHalo(color.svcStudy)}` },
   clusterInner: {
     alignItems: 'center',
     justifyContent: 'center',

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -11,8 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { questsQuery } from '@/api/queries';
 import { color, space, text } from '@/design-system';
 import { Text } from '@/design-system/scaled-text';
-import { fixedOnDay } from '@/features/assistant/booking-day';
-import { bandDayOf, type OwnSpan, partyBandOf, type PartyStep } from '@/features/party/party-scene';
+import { bandDayOf, ownDayOf, partyBandOf, type PartyStep } from '@/features/party/party-scene';
 import type { Room } from '../layout';
 import type { Level } from './card-levels';
 import { FrameCard } from './frame-card';
@@ -26,25 +26,13 @@ import { FixedBar } from './time-bar';
 // every height, which takes only the heights its content needs (`fit`). Its actions stand under it, above the screen's
 // bottom, as the answer's main button does. No pill, input, or tab bar.
 
-const clock = (minutes: number): string =>
-  `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-
-// No booking of the User's own is left out of their day.
-const NO_SPAN = { start: -1, end: -1 };
-
-// The User's own day on the 파티's day, its Classes and Quests, as spans with no words.
-function ownDayOf(date: string | null, quests: Parameters<typeof fixedOnDay>[0] | undefined): OwnSpan[] {
-  if (date === null || quests === undefined) {
-    return [];
-  }
-  return fixedOnDay(quests, date, NO_SPAN).map(({ start, end }) => ({
-    startAt: `${date}T${clock(start)}:00+09:00`,
-    endAt: `${date}T${clock(Math.min(end, 24 * 60 - 1))}:00+09:00`,
-  }));
-}
-
-// The 파티's band over the User's own day, made again only when the steps or the User's Quests change.
-function usePartyBand(steps: readonly PartyStep[] | null, gatheringAt: string | null): ReturnType<typeof partyBandOf> {
+// The 파티's band over the User's own day, the 파티 itself left out, made again only when the steps or the User's Quests
+// change.
+function usePartyBand(
+  steps: readonly PartyStep[] | null,
+  gatheringAt: string | null,
+  questId: string | null,
+): ReturnType<typeof partyBandOf> {
   const { data: quests } = useQuery(questsQuery);
   return useMemo(() => {
     if (steps === null) {
@@ -52,8 +40,8 @@ function usePartyBand(steps: readonly PartyStep[] | null, gatheringAt: string | 
     }
     const now = new Date();
     const day = bandDayOf(steps, gatheringAt, now);
-    return partyBandOf(steps, ownDayOf(day, quests), now, day);
-  }, [steps, gatheringAt, quests]);
+    return partyBandOf(steps, ownDayOf(day, quests, questId), now, day);
+  }, [steps, gatheringAt, questId, quests]);
 }
 
 // The sheet's step, low as each scene opens. A drag down from low closes it as ✕ does.
@@ -109,6 +97,8 @@ export interface SceneFrameProps {
   // The 파티's steps for its time card, null while they are read; and its gathering's start, the card's day.
   steps: readonly PartyStep[] | null;
   gatheringAt: string | null;
+  // The 파티's Quest, left out of the User's own day that its band is drawn over; null while it is read.
+  questId: string | null;
   // The sheet head's words, and what a screen reader says for its ✕.
   kicker: string;
   closeLabel: string;
@@ -125,9 +115,9 @@ export interface SceneFrameProps {
 }
 
 export function SceneFrame(props: SceneFrameProps): ReactElement {
-  const { sceneId, steps, gatheringAt, kicker, closeLabel, onClose, actions, testID, room } = props;
+  const { sceneId, steps, gatheringAt, questId, kicker, closeLabel, onClose, actions, testID, room } = props;
   const { bottom } = useSafeAreaInsets();
-  const band = usePartyBand(steps, gatheringAt);
+  const band = usePartyBand(steps, gatheringAt, questId);
   const raising = useSceneRaising(sceneId, onClose);
   const link = useSheetLink(raising);
   const [footer, setFooter] = useState(0);

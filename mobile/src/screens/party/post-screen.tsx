@@ -7,19 +7,20 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useIsFocused } from 'expo-router';
 import { type ReactElement, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { EmptyState, ErrorState, FullScreenPanel, LoadingState, space, useToastAbove } from '@/design-system';
-import type { PostView } from '@/features/party/posts';
 import { usePost } from '@/features/party/use-party';
 import { type Ask, ConfirmSheet } from '../room/confirm-sheet';
-import { JoinSheet } from './join-sheet';
 import { PostContent } from './post-content';
 import { PostFooter } from './post-footer';
-import { usePartyActions } from './use-party-actions';
+import { useJoinFlow } from './use-join-flow';
+import { noticePlace } from '../notice-place';
 
 const FOOTER = 81;
 
@@ -33,14 +34,13 @@ function leave(): void {
 }
 
 // 파티 모집글, the frame's `PartyPost`: a recruiting post, as 찾기's sheet shows it, and what its reader can do with it.
-// It goes back once the post is hidden or ended.
+// It goes back once the post is hidden or ended, and stays after a join, which its 참여하기 makes in place.
 export function PostScreen({ questId }: { questId: string }): ReactElement {
   const { data: detail, isPending, refetch } = usePost(questId);
   const post = detail === undefined || detail === null ? detail : detail.post;
-  const actions = usePartyActions();
-  const [joining, setJoining] = useState<PostView | null>(null);
+  const flow = useJoinFlow();
   const [ask, setAsk] = useState<Ask | null>(null);
-  useToastAbove(FOOTER, useIsFocused());
+  useToastAbove(noticePlace({ kind: 'footer', height: FOOTER }, 0).bottom, useIsFocused());
   return (
     <FullScreenPanel
       footer={
@@ -48,8 +48,9 @@ export function PostScreen({ questId }: { questId: string }): ReactElement {
           <PostFooter
             onAsk={setAsk}
             onGone={leave}
+            joinState={flow.stateOf(post)}
             onJoin={() => {
-              setJoining(post);
+              flow.ask(post);
             }}
             post={post}
           />
@@ -66,13 +67,7 @@ export function PostScreen({ questId }: { questId: string }): ReactElement {
           <PostContent post={detail.post} reasons={detail.reasons} />
         </View>
       )}
-      <JoinSheet
-        onClose={() => {
-          setJoining(null);
-        }}
-        onJoin={(chosen) => void actions.join(chosen)}
-        post={joining}
-      />
+      {flow.sheet}
       <ConfirmSheet
         ask={ask}
         label="확인"

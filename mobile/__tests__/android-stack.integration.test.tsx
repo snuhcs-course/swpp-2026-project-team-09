@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-22  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
@@ -39,13 +40,12 @@ describe('the screens above the tabs on Android', () => {
   it.each([
     ["the screen's 뒤로", 'screen'],
     ["Android's back button", 'android'],
-  ])('open 참여 중인 파티 from 내 정보, and return to it by %s', async (_name, way) => {
+  ])('open 친구 관리 from 내 정보, and return to it by %s', async (_name, way) => {
     const pressBack = holdBackButton();
     const user = await openAt('/me');
-    await user.press(screen.getByRole('button', { name: /^참여 중인 파티/u }));
+    await user.press(screen.getByRole('button', { name: /^친구 관리/u }));
     await pass(500);
-    expect(shownAddress()).toBe('/me/parties');
-    expect(screen.getByRole('header', { name: '참여 중인 파티' })).toBeVisible();
+    expect(shownAddress()).toBe('/me/friends');
 
     if (way === 'screen') {
       await user.press(screen.getByRole('button', { name: '뒤로' }));

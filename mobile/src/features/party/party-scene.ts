@@ -2,11 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MapScene } from '@/api/assistant-types';
 import type { TimeBand } from '@/api/time-band-types';
-import type { SubQuest } from '@/api/types';
+import type { Quest, SubQuest } from '@/api/types';
+import { fixedOnDay } from '@/features/assistant/booking-day';
 import { koreaClock, koreaDateKey } from '@/korea-time';
 
 // The party scene (the 파티 decisions of 2026-11-29): one 파티 drawn in the answer frame. Its steps are numbered on the
@@ -23,6 +25,24 @@ export interface OwnSpan {
 }
 
 const MINUTE = 60_000;
+
+const clock = (minutes: number): string =>
+  `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+
+// No booking of the User's own is left out of their day by its span.
+const NO_SPAN = { start: -1, end: -1 };
+
+// The User's own day on the 파티's day, its Classes and Quests, as spans with no words; the 파티 itself, `questId`, left
+// out, which the User may hold: its span over itself is no overlap. Another Quest at the same time still is.
+export function ownDayOf(date: string | null, quests: readonly Quest[] | undefined, questId: string | null): OwnSpan[] {
+  if (date === null || quests === undefined) {
+    return [];
+  }
+  return fixedOnDay(quests, date, NO_SPAN, questId).map(({ start, end }) => ({
+    startAt: `${date}T${clock(start)}:00+09:00`,
+    endAt: `${date}T${clock(Math.min(end, 24 * 60 - 1))}:00+09:00`,
+  }));
+}
 // A step with no end stands for an hour on the band; the band reaches half an hour past each side of the 파티.
 const STEP_MINUTES = 60;
 const MARGIN_MINUTES = 30;

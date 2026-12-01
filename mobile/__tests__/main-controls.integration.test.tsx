@@ -15,6 +15,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent } from '@testing-library/react-native';
@@ -144,7 +145,8 @@ describe('a row of the Quest list', () => {
     await press(user, name);
     await pass(500);
 
-    expect(shownAddress()).toBe('/main');
+    // The test router still prints the cleared parameter's name, as `scene=undefined`.
+    expect(shownAddress()).toMatch(/^\/main(?:\?scene=undefined)?$/u);
     expect(screen.getByTestId('quest-scene-scene')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: '관리' })).toBeEnabled();
   });
@@ -221,9 +223,9 @@ describe("the map's credit on the main screen", () => {
   it('sits above the row of buttons for a User in a Party, in line with the controls at the left', async () => {
     await openMain();
 
-    // The row ends 126 above the navigation; the map's own margin of 8 is over that. The map lies under the
-    // navigation, 80 high, and counts from the screen's bottom.
-    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 134 });
+    // The row ends 126 above the navigation; the credit stands 4.5 over that, in line with Kakao's logo. The map lies
+    // under the navigation, 80 high, and counts from the screen's bottom.
+    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 130.5 });
   });
 
   it('sits above a card while one is open', async () => {
@@ -232,7 +234,7 @@ describe("the map's credit on the main screen", () => {
     await layCard(180);
 
     // The card's bottom is 72 above the navigation and it is 180 high.
-    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 260 });
+    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 256.5 });
   });
 
   it('leaves the card and the AI input clear of each other', async () => {
@@ -248,25 +250,25 @@ describe("the map's credit on the main screen", () => {
 
 // Partitions: an AI input of one line and of more; the keyboard up.
 describe("the map's credit on the main screen for a User in no Party", () => {
-  it('sits 8 above the AI input for a User in no Party, whose row is not drawn', async () => {
+  it('sits 4.5 above the AI input for a User in no Party, whose row is not drawn', async () => {
     process.env.EXPO_PUBLIC_MOCK_EMPTY = 'getMyParty';
     await openMain();
 
     // The input's top is 62 above the navigation.
     expect(findButton(/^활성 파티/u)).toBeNull();
-    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 70 });
+    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 66.5 });
   });
 
-  it('stays 8 above a taller AI input, and comes back down at one line', async () => {
+  it('stays 4.5 above a taller AI input, and comes back down at one line', async () => {
     process.env.EXPO_PUBLIC_MOCK_EMPTY = 'getMyParty';
     await openMain();
 
     await fireEvent(screen.getByTestId('ai-input'), 'layout', { nativeEvent: { layout: { height: 90 } } });
     // The input's top is 12 and 90 above the navigation.
-    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 110 });
+    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 106.5 });
 
     await fireEvent(screen.getByTestId('ai-input'), 'layout', { nativeEvent: { layout: { height: 50 } } });
-    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 70 });
+    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 66.5 });
   });
 
   it('stays where it is while the keyboard lifts the AI input', async () => {
@@ -276,6 +278,6 @@ describe("the map's credit on the main screen for a User in no Party", () => {
     await showKeyboard(KEYBOARD);
 
     expect(screen.getByTestId('ai-input')).toHaveStyle({ bottom: 12 + LIFT });
-    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 70 });
+    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 66.5 });
   });
 });

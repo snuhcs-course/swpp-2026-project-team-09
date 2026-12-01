@@ -5,6 +5,7 @@
  * 2026-10-06  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-06  Opus 5.5   prompted by Jaehyun0320
  * 2026-10-06  Fable 5.1  prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen, userEvent, within } from '@testing-library/react-native';
@@ -149,15 +150,25 @@ describe('the plain ground, as the frame draws and takes presses', () => {
 });
 
 describe("the map's credit", () => {
-  it('draws the credit at the bottom left of the whole map, 8 from its edges', async () => {
+  // Kakao's logo, 8 above the same bottom, reads 3.5 lower than a line of the credit on the phone, so the credit stands
+  // 4.5 above it to read as one line with the logo.
+  it('draws the credit at the bottom left of the whole map, in line with the logo', async () => {
     await render(<Map {...EMPTY} />);
 
-    expect(screen.getByText('© OpenStreetMap · 국토지리정보원')).toHaveStyle({ left: 8, bottom: 8 });
+    expect(screen.getByText('© OpenStreetMap · 국토지리정보원')).toHaveStyle({ left: 8, bottom: 4.5 });
   });
 
   it('draws the credit inside what an inset leaves of the map', async () => {
     await render(<Map {...EMPTY} inset={{ bottom: 126, left: 8, right: 62 }} />);
 
-    expect(screen.getByText('© OpenStreetMap · 국토지리정보원')).toHaveStyle({ left: 16, bottom: 134 });
+    expect(screen.getByText('© OpenStreetMap · 국토지리정보원')).toHaveStyle({ left: 16, bottom: 130.5 });
+  });
+
+  it('takes no press below what an inset leaves of the map', async () => {
+    await render(<Map {...EMPTY} inset={{ bottom: 126, left: 8, right: 62 }} onCreditPress={jest.fn<void, []>()} />);
+
+    const credit = screen.getByRole('button', { name: '지도 데이터 출처 보기' });
+    expect(credit).toHaveStyle({ left: 16, bottom: 130.5 });
+    expect(credit.props.hitSlop).toEqual({ top: 8, left: 8, right: 8, bottom: 4.5 });
   });
 });

@@ -4,6 +4,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-22  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen, userEvent } from '@testing-library/react-native';
@@ -11,6 +12,7 @@ import { Text } from 'react-native';
 import { hideKeyboard, KEYBOARD, showKeyboard } from '../support/keyboard';
 
 import { Button } from '@/design-system/button';
+import { color } from '@/design-system/tokens';
 import { FullScreenPanel } from '@/design-system/full-screen-panel';
 
 // As on Android, where nothing blurs the map: a screen on glass is the `screen` level's white.
@@ -94,8 +96,44 @@ describe('FullScreenPanel on glass', () => {
       </FullScreenPanel>,
     );
 
-    // Without Liquid Glass, as on Android, the screen is white at 85% (A04-08).
-    expect(screen.getByTestId('full-screen-panel')).toHaveStyle({ backgroundColor: 'rgba(255, 255, 255, 0.85)' });
+    // Without Liquid Glass, as on Android, the screen is the panel's white at 90% (A04-08, P06-170).
+    expect(screen.getByTestId('full-screen-panel')).toHaveStyle({ backgroundColor: 'rgba(255, 255, 255, 0.9)' });
     expect(screen.getByText('자료구조')).toBeVisible();
+  });
+});
+
+// The rule under a full screen's head, as the tabs' heads and the sheets' heads draw it: the border token, 1 thick,
+// across the whole width. Every kind of head has it, and once: a grey body does not draw a second one over itself.
+describe("FullScreenPanel's head rule", () => {
+  const RULE = { borderBottomWidth: 1, borderBottomColor: color.border };
+
+  it.each([
+    ['a screen pushed from the right', { leave: { kind: 'back', onPress: jest.fn<void, []>() } }],
+    ['a screen come up from the bottom', { leave: { kind: 'close', onPress: jest.fn<void, []>() } }],
+    ['a tab-like head', { leave: { kind: 'close', onPress: jest.fn<void, []>() }, tabHead: true }],
+    ['a screen over the map', { leave: { kind: 'close', onPress: jest.fn<void, []>() }, glass: true }],
+    [
+      'a search field under its head',
+      { leave: { kind: 'back', onPress: jest.fn<void, []>() }, under: <Text>검색</Text> },
+    ],
+  ] as const)('draws the rule under the head of %s', async (_case, props) => {
+    await render(
+      <FullScreenPanel {...props} title="친구">
+        <Text>목록</Text>
+      </FullScreenPanel>,
+    );
+
+    expect(screen.getByTestId('app-bar')).toHaveStyle(RULE);
+  });
+
+  it('draws it once on a grey body, which has no line of its own over it', async () => {
+    await render(
+      <FullScreenPanel leave={{ kind: 'back', onPress: jest.fn<void, []>() }} subtle title="알림">
+        <Text>목록</Text>
+      </FullScreenPanel>,
+    );
+
+    expect(screen.getByTestId('app-bar')).toHaveStyle(RULE);
+    expect(screen.getByTestId('full-screen-panel-body')).not.toHaveStyle({ borderTopWidth: 1 });
   });
 });

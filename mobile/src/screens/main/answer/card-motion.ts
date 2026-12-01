@@ -5,9 +5,10 @@
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { use, useCallback, useState } from 'react';
+import { use, useCallback, useEffect, useRef } from 'react';
 import type { PanGesture } from 'react-native-gesture-handler';
 import type Reanimated from 'react-native-reanimated';
 import {
@@ -16,9 +17,10 @@ import {
   type SharedValue,
   useAnimatedReaction,
   useSharedValue,
+  withSpring,
 } from 'react-native-reanimated';
 import { rangeAt, usePan, useListY } from './card-drag';
-import { useRun } from './card-run';
+import { SETTLE, useRun } from './card-run';
 import { useReduceMotionSetting } from '@/hooks/use-reduce-motion';
 import type { Level, LevelHeights } from './card-levels';
 import type { Raising } from './raise-handle';
@@ -39,8 +41,9 @@ export interface CardMotion {
   drop: SharedValue<number>;
   // The card's drag, anywhere on it, which also scrolls the content where it scrolls.
   pan: PanGesture;
-  // Letting go now closes the answer.
-  past: boolean;
+  // Letting go now closes the answer: 1, else 0, read by the hint on the UI thread alone, so that its coming commits
+  // nothing of React's mid-drag (P06 ticket 118).
+  past: SharedValue<number>;
 }
 
 interface MotionInput {
@@ -67,25 +70,33 @@ interface MotionInput {
 }
 
 // Past the close point, letting go closes the answer, and the hint says so, whatever the card shows (P04 ticket 63).
+// The let-go leaves the card where the finger left it, and the answer goes from there: taken back to low at once, it
+// stood there, a step up, until the frame went (P06 ticket 118, the user's phone and the emulator). A card still here
+// after the close's commit, as when the close only ends picking a place, goes back up to low.
 function useCloseSide(
   raising: Raising,
   drop: SharedValue<number>,
-): { past: boolean; tellPast: (past: boolean) => void; closeNow: () => void } {
-  const [past, setPast] = useState(false);
-  const { onPast, close } = raising;
-  const tellPast = useCallback(
-    (next: boolean) => {
-      setPast(next);
-      onPast?.(next);
-    },
-    [onPast],
-  );
+  reduce: boolean,
+): Pick<CardMotion, 'past'> & { endPast: () => void; closeNow: () => void } {
+  const own = useSharedValue(0);
+  const past = raising.past ?? own;
+  const { close } = raising;
+  const closing = useRef(false);
+  useEffect(() => {
+    if (closing.current) {
+      closing.current = false;
+      drop.value = reduce ? 0 : withSpring(0, SETTLE);
+    }
+  });
+  const endPast = useCallback(() => {
+    past.value = 0;
+  }, [past]);
   const closeNow = useCallback(() => {
-    tellPast(false);
-    drop.value = 0;
+    endPast();
+    closing.current = true;
     close?.();
-  }, [tellPast, drop, close]);
-  return { past, tellPast, closeNow };
+  }, [endPast, close]);
+  return { past, endPast, closeNow };
 }
 
 // What a let-go does: runs to the step it lands on. It only changes the card's height: a layer over the card, the list
@@ -156,7 +167,7 @@ export function useCardMotion(input: MotionInput): CardMotion {
   }, [sheetLeads]);
   const { offset, rest, back, landed } = useRun({ ...input, onUnled }, level, reduce);
   const drop = useSharedValue(0);
-  const { past, tellPast, closeNow } = useCloseSide(raising, drop);
+  const { past, endPast, closeNow } = useCloseSide(raising, drop, reduce);
   const letGo = useLetGo(raising, back, link.sheetLeads);
   const stepped = room !== null && heights !== null;
   const listY = useListY(scroll, scrollY);
@@ -174,18 +185,16 @@ export function useCardMotion(input: MotionInput): CardMotion {
     scrollY,
     listY,
     reduce,
-    onPast: tellPast,
+    past,
     onClose: closeNow,
     onLetGo: (to: Level, velocity: number, started: boolean): void => {
-      tellPast(false);
+      endPast();
       letGo(to, velocity, started);
     },
     onLanded: landed,
     following: link.following,
     sheetLeads: link.sheetLeads,
-    onStay: (): void => {
-      tellPast(false);
-    },
+    onStay: endPast,
   });
   return { offset, rest, drop, pan, past };
 }

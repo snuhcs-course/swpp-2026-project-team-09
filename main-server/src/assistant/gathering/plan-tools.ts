@@ -12,8 +12,10 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { carriedWindow } from '../carried-conditions.js';
 import { z } from 'zod';
 import { CUISINE_WORD_LIST, type CuisineWord } from '../../menus/cuisine-words.js';
 import { type AnswerReply, type MealInput, type RequestContext } from '../dto/answer.dto.js';
@@ -227,7 +229,10 @@ function mealInputOf(
     date,
     meal,
     people: [userId, ...new Set(friendIds)].map((id) => ({ userId: id, constraints: kept.get(id) ?? [] })),
-    window: { from: from ?? null, until: until ?? null, ...(soon === true ? { now: true } : {}) },
+    window: {
+      ...carriedWindow({ from: from ?? null, until: until ?? null }, context.conditions, { kind: 'meal', date, meal }),
+      ...(soon === true ? { now: true } : {}),
+    },
     placeId: placeIdOf(plans, restaurant, placeId),
     ...(kind === null ? {} : { cuisine: kind }),
     ...priceConditionOf(asked, context),

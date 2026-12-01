@@ -7,6 +7,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -18,6 +19,7 @@ import { getAnimatedStyle } from 'react-native-reanimated';
 import { color, space, text } from '@/design-system';
 import { foldedTimeCardOf } from '@/screens/main/answer/card-caps';
 import type { Level } from '@/screens/main/answer/card-levels';
+import { HEADER_HEIGHT } from '@/screens/main/answer/card-header';
 import { FrameCard } from '@/screens/main/answer/frame-card';
 import { SHEET_HINT } from '@/screens/main/answer/sheet-hint';
 import { listsTop } from '@/screens/main/layout';
@@ -44,11 +46,13 @@ jest.mock('react-native-safe-area-context', () => ({
 
 const STAGE = 800;
 const BAR_ROOM = 132;
+// The header, which the sheet counts from its first render (P06 ticket 134).
+const HEADER = HEADER_HEIGHT + space[2];
 const FADE = 12;
 const LOW = 12 + 2 * text.bodyLg.lineHeight + FADE;
-const MID = STAGE * 0.6 - BAR_ROOM;
+const MID = STAGE * 0.6 - BAR_ROOM - HEADER;
 // High stands under the folded time card's place; the scrolling part is laid out at more, the most room any top leaves.
-const HIGH = STAGE - listsTop(0) - foldedTimeCardOf(1) - space[2] - BAR_ROOM;
+const HIGH = STAGE - listsTop(0) - foldedTimeCardOf(1) - space[2] - BAR_ROOM - HEADER;
 // A footer of the input alone: no main button.
 const BARE_ROOM = 12 + 50 + 12;
 const WORDS = '둘 다 가까운 302동식당을 추천해요.';

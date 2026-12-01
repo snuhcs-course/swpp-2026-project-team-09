@@ -13,6 +13,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply, Cuisine, KeptQuest, MapScene, Plan } from '@/api/assistant-types';
@@ -43,6 +44,7 @@ import { answerTone } from './answer-tone';
 import { type Placed, thingsInOrder } from './answer-things';
 import { NO_STANDINGS, type Standing, standingWords } from './invited-friends';
 import { candidateDraft, leftOutByRank, pickDraft, sideRank } from './answer-candidates';
+import { listsPlans, partyOf } from './listed-plans';
 import { kindShown } from './meal-kinds';
 import { overPriceIds } from './meal-price';
 import { drawsMeal, hiddenRoutes, mealDrafts, sceneLines, wayMinutesDrafts } from './meal-marks';
@@ -110,6 +112,9 @@ export interface SceneSetting {
   ways?: Ways;
   // A meal answer's, menus or none: its pick and candidates numbered as its list (P04 ticket 90). Left out, not.
   listed?: boolean;
+  // An answer whose card lists its Plans (`listsPlans`): its camera keeps every candidate, as a meal answer's. Left
+  // out, not.
+  framesAll?: boolean;
   // The kind whose colour its places take, its answer's (`kindTone`); left out, as their marks say.
   toneKind?: Draft['toneKind'];
   // A 관정 booking's: its start, which makes its pick the study one and its way carry its minutes (P01 ticket 10).
@@ -304,7 +309,7 @@ export function drawingOfScene(
     lines: sceneLines(scene, meal !== undefined, setting.ways, hidden),
     points,
     // A meal answer's camera keeps every candidate in view (the answer screen's redesign).
-    ...(asMeal ? { keep: points } : {}),
+    ...(asMeal || setting.framesAll === true ? { keep: points } : {}),
     own: drafts.filter(({ group }) => OWN.has(group)).map(({ position }) => position),
     pick: destinationOf(drafts),
     userIds: scene.people.map(({ userId }) => userId),
@@ -339,7 +344,10 @@ export function drawingOf(
             line: `${group.room.name} · ${String(group.people)}명`,
           },
         }),
-    opens: 'pick',
+    // The chosen Plan's pick opens it (P05 ticket 117, `pressPlan`): a 파티's its scene, an event's its detail sheet; a
+    // 파티 with nothing to show raises the sheet, and says no "›".
+    opens: answer.input.kind === 'quests' && partyOf(answer, plan) === null ? false : 'pick',
+    framesAll: listsPlans(answer),
     number: planIndex + 1,
     plans: answer.plans,
     standings,

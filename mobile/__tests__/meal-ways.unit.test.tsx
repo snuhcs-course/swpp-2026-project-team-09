@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -11,6 +12,10 @@ import { apiClient } from '@/api/client';
 import { crowdedMealAnswer } from '@/api/mock/data/crowded-meal';
 import { SHUTTLE } from '@/api/mock/data/shuttle';
 import type { Plan } from '@/api/assistant-types';
+import { STUDY_GROUP_TO_SEND } from '@/api/mock/data/study-group-answers';
+import { drawingOf } from '@/features/assistant/answer-marks';
+import { routeLineId } from '@/features/assistant/answer-walks';
+import { drawsMeal } from '@/features/assistant/meal-marks';
 import { useMealWays } from '@/screens/main/use-answer-walks';
 
 // A meal Plan's ways (P04 ticket 41, PR 497's review): only a meal answer asks for walks and the shuttle's route.
@@ -52,5 +57,31 @@ describe('the ways asked for', () => {
     });
     expect(getShuttle).toHaveBeenCalledTimes(1);
     expect(findWalkingRoute).toHaveBeenCalledTimes(3);
+  });
+});
+
+// PR 883's review: a group study room is no meal, so its ways are those of no Plan; its way's minutes are drawn all the
+// same, as nothing of it was asked for and lost.
+// The Plan `useDraws` asks the ways of: none, as a group study room is no meal.
+function studyWays(): Plan | undefined {
+  return drawsMeal(STUDY_GROUP_TO_SEND) ? STUDY_GROUP_TO_SEND.plans[0] : undefined;
+}
+
+describe('the ways of no Plan', () => {
+  it("leave a group study room's way its minutes", async () => {
+    const { result } = await renderHook(() => useMealWays(studyWays()), { wrapper });
+
+    const ids = drawingOf(STUDY_GROUP_TO_SEND, 0, undefined, null, result.current).things.map(({ id }) => id);
+
+    expect(ids).toContain('answer:leg:0:14분');
+  });
+
+  it('leave out the minutes of a way asked for and lost', async () => {
+    const { result } = await renderHook(() => useMealWays(studyWays()), { wrapper });
+    const ways = { ...result.current, lost: new Set([routeLineId(0)]) };
+
+    const ids = drawingOf(STUDY_GROUP_TO_SEND, 0, undefined, null, ways).things.map(({ id }) => id);
+
+    expect(ids.some((id) => id.startsWith('answer:leg:0:'))).toBe(false);
   });
 });

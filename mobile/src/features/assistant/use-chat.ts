@@ -17,6 +17,8 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useRef, useState } from 'react';
@@ -39,6 +41,7 @@ import {
 import type { Lookup } from '@/api/lookup-types';
 import type { Mention } from '@/api/mention-types';
 import type { Refusal } from '@/api/refusal-types';
+import type { SaidOf } from './mentions';
 import { now } from '@/clock';
 import type { ShownChatCard } from '@/api/quest-parts-types';
 import type { TicketView } from '@/library/cards/bookings';
@@ -61,7 +64,8 @@ type Tapped = NonNullable<RequestContext['tapped']>;
 export type ChatFailure = 'unavailable' | 'usedUp';
 
 // One bubble of the chat. A failure is shown as the Assistant's, and never sent back to it.
-export interface ChatBubble {
+// A User's message also keeps what it was said of (`SaidOf`).
+export interface ChatBubble extends SaidOf {
   id: number;
   role: ChatMessage['role'];
   text: string;
@@ -82,6 +86,8 @@ export interface ChatBubble {
   lookup?: Lookup | null;
   refusal?: Refusal | null;
   offers?: ReplyOffer[];
+  // The 새내기 가이드's quest, or its list, the reply opens (P06 ticket 94). Not sent back.
+  guide?: { questKey: string | null };
   // Each request of the message, in time order, when it asked for two or more (P03). They are not sent back.
   steps?: ReplyStep[];
   // An answer the app asked from a card (P10 ticket 15): taking every Friend out of it takes its turn back, which shows
@@ -103,11 +109,6 @@ export interface ChatBubble {
   // A turn a card's button asked of the recalculation, not of the Assistant: its words and its answer are a turn and a
   // reply on screen, and never sent to the Assistant.
   recalculated?: boolean;
-  // What a User's message was said of by a press, such as a Friend picked from a question: the requests that send it
-  // last carry it as `tapped`, 다시 시도's included, and no later one does.
-  tapped?: Tapped;
-  // The Friends a User's message mentions with "@", which the requests that send it last carry.
-  mentions?: readonly Mention[];
   // The Quest its Proposal was made into, once 만들기 or the form made it.
   madeQuestId?: string;
   // When it was added, in milliseconds: a question's is the time the list of questions shows (P04 ticket 10).
@@ -156,7 +157,7 @@ export interface Chat {
   bubbles: readonly ChatBubble[];
   // While the Assistant works on the User's last message: the "···" bubble, and nothing more is sent.
   waiting: boolean;
-  send: (text: string, tapped?: Tapped, mentions?: readonly Mention[]) => void;
+  send: (text: string, tapped?: Tapped, mentions?: readonly Mention[], card?: SaidOf['card']) => void;
   // Sends the User's last message again, after a failure the Assistant may get over.
   retry: () => void;
   // 새 대화: keeps the conversation among the earlier ones and starts an empty one; a question still on its way is
@@ -164,7 +165,7 @@ export interface Chat {
   startNew: () => void;
   // A message from the main map: keeps the conversation among the earlier ones and sends the message as a new one's
   // first (P04 ticket 33).
-  sendNew: (text: string, tapped?: Tapped, mentions?: readonly Mention[]) => void;
+  sendNew: (text: string, tapped?: Tapped, mentions?: readonly Mention[], card?: SaidOf['card']) => void;
   // Takes up an earlier conversation again, by its id, keeping the current one among the earlier ones.
   resume: (id: number) => void;
   // The conversations kept beside the current one, the one left last first.
@@ -173,6 +174,9 @@ export interface Chat {
   clearEarlier: () => void;
   // A kept conversation's trash: erases that one, by its id.
   removeEarlier: (id: number) => void;
+  // The current conversation's trash: erases it, a question on its way dropped, and keeps nothing of it (P06
+  // ticket 157).
+  removeCurrent: () => void;
   // 그만: takes back the question on its way, and drops its reply when it comes.
   stop: () => void;
   // Adds the app's own bubble, which no request sends.
@@ -376,9 +380,9 @@ export function useChat(readContext: () => RequestContext): Chat {
 
   // A message while a reply is on its way takes that question back first.
   const send = useCallback(
-    (text: string, tapped?: Tapped, mentions?: readonly Mention[]): void => {
+    (text: string, tapped?: Tapped, mentions?: readonly Mention[], card?: SaidOf['card']): void => {
       takeBack();
-      add({ role: 'user', text, cards: [], mapButtons: [], proposal: null, failure: null, tapped, mentions });
+      add({ role: 'user', text, cards: [], mapButtons: [], proposal: null, failure: null, tapped, mentions, card });
       ask();
     },
     [add, ask, takeBack],

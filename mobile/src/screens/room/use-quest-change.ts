@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -26,7 +27,7 @@ export function useQuestChange(): (questId: string, change: QuestChange) => Prom
       await apiClient.changeQuest(questId, change);
       return true;
     } catch (error) {
-      showToast(refusalWords(error, {}, NOT_SAVED), undefined, 'alert');
+      showToast(refusalWords(error, {}, NOT_SAVED), { icon: 'failure' });
       return false;
     } finally {
       void queryClient.invalidateQueries({ queryKey: QUESTS_KEY });

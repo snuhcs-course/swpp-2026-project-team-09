@@ -6,6 +6,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactNode } from 'react';
@@ -51,6 +52,9 @@ export interface FrameCardProps {
   skippedLine?: boolean;
   // Low shows the content whole up to the middle step, as while the keyboard is up.
   fit?: boolean;
+  // A stepped card's high step stops at a shorter content, never under middle (P06 ticket 147). Left out, high is its
+  // cap whatever the content.
+  capHigh?: boolean;
   // Null leaves the card empty.
   children: ReactNode;
 }

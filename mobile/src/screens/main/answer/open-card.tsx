@@ -7,6 +7,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -19,14 +20,14 @@ import Reanimated, {
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
-import { color, radius, shadow, space } from '@/design-system';
+import { Glass, glassPanel, radius, space } from '@/design-system';
 import { type Caps, heightsOf, useCaps } from './card-caps';
 import { type Level, type LevelHeights, LEVELS, stepsOf } from './card-levels';
 import { type CardMotion, useCardMotion } from './card-motion';
 import { CONTENT_TOP, type FrameCardProps, LOWERED, OPEN_EDGE } from './frame-card-parts';
-import { CardTop } from './card-header';
+import { CardTop, cardTopHeight } from './card-header';
 import { useLayerScroll, useTopOnHold, useTopWhen } from './held-height';
-import { CloseHint } from './raise-handle';
+import { PastHint } from './raise-handle';
 import { SheetHint, useSheetHint } from './sheet-hint';
 import { useFollowPull } from './sheet-link';
 import { useSteadyState } from './steady';
@@ -41,7 +42,7 @@ import { useSteadyState } from './steady';
 // answer to it alone.
 
 const FADED: ViewStyle = {
-  experimental_backgroundImage: `linear-gradient(to bottom, rgba(255, 255, 255, 0), ${color.surface})`,
+  experimental_backgroundImage: `linear-gradient(to bottom, rgba(255, 255, 255, 0), ${glassPanel.backgroundColor})`,
 };
 
 interface ScrollingProps {
@@ -123,12 +124,15 @@ function useMeasures(props: FrameCardProps): {
 } {
   const topped = props.raising !== undefined || props.onClose !== undefined;
   const padTop = topped ? space[3] : CONTENT_TOP;
-  // Measured from layouts, they move the sheet only by half a point or more (`steady.ts`).
-  const [header, setAbove] = useSteadyState(0);
+  // Measured from layouts, they move the sheet only by half a point or more (`steady.ts`). The header starts at the
+  // height it is laid out at: counted 0 until measured, the sheet's place and its layout moved by its height in one
+  // render, they reached the screen a frame apart, and the sheet stood that far off its place (P06 ticket 134).
+  const [header, setAbove] = useSteadyState(topped ? cardTopHeight(props) : 0);
   const above = header ?? 0;
   const [natural, setNatural] = useSteadyState(null);
   const caps = useCaps(props, above, padTop);
-  const heights = caps === null ? null : heightsOf(caps, natural, { padTop, under: 0 });
+  const heights =
+    caps === null ? null : heightsOf(caps, natural, { padTop, under: 0, capHigh: props.capHigh });
   // Before the stage is laid out every step is offered; laid out, those of different heights.
   const steps = heights === null ? LEVELS : stepsOf(heights);
   return { padTop, above, setAbove, natural, setNatural, caps, heights, steps };
@@ -265,7 +269,7 @@ export function OpenCard(props: FrameCardProps): ReactElement {
           style={[styles.card, moved, rested]}
           testID={testID}
         >
-          <View style={{ paddingBottom: barRoom }}>
+          <Glass level="panel" style={[styles.glass, { paddingBottom: barRoom }]}>
             {props.raising !== undefined || props.onClose !== undefined ? (
               <CardTop onHeight={card.setAbove} props={props} ruled={card.ruled} steps={card.steps} />
             ) : null}
@@ -281,7 +285,7 @@ export function OpenCard(props: FrameCardProps): ReactElement {
                 scrolls={card.scrolls}
               />
             )}
-          </View>
+          </Glass>
         </Reanimated.View>
       </GestureDetector>
       {room === null ? null : (
@@ -291,7 +295,7 @@ export function OpenCard(props: FrameCardProps): ReactElement {
         </>
       )}
       {card.hint.shown ? <SheetHint bottom={card.lowHeight} /> : null}
-      {motion.past ? <CloseHint barRoom={barRoom} cardHeight={card.lowHeight} drop={drop} /> : null}
+      <PastHint barRoom={barRoom} cardHeight={card.lowHeight} drop={drop} past={motion.past} />
     </>
   );
 }
@@ -302,15 +306,13 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    backgroundColor: color.surface,
-    boxShadow: shadow.sheet,
   },
+  // The sheet's surface is the glass panel over the map, as every card and sheet over it (P06-170, on trial).
+  glass: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl },
   content: { paddingHorizontal: OPEN_EDGE },
   parts: { gap: space[3] },
   fade: { position: 'absolute', right: 0, left: 0, height: OPEN_EDGE, pointerEvents: 'none' },
   // The floor from the footer's top down, under the input and the main button, which stays while the card goes under it
   // to close (e2, e3).
-  floor: { position: 'absolute', right: 0, bottom: 0, left: 0, pointerEvents: 'none', backgroundColor: color.surface },
+  floor: { position: 'absolute', right: 0, bottom: 0, left: 0, pointerEvents: 'none', backgroundColor: glassPanel.backgroundColor },
 });

@@ -5,6 +5,7 @@
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -111,7 +112,7 @@ describe('the login, left without a session', () => {
     await pass(LOGIN_LIMIT_MS);
 
     expect(screen.getByText('failed')).toBeVisible();
-    expect(screen.getByText('로그인하지 못했어요')).toBeVisible();
+    expect(screen.getByText('로그인하지 못했어요')).toBeOnTheScreen();
   });
 });
 

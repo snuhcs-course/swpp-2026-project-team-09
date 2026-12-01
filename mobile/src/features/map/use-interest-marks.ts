@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -46,7 +47,7 @@ interface Where {
 }
 
 const MINUTE_MS = 60_000;
-const NOT_ANSWERED = '답을 가져오지 못했어요. 잠시 후 다시 시도해 주세요';
+const NOT_ANSWERED = '답을 가져오지 못했어요';
 const NO_MARKS: ReadonlyMap<string, InterestMark> = new Map();
 // Kept once, so that what is read anew keeps the marks and the cards as they were.
 const NO_NOTIFICATIONS: readonly KeptNotification[] = [];
@@ -187,7 +188,7 @@ export function useMarkPresses(chat: Chat, where: Where, cards: readonly CardVie
         if (ended === 'shown') {
           keepOpened(queryClient, shown);
         } else if (ended === 'failed') {
-          showToast(NOT_ANSWERED);
+          showToast(NOT_ANSWERED, { icon: 'failure' });
         }
       });
   };

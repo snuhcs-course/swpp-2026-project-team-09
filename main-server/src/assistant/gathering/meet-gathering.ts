@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type PlaceDto } from '../../places/dto/place.dto.js';
@@ -39,6 +40,14 @@ export function meetWindow({ date, window }: Pick<MeetInput, 'date' | 'window'>)
     start: window.from === null ? start : latest([start, onDay(date, window.from)]),
     end: window.until === null ? end : earliest([end, onDay(date, window.until)]),
   };
+}
+
+// The window the meeting is planned in: a start set by hand is when the asker leaves, which holds them, not the
+// meeting (P01 ticket 57); the band and the steps still read it (`meetWindow`).
+export function meetGatheringWindow(input: Pick<MeetInput, 'date' | 'window'>): Interval {
+  const { start } = meetHours(input.date);
+  const window = meetWindow(input);
+  return input.window.byHand === true && input.window.from !== null ? { ...window, start } : window;
 }
 
 export interface MeetingPlaces {

@@ -6,17 +6,20 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { ReactElement, ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { type ReactElement, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { now } from '@/clock';
-import { Avatar, color, font, Icon, type IconName, radius, space, text } from '@/design-system';
+import { Avatar, color, font, Icon, InfoBox, InfoLine, radius, space, text } from '@/design-system';
+import { useEventView } from '@/features/events/use-events';
 import { boardName } from '@/features/party/boards';
 import type { PostView } from '@/features/party/posts';
 import type { PostDetailView } from '@/features/party/use-party';
 import { agoWords } from '@/features/quests/room-adapter';
+import { EventDetailSheet } from '../events/event-detail-sheet';
 import { PlaceWords, usePlaceOnMap } from '../place-map/place-on-map-sheet';
 import { Fill } from './post-card';
 import { PostReasons } from './post-reasons';
@@ -44,39 +47,49 @@ export function PostTop({ post }: { post: Pick<PostView, 'board' | 'fill'> }): R
   );
 }
 
-interface InfoLineProps {
-  icon: IconName;
-  children: string;
-  // The lines it may take before "…"; left out, as many as it needs.
-  lines?: number;
-  // The event of a 파티 for one, in blue. In the room it opens the event's sheet.
-  event?: boolean;
-  // A card's smaller, muted words, or the 모집글's.
-  small?: boolean;
-  // A line whose press opens something, in the 행사 line's blue: a place picked on the map (P06 ticket 27).
-  link?: boolean;
-}
-
-// A line after its icon: the time, the place, the members, or the event in blue.
-export function InfoLine({
-  icon,
-  children,
-  lines,
-  event = false,
-  small = false,
-  link = false,
-}: InfoLineProps): ReactElement {
-  const blue = event || link;
-  const ink = blue ? color.blue600 : small ? color.inkMuted : color.ink;
+// The Global Event a 파티 is for, as the last line of the 모집글's and the room's box: its title in blue with a ›, whose
+// press shows the 행사 tab's detail sheet over them. The sheet has no party button: the User is looking at a 파티 for the
+// event already. An event the 행사 tab's list does not hold, such as one that ended, or before the list is read, keeps
+// the title the 파티 holds in plain words, without the › and without a press.
+export function EventLine({ event }: { event: { id: string; title: string } }): ReactElement {
+  const view = useEventView(event.id);
+  const [open, setOpen] = useState(false);
+  const title = view?.title ?? event.title;
+  const label = `행사 · ${title}`;
   return (
-    <View style={styles.line} testID={event ? 'event-line' : undefined}>
-      <View style={small ? styles.smallIcon : styles.icon}>
-        <Icon color={blue ? color.blue600 : color.inkMuted} name={icon} size={16} />
-      </View>
-      <Text numberOfLines={lines} style={[small ? styles.smallWords : styles.words, { color: ink }]}>
-        {children}
-      </Text>
-    </View>
+    <>
+      {view === null ? (
+        <View accessibilityLabel={label} accessible>
+          <InfoLine event icon="calendar">
+            {title}
+          </InfoLine>
+        </View>
+      ) : (
+        <Pressable
+          accessibilityHint="행사 자세히 보기"
+          accessibilityLabel={label}
+          accessibilityRole="button"
+          hitSlop={{ top: space[2], bottom: space[2] }}
+          onPress={() => {
+            setOpen(true);
+          }}
+          style={({ pressed }) => [styles.linkRow, pressed && styles.pressed]}
+        >
+          <View style={styles.grow}>
+            <InfoLine event icon="calendar" link>
+              {title}
+            </InfoLine>
+          </View>
+          <Icon color={color.blue600} name="chevronRight" size={16} testID="event-chevron" />
+        </Pressable>
+      )}
+      <EventDetailSheet
+        event={open ? view : null}
+        onClose={() => {
+          setOpen(false);
+        }}
+      />
+    </>
   );
 }
 
@@ -92,11 +105,6 @@ export function PostHost({ name, role, line }: { name: string; role?: string; li
       </View>
     </View>
   );
-}
-
-// The grey box of the time, the place and the rest, each an `InfoLine`.
-export function InfoBox({ children }: { children: ReactNode }): ReactElement {
-  return <View style={styles.box}>{children}</View>;
 }
 
 // The 모집글's head: the board and the fill, and the title. The sheet draws it as its own head, over the rule.
@@ -133,10 +141,8 @@ export function PostContent({ post, reasons, headed = true }: PostDetailView & {
           )}
         </PlaceWords>
         <InfoLine icon="users">{post.members}</InfoLine>
-        {post.event === null ? null : (
-          <InfoLine event icon="calendar">
-            {post.event}
-          </InfoLine>
+        {post.event === null || post.eventId === null ? null : (
+          <EventLine event={{ id: post.eventId, title: post.event }} />
         )}
       </InfoBox>
       {post.description === '' ? null : <Text style={styles.description}>{post.description}</Text>}
@@ -147,13 +153,13 @@ export function PostContent({ post, reasons, headed = true }: PostDetailView & {
 }
 
 // The icon stands at the middle of the first line: 16 in a line of 20 on a card, of 22 in the 모집글.
-const SMALL_DROP = 2;
-const DROP = 3;
 const BOARD_HEIGHT = 20;
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   grow: { flex: 1 },
+  linkRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  pressed: { opacity: 0.6 },
   board: {
     justifyContent: 'center',
     height: BOARD_HEIGHT,
@@ -164,11 +170,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.surfaceSubtle,
   },
   boardWords: { fontFamily: font.medium, fontSize: 11, lineHeight: 14, color: color.inkMuted },
-  line: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
-  smallIcon: { paddingTop: SMALL_DROP },
-  icon: { paddingTop: DROP },
-  smallWords: { flexShrink: 1, fontFamily: font.regular, fontSize: 14, lineHeight: 20 },
-  words: { flexShrink: 1, fontFamily: font.regular, fontSize: 15, lineHeight: 22 },
   content: { gap: space[4] },
   head: { gap: space[2] },
   title: { ...text.titleLg, color: color.ink },
@@ -176,12 +177,5 @@ const styles = StyleSheet.create({
   hostWords: { flex: 1, gap: 2 },
   hostName: { fontFamily: font.semiBold, fontSize: 15, lineHeight: 22, color: color.ink },
   hostLine: { fontFamily: font.medium, fontSize: 12, lineHeight: 16, color: color.inkMuted },
-  box: {
-    gap: space[2],
-    paddingVertical: 14,
-    paddingHorizontal: space[4],
-    borderRadius: radius.lg,
-    backgroundColor: color.surfaceSubtle,
-  },
   description: { fontFamily: font.regular, fontSize: 15, lineHeight: 22, color: color.ink },
 });

@@ -16,6 +16,7 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -38,7 +39,6 @@ import { BuildLine } from './build-line';
 import { SendingCard } from './sending-card';
 import { SharingCard } from './sharing-card';
 import { TabTourRow } from './tab-tour-row';
-import { TutorialRow } from './tutorial-row';
 import { useSharingSwitch } from './use-sharing-switch';
 import { LibraryCard } from './library-card';
 import { WeekCard } from './week-card';
@@ -148,7 +148,7 @@ interface MeScreenProps {
   onSharingShown: () => void;
 }
 
-// The 내 정보 tab, the `Profile` frame: the User's profile, the 새내기 가이드 row, the week, the Master Switch, the ways to
+// The 내 정보 tab, the `Profile` frame: the User's profile, the week, the Master Switch, the ways to
 // the User's Friends, Parties, Quests, and interests, the tour of the tabs again, the library's login, the switch for
 // error reports, the sign-out, and below it the build and update the phone runs.
 export function MeScreen({ showSharing, onSharingShown }: MeScreenProps): ReactElement {
@@ -159,7 +159,6 @@ export function MeScreen({ showSharing, onSharingShown }: MeScreenProps): ReactE
     <TabScreen title="내 정보">
       <ScrollView contentContainerStyle={styles.body} ref={scroll}>
         {profile === undefined ? null : <ProfileCard profile={profile} />}
-        <TutorialRow />
         <WeekCard />
         <SharingCard
           onLayout={(event) => {

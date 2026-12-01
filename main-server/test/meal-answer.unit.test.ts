@@ -9,6 +9,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -157,6 +158,7 @@ describe('Lunch with 민수 and 지은: the map', () => {
   });
 });
 
+// The band runs from when the asker leaves (P01 ticket 57), and widens to `reach` (P01 ticket 58).
 describe('Lunch with 민수 and 지은: the time band and the other places', () => {
   // The band runs to the asker's 13:00 Class, where lunch can no longer be eaten (P01 ticket 46); it ran to 13:30 and
   // drew that Class and 지은's at its end.
@@ -164,6 +166,7 @@ describe('Lunch with 민수 and 지은: the time band and the other places', () 
   it("gives a time band from 11:30 to 14:30 with each person's busy time in it", () => {
     expect(firstPlan(withBoth()).band).toEqual({
       range: { startAt: time('11:30'), endAt: time('14:30') },
+      reach: { startAt: time('11:30'), endAt: time('23:30') },
       now: time('11:50'),
       lanes: [
         {
@@ -184,9 +187,11 @@ describe('Lunch with 민수 and 지은: the time band and the other places', () 
           ],
         },
       ],
-      startAt: time('12:33'),
+      arriveAt: time('12:33'),
+      walkMinutes: 15,
+      startAt: time('12:18'),
       endAt: time('12:55'),
-      text: '12:33–12:55 · 식사 22분',
+      text: '12:18–12:55 · 식사 22분',
     });
   });
 

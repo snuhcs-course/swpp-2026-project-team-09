@@ -3,6 +3,7 @@
  *
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -10,7 +11,7 @@ import { type ReactElement, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { type RoomAsk, ROOM_INBOX_KEY, roomRequests } from '@/api/room-requests';
-import { Button, color, radius, shadow, space, text } from '@/design-system';
+import { ButtonRow, color, radius, space, text, glassPanel } from '@/design-system';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // The consent notice once the User consented, at the top of the main screen while the request gathers: what they
@@ -47,25 +48,20 @@ export function ConsentedNotice({ ask }: { ask: RoomAsk }): ReactElement {
   return (
     <View style={[styles.notice, { top: top + space[10] }]} testID="room-consented">
       <Text style={styles.words}>{consentedWords(ask)}</Text>
-      <Button disabled={busy} onPress={() => void withdraw()} variant="secondary">
-        {WITHDRAW}
-      </Button>
+      <ButtonRow other={{ label: WITHDRAW, danger: true, disabled: busy, onPress: () => void withdraw() }} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   notice: {
+    ...glassPanel,
     position: 'absolute',
     right: space[4],
     left: space[4],
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: space[3],
     padding: space[3],
     borderRadius: radius.lg,
-    backgroundColor: color.surface,
-    boxShadow: shadow.mapCard,
   },
-  words: { ...text.body, flex: 1, color: color.ink },
+  words: { ...text.body, color: color.ink },
 });

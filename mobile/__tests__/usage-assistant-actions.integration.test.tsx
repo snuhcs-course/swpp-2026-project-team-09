@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -10,7 +11,7 @@ import { PLAN_QUEST } from '@/api/mock/data/plan-quest';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass, screen } from './support/app';
-import { card } from './support/answer-map';
+import { row } from './support/answer-map';
 import { type FakeServer, refusal } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { AI_INPUT } from './support/lists';
@@ -117,7 +118,7 @@ it('sends the stages of a new recruiting Quest posted from a Plan as public', as
   server.on('POST /plans', { status: 201, body: POSTED });
   const { user, client } = await ask('새로 모집', NEW_QUEST_REPLY);
 
-  await user.press(card().getByRole('button', { name: '만들고 모집하기' }));
+  await user.press(row().getByRole('button', { name: '만들고 모집하기' }));
   await pass(500);
 
   expect(server.received('POST /plans')).toHaveLength(1);

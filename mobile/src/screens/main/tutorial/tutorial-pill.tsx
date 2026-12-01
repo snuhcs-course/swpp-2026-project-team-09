@@ -8,6 +8,8 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -16,15 +18,27 @@ import { Text } from '@/design-system/scaled-text';
 import { color, font, Glass, Icon, radius, size, space, tutorialTone } from '@/design-system';
 import { TUTORIAL_START } from '../layout';
 import type { TutorialFlow } from './use-tutorial-flow';
+import type { GuideSwitch } from '../layers';
+
+// Where the 새내기 가이드 is turned on again, said once its chip's ✕ turned it off (P06 tickets 94, 124 and 164).
+export const PILL_AWAY = '편의기능에서 다시 켤 수 있어요';
+
+// The 편의기능 stack's 가이드 tile: the guide's layer, on while the chip is, one switch with the chip's ✕ (P06 ticket 164).
+export function guideSwitchOf(flow: TutorialFlow): GuideSwitch {
+  const on = flow.layerOn;
+  return { on, busy: flow.hiding, onPress: on ? flow.hidePill : flow.showPill };
+}
 
 const ROUND = 32;
 const LINE = 20;
 const HIDE = 36;
 const SLOP = (size.touchMin - TUTORIAL_START.height) / 2;
 
-// "새내기 가이드" at the bottom left, above the row of buttons or in its place: a glass pill over the map with the flag
-// on its light blue round, which opens the list, and after a line its ✕, which hides the pill for good, on the account
-// (P06 ticket 76). Whether it shows is the main screen's (`showsPill`, and no card, chat or guide open).
+// "새내기 가이드 ›" at the bottom left, above the row of buttons or in its place, while the guide's layer is on: a glass
+// pill over the map with the compass on its round, which opens the list, and after a line its ✕, which turns the
+// layer off on the account, as the 편의기능 stack's 가이드 tile does, saying in one line that the tile turns it on
+// again (P06 tickets 76, 94, 124 and 164).
+// Whether it shows is the main screen's (`showsPill`, and no card, chat or guide open).
 export function TutorialPill({
   bottom,
   flow: { openList, hidePill, hiding },
@@ -43,9 +57,10 @@ export function TutorialPill({
           style={({ pressed }) => [styles.open, pressed && styles.pressed]}
         >
           <View style={styles.round}>
-            <Icon color={tutorialTone.ink} name="flag" size={16} />
+            <Icon color={tutorialTone.ink} name="compass" size={16} />
           </View>
           <Text style={styles.words}>새내기 가이드</Text>
+          <Icon color={color.inkFaint} name="chevronRight" size={14} />
         </Pressable>
         <View style={styles.line} />
         <Pressable

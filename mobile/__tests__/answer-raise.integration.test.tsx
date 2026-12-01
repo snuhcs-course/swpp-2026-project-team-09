@@ -250,7 +250,8 @@ describe('a drag down on the low card', () => {
 
     expect(screen.getByTestId('answer-caption')).toBeVisible();
     expect(grip()).toBeCollapsed();
-    expect(screen.queryByTestId('answer-close-hint')).toBeNull();
+    // The hint stands with the card, hidden until the close point.
+    expect(screen.getByTestId('answer-close-hint', { includeHiddenElements: true })).toHaveStyle({ opacity: 0 });
   });
 
   it('only lowers a raised card, and the next drag closes', async () => {

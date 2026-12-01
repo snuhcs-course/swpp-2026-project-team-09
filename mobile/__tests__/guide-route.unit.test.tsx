@@ -13,12 +13,15 @@ import { useGuideRoute } from '@/screens/main/tutorial/use-guide-route';
 
 const PLACE = { title: '중앙도서관', position: { latitude: 37.4594, longitude: 126.9497 } };
 
+// The padding the caller gives (`guideRoutePadding`), which the hook passes on.
+const PADDING = { top: 288, right: 108, bottom: 312, left: 46 };
+
 async function guideWith(
   draws: boolean,
 ): Promise<{ clear: jest.Mock; close: () => Promise<void>; go: () => Promise<void> }> {
   const clear = jest.fn<void, []>();
   const route = { routeTo: jest.fn<boolean, [typeof PLACE]>(() => draws), clear };
-  const { result, rerender } = await renderHook(({ open }: { open: boolean }) => useGuideRoute(open, route), {
+  const { result, rerender } = await renderHook(({ open }: { open: boolean }) => useGuideRoute(open, route, PADDING), {
     initialProps: { open: true },
   });
   return {

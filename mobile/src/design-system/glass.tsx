@@ -4,6 +4,7 @@
  * 2026-11-25  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
@@ -105,3 +106,7 @@ const surfaces = StyleSheet.create({
   },
   darkChip: { backgroundColor: glass.darkChip.ground },
 });
+
+// The panel's surface as a style, for a surface over the map whose view cannot be wrapped in `Glass`, such as an
+// animated or pressable one: the same white, line and shadow as a panel where nothing blurs (P06-170).
+export const glassPanel = { backgroundColor: glass.panel.ground, boxShadow: `${glass.panel.shadow}, ${glass.line}` };

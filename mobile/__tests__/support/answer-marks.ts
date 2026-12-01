@@ -4,6 +4,7 @@
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerLabel, AnswerSymbol, ToneKind } from '@/design-system';
@@ -21,7 +22,7 @@ export interface Seen {
   planId: string | null;
 }
 
-function thingOf(drawing: AnswerDrawing, id: string): AnswerThing {
+export function thingOf(drawing: AnswerDrawing, id: string): AnswerThing {
   const thing = drawing.things.find((one) => one.id === id);
   if (thing === undefined) {
     throw new Error(`The drawing has no thing ${id}`);

@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -12,6 +13,7 @@ import type * as FakeSocketModule from './support/fake-socket';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { pass, screen, shownAddress } from './support/app';
+import { holdBackButton } from './support/back';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answer } from './support/room';
@@ -201,5 +203,25 @@ describe('the ? beside 장소', () => {
     }
     await user.press(screen.getByLabelText('장소 종류 도움말 닫기'));
     expect(screen.queryByTestId('help-bubble')).toBeNull();
+  });
+});
+
+describe('back from the map without a place', () => {
+  it('returns to the place sheet as it was, its search kept, which the map did not show', async () => {
+    const back = holdBackButton();
+    const user = await openAt('/party-form');
+    await fillPublic(user);
+    await searchPlace(user, '공학관');
+
+    await user.press(screen.getByRole('button', { name: '지도에서 직접 고르기' }));
+    await pass(500);
+    expect(shownAddress()).toBe('/place-map');
+    expect(screen.queryByLabelText('장소 검색')).toBeNull();
+
+    expect(await back()).toBe(true);
+    await pass(500);
+
+    expect(shownAddress()).toBe('/party-form');
+    expect(screen.getByLabelText('장소 검색')).toHaveDisplayValue('공학관');
   });
 });

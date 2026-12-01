@@ -21,7 +21,7 @@ import type { Friend, Lobby, Party, Position, Quest } from '@/api/types';
 import type { FriendRequests, JoinRequest, KeptNotification, QuestInvitation } from '@/api/waiting-types';
 import { googleAvailable } from '@/auth/google';
 import { dropHeldTokens, forgetTokens, keepTokens, type Tokens } from '@/auth/tokens';
-import { type FakeServer, MAIN_SERVER, SOCKET_SERVER, startFakeServer } from './fake-server';
+import { type FakeServer, MAIN_SERVER, type Received, type Reply, SOCKET_SERVER, startFakeServer } from './fake-server';
 import { idTokenOf } from './id-token';
 
 // A build that asks the main server: it signs in with Google, which the test file replaces, and it has the servers'
@@ -139,6 +139,17 @@ export const DINNER: Quest = {
   createdAt: '2026-10-05T09:00:00.000Z',
 };
 
+// A walk found along the one stroke between its ends: an answer's walk is drawn only along a path found, never straight
+// (the user's phone, 2026-11-30), so the main screen's walks find this one unless a test says otherwise.
+function straightPath(request: Received): Reply {
+  const { startLatitude, startLongitude, endLatitude, endLongitude } = request.query;
+  const line = [
+    { latitude: Number(startLatitude), longitude: Number(startLongitude) },
+    { latitude: Number(endLatitude), longitude: Number(endLongitude) },
+  ];
+  return { status: 200, body: { status: 'OK', route: { line, distance: 300, duration: 240 } } };
+}
+
 // What every route of the main screen answers, for a User in no Party.
 export function answerMainScreen(server: FakeServer): void {
   server.on('POST /lobby', { status: 200, body: LOBBY });
@@ -150,7 +161,7 @@ export function answerMainScreen(server: FakeServer): void {
     status: 404,
     body: { statusCode: 404, error: 'Not Found', code: 'NOT_IN_PARTY', message: 'The User is in no Party.' },
   });
-  server.on('GET /walking-route', { status: 200, body: { status: 'ROUTE_RESULT_NOT_FOUND', route: null } });
+  server.on('GET /walking-route', straightPath);
   server.on('GET /friend-requests', { status: 200, body: { received: [], sent: [] } });
   server.on('GET /quest-invitations', { status: 200, body: [] });
   server.on('GET /global-events', { status: 200, body: [] });

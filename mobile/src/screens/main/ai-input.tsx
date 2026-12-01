@@ -16,6 +16,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
@@ -23,7 +24,7 @@ import { type LayoutChangeEvent, Pressable, StyleSheet, type TextInput, View } f
 import { Text } from '@/design-system/scaled-text';
 import { USER_MESSAGE_MAX } from '@/api/assistant-types';
 import type { Mention } from '@/api/mention-types';
-import { color, Icon, radius, shadow, space, TextEntry, text } from '@/design-system';
+import { color, Icon, radius, space, TextEntry, text, glassPanel } from '@/design-system';
 import type { Restore } from '@/features/assistant/restore';
 import { AI_INPUT } from './layout';
 import { MentionList } from './mention-list';
@@ -51,8 +52,9 @@ interface AiInputProps {
   onEmpty?: (empty: boolean) => void;
   // The User's Friends, whom "@" lists to mention; none without them.
   friends?: readonly MentionFriend[];
-  // The field took the focus: an open card folds into the chip over the input (P06 ticket 85).
-  onFocus?: () => void;
+  // The field took the focus: an open card folds into the chip over the input (P06 ticket 85). It gives the user id of
+  // the person whose card closed, whom the field mentions while empty, if "@" offers them (P06 ticket 137).
+  onFocus?: () => string | null;
   // The most characters the field takes: the Assistant's, less what goes in front of them (P06 ticket 85).
   maxLength?: number;
 }
@@ -97,20 +99,26 @@ function useMessage(restore: Restore | null): [string, (message: string) => void
 // The field's own focus, which the keyboard coming up asks about (PR 836's review): on Android the back button puts the
 // keyboard down and leaves the focus in the field, so that a tap brings it up again with no focus to tell, and that
 // tap is the field's. The keyboard of any other field, which took the focus from this one, is none of the field's.
-function useOwnFocus(props: Pick<AiInputProps, 'onFocus' | 'maxLength'>, up: boolean): FieldProps['input'] {
+function useOwnFocus(
+  props: Pick<AiInputProps, 'onFocus' | 'maxLength'>,
+  up: boolean,
+  mention: Pick<Mentions, 'mentionOnFocus'>,
+): FieldProps['input'] {
   const focused = useRef(false);
-  const onFocus = useRef(props.onFocus);
-  onFocus.current = props.onFocus;
+  const onFocus = useRef((): void => undefined);
+  onFocus.current = (): void => {
+    mention.mentionOnFocus(props.onFocus?.() ?? null);
+  };
   useEffect(() => {
     if (up && focused.current) {
-      onFocus.current?.();
+      onFocus.current();
     }
   }, [up]);
   return {
     maxLength: props.maxLength,
     onFocus: () => {
       focused.current = true;
-      props.onFocus?.();
+      onFocus.current();
     },
     onBlur: () => {
       focused.current = false;
@@ -238,10 +246,10 @@ export function AiInput(props: AiInputProps): ReactElement {
     onEmpty,
   } = props;
   const field = useFocusOn(props.focusKey ?? 0);
-  const input = useOwnFocus(props, lift > 0);
   const [rowHeight, setRowHeight] = useState<number | null>(null);
   const [message, setMessage] = useMessage(restore ?? null);
   const mention = useMentions(message, setMessage, props.friends ?? NO_FRIENDS);
+  const input = useOwnFocus(props, lift > 0, mention);
   const [height, laidOut] = useBarHeight();
   useToldRoom(onHeight, height, beside === null ? null : rowHeight);
   const canSend = message.trim() !== '';
@@ -295,6 +303,7 @@ function SendButton({ canSend, onPress }: { canSend: boolean; onPress: () => voi
 
 const styles = StyleSheet.create({
   bar: {
+    ...glassPanel,
     position: 'absolute',
     right: AI_INPUT.side,
     left: AI_INPUT.side,
@@ -307,8 +316,6 @@ const styles = StyleSheet.create({
     borderRadius: BAR_RADIUS,
     borderWidth: 1,
     borderColor: color.border,
-    backgroundColor: color.surface,
-    boxShadow: shadow.float,
   },
   inCard: { borderWidth: 0, backgroundColor: color.surfaceSunken, boxShadow: 'none' },
   mainRow: { position: 'absolute', right: AI_INPUT.side, left: AI_INPUT.side },

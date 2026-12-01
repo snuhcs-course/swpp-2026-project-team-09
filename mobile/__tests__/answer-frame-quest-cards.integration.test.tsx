@@ -7,6 +7,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-18  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -131,23 +132,25 @@ describe('the Quest cards of an answer', () => {
   });
 });
 
+// The 파티 decisions of 2026-11-29: the AI's 파티 stay a list, and an item opens the scene, not the post.
 describe('a Quest card pressed', () => {
-  it('opens the post', async () => {
+  it('opens its 파티 scene over the map, the answer kept under it', async () => {
     const user = await answered(questCards);
 
     await user.press(frame().getByTestId(`post-${FUTSAL.id}`));
     await pass(500);
 
-    expect(shownAddress()).toBe(`/post/${FUTSAL.id}`);
+    expect(screen.getByTestId('recruiting-scene-scene')).toBeOnTheScreen();
+    expect(shownAddress()).toBe('/main');
   });
 
-  it('opens the post from its title as well, the button a screen reader finds', async () => {
+  it('opens it from its title as well, the button a screen reader finds by "일정 보기"', async () => {
     const user = await answered(questCards);
 
-    await user.press(frame().getByRole('button', { name: `${BADMINTON.title} 모집글 자세히 보기` }));
+    await user.press(frame().getByRole('button', { name: `${BADMINTON.title} 일정 보기` }));
     await pass(500);
 
-    expect(shownAddress()).toBe(`/post/${BADMINTON.id}`);
+    expect(screen.getByTestId('recruiting-scene-scene')).toBeOnTheScreen();
   });
 });
 

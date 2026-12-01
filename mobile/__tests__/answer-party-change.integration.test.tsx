@@ -4,6 +4,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -179,7 +180,7 @@ describe('a step changed since the change came', () => {
     await pass(500);
 
     expect(server.received(`PUT /quests/${QUEST_ID}/sub-quests/${STEP_ID}`)).toHaveLength(0);
-    expect(toast()).toHaveTextContent('파티가 그사이 바뀌었어요. 다시 물어봐 주세요');
+    expect(toast()).toHaveTextContent('파티가 바뀌었어요. 다시 물어봐 주세요');
     expect(card().getByRole('button', { name: '바꾸기' })).toBeDisabled();
   });
 

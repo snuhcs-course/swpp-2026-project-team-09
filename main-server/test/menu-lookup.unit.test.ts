@@ -7,6 +7,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { readFileSync } from 'node:fs';
@@ -116,7 +117,8 @@ describe('The time to eat', () => {
   it('starts when the User can be there, after the walk, and ends when they must leave for their next Class', () => {
     const { plan } = openedAt('학생회관식당', '학생회관', boardDay());
 
-    expect(plan.band).toMatchObject({ startAt: time('12:05'), endAt: time('12:59') });
+    // The bar starts when the User leaves the 11:50 Class (P01 ticket 57), the meal on arriving.
+    expect(plan.band).toMatchObject({ startAt: time('11:50'), arriveAt: time('12:05'), endAt: time('12:59') });
     expect(plan.togetherMinutes).toBe(54);
   });
 

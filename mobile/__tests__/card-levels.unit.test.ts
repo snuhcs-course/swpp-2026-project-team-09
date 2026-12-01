@@ -3,9 +3,10 @@
  *
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { FLING_SPEED, landingOf, stepsOf } from '@/screens/main/answer/card-levels';
+import { FLING_SPEED, landingOf, stepOf, stepsOf } from '@/screens/main/answer/card-levels';
 
 // The answer sheet's three steps and where a let-go lands (P04 ticket 61): a fling lands on the next step in its
 // direction, a slower let-go on the step nearest where it would come to, and from low one more drag down or a fling
@@ -96,5 +97,19 @@ describe('a card shorter than a step', () => {
     expect(land('low', 130, -FAST, SHORT)).toBe('mid');
     expect(land('mid', 140, -FAST, SHORT)).toBe('mid');
     expect(land('low', 60, -FAST, TINY)).toBe('low');
+  });
+});
+
+// A level kept from a taller content may have no step of its own (PR 937's review): the guide's high stops at middle
+// for a short step, while the sheet's level stays high. The card stands at the highest step at or under that level.
+describe('the step a level stands at', () => {
+  it.each([
+    [['low', 'mid'], 'high', 'mid'],
+    [['low'], 'high', 'low'],
+    [['low'], 'mid', 'low'],
+    [['low', 'mid', 'high'], 'high', 'high'],
+    [['low', 'mid', 'high'], 'mid', 'mid'],
+  ] as const)('with steps %j, level %s stands at %s', (steps, level, expected) => {
+    expect(stepOf(steps, level)).toBe(expected);
   });
 });

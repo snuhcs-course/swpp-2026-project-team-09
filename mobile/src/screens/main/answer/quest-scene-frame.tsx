@@ -2,19 +2,22 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { Quest } from '@/api/types';
-import { Button, color, font, space, text } from '@/design-system';
+import { ButtonRow, color, font, type RowAction, space, text } from '@/design-system';
 import { Text } from '@/design-system/scaled-text';
 import { heldAlone } from '@/features/quests/adapter';
-import { PartyOnButton } from '../../me/party-on-button';
+import { usePartyOn } from '../../me/party-on-button';
 import type { Room } from '../layout';
 import { ownTogetherOf, type QuestScene } from '../use-quest-scene';
+import { type RecruitingScene, recruitingStepsOf } from '../use-recruiting-scene';
 import { myUserId } from '@/auth/sign-in';
+import { JoinInPlace } from './join-in-place';
 import { PartySteps, Together } from './party-steps';
 import { SceneFrame } from './scene-frame';
 
@@ -25,51 +28,50 @@ export const MANAGE_WORDS = '관리';
 // What a screen reader says for the sheet's ✕.
 const CLOSE_SCENE = '일정 닫기';
 
-// The scene's actions for the User's own: 파티 활성화 as the room's (none for a Quest taken alone, or a Party already
-// on), and 관리, which opens the room.
+// The scene's actions for the User's own: 파티 활성화 as the room's, the main one at the right (none for a Quest taken
+// alone, or a Party already on), and 관리, which opens the room, at its left; 관리 alone is the main one (P05 ticket
+// 116).
 function MineActions({ quest }: { quest: Quest }): ReactElement {
+  const { action, sheets } = usePartyOn(quest.id, '파티 활성화');
+  const manage = {
+    label: MANAGE_WORDS,
+    onPress: (): void => {
+      router.push(`/room/${quest.id}`);
+    },
+  };
   return (
-    <View style={styles.actions}>
-      <PartyOnButton label="파티 활성화" place={styles.action} questId={quest.id} />
-      <View style={styles.action}>
-        <Button
-          full
-          onPress={() => {
-            router.push(`/room/${quest.id}`);
-          }}
-          variant="secondary"
-        >
-          {MANAGE_WORDS}
-        </Button>
-      </View>
-    </View>
+    <>
+      {action === null ? <ButtonRow main={manage} size="bar" /> : <ButtonRow main={action} other={manage} size="bar" />}
+      {sheets}
+    </>
   );
 }
 
-// "일정 보기", first among a card's buttons: on the map card of a Quest of the User's own, it opens its scene.
+// "일정 보기" on the map card of a Quest of the User's own opens its scene: the card's main action beside its own
+// 길찾기, or its outlined one beside "파티 열기". A recruiting 파티 of others has no scene of the User's to open.
 export const SCHEDULE_WORDS = '일정 보기';
 
 const QUEST_CARD = 'party:';
 
-export function withSceneLead<Props extends { card: { id: string }; lead: ReactElement | undefined }>(
+export function withSceneAction<Props extends { card: { id: string }; extra: RowAction | undefined }>(
   props: Props,
-  scene: QuestScene,
+  scene: Pick<QuestScene, 'open' | 'owns'>,
 ): Props {
-  const { card, lead } = props;
-  if (lead !== undefined || !card.id.startsWith(QUEST_CARD)) {
+  const { card, extra } = props;
+  if (extra !== undefined || !card.id.startsWith(QUEST_CARD)) {
     return props;
   }
   const questId = card.id.slice(QUEST_CARD.length);
-  const schedule = (
-    <Button
-      onPress={() => {
-        scene.open(questId);
-      }}
-    >
-      {SCHEDULE_WORDS}
-    </Button>
-  );
-  return { ...props, lead: schedule };
+  if (!scene.owns(questId)) {
+    return props;
+  }
+  const schedule = {
+    label: SCHEDULE_WORDS,
+    onPress: (): void => {
+      scene.open(questId);
+    },
+  };
+  return { ...props, extra: schedule };
 }
 
 interface QuestSceneFrameProps {
@@ -96,6 +98,7 @@ export function QuestSceneFrame({ scene, room, onHeight, onBarHeight }: QuestSce
       onBarHeight={onBarHeight}
       onClose={close}
       onHeight={onHeight}
+      questId={quest.id}
       room={room}
       sceneId={quest.id}
       steps={steps}
@@ -110,9 +113,66 @@ export function QuestSceneFrame({ scene, room, onHeight, onBarHeight }: QuestSce
   );
 }
 
+// What a screen reader says for a recruiting scene's ✕.
+const CLOSE_RECRUITING = '파티 닫기';
+
+interface RecruitingSceneFrameProps {
+  scene: RecruitingScene;
+  room: Room;
+  onHeight: (height: number) => void;
+  onBarHeight: (height: number) => void;
+}
+
+// A recruiting 파티 from the Assistant's answer as its party scene: its steps, its Leader and how many are in, and
+// 참여하기 (참여 신청 for an Approval Quest), which joins in place (`JoinInPlace`).
+export function RecruitingSceneFrame(props: RecruitingSceneFrameProps): ReactElement | null {
+  const { scene, room, onHeight, onBarHeight } = props;
+  const { quest, step, close } = scene;
+  if (quest === null) {
+    return null;
+  }
+  const steps = recruitingStepsOf(quest);
+  return (
+    <SceneFrame
+      actions={<JoinInPlace quest={quest} />}
+      closeLabel={CLOSE_RECRUITING}
+      gatheringAt={null}
+      kicker={`${quest.leader.name}의 파티`}
+      onBarHeight={onBarHeight}
+      onClose={close}
+      onHeight={onHeight}
+      questId={quest.id}
+      room={room}
+      sceneId={quest.id}
+      steps={steps}
+      testID="recruiting-scene"
+    >
+      <View style={styles.card} testID="recruiting-scene-card">
+        <Text style={styles.title}>{quest.title}</Text>
+        <PartySteps focused={step} steps={steps} title={quest.title} />
+        <Together capacity={quest.capacity} count={quest.holderCount} holders={[quest.leader]} />
+      </View>
+    </SceneFrame>
+  );
+}
+
+interface SceneFramesProps {
+  scene: QuestScene;
+  recruiting: RecruitingScene;
+  room: Room;
+  onHeight: (height: number) => void;
+  onBarHeight: (height: number) => void;
+}
+
+// The scene of a Quest of the User's own or of a recruiting 파티, whichever is shown.
+export function SceneFrames({ scene, recruiting, ...frame }: SceneFramesProps): ReactElement | null {
+  if (scene.shown) {
+    return <QuestSceneFrame {...frame} scene={scene} />;
+  }
+  return recruiting.shown ? <RecruitingSceneFrame {...frame} scene={recruiting} /> : null;
+}
+
 const styles = StyleSheet.create({
   card: { gap: space[3] },
   title: { ...text.title, fontFamily: font.bold, color: color.ink },
-  actions: { flexDirection: 'row', gap: space[2] },
-  action: { flex: 1 },
 });

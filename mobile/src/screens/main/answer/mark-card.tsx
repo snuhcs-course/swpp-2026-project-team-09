@@ -4,13 +4,14 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { AnswerReply, Plan } from '@/api/assistant-types';
-import { color, radius, shadow, space, text } from '@/design-system';
+import { color, radius, space, text, glassPanel } from '@/design-system';
 import { peopleOf } from '@/features/assistant/plan-input';
 import type { OpenedMark } from './opened-mark';
 
@@ -130,12 +131,11 @@ export function PlanFlagRows({ answer, plan }: { answer: AnswerReply; plan: Plan
 const styles = StyleSheet.create({
   away: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   card: {
+    ...glassPanel,
     position: 'absolute',
     borderRadius: radius.lg,
     borderWidth: 1.5,
     borderColor: color.snuBlue,
-    backgroundColor: color.surface,
-    boxShadow: shadow.float,
   },
   wide: { width: WIDTH, padding: space[4] },
   beside: { maxWidth: BESIDE_MAX, paddingVertical: space[2], paddingHorizontal: space[3] },

@@ -5,12 +5,13 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { color, font, Icon, radius, shadow, size } from '@/design-system';
+import { color, font, Icon, radius, size, glassPanel } from '@/design-system';
 import { INTERESTS_HINT } from '../layout';
 
 export const INTERESTS_HINT_WORDS = '관심을 맡기면 맞는 행사를 알려 드려요';
@@ -34,6 +35,7 @@ export function InterestsHint({ bottom, onPress }: { bottom: number; onPress: ()
 
 const styles = StyleSheet.create({
   hint: {
+    ...glassPanel,
     position: 'absolute',
     left: INTERESTS_HINT.left,
     flexDirection: 'row',
@@ -45,8 +47,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.blue100,
     borderRadius: radius.full,
-    backgroundColor: color.surface,
-    boxShadow: shadow.float,
   },
   pressed: { backgroundColor: color.blue50 },
   words: { fontFamily: font.semiBold, fontSize: 13, lineHeight: 18, color: color.snuBlue },

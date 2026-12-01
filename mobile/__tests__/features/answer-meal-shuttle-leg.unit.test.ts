@@ -3,6 +3,7 @@
  *
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { crowdedMealAnswer } from '@/api/mock/data/crowded-meal';
@@ -172,11 +173,10 @@ describe('a way on by the shuttle', () => {
     ]);
   });
 
-  it('keeps the lines of an answer other than a meal as they were, in their order', () => {
-    expect(looks(false)).toEqual([
-      ['answer:route:0', ROUTE_STYLES.next],
-      ['answer:route:1', ROUTE_STYLES.me],
-    ]);
+  // The user's phone, 2026-11-30: no straight line across the campus. Its ride is drawn along the road by a meal's ways
+  // alone.
+  it('keeps the lines of an answer other than a meal, but its straight ride by the shuttle', () => {
+    expect(looks(false)).toEqual([['answer:route:1', ROUTE_STYLES.me]]);
   });
 });
 

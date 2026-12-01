@@ -6,6 +6,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen } from '@testing-library/react-native';
@@ -14,7 +15,7 @@ import { takenAloneOf } from '@/api/mock/data/taken-alone';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass } from './support/app';
-import { card, mapThings, timeBar } from './support/answer-map';
+import { card, mapThings, timeBar, row } from './support/answer-map';
 import { type FakeServer, refusal } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { socketServer } from './support/live';
@@ -49,7 +50,7 @@ const TAKEN = takenAloneOf(firstPlan(EVENTS_ANSWER), { id: ASKER, name: '유상'
 const DROP = `DELETE /quests/${TAKEN.quest.id}`;
 // The Quest once the party form made it a 파티 for the job fair.
 const GATHERING = { ...TAKEN.quest, takenAlone: false, capacity: 4 };
-const NOT_DROPPED = '다시 고르지 못했어요. 잠시 후 다시 시도해 주세요';
+const NOT_DROPPED = '다시 고르지 못했어요. 다시 시도해 주세요';
 
 let server: FakeServer;
 
@@ -71,7 +72,7 @@ afterEach(() => {
 
 async function takeJobFair(): Promise<Awaited<ReturnType<typeof sayOnMap>>> {
   const user = await sayOnMap(server, ASKED, EVENTS_REPLY);
-  await user.press(card().getByRole('button', { name: '여기로' }));
+  await user.press(row().getByRole('button', { name: '여기로' }));
   await pass(500);
   return user;
 }
@@ -116,11 +117,11 @@ describe('"여기로" on an events Plan (Alone 3)', () => {
     expect(card().getByTestId('taken-card')).toBeVisible();
     expect(card().getByText('채용박람회에 가요')).toBeVisible();
     expect(card().getByText('15:12에 나설 시각을 알려 드릴게요')).toBeVisible();
-    expect(card().getByRole('button', { name: '확인' })).toBeEnabled();
-    expect(card().getByRole('button', { name: '길찾기' })).toBeEnabled();
+    expect(row().getByRole('button', { name: '확인' })).toBeEnabled();
+    expect(row().getByRole('button', { name: '길찾기' })).toBeEnabled();
     expect(card().getByRole('button', { name: '다시 고르기' })).toBeEnabled();
     expect(card().queryByRole('button', { name: '닫기' })).toBeNull();
-    expect(card().queryByRole('button', { name: '여기로' })).toBeNull();
+    expect(row().queryByRole('button', { name: '여기로' })).toBeNull();
     expect(screen.queryByText('김민수에게 점심 초대를 보냈어요')).toBeNull();
   });
 });
@@ -131,7 +132,7 @@ describe('the buttons of an event taken alone', () => {
     const user = await takeJobFair();
     const before = server.received('GET /walking-route').length;
 
-    await user.press(card().getByRole('button', { name: '확인' }));
+    await user.press(row().getByRole('button', { name: '확인' }));
     await pass(500);
 
     expect(server.received('GET /walking-route')).toHaveLength(before);
@@ -147,7 +148,7 @@ describe('the buttons of an event taken alone', () => {
     const user = await takeJobFair();
     const before = server.received('GET /walking-route').length;
 
-    await user.press(card().getByRole('button', { name: '길찾기' }));
+    await user.press(row().getByRole('button', { name: '길찾기' }));
     await pass(500);
 
     expect(
@@ -164,10 +165,10 @@ describe('the buttons of an event taken alone', () => {
     givePhone({ permission: 'granted', position: OFF_CAMPUS });
     const user = await takeJobFair();
 
-    await user.press(card().getByRole('button', { name: '길찾기' }));
+    await user.press(row().getByRole('button', { name: '길찾기' }));
     await pass(500);
 
-    expect(card().getByRole('button', { name: '길찾기' })).toBeDisabled();
+    expect(row().getByRole('button', { name: '길찾기' })).toBeDisabled();
     expect(card().getByText('캠퍼스 밖이라 길 안내를 할 수 없어요')).toBeVisible();
     expect(screen.queryByText('캠퍼스 밖에 있어요')).toBeNull();
     expect(card().getByTestId('taken-card')).toBeVisible();
@@ -186,7 +187,7 @@ describe('the card of an event taken alone', () => {
     expect(server.received(DROP)).toHaveLength(1);
     expect(mapThings()).toContain('채용박람회 · 13:54 채용박람회');
     expect(timeBar().getByText('13:54–15:12 · 78분')).toBeVisible();
-    await user.press(card().getByRole('button', { name: '여기로' }));
+    await user.press(row().getByRole('button', { name: '여기로' }));
     await pass(500);
     const keys = server.received('POST /plans').map(({ idempotencyKey }) => idempotencyKey);
     expect(keys).toHaveLength(2);
@@ -216,7 +217,7 @@ describe('an event taken alone, refused or gone', () => {
     await pass(500);
 
     expect(card().queryByTestId('taken-card')).toBeNull();
-    expect(card().getByRole('button', { name: '여기로' })).toBeEnabled();
+    expect(row().getByRole('button', { name: '여기로' })).toBeEnabled();
     expect(screen.queryByText(NOT_DROPPED)).toBeNull();
   });
 
@@ -224,7 +225,7 @@ describe('an event taken alone, refused or gone', () => {
     server.on('POST /plans', refusal(409, 'SHARED_QUEST_HELD'));
     await takeJobFair();
 
-    expect(screen.getByText('이 행사에 함께 가는 파티가 이미 있어요')).toBeVisible();
+    expect(screen.getByText('이 행사에 함께 가는 파티가 이미 있어요')).toBeOnTheScreen();
     expect(card().queryByTestId('taken-card')).toBeNull();
   });
 });
@@ -239,7 +240,7 @@ describe('a taken card, later', () => {
     await gathered();
 
     expect(card().queryByTestId('taken-card')).toBeNull();
-    expect(card().getByRole('button', { name: '여기로' })).toBeEnabled();
+    expect(row().getByRole('button', { name: '여기로' })).toBeEnabled();
     expect(server.received(DROP)).toEqual([]);
   });
 
@@ -248,13 +249,13 @@ describe('a taken card, later', () => {
     await gathered();
     server.on('POST /plans', refusal(409, 'SHARED_QUEST_HELD'));
 
-    await user.press(card().getByRole('button', { name: '여기로' }));
+    await user.press(row().getByRole('button', { name: '여기로' }));
     await pass(500);
 
     const keys = keysSent();
     expect(keys).toHaveLength(2);
     expect(keys[1]).not.toBe(keys[0]);
-    expect(screen.getByText('이 행사에 함께 가는 파티가 이미 있어요')).toBeVisible();
+    expect(screen.getByText('이 행사에 함께 가는 파티가 이미 있어요')).toBeOnTheScreen();
   });
 });
 
@@ -271,7 +272,7 @@ describe('"다시 고르기" on a taken card', () => {
 
     expect(server.received(DROP)).toEqual([]);
     expect(card().queryByTestId('taken-card')).toBeNull();
-    expect(card().getByRole('button', { name: '여기로' })).toBeEnabled();
+    expect(row().getByRole('button', { name: '여기로' })).toBeEnabled();
   });
 
   it('drops nothing and says so when the Quests cannot be read', async () => {

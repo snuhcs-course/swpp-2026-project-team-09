@@ -22,6 +22,7 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { IconName } from './icon';
@@ -140,35 +141,56 @@ export const halo = {
   me: 'rgba(47, 107, 255, 0.16)',
   // Around the dot of Location Sharing that is on: the `live` colour at 18%.
   live: 'rgba(11, 122, 85, 0.18)',
-  // Around a selected pin: the key colour at 18%.
-  selected: 'rgba(0, 26, 114, 0.18)',
-  // Around a selected dot, as the `Main` frame draws it: the key colour at 25%.
-  selectedDot: 'rgba(0, 26, 114, 0.25)',
   // Around merged study pins, the `Main` board's see-through outer round: the study colour at 20%, with a rim of it
   // at 25%.
   study: 'rgba(3, 105, 161, 0.2)',
   studyRim: 'rgba(3, 105, 161, 0.25)',
-  // Around a chosen tag of the map, as the `Main` board rings it: the key colour at 16%.
-  selectedTag: 'rgba(0, 26, 114, 0.16)',
 } as const;
 
-// The tail under a mark that stands on its tip (P06-96): white, as the group's pill draws it, so that it runs on from
-// the pill's white ring; its shadow, a little under it. One value, so that the single pins can follow it.
-export const markTail = { fill: color.surface, shadow: 'rgba(14, 19, 48, 0.22)' } as const;
+// The one mark of the map (P06-128), as the map-marks design of 2026-11-30 sets it. Three sizes, each across its white
+// ring; the glyph and the Bold number inside each (a dot holds none). A chosen or pressed mark is drawn at `chosen`, the
+// standard size since P06-163 (a far mark grows to it, a dot stays a dot), and takes a halo of `halo.width` in its own ink at `halo.alpha` outside its ring. Every dimmed mark is
+// `dimmed`. A candidate not chosen is pale: its kind's soft ground in a rim of `candidateRim` in its ink. The shuttle's
+// rounded square is rounded by `squareRound` of its side. The signals sit at fixed corners of the mark's inside: the
+// red dot and a glyph badge at the upper right, the count at the lower right. A chip on the map is `chip` high.
+export const mapMark = {
+  size: { dot: 14, small: 24, normal: 32, chosen: 32 },
+  glyph: { dot: 0, small: 12, normal: 16, chosen: 16 },
+  number: { dot: 0, small: 11, normal: 13, chosen: 13 },
+  ring: 2,
+  candidateRim: 1.5,
+  squareRound: 0.28,
+  // A shuttle stop on the route: a rounded square, as it was before the map mark (the owner, 2026-12-01), its side across
+  // the white rim and its rounding. 14, the set's smallest, on trial; it was 13.
+  stop: { side: 14, round: 3 },
+  halo: { width: 6, alpha: 0.26 },
+  dimmed: 0.45,
+  shadow: '0 1px 3px rgba(14, 19, 48, 0.32)',
+  chosenShadow: shadow.dot,
+  badge: {
+    dot: { side: 12, inset: -3 },
+    glyph: { side: 16, inset: -5, text: 10 },
+    count: { height: 18, minWidth: 20, padding: 4, edge: 1.5, bottom: -7, right: -11, text: 11 },
+    edge: 2,
+    shadow: '0 1px 3px rgba(14, 19, 48, 0.3)',
+  },
+  chip: { height: 24, text: 12 },
+} as const;
 
 // The glass layer's surfaces, as the changelog of 11.24 (§ 5-1) sets their grounds and its Mf5Kit board draws the
 // rest: the shadows, the map chip's rim, and `line`, the thin light line along a surface's top. Only `Glass`
 // (glass.tsx) reads them: a screen names a level and never these values.
 export const glass = {
-  // Outer bars, bottom sheets and cards over the map: the line, the board's floating shadow (between `shadow.float`
-  // and `shadow.mapCard`), and white at 80% where the panel is not blurred (A04-03).
-  panel: { ground: 'rgba(255, 255, 255, 0.8)', shadow: '0 4px 16px rgba(14, 19, 48, 0.16)' },
-  // A whole screen over the map, such as the Quest list (A04 ticket 08): blurred as a panel, and where nothing blurs a
-  // denser white than a panel's, since its rows stand over the map's own names on every line.
-  screen: { ground: 'rgba(255, 255, 255, 0.85)' },
-  // Chips, boxes, white buttons and light coloured chips inside a panel: white at 90%, above the 80% of the changelog
-  // of 11.24, so that they stand out on an unblurred panel's 80% (A04-03).
-  inner: { ground: 'rgba(255, 255, 255, 0.9)' },
+  // Every surface over the map, the side panels, the cards and the sheets: the line, the board's floating shadow
+  // (between `shadow.float` and `shadow.mapCard`), and white at 90% where the panel is not blurred, the friend panel's
+  // white, which the owner found quiet over the map (P06-170, on trial; it was 80%, A04-03).
+  panel: { ground: 'rgba(255, 255, 255, 0.9)', shadow: '0 4px 16px rgba(14, 19, 48, 0.16)' },
+  // A whole screen over the map, such as the Quest list (A04 ticket 08): blurred as a panel, and where nothing blurs
+  // the panel's white, 90%, as every surface over the map (P06-170).
+  screen: { ground: 'rgba(255, 255, 255, 0.9)' },
+  // Chips, boxes, white buttons and light coloured chips inside a panel: white, so that they stand out on an unblurred
+  // panel's 90% (P06-170; it was 90% on a panel of 80%, A04-03).
+  inner: { ground: color.surface },
   // A grey input field inside a panel: the key colour at 5%.
   field: { ground: 'rgba(0, 26, 114, 0.05)' },
   // A small chip that stands on the map itself, such as a walk's minutes: white at 60%, a rim, a light shadow.
@@ -181,6 +203,10 @@ export const glass = {
   darkChip: { ground: 'rgba(14, 19, 48, 0.48)' },
   line: 'inset 0 1px 0 rgba(255, 255, 255, 0.85)',
 } as const;
+
+// The hatch over the part of a time card's span that runs into the User's own item: the restaurant marks' red (the
+// user's 가안, 2026-11-30, red chosen over grey).
+export const overlapHatch: string = color.meal;
 
 // The colour that says what a person is doing: a status's dot on an Avatar, a row's dot in the friend list and the
 // fill of a person's marker on the map. `member` is a member of the User's Party who is not a Friend.
@@ -203,6 +229,10 @@ export const questTone = {
   closed: { round: color.snuBlue, kicker: color.ink },
 } as const;
 
+// The 새내기 가이드's own colour, a rose on its soft ground (the user's choice of 2026-11-30), apart from the key navy
+// and every kind's tone: its pill, its 편의기능 tile, its list's head, its pins and its marks on the map.
+const guideRose = { ink: '#C2357F', soft: '#FCE8F1' } as const;
+
 // One colour means one thing, the same on every screen (the user's rule of 2026-11-28): each kind's ink, the soft
 // ground under it, and the icon that names the kind where one does, so that a kind is never told by colour alone.
 // The time colour is for times alone: a time card's words and span, and the time on a flag or a row. Late is for what
@@ -220,18 +250,20 @@ export const kindTone = {
   time: { ink: color.quest, soft: color.questSoft, icon: null },
   late: { ink: color.danger, soft: color.dangerSoft, icon: 'alert' },
   dropped: { ink: color.inkSubtle, soft: color.border, icon: null },
+  // The 새내기 가이드's places in a scene (P06 ticket 145).
+  guide: { ink: guideRose.ink, soft: guideRose.soft, icon: 'compass' },
 } as const satisfies Record<string, { ink: string; soft: string; icon: IconName | null }>;
 
 export type ToneKind = keyof typeof kindTone;
 
-// The 새내기 가이드's look, in the 행사 tab's muted tone (P06 ticket 60): the key colour alone as its accent, for its
-// buttons and its pins, with the greys of `color`. `round` is the 내 정보 row's round and the map pill's.
+// The 새내기 가이드's look (P06 ticket 60): its rose alone as its accent, with the greys of `color`. `round` is the map
+// pill's.
 export const tutorialTone = {
-  ink: color.snuBlue,
+  ink: guideRose.ink,
   words: color.ink,
   ground: color.surface,
   border: color.border,
-  round: color.blue50,
+  round: guideRose.soft,
   // The grey of what is not there yet.
   idle: '#EEF0F5',
   // The faint chevron and arrows.
@@ -242,9 +274,9 @@ export const tutorialTone = {
   link: color.blue600,
 } as const;
 
-// A Tutorial Category's colours: the same for every one, the key colour on the light blue, so that a category is told
-// by its name and its quests' icons alone (P06 ticket 60 took out the five colours the canvas's boards drew).
-export const tutorialCategoryTone = { ink: color.snuBlue, soft: color.blue50 } as const;
+// A Tutorial Category's colours: the same for every one, the guide's rose, so that a category is told by its name and
+// its quests' icons alone (P06 ticket 60 took out the five colours the canvas's boards drew).
+export const tutorialCategoryTone = guideRose;
 
 export type TutorialCategoryTone = typeof tutorialCategoryTone;
 
@@ -353,16 +385,15 @@ export const eventText = {
   // The source over the 관련 행사 picker's title.
   source: { fontFamily: font.medium, fontSize: 13, lineHeight: 18 },
   title: { fontFamily: font.bold, fontSize: 16, lineHeight: 23, letterSpacing: -0.24 },
-  // The time and the place.
-  line: { fontFamily: font.medium, fontSize: 13, lineHeight: 18 },
+  // The time and the place, in the regular weight as a 파티 card's lines are (P06 ticket 166).
+  line: { fontFamily: font.regular, fontSize: 13, lineHeight: 18 },
   // The filters, chosen and not.
   filter: { fontFamily: font.medium, fontSize: 16, lineHeight: 22 },
   filterChosen: { fontFamily: font.bold, fontSize: 16, lineHeight: 22 },
   // "모집 중인 파티 {n}", and "함께 갈 파티 찾기".
   party: { fontFamily: font.bold, fontSize: 13, lineHeight: 18 },
   partyFind: { fontFamily: font.semiBold, fontSize: 13, lineHeight: 18 },
-  // The detail sheet: its title, the time's and the place's value, and the description.
+  // The detail sheet: its title and the description. Its time and place are `InfoLine`s, as a 파티's are.
   sheetTitle: { fontFamily: font.bold, fontSize: 21, lineHeight: 29, letterSpacing: -0.315 },
-  value: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 21 },
   description: { fontFamily: font.regular, fontSize: 14, lineHeight: 22 },
 } as const satisfies Record<string, TextStyle>;

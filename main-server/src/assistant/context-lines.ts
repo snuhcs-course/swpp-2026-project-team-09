@@ -8,20 +8,30 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type PlanInput, type RequestContext, type StudyInput } from './dto/answer.dto.js';
+import { type OpenCard } from './dto/open-card.dto.js';
 import { isTogether } from './lookup/study-group.js';
 import { KWANJEONG_BUILDING, seatToBook } from './lookup/study-plan-parts.js';
 import { requestKey } from './presented.js';
 import { shownClock } from './free-time/free-time.js';
 
 // A window's clocks as the model reads them, on their own day (P05 ticket 91): never an hour past 23.
-function shownWindow({ from, until }: { from: string | null; until: string | null }): {
+// With byHand when the User set it on the card (P01 ticket 50), which the carried rule goes by (PR 899's review); a
+// window from their words has none.
+function shownWindow({ from, until, byHand }: { from: string | null; until: string | null; byHand?: boolean }): {
   from: string | null;
   until: string | null;
+  byHand: true | null;
 } {
-  return { from: from === null ? null : shownClock(from), until: until === null ? null : shownClock(until) };
+  return {
+    from: from === null ? null : shownClock(from),
+    until: until === null ? null : shownClock(until),
+    byHand: byHand === true ? true : null,
+  };
 }
 
 // The study plan on screen (P10), with the places the app numbers.
@@ -110,4 +120,10 @@ export function contextLines({ conditions, planId, planIds, tapped, answers = []
     lines.push(`[Tapped: ${tapped.kind === 'friend' ? `friend ${tapped.userId}` : `place ${tapped.placeId}`}]`);
   }
   return lines;
+}
+
+// The card the question was asked from, which the words name in front as 「name」(kind) (P05 ticket 119): the model goes
+// by this line over the name. None for an app before it.
+export function cardLines(card?: OpenCard): string[] {
+  return card === undefined ? [] : [`[Card: ${card.kind} ${card.key}]`];
 }

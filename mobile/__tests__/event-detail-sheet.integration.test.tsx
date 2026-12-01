@@ -2,18 +2,21 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
-import { font } from '@/design-system';
+import { color, font } from '@/design-system';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
-import { pass, screen } from './support/app';
+import { pass, screen, shownAddress } from './support/app';
+import { holdBackButton } from './support/back';
 import { answerEvents, card, CAREER, MY_CAREER, openEvents } from './support/events';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
+import { answerRoom, openRoom } from './support/room';
 import { askMainServer, DINNER, PHONE_NOW } from './support/server';
 
 // The 행사 tab's detail sheet as P06 ticket 14 settled it, against the fake main server: no 내 파티 and no source over
@@ -81,8 +84,9 @@ describe("the sheet's type", () => {
       fontSize: 21,
       lineHeight: 29,
     });
+    // The time and the place in the regular weight of a 파티 모집글's box (P06 ticket 166).
     for (const value of ['오늘 18:00–20:00', CAREER.place ?? '']) {
-      expect(sheet.getByText(value)).toHaveStyle({ fontFamily: font.semiBold, fontSize: 14, lineHeight: 21 });
+      expect(sheet.getByText(value)).toHaveStyle({ fontFamily: font.regular, fontSize: 15, lineHeight: 22 });
     }
     expect(sheet.getByText(CAREER.description)).toHaveStyle({ fontFamily: font.regular, fontSize: 14, lineHeight: 22 });
   });
@@ -114,5 +118,62 @@ describe("the sheet's description", () => {
     expect(within(blocks).getByText(lines[1])).toHaveStyle({ marginTop: 7 });
     expect(within(blocks).getByText(lines[2])).toHaveStyle({ marginTop: 14 });
     expect(within(blocks).getByText(lines[3])).toHaveStyle({ marginTop: 7 });
+  });
+});
+
+// The place's sheet over the event's detail: its title and the small map's pin, named by the place's words.
+function placeSheet(place: string): ReturnType<typeof within> {
+  const sheet = within(screen.getByLabelText('장소'));
+  expect(sheet.getByLabelText(`장소 · ${place}`)).toBeVisible();
+  return sheet;
+}
+
+describe("the sheet's place line", () => {
+  const place = CAREER.place ?? '';
+
+  it('is a blue line with › whose press opens the place on a small map, and back returns to the detail', async () => {
+    const back = holdBackButton();
+    answerEvents(server);
+    const user = await openEvents();
+    const sheet = await openCareer(user);
+    const line = sheet.getByRole('button', { name: place });
+    expect(within(line).getByText(place)).toHaveStyle({ color: color.blue600 });
+    expect(within(line).getByTestId('place-chevron', { includeHiddenElements: true })).toBeTruthy();
+
+    await user.press(line);
+    await pass(500);
+    expect(placeSheet(place).getByText(place)).toBeVisible();
+
+    expect(await back()).toBe(true);
+    await pass(500);
+
+    expect(screen.queryByLabelText('장소')).toBeNull();
+    expect(within(screen.getByTestId('event-detail')).getByRole('header', { name: CAREER.title })).toBeVisible();
+  });
+
+  it('has no line, so nothing to press, for an event without a place', async () => {
+    answerEvents(server, { events: [{ ...CAREER, place: null }] });
+    const sheet = await openCareer(await openEvents());
+
+    expect(sheet.queryByTestId('place-chevron', { includeHiddenElements: true })).toBeNull();
+    expect(sheet.queryByRole('button', { name: place })).toBeNull();
+  });
+
+  it("opens the same place sheet from the detail a 파티's room opens, and its close returns to it", async () => {
+    answerRoom(server, MY_CAREER);
+    answerEvents(server, { quests: [DINNER, MY_CAREER] });
+    const user = await openRoom(MY_CAREER);
+    await user.press(screen.getByRole('button', { name: `행사 · ${CAREER.title}` }));
+    await pass(500);
+
+    await user.press(within(screen.getByTestId('event-detail')).getByRole('button', { name: place }));
+    await pass(500);
+    placeSheet(place);
+    await user.press(screen.getByRole('button', { name: '장소 닫기' }));
+    await pass(500);
+
+    expect(screen.queryByLabelText('장소')).toBeNull();
+    expect(within(screen.getByTestId('event-detail')).getByRole('header', { name: CAREER.title })).toBeVisible();
+    expect(shownAddress()).toBe(`/room/${MY_CAREER.id}`);
   });
 });

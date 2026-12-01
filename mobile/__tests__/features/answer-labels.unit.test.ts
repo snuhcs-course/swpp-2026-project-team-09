@@ -6,6 +6,8 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { MEAL_ANSWER } from '@/api/mock/data/meal-answer';
@@ -38,9 +40,9 @@ import {
 // Restaurants that do not fit; a side is free when its box stays inside the area and covers no other point's symbol
 // box and no label placed before it.
 //
-// The first Plan at its camera (`FIRST_CAMERA`, zoom 14.9638, where a degree of latitude is about 28,615 points and
-// one of longitude 22,720): 301동 at (235.5, 397.1), 302동 (236.9, 434.0), 학생회관 (189.8, 134.9), 3식당 (142.8,
-// 216.4), 자하연식당 2층 (233.9, 87.3), and 24동 (174.1, 132.0).
+// The first Plan at its camera (`FIRST_CAMERA`, zoom 14.9828, where a degree of latitude is about 28,994 points and
+// one of longitude 23,021): 301동 at (235.9, 398.6), 302동 (237.3, 436.0), 학생회관 (189.6, 132.9), 3식당 (142.0,
+// 215.5), 자하연식당 2층 (234.3, 84.7), and 24동 (173.7, 130.0). The symbol box is 32 (P06-163), so a label starts 18 from its point.
 //
 // Partitions: the labels of the Plan's own marks and of the next Class at their first sides; a candidate's first side
 // covering another point's symbol; a label under the pill with no side left; the pick's lines ending on the area's
@@ -49,22 +51,22 @@ describe("the first Plan's labels at the emulator's camera", () => {
   const drawing = drawingOf(MEAL_ANSWER, 0, NO_STANDINGS, viewAt(FIRST_CAMERA));
 
   it("keeps the User's tag at the right, the pick's two lines below 302동, and the next Class at the left", () => {
-    // "나 · 3분", 56 wide: 255.5 to 311.5, 384.1 to 410.1. "302동식당" / "12:15 점심" with its badge and border, 105
-    // by 46: 184.4 to 289.4, 454 to 500. "13:00 수업 · 24동", 113: 41.1 to 154.1, 119 to 145.
+    // "나 · 3분", 56 wide: 253.9 to 309.9, 385.6 to 411.6. "302동식당" / "12:15 점심" with its badge and border, 105
+    // by 46: 184.8 to 289.8, 454 to 500. "13:00 수업 · 24동", 113: 42.7 to 155.7, 117 to 143.
     expect(sideOf(drawing, 'answer:me')).toBe('right');
     expect(seen(drawing, 'answer:pick').label).toMatchObject({ side: 'below', line: '12:15 점심' });
     expect(sideOf(drawing, NEXT_CLASS)).toBe('left');
   });
 
   it('puts 학생회관식당 at its right, its left covering the next Class at 24동', () => {
-    // At the left, 90.8 to 169.8 and 121.9 to 147.9, over 24동's symbol box (156.1 to 192.1, 114 to 150); at the
-    // right, 209.8 to 288.8.
+    // At the left, 92.6 to 171.6 and 119.9 to 145.9, over 24동's symbol box (157.7 to 189.7, 114 to 146); at the
+    // right, 207.6 to 286.6.
     expect(sideOf(drawing, 'answer:candidate:학생회관식당')).toBe('right');
   });
 
   it('keeps the candidates at 301동 and 3식당 at the left, and leaves out 자하연식당 2층, still naming it', () => {
-    // "301동식당" with its badge, 92: 123.5 to 215.5. "3식당", 45: 77.8 to 122.8. 자하연식당 2층 at 87.3: at a side from
-    // 74.3, above 108; below, 107.3 to 133.3, over 학생회관's symbol box (116.9 to 152.9).
+    // "301동식당" with its badge, 92: 125.9 to 217.9. "3식당", 45: 79.0 to 124.0. 자하연식당 2층 at 84.7: at a side from
+    // 71.7, above 108; below, 102.7 to 128.7, over 학생회관's symbol box (116.9 to 148.9).
     expect(sideOf(drawing, 'answer:candidate:301동식당')).toBe('left');
     expect(sideOf(drawing, 'answer:candidate:3식당')).toBe('left');
     expect(seen(drawing, 'answer:candidate:자하연식당 2층')).toMatchObject({
@@ -74,46 +76,46 @@ describe("the first Plan's labels at the emulator's camera", () => {
   });
 
   it("puts the pick's two lines above 302동 when the area ends two points higher, over 301동's symbol", () => {
-    // Below would end at 500, 2 past 498; above, 184.4 to 289.4 and 368 to 414, it covers 301동's symbol box (217.5
-    // to 253.5, 379.1 to 415.1) but stays inside the area, and the pick's label is never left out (ticket 25).
+    // Below would end at 500, 2 past 498; above, 184.8 to 289.8 and 372 to 418, it covers 301동's symbol box (219.9
+    // to 251.9, 382.6 to 414.6) but stays inside the area, and the pick's label is never left out (ticket 25).
     const shorter = drawingOf(MEAL_ANSWER, 0, NO_STANDINGS, viewAt(FIRST_CAMERA, { ...AREA, bottom: AREA.bottom - 2 }));
 
     expect(seen(shorter, 'answer:pick').label).toMatchObject({ side: 'above', line: '12:15 점심' });
   });
 });
 
-// The third Plan at its camera (`THIRD_CAMERA`, zoom 15.1517: a degree of latitude about 32,597 points, of longitude
-// 25,883): 301동 at (239.7, 433.9), 302동 (241.2, 476.0), 학생회관 (187.6, 135.3), 3식당 (134.1, 228.2), 자하연식당
-// 2층 (237.9, 81.1), and 24동 (169.8, 132.0).
+// The third Plan at its camera (`THIRD_CAMERA`, zoom 15.1684: a degree of latitude about 32,976 points, of longitude
+// 26,184): 301동 at (240.1, 435.4), 302동 (241.6, 478.0), 학생회관 (187.4, 133.3), 3식당 (133.3, 227.3), 자하연식당
+// 2층 (238.3, 78.5), and 24동 (169.4, 130.0).
 //
 // Partitions: three labels at one point; both people's tags kept; candidates at 302동 and near the pill.
 describe("the third Plan's labels at the emulator's camera", () => {
   const drawing = drawingOf(MEAL_ANSWER, 2, NO_STANDINGS, viewAt(THIRD_CAMERA));
 
   it('keeps the flag above 301동, the User at the right, and 301동식당 at the left', () => {
-    // "12:18 민수와 만남", 111 wide: 184.2 to 295.2, 387.9 to 413.9. "나 · 15분", 64: 259.7 to 323.7, 420.9 to 446.9.
-    // "301동식당", 92: 127.7 to 219.7.
+    // "12:18 민수와 만남", 111 wide: 184.6 to 295.6, 391.4 to 417.4. "나 · 15분", 64: 258.1 to 322.1, 422.4 to 448.4.
+    // "301동식당", 92: 130.1 to 222.1.
     expect(sideOf(drawing, 'answer:meeting:1')).toBe('above');
     expect(sideOf(drawing, 'answer:me')).toBe('right');
     expect(sideOf(drawing, 'answer:candidate:301동식당')).toBe('left');
   });
 
   it("keeps 민수's tag at the right of 302동, inside the area", () => {
-    // "18분", 43 wide: 261.2 to 304.2, 463 to 489.
+    // "18분", 43 wide: 259.6 to 302.6, 465 to 491.
     expect(seen(drawing, `answer:person:${MINSU_ID}`)).toMatchObject({ name: '민수 · 18분', label: { side: 'right' } });
   });
 
   it("puts 302동식당 at the left of 302동, not above it over the User's dot and tag", () => {
-    // "302동식당" with its badge, 92: 129.2 to 221.2, 463 to 489.
+    // "302동식당" with its badge, 92: 131.6 to 223.6, 465 to 491.
     expect(sideOf(drawing, 'answer:candidate:302동식당')).toBe('left');
   });
 
-  it('keeps the pick and the next Class at their first sides, puts 3식당 at its right, and leaves 자하연식당 2층 under the pill out', () => {
-    // The pick's 94 by 46: 140.6 to 234.6, 155.3 to 201.3. "3식당 12:31" with its number, 105: at the left from 9.1,
-    // past the area's 16, so at the right. "13:00 수업 · 24동": 36.8 to 149.8, 119 to 145. 자하연식당 2층 at 81.1: at a
+  it('keeps the pick and the next Class at their first sides, 3식당 at its left, and leaves 자하연식당 2층 under the pill out', () => {
+    // The pick's 94 by 46: 140.6 to 234.6, 155.3 to 201.3. "3식당 12:31" with no number of its own, which its round
+    // carries (the user's phone, 2026-11-30): narrower than 105 by its badge, at the left inside the area's 16. "13:00 수업 · 24동": 36.8 to 149.8, 119 to 145. 자하연식당 2층 at 81.1: at a
     // side from 68.1, below from 101.1.
     expect(sideOf(drawing, 'answer:pick')).toBe('below');
-    expect(sideOf(drawing, 'answer:candidate:3식당')).toBe('right');
+    expect(sideOf(drawing, 'answer:candidate:3식당')).toBe('left');
     expect(sideOf(drawing, NEXT_CLASS)).toBe('left');
     expect(seen(drawing, 'answer:candidate:자하연식당 2층').label).toBeNull();
   });

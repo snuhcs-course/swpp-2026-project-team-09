@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -15,7 +16,18 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { LookupAction, LookupCard } from '@/api/lookup-types';
 import type { Place } from '@/api/types';
-import { Button, color, kindTone, RoundIcon, space, text, WaitingDots } from '@/design-system';
+import {
+  ActionRow,
+  Button,
+  ButtonRow,
+  color,
+  kindTone,
+  RoundIcon,
+  type RowAction,
+  space,
+  text,
+  WaitingDots,
+} from '@/design-system';
 import { useTapAnswer } from '@/features/assistant/use-tap-answer';
 import { cardId } from '@/features/map/adapter';
 import { CardFacts } from './card-facts';
@@ -72,41 +84,48 @@ interface ButtonsProps {
   onGuide: (action: GuideAction) => void;
 }
 
-// Each `plan` by its label, then the way as "길찾기", in cells of one width; the first is the main one.
-function Buttons({ actions, plan, onGuide }: ButtonsProps): ReactElement {
-  const guide = actions.find((action): action is GuideAction => action.kind === 'guide');
-  const plans = shownPlans(actions);
+// The card's actions by the card button rules (2026-12-01): the first `plan` is the main one, filled on the right,
+// the second the outlined one on the left, and each after them a row of the card. "길찾기" is `onRoute`, the link at the
+// end of the place line, beside a plan, and the card's one button without one.
+export function placeActions(
+  actions: readonly LookupAction[],
+  { plan, onGuide }: Pick<ButtonsProps, 'plan' | 'onGuide'>,
+): { main: RowAction | null; other: RowAction | null; rows: RowAction[]; onRoute?: () => void } {
+  const guideAction = actions.find((action): action is GuideAction => action.kind === 'guide');
+  const plans = shownPlans(actions).map((action): RowAction => ({
+    label: action.label,
+    busy: plan.asked === action.label,
+    disabled: plan.asking && plan.asked !== action.label,
+    onPress: () => {
+      plan.ask(action);
+    },
+  }));
+  const guide: RowAction[] =
+    guideAction === undefined
+      ? []
+      : [
+          {
+            label: ROUTE_BUTTON,
+            onPress: () => {
+              onGuide(guideAction);
+            },
+          },
+        ];
+  // 길찾기 stands at the end of the place line beside a plan (P06 ticket 144), and is the button only of a building with
+  // nothing else to do.
+  const [main = null, other = null, ...rows] = plans.length === 0 ? guide : plans;
+  const onRoute = plans.length === 0 ? undefined : guide[0]?.onPress;
+  return { main, other, rows, ...(onRoute === undefined ? {} : { onRoute }) };
+}
+
+function Buttons({ main, other, rows }: Omit<ReturnType<typeof placeActions>, 'onRoute'>): ReactElement {
   return (
-    <View style={styles.buttons}>
-      {plans.map((action, index) => (
-        <View key={action.label} style={styles.cell}>
-          <Button
-            busy={plan.asked === action.label}
-            disabled={plan.asking && plan.asked !== action.label}
-            full
-            onPress={() => {
-              plan.ask(action);
-            }}
-            variant={index === 0 ? 'primary' : 'secondary'}
-          >
-            {action.label}
-          </Button>
-        </View>
+    <>
+      {rows.map((action) => (
+        <ActionRow action={action} key={action.label} />
       ))}
-      {guide === undefined ? null : (
-        <View style={styles.cell}>
-          <Button
-            full
-            onPress={() => {
-              onGuide(guide);
-            }}
-            variant={plans.length === 0 ? 'primary' : 'secondary'}
-          >
-            {ROUTE_BUTTON}
-          </Button>
-        </View>
-      )}
-    </View>
+      <ButtonRow main={main} other={other} />
+    </>
   );
 }
 
@@ -118,12 +137,13 @@ interface AnsweredProps extends ButtonsProps {
 // The card as the main server wrote it: the facts, the note in the Quest colour, and the buttons. Only what the card
 // gives is drawn. Its chips ("09:30 수업까지") and their basis are left out (P06 ticket 92): the Assistant's answers
 // carry them.
-function Answered({ card, onFriend, ...buttons }: AnsweredProps): ReactElement {
+function Answered({ card, onFriend, actions, plan, onGuide }: AnsweredProps): ReactElement {
+  const { onRoute, ...row } = placeActions(actions, { plan, onGuide });
   return (
     <>
-      <CardFacts facts={card.facts} onFriend={onFriend} />
+      <CardFacts facts={card.facts} onFriend={onFriend} {...(onRoute === undefined ? {} : { onRoute })} />
       {card.note === null ? null : <Text style={styles.note}>{card.note}</Text>}
-      <Buttons {...buttons} />
+      <Buttons {...row} />
     </>
   );
 }
@@ -189,6 +209,4 @@ const styles = StyleSheet.create({
   // A failure, as every failure line is (P01 ticket 19).
   failed: FAILURE,
   note: { ...text.body, color: kindTone.party.ink },
-  buttons: { flexDirection: 'row', gap: space[2] },
-  cell: { flex: 1 },
 });

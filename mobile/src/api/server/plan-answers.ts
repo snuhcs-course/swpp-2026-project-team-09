@@ -10,6 +10,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerLine, AnswerReply, MapScene, Plan, TimeBand } from '@/api/assistant-types';
@@ -19,7 +20,7 @@ import { isClosedOrAbsent, isLatLng, isPlacePoint } from './place-answers';
 import { isChip } from './chip-answers';
 import { hasMissingParts } from './missing-input-answers';
 import { isRecruitingQuest } from './party-client';
-import { isInput, isOneOf } from './plan-inputs';
+import { isInput, isOneOf, isRecruitOrAbsent } from './plan-inputs';
 import { hasRelax } from './relax-answers';
 import { isKeptOneOrAbsent, isKeptOrAbsent } from './kept-answers';
 import { isPlanMenuOrAbsent } from './plan-menu-answers';
@@ -83,9 +84,11 @@ export function isLine(value: unknown): value is AnswerLine {
 // The Place the input fixed carries each person's part there.
 function isDropped(value: unknown): value is DroppedPlace {
   const parts = field(value, 'parts');
+  const title = field(value, 'title');
   return (
     isPlacePoint(field(value, 'place')) &&
     isText(field(value, 'reason')) &&
+    (title === undefined || isText(title)) &&
     (parts === undefined || listOf(isPart)(parts))
   );
 }
@@ -96,6 +99,7 @@ function isNoPlan(value: unknown): value is AnswerReply['noPlan'] {
     (isOneOf(['no-menu', 'no-shared-time', 'no-fit'])(field(value, 'reason')) &&
       listOf(isLine)(field(value, 'lines')) &&
       (field(value, 'band') === undefined || isBand(field(value, 'band'))) &&
+      isRecruitOrAbsent(field(value, 'recruit')) &&
       hasRelax(value))
   );
 }

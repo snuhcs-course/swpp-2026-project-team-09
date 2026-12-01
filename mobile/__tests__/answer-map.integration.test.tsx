@@ -12,6 +12,7 @@
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -21,6 +22,7 @@ import { MEAL_ANSWER_REPLY } from '@/api/mock/data/meal-answer';
 import { color, space, text } from '@/design-system';
 import * as answerCamera from '@/features/assistant/answer-camera';
 import * as projection from '@/map/projection';
+import { HEADER_HEIGHT } from '@/screens/main/answer/card-header';
 import { AI_INPUT as INPUT } from '@/screens/main/layout';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
@@ -236,19 +238,27 @@ const FIRST_PLAN_POINTS = distinct([
 
 // The test's phone has no status bar, and nothing stands over the map's top: the plain ground lays out no time bar, and
 // the way back is in the card (P04 ticket 52). So the top is the 8 of ticket 08's area and the room the marks need
-// above the top-most point, 24 (자하연식당 2층's label is at its left); below, the card, the 8 of ticket
-// 08's area, and the room the marks need under the bottom-most point: for the first Plan 66, half the symbol box and
-// the gap and the two lines of the pick's label under 302동, 18 + 2 + 46; 64 at each side.
+// above the top-most point, 22, half the symbol box of 32 and 6 (자하연식당 2층's label is at its left); below, the card, the 8 of ticket
+// 08's area, and the room the marks need under the bottom-most point: for the first Plan 64, half the symbol box and
+// the gap and the two lines of the pick's label under 302동, 16 + 2 + 46 (P06-163); 64 at each side.
 // A Plan's card at rest is docked (P04 ticket 04), the bottom sheet on the screen's bottom edge (P04 ticket 52): it covers
 // its own height.
 
 // The low card with no content measured (P04 tickets 61 and 63): one top edge for every answer, the meal answer's, its
-// footer with the main button's row (50, over a gap of 8), and two lines over the fade.
+// header with the room under its row (P06 ticket 134), its footer with the main button's row (50, over a gap of 8), and
+// two lines over the fade.
 const LOW_CARD =
-  INPUT.bottom + INPUT.height + space[2] + 50 + space[3] + (space[3] + 2 * text.bodyLg.lineHeight + space[3]);
+  HEADER_HEIGHT +
+  space[2] +
+  INPUT.bottom +
+  INPUT.height +
+  space[2] +
+  50 +
+  space[3] +
+  (space[3] + 2 * text.bodyLg.lineHeight + space[3]);
 
 function padding(cardHeight: number): object {
-  return { top: 8 + 24, right: 64, bottom: cardHeight + 8 + 66, left: 64 };
+  return { top: 8 + 22, right: 64, bottom: cardHeight + 8 + 64, left: 64 };
 }
 
 // The bottom of a fit's padding, its other sides checked to be those of `padding`.
@@ -256,8 +266,8 @@ function bottomBeside(given: Parameters<typeof projection.fit>[1]['padding']): n
   if (typeof given !== 'object') {
     throw new TypeError('The fit was given no padding of each side');
   }
-  // 8 + 66: the 8 of ticket 08's area.
-  expect({ ...given, bottom: 8 + 66 }).toEqual(padding(0));
+  // 8 + 64: the 8 of ticket 08's area.
+  expect({ ...given, bottom: 8 + 64 }).toEqual(padding(0));
   return given.bottom;
 }
 
@@ -294,10 +304,10 @@ describe('the camera after the answer came', () => {
     await press(user, '후보 2 · 301동식당 · 12:18');
     // The Plans of the stored answer stand at the same points (their people at 301동 and 302동, and the same
     // Restaurants), so what can differ is that a fit is asked again, and with the card as it then is. The second
-    // Plan's pick 301동식당 has its two lines under 301동, 0.00129° = 143.6 metres north of 302동: 66 - 143.6 / 4.5 = 34.1.
+    // Plan's pick 301동식당 has its two lines under 301동, 0.00129° = 143.6 metres north of 302동: 64 - 143.6 / 4.5 = 32.1.
     // The 8 is ticket 08's area.
     expect(fit.mock.calls).toHaveLength(before + 1);
-    expect(bottomBeside(fit.mock.lastCall?.[1].padding)).toBeCloseTo(240 + 8 + 66 - (0.00129 * 111_320) / 4.5, 6);
+    expect(bottomBeside(fit.mock.lastCall?.[1].padding)).toBeCloseTo(240 + 8 + 64 - (0.00129 * 111_320) / 4.5, 6);
 
     await user.press(screen.getByRole('button', { name: CLOSE }));
 

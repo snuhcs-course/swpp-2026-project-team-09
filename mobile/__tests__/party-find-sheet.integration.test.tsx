@@ -3,6 +3,8 @@
  *
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -10,7 +12,10 @@ import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { type FakeServer, refusal, type Reply } from './support/fake-server';
 import { sockets } from './support/fake-socket';
+import { color } from '@/design-system';
 import { pass, screen, shownAddress } from './support/app';
+import { holdBackButton } from './support/back';
+import { CAREER } from './support/events';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answer, toast } from './support/room';
@@ -33,6 +38,9 @@ jest.mock('@/auth/google', () => ({
 }));
 jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>('./support/secure-store'));
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
+
+// The 재즈 정기공연 that JAZZ goes with, as the 행사 tab's list holds it.
+const JAZZ_SHOW = { ...CAREER, id: 'e-jazz', title: '재즈 정기공연' };
 
 let server: FakeServer;
 let setAnswers: ReturnType<typeof answerParty>;
@@ -86,19 +94,69 @@ describe('a press of a card', () => {
     expect(sheet().getByText(RUN.description)).toBeVisible();
     expect(within(sheet().getByLabelText('추천 이유')).getByText('친구 최유나님이 모집했어요.')).toBeVisible();
   });
+});
 
-  it('shows the event of a 파티 for one, which takes no press', async () => {
-    await openSheet(JAZZ.title);
+describe("the event's line on the 모집글 sheet", () => {
+  it("opens the event's detail from its line, without the party button, and back returns to the 모집글", async () => {
+    const back = holdBackButton();
+    server.on('GET /global-events', { status: 200, body: [JAZZ_SHOW] });
+    const user = await openSheet(JAZZ.title);
+    const line = sheet().getByRole('button', { name: `행사 · ${JAZZ_SHOW.title}` });
+    expect(within(line).getByTestId('event-chevron', { includeHiddenElements: true })).toBeTruthy();
+    expect(within(line).getByText(JAZZ_SHOW.title)).toHaveStyle({ color: color.blue600 });
 
-    const event = sheet().getByTestId('event-line');
-    expect(within(event).getByText('재즈 정기공연')).toBeVisible();
-    expect(event).not.toHaveProp('accessibilityRole', 'button');
-    expect(event).not.toHaveProp('onPress');
+    await user.press(line);
+    await pass(500);
+
+    const detail = within(screen.getByTestId('event-detail'));
+    expect(detail.getByRole('header', { name: JAZZ_SHOW.title })).toBeVisible();
+    expect(detail.getByText(JAZZ_SHOW.description)).toBeVisible();
+    expect(detail.getByRole('button', { name: '원문 보기' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /찾기\/모집|모집 중인 파티/u })).toBeNull();
+
+    expect(await back()).toBe(true);
+    await pass(500);
+
+    expect(screen.queryByTestId('event-detail')).toBeNull();
+    expect(sheet().getByRole('header', { name: JAZZ.title })).toBeVisible();
+    expect(shownAddress()).toBe('/party');
+  });
+
+  it("closes the event's detail with its close button, back to the 모집글", async () => {
+    server.on('GET /global-events', { status: 200, body: [JAZZ_SHOW] });
+    const user = await openSheet(JAZZ.title);
+    await user.press(sheet().getByRole('button', { name: `행사 · ${JAZZ_SHOW.title}` }));
+    await pass(500);
+    await user.press(screen.getByRole('button', { name: `${JAZZ_SHOW.title} 닫기` }));
+    await pass(500);
+
+    expect(screen.queryByTestId('event-detail')).toBeNull();
+    expect(sheet().getByRole('header', { name: JAZZ.title })).toBeVisible();
+  });
+});
+
+describe("the event's line on the 모집글 sheet, for an event the 행사 list does not hold", () => {
+  it.each([
+    ['that the list does not hold', { status: 200, body: [] }],
+    ['whose list failed', refusal(500)],
+  ])('draws the event %s as plain words, without the › or a press', async (_case, events) => {
+    server.on('GET /global-events', events);
+    const user = await openSheet(JAZZ.title);
+
+    expect(sheet().queryByRole('button', { name: `행사 · ${JAZZ_SHOW.title}` })).toBeNull();
+    expect(screen.queryByTestId('event-chevron', { includeHiddenElements: true })).toBeNull();
+    const words = within(sheet().getByTestId('event-line')).getByText(JAZZ_SHOW.title);
+    expect(words).toBeVisible();
+    expect(words).not.toHaveStyle({ color: color.blue600 });
+    await user.press(words);
+    await pass(500);
+
+    expect(screen.queryByTestId('event-detail')).toBeNull();
   });
 });
 
 describe('joining from the sheet', () => {
-  it('closes the sheet, joins an Open Quest through the join sheet, and shows 내 파티', async () => {
+  it('closes the sheet, joins an Open Quest through the join sheet, and stays on 찾기', async () => {
     server.on(`POST /quests/${RUN.id}/join`, { status: 201, body: DINNER });
     const user = await openSheet(RUN.title);
 
@@ -110,7 +168,7 @@ describe('joining from the sheet', () => {
 
     expect(server.received(`POST /quests/${RUN.id}/join`)).toHaveLength(1);
     expect(toast()).toHaveTextContent(`${RUN.title} 참여 완료`);
-    expect(screen.getByRole('tab', { name: /^내 파티/u })).toBeSelected();
+    expect(screen.getByRole('tab', { name: '찾기' })).toBeSelected();
   });
 
   it('asks to join an Approval Quest', async () => {

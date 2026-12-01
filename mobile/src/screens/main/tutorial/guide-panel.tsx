@@ -14,7 +14,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { RoundGlyph } from '@/design-system/round-number';
 import type { TutorialGuide, TutorialQuest } from '@/api/tutorial-types';
-import { color, font, Glass, radius, space, type TutorialCategoryTone } from '@/design-system';
+import { color, font, radius, space, type TutorialCategoryTone } from '@/design-system';
 import { stepAt, stepsOf } from '@/features/tutorial/guide';
 import type { GuideView } from './use-guide-flow';
 import type { TutorialFlow } from './use-tutorial-flow';
@@ -31,17 +31,18 @@ export interface GuideShown {
   tone: TutorialCategoryTone;
 }
 
-// The panel at the bottom of a quest's guide: the steps' tabs alone, the shown one on light blue and every other one
-// alike (P06 ticket 76), with no numbers in a guide of places side by side. A tab's name takes a second line rather than
-// being cut. Nothing for a guide of one step, or while a kind is chosen.
-export function GuidePanel({ flow, guide, view, tone }: GuideShown): ReactElement | null {
+// The steps' tabs of a quest's guide, in its sheet under its head row (P06 ticket 94): the shown one on light blue and
+// every other one alike (P06 ticket 76), numbered as the guide's marks on the map are, places side by side included (the
+// audit of 2026-11-30). A tab's name takes a second
+// line rather than being cut. Nothing for a guide of one step, or while a kind is chosen.
+export function GuideSteps({ flow, guide, view, tone }: GuideShown): ReactElement | null {
   const steps = stepsOf(guide, view.kind);
   const now = stepAt(guide, view)?.index ?? 0;
   if (steps.length < 2) {
     return null;
   }
   return (
-    <Glass level="panel" style={styles.panel}>
+    <View style={styles.steps}>
       <View accessibilityLabel="단계" accessibilityRole="tablist" style={styles.tabs}>
         {steps.map((step, at) => {
           const on = at === now;
@@ -56,18 +57,16 @@ export function GuidePanel({ flow, guide, view, tone }: GuideShown): ReactElemen
               }}
               style={[styles.tab, on ? styles.tabOn : styles.tabOff]}
             >
-              {guide.together === true ? null : (
-                <RoundGlyph
-                  height={NUMBER}
-                  style={[
-                    styles.tabNumber,
-                    on ? { backgroundColor: tone.ink, color: color.onPrimary } : styles.numberOff,
-                  ]}
-                  width={NUMBER}
-                >
-                  {String(at + 1)}
-                </RoundGlyph>
-              )}
+              <RoundGlyph
+                height={NUMBER}
+                style={[
+                  styles.tabNumber,
+                  on ? { backgroundColor: tone.ink, color: color.onPrimary } : styles.numberOff,
+                ]}
+                width={NUMBER}
+              >
+                {String(at + 1)}
+              </RoundGlyph>
               <Text style={[styles.tabWords, on ? [styles.tabWordsOn, { color: tone.ink }] : styles.tabWordsOff]}>
                 {step.tab}
               </Text>
@@ -75,12 +74,12 @@ export function GuidePanel({ flow, guide, view, tone }: GuideShown): ReactElemen
           );
         })}
       </View>
-    </Glass>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  panel: { padding: 14, borderRadius: radius.xl },
+  steps: { paddingTop: space[2] },
   tabs: { flexDirection: 'row', gap: 6 },
   tab: {
     flex: 1,

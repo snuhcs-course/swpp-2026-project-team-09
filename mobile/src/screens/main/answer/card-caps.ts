@@ -7,10 +7,12 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useFontScale } from '@/design-system/scaled-text';
 import { use } from 'react';
+import { Dimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { space, text } from '@/design-system';
 import { AI_INPUT, listsTop } from '../layout';
@@ -102,9 +104,15 @@ export function useCaps(props: FrameCardProps, above: number, padTop: number): C
   if (stageHeight === null) {
     return null;
   }
+  // Every sheet is laid out against the screen, not the stage: the stage grows by the navigation's height a few
+  // commits after the sheet opens, as the navigation gives way. A layout that followed it reached the screen by React's
+  // commit, and the place that went with it by the UI thread, frames apart: on the owner's phone the answer's sheet
+  // stood a navigation's height over low for four frames, then settled (P06 ticket 152). Laid out so, its whole height
+  // stays the same whatever the stage, the footer's room, and the header: only its place moves.
+  const screenRoom = Dimensions.get('screen').height - top - barRoom - above - TUCK_STRIP - space[2];
   if (raising === undefined) {
     const half = Math.max(LEAST_CONTENT, (contentMaxOf(stageHeight, barRoom) ?? LEAST_CONTENT) - above);
-    return { low: half, mid: half, high: half, room: half, fixedSteps: false };
+    return { low: half, mid: half, high: half, room: Math.max(half, screenRoom), fixedSteps: false };
   }
   const folded = foldedTimeCardOf(fontScale, props.skippedLine);
   const topRoom = topRoomUnder(stops, { stepsTop, unfolded, folded, lists: listsTop(top) });
@@ -115,7 +123,7 @@ export function useCaps(props: FrameCardProps, above: number, padTop: number): C
   // Laid out at the most room any top leaves, under the strip at the stage's top, so that no fold, step, or line of
   // left-out Classes lays the sheet out again: laid out at high, at each fold it was laid out again while it stood at
   // middle, its place on the UI thread came a frame after that layout, and its top edge dipped (P01 ticket 45).
-  const room = Math.max(high, free - TUCK_STRIP - space[2]);
+  const room = Math.max(high, free - TUCK_STRIP - space[2], screenRoom);
   if (fit) {
     return { low: mid, mid, high, room, fixedSteps: false };
   }
@@ -128,18 +136,22 @@ export function useCaps(props: FrameCardProps, above: number, padTop: number): C
 
 // The heights the card runs to. A stepped card stands at its caps whatever its content's height, so that low, middle,
 // and high are three clear steps for every answer, a short one included, the content at the top and room under it
-// (P04 ticket 63, boards k1 and k3). A card without steps, or while typing, runs as far as its content and the room
+// (P04 ticket 63, boards k1 and k3); with `capHigh`, as the 새내기 가이드's sheet, high stops at a shorter content. A
+// card without steps, or while typing, runs as far as its content and the room
 // under it (`under`), up to each cap. A content that lays out nothing below its top padding takes no room: the card is
 // its header alone; so does a fitting card's content until it is measured.
 export function heightsOf(
   caps: Caps,
   natural: number | null,
-  { padTop, under }: { padTop: number; under: number },
+  { padTop, under, capHigh = false }: { padTop: number; under: number; capHigh?: boolean },
 ): LevelHeights {
   if (caps.fixedSteps) {
-    return natural !== null && natural <= padTop + 0.5
-      ? { low: 0, mid: 0, high: 0 }
-      : { low: caps.low, mid: caps.mid, high: caps.high };
+    if (natural !== null && natural <= padTop + 0.5) {
+      return { low: 0, mid: 0, high: 0 };
+    }
+    // `capHigh`: high stops at a shorter content, never under middle (P06 ticket 147).
+    const high = capHigh && natural !== null ? Math.max(caps.mid, Math.min(caps.high, natural + under)) : caps.high;
+    return { low: caps.low, mid: caps.mid, high };
   }
   // A content not measured yet takes no room either: the card would stand at its caps for a frame, then drop to the
   // content's height (P06 ticket 104, a 파티 scene on the user's phone).

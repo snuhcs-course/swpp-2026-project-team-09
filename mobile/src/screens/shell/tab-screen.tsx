@@ -4,6 +4,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
@@ -21,7 +22,7 @@ import {
   useToastAbove,
 } from '@/design-system';
 import { useBackToClose } from '@/hooks/use-back-to-close';
-import { takenUnderToastOverNav } from './layout';
+import { noticePlace } from '../notice-place';
 
 // A tab's search in its app bar, as 행사 and 파티 have it: the magnifier at the bar's top right, and once pressed the
 // title's row is the field, which takes the focus at once, and ✕ "검색 닫기". The words narrow the tab's list together
@@ -86,10 +87,11 @@ function SearchBar({ search, words }: { search: TabSearch; words: string }): Rea
 }
 
 // A tab other than 지도, as the `Party`, `Events` and `Profile` frames draw it: the tab's app bar on the grey ground,
-// and a toast 16 above the navigation while the tab is in front.
+// and a notice 16 above the navigation while the tab is in front.
 export function TabScreen({ title, aside, actions, search, toggle, children }: TabScreenProps): ReactElement {
   const { bottom } = useSafeAreaInsets();
-  useToastAbove(takenUnderToastOverNav(bottom), useIsFocused());
+  const notice = noticePlace({ kind: 'tab' }, bottom);
+  useToastAbove(notice.bottom, useIsFocused(), notice.side);
   const magnifier =
     search === undefined ? null : (
       <IconButton

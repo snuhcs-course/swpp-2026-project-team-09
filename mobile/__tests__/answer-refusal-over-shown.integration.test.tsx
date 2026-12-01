@@ -7,6 +7,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -94,7 +95,7 @@ function lastAsked(): unknown {
 // Lookup, whose offer stands in place of "길찾기". Each starts with the refusal's lines, its offer beside the input (P04
 // ticket 05), and the rest under them in the one sheet (P04 ticket 61). Expected values: boards n4 and n20.
 describe('a refusal beside a Lookup', () => {
-  it("draws 민수 and puts the refusal's lines in place of the Lookup's, with 만나고 싶다 and ✕ (board n4)", async () => {
+  it("draws 민수 and puts the refusal's lines in place of the Lookup's, with 만나기 and ✕ (board n4)", async () => {
     const user = await askOnMap(server, copyOf('민수 지금 무슨 수업 들어?'));
 
     expect(card().getByText('과목과 강의실은 보이지 않아요')).toBeVisible();
@@ -109,10 +110,10 @@ describe('a refusal beside a Lookup', () => {
     expect(card().queryByText('지금 위치는 보여 주지 않아요')).toBeNull();
     expect(card().getByRole('button', { name: '답 닫기' })).toBeVisible();
 
-    await user.press(beside().getByRole('button', { name: '만나고 싶다' }));
+    await user.press(beside().getByRole('button', { name: '만나기' }));
     await pass(500);
 
-    expect(lastAsked()).toEqual(expect.arrayContaining([{ role: 'user', text: '민수랑 만나고 싶어' }]));
+    expect(lastAsked()).toEqual(expect.arrayContaining([{ role: 'user', text: '민수랑 만나기' }]));
   });
 
   it("draws the way to 신양 with the refusal's lines, and 관정 스터디룸 in place of 길찾기 (board n20)", async () => {
@@ -162,6 +163,8 @@ describe('a refusal to accept for a Friend (board n8b)', () => {
 
     expect(card().getByText('수락은 민수가 직접 해요')).toBeVisible();
     expect(card().queryByText('12:15 302동식당')).toBeNull();
+    // PR 961's review: the refusal's lines say it all, so they open no words of the reply's (which are those lines).
+    expect(card().queryByRole('button', { name: /전체 보기/u })).toBeNull();
     expect(mapThings()).toContain('302동식당 · 12:15 점심');
     expect(beside().getByRole('button', { name: INVITE })).toBeVisible();
   });

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -112,6 +113,8 @@ it.each([
 ] as const)('sends the failure of a booking that met %s', async (kind, failure) => {
   const client = await askForSeat();
   library.answerNext(kind);
+  // A session that really ended: the login's check finds it ended too (P06-125).
+  library.answerNextTo('getMyBookingList', 'sessionEnded');
 
   await book();
 

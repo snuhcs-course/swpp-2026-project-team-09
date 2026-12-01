@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Href, router } from 'expo-router';
@@ -13,9 +14,10 @@ import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'rea
 import { Text } from '@/design-system/scaled-text';
 import type { AnswerLine } from '@/api/assistant-types';
 import type { PickFriendOffer, Refusal, RefusalOffer, RefusalScreen } from '@/api/refusal-types';
-import { ChoiceGrid, color, font, type GridChoice, radius, size, space, text } from '@/design-system';
+import { ActionRow, ChoiceGrid, color, font, type GridChoice, radius, size, space, text } from '@/design-system';
 import { profileLabel } from '@/features/friends/profile';
 import { useOpenFriendProfile } from '../friend-profile';
+import { type ActTold, type TellAct, useTellAct } from '../library/act-stage';
 import { offerLocation } from './location-offer';
 import { FAILURE, NOTE, SENTENCE } from './line-types';
 
@@ -65,6 +67,23 @@ export function hasMain(offers: readonly ButtonOffer[]): boolean {
   return offers.length === 1 || new Set(offers.map(({ kind }) => kind)).size > 1;
 }
 
+// A cell's words, each laid out whole: Android breaks Korean between any two syllables ("지금 비는 친 / 구" in a third of
+// the row), so that a second line starts at a word. Each word but the last keeps its space, which the label reads with.
+function CellWords({ words, main }: { words: string; main: boolean }): ReactElement {
+  const parts = words.split(' ');
+  return (
+    <View style={styles.words} testID="refusal-offer-words">
+      {parts.map((part, index) => (
+        // A word may come twice in a label, and its place is its meaning.
+        // oxlint-disable-next-line react/no-array-index-key
+        <Text key={index} style={[styles.label, main && styles.mainLabel]}>
+          {index < parts.length - 1 ? `${part} ` : part}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
 interface OfferCellProps {
   offer: ButtonOffer;
   main: boolean;
@@ -86,9 +105,7 @@ export function OfferCell({ offer, main, onAsk }: OfferCellProps): ReactElement 
       ]}
       testID="refusal-offer"
     >
-      <Text numberOfLines={2} style={[styles.label, main && styles.mainLabel]}>
-        {offer.label}
-      </Text>
+      <CellWords main={main} words={offer.label} />
     </Pressable>
   );
 }
@@ -137,6 +154,39 @@ function FriendPicks({ picks, onAsk }: { picks: readonly PickFriendOffer[]; onAs
 interface RefusalReplyProps {
   refusal: Refusal;
   onAsk: RefusalAsk;
+  // In the answer frame: where its offers are told, for the row over the input, and the bubble they are told for (P05
+  // ticket 116). Without it, as in the chat, the offers stand as cells under the lines.
+  act?: { tell: TellAct; bubbleId: number };
+}
+
+// The offers the row over the input takes: when one is the main one, the first at the right and the second at the
+// left; the rest stand in the content as rows "… ›". An even choice of asks answers the reply's question, so it stays
+// in the content as cells.
+export function rowOffersOf(offers: readonly ButtonOffer[]): {
+  row: readonly ButtonOffer[];
+  rest: readonly ButtonOffer[];
+} {
+  return hasMain(offers) ? { row: offers.slice(0, 2), rest: offers.slice(2) } : { row: [], rest: offers };
+}
+
+function toldOf(row: readonly ButtonOffer[], onAsk: RefusalAsk): ActTold | null {
+  const [main, second] = row;
+  if (main === undefined) {
+    return null;
+  }
+  const press = (offer: ButtonOffer) => (): void => {
+    pressOffer(offer, onAsk);
+  };
+  return {
+    words: main.label,
+    onPress: press(main),
+    disabled: false,
+    danger: false,
+    forShown: true,
+    // The reply's own offers: they stand before a kept scene's button (PR 953's review).
+    turn: true,
+    ...(second === undefined ? {} : { secondary: { words: second.label, onPress: press(second), disabled: false } }),
+  };
 }
 
 // The lines of a reply that is no answer, as row 8 draws them: the first as the answer's sentence (P01 ticket 19), the
@@ -170,22 +220,38 @@ export function ReplyLines({
   );
 }
 
-export function RefusalReply({ refusal, onAsk }: RefusalReplyProps): ReactElement {
+export function RefusalReply({ refusal, onAsk, act }: RefusalReplyProps): ReactElement {
   const { lines } = refusal;
   const picks = refusal.offers.filter((offer) => isPick(offer));
   const offers = refusal.offers.filter((offer) => isButton(offer));
+  const { row, rest } = act === undefined ? { row: [], rest: [] } : rowOffersOf(offers);
+  useTellAct(act?.tell ?? null, act?.bubbleId ?? 0, toldOf(row, onAsk));
   const main = hasMain(offers);
+  const cells = act === undefined ? offers : main ? [] : rest;
   return (
     <View style={styles.reply} testID="refusal-reply">
       <ReplyLines lines={lines} testID="refusal-line" />
       {picks.length === 0 ? null : <FriendPicks onAsk={onAsk} picks={picks} />}
-      {offers.length === 0 ? null : (
+      {cells.length === 0 ? null : (
         <View style={styles.offers} testID="refusal-offers">
-          {offers.map((offer, index) => (
+          {cells.map((offer, index) => (
             <OfferCell key={offer.label} main={main && index === 0} offer={offer} onAsk={onAsk} />
           ))}
         </View>
       )}
+      {main
+        ? rest.map((offer) => (
+            <ActionRow
+              action={{
+                label: offer.label,
+                onPress: () => {
+                  pressOffer(offer, onAsk);
+                },
+              }}
+              key={offer.label}
+            />
+          ))
+        : null}
     </View>
   );
 }
@@ -211,6 +277,7 @@ const styles = StyleSheet.create({
   other: { backgroundColor: color.surface, borderColor: color.borderStrong },
   mainPressed: { backgroundColor: color.snuBluePressed, borderColor: color.snuBluePressed },
   otherPressed: { backgroundColor: color.blue50 },
+  words: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
   label: { ...text.label, color: color.snuBlue, textAlign: 'center' },
   mainLabel: { color: color.onPrimary },
 });

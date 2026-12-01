@@ -3,6 +3,7 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Plan, PlanInput } from '@/api/assistant-types';
@@ -33,7 +34,7 @@ function first(plans: readonly Plan[]): Plan {
 const fair = first(EVENTS_ANSWER.plans);
 const party = first(QUESTS_ANSWER.plans);
 
-// The parties of the job fair, as "같이 갈 파티" of an events Plan asks for them.
+// The parties of the job fair, as "파티 찾기" of an events Plan asks for them.
 const FAIR_PARTIES: PlanInput = { kind: 'quests', globalEventId: JOB_FAIR, questIds: null };
 
 describe('the parties of an events Plan', () => {

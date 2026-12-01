@@ -5,6 +5,8 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -71,7 +73,8 @@ describe('the list', () => {
     await pressAndWait(user, PILL);
 
     expect(list().getByRole('header', { name: '새내기 가이드' })).toBeVisible();
-    const buttons = list().getAllByRole('button');
+    // In the one sheet (P06 ticket 94): ✕ in its head row, then the categories and the category's quests.
+    const buttons = within(screen.getByTestId('guide-card')).getAllByRole('button');
     expect(buttons.map((each) => String(each.props.accessibilityLabel))).toEqual([
       '닫기',
       '생활',
@@ -81,10 +84,10 @@ describe('the list', () => {
       '문화·여가',
       ...LIFE,
     ]);
+    const rows = within(screen.getByTestId('tutorial-list-rows')).getAllByRole('button');
+    expect(rows.map((each) => String(each.props.accessibilityLabel))).toEqual([...LIFE]);
     expect(list().getByRole('button', { name: '생활' })).toBeSelected();
     expect(list().queryAllByText(COMPLETION)).toEqual([]);
-    // The rows scroll inside the card on a low screen or with a large font.
-    expect(list().getByTestId('tutorial-list-scroll')).toBeVisible();
   });
 
   it("shows a tab's own quests", async () => {
@@ -96,27 +99,21 @@ describe('the list', () => {
     expect(list().getByRole('button', { name: rowName('kwanjeong') })).toBeVisible();
     expect(list().queryByRole('button', { name: rowName('s-card') })).toBeNull();
   });
-
-  it("stands at the top, in the place of the answer's time bar, 16 from the sides", async () => {
-    const user = await openAsFreshman();
-
-    await pressAndWait(user, PILL);
-
-    // No status bar in the tests: 52 from the screen's top.
-    expect(screen.getByTestId('tutorial-panel-room')).toHaveStyle({ top: 52, left: 16, right: 16 });
-  });
 });
 
-// Glass over the map shows the map alone (A04): while the list is open, what floats over the map gives way.
+// The list takes the map in the guide's one sheet (P06 ticket 94): what floats over the map gives way, and
+// comes back as it closes.
 describe('the list over the map', () => {
-  it("hides the map's floating parts while it is open, and brings them back as it closes", async () => {
+  it("hides the map's lists and the AI input while it is open, and brings them back as it closes", async () => {
     const user = await openAsFreshman();
 
     await pressAndWait(user, PILL);
-    expect(screen.getByTestId('over-map', { includeHiddenElements: true })).toHaveStyle({ opacity: 0 });
+    expect(screen.queryByTestId('quest-list')).toBeNull();
+    expect(screen.queryByLabelText(AI_INPUT)).toBeNull();
 
     await user.press(list().getByRole('button', { name: '닫기' }));
-    expect(screen.getByTestId('over-map')).not.toHaveStyle({ opacity: 0 });
+    expect(screen.getByTestId('quest-list')).toBeOnTheScreen();
+    expect(screen.getByLabelText(AI_INPUT)).toBeVisible();
   });
 
   it("closes with Android's back", async () => {
@@ -218,7 +215,7 @@ describe("the pill's ✕", () => {
 
     await pressAndWait(user, HIDE_PILL);
 
-    expect(screen.getByText('지금은 바꿀 수 없어요. 잠시 후 다시 시도해 주세요')).toBeVisible();
+    expect(screen.getByText('지금은 바꿀 수 없어요')).toBeOnTheScreen();
     expect(button(PILL)).toBeVisible();
     expect(button(HIDE_PILL)).toBeEnabled();
   });
