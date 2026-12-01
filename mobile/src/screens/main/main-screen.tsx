@@ -27,6 +27,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
@@ -56,7 +57,6 @@ import { useMapCovered } from './map-cover';
 import { useAskedByAddress } from './use-asked-card';
 import type { MainRoute } from './use-route';
 import { type Everyday, type MapView, useMapView } from './use-map-view';
-import { useReturnedCamera } from './use-camera-back';
 import { useFramedRoom } from './use-room';
 import { type Selection, useSelection } from './use-selection';
 import { useGuideRoute } from './tutorial/use-guide-route';
@@ -223,7 +223,6 @@ function useMainParts(): MainParts {
   const routeLines = useRouteLines(shuttle, route);
   const guide = useGuideMap({ flow: tutorial, map, room, me: me.position, route: route.line, overMap });
   const view = useMapView(chat, map, room, { me, ...routeLines, cards, selection, guide }, unasked);
-  useReturnedCamera(layers.back, chat.framed, map);
   const away = useLoweredAway(framedRoom.room);
   const cardAsk = useCardAsk(selection, layers.chat.said, layers.chat.framed);
   return { map, me, layers, selection, party, tutorial, guided, view, atBottom: { away, cardAsk }, ...framedRoom };
