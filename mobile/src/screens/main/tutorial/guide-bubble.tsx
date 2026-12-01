@@ -138,7 +138,13 @@ function StepBody(props: BubbleProps & { step: TutorialStep }): ReactElement {
   return (
     <>
       {head === null || place === null ? null : head}
-      {first === null ? null : <FirstLine onEnd={onFirstLine}>{first}</FirstLine>}
+      {first === null ? null : (
+        // Laid out again at each step and spot, so that its end is told for it even where its frame is the same
+        // (#967's review).
+        <FirstLine key={`${position.kind ?? ''}:${String(position.step)}:${String(position.spot)}`} onEnd={onFirstLine}>
+          {first}
+        </FirstLine>
+      )}
       {spotted ? null : facts}
       {step.link === undefined ? null : <LinkButton url={step.link.url} words={step.link.words} />}
       {step.spots === undefined ? null : <Spots onPick={onSpot} shown={position.spot} spots={step.spots} />}

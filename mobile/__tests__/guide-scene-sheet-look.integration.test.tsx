@@ -147,6 +147,17 @@ describe("a scene sheet's low", () => {
     expect(higher - lower).toBeCloseTo(10, 0);
   });
 
+  // #967's review (19:09): at the next tab whose first line has the same frame no layout came, so its end was never
+  // measured there and the band fell back to the line band over the place line. The line is laid out again per step.
+  it('lays the first line out again at each tab', async () => {
+    const user = await openGuide('thousand-won-meals');
+    const before = screen.getByTestId('guide-first-line');
+
+    await user.press(screen.getByRole('tab', { name: '윗공대' }));
+
+    expect(screen.getByTestId('guide-first-line')).not.toBe(before);
+  });
+
   // #967's review: the first line's end was never taken back, so the next item with none kept it, and the band hid
   // what that item showed at low.
   it("keeps no first line's end into an item that has none", async () => {
