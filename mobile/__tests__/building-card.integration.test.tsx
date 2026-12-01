@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -106,13 +107,9 @@ describe("the card of a pressed building, as the main server's card reads", () =
     });
     expect(buildingCard().getByRole('header', { name: '63동' })).toBeVisible();
     expect(buildingCard().getByText('학생회관')).toBeVisible();
-    expect(factLines()).toEqual([
-      '걸어서 15분 · 12:25 도착',
-      '13:00 수업 전까지 34분 머물 수 있어요',
-      '학생회관식당 · 오늘 순두부찌개',
-    ]);
+    expect(factLines()).toEqual(['걸어서 15분 · 12:25 도착', '학생회관식당 · 오늘 순두부찌개']);
     expect(styleOf('걸어서 15분 · 12:25 도착').fontFamily).not.toBe(font.bold);
-    expect(styleOf('13:00 수업 전까지 34분 머물 수 있어요').fontFamily).not.toBe(font.bold);
+    expect(styleOf('학생회관식당 · 오늘 순두부찌개').fontFamily).not.toBe(font.bold);
     // The suggestion in the Quest's colour, the party's navy (the user's rule of 2026-11-28: gold is for times alone).
     expect(styleOf('점심시간이에요. 여기서 드실래요?').color).toBe(color.snuBlue);
     // P06 ticket 92 (the user, 2026-11-30): no chip ("13:00 수업까지") and no 근거; the Assistant's answers carry them.
@@ -131,7 +128,7 @@ describe("the card of a pressed building with fewer lines, as the main server's 
 
     expect(buildingCard().getByRole('header', { name: '39동' })).toBeVisible();
     expect(buildingCard().getByText('대학원연구동(1단계)')).toBeVisible();
-    expect(factLines()).toEqual(['걸어서 8분 · 12:18 도착', '13:00 수업 전까지 33분 머물 수 있어요']);
+    expect(factLines()).toEqual(['걸어서 8분 · 12:18 도착']);
     expect(buildingCard().queryByText(/드실래요/u)).toBeNull();
     expect(buildingCard().queryByRole('button', { name: '여기서 먹기' })).toBeNull();
     expect(buildingCard().getByRole('button', { name: '길찾기' })).toBeVisible();
@@ -144,7 +141,6 @@ describe("the card of a pressed building with fewer lines, as the main server's 
 
     expect(factLines()).toEqual([
       '걸어서 4분 · 13:54 도착',
-      '15:30 수업 전까지 78분 머물 수 있어요',
       '채용박람회 · 17:00까지 열려요',
       '기업 설명회 · 16:00–17:00',
     ]);
@@ -168,7 +164,6 @@ describe("a14's Friend line", () => {
     await tapGround();
     expect(factLines()).toEqual([
       '걸어서 3분 · 12:13 도착',
-      '13:00 수업 전까지 30분 머물 수 있어요',
       '302동식당 · 오늘 돈까스',
       '김민수가 여기 있어요 · 수업 중 12:15까지',
     ]);
@@ -195,7 +190,7 @@ describe("a building's card before its answer", () => {
     expect(buildingCard().queryByText('보는 중이에요')).toBeNull();
     await pass(2000);
     expect(buildingCard().queryByLabelText('보는 중이에요')).toBeNull();
-    expect(factLines()).toHaveLength(3);
+    expect(factLines()).toHaveLength(2);
   });
 
   it('says that it failed, and "다시 시도" asks again', async () => {
@@ -213,6 +208,6 @@ describe("a building's card before its answer", () => {
     await pass(500);
 
     expect(buildingCard().queryByText('답을 가져오지 못했어요')).toBeNull();
-    expect(factLines()).toHaveLength(3);
+    expect(factLines()).toHaveLength(2);
   });
 });

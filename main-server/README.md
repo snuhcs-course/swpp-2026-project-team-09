@@ -2996,7 +2996,7 @@ reason stop, 2 cards, 0 map buttons, no Proposal)`. A way or a Place the map dra
     that is where the User is (`정문에서 걸어서 16분 · 18:46 도착` off campus, `24동에서 걸어서 4분 · 13:54 도착` from the
     last item's building), or by the shuttle (`셔틀로 15분 · 18:58 도착`) with a detail fact under it of how it is taken
     (`18:43에 나서 경영대 정류장에서 18:47 셔틀`), which keeps the `route` icon and carries `detail: true`, drawn as a small grey line, or `지금 여기 있어요` only when the outline
-    of the Place holds their location; how long they can stay before their next item today; each Restaurant there with
+    of the Place holds their location (no line of how long they can stay, P06-188); each Restaurant there with
     a menu for the meal now; the published events there today; and the Friends the User's map shows in it. Its actions
     are `plan` buttons (`여기서 먹기`, `행사 보기`, `같이 갈 파티`), whose `input` goes to `POST /assistant/answers`, and the
     way there unless the User is in it.
