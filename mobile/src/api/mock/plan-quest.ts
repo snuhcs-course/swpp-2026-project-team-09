@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Plan } from '@/api/assistant-types';
@@ -84,6 +85,11 @@ function aloneStudy(making?: MakePlanQuest): Plan | undefined {
 // "다시 고르기": a Quest the mock made ends.
 export function forgetMadeQuest(questId: string): void {
   made = made.filter(({ id }) => id !== questId);
+}
+
+// A Quest 퀘스트 만들기 made, which its room then opens (P06 ticket 180) and the lists show.
+export function keepMadeQuest(quest: Quest): void {
+  made = [...made.filter(({ id }) => id !== quest.id), quest];
 }
 
 export function mockMadeQuests(): Quest[] {
