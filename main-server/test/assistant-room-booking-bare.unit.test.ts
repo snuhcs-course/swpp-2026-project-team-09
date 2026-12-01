@@ -13,6 +13,7 @@ import {
   LIBRARY_STUDY_RULES,
 } from '../src/assistant/library/library-rules.js';
 import { STUDY_GROUP_RULES } from '../src/assistant/lookup/study-group-tools.js';
+import { STUDY_PLAN_RULES } from '../src/assistant/lookup/study-plan-tools.js';
 import { chatServicesWithoutData } from './chat-services.js';
 
 // On the user's phone (2026-12-01, Production), "관정스터디룸 예약해줘" was answered in words alone: the six group
@@ -22,7 +23,8 @@ import { chatServicesWithoutData } from './chat-services.js';
 // start. Not checked with a model: these read the built prompt only.
 
 const GROUP_APPS = { group: LIBRARY_GROUP_RULES, 'study and group': LIBRARY_STUDY_GROUP_RULES };
-const ANSWER_APPS = { answer: LIBRARY_ANSWER_RULES, study: LIBRARY_STUDY_RULES, ...GROUP_APPS };
+const ROOM_APPS = { answer: LIBRARY_ANSWER_RULES, study: LIBRARY_STUDY_RULES };
+const ANSWER_APPS = { ...ROOM_APPS, ...GROUP_APPS };
 
 describe('A group study room asked for with no time', () => {
   it("is planStudyGroup's, named Friends or not, with nothing asked back", () => {
@@ -42,6 +44,29 @@ describe('A group study room asked for with no time', () => {
     },
   );
 
+  // PR 963's review: the question for a room with no time took the group study rooms back from planStudyGroup.
+  it.each(Object.entries(GROUP_APPS))(
+    'is never asked for its time by the 관정도서관 rules of the %s app',
+    (_app, rules) => {
+      expect(rules).not.toContain('For any other room with no time, ask for it');
+      expect(rules).toContain('For such a room on a later day with no time, ask for it');
+    },
+  );
+
+  // PR 963's review: the study plan's rules kept 관정 스터디룸 with the library tools in the same prompt.
+  it("is planStudyGroup's in the study plan's rules of an app that says study-plan and study-group", async () => {
+    const { instructions } = chatAssistant(await chatServicesWithoutData(), {
+      drawsAnswers: true,
+      drawsStudy: true,
+      drawsStudyGroup: true,
+    });
+
+    expect(instructions).not.toContain('관정 스터디룸) or a booking');
+    expect(instructions).toContain(
+      "a 관정 group study room asked for with no time is planStudyGroup's, never a library tool's",
+    );
+  });
+
   it('reaches the prompt of an app that says study-group', async () => {
     const { instructions, tools } = chatAssistant(await chatServicesWithoutData(), {
       drawsAnswers: true,
@@ -58,7 +83,17 @@ describe('Another room asked for today with no time', () => {
     expect(rules).toContain(
       'asked for today with no time, such as "스튜디오 A 예약해 줘" or "미디어캐럴 잡아 줘", do not ask for the time either: call proposeLibraryBooking without start',
     );
-    expect(rules).toContain('For any other room with no time, ask for it');
+  });
+
+  it.each(Object.entries(ROOM_APPS))(
+    'is asked for its time on a later day, as is a group study room, for the %s app',
+    (_app, rules) => {
+      expect(rules).toContain('For any other room with no time, ask for it');
+    },
+  );
+
+  it("leaves 관정 스터디룸 with the library tools in the study plan's rules without study-group", () => {
+    expect(STUDY_PLAN_RULES).toContain('(관정 7층 열람실, 관정 스터디룸) or a booking');
   });
 
   it('is still asked for its time in the text chat, whose rules stay as they were', () => {

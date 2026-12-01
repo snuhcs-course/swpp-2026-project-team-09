@@ -20,6 +20,7 @@ The server logs one HTTP line for such a turn: `POST /assistant/messages`, with 
 - **A room on a later day with no time** is still asked for its time.
 - **Several media rooms:** words that fit several of them ("스튜디오": 창의미디어스페이스 and Creative Media Studio) are still asked which one. These are different spaces, and the card cannot switch between them.
 - **Text chat:** its rules stay as they were.
+- **One answer, not two (PR 963's review):** for an app that says `study-group`, the question for a room with no time covers only another room on a later day, so it no longer takes the group study rooms back. The study plan's rules, in the same prompt for an app that says `study-plan` too, no longer keep 관정 스터디룸 with the library tools there. The main server's README says a room other than a group study room is filled too.
 
 ## The whole class
 
@@ -37,6 +38,7 @@ The server logs one HTTP line for such a turn: `POST /assistant/messages`, with 
 
 - [x] `assistant-room-booking-bare.unit` checks the rules and the built prompt. 8 of its 9 tests fail on the code before.
 - [x] `assistant-library-room-fill.integration` checks that a studio and the media carrel are filled, and that a group study room and a non-answer app are not. Its 2 fill tests fail on the code before.
+- [x] The same test checks that, for a `study-group` app, the library rules ask the time only of a room on a later day, and that the study plan's rules leave the group study room to planStudyGroup. These 3 tests failed before the review's fix.
 - [ ] Not checked with a model.
 
 ## Comments

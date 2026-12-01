@@ -2548,8 +2548,8 @@ Anthropic API as the AI's key says
   `useDesc`, `useDescOptions` (when the card asks for the 사용용도), `pledge` (the 서약서 text or null), `companions`
   (`[{ "friendId", "name" }]`), `questId`, `notes`, `until` (the end of a myBookings period) and `target`
   (`{ "date"?, "spaceId"?, "start"? }` for cancel and return), every field always there and null when it does not
-  apply. Two keys are the exception, there only on a `book` card for a seat whose start the server filled from when the
-  User arrives at 관정관:
+  apply. Two keys are the exception, there only on a `book` card for a seat, or a room other than a group study room,
+  whose start the server filled from when the User arrives at 관정관:
   - `arrival` (`{ "at", "walkMinutes", "from" }`) holds when the User reaches 관정관 (HH:MM), their walk in minutes, and
     the label of the Place they set out from, such as `24동`. When the arrival is before the space opens, the card's
     `start` is the opening. `arrival` is left out when where the User sets out from is not known, the seat then being
@@ -3319,7 +3319,10 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
     the 사용용도 and the people (GR_MIN–GR_MAX as numbers, at most 8 for a party, G201 never), listing every refusal
     at once (`library/booking-rules.ts`), and shows a `library` card (`library/library-card.ts`). For an app that
     draws answers (`clientCapabilities` with `answer`), `LIBRARY_ANSWER_RULES` replace the rule that asks for the time:
-    a seat for today without `start` has its time filled from the User's arrival at 관정관 (`library/seat-arrival.ts`).
+    a seat for today without `start`, or a room other than a group study room, has its time filled from the User's
+    arrival at 관정관 (`library/seat-arrival.ts`, `library/seat-fill.ts`); a room on a later day is still asked for its
+    time. For an app that says `study-group`, a group study room asked for with no time, such as "관정스터디룸
+    예약해줘", goes to `planStudyGroup` instead, with or without Friends named.
     The User is ready now, or at the end of the item under way, and sets out from where a Plan would start (the
     gathering's `originOf`); the arrival adds the walking minutes to Place 62-1. The start is the first step mark at or
     after the arrival and not before opening, and the length the one given, or else the space's maximum cut to closing

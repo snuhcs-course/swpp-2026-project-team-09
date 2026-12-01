@@ -65,17 +65,21 @@ interface Together {
   roomWords: string;
   // The rooms the rule on several rooms leaves to it.
   severalExcept: string;
+  // The rooms still asked for their time.
+  askedRooms: string;
   rule: string;
 }
 
 const WITH_STUDY_ROOM: Together = {
   roomWords: 'a group study room or a study with Friends (the next rule)',
   severalExcept: ',',
+  askedRooms: 'any other room',
   rule: STUDY_ROOM_RULE,
 };
 const WITH_STUDY_GROUP: Together = {
   roomWords: 'a group study room or studying together (the next rule)',
   severalExcept: ', other than group study rooms asked with no time, which the rule on studying together takes,',
+  askedRooms: 'such a room on a later day',
   rule: STUDY_GROUP_ROUTE,
 };
 
@@ -89,7 +93,7 @@ const ANSWER_SEATS_RULE = `A question about the free seats of a seat space (one 
 const answerRules = (noSpaceWords: string, together: Together): string =>
   rulesWith(
     `- When the words fit several bookable seat spaces, such as a bare "7층 열람실" or "7층 자리" (the four 7층 seat spaces) or "노트북존", do not ask which one: call findLibrarySpace with every id that fits and the User's words, and it answers the one seat space to use, the first in the catalogue's order. "지금 7층 자리 있어?" and "오늘 내 공강에 7층 열람실" take that space in the same way. When the words fit several bookable rooms${together.severalExcept} ask which one, listing their names, and call no tool; never pick one. "스튜디오" or "라이브 방송" fit both 창의미디어스페이스 and Creative Media Studio, and "모니터 있는 스터디룸" every room with a monitor. The number of people never narrows them.`,
-    `- When the User asks for a seat (a space whose unit is seat) for today and gave no start, do not ask for the time: call proposeLibraryBooking without start, and with minutes or end only when the User gave a length, and the server fills the time from when the User arrives at 관정관. ${noSpaceWords} For a room other than ${together.roomWords} asked for today with no time, such as "스튜디오 A 예약해 줘" or "미디어캐럴 잡아 줘", do not ask for the time either: call proposeLibraryBooking without start, and the server fills the time as for a seat, which the User can change on the card. For any other room with no time, ask for it, together with anything else missing, in one question ("몇 시부터 몇 시까지 예약할까요?"), and call no tool first. Write the times you list in a question as HH:MM, in 24 hours. When the answer gives the arrival and leaveBy, say both in a sentence.
+    `- When the User asks for a seat (a space whose unit is seat) for today and gave no start, do not ask for the time: call proposeLibraryBooking without start, and with minutes or end only when the User gave a length, and the server fills the time from when the User arrives at 관정관. ${noSpaceWords} For a room other than ${together.roomWords} asked for today with no time, such as "스튜디오 A 예약해 줘" or "미디어캐럴 잡아 줘", do not ask for the time either: call proposeLibraryBooking without start, and the server fills the time as for a seat, which the User can change on the card. For ${together.askedRooms} with no time, ask for it, together with anything else missing, in one question ("몇 시부터 몇 시까지 예약할까요?"), and call no tool first. Write the times you list in a question as HH:MM, in 24 hours. When the answer gives the arrival and leaveBy, say both in a sentence.
 - A seat for a day after today ("내일 공부할 자리", "금요일 7층 열람실", "내일 아침 9시에 자리") is never asked about, with a time or without: call findLibrarySpace and proposeLibraryBooking with that day at once, and the time only if the User gave one. When proposeLibraryBooking answers sameDayOnly, say in one sentence that 관정도서관 takes seat bookings on the day only, so it cannot be booked now, then that the User can ask again on that day, when the 열람실 opens at sameDayOnly.opens, such as "관정도서관 열람실은 당일만 예약할 수 있어서 지금은 예약할 수 없어요. 내일 07:00에 열람실이 열면 다시 말해 주세요." Ask nothing back.
 ${together.rule}`,
     `
