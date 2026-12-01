@@ -36,14 +36,16 @@ it('logs in from the login line of the seats', async () => {
   expect(mockLogIn).toHaveBeenCalledTimes(1);
 });
 
-// The owner's phone, 2026-12-02: no "…" while the card is asked; it keeps a line's and a button's room and fills in.
-it('waits with no dots, keeping a line and a button of room, read as 보는 중이에요', async () => {
-  await render(<NotYet failed={false} onRetry={jest.fn<undefined, []>()} />);
+// The owner's own design, 2026-12-02 (P06-185): while it is asked, the card draws its real parts, the way's row with its
+// navigation icon and "…" where the words will be, and 길찾기 in its place, so that nothing moves when the answer of a
+// plain building comes: the same rows, the same parts. A screen reader hears "보는 중이에요" on the row.
+it('waits with the rows of a plain building: the way row with "…" and 길찾기', async () => {
+  const onRoute = jest.fn<undefined, []>();
+  await render(<NotYet failed={false} onRetry={jest.fn<undefined, []>()} onRoute={onRoute} />);
 
-  expect(screen.queryByTestId('waiting-dots')).toBeNull();
-  expect(screen.getByLabelText('보는 중이에요')).toHaveStyle({ height: 22 });
-  // #978's review: Android's screen reader passes an empty view by, so the waiting line is a progress bar it announces.
+  expect(screen.getAllByTestId('card-fact')).toHaveLength(1);
+  expect(screen.getByText('…')).toBeOnTheScreen();
   expect(screen.getByLabelText('보는 중이에요')).toHaveProp('accessibilityRole', 'progressbar');
-  expect(screen.getByLabelText('보는 중이에요')).toHaveProp('accessibilityLiveRegion', 'polite');
-  expect(screen.getByTestId('waiting-button-room')).toHaveStyle({ height: 40 });
+  expect(screen.getByTestId('button-row')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: '길찾기' })).toBeEnabled();
 });
