@@ -6,6 +6,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -38,7 +39,8 @@ const ANSWER: AnswerReply = {
   chips: [],
   plans: [],
   dropped: [],
-  noPlan: { reason: 'no-menu', lines: [] },
+  // A line, as a real answer of none has: one with nothing to read carries the model's words (run-reply.ts).
+  noPlan: { reason: 'no-menu', lines: [[{ text: '아직 점심 메뉴가 없어요.', strong: false }]] },
 };
 
 const PLAN_301: Plan = {
