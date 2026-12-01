@@ -22,7 +22,7 @@ const KINDS: Record<MapPlaceKind, { fill: string; icon: IconName; service: boole
   dining: { fill: kindTone.meal.ink, icon: kindTone.meal.icon, service: true, name: '식당' },
   library: { fill: kindTone.study.ink, icon: kindTone.study.icon, service: true, name: '공부공간' },
   shuttle: { fill: kindTone.shuttle.ink, icon: kindTone.shuttle.icon, service: true, name: '셔틀버스' },
-  // A 새내기 가이드 item while its layer is on, in the guide's rose (P06 ticket 169).
+  // A 새내기 가이드 item while its layer is on, in the guide's rose (P06 ticket 172).
   guide: { fill: kindTone.guide.ink, icon: kindTone.guide.icon, service: true, name: '새내기 가이드' },
 };
 

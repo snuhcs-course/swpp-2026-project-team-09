@@ -10,7 +10,7 @@ import { useGuidePositions } from './guide-places';
 import { questMakingOf } from './use-guide-quest';
 import type { TutorialFlow } from './use-tutorial-flow';
 
-// A 새내기 가이드 item's card on the everyday map (P06 ticket 169): [자세히 보기 | 퀘스트에 넣기], and 일정 보기 alone once
+// A 새내기 가이드 item's card on the everyday map (P06 ticket 172): [자세히 보기 | 퀘스트에 넣기], and 일정 보기 alone once
 // the item is added; 자세히 보기 and 일정 보기 close the card and open the item's scene.
 export interface GuideCard {
   cardOf: (card: CardView) => CardView;

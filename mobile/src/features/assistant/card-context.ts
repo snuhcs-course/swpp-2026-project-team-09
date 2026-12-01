@@ -35,7 +35,7 @@ export const CONTEXT_KINDS: Record<ContextKind, { word: string; examples: readon
   party: { word: '파티', examples: ['일정 알려줘'] },
   stop: { word: '정류장', examples: ['다음 셔틀 언제 와?'] },
   building: { word: '건물', examples: ['여기 가는 길', '이 건물 식당 있어?'] },
-  // A 새내기 가이드 item (P06 ticket 169): no examples.
+  // A 새내기 가이드 item (P06 ticket 172): no examples.
   guide: { word: '가이드', examples: [] },
 };
 

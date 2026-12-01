@@ -1,4 +1,4 @@
-# 169: The guide's items on the everyday map while its layer is on, and each item's card
+# 172: The guide's items on the everyday map while its layer is on, and each item's card
 
 Status: in-progress
 Blocked by: #946 (its place line part, `RouteLink`/`Line`, which this branch takes in).

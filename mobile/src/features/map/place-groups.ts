@@ -46,8 +46,8 @@ function placeWords({ card }: Member): string | null {
 }
 
 // Whose words name a place first: where an event says it is, then a restaurant's Place, a study building's, a Party's
-// or a Quest's place, a stop.
-const NAMED_FIRST: readonly PlaceKind[] = ['official', 'dining', 'library', 'party', 'quest', 'shuttle'];
+// or a Quest's place, a stop, a 새내기 가이드 item's place line.
+const NAMED_FIRST: readonly PlaceKind[] = ['official', 'dining', 'library', 'party', 'quest', 'shuttle', 'guide'];
 
 // The place's name, from the first of its things that says where it is, or "같은 장소".
 function placeName(members: readonly Member[]): string {

@@ -42,7 +42,7 @@ export interface SelectedCardProps {
   onHeight: (height: number) => void;
   // The scene of a Quest of the User's own, which its card's "일정 보기" opens in the card's place.
   scene: QuestScene;
-  // The 새내기 가이드, whose items' cards add their quests and open their scenes (P06 ticket 169).
+  // The 새내기 가이드, whose items' cards add their quests and open their scenes (P06 ticket 172).
   tutorial: TutorialFlow;
 }
 
