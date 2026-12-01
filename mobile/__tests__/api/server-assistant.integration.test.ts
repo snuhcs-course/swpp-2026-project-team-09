@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from '../support/secure-store';
@@ -158,6 +159,18 @@ describe('a press on the map answered by the main server', () => {
     await expect(apiClient.answerTap(TAPPED, LOCATION)).resolves.toEqual(TAP_LOOKUPS.a1);
     expect(server.received('POST /assistant/taps').map(({ body }) => body)).toEqual([
       { tapped: TAPPED, location: LOCATION },
+    ]);
+  });
+
+  // Off campus the tap says so, and the main server measures the way from the main gate (P06-181).
+  it('says the User is off campus, with no position', async () => {
+    const server = await askMainServer({ signedIn: true });
+    server.on('POST /assistant/taps', { status: 200, body: TAP_LOOKUPS.a1 });
+
+    await apiClient.answerTap(TAPPED, null, 'off-campus');
+
+    expect(server.received('POST /assistant/taps').map(({ body }) => body)).toEqual([
+      { tapped: TAPPED, location: null, locationMissing: 'off-campus' },
     ]);
   });
 
