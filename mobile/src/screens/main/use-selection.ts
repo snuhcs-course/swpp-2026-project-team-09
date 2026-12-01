@@ -7,6 +7,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useState } from 'react';
@@ -154,6 +155,13 @@ function useSelects(
   return { select, selectOrWait, selectFriend, selectPlace };
 }
 
+// The place a selected thing stands within, which its card gives way to when it leaves. A Friend in a pill of faces is
+// a person, not a place's thing: their card closes as any Friend's (#975's review).
+function placeOfThing(selected: CardView | null): { id: string; within: string } | null {
+  const within = selected?.mark.type === 'person' ? undefined : selected?.within;
+  return selected === null || within === undefined ? null : { id: selected.id, within };
+}
+
 // One thing at a time is selected. The card's X and Android's back button close it, the button only while the map
 // is `inFront`; a press on another thing replaces it, and a press on the same thing brings its card back from
 // "어디까지 보이나". A press on the map beside the things leaves it open, as in the frames. `meShown`: the User's own
@@ -176,11 +184,11 @@ export function useSelection(
   const friend = offMapFriend(selectedId, offMap);
   // The selected thing left the map, or its Friend's card may no longer be open: the selection is dropped, during this
   // render, so that its return opens nothing.
-  // A thing that left a place where others still stand gives way to the place's first (P06 ticket 92): the place is
-  // kept with the id it is the place of, so that it is only ever that thing's.
+  // A thing that left a place gives way to the place's first (P06 ticket 92), kept with the id it is the place of.
   const [thingAt, setThingAt] = useState<{ id: string; within: string } | null>(null);
-  if (selected?.within !== undefined && (thingAt?.id !== selected.id || thingAt.within !== selected.within)) {
-    setThingAt({ id: selected.id, within: selected.within });
+  const at = placeOfThing(selected);
+  if (at !== null && (thingAt?.id !== at.id || thingAt.within !== at.within)) {
+    setThingAt(at);
   }
   if (selectedId !== null && selected === null && !mine && friend === null && place === null) {
     const back = thingAt?.id === selectedId ? thingAt.within : null;

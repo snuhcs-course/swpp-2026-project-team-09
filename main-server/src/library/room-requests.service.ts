@@ -4,6 +4,7 @@
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -39,6 +40,7 @@ import {
   toRoomRequestDto,
 } from './room-request-parts.js';
 import { ROOM_CATALOGUE, RoomRequestSync } from './room-request-sync.service.js';
+import { buildingLabelOf } from '../assistant/gathering/place-naming.js';
 
 // The room requests of the app (README.md: Group study room requests), never the Assistant's tools. A request is made
 // from a book card's key, checked again as the Assistant's tool checks it, and asks the requester's Friends through a
@@ -285,7 +287,7 @@ export class RoomRequestsService {
         placeId: place?.id ?? null,
         latitude: null,
         longitude: null,
-        placeLabel: place === null ? `관정관 (${KWANJEONG_PLACE_NUMBER}동)` : null,
+        placeLabel: place === null ? buildingLabelOf({ number: KWANJEONG_PLACE_NUMBER, name: '관정관' }) : null,
       },
       [userId],
       tx,

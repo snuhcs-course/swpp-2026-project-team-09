@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Lookup } from '../src/assistant/dto/answer.dto.js';
@@ -79,17 +80,17 @@ describe('At the Place of the next Class', () => {
 describe('At a Place asked about, with no deadline', () => {
   it('says the Place is here, and that the User is in it', () => {
     expect(lookupAt('11:50', '문화관', { toPlaceId: id('문화관') }).lines).toEqual([
-      [strong('문화관(73동)'), plain('은 여기예요')],
-      [plain('지금 문화관(73동)에 있어요')],
+      [strong('73동 문화관'), plain('은 여기예요')],
+      [plain('지금 73동 문화관에 있어요')],
     ]);
   });
 
   it('rests on where the User is, and draws the User and the Place alone', () => {
     expect(lookupAt('11:50', '문화관', { toPlaceId: id('문화관') })).toMatchObject({
-      basis: ['지금 있는 곳이 문화관(73동)이에요'],
+      basis: ['지금 있는 곳이 73동 문화관이에요'],
       scene: {
         people: [me('문화관')],
-        places: [{ place: point('문화관', '문화관(73동)'), role: 'pick', tag: '문화관(73동)' }],
+        places: [{ place: point('문화관', '73동 문화관'), role: 'pick', tag: '73동 문화관' }],
         routes: [],
         flags: [],
       },

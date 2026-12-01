@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -139,7 +140,7 @@ describe('A time the User named', () => {
 
     const lookup = lookupIn(response.body);
     expect(lookup.chips.map(({ text }) => text)).toEqual(['301동에서', '14:00까지']);
-    expect(linesOf(lookup)).toEqual(['문화관(73동)까지 걸어서 18분', '13:42에 나서면 14:00에 맞아요']);
+    expect(linesOf(lookup)).toEqual(['73동 문화관까지 걸어서 18분', '13:42에 나서면 14:00에 맞아요']);
   });
 });
 

@@ -9,7 +9,7 @@
 
 import { render, screen } from '@testing-library/react-native';
 
-import { groupPillBox, MapDot, MapGroupDot, MapGroupPin, MapPin, markHalo } from '@/design-system';
+import { groupPillBox, MapGroupPin, MapPin, MapStop, markHalo } from '@/design-system';
 import { color, kindTone, mapMark } from '@/design-system/tokens';
 
 // The drawn round or capsule inside the view a screen reader reads.
@@ -53,7 +53,7 @@ describe('the markers of a 파티, a 퀘스트 and a 행사', () => {
     ['quest', '퀘스트'],
     ['official', '공식 행사'],
   ] as const)('draws a %s at 24 from far away', async (kind, name) => {
-    await render(<MapDot kind={kind} />);
+    await render(<MapPin far kind={kind} />);
 
     expect(drawn(name)).toHaveStyle({ height: 24, width: 24 });
   });
@@ -127,11 +127,43 @@ describe('the markers of the campus services', () => {
   });
 });
 
+// One size rule for every mark (P06-169): with the whole campus in view every kind's own part is 24, a count, the
+// star and the red dot kept; closer it is 32.
+describe('every mark from far away', () => {
+  it.each([
+    ['dining', '식당', {}],
+    ['library', '공부공간', {}],
+    ['shuttle', '셔틀버스', {}],
+    ['official', '공식 행사', { filled: true, icon: 'star' as const }],
+    ['party', '파티', { dot: true }],
+  ] as const)('draws a %s at 24 far and 32 near', async (kind, name, more) => {
+    const { rerender } = await render(<MapPin far kind={kind} {...more} />);
+    expect(drawn(name)).toHaveStyle({ width: 24, height: 24 });
+
+    await rerender(<MapPin kind={kind} {...more} />);
+    expect(drawn(name)).toHaveStyle({ width: 32, height: 32 });
+  });
+
+  it('keeps the count from far away', async () => {
+    await render(<MapPin count={3} far kind="dining" />);
+
+    expect(screen.getByText('3')).toBeOnTheScreen();
+  });
+
+  it("draws 내 일정's tag at 24 far and 32 near", async () => {
+    const { rerender } = await render(<MapPin far kind="private" />);
+    expect(drawn('내 일정')).toHaveStyle({ height: 24, width: 24 });
+
+    await rerender(<MapPin kind="private" />);
+    expect(drawn('내 일정')).toHaveStyle({ height: 32, width: 32 });
+  });
+});
+
 // The owner on #912's phone picture (2026-12-01): a stop on the route stays the rounded square it was, in the shuttle's
 // purple inside a white rim, not a round, at 14, the set's smallest (it was 13), one named value to try.
 describe('a shuttle stop', () => {
   it('is a rounded square of 14, purple inside a white rim of 2', async () => {
-    await render(<MapDot kind="shuttle" />);
+    await render(<MapStop />);
 
     expect(mapMark.stop.side).toBe(14);
     expect(drawn('셔틀버스')).toHaveStyle({
@@ -145,7 +177,7 @@ describe('a shuttle stop', () => {
   });
 
   it('keeps its square when chosen, with the halo in its purple', async () => {
-    await render(<MapDot kind="shuttle" selected />);
+    await render(<MapStop selected />);
 
     expect(screen.getByLabelText('셔틀버스')).toBeSelected();
     expect(drawn('셔틀버스')).toHaveStyle({
@@ -193,7 +225,7 @@ describe('the marker of several kinds at one place', () => {
 
 describe('the pill from far away, chosen, and with its dot', () => {
   it('draws the pill 24 high from far away', async () => {
-    await render(<MapGroupDot kinds={['party', 'official']} />);
+    await render(<MapGroupPin far kinds={['party', 'official']} />);
 
     expect(drawn('파티 · 공식 행사')).toHaveStyle({ height: 24 });
   });
