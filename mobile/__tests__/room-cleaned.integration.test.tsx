@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -235,17 +236,19 @@ async function actionWords(quest: typeof PICNIC): Promise<string[]> {
   ].map((label: unknown) => String(label).replace(/ (비공개|공개) · \d명$/u, ''));
 }
 
+// One room per test: a second room pushed in the same render is no route the test's router has.
 describe('the words of the room, the same for every kind (P06 ticket 90)', () => {
-  it('shows a Quest taken alone and a 파티 the same 파티, 파티 설정 and 파티 없애기, the kind only on the chip', async () => {
-    const alone = { ...PICNIC, joinPolicy: 'closed' as const, takenAlone: true, capacity: 1, holders: [ME_HOLDER] };
-    const party = { ...PICNIC, id: '9a7e0c1d-0000-4f00-8000-0000000a0099', joinPolicy: 'closed' as const };
+  it.each([
+    [
+      'a Quest taken alone',
+      { ...PICNIC, joinPolicy: 'closed' as const, takenAlone: true, capacity: 1, holders: [ME_HOLDER] },
+      '혼자',
+    ],
+    ['a 파티', { ...PICNIC, id: '9a7e0c1d-0000-4f00-8000-0000000a0099', joinPolicy: 'closed' as const }, '비공개 파티'],
+  ])('shows %s the same 파티, 파티 설정 and 파티 없애기, the kind only on the chip', async (_kind, quest, chip) => {
+    const words = await actionWords(quest);
 
-    const aloneWords = await actionWords(alone);
-    expect(screen.getByTestId('room-kind')).toHaveTextContent('혼자');
-    const partyWords = await actionWords(party);
-    expect(screen.getByTestId('room-kind')).toHaveTextContent('비공개 파티');
-
-    expect(aloneWords).toEqual(['파티', '파티 설정', '파티 없애기']);
-    expect(partyWords).toEqual(aloneWords);
+    expect(screen.getByTestId('room-kind')).toHaveTextContent(chip);
+    expect(words).toEqual(['파티', '파티 설정', '파티 없애기']);
   });
 });
