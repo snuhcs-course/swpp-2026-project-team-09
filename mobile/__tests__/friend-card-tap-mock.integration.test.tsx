@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -13,8 +14,7 @@ import { FRIEND, press } from './support/markers';
 import { startFresh } from './support/mocks';
 
 // A Friend's card over the mocks (P02 ticket 22's Friend half): the mock answers 김민준's face with the main server's real
-// card of him (`friend-taps.json`), whose fact lines stand in place of the status and the way the mock's Friend list
-// gives the app.
+// card of him (`friend-taps.json`), whose fact lines fill a card that has none before it comes.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -34,24 +34,18 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-// 김민준's status and way in the mock's Friend list (`friends.ts`).
-const STATUS = '공강 · 중앙도서관 근처 · 15:00까지 비어 있어요';
-const WAY = '도보 4분';
-
 // Partitions: the card before the main server's card came, and after.
 describe("김민준's card over the mocks", () => {
-  it("holds the app's status and way until the card comes, then the card's facts in their place", async () => {
+  it("has no fact lines until the card comes, then the card's facts", async () => {
     const user = await openMain();
 
     await press(user, FRIEND);
     const card = within(screen.getByTestId('map-card'));
-    expect(card.getByText(STATUS)).toBeVisible();
-    expect(card.getByText(WAY)).toBeVisible();
+    expect(card.getByRole('header', { name: '김민준' })).toBeVisible();
+    expect(card.queryAllByTestId('card-fact')).toHaveLength(0);
     await pass(3000);
 
     expect(factLines()).toEqual(['공강 · 15:00까지', '62동', '나에게서 걸어서 17분']);
-    expect(card.queryByText(STATUS)).toBeNull();
-    expect(card.queryByText(WAY)).toBeNull();
     expect(card.getByText('친구 ID KM4J8QZA')).toBeVisible();
   });
 });

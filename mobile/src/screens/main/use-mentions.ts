@@ -11,7 +11,7 @@ import { useQuery } from '@tanstack/react-query';
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import type { TextInputSelectionChangeEvent } from 'react-native';
 import type { Mention } from '@/api/mention-types';
-import { friendStatusesQuery, friendsQuery } from '@/api/queries';
+import { friendsQuery } from '@/api/queries';
 import {
   editMentions,
   friendsMatching,
@@ -39,19 +39,17 @@ const NO_FRIENDS: readonly MentionFriend[] = [];
 // The User's Friends, only they, in the order GET /friends gives them. None until they are known.
 export function useMentionFriends(): readonly MentionFriend[] {
   const { data: friends } = useQuery(friendsQuery);
-  const { data: statuses } = useQuery(friendStatusesQuery);
   return useMemo(() => {
     if (friends === undefined) {
       return NO_FRIENDS;
     }
-    const photos = new Map((statuses ?? []).map(({ userId, photo }) => [userId, photo]));
     return friends.map(({ id, name, department }) => ({
       userId: id,
       name,
       department,
-      photo: photos.get(id) ?? null,
+      photo: null,
     }));
-  }, [friends, statuses]);
+  }, [friends]);
 }
 
 type Selection = { start: number; end: number } | undefined;

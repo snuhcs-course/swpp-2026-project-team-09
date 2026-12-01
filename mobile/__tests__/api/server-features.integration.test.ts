@@ -10,6 +10,7 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from '../support/secure-store';
@@ -78,14 +79,13 @@ describe('the Friends from the main server', () => {
     const positions = await apiClient.listPositions();
 
     // P02 ticket 18 added `seen` to the view; these Friends have no Friend ID and no date.
-    expect(toFriendViews(friends, positions, [], now())).toEqual([
+    expect(toFriendViews(friends, positions, now())).toEqual([
       {
         id: MIN_JUN.id,
         name: '김민준',
         department: '컴퓨터공학부',
         presence: 'on',
         line: '위치 켜짐',
-        detail: '',
         walk: '',
         photo: null,
         position: { latitude: 37.4598, longitude: 126.9521 },
@@ -101,7 +101,6 @@ describe('the Friends from the main server', () => {
         department: '경영학과',
         presence: 'off',
         line: '위치 꺼짐',
-        detail: '',
         walk: '',
         photo: null,
         position: null,
@@ -126,7 +125,7 @@ describe('the Place nearest a Friend and the walk there, from the main server', 
     const near = { ...LIBRARY_POSITION, level: 'exact', nearPlace: '중앙도서관 본관', walkMinutes };
     server.on('GET /positions', { status: 200, body: [near] });
 
-    const [view] = toFriendViews(await apiClient.listFriends(), await apiClient.listPositions(), [], now());
+    const [view] = toFriendViews(await apiClient.listFriends(), await apiClient.listPositions(), now());
 
     expect(view).toMatchObject({ presence: 'on', line: '중앙도서관 본관', walk });
   });
@@ -295,15 +294,14 @@ describe('Onboarding with the main server', () => {
 });
 
 describe('what the main server does not serve', () => {
-  it("stays the mock's: who announced the Global Events; and no Friend statuses, the mock's sample ones neither", async () => {
+  it("stays the mock's: who announced the Global Events", async () => {
     const server = await askMainServer({ signedIn: true });
 
-    const asked = Promise.all([apiClient.listGlobalEventAnnouncers(), apiClient.listFriendStatuses()]);
+    const asked = apiClient.listGlobalEventAnnouncers();
     await jest.runAllTimersAsync();
-    const [announcers, statuses] = await asked;
+    const announcers = await asked;
 
     expect(announcers).toHaveLength(1);
-    expect(statuses).toEqual([]);
     expect(server.received()).toEqual([]);
   });
 });

@@ -180,9 +180,8 @@ export function Avatars(): ReactElement {
     <Section name="Avatar">
       <Row gap={space[5]}>
         <Avatar name="김민준" size="sm" />
-        <Avatar name="이서연" status="free" />
-        <Avatar name="박지호" status="class" />
-        <Avatar name="정하은" ring="friend" status="moving" />
+        <Avatar name="이서연" status="on" />
+        <Avatar name="정하은" ring="friend" status="on" />
         <Avatar name="Alex Kim" size="lg" status="off" />
         <Avatar name="사진" source={samplePhoto} />
       </Row>
@@ -249,7 +248,7 @@ export function MapPins(): ReactElement {
         <MapPin kind="private" label="스터디" />
         <MapPin kind="party" label="AI 파티" />
         <MapPin kind="quest" label="점심 퀘스트" />
-        <MapPin kind="friend" label="서연" name="이서연" status="free" />
+        <MapPin kind="friend" label="서연" name="이서연" status="on" />
         <MapPin kind="dining" label="학생회관" />
         <MapPin kind="shuttle" />
         <MapPin kind="library" label="관정관" />
@@ -260,9 +259,9 @@ export function MapPins(): ReactElement {
         <MapStop />
         <MapRestaurant />
         <MapRestaurant selected />
-        <MapPerson name="김민준" small tone="free" />
-        <MapPerson name="정하은" tone="class" />
-        <MapPerson name="임채원" selected tone="moving" />
+        <MapPerson name="김민준" small tone="on" />
+        <MapPerson name="정하은" tone="off" />
+        <MapPerson name="임채원" selected tone="on" />
         <MapPerson name="오현우" tone="member" />
         <AnswerMarks />
       </View>

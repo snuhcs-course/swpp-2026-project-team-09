@@ -3,6 +3,7 @@
  *
  * 2026-10-05  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-06  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render } from '@testing-library/react-native';
@@ -51,7 +52,7 @@ describe('an Avatar that glides', () => {
   it('does not start again for a new image or text alone', async () => {
     const glides = watchGlides();
     const { rerender } = await render(<Map {...EMPTY} avatars={[FRIEND]} />);
-    const image = unmadeImage({ kind: 'person', id: 'f1', tone: 'class', small: true, name: '김민준', photo: null });
+    const image = unmadeImage({ kind: 'person', id: 'f1', tone: 'on', small: true, name: '김민준', photo: null });
 
     await rerender(<Map {...EMPTY} avatars={[{ ...FRIEND, image, text: '민준' }]} />);
 

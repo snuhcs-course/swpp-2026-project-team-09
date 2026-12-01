@@ -7,6 +7,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type RefObject, useEffect, useRef, useState } from 'react';
@@ -52,7 +53,7 @@ const LOOKS: MarkerLook[] = [
   { kind: 'official', form: 'pin' },
   { kind: 'party', form: 'dot' },
   { kind: 'me' },
-  { kind: 'person', id: 'f1', tone: 'free', name: '김민준', photo: null },
+  { kind: 'person', id: 'f1', tone: 'on', name: '김민준', photo: null },
 ];
 
 // What the check puts on the map: a pin with a name, a dot, the User's own Avatar and a Friend's.

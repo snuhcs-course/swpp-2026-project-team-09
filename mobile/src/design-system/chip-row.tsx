@@ -38,7 +38,7 @@ interface ChipRowProps<Key extends string> {
   tone?: { ink: string; soft: string };
 }
 
-// A row of filters that scrolls sideways, each with its count, "전체 12", "공강 4", or without one. The filters are
+// A row of filters that scrolls sideways, each with its count, "전체 12", "위치 켜짐 10", or without one. The filters are
 // words, the chosen one bold in navy on light blue, as the 행사 tab draws its own, or in a kind's colours (`tone`); a
 // bare `Chip` stays the pill that picks things.
 export function ChipRow<Key extends string>({
