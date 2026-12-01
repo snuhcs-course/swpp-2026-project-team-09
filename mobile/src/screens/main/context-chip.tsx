@@ -2,13 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-import { color, Icon, radius, shadow, size, space, text } from '@/design-system';
+import { color, Icon, radius, size, space, text, glassPanel } from '@/design-system';
 import type { CardContext } from '@/features/assistant/card-context';
 import { useMotionAllowed } from '@/hooks/use-reduce-motion';
 import { KindSquare } from './kind-square';
@@ -66,14 +67,13 @@ export function ContextChip({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
   chip: {
+    ...glassPanel,
     flexDirection: 'row',
     alignItems: 'center',
     maxWidth: '100%',
     height: CHIP_HEIGHT,
     paddingLeft: space[2],
     borderRadius: radius.full,
-    backgroundColor: color.surface,
-    boxShadow: shadow.float,
   },
   body: { flexDirection: 'row', alignItems: 'center', flexShrink: 1, gap: space[2] },
   name: { ...text.label, flexShrink: 1, color: color.ink },

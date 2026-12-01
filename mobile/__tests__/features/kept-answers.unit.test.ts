@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply, ReplyStep } from '@/api/assistant-types';
@@ -9,6 +10,7 @@ import { severalAnswersReplyTo } from '@/api/mock/data/several-answers';
 import {
   chosenAnswerOf,
   type Kept,
+  keptInConversation,
   keptOnScreen,
   keptWith,
   recalculatedConversation,
@@ -162,5 +164,29 @@ describe('What is kept after a later reply gave the answer again', () => {
     const conversation = recalculatedConversation(conversationAnswersOf([first, later]), kept);
 
     expect(chosenAnswerOf(D1, conversation, kept, [first, later])).toMatchObject({ key: D1, source: givenAgain });
+  });
+});
+
+// #968's review: a conversation and the one gone on from its first turn share their first bubble, so what became of a
+// step's answer in one must not show in the other. Conversation A goes on with reply 3, its branch B with reply 5.
+// Partitions: kept after B's own reply; kept after A's later reply, seen on A's first turn; kept after the shared reply.
+describe('What is kept of a conversation that shares its first turn with another', () => {
+  const kept = (after: number): ReadonlyMap<string, Kept> =>
+    keptWith(NONE, D0, { key: D1, answer: dinnerAs(D1), index: 0, after }, [first]);
+  const a = [first, reply(3, [], [])];
+  const b = [first, reply(5, [], [])];
+
+  it("leaves out in A what was kept after B's reply", () => {
+    expect([...keptInConversation(kept(5), a).keys()]).toEqual([]);
+    expect([...keptInConversation(kept(5), b).keys()]).toEqual([D1]);
+  });
+
+  it("leaves out on A's first turn what was kept after A's later reply", () => {
+    expect([...keptInConversation(kept(3), [first]).keys()]).toEqual([]);
+  });
+
+  it('counts in both what was kept after the reply they share', () => {
+    expect([...keptInConversation(kept(1), a).keys()]).toEqual([D1]);
+    expect([...keptInConversation(kept(1), b).keys()]).toEqual([D1]);
   });
 });

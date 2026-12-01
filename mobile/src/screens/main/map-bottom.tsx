@@ -232,7 +232,7 @@ export function MapBottom(props: MapBottomProps): ReactElement {
   // The 새내기 가이드's list or guide takes the whole map; the AI input stays mounted, hidden, and keeps its draft.
   const guided = tutorial.guide !== null || tutorial.list !== null;
   // What the AI has ready, which the bar's middle counts while these lines are out of sight (A04 ticket 12).
-  useTellReady((mapChipOf(chat)?.kind === 'continue' ? 1 : 0) + unasked.made.waiting);
+  useTellReady((mapChipOf(chat)?.conversation === null ? 1 : 0) + unasked.made.waiting);
   const cardShown = invitation.shown || made.shown !== null || scene.shown || chat.recruiting.shown;
   const { listOpen, inputGone, inputShown } = inputStateOf(chat);
   const inputTop = inputGone ? lift : aiInputTop(room) + lift;
@@ -327,8 +327,8 @@ function FramedParts(props: FramedProps): ReactElement {
   );
 }
 
-// "지난 대화 N ▾" while it shows: over the input while the keyboard is up, under the examples; else at the left with
-// the made Quest's line. It goes with the input while the AI is lowered.
+// The chip "이어서 · …" while it shows: over the input while the keyboard is up, under the examples; else at the left
+// with the made Quest's line. It goes with the input while the AI is lowered.
 function pastChatsAt({ chat, room, cardShown, inputTop, keyboardUp, away }: FramedProps): number | null {
   if (mapChipOf(chat) === null || cardShown || away.gone || room.pastChats !== true) {
     return null;
@@ -347,9 +347,7 @@ function MapQuestions(props: FramedProps): ReactElement | null {
   // The layer stays while the chip goes, so that it keeps the style it is moved by (PR 807's review).
   return (
     <AwayLayer away={props.away}>
-      {bottom === null || chip === null ? null : (
-        <PastChats bottom={bottom} chip={chip} control={props.chat} stageHeight={props.room.stage?.height ?? null} />
-      )}
+      {bottom === null || chip === null ? null : <PastChats bottom={bottom} chip={chip} control={props.chat} />}
     </AwayLayer>
   );
 }

@@ -4,6 +4,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -171,9 +172,9 @@ describe('a message typed on the main map with a conversation kept', () => {
     await user.press(screen.getByTestId('answer-caption'));
     expect(rowNames()).toEqual([
       `${ASKED_AT}, ${MEAL}, ${MEAL_REPLY}, 지금`,
-      `${ASKED_AT}, ${SHUTTLE}, ${SHUTTLE_REPLY}`,
+      `${ASKED_AT}, ${SHUTTLE}, 질문 1개 · ${SHUTTLE_REPLY}`,
     ]);
-    await user.press(list().getByRole('button', { name: `${ASKED_AT}, ${SHUTTLE}, ${SHUTTLE_REPLY}` }));
+    await user.press(list().getByRole('button', { name: `${ASKED_AT}, ${SHUTTLE}, 질문 1개 · ${SHUTTLE_REPLY}` }));
 
     expect(caption().getByText(SHUTTLE)).toBeVisible();
     await ask(user, GATE, text('정문 셔틀이 먼저 와요.'));

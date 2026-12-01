@@ -16,6 +16,7 @@ import {
   mentionsOf,
   type MentionedText,
   placedIn,
+  untouched,
 } from '@/features/assistant/mentions';
 
 // The "@" mention of Friends in the AI input: when "@" opens the list, what the words after it match, what a press
@@ -184,6 +185,39 @@ describe('the mention the focus puts in', () => {
 
   it('is none when the Friend is mentioned already', () => {
     expect(mentionAtFocus(chosen(plain('@'), JI_WOO), JI_WOO.userId, FRIENDS)).toBeNull();
+  });
+});
+
+// P06 ticket 155: a mention the focus put in, which the User has not edited, belongs to its card and not to the User.
+// Partitions: the field as it was put, with words typed beside it, emptied; no mention put in.
+function putAtFocus(friend: { userId: string; name: string }): MentionedText {
+  return mentionAtFocus(plain(''), friend.userId, FRIENDS)?.state ?? plain('');
+}
+
+describe('a mention the focus put in, left as it was', () => {
+  it('is untouched while the field holds only it, and not once words stand beside it or the field changed', () => {
+    const auto = putAtFocus(JI_WOO);
+
+    expect(untouched(auto, auto)).toBe(true);
+    expect(untouched({ ...auto, text: `${auto.text}밥` }, auto)).toBe(false);
+    expect(untouched(plain(''), auto)).toBe(false);
+    expect(untouched(auto, null)).toBe(false);
+  });
+
+  it('gives way to the mention of the next card the focus closes', () => {
+    const auto = putAtFocus(JI_WOO);
+
+    const next = mentionAtFocus(auto, MIN_SU_CS.userId, FRIENDS, auto);
+
+    expect(next?.state.text).toBe('@김민수 ');
+    expect(mentionsOf(next?.state ?? plain(''))).toEqual([{ userId: 'a', name: '김민수' }]);
+  });
+
+  it('stays when words were typed beside it, the next card adding nothing', () => {
+    const auto = putAtFocus(JI_WOO);
+    const typed = editMentions(auto, '@서지우 밥').state;
+
+    expect(mentionAtFocus(typed, MIN_SU_CS.userId, FRIENDS, auto)).toBeNull();
   });
 });
 
