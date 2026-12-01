@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -95,7 +96,7 @@ function useDrops(
 // `failed` when the loop cannot be had, as a walk's leg not found.
 function useRide(ride: RouteTarget['ride'] | null): { line: MapLine | null; failed: boolean } {
   const asked = ride !== null && ride !== undefined;
-  const { data, isError } = useQuery({ ...shuttleQuery, enabled: asked });
+  const { data, isLoadingError } = useQuery({ ...shuttleQuery, enabled: asked });
   const drawn = useMemo(() => {
     if (ride === null || ride === undefined || data === undefined) {
       return null;
@@ -104,7 +105,8 @@ function useRide(ride: RouteTarget['ride'] | null): { line: MapLine | null; fail
     const points = sliceAlong(line, nearestAlong(line, ride.board), nearestAlong(line, ride.alight));
     return { id: 'walking-route:ride', points, style: RIDE_STYLE };
   }, [ride, data]);
-  return { line: drawn, failed: asked && isError };
+  // Only a loop never had: a refetch that fails keeps the loop drawn (#974's review).
+  return { line: drawn, failed: asked && isLoadingError };
 }
 
 // A walk's line, once its route is found.
