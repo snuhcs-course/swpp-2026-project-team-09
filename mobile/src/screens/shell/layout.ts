@@ -3,6 +3,7 @@
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-19  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { size, space } from '@/design-system';
@@ -19,10 +20,4 @@ export function navPaddingBottom(inset: number): number {
 // The navigation's whole height from the bottom of the screen, the phone's own bar with it: what lies under a tab.
 export function tabBarHeight(inset: number): number {
   return NAV_HEIGHT + navPaddingBottom(inset);
-}
-
-// On 파티, 행사 and 내 정보 the frames put a toast's bottom 96 from the frame's bottom: 16 above the navigation. The
-// toast itself adds the phone's own bar, `inset`, and its own clear room of `space[6]`.
-export function takenUnderToastOverNav(inset: number): number {
-  return NAV_HEIGHT + navPaddingBottom(inset) - inset + space[4] - space[6];
 }

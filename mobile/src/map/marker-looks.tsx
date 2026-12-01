@@ -90,11 +90,11 @@ interface InterestLook {
 export type MarkerLook =
   // The User's own Avatar. `small` is its look while the whole campus is in view: three quarters of its size.
   | { kind: 'me'; small?: boolean }
-  // A person: a Friend in the status's colour, or a member of the User's Party in the tone `member`. The frames'
-  // teardrop with the person's letters or photo in it. `small` is its look while the whole campus is in view.
+  // A person: a Friend in the status's colour, or a member of the User's Party in the tone `member`. The face round
+  // with the person's letters or photo in it (P06-143). `small` is its look while the whole campus is in view.
   // `id` is the person's own, which names the look; `name` and `photo` are what is drawn. `stale` is dimmed: the
-  // position is old. `addable` carries a "+": a press adds the Friend to the answer on screen. `exact` carries a green
-  // dot: a Friend seen at the exact level. `faded` is faint: an answer is up that the person is not in.
+  // position is old. `addable` carries a "+": a press adds the Friend to the answer on screen. `faded` is dimmed: an
+  // answer is up that the person is not in.
   | {
       kind: 'person';
       id: string;
@@ -104,7 +104,6 @@ export type MarkerLook =
       stale?: boolean;
       faded?: boolean;
       addable?: boolean;
-      exact?: boolean;
       name: string;
       photo: string | null;
     }
@@ -183,12 +182,11 @@ export function lookName(look: MarkerLook): string {
   }
   if (look.kind === 'person') {
     const photo = look.photo !== null && 'photo';
-    const exact = look.exact === true && 'exact';
     const stale = look.stale === true && 'stale';
     const faded = look.faded === true && 'faded';
     const addable = look.addable === true && 'addable';
     const size = look.small === true ? 'small' : 'full';
-    return parts('person', size, look.tone, look.id, photo, exact, stale, faded, selected, addable);
+    return parts('person', size, look.tone, look.id, photo, stale, faded, selected, addable);
   }
   return placeName(look, selected);
 }
@@ -234,17 +232,12 @@ export function hasPhoto(look: MarkerLook): boolean {
   return look.kind === 'person' && look.photo !== null;
 }
 
-// A person's teardrop stands on its tip, the bottom of its view. Every place's mark sits on its centre (P06-129).
-export function standsOnTip(look: MarkerLook): boolean {
-  return look.kind === 'person';
-}
-
-// The point of a look's box that stands on its position, as shares of the box's width and height: the tip, the
-// middle, or for an answer's look the centre of its symbol box, and for a meal candidate's minutes the centre of the
+// The point of a look's box that stands on its position, as shares of the box's width and height: the middle, as
+// every mark sits on its centre (P06-143), or for an answer's look the centre of its symbol box, and for a meal candidate's minutes the centre of the
 // capsule's near end, where the candidate's round stands (P04 ticket 83). A box not laid out yet stands on its middle.
 export function anchorShare(look: MarkerLook, { width, height }: Size): { x: number; y: number } {
   if (look.kind !== 'answer' || look.label === null) {
-    return { x: 0.5, y: standsOnTip(look) ? 1 : 0.5 };
+    return { x: 0.5, y: 0.5 };
   }
   if (width <= 0 || height <= 0) {
     return { x: 0.5, y: 0.5 };
@@ -278,8 +271,7 @@ function PlainLookView({ look, onPhotoSettled, testID }: LookViewProps): ReactEl
   if (look.kind === 'person') {
     return (
       <MapPerson
-        addable={look.addable}
-        exact={look.exact}
+        badge={look.addable === true ? 'add' : undefined}
         name={look.name}
         onPhotoSettled={onPhotoSettled}
         selected={look.selected}

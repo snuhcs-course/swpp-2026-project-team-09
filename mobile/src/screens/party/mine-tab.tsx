@@ -9,6 +9,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -89,7 +90,7 @@ interface MineList {
 }
 
 // 내 파티's parts, for the frame that scrolls them: the chips that stay on top, the cards that scroll, and the sheet
-// and the location explanation that come before entering. The 파티 tab shows them, and so does 참여 중인 파티 above the tabs.
+// and the location explanation that come before entering.
 export function useMineList(): MineList {
   const { data: cards, isPending, refetch } = useMineCards();
   const [filter, setFilter] = useState<MineFilter>('all');

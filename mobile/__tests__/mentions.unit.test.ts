@@ -3,12 +3,14 @@
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
   editMentions,
   friendsMatching,
   insertMention,
+  mentionAtFocus,
   mentionParts,
   mentionQuery,
   mentionsOf,
@@ -151,6 +153,37 @@ describe('an edit of the words', () => {
     const state = chosen(plain('@'), JI_WOO);
 
     expect(mentionsOf({ ...state, text: '' })).toEqual([]);
+  });
+});
+
+// P06 ticket 137: the input taking the focus with a Friend's or a 파티 member's card open holds that person's mention,
+// as if "@" had been typed and they had been picked. Partitions: the person a Friend or not; the field empty, holding
+// words, holding their mention; no card.
+describe('the mention the focus puts in', () => {
+  it('is the Friend on the card, as a pick from the list puts them, the cursor after the space', () => {
+    const put = mentionAtFocus(plain(''), JI_WOO.userId, FRIENDS);
+
+    expect(put?.state).toEqual(chosen(plain('@'), JI_WOO));
+    expect(put?.state.text).toBe('@서지우 ');
+    expect(put?.cursor).toBe(5);
+    expect(mentionsOf(put?.state ?? plain(''))).toEqual([{ userId: 'c', name: '서지우' }]);
+  });
+
+  it('is none for a person who is not among the Friends, whom the main server would drop', () => {
+    expect(mentionAtFocus(plain(''), 'not-a-friend', FRIENDS)).toBeNull();
+  });
+
+  it('is none without a person', () => {
+    expect(mentionAtFocus(plain(''), null, FRIENDS)).toBeNull();
+  });
+
+  it('is none while the field holds words, which stay as they are', () => {
+    expect(mentionAtFocus(plain('배고파'), JI_WOO.userId, FRIENDS)).toBeNull();
+    expect(mentionAtFocus(plain(' '), JI_WOO.userId, FRIENDS)).toBeNull();
+  });
+
+  it('is none when the Friend is mentioned already', () => {
+    expect(mentionAtFocus(chosen(plain('@'), JI_WOO), JI_WOO.userId, FRIENDS)).toBeNull();
   });
 });
 

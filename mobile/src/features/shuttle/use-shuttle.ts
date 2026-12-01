@@ -3,6 +3,7 @@
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-17  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -47,9 +48,6 @@ export interface ShuttleLayer {
   line: readonly LatLng[];
 }
 
-// Long enough for the two short facts the words hold.
-const NOT_IN_SERVICE_MS = 3500;
-
 // Says once, as a toast, that the shuttle is not in service: when the layer shows the route outside the service
 // hours, and when the hours end while it is on.
 function useNotInServiceToast(notInService: boolean): void {
@@ -57,7 +55,7 @@ function useNotInServiceToast(notInService: boolean): void {
   const said = useRef(false);
   useEffect(() => {
     if (notInService && !said.current) {
-      showToast(NOT_IN_SERVICE, NOT_IN_SERVICE_MS, 'bus');
+      showToast(NOT_IN_SERVICE);
     }
     said.current = notInService;
   }, [notInService, showToast]);

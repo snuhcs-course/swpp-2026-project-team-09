@@ -3,11 +3,13 @@
  *
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Mention } from '@/api/mention-types';
 import type { Tapped } from '@/api/lookup-types';
+import type { OpenCard } from '@/api/request-context-types';
 import { dismissKeyboard, useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { tabBarHeight } from '../shell/layout';
 import type { ChatSheetControl } from './chat-sheet';
@@ -28,9 +30,9 @@ export function useKeyboardLift(framed: boolean): { lift: number; keyboardUp: bo
 // such as the building of a card attached as the chat's context (P06 ticket 85).
 export function sendWithKeyboardDown(
   send: ChatSheetControl['chat']['send'],
-): (text: string, mentions?: readonly Mention[], tapped?: Tapped) => void {
-  return (text, mentions, tapped) => {
+): (text: string, mentions?: readonly Mention[], tapped?: Tapped, card?: OpenCard) => void {
+  return (text, mentions, tapped, card) => {
     dismissKeyboard();
-    send(text, tapped, mentions?.length === 0 ? undefined : mentions);
+    send(text, tapped, mentions?.length === 0 ? undefined : mentions, card);
   };
 }

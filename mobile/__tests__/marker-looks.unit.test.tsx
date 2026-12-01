@@ -10,9 +10,9 @@
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
-import { color, mapMark, markHalo } from '@/design-system';
+import { color, mapMark, markHalo, presence } from '@/design-system';
 import type { MarkerLook } from '@/map';
-import { LookView, lookName, standsOnTip } from '@/map/marker-looks';
+import { anchorShare, LookView, lookName } from '@/map/marker-looks';
 
 const SEO_YEON: MarkerLook = {
   kind: 'person',
@@ -55,22 +55,8 @@ describe("a person's look on the map", () => {
   });
 });
 
-// Partitions: a Friend at the exact level and one not, alone and with "selected" or the "+" after it. Expected values:
-// P02 ticket 20, a look for the green dot of its own, and one name for two looks that draw one picture; the ends
-// "selected" and "addable" stay last, as the answer's faces read them.
-describe("a person's look at the exact level", () => {
-  it('has a name of its own, and the name of a face without the dot when `exact` is false', () => {
-    expect(lookName({ ...SEO_YEON, exact: true })).toBe('person:full:free:f2:photo:exact');
-    expect(lookName({ ...SEO_YEON, exact: false })).toBe(lookName(SEO_YEON));
-  });
-
-  it('keeps "selected" and the "+" at the end of the name', () => {
-    expect(lookName({ ...SEO_YEON, exact: true, selected: true })).toBe('person:full:free:f2:photo:exact:selected');
-    expect(lookName({ ...SEO_YEON, exact: true, addable: true })).toBe('person:full:free:f2:photo:exact:addable');
-  });
-});
-
-// Partitions: a person's look with the "+" and without it; with the green dot and without it.
+// Partitions: a person's look with the "+" and without it. P06-143: the green dot of a Friend at the exact level is
+// gone; a person is the face round on its centre.
 describe("a person's look drawn", () => {
   it('carries the "+" of a Friend who can be added, and none without it', async () => {
     const { rerender } = await render(<LookView look={{ ...SEO_YEON, addable: true }} />);
@@ -80,12 +66,20 @@ describe("a person's look drawn", () => {
     expect(screen.queryByText('+')).toBeNull();
   });
 
-  it('carries the green dot of a Friend at the exact level, and none without it', async () => {
-    const { rerender } = await render(<LookView look={{ ...SEO_YEON, exact: true }} testID="look" />);
-    expect(screen.getByTestId('look:exact')).toBeVisible();
-
-    await rerender(<LookView look={SEO_YEON} testID="look" />);
+  it('is the face round of 32 in its presence rim, with no green dot, and 40 with the halo while chosen', async () => {
+    const { rerender } = await render(<LookView look={SEO_YEON} testID="look" />);
+    expect(screen.getByTestId('look:face')).toHaveStyle({ width: 32, borderColor: presence.free });
     expect(screen.queryByTestId('look:exact')).toBeNull();
+
+    await rerender(<LookView look={{ ...SEO_YEON, selected: true }} testID="look" />);
+    expect(screen.getByTestId('look:face')).toHaveStyle({
+      width: 40,
+      boxShadow: `${markHalo(presence.free)}, ${mapMark.chosenShadow}`,
+    });
+  });
+
+  it('sits on its centre', () => {
+    expect(anchorShare(SEO_YEON, { width: 32, height: 32 })).toEqual({ x: 0.5, y: 0.5 });
   });
 });
 
@@ -111,7 +105,10 @@ describe("a group's look on the map", () => {
 
   // P06-129: the pill has no tail and sits on its centre, at every level.
   it.each(['pin', 'dot'] as const)('sits on its centre as a %s', (form) => {
-    expect(standsOnTip({ kind: 'group', kinds: ['dining', 'library'], form })).toBe(false);
+    expect(anchorShare({ kind: 'group', kinds: ['dining', 'library'], form }, { width: 60, height: 32 })).toEqual({
+      x: 0.5,
+      y: 0.5,
+    });
   });
 });
 

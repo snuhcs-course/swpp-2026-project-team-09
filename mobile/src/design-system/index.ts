@@ -37,6 +37,7 @@ export { BottomNav, type BottomNavItem } from './bottom-nav';
 export { BottomSheet, SheetTitle } from './bottom-sheet';
 export { SheetScroll } from './sheet-scroll';
 export { Button } from './button';
+export { ActionRow, ButtonRow, type RowAction, type RowSize, rowFits } from './button-row';
 export { cardStyles } from './card';
 export { DayTile } from './day-tile';
 export { ChatInput } from './chat-input';
@@ -95,7 +96,16 @@ export { TextEntry, type TextEntryProps } from './text-entry';
 export { TextField } from './text-field';
 export { useSlide } from './use-slide';
 export { WaitingDots } from './waiting-dots';
-export { type ToastAction, ToastProvider, useNotReadyToast, useToast, useToastAbove } from './toast';
+export {
+  NoticeLine,
+  type NoticeIcon,
+  type NoticeOptions,
+  type ToastAction,
+  ToastProvider,
+  useNotReadyToast,
+  useToast,
+  useToastAbove,
+} from './toast';
 export {
   classColors,
   color,
@@ -109,6 +119,7 @@ export {
   noticeTone,
   onKey,
   onPhoto,
+  overlapHatch,
   presence,
   questTone,
   radius,

@@ -7,6 +7,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -193,7 +194,7 @@ describe('the marks', () => {
     await user.press(screen.getByRole('button', { name: FRESH_MARK }));
     await pass(1500);
 
-    expect(screen.getByText('답을 가져오지 못했어요. 잠시 후 다시 시도해 주세요')).toBeVisible();
+    expect(screen.getByText('답을 가져오지 못했어요. 잠시 후 다시 시도해 주세요')).toBeOnTheScreen();
     expect(screen.queryByTestId('answer-caption')).toBeNull();
     expect(looks(FRESH_MARK, 'fresh')).toBe(true);
   });

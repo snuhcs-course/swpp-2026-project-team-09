@@ -8,6 +8,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -49,7 +50,7 @@ function usePartyAddress(chat: ChatSheetControl): (questId: string) => boolean {
       .askApp(requestWords(flag), () => requestAnswer(quest.id, request.id))
       .then((ended) => {
         if (ended === 'failed') {
-          showToast(NOT_ANSWERED);
+          showToast(NOT_ANSWERED, { icon: 'failure' });
         }
       });
     return true;
@@ -119,9 +120,9 @@ export function useAskedCard(
       return;
     }
     if (address?.kind === 'invitation' && !isError) {
-      showToast(INVITATION_GONE, undefined, 'alert');
+      showToast(INVITATION_GONE, { icon: 'failure' });
     } else if (address?.kind === 'party-gone') {
-      showToast(PARTY_GONE, undefined, 'alert');
+      showToast(PARTY_GONE, { icon: 'failure' });
     } else if (address !== null) {
       router.navigate(fallbackFor(address));
     }

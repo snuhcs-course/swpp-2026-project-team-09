@@ -6,6 +6,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
@@ -16,12 +17,29 @@ const PLAIN: AnswerLabel = { side: 'right', tone: 'person', title: '민수 · 18
 
 // Partitions: no symbol, the User, and a Friend's face with a solid or a dashed ring. Expected values: the brief's
 // look of a mark and the wireframes, and ticket 18's letters in a face, the everyday Avatar's.
+// TaeHyun79's review of #923: the map mark keeps to its start (`alignSelf: 'flex-start'`), which beat the symbol box's
+// centring, so a face of 32 in the box of 36 stood 2 left of its place. Whatever it draws sits in the box's middle.
+describe("MapAnswerMark: the symbol in its box's middle", () => {
+  it.each([
+    ['a face', { type: 'face', name: '김민준', dashed: false }],
+    ['a dropped dot', { type: 'dot', role: 'dropped', number: null }],
+  ] as const)('centres %s across the box', async (_, symbol) => {
+    await render(<MapAnswerMark label={null} symbol={symbol} testID="mark" />);
+
+    const [held] = screen.getByTestId('mark:symbol').children;
+    if (held === undefined || typeof held === 'string') {
+      throw new Error('The symbol box holds nothing');
+    }
+    expect(held).toHaveStyle({ alignSelf: 'center' });
+  });
+});
+
 describe("MapAnswerMark: a person's symbol", () => {
-  it('keeps a symbol box of 36 by 36 when no symbol is drawn', async () => {
+  it("keeps a symbol box of 40 by 40, the chosen mark's side, when no symbol is drawn", async () => {
     await render(<MapAnswerMark label={PLAIN} symbol={null} testID="mark" />);
 
-    expect(ANSWER_SYMBOL_BOX).toBe(36);
-    expect(screen.getByTestId('mark:symbol')).toHaveStyle({ width: 36, height: 36 });
+    expect(ANSWER_SYMBOL_BOX).toBe(40);
+    expect(screen.getByTestId('mark:symbol')).toHaveStyle({ width: 40, height: 40 });
   });
 
   it("draws the User as the design system's own dot", async () => {
@@ -30,13 +48,14 @@ describe("MapAnswerMark: a person's symbol", () => {
     expect(screen.getByLabelText('내 위치')).toBeVisible();
   });
 
-  it("draws a Friend as a round of 36 with the everyday Avatar's letters and a solid ring", async () => {
+  // P06-143: the everyday map's face round, 32.
+  it("draws a Friend as a round of 32 with the everyday Avatar's letters and a solid ring", async () => {
     await render(<MapAnswerMark label={null} symbol={{ type: 'face', name: '김민준', dashed: false }} testID="mark" />);
 
     expect(screen.getByText('민준')).toBeVisible();
     expect(screen.getByTestId('mark:face')).toHaveStyle({
-      width: 36,
-      height: 36,
+      width: 32,
+      height: 32,
       borderWidth: 2,
       borderColor: color.friend,
       borderStyle: 'solid',
@@ -71,52 +90,33 @@ describe("MapAnswerMark: a Friend's badge", () => {
     expect(screen.getByText(sign)).toBeVisible();
     expect(screen.getByTestId('mark:badge')).toHaveStyle({
       position: 'absolute',
-      top: 0,
-      right: 0,
+      top: -5,
+      right: -5,
       backgroundColor: tone,
     });
   });
 });
 
-// Partitions: a face at the building level, one at the exact level, and one at the exact level with a badge.
-// Expected values: P02 ticket 20 and board a13, a green round of 11 in the live colour with a white ring of 2 at the
-// face's lower right, as the wireframe kit draws it, apart from the badge at its upper right.
-describe("MapAnswerMark: a Friend's green dot", () => {
-  it('draws no dot on a face at the building level', async () => {
-    await render(<MapAnswerMark label={null} symbol={{ type: 'face', name: '민수', dashed: false }} testID="mark" />);
+// P06-143: an answer's face is the everyday map's face round; the green dot of the exact level is gone.
+describe("MapAnswerMark: a Friend's face", () => {
+  it('draws the face round of 32 in the friend green, with no green dot', async () => {
+    await render(<MapAnswerMark label={null} symbol={{ type: 'face', name: '지은', dashed: false }} testID="mark" />);
 
+    expect(screen.getByText('지은')).toBeVisible();
+    expect(screen.getByTestId('mark:face')).toHaveStyle({ width: 32, height: 32, borderColor: color.friend });
     expect(screen.queryByTestId('mark:exact')).toBeNull();
   });
 
-  it('draws the dot at the lower right of the symbol box on a face at the exact level', async () => {
-    await render(
-      <MapAnswerMark label={null} symbol={{ type: 'face', name: '지은', dashed: false, exact: true }} testID="mark" />,
-    );
-
-    expect(screen.getByText('지은')).toBeVisible();
-    expect(screen.getByTestId('mark:exact')).toHaveStyle({
-      position: 'absolute',
-      right: 0,
-      bottom: 0,
-      width: 11,
-      height: 11,
-      borderWidth: 2,
-      borderColor: color.surface,
-      backgroundColor: color.live,
-    });
-  });
-
-  it('keeps the badge at the upper right beside the dot', async () => {
+  it('keeps the badge, 16, at the upper right', async () => {
     await render(
       <MapAnswerMark
         label={null}
-        symbol={{ type: 'face', name: '지은', dashed: false, exact: true, badge: 'accepted' }}
+        symbol={{ type: 'face', name: '지은', dashed: false, badge: 'accepted' }}
         testID="mark"
       />,
     );
 
-    expect(screen.getByTestId('mark:badge')).toHaveStyle({ top: 0, right: 0 });
-    expect(screen.getByTestId('mark:exact')).toHaveStyle({ bottom: 0, right: 0 });
+    expect(screen.getByTestId('mark:badge')).toHaveStyle({ top: -5, right: -5, width: 16 });
   });
 });
 
@@ -130,11 +130,11 @@ describe('MapAnswerMark: a dot', () => {
     expect(screen.getByText('3')).toHaveStyle({ color: color.onPrimary });
   });
 
-  it('draws a candidate as a smaller navy round with its number (boards 20 and 21)', async () => {
+  it('draws a candidate as the pale round with its number in navy (P06-131)', async () => {
     await render(<MapAnswerMark label={null} symbol={{ type: 'dot', role: 'candidate', number: 4 }} testID="mark" />);
 
-    expect(screen.getByTestId('mark:dot')).toHaveStyle({ backgroundColor: color.snuBlue });
-    expect(screen.getByText('4')).toBeVisible();
+    expect(screen.getByTestId('mark:dot')).toHaveStyle({ borderColor: color.snuBlue, backgroundColor: color.blue50 });
+    expect(screen.getByText('4')).toHaveStyle({ color: color.snuBlue });
   });
 
   it('draws a Restaurant that does not fit as a small faint round without a number', async () => {
@@ -296,7 +296,7 @@ describe("MapAnswerMark: a meal candidate's minutes beside a spot another mark h
     await render(<MapAnswerMark label={number} symbol={null} testID="mark" />);
 
     expect(screen.getByTestId('mark:label:dot')).toHaveTextContent('7');
-    expect(screen.getByTestId('mark:label:dot')).toHaveStyle({ width: 20, borderColor: color.meal });
+    expect(screen.getByTestId('mark:label:dot')).toHaveStyle({ width: 24, borderColor: color.meal });
     expect(screen.queryByTestId('mark:label:minutes')).toBeNull();
   });
 });

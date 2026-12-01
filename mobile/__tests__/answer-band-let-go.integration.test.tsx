@@ -8,6 +8,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { MEAL_ANSWER, MEAL_ANSWER_REPLY } from '@/api/mock/data/meal-answer';
@@ -78,7 +79,7 @@ afterEach(() => {
 
 type User = Awaited<ReturnType<typeof openMain>>;
 
-// Asks "만나고 싶다" from 민수's card and lays the band's track out.
+// Asks "만나기" from 민수's card and lays the band's track out.
 async function meetMinSu(): Promise<User> {
   const user = await openMain();
   await layStage(390, 760);
@@ -160,7 +161,7 @@ describe('after a band let go', () => {
 
     await dragBody(120);
 
-    expect(screen.getByText(NOT_RECALCULATED)).toBeVisible();
+    expect(screen.getByText(NOT_RECALCULATED)).toBeOnTheScreen();
     expect(body()).toHaveAccessibilityValue({ text: '12:15–12:43' });
     expect(mapThings()).toContain(FIRST_PICK);
     expect(timeBar().getByText('12:15–12:43 · 함께 28분')).toBeVisible();

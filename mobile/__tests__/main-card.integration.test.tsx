@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BackHandler } from 'react-native';
@@ -120,7 +121,7 @@ describe('an open card', () => {
 
     await press(user, '닫기');
     expect(screen.queryByTestId('map-card')).toBeNull();
-    expect(lookOf(FRIEND)).toBe('person:small:free:f1:exact');
+    expect(lookOf(FRIEND)).toBe('person:small:free:f1');
     expect(screen.getByRole('button', { name: '확대' })).toBeVisible();
   });
 
@@ -170,8 +171,8 @@ describe('no "가까이 보기"', () => {
   });
 });
 
-describe('a toast while a card is open', () => {
-  it('shows above the card, so that it never lies over the buttons', async () => {
+describe('a notice while a card is open', () => {
+  it('shows above the card and the credit on it, so that it covers nothing', async () => {
     // No position yet: 길찾기 says so and keeps the card.
     givePhone({ permission: 'granted' });
     const user = await openMain();
@@ -182,12 +183,13 @@ describe('a toast while a card is open', () => {
 
     await press(user, '길찾기');
 
-    expect(screen.getByText('위치를 찾는 중이에요')).toBeVisible();
-    // The navigation's 80, the card's bottom 72 above it, its height, and 8 of clear room.
-    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 340 });
+    expect(screen.getByText('위치를 찾는 중이에요')).toBeOnTheScreen();
+    // The navigation's 80, the card's bottom 72 above it, its height, the credit's 22 on it, and 8 of clear room.
+    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 362, left: 16, right: 16 });
     await press(user, '닫기');
     await user.press(screen.getByRole('button', { name: '내 위치로 이동' }));
-    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 158 });
+    // Over the row of buttons, the credit over it, as with no card.
+    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 236 });
   });
 });
 

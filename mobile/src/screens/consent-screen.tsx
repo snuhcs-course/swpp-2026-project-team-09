@@ -7,6 +7,7 @@
  * 2026-11-27  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -25,6 +26,7 @@ import {
   USAGE_HEADING,
   USAGE_PART,
 } from './legal-documents';
+import { noticePlace } from './notice-place';
 
 // Names the privacy policy's part on error reports, which are sent from the start unless the User turns them off.
 export const CONSENT_ERROR_REPORTS = `개인정보 처리방침의 '${ERROR_REPORTS_HEADING}'에 앱에 오류가 나면 무엇을 누구에게 보내는지 적혀 있어요. 내 정보 › 오류 보고 보내기에서 언제든 끌 수 있어요.`;
@@ -156,7 +158,7 @@ function useConsent(usage: boolean | null): { working: boolean; agreed: () => vo
     setWorking(true);
     agreeToDocuments(usage).then(agree, () => {
       setWorking(false);
-      showToast(CONSENT_NOT_SAVED);
+      showToast(CONSENT_NOT_SAVED, { icon: 'failure' });
     });
   };
   const out = (): void => {
@@ -177,7 +179,7 @@ export function ConsentScreen(): ReactElement {
   const [usage, setUsage] = useState<boolean | null>(null);
   const { working, agreed, out } = useConsent(usage);
   const [foot, setFoot] = useState(0);
-  useToastAbove(Math.max(0, foot - insets.bottom));
+  useToastAbove(noticePlace({ kind: 'footer', height: Math.max(0, foot - insets.bottom) }, insets.bottom).bottom);
   return (
     <View style={styles.screen}>
       <View style={styles.column}>

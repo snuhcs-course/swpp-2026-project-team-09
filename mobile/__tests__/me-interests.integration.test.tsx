@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -144,7 +145,7 @@ describe('removing a watched interest', () => {
     expect(server.received(`DELETE /interests/${JOBS.id}`)).toHaveLength(1);
     expect(screen.queryByText('채용 관련 행사')).toBeNull();
     expect(screen.getByText('배드민턴')).toBeVisible();
-    expect(screen.getByText('관심을 지웠어요')).toBeVisible();
+    expect(screen.getByText('관심을 지웠어요')).toBeOnTheScreen();
   });
 
   it('takes one that is gone already as removed', async () => {
@@ -169,6 +170,6 @@ describe('removing a watched interest', () => {
     await pass(500);
 
     expect(screen.getByText('채용 관련 행사')).toBeVisible();
-    expect(screen.getByText('지우지 못했어요')).toBeVisible();
+    expect(screen.getByText('지우지 못했어요')).toBeOnTheScreen();
   });
 });

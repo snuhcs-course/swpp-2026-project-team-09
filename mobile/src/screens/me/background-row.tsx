@@ -3,6 +3,7 @@
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -76,13 +77,13 @@ export function BackgroundRow({ masterOn }: { masterOn: boolean }): ReactElement
             if (answer === 'granted') {
               choose(true);
             } else {
-              showToast(NEEDS_ALWAYS);
+              showToast(NEEDS_ALWAYS, { icon: 'failure' });
             }
           });
         }}
         onLater={() => {
           setExplaining(false);
-          showToast(NEEDS_ALWAYS);
+          showToast(NEEDS_ALWAYS, { icon: 'failure' });
         }}
         visible={explaining}
       />

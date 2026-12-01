@@ -6,17 +6,20 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { ReactElement, ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { type ReactElement, type ReactNode, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { now } from '@/clock';
 import { Avatar, color, font, Icon, type IconName, radius, space, text } from '@/design-system';
+import { useEventView } from '@/features/events/use-events';
 import { boardName } from '@/features/party/boards';
 import type { PostView } from '@/features/party/posts';
 import type { PostDetailView } from '@/features/party/use-party';
 import { agoWords } from '@/features/quests/room-adapter';
+import { EventDetailSheet } from '../events/event-detail-sheet';
 import { PlaceWords, usePlaceOnMap } from '../place-map/place-on-map-sheet';
 import { Fill } from './post-card';
 import { PostReasons } from './post-reasons';
@@ -49,15 +52,16 @@ interface InfoLineProps {
   children: string;
   // The lines it may take before "…"; left out, as many as it needs.
   lines?: number;
-  // The event of a 파티 for one, in blue. In the room it opens the event's sheet.
+  // The event of a 파티 for one, in ink and a step darker than a card's muted lines. Blue only with `link`, where the
+  // line opens the event (`EventLine`); a card takes the press itself, so its event line is not blue.
   event?: boolean;
   // A card's smaller, muted words, or the 모집글's.
   small?: boolean;
-  // A line whose press opens something, in the 행사 line's blue: a place picked on the map (P06 ticket 27).
+  // A line whose press opens something, in blue: a place picked on the map (P06 ticket 27), or the event's line.
   link?: boolean;
 }
 
-// A line after its icon: the time, the place, the members, or the event in blue.
+// A line after its icon: the time, the place, the members, or the event. Blue only for a line that opens something.
 export function InfoLine({
   icon,
   children,
@@ -66,17 +70,62 @@ export function InfoLine({
   small = false,
   link = false,
 }: InfoLineProps): ReactElement {
-  const blue = event || link;
-  const ink = blue ? color.blue600 : small ? color.inkMuted : color.ink;
+  const ink = link ? color.blue600 : event || !small ? color.ink : color.inkMuted;
   return (
     <View style={styles.line} testID={event ? 'event-line' : undefined}>
       <View style={small ? styles.smallIcon : styles.icon}>
-        <Icon color={blue ? color.blue600 : color.inkMuted} name={icon} size={16} />
+        <Icon color={link ? color.blue600 : event ? color.ink : color.inkMuted} name={icon} size={16} />
       </View>
       <Text numberOfLines={lines} style={[small ? styles.smallWords : styles.words, { color: ink }]}>
         {children}
       </Text>
     </View>
+  );
+}
+
+// The Global Event a 파티 is for, as the last line of the 모집글's and the room's box: its title in blue with a ›, whose
+// press shows the 행사 tab's detail sheet over them. The sheet has no party button: the User is looking at a 파티 for the
+// event already. An event the 행사 tab's list does not hold, such as one that ended, or before the list is read, keeps
+// the title the 파티 holds in plain words, without the › and without a press.
+export function EventLine({ event }: { event: { id: string; title: string } }): ReactElement {
+  const view = useEventView(event.id);
+  const [open, setOpen] = useState(false);
+  const title = view?.title ?? event.title;
+  const label = `행사 · ${title}`;
+  return (
+    <>
+      {view === null ? (
+        <View accessibilityLabel={label} accessible>
+          <InfoLine event icon="calendar">
+            {title}
+          </InfoLine>
+        </View>
+      ) : (
+        <Pressable
+          accessibilityHint="행사 자세히 보기"
+          accessibilityLabel={label}
+          accessibilityRole="button"
+          hitSlop={{ top: space[2], bottom: space[2] }}
+          onPress={() => {
+            setOpen(true);
+          }}
+          style={({ pressed }) => [styles.linkRow, pressed && styles.pressed]}
+        >
+          <View style={styles.grow}>
+            <InfoLine event icon="calendar" link>
+              {title}
+            </InfoLine>
+          </View>
+          <Icon color={color.blue600} name="chevronRight" size={16} testID="event-chevron" />
+        </Pressable>
+      )}
+      <EventDetailSheet
+        event={open ? view : null}
+        onClose={() => {
+          setOpen(false);
+        }}
+      />
+    </>
   );
 }
 
@@ -133,10 +182,8 @@ export function PostContent({ post, reasons, headed = true }: PostDetailView & {
           )}
         </PlaceWords>
         <InfoLine icon="users">{post.members}</InfoLine>
-        {post.event === null ? null : (
-          <InfoLine event icon="calendar">
-            {post.event}
-          </InfoLine>
+        {post.event === null || post.eventId === null ? null : (
+          <EventLine event={{ id: post.eventId, title: post.event }} />
         )}
       </InfoBox>
       {post.description === '' ? null : <Text style={styles.description}>{post.description}</Text>}
@@ -154,6 +201,8 @@ const BOARD_HEIGHT = 20;
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   grow: { flex: 1 },
+  linkRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  pressed: { opacity: 0.6 },
   board: {
     justifyContent: 'center',
     height: BOARD_HEIGHT,

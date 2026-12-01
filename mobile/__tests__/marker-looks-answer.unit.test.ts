@@ -11,7 +11,7 @@
  ******************************************************************************/
 
 import type { MarkerLook } from '@/map';
-import { anchorShare, lookName, standsOnTip } from '@/map/marker-looks';
+import { anchorShare, lookName } from '@/map/marker-looks';
 
 const PICK: MarkerLook = {
   kind: 'answer',
@@ -58,8 +58,7 @@ describe("an answer's look on the map", () => {
       { ...FACE, symbol: { type: 'face', name: '민수', dashed: false } },
       { ...FACE, symbol: { type: 'face', name: '민수', dashed: true, badge: 'waiting' } },
       { ...FACE, symbol: { type: 'face', name: '민수', dashed: true, badge: 'accepted' } },
-      { ...FACE, symbol: { type: 'face', name: '민수', dashed: false, exact: true } },
-      { ...FACE, symbol: { type: 'face', name: '민수', dashed: false, exact: true, badge: 'accepted' } },
+      { ...FACE, symbol: { type: 'face', name: '민수', dashed: false, badge: 'accepted' } },
       { ...FACE, symbol: { type: 'me' } },
       { ...FACE, symbol: null },
       { ...FACE, label: null },
@@ -83,19 +82,8 @@ describe("an answer's look on the map", () => {
     expect(new Set(looks.map((look) => lookName(look))).size).toBe(looks.length);
   });
 
-  it('never stands on a tip', () => {
-    expect(standsOnTip(PICK)).toBe(false);
-  });
-});
-
-// Partitions: a face whose `exact` is false and one without it. Expected value: P02 ticket 20, two looks that draw
-// one picture share a name.
-describe("an answer's face without the green dot", () => {
-  it('has one name whether `exact` is false or left out', () => {
-    const plain: MarkerLook = { ...FACE, symbol: { type: 'face', name: '민수', dashed: false } };
-    const notExact: MarkerLook = { ...FACE, symbol: { type: 'face', name: '민수', dashed: false, exact: false } };
-
-    expect(lookName(notExact)).toBe(lookName(plain));
+  it('sits on the centre of its symbol box without a label', () => {
+    expect(anchorShare({ ...PICK, label: null }, { width: 36, height: 36 })).toEqual({ x: 0.5, y: 0.5 });
   });
 });
 
@@ -116,8 +104,8 @@ describe("an answer's look with a label moved to share an edge", () => {
 });
 
 // Partitions: a look on its middle, a look on its tip, an answer's look with a label at each of the four sides and
-// without a label, and a box not laid out yet. Expected values: the brief's anchor, the centre of the 36-point
-// symbol box.
+// without a label, and a box not laid out yet. Expected values: the brief's anchor, the centre of the 40-point
+// symbol box (P06-131).
 describe("a look's anchor as shares of its box", () => {
   // P06-129: no place's mark has a tail; every one sits on its centre.
   it('is the middle of a round thing, of a tag and of a 공부공간, a 식당 and a shuttle, whatever the size', () => {
@@ -131,8 +119,8 @@ describe("a look's anchor as shares of its box", () => {
 
 describe("an answer look's anchor as shares of its box", () => {
   it.each([
-    ['right', { x: 0.18, y: 0.5 }],
-    ['left', { x: 0.82, y: 0.5 }],
+    ['right', { x: 0.2, y: 0.5 }],
+    ['left', { x: 0.8, y: 0.5 }],
   ] as const)('is the centre of the symbol box with a label at the %s', (side, share) => {
     const anchor = anchorShare(withLabel(side), { width: 100, height: 36 });
 
@@ -141,8 +129,8 @@ describe("an answer look's anchor as shares of its box", () => {
   });
 
   it.each([
-    ['below', { x: 0.5, y: 0.225 }],
-    ['above', { x: 0.5, y: 0.775 }],
+    ['below', { x: 0.5, y: 0.25 }],
+    ['above', { x: 0.5, y: 0.75 }],
   ] as const)('is the centre of the symbol box with a label %s', (side, share) => {
     const anchor = anchorShare(withLabel(side), { width: 120, height: 80 });
 
@@ -150,10 +138,11 @@ describe("an answer look's anchor as shares of its box", () => {
     expect(anchor.y).toBeCloseTo(share.y, 10);
   });
 
-  // P04 ticket 83: the centre of the capsule's near end, where the candidate's round stands, 13 from that end.
+  // P04 ticket 83: the centre of the capsule's near end, where the candidate's round stands, 12 from that end (the capsule
+  // 24 high since P06-131).
   it.each([
-    ['right', 13 / 70],
-    ['left', 1 - 13 / 70],
+    ['right', 12 / 70],
+    ['left', 1 - 12 / 70],
   ] as const)("is the round's centre in a candidate's minutes capsule running to the %s", (side, x) => {
     const minutes: MarkerLook = {
       kind: 'answer',

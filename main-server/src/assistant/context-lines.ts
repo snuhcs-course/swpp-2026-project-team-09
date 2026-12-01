@@ -9,9 +9,11 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type PlanInput, type RequestContext, type StudyInput } from './dto/answer.dto.js';
+import { type OpenCard } from './dto/open-card.dto.js';
 import { isTogether } from './lookup/study-group.js';
 import { KWANJEONG_BUILDING, seatToBook } from './lookup/study-plan-parts.js';
 import { requestKey } from './presented.js';
@@ -118,4 +120,10 @@ export function contextLines({ conditions, planId, planIds, tapped, answers = []
     lines.push(`[Tapped: ${tapped.kind === 'friend' ? `friend ${tapped.userId}` : `place ${tapped.placeId}`}]`);
   }
   return lines;
+}
+
+// The card the question was asked from, which the words name in front as 「name」(kind) (P05 ticket 119): the model goes
+// by this line over the name. None for an app before it.
+export function cardLines(card?: OpenCard): string[] {
+  return card === undefined ? [] : [`[Card: ${card.kind} ${card.key}]`];
 }

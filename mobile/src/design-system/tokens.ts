@@ -203,6 +203,10 @@ export const glass = {
   line: 'inset 0 1px 0 rgba(255, 255, 255, 0.85)',
 } as const;
 
+// The hatch over the part of a time card's span that runs into the User's own item: the restaurant marks' red (the
+// user's 가안, 2026-11-30, red chosen over grey).
+export const overlapHatch: string = color.meal;
+
 // The colour that says what a person is doing: a status's dot on an Avatar, a row's dot in the friend list and the
 // fill of a person's marker on the map. `member` is a member of the User's Party who is not a Friend.
 export const presence = {
