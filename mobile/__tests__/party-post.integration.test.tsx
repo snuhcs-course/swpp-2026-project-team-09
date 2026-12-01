@@ -272,3 +272,14 @@ describe('the place of a 파티 picked on the map', () => {
     expect(screen.queryByTestId('place-chevron', { includeHiddenElements: true })).toBeNull();
   });
 });
+
+describe("파티 모집글's head", () => {
+  it('draws the rule under "‹ 파티 모집글", as the post as a sheet and the other screens do', async () => {
+    await openAt(`/post/${RUN.id}`);
+
+    expect(within(screen.getByTestId('full-screen-panel')).getByTestId('app-bar')).toHaveStyle({
+      borderBottomWidth: 1,
+      borderBottomColor: color.border,
+    });
+  });
+});
