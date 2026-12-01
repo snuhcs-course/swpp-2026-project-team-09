@@ -15,7 +15,15 @@ import { apart, middleOf, OVERLAP_POINTS } from './overlap';
 // count; then what still overlaps merges into one pill of its kinds.
 
 // The kinds in the order a group draws and lists them.
-export const PLACE_KINDS: readonly PlaceKind[] = ['official', 'party', 'quest', 'class', 'dining', 'library', 'shuttle'];
+export const PLACE_KINDS: readonly PlaceKind[] = [
+  'official',
+  'party',
+  'quest',
+  'class',
+  'dining',
+  'library',
+  'shuttle',
+];
 
 export interface MarkGroup {
   members: readonly CardView[];

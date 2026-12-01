@@ -41,6 +41,26 @@ describe('a class of the Timetable on the map', () => {
       position: { latitude: ROOM.latitude, longitude: ROOM.longitude },
       primary: { action: 'route' },
     });
+    // Nobody else holds a class: no "1/1명" line (the owner, 2026-12-01).
+    expect(card?.lines).toEqual([
+      { icon: 'clock', text: '오늘 14:00–15:15' },
+      { icon: 'pin', text: '301동 118호' },
+    ]);
+  });
+
+  // Who of the User's Friends takes the same class, as the main server finds them (`classmates`), on one line.
+  it('says which Friends take it, three by name and the rest by number, as a card names its Holders', () => {
+    const people = [
+      { id: 'f1', name: '김민준', department: '컴퓨터공학부' },
+      { id: 'f2', name: '이서연', department: '경영학과' },
+      { id: 'f3', name: '박지호', department: '전기정보공학부' },
+      { id: 'f4', name: '최유나', department: '디자인학부' },
+    ];
+    const [one] = toCards(sources({ quests: [{ ...aClass(ROOM), classmates: people.slice(0, 1) }] }));
+    const [three] = toCards(sources({ quests: [{ ...aClass(ROOM), classmates: people }] }));
+
+    expect(one?.lines.at(-1)).toEqual({ icon: 'users', text: '김민준과 같이 들어요' });
+    expect(three?.lines.at(-1)).toEqual({ icon: 'users', text: '김민준, 이서연, 박지호 외 1명과 같이 들어요' });
   });
 
   it('has no mark without a place', () => {
