@@ -25,7 +25,7 @@ import { sockets } from './support/fake-socket';
 import { layStage } from './support/lists';
 import { pressMarker } from './support/made-quest';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
-import { press } from './support/markers';
+import { DINNER as DINNER_MARK, press } from './support/markers';
 import { answerFriendsWithMinSu, friendCard, MEET, meetFromCard, meetWith, MIN_SU, pill, row } from './support/meet';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, MIN_JUN, PHONE_NOW } from './support/server';
@@ -142,6 +142,23 @@ describe('"만나기" on a Friend\'s card', () => {
     expect(screen.getByText(NOT_ANSWERED)).toBeVisible();
     expect(screen.queryByTestId('answer-caption')).toBeNull();
     expect(friendCard().getByRole('header', { name: MIN_JUN.name })).toBeVisible();
+  });
+});
+
+// Partitions: a card that gives way to another before the meet's answer comes.
+describe('a meet asked from a card that gave way', () => {
+  // PR 935's review: the meet lived on in the card's place after the card gave way, as nothing remounted it.
+  it('drops the answer of a meet whose card gave way to another card before it came', async () => {
+    server.on('POST /assistant/answers', { status: 200, body: MEET_ANSWER, afterMs: 3000 });
+    const user = await openMain();
+    await press(user, MIN_JUN.name);
+    await user.press(friendCard().getByRole('button', { name: MEET }));
+
+    await press(user, DINNER_MARK);
+    await pass(4000);
+
+    expect(friendCard().getByRole('header', { name: '저녁 약속' })).toBeVisible();
+    expect(screen.queryByTestId('answer-caption')).toBeNull();
   });
 });
 

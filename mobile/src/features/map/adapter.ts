@@ -119,7 +119,7 @@ export interface CardView {
     | { label: string; action: 'route' | 'active-party' | 'not-ready' | 'shuttle-line' | 'library-seats' }
     | { label: string; action: 'menu'; restaurant: string }
     | { label: string; action: 'room'; questId: string }
-    | { label: string; action: 'join'; questId: string; done?: boolean }
+    | { label: string; action: 'join'; questId: string; done?: boolean; busy?: boolean }
     | { label: string; action: 'recruit'; eventId: string; recruiting: number }
     | { label: string; action: 'private-party'; userId: string }
     | null;
@@ -250,7 +250,7 @@ function openPartyCard(
     subLabel: `파티 · ${String(quest.holders.length)}/${String(quest.capacity)}명`,
     title: party.title,
     lines: whenWhereWho(quest, shown),
-    primary: { label: party.mine ? '파티 열기' : '참여하기', action: 'room', questId: quest.id },
+    primary: { label: '파티 열기', action: 'room', questId: quest.id },
     secondary: null,
     detail: { action: 'post', questId: quest.id },
   };

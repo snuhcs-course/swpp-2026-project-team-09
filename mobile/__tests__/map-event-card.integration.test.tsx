@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -91,7 +92,7 @@ describe("the map's event card's 자세히 보기", () => {
     await zoomIn(user, 2);
     await press(user, EVENT);
 
-    const cells = screen.getAllByTestId('card-button-cell');
+    const cells = [screen.getByTestId('button-row-other'), screen.getByTestId('button-row-main')];
     // Each cell's button, by the words it shows.
     const words = cells.map((cell) =>
       within(cell)
