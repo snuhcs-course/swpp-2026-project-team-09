@@ -9,6 +9,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen } from './support/app';
@@ -27,10 +28,14 @@ import {
 } from './support/markers';
 import { startFresh, withoutInterestMarks } from './support/mocks';
 import { apiClient } from '@/api/client';
-import { CAREER_GATHERING } from '@/api/mock/data/quests';
+import { CAREER_GATHERING, QUESTS } from '@/api/mock/data/quests';
 
 // A spied operation answers in the client's place, so its answers carry a Quest's mocked parts themselves.
 const NO_PARTS = { photo: null, tags: [], faces: [] };
+
+// The Global Event "AI 커리어 설명회" stands at the very point of the class "자료구조", so at every zoom their marks are one
+// place pill, the event first (P06-177).
+const EVENT_PLACE = '행사 1개 · 강의 1개 · 301동 대강당';
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -69,10 +74,10 @@ describe('the map of the main screen, with the whole campus in view', () => {
     expect(screen.queryByRole('button', { name: '신예린' })).toBeNull();
   });
 
-  it("shows the Party and the Shared Quest as dots, and the Global Event, which the User starred, as the star's mark, without names", async () => {
+  it("shows the Party and the Shared Quest as dots, and the Global Event, which the User starred, with the star in its place's pill, without names", async () => {
     await openMain();
 
-    expect(lookOf(EVENT)).toBe('official:dot:starred');
+    expect(lookOf(EVENT_PLACE)).toBe('group:official+class:dot:starred');
     expect(lookOf(PARTY)).toBe('party:dot:4');
     expect(lookOf(DINNER)).toBe('party:dot');
     expect(wordsUnder(FRIEND, '김민준')).toBeNull();
@@ -88,14 +93,18 @@ describe('the map of the main screen, closer', () => {
 
     expect(lookOf(FRIEND)).toBe('person:full:on:f1');
     expect(lookOf(MEMBER)).toBe('person:full:member:pm1');
-    // One Party goes to the Global Event: its pin has no count.
-    expect(lookOf(EVENT)).toBe('official:pin:starred');
+    // The pill of the Global Event and the class has no count: its two things are of two kinds.
+    expect(lookOf(EVENT_PLACE)).toBe('group:official+class:pin:starred');
     expect(lookOf(PARTY)).toBe('party:pin:4');
     expect(lookOf(DINNER)).toBe('party:pin');
     expect(wordsUnder(FRIEND, '김민준')).toBeNull();
   });
 
   it('counts the Quests gathering for a Global Event on its pin when they are more than one', async () => {
+    // Without the class at its point, the Global Event has its own pin.
+    jest
+      .spyOn(apiClient, 'listQuests')
+      .mockResolvedValue(QUESTS.filter(({ classQuest }) => !classQuest).map((quest) => ({ ...quest, ...NO_PARTS })));
     jest.spyOn(apiClient, 'listRecruitingQuests').mockResolvedValue([
       { ...CAREER_GATHERING, ...NO_PARTS },
       { ...CAREER_GATHERING, ...NO_PARTS, id: 'q-ai-other' },
@@ -134,12 +143,13 @@ describe('the map of the main screen, closest', () => {
     const user = await openMain();
 
     await zoomIn(user, 3);
-    await press(user, EVENT);
+    await press(user, EVENT_PLACE);
 
-    // The Global Event "AI 커리어 설명회" and the Party "AI 커리어 설명회 같이 가요", which stand side by side.
-    expect(lookOf(EVENT)).toBe('official:pin:starred:selected:label="AI 커리어"');
+    // The pill of the Global Event "AI 커리어 설명회" and the class, with no tag this close, and the Party "AI 커리어
+    // 설명회 같이 가요", which stand side by side.
+    expect(lookOf(EVENT_PLACE)).toBe('group:official+class:pin:starred:selected');
     expect(lookOf(PARTY)).toBe('party:pin:4:label="AI 커리어"');
-    expect(wordsUnder(EVENT, 'AI 커리어')).toBeNull();
+    expect(wordsUnder(EVENT_PLACE, '301동 대강당')).toBeNull();
     expect(wordsUnder(PARTY, 'AI 커리어')).toBeNull();
   });
 });
@@ -151,9 +161,9 @@ describe('a selected marker', () => {
     await press(user, FRIEND);
     expect(lookOf(FRIEND)).toBe('person:small:on:f1:selected');
 
-    await press(user, EVENT);
+    await press(user, EVENT_PLACE);
     expect(lookOf(FRIEND)).toBe('person:small:on:f1');
-    expect(lookOf(EVENT)).toBe('official:dot:starred:selected');
+    expect(lookOf(EVENT_PLACE)).toBe('group:official+class:dot:starred:selected');
   });
 
   it('is drawn above the others, the User included', async () => {
