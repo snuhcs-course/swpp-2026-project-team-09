@@ -2793,9 +2793,12 @@ Anthropic API as the AI's key says
     (50) that day in Korea, without calling the model. Redis counts them under `assistant:messages:<userId>:<date>`.
   - **The reply's text** is the text of the model's steps in order, a step that repeats the one before it left out,
     since the model may write beside a tool call and close with a line or with nothing. A run that wrote no text but
-    shows cards, map buttons or a Proposal says `아래에서 확인해 보세요.` above them, and the server logs that it did, as
-    `The Assistant answered with its fixed sentence: no step had text (finish reason stop, 2 cards, 0 map buttons, no
-Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with nothing else shown says nothing instead
+    shows an answer with Plans says one sentence of the app's kind from its first Plan (`wordless-reply.ts`): a meal's
+    or a study's names the place, an events, 파티 or meet answer's names the Plan's title (`채용박람회를 추천해요.`), and
+    a new 파티's its place and title (`체육관에서 배드민턴 파티를 모집할 수 있어요.`). Any other run without text that shows
+    cards, map buttons, a Proposal or an answer with no Plan says `아래에서 확인해 보세요.` above them. Either way the
+    server logs that no step had text, as `The Assistant answered with its fixed sentence: no step had text (finish
+reason stop, 2 cards, 0 map buttons, no Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with nothing else shown says nothing instead
     (`text: ""`, `wordless-reply.ts`): the map says its Place, minutes and times, and the rules have the model write a
     sentence beside a way only for what the map cannot say, such as a late arrival, the shuttle, or a closed gate.
   - **The Approval line** (P12, `approval-line.ts`): when the cards show a Quest whose Join Policy is Approval and the

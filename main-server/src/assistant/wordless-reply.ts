@@ -63,7 +63,15 @@ export function wordlessPlanSentence(answer: AnswerReply | null): string | null 
   if (kind === 'new-quest') {
     return `${first.place.label}에서 ${first.title} 파티를 모집할 수 있어요.`;
   }
-  return `${first.title}${hasFinal(first.title) ? '을' : '를'} 추천해요.`;
+  return `${first.title}${closedTitle(first.title) ? '을' : '를'} 추천해요.`;
+}
+
+// Whether a title's object particle is 을, as the app reads it (`recalculated-words.ts`, PR 961's review): its bracketed
+// end not read ("채용박람회(온라인)를"), a Hangul or digit ending by its final sound, any other ending, such as a Latin
+// letter ("AI Summit을"), as closed.
+function closedTitle(title: string): boolean {
+  const read = title.replace(/\s*\([^)]*\)$/u, '');
+  return /[\d가-힣]$/u.test(read) ? hasFinal(read) : true;
 }
 
 // Whether a reply with no words of the model's is logged as a warning: not beside a Lookup's lines, nor over a menu's

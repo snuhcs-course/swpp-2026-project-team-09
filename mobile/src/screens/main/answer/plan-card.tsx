@@ -256,10 +256,13 @@ export function PlanCard(props: PlanCardProps): ReactElement {
   const meal = shown.plan !== null && mealCard(answer);
   const group = shown.plan?.study?.group;
   const lines = linesOf(shown, answer, over);
+  const first = wordsFirst(shown, over, lines);
   return (
     <View style={styles.plan}>
-      {wordsFirst(shown, over, lines) ? <AnswerWords lines={lines} said={said} shown={shown} /> : null}
-      <Said lines={lines} refusal={over.length} said={wordsFirst(shown, over, lines) ? '' : said} />
+      {first ? <AnswerWords lines={lines} said={said} shown={shown} /> : null}
+      {/* Only an answer with no Plan opens the words at its lines; a refusal's lines over a Plan and a group study
+          room's say it themselves (PR 961's review). */}
+      <Said lines={lines} refusal={over.length} said={shown.plan === null && !first ? said : ''} />
       {meal ? <MealBody {...props} busy={busy} /> : null}
       {/* A meal with no Plan keeps its conditions, each with its ✕ (P01 ticket 31). */}
       {shown.plan === null && answer.input.kind === 'meal' ? (

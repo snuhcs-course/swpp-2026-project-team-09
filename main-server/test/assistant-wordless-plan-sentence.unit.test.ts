@@ -84,6 +84,16 @@ describe('the sentence of a wordless reply', () => {
     expect(wordlessText(presented(answerOf(input, [plan])))).toBe(sentence);
   });
 
+  // PR 961's review: the particle as the app picks it, after a title's bracketed end, a Latin letter, or a digit.
+  it.each([
+    ['AI Summit', 'AI Summit을 추천해요.'],
+    ['개발자 특강(온라인)', '개발자 특강(온라인)을 추천해요.'],
+    ['채용박람회(온라인)', '채용박람회(온라인)를 추천해요.'],
+    ['배드민턴 2', '배드민턴 2를 추천해요.'],
+  ])('reads the particle of "%s" as the app does', (title, sentence) => {
+    expect(wordlessText(presented(answerOf(EVENTS, [planOf(title, '학생회관')])))).toBe(sentence);
+  });
+
   it('keeps the fixed sentence over an answer with no Plan', () => {
     expect(wordlessText(presented(answerOf(EVENTS, [])))).toBe(FIXED_SENTENCE);
   });

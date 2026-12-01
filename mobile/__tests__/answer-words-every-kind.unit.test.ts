@@ -49,3 +49,18 @@ describe('the sentence over an answer', () => {
     expect(answerWordsOf('아래에서 확인해 보세요.', shownOf(answer))).toMatch(new RegExp(`${line}$`, 'u'));
   });
 });
+
+// PR 961's review: the particle as the main server picks it, after a title's bracketed end, a Latin letter, or a digit.
+describe('the particle after a title', () => {
+  it.each([
+    ['AI Summit', 'AI Summit을 추천해요.'],
+    ['개발자 특강(온라인)', '개발자 특강(온라인)을 추천해요.'],
+    ['채용박람회(온라인)', '채용박람회(온라인)를 추천해요.'],
+    ['배드민턴 2', '배드민턴 2를 추천해요.'],
+  ])('reads "%s" as the server does', (title, line) => {
+    const { answer } = shownOf(EVENTS_ANSWER);
+    const plans = answer.plans.map((plan, index) => (index === 0 ? { ...plan, title } : plan));
+    const titled = { ...answer, plans };
+    expect(answerWordsOf('', shownOf(titled))).toMatch(new RegExp(`${line.replaceAll(/[()]/gu, '\\$&')}$`, 'u'));
+  });
+});
