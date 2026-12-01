@@ -89,6 +89,14 @@ describe('a pill of faces among the other marks', () => {
     expect(result.current.markers.map(({ id }) => id)).toEqual(['study:62']);
   });
 
+  // No words under a face, near or far: a person's mark is its face alone, as a place's is its round (the owner,
+  // 2026-12-01); who it is, and how old the position is, the card says.
+  it('carry no name under a face, even up close', async () => {
+    const { result } = await renderHook(() => useThings([friend('a', '김지민', LIBRARY)], 'names', null));
+
+    expect(result.current.avatars.map(({ id, text }) => [id, text])).toEqual([['friend:a', undefined]]);
+  });
+
   // The head's small rounds are one size: a face is as large as a place's round and "+n" (the owner, 2026-12-01).
   it("give each other face in the head a place's round's size", async () => {
     const cards = withFaceGroups([friend('a', '김지민', LIBRARY), friend('b', '이민준', LIBRARY)]);

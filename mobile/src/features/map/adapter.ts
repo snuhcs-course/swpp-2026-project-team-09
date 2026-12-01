@@ -68,8 +68,8 @@ export type PlaceKind = 'official' | 'party' | 'quest' | 'dining' | 'shuttle' | 
 export interface CardMarker {
   // What a screen reader says for it: "김민준 · 공강 · 중앙도서관 근처 · 15:00까지 비어 있어요", "공식 행사 · AI 커리어 설명회".
   name: string;
-  // Under a person's Avatar from the "names" level of detail on: the given name, "민준". A place's title cut at a
-  // word's end within 8 characters, "AI 커리어", which the map does not draw: no words stand under a place.
+  // A person's given name, "민준", or a place's title cut at a word's end within 8 characters, "AI 커리어". The
+  // everyday map draws neither under a mark: no words stand under a person or a place (P06-176).
   short: string;
   // On a place's pin: a Party's members; the Quests that gather for a Global Event, when they are more than one; the
   // things of a group of one kind; the things of a group of several kinds when they are more than its kinds. 0 for none

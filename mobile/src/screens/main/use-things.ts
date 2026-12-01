@@ -160,15 +160,6 @@ function everyLook(cards: readonly CardView[], marks: Marks, groups: ReadonlySet
 type Marks = ReadonlyMap<string, InterestMark>;
 const NO_MARKS: Marks = new Map();
 
-// The words under a person's Avatar from the "names" level of detail: the full name, and for an old position its age,
-// "김민준 · 3분 전". A place has none under it: a 행사's, a 파티's or a 퀘스트's short name is in its tag.
-function wordsOf({ mark, marker }: CardView, detail: ZoomDetail): string | undefined {
-  if (detail !== 'names' || mark.type !== 'person') {
-    return undefined;
-  }
-  return marker.minutesOld === null ? mark.name : `${mark.name} · ${marker.minutesOld}분 전`;
-}
-
 function asks({ kind, mark, choices }: CardView): boolean {
   // A place whose things take in a received invitation asks as the invitation's own mark did (P06 ticket 92).
   if (kind === 'place-group') {
@@ -239,8 +230,8 @@ function shownAsking(cards: readonly CardView[], drawn: Drawn): ShownAskingMark[
   });
 }
 
-// Turns the cards into what the map shows at a level of detail. A person has their full name under them from the
-// "names" level, in the map's own text. The selected one is drawn
+// Turns the cards into what the map shows at a level of detail. No words stand under a person, as none stand under a
+// place: who it is, and how old the position is, the card says (P06-176). The selected one is drawn
 // selected and above the others. A thing within a place has no marker: the place's stands for it, and is selected while
 // the thing is, as a made Quest's flag for its Quest. A card that stands for an
 // interest mark (`marks`, by card id) has the mark's name and its red dot or fade. A received invitation is marked at its
@@ -270,7 +261,6 @@ export function useThings(
         name: marks.get(card.id)?.name ?? card.marker.name,
         position: card.position,
         image,
-        text: wordsOf(card, detail),
         order: isSelected(card) ? SELECTED_ORDER : card.kind === 'shuttle-stop' ? DOT_ORDER : MARK_ORDER,
       };
       if (card.mark.type === 'person' || card.mark.type === 'faces' || card.glideMs !== undefined) {
