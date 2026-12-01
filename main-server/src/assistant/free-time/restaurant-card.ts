@@ -50,7 +50,7 @@ export interface RestaurantCard {
   };
 }
 
-// The form shows "63동 학생회관식당" (P06-175).
+// The form shows "63동 학생회관식당" (P06-176).
 function placeWords({ key, place: { number } }: OpenRestaurant): string {
   return buildingLabelOf({ number, name: key });
 }

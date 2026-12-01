@@ -11,7 +11,7 @@ import type { CardView } from '@/features/map/adapter';
 import { faceGroupId, withFaceGroups } from '@/features/map/face-groups';
 import { shownCardOf } from '@/features/map/place-tabs';
 
-// Friends at exactly one point are one pill of their faces (P06-175, the owner, 2026-12-01): those who share only the
+// Friends at exactly one point are one pill of their faces (P06-176, the owner, 2026-12-01): those who share only the
 // building they are in stand at its one point and covered each other whole. Three faces at most and "+N"; a press opens
 // the first one's card, whose head has a small round for each other; faces only near each other stay apart, and a face
 // never joins a place's mark. Partitions: one face, two and five at one point, two near; a place's thing at the point.

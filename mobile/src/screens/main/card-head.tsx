@@ -56,7 +56,7 @@ function Leading({ mark }: { mark: CardMark }): ReactElement {
 }
 
 // Another thing at the card's place, a soft round of its kind: a press makes it the chosen one.
-// A person among faces at one point (P06-175): their face, small, in their status's colour.
+// A person among faces at one point (P06-176): their face, small, in their status's colour.
 function SmallFace({ face }: { face: GroupFace }): ReactElement {
   return (
     <MapPerson

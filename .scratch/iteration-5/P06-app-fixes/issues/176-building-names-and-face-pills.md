@@ -1,4 +1,4 @@
-# 175: One form for a building's name, and Friends at one point as a pill of faces
+# 176: One form for a building's name, and Friends at one point as a pill of faces
 
 Status: ready-for-human
 Blocked by: 173 (#974; built on its head, whose `buildingLine` is this form).

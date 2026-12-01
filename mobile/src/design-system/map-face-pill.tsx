@@ -18,7 +18,7 @@ export interface PillFace {
   stale: boolean;
 }
 
-// The faces of Friends at exactly one point (P06-175), as the pill of several kinds holds its kinds: the faces side by
+// The faces of Friends at exactly one point (P06-176), as the pill of several kinds holds its kinds: the faces side by
 // side inside one white ring, three at most, and a white end part with "+N" for the rest. A face is the map's own face
 // round, 32 from close and 24 with the whole campus in view (`small`), so the pill's height is a mark's. Chosen, it
 // takes the navy halo, as a pill does. A screen reader says who is there.

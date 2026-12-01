@@ -13,7 +13,7 @@ import { type PlacePoint } from '../dto/answer.dto.js';
 export const placeLabelOf = ({ number, name }: Pick<PlaceDto, 'number' | 'name'>): string =>
   number === null ? name : `${number}동`;
 
-// A building named in full, its number first as the map's buildings are (P06-175): "85동 수의과대학", "63동 학생회관식당";
+// A building named in full, its number first as the map's buildings are (P06-176): "85동 수의과대학", "63동 학생회관식당";
 // its name alone without a number. One form for every label that names a building with its number.
 export const buildingLabelOf = ({ number, name }: { number: string | null; name: string }): string =>
   number === null ? name : `${number}동 ${name}`;

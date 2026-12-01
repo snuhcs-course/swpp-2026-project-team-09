@@ -18,7 +18,7 @@ function faceOf({ mark }: CardView): GroupFace | null {
     : null;
 }
 
-// Friends at exactly one point, as Friends who share only the building they are in (P06-175), are one pill of their
+// Friends at exactly one point, as Friends who share only the building they are in (P06-176), are one pill of their
 // faces: the pill's card comes where the first face's would, and each face's card stays within it, for a small round
 // in the card's head that opens it, as a place's things do. Faces only near each other stay apart, and a face never
 // joins a place's mark.

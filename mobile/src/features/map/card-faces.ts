@@ -7,7 +7,7 @@
 import type { Presence } from '@/api/types';
 import type { PlaceKind } from './adapter';
 
-// A face within a group of faces (P06-175): who, the photo or the letters, the status's colour, and whether its
+// A face within a group of faces (P06-176): who, the photo or the letters, the status's colour, and whether its
 // position is old.
 export interface GroupFace {
   id: string;

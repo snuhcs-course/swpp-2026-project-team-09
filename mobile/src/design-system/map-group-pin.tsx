@@ -167,14 +167,10 @@ function GroupTag({
   );
 }
 
-// From close: the pill 32 high. `starred` draws the official part's star; `dot` the red dot.
-export function MapGroupPin(props: GroupProps & { dot?: boolean }): ReactElement {
+// The pill, 32 high from close and 24 with the whole campus in view (`far`), as every mark (P06-169). `starred` draws
+// the official part's star; `dot` the red dot.
+export function MapGroupPin(props: GroupTagProps & { dot?: boolean }): ReactElement {
   return <GroupTag {...props} />;
-}
-
-// From far away, when the whole campus is in view: the pill 24 high.
-export function MapGroupDot({ kinds, selected = false, dot = false }: GroupProps & { dot?: boolean }): ReactElement {
-  return <GroupTag dot={dot} far kinds={kinds} selected={selected} />;
 }
 
 const KIND = 16;

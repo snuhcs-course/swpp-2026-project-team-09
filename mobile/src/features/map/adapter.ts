@@ -58,7 +58,7 @@ export type CardMark =
   // `asks`: a received invitation's mark, which carries a red dot and a halo (A04 ticket 22).
   | { type: 'place'; place: PlaceKind; starred?: boolean; asks?: boolean }
   | { type: 'group'; kinds: readonly PlaceKind[]; starred?: boolean }
-  // Friends at exactly one point, as at one building they share only (P06-175): their faces, in the map's order.
+  // Friends at exactly one point, as at one building they share only (P06-176): their faces, in the map's order.
   | { type: 'faces'; faces: readonly GroupFace[] };
 
 // The kinds of a place in the design system.
@@ -140,7 +140,7 @@ export interface CardView {
   // For a place with several things: the things, each with its card's id, its kind, its title and a line of its card,
   // such as its time.
   // `favorite` marks a Favorite Event's row with ★.
-  // A person among faces at one point (P06-175) is a choice of the kind `person`, with their face.
+  // A person among faces at one point (P06-176) is a choice of the kind `person`, with their face.
   choices?: CardChoice[];
   // For a building of the 공부공간 layer: its Study Spaces, and 관정관's seat sectors.
   study?: StudyDetail;
