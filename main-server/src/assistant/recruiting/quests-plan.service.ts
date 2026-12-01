@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -262,6 +263,7 @@ function dayQuestOf(quest: StoredQuest, friendIds: ReadonlySet<string>, placeIdO
     title: quest.title,
     steps: stepsOf(quest, placeIdOf),
     eventEnd: quest.globalEvent?.endsAt ?? null,
+    ...(quest.globalEvent === null ? {} : { globalEventId: quest.globalEvent.id }),
     friendNames: quest.holders.filter(({ userId }) => friendIds.has(userId)).map(({ user }) => user.name),
     full: quest.holders.length >= quest.capacity,
   };
