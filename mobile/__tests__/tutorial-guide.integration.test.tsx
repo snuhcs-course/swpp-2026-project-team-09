@@ -161,10 +161,14 @@ describe("a guide's pins", () => {
 
     await openGuide('thousand-won-meals');
 
-    expect(pins()).toEqual([
-      ['pick', 1],
-      ['candidate', 2],
-    ]);
+    // In any order: the chosen mark is drawn last, over the others (P06 ticket 146).
+    expect(pins()).toHaveLength(2);
+    expect(pins()).toEqual(
+      expect.arrayContaining([
+        ['pick', 1],
+        ['candidate', 2],
+      ]),
+    );
   });
 
   it('draw a passed step as they draw one to come', async () => {
