@@ -8,11 +8,13 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, renderHook } from '@testing-library/react-native';
 import type { LatLng } from '@/api/types';
 import { type CameraMove, CAMPUS_BOUNDS, centreOf, type FitOptions, ZOOM_OFFSET, furthestZoom } from '@/map';
+import { MAX_ZOOM } from '@/map/campus';
 import { type MainMap, useMainMap } from '@/screens/main/use-main-map';
 
 const FIT = 15;
@@ -168,6 +170,19 @@ describe("a fit of the main screen's camera", () => {
     await rest(FIT + 0.2);
     map().zoomBy(1);
     expect(moves.at(-1)?.zoom).toBeCloseTo(FIT + 0.2 + ZOOM_OFFSET.step, 6);
+  });
+});
+
+// P06-132: a group of marks over several places is pressed to part them. Its members may be closer than the "pins"
+// level parts, so the fit goes as close as the closest zoom, where the merge rule decides whether a fit parts them.
+describe("a fit of the main screen's camera for a group of marks", () => {
+  it('may come as close as the closest zoom', async () => {
+    const { map, fits, ready } = await open();
+    await ready();
+
+    map().fitGroup([CENTRE, LIBRARY], { top: 10, right: 20, bottom: 30, left: 40 });
+
+    expect(fits.map(({ options }) => options?.maxZoom)).toEqual([MAX_ZOOM]);
   });
 });
 

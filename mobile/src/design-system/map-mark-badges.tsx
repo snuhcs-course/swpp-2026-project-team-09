@@ -28,6 +28,11 @@ const GLYPH: Record<MarkGlyphBadge, { words: string; ground: string }> = {
 
 const { badge } = mapMark;
 
+// A count above 9 is "9+": each count drawn is a picture a native map keeps (P06-132).
+export function countWords(count: number): string {
+  return count > 9 ? '9+' : String(count);
+}
+
 // A badge's test id: under its mark's, else `mark-dot`, `mark-badge` or `mark-count`.
 function partOf(testID: string | undefined, part: string): string {
   return testID === undefined ? `mark-${part}` : `${testID}:${part}`;
@@ -49,7 +54,7 @@ export function MarkBadges({ dot = false, glyph, count = 0, testID }: MarkSignal
       {count > 0 ? (
         <View style={styles.count} testID={partOf(testID, 'count')}>
           <RoundGlyph height={badge.count.height - 2 * badge.count.edge} style={styles.countText}>
-            {count}
+            {countWords(count)}
           </RoundGlyph>
         </View>
       ) : null}

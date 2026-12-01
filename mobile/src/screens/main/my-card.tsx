@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -13,7 +14,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { friendsQuery } from '@/api/queries';
 import type { Place } from '@/api/types';
-import { Button, color, font, radius, RoundIcon, space, text } from '@/design-system';
+import { ButtonRow, color, font, radius, RoundIcon, type RowAction, space, text } from '@/design-system';
 import { seenOfMe } from '@/features/friends/seen-of-me';
 import { useMySwitches } from '@/features/friends/use-my-switches';
 import { usePlaceNear } from '@/features/places/use-place-at';
@@ -87,20 +88,19 @@ export function MyCard({
     <CardFrame onHeight={onHeight}>
       <Head onClose={onClose} />
       <Rows />
-      <View style={styles.buttons}>
-        <Button
-          onPress={() => {
-            router.push('/me/location-sharing');
-          }}
-          variant="secondary"
-        >
-          바꾸기
-        </Button>
-      </View>
+      <ButtonRow other={CHANGE_SHARING} />
       <Text style={styles.foot}>내리는 것은 언제든 바로 되고 친구에게 알려지지 않아요.</Text>
     </CardFrame>
   );
 }
+
+// "바꾸기" on the User's own card and a Friend's "어디까지 보이나": the one outlined button, the row's whole width.
+export const CHANGE_SHARING: RowAction = {
+  label: '바꾸기',
+  onPress: () => {
+    router.push('/me/location-sharing');
+  },
+};
 
 const ROW = 24;
 // About six rows show; more scroll.
@@ -117,6 +117,5 @@ const styles = StyleSheet.create({
   name: { ...text.label, flexShrink: 1, fontFamily: font.medium, color: color.inkMuted },
   value: { ...text.label, flexGrow: 1, textAlign: 'right', color: color.ink },
   none: { ...text.body, color: color.inkMuted },
-  buttons: { flexDirection: 'row' },
   foot: { ...text.caption, color: color.inkMuted },
 });
