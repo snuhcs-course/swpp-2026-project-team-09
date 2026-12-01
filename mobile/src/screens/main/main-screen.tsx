@@ -26,6 +26,7 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
@@ -148,10 +149,7 @@ function MainZoomControl({ map, me }: { map: MainMap; me: Me }): ReactElement {
 // The walking route, and the shuttle's line under it; and the route's clearing, for a tap on empty map (P15 ticket
 // 55).
 function useRouteLines(shuttle: ShuttleLayer, route: MainRoute): Pick<Everyday, 'lines' | 'clearRoute'> {
-  const lines = useMemo(
-    () => [...shuttle.lines, ...(route.line === null ? [] : [route.line])],
-    [shuttle.lines, route.line],
-  );
+  const lines = useMemo(() => [...shuttle.lines, ...route.lines], [shuttle.lines, route.lines]);
   return { lines, clearRoute: route.clear };
 }
 

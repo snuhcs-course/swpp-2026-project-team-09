@@ -10,7 +10,7 @@ import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { CardFact } from '@/api/lookup-types';
-import { color, font, Icon, size, space, text } from '@/design-system';
+import { color, Icon, size, space, text } from '@/design-system';
 import { RouteLink } from './route-link';
 
 // The fact lines of the main server's card of a pressed building or face (`LookupCard.facts`), in its order, each
@@ -31,12 +31,21 @@ function placeFactOf(facts: readonly CardFact[]): number {
   return way >= 0 ? way : facts.findIndex(({ userId }) => userId === null);
 }
 
+// Every line has one weight (P06-173). A line without an icon is a detail of the line above it, such as how the shuttle
+// is taken: small, under the words above, on one line.
 function Fact({ fact, onFriend, onRoute }: { fact: CardFact } & FactsPropsOf): ReactElement {
-  const { icon, text: words, strong, userId } = fact;
+  const { icon, text: words, userId } = fact;
+  if (icon === null) {
+    return (
+      <Text accessibilityLabel={words} numberOfLines={1} style={styles.detail} testID="card-fact">
+        {words}
+      </Text>
+    );
+  }
   const parts = (
     <>
       <Icon color={color.inkMuted} name={icon} size={16} />
-      <Text numberOfLines={onRoute === undefined ? undefined : 1} style={[styles.words, strong && styles.strong]}>
+      <Text numberOfLines={onRoute === undefined ? undefined : 1} style={styles.words}>
         {words}
       </Text>
       {onRoute === undefined ? null : <RouteLink onPress={onRoute} />}
@@ -102,6 +111,7 @@ const styles = StyleSheet.create({
   friend: { minHeight: size.touchMin },
   pressed: { opacity: 0.6 },
   words: { ...text.body, flexShrink: 1, color: color.inkMuted },
-  strong: { fontFamily: font.bold, color: color.ink },
+  // Under the words above: past the icon (16) and the gap.
+  detail: { ...text.caption, color: color.inkMuted, marginTop: -space[1], paddingLeft: 16 + space[2] },
   more: { ...text.body, color: color.inkMuted },
 });

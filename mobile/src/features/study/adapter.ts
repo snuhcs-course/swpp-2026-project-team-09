@@ -17,6 +17,7 @@ import { minutesOf } from '@/library/cards/times';
 import type { LibrarySeat } from '@/library/replies';
 import { shortTitle } from '@/features/map/short-name';
 import { ROUTE_BUTTON } from '@/features/map/route-words';
+import { buildingLine } from '@/features/map/building-line';
 
 // The 공부공간 layer: one pin per building, its card listing its Study Spaces. Its pins merge with the others by the
 // one rule (`mark-groups.ts`).
@@ -39,7 +40,6 @@ function rowOf({ key, name, hours, link, usable, restrictedTo }: StudySpace): St
 }
 
 function studyCard({ place, name, usable, liveSeats, spaces }: StudyBuilding): CardView {
-  const where = place.number === null ? place.name : `${place.number}동`;
   return {
     id: cardId.study(place.id),
     kind: 'study',
@@ -50,9 +50,10 @@ function studyCard({ place, name, usable, liveSeats, spaces }: StudyBuilding): C
       count: 0,
       minutesOld: null,
     },
-    subLabel: `공부공간 · ${where}`,
+    // The kind alone: where it stands is the place line's (P06-173).
+    subLabel: '공부공간',
     title: name,
-    lines: [{ icon: 'pin', text: where }],
+    lines: [{ icon: 'pin', text: buildingLine(place) }],
     primary:
       liveSeats === null ? { label: ROUTE_BUTTON, action: 'route' } : { label: '좌석 현황', action: 'library-seats' },
     secondary: null,

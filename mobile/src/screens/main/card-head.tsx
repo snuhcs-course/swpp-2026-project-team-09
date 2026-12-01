@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -119,7 +120,9 @@ export function Head({ card, onClose, others = [], onChoose, onTitle, next }: He
   const { mark, subLabel, title, event } = card;
   return (
     <View style={styles.head}>
-      <Leading mark={mark} />
+      <View style={styles.lead} testID="card-lead">
+        <Leading mark={mark} />
+      </View>
       <View style={styles.words}>
         <Text
           numberOfLines={1}
@@ -171,10 +174,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: ROUND,
     height: ROUND,
-    marginRight: space[3],
     borderRadius: radius.full,
   },
   service: { borderRadius: radius.md },
+  // The same room after every lead, a place's round, a group's or a person's face (P06-173: a Friend's name stood
+  // against the face).
+  lead: { marginRight: space[3] },
   words: { flexShrink: 1, minWidth: 0 },
   // The frame's sub-labels are the caption's size, heavier: a person's in the semi-bold weight and grey, a place's
   // in the bold weight and its kind's colour.

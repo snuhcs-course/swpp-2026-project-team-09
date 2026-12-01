@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { CardFact, Lookup, LookupAction, LookupCard, LookupStep } from '@/api/lookup-types';
@@ -49,7 +50,18 @@ function isAction(value: unknown): value is LookupAction {
   }
 }
 
-const isIcon = isOneOf<CardFact['icon']>(['route', 'clock', 'meal', 'flag', 'user', 'pin', 'lock', 'calendar']);
+const isNamedIcon = isOneOf<NonNullable<CardFact['icon']>>([
+  'route',
+  'clock',
+  'meal',
+  'flag',
+  'user',
+  'pin',
+  'lock',
+  'calendar',
+]);
+// A detail line has no icon (P06-173).
+const isIcon = (value: unknown): boolean => value === null || isNamedIcon(value);
 
 function isFact(value: unknown): value is CardFact {
   return (
