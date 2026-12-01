@@ -88,20 +88,33 @@ export function insertMention(
   };
 }
 
+// Whether the field holds the mention the focus put in (`auto`) and nothing else the User wrote: the card's mention,
+// which gives way to the next card's and goes when the keyboard goes down (P06 ticket 155).
+export function untouched(state: MentionedText, auto: MentionedText | null): boolean {
+  return (
+    auto !== null &&
+    state.text === auto.text &&
+    state.placed.length === auto.placed.length &&
+    state.placed.every((one, i) => one.userId === auto.placed[i]?.userId && one.start === auto.placed[i]?.start)
+  );
+}
+
 // The mention the field takes as it takes the focus with a person's card open on the map (P06 ticket 137): that person,
 // put in as a pick from the "@" list puts them, when they are among the Friends the list offers and the field is
-// empty. Words already there stay as they are, and so does a mention of them already there. None for anyone else: the
-// main server drops a mention of anyone but the asker's Friends.
+// empty or holds only the mention an earlier card put in (`auto`), which it replaces. Words the User wrote stay as they
+// are. None for anyone else: the main server drops a mention of anyone but the asker's Friends.
 export function mentionAtFocus(
   state: MentionedText,
   person: string | null,
   friends: readonly Mention[],
+  auto: MentionedText | null = null,
 ): { state: MentionedText; cursor: number } | null {
   const friend = person === null ? undefined : friends.find(({ userId }) => userId === person);
-  if (friend === undefined || state.text !== '') {
+  const from = untouched(state, auto) ? { text: '', placed: [] } : state;
+  if (friend === undefined || from.text !== '') {
     return null;
   }
-  return insertMention(state, { start: 0, cursor: 0 }, { userId: friend.userId, name: friend.name });
+  return insertMention(from, { start: 0, cursor: 0 }, { userId: friend.userId, name: friend.name });
 }
 
 // Where two words differ: the part of `before` from `from` to `to` was replaced by `inserted`.

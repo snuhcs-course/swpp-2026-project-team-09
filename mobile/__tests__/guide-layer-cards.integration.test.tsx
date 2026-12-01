@@ -86,18 +86,37 @@ describe("the guide's layer on the everyday map", () => {
   });
 });
 
+function holding(extra: { takenAlone: boolean }): void {
+  const listed = apiClient.listQuests.bind(apiClient);
+  jest.spyOn(apiClient, 'listQuests').mockImplementation(async () => {
+    const quests = await listed();
+    const [first] = quests;
+    return first === undefined
+      ? quests
+      : [
+          ...quests,
+          { ...first, id: 'held', title: '분실물센터 위치 알아두기', globalEvent: null, classQuest: false, ...extra },
+        ];
+  });
+}
+
 describe('an item the User already holds', () => {
   // The user's phone (2026-12-01): the same item was made a Quest three times, as "added" lasted only while the app
   // ran. An item the User holds as a Quest of its own says 일정 보기 from the start, after a restart too.
   it('says 일정 보기 for an item the User already holds, from the start', async () => {
-    const listed = apiClient.listQuests.bind(apiClient);
-    jest.spyOn(apiClient, 'listQuests').mockImplementation(async () => {
-      const quests = await listed();
-      const [first] = quests;
-      return first === undefined
-        ? quests
-        : [...quests, { ...first, id: 'held', title: '분실물센터 위치 알아두기', takenAlone: true, globalEvent: null }];
-    });
+    holding({ takenAlone: true });
+    const user = await openAsFreshman();
+    await zoomIn(user, 3);
+
+    await pressAndWait(user, LOST);
+
+    expect(button('일정 보기')).toBeVisible();
+    expect(findButton('퀘스트에 넣기')).toBeNull();
+  });
+
+  // #970's review: a Friend invited to the Quest makes it no longer taken alone (`taken-alone.ts`); it is still held.
+  it('says 일정 보기 for a held item to which the User invited a Friend', async () => {
+    holding({ takenAlone: false });
     const user = await openAsFreshman();
     await zoomIn(user, 3);
 

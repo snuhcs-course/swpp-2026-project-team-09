@@ -55,9 +55,8 @@ export interface Pin {
   id: string;
   look: MarkerLook;
   position: LatLng;
-  // The place's name, which the map reads out, and writes under the mark where `named`.
+  // The place's name, which the map reads out.
   label?: string;
-  named?: boolean;
   // A step's pin shows that step; a spot's, that spot.
   step?: number;
   spot?: number;
@@ -84,7 +83,7 @@ function wordsOf(name: string, place: { chips?: TutorialChip[]; sub?: string }):
   return { tone: 'pick', title: name, line: sceneLabelLine(place), number: null, kind: GUIDE, quiet: true };
 }
 
-// While choosing a kind: every kind's places, pale, with their names under them.
+// While choosing a kind: every kind's places, each the guide's round with no words.
 export function choicePins(guide: TutorialGuide, positionOf: PositionOf): Pin[] {
   const seen = new Set<string>();
   return (guide.kinds ?? []).flatMap(({ steps }) =>

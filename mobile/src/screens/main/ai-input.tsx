@@ -102,16 +102,20 @@ function useMessage(restore: Restore | null): [string, (message: string) => void
 function useOwnFocus(
   props: Pick<AiInputProps, 'onFocus' | 'maxLength'>,
   up: boolean,
-  mention: Pick<Mentions, 'mentionOnFocus'>,
+  mention: Pick<Mentions, 'mentionOnFocus' | 'dropUntouched'>,
 ): FieldProps['input'] {
   const focused = useRef(false);
   const onFocus = useRef((): void => undefined);
   onFocus.current = (): void => {
     mention.mentionOnFocus(props.onFocus?.() ?? null);
   };
+  const onDown = useRef((): void => undefined);
+  onDown.current = mention.dropUntouched;
   useEffect(() => {
     if (up && focused.current) {
       onFocus.current();
+    } else if (!up) {
+      onDown.current();
     }
   }, [up]);
   return {
