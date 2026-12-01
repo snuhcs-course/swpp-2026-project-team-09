@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -14,14 +15,18 @@ import { Linking, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import {
   BottomSheet,
-  Button,
   color,
   eventText,
   eventTone,
+  FloorButtons,
+  FooterFloor,
   InfoBox,
   InfoLine,
+  type MoreBelowProps,
+  type RowAction,
   SheetScroll,
   space,
+  useMoreBelow,
 } from '@/design-system';
 import type { EventView } from '@/features/events/adapter';
 import { PlaceWords, usePlaceOnMap } from '../place-map/place-on-map-sheet';
@@ -64,11 +69,11 @@ function Head({ event }: { event: EventView }): ReactElement {
 }
 
 // The time, the place, whose words open it on a small map as a 파티's place does, and the description.
-function Details({ event }: { event: EventView }): ReactElement {
+function Details({ event, scrollProps }: { event: EventView; scrollProps: MoreBelowProps }): ReactElement {
   const lines = descriptionLines(event.description);
   const placeOnMap = usePlaceOnMap();
   return (
-    <SheetScroll contentContainerStyle={styles.details} style={styles.scroll}>
+    <SheetScroll {...scrollProps} contentContainerStyle={styles.details} style={styles.scroll}>
       <InfoBox>
         <InfoLine icon="clock" name="언제">
           {event.time}
@@ -95,64 +100,45 @@ export type SheetAction =
   | { kind: 'party'; onPress: (event: EventView) => void }
   | { kind: 'add'; chosen: boolean; onPress: (event: EventView) => void; onRemove: () => void };
 
-function ActionButton({ event, action }: { event: EventView; action: SheetAction }): ReactElement {
+function actionOf(event: EventView, action: SheetAction): RowAction {
   const press = (): void => {
     action.onPress(event);
   };
   if (action.kind === 'party') {
-    return (
-      <Button full icon="users" onPress={press} size="lg">
-        {detailPartyWords(event.recruiting)}
-      </Button>
-    );
+    return { label: detailPartyWords(event.recruiting), icon: 'users', onPress: press };
   }
-  return action.chosen ? (
-    <Button full icon="x" onPress={action.onRemove} size="lg" variant="secondary">
-      행사 빼기
-    </Button>
-  ) : (
-    <Button full icon="plus" onPress={press} size="lg">
-      이 행사 추가
-    </Button>
-  );
+  return action.chosen
+    ? { label: '행사 빼기', icon: 'x', onPress: action.onRemove }
+    : { label: '이 행사 추가', icon: 'plus', onPress: press };
 }
 
 interface ActionsProps {
   event: EventView;
   action?: SheetAction;
+  more: boolean;
 }
 
 // "원문 보기", which opens the event's page in the browser and is left out without one, and the sheet's action, left
-// out where it is given none. A button alone spans the sheet; without either the sheet has no foot.
-function Actions({ event, action }: ActionsProps): ReactElement | null {
+// out where it is given none, on the footer floor. Without either the sheet has no foot.
+function Actions({ event, action, more }: ActionsProps): ReactElement | null {
   const { sourceUrl } = event;
-  const alone = action === undefined;
-  if (sourceUrl === null && alone) {
+  if (sourceUrl === null && action === undefined) {
     return null;
   }
-  const page =
-    sourceUrl === null ? null : (
-      <Button
-        full={alone}
-        icon="globe"
-        onPress={() => {
-          void Linking.openURL(sourceUrl);
-        }}
-        size="lg"
-        variant="secondary"
-      >
-        원문 보기
-      </Button>
-    );
+  const page: RowAction | null =
+    sourceUrl === null
+      ? null
+      : {
+          label: '원문 보기',
+          icon: 'globe',
+          onPress: () => {
+            void Linking.openURL(sourceUrl);
+          },
+        };
   return (
-    <View style={styles.actions}>
-      {alone ? <View style={styles.grow}>{page}</View> : page}
-      {alone ? null : (
-        <View style={styles.grow}>
-          <ActionButton action={action} event={event} />
-        </View>
-      )}
-    </View>
+    <FooterFloor more={more}>
+      <FloorButtons main={action === undefined ? null : actionOf(event, action)} other={page} />
+    </FooterFloor>
   );
 }
 
@@ -161,6 +147,16 @@ interface EventDetailSheetProps {
   onClose: () => void;
   // Left out in a Quest's room, whose User is in a 파티 for the event already: the sheet then has only "원문 보기".
   action?: SheetAction;
+}
+
+function Body({ event, action }: { event: EventView; action?: SheetAction }): ReactElement {
+  const floor = useMoreBelow();
+  return (
+    <View style={styles.body}>
+      <Details event={event} scrollProps={floor.scrollProps} />
+      <Actions action={action} event={event} more={floor.more} />
+    </View>
+  );
 }
 
 // The `EventsDetail` frame: an event in a sheet, with its time and place, its description, "원문 보기" and the button
@@ -175,12 +171,7 @@ export function EventDetailSheet({ event, onClose, action }: EventDetailSheetPro
       open={event !== null}
       testID="event-detail"
     >
-      {event === null ? null : (
-        <View style={styles.body}>
-          <Details event={event} />
-          <Actions action={action} event={event} />
-        </View>
-      )}
+      {event === null ? null : <Body action={action} event={event} />}
     </BottomSheet>
   );
 }
@@ -192,13 +183,11 @@ const LINE_GAP = 7;
 const PARAGRAPH_GAP = 14;
 
 const styles = StyleSheet.create({
-  body: { flexShrink: 1, gap: space[4], paddingHorizontal: space[5], paddingBottom: space[1] },
+  body: { flexShrink: 1 },
   scroll: { flexGrow: 0, flexShrink: 1 },
-  details: { gap: space[4] },
+  details: { gap: space[4], paddingHorizontal: space[5] },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
   title: { ...eventText.sheetTitle, flex: 1, minWidth: 0, color: color.ink },
   favorite: { marginRight: -10 },
   description: { ...eventText.description, color: eventTone.words },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  grow: { flex: 1 },
 });

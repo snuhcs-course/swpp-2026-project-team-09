@@ -4,12 +4,13 @@
  * 2026-11-14  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { createContext, type ReactElement, type ReactNode, use, useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { BottomSheet, Button, color, SheetTitle, space, text } from '@/design-system';
+import { BottomSheet, color, FloorButtons, FooterFloor, SheetTitle, space, text } from '@/design-system';
 import { useSession } from '@/session/session';
 import { keep, readKeptAfterChanges } from '@/storage/kept';
 import { askPushPermission, pushPermission } from './device';
@@ -63,16 +64,11 @@ function PushSheet({ open, onClose }: { open: boolean; onClose: () => void }): R
     >
       <View style={styles.body}>
         <Text style={styles.words}>나설 시각, 초대, 예약, 관심만 보내요.</Text>
-        <View style={styles.buttons}>
-          <Button full onPress={allow} size="lg">
-            알림 받기
-          </Button>
-          <Button full onPress={onClose} size="lg" variant="secondary">
-            나중에
-          </Button>
-        </View>
-        <Text style={styles.footer}>나중에를 고르면 알림 목록에만 남아요.</Text>
       </View>
+      <FooterFloor more={false}>
+        <FloorButtons main={{ label: '알림 받기', onPress: allow }} other={{ label: '나중에', onPress: onClose }} />
+        <Text style={styles.footer}>나중에를 고르면 알림 목록에만 남아요.</Text>
+      </FooterFloor>
     </BottomSheet>
   );
 }
@@ -111,8 +107,7 @@ export function PushAskHost({ children }: { children: ReactNode }): ReactElement
 }
 
 const styles = StyleSheet.create({
-  body: { gap: space[3], paddingHorizontal: space[5] },
+  body: { paddingHorizontal: space[5] },
   words: { ...text.body, color: color.inkMuted },
-  buttons: { gap: space[2], marginTop: space[1] },
   footer: { ...text.caption, color: color.inkMuted, textAlign: 'center' },
 });

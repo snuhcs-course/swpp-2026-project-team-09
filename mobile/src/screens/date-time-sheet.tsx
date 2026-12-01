@@ -6,12 +6,23 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type RefObject, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { BottomSheet, Button, color, DayTile, font, radius, SheetTitle, space } from '@/design-system';
+import {
+  BottomSheet,
+  color,
+  DayTile,
+  FloorButtons,
+  FooterFloor,
+  font,
+  radius,
+  SheetTitle,
+  space,
+} from '@/design-system';
 import { now } from '@/clock';
 import {
   canChoose,
@@ -76,7 +87,7 @@ function Cell({ label, selected, disabled, onPress }: CellProps): ReactElement {
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={[styles.cell, selected && styles.selected]}
+      style={[styles.cell, styles.cellLine, selected && styles.selected]}
     >
       <Text style={[styles.cellWords, selected && styles.selectedWords, disabled && styles.faint]}>{label}</Text>
     </Pressable>
@@ -255,6 +266,10 @@ export function DateTimeSheet({ open, title = '언제', value, onClose, onPick }
   const today = now();
   const { choice, side, setDay, setSide, set } = useChoosing(open, value, today);
   const picked = rangeOf(choice, today);
+  const pick = (): void => {
+    onPick(picked);
+    onClose();
+  };
   return (
     <BottomSheet
       head={
@@ -272,17 +287,10 @@ export function DateTimeSheet({ open, title = '언제', value, onClose, onPick }
         <Days day={choice.day} onDay={setDay} today={today} />
         <Sides choice={choice} onSide={setSide} side={side} />
         <Times choice={choice} onSet={set} side={side} />
-        <Button
-          full
-          onPress={() => {
-            onPick(picked);
-            onClose();
-          }}
-          size="lg"
-        >
-          확인
-        </Button>
       </View>
+      <FooterFloor more={false}>
+        <FloorButtons main={{ label: '확인', onPress: pick }} />
+      </FooterFloor>
     </BottomSheet>
   );
 }
@@ -292,11 +300,7 @@ const CELL_HEIGHT = 44;
 
 const styles = StyleSheet.create({
   body: { gap: 14, paddingHorizontal: space[5] },
-  head: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-  },
+  head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   preview: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 20, color: color.snuBlue },
   days: { gap: space[2] },
   sides: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[3] },
@@ -307,13 +311,8 @@ const styles = StyleSheet.create({
   arrow: { fontFamily: font.medium, fontSize: 18, lineHeight: 26, color: color.inkSubtle },
   lists: { flexDirection: 'row', gap: 10, height: LIST_HEIGHT },
   list: { flex: 1, borderWidth: 1, borderColor: color.border, borderRadius: radius.md },
-  cell: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: CELL_HEIGHT,
-    borderBottomWidth: 1,
-    borderColor: color.surfaceSunken,
-  },
+  cell: { alignItems: 'center', justifyContent: 'center', minHeight: CELL_HEIGHT, borderBottomWidth: 1 },
+  cellLine: { borderColor: color.surfaceSunken },
   cellWords: { fontFamily: font.medium, fontSize: 16, lineHeight: 22, color: color.ink },
   selected: { backgroundColor: color.chosenSoft },
   selectedWords: { fontFamily: font.bold, color: color.snuBlue },

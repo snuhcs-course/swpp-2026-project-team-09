@@ -4,11 +4,21 @@
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { BottomSheet, EmptyState, ErrorState, LoadingState, SheetScroll, space } from '@/design-system';
+import {
+  BottomSheet,
+  EmptyState,
+  ErrorState,
+  FooterFloor,
+  LoadingState,
+  SheetScroll,
+  space,
+  useMoreBelow,
+} from '@/design-system';
 import type { PostView } from '@/features/party/posts';
 import { usePost } from '@/features/party/use-party';
 import type { Ask } from '../room/confirm-sheet';
@@ -33,6 +43,7 @@ function SheetHead({ questId }: { questId: string }): ReactElement | null {
 
 function SheetBody({ questId, onClose, onJoin, onAsk }: PostSheetProps & { questId: string }): ReactElement {
   const { data: detail, isPending, refetch } = usePost(questId);
+  const floor = useMoreBelow();
   if (detail === undefined) {
     return isPending ? <LoadingState /> : <ErrorState onRetry={refetch} />;
   }
@@ -42,17 +53,19 @@ function SheetBody({ questId, onClose, onJoin, onAsk }: PostSheetProps & { quest
   const { post } = detail;
   return (
     <View style={styles.body}>
-      <SheetScroll contentContainerStyle={styles.content} style={styles.scroll}>
+      <SheetScroll {...floor.scrollProps} contentContainerStyle={styles.content} style={styles.scroll}>
         <PostContent headed={false} post={post} reasons={detail.reasons} />
       </SheetScroll>
-      <PostFooter
-        onAsk={onAsk}
-        onGone={onClose}
-        onJoin={() => {
-          onJoin(post);
-        }}
-        post={post}
-      />
+      <FooterFloor more={floor.more}>
+        <PostFooter
+          onAsk={onAsk}
+          onGone={onClose}
+          onJoin={() => {
+            onJoin(post);
+          }}
+          post={post}
+        />
+      </FooterFloor>
     </View>
   );
 }
@@ -73,7 +86,7 @@ export function PostSheet({ questId, onClose, onJoin, onAsk }: PostSheetProps): 
 }
 
 const styles = StyleSheet.create({
-  body: { flexShrink: 1, gap: space[4], paddingHorizontal: space[5], paddingBottom: space[1] },
+  body: { flexShrink: 1 },
   scroll: { flexGrow: 0, flexShrink: 1 },
-  content: { paddingBottom: space[1] },
+  content: { paddingHorizontal: space[5], paddingBottom: space[1] },
 });

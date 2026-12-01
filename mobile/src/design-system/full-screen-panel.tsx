@@ -18,6 +18,7 @@ import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useRevealFocused } from '@/hooks/use-reveal-focused';
 import { useInsets } from './insets';
 import { AppBar } from './app-bar';
+import { FooterFloor, type MoreBelowProps, useMoreBelow } from './footer-floor';
 import { Glass } from './glass';
 import { SurfaceBehind } from './surface-behind';
 import { color, space } from './tokens';
@@ -32,7 +33,7 @@ interface FullScreenPanelProps {
   actions?: ReactNode;
   // What stays under the app bar while the body scrolls, such as a row of chips.
   under?: ReactNode;
-  // What stays at the bottom, such as the one 52 primary button of a form.
+  // What stays at the bottom, on the footer floor, such as the one 52 primary button of a form (`FloorButtons`).
   footer?: ReactNode;
   // The footer gives its place to the body while the keyboard is up, for a footer nobody needs while typing, as the
   // room's 나가기 under its chat. Otherwise it stands right above the keyboard, as a form's button does.
@@ -72,7 +73,8 @@ function useBothRefs(given: Ref<ScrollView> | undefined): {
   return { own, set };
 }
 
-type ScrollProps = ReturnType<typeof useRevealFocused>['scrollProps'];
+type RevealProps = ReturnType<typeof useRevealFocused>['scrollProps'];
+type ScrollProps = Omit<RevealProps, 'onContentSizeChange'> & MoreBelowProps;
 
 // The body's scroll, heard by the panel to keep a focused field in view, and by the screen when it listens.
 function usePanelScroll(
@@ -83,20 +85,37 @@ function usePanelScroll(
   ref: (node: ScrollView | null) => void;
   content: ReturnType<typeof useRevealFocused>['content'];
   scrollProps: ScrollProps;
+  // More of the body lies below what shows, which the footer floor fades over.
+  more: boolean;
 } {
   const scroll = useBothRefs(scrollRef);
   const reveal = useRevealFocused(scroll.own, keyboardUp);
-  const scrollProps: ScrollProps =
-    onScroll === undefined
-      ? reveal.scrollProps
-      : {
-          ...reveal.scrollProps,
-          onScroll: (event) => {
-            reveal.scrollProps.onScroll(event);
-            onScroll(event.nativeEvent.contentOffset.y);
-          },
-        };
-  return { ref: scroll.set, content: reveal.content, scrollProps };
+  const floor = useMoreBelow();
+  const scrollProps: ScrollProps = { ...reveal.scrollProps, ...heard(reveal.scrollProps, floor.scrollProps, onScroll) };
+  return { ref: scroll.set, content: reveal.content, scrollProps, more: floor.more };
+}
+
+// The reveal's and the floor's listeners, and the screen's, on one scroll view.
+function heard(
+  reveal: RevealProps,
+  floor: MoreBelowProps,
+  onScroll: ((y: number) => void) | undefined,
+): Pick<ScrollProps, 'onScroll' | 'onLayout' | 'onContentSizeChange'> {
+  return {
+    onScroll: (event) => {
+      reveal.onScroll(event);
+      floor.onScroll(event);
+      onScroll?.(event.nativeEvent.contentOffset.y);
+    },
+    onLayout: (event) => {
+      reveal.onLayout(event);
+      floor.onLayout(event);
+    },
+    onContentSizeChange: (width, height) => {
+      reveal.onContentSizeChange();
+      floor.onContentSizeChange(width, height);
+    },
+  };
 }
 
 interface PanelBodyProps {
@@ -122,8 +141,8 @@ function PanelBody({ body, padding, subtle, children }: PanelBodyProps): ReactEl
 }
 
 // A screen above the tabs, as the frames draw one: white, an app bar with a way out and the rule under it, as every
-// full screen's head has (P06 ticket 149), a body that scrolls and an
-// optional footer, inside the phone's safe area. The stack slides it in (`app/(signed-in)/_layout.tsx`). While the
+// full screen's head has (P06 ticket 149), a body that scrolls and an optional footer on the footer floor, with no
+// line over it, inside the phone's safe area. The stack slides it in (`app/(signed-in)/_layout.tsx`). While the
 // phone's keyboard is up the panel ends at its top, so that the footer stands right above it and the body, shorter,
 // scrolls the field being typed in into view; Android draws the app under the keyboard and moves nothing itself.
 export function FullScreenPanel({
@@ -156,7 +175,11 @@ export function FullScreenPanel({
       <PanelBody body={body} padding={shown ? null : bottom} subtle={subtle}>
         {children}
       </PanelBody>
-      {shown ? <View style={[styles.footer, { paddingBottom: space[4] + bottom }]}>{footer}</View> : null}
+      {shown ? (
+        <FooterFloor bottom={space[4] + bottom} more={body.more}>
+          {footer}
+        </FooterFloor>
+      ) : null}
     </>
   );
   if (glass) {
@@ -178,11 +201,4 @@ const styles = StyleSheet.create({
   glass: { flex: 1 },
   body: { flex: 1 },
   subtle: { backgroundColor: color.surfaceSubtle },
-  footer: {
-    paddingTop: space[3],
-    paddingHorizontal: space[4],
-    borderTopWidth: 1,
-    borderTopColor: color.border,
-    backgroundColor: color.surface,
-  },
 });
