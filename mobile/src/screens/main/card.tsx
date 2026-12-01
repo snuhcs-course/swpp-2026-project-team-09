@@ -25,7 +25,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { myPartyQuery, questsQuery } from '@/api/queries';
-import { Button, color, Glass, Icon, type IconName, radius, space, text } from '@/design-system';
+import { Button, color, Icon, type IconName, radius, shadow, space, text } from '@/design-system';
+import { Glass } from '@/design-system/glass';
 import { useFriendFacts } from '@/features/assistant/use-tap-answer';
 import { useFriendProfile } from '@/features/friends/use-friend-profile';
 import { type CardDetail, type CardView, friendIdOf } from '@/features/map/adapter';
@@ -267,6 +268,8 @@ const styles = StyleSheet.create({
   },
   // The card's surface is the glass panel over the map, as every card and sheet over it (P06-170, on trial).
   glass: { gap: GAP, padding: space[4], borderRadius: radius.lg },
+  // White's own shadow, kept for when the trial ends.
+  white: { backgroundColor: color.surface, boxShadow: shadow.mapCard },
   close: {
     alignItems: 'center',
     justifyContent: 'center',
