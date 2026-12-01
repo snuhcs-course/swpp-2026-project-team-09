@@ -101,7 +101,7 @@ describe('things of several kinds at one place', () => {
 
     await zoomIn(user, 2);
 
-    expect(lookOf(EVENT_AND_PARTY)).toBe('group:official+party:dot:starred');
+    expect(lookOf(EVENT_AND_PARTY)).toBe('group:official+party:pin:starred');
   });
 
   it('take in a restaurant while the 식당 layer is on, and let it go when it is turned off', async () => {

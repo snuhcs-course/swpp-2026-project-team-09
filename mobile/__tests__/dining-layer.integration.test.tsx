@@ -96,7 +96,7 @@ describe('the 식당 layer', () => {
 
     await toggleDining(user);
 
-    expect(screen.getAllByTestId(/^restaurant/)).toHaveLength(3);
+    expect(screen.getAllByTestId(/^restaurant/u)).toHaveLength(3);
     expect(pin(STUDENT_CENTRE)).toBeVisible();
     expect(pin(JAHAYEON)).toBeVisible();
     expect(pin(ENGINEERING)).toBeVisible();
@@ -128,7 +128,7 @@ describe('the 식당 layer without an answer, and turned off', () => {
     await pass(1500);
 
     expect(screen.getByText(FAILED)).toBeVisible();
-    expect(screen.queryAllByTestId(/^restaurant/)).toHaveLength(0);
+    expect(screen.queryAllByTestId(/^restaurant/u)).toHaveLength(0);
   });
 
   it('shows no pins and says so when the Places cannot be fetched', async () => {
@@ -139,7 +139,7 @@ describe('the 식당 layer without an answer, and turned off', () => {
     await pass(1500);
 
     expect(screen.getByText(FAILED)).toBeVisible();
-    expect(screen.queryAllByTestId(/^restaurant/)).toHaveLength(0);
+    expect(screen.queryAllByTestId(/^restaurant/u)).toHaveLength(0);
   });
 
   // A 식당's card stands at the bottom as every card does, and the 편의기능 button gives way to it (P06 ticket 77): the

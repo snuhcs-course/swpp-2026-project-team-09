@@ -136,3 +136,17 @@ export function partsAt(points: readonly LatLng[], zoom: number): boolean {
   }
   return piles.length > 1;
 }
+
+// The step of the search for the zoom that parts a group.
+const PART_STEP = 0.05;
+
+// The closest zoom from `from` to the closest zoom of all at which the marks at these points part, in small steps;
+// null when even the closest does not part them, as things at one place.
+export function partingZoom(points: readonly LatLng[], from: number): number | null {
+  for (let zoom = from; zoom <= MAX_ZOOM; zoom += PART_STEP) {
+    if (partsAt(points, zoom)) {
+      return zoom;
+    }
+  }
+  return partsAt(points, MAX_ZOOM) ? MAX_ZOOM : null;
+}

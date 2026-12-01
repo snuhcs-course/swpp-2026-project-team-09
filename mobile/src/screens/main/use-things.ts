@@ -173,13 +173,14 @@ export function askingMarks(cards: readonly CardView[]): AskingMark[] {
     .map((card) => ({ id: card.id, position: card.position, ink: inkOf(card) }));
 }
 
-// A group's pill sits on its centre as every place's mark (P06-129), so its halo lies around the pill. Every group is
-// drawn as the pin form at every level (P06-132), so the pill's size follows from its kinds and whether it is selected.
-function pillHalo(card: CardView, selected: boolean): Size | null {
+// A group's pill sits on its centre as every place's mark (P06-129), so its halo lies around the pill. The pill's size
+// follows from its kinds, whether it is selected, and the level's form (P06-169): far, 24 high, with the whole campus
+// in view.
+function pillHalo(card: CardView, selected: boolean, far: boolean): Size | null {
   if (card.mark.type !== 'group') {
     return null;
   }
-  return groupPillBox(card.mark.kinds.length, { far: false, selected });
+  return groupPillBox(card.mark.kinds.length, { far, selected });
 }
 
 // The places whose pill stands for a received invitation among their things, which carries its red dot.
@@ -196,6 +197,7 @@ export function markBox({ width, height }: MarkerImage): Size | null {
 interface Drawn {
   pictures: ReadonlyMap<string, MarkerImage>;
   isSelected: (card: CardView) => boolean;
+  far: boolean;
 }
 
 // The marks with a halo, each with the box its halo lies around: a group's pill from its size, any other from its
@@ -204,7 +206,7 @@ function shownAsking(cards: readonly CardView[], drawn: Drawn): ShownAskingMark[
   const byId = new Map(cards.map((card) => [card.id, card]));
   return askingMarks(cards).flatMap((mark) => {
     const card = byId.get(mark.id);
-    const pill = card === undefined ? null : pillHalo(card, drawn.isSelected(card));
+    const pill = card === undefined ? null : pillHalo(card, drawn.isSelected(card), drawn.far);
     if (pill !== null) {
       return [{ ...mark, box: pill }];
     }
@@ -258,6 +260,6 @@ export function useThings(
     }
   }
   const pictures = new Map(markers.map(({ id, image }) => [id, image]));
-  const asking = shownAsking(cards, { pictures, isSelected });
+  const asking = shownAsking(cards, { pictures, isSelected, far: formAt(detail) === 'dot' });
   return { markers, avatars, asking };
 }
