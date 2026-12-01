@@ -1,7 +1,7 @@
 # 179: The chat frame moves the map only once, and not at all when it closes
 
 Parent: [P06 spec](../spec.md)
-Status: in progress
+Status: in review
 
 Blocked by: none.
 
@@ -37,4 +37,11 @@ The glide was there because the answer could go further out than the everyday ma
 - [x] `answer-map-level` passes: Kakao's lowest level is 13 again at once after ✕.
 - [x] Tests of the removed code are removed: `answer-map-closing.unit`, `guide-map-limits.unit`.
 - [x] `answer-camera-events` "moves once, after the card has told its height" fails before the change and passes after it; the test that pinned the two moves now lets the card's height come after the 120 ms.
-- [ ] Checked on the phone.
+- [x] Checked on the phone (preview bffd0adc2, 2026-12-02).
+
+## Comments
+
+### Agent usage (2026-12-02)
+
+- Agent time: about 35 minutes over one session, the zoom-range drawing included (an estimate; waits for the phone check left out).
+- Tokens: input 37.0 M, of which 36.57 M cache reads, 0.42 M cache writes and 456 uncached; output 131 k. No subagents.
