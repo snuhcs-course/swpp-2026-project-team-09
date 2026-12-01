@@ -713,9 +713,9 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
     still comes and is kept. While the frame is hidden, the map is the everyday map, without the answer's marks, and
     its presses and cards work as without a conversation; the AI input has the round "이전 답" at its left, which shows
     the frame again at the turn on screen as it was, with the answer's marks and camera. A reply that arrived while
-    the frame was hidden puts a red dot on it until the frame is shown. The frame's own way out (✕, back, a card's
-    "닫기") brings the camera back to where the everyday map was when the frame was shown (`use-camera-back.ts`); a
-    map button and route guidance leave it to their own moves. A message sent from the
+    the frame was hidden puts a red dot on it until the frame is shown. Leaving the frame leaves the camera where the
+    answer put it: the everyday map goes out further than an answer may, so nothing pulls it in; a map button and
+    route guidance make their own moves. A message sent from the
     everyday map goes on with the conversation and shows the frame, and so does any turn a card's button or a mark
     asks. "새 대화" forgets the conversation and closes the frame; it is the only way the conversation is forgotten
     while the app runs. "그만" takes the question on its way back and drops its reply when it comes: the frame shows
