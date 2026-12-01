@@ -65,3 +65,18 @@ function groupOf(id: string, people: readonly CardView[]): CardView {
     })),
   };
 }
+
+// Every Friend as their own face again, for a map that draws, picks or finds them one by one: an answer's, a Lookup's,
+// a scene's, or a question's (#975's review).
+export function withoutFaceGroups(cards: readonly CardView[]): CardView[] {
+  return cards.flatMap((card): CardView[] => {
+    if (card.mark.type === 'faces') {
+      return [];
+    }
+    if (card.mark.type === 'person' && card.within?.startsWith('faces:') === true) {
+      const { within: _within, ...apart } = card;
+      return [apart];
+    }
+    return [card];
+  });
+}

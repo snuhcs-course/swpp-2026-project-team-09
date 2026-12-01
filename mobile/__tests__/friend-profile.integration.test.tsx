@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -85,14 +86,15 @@ describe("a Friend's face pressed on the everyday map", () => {
   });
 });
 
-// Partitions: the "names" level of detail, where words stand under a face.
+// Partitions: the "names" level of detail, where no name stands under a face any more (P06-175).
 describe('the words under a face', () => {
-  it('are the full name', async () => {
+  it('are none: the face alone, its name kept for a screen reader', async () => {
     const user = await openMain();
 
     await zoomIn(user, 3);
 
-    expect(wordsUnder(MIN_JUN.name, '김민준')).not.toBeNull();
+    expect(screen.getByRole('button', { name: MIN_JUN.name })).toBeVisible();
+    expect(wordsUnder(MIN_JUN.name, '김민준')).toBeNull();
     expect(wordsUnder(MIN_JUN.name, '민준')).toBeNull();
   });
 });

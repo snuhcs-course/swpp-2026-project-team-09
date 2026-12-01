@@ -9,7 +9,7 @@ import { StyleSheet } from 'react-native';
 import type { LatLng } from '@/api/types';
 import { MapFacePill, MapGroupPin, mapMark } from '@/design-system';
 import type { CardView } from '@/features/map/adapter';
-import { faceGroupId, withFaceGroups } from '@/features/map/face-groups';
+import { faceGroupId, withFaceGroups, withoutFaceGroups } from '@/features/map/face-groups';
 import { shownCardOf } from '@/features/map/place-tabs';
 import { Head } from '@/screens/main/card-head';
 import { useThings } from '@/screens/main/use-things';
@@ -65,6 +65,14 @@ describe('faces at one point', () => {
       ['friend:a', 'person'],
       ['friend:b', 'person'],
     ]);
+  });
+
+  // While an answer, a Lookup, a scene or a question is on the map, every Friend is their own face again, to be drawn,
+  // picked and found one by one (#975's review).
+  it('come apart again, each face as it was', () => {
+    const people = [study, friend('a', '김지민', LIBRARY), friend('b', '이민준', LIBRARY)];
+
+    expect(withoutFaceGroups(withFaceGroups(people))).toEqual(people);
   });
 
   it('leave one face, faces only near each other, and a place at the point as they are', () => {

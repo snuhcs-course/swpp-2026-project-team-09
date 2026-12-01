@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -118,7 +119,7 @@ describe('"문화관이 어디야?" at 11:50 at 301동 (board q1)', () => {
 
     expect(stage.model.toolResults()[0]).toMatchObject({ result: 'one', candidate: { id: cultureHall.id } });
     const lookup = lookupIn(response.body);
-    expect(linesOf(lookup)).toEqual(['문화관(73동)은 여기예요', '지금 있는 301동에서 걸어서 18분']);
-    expect(lookup.basis).toEqual(['301동 → 문화관(73동) 걸어서 18분 · 앱의 도보표', '셔틀은 18분 걸려 걸어요']);
+    expect(linesOf(lookup)).toEqual(['73동 문화관은 여기예요', '지금 있는 301동에서 걸어서 18분']);
+    expect(lookup.basis).toEqual(['301동 → 73동 문화관 걸어서 18분 · 앱의 도보표', '셔틀은 18분 걸려 걸어요']);
   });
 });
