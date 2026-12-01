@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type RefObject, useCallback, useEffect, useMemo, useState } from 'react';
@@ -17,6 +18,7 @@ import {
 import {
   chosenAnswerOf,
   type Kept,
+  keptInConversation,
   keptOnScreen,
   keptWith,
   recalculatedConversation,
@@ -195,7 +197,7 @@ export function useStepAnswer(
   withdrawn: ReadonlySet<string> = NONE_WITHDRAWN,
 ): StepAnswer {
   const [all, setKept] = useKept(bubbles[0]?.id ?? null);
-  const kept = useMemo(() => keptOnScreen(all, bubbles), [all, bubbles]);
+  const kept = useMemo(() => keptOnScreen(keptInConversation(all, bubbles), bubbles), [all, bubbles]);
   const conversation = useMemo(
     () => withoutWithdrawn(recalculatedConversation(conversationAnswersOf(bubbles), kept), withdrawn),
     [bubbles, kept, withdrawn],

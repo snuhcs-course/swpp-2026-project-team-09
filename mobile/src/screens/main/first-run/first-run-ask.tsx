@@ -20,10 +20,10 @@ import {
   type IconName,
   radius,
   type RowAction,
-  shadow,
   space,
   text,
   tutorialTone,
+  glassPanel,
   useToast,
 } from '@/design-system';
 import type { FirstRunCard } from '@/features/first-run/rules';
@@ -233,6 +233,7 @@ const ROUND = 48;
 
 const styles = StyleSheet.create({
   card: {
+    ...glassPanel,
     position: 'absolute',
     right: CARD.side,
     bottom: CARD.bottom,
@@ -240,8 +241,6 @@ const styles = StyleSheet.create({
     gap: space[3],
     padding: space[4],
     borderRadius: radius.lg,
-    backgroundColor: color.surface,
-    boxShadow: shadow.mapCard,
   },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3] },
   round: {

@@ -17,6 +17,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
@@ -53,6 +54,7 @@ import type { Raising } from './raise-handle';
 import { TopBar } from './answer-top-card';
 import { barOf, onScreenOf } from './reply-words';
 import { OpenPart } from './open-part';
+import { OldTurnLine } from './old-turn-line';
 import { SheetLinkContext, useSheetLink } from './sheet-link';
 import { useTimeCardSkips } from './time-card-skips';
 import { type BandFocus, useBandFocus } from './use-corrections';
@@ -104,7 +106,7 @@ function AnswerCard(props: AnswerCardProps): ReactElement {
       {typing ? (
         <Typing control={control} />
       ) : list.open ? (
-        <CaptionQuestions control={control} list={list} onClose={onClose} />
+        <CaptionQuestions control={control} list={list} />
       ) : (
         <OpenAnswer {...props} room={contentMax === null ? null : contentMax - CONTENT_TOP} />
       )}
@@ -140,6 +142,7 @@ function OpenAnswer(props: AnswerCardProps & { room: number | null }): ReactElem
   const after = turn?.after ?? [];
   return (
     <>
+      <OldTurnLine control={control} />
       {shownParts(after).map((bubble) => (
         <OpenPart key={bubble.id} {...props} after={after} bubble={bubble} docked={docked} />
       ))}
