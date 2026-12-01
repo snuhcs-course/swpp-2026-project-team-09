@@ -102,9 +102,10 @@ describe('the map of the main screen, closer', () => {
 
   it('counts the Quests gathering for a Global Event on its pin when they are more than one', async () => {
     // Without the class at its point, the Global Event has its own pin.
+    const notClasses = QUESTS.filter(({ classQuest }) => !classQuest);
     jest
       .spyOn(apiClient, 'listQuests')
-      .mockResolvedValue(QUESTS.filter(({ classQuest }) => !classQuest).map((quest) => ({ ...quest, ...NO_PARTS })));
+      .mockResolvedValue(notClasses.map((quest) => Object.assign({}, quest, NO_PARTS)));
     jest.spyOn(apiClient, 'listRecruitingQuests').mockResolvedValue([
       { ...CAREER_GATHERING, ...NO_PARTS },
       { ...CAREER_GATHERING, ...NO_PARTS, id: 'q-ai-other' },
