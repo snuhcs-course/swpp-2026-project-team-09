@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-19  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type CardFact, type Lookup } from '../src/assistant/dto/answer.dto.js';
@@ -104,11 +105,4 @@ export const plain = (icon: CardFact['icon'], text: string, userId: string | nul
   text,
   strong: false,
   userId,
-});
-
-export const strong = (icon: CardFact['icon'], text: string): CardFact => ({
-  icon,
-  text,
-  strong: true,
-  userId: null,
 });

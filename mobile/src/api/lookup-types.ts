@@ -88,15 +88,18 @@ export interface LookupCard {
 export interface CardFact {
   icon: 'route' | 'clock' | 'meal' | 'flag' | 'user' | 'pin' | 'lock' | 'calendar';
   text: string;
-  // The first fact.
+  // Not drawn since P06-173: every line of a card has one weight.
   strong: boolean;
   // A Friend's line, which opens that Friend's card.
   userId: string | null;
+  // A detail of the fact above it, such as how the shuttle is taken, drawn small under it with no icon (P06-173).
+  detail?: true;
 }
 
 export type LookupAction =
   // 길찾기
-  | { kind: 'guide'; to: PlacePoint }
+  // From `from` when the way was measured from there, by the shuttle from `ride.board` to `ride.alight` (P06-173).
+  | { kind: 'guide'; to: PlacePoint; from?: PlacePoint; ride?: { board: PlacePoint; alight: PlacePoint } }
   // A leave-by notification at `at`.
   | { kind: 'remind'; at: string; text: string }
   // 만나기

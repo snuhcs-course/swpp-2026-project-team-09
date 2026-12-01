@@ -8,6 +8,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -24,14 +25,8 @@ import { CurrentUser, type SignedInUser } from '../common/current-user.decorator
 import { friendNotFound } from '../friends/friends.service.js';
 import { CLOCK, type Clock } from '../quests/clock.js';
 import { AssistantService } from './assistant.service.js';
-import {
-  type AnswerReply,
-  type Lookup,
-  type Recalculation,
-  recalculationSchema,
-  type Tap,
-  tapSchema,
-} from './dto/answer.dto.js';
+import { type AnswerReply, type Lookup, type Recalculation, recalculationSchema } from './dto/answer.dto.js';
+import { type Tap, tapSchema } from './dto/tap.dto.js';
 import {
   type AssistantMessages,
   assistantMessagesSchema,
@@ -104,9 +99,9 @@ export class AssistantController {
   @HttpCode(HttpStatus.OK)
   async tap(
     @CurrentUser() user: SignedInUser,
-    @Body({ schema: tapSchema }) { tapped, location }: Tap,
+    @Body({ schema: tapSchema }) { tapped, location, locationMissing }: Tap,
   ): Promise<Lookup> {
-    const at = { now: this.clock.now(), location };
+    const at = { now: this.clock.now(), location, locationMissing };
     if (tapped.kind === 'place') {
       const card = await this.placeCards.find(user.id, tapped.placeId, at);
       if (card === null) {

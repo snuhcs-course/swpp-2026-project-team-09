@@ -248,6 +248,9 @@ export interface Quest {
   subQuests: SubQuest[];
   // True for a Class Quest, which the timetable makes for today.
   classQuest: boolean;
+  // For a Class Quest, the User's Friends who take the same class: the same place, room and times. Empty for any
+  // other Quest; absent from a main server before it.
+  classmates?: Person[];
   // True for a Quest taken alone ("여기로", a booked seat), which is never a 파티; absent from a server before it.
   takenAlone?: boolean;
   // True only for a booked 관정관 seat's stay, the one Quest taken alone that takes nobody later; absent from a server

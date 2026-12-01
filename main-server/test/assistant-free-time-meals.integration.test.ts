@@ -5,6 +5,7 @@
  * 2026-11-01  Opus 5.5   prompted by TaeHyun79
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-21  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -214,7 +215,7 @@ describe("A Restaurant card's Proposal", () => {
             board: null,
             capacity: 2,
             startsAt: `${date}T12:50:00+09:00`,
-            place: { id: stage.barely.id, name: '학생회관식당 (63동)', booking: null },
+            place: { id: stage.barely.id, name: '63동 학생회관식당', booking: null },
             globalEvent: null,
             invitees: [{ id: friend.id, name: '최다온' }],
           },

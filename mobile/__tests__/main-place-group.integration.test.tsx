@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -54,7 +55,7 @@ const FAIR: ListedGlobalEvent = {
 
 const EVENT_AND_PARTY = '행사 1개 · 파티 1개 · 학생회관';
 const WITH_DINING = '행사 1개 · 파티 1개 · 식당 1개 · 학생회관';
-const PARTY_AND_DINING = '파티 1개 · 식당 1개 · 63동';
+const PARTY_AND_DINING = '파티 1개 · 식당 1개 · 63동 학생회관';
 const DINNER = '파티 · 저녁 약속';
 const FAIR_MARKER = '공식 행사 · 동아리 박람회';
 const STUDENT_CENTRE = '식당 · 학생회관식당';
@@ -93,8 +94,8 @@ describe('things of several kinds at one place', () => {
     answerEvents(server, { events: [FAIR] });
     const user = await openMain();
 
-    // The star's pin at every level, since the event is a Favorite Event.
-    expect(lookOf(EVENT_AND_PARTY)).toBe('group:official+party:pin:starred');
+    // The star at every level, since the event is a Favorite Event; the far size with the whole campus in view.
+    expect(lookOf(EVENT_AND_PARTY)).toBe('group:official+party:dot:starred');
     expect(shown(FAIR_MARKER)).toBeNull();
     expect(shown(DINNER)).toBeNull();
 
@@ -109,13 +110,13 @@ describe('things of several kinds at one place', () => {
 
     await toggleDining(user);
 
-    expect(lookOf(WITH_DINING)).toBe('group:official+party+dining:pin:starred');
+    expect(lookOf(WITH_DINING)).toBe('group:official+party+dining:dot:starred');
     expect(shown(EVENT_AND_PARTY)).toBeNull();
     expect(shown(STUDENT_CENTRE)).toBeNull();
 
     await toggleDining(user);
 
-    expect(lookOf(EVENT_AND_PARTY)).toBe('group:official+party:pin:starred');
+    expect(lookOf(EVENT_AND_PARTY)).toBe('group:official+party:dot:starred');
     expect(shown(WITH_DINING)).toBeNull();
   });
 
@@ -126,7 +127,7 @@ describe('things of several kinds at one place', () => {
 
     await toggleDining(user);
     // A group is drawn the same at every level (P06-132).
-    expect(lookOf(PARTY_AND_DINING)).toBe('group:party+dining:pin');
+    expect(lookOf(PARTY_AND_DINING)).toBe('group:party+dining:dot');
 
     await toggleDining(user);
     expect(lookOf(DINNER)).toBe('party:dot');
@@ -179,7 +180,7 @@ describe("the place's card", () => {
     expect(screen.getByRole('button', { name: '길찾기' })).toBeVisible();
     expect(screen.getAllByTestId('map-card')).toHaveLength(1);
     // The place's marker stands for the chosen thing, and looks selected.
-    expect(lookOf(EVENT_AND_PARTY)).toBe('group:official+party:pin:starred:selected');
+    expect(lookOf(EVENT_AND_PARTY)).toBe('group:official+party:dot:starred:selected');
 
     await user.press(screen.getByRole('button', { name: '닫기' }));
 

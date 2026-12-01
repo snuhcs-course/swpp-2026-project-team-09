@@ -8,6 +8,7 @@
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -95,7 +96,7 @@ describe('the 식당 layer', () => {
 
     await toggleDining(user);
 
-    expect(screen.getAllByTestId('restaurant')).toHaveLength(3);
+    expect(screen.getAllByTestId(/^restaurant/u)).toHaveLength(3);
     expect(pin(STUDENT_CENTRE)).toBeVisible();
     expect(pin(JAHAYEON)).toBeVisible();
     expect(pin(ENGINEERING)).toBeVisible();
@@ -127,7 +128,7 @@ describe('the 식당 layer without an answer, and turned off', () => {
     await pass(1500);
 
     expect(screen.getByText(FAILED)).toBeVisible();
-    expect(screen.queryAllByTestId('restaurant')).toHaveLength(0);
+    expect(screen.queryAllByTestId(/^restaurant/u)).toHaveLength(0);
   });
 
   it('shows no pins and says so when the Places cannot be fetched', async () => {
@@ -138,7 +139,7 @@ describe('the 식당 layer without an answer, and turned off', () => {
     await pass(1500);
 
     expect(screen.getByText(FAILED)).toBeVisible();
-    expect(screen.queryAllByTestId('restaurant')).toHaveLength(0);
+    expect(screen.queryAllByTestId(/^restaurant/u)).toHaveLength(0);
   });
 
   // A 식당's card stands at the bottom as every card does, and the 편의기능 button gives way to it (P06 ticket 77): the
@@ -167,9 +168,9 @@ describe("a 식당's card", () => {
     await press(user, STUDENT_CENTRE);
 
     const card = screen.getByTestId('map-card');
-    expect(card).toHaveTextContent('식당 · 학식 · 63동학생회관식당63동오늘 점심 · 저녁메뉴 보기');
+    expect(card).toHaveTextContent('식당 · 학식학생회관식당63동 학생회관오늘 점심 · 저녁메뉴 보기');
     expect(card).toHaveStyle({ bottom: 72 });
-    expect(screen.getByText('식당 · 학식 · 63동')).toHaveStyle({ color: '#C4452C' });
+    expect(screen.getByText('식당 · 학식')).toHaveStyle({ color: '#C4452C' });
     expect(findButton('가까이 보기')).toBeNull();
   });
 
@@ -180,7 +181,7 @@ describe("a 식당's card", () => {
     await press(user, JAHAYEON);
 
     expect(screen.getByTestId('map-card')).toHaveTextContent(
-      '식당 · 학식 · 109동자하연식당109동자하연식당 2층 · 오늘 점심자하연식당 3층 · 오늘 저녁메뉴 보기',
+      '식당 · 학식자하연식당109동 자하연식당자하연식당 2층 · 오늘 점심자하연식당 3층 · 오늘 저녁메뉴 보기',
     );
   });
 

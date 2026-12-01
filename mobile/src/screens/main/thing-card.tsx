@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -103,7 +104,14 @@ export function ThingCard(props: SelectedCardProps): ReactElement | null {
 }
 
 // The kinds whose card has a place and a way there, which "길찾기 ›" on its place line starts (P06 ticket 144).
-const ROUTED: ReadonlySet<CardView['kind']> = new Set(['global-event', 'party', 'shared-quest', 'dining', 'study']);
+export const ROUTED: ReadonlySet<CardView['kind']> = new Set([
+  'global-event',
+  'party',
+  'shared-quest',
+  'dining',
+  'study',
+  'class',
+]);
 
 function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin }): ReactElement {
   const { selection, chat, onHeight, card, join, route } = props;

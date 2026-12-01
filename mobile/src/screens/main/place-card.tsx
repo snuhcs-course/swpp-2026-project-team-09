@@ -9,25 +9,15 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { ReactElement } from 'react';
+import { type ReactElement, useEffect, useEffectEvent, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { LookupAction, LookupCard } from '@/api/lookup-types';
 import type { Place } from '@/api/types';
-import {
-  ActionRow,
-  Button,
-  ButtonRow,
-  color,
-  kindTone,
-  RoundIcon,
-  type RowAction,
-  space,
-  text,
-  WaitingDots,
-} from '@/design-system';
+import { ActionRow, Button, ButtonRow, color, kindTone, RoundIcon, type RowAction, space, text } from '@/design-system';
 import { useTapAnswer } from '@/features/assistant/use-tap-answer';
 import { cardId } from '@/features/map/adapter';
 import { CardFacts } from './card-facts';
@@ -39,6 +29,7 @@ import type { MainRoute } from './use-route';
 import type { Selection } from './use-selection';
 import { FAILURE } from './answer/line-types';
 import { ROUTE_BUTTON } from '@/features/map/route-words';
+import { targetOfGuide } from '@/features/map/route-target';
 
 type GuideAction = Extract<LookupAction, { kind: 'guide' }>;
 
@@ -148,18 +139,62 @@ function Answered({ card, onFriend, actions, plan, onGuide }: AnsweredProps): Re
   );
 }
 
-// While the card is asked, and after a failure, as row 8 words it.
-function NotYet({ failed, onRetry }: { failed: boolean; onRetry: () => void }): ReactElement {
-  return (
-    <View style={styles.notYet}>
-      {failed ? <Text style={styles.failed}>답을 가져오지 못했어요</Text> : <WaitingDots label="보는 중이에요" />}
-      {failed ? (
+// The way's row while it is asked: its own navigation icon and "…" where the words will be.
+const WAITING_FACTS: LookupCard['facts'] = [{ icon: 'route', text: '…', strong: false, userId: null }];
+
+// While the card is asked, and after a failure, as row 8 words it. Asked, it draws its real parts, not a room kept for
+// them (the owner's design, 2026-12-02): the way's row with "…" and 길찾기 in its place, the rows of a plain building, so
+// that nothing moves when that answer comes; a press on 길찾기 is held until the answer can route it. A screen reader
+// hears "보는 중이에요" on the row, as a progress bar, which Android announces.
+export function NotYet({
+  failed,
+  onRetry,
+  onRoute,
+}: {
+  failed: boolean;
+  onRetry: () => void;
+  onRoute: () => void;
+}): ReactElement {
+  if (failed) {
+    return (
+      <View style={styles.notYet}>
+        <Text style={styles.failed}>답을 가져오지 못했어요</Text>
         <Button onPress={onRetry} variant="secondary">
           다시 시도
         </Button>
-      ) : null}
-    </View>
+      </View>
+    );
+  }
+  return (
+    <>
+      <View
+        accessibilityLabel="보는 중이에요"
+        accessibilityLiveRegion="polite"
+        accessibilityRole="progressbar"
+        accessible
+      >
+        <CardFacts facts={WAITING_FACTS} />
+      </View>
+      <ButtonRow main={{ label: ROUTE_BUTTON, onPress: onRoute }} other={null} />
+    </>
   );
+}
+
+// A press on 길찾기 before the answer came: held, and routed once the answer gives its way.
+function useHeldRoute(
+  actions: readonly LookupAction[] | null,
+  guide: (action: GuideAction) => void,
+): { hold: (on: boolean) => void } {
+  const [held, setHeld] = useState(false);
+  const route = useEffectEvent(guide);
+  useEffect(() => {
+    const action = actions?.find((one): one is GuideAction => one.kind === 'guide');
+    if (held && action !== undefined) {
+      setHeld(false);
+      route(action);
+    }
+  }, [held, actions]);
+  return { hold: setHeld };
 }
 
 // The card of a building pressed on the everyday map (P02 ticket 22): the Place's name while the main server is
@@ -171,6 +206,13 @@ export function PlaceCard({ place, selection, chat, route, onHeight }: PlaceCard
   const card = tap.answer?.card ?? null;
   const title = card?.title ?? placeWords(place);
   const plan = usePlanAsk(chat.chat.addRecalculated, title);
+  const guide = (action: GuideAction): void => {
+    if (route.routeTo(targetOfGuide(action))) {
+      selection.close();
+    }
+  };
+  const held = useHeldRoute(tap.answer?.actions ?? null, guide);
+  const setHeld = held.hold;
   return (
     <CardFrame onHeight={onHeight}>
       <Head
@@ -179,7 +221,13 @@ export function PlaceCard({ place, selection, chat, route, onHeight }: PlaceCard
         title={title}
       />
       {tap.answer === null ? (
-        <NotYet failed={tap.failed} onRetry={tap.retry} />
+        <NotYet
+          failed={tap.failed}
+          onRetry={tap.retry}
+          onRoute={() => {
+            setHeld(true);
+          }}
+        />
       ) : (
         <Answered
           actions={tap.answer.actions}
@@ -187,11 +235,7 @@ export function PlaceCard({ place, selection, chat, route, onHeight }: PlaceCard
           onFriend={(userId) => {
             selection.select(cardId.friend(userId));
           }}
-          onGuide={({ to }) => {
-            if (route.routeTo({ title: to.label, position: { latitude: to.latitude, longitude: to.longitude } })) {
-              selection.close();
-            }
-          }}
+          onGuide={guide}
           plan={plan}
         />
       )}

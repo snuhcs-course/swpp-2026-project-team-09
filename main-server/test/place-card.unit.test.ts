@@ -2,11 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type DayItem, onDay } from '../src/assistant/free-time/free-time.js';
 import { mealAt } from '../src/assistant/lookup/place-lookup.js';
-import { dish, facts, MINSU, minsu, minsuIn302, NOTE, plain, pressed, strong } from './place-card.js';
+import { dish, facts, minsu, MINSU, minsuIn302, NOTE, plain, pressed } from './place-card.js';
 import { classAt, id, ME, point, position, readCampus, TUESDAY } from './way-example.js';
 
 // A pressed building's card (wireframe row 6, boards a1, a2, a3, and a14) on the seed's Places and walking table. On
@@ -64,11 +66,7 @@ describe('학생회관 pressed at lunch (board a1)', () => {
       card: {
         title: '63동',
         subtitle: '학생회관',
-        facts: [
-          strong('route', '걸어서 15분 · 12:25 도착'),
-          plain('clock', '13:00 수업 전까지 34분 머물 수 있어요'),
-          plain('meal', '학생회관식당 · 오늘 순두부찌개'),
-        ],
+        facts: [plain('route', '걸어서 15분 · 12:25 도착'), plain('meal', '학생회관식당 · 오늘 순두부찌개')],
         note: '점심시간이에요. 여기서 드실래요?',
       },
     });
@@ -82,7 +80,7 @@ describe('39동 pressed, with nothing in it (board a3)', () => {
     expect(lookup.card).toEqual({
       title: '39동',
       subtitle: '대학원연구동(1단계)',
-      facts: [strong('route', '걸어서 8분 · 12:18 도착'), plain('clock', '13:00 수업 전까지 33분 머물 수 있어요')],
+      facts: [plain('route', '걸어서 8분 · 12:18 도착')],
       note: null,
     });
     expect(lookup.basis).toEqual(['301동에서 39동까지 걸어서 8분']);
@@ -101,8 +99,7 @@ describe('302동 pressed while 김민수 is in it (board a14)', () => {
       title: '302동',
       subtitle: '제2공학관',
       facts: [
-        strong('route', '걸어서 3분 · 12:13 도착'),
-        plain('clock', '13:00 수업 전까지 30분 머물 수 있어요'),
+        plain('route', '걸어서 3분 · 12:13 도착'),
         plain('meal', '302동식당 · 오늘 돈까스'),
         plain('user', '김민수가 여기 있어요 · 수업 중 12:15까지', MINSU),
       ],
@@ -139,8 +136,7 @@ describe('문화관 pressed on Friday after a Class in 24동 (board a2)', () => 
       title: '73동',
       subtitle: '문화관',
       facts: [
-        strong('route', '걸어서 4분 · 13:54 도착'),
-        plain('clock', '15:30 수업 전까지 78분 머물 수 있어요'),
+        plain('route', '24동에서 걸어서 4분 · 13:54 도착'),
         plain('flag', '채용박람회 · 17:00까지 열려요'),
         plain('flag', '기업 설명회 · 16:00–17:00'),
       ],
@@ -149,7 +145,7 @@ describe('문화관 pressed on Friday after a Class in 24동 (board a2)', () => 
     expect(lookup.actions).toEqual([
       { kind: 'plan', label: '행사 보기', input: { kind: 'events', date: FRIDAY, eventIds: [JOB_FAIR, SESSION] } },
       { kind: 'plan', label: '같이 갈 파티', input: { kind: 'quests', globalEventId: JOB_FAIR, questIds: null } },
-      { kind: 'guide', to: point('문화관', '73동') },
+      { kind: 'guide', to: point('문화관', '73동'), from: point('자연과학관6', '24동') },
     ]);
   });
 });
@@ -159,14 +155,14 @@ describe('The suggestion', () => {
     // From 12:30: there at 12:45, and 1 minute on to 24동 before 13:00.
     const lookup = pressed('학생회관', { ...studentCenterLunch, clock: '12:30' });
 
-    expect(facts(lookup)[1]).toEqual(plain('clock', '13:00 수업 전까지 14분 머물 수 있어요'));
+    expect(facts(lookup).find(({ icon }) => icon === 'clock')).toBeUndefined();
     expect(lookup.card?.note).toBeNull();
   });
 
   it('is left out, with the meal line and 여기서 먹기, when the menu holds only notes', () => {
     const lookup = pressed('학생회관', { restaurants: [{ name: '학생회관식당', lines: [NOTE] }] });
 
-    expect(facts(lookup).map(({ icon }) => icon)).toEqual(['route', 'clock']);
+    expect(facts(lookup).map(({ icon }) => icon)).toEqual(['route']);
     expect(lookup.card?.note).toBeNull();
     expect(lookup.actions.map(({ kind }) => kind)).toEqual(['guide']);
   });
@@ -179,7 +175,7 @@ describe('The suggestion', () => {
     });
 
     expect(facts(lookup)).toEqual([
-      strong('route', '걸어서 15분 · 18:15 도착'),
+      plain('route', '걸어서 15분 · 18:15 도착'),
       plain('meal', '학생회관식당 · 오늘 김치찌개'),
     ]);
     expect(lookup.chips).toEqual([{ kind: 'origin', text: '301동에서', userId: null }]);
@@ -200,6 +196,6 @@ describe('Where the User is not known', () => {
 
     expect(lookup.chips).toEqual([]);
     expect(lookup.basis).toEqual([]);
-    expect(facts(lookup)).toEqual([strong('meal', '학생회관식당 · 오늘 순두부찌개')]);
+    expect(facts(lookup)).toEqual([plain('meal', '학생회관식당 · 오늘 순두부찌개')]);
   });
 });

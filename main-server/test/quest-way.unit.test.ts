@@ -3,6 +3,7 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-19  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Lookup } from '../src/assistant/dto/answer.dto.js';
@@ -116,8 +117,9 @@ describe('Board q12 on the map', () => {
     expect(boardQ12().band).toBeNull();
   });
 
-  it('offers route guidance to the stop the shuttle is taken at, and nothing that completes the quest', () => {
-    expect(boardQ12().actions).toEqual([{ kind: 'guide', to: stopPoint('301동') }]);
+  // P06-173: the guidance is the way measured, the shuttle's ride from the stop it is taken at included.
+  it('offers route guidance along the shuttle from the stop it is taken at, and nothing that completes the quest', () => {
+    expect(boardQ12().actions).toMatchObject([{ kind: 'guide', ride: { board: stopPoint('301동') } }]);
   });
 
   it('gives the model the arrival, the stay, and the way back, in words', () => {
