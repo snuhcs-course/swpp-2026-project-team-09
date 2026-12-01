@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-14  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -41,13 +42,13 @@ function placeOf(name: string): { left: number; top: number } {
 }
 
 // Partitions: a label at each of the four sides. Expected values: the brief's anchor, the centre of the symbol box,
-// 18 from the look's edge on the label's other side.
+// 20 from the look's edge on the label's other side (the box of 40), against the round of 36's 18.
 describe("an answer's look on the plain ground", () => {
   it.each([
-    ['right', 100, 36, 0, 0],
-    ['left', 100, 36, -64, 0],
-    ['below', 120, 80, -42, 0],
-    ['above', 120, 80, -42, -44],
+    ['right', 100, 36, -2, 0],
+    ['left', 100, 36, -62, 0],
+    ['below', 120, 80, -42, -2],
+    ['above', 120, 80, -42, -42],
   ] as const)('stands on the centre of its symbol box with a label %s', async (side, width, height, dx, dy) => {
     await render(<Map {...EMPTY} markers={[ROUND, answerAt(side)]} />);
 
