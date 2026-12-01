@@ -53,6 +53,10 @@ Not in scope: the tab bar; the map cards' low band.
 - 방's activation bar keeps its buttons and caption as they are, as the approved proposal says ("버튼과 설명 줄은 그대로"); only its line goes. In its "위치 공유 켜고 참여" state the main button stays on the left of "끄기".
 - The off question keeps its three answers of one width: the two-button rule has no case for three.
 
+## What it takes over from #900 (P06-116)
+
+#900 is closed in favour of this ticket, which carries its whole change: the room the map's sheets keep over their footer is the side margin 16 (`OPEN_EDGE`), not 12. That is `barRoom={inputTop + OPEN_EDGE}` in `answer-frame.tsx`, and `footer + OPEN_EDGE` in `scene-frame.tsx` (the party scene, the received invitation, and the quest scene). With it come #900's two tests, `answer-raise.integration` and `invitation-card.integration`. Low's top edge stays where it is, and low shows 4 less. #964's band rule is untouched.
+
 ## Acceptance
 
 - [x] More content below fades over the floor; content that fits, or is scrolled to its end, has none; the fade is the glass white over the map and the surface elsewhere (`design-system/footer-floor.unit`, failing before the part existed).

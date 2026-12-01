@@ -19,7 +19,7 @@ import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { Text } from '@/design-system/scaled-text';
 import type { SubQuestContent } from '@/api/room-types';
 import type { SubQuest } from '@/api/types';
-import { Button, color, font, Icon, radius, space, TextField } from '@/design-system';
+import { color, FloorButtons, font, Icon, radius, space, TextField } from '@/design-system';
 import { rangeWithEnd, type TimeRange } from '@/features/party/time-range';
 import { storedEnd } from '@/features/party/making';
 import type { PickedPlace } from '@/features/places/picked-place';
@@ -197,16 +197,10 @@ export function PlanForm({ editing, dayAt = null, onCancel, onSave }: PlanFormPr
         words={words}
       />
       <View style={styles.buttons}>
-        <View style={styles.button}>
-          <Button full onPress={onCancel} size="lg" variant="secondary">
-            취소
-          </Button>
-        </View>
-        <View style={styles.button}>
-          <Button disabled={title.trim() === '' || saving} full onPress={save} size="lg">
-            {editing === null ? '추가' : '수정'}
-          </Button>
-        </View>
+        <FloorButtons
+          main={{ label: editing === null ? '추가' : '수정', onPress: save, disabled: title.trim() === '' || saving }}
+          other={{ label: '취소', onPress: onCancel }}
+        />
       </View>
     </View>
   );
@@ -235,6 +229,5 @@ const styles = StyleSheet.create({
   // `언제`'s box, with the pin before the words and the tag and the chevron after them.
   where: { justifyContent: 'flex-start', gap: 10 },
   whereWords: { flex: 1, minWidth: 0 },
-  buttons: { flexDirection: 'row', gap: space[2], marginTop: space[1] },
-  button: { flex: 1 },
+  buttons: { marginTop: space[1] },
 });
