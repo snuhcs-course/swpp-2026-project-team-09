@@ -67,7 +67,7 @@ export {
 export { MapPerson, type PersonTone } from './map-person';
 export { RoundNumber } from './round-number';
 export { STEP_ROUND, StepRound, type StepStand } from './step-round';
-export { groupPillBox, KindRounds, MapGroupDot, MapGroupPin } from './map-group-pin';
+export { groupPillBox, KindRounds, MapGroupPin } from './map-group-pin';
 export { AskingHalo } from './asking-halo';
 export {
   drawnSize,
@@ -80,7 +80,7 @@ export {
   type MarkState,
 } from './map-mark';
 export { type MarkGlyphBadge, MarkBadges, type MarkSignals } from './map-mark-badges';
-export { MapDot, MapPin, type MapPinKind, type MapPlaceKind, placeKindLook } from './map-pin';
+export { MapPin, MapStop, type MapPinKind, type MapPlaceKind, placeKindLook } from './map-pin';
 export { MapRestaurant, MapStudyPin } from './map-service-pin';
 export { QuestRound, type QuestRoundTone } from './quest-round';
 export { MapStudyCluster } from './map-study-cluster';
