@@ -120,21 +120,37 @@ describe('the markers of the campus services', () => {
     });
   });
 
-  it('draws the shuttle vehicle as a rounded square of 32 with no stick, and a stop as a dot of 14', async () => {
+  it('draws the shuttle vehicle as a rounded square of 32 with no stick', async () => {
     await render(<MapPin kind="shuttle" />);
     expect(drawn('셔틀버스')).toHaveStyle({ width: 32, height: 32, borderRadius: 32 * 0.28 });
     expect(screen.getByLabelText('셔틀버스').children).toHaveLength(1);
-
-    await render(<MapDot kind="shuttle" />);
-    expect(drawn('셔틀버스')).toHaveStyle({ width: 14, height: 14, backgroundColor: kindTone.shuttle.ink });
   });
+});
 
-  it('keeps a chosen stop a dot of 14, with the halo in its purple', async () => {
-    await render(<MapDot kind="shuttle" selected />);
+// The owner on #912's phone picture (2026-12-01): a stop on the route stays the rounded square it was, in the shuttle's
+// purple inside a white rim, not a round, at 14, the set's smallest (it was 13), one named value to try.
+describe('a shuttle stop', () => {
+  it('is a rounded square of 14, purple inside a white rim of 2', async () => {
+    await render(<MapDot kind="shuttle" />);
 
+    expect(mapMark.stop.side).toBe(14);
     expect(drawn('셔틀버스')).toHaveStyle({
       width: 14,
       height: 14,
+      borderRadius: 3,
+      borderWidth: 2,
+      borderColor: color.surface,
+      backgroundColor: kindTone.shuttle.ink,
+    });
+  });
+
+  it('keeps its square when chosen, with the halo in its purple', async () => {
+    await render(<MapDot kind="shuttle" selected />);
+
+    expect(screen.getByLabelText('셔틀버스')).toBeSelected();
+    expect(drawn('셔틀버스')).toHaveStyle({
+      width: 14,
+      borderRadius: 3,
       boxShadow: `${markHalo(kindTone.shuttle.ink)}, ${mapMark.chosenShadow}`,
     });
   });

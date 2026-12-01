@@ -21,9 +21,10 @@ import { Glass } from './glass';
 import type { IconName } from './icon';
 import { type MapPlaceKind, placeKindLook } from './map-kinds';
 import { MapRestaurant, MapStudyPin } from './map-service-pin';
-import { MapMark } from './map-mark';
+import { MapMark, markHalo } from './map-mark';
+import { MarkBadges } from './map-mark-badges';
 import { MapTag } from './map-tag';
-import { color, halo, radius, shadow, text } from './tokens';
+import { color, halo, mapMark, radius, shadow, text } from './tokens';
 
 export { type MapPlaceKind, placeKindLook } from './map-kinds';
 export type MapPinKind = MapPlaceKind | 'me' | 'friend';
@@ -128,7 +129,8 @@ export function MapPin(props: MapPinProps): ReactElement {
 }
 
 // A place from far away, when the whole campus is in view (P06-129): a 행사, a 파티 and a 퀘스트 the small mark of 24, a
-// campus service, such as a shuttle stop, the dot of 14 in its colour, chosen with the halo.
+// campus service, such as a shuttle stop, the rounded square it was in its colour inside a white rim (the owner,
+// 2026-12-01), chosen with the halo.
 export function MapDot({
   kind,
   selected = false,
@@ -142,7 +144,27 @@ export function MapDot({
   if (!service) {
     return <MapTag dot={dot} far kind={kind} selected={selected} />;
   }
-  return <MapMark ink={fill} label={name} signals={{ dot }} size="dot" state={selected ? 'chosen' : 'resting'} />;
+  return (
+    <View
+      accessibilityLabel={name}
+      accessibilityRole="image"
+      accessibilityState={{ selected }}
+      accessible
+      style={styles.pin}
+    >
+      <View
+        style={[
+          styles.stop,
+          {
+            backgroundColor: fill,
+            boxShadow: selected ? `${markHalo(fill)}, ${mapMark.chosenShadow}` : mapMark.shadow,
+          },
+        ]}
+      >
+        {dot ? <MarkBadges dot /> : null}
+      </View>
+    </View>
+  );
 }
 
 const ME_HALO = 48;
@@ -154,6 +176,13 @@ const styles = StyleSheet.create({
   pin: {
     alignItems: 'center',
     alignSelf: 'flex-start',
+  },
+  stop: {
+    width: mapMark.stop.side,
+    height: mapMark.stop.side,
+    borderRadius: mapMark.stop.round,
+    borderWidth: mapMark.ring,
+    borderColor: color.surface,
   },
   label: {
     marginTop: 2,

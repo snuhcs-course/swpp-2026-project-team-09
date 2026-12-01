@@ -160,6 +160,9 @@ export const mapMark = {
   ring: 2,
   candidateRim: 1.5,
   squareRound: 0.28,
+  // A shuttle stop on the route: a rounded square, as it was before the map mark (the owner, 2026-12-01), its side across
+  // the white rim and its rounding. 14, the set's smallest, on trial; it was 13.
+  stop: { side: 14, round: 3 },
   halo: { width: 6, alpha: 0.26 },
   dimmed: 0.45,
   shadow: '0 1px 3px rgba(14, 19, 48, 0.32)',
