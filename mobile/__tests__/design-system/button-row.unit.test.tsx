@@ -113,6 +113,14 @@ describe('an action past the two cells', () => {
   });
 });
 
+// Lays the cells out `row` wide and the two labels at their widths.
+async function laidOut(row: number, other: number, main: number): Promise<void> {
+  await fireEvent(screen.getByTestId('button-row-cells'), 'layout', { nativeEvent: { layout: { width: row } } });
+  const [otherWords, mainWords] = screen.getAllByTestId('button-row-measure', { includeHiddenElements: true });
+  await fireEvent(otherWords, 'textLayout', { nativeEvent: { lines: [{ width: other }] } });
+  await fireEvent(mainWords, 'textLayout', { nativeEvent: { lines: [{ width: main }] } });
+}
+
 describe("the answer's row", () => {
   it('is 50 high and fully rounded in the bar size', async () => {
     await render(<ButtonRow main={MAIN} other={OTHER} size="bar" />);
@@ -156,15 +164,31 @@ describe("the answer's row's names, place and long words", () => {
 
   it('stacks the two, the other first, each the row’s width, where long words do not fit their half', async () => {
     await render(<ButtonRow main={{ label: '김민수 초대하고 바꾸기', onPress: noop }} other={OTHER} stackWhenLong />);
-    expect(screen.getByTestId('button-row')).toHaveStyle({ flexDirection: 'row' });
+    expect(screen.getByTestId('button-row-cells')).toHaveStyle({ flexDirection: 'row' });
 
-    await fireEvent(screen.getByTestId('button-row'), 'layout', { nativeEvent: { layout: { width: 300 } } });
-    const [other, main] = screen.getAllByTestId('button-row-measure', { includeHiddenElements: true });
-    await fireEvent(other, 'textLayout', { nativeEvent: { lines: [{ width: 60 }] } });
-    await fireEvent(main, 'textLayout', { nativeEvent: { lines: [{ width: 160 }] } });
+    await laidOut(300, 60, 160);
 
-    expect(screen.getByTestId('button-row')).not.toHaveStyle({ flexDirection: 'row' });
+    expect(screen.getByTestId('button-row-cells')).not.toHaveStyle({ flexDirection: 'row' });
     expect(screen.getByTestId('button-row-main')).not.toHaveStyle({ flexBasis: 0 });
+  });
+});
+
+describe("the answer's row's long words", () => {
+  // PR 926's review: the room left out the row's own padding and an action's icon.
+  it('measures the cells inside the row’s padding, not the padded row', async () => {
+    await render(<ButtonRow main={MAIN} other={OTHER} stackWhenLong style={{ paddingHorizontal: 16 }} />);
+
+    expect(screen.getByTestId('button-row')).toHaveStyle({ paddingHorizontal: 16 });
+    expect(screen.getByTestId('button-row-cells')).not.toHaveStyle({ paddingHorizontal: 16 });
+  });
+
+  it('counts an action’s icon and its gap beside its words', async () => {
+    await render(<ButtonRow main={{ ...MAIN, icon: 'send' }} other={OTHER} stackWhenLong />);
+
+    // 110 fits a card's half of 300 (128) alone, but not with the icon and its gap (138).
+    await laidOut(300, 60, 110);
+
+    expect(screen.getByTestId('button-row-cells')).not.toHaveStyle({ flexDirection: 'row' });
   });
 
   it('measures nothing on a card’s row, whose words keep to one line', async () => {

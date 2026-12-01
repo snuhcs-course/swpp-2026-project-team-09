@@ -2,10 +2,11 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type CardView, cardId } from '@/features/map/adapter';
-import { groupedByPlace } from '@/features/map/place-groups';
+import { mergedMarks } from '@/features/map/place-groups';
 import { cardAtPlace, nextOf, openingId, othersOf, shownCardOf } from '@/features/map/place-tabs';
 
 // P06 ticket 92 (the user, 2026-11-30): one card for a place, a tab for each thing there, in the kinds' order.
@@ -39,7 +40,7 @@ const INVITED: CardView = {
 };
 const ALONE = placeCard('dining:p113', 'dining', 'dining', '동원관식당', ELSEWHERE);
 
-const CARDS = groupedByPlace([DINING, INVITED, PARTY, EVENT, ALONE]);
+const CARDS = mergedMarks([DINING, INVITED, PARTY, EVENT, ALONE], null);
 const GROUP = CARDS.find(({ kind }) => kind === 'place-group');
 
 function selected(id: string): CardView | null {
@@ -108,7 +109,7 @@ describe('a press on a building', () => {
 
 describe('a received invitation at the place of another 파티', () => {
   it('gives the one kind’s pin the invitation’s red dot', () => {
-    const [group] = groupedByPlace([PARTY, INVITED]);
+    const [group] = mergedMarks([PARTY, INVITED], null);
 
     expect(group?.kind).toBe('place-group');
     expect(group?.mark).toEqual({ type: 'place', place: 'party', asks: true });
@@ -128,5 +129,38 @@ describe('"+n" on a place with more things than the head has cells', () => {
 
     // From a, whose own round then shows first: c, d, e, then b; a is always one press away on its round.
     expect(seen).toEqual(['c', 'd', 'e', 'b']);
+  });
+});
+
+// P06-132: marks that overlap on the screen merge at every zoom, into a group over several places. A press on a
+// building still finds what stands at its own point, and that card's tabs are its own place's things alone; the
+// group, which stands between its places, is never what a building's press finds.
+describe('a press on a building whose things are merged with a neighbour’s', () => {
+  // About 33 m north of the hall: apart on the ground, one group while the whole campus is in view.
+  const NEAR = { latitude: HALL.latitude + 0.0003, longitude: HALL.longitude };
+  const NEIGHBOUR = placeCard('event:e9', 'global-event', 'official', '옆 건물 행사', NEAR);
+  const MERGED = mergedMarks([DINING, PARTY, NEIGHBOUR], 15);
+  const WHOLE = MERGED.find(({ kind }) => kind === 'place-group');
+
+  it('are merged into one group over both places', () => {
+    expect(WHOLE?.cluster).toEqual([HALL, HALL, NEAR]);
+  });
+
+  it('finds the first thing at the building’s point, whose tabs are that place’s things only', () => {
+    const at = cardAtPlace(MERGED, HALL);
+
+    expect(at?.id).toBe(PARTY.id);
+    expect(shownCardOf(MERGED, at ?? null).tabs?.choices.map(({ id }) => id)).toEqual([PARTY.id, DINING.id]);
+  });
+
+  it('finds the one thing at a building where it stands alone, with no tabs', () => {
+    const at = cardAtPlace(MERGED, NEAR);
+
+    expect(at?.id).toBe(NEIGHBOUR.id);
+    expect(shownCardOf(MERGED, at ?? null).tabs).toBeNull();
+  });
+
+  it('never finds the group itself, where it stands', () => {
+    expect(cardAtPlace(MERGED, WHOLE?.position ?? HALL)).toBeUndefined();
   });
 });

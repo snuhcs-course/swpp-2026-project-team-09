@@ -24,6 +24,7 @@ import { RowFourButtons } from '@/screens/main/answer/row-four-buttons';
 import { WithToldRow } from './support/told-row';
 import { useCardActions } from '@/screens/main/chat-card-actions';
 import { ChatQuestCards } from '@/screens/main/chat-quest-cards';
+import { Card } from '@/screens/main/card';
 import { useMapJoin } from '@/screens/main/map-join';
 import { FindTab } from '@/screens/party/find-tab';
 import { PostScreen } from '@/screens/party/post-screen';
@@ -47,6 +48,12 @@ jest.mock('expo-router', () => ({
     canGoBack: (): boolean => true,
   },
   useIsFocused: (): boolean => true,
+}));
+
+// The map card's Friend lines are not drawn: no card here is a Friend's.
+jest.mock('@/features/assistant/use-tap-answer', () => ({
+  ...jest.requireActual<object>('@/features/assistant/use-tap-answer'),
+  useFriendFacts: (): null => null,
 }));
 
 const mockJoin = jest.fn<Promise<boolean>, [PostView, boolean?]>();
@@ -139,6 +146,35 @@ function MapCard({ card }: { card: Pick<CardView, 'primary'> }): ReactElement {
       >
         {primary?.label ?? ''}
       </Button>
+      {join.sheet}
+    </>
+  );
+}
+
+// The map's card itself, as the map draws a recruiting 파티's.
+function WholeMapCard(): ReactElement {
+  const join = useMapJoin();
+  const card: CardView = {
+    id: `party:${PARTY.id}`,
+    kind: 'party',
+    mark: { type: 'place', place: 'party' },
+    marker: { name: PARTY.title, short: PARTY.title, count: 3, minutesOld: null },
+    subLabel: '파티 · 3/8명',
+    title: PARTY.title,
+    lines: [],
+    primary: { label: '참여하기', action: 'join', questId: PARTY.id },
+    secondary: null,
+    position: { latitude: 37.4598, longitude: 126.9521 },
+  };
+  return (
+    <>
+      <Card
+        card={join.cardOf(card)}
+        onClose={nothing}
+        onPrimary={() => {
+          join.ask(PARTY.id);
+        }}
+      />
       {join.sheet}
     </>
   );
@@ -248,6 +284,23 @@ describe('joining a 파티 from 찾기, the map and the 모집글', () => {
     await joinsInPlace(joinButton);
 
     expect(screen.getByRole('button', { name: '참여했어요' })).toBeDisabled();
+  });
+
+  // The card button survey of 2026-12-01: the map card's 참여하기 showed nothing while the join was on its way.
+  it("shows the map's card's 참여하기 as busy while the join is on its way", async () => {
+    mockJoin.mockReturnValue(
+      new Promise<boolean>(() => {
+        // The join stays on its way.
+      }),
+    );
+    await shown(<WholeMapCard />);
+
+    await fireEvent.press(joinButton());
+    await settle();
+    await fireEvent.press(within(screen.getByLabelText('참여 확인')).getByRole('button', { name: '참여하기' }));
+    await settle();
+
+    expect(screen.getByRole('button', { busy: true })).toBeDisabled();
   });
 
   it('from the 모집글 screen asks and joins in place, staying on it', async () => {

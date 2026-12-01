@@ -99,6 +99,7 @@ export interface ButtonsProps {
 export function InvitationButtons({ busy, onAccept, onDecline }: ButtonsProps): ReactElement {
   // The one that backs out on the left, both of one width (the 파티 decisions; the one row, P05 ticket 116).
   return (
+    // The one that backs out on the left, both of one width (the 파티 decisions).
     <View testID="invitation-buttons">
       <ButtonRow
         main={{ label: '수락', onPress: onAccept, disabled: busy }}

@@ -7,7 +7,7 @@
 
 import type { Quest, QuestRoomRequest } from '@/api/types';
 import { type CardView, toCards } from '@/features/map/adapter';
-import { groupedByPlace } from '@/features/map/place-groups';
+import { mergedMarks } from '@/features/map/place-groups';
 import { toMineCards } from '@/features/party/mine';
 import { toQuestRows } from '@/features/quests/adapter';
 import { requestLook } from '@/features/quests/room-request-flag';
@@ -89,7 +89,7 @@ describe("A booking party's card on the map", () => {
 
   it('stands apart from a place it shares with another Quest, as a flag does', () => {
     const party = bookingParty(GATHERING);
-    const cards = groupedByPlace(toCards(sources({ quests: [party, quest('q2', { holders: [ME] })] })));
+    const cards = mergedMarks(toCards(sources({ quests: [party, quest('q2', { holders: [ME] })] })), null);
 
     expect(cards.find(({ id }) => id === 'party:b1')?.within).toBeUndefined();
   });

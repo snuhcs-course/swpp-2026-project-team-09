@@ -30,6 +30,7 @@ import { MealList, mealCard } from './meal-list';
 import { MealMenu } from './meal-menu';
 import { mealWordsOf } from './meal-words';
 import { recalculatedWords } from '@/features/assistant/recalculated-words';
+import { stayGapMsOf } from '@/features/assistant/time-band';
 import { OfferButtons } from './offer-buttons';
 import { PlanStepper } from './plan-stepper';
 import { KindChips } from './kind-chips';
@@ -95,7 +96,7 @@ export function linesOf(
   if (over.length > 0) {
     return over;
   }
-  const words = plan === null || moving === null ? null : movingWords(plan.band.lanes, moving);
+  const words = plan === null || moving === null ? null : movingWords(plan.band.lanes, moving, stayGapMsOf(plan.band));
   return words?.lines ?? (plan === null ? (answer.noPlan?.lines ?? []) : []);
 }
 

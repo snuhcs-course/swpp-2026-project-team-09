@@ -12,6 +12,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { QuestProposal } from '@/api/assistant-types';
@@ -45,6 +46,14 @@ export interface PartyForm {
   endsAt: string | null;
   place: SubQuestPlace | undefined;
   event: FormEvent | null;
+  // The 일정 after the first, which the time and place above are (P06 ticket 161).
+  steps: FormStep[];
+}
+
+// An 일정 added below the time and place: what is sent, and the step as its row shows it until then.
+export interface FormStep {
+  content: SubQuestContent;
+  shown: SubQuest;
 }
 
 export const MIN_CAPACITY = 1;
@@ -74,6 +83,7 @@ export function emptyForm(): PartyForm {
     endsAt: null,
     place: undefined,
     event: null,
+    steps: [],
   };
 }
 
@@ -219,11 +229,14 @@ export function makingOf(form: PartyForm, alone = false): QuestMaking {
     ...(form.place === undefined ? {} : { place: form.place }),
   };
   const description = form.description.trim();
+  // One step goes as `subQuest`, as before the steps after it; all of them as `subQuests`, made in one go.
+  const steps =
+    form.steps.length === 0 ? { subQuest } : { subQuests: [subQuest, ...form.steps.map(({ content }) => content)] };
   if (alone) {
-    return { title, description, capacity: 1, joinPolicy: 'closed', takenAlone: true, subQuest };
+    return { title, description, capacity: 1, joinPolicy: 'closed', takenAlone: true, ...steps };
   }
   if (form.visibility === 'private') {
-    return { title, description, capacity: form.capacity, joinPolicy: 'closed', subQuest };
+    return { title, description, capacity: form.capacity, joinPolicy: 'closed', ...steps };
   }
   return {
     title,
@@ -231,7 +244,7 @@ export function makingOf(form: PartyForm, alone = false): QuestMaking {
     capacity: form.capacity,
     joinPolicy: form.policy,
     ...(form.board === null ? {} : { board: form.board }),
-    subQuest,
+    ...steps,
   };
 }
 

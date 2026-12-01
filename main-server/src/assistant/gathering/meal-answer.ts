@@ -11,6 +11,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerLine, type AnswerReply, type ConditionChip, type Plan } from '../dto/answer.dto.js';
@@ -38,8 +39,15 @@ import { bandOf, mealSpan, sceneOf } from './meal-scene.js';
 import { missingParts, nearestFirst } from './missing-inputs.js';
 import { mealNoPlanBand, withBand } from './no-plan-band.js';
 import { notPostedLines } from './not-posted.js';
-import { conditionsOf, type PersonConditions, servingWindowOf, servingOf, windowOf } from './plan-conditions.js';
-import { droppedOf, partOf, unfitLines } from './plan-parts.js';
+import {
+  conditionsOf,
+  type PersonConditions,
+  servingWindowOf,
+  servingOf,
+  startAsked,
+  windowOf,
+} from './plan-conditions.js';
+import { droppedOf, lastToArrive, partOf, unfitLines } from './plan-parts.js';
 import { notNowPlan, timeChip, unmetBasis, unmetLines } from './unmet-words.js';
 
 export { type AnswerPerson, type MealAnswerArgs, menusOf } from './answer-words.js';
@@ -169,14 +177,6 @@ function aloneLine(mine: PersonPart | undefined): string | null {
   return walk > 0 ? `${shuttle ? '셔틀로' : '걸어서'} ${walk}분이에요` : null;
 }
 
-// The first of the parts by `at`, the earlier person on a tie.
-function firstBy(parts: readonly PersonPart[], at: (part: PersonPart) => number): PersonPart | undefined {
-  return parts.toSorted((a, b) => at(a) - at(b))[0];
-}
-
-// When a person reaches the place on their own: ready, plus their whole walk; ready alone when their origin is unknown.
-const ownArrival = ({ readyAt, walkMinutes }: PersonPart): number => readyAt.getTime() + (walkMinutes ?? 0) * 60_000;
-
 // Who keeps the plan from the window the User fixed, or the window it was fitted in when that, not a person, does: the
 // meal's own, or the Restaurant's hours. The start first, then the end.
 function missedLine({ key, start, end, parts, window: own }: GatheringFit, naming: Naming): string | null {
@@ -184,9 +184,10 @@ function missedLine({ key, start, end, parts, window: own }: GatheringFit, namin
   const { date, window } = input;
   const held = own ?? windowOf(input);
   const meal = mealWord(naming);
-  if (window.from !== null) {
-    if (start > held.start) {
-      const last = firstBy(parts, (part) => -ownArrival(part));
+  const asked = startAsked(input, parts[0]?.walkMinutes ?? null, { held, now: naming.args.now });
+  if (asked !== null) {
+    if (start > asked.lateAfter) {
+      const last = lastToArrive(parts);
       const { me, name } = naming.personOf(last?.personId ?? naming.asker.userId);
       const clock = clockOf(start);
       if (me) {
@@ -196,7 +197,7 @@ function missedLine({ key, start, end, parts, window: own }: GatheringFit, namin
         ? `${withTopic(name)} ${clock}부터 가능해요`
         : `${withSubject(name)} ${clock}에 도착해요`;
     }
-    if (held.start > onDay(date, window.from)) {
+    if (held.start > asked.wanted) {
       return own === undefined
         ? `${withTopic(meal)} ${clockOf(held.start)}부터예요`
         : `${withTopic(key)} ${clockOf(held.start)}에 열어요`;

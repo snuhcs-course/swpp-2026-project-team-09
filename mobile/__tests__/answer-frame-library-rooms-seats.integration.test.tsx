@@ -289,9 +289,9 @@ describe('the request to the Assistant', () => {
 });
 
 describe('the seats card after closing time', () => {
-  it('offers no 자리 예약하기 and no seat to tap at 23:10', async () => {
+  it('offers no 자리 예약하기 and no seat to tap at 22:45, when booking has ended before closing', async () => {
     jest.useRealTimers();
-    ({ server, library } = await startLibraryChat(new Date('2026-11-02T14:10:00.000Z')));
+    ({ server, library } = await startLibraryChat(new Date('2026-11-02T13:45:00.000Z')));
     await askForCards({ server, library }, [SEATS_CARD], { words: '좌석현황' });
     await laidOut(300);
 

@@ -73,11 +73,6 @@ export function card(): ReturnType<typeof within> {
   return within(screen.getByTestId('answer-card'));
 }
 
-// The one row of the answer's actions over the input (P05 ticket 116).
-export function row(): ReturnType<typeof within> {
-  return within(screen.getByTestId('ai-input-beside'));
-}
-
 // The time bar under the pill, which holds the answer's band (P04 ticket 01).
 export function timeBar(): ReturnType<typeof within> {
   return within(screen.getByTestId('time-bar'));
@@ -92,4 +87,16 @@ export async function layAnswerCard(height: number): Promise<void> {
 // Each position once, in an order of its own, to compare sets of points.
 export function distinct(points: readonly LatLng[]): string[] {
   return [...new Set(points.map(({ latitude, longitude }) => `${latitude},${longitude}`))].toSorted();
+}
+
+type Element = ReturnType<typeof screen.getByTestId>;
+
+// Opens a place's menu or spaces from its row (P05 ticket 117): a row not chosen takes two presses, the first choosing
+// it; the chosen one opens at the first.
+export async function openRow(user: { press: (element: Element) => Promise<void> }, row: Element): Promise<void> {
+  const testID = String(row.props.testID);
+  await user.press(row);
+  if (screen.queryByTestId('meal-menu') === null) {
+    await user.press(screen.getAllByTestId(testID).at(-1) ?? row);
+  }
 }

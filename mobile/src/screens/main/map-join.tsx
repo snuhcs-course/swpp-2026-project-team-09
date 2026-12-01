@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -34,8 +35,8 @@ export function useMapJoin(): MapJoin {
       if (primary?.action !== 'join' || post === null) {
         return card;
       }
-      const { label, done } = flow.stateOf(post);
-      return { ...card, primary: { ...primary, label, done } };
+      const { label, done, busy } = flow.stateOf(post);
+      return { ...card, primary: { ...primary, label, done, busy } };
     },
     ask: (questId) => {
       const post = postOf(questId);

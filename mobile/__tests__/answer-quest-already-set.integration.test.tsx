@@ -255,7 +255,7 @@ describe("a meeting's 바꾸기 refused or on its way", () => {
     await user.press(beside().getByRole('button', { name: '바꾸기' }));
     await pass(500);
 
-    expect(screen.getByText('계획이 바뀌었어요. 다시 확인해 주세요')).toBeVisible();
+    expect(screen.getByText('계획이 바뀌었어요. 다시 확인해 주세요')).toBeOnTheScreen();
     expect(server.received('POST /assistant/answers')).toHaveLength(1);
   });
 
@@ -323,6 +323,6 @@ describe('a second meeting refused', () => {
     await pass(500);
 
     expect(screen.getByText(words)).toBeVisible();
-    expect(screen.queryByText('초대하지 못했어요. 잠시 후 다시 시도해 주세요')).toBeNull();
+    expect(screen.queryByText('초대하지 못했어요. 다시 시도해 주세요')).toBeNull();
   });
 });

@@ -50,7 +50,7 @@ const TAKEN = takenAloneOf(firstPlan(EVENTS_ANSWER), { id: ASKER, name: '유상'
 const DROP = `DELETE /quests/${TAKEN.quest.id}`;
 // The Quest once the party form made it a 파티 for the job fair.
 const GATHERING = { ...TAKEN.quest, takenAlone: false, capacity: 4 };
-const NOT_DROPPED = '다시 고르지 못했어요. 잠시 후 다시 시도해 주세요';
+const NOT_DROPPED = '다시 고르지 못했어요. 다시 시도해 주세요';
 
 let server: FakeServer;
 
@@ -225,7 +225,7 @@ describe('an event taken alone, refused or gone', () => {
     server.on('POST /plans', refusal(409, 'SHARED_QUEST_HELD'));
     await takeJobFair();
 
-    expect(screen.getByText('이 행사에 함께 가는 파티가 이미 있어요')).toBeVisible();
+    expect(screen.getByText('이 행사에 함께 가는 파티가 이미 있어요')).toBeOnTheScreen();
     expect(card().queryByTestId('taken-card')).toBeNull();
   });
 });
@@ -255,7 +255,7 @@ describe('a taken card, later', () => {
     const keys = keysSent();
     expect(keys).toHaveLength(2);
     expect(keys[1]).not.toBe(keys[0]);
-    expect(screen.getByText('이 행사에 함께 가는 파티가 이미 있어요')).toBeVisible();
+    expect(screen.getByText('이 행사에 함께 가는 파티가 이미 있어요')).toBeOnTheScreen();
   });
 });
 

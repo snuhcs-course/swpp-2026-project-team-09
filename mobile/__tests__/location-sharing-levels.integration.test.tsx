@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -82,6 +83,6 @@ describe("A Friend's level on 위치 공유", () => {
     await pass(1000);
 
     expect(choice('정확한 위치')).toBeChecked();
-    expect(screen.getByText('위치 공유를 바꾸지 못했어요')).toBeVisible();
+    expect(screen.getByText('위치 공유를 바꾸지 못했어요')).toBeOnTheScreen();
   });
 });

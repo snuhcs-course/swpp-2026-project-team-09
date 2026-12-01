@@ -3,6 +3,7 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-17  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, fireEvent, within } from '@testing-library/react-native';
@@ -24,7 +25,7 @@ export const ADD_ROUTE = 'POST /users/me/private-zones';
 export const SCREEN_LINE = '칠한 곳 안의 위치는 저장하지 않아요. 친구에게는 시간표만 보여요.';
 export const FIVE_AT_MOST = '5곳까지 그릴 수 있어요';
 export const BIGGER = '조금 더 크게 둘러 주세요';
-export const SAVED = '저장했어요 · 이 안에서는 친구에게 시간표만 보여요';
+export const SAVED = '저장했어요 · 여기선 시간표만 보여요';
 
 const MAP_SIZE = { width: 390, height: 480 };
 // The screen opens on the User, close enough to draw round a building.

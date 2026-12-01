@@ -9,7 +9,7 @@ import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { Quest } from '@/api/types';
-import { Button, ButtonRow, color, font, space, text } from '@/design-system';
+import { ButtonRow, color, font, type RowAction, space, text } from '@/design-system';
 import { Text } from '@/design-system/scaled-text';
 import { heldAlone } from '@/features/quests/adapter';
 import { usePartyOn } from '../../me/party-on-button';
@@ -32,7 +32,7 @@ const CLOSE_SCENE = '일정 닫기';
 // alone, or a Party already on), and 관리, which opens the room, at its left; 관리 alone is the main one (P05 ticket
 // 116).
 function MineActions({ quest }: { quest: Quest }): ReactElement {
-  const { action, sheets } = usePartyOn(quest.id);
+  const { action, sheets } = usePartyOn(quest.id, '파티 활성화');
   const manage = {
     label: MANAGE_WORDS,
     onPress: (): void => {
@@ -41,40 +41,37 @@ function MineActions({ quest }: { quest: Quest }): ReactElement {
   };
   return (
     <>
-      {action === null ? (
-        <ButtonRow main={manage} size="bar" />
-      ) : (
-        <ButtonRow main={{ ...action, label: '파티 활성화' }} other={manage} size="bar" />
-      )}
+      {action === null ? <ButtonRow main={manage} size="bar" /> : <ButtonRow main={action} other={manage} size="bar" />}
       {sheets}
     </>
   );
 }
 
-// "일정 보기", first among a card's buttons: on the map card of a Quest of the User's own, it opens its scene.
+// "일정 보기" on the map card of a Quest of the User's own opens its scene: the card's main action beside its own
+// 길찾기, or its outlined one beside "파티 열기". A recruiting 파티 of others has no scene of the User's to open.
 export const SCHEDULE_WORDS = '일정 보기';
 
 const QUEST_CARD = 'party:';
 
-export function withSceneLead<Props extends { card: { id: string }; lead: ReactElement | undefined }>(
+export function withSceneAction<Props extends { card: { id: string }; extra: RowAction | undefined }>(
   props: Props,
-  scene: QuestScene,
+  scene: Pick<QuestScene, 'open' | 'owns'>,
 ): Props {
-  const { card, lead } = props;
-  if (lead !== undefined || !card.id.startsWith(QUEST_CARD)) {
+  const { card, extra } = props;
+  if (extra !== undefined || !card.id.startsWith(QUEST_CARD)) {
     return props;
   }
   const questId = card.id.slice(QUEST_CARD.length);
-  const schedule = (
-    <Button
-      onPress={() => {
-        scene.open(questId);
-      }}
-    >
-      {SCHEDULE_WORDS}
-    </Button>
-  );
-  return { ...props, lead: schedule };
+  if (!scene.owns(questId)) {
+    return props;
+  }
+  const schedule = {
+    label: SCHEDULE_WORDS,
+    onPress: (): void => {
+      scene.open(questId);
+    },
+  };
+  return { ...props, extra: schedule };
 }
 
 interface QuestSceneFrameProps {

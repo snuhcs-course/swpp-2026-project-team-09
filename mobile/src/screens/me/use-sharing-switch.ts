@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useRef, useState } from 'react';
@@ -53,10 +54,10 @@ function useOffQuestion({ turn, markOffAsked }: MasterSwitch): Pick<SharingSwitc
       } else if (answer === 'building') {
         changes.lowerLevels('building').then(
           () => {
-            showToast('모든 친구에게 지금 있는 건물까지만 보여요');
+            showToast('모든 친구에게 건물까지만 보여요', { icon: 'success' });
           },
           () => {
-            showToast(NOT_CHANGED);
+            showToast(NOT_CHANGED, { icon: 'failure' });
           },
         );
       }
@@ -95,14 +96,14 @@ function useExplanation(turnOn: TurnOn): Pick<SharingSwitch, 'explaining' | 'blo
         if (answer === 'granted') {
           turnOn(then);
         } else {
-          showToast(NEEDS_PERMISSION);
+          showToast(NEEDS_PERMISSION, { icon: 'failure' });
         }
       });
     },
     later: () => {
       setExplaining(false);
       after.current = null;
-      showToast(NEEDS_PERMISSION);
+      showToast(NEEDS_PERMISSION, { icon: 'failure' });
     },
   };
 }

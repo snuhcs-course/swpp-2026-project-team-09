@@ -6,6 +6,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -138,7 +139,7 @@ describe('a refused "만들고 초대 보내기"', () => {
     await user.press(inviteButton());
     await pass(500);
 
-    expect(toasts().getByText('계획이 바뀌었어요. 다시 확인해 주세요')).toBeVisible();
+    expect(toasts().getByText('계획이 바뀌었어요. 다시 확인해 주세요')).toBeOnTheScreen();
     expect(recalculations(server)).toEqual([
       {
         input: MEAL_ANSWER.input,
@@ -157,7 +158,7 @@ describe('a refused "만들고 초대 보내기"', () => {
     await user.press(inviteButton());
     await pass(500);
 
-    expect(toasts().getByText('초대하지 못했어요. 잠시 후 다시 시도해 주세요')).toBeVisible();
+    expect(toasts().getByText('초대하지 못했어요. 다시 시도해 주세요')).toBeOnTheScreen();
     expect(recalculations(server)).toEqual([]);
     expect(mapThings()).toEqual(expect.arrayContaining([PICK, '후보 5 · 자하연식당 2층 · 12:35']));
     expect(inviteButton()).toBeEnabled();

@@ -25,7 +25,7 @@ import { sockets } from './support/fake-socket';
 import { layStage } from './support/lists';
 import { pressMarker } from './support/made-quest';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
-import { press } from './support/markers';
+import { DINNER as DINNER_MARK, press } from './support/markers';
 import { answerFriendsWithMinSu, friendCard, MEET, meetFromCard, meetWith, MIN_SU, pill, row } from './support/meet';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, MIN_JUN, PHONE_NOW } from './support/server';
@@ -51,7 +51,7 @@ jest.mock('@/auth/google', () => ({
 jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>('./support/secure-store'));
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
 
-const NOT_ANSWERED = '답을 가져오지 못했어요. 잠시 후 다시 시도해 주세요';
+const NOT_ANSWERED = '답을 가져오지 못했어요';
 
 let server: FakeServer;
 
@@ -145,6 +145,23 @@ describe('"만나기" on a Friend\'s card', () => {
   });
 });
 
+// Partitions: a card that gives way to another before the meet's answer comes.
+describe('a meet asked from a card that gave way', () => {
+  // PR 935's review: the meet lived on in the card's place after the card gave way, as nothing remounted it.
+  it('drops the answer of a meet whose card gave way to another card before it came', async () => {
+    server.on('POST /assistant/answers', { status: 200, body: MEET_ANSWER, afterMs: 3000 });
+    const user = await openMain();
+    await press(user, MIN_JUN.name);
+    await user.press(friendCard().getByRole('button', { name: MEET }));
+
+    await press(user, DINNER_MARK);
+    await pass(4000);
+
+    expect(friendCard().getByRole('header', { name: '저녁 약속' })).toBeVisible();
+    expect(screen.queryByTestId('answer-caption')).toBeNull();
+  });
+});
+
 // Partitions: the first Plan in the card, and on the map.
 describe('the answer of a meet (board a5)', () => {
   it('draws the first Plan of five, its start and 민수, the next Class, and the band of 나 and 민수', async () => {
@@ -155,9 +172,10 @@ describe('the answer of a meet (board a5)', () => {
     expect(timeBar().getByText('12:15–12:43 · 함께 28분')).toBeVisible();
     await press(user, '사람별 시간 펼치기');
     expect(timeBar().getByText('나')).toBeVisible();
-    // The next Class is on the map; under the bar, what bounds the span on the left (P04 ticket 82).
+    // Under the bar, what bounds the span on each side (P04 ticket 82; both sides since 2026-11-30, "그 뒤에 무슨 일정이
+    // 있는지 안보여"): the left by its person, the right the User's next Class.
     expect(timeBar().getByText('민수 12:15 302동 수업 끝')).toBeVisible();
-    expect(timeBar().queryByText('13:00 24동 수업')).toBeNull();
+    expect(timeBar().getByText('13:00 24동 수업')).toBeVisible();
     await pressMarker(user, '나 · 3분');
     expect(markCard().getByText('출발 · 301동에서')).toBeVisible();
     await press(user, '카드 닫기');

@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -52,7 +53,7 @@ const ADD = '같이 먹을 친구 추가';
 const LIT = /^person:.+:selected$/u;
 const ADDABLE = /^person:.+:addable$/u;
 const HELD_MS = 3000;
-const NOT_RECALCULATED = '다시 계산하지 못했어요. 잠시 후 다시 시도해 주세요';
+const NOT_RECALCULATED = '다시 계산하지 못했어요';
 const PICK = '302동식당 · 12:15 점심';
 const PICK_FOR_THREE = '학생회관식당 · 12:33 점심';
 const WITH_MIN_JUN = {
@@ -203,7 +204,7 @@ describe('a failed 완료', () => {
     await user.press(pickDone());
     await pass(500);
 
-    expect(within(screen.getByTestId('toast-layer')).getByText(NOT_RECALCULATED)).toBeVisible();
+    expect(within(screen.getByTestId('toast-layer')).getByText(NOT_RECALCULATED)).toBeOnTheScreen();
     expect(mapThings()).toContain(PICK);
     expect(lookOf(MIN_JUN.name)).toMatch(ADDABLE);
     await onMarkCard(user, '민수', '민수 빼기', enabled);

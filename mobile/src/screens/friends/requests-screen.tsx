@@ -3,6 +3,7 @@
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -51,11 +52,13 @@ function useAnswer(): (request: FriendRequestView, answer: Answer) => void {
       () => {
         const words = says[answer](request.name);
         if (words !== null) {
-          showToast(words);
+          showToast(words, { icon: 'success' });
         }
       },
       (error: unknown) => {
-        showToast(isRefusal(error, 404, 'FRIEND_REQUEST_NOT_FOUND') ? '이미 처리된 요청이에요' : NO_ANSWER);
+        showToast(isRefusal(error, 404, 'FRIEND_REQUEST_NOT_FOUND') ? '이미 처리된 요청이에요' : NO_ANSWER, {
+          icon: 'failure',
+        });
       },
     );
   };
