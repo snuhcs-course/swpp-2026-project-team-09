@@ -6,13 +6,14 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass } from './support/app';
-import { card, mapThings, timeBar } from './support/answer-map';
+import { card, mapThings, row, timeBar } from './support/answer-map';
 import { layStage } from './support/lists';
 import { recalculations } from './support/answer-correct';
 import type { FakeServer } from './support/fake-server';
@@ -73,16 +74,17 @@ describe('an events answer (board Alone 1)', () => {
     ]);
   });
 
-  it('draws the job fair first with the three buttons, and no "＋ 같이"', async () => {
+  it('draws the job fair first, its 같이 갈 파티 · 여기로 in the row over the input and 새로 모집 › under the list', async () => {
     await sayOnMap(server, ASKED, EVENTS_REPLY);
 
     expect(mapThings()).toContain('채용박람회 · 13:54 채용박람회');
     expect(timeBar().getByText('13:54–15:12 · 78분')).toBeVisible();
-    for (const label of ['여기로', '파티 찾기', '새로 모집']) {
-      expect(card().getByRole('button', { name: label })).toBeEnabled();
-    }
+    // The main one at the right, a secondary at the left (P05 ticket 116).
+    expect(within(row().getByTestId('button-row-other')).getByRole('button', { name: '같이 갈 파티' })).toBeEnabled();
+    expect(within(row().getByTestId('button-row-main')).getByRole('button', { name: '여기로' })).toBeEnabled();
+    expect(within(card().getByTestId('action-row')).getByText('새로 모집')).toBeVisible();
+    expect(card().queryByRole('button', { name: '여기로' })).toBeNull();
     expect(card().queryByRole('button', { name: /친구 추가/u })).toBeNull();
-    expect(screen.queryByTestId('ai-input-beside')).toBeNull();
   });
 
   it('marks the company session, last, as clashing with the 15:30 Class', async () => {
@@ -116,12 +118,12 @@ describe('the band of an events answer', () => {
   });
 });
 
-// Partitions: each of the three buttons of the first Plan, and of the second.
+// Partitions: each of the three actions of the first Plan, and of the second.
 describe('the buttons of an events Plan', () => {
-  it('"파티 찾기" recalculates the parties of its event, with no model, and draws them', async () => {
+  it('"같이 갈 파티" recalculates the parties of its event, with no model, and draws them', async () => {
     const user = await sayOnMap(server, ASKED, EVENTS_REPLY);
 
-    await user.press(card().getByRole('button', { name: '파티 찾기' }));
+    await user.press(row().getByRole('button', { name: '같이 갈 파티' }));
     await pass(500);
 
     expect(recalculations(server)).toEqual([
@@ -133,7 +135,7 @@ describe('the buttons of an events Plan', () => {
     ]);
     expect(chats(server)).toHaveLength(1);
     expect(mapThings()).toContain('배드민턴 한 게임 · 18:00 배드민턴 한 게임');
-    expect(card().getByRole('button', { name: '참여하기' })).toBeEnabled();
+    expect(row().getByRole('button', { name: '참여하기' })).toBeEnabled();
   });
 
   it('"새로 모집" recalculates a new party for its event with the User alone, and draws it', async () => {
@@ -158,17 +160,17 @@ describe('the buttons of an events Plan', () => {
       },
     ]);
     expect(mapThings()).toContain('배드민턴 · 17:10 배드민턴');
-    expect(card().getByRole('button', { name: '만들고 모집하기' })).toBeEnabled();
+    expect(row().getByRole('button', { name: '만들고 모집하기' })).toBeEnabled();
   });
 });
 
 // Partitions: the second Plan's parties.
 describe('the buttons of another events Plan', () => {
-  it('"파티 찾기" of the second Plan asks for the parties of the concert', async () => {
+  it('"같이 갈 파티" of the second Plan asks for the parties of the concert', async () => {
     const user = await sayOnMap(server, ASKED, EVENTS_REPLY);
     await user.press(card().getByTestId('meal-row-2'));
 
-    await user.press(card().getByRole('button', { name: '파티 찾기' }));
+    await user.press(row().getByRole('button', { name: '같이 갈 파티' }));
     await pass(500);
 
     expect(recalculations(server)).toEqual([

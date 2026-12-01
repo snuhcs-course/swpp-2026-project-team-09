@@ -4,6 +4,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -152,12 +153,11 @@ describe("a Proposal's button", () => {
   it('reads "만들기" when it invites nobody', async () => {
     await proposed({ ...AT_THE_UNION, invitees: [] });
 
-    // The main button and the Proposal's card in the sheet's content (P04 ticket 61).
-    const make = screen.getAllByRole('button', { name: '만들기' });
-    expect(make).toHaveLength(2);
-    for (const button of make) {
-      expect(button).toBeEnabled();
-    }
+    // Once, in the row over the input, with 수정 at its left: the docked card draws no buttons (P05 ticket 116).
+    const beside = within(screen.getByTestId('ai-input-beside'));
+    expect(screen.getAllByRole('button', { name: '만들기' })).toHaveLength(1);
+    expect(beside.getByRole('button', { name: '만들기' })).toBeEnabled();
+    expect(beside.getByRole('button', { name: '수정' })).toBeEnabled();
   });
 });
 

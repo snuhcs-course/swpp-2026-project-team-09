@@ -6,6 +6,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { openBrowserAsync } from 'expo-web-browser';
@@ -31,6 +32,8 @@ interface ChatProposalCardProps {
   onEdit: () => void;
   // The rows a change of a made 파티 moves, whose values stand out (P04 ticket 28).
   moved?: readonly string[];
+  // Its actions stand in the row over the input (P05 ticket 116): the card draws them no more.
+  docked?: boolean;
 }
 
 const EMPTY = '없음';
@@ -124,6 +127,7 @@ export function ChatProposalCard({
   onMake,
   onEdit,
   moved = [],
+  docked = false,
 }: ChatProposalCardProps): ReactElement {
   const form = proposalForm(proposal);
   const changes = proposal.change !== undefined;
@@ -144,18 +148,20 @@ export function ChatProposalCard({
         ))}
       </View>
       {form.description === '' || changes ? null : <Text style={styles.description}>{form.description}</Text>}
-      <View style={styles.buttons}>
-        <View style={styles.button}>
-          <Button disabled={making !== 'ready' && !changes} full onPress={onEdit} variant="secondary">
-            {changes ? '파티 보기' : '수정'}
-          </Button>
+      {docked ? null : (
+        <View style={styles.buttons}>
+          <View style={styles.button}>
+            <Button disabled={making !== 'ready' && !changes} full onPress={onEdit} variant="secondary">
+              {changes ? '파티 보기' : '수정'}
+            </Button>
+          </View>
+          <View style={styles.button}>
+            <Button disabled={making !== 'ready'} full onPress={onMake} variant="primary">
+              {(changes ? CHANGE_WORDS : MAKE_WORDS)[making]}
+            </Button>
+          </View>
         </View>
-        <View style={styles.button}>
-          <Button disabled={making !== 'ready'} full onPress={onMake} variant="primary">
-            {(changes ? CHANGE_WORDS : MAKE_WORDS)[making]}
-          </Button>
-        </View>
-      </View>
+      )}
       {making === 'made' && proposal.place?.booking ? <BookingButton booking={proposal.place.booking} /> : null}
     </View>
   );

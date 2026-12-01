@@ -18,7 +18,7 @@ import { Text } from '@/design-system/scaled-text';
 import type { ConditionChip } from '@/api/assistant-types';
 import type { Lookup, LookupAction } from '@/api/lookup-types';
 import type { Refusal } from '@/api/refusal-types';
-import { Button, color, Icon, size, space, text } from '@/design-system';
+import { ActionRow, Button, color, Icon, size, space, text } from '@/design-system';
 import type { Chat } from '@/features/assistant/use-chat';
 import {
   type GuideAction,
@@ -33,7 +33,6 @@ import { CardNote } from './card-note';
 import { ReadOnlyChip } from './condition-chips';
 import { MenuViewCard } from './meal-menu';
 import { type ButtonOffer, isButton, pressOffer } from './refusal-reply';
-import { lookupDocks } from './words-rest';
 import { ROUTE_BUTTON } from '@/features/map/route-words';
 
 // As high as the answer's chips, whose touch area "근거" shares.
@@ -83,27 +82,20 @@ export interface MainButton {
 
 type AskAction = Extract<LookupAction, { kind: 'ask' }>;
 
-interface ButtonsProps {
-  main: MainButton | null;
-  // The Lookup's `ask` actions, whose words are sent as if typed ("관정 보기").
+interface AsksProps {
+  // The Lookup's `ask` actions, whose words are sent as if typed ("관정 보기"): they ask a new question, so they stay in
+  // the card (P05 ticket 116).
   asks: readonly AskAction[];
   onAsk: (words: string) => void;
 }
 
-// "길찾기" and any `ask` beside it; none when the Lookup has neither. The card closes by ✕ (P04 ticket 52).
-function Buttons({ main, asks, onAsk }: ButtonsProps): ReactElement | null {
-  if (main === null && asks.length === 0) {
+// The `ask` actions; none when the Lookup has none. Its main button stands in the row over the input.
+function Asks({ asks, onAsk }: AsksProps): ReactElement | null {
+  if (asks.length === 0) {
     return null;
   }
   return (
     <View style={styles.buttons}>
-      {main === null ? null : (
-        <View style={styles.main}>
-          <Button full onPress={main.onPress}>
-            {main.label}
-          </Button>
-        </View>
-      )}
       {asks.map(({ label, text: words }) => (
         <Button
           key={label}
@@ -131,6 +123,16 @@ interface LookupCardProps {
 // The refusal's first offer, else "길찾기" or "만나기" when the Lookup has it.
 export function lookupMainOf(lookup: Lookup, refusal: Refusal | null): ButtonOffer | GuideAction | MeetAction | null {
   return refusal?.offers.find(isButton) ?? mainActionOf(lookup);
+}
+
+// A refusal's second offer beside a Lookup, at the row's left; its third and later stand in the card as rows "… ›"
+// (P05 ticket 116; before, every offer after the first was dropped).
+export function lookupSecondaryOf(refusal: Refusal | null): ButtonOffer | null {
+  return refusal?.offers.filter(isButton)[1] ?? null;
+}
+
+function moreOffersOf(refusal: Refusal | null): ButtonOffer[] {
+  return refusal?.offers.filter(isButton).slice(2) ?? [];
 }
 
 type MainArgs = Pick<LookupCardProps, 'lookup' | 'shown' | 'refusal' | 'onAsk' | 'addRecalculated'>;
@@ -181,20 +183,19 @@ function useLookupMeet(lookup: Lookup, addRecalculated: Chat['addRecalculated'])
 }
 
 // A Lookup in the answer frame's card, as a Plan's card without its arrows and "이대로 초대": its chips, its two lines,
-// the basis while open, the band without handles when a time matters, and the first action the app draws as the main
-// button, then its `ask` actions. A Lookup that docks has its main button beside the input instead
-// (`answerActionOf`). Beside a refusal, the refusal's lines stand in place of the Lookup's, and its offer in place of
-// the buttons. A menu question's Restaurant that cannot be done now shows its menu as a place opened from a meal
-// answer's list, in place of the chips, the lines, the basis, and the main button (P04 ticket 72).
+// the basis while open, the band without handles when a time matters, then its `ask` actions. Its main button stands
+// in the row over the input (`answerActionOf`; P05 ticket 116: a day's too). Beside a refusal, the refusal's lines
+// stand in place of the Lookup's, its first two offers in the row, and the rest as rows "… ›". A menu question's
+// Restaurant that cannot be done now shows its menu as a place opened from a meal answer's list, in place of the
+// chips, the lines, and the basis (P04 ticket 72).
 export function LookupCard(props: LookupCardProps): ReactElement {
   const { lookup, shown, refusal } = props;
   const { basisOpen, toggleBasis } = shown;
-  const main = useLookupMain(props);
   if (lookup.menuView !== undefined && refusal === null) {
     return (
       <View style={styles.card} testID="lookup-card">
         <MenuViewCard view={lookup.menuView} />
-        <Buttons asks={asksOf(props)} main={null} onAsk={props.onAsk} />
+        <Asks asks={asksOf(props)} onAsk={props.onAsk} />
       </View>
     );
   }
@@ -212,7 +213,18 @@ export function LookupCard(props: LookupCardProps): ReactElement {
         </View>
       ) : null}
       <CardNote note={lookup.note} />
-      <Buttons asks={asksOf(props)} main={lookupDocks(lookup, refusal) ? null : main} onAsk={props.onAsk} />
+      <Asks asks={asksOf(props)} onAsk={props.onAsk} />
+      {moreOffersOf(refusal).map((offer) => (
+        <ActionRow
+          action={{
+            label: offer.label,
+            onPress: () => {
+              pressOffer(offer, props.onAsk);
+            },
+          }}
+          key={offer.label}
+        />
+      ))}
     </View>
   );
 }
@@ -226,6 +238,5 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
   basis: { gap: space[1] },
   basisLine: { ...text.body, color: color.inkMuted },
-  buttons: { flexDirection: 'row', gap: space[2] },
-  main: { flex: 1 },
+  buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
 });

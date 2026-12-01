@@ -32,6 +32,7 @@ import {
   expectNothingOfTheLibrarySent,
   expectNoWrite,
   inCard,
+  inDock,
   inFrame,
   pressIn,
   sendFromBar,
@@ -103,12 +104,12 @@ describe('the room book card', () => {
       roomName: '그룹스터디룸',
     });
     expect(shown.getByText('관정관 4층 그룹스터디룸 6인실 · G412')).toBeVisible();
-    expect(shown.getByRole('button', { name: '예약하기' })).toBeDisabled();
+    expect(inDock().getByRole('button', { name: '예약하기' })).toBeDisabled();
     expectNoWrite(library);
 
     await pressIn(shown, '과제');
     expectNoWrite(library);
-    await pressIn(shown, '예약하기');
+    await pressIn(inDock(), '예약하기');
 
     expect(library.writes()).toEqual([
       {
@@ -152,12 +153,12 @@ describe('the room book card when no room is free or a 서약서 is asked', () =
     const shown = inCard(`library-book-${STUDIO_CARD.library.key}`);
 
     expect(shown.getByText(STUDIO_PLEDGE)).toBeVisible();
-    expect(shown.getByRole('button', { name: '예약하기' })).toBeDisabled();
+    expect(inDock().getByRole('button', { name: '예약하기' })).toBeDisabled();
     await pressIn(shown, '서약서 동의', 'checkbox');
     expect(shown.getByRole('checkbox', { name: '서약서 동의' })).toBeChecked();
     expectNoWrite(library);
 
-    await pressIn(shown, '예약하기');
+    await pressIn(inDock(), '예약하기');
 
     expect(library.writes()[0]?.body).toMatchObject({
       seatNo: '16201001',
@@ -241,6 +242,26 @@ describe('the seats card, large and tapped', () => {
 
     expect(inFrame().getByLabelText('STUDIO A 09:00–17:00')).toBeVisible();
     expectNoWrite(library);
+  });
+});
+
+// PR 953's review: the room's card is kept under a follow-up answered in words alone (`KeptCards`), and so are its
+// 예약 안 함 · 예약하기 in the row over the input, though its bubble is no longer the latest.
+describe('a room card under a follow-up in words', () => {
+  it('keeps 예약 안 함 · 예약하기 beside the input', async () => {
+    const chat = await askForCards({ server, library }, [ROOM_CARD]);
+    server.on('POST /assistant/messages', {
+      status: 200,
+      body: { text: '천만에요.', mapButtons: [], cards: [], proposal: null },
+    });
+
+    await sendFromBar(chat.user, '고마워');
+
+    expect(
+      inCard(`library-book-${ROOM_CARD.library.key}`).getByText('관정관 4층 그룹스터디룸 6인실 · G412'),
+    ).toBeVisible();
+    expect(inDock().getByRole('button', { name: '예약하기' })).toBeOnTheScreen();
+    expect(inDock().getByRole('button', { name: '예약 안 함' })).toBeEnabled();
   });
 });
 

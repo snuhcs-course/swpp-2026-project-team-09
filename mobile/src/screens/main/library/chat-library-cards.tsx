@@ -6,6 +6,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -93,7 +94,7 @@ function One({ card, own, bubbleId, actions }: OneProps): ReactElement | null {
       return shown.unit === 'seat' ? (
         <BookSeatCard actions={actions} adjustable={own} card={data} place={place} space={shown} />
       ) : (
-        <BookRoomCard actions={actions} card={data} place={place} space={shown} />
+        <BookRoomCard actions={actions} bubbleId={bubbleId} card={data} place={place} space={shown} />
       );
     case 'seats':
       return shown === null ? null : <SeatsCard actions={actions} card={data} space={shown} />;
