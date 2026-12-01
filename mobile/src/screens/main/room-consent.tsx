@@ -4,6 +4,7 @@
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -16,7 +17,7 @@ import { type RoomAsk, ROOM_INBOX_KEY, roomInboxQuery, roomRequests } from '@/ap
 import type { Profile } from '@/api/types';
 import { retryRoomReports } from '@/library/room-bookings';
 import { ConsentedNotice, whenOf } from './room-consented';
-import { Button, color, font, radius, shadow, space, text, TextField, useToast } from '@/design-system';
+import { Button, color, font, radius, space, text, TextField, useToast, glassPanel } from '@/design-system';
 import { FAILURE } from './answer/line-types';
 
 // What the room requests ask of the User on the main screen: each companion's consent, every time, with the
@@ -223,13 +224,12 @@ export function RoomRequestInbox(): ReactElement | null {
 const styles = StyleSheet.create({
   scrim: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space[6], backgroundColor: color.scrim },
   card: {
+    ...glassPanel,
     alignSelf: 'stretch',
     gap: space[3],
     maxWidth: 360,
     padding: space[5],
     borderRadius: radius.lg,
-    backgroundColor: color.surface,
-    boxShadow: shadow.float,
   },
   title: { ...text.title, fontFamily: font.bold, color: color.ink },
   body: { ...text.body, color: color.inkMuted },

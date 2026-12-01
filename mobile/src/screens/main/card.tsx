@@ -29,6 +29,7 @@ import { ButtonRow, color, Icon, type IconName, radius, type RowAction, shadow, 
 import { useFriendFacts } from '@/features/assistant/use-tap-answer';
 import { useFriendProfile } from '@/features/friends/use-friend-profile';
 import { type CardDetail, type CardView, friendIdOf } from '@/features/map/adapter';
+import { Glass } from '@/design-system/glass';
 import { nextOf, othersOf, type PlaceTabs } from '@/features/map/place-tabs';
 import { noteOf } from '@/features/quests/room-adapter';
 import { CardFacts } from './card-facts';
@@ -181,7 +182,9 @@ export function CardFrame({ onHeight, children }: Pick<CardProps, 'onHeight'> & 
       style={[styles.card, follows]}
       testID="map-card"
     >
-      {children}
+      <Glass level="panel" style={styles.glass}>
+        {children}
+      </Glass>
     </Animated.View>
   );
 }
@@ -318,12 +321,11 @@ const styles = StyleSheet.create({
     right: CARD.side,
     bottom: CARD.bottom,
     left: CARD.side,
-    gap: GAP,
-    padding: space[4],
-    borderRadius: radius.lg,
-    backgroundColor: color.surface,
-    boxShadow: shadow.mapCard,
   },
+  // The card's surface is the glass panel over the map, as every card and sheet over it (P06-170, on trial).
+  glass: { gap: GAP, padding: space[4], borderRadius: radius.lg },
+  // White's own shadow, kept for when the trial ends.
+  white: { backgroundColor: color.surface, boxShadow: shadow.mapCard },
   close: {
     alignItems: 'center',
     justifyContent: 'center',

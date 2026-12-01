@@ -33,6 +33,7 @@ import {
   space,
   text,
   textHalo,
+  glassPanel,
   useToast,
 } from '@/design-system';
 import { placesQuery } from '@/api/queries';
@@ -269,6 +270,7 @@ const styles = StyleSheet.create({
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: HEADER_GAP, pointerEvents: 'box-none' },
   pill: {
+    ...glassPanel,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -277,8 +279,6 @@ const styles = StyleSheet.create({
     paddingRight: space[1],
     paddingLeft: 14,
     borderRadius: radius.full,
-    backgroundColor: color.surface,
-    boxShadow: shadow.float,
   },
   pillLabel: { flexDirection: 'row', alignItems: 'center', gap: HEADER_GAP },
   pillName: { ...text.label, color: color.ink },

@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, use, useCallback, useEffect, useState } from 'react';
@@ -16,7 +17,7 @@ import Reanimated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ReplyStep } from '@/api/assistant-types';
 import { now } from '@/clock';
-import { color, font, Icon, kindTone, radius, shadow, space, text } from '@/design-system';
+import { color, font, Icon, kindTone, radius, space, text, glassPanel } from '@/design-system';
 import { stepIcon, stepTone } from '@/features/assistant/answer-tone';
 import { stepBarWords } from '@/features/assistant/steps-scene';
 import { koreaDayWord } from '@/korea-time';
@@ -199,6 +200,7 @@ const styles = StyleSheet.create({
   // behind the status bar but the strip below it (P01 ticket 22).
   stage: { ...StyleSheet.absoluteFill, overflow: 'hidden', pointerEvents: 'box-none' },
   bar: {
+    ...glassPanel,
     position: 'absolute',
     right: ANSWER_TOP.side,
     left: ANSWER_TOP.side,
@@ -206,8 +208,6 @@ const styles = StyleSheet.create({
     paddingVertical: space[3],
     paddingHorizontal: space[4],
     borderRadius: radius.xl,
-    backgroundColor: color.surface,
-    boxShadow: shadow.float,
     // Over the time card, which folds behind it (P01 ticket 22).
     zIndex: 1,
   },

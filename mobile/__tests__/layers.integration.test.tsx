@@ -73,9 +73,9 @@ describe('the 편의기능 button', () => {
     expect(stack()).toBeNull();
   });
 
-  it('is navy while the stack is open and white otherwise', async () => {
+  it("is navy while the stack is open and the panel's glass otherwise", async () => {
     const user = await openMain();
-    expect(button(LAYERS)).toHaveStyle({ backgroundColor: '#FFFFFF' });
+    expect(button(LAYERS)).toHaveStyle({ backgroundColor: 'rgba(255, 255, 255, 0.9)' });
 
     await press(user, LAYERS);
 

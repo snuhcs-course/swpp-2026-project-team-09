@@ -24,7 +24,7 @@ import { type LayoutChangeEvent, Pressable, StyleSheet, type TextInput, View } f
 import { Text } from '@/design-system/scaled-text';
 import { USER_MESSAGE_MAX } from '@/api/assistant-types';
 import type { Mention } from '@/api/mention-types';
-import { color, Icon, radius, shadow, space, TextEntry, text } from '@/design-system';
+import { color, Icon, radius, space, TextEntry, text, glassPanel } from '@/design-system';
 import type { Restore } from '@/features/assistant/restore';
 import { AI_INPUT } from './layout';
 import { MentionList } from './mention-list';
@@ -102,16 +102,20 @@ function useMessage(restore: Restore | null): [string, (message: string) => void
 function useOwnFocus(
   props: Pick<AiInputProps, 'onFocus' | 'maxLength'>,
   up: boolean,
-  mention: Pick<Mentions, 'mentionOnFocus'>,
+  mention: Pick<Mentions, 'mentionOnFocus' | 'dropUntouched'>,
 ): FieldProps['input'] {
   const focused = useRef(false);
   const onFocus = useRef((): void => undefined);
   onFocus.current = (): void => {
     mention.mentionOnFocus(props.onFocus?.() ?? null);
   };
+  const onDown = useRef((): void => undefined);
+  onDown.current = mention.dropUntouched;
   useEffect(() => {
     if (up && focused.current) {
       onFocus.current();
+    } else if (!up) {
+      onDown.current();
     }
   }, [up]);
   return {
@@ -303,6 +307,7 @@ function SendButton({ canSend, onPress }: { canSend: boolean; onPress: () => voi
 
 const styles = StyleSheet.create({
   bar: {
+    ...glassPanel,
     position: 'absolute',
     right: AI_INPUT.side,
     left: AI_INPUT.side,
@@ -315,8 +320,6 @@ const styles = StyleSheet.create({
     borderRadius: BAR_RADIUS,
     borderWidth: 1,
     borderColor: color.border,
-    backgroundColor: color.surface,
-    boxShadow: shadow.float,
   },
   inCard: { borderWidth: 0, backgroundColor: color.surfaceSunken, boxShadow: 'none' },
   mainRow: { position: 'absolute', right: AI_INPUT.side, left: AI_INPUT.side },

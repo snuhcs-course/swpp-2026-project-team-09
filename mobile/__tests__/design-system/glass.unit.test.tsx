@@ -4,6 +4,7 @@
  * 2026-11-25  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
@@ -12,7 +13,7 @@ import type * as ReactNative from 'react-native';
 import { StyleSheet, Text, type ViewProps, type ViewStyle } from 'react-native';
 
 import { Glass, GLASS_LEVELS } from '@/design-system/glass';
-import { glass } from '@/design-system/tokens';
+import { color, glass } from '@/design-system/tokens';
 
 // Whether the phone has the system's Liquid Glass (iOS 26 and later), which blurs what is behind a panel.
 let mockLiquidGlass = false;
@@ -36,8 +37,15 @@ function styleOf(testId: string): ViewStyle {
   return StyleSheet.flatten<ViewStyle>(Array.isArray(style) ? style : [style]);
 }
 
+// The ground a level draws.
+function groundOf(level: (typeof GLASS_LEVELS)[number]): string {
+  return String(styleOf(level).backgroundColor);
+}
+
 describe('Glass', () => {
-  it('draws a different see-through ground at each level', async () => {
+  // P06-170: every surface over the map, a panel or a whole screen, is the same white at 90%; a chip inside it is solid
+  // white; the map's own chips, a field and a dark chip stay see-through, each its own.
+  it('draws the panel ground for a panel and a screen alike, solid white inside, and a see-through ground for the rest', async () => {
     await render(
       <>
         {GLASS_LEVELS.map((level) => (
@@ -46,10 +54,15 @@ describe('Glass', () => {
       </>,
     );
 
-    const grounds = GLASS_LEVELS.map((level) => String(styleOf(level).backgroundColor));
-    expect(new Set(grounds).size).toBe(GLASS_LEVELS.length);
-    for (const ground of grounds) {
-      expect(ground).toMatch(/^rgba\(.*, 0\.\d+\)$/u);
+    expect(groundOf('panel')).toBe('rgba(255, 255, 255, 0.9)');
+    expect(groundOf('screen')).toBe(groundOf('panel'));
+    expect(groundOf('inner')).toBe(color.surface);
+    const rest = GLASS_LEVELS.filter((level) => !['panel', 'screen', 'inner'].includes(level)).map((level) =>
+      groundOf(level),
+    );
+    expect(new Set(rest).size).toBe(rest.length);
+    for (const one of rest) {
+      expect(one).toMatch(/^rgba\(.*, 0\.\d+\)$/u);
     }
   });
 
@@ -120,11 +133,11 @@ describe('Glass at the screen level', () => {
     expect(screen.getByTestId('liquid-glass')).toBeTruthy();
   });
 
-  it("draws white at 85%, denser than a panel's, and no blur where the phone has no Liquid Glass", async () => {
+  it("draws a panel's white at 90%, and no blur where the phone has no Liquid Glass", async () => {
     await render(<Glass level="screen" testID="screen" />);
 
     expect(styleOf('screen').backgroundColor).toBe(glass.screen.ground);
-    expect(glass.screen.ground).toBe('rgba(255, 255, 255, 0.85)');
+    expect(glass.screen.ground).toBe('rgba(255, 255, 255, 0.9)');
     expect(screen.queryByTestId('liquid-glass')).toBeNull();
   });
 });
