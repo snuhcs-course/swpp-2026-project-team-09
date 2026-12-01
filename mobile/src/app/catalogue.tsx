@@ -6,6 +6,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Redirect } from 'expo-router';
@@ -13,7 +14,7 @@ import type { ReactElement } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Avatars, Badges, Buttons, Chips, Icons, MapPins } from '@/catalogue/basics';
+import { Avatars, Badges, ButtonRows, Buttons, Chips, Icons, MapPins } from '@/catalogue/basics';
 import { BottomNavs, ChatInputs, Dialogs, EventCards, TextFields, Toasts } from '@/catalogue/composites';
 import { GlassLayer } from '@/catalogue/glass';
 import { AppBars, ChoiceGrids, Filters, FullScreenPanels, ListRows, Panels, States } from '@/catalogue/screens';
@@ -31,6 +32,7 @@ export default function CatalogueScreen(): ReactElement {
         <Text style={styles.heading}>SNU Now 디자인 시스템</Text>
         <Icons />
         <Buttons />
+        <ButtonRows />
         <Chips />
         <Badges />
         <Avatars />

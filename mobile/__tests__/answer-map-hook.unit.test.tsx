@@ -174,9 +174,9 @@ describe('the labels the answer draws', () => {
 });
 
 // The first Plan under the card of 406 with 3식당 200 metres south of 302동, the bottom-most of every point. The room
-// below every point is 24: the pick's two lines need 66 − 200 / 4.5 = 21.6, 3식당's label at its left 18. Below the
-// Plan's own points, 302동 is the bottom-most, and the pick's two lines need 66. At the lowest zoom, 15.2601, those
-// points are 370.85 high, and the area leaves them 32 to 914 − 406 − 8 − 66 = 434, 402 high, with nothing over the
+// below every point is 22: the pick's two lines need 64 − 200 / 4.5 = 19.6, 3식당's label at its left 16. Below the
+// Plan's own points, 302동 is the bottom-most, and the pick's two lines need 64. At the lowest zoom, 15.2601, those
+// points are 370.85 high, and the area leaves them 30 to 914 − 406 − 8 − 64 = 436, 406 high, with nothing over the
 // map's top (the way back is in the card, P04 ticket 52): the camera stays at the lowest zoom, where the pick's lines
 // stay under 302동 and 3식당's symbol box clear of them.
 describe("the room the camera leaves when it fits the Plan's own points alone", () => {

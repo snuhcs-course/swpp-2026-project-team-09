@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
@@ -52,7 +53,8 @@ describe("a study answer's list", () => {
   it('says each place’s best space and its hours in the server’s words, and its way at the right', async () => {
     await list();
 
-    expect(rowWords(1)).toEqual(['1', '공대 신양학술정보관', '3층 자유열람실 · 24시간', '걸음 2분']);
+    // The chosen place ends with "›": a press on it opens its spaces (P05 ticket 117).
+    expect(rowWords(1)).toEqual(['1', '공대 신양학술정보관', '3층 자유열람실 · 24시간', '걸음 2분', '›']);
     expect(rowWords(4)).toEqual(['4', '인문대 신양학술정보관', '1층 라운지 · 여는 시간을 몰라요', '걸음 15분']);
   });
 
@@ -68,13 +70,15 @@ describe("a study answer's list", () => {
     });
   });
 
-  it('opens a place at a press, as a meal answer’s row opens its Restaurant (P10 ticket 19)', async () => {
+  it('chooses a place at the first press, and opens the chosen one, as a meal answer’s row (P05 ticket 117)', async () => {
     const shown = await list();
 
     await fireEvent.press(screen.getByTestId('meal-row-3'));
+    expect(shown.show).toHaveBeenCalledWith(STUDY_PLAN_ANSWER.plans[2]?.id);
+    expect(shown.openMenu).not.toHaveBeenCalled();
 
-    expect(shown.openMenu).toHaveBeenCalledWith(STUDY_PLAN_ANSWER.plans[2]?.id);
-    expect(shown.show).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId('meal-row-1'));
+    expect(shown.openMenu).toHaveBeenCalledWith(STUDY_PLAN_ANSWER.plans[0]?.id);
   });
 });
 

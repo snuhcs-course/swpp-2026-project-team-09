@@ -4,7 +4,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { within } from '@testing-library/react-native';
+import { fireEvent, within } from '@testing-library/react-native';
 import { pass, screen } from './support/app';
 import { button } from './support/lists';
 import { givePhone, ON_CAMPUS } from './support/main';
@@ -77,9 +77,13 @@ describe('the footer', () => {
 });
 
 describe('길찾기', () => {
-  // #854's review: the way was drawn behind the sheet at its middle step.
+  // #854's review: the way was drawn behind the sheet at its middle step. A step at a place opens low (P06 ticket
+  // 120), so the sheet is raised by hand first.
   it('lowers the sheet, so that the way it draws shows over it', async () => {
     const user = await openGuide('lost-and-found');
+    await fireEvent(screen.getByTestId('answer-card-handle'), 'accessibilityAction', {
+      nativeEvent: { actionName: 'increment' },
+    });
     expect(screen.getByTestId('answer-card-handle')).toHaveProp('accessibilityValue', { text: '중간' });
 
     await user.press(within(screen.getByTestId('guide-actions')).getByRole('button', { name: '길찾기' }));

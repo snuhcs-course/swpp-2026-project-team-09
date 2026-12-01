@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type FriendView } from '../../friends/dto/friend-view.dto.js';
@@ -71,8 +72,8 @@ const PLAIN: Record<Exclude<RefuseKind, FriendKind | PlaceKind>, Words> = {
 // 랑 after a vowel, 이랑 after a final consonant.
 const withAlong = (name: string): string => (withAnd(name).endsWith('과') ? `${name}이랑` : `${name}랑`);
 
-// "만나고 싶다" plans a meeting as the typed words would.
-const meet = (name: string): RefusalOffer => ask('만나고 싶다', `${withAlong(name)} 만나고 싶어`);
+// "만나기", the word of the app's button on a Friend's card, plans a meeting as the typed words would.
+const meet = (name: string): RefusalOffer => ask('만나기', `${withAlong(name)} 만나기`);
 
 const WITH_FRIEND: Record<FriendKind, (friend: NamedFriend) => Words> = {
   'past-location': ({ name, seen }) => ({
