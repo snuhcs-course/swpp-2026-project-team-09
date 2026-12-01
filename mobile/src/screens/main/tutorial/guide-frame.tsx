@@ -142,6 +142,28 @@ function levelKeysOf(
   return [flow.guide?.key ?? null, `${view.kind ?? ''}:${String(view.step)}`, SCENE_LEVEL];
 }
 
+// The sheet's head, content and buttons: the list's, or the item's.
+function partsOf(
+  flow: TutorialFlow,
+  shown: GuideShown | null,
+  item: {
+    route: GuideActions['onRoute'];
+    onAsk: GuideActions['onAsk'];
+    toQuests: ReturnType<typeof useGuideQuest>;
+    setLowEnd: (end: number) => void;
+  },
+): { head: ReactNode; content: ReactNode; actions: ReactNode } {
+  if (shown === null) {
+    return { head: <ListHead />, content: <ListContent flow={flow} />, actions: null };
+  }
+  const { route, onAsk, toQuests, setLowEnd } = item;
+  return {
+    head: <GuideItemHead shown={shown} />,
+    content: <GuideItemBody onLowEnd={setLowEnd} onRoute={route} shown={shown} />,
+    actions: <GuideItemActions onAsk={onAsk} shown={shown} toQuests={toQuests} />,
+  };
+}
+
 // The 새내기 가이드 in one shared bottom sheet (the user's choice of 2026-11-30, 가안, P06 ticket 94), nothing over the
 // map's top: the answer frame's sheet (`FrameCard`), with its three steps, its drag, and a pull below low that closes
 // it as ✕ does. Its head row is the list's title, or a quest's ‹, category and one-line title, with ✕; under it the
@@ -153,6 +175,7 @@ function levelKeysOf(
 export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): ReactElement | null {
   const open = openOf(flow);
   const shown = useShownGuide(flow);
+  const [lowEnd, setLowEnd] = useState<number | null>(null);
   const toQuests = useGuideQuest();
   const { bottom } = useSafeAreaInsets();
   const { level, setLevel, byHand } = useLevel(...levelKeysOf(flow, open, shown));
@@ -166,14 +189,7 @@ export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): Rea
     setLevel('low');
     onRoute(place);
   };
-  let head: ReactNode = <ListHead />;
-  let content: ReactNode = <ListContent flow={flow} />;
-  let actions: ReactNode = null;
-  if (shown !== null) {
-    head = <GuideItemHead shown={shown} />;
-    content = <GuideItemBody onRoute={route} shown={shown} />;
-    actions = <GuideItemActions onAsk={onAsk} shown={shown} toQuests={toQuests} />;
-  }
+  const { head, content, actions } = partsOf(flow, shown, { route, onAsk, toQuests, setLowEnd });
   return (
     <View
       accessibilityLabel={open === 'list' ? '새내기 가이드' : undefined}
@@ -183,6 +199,7 @@ export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): Rea
       <Risen>
         <FrameCard
           capHigh
+          lowEnd={shown === null ? null : lowEnd}
           barRoom={bottom + (actions === null ? space[4] : space[2] + ACTION_HEIGHT + OPEN_EDGE)}
           chip={head}
           closeLabel="닫기"

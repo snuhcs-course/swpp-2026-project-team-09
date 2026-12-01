@@ -16,6 +16,7 @@ import { color, font, Glass, Icon, iconOrFlag, radius, space, tutorialTone } fro
 import { type GuidePosition, isChoosing, stepAt, stepsOf } from '@/features/tutorial/guide';
 import { Chips } from './guide-facts';
 import { About, LinkButton, Rows, Spots } from './guide-parts';
+import { CardFacts } from '../card-facts';
 import { ROUTE_BUTTON } from '@/features/map/route-words';
 
 const KIND_TILE = 44;
@@ -25,6 +26,9 @@ export interface BubbleProps {
   position: GuidePosition;
   // 길찾기 to the step's place, or its spot's: "길찾기 ›" at the end of its place line (P06 ticket 146).
   onRoute: () => void;
+  // Where the step's first line ends in the body, and where the body starts, for the sheet's low (`lowEnd`).
+  onFirstLine?: (end: number) => void;
+  onBodyTop?: (top: number) => void;
   onKind: (kind: string) => void;
   onSpot: (spot: number) => void;
 }
@@ -66,82 +70,71 @@ function StepHead({ step }: { step: TutorialStep }): ReactElement {
   );
 }
 
-// What a step shows of its place, its facts and its buttons: those of the spot shown for a step with several.
+// What a step shows of its facts and its buttons: those of the spot shown for a step with several.
 function placeOfStep(
-  guide: TutorialGuide,
   step: TutorialStep,
   spot: number,
-): {
-  name: string | null;
-  sub: string | null;
-  chips: TutorialStep['chips'];
-  actions: readonly TutorialAction[];
-} {
+): { chips: TutorialStep['chips']; actions: readonly TutorialAction[] } {
   const shown = step.spots?.[Math.max(0, Math.min(step.spots.length - 1, spot))];
   if (shown !== undefined) {
     const route: TutorialAction[] = shown.place === undefined ? [] : [{ kind: 'route', words: ROUTE_BUTTON }];
-    return { name: shown.name, sub: shown.sub ?? null, chips: shown.chips, actions: route };
+    return { chips: shown.chips, actions: route };
   }
-  const named = step.name !== undefined && (guide.together !== true || step.showName === true);
   const actions = step.actions ?? [];
   // A step at a place always offers 길찾기 (the audit of 2026-11-30): after its own buttons when it has none for it.
   const routed = step.place === undefined || actions.some(({ kind }) => kind === 'route');
-  return {
-    name: named ? (step.name ?? null) : null,
-    sub: named ? (step.sub ?? null) : null,
-    chips: step.chips,
-    actions: routed ? actions : [...actions, { kind: 'route', words: ROUTE_BUTTON }],
-  };
+  return { chips: step.chips, actions: routed ? actions : [...actions, { kind: 'route', words: ROUTE_BUTTON }] };
 }
 
-// A step's place: its name and its building line, with 길찾기 in navy at the end of the last of them, or alone, a link
-// in the app's own look and never the guide's rose (the user's words of 2026-12-01, P06 ticket 146).
-function PlaceLine({
-  name,
-  sub,
-  onRoute,
-}: {
-  name: string | null;
-  sub: string | null;
-  onRoute: (() => void) | null;
-}): ReactElement {
-  const route =
-    onRoute === null ? null : (
-      <Pressable accessibilityLabel={ROUTE_BUTTON} accessibilityRole="button" hitSlop={ROUTE_SLOP} onPress={onRoute}>
-        <Text style={styles.routeLink}>{`${ROUTE_BUTTON} ›`}</Text>
-      </Pressable>
-    );
-  const last = sub ?? name;
+// The words of a step's place line: its name and its building line, or its spot's, whatever the step's head says.
+function placeWordsOf(step: TutorialStep, spot: number): string {
+  const shown = step.spots?.[Math.max(0, Math.min(step.spots.length - 1, spot))] ?? step;
+  return [shown.name, shown.sub].filter((words) => words !== undefined && words !== '').join(' · ');
+}
+
+// A step's place line: the map cards' own (`CardFacts`, #946), the pin, the place's name and building, and "길찾기 ›"
+// at its end, in the app's navy and never the guide's rose (the user's words of 2026-12-01, P06 ticket 146). None at a
+// step without a place.
+function PlaceLine({ words, onRoute }: { words: string; onRoute: () => void }): ReactElement {
   return (
     <View testID="guide-place">
-      {name === null || last === name ? null : <Text style={styles.place}>{name}</Text>}
-      <View style={styles.placeLine}>
-        {last === null ? null : (
-          <Text style={[last === name ? styles.place : styles.sub, styles.placeWords]}>{last}</Text>
-        )}
-        {route}
-      </View>
+      <CardFacts facts={[{ icon: 'pin', text: words, strong: false, userId: null }]} onRoute={onRoute} />
+    </View>
+  );
+}
+
+// The step's first line, the place line or else its head, whose end the sheet's low ends on (`FrameCardProps.lowEnd`),
+// so that no row under it shows cut by the footer.
+function FirstLine({ children, onEnd }: { children: ReactElement; onEnd?: (end: number) => void }): ReactElement {
+  return (
+    <View
+      onLayout={({ nativeEvent }) => {
+        onEnd?.(nativeEvent.layout.y + nativeEvent.layout.height);
+      }}
+      testID="guide-first-line"
+    >
+      {children}
     </View>
   );
 }
 
 function StepBody(props: BubbleProps & { step: TutorialStep }): ReactElement {
-  const { guide, position, onSpot, onRoute, step } = props;
+  const { guide, position, onSpot, onRoute, onFirstLine, step } = props;
   const tabbed = stepsOf(guide, position.kind).length > 1;
-  const { name, sub, chips, actions } = placeOfStep(guide, step, position.spot);
+  const { chips, actions } = placeOfStep(step, position.spot);
   const routed = actions.some(({ kind }) => kind === 'route');
-  // A place named as its step is named once, in the step's head (P06 ticket 91).
-  const placeName = name === step.title ? null : name;
+  const words = placeWordsOf(step, position.spot);
+  const place = routed && words !== '' ? <PlaceLine onRoute={onRoute} words={words} /> : null;
+  const head = tabbed && step.title === step.tab && step.optional !== true ? null : <StepHead step={step} />;
+  const first = place ?? head;
   const facts = chips === undefined || chips.length === 0 ? null : <Chips chips={chips} />;
-  // The low sheet shows the place, its building line and its facts first (P06 ticket 120); a spot's facts follow
-  // the spots, as they are the shown spot's.
+  // The low sheet shows the place line first (P06 ticket 120); a spot's facts follow the spots, as they are the shown
+  // spot's.
   const spotted = step.spots !== undefined;
   return (
     <>
-      {tabbed && step.title === step.tab && step.optional !== true ? null : <StepHead step={step} />}
-      {name === null && !routed ? null : (
-        <PlaceLine name={placeName} onRoute={routed ? onRoute : null} sub={name === null ? null : sub} />
-      )}
+      {head === null || place === null ? null : head}
+      {first === null ? null : <FirstLine onEnd={onFirstLine}>{first}</FirstLine>}
       {spotted ? null : facts}
       {step.link === undefined ? null : <LinkButton url={step.link.url} words={step.link.words} />}
       {step.spots === undefined ? null : <Spots onPick={onSpot} shown={position.spot} spots={step.spots} />}
@@ -155,19 +148,25 @@ function StepBody(props: BubbleProps & { step: TutorialStep }): ReactElement {
 // (`GuideItemActions`), not in what scrolls (P06 ticket 94).
 export function stepActionsOf(guide: TutorialGuide, position: GuidePosition): readonly TutorialAction[] {
   const shown = isChoosing(guide, position.kind) ? null : stepAt(guide, position);
-  return shown === null ? [] : placeOfStep(guide, shown.step, position.spot).actions;
+  return shown === null ? [] : placeOfStep(shown.step, position.spot).actions;
 }
 
 // What a quest's guide says in the sheet (P06 ticket 94), which scrolls as the sheet does: the guide's paragraphs and
 // the kinds to choose from, or the step shown with its place, its facts, its link, its spots and its rows, and its
 // paragraphs after them, so that the low sheet shows the place (P06 ticket 120).
 export function GuideBody(props: BubbleProps): ReactElement | null {
-  const { guide, position, onKind } = props;
+  const { guide, position, onKind, onBodyTop } = props;
   const choosing = isChoosing(guide, position.kind);
   const shown = stepAt(guide, position);
   const about = shown?.step.about ?? guide.about;
   return (
-    <View style={styles.content} testID="guide-body">
+    <View
+      onLayout={({ nativeEvent }) => {
+        onBodyTop?.(nativeEvent.layout.y);
+      }}
+      style={styles.content}
+      testID="guide-body"
+    >
       {about === undefined || !choosing ? null : <About paragraphs={about} />}
       {choosing
         ? (guide.kinds ?? []).map((kind) => (
@@ -186,13 +185,8 @@ export function GuideBody(props: BubbleProps): ReactElement | null {
   );
 }
 
-const ROUTE_SLOP = 8;
-
 const styles = StyleSheet.create({
   content: { gap: 10 },
-  placeLine: { flexDirection: 'row', alignItems: 'baseline', gap: space[2] },
-  placeWords: { flexShrink: 1 },
-  routeLink: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 20, color: color.snuBlue },
   kind: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -239,6 +233,4 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     color: color.inkMuted,
   },
-  place: { fontFamily: font.bold, fontSize: 15, lineHeight: 22, color: color.ink },
-  sub: { fontFamily: font.medium, fontSize: 13, lineHeight: 18, color: color.inkMuted },
 });

@@ -61,7 +61,7 @@ describe('a step opens', () => {
     await user.press(tab('대여'));
 
     expect(height()).toBe('작게');
-    expect(within(screen.getByTestId('guide-body')).getByText('IT Service Center')).toBeVisible();
+    expect(within(screen.getByTestId('guide-body')).getByText(/IT Service Center/u)).toBeVisible();
   });
 
   it('low for an item of one step at a place', async () => {
@@ -105,11 +105,10 @@ describe('the low sheet', () => {
 
     const body = within(screen.getByTestId('guide-body'));
     const words = body.getAllByText(/./u).map((one) => String(one.props.children));
-    const name = words.indexOf('행정관 셔틀 정류장');
-    const building = words.indexOf('행정관 잔디광장 아래');
+    // One place line since P06 ticket 146, the map cards' own.
+    const place = words.indexOf('행정관 셔틀 정류장 · 행정관 잔디광장 아래');
     const paragraph = words.findIndex((one) => one.includes('메가커피'));
-    expect(name).toBeGreaterThanOrEqual(0);
-    expect(building).toBeGreaterThan(name);
-    expect(paragraph).toBeGreaterThan(building);
+    expect(place).toBeGreaterThanOrEqual(0);
+    expect(paragraph).toBeGreaterThan(place);
   });
 });

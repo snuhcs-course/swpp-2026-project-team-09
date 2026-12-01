@@ -34,6 +34,10 @@ export interface FrameCardProps {
   // of: it opens at its top, and closing it brings the content back where it was (P04 ticket 78). Left out, none.
   layer?: string | null;
   layerOf?: object | null;
+  // Where the content's first whole row ends, from the content's top, as the content measures it: low then ends on it,
+  // the band over the footer hiding any row under it that would show cut (#967's design check). Left out, low ends on
+  // the last whole line of words (`Caps.band`).
+  lowEnd?: number | null;
   // The card's step, low, middle, or high (P04 ticket 61). Left out, the card has one height.
   raising?: Raising;
   // ✕ at the right end of the header's row, which closes the answer (P04 ticket 52). Left out, none.

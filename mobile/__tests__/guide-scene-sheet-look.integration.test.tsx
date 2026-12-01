@@ -5,11 +5,12 @@
  ******************************************************************************/
 
 import { StyleSheet, type TextStyle } from 'react-native';
-import { within } from '@testing-library/react-native';
+import { fireEvent, within } from '@testing-library/react-native';
 import { screen } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
-import { openGuide } from './support/tutorial';
+import { layStage } from './support/lists';
+import { openGuide, pressAndWait, rowName, TO_LIST } from './support/tutorial';
 import { color, tutorialCategoryTone } from '@/design-system';
 
 // A guide's scene sheet keeps the app's own look (the user's words of 2026-12-01, P06 ticket 146): what is pressed is
@@ -75,16 +76,33 @@ describe("a guide's scene sheet", () => {
     expect(styleOf(within(tab).getByText('1')).backgroundColor).toBe(color.snuBlue);
     expect(styleOf(within(tab).getByText('학생회관')).color).toBe(color.snuBlue);
   });
+});
 
-  it('puts 길찾기 at the end of the place line, and 퀘스트에 넣기 alone in the footer', async () => {
+describe("a guide's scene place line", () => {
+  // The map cards' place line (#946's `CardFacts`): the pin, the place's name and building, and "길찾기 ›" at its end.
+  it("puts 길찾기 at the end of the place line, the cards' own, and 퀘스트에 넣기 alone in the footer", async () => {
     await openGuide('lost-and-found');
 
-    const place = screen.getByTestId('guide-place');
-    expect(within(place).getByRole('button', { name: '길찾기' })).toBeVisible();
-    expect(within(place).getByText('길찾기 ›')).toBeVisible();
+    const place = within(screen.getByTestId('guide-place'));
+    expect(place.getByTestId('card-fact')).toHaveProp('accessibilityLabel', '분실물센터 · 101동 1층 · 국민은행 옆');
+    expect(place.getByTestId('route-link')).toBeVisible();
+    expect(place.getByRole('button', { name: '길찾기' })).toBeVisible();
     const footer = within(screen.getByTestId('guide-actions'));
     expect(footer.getAllByRole('button')).toHaveLength(1);
     expect(footer.getByRole('button', { name: '퀘스트에 넣기' })).toBeVisible();
+  });
+
+  it('names the place of a step of places side by side, and has no place line at a step without a place', async () => {
+    const user = await openGuide('thousand-won-meals');
+    expect(within(screen.getByTestId('guide-place')).getByTestId('card-fact')).toHaveProp(
+      'accessibilityLabel',
+      '학생회관 · 63동',
+    );
+
+    await user.press(screen.getByRole('button', { name: TO_LIST }));
+    await pressAndWait(user, rowName('laptop-rental'));
+
+    expect(screen.queryByTestId('guide-place')).toBeNull();
   });
 
   it("keeps a step's other button beside 퀘스트에 넣기", async () => {
@@ -94,5 +112,31 @@ describe("a guide's scene sheet", () => {
     expect(footer.getAllByRole('button')).toHaveLength(2);
     expect(footer.getByRole('button', { name: 'AI로 예약' })).toBeVisible();
     expect(footer.getByRole('button', { name: '퀘스트에 넣기' })).toBeVisible();
+  });
+});
+
+// The band's height over the footer at low, once the body and its first line are laid out.
+async function band(firstLineAt: number): Promise<number> {
+  await fireEvent(screen.getByTestId('guide-body'), 'layout', {
+    nativeEvent: { layout: { x: 0, y: 0, width: 358, height: 300 } },
+  });
+  await fireEvent(screen.getByTestId('guide-first-line'), 'layout', {
+    nativeEvent: { layout: { x: 0, y: firstLineAt, width: 358, height: 10 } },
+  });
+  const style: unknown = screen.getByTestId('answer-card-band').props.style;
+  return Number(StyleSheet.flatten<TextStyle>(Array.isArray(style) ? style : [style]).height);
+}
+
+// At low, the sheet ends on a whole row (the orchestrator's design check of #967): the band over the footer hides what
+// shows of the row under the step's first line, the place line, so that no cell shows cut by the footer.
+describe("a scene sheet's low", () => {
+  it('hides what shows under the first line', async () => {
+    await openGuide('lost-and-found');
+    await layStage(390, 760);
+
+    const higher = await band(0);
+    const lower = await band(10);
+
+    expect(higher - lower).toBeCloseTo(10, 0);
   });
 });

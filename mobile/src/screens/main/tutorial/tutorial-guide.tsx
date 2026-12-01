@@ -9,7 +9,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { ReactElement } from 'react';
+import { type ReactElement, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { TutorialAction } from '@/api/tutorial-types';
@@ -135,15 +135,38 @@ function useRouteOf(shown: Shown, onRoute: GuideActions['onRoute']): () => void 
 }
 
 // What the sheet holds of a quest: its step tabs, the chosen kind's chip, what the step shown says, 길찾기 at the end of
-// its place line, and its sites.
-export function GuideItemBody({ shown, onRoute }: { shown: Shown; onRoute: GuideActions['onRoute'] }): ReactElement {
+// its place line, and its sites. It tells where the step's first line ends (`onLowEnd`), for the sheet's low.
+export function GuideItemBody({
+  shown,
+  onRoute,
+  onLowEnd,
+}: {
+  shown: Shown;
+  onRoute: GuideActions['onRoute'];
+  onLowEnd?: (end: number) => void;
+}): ReactElement {
   const { flow, guide, view } = shown;
   const route = useRouteOf(shown, onRoute);
+  const [bodyTop, setBodyTop] = useState<number | null>(null);
+  const [firstEnd, setFirstEnd] = useState<number | null>(null);
+  useEffect(() => {
+    if (bodyTop !== null && firstEnd !== null) {
+      onLowEnd?.(bodyTop + firstEnd);
+    }
+  }, [bodyTop, firstEnd, onLowEnd]);
   return (
     <View style={styles.body}>
       <GuideSteps {...shown} />
       <KindChip shown={shown} />
-      <GuideBody guide={guide} onKind={flow.chooseKind} onRoute={route} onSpot={flow.pickSpot} position={view} />
+      <GuideBody
+        guide={guide}
+        onBodyTop={setBodyTop}
+        onFirstLine={setFirstEnd}
+        onKind={flow.chooseKind}
+        onRoute={route}
+        onSpot={flow.pickSpot}
+        position={view}
+      />
       {linksOf(shown).map(({ words, url }) => (
         <LinkButton key={url} url={url} words={words} />
       ))}
