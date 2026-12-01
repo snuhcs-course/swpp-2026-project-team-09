@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, screen, within } from '@testing-library/react-native';
@@ -84,9 +85,11 @@ describe("The login's cover's limit and look", () => {
     await navigate(SCHOOL_LOGIN);
     await navigate(BACK, true);
 
-    const words = screen.getByText(COVER);
-    expect(words).toHaveProp('numberOfLines', 1);
-    expect(words).toHaveStyle({ backgroundColor: 'rgba(14, 19, 48, 0.62)', borderRadius: radius.full });
+    expect(screen.getByText(COVER)).toHaveProp('numberOfLines', 1);
+    expect(screen.getByTestId('library-login-cover-line')).toHaveStyle({
+      backgroundColor: 'rgba(14, 19, 48, 0.62)',
+      borderRadius: radius.full,
+    });
     expect(within(screen.getByTestId('library-login-cover')).queryAllByRole('button')).toHaveLength(0);
   });
 });

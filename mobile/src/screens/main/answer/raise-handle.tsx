@@ -8,13 +8,13 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { StyleSheet } from 'react-native';
-import { Text } from '@/design-system/scaled-text';
 import Reanimated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
-import { color, radius, space, text } from '@/design-system';
+import { NoticeLine, space } from '@/design-system';
 import type { Level } from './card-levels';
 
 export const CLOSE_HINT = '놓으면 지도 화면으로 돌아가요';
@@ -51,7 +51,8 @@ interface HintPlace {
 // The hint while letting go would close the answer, moved down with the card by `drop` as far as `maxDrop`. It stands
 // there from the card's start and only shows while `past` is 1, on the UI thread: its coming is no commit of React's,
 // and any commit mid-drag drew the card where it stood frames before, a step back up under the finger (P06 ticket 118,
-// recorded on the emulator). A screen reader never reads it, as it stands there unseen too.
+// recorded on the emulator). A screen reader never reads it, as it stands there unseen too. It is drawn with the
+// notice's line, as every hint is (P06 ticket 175).
 export function PastHint({ drop, past, cardHeight, barRoom }: HintPlace & { past: SharedValue<number> }): ReactElement {
   const { bottom, maxDrop } = closeHintPlace(cardHeight, barRoom);
   const down = useAnimatedStyle(() => ({
@@ -65,7 +66,7 @@ export function PastHint({ drop, past, cardHeight, barRoom }: HintPlace & { past
       style={[styles.hint, { bottom }, down]}
       testID="answer-close-hint"
     >
-      <Text style={styles.hintWords}>{CLOSE_HINT}</Text>
+      <NoticeLine lines={1} testID="answer-close-line" words={CLOSE_HINT} />
     </Reanimated.View>
   );
 }
@@ -75,10 +76,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     alignSelf: 'center',
     pointerEvents: 'none',
-    paddingVertical: space[2],
-    paddingHorizontal: space[4],
-    borderRadius: radius.full,
-    backgroundColor: color.ink,
   },
-  hintWords: { ...text.label, color: color.surface },
 });

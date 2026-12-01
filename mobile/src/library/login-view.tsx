@@ -7,14 +7,14 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { Modal, StyleSheet, type TextStyle, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { WebView } from 'react-native-webview';
-import { AppBar, color, font, radius, space, text } from '@/design-system';
-import { seeThrough } from '@/design-system/see-through';
+import { AppBar, color, NoticeLine, space, text } from '@/design-system';
 import type { LoginOutcome } from './client';
 import { alertWords, LOGIN_PAGE_SCRIPT, WRONG_LOGIN_WORDS } from './login-alert';
 import { isLoginDone, LIBRARY_MAIN_URL } from './site';
@@ -206,9 +206,7 @@ function LoginPage({
       />
       {covered ? (
         <View style={styles.cover} testID="library-login-cover">
-          <Text numberOfLines={1} style={styles.coverWords}>
-            {COVER_WORDS}
-          </Text>
+          <NoticeLine lines={1} testID="library-login-cover-line" words={COVER_WORDS} />
         </View>
       ) : null}
     </View>
@@ -270,17 +268,6 @@ export function LibraryLogin({ visible, onDone, onLanded, onLeft, checking }: Li
   );
 }
 
-// The look of the app's hints: one line in a see-through pill.
-const PILL: TextStyle = {
-  ...text.label,
-  overflow: 'hidden',
-  paddingVertical: space[2],
-  paddingHorizontal: space[4],
-  borderRadius: radius.full,
-  fontFamily: font.semiBold,
-  color: color.surface,
-};
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.surface },
   note: { ...text.caption, color: color.inkMuted, paddingHorizontal: space[5], paddingVertical: space[2] },
@@ -292,7 +279,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: color.surface,
   },
-  coverWords: { ...PILL, backgroundColor: seeThrough(color.ink, 0.62) },
   // Under the notice, in the app's own area; the web view starts under it.
   saidRow: { paddingHorizontal: space[5], paddingBottom: space[2] },
   unsaid: { opacity: 0 },
