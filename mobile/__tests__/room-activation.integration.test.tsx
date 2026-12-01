@@ -85,9 +85,11 @@ describe("the room's app bar and title", () => {
     expect(screen.getByRole('button', { name: '퀘스트 수정' })).toBeVisible();
     expect(screen.getByRole('button', { name: '파티 설정 공개 · 4명' })).toBeVisible();
     expect(screen.queryByRole('button', { name: '모집글 보기' })).toBeNull();
-    for (const badge of ['파티 · 3/4명', '내가 만든 파티', '비공개', '퀘스트']) {
+    for (const badge of ['파티 · 3/4명', '내가 만든 파티', '비공개']) {
       expect(screen.queryByText(badge)).toBeNull();
     }
+    // 퀘스트 is the app bar's title alone, never a badge.
+    expect(screen.getAllByText('퀘스트')).toHaveLength(1);
   });
 });
 

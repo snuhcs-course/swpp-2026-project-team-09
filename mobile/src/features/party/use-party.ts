@@ -39,7 +39,7 @@ import { myUserId } from '@/auth/sign-in';
 import { now } from '@/clock';
 import { declinedPartiesQuery } from '@/features/parties/declined';
 import { findPosts, overlapOf } from './finding';
-import { type MineCardView, toMineCards } from './mine';
+import { isParty, type MineCardView, toMineCards } from './mine';
 import { stepsAhead } from '@/features/quests/plan-steps';
 import { entryPost, hasRoom, type KnownFriend, type PostView, questPost } from './posts';
 
@@ -181,13 +181,13 @@ export function useSentRequests(): ScreenData<MyJoinRequest[]> {
   return combined([requests], () => requests.data ?? []);
 }
 
-// The tabs' counts: the User's Quests but the Class Quests, as many as 내 파티 shows (one taken alone among them, A04
-// ticket 20), and what waits under 초대, the Quest invitations. 0 while they load.
+// The tabs' counts: the User's 파티, as many as 내 파티 shows (`isParty`: no Class Quest and, since P06 ticket 180, no
+// Quest taken alone), and what waits under 초대, the Quest invitations. 0 while they load.
 export function usePartyCounts(): { mine: number; invites: number } {
   const quests = useQuery(questsQuery);
   const invitations = useQuery(questInvitationsQuery);
   return {
-    mine: (quests.data ?? []).filter((quest) => !quest.classQuest).length,
+    mine: (quests.data ?? []).filter((quest) => isParty(quest)).length,
     invites: invitations.data?.length ?? 0,
   };
 }
