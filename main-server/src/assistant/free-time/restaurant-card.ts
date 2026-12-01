@@ -5,6 +5,7 @@
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -17,6 +18,7 @@ import { koreaTime } from '../korea-time.js';
 import { freshIds } from '../tools/fresh-ids.js';
 import { type ProposalFriend, type QuestProposal } from '../proposal.js';
 import { type HandledMeal, type MealFit, type TravelShown } from './meal-fit.js';
+import { buildingLabelOf } from '../gathering/place-naming.js';
 
 // A Restaurant card: what findMealRestaurants judged, and the 파티 its 파티 만들기 opens the form with, which the server
 // fills so that no model call is needed. Older apps refuse a reply with one, as they refuse any card they do not know.
@@ -48,9 +50,9 @@ export interface RestaurantCard {
   };
 }
 
-// The form shows "학생회관식당 (63동)".
+// The form shows "63동 학생회관식당" (P06-176).
 function placeWords({ key, place: { number } }: OpenRestaurant): string {
-  return number === null ? key : `${key} (${number}동)`;
+  return buildingLabelOf({ number, name: key });
 }
 
 function mealProposal(

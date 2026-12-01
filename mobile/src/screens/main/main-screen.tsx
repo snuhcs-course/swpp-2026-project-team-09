@@ -34,7 +34,7 @@ import { useIsFocused } from 'expo-router';
 import { type ReactElement, type ReactNode, useMemo } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { color } from '@/design-system';
+import { color, SurfaceBehind } from '@/design-system';
 import type { ShuttleLayer } from '@/features/shuttle/use-shuttle';
 import { useEventSheetsOver } from '@/screens/events/event-sheets';
 import { FriendList } from './friend-list';
@@ -229,7 +229,7 @@ function useMainParts(): MainParts {
 }
 
 // `eventSheets`: the sheet of the 파티 gathering for an event, which its card's "같이 갈 사람 찾기" opens over the map.
-export function MainScreen(): ReactElement {
+function MainStage(): ReactElement {
   const { map, me, layers, selection, party, tutorial, guided, view, atBottom, ...framedRoom } = useMainParts();
   const { stack, shuttle, chat, route } = layers;
   const { unasked, framed, taken, firstRun, room, ...bottom } = framedRoom;
@@ -277,6 +277,15 @@ export function MainScreen(): ReactElement {
       <LocationExplanation blocked={me.blocked} onAllow={me.allow} onLater={me.later} visible={me.explaining} />
       <RoomRequestInbox />
     </View>
+  );
+}
+
+// The main screen: every sheet it opens, the event's, a time's or the Party's, is drawn on glass over the map (P06-183).
+export function MainScreen(): ReactElement {
+  return (
+    <SurfaceBehind value="map">
+      <MainStage />
+    </SurfaceBehind>
   );
 }
 

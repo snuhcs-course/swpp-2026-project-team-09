@@ -563,13 +563,16 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   campus is in view and of 32 from the `pins` level, a 파티 and a 퀘스트 filled with a white icon, a 행사 white inside a
   ring of its colour; from the `names` level a capsule of that height with the icon and the short name, drawn into the
   marker's picture. A mark sits on its centre and has no tail; a chosen one is 32, the standard size (P06-163), with a halo 6 wide in its own colour
-  at 26%. 내 일정 keeps the light glass tag (changelog 11.24 § 4-4). Several
+  at 26%. One size rule holds for every mark (P06-169): 24 while the whole campus is in view and 32 from the `pins`
+  level, whatever its kind and whatever it carries, a restaurant, a study building, the shuttle's vehicle, a merged
+  group, a count, a Favorite Event's star or an invitation's red dot included; a shuttle stop is its square of 14 at
+  every zoom. 내 일정 keeps the light glass tag (changelog 11.24 § 4-4), at the same two sizes. Several
   kinds at one place are one such tag with a round for each kind. A Party's pin counts its members; a Global Event's counts the Quests
   that gather for it (`GET /quests/recruiting`) when they are more than one. Of the Global Events, only Favorite Events
   stand on the map (`src/features/map/event-pins.ts`), unless the interest marks keep them: once the main server
   answers the matches, every event goes to the marks, which keep one mark per place for what matches a watched
   interest, with a red dot on what is new (`src/features/map/interest-marks.ts`). A match of a watched interest leaves the map once opened, unless its event is starred or the User holds its 파티; a match of a profile hashtag stands, plain, until it ends. The others are in the 행사 tab only. A
-  Favorite Event is the official pin with a filled star at every zoom, and so is a place one of whose events is one.
+  Favorite Event is the official mark with a filled star at every zoom, and so is a place one of whose events is one.
   With the whole campus in view, events' pins that would overlap merge, as study pins do
   (`src/features/map/event-merges.ts`), into one official pin with their count, the star when one is a Favorite Event,
   and an interest mark's red dot first; a press zooms in to them. A short name is the title cut at a word's end within 8 characters,
@@ -1809,6 +1812,11 @@ its own layout (size, padding, radius) and never a colour, a border or a strengt
 
 Never glass: the navy main buttons ("여기로", "일정에 넣기", "완료"), which stay solid so that the action to take stands
 out, and the full-screen white pages, such as the chat's first screen, which have no map behind them.
+
+A shared part whose surface depends on where it is opened, such as `BottomSheet`, reads what lies behind it from
+`SurfaceBehind` (P06-183). The main screen, a glass `FullScreenPanel` and a glass `SidePanel` give `map`, and a sheet
+opened from a sheet passes it on. Then the sheet is the glass panel. Everywhere else, such as the 파티, 행사, 오늘 and
+내 정보 tabs and the screens pushed over them, it is opaque white. No caller picks a sheet's colour.
 
 A new Assistant panel over the map uses `Glass` at the level that fits, not colours of its own. The catalogue's `Glass`
 section shows each level over stripes that show through.

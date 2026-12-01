@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Lookup } from '../src/assistant/dto/answer.dto.js';
@@ -99,10 +100,8 @@ describe("The way's deadline", () => {
       by: '14:00',
     });
 
-    expect(linesOf(lookup)).toEqual(['문화관(73동)까지 걸어서 18분', '13:42에 나서면 14:00에 맞아요']);
-    expect(lookup.scene.places.map(({ role, tag }) => ({ role, tag }))).toEqual([
-      { role: 'pick', tag: '문화관(73동)' },
-    ]);
+    expect(linesOf(lookup)).toEqual(['73동 문화관까지 걸어서 18분', '13:42에 나서면 14:00에 맞아요']);
+    expect(lookup.scene.places.map(({ role, tag }) => ({ role, tag }))).toEqual([{ role: 'pick', tag: '73동 문화관' }]);
   });
 
   it('is none for a Place that is not the next item, and there is no band', () => {
@@ -172,7 +171,7 @@ describe('Off campus', () => {
     expect(lookup.chips).toEqual([{ kind: 'origin', text: '정문에서', userId: null }]);
     expect(lookup.lines[1]).toEqual([plain('정문에서 걸어서 8분')]);
     expect(lookup.basis).toEqual([
-      '정문 → 문화관(73동) 걸어서 8분 · 앱의 도보표',
+      '정문 → 73동 문화관 걸어서 8분 · 앱의 도보표',
       '지금 위치는 캠퍼스 밖이라 쓰지 않고 정문부터 쟀어요',
     ]);
   });

@@ -10,10 +10,11 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { createContext, type ReactElement, type ReactNode, use, useCallback, useMemo, useState } from 'react';
-import { Animated, type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, type LayoutChangeEvent, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import { Text } from './scaled-text';
 import { GestureDetector, type PanGesture } from 'react-native-gesture-handler';
 import Reanimated, { useAnimatedStyle } from 'react-native-reanimated';
@@ -27,6 +28,7 @@ import { type SheetBody, SheetBodyContext } from './sheet-scroll';
 import { color, radius, space, text } from './tokens';
 import { RISE, useSlide } from './use-slide';
 import { glassPanel } from './glass';
+import { SurfaceBehind } from './surface-behind';
 
 interface BottomSheetProps {
   open: boolean;
@@ -197,6 +199,20 @@ function Body({
   );
 }
 
+// What the sheet shows and its surface by what lies behind it (P06-183): the glass panel over the map, and over a list
+// or a screen opaque white. The overlay draws the content out of its caller's tree, so the content is told again
+// whether its sheet is hidden and what lies behind it, for a sheet it opens.
+function useContent(open: boolean, hidden: boolean, children: ReactNode): { content: ReactNode; ground: ViewStyle } {
+  const behind = use(SurfaceBehind);
+  const last = useLastContent(open, children);
+  const content = (
+    <SurfaceBehind value={behind}>
+      <InHiddenSheet value={hidden}>{last}</InHiddenSheet>
+    </SurfaceBehind>
+  );
+  return { content, ground: behind === 'map' ? glassPanel : styles.opaque };
+}
+
 // A sheet that rises from the bottom over the whole screen, the bottom navigation too, as the frames draw them: a
 // handle, its head closed by a thin rule, a top radius of 24 and the scrim. A tap on the scrim or on the handle bar, a
 // drag down on the handle bar or the head, a pull down on a body that does not scroll or whose `SheetScroll` is at its
@@ -218,7 +234,7 @@ export function BottomSheet({
   const { shown, progress } = useSlide(open);
   const { keyboard, bottom } = useStand();
   const close = useClose(open, onClose, hidden);
-  const content = useLastContent(open, children);
+  const { content, ground } = useContent(open, hidden, children);
   const top = useLastContent(open, head) ?? undefined;
   const { sheet, pan, body } = useDrags(open, shown, close);
   const { down, height } = sheet;
@@ -239,12 +255,12 @@ export function BottomSheet({
               onLayout={({ nativeEvent }: LayoutChangeEvent) => {
                 height.value = nativeEvent.layout.height;
               }}
-              style={[styles.sheet, { paddingBottom: space[4] + bottom }, pulled]}
+              style={[styles.sheet, ground, { paddingBottom: space[4] + bottom }, pulled]}
               testID={testID}
             >
               <Top head={top} onClose={close} pan={pan} />
               <Body body={body} flush={rows === true || top === undefined} pulls={pullBody}>
-                <InHiddenSheet value={hidden}>{content}</InHiddenSheet>
+                {content}
               </Body>
             </Reanimated.View>
           </Animated.View>
@@ -262,7 +278,6 @@ const styles = StyleSheet.create({
   room: { position: 'absolute', top: 0, right: 0, left: 0, pointerEvents: 'box-none' },
   whole: { bottom: 0 },
   sheet: {
-    ...glassPanel,
     position: 'absolute',
     right: 0,
     bottom: 0,
@@ -271,6 +286,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
   },
+  opaque: { backgroundColor: color.surface, boxShadow: '0 -4px 24px rgba(14, 19, 48, 0.12)' },
   // The handle's touch area spans the sheet's top.
   grip: { alignItems: 'center', justifyContent: 'center', height: space[6] },
   handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: color.border },
