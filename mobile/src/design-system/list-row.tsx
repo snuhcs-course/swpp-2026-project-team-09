@@ -5,6 +5,7 @@
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -141,7 +142,7 @@ export function ListRow({ leading, trailing, last = false, onPress, label, ...wo
   );
 }
 
-// A group's name over its rows: "공강 · 4", "오늘 · 10월 1일 (수)".
+// A group's name over its rows: "위치 켜짐 · 10", "오늘 · 10월 1일 (수)".
 export function SectionHeader({ children }: { children: string }): ReactElement {
   return (
     <Text accessibilityRole="header" style={styles.header}>

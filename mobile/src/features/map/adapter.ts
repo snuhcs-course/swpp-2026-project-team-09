@@ -62,7 +62,7 @@ export type PlaceKind = 'official' | 'party' | 'quest' | 'dining' | 'shuttle' | 
 
 // The thing's marker on the map, beside its `mark` and its `position`.
 export interface CardMarker {
-  // What a screen reader says for it: "김민준 · 공강 · 중앙도서관 근처 · 15:00까지 비어 있어요", "공식 행사 · AI 커리어 설명회".
+  // What a screen reader says for it: "김민준", "공식 행사 · AI 커리어 설명회".
   name: string;
   // Under a person's Avatar from the "names" level of detail on: the given name, "민준". A place's title cut at a
   // word's end within 8 characters, "AI 커리어", which the map does not draw: no words stand under a place.
@@ -330,19 +330,19 @@ export function staleLine(minutes: number): Line {
 
 // A Friend whose position is unknown, or older than ten minutes, has no marker and no card.
 function friendCards(sources: MapSources): CardView[] {
-  return sources.friends.flatMap(({ id, name, department, presence, detail, walk, photo, position }): CardView[] => {
+  return sources.friends.flatMap(({ id, name, department, presence, walk, photo, position }): CardView[] => {
     const stale = staleMinutes(sources, id);
     if (position === null || stale === Number.POSITIVE_INFINITY) {
       return [];
     }
-    const info = stale === null ? (detail === '' ? [] : [line('info', detail)]) : [staleLine(stale)];
+    const info = stale === null ? [] : [staleLine(stale)];
     return [
       {
         id: cardId.friend(id),
         kind: 'friend',
         mark: { type: 'person', id, name, photo, presence, stale: stale !== null },
         marker: {
-          name: detail === '' ? name : `${name} · ${detail}`,
+          name,
           short: givenName(name),
           count: 0,
           minutesOld: stale,

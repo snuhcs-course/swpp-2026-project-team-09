@@ -124,7 +124,7 @@ describe('the marks that are never merged', () => {
   const friend: CardView = {
     ...card('friend:f', 'party', HALL),
     kind: 'friend',
-    mark: { type: 'person', id: 'f', name: '김민준', photo: null, presence: 'free', stale: false },
+    mark: { type: 'person', id: 'f', name: '김민준', photo: null, presence: 'on', stale: false },
   };
   const bus: CardView = { ...card('shuttle-vehicle:c', 'shuttle', HALL), kind: 'shuttle-vehicle', glideMs: 0 };
   const flag: CardView = {
