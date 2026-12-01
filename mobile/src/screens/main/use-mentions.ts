@@ -4,6 +4,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -15,9 +16,11 @@ import {
   editMentions,
   friendsMatching,
   insertMention,
+  mentionAtFocus,
   mentionParts,
   mentionQuery,
   mentionsOf,
+  type MentionedText,
   type PlacedMention,
   standing,
 } from '@/features/assistant/mentions';
@@ -70,6 +73,8 @@ export interface Mentions {
   onFocus: () => void;
   onBlur: () => void;
   choose: (friend: MentionFriend) => void;
+  // Puts in the mention of the person of the card open as the field takes the focus, when it takes one (P06 ticket 137).
+  mentionOnFocus: (person: string | null) => void;
 }
 
 // Whether the User is in the field, as React draws it and at once, so that the first words typed after focusing count
@@ -112,6 +117,11 @@ export function useMentions(
     setCursor(at);
     setSelection(moved ? { start: at, end: at } : undefined);
   };
+  const putIn = (inserted: { state: MentionedText; cursor: number } | null): void => {
+    if (inserted !== null) {
+      put(inserted.state, inserted.cursor, true);
+    }
+  };
   return {
     parts: mentionParts(state),
     shown: standing(state).length > 0,
@@ -132,11 +142,10 @@ export function useMentions(
     onFocus: field.onFocus,
     onBlur: field.onBlur,
     choose: (friend) => {
-      if (query === null) {
-        return;
-      }
-      const inserted = insertMention(state, { start: query.start, cursor }, friend);
-      put(inserted.state, inserted.cursor, true);
+      putIn(query === null ? null : insertMention(state, { start: query.start, cursor }, friend));
+    },
+    mentionOnFocus: (person) => {
+      putIn(mentionAtFocus(state, person, friends));
     },
   };
 }

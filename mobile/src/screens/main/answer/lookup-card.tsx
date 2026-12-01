@@ -9,6 +9,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -127,7 +128,7 @@ interface LookupCardProps {
   addRecalculated: Chat['addRecalculated'];
 }
 
-// The refusal's first offer, else "길찾기" or "만나고 싶다" when the Lookup has it.
+// The refusal's first offer, else "길찾기" or "만나기" when the Lookup has it.
 export function lookupMainOf(lookup: Lookup, refusal: Refusal | null): ButtonOffer | GuideAction | MeetAction | null {
   return refusal?.offers.find(isButton) ?? mainActionOf(lookup);
 }
@@ -170,7 +171,7 @@ function asksOf({ lookup, refusal }: LookupCardProps): AskAction[] {
   return refusal === null ? lookup.actions.filter((action): action is AskAction => action.kind === 'ask') : [];
 }
 
-// "만나고 싶다" of a Friend Lookup, whose pill names the Friend as the friend list does, or as the Lookup's chip does.
+// "만나기" of a Friend Lookup, whose pill names the Friend as the friend list does, or as the Lookup's chip does.
 function useLookupMeet(lookup: Lookup, addRecalculated: Chat['addRecalculated']): (userId: string) => void {
   const main = mainActionOf(lookup);
   const userId = main?.kind === 'meet' ? main.userId : null;

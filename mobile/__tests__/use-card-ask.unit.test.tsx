@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, renderHook } from '@testing-library/react-native';
@@ -17,11 +18,13 @@ import { type CardAsk, type CardSelection, useCardAsk } from '@/screens/main/use
 function selectionWith(
   selected: CardSelection['selected'],
   place: Place | null = null,
+  friend: string | null = null,
 ): CardSelection & { close: jest.Mock<void, []> } {
   return {
     selected,
     place,
-    open: selected !== null || place !== null,
+    friend,
+    open: selected !== null || place !== null || friend !== null,
     close: jest.fn<void, []>(),
     select: jest.fn<void, [string]>(),
     selectPlace: jest.fn<void, Parameters<CardSelection['selectPlace']>>(),
@@ -69,6 +72,37 @@ describe('The input taking the focus on the map', () => {
     const { result } = await attachedOn(selectionWith(null, BUILDING), { said: [], framed: false });
 
     expect(result.current.tapped).toEqual({ kind: 'place', placeId: 'p63' });
+  });
+});
+
+// P06 ticket 137: the input taking the focus gives the person whose card it closed, whom the input mentions.
+// Partitions: a Friend's card with their mark, a Friend's card without one, a 파티 member's card, a card of no person,
+// the answer, no card.
+async function personAtFocus(selection: CardSelection, framed = false): Promise<string | null> {
+  const { result } = await renderHook(() => useCardAsk(selection, framed ? [{ id: 1 }] : [], framed));
+  let person: string | null = null;
+  await act(() => {
+    person = result.current.onFocus();
+  });
+  return person;
+}
+
+describe('The person the focus gives', () => {
+  it('is the Friend of a Friend’s card, with or without their mark on the map', async () => {
+    expect(await personAtFocus(selectionWith({ id: 'friend:u1', kind: 'friend', title: '김민준' }))).toBe('u1');
+    expect(await personAtFocus(selectionWith(null, null, 'u2'))).toBe('u2');
+  });
+
+  it('is the member of a 파티 member’s card', async () => {
+    const member = selectionWith({ id: 'party-member:u3', kind: 'party-member', title: '오현우' });
+
+    expect(await personAtFocus(member)).toBe('u3');
+  });
+
+  it('is none for a card of no person, none in the answer, and none with no card open', async () => {
+    expect(await personAtFocus(selectionWith(EVENT))).toBeNull();
+    expect(await personAtFocus(selectionWith({ id: 'friend:u1', kind: 'friend', title: '김민준' }), true)).toBeNull();
+    expect(await personAtFocus(selectionWith(null))).toBeNull();
   });
 });
 

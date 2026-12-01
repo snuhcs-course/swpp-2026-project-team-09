@@ -12,6 +12,7 @@
 
 import { useFontScale } from '@/design-system/scaled-text';
 import { use } from 'react';
+import { Dimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { space, text } from '@/design-system';
 import { AI_INPUT, listsTop } from '../layout';
@@ -104,9 +105,15 @@ export function useCaps(props: FrameCardProps, above: number, padTop: number): C
   if (stageHeight === null) {
     return null;
   }
+  // Every sheet is laid out against the screen, not the stage: the stage grows by the navigation's height a few
+  // commits after the sheet opens, as the navigation gives way. A layout that followed it reached the screen by React's
+  // commit, and the place that went with it by the UI thread, frames apart: on the owner's phone the answer's sheet
+  // stood a navigation's height over low for four frames, then settled (P06 ticket 152). Laid out so, its whole height
+  // stays the same whatever the stage, the footer's room, and the header: only its place moves.
+  const screenRoom = Dimensions.get('screen').height - top - barRoom - above - TUCK_STRIP - space[2];
   if (raising === undefined) {
     const half = Math.max(LEAST_CONTENT, (contentMaxOf(stageHeight, barRoom) ?? LEAST_CONTENT) - above);
-    return { low: half, mid: half, high: half, room: half, band: 0, fixedSteps: false };
+    return { low: half, mid: half, high: half, room: Math.max(half, screenRoom), band: 0, fixedSteps: false };
   }
   const folded = foldedTimeCardOf(fontScale, props.skippedLine);
   const topRoom = topRoomUnder(stops, { stepsTop, unfolded, folded, lists: listsTop(top) });
@@ -117,7 +124,7 @@ export function useCaps(props: FrameCardProps, above: number, padTop: number): C
   // Laid out at the most room any top leaves, under the strip at the stage's top, so that no fold, step, or line of
   // left-out Classes lays the sheet out again: laid out at high, at each fold it was laid out again while it stood at
   // middle, its place on the UI thread came a frame after that layout, and its top edge dipped (P01 ticket 45).
-  const room = Math.max(high, free - TUCK_STRIP - space[2]);
+  const room = Math.max(high, free - TUCK_STRIP - space[2], screenRoom);
   if (fit) {
     return { low: mid, mid, high, room, band: 0, fixedSteps: false };
   }

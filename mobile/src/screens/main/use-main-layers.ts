@@ -8,6 +8,7 @@
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -102,13 +103,6 @@ export function pressOnMap(cards: readonly CardView[], map: MainMap, selection: 
     } else {
       map.fitTo(cluster, ROUTE_PADDING);
     }
-  };
-}
-
-// Sends the words, as the User would.
-export function askAssistant(chat: ChatSheetControl): (words: string) => void {
-  return (words) => {
-    chat.chat.send(words);
   };
 }
 

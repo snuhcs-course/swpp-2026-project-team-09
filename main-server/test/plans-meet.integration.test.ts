@@ -3,6 +3,7 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import request from 'supertest';
@@ -20,7 +21,7 @@ import { getQuests } from './quests.js';
 import { withAccessToken } from './sign-in.js';
 import { ANY_STRING } from './signals.js';
 
-// "만나고 싶다" made into a Quest at POST /plans over the started server with the seed's walking table and Places: board
+// "만나기" made into a Quest at POST /plans over the started server with the seed's walking table and Places: board
 // a5 of the design's row 6 (a Tuesday at 12:10), the invitee's own way on their invitation's card, the Leader's time to
 // leave, a decline, a change at PUT /plans/:questId, and a meet with nobody. Each test stands on a Tuesday of January
 // 2080, which no other file uses.

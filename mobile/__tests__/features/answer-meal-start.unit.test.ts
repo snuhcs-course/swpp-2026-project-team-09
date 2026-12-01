@@ -3,6 +3,7 @@
  *
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply, Plan } from '@/api/assistant-types';
@@ -108,5 +109,22 @@ describe('the walking a choice adds with the start not known', () => {
 
     expect(seen(drawing, 'answer:pick').label?.note).toBe('11:00');
     expect(minutesOf(drawing, '3식당')?.title).toMatch(/^\d{2}:\d{2}$/u);
+  });
+});
+
+// The user's check, 2026-11-30 (picture 240): dinner dragged to start over the end of his 파티, and the map's start chip
+// going from "18:00 303동" to "303동". Where he sets out from and when that item ends did not change. Partition: the meal
+// moved to start ten minutes before the Class ends, which it now runs into.
+describe('the start of a meal moved to run into the Class it sets out from', () => {
+  it('still names the end of that Class', () => {
+    const plan = shown(answerAt(BEFORE)).plan;
+    const moved = plan === undefined ? undefined : { ...plan, startAt: '2026-10-07T10:35:00+09:00' };
+    const band = moved === undefined ? undefined : { ...moved.band, startAt: moved.startAt };
+
+    expect(moved === undefined || band === undefined ? null : startOf({ ...moved, band })).toMatchObject({
+      kind: 'item',
+      at: '2026-10-07T10:45:00+09:00',
+      place: '301동',
+    });
   });
 });

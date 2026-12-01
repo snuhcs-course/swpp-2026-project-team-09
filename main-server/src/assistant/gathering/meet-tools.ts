@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { CARRIED_RULE, carriedWindow } from '../carried-conditions.js';
@@ -187,7 +188,7 @@ export const meetRules = (
   framed: boolean,
 ): string => `A meet with Friends is planned on the map too: the server decides when the User and the Friends are free together, where they are together longest, and when everyone is there, and the app draws the plans.
 
-- When the User wants to meet or see Friends they name, not for a meal (민수랑 만나고 싶어, 지은이 언제 볼 수 있어?), call planMeet with the day (today when they name none) and the Friends, each found with resolveFriend first.
+- When the User wants to meet or see Friends they name, not for a meal (민수랑 만나고 싶어, 민수랑 만나기, 지은이 언제 볼 수 있어?), call planMeet with the day (today when they name none) and the Friends, each found with resolveFriend first.
 - The app draws the plans and writes their times, ways, and minutes itself, the first one first. Your reply is one sentence about the first plan only, its place and when everyone is there, such as "12:15에 302동 앞에서 만나요." Write nothing more, and do not call showOnMap for a plan. When the User's way to the first plan is by the shuttle (나's by is a shuttle, with its stops), the sentence may say so in a few words, such as "셔틀로 가면 12:15에 302동 앞에서 만나요."; never call a way by the shuttle 걸어서.
 ${OVERLAP_RULE}
 ${CARRIED_RULE}

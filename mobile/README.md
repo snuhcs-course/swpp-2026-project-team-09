@@ -660,8 +660,10 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   - A Quest's row has the round with its icon, the kicker, the title and the time with the place, and the rail joins
     the rounds. The adapter says the row's `tone`, and `QuestRound` draws it (changelog 11.24 § 4-1): a class is a
     clock on grey; every Party is one navy round at 70%, a person for `open` (공개) and a lock for `closed` (비공개),
-    which a screen reader names. A class's kicker is grey, a Party's near-black (`questTone`). A press on a class's row brings the map to its place at the `names` level,
-    closes an open card and says "<title> · <place>", "자료구조 · 301동 118호". A booking party's row whose room
+    which a screen reader names. A class's kicker is grey, a Party's near-black (`questTone`). A press on a class's row brings the map to its place at the `names` level
+    and opens that building's card, as a press on the building does, in place of an open card (P06 ticket 138); a
+    class without a Place, or one the Places do not hold, closes an open card and says "<title> · <place>",
+    "자료구조 · 301동 118호". A booking party's row whose room
     request is out opens that answer again (P10 ticket 13). A 파티's or a Quest alone's row opens its party scene on the
     map (`rowPressOf`, by the main screen's address `?scene=<questId>`), whose 관리 opens the room (P06 ticket 89).
     Without a Quest the list says "오늘 일정 없음".
@@ -691,7 +693,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   Assistant works, the card keeps the height it had and shows the question with the waiting dots (`WaitingDots`, read
   aloud as "보는 중") and the round stop button "그만" in place of the reply; the bar stays, and a message sent then
   takes the waiting question back, as anywhere else. A card's button whose answer is on its way ("여기서 먹기",
-  "만나고 싶다") shows the dots in place of its label (`Button`'s `busy`). A reply whose answer has a Plan shows the
+  "만나기") shows the dots in place of its label (`Button`'s `busy`). A reply whose answer has a Plan shows the
   Plan's two lines (`answer-lines.tsx`) in place of the model's sentence. A reply to a message that asked for two or
   more things ("관정 갔다가 저녁") lists its `steps` above, numbered in time order (`reply-steps.tsx`): each one's time,
   title and where it sets out from, "예약 카드는 아래에 있어요" for a booking, and the reason of a step that was not
@@ -1066,8 +1068,8 @@ count is on 오늘 (A04 tickets 09 and 10):
   알림은 가지 않아요"), "건물까지만" leaves it on and sends `lowerFriendLevels('building')` ("모든 친구에게 지금 있는
   건물까지만 보여요"), and "취소" leaves it on; each sends `recordMasterOffAsked`. Its last row, "위치 공유 보기", opens
   the 위치 공유 screen. At `/me?show=sharing` the screen scrolls to the card and outlines it for 1.2 s;
-- "친구 관리 {n}" (친구 관리), "참여 중인 파티 {n}" (파티 at 내 파티), "내 퀘스트" (the Quest list on the
-  whole screen), and "관심사 {n}" (관심사, with the number of watched interests).
+- "친구 관리 {n}" (친구 관리) and "관심사 {n}" (관심사, with the number of watched interests). The User's Parties are
+  the 파티 tab's 내 파티, and their Quests the map's Quest list on the whole screen.
 
 위치 공유 (`/me/location-sharing`, `src/screens/me/location-sharing-screen.tsx`, P02 ticket 11, board n7b), from the
 card's "위치 공유 보기", has no switch of its own and starts with "친구마다". While the Master Switch is off, "친구마다"
@@ -1142,8 +1144,8 @@ while every unread one is among the five it shows; otherwise "알림 모두 보�
 오늘's **예약** (`src/screens/today/bookings.tsx`, A04 ticket 11) stands between 오늘 일정 and 지난 알림: the
 관정도서관 bookings of today to three days on that are booked or in use, soonest first, read with `getMyBookingList`
 once each time 오늘 comes to the front and never polled, each as 내 예약's ticket (`BookedTicket`) with its confirm
-time and "예약 취소 ›" or "반납 ›". It is hidden while it is read and with none, except right after its own 로그인
-finds none, when it says "예정된 관정도서관 예약이 없어요". Logged out, or the session ended, it is one line, "관정도서관에
+time and "예약 취소 ›" or "반납 ›". It is hidden only while it is read; with none it says "예정된 관정도서관 예약이
+없어요" on every visit (A04 ticket 27). Logged out, or the session ended, it is one line, "관정도서관에
 로그인하면 예약이 보여요" with 로그인; a read that failed, "예약을 불러오지 못했어요" with 다시 시도. While it lists the
 bookings, a seat's stay Quest (`seat-stays.ts`) leaves 오늘 일정. A press on a ticket goes to the map with the AI raised
 by `/main?myBookings=open`, and a link by `/main?myBookings=<BSEQNO>:cancel` or `:return`: the map starts a new
@@ -1222,8 +1224,9 @@ mark the Quest while they run, are not told; what happened before the app starte
   opens 파티 만들기 in its edit mode;
 - the Badges, "파티 · {holders}/{capacity}명" or "파티 · {holders}명" for a Closed Quest, "내가 만든 파티", "비공개" and
   the Global Event's title, the title, and the Quest's description in a quote box when it has one; for a Quest with a
-  Global Event, the event as the design system's `EventCard` (`room-event.tsx`) under the title, whose press opens the
-  행사 tab marked at it;
+  Global Event, the event's line under the title (`EventLine` in `post-content.tsx`, as the 모집글 draws it), whose
+  press shows the 행사 tab's detail sheet over the room; an event the 행사 list does not hold is plain words with no
+  press;
 - the box `파티 활성화` (`activation-box.tsx`). `활성화` is the domain Party opened for the Quest. While none runs,
   any Holder opens it (`POST /parties`, closed, for 8, titled as the Quest) after the sheet "파티를 활성화할까요?",
   which also says when the User leaves another Party for it and when the Master Switch is off; a Party another Holder
@@ -1232,7 +1235,7 @@ mark the Quest while they run, are not told; what happened before the app starte
   "활성화 끄기" for its Leader (`POST /parties/mine/end`) or "활성화에서 나가기". A Party running without the User
   names its Leader, with "거절" and "참여"; "거절" sends nothing and is kept on the phone by the Party's id
   (`declinedParties` of `src/storage/kept.ts`), so the box then says "활성화 중인 파티예요" with "참여";
-- `일정` (`plan-section.tsx`): the Sub Quests by their start, the next one in the Party's colour, the ended ones and
+- `일정` (`plan-section.tsx`, its rows, "+ 일정 추가" and sheet in `plan-steps.tsx`): the Sub Quests by their start, the next one in the Party's colour, the ended ones and
   those done dimmed; "완료로 표시" for every Holder, and on one done "완료 취소", which unmarks it; "+ 추가",
   "일정 수정" and "일정 삭제" for the Leader alone. The rules of who edits Sub Quests and who opens the Party are in
   one module, `src/features/quests/rules.ts`. The inline form
@@ -1285,6 +1288,20 @@ invitations (`초대 {n}`, red).
   with a fresh `Idempotency-Key`, then invite each chosen Friend and show 내 파티. The rules of the body and of what
   changed are in `src/features/party/making.ts`. The edit mode leaves out `언제` and `어디서`, which the room's 일정
   changes, sends `PATCH /quests/:questId` with what changed and invites the newly chosen Friends.
+- **일정 at 파티 만들기** (P06 ticket 161): the time and place box is the 파티's first 일정, under a grey "일정" title as "파티
+  설정"'s. Below it a new form shows the room's own `PlanSteps` (`room/plan-steps.tsx`): rows numbered from 2, their
+  place plain words with no map link, "+ 일정 추가" and the same 일정 sheet, whose
+  일정 삭제 takes one out before posting. "+ 일정 추가" goes at 20 일정, the main server's most. They are kept in the form (`steps`, `src/features/party/form-steps.ts`)
+  and sent in the one press: without an event in `POST /quests/own` as `subQuests` in their order, which the main
+  server makes with the 파티 in one transaction, so a refusal makes nothing and keeps the form; for an event, attending
+  makes the Quest alone, so they follow it one by one with their own `Idempotency-Key`, and one refused opens the
+  made 파티's room with "일부 일정을 저장하지 못했어요".
+- **A second press after a lost answer** (`form/use-retry.ts`, P06 ticket 161) finishes the 파티 the main server may
+  already have made: the form, or the Proposal card, sends the same `Idempotency-Key` again while the 파티 is unchanged,
+  and for an event fills in the own 파티 found only when a lost attend of its own made it: held alone and made while
+  that attend was on its way, give or take 30 s. Any other own 파티, one a Friend joined since or one made elsewhere
+  after, still opens as held, as the Proposal card lives as long as the main screen. Only no answer or a 5xx counts as
+  lost; a 4xx refused it.
 - **From a Friend** (the frame `PartyAppt`): `파티 만들기` on a Friend's card on the map and the Friend panel's
   `{name}님과 파티 만들기` open `/party-form?friendId=<id>`, the form as 비공개 with that Friend chosen under `친구 초대`.
   Making it posts the Closed Quest and invites the Friend, with the toast `비공개 파티를 만들었어요 · 1명에게 초대 요청`.
@@ -1296,6 +1313,9 @@ invitations (`초대 {n}`, red).
   sends `PATCH /quests/:questId` with the description, the capacity, the Join Policy and the board, adds the Sub Quest
   `모이기` when `언제` moved from the event's start, and invites (`form/use-send.ts`). When a step after attending is
   refused, the Quest stays: the form says why and opens its room.
+  The picker's row of an event the User already holds a 파티 for adds the 파티's badge and fill as 파티 찾기/모집
+  draws them, "내 파티 1/4명 · 열기" ("참여 중" when another leads it), with › in place of the check, and leads to that
+  파티 instead of choosing the event (see 파티 찾기/모집 below).
 - **내 파티**: the chips `전체`, `비공개` and `공개`, and the groups `활성화 중`, `활성화 알림`, then the next Sub Quest's
   day (`오늘`, `내일`, `이번 주` to Sunday, `다음 주`, `그 이후`, `시간 미정`). A card has the kind, a Badge of its
   members, its recruiting or its running Party, the next Sub Quest and the Holders; a Party running without the User
@@ -1342,9 +1362,15 @@ User enters a Quest, `QUEST_ENDED` says "이미 끝난 파티예요".
   "참여 중" with its Leader otherwise), then the Quests gathering for it (`GET /quests/recruiting?globalEventId=`),
   each with its fill and its next Sub Quest. The User's own opens its room; another's asks "‘{title}’에
   참여할까요?" and joins an Open Quest (`POST /quests/:questId/join`, then its room) or asks to join an Approval one
-  (`POST /quest-join-requests`). "+ 파티 모집", like the map card's "같이 갈 사람 찾기", opens the room of a Quest the
-  User already holds with others for the event, with "이 행사에 함께 가는 파티가 이미 있어요", and 파티 만들기 with the
-  event chosen otherwise (`/party-form?eventId=<id>`, `use-party-create.ts`).
+  (`POST /quest-join-requests`). **An event the User already holds a 파티 for** (`src/features/events/own-party.ts`):
+  one person holds one Quest per event, so every way of making a 파티 for it leads to that 파티 instead, through
+  `useOpenOwnParty` in `use-party-create.ts`: held alone, its edit form (`/party-form?questId=<id>`); held with others,
+  its room with "이 행사에 함께 가는 파티가 이미 있어요". "+ 파티 모집", the map card's "같이 갈 사람 찾기" and the
+  marked row of 관련 행사 고르기 all do this, and open 파티 만들기 with the event chosen otherwise
+  (`/party-form?eventId=<id>`). A Quest taken alone ("여기로") is no 파티: making one for its event turns it into one.
+  Sending the form reads the User's Quests afresh before attending, and when a 파티 for the event turns up there (made
+  on another device meanwhile), it changes nothing, says "이 행사에 내 파티가 이미 있어요" or the words above, and opens
+  that 파티 as above; the chat's Proposal card does the same.
 
 **The date·time sheet** (`src/screens/date-time-sheet.tsx`) is shared: "언제" with the range in words ("오늘 15:00 –
 16:00"), 21 days from today in Korea's time, a start → end line whose pale pill is the side being set, the hours and the
@@ -2640,6 +2666,16 @@ session the cells show names only, and a tap fills the largest space of the room
 seat for its time, the phone fills the space of the same kind with the most free seats, else the one with the most.
 The chat keeps the room shown with the card, and later requests send the card by the key of that room's book card,
 which names the space and the time and no count.
+
+### 좌석 현황 on 관정관's card (P06 ticket 135)
+
+"좌석 현황" on 관정관's card of the 공부공간 layer sends nothing to the Assistant. It starts a new conversation with the
+app's own turn (`askOwn`): "관정관 좌석 현황" as the User's words, and as the reply the seats bubble a booking's
+"좌석 현황 보기" gives too (`seatsBubble` in `library/own-bubbles.ts`), for the first room of the room list's order
+that the layer's sectors hold, its largest seat space (`firstRoomSpace`: the 7층 열람실). The seats card shows the
+login line and 로그인 without a library session, "다시 시도" after a failed read, the seat map once the seats are read,
+and, while the reading room is closed, one line from its hours, such as "오늘 23:00에 닫았어요 · 내일 07:00에 열어요",
+with no seat map and no read. Words the User types about the seats still go to the Assistant.
 
 ### Privacy
 
