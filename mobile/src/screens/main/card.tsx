@@ -39,6 +39,7 @@ import { CARD, CARD_DROP } from './layout';
 import { useFollowsLowered } from './lowered-away';
 import { StudyRows } from './study-rows';
 import { openCardDetail } from './card-detail';
+import { RouteLink } from './route-link';
 
 // What the card draws of a thing, which a Friend's card has also for a Friend whom the map does not show.
 type CardContent = Pick<
@@ -64,6 +65,8 @@ export interface CardProps {
   tabs?: PlaceTabs | null;
   // 자세히 보기, beside the card's own button, for a card with a `detail`; a press on the name does the same.
   onDetail?: (detail: CardDetail) => void;
+  // 길찾기 for a card with a way there: "길찾기 ›" at the end of its place line, unless it is the card's one action.
+  onRoute?: () => void;
 }
 
 // A card's ✕, at the end of its head.
@@ -91,11 +94,15 @@ function Note({ mark }: Pick<CardContent, 'mark'>): ReactElement | null {
   return note === null ? null : <NoteBubble key={note.notedAt} note={note} />;
 }
 
-export function Line({ icon, words }: { icon: IconName; words: string }): ReactElement {
+// A line of the card. A place line with `onRoute` ends with "길찾기 ›", and its words keep to one line, cut first.
+export function Line({ icon, words, onRoute }: { icon: IconName; words: string; onRoute?: () => void }): ReactElement {
   return (
     <View style={styles.line}>
       <Icon color={color.inkMuted} name={icon} size={16} />
-      <Text style={styles.lineWords}>{words}</Text>
+      <Text numberOfLines={onRoute === undefined ? undefined : 1} style={styles.lineWords}>
+        {words}
+      </Text>
+      {onRoute === undefined ? null : <RouteLink onPress={onRoute} />}
     </View>
   );
 }
@@ -125,7 +132,11 @@ function SeenRow({ seen, onPress = openSharing }: { seen: string; onPress?: () =
 // The card's lines. A Friend's card is their profile: what the User sees of them before the lines, and their Friend
 // ID and since when the two have been Friends after them, each where the main server sends it. The fact lines of the
 // main server's card of the Friend stand in place of the lines once they came.
-function Lines({ card, onSeen }: Pick<CardProps, 'card' | 'onSeen'>): ReactElement | null {
+function Lines({
+  card,
+  onSeen,
+  onRoute,
+}: Pick<CardProps, 'card' | 'onSeen'> & { onRoute: (() => void) | undefined }): ReactElement | null {
   const userId = friendIdOf(card.id);
   const facts = useFriendProfile(userId)?.facts ?? null;
   const tapped = useFriendFacts(userId);
@@ -138,7 +149,14 @@ function Lines({ card, onSeen }: Pick<CardProps, 'card' | 'onSeen'>): ReactEleme
     <View style={styles.lines}>
       {facts === null ? null : <SeenRow onPress={onSeen} seen={facts.seen} />}
       {tapped === null ? (
-        card.lines.map(({ icon, text: words }) => <Line icon={icon} key={`${icon}:${words}`} words={words} />)
+        card.lines.map(({ icon, text: words }, index) => (
+          <Line
+            icon={icon}
+            key={`${icon}:${words}`}
+            onRoute={index === placeLineOf(card) ? onRoute : undefined}
+            words={words}
+          />
+        ))
       ) : (
         <CardFacts facts={tapped} />
       )}
@@ -206,14 +224,34 @@ function detailOf(card: CardContent, onDetail: CardProps['onDetail']): (() => vo
 // The card's row by the card button rules (2026-12-01): its own action is the main one, filled on the right; its
 // added action (a Friend's "만나기", a Quest's "일정 보기"), else 자세히 보기 where it has a detail, is the outlined
 // one on the left. 길찾기 is never the main one beside another action.
+// The card's place line, whose end holds "길찾기 ›": its first line with the pin; -1 for none.
+function placeLineOf(card: Pick<CardContent, 'lines'>): number {
+  return card.lines.findIndex(({ icon }) => icon === 'pin');
+}
+
+// Whether 길찾기 stands at the end of the place line (P06 ticket 144) rather than in the row: on a card that has a place
+// line and a way there, unless 길찾기 is the card's one action, which keeps its button.
+export function routeOnLine(
+  card: Pick<CardContent, 'primary' | 'lines'>,
+  { routes, others }: { routes: boolean; others: boolean },
+): boolean {
+  return routes && placeLineOf(card) >= 0 && (card.primary?.action !== 'route' || others);
+}
+
 export function cardRow(
   card: Pick<CardContent, 'primary'>,
-  { extra, openDetail, onPrimary }: { extra?: RowAction; openDetail?: () => void; onPrimary: () => void },
+  {
+    extra,
+    openDetail,
+    onPrimary,
+    routeOnLine: onLine = false,
+  }: { extra?: RowAction; openDetail?: () => void; onPrimary: () => void; routeOnLine?: boolean },
 ): { main: RowAction | null; other: RowAction | null } {
   const { primary } = card;
+  const routing = primary?.action === 'route';
   const joining = primary?.action === 'join' ? primary : null;
   const own =
-    primary === null
+    primary === null || (routing && onLine)
       ? null
       : {
           label: primary.label,
@@ -222,7 +260,7 @@ export function cardRow(
           busy: joining?.busy === true,
         };
   const other = extra ?? (openDetail === undefined ? null : { label: DETAIL_WORDS, onPress: openDetail });
-  if (own !== null && other !== null && primary?.action === 'route') {
+  if (routing && other !== null) {
     return { main: other, other: own };
   }
   return { main: own, other };
@@ -230,10 +268,19 @@ export function cardRow(
 
 export const DETAIL_WORDS = '자세히 보기';
 
-function Buttons({ card, onPrimary, onDetail, extra }: CardProps): ReactElement | null {
-  const openDetail = detailOf(card, onDetail);
+function Buttons({
+  card,
+  onPrimary,
+  extra,
+  openDetail,
+  onLine,
+}: Pick<CardProps, 'card' | 'onPrimary' | 'extra'> & {
+  openDetail: (() => void) | undefined;
+  onLine: boolean;
+}): ReactElement | null {
   const row = cardRow(card, {
     onPrimary,
+    routeOnLine: onLine,
     ...(extra === undefined ? {} : { extra }),
     ...(openDetail === undefined ? {} : { openDetail }),
   });
@@ -242,14 +289,19 @@ function Buttons({ card, onPrimary, onDetail, extra }: CardProps): ReactElement 
 
 // Under the head: a person's 한마디, the lines or the choices, and the card's buttons.
 function Body(props: CardProps): ReactElement {
-  const { card, onChoose, onSeen } = props;
+  const { card, onChoose, onSeen, onDetail, onRoute, extra, onPrimary } = props;
+  const openDetail = detailOf(card, onDetail);
+  const onLine = routeOnLine(card, {
+    routes: onRoute !== undefined,
+    others: extra !== undefined || openDetail !== undefined,
+  });
   return (
     <>
       <Note mark={card.mark} />
-      <Lines card={card} onSeen={onSeen} />
+      <Lines card={card} onRoute={onLine ? onRoute : undefined} onSeen={onSeen} />
       {card.study === undefined ? null : <StudyRows key={`study:${card.id}`} study={card.study} />}
       <Choices card={card} key={card.id} onChoose={onChoose} />
-      <Buttons {...props} />
+      <Buttons card={card} extra={extra} onLine={onLine} onPrimary={onPrimary} openDetail={openDetail} />
     </>
   );
 }
