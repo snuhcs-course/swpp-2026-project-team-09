@@ -89,7 +89,7 @@ const AT_LIBRARY = { latitude: 37.4598, longitude: 126.9521 };
 const MIN_JUN_CARD: CardView = {
   id: 'friend:f1',
   kind: 'friend',
-  mark: { type: 'person', id: 'f1', name: '김민준', photo: null, presence: 'free', stale: false },
+  mark: { type: 'person', id: 'f1', name: '김민준', photo: null, presence: 'on', stale: false },
   marker: { name: '김민준', short: '김민준', count: 0, minutesOld: null },
   subLabel: '컴퓨터공학부 22',
   title: '김민준',
@@ -104,7 +104,7 @@ const SELECTED_FACE: MapAvatar = {
   id: MIN_JUN_CARD.id,
   name: '김민준',
   position: AT_LIBRARY,
-  image: unmadeImage({ kind: 'person', id: 'f1', tone: 'free', selected: true, name: '김민준', photo: null }),
+  image: unmadeImage({ kind: 'person', id: 'f1', tone: 'on', selected: true, name: '김민준', photo: null }),
   glideMs: 0,
   order: SELECTED_ORDER,
 };

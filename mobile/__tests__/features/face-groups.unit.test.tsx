@@ -26,7 +26,7 @@ function friend(id: string, name: string, position: LatLng): CardView {
   return {
     id: `friend:${id}`,
     kind: 'friend',
-    mark: { type: 'person', id, name, photo: null, presence: 'free', stale: false },
+    mark: { type: 'person', id, name, photo: null, presence: 'on', stale: false },
     marker: { name, short: name, count: 0, minutesOld: null },
     subLabel: '',
     title: name,
@@ -121,8 +121,8 @@ describe('a pill of faces among the other marks', () => {
   });
 });
 
-function face(name: string): { name: string; photo: null; tone: 'free'; stale: boolean } {
-  return { name, photo: null, tone: 'free', stale: false };
+function face(name: string): { name: string; photo: null; tone: 'on'; stale: boolean } {
+  return { name, photo: null, tone: 'on', stale: false };
 }
 
 describe('the pill of faces', () => {

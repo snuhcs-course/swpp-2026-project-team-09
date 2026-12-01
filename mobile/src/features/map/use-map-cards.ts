@@ -7,12 +7,12 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type UseQueryResult, useQueries } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import {
-  friendStatusesQuery,
   friendsQuery,
   globalEventAnnouncersQuery,
   globalEventsQuery,
@@ -24,7 +24,7 @@ import {
 } from '@/api/queries';
 import { type ScreenData, askAgain, someFailed, somePending } from '@/api/screen-data';
 import type { RecruitingQuest } from '@/api/party-types';
-import type { Friend, FriendStatus, ListedGlobalEvent, MyParty, Party, Position, Quest } from '@/api/types';
+import type { Friend, ListedGlobalEvent, MyParty, Party, Position, Quest } from '@/api/types';
 import { myUserId } from '@/auth/sign-in';
 import { now } from '@/clock';
 import { toFriendViews } from '@/features/friends/adapter';
@@ -41,7 +41,6 @@ type Results = [
   UseQueryResult<MyParty | null>,
   UseQueryResult<Friend[]>,
   UseQueryResult<Position[]>,
-  UseQueryResult<FriendStatus[]>,
   UseQueryResult<RecruitingQuest[]>,
 ];
 
@@ -51,7 +50,7 @@ type Results = [
 // - a card of a member of the User's Party also needs the Friends, to know that the member is not one.
 // A Global Event's card without the recruiting Quests only lacks its line of them.
 function cardsOf(results: Results, at: Date, forInterestMarks: boolean): CardView[] {
-  const [globalEvents, announcers, quests, parties, myParty, friends, positions, statuses, recruiting] = results;
+  const [globalEvents, announcers, quests, parties, myParty, friends, positions, recruiting] = results;
   const cards = toCards({
     globalEvents: globalEvents.data ?? [],
     globalEventAnnouncers: announcers.data ?? [],
@@ -59,7 +58,7 @@ function cardsOf(results: Results, at: Date, forInterestMarks: boolean): CardVie
     quests: someFailed([myParty, parties]) ? [] : (quests.data ?? []),
     parties: parties.data ?? [],
     myParty: myParty.data ?? null,
-    friends: toFriendViews(friends.data ?? [], positions.data ?? [], statuses.data ?? [], at),
+    friends: toFriendViews(friends.data ?? [], positions.data ?? [], at),
     positions: positions.data ?? [],
     meId: myUserId(),
     now: at,
@@ -73,8 +72,7 @@ function agedAt(at: number): Date {
   return new Date(Math.max(now().getTime(), at));
 }
 
-// The announcers and the statuses are the app's own, and the recruiting Quests only count, so none fails the map. It
-// runs again when an answer changes and when `at` does, which ages the positions.
+// The announcers are the app's own, and the recruiting Quests only count, so neither fails the map. It runs again when an answer changes and when `at` does, which ages the positions.
 function combine(results: Results, at: number, forInterestMarks: boolean): ScreenData<CardView[]> {
   const [globalEvents, , quests, parties, myParty, friends, positions] = results;
   const isPending = somePending(results);
@@ -107,7 +105,6 @@ export function useMapCards(): ScreenData<CardView[]> {
       myPartyQuery,
       friendsQuery,
       positionsQuery,
-      friendStatusesQuery,
       recruitingQuestsQuery,
     ],
     combine: combineAt,

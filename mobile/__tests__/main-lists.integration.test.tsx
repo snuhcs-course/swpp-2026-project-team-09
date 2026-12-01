@@ -58,14 +58,14 @@ describe("the main screen's friend list", () => {
     expect(screen.getByText('친구')).toBeVisible();
     expect(screen.getByTestId('friend-count')).toHaveTextContent('12');
     expect(screen.getAllByRole('button', { name: / 지도에서 보기$/u })).toHaveLength(12);
-    expect(button(FRIEND_ROW)).toHaveTextContent('김민준공강 · 중앙도서관');
+    expect(button(FRIEND_ROW)).toHaveTextContent('김민준위치 켜짐');
     expect(button(FRIEND_ROW_OFF)).toHaveTextContent('서지우위치 꺼짐');
   });
 
-  it("draws a row's dot in the colour of the Friend's status", async () => {
+  it("draws a row's dot in the colour of the Friend's location, on or off", async () => {
     await openMain();
 
-    // The design system's `live` for a Friend who is free, and its subtle ink for one whose location is off.
+    // The design system's `live` for a Friend whose location is on, and its subtle ink for one whose location is off.
     expect(button(FRIEND_ROW).children[0]).toHaveStyle({ backgroundColor: '#0B7A55' });
     expect(button(FRIEND_ROW_OFF).children[0]).toHaveStyle({ backgroundColor: '#8A90A3' });
   });
@@ -146,7 +146,7 @@ describe("a press on a Friend's row", () => {
     await press(user, FRIEND_ROW);
 
     expect(screen.getByRole('header', { name: '김민준' })).toBeVisible();
-    expect(lookOf(FRIEND)).toBe('person:full:free:f1:selected');
+    expect(lookOf(FRIEND)).toBe('person:full:on:f1:selected');
     // No name stands under the face, even at the "close" level (P06-175); the card's header names the Friend.
     expect(wordsUnder(FRIEND, '김민준')).toBeNull();
     expect(placeOf(FRIEND)).not.toEqual(before);
@@ -176,7 +176,7 @@ describe("a press on a Friend's row before the map's cards came", () => {
     expect(screen.queryByTestId('map-card')).toBeNull();
     await pass(3000);
     expect(screen.getByRole('header', { name: '김민준' })).toBeVisible();
-    expect(lookOf(FRIEND)).toBe('person:full:free:f1:selected');
+    expect(lookOf(FRIEND)).toBe('person:full:on:f1:selected');
   });
 
   it('opens nothing when the card was closed or another was asked for before the cards came', async () => {
