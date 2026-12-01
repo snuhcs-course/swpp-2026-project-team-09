@@ -2994,8 +2994,10 @@ reason stop, 2 cards, 0 map buttons, no Proposal)`. A way or a Place the map dra
     are `plan` buttons (`여기서 먹기`, `행사 보기`, `같이 갈 파티`), whose `input` goes to `POST /assistant/answers`, and the
     way there unless the User is in it.
   - **A Friend** (kind `friend`): the Friend Lookup with a card of their full name, what the User sees of them, and
-    their Timetable label, Place, and walk from the User, or at the Timetable only their Class and the next one. It is
-    read only through the Friend view, as `findFriend` is.
+    their Timetable label, Place, and walk from the User, or at the Timetable only their Class and the next one. The
+    walk says where it was measured from, as a building's does: `나에게서 걸어서 3분` from the User's position,
+    `정문에서 걸어서 16분` off campus, `301동에서 걸어서 3분` from the last item's building. It is read only through the
+    Friend view, as `findFriend` is.
   - **Refused with 400:** a body of another shape, and a `placeId` that is no Place. **Refused with 404
     `FRIEND_NOT_FOUND`:** a `userId` who is not the User's Friend.
 

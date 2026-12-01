@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Position } from '../../common/geometry.js';
@@ -254,8 +255,9 @@ export function friendHere(
 }
 
 export interface FriendTapArgs extends FriendArgs {
-  // Where the asker sets out from, as a chip calls it; null when it is not known.
-  start: { placeId: string; label: string } | null;
+  // Where the asker sets out from, as a chip calls it, and whether that is their own position; null when it is not
+  // known.
+  start: { placeId: string; label: string; mine: boolean } | null;
   walkMinutes: (fromPlaceId: string, toPlaceId: string) => number;
 }
 
@@ -264,6 +266,11 @@ const LEVEL_WORDS: Record<FriendWords['shows'], string> = {
   'the building they are in': '지금 있는 건물까지 보여요',
   'Timetable only': '시간표만 보여요',
 };
+
+// Where the walk was measured from, unless that is where the User is, as a building's card says it (P06-173).
+function fromWords({ label, mine }: NonNullable<FriendTapArgs['start']>): string {
+  return mine ? '나에게서' : `${label}에서`;
+}
 
 // The Timetable label, the Place the map shows them at, and the walk there from the asker, counted unless either end
 // is unknown or both are the same Place.
@@ -274,7 +281,7 @@ function shownFacts(args: FriendTapArgs, place: string | null): { facts: CardFac
   const facts = [
     fact('clock', timetableLabel(classes, now)),
     ...(place === null ? [] : [fact('pin', place)]),
-    ...(walking ? [fact('route', `나에게서 걸어서 ${walkMinutes(start.placeId, placeId)}분`)] : []),
+    ...(walking ? [fact('route', `${fromWords(start)} 걸어서 ${walkMinutes(start.placeId, placeId)}분`)] : []),
   ];
   return { facts, from: walking ? start.label : null };
 }

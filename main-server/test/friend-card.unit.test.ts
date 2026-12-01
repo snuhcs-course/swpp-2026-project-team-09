@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type CardFact, type Lookup } from '../src/assistant/dto/answer.dto.js';
@@ -31,7 +32,7 @@ beforeAll(async () => {
 const ME = 'b0c2e3a4-0000-4000-8000-000000000001';
 const FRIEND = 'b0c2e3a4-0000-4000-8000-000000000002';
 
-const FROM_301 = (): FriendTapArgs['start'] => ({ placeId: id('제1공학관'), label: '301동' });
+const FROM_301 = (): FriendTapArgs['start'] => ({ placeId: id('제1공학관'), label: '301동', mine: true });
 
 const view = (name: string, changes: Partial<FriendView> = {}): FriendView => friendView(FRIEND, name, changes);
 
@@ -65,6 +66,22 @@ describe('김민수 at the building he is in (board a4)', () => {
   });
 });
 
+// TaeHyun79's review of PR 981: off campus the walk starts at 정문, and after an ended Class at its building, and the
+// line names that start, as a building's card does (P06-173): "나에게서" only for the User's own position.
+// Partitions: the gate; the last item's building. Expected words: the start's label, then the walk.
+describe("김민수's walk from a start that is not where I am", () => {
+  it.each([
+    ['the main gate', '정문'],
+    ["the last item's building", '301동'],
+  ])('says it was measured from %s', (_, label) => {
+    const start = { placeId: id('제1공학관'), label, mine: false };
+
+    const lookup = tapped(view('김민수', { level: 'building', placeId: id('제2공학관') }), [], { start });
+
+    expect(lookup.card?.facts.at(-1)).toEqual(plain('route', `${label}에서 걸어서 3분`));
+  });
+});
+
 describe('김지은 at her exact location (board a13)', () => {
   it('has the lines of the building level, under the exact level', () => {
     const exact = view('김지은', {
@@ -91,7 +108,7 @@ describe('김지은 at her exact location (board a13)', () => {
   });
 
   it('leaves the walk and the chip out when I am in the same building', () => {
-    const start = { placeId: id('제2공학관'), label: '302동' };
+    const start = { placeId: id('제2공학관'), label: '302동', mine: true };
 
     const lookup = tapped(view('김민수', { level: 'building', placeId: id('제2공학관') }), [], { start });
 
