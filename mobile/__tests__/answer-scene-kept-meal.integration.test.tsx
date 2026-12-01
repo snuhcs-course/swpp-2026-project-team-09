@@ -2,11 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
 import type { AssistantReply } from '@/api/assistant-types';
 import { MEAL_ANSWER_REPLY } from '@/api/mock/data/meal-answer';
+import { REFUSAL_REPLIES } from '@/api/mock/data/refusals';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass, screen } from './support/app';
@@ -93,5 +95,42 @@ describe("a meal's answer under a follow-up", () => {
 
     expect(mapThings()).not.toContain(PICK);
     expect(screen.queryByTestId('time-bar')).toBeNull();
+  });
+});
+
+// PR 953's review: the latest turn's own action stands before the kept answer's button in the one row over the input.
+// Partitions: a Quest asked to be cancelled; a refusal whose one offer is 친구 추가, which keeps the scene. Expected
+// values: the offers' labels.
+describe("a meal's answer under a follow-up with its own action", () => {
+  it('gives the row to 취소하기 of a Quest asked to be cancelled', async () => {
+    const user = await askOnMap(server, MEAL_ANSWER_REPLY);
+    const offer = {
+      kind: 'leave-quest' as const,
+      label: '취소하기',
+      title: '저녁 약속',
+      startsAt: '2026-10-06T18:00:00+09:00',
+      questId: 'q-dinner',
+    };
+
+    await followUp(user, { ...WORDS_ONLY, text: '오늘 18:00 저녁 약속을 취소할까요?', offers: [offer] });
+
+    const row = within(screen.getByTestId('ai-input-beside'));
+    expect(row.getByRole('button', { name: '취소하기, 저녁 약속 · 오늘 18:00' })).toBeEnabled();
+    expect(row.queryByRole('button', { name: '만들고 초대 보내기' })).toBeNull();
+  });
+
+  it("gives the row to a refusal's 친구 추가, the scene kept", async () => {
+    const user = await askOnMap(server, MEAL_ANSWER_REPLY);
+    const refused = REFUSAL_REPLIES.get('우리 과 조교님 어디 계셔?');
+    if (refused === undefined) {
+      throw new Error('No stored refusal for 조교님');
+    }
+
+    await followUp(user, refused);
+
+    expect(mapThings()).toContain(PICK);
+    const row = within(screen.getByTestId('ai-input-beside'));
+    expect(row.getByRole('button', { name: '친구 추가' })).toBeEnabled();
+    expect(row.queryByRole('button', { name: '만들고 초대 보내기' })).toBeNull();
   });
 });

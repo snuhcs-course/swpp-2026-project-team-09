@@ -26,6 +26,7 @@ export function JoinInPlace({ quest }: { quest: ShownRecruitingQuest }): ReactEl
             flow.ask(post);
           },
         }}
+        size="bar"
       />
       {flow.sheet}
     </>

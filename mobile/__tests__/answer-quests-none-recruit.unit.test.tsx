@@ -2,10 +2,11 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, userEvent, within } from '@testing-library/react-native';
+import { render } from '@testing-library/react-native';
 import { type ReactElement, type ReactNode, useState } from 'react';
 import { ToastProvider } from '@/design-system';
 
@@ -16,6 +17,7 @@ import { isAnswerReply } from '@/api/server/plan-answers';
 import type { PlanInvitation } from '@/features/assistant/use-plan-invitation';
 import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
 import { RowFourButtons } from '@/screens/main/answer/row-four-buttons';
+import { toldRow } from './support/told-row';
 import { ignoreMark } from '@/screens/main/answer-presses';
 import { NO_ANSWER } from './support/no-answer';
 
@@ -96,16 +98,22 @@ describe('The check of a 파티 answer with no Plan', () => {
 
 // Partitions: an activity's offer, a Global Event's, none. Expected values: the one cell's word, and what its press
 // asks: the activity's words to the Assistant, or the new 파티's input recalculated as the main server gave it.
-describe('The buttons of a 파티 answer with no Plan', () => {
-  it("draw the one 새로 모집 cell, whose press asks the Assistant for the activity's new 파티", async () => {
+describe('The actions of a 파티 answer with no Plan', () => {
+  it("tell the row its one 새로 모집, the main one, whose press asks the Assistant for the activity's new 파티", async () => {
+    const row = toldRow();
     await render(
-      <RowFourButtons busy={false} invitation={INVITATION} shown={shownOf(checked(noneWith({ title: '배드민턴' })))} />,
+      <RowFourButtons
+        act={row.act}
+        busy={false}
+        invitation={INVITATION}
+        shown={shownOf(checked(noneWith({ title: '배드민턴' })))}
+      />,
       { wrapper: Providers },
     );
-    const row = screen.getByTestId('row-four-buttons');
 
-    expect(within(row).getAllByTestId('row-four-cell')).toHaveLength(1);
-    await userEvent.setup().press(within(row).getByText('새로 모집'));
+    expect(row.told()).toMatchObject({ words: '새로 모집', disabled: false });
+    expect(row.told()?.secondary).toBeUndefined();
+    row.told()?.onPress();
 
     expect(mockAsk).toHaveBeenCalledWith('배드민턴 새로 모집');
   });
@@ -114,22 +122,28 @@ describe('The buttons of a 파티 answer with no Plan', () => {
     const change = jest.fn<undefined, Parameters<ShownAnswer['change']>>();
     const input = NEW_QUEST_ANSWER.input;
     const answer = checked(noneWith({ title: '채용박람회', input }));
-    await render(<RowFourButtons busy={false} invitation={INVITATION} shown={shownOf(answer, change)} />, {
-      wrapper: Providers,
-    });
+    const row = toldRow();
+    await render(
+      <RowFourButtons act={row.act} busy={false} invitation={INVITATION} shown={shownOf(answer, change)} />,
+      {
+        wrapper: Providers,
+      },
+    );
 
-    await userEvent.setup().press(screen.getByText('새로 모집'));
+    row.told()?.onPress();
 
     const [alter] = change.mock.calls[0] ?? [];
     expect(alter?.(answer.input)).toEqual(input);
     expect(mockAsk).not.toHaveBeenCalled();
   });
 
-  it('draw nothing when the main server offers nothing to recruit for', async () => {
-    await render(<RowFourButtons busy={false} invitation={INVITATION} shown={shownOf(checked(noneWith()))} />, {
-      wrapper: Providers,
-    });
+  it('tell nothing when the main server offers nothing to recruit for', async () => {
+    const row = toldRow();
+    await render(
+      <RowFourButtons act={row.act} busy={false} invitation={INVITATION} shown={shownOf(checked(noneWith()))} />,
+      { wrapper: Providers },
+    );
 
-    expect(screen.queryByTestId('row-four-buttons')).toBeNull();
+    expect(row.told()).toBeNull();
   });
 });
