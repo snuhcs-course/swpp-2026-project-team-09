@@ -3,6 +3,7 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Platform } from 'react-native';
@@ -16,7 +17,7 @@ import type * as SecureStoreFake from '../support/secure-store';
 import type * as FakeSocketModule from '../support/fake-socket';
 import type * as PushFake from '../support/push';
 import { pass, screen } from '../support/app';
-import { askOnMap, card } from '../support/answer-map';
+import { askOnMap, card, row } from '../support/answer-map';
 import type { FakeServer } from '../support/fake-server';
 import { sockets } from '../support/fake-socket';
 import { givePhone, ON_CAMPUS } from '../support/main';
@@ -93,7 +94,7 @@ describe('the sheet after a Plan made into a Quest', () => {
     server.on('POST /plans', { status: 201, body: POSTED });
     const user = await sayOnMap(server, '새로 모집', NEW_QUEST_REPLY);
 
-    await user.press(card().getByRole('button', { name: '만들고 모집하기' }));
+    await user.press(row().getByRole('button', { name: '만들고 모집하기' }));
     await pass(500);
 
     expect(card().getByText('서준에게 약속 초대를 보냈어요')).toBeVisible();
@@ -105,7 +106,7 @@ describe('the sheet after a Plan made into a Quest', () => {
     server.on('POST /plans', { status: 201, body: taken });
     const user = await sayOnMap(server, '오늘 볼 만한 거 있어?', EVENTS_REPLY);
 
-    await user.press(card().getByRole('button', { name: '여기로' }));
+    await user.press(row().getByRole('button', { name: '여기로' }));
     await pass(500);
 
     expect(card().getByText('채용박람회에 가요')).toBeVisible();

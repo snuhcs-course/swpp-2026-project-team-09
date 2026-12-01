@@ -149,7 +149,7 @@ export interface CardView {
   event?: { id: string; favorite: boolean };
   // For a Global Event or a 파티: what its card's 자세히 보기 and a press on its name open.
   detail?: CardDetail;
-  // For a 새내기 가이드 item's card (`guide`, at its first place while the layer is on, P06 ticket 169): its quest's
+  // For a 새내기 가이드 item's card (`guide`, at its first place while the layer is on, P06 ticket 172): its quest's
   // key; `guide-add` is its 퀘스트에 넣기, `guide-open` its 일정 보기, and its detail its scene.
   guide?: { key: string };
 }

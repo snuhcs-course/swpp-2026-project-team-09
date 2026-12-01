@@ -43,7 +43,7 @@ export interface TutorialFlow extends TutorialGuideFlow, TutorialRead {
   away: boolean;
   // The layer is on, and with it the chip (`useHidePill`).
   layerOn: boolean;
-  // 퀘스트에 넣기 of an item, one for its scene and its card on the map (P06 ticket 169).
+  // 퀘스트에 넣기 of an item, one for its scene and its card on the map (P06 ticket 172).
   toQuests: GuideQuest;
 }
 

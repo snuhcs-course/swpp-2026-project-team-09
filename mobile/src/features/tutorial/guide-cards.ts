@@ -11,7 +11,7 @@ import { shortTitle } from '@/features/map/short-name';
 import { stepsOf } from './guide';
 
 // The 새내기 가이드's items on the everyday map while its layer is on (the user's decision of 2026-12-01, P06 ticket
-// 165): one card each, marked in the guide's rose at its first place, which the map groups with the other things at
+// 172): one card each, marked in the guide's rose at its first place, which the map groups with the other things at
 // that place as it groups every card. An item with no place has none: it opens from the list.
 
 // The item's first step at a place, of its first kind when it has kinds to choose from.

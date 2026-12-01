@@ -11,7 +11,7 @@ import { zoomIn } from './support/markers';
 import { startFresh } from './support/mocks';
 import { GUIDE_TILE_ON, openAsFreshman, pressAndWait, TO_LIST } from './support/tutorial';
 
-// The 새내기 가이드's layer on the everyday map (the user's decision of 2026-12-01, P06 ticket 169): while it is on,
+// The 새내기 가이드's layer on the everyday map (the user's decision of 2026-12-01, P06 ticket 172): while it is on,
 // each item stands at its first place as a mark in the guide's rose, and a press opens its card: "새내기 가이드 ·
 // <분류>", its title, its place line with "길찾기 ›", and [자세히 보기 | 퀘스트에 넣기], then 일정 보기 once added.
 // 자세히 보기 and 일정 보기 open its scene. Against the mocks.

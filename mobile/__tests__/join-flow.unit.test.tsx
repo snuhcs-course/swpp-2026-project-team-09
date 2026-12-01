@@ -21,6 +21,7 @@ import type { CardView } from '@/features/map/adapter';
 import type { PostView } from '@/features/party/posts';
 import { JoinInPlace } from '@/screens/main/answer/join-in-place';
 import { RowFourButtons } from '@/screens/main/answer/row-four-buttons';
+import { WithToldRow } from './support/told-row';
 import { useCardActions } from '@/screens/main/chat-card-actions';
 import { ChatQuestCards } from '@/screens/main/chat-quest-cards';
 import { Card } from '@/screens/main/card';
@@ -229,7 +230,19 @@ describe('joining a 파티 from the answer', () => {
     if (plan === undefined) {
       throw new Error('The stored answer has no Plan');
     }
-    await shown(<RowFourButtons busy={false} invitation={INVITATION} shown={answerWith({ ...plan, quest: PARTY })} />);
+    // Its 참여하기 stands in the row over the input (P05 ticket 116).
+    await shown(
+      <WithToldRow
+        card={(act) => (
+          <RowFourButtons
+            act={act}
+            busy={false}
+            invitation={INVITATION}
+            shown={answerWith({ ...plan, quest: PARTY })}
+          />
+        )}
+      />,
+    );
 
     await joinsInPlace(joinButton);
 

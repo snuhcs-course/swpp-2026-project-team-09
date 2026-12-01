@@ -13,7 +13,7 @@ import { useGuidePositions } from './guide-places';
 
 const NONE: readonly CardView[] = [];
 
-// The 새내기 가이드 items' cards on the everyday map while the main server offers the guide (P06 ticket 169).
+// The 새내기 가이드 items' cards on the everyday map while the main server offers the guide (P06 ticket 172).
 export function useGuideCards(): readonly CardView[] {
   const { tutorial } = useTutorial();
   const on = showsPill(tutorial);

@@ -6,6 +6,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { libraryCard } from '@/api/mock/data/library';
@@ -72,7 +73,7 @@ describe('a room card with friends', () => {
     const shown = inCard(`library-book-${PARTY_CARD.library.key}`);
     await pressIn(shown, '과제');
 
-    expect(shown.getByRole('button', { name: '예약하기' })).toBeDisabled();
+    expect(inDock().getByRole('button', { name: '예약하기' })).toBeDisabled();
 
     await pressIn(shown, SEND_ASK);
 
@@ -83,13 +84,13 @@ describe('a room card with friends', () => {
       useDesc: '과제',
     });
     expect(inFrame().getByText(/친구들의 동의를 기다리고 있어요 \(0\/2\)/u)).toBeVisible();
-    expect(inFrame().getByRole('button', { name: '예약하기' })).toBeDisabled();
+    expect(inDock().getByRole('button', { name: '예약하기' })).toBeDisabled();
 
     server.on(`GET /library/room-requests/${REQUEST_ID}`, { status: 200, body: requestOf('ready') });
     await pass(3500);
 
     expect(inFrame().getByText(ALL_CONSENTED)).toBeVisible();
-    expect(inFrame().getByRole('button', { name: '예약하기' })).toBeEnabled();
+    expect(inDock().getByRole('button', { name: '예약하기' })).toBeEnabled();
     expectNoWrite(library);
   });
 });
@@ -98,11 +99,11 @@ describe('a room card with friends on 예약하기', () => {
   it('on 예약하기 checks each companion and books them after the applicant, with hyphen-free 학번', async () => {
     server.on(`GET /library/room-requests/${REQUEST_ID}/companions`, { status: 200, body: COMPANIONS });
     server.on(`POST /library/room-requests/${REQUEST_ID}/result`, { status: 204 });
-    const shown = await readyCard({ server, library });
+    await readyCard({ server, library });
     expectNoWrite(library);
     expect(library.requestsTo('getUserCheck')).toEqual([]);
 
-    await pressIn(shown, '예약하기');
+    await pressIn(inDock(), '예약하기');
 
     expect(library.requestsTo('getUserCheck').map(({ body }) => body)).toEqual([
       { pRoomNo: '141', pUserName: '김민준', pSchoolNo: '202600002' },
@@ -126,9 +127,9 @@ describe('a room card with friends when it cannot book', () => {
     server.on(`GET /library/room-requests/${REQUEST_ID}/companions`, { status: 200, body: COMPANIONS });
     server.on(`POST /library/room-requests/${REQUEST_ID}/result`, { status: 204 });
     library.refuseUser('202600003');
-    const shown = await readyCard({ server, library });
+    await readyCard({ server, library });
 
-    await pressIn(shown, '예약하기');
+    await pressIn(inDock(), '예약하기');
 
     expect(inFrame().getByText(rejectedWords('서지우'))).toBeVisible();
     expect(server.received(`POST /library/room-requests/${REQUEST_ID}/result`).map(({ body }) => body)).toEqual([
@@ -148,7 +149,7 @@ describe('a room card with friends when it cannot book', () => {
     await pass(100);
 
     expect(inFrame().getByText('파티 구성원이 제안을 거절했습니다')).toBeVisible();
-    expect(inFrame().getByRole('button', { name: '예약하기' })).toBeDisabled();
+    expect(inDock().getByRole('button', { name: '예약하기' })).toBeDisabled();
   });
 });
 

@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Friend } from '@/api/types';
@@ -15,7 +16,7 @@ import { pass } from './support/app';
 import { JI_WOO, MIN_JUN, PARTY_CARD, REQUEST_ID, requestOf } from './support/room-requests';
 import type { FakeServer } from './support/fake-server';
 import type { FakeLibrary } from './support/kwanjeong/fake-library';
-import { askForCards, expectNoWrite, inCard, pressIn, startLibraryChat } from './support/library-chat';
+import { askForCards, expectNoWrite, inCard, pressIn, startLibraryChat, inDock } from './support/library-chat';
 
 // A study room's plan stays when a companion goes out (P05 ticket 06): the booker's card says who consented, who is
 // asked and who is out, how many more the room needs, and asks one more Friend through the Friend picker, against the
@@ -108,7 +109,7 @@ describe('the booker’s room card with a companion out', () => {
     expect(shown.getByText('1명 더 필요해요')).toBeVisible();
     expect(shown.getByText('친구를 더 불러 주세요')).toBeVisible();
     expect(shown.queryByText(/친구들의 동의를 기다리고 있어요/u)).toBeNull();
-    expect(shown.getByRole('button', { name: '예약하기' })).toBeDisabled();
+    expect(inDock().getByRole('button', { name: '예약하기' })).toBeDisabled();
     expect(shown.getByRole('button', { name: ASK_ONE_MORE })).toBeEnabled();
   });
 });

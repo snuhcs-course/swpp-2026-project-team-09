@@ -8,6 +8,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -20,7 +21,7 @@ import type * as FakeSocketModule from '../support/fake-socket';
 import type * as PushFake from '../support/push';
 import { pass, screen } from '../support/app';
 import type { FakeServer } from '../support/fake-server';
-import { askForCards, inCard, pressIn, SEAT_CARD, startLibraryChat } from '../support/library-chat';
+import { askForCards, inCard, inDock, pressIn, SEAT_CARD, startLibraryChat } from '../support/library-chat';
 import { openMain } from '../support/main';
 import { MY_HIKE } from '../support/party';
 import { givePushPhone, PHONE_TOKEN, type PushPhone } from '../support/push';
@@ -263,7 +264,7 @@ describe('the sheet after a booking of the library', () => {
     const shown = inCard(`library-book-${ROOM_CARD.library.key}`);
 
     await pressIn(shown, '과제');
-    await pressIn(shown, '예약하기');
+    await pressIn(inDock(), '예약하기');
     await pass(500);
 
     expect(screen.getByText('G412 예약되었어요!')).toBeVisible();
