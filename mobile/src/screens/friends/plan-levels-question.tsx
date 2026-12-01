@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useEffect, useState } from 'react';
@@ -175,10 +176,10 @@ export function PlanLevelsQuestion(): ReactElement | null {
     const changing = left.filter((ask) => ask.level !== level).map(({ userId }) => changes.setLevel(userId, level));
     void Promise.all(changing).then(
       () => {
-        showToast(`${names(left)}에게 ${SEEN[level]} 보여요`);
+        showToast(`${names(left)}에게 ${SEEN[level]} 보여요`, { icon: 'success' });
       },
       () => {
-        showToast(NOT_CHANGED);
+        showToast(NOT_CHANGED, { icon: 'failure' });
       },
     );
   };

@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -91,11 +92,11 @@ function useRemoving(): [ReadonlySet<string>, (id: string) => void] {
     changes.remove(id).then(
       () => {
         settle(id);
-        showToast('관심을 지웠어요');
+        showToast('관심을 지웠어요', { icon: 'success' });
       },
       () => {
         settle(id);
-        showToast('지우지 못했어요');
+        showToast('지우지 못했어요', { icon: 'failure' });
       },
     );
   };

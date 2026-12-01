@@ -4,6 +4,7 @@
  * 2026-10-05  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useRef, useState } from 'react';
@@ -46,7 +47,7 @@ export function useOnboarding(): { working: boolean; save: (form: Form) => void;
       },
       () => {
         // The form stays as it is, for the User to try again.
-        showToast(NOT_SAVED);
+        showToast(NOT_SAVED, { icon: 'failure' });
         busy.current = false;
         setWorking(false);
       },

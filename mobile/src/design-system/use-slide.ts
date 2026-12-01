@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useEffect, useState } from 'react';
@@ -9,7 +10,7 @@ import { Animated, Easing, Platform } from 'react-native';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 
 // The frames' slide of a panel or a sheet.
-const SLIDE_MS = 280;
+export const SLIDE_MS = 280;
 
 // How far a panel or a sheet is in, from 0 to 1, and whether it is drawn: it stays drawn while it slides out. Where
 // the phone asks for less motion it appears and goes at once.

@@ -6,6 +6,7 @@
  * 2026-10-22  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-18  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -14,7 +15,11 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { hideKeyboard, KEYBOARD, showKeyboard } from '../support/keyboard';
 
 import { Button } from '@/design-system/button';
-import { ToastProvider, useNotReadyToast, useToast, useToastAbove } from '@/design-system/toast';
+import { color, radius } from '@/design-system/tokens';
+import { seeThrough } from '@/design-system/see-through';
+import { NoticeLine, ToastProvider, useNotReadyToast, useToast, useToastAbove } from '@/design-system/toast';
+
+const SEND = jest.fn<undefined, []>();
 
 function Buttons(): ReactElement {
   const showToast = useToast();
@@ -23,7 +28,7 @@ function Buttons(): ReactElement {
     <>
       <Button
         onPress={() => {
-          showToast('수업을 추가했어요');
+          showToast('수업을 추가했어요', { icon: 'success' });
         }}
       >
         추가
@@ -31,10 +36,17 @@ function Buttons(): ReactElement {
       <Button onPress={showNotReady}>파티</Button>
       <Button
         onPress={() => {
-          showToast('서지우님은 위치가 꺼져 있어요', 2000);
+          showToast('저장하지 못했어요', { icon: 'failure' });
         }}
       >
-        친구
+        저장
+      </Button>
+      <Button
+        onPress={() => {
+          showToast('참여를 신청했어요', { icon: 'success', action: { label: '보낸 신청 보기', onPress: SEND } });
+        }}
+      >
+        신청
       </Button>
     </>
   );
@@ -48,108 +60,152 @@ async function renderButtons(): Promise<void> {
   );
 }
 
-describe('Toast', () => {
-  beforeEach(() => {
-    jest.useFakeTimers();
+async function pass(ms: number): Promise<void> {
+  await act(() => {
+    jest.advanceTimersByTime(ms);
   });
+}
 
-  afterEach(() => {
-    jest.useRealTimers();
-  });
+beforeEach(() => {
+  jest.useFakeTimers();
+  SEND.mockClear();
+});
 
-  it('shows its words for a moment', async () => {
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+describe("Notice's look", () => {
+  it('is one translucent line of ink at 62%, fully rounded, hugging its words in the middle, two lines at most', async () => {
     await renderButtons();
 
     await fireEvent.press(screen.getByRole('button', { name: '추가' }));
 
-    await act(() => {
-      jest.advanceTimersByTime(2000);
+    expect(screen.getByTestId('toast-line')).toHaveStyle({
+      backgroundColor: seeThrough(color.ink, 0.62),
+      borderRadius: radius.full,
+      alignSelf: 'center',
     });
+    expect(screen.getByText('수업을 추가했어요').props.numberOfLines).toBe(2);
+    expect(screen.getByText('수업을 추가했어요')).toHaveStyle({ color: color.surface });
+  });
 
-    expect(screen.getByText('수업을 추가했어요')).toBeVisible();
+  it('draws the hints over the map and the cards with the same line', async () => {
+    await render(<NoticeLine testID="hint" words="손잡이를 올리면 더 볼 수 있어요" />);
 
-    await act(() => {
-      jest.advanceTimersByTime(1000);
+    expect(screen.getByTestId('hint')).toHaveStyle({
+      backgroundColor: seeThrough(color.ink, 0.62),
+      borderRadius: radius.full,
     });
-
-    expect(screen.queryByText('수업을 추가했어요')).toBeNull();
   });
 });
 
-describe("Toast's time", () => {
-  beforeEach(() => {
-    jest.useFakeTimers();
-  });
+describe("Notice's icon", () => {
+  it('is none unless the caller says success or failure', async () => {
+    await renderButtons();
 
-  afterEach(() => {
-    jest.useRealTimers();
-  });
+    await fireEvent.press(screen.getByRole('button', { name: '파티' }));
+    expect(screen.queryByTestId(/^toast-icon-/u, { includeHiddenElements: true })).toBeNull();
 
-  it('is 2.4 seconds unless the caller gives another', async () => {
+    await fireEvent.press(screen.getByRole('button', { name: '추가' }));
+    expect(screen.getByTestId('toast-icon-check', { includeHiddenElements: true })).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: '저장' }));
+    expect(screen.getByTestId('toast-icon-alert', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.queryByTestId('toast-icon-check', { includeHiddenElements: true })).toBeNull();
+  });
+});
+
+describe("Notice's time", () => {
+  it('is 3 seconds for every notice', async () => {
     await renderButtons();
 
     await fireEvent.press(screen.getByRole('button', { name: '추가' }));
-    await act(() => {
-      jest.advanceTimersByTime(2399);
-    });
-    expect(screen.getByText('수업을 추가했어요')).toBeVisible();
-    await act(() => {
-      jest.advanceTimersByTime(1);
-    });
+    await pass(2999);
+    expect(screen.getByText('수업을 추가했어요')).toBeOnTheScreen();
+    await pass(1);
     expect(screen.queryByText('수업을 추가했어요')).toBeNull();
+  });
 
-    await fireEvent.press(screen.getByRole('button', { name: '친구' }));
-    await act(() => {
-      jest.advanceTimersByTime(1999);
-    });
-    expect(screen.getByText('서지우님은 위치가 꺼져 있어요')).toBeVisible();
-    await act(() => {
-      jest.advanceTimersByTime(1);
-    });
-    expect(screen.queryByText('서지우님은 위치가 꺼져 있어요')).toBeNull();
+  it('is 3 seconds with an action too', async () => {
+    await renderButtons();
+
+    await fireEvent.press(screen.getByRole('button', { name: '신청' }));
+    await pass(2999);
+    expect(screen.getByRole('button', { name: '보낸 신청 보기' })).toBeOnTheScreen();
+    await pass(1);
+    expect(screen.queryByRole('button', { name: '보낸 신청 보기' })).toBeNull();
+  });
+
+  it('starts again when the same words are shown again', async () => {
+    await renderButtons();
+
+    await fireEvent.press(screen.getByRole('button', { name: '추가' }));
+    await pass(2000);
+    await fireEvent.press(screen.getByRole('button', { name: '추가' }));
+    await pass(2000);
+
+    expect(screen.getByText('수업을 추가했어요')).toBeOnTheScreen();
+  });
+
+  // The fade runs on the native driver, which the tests do not draw: they see where it starts.
+  it('fades in from see-through', async () => {
+    await renderButtons();
+
+    await fireEvent.press(screen.getByRole('button', { name: '추가' }));
+
+    expect(screen.getByTestId('toast-layer')).toHaveStyle({ opacity: 0 });
   });
 });
 
-describe('Toast, one at a time', () => {
-  beforeEach(() => {
-    jest.useFakeTimers();
+describe('Notice, pressed', () => {
+  it('goes at once when the line is pressed', async () => {
+    await renderButtons();
+
+    await fireEvent.press(screen.getByRole('button', { name: '추가' }));
+    await fireEvent.press(screen.getByTestId('toast-line'));
+
+    expect(screen.queryByText('수업을 추가했어요')).toBeNull();
   });
 
-  afterEach(() => {
-    jest.useRealTimers();
+  it('acts once when its word is pressed, and goes', async () => {
+    await renderButtons();
+
+    await fireEvent.press(screen.getByRole('button', { name: '신청' }));
+    await fireEvent.press(screen.getByRole('button', { name: '보낸 신청 보기' }));
+
+    expect(SEND).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('참여를 신청했어요')).toBeNull();
   });
 
+  it('does not act when the line beside the word is pressed', async () => {
+    await renderButtons();
+
+    await fireEvent.press(screen.getByRole('button', { name: '신청' }));
+    await fireEvent.press(screen.getByTestId('toast-line'));
+
+    expect(SEND).not.toHaveBeenCalled();
+    expect(screen.queryByText('참여를 신청했어요')).toBeNull();
+  });
+});
+
+describe('Notice, one at a time', () => {
   it('says that a feature is not ready', async () => {
     await renderButtons();
 
     await fireEvent.press(screen.getByRole('button', { name: '파티' }));
 
-    expect(screen.getByText('준비 중이에요')).toBeVisible();
+    expect(screen.getByText('준비 중이에요')).toBeOnTheScreen();
   });
 
-  it('starts its time again when the same words are shown again', async () => {
-    await renderButtons();
-
-    await fireEvent.press(screen.getByRole('button', { name: '추가' }));
-    await act(() => {
-      jest.advanceTimersByTime(2000);
-    });
-    await fireEvent.press(screen.getByRole('button', { name: '추가' }));
-    await act(() => {
-      jest.advanceTimersByTime(2000);
-    });
-
-    expect(screen.getByText('수업을 추가했어요')).toBeVisible();
-  });
-
-  it('replaces the toast before it with the new one', async () => {
+  it('replaces the one before with the new one', async () => {
     await renderButtons();
 
     await fireEvent.press(screen.getByRole('button', { name: '추가' }));
     await fireEvent.press(screen.getByRole('button', { name: '파티' }));
 
     expect(screen.queryByText('수업을 추가했어요')).toBeNull();
-    expect(screen.getByText('준비 중이에요')).toBeVisible();
+    expect(screen.getByText('준비 중이에요')).toBeOnTheScreen();
   });
 });
 
@@ -158,17 +214,21 @@ function ScreenWithNavigation(): ReactElement {
   return <Buttons />;
 }
 
-describe("Toast's place", () => {
-  it('is just above the bottom of a screen with nothing fixed there', async () => {
+function Narrow(): ReactElement {
+  useToastAbove(65, true, 72);
+  return <Buttons />;
+}
+
+describe("Notice's place", () => {
+  it('is just above the bottom of a screen with nothing fixed there, its words in the middle', async () => {
     await renderButtons();
 
     await fireEvent.press(screen.getByRole('button', { name: '추가' }));
 
-    // A bar from 16 to 16 from the sides.
-    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 24, left: 16, right: 16 });
+    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 24, left: 16, right: 16, alignItems: 'center' });
   });
 
-  it("is above the bottom navigation and the phone's own bar on a screen that has them", async () => {
+  it('is at the height a screen claims, over the phone’s own bar', async () => {
     await render(
       <SafeAreaInsetsContext value={{ top: 0, right: 0, bottom: 34, left: 0 }}>
         <ToastProvider>
@@ -179,10 +239,24 @@ describe("Toast's place", () => {
 
     await fireEvent.press(screen.getByRole('button', { name: '추가' }));
 
-    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 34 + 65 + 24 });
+    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 34 + 65 });
   });
 
-  it('stands on the keyboard while it is up, still clear of what is claimed, and comes back down with it', async () => {
+  it('keeps to the sides a screen claims', async () => {
+    await render(
+      <ToastProvider>
+        <Narrow />
+      </ToastProvider>,
+    );
+
+    await fireEvent.press(screen.getByRole('button', { name: '추가' }));
+
+    expect(screen.getByTestId('toast-layer')).toHaveStyle({ left: 72, right: 72 });
+  });
+});
+
+describe("Notice's place over the keyboard", () => {
+  it('stands on the keyboard while it is up, and comes back down with it', async () => {
     await render(
       <SafeAreaInsetsContext value={{ top: 0, right: 0, bottom: 34, left: 0 }}>
         <ToastProvider>
@@ -193,10 +267,10 @@ describe("Toast's place", () => {
     await fireEvent.press(screen.getByRole('button', { name: '추가' }));
 
     await showKeyboard(KEYBOARD);
-    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: KEYBOARD + 65 + 24 });
+    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: KEYBOARD + 65 });
 
     await hideKeyboard();
-    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 34 + 65 + 24 });
+    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 34 + 65 });
   });
 });
 
@@ -215,87 +289,16 @@ function tabs(front: 'map' | 'other'): ReactElement {
   );
 }
 
-describe("Toast's place among screens that stay mounted", () => {
+describe("Notice's place among screens that stay mounted", () => {
   it('follows the screen in front, and not one behind it', async () => {
     await render(tabs('map'));
     await fireEvent.press(screen.getByRole('button', { name: '추가' }));
-    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 134 + 24 });
+    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 134 });
 
     await screen.rerender(tabs('other'));
-    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 72 + 24 });
+    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 72 });
 
     await screen.rerender(tabs('map'));
-    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 134 + 24 });
-  });
-});
-
-function Forgetting({ onUndo }: { onUndo: () => void }): ReactElement {
-  const showToast = useToast();
-  return (
-    <Button
-      onPress={() => {
-        showToast('대화를 지웠어요', 5000, 'check', { label: '되돌리기', onPress: onUndo });
-      }}
-    >
-      새 대화
-    </Button>
-  );
-}
-
-function AskedToJoin(): ReactElement {
-  const showToast = useToast();
-  return (
-    <Button
-      onPress={() => {
-        showToast('참여를 신청했어요', undefined, undefined, {
-          label: '보낸 신청 보기',
-          onPress: jest.fn<undefined, []>(),
-        });
-      }}
-    >
-      신청
-    </Button>
-  );
-}
-
-describe("Toast's action", () => {
-  beforeEach(() => {
-    jest.useFakeTimers();
-  });
-
-  afterEach(() => {
-    jest.useRealTimers();
-  });
-
-  it('acts once when its word is pressed, and the toast goes', async () => {
-    const onUndo = jest.fn<void, []>();
-    await render(
-      <ToastProvider>
-        <Forgetting onUndo={onUndo} />
-      </ToastProvider>,
-    );
-
-    await fireEvent.press(screen.getByRole('button', { name: '새 대화' }));
-    await fireEvent.press(screen.getByRole('button', { name: '되돌리기' }));
-
-    expect(onUndo).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText('대화를 지웠어요')).toBeNull();
-  });
-  it('stays 4 seconds when the caller gives no time, long enough to reach the action', async () => {
-    await render(
-      <ToastProvider>
-        <AskedToJoin />
-      </ToastProvider>,
-    );
-
-    await fireEvent.press(screen.getByRole('button', { name: '신청' }));
-    await act(() => {
-      jest.advanceTimersByTime(3999);
-    });
-    expect(screen.getByRole('button', { name: '보낸 신청 보기' })).toBeVisible();
-    await act(() => {
-      jest.advanceTimersByTime(1);
-    });
-    expect(screen.queryByRole('button', { name: '보낸 신청 보기' })).toBeNull();
+    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 134 });
   });
 });

@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
@@ -71,7 +72,7 @@ function useEndedOnList(selectedId: string | null, cards: readonly CardView[], a
       return;
     }
     if (!answering.current.has(invitationIdOf(was) ?? '')) {
-      showToast(INVITATION_GONE, undefined, 'alert');
+      showToast(INVITATION_GONE, { icon: 'failure' });
     }
   }, [selectedId, cards, showToast, answering]);
 }
@@ -105,7 +106,7 @@ function useAnswers(
       return;
     }
     if (done !== null) {
-      showToast(done);
+      showToast(done, { icon: 'success' });
     }
     if (selected.current === cardId.invitation(id)) {
       closeCard();
@@ -125,7 +126,7 @@ function useGoneOnRead(gone: boolean, closeCard: () => void): void {
   const showToast = useToast();
   useEffect(() => {
     if (gone) {
-      showToast(INVITATION_GONE, undefined, 'alert');
+      showToast(INVITATION_GONE, { icon: 'failure' });
       closeCard();
       void queryClient.invalidateQueries({ queryKey: QUEST_INVITATIONS_KEY, exact: true });
     }

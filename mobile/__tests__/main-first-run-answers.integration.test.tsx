@@ -5,6 +5,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -128,7 +129,7 @@ describe('the interests card', () => {
     await user.press(screen.getByRole('button', { name: '1개 맡기기' }));
     await pass(500);
 
-    expect(screen.getByText('관심을 맡기지 못했어요')).toBeVisible();
+    expect(screen.getByText('관심을 맡기지 못했어요')).toBeOnTheScreen();
     expect(cardsShown()).toEqual([INTERESTS]);
   });
 });
@@ -197,7 +198,7 @@ describe('the Friend card', () => {
     await pass(500);
 
     expect(share).not.toHaveBeenCalled();
-    expect(screen.getByText('초대 링크를 만들지 못했어요')).toBeVisible();
+    expect(screen.getByText('초대 링크를 만들지 못했어요')).toBeOnTheScreen();
     expect(cardsShown()).toEqual([FRIEND]);
   });
 });

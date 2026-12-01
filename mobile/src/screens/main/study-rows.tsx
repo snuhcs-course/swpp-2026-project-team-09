@@ -55,7 +55,7 @@ function Row({ row }: { row: StudyRow }): ReactElement {
         disabled={refusal === null}
         onPress={() => {
           if (refusal !== null) {
-            showToast(refusal);
+            showToast(refusal, { icon: 'failure' });
           }
         }}
         style={styles.words}

@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
@@ -81,7 +82,7 @@ export function AppBar(props: AppBarProps): ReactElement {
       <IconButton icon={LEAVE[leave.kind].icon} label={LEAVE[leave.kind].label} onPress={leave.onPress} />
     );
   return (
-    <View style={[!clear && styles.bar, { paddingTop: top }, line && styles.lined]}>
+    <View style={[!clear && styles.bar, { paddingTop: top }, line && styles.lined]} testID="app-bar">
       <View style={[styles.row, tab ? styles.tab : styles.sub]}>
         {tab ? null : way}
         <Text

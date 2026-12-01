@@ -5,6 +5,7 @@
  * 2026-10-19  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -13,6 +14,7 @@ import { Text } from '@/design-system/scaled-text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, color, radius, shadow, size, space, text, useToastAbove } from '@/design-system';
 import { useKeyboardShown } from '@/hooks/use-keyboard-height';
+import { noticePlace } from '../notice-place';
 
 interface FootProps {
   // A save or a sign-out is at work: neither button takes a press.
@@ -28,7 +30,9 @@ export function Foot({ working, onSave, onOut }: FootProps): ReactElement | null
   const [height, setHeight] = useState(0);
   const hidden = useKeyboardShown();
   // The toast counts the phone's own bar itself.
-  useToastAbove(hidden ? 0 : Math.max(0, height - insets.bottom));
+  useToastAbove(
+    noticePlace({ kind: 'footer', height: hidden ? 0 : Math.max(0, height - insets.bottom) }, insets.bottom).bottom,
+  );
   if (hidden) {
     return null;
   }

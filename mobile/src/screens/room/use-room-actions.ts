@@ -15,6 +15,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, type QueryKey, useQueryClient } from '@tanstack/react-query';
@@ -33,7 +34,7 @@ import type { SubQuestContent } from '@/api/room-types';
 import type { MyParty, Quest, SubQuest } from '@/api/types';
 import type { JoinRequest } from '@/api/waiting-types';
 import { ROOM_WORDS } from '@/features/quests/room-words';
-import { useToast } from '@/design-system';
+import { type NoticeOptions, useToast } from '@/design-system';
 import { useDeclineParty } from '@/features/parties/declined';
 import { leavingOnPurpose } from '@/features/quests/leaving';
 import { outOfParty } from '@/features/quests/out-of-party';
@@ -116,7 +117,7 @@ function enteringWords(ended: string | null, error: unknown): string {
 // way.
 interface Tools {
   queryClient: QueryClient;
-  showToast: (words: string) => void;
+  showToast: (words: string, options?: NoticeOptions) => void;
   showFailure: (words: string) => void;
   refetch: () => void;
   run: (requests: () => Promise<unknown>, done: string | null) => Promise<boolean>;
@@ -124,7 +125,7 @@ interface Tools {
 
 function toolsOf(queryClient: QueryClient, showToast: ReturnType<typeof useToast>): Tools {
   const showFailure = (words: string): void => {
-    showToast(words, undefined, 'alert');
+    showToast(words, { icon: 'failure' });
   };
   const refetch = (): void => {
     for (const queryKey of ROOM_KEYS) {
@@ -135,7 +136,7 @@ function toolsOf(queryClient: QueryClient, showToast: ReturnType<typeof useToast
     try {
       await requests();
       if (done !== null) {
-        showToast(done);
+        showToast(done, { icon: 'success' });
       }
       return true;
     } catch (error) {
@@ -169,7 +170,7 @@ function openPartyWith({ queryClient, showToast, showFailure, refetch, run }: To
         queryClient,
         await apiClient.openParty({ title: quest.title, capacity: 8, joinPolicy: 'closed', questId: quest.id }),
       );
-      showToast('파티를 활성화했어요');
+      showToast('파티를 활성화했어요', { icon: 'success' });
     } catch (error) {
       const running = runningPartyOf(error);
       if (running === null) {
@@ -195,7 +196,7 @@ function partyActions(tools: Tools): PartyActions {
       try {
         ended = await leaveIf(queryClient, leaveFirst);
         enter(queryClient, await apiClient.joinParty(partyId));
-        showToast('활성화에 참여했어요 · 위치 공유 시작');
+        showToast('활성화에 참여했어요 · 위치 공유 시작', { icon: 'success' });
       } catch (error) {
         showFailure(enteringWords(ended, error));
       } finally {
@@ -288,7 +289,7 @@ export function useRoomActions(): RoomActions {
       openParty: openPartyWith(tools),
       declineParty: (partyId) => {
         declineParty(partyId);
-        showToast('활성화 알림을 거절했어요');
+        showToast('활성화 알림을 거절했어요', { icon: 'success' });
       },
       ...partyActions(tools),
       ...planActions(tools),

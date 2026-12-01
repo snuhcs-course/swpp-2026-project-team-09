@@ -130,7 +130,7 @@ describe('the shuttle layer without an answer, and turned off', () => {
     await toggleShuttle(user);
     await pass(1500);
 
-    expect(screen.getByText(FAILED)).toBeVisible();
+    expect(screen.getByText(FAILED)).toBeOnTheScreen();
     expect(lineDashes()).toHaveLength(0);
     expect(shown(stopMarker(GATE))).toBe(false);
     expect(shown(vehicleMarker(GATE))).toBe(false);

@@ -3,6 +3,7 @@
  *
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { inject } from 'vitest';
@@ -15,6 +16,7 @@ import { getTutorial, postTutorial, tutorialAfter, tutorialSchema } from './tuto
 // stay.
 
 const OFFICIAL = 'https://k-rsv.snu.ac.kr/NEW_SNU_BOOKING/pc/main';
+const LIBRARY = { label: '중앙도서관 시설 예약·신청', url: 'https://lib.snu.ac.kr/using/places-carrel/' };
 
 const stage = new LibraryStage();
 let user: TestUser;
@@ -51,7 +53,7 @@ describe('With 관정 booking turned off', () => {
   it('getTutorial still answers', async () => {
     expect(await stage.result(user, { tool: 'getTutorial', input: { questKey: 'kwanjeong' } })).toMatchObject({
       result: 'found',
-      quests: [{ key: 'kwanjeong', links: [{ url: OFFICIAL }] }],
+      quests: [{ key: 'kwanjeong', links: [LIBRARY, { url: OFFICIAL }] }],
     });
   });
 
@@ -61,7 +63,7 @@ describe('With 관정 booking turned off', () => {
 
     expect(kwanjeong).toMatchObject({
       completion: { kind: 'button' },
-      links: [{ label: '관정도서관 예약 사이트', url: OFFICIAL }],
+      links: [LIBRARY, { label: '관정도서관 예약 사이트', url: OFFICIAL }],
     });
     expect(tutorial.quests.filter(({ ask }) => ask !== undefined)).toEqual([]);
 
