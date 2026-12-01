@@ -56,20 +56,24 @@ function sameIn(source: AnswerReply, shown: Plan): Plan | undefined {
   );
 }
 
-// A place's name as a sentence may write it: without spaces, and without the suffix "식당" or "앞" the model may drop
-// or write apart ("학생회관 식당", "학생회관" for 학생회관식당).
-function nameKey(label: string): string {
-  return label.replaceAll(/\s/gu, '').replace(/(식당|앞)$/u, '');
+// A place's names as a sentence may write them: whole without spaces, and without the suffix "식당" or "앞" the model
+// may drop or write apart ("학생회관 식당", "학생회관" for 학생회관식당). A building's number ("302동" of 302동식당) or a
+// single letter ("3" of 3식당) is no name of its own: those match only whole (PR 939's review).
+function namesOf(label: string): string[] {
+  const whole = label.replaceAll(/\s/gu, '');
+  const stem = whole.replace(/(식당|앞)$/u, '');
+  return stem !== whole && stem.length > 1 && !/^\d+동$/u.test(stem) ? [whole, stem] : [whole];
 }
 
-// Whether the reply's sentence names a place of its own answer that is not the Plan on screen, loosely (`nameKey`).
+// Whether the reply's sentence names a place of its own answer that is not the Plan on screen, loosely (`namesOf`).
 function namesOther(said: string, source: AnswerReply | null, shown: string): boolean {
   const words = said.replaceAll(/\s/gu, '');
-  const own = nameKey(shown);
-  return (source?.plans ?? []).some(({ place }) => {
-    const key = nameKey(place.label);
-    return key.length > 1 && key !== own && !own.includes(key) && words.includes(key);
-  });
+  const own = namesOf(shown);
+  return (source?.plans ?? []).some(
+    ({ place }) =>
+      place.label !== shown &&
+      namesOf(place.label).some((name) => !own.some((mine) => mine.includes(name)) && words.includes(name)),
+  );
 }
 
 // Whether the reply's sentence names the start of one of its Plans that is not the Plan on screen's start now.

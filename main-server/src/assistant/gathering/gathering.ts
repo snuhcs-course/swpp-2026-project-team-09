@@ -169,10 +169,11 @@ export function gather(
     keepsEnd = serving?.keepsEnd === true,
   }: { merging?: boolean; startsBy?: Date; order?: PlanOrder; serving?: Serving; keepsEnd?: boolean } = {},
 ): Gathering {
-  const stretches = sharedTime(
+  const common = sharedTime(
     people.map(({ free }) => free),
     when.window,
   );
+  const stretches = heldStretches(common, people[0].notBefore);
   const plans = stretches.map((stretch) =>
     planIn(stretch, people, places, when, { travel, merging, order, serving, keepsEnd }),
   );
@@ -183,6 +184,12 @@ export function gather(
     held.find(({ fits }) => fits.length > 0) ??
     (startsBy === undefined ? first : { ...first, fits: [], dropped: held[0]?.dropped ?? [] })
   );
+}
+
+// The stretches not over by the asker's start set by hand, which gave the words when nothing fit; all if none is left.
+function heldStretches(stretches: readonly Interval[], notBefore: Date | undefined): readonly Interval[] {
+  const held = notBefore === undefined ? stretches : stretches.filter(({ end }) => end > notBefore);
+  return held.length > 0 ? held : stretches;
 }
 
 function planIn(

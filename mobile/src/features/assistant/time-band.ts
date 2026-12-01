@@ -18,7 +18,7 @@ import type { BandRules, MealInput, TimeBand } from '@/api/assistant-types';
 import { koreaClock } from '@/korea-time';
 import { stayStartMsOf, walkMsOf } from './band-walk';
 
-export { stayStartMsOf, walkMsOf } from './band-walk';
+export { stayGapMsOf, stayStartMsOf, walkMsOf } from './band-walk';
 
 // The time band's arithmetic. Its times are Korea time with the offset, and the window's are "HH:MM".
 

@@ -7,7 +7,7 @@
 import type { TimeBand } from '@/api/assistant-types';
 import { shownWordsOf } from '@/features/assistant/band-words';
 import { bandNotesOf, droppedAt } from '@/features/assistant/time-band';
-import { redOf } from '@/screens/main/answer/band-body';
+import { redOf, wordsOf } from '@/screens/main/answer/band-body';
 
 // The time card's bar is the time the User keeps free (P01 ticket 57, the user's "1 가", 2026-12-01): the start handle
 // is when they leave, the end when they leave the place; a handle stops while dragged where it may not go, and the notes
@@ -139,5 +139,57 @@ describe('A Friend busy during the User’s walk alone', () => {
     };
 
     expect(redOf(minsu, { from: '12:12', until: null }, band, null)).toEqual([]);
+  });
+});
+
+const words = (band: TimeBand, shown: { startAt: string; endAt: string }, bound: 'from' | null): string =>
+  shownWordsOf(band, shown, bound)
+    .map(({ text }) => text)
+    .join('');
+
+// PR 939's review: the bar moved whole carried its walk and wait along, but the words measured the meal from the Plan's
+// own arrival, which the move left behind ("11:00–12:10 · 식사 -30분"); a start dragged earlier with no wait did too.
+describe('The words of a bar moved, with a walk', () => {
+  it('keep the meal’s own length when the bar is moved whole to an earlier time', () => {
+    expect(words(BAND, { startAt: at('12:00'), endAt: at('13:10') }, null)).toBe('12:00–13:10 · 식사 60분');
+    expect(words(BAND, { startAt: at('11:00'), endAt: at('12:10') }, null)).toBe('11:00–12:10 · 식사 60분');
+  });
+
+  it('move the arrival with a start dragged earlier where nothing waits', () => {
+    expect(words(BAND, { startAt: at('13:00'), endAt: at('14:40') }, 'from')).toBe('13:00–14:40 · 식사 90분');
+  });
+
+  it('keep a wait’s arrival with a start dragged earlier', () => {
+    const waiting = { ...BAND, startAt: at('12:00'), arriveAt: at('12:50'), walkMinutes: 5, endAt: at('13:20') };
+
+    expect(words(waiting, { startAt: at('11:30'), endAt: at('13:20') }, 'from')).toBe('11:30–13:20 · 식사 30분');
+  });
+});
+
+// PR 939's review, the same class: a bar that waits for a Friend, moved whole, read that Friend's lane from the walk's
+// end, inside the wait, so the Plan's own place said "민수가 안 돼요".
+describe('A bar that waits for a Friend, moved whole', () => {
+  it('reads the Friend from the stay, so a move past the wait’s end is no clash', () => {
+    const minsu = {
+      userId: 'minsu',
+      name: '민수',
+      busy: [{ startAt: at('11:00'), endAt: at('12:50'), label: '수업' }],
+    };
+    const waiting = {
+      ...BAND,
+      lanes: [{ userId: 'me', name: '나', busy: [] }, minsu],
+      startAt: at('12:00'),
+      arriveAt: at('12:50'),
+      walkMinutes: 5,
+      endAt: at('13:20'),
+      text: '12:00–13:20 · 식사 30분',
+    };
+    // Five minutes later: the meal 12:55–13:25, after 민수's Class.
+    const moving = { startAt: at('12:05'), endAt: at('13:25') };
+    const said = wordsOf(waiting, moving, { shown: moving, bound: null })
+      .map(({ text }) => text)
+      .join('');
+
+    expect(said).toBe('12:05–13:25 · 식사 30분');
   });
 });

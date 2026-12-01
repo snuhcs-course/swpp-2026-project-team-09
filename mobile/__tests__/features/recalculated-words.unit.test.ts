@@ -133,3 +133,25 @@ describe('The words of a recalculated answer that name another Plan’s place lo
     expect(recalculatedWords(said, { ...shown(recalculatedTo([FIRST, SECOND])), plan: SECOND })).toBe(said);
   });
 });
+
+// PR 939's review: a short name ("3식당", whose stem is a single letter) was never caught, and a building's number
+// ("302동" of 302동식당) was taken for that Restaurant where the sentence spoke of a Class there.
+describe('The words of a recalculated answer and a Restaurant’s short or numbered name', () => {
+  const named = (plan: typeof FIRST, label: string): typeof FIRST => ({ ...plan, place: { ...plan.place, label } });
+  const three = named(FIRST, '3식당');
+  const building = named(SECOND, '302동식당');
+  const reply = { ...MEAL_ANSWER_ALONE, plans: [three, building] };
+  const recalculated = { ...MEAL_ANSWER_ALONE, plans: [three, building] };
+
+  it('are the Plan on screen’s, for a sentence that names 3식당 over 302동식당', () => {
+    expect(
+      recalculatedWords('가장 덜 걷는 3식당을 추천해요.', { answer: recalculated, source: reply, plan: building }),
+    ).toBe(`${koreaClock(building.startAt)}에 302동식당을 추천해요.`);
+  });
+
+  it('stay a sentence over 3식당 that names a Class in 302동', () => {
+    const said = '15:30 302동 수업까지 가장 덜 걷는 3식당을 추천해요.';
+
+    expect(recalculatedWords(said, { answer: recalculated, source: reply, plan: three })).toBe(said);
+  });
+});
