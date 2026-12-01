@@ -13,6 +13,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -241,5 +242,9 @@ export const assistantClient: Pick<ApiClient, 'askAssistant' | 'recalculateAnswe
         clientCapabilities: ANSWER_CAPABILITIES,
       },
     }),
-  answerTap: (tapped, location) => call('POST', '/assistant/taps', isLookup, { body: { tapped, location } }),
+  // A main server before P06-181 refuses a key it does not know, so the reason is sent only when there is one.
+  answerTap: (tapped, location, missing = null) =>
+    call('POST', '/assistant/taps', isLookup, {
+      body: { tapped, location, ...(missing === null ? {} : { locationMissing: missing }) },
+    }),
 };

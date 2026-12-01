@@ -19,6 +19,7 @@ export const PLACE_KINDS: readonly PlaceKind[] = [
   'official',
   'party',
   'quest',
+  'class',
   'dining',
   'library',
   'shuttle',

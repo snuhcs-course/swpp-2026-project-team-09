@@ -10,6 +10,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Injectable } from '@nestjs/common';
@@ -17,6 +18,7 @@ import { PrismaService } from '../common/prisma.service.js';
 import { JoinPolicy, Prisma, Weekday } from '../generated/prisma/client.js';
 import { StoredClass } from '../timetable/dto/timetable.dto.js';
 import { TimetableService } from '../timetable/timetable.service.js';
+import { classmatesOf, FriendSession } from './classmates.js';
 import { HOLDER_SELECT, HolderDto, QuestDto, SubQuestDto } from './dto/quest.dto.js';
 import { conflict } from './refusals.js';
 
@@ -33,37 +35,46 @@ function seoulDay(now: Date): { date: string; weekday: Weekday | undefined } {
 // A Class Quest is never taken alone, nor a seat's stay.
 const NOT_ALONE = { takenAlone: false, seatStay: false } as const;
 
+// A time of the class on `date`.
+function toClassSubQuestDto(
+  { id, startTime, endTime, place, room }: StoredClass['times'][number],
+  courseName: string,
+  date: string,
+  now: Date,
+): SubQuestDto {
+  const endsAt = new Date(`${date}T${endTime}:00+09:00`);
+  return {
+    id,
+    attending: false,
+    title: courseName,
+    startsAt: new Date(`${date}T${startTime}:00+09:00`).toISOString(),
+    endsAt: endsAt.toISOString(),
+    place:
+      place === null
+        ? null
+        : {
+            placeId: place.id,
+            label: room === null ? place.name : `${place.name} ${room}`,
+            latitude: place.latitude,
+            longitude: place.longitude,
+          },
+    completion: 'by_time',
+    cancelled: false,
+    done: false,
+    ended: endsAt <= now,
+  };
+}
+
 // The class with its times on `date`.
 function toClassQuestDto(
   { id, courseName }: StoredClass,
   times: StoredClass['times'],
   holder: HolderDto,
+  friendTimes: readonly FriendSession[],
   date: string,
   now: Date,
 ): QuestDto {
-  const subQuests = times.map(({ id: timeId, startTime, endTime, place, room }): SubQuestDto => {
-    const endsAt = new Date(`${date}T${endTime}:00+09:00`);
-    return {
-      id: timeId,
-      attending: false,
-      title: courseName,
-      startsAt: new Date(`${date}T${startTime}:00+09:00`).toISOString(),
-      endsAt: endsAt.toISOString(),
-      place:
-        place === null
-          ? null
-          : {
-              placeId: place.id,
-              label: room === null ? place.name : `${place.name} ${room}`,
-              latitude: place.latitude,
-              longitude: place.longitude,
-            },
-      completion: 'by_time',
-      cancelled: false,
-      done: false,
-      ended: endsAt <= now,
-    };
-  });
+  const subQuests = times.map((time) => toClassSubQuestDto(time, courseName, date, now));
   return {
     id,
     title: courseName,
@@ -77,6 +88,7 @@ function toClassQuestDto(
     holders: [holder],
     subQuests,
     classQuest: true,
+    classmates: classmatesOf(times, friendTimes),
     ...NOT_ALONE,
     waitingJoinRequests: 0,
     members: [],
@@ -106,11 +118,51 @@ export class ClassQuestsService {
         (a, b) =>
           (a.times[0]?.startTime ?? '').localeCompare(b.times[0]?.startTime ?? '') || a.one.id.localeCompare(b.one.id),
       );
-    if (today.length === 0) {
+    if (today.length === 0 || weekday === undefined) {
       return [];
     }
-    const holder = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: HOLDER_SELECT });
-    return today.map(({ one, times }) => toClassQuestDto(one, times, holder, date, now));
+    const [holder, friendTimes] = await Promise.all([
+      this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: HOLDER_SELECT }),
+      this.friendTimesOn(userId, weekday),
+    ]);
+    return today.map(({ one, times }) => toClassQuestDto(one, times, holder, friendTimes, date, now));
+  }
+
+  // Every accepted Friend's class times on the weekday that have a Place and a room, in one query. Every Friend sees at
+  // least the other's Timetable, so no level or Master Switch hides them.
+  private async friendTimesOn(userId: string, weekday: Weekday): Promise<FriendSession[]> {
+    const accepted = { acceptedAt: { not: null } };
+    const rows = await this.prisma.classTime.findMany({
+      where: {
+        weekday,
+        placeId: { not: null },
+        room: { not: null },
+        class: {
+          user: {
+            OR: [
+              { friendshipsAsA: { some: { userBId: userId, ...accepted } } },
+              { friendshipsAsB: { some: { userAId: userId, ...accepted } } },
+            ],
+          },
+        },
+      },
+      select: {
+        weekday: true,
+        startTime: true,
+        endTime: true,
+        placeId: true,
+        room: true,
+        class: { select: { user: { select: HOLDER_SELECT } } },
+      },
+    });
+    return rows.map(({ weekday: day, startTime, endTime, placeId, room, class: { user } }) => ({
+      weekday: day,
+      startTime,
+      endTime,
+      placeId,
+      room,
+      user,
+    }));
   }
 
   // The Class Quest with this identifier, or null when it is none of the User's today.

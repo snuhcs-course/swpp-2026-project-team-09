@@ -30,6 +30,7 @@
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type {
@@ -238,7 +239,8 @@ export interface ApiClient extends KeptNotificationsClient {
   // The card of a building or a Friend's face pressed on the everyday map, without the model and without counting the
   // User's messages. Refused with 400 for an id that is no Place and with 404 FRIEND_NOT_FOUND for someone who is not
   // the User's Friend.
-  answerTap: (tapped: Tapped, location: LatLng | null) => Promise<Lookup>;
+  // `missing` says why there is no location; off campus the main server measures from the main gate.
+  answerTap: (tapped: Tapped, location: LatLng | null, missing?: LocationMissing) => Promise<Lookup>;
   // A Plan of the answer on screen made into a Quest the User leads, with an invitation of each Friend of it; a Plan
   // taken alone, a Quest the User holds alone with the card's lines. Refused with 409 PLAN_CHANGED when the Plan is no
   // longer the one shown.
@@ -375,7 +377,7 @@ export const apiClient: ShownClient = {
   askCompanionSeeker: (seekerId) => chosen().askCompanionSeeker(seekerId),
   askAssistant: (messages, context) => chosen().askAssistant(messages, context),
   recalculateAnswer: (...asked) => chosen().recalculateAnswer(...asked),
-  answerTap: (tapped, location) => chosen().answerTap(tapped, location),
+  answerTap: (tapped, location, missing) => chosen().answerTap(tapped, location, missing),
   // Whatever screen made the Quest, the question about the Friends the reply names is asked by its own host.
   makePlanQuest: async (making, key) => {
     const made = await chosen().makePlanQuest(making, key);

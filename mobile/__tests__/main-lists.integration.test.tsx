@@ -8,6 +8,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -29,7 +30,7 @@ import {
   UNFOLD_QUESTS,
 } from './support/lists';
 import { givePhone, ME, ON_CAMPUS, openMain, placeOf } from './support/main';
-import { EVENT, FRIEND, lookOf, OTHER_FRIEND, press, wordsUnder } from './support/markers';
+import { FRIEND, lookOf, OTHER_FRIEND, press, wordsUnder } from './support/markers';
 import { startFresh, withoutInterestMarks } from './support/mocks';
 
 jest.mock('expo-location');
@@ -237,21 +238,26 @@ describe("the main screen's Quest list", () => {
   });
 });
 
+// The class "자료구조" stands at the very point of the Global Event "AI 커리어 설명회": their marks are one place pill.
+const CLASS_PLACE = '행사 1개 · 강의 1개 · 301동 대강당';
+
 describe("a press on a class's row", () => {
-  it('brings the map to its place at the level where names show, and opens the card at its building, with no notice', async () => {
+  it('brings the map to its place at the level where names show, and opens its own card there, with no notice', async () => {
     const user = await openMain();
-    const before = placeOf(EVENT);
+    const before = placeOf(CLASS_PLACE);
 
     await press(user, CLASS_ROW);
     await pass(500);
 
-    // The Global Event stands on the class's building: from the names level its tag holds its short name, no words
-    // are under it, and the map moved. A press on the building opens the event's card there (P06 ticket 92), and so
-    // does the row (P06 ticket 138); the row keeps saying the room beside it.
-    expect(lookOf(EVENT)).toBe('official:pin:starred:selected:label="AI 커리어"');
-    expect(wordsUnder(EVENT, 'AI 커리어')).toBeNull();
-    expect(placeOf(EVENT)).not.toEqual(before);
+    // The class shares its pill with the Global Event, which has no name at any level and no words under it, and the
+    // map moved. The row opens the class's own card, as a press on its mark
+    // does (P06-177); the row keeps saying the room beside it.
+    expect(lookOf(CLASS_PLACE)).toBe('group:official+class:pin:starred:selected');
+    expect(wordsUnder(CLASS_PLACE, '301동 대강당')).toBeNull();
+    expect(placeOf(CLASS_PLACE)).not.toEqual(before);
     expect(screen.getAllByTestId('map-card')).toHaveLength(1);
+    expect(within(screen.getByTestId('map-card')).getByRole('header', { name: '자료구조' })).toBeVisible();
+    expect(within(screen.getByTestId('map-card')).getByText('강의')).toBeVisible();
     expect(screen.queryByText('자료구조 · 301동 118호')).toBeNull();
     expect(button(CLASS_ROW)).toHaveTextContent('301동 118호', { exact: false });
   });

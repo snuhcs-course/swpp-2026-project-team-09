@@ -1,0 +1,43 @@
+/*******************************************************************************
+ * AI-generated with Claude
+ *
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ ******************************************************************************/
+
+import { render, screen, userEvent } from '@testing-library/react-native';
+import { KWANJEONG_SECTORS } from '@/api/mock/data/study-spaces';
+import { ToastProvider } from '@/design-system';
+import { NotYet } from '@/screens/main/place-card';
+import { LOG_IN_FOR_SEATS, StudyRows } from '@/screens/main/study-rows';
+
+// The owner's phone, 2026-12-02: 관정관's "로그인하면 좌석 현황을 볼 수 있어요" is a press that logs in, and a building's
+// card keeps one height from its waiting dots to its answer, as a fact line and its 길찾기 button.
+
+const mockLogIn = jest.fn<Promise<string>, []>(() => Promise.resolve('loggedIn'));
+jest.mock('@/library/library-session', () => ({
+  useLibrarySession: (): object => ({ loggedIn: false, logouts: 0, logIn: mockLogIn }),
+}));
+
+const STUDY = {
+  rows: [{ key: 'a', name: '관정관', hours: '7A·7B·8A열람실 07:00–23:00', link: null, refusal: null }],
+  sectors: KWANJEONG_SECTORS,
+};
+
+it('logs in from the login line of the seats', async () => {
+  const user = userEvent.setup();
+  await render(
+    <ToastProvider>
+      <StudyRows study={STUDY} />
+    </ToastProvider>,
+  );
+
+  await user.press(screen.getByRole('button', { name: LOG_IN_FOR_SEATS }));
+
+  expect(mockLogIn).toHaveBeenCalledTimes(1);
+});
+
+it("keeps a button's room under the waiting dots", async () => {
+  await render(<NotYet failed={false} onRetry={jest.fn<undefined, []>()} />);
+
+  expect(screen.getByTestId('waiting-button-room')).toHaveStyle({ height: 40 });
+});
