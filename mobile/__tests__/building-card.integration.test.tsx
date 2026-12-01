@@ -178,7 +178,7 @@ describe("a14's Friend line", () => {
 
 // Partitions: the card while it is asked, after a failure, and "다시 시도".
 describe("a building's card before its answer", () => {
-  it('waits with the dots, labelled "보는 중이에요", under the Place\'s name while it is asked', async () => {
+  it('waits with no dots, read as "보는 중이에요", under the Place\'s name while it is asked', async () => {
     answerBuilding(server, STUDENT_HALL, TAP_LOOKUPS.a1);
     server.on('POST /assistant/taps', { status: 200, body: TAP_LOOKUPS.a1, afterMs: 2000 });
     await openMain();
