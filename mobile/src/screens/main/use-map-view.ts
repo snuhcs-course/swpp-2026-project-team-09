@@ -15,6 +15,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
@@ -45,6 +46,7 @@ import type { ReceivedInvitation } from './use-received-invitation';
 import { type MapTouches, usePressedPlace } from './use-pressed-place';
 import type { Selection } from './use-selection';
 import { useLooksAhead } from './use-looks-ahead';
+import { withoutFaceGroups } from '@/features/map/face-groups';
 import { type Things, useThings } from './use-things';
 import { useViewport } from './use-viewport';
 import type { GuideMap } from './tutorial/use-guide-map';
@@ -200,15 +202,19 @@ export function useMapView(
   chat: ChatSheetControl,
   map: MainMap,
   room: Room,
-  { me, lines, cards, selection, clearRoute, guide }: Everyday,
+  { me, lines, cards: everydayCards, selection, clearRoute, guide }: Everyday,
   { invitation, made, scene }: UnaskedCards,
 ): MapView {
+  const unasked = invitation.shown || made.shown !== null || scene.shown || chat.recruiting.shown;
+  // A pill of faces is the everyday map's: with a question, an answer, a Lookup or a scene on it, each Friend is drawn,
+  // picked and found as their own face (#975's review).
+  const apart = chat.framed || unasked;
+  const cards = useMemo(() => (apart ? withoutFaceGroups(everydayCards) : everydayCards), [apart, everydayCards]);
   const marks = useMarkPresses(chat.chat, me, cards);
   const things = useThings(cards, map.detail, selection.selected?.id ?? null, marks.byId);
   useViewport(chat, map, room);
   const people = useMemo(() => ({ avatars: things.avatars, cards }), [things.avatars, cards]);
   const answer = useDrawnAnswer(chat, map, room, people, me);
-  const unasked = invitation.shown || made.shown !== null || scene.shown || chat.recruiting.shown;
   const party = shownParty(invitation, scene, chat.recruiting);
   const cardScene = party?.scene ?? made.scene;
   const way = useInvitationMap(cardScene, map, room, party?.showStep ?? null);

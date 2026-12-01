@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type StudyBuildingDto, type StudySpaceDto } from '../../study-spaces/dto/study-spaces.dto.js';
@@ -20,6 +21,7 @@ import { byHours, edgeTowards, inArea, type StudyArea, studyDayOf, type StudySta
 import { type WayArgs, type WayStart } from './way.js';
 import { GATE_BASIS } from './way-lookup.js';
 import { dueWords, part, WayNaming } from './way-naming.js';
+import { buildingLabelOf } from '../gathering/place-naming.js';
 
 // The study spaces of the visible area drawn on the map ("이 근처 조용히 공부할 곳"): the one the User may use where
 // they can stay longest before their next item, up to two more in other buildings, the rooms open only to others faded,
@@ -98,8 +100,7 @@ interface Picked extends Found {
 const ASK_KWANJEONG: LookupAction = { kind: 'ask', label: '관정 보기', text: '관정 지금 자리 있어?' };
 
 // A building as the 공부공간 layer names it, with its Place's number, as a way names a Place gone to.
-const labelOf = ({ name, place }: StudyBuildingDto): string =>
-  place.number === null ? name : `${name}(${place.number}동)`;
+const labelOf = ({ name, place }: StudyBuildingDto): string => buildingLabelOf({ number: place.number, name });
 
 export const pointOf = (building: StudyBuildingDto): PlacePoint => {
   const { id, latitude, longitude } = building.place;

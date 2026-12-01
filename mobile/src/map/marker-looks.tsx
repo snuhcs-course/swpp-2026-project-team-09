@@ -34,6 +34,7 @@ import {
   type AnswerSymbol,
   type LabelSide,
   MapAnswerMark,
+  MapFacePill,
   MapGroupPin,
   MapMark,
   mapMark,
@@ -123,6 +124,15 @@ export type MarkerLook =
   | ({ kind: 'restaurant'; form: MarkerForm; count?: number; selected?: boolean } & InterestLook)
   // A shuttle stop on the route: its square at every level.
   | { kind: 'stop'; selected?: boolean }
+  // Friends at exactly one point, as at one building they share only (P06-176): a pill of their faces, three at most,
+  // and "+N" for the rest; `small` with the whole campus in view, as a face is.
+  | {
+      kind: 'faces';
+      faces: readonly { id: string; name: string; photo: string | null; tone: PersonTone; stale: boolean }[];
+      more: number;
+      small?: boolean;
+      selected?: boolean;
+    }
   // A building pressed that holds no mark (P06-129): the navy dot of 14 with the chosen halo.
   | { kind: 'pressed' }
   // Things of several kinds at one place: a pill of a part for each kind, in the order given, on its centre (P06-96, P06-129).
@@ -161,6 +171,17 @@ export function lookName(look: MarkerLook): string {
   }
   if (look.kind === 'stop') {
     return parts('stop', selected);
+  }
+  if (look.kind === 'faces') {
+    return parts(
+      'faces',
+      look.faces
+        .map(({ id, tone, photo, stale }) => `${id}.${tone}${photo === null ? '' : '.photo'}${stale ? '.stale' : ''}`)
+        .join('+'),
+      look.more > 0 && `more${String(look.more)}`,
+      look.small === true && 'small',
+      look.selected === true && 'selected',
+    );
   }
   if (look.kind === 'group') {
     return parts(
@@ -296,6 +317,16 @@ function PlainLookView({ look, onPhotoSettled, testID }: LookViewProps): ReactEl
   }
   if (look.kind === 'group') {
     return <GroupView look={look} />;
+  }
+  if (look.kind === 'faces') {
+    return (
+      <MapFacePill
+        faces={look.faces.map(({ name, photo, tone, stale }) => ({ name, tone, stale, photo }))}
+        more={look.more}
+        selected={look.selected}
+        small={look.small}
+      />
+    );
   }
   return <PlacePin look={look} />;
 }
