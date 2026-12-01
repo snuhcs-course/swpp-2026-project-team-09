@@ -49,6 +49,17 @@ export function apartFrom(items: readonly DayItem[], globalEventId?: string): re
   return globalEventId === undefined ? items : items.filter((item) => item.globalEventId !== globalEventId);
 }
 
+// A person's day for a new 파티 of the Global Event. Their own steps for it are left out when they hold its Quest
+// alone, which the 파티 takes the place of. A Quest for it shared with others is not given up (`SHARED_QUEST_HELD`), so
+// its steps stay busy and the 파티 is not planned for them (PR 921's review).
+export function dayForNewParty(
+  items: readonly DayItem[],
+  globalEventId: string | null,
+  sharing: boolean,
+): readonly DayItem[] {
+  return sharing ? items : apartFrom(items, globalEventId ?? undefined);
+}
+
 // A stretch of Free Time: its previous item ends where it starts, unless now cut it, and its next item starts where it
 // ends. The first of a day has no previous item, and the last no next item.
 export interface FreeInterval {

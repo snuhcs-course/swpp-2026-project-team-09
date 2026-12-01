@@ -6,7 +6,7 @@
 
 import { eventAnswer } from '../src/assistant/events/event-answer.js';
 import { type DayEvent, fitEvents } from '../src/assistant/events/event-fit.js';
-import { apartFrom, type DayItem } from '../src/assistant/free-time/free-time.js';
+import { apartFrom, type DayItem, dayForNewParty } from '../src/assistant/free-time/free-time.js';
 import { stepItemsOn } from '../src/assistant/free-time/user-day.service.js';
 import { type DayQuest, fitQuests } from '../src/assistant/recruiting/quest-fit.js';
 import { at, classAt, DATE, events, id, NOW, placeOf, readExample, travel } from './events-example.js';
@@ -14,7 +14,8 @@ import { at, classAt, DATE, events, id, NOW, placeOf, readExample, travel } from
 // A plan never runs into the User's own Quest for the same Global Event (2026-12-01, the class of PR 920's fault: a
 // 파티's time card drew the 파티 as its own overlap). Partitions: the events answer for an event the User attends, and a
 // real clash with a Class there; a 파티 for an event the User attends alone, and one at the time of another Quest of
-// theirs; the step's event carried onto the User's day. Expected values: the events example's 기업 설명회, 16:00–17:00
+// theirs; a new 파티 for an event a person holds alone, and one they share with others; the step's event carried onto the
+// User's day. Expected values: the events example's 기업 설명회, 16:00–17:00
 // at 문화관, on a day with a Class until 13:50 alone.
 
 beforeAll(() => readExample());
@@ -98,6 +99,20 @@ describe('A 파티 for an event the User attends alone', () => {
     const other: DayItem = { ...own, id: 'dinner', name: '저녁 약속' };
 
     expect(fit([morning(), other]).dropped).toMatchObject([{ reason: { kind: 'busy', item: { id: 'dinner' } } }]);
+  });
+});
+
+describe('A new 파티 for an event a person already attends', () => {
+  it('leaves out their own steps for it when they hold its Quest alone, which the 파티 takes the place of', () => {
+    expect(dayForNewParty([morning(), attending()], SESSION, false).map(({ id: itemId }) => itemId)).toEqual([
+      '24동 13:00',
+    ]);
+  });
+
+  it('keeps those steps busy when they share a 파티 for it with others, which they cannot leave', () => {
+    const items = [morning(), attending()];
+
+    expect(dayForNewParty(items, SESSION, true)).toEqual(items);
   });
 });
 

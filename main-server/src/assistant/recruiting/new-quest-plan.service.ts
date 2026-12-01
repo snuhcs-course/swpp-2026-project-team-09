@@ -20,7 +20,7 @@ import { TRAVEL_PROVIDER, type TravelProvider } from '../../travel/travel.js';
 import { UsersService } from '../../users/users.service.js';
 import { type AnswerReply, type LeftOutClass, type NewQuestInput } from '../dto/answer.dto.js';
 import { openOn } from '../events/event-fit.js';
-import { apartFrom, dateOf, type DayItem, onDay } from '../free-time/free-time.js';
+import { dateOf, type DayItem, dayForNewParty, onDay } from '../free-time/free-time.js';
 import { idsOn, skippedOut } from '../free-time/left-out-classes.js';
 import { UserDayService } from '../free-time/user-day.service.js';
 import { type AnswerPerson } from '../gathering/answer-words.js';
@@ -175,9 +175,8 @@ export class NewQuestPlanService {
       throw refused("Only the asker's Friends can be in a plan");
     }
     const named: Pick<FriendView, 'id' | 'name'>[] = [{ id: askerId, name: asker.name }, ...friends];
-    // Each day apart from the person's own steps for the Global Event, which the 파티 takes the place of.
     const dayOf = async (userId: string): Promise<AnswerPerson> => {
-      const items = [...apartFrom(await this.days.itemsOn(userId, date), globalEventId ?? undefined)];
+      const items = [...dayForNewParty(await this.days.itemsOn(userId, date), globalEventId, holders.includes(userId))];
       return {
         userId,
         name: named.find(({ id }) => id === userId)?.name ?? '',
