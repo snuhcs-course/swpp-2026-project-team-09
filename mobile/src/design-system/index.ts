@@ -69,7 +69,6 @@ export { RoundNumber } from './round-number';
 export { STEP_ROUND, StepRound, type StepStand } from './step-round';
 export { groupPillBox, KindRounds, MapGroupDot, MapGroupPin } from './map-group-pin';
 export { AskingHalo } from './asking-halo';
-export { MAP_MARK_ROOM, MapMarkBadge } from './map-mark-badge';
 export {
   drawnSize,
   MapMark,
@@ -105,7 +104,7 @@ export {
   eventTone,
   font,
   halo,
-  markTail,
+  mapMark,
   kindTone,
   mapText,
   noticeTone,

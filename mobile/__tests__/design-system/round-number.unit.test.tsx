@@ -3,6 +3,7 @@
  *
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
@@ -36,13 +37,13 @@ function expectCentredIn(number: Shown, inside: number): void {
 }
 
 // Partitions: a meal candidate's coral round, a navy candidate's, a pick's, a capsule's round, and a label's badge.
-// Expected values: each round's size less its white ring of 2; the coral one's less its rim of 1.5 alone, with no
-// white ring since P04 ticket 91.
+// Expected values: each round's size less its white ring of 2; a candidate's less its rim of 1.5 alone, with no white
+// ring since P04 ticket 91. Since P06-131 every candidate is the pale round of 24 and the pick 40.
 describe('a number in a round on the map', () => {
   it.each([
-    ['a meal candidate’s coral round', { type: 'dot', role: 'candidate', number: 3, meal: true }, 17],
-    ['a candidate’s navy round', { type: 'dot', role: 'candidate', number: 3 }, 16],
-    ['the pick’s round', { type: 'dot', role: 'pick', number: 3, meal: true }, 26],
+    ['a meal candidate’s coral round', { type: 'dot', role: 'candidate', number: 3, meal: true }, 21],
+    ['a candidate’s navy round', { type: 'dot', role: 'candidate', number: 3 }, 21],
+    ['the pick’s round', { type: 'dot', role: 'pick', number: 3, meal: true }, 36],
   ] as const)('keeps its size and is centred in %s', async (_, symbol: AnswerSymbol, inside) => {
     await render(<MapAnswerMark label={null} symbol={symbol} />);
 
@@ -59,7 +60,7 @@ describe('a number in a round on the map', () => {
       </>,
     );
 
-    expectCentredIn(numberOf('4'), 17);
+    expectCentredIn(numberOf('4'), 21);
     expectCentredIn(numberOf('1'), 16);
   });
 

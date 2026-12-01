@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
@@ -39,6 +40,10 @@ export interface MapMarkProps {
   face?: { name: string; source?: ImageSourcePropType; dashed?: boolean; onPhotoSettled?: () => void };
   signals?: MarkSignals;
   label?: string;
+  // The drawn shape's test id after the mark's: `<testID>:mark`, or `<testID>:<part>`.
+  part?: string;
+  // The glyph's test id after the mark's, where a test looks for it: `<testID>:<glyphPart>`.
+  glyphPart?: string;
   testID?: string;
 }
 
@@ -79,7 +84,7 @@ function frameOf(
 
 // What a mark holds: a photo or a person's letters, a number, or a glyph; a dot holds none.
 function Inside(props: MapMarkProps & { step: MarkSize; inside: number }): ReactNode {
-  const { face, number, glyph, filled, step, inside, ink, state, outline = false, shape } = props;
+  const { face, number, glyph, filled, step, inside, ink, state, outline = false, shape, glyphPart, testID } = props;
   const words = state === 'candidate' || outline || shape === 'face' ? ink : color.onPrimary;
   if (face?.source !== undefined) {
     return (
@@ -102,15 +107,17 @@ function Inside(props: MapMarkProps & { step: MarkSize; inside: number }): React
   if (number !== undefined) {
     return <RoundNumber inside={inside} number={number} style={numberStyle} />;
   }
-  return glyph === undefined || step === 'dot' ? null : (
-    <Icon color={words} filled={filled} name={glyph} size={mapMark.glyph[step]} />
-  );
+  if (glyph === undefined || step === 'dot') {
+    return null;
+  }
+  const icon = <Icon color={words} filled={filled} name={glyph} size={mapMark.glyph[step]} />;
+  return glyphPart === undefined || testID === undefined ? icon : <View testID={`${testID}:${glyphPart}`}>{icon}</View>;
 }
 
 // Every mark on the map (P06-128): a round, a face round or a rounded square at one of four sizes, in its kind's ink
 // with a white ring of 2, chosen with a halo in that ink, dimmed at 45%, or a pale candidate. It sits on its centre.
 export function MapMark(props: MapMarkProps): ReactElement {
-  const { size, state = 'resting', face, signals, label, testID } = props;
+  const { size, state = 'resting', face, signals, label, part = 'mark', testID } = props;
   const step = drawnSize(size, state);
   const side = markSide(size, state);
   const rim = state === 'candidate' ? mapMark.candidateRim : mapMark.ring;
@@ -120,12 +127,16 @@ export function MapMark(props: MapMarkProps): ReactElement {
       accessibilityRole={label === undefined ? undefined : 'image'}
       accessibilityState={{ selected: state === 'chosen' }}
       accessible={label !== undefined}
-      style={[styles.box, state === 'dimmed' && styles.dimmed]}
-      testID={testID}
+      style={styles.box}
     >
       <View
-        style={[styles.frame, frameOf(props, side), face?.dashed === true && styles.dashed]}
-        testID={testID === undefined ? undefined : `${testID}:mark`}
+        style={[
+          styles.frame,
+          frameOf(props, side),
+          face !== undefined && { borderStyle: face.dashed === true ? 'dashed' : 'solid' },
+          state === 'dimmed' && styles.dimmed,
+        ]}
+        testID={testID === undefined ? undefined : `${testID}:${part}`}
       >
         <Inside {...props} inside={side - 2 * rim} step={step} />
         {signals === undefined ? null : <MarkBadges {...signals} testID={testID} />}
@@ -138,5 +149,4 @@ const styles = StyleSheet.create({
   box: { alignSelf: 'flex-start' },
   frame: { alignItems: 'center', justifyContent: 'center' },
   dimmed: { opacity: mapMark.dimmed },
-  dashed: { borderStyle: 'dashed' },
 });

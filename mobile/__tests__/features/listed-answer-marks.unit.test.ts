@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply, MapScene } from '@/api/assistant-types';
@@ -9,11 +10,14 @@ import { EVENTS_ANSWER } from '@/api/mock/data/events-answer';
 import { MEAL_ANSWER } from '@/api/mock/data/meal-answer';
 import { drawingOf } from '@/features/assistant/answer-marks';
 import { withMealMenu } from '@/screens/main/answer-presses';
+import { openCardDetail } from '@/screens/main/card-detail';
 import { seen } from '../support/answer-marks';
+
+jest.mock('@/screens/main/card-detail', () => ({ openCardDetail: jest.fn() }));
 
 // The marks of an events or a 파티 answer, whose Plans the card lists (the user's phone, 2026-11-30): a candidate's tag
 // carries no number of its own beside its numbered round, as a restaurant's and a study place's do not, and the pick
-// opens no box of its title and basis over the map, which the meal and study answers have none of.
+// opens no box of its title and basis over the map: a press on it opens the event or the 파티 (P05 ticket 117).
 
 // The stored answer's first two events, each Plan's scene naming the other as the main server's listed candidates do
 // (`listed-candidates.ts`): numbered as the list, each by its Plan's id.
@@ -54,11 +58,11 @@ describe("an events answer's candidate", () => {
 });
 
 describe("an events answer's pick", () => {
-  it('ends with no "›", for a press on it opens no box', () => {
-    expect(seen(drawingOf(EVENTS, 0), 'answer:pick').label?.title).toBe('채용박람회');
+  it('ends with "›", for a press on it opens the event (P05 ticket 117)', () => {
+    expect(seen(drawingOf(EVENTS, 0), 'answer:pick').label?.title).toBe('채용박람회 ›');
   });
 
-  it('opens no box at a press', () => {
+  it('opens the event’s detail sheet at a press, no box over the map', () => {
     const onMark = jest.fn<undefined, []>();
     const control = {
       answer: { answer: EVENTS, plan: EVENTS.plans[0] ?? null, openMenu: jest.fn<undefined, [string]>() },
@@ -68,6 +72,7 @@ describe("an events answer's pick", () => {
 
     expect(onMark).not.toHaveBeenCalled();
     expect(control.answer.openMenu).not.toHaveBeenCalled();
+    expect(openCardDetail).toHaveBeenCalledWith({ action: 'event', eventId: EVENTS.plans[0]?.id });
   });
 
   it('leaves the box of a meal answer without menus as it was', () => {

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, render, screen } from '@testing-library/react-native';
@@ -29,15 +30,15 @@ const SIZE = { width: 390, height: 844 };
 const CAMERA: MapCamera = { centre: HALL, zoom: 16 };
 
 describe("a named tag's halo", () => {
-  // P06-127: a named tag sits on its middle with the dot's room at every side, so its box is its capsule, whatever the
-  // name's width, centred on its place.
+  // P06-127: a named tag sits on its middle, so its box is its capsule, whatever the name's width, centred on its place.
+  // P06-129: its picture holds the capsule and the picture's clear room alone, 12 at every side.
   it('lies around its capsule, centred on its place', async () => {
     const image: MarkerImage = {
       look: 'party:dot:asks:label="물리 실험"',
       view: { kind: 'party', form: 'dot', asks: true, label: '물리 실험' },
       uri: 'file:///a.png',
-      width: 133,
-      height: 68,
+      width: 121,
+      height: 56,
       anchor: { x: 0.5, y: 0.5 },
     };
     const box = markBox(image) ?? { width: 0, height: 0 };
