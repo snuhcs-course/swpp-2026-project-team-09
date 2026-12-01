@@ -141,14 +141,20 @@ function Answered({ card, onFriend, actions, plan, onGuide }: AnsweredProps): Re
 
 // While the card is asked, and after a failure, as row 8 words it.
 // No dots while it is asked (the owner, 2026-12-02): the card keeps the room of the answer's most common shape, a line
-// and its 길찾기, and fills in when the answer comes. A screen reader hears "보는 중이에요".
+// and its 길찾기, and fills in when the answer comes. A screen reader hears "보는 중이에요" as a progress bar, which Android announces.
 export function NotYet({ failed, onRetry }: { failed: boolean; onRetry: () => void }): ReactElement {
   return (
     <View style={styles.notYet}>
       {failed ? (
         <Text style={styles.failed}>답을 가져오지 못했어요</Text>
       ) : (
-        <View accessibilityLabel="보는 중이에요" accessible style={styles.lineRoom} />
+        <View
+          accessibilityLabel="보는 중이에요"
+          accessibilityLiveRegion="polite"
+          accessibilityRole="progressbar"
+          accessible
+          style={styles.lineRoom}
+        />
       )}
       {failed ? (
         <Button onPress={onRetry} variant="secondary">

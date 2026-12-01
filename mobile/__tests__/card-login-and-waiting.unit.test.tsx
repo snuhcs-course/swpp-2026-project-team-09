@@ -42,5 +42,8 @@ it('waits with no dots, keeping a line and a button of room, read as 보는 중�
 
   expect(screen.queryByTestId('waiting-dots')).toBeNull();
   expect(screen.getByLabelText('보는 중이에요')).toHaveStyle({ height: 22 });
+  // #978's review: Android's screen reader passes an empty view by, so the waiting line is a progress bar it announces.
+  expect(screen.getByLabelText('보는 중이에요')).toHaveProp('accessibilityRole', 'progressbar');
+  expect(screen.getByLabelText('보는 중이에요')).toHaveProp('accessibilityLiveRegion', 'polite');
   expect(screen.getByTestId('waiting-button-room')).toHaveStyle({ height: 40 });
 });
