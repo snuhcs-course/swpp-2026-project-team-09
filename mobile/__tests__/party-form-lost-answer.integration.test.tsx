@@ -87,7 +87,7 @@ describe('a second press after a lost answer', () => {
     const attend = lostOnce({ status: 201, body: MY_CAREER });
     server.on('POST /quests', () => {
       // The lost attend made the Quest, which the User's Quests list from then on.
-      server.on('GET /quests', { status: 200, body: [DINNER, MY_CAREER] });
+      server.on('GET /quests', { status: 200, body: [DINNER, { ...MY_CAREER, createdAt: PHONE_NOW.toISOString() }] });
       return attend();
     });
     server.on(`PATCH /quests/${MY_CAREER.id}`, { status: 200, body: MY_CAREER });
