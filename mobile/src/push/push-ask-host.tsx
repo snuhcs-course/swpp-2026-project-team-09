@@ -4,6 +4,7 @@
  * 2026-11-14  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { createContext, type ReactElement, type ReactNode, use, useCallback, useRef, useState } from 'react';
@@ -11,6 +12,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { BottomSheet, Button, color, SheetTitle, space, text } from '@/design-system';
 import { useSession } from '@/session/session';
+import { FrontSurface } from '@/navigation/front-surface';
 import { keep, readKeptAfterChanges } from '@/storage/kept';
 import { askPushPermission, pushPermission } from './device';
 import { pushUsable, registerPush } from './push-registration';
@@ -105,7 +107,9 @@ export function PushAskHost({ children }: { children: ReactNode }): ReactElement
   return (
     <AskForPushContext value={askForPush}>
       {children}
-      <PushSheet onClose={close} open={open} />
+      <FrontSurface>
+        <PushSheet onClose={close} open={open} />
+      </FrontSurface>
     </AskForPushContext>
   );
 }
