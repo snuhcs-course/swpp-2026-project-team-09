@@ -156,7 +156,7 @@ export function useLookupMain({ lookup, shown, refusal, onAsk, addRecalculated }
     return {
       label: ROUTE_BUTTON,
       onPress: () => {
-        shown.guide(main.to);
+        shown.guide(main);
       },
     };
   }

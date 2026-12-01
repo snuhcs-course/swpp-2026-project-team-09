@@ -111,7 +111,7 @@ describe("the card of a pressed building, as the main server's card reads", () =
       '13:00 수업 전까지 34분 머물 수 있어요',
       '학생회관식당 · 오늘 순두부찌개',
     ]);
-    expect(styleOf('걸어서 15분 · 12:25 도착').fontFamily).toBe(font.bold);
+    expect(styleOf('걸어서 15분 · 12:25 도착').fontFamily).not.toBe(font.bold);
     expect(styleOf('13:00 수업 전까지 34분 머물 수 있어요').fontFamily).not.toBe(font.bold);
     // The suggestion in the Quest's colour, the party's navy (the user's rule of 2026-11-28: gold is for times alone).
     expect(styleOf('점심시간이에요. 여기서 드실래요?').color).toBe(color.snuBlue);

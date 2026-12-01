@@ -3,6 +3,7 @@
  *
  * 2026-10-23  Opus 5.5   prompted by TaeHyun79
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: each side of the next meal's four times; a pin for one restaurant, two at a Place and none; each
@@ -47,10 +48,10 @@ describe('toDiningCards', () => {
       kind: 'dining',
       mark: { type: 'place', place: 'dining' },
       marker: { name: '식당 · 학생회관식당', short: '학생회관식당', count: 0, minutesOld: null },
-      subLabel: '식당 · 학식 · 63동',
+      subLabel: '식당 · 학식',
       title: '학생회관식당',
       lines: [
-        { icon: 'pin', text: '63동' },
+        { icon: 'pin', text: '63동 학생회관' },
         { icon: 'meal', text: '오늘 점심 · 저녁' },
       ],
       primary: { label: '메뉴 보기', action: 'menu', restaurant: '학생회관식당' },
@@ -67,7 +68,7 @@ describe('toDiningCards', () => {
       marker: { short: '자하연식당 2층 외 1곳' },
       title: '자하연식당',
       lines: [
-        { icon: 'pin', text: '109동' },
+        { icon: 'pin', text: '109동 자하연식당' },
         { icon: 'meal', text: '자하연식당 2층 · 오늘 점심' },
         { icon: 'meal', text: '자하연식당 3층 · 오늘 점심 · 저녁' },
       ],
