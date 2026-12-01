@@ -6,6 +6,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -141,7 +142,7 @@ describe('a Lookup that draws nothing', () => {
     await askOnMap(server, { ...replyOf(TIMETABLE_ONLY), text: '' });
 
     expect(card().getByText('민수 · 공강 · 14:00까지')).toBeVisible();
-    expect(beside().getByRole('button', { name: '만나고 싶다' })).toBeVisible();
+    expect(beside().getByRole('button', { name: '만나기' })).toBeVisible();
     expect(screen.getByTestId('answer-caption')).toBeVisible();
     expect(mapThings()).toEqual(expect.arrayContaining([MIN_JUN.name, ME]));
   });

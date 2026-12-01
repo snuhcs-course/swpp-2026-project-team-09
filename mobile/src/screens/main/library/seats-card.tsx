@@ -6,6 +6,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -14,7 +15,7 @@ import { Text } from '@/design-system/scaled-text';
 import type { LibraryCardData, LibrarySpace } from '@/api/assistant-types';
 import { now } from '@/clock';
 import { color, font, radius, space as spacing, text } from '@/design-system';
-import { koreaDateKey } from '@/korea-time';
+import { koreaDateKey, koreaMinutes } from '@/korea-time';
 import { spaceWords } from '@/library/cards/bookings';
 import { tappedSlot } from '@/library/cards/made';
 import type { Slot } from '@/library/cards/payloads';
@@ -29,7 +30,7 @@ import { seatBookBubble } from './own-bubbles';
 import { roomTimesFor } from './room-times';
 import { SmallSeatMap } from './seat-map';
 import { SeatPicker } from './seat-picker';
-import { type LibraryCardActions, useLibraryLoad, useLogInReload } from './use-library-call';
+import { type LibraryCardActions, needsLogin, useLibraryLoad, useLogInReload } from './use-library-call';
 
 // The seats card (the MainChatLibSeats frame). A reading room's sector draws the site's seat map with the free seats
 // lit, small in the chat and large on a tap, and a tapped free seat gives a book card for it. A room sector lists its
@@ -119,7 +120,17 @@ function SeatMaps({ card, space, actions, seats, slot }: SeatMapsProps): ReactEl
   );
 }
 
-function SeatSector(props: SeatsCardProps): ReactElement {
+// A reading room closed now, by its hours: "오늘 23:00에 닫았어요 · 내일 07:00에 열어요", or before it opens
+// "지금은 닫혀 있어요 · 오늘 07:00에 열어요". Null while it is open.
+export function closedWords({ hours }: Pick<LibrarySpace, 'hours'>, at: Date): string | null {
+  const minutes = koreaMinutes(at);
+  if (minutes < minutesOf(hours.open)) {
+    return `지금은 닫혀 있어요 · 오늘 ${hours.open}에 열어요`;
+  }
+  return minutes >= minutesOf(hours.close) ? `오늘 ${hours.close}에 닫았어요 · 내일 ${hours.open}에 열어요` : null;
+}
+
+function OpenSeatSector(props: SeatsCardProps): ReactElement {
   const { card, space } = props;
   const slot = tappedSlot(space, now(), { start: card.start, minutes: card.minutes });
   const { loaded, reload } = useLibraryLoad(() => seatsOf(space, slot), `${slot.start} ${String(slot.minutes)}`);
@@ -127,8 +138,26 @@ function SeatSector(props: SeatsCardProps): ReactElement {
   return (
     <CardBox testID={`library-seats-${card.key}`}>
       <FailureNote failure={loaded.state === 'failed' ? loaded.failure : null} onLogIn={logIn} />
+      {loaded.state === 'failed' && !needsLogin(loaded.failure) ? (
+        <Pills>
+          <Pill label="다시 시도" onPress={reload} primary />
+        </Pills>
+      ) : null}
       {loaded.state === 'loading' ? <Said>좌석 현황을 읽고 있어요</Said> : null}
       {loaded.state === 'ready' ? <SeatMaps {...props} seats={loaded.value} slot={slot} /> : null}
+    </CardBox>
+  );
+}
+
+// Now, a closed reading room says when it opens, with no seat map and no read; a card asked for a time of its own reads
+// that time.
+function SeatSector(props: SeatsCardProps): ReactElement {
+  const closed = props.card.start === null ? closedWords(props.space, now()) : null;
+  return closed === null ? (
+    <OpenSeatSector {...props} />
+  ) : (
+    <CardBox testID={`library-seats-${props.card.key}`}>
+      <Said>{closed}</Said>
     </CardBox>
   );
 }

@@ -5,6 +5,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { RequestContext } from '@/api/assistant-types';
@@ -21,7 +22,7 @@ import type { ChatBubble } from './use-chat';
 // its latest reply gave them and a ✕ left them, go with every request of it (P01 ticket 40).
 export function contextFor(
   context: RequestContext,
-  bubbles: readonly Pick<ChatBubble, 'role' | 'failure' | 'tapped' | 'mentions' | 'skipped'>[],
+  bubbles: readonly Pick<ChatBubble, 'role' | 'failure' | 'tapped' | 'mentions' | 'skipped' | 'card'>[],
 ): MentionedContext {
   const said = { ...withSaidOf(context, bubbles), ...sentLeftOut(leftOutOf(bubbles)) };
   const replied = bubbles.some(({ role, failure }) => role === 'assistant' && failure === null);

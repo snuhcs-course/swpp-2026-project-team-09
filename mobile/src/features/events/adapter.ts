@@ -12,6 +12,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { GlobalEvent, Quest } from '@/api/types';
@@ -201,6 +202,14 @@ export interface RecruitRowView {
   held: boolean;
 }
 
+// The User's own Quest as 파티 찾기/모집 and 관련 행사 고르기 mark it: "내 파티" or "참여 중", and "2/4명".
+export function ownMarkOf(quest: Quest, meId: string): Pick<RecruitRowView, 'badge' | 'fill'> {
+  return {
+    badge: quest.leader?.id === meId ? { kind: 'mine', label: '내 파티' } : { kind: 'in', label: '참여 중' },
+    fill: `${String(quest.holders.length)}/${String(quest.capacity)}명`,
+  };
+}
+
 // The rows of 파티 찾기/모집: the User's own Quest for the event first, then the others gathering for it.
 export function toRecruitRows(
   eventId: string,
@@ -215,11 +224,12 @@ export function toRecruitRows(
       const next = shownSubQuest(quest);
       const leads = quest.leader?.id === meId;
       const where = [whenWords(next?.startsAt ?? null, now), placeWithRoom(next?.place?.label ?? '', quest.bookedRoom)];
+      const { badge, fill } = ownMarkOf(quest, meId);
       return {
         questId: quest.id,
         title: quest.title,
-        badge: leads ? { kind: 'mine', label: '내 파티' } : { kind: 'in', label: '참여 중' },
-        fill: `${quest.holders.length}/${quest.capacity}명`,
+        badge,
+        fill,
         meta: metaOf(leads ? where : [quest.leader?.name ?? '', ...where]),
         held: true,
       };

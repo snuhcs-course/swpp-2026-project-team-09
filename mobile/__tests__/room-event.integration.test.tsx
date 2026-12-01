@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -10,6 +11,7 @@ import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { type FakeServer, refusal } from './support/fake-server';
 import { sockets } from './support/fake-socket';
+import { color } from '@/design-system';
 import { pass, screen, shownAddress } from './support/app';
 import { holdBackButton } from './support/back';
 import { answerEvents, BOOK_TALK, CAREER, MAJOR, MY_CAREER } from './support/events';
@@ -130,6 +132,7 @@ describe("the event's line in a Quest's room, for an event the app's list does n
     expect(screen.queryByRole('button', { name: `행사 · ${CAREER.title}` })).toBeNull();
     const eventCard = screen.getByLabelText(`행사 · ${CAREER.title}`);
     expect(within(eventCard).getByText(CAREER.title)).toBeVisible();
+    expect(within(eventCard).getByText(CAREER.title)).not.toHaveStyle({ color: color.blue600 });
     expect(screen.queryByTestId('event-chevron', { includeHiddenElements: true })).toBeNull();
     await user.press(eventCard);
     await pass(500);

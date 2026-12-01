@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen, userEvent } from '@testing-library/react-native';
@@ -10,7 +11,7 @@ import { SCHEDULE_WORDS, withSceneLead } from '@/screens/main/answer/quest-scene
 import type { QuestScene } from '@/screens/main/use-quest-scene';
 
 // The 파티 decisions of 2026-11-29: a map mark's card, "일정 보기", the scene. Partitions of the card: a Quest of the
-// User's own, another card, and a card that already has a lead (a Friend's "만나고 싶다").
+// User's own, another card, and a card that already has a lead (a Friend's "만나기").
 
 function sceneOpening(open: (questId: string) => void): QuestScene {
   return {

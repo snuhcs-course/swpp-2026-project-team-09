@@ -9,9 +9,8 @@
 // Class after let-go, a short one, one clear of his items, one over a Friend's stretch alone. Expected values: the
 // stored band of "배고파, 민수랑 같이" (range 11:30–13:30, 나's Class from 13:00), its span moved by hand.
 
-import { render, screen } from '@testing-library/react-native';
+import { render, screen, within } from '@testing-library/react-native';
 import { MEAL_PLAN_3 } from '@/api/mock/data/meal-answer-plan-3';
-import { color } from '@/design-system';
 import { TimeBand } from '@/screens/main/answer/time-band';
 
 const at = (clock: string): string => `2026-11-17T${clock}:00+09:00`;
@@ -25,22 +24,19 @@ async function show(startAt: string, endAt: string): Promise<void> {
 }
 
 describe('The span over the User’s own Class, after let-go', () => {
-  it('draws the part over it in the warning colour over the band, with a white edge, and no words', async () => {
+  // The pill of P01 ticket 50 became the hatch of the user's 가안 (2026-11-30), which time-band-hatch tests.
+  it('hatches the part over it over the band, and says no words', async () => {
     await show(at('12:40'), at('13:10'));
 
     const over = screen.getByTestId(`time-band-red-${MEAL_PLAN_3.band.lanes[0]?.userId ?? ''}`);
-    expect(over).toBeOnTheScreen();
-    expect(screen.getAllByTestId('time-band-clash').at(-1)).toHaveStyle({
-      backgroundColor: color.warning,
-      borderColor: color.surface,
-    });
+    expect(within(over).getByTestId('time-band-hatch')).toBeOnTheScreen();
     expect(screen.queryByText(/겹쳐요|늦어요|안 돼요/u)).toBeNull();
   });
 
-  it('keeps a short overlap at least 6 points wide', async () => {
+  it('keeps a short overlap at least 8 points wide', async () => {
     await show(at('12:45'), at('13:05'));
 
-    expect(screen.getAllByTestId('time-band-clash').at(-1)).toHaveStyle({ minWidth: 6 });
+    expect(screen.getByTestId('time-band-hatch')).toHaveStyle({ minWidth: 8 });
   });
 });
 

@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LibrarySpace } from '@/api/assistant-types';
@@ -228,6 +229,13 @@ export function cellOf(spaces: readonly LibrarySpace[], counts: RoomCounts): Cel
   return failed.length === 0
     ? { count: { kind: 'full' }, pick: null }
     : { count: { kind: 'failed' }, pick: largest(failed) };
+}
+
+// The seat space 좌석 현황 opens on: the first room of the list's order the sectors hold (7층 열람실 when it is
+// bookable), and its largest seat space, as a tap on its cell fills it before any count is read.
+export function firstRoomSpace(sectors: readonly LibrarySpace[]): LibrarySpace | null {
+  const room = ROOMS.find((each) => spacesOf(each, sectors).length > 0);
+  return room === undefined ? (sectors[0] ?? null) : largest(spacesOf(room, sectors));
 }
 
 // The seat space a full one is swapped for: of the same kind, on any floor, the one with the most free seats, else the

@@ -2,9 +2,10 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { AnswerReply } from '@/api/assistant-types';
+import type { AnswerReply, Plan } from '@/api/assistant-types';
 import { objectParticle, withParticle } from '@/features/map/short-name';
 import { koreaClock } from '@/korea-time';
 import { invitedNamesOf } from './invited-words';
@@ -16,36 +17,41 @@ import { invitedNamesOf } from './invited-words';
 // ("김민수와 …"). A reply without the model's words gets that sentence too. This replaces P04 ticket 61's rule for a
 // meal, the chosen place's own row ("302동식당 · 11:30 · 걸음 4분 · …"), which only said the list's row again and which
 // the user found stiff (2026-11-28); every other kind kept the reply's words even when they no longer held.
+// The sentence is about the Plan on screen, which after a drag is the one the User moved and not always the first (P01
+// ticket 56, picture 286: "13:33에 동원관식당을 추천해요." over 수의대식당 13:40).
 export function recalculatedWords(
   said: string,
-  { answer, source }: { answer: AnswerReply | null; source: AnswerReply | null },
+  { answer, source, plan }: { answer: AnswerReply | null; source: AnswerReply | null; plan?: Plan | null },
 ): string {
-  const [first] = answer?.plans ?? [];
-  if (answer === null || first === undefined) {
+  const shown = plan ?? answer?.plans[0];
+  if (answer === null || shown === undefined) {
     return said;
   }
   const recalculated = source !== null && answer.plans !== source.plans;
-  const [was] = source?.plans ?? [];
-  const moved = recalculated && was !== undefined && was.startAt !== first.startAt;
-  if (said !== '' && !(recalculated && stale(said, source, first.place.label, moved ? was : undefined))) {
+  const was = recalculated ? sameIn(source, shown) : undefined;
+  const moved = was !== undefined && was.startAt !== shown.startAt;
+  // A sentence of another place is replaced with one that says when too, as it no longer says the time it was about.
+  const other = recalculated && namesOther(said, source, shown.place.label);
+  const oldTime = was !== undefined && moved && said.includes(koreaClock(was.startAt));
+  if (said !== '' && !other && !oldTime) {
     return said;
   }
-  const time = moved ? `${koreaClock(first.startAt)}에 ` : '';
-  const place = first.place.label;
+  const time = moved || other ? `${koreaClock(shown.startAt)}에 ` : '';
+  const place = shown.place.label;
   return `${time}${companyOf(answer)}${place}${objectParticle(place)} 추천해요.`;
 }
 
-// Whether the reply's sentence names a place of its own answer that is not the recalculated answer's first, or the
-// time its first started at, which moved.
-function stale(
-  said: string,
-  source: AnswerReply | null,
-  first: string,
-  moved: { startAt: string } | undefined,
-): boolean {
-  const places = (source?.plans ?? []).map(({ place }) => place.label);
-  const gone = places.some((label) => label !== first && said.includes(label));
-  return gone || (moved !== undefined && said.includes(koreaClock(moved.startAt)));
+// The reply's Plan the shown one was recalculated from: the same id, else the same place, else the reply's first.
+function sameIn(source: AnswerReply, shown: Plan): Plan | undefined {
+  const { plans } = source;
+  return (
+    plans.find(({ id }) => id === shown.id) ?? plans.find(({ place }) => place.label === shown.place.label) ?? plans[0]
+  );
+}
+
+// Whether the reply's sentence names a place of its own answer that is not the Plan on screen.
+function namesOther(said: string, source: AnswerReply | null, shown: string): boolean {
+  return (source?.plans ?? []).some(({ place }) => place.label !== shown && said.includes(place.label));
 }
 
 // "김민수와 ", "김민수 외 2명과 ": the answer's Friends as its chips name them, or nothing for the User alone.

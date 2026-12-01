@@ -6,6 +6,7 @@
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -14,8 +15,8 @@ import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { WatchedInterest } from '@/api/interest-types';
-import { friendsQuery, interestsQuery, questsQuery } from '@/api/queries';
-import type { Friend, Quest } from '@/api/types';
+import { friendsQuery, interestsQuery } from '@/api/queries';
+import type { Friend } from '@/api/types';
 import { color, font, Icon, type IconName, ListRow, RowCard, space, text } from '@/design-system';
 
 interface ActivityRowProps {
@@ -46,20 +47,15 @@ function friendCountOf(friends: Friend[]): string {
   return String(friends.length);
 }
 
-// The User's Quests that are not Class Quests, as many as 내 파티 shows: one taken alone among them (A04 ticket 20).
-function partyCountOf(quests: Quest[]): string {
-  return String(quests.filter((quest) => !quest.classQuest).length);
-}
-
 // None from a main server that keeps no watched interests yet.
 function interestCountOf(interests: WatchedInterest[] | null): string {
   return interests === null ? '' : String(interests.length);
 }
 
-// The ways from 내 정보 to the User's Friends, Parties, Quests, and interests.
+// The ways from 내 정보 to the User's Friends and interests; their Parties are the 파티 tab's 내 파티 and their Quests the
+// map's Quest list (P06 ticket 151).
 export function ActivityCard(): ReactElement {
   const friends = useQuery({ ...friendsQuery, select: friendCountOf }).data ?? '';
-  const parties = useQuery({ ...questsQuery, select: partyCountOf }).data ?? '';
   const interests = useQuery({ ...interestsQuery, select: interestCountOf }).data ?? '';
   return (
     <RowCard>
@@ -70,22 +66,6 @@ export function ActivityCard(): ReactElement {
           router.push('/me/friends');
         }}
         value={friends}
-      />
-      <ActivityRow
-        icon="users"
-        label="참여 중인 파티"
-        onPress={() => {
-          router.push('/me/parties');
-        }}
-        value={parties}
-      />
-      <ActivityRow
-        icon="flag"
-        label="내 퀘스트"
-        onPress={() => {
-          router.push('/quests');
-        }}
-        value=""
       />
       <ActivityRow
         icon="bell"

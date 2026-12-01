@@ -105,13 +105,6 @@ export function pressOnMap(cards: readonly CardView[], map: MainMap, selection: 
   };
 }
 
-// Sends the words, as the User would.
-export function askAssistant(chat: ChatSheetControl): (words: string) => void {
-  return (words) => {
-    chat.chat.send(words);
-  };
-}
-
 export interface MainLayers {
   stack: LayerStack;
   shuttle: ShuttleLayer;

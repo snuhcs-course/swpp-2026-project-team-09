@@ -12,6 +12,7 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
@@ -35,7 +36,6 @@ import InviteScreen from '@/app/(signed-in)/invite/[token]';
 import AddFriendScreen from '@/app/(signed-in)/me/friends/add';
 import FriendsScreen from '@/app/(signed-in)/me/friends/index';
 import FriendRequestsScreen from '@/app/(signed-in)/me/friends/requests';
-import MyPartiesScreen from '@/app/(signed-in)/me/parties';
 import InterestsScreen from '@/app/(signed-in)/me/interests';
 import LocationSharingScreen from '@/app/(signed-in)/me/location-sharing';
 import PrivateZonesScreen from '@/app/(signed-in)/me/private-zones';
@@ -92,7 +92,6 @@ export async function startApp(
       '(signed-in)/me/friends/index': FriendsScreen,
       '(signed-in)/me/friends/requests': FriendRequestsScreen,
       '(signed-in)/me/friends/add': AddFriendScreen,
-      '(signed-in)/me/parties': MyPartiesScreen,
       '(signed-in)/me/interests': InterestsScreen,
       '(signed-in)/me/location-sharing': LocationSharingScreen,
       '(signed-in)/me/private-zones': PrivateZonesScreen,

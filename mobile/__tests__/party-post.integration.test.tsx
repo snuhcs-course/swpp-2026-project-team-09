@@ -11,6 +11,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -19,7 +20,10 @@ import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { type FakeServer, refusal } from './support/fake-server';
 import { sockets } from './support/fake-socket';
+import { color } from '@/design-system';
 import { pass, screen, shownAddress } from './support/app';
+import { holdBackButton } from './support/back';
+import { CAREER } from './support/events';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answer, HIS_PICNIC, toast, toastIcon } from './support/room';
@@ -42,6 +46,9 @@ jest.mock('@/auth/google', () => ({
 }));
 jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>('./support/secure-store'));
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
+
+// The 재즈 정기공연 that JAZZ goes with, as the 행사 tab's list holds it.
+const JAZZ_SHOW = { ...CAREER, id: 'e-jazz', title: '재즈 정기공연' };
 
 let server: FakeServer;
 let setAnswers: ReturnType<typeof answerParty>;
@@ -84,14 +91,37 @@ describe('파티 모집글', () => {
     ]);
     expect(within(screen.getByLabelText('추천 이유')).getByText('친구 최유나님이 모집했어요.')).toBeVisible();
   });
+});
 
-  it('shows the Global Event’s post with its event line, which takes no press', async () => {
-    await openAt(`/post/${JAZZ.id}`);
+describe('the event’s line on 파티 모집글', () => {
+  it('shows the Global Event’s post with its event line, which opens the event’s detail over the post', async () => {
+    const back = holdBackButton();
+    server.on('GET /global-events', { status: 200, body: [JAZZ_SHOW] });
+    const user = await openAt(`/post/${JAZZ.id}`);
 
     expect(screen.getByText('시간 미정')).toBeVisible();
     expect(screen.getByText('장소 미정')).toBeVisible();
-    expect(within(screen.getByTestId('event-line')).getByText('재즈 정기공연')).toBeVisible();
-    expect(screen.getByTestId('event-line')).not.toHaveProp('onPress');
+    await user.press(screen.getByRole('button', { name: `행사 · ${JAZZ_SHOW.title}` }));
+    await pass(500);
+
+    const detail = within(screen.getByTestId('event-detail'));
+    expect(detail.getByRole('header', { name: JAZZ_SHOW.title })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /찾기\/모집|모집 중인 파티/u })).toBeNull();
+
+    expect(await back()).toBe(true);
+    await pass(500);
+
+    expect(screen.queryByTestId('event-detail')).toBeNull();
+    expect(shownAddress()).toBe(`/post/${JAZZ.id}`);
+  });
+
+  it('draws the event line as plain words when the 행사 list does not hold the event', async () => {
+    await openAt(`/post/${JAZZ.id}`);
+
+    expect(screen.queryByRole('button', { name: `행사 · ${JAZZ_SHOW.title}` })).toBeNull();
+    expect(within(screen.getByTestId('event-line')).getByText(JAZZ_SHOW.title)).not.toHaveStyle({
+      color: color.blue600,
+    });
   });
 });
 
