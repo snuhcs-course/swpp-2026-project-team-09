@@ -7,6 +7,7 @@
 import { pass, screen } from './support/app';
 import { button, findButton, LAYERS } from './support/lists';
 import { givePhone, ON_CAMPUS } from './support/main';
+import { zoomIn } from './support/markers';
 import { startFresh } from './support/mocks';
 import { GUIDE_TILE_ON, openAsFreshman, pressAndWait, TO_LIST } from './support/tutorial';
 
@@ -41,6 +42,8 @@ const LOST = '새내기 가이드 · 생활 · 분실물센터 위치 알아두�
 describe("the guide's layer on the everyday map", () => {
   it('marks an item at its place, whose card opens its scene from 자세히 보기', async () => {
     const user = await openAsFreshman();
+    // Marks that overlap at the whole campus merge (#938's one rule): at the "names" level each stands apart.
+    await zoomIn(user, 3);
 
     await pressAndWait(user, LOST);
 
@@ -57,6 +60,8 @@ describe("the guide's layer on the everyday map", () => {
 
   it('turns 퀘스트에 넣기 into 일정 보기 once the item is added', async () => {
     const user = await openAsFreshman();
+    // Marks that overlap at the whole campus merge (#938's one rule): at the "names" level each stands apart.
+    await zoomIn(user, 3);
     await pressAndWait(user, LOST);
 
     await pressAndWait(user, '퀘스트에 넣기');
@@ -68,6 +73,8 @@ describe("the guide's layer on the everyday map", () => {
 
   it('takes its marks off when the layer is turned off', async () => {
     const user = await openAsFreshman();
+    // Marks that overlap at the whole campus merge (#938's one rule): at the "names" level each stands apart.
+    await zoomIn(user, 3);
     expect(screen.getByRole('button', { name: LOST })).toBeOnTheScreen();
 
     await pressAndWait(user, LAYERS);

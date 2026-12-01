@@ -7,6 +7,7 @@
  * 2026-11-14  Fable 5.2  prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-17  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type RefObject, useCallback, useRef, useState } from 'react';
@@ -17,6 +18,7 @@ import {
   type FitPadding,
   type MapCamera,
   type MapHandle,
+  MAX_ZOOM,
   ZOOM_OFFSET,
   type ZoomDetail,
   zoomDetail,
@@ -47,6 +49,9 @@ export interface MainMap {
   // To the closest view that shows all the points inside what the padding leaves of the view, and no closer than
   // the "pins" level, which is where the `Main` frame goes for a route.
   fitTo: (points: readonly LatLng[], padding: FitPadding) => void;
+  // The same for a group of marks over several places (P06-132), as close as the closest zoom, where the merge rule
+  // asks whether a fit parts them.
+  fitGroup: (points: readonly LatLng[], padding: FitPadding) => void;
   // The same for an answer drawn on the map, no closer than the "close" level.
   fitAnswer: (points: readonly LatLng[], padding: FitPadding) => void;
   // To a camera, also one further out than the fit zoom, which the map's own rules then hold.
@@ -61,6 +66,29 @@ function useFit(fit: CameraMoves['fit'], offset: number, covered: number): MainM
     },
     [fit, offset, covered],
   );
+}
+
+// The main screen's own camera moves: by steps of zoom, to a place at a level, and back to the whole campus.
+function useMoves(move: CameraMoves['move']): Pick<MainMap, 'zoomBy' | 'goTo' | 'showCampus'> {
+  const zoomBy = useCallback(
+    (steps: number) => {
+      move((_fit, zoomNow) => ({ zoom: zoomNow + steps * ZOOM_OFFSET.step }));
+    },
+    [move],
+  );
+  const goTo = useCallback(
+    (position: LatLng, level: ZoomLevel, orCloser = false) => {
+      move((fit, zoomNow) => {
+        const zoom = fit + ZOOM_OFFSET[level];
+        return { centre: position, zoom: orCloser ? Math.max(zoom, zoomNow) : zoom };
+      });
+    },
+    [move],
+  );
+  const showCampus = useCallback(() => {
+    move((fit) => ({ centre: centreOf(CAMPUS_BOUNDS), zoom: fit }));
+  }, [move]);
+  return { zoomBy, goTo, showCampus };
 }
 
 // Owns the map's handle and follows its camera. The zoom is counted from the fit zoom, which the map gives. A move
@@ -84,27 +112,12 @@ export function useMainMap(): MainMap {
     },
     [fitted],
   );
-  const zoomBy = useCallback(
-    (steps: number) => {
-      move((_fit, zoomNow) => ({ zoom: zoomNow + steps * ZOOM_OFFSET.step }));
-    },
-    [move],
-  );
-  const goTo = useCallback(
-    (position: LatLng, level: ZoomLevel, orCloser = false) => {
-      move((fit, zoomNow) => {
-        const zoom = fit + ZOOM_OFFSET[level];
-        return { centre: position, zoom: orCloser ? Math.max(zoom, zoomNow) : zoom };
-      });
-    },
-    [move],
-  );
-  const showCampus = useCallback(() => {
-    move((fit) => ({ centre: centreOf(CAMPUS_BOUNDS), zoom: fit }));
-  }, [move]);
+  const { zoomBy, goTo, showCampus } = useMoves(move);
   const covered = useNavCoverOnMain();
   const fitTo = useFit(fitInto, ZOOM_OFFSET.pins, covered);
+  const fitGroup = useFit(fitInto, MAX_ZOOM, covered);
   const answerMoves = { fitAnswer: useFit(fitInto, ZOOM_OFFSET.close, covered), moveTo: place };
   const detail = camera === null || fitZoom === null ? 'overview' : zoomDetail(camera.zoom, fitZoom);
-  return { ref, onCameraIdle, onFitZoom, camera, fitZoom, detail, zoomBy, goTo, showCampus, fitTo, ...answerMoves };
+  const moves = { zoomBy, goTo, showCampus, fitTo, fitGroup, ...answerMoves };
+  return { ref, onCameraIdle, onFitZoom, camera, fitZoom, detail, ...moves };
 }

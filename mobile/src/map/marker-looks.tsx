@@ -43,9 +43,9 @@ import {
   MapPin,
   type MapPlaceKind,
   MapRestaurant,
-  MapStudyCluster,
   type PersonTone,
 } from '@/design-system';
+import { countWords } from '@/design-system/map-mark-badges';
 import { answerName } from './answer-look-name';
 import type { Size } from './projection';
 
@@ -119,19 +119,18 @@ export type MarkerLook =
       asks?: boolean;
       label?: string;
     } & InterestLook)
-  // Study pins merged while the whole campus is in view, with how many they are.
-  | { kind: 'study-cluster'; count: number; selected?: boolean }
-  // The Place of restaurants with menus today, at every level of detail.
-  | { kind: 'restaurant'; selected?: boolean }
+  // The Place of restaurants with menus today, at every level of detail; with `count`, several merged (P06-132).
+  | { kind: 'restaurant'; count?: number; selected?: boolean }
   // A building pressed that holds no mark (P06-129): the navy dot of 14 with the chosen halo.
   | { kind: 'pressed' }
   // Things of several kinds at one place: a pill of a part for each kind, in the order given, on its centre (P06-96, P06-129).
   // `starred` draws the official part's star on a pin: a Favorite Event is among them. `asks` carries the red dot of a
-  // received invitation among them. No name: the pill has none at any level.
+  // received invitation among them. No name: the pill has none at any level. `count` is how many things it holds.
   | ({
       kind: 'group';
       kinds: readonly MapPlaceKind[];
       form: MarkerForm;
+      count?: number;
       selected?: boolean;
       starred?: boolean;
       asks?: boolean;
@@ -156,21 +155,19 @@ export function lookName(look: MarkerLook): string {
   }
   const selected = look.selected === true && 'selected';
   if (look.kind === 'restaurant') {
-    return parts('restaurant', selected);
+    return parts('restaurant', counted(look.count), selected);
   }
   if (look.kind === 'group') {
     return parts(
       'group',
       look.kinds.join('+'),
       look.form,
+      counted(look.count),
       look.starred === true && 'starred',
       look.asks === true && 'asks',
       selected,
       ...interestParts(look),
     );
-  }
-  if (look.kind === 'study-cluster') {
-    return parts('study-cluster', String(look.count), selected);
   }
   if (look.kind === 'person') {
     const photo = look.photo !== null && 'photo';
@@ -183,13 +180,17 @@ export function lookName(look: MarkerLook): string {
   return placeName(look, selected);
 }
 
+// A count as it is drawn, "9+" above 9, so that every count past it is one picture.
+function counted(count: number | undefined): string | false {
+  return (count ?? 0) > 0 && countWords(count ?? 0);
+}
+
 // The name of a single place's look.
 function placeName(look: Extract<MarkerLook, { kind: MapPlaceKind }>, selected: string | false): string {
-  const count = look.form === 'pin' && (look.count ?? 0) > 0 && String(look.count);
   return parts(
     look.kind,
     look.form,
-    count,
+    look.form === 'pin' && counted(look.count),
     look.muted === true && 'muted',
     look.starred === true && 'starred',
     look.asks === true && 'asks',
@@ -277,7 +278,7 @@ function PlainLookView({ look, onPhotoSettled, testID }: LookViewProps): ReactEl
     );
   }
   if (look.kind === 'restaurant') {
-    return <MapRestaurant selected={look.selected} />;
+    return <MapRestaurant count={look.count} selected={look.selected} />;
   }
   if (look.kind === 'pressed') {
     return <MapMark ink={color.snuBlue} size="dot" state="chosen" testID={testID} />;
@@ -286,19 +287,22 @@ function PlainLookView({ look, onPhotoSettled, testID }: LookViewProps): ReactEl
     return <MapAnswerMark label={look.label} symbol={look.symbol} testID={testID} />;
   }
   if (look.kind === 'group') {
-    return look.form === 'dot' ? (
-      <MapGroupDot dot={dotOf(look)} kinds={look.kinds} selected={look.selected} />
-    ) : (
-      <MapGroupPin dot={dotOf(look)} kinds={look.kinds} selected={look.selected} starred={look.starred} />
-    );
-  }
-  if (look.kind === 'study-cluster') {
-    return <MapStudyCluster count={look.count} selected={look.selected} />;
+    return <GroupView look={look} />;
   }
   return look.form === 'dot' ? (
     <MapDot dot={dotOf(look)} kind={look.kind} selected={look.selected} />
   ) : (
     <PlacePin look={look} />
+  );
+}
+
+// A group's pill: the small one from far away, else the pin with its count (P06-132).
+function GroupView({ look }: { look: Extract<MarkerLook, { kind: 'group' }> }): ReactElement {
+  const { count, form, kinds, selected, starred } = look;
+  return form === 'dot' ? (
+    <MapGroupDot dot={dotOf(look)} kinds={kinds} selected={selected} />
+  ) : (
+    <MapGroupPin count={count} dot={dotOf(look)} kinds={kinds} selected={selected} starred={starred} />
   );
 }
 

@@ -3,6 +3,7 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { renderHook } from '@testing-library/react-native';
@@ -34,6 +35,7 @@ function mapAt(camera: MapCamera, moves: MapCamera[]): MainMap {
     goTo: nothing,
     showCampus: nothing,
     fitTo: nothing,
+    fitGroup: nothing,
     fitAnswer: nothing,
     moveTo: (to): void => {
       moves.push(to);

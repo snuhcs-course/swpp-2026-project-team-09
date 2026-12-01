@@ -27,6 +27,8 @@ interface GroupProps {
   starred?: boolean;
   // The red dot: a received invitation among them, or something new.
   dot?: boolean;
+  // How many things it holds, when more than its kinds (P06-132).
+  count?: number;
 }
 
 // What a screen reader says for the kinds: "공식 행사 · 파티".
@@ -115,7 +117,14 @@ function Part({
 // parts, each with its icon, in the app's order of kinds, parted by thin white seams, inside a white ring of 2. Four
 // kinds or more: three parts and a white end part with "+N". No name at any level, no tail: it sits on its centre. A
 // chosen one is 32 high with the navy halo. The red dot stands at its upper right. A screen reader says the kinds.
-function GroupTag({ kinds, selected = false, starred = false, far = false, dot = false }: GroupTagProps): ReactElement {
+function GroupTag({
+  kinds,
+  selected = false,
+  starred = false,
+  far = false,
+  dot = false,
+  count = 0,
+}: GroupTagProps): ReactElement {
   const { side, part, icon } = sizes(far, selected);
   const shown = kinds.length > PILL_PARTS + 1 ? kinds.slice(0, PILL_PARTS) : kinds;
   const more = kinds.length - shown.length;
@@ -152,7 +161,7 @@ function GroupTag({ kinds, selected = false, starred = false, far = false, dot =
             </View>
           ) : null}
         </View>
-        <MarkBadges dot={dot} />
+        <MarkBadges count={count} dot={dot} />
       </View>
     </View>
   );

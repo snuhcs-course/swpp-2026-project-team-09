@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { createRef } from 'react';
@@ -30,6 +31,7 @@ export function mapOf(fitZoom: number | null, asked: Asked): MainMap {
     goTo: nothing,
     showCampus: nothing,
     fitTo: nothing,
+    fitGroup: nothing,
     fitAnswer: (): void => {
       asked.fits += 1;
     },
