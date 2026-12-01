@@ -2932,6 +2932,14 @@ Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with noth
       `overlap` stays for the model's words.
     - An app before this reads the new span as plain times: its handle sits at the leave, and it ignores `arriveAt`,
       `walkMinutes` and `sides`. Deploy the main server before the app that reads them.
+  - **A meal's range widens past its serving** (P01 ticket 58, `mealReach` in `free-time/band-range.ts`). A meal's
+    band, with a plan or without one, carries `reach: { startAt, endAt }` when it runs past `range`. It runs from the
+    range's start to the day's last half hour (23:30), as `bandRange` gives it with no closing: the app widens its track
+    that far while a handle is held past an edge. `range` stays the serving window that an older app draws. The lanes
+    and the other Friends' stretches run over the reach, so what lies past the range is there once it widens. A time
+    past a Restaurant's serving drops that Restaurant as a dropped row with its reason. With none left, the answer has
+    no plan, and its band keeps the span set by hand, past the serving too, in a range that holds it (`handSpanOf`).
+    A meet's and a study's range is already the day's hours or the place's, and they carry no `reach`.
   - **A meet** (`{ "kind": "meet", "date", "people", "window", "placeId" }`, `gathering/meet-plan.service.ts`): the
     earliest stretch between 09:00 and 22:00, from now or `window.from`, that the asker and the Friends share, at the
     place where they

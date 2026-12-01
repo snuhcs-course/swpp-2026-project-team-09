@@ -60,6 +60,9 @@ export interface TimeBand {
   // User leaves then, with the walk from it; its end reaches the next item that many minutes late. Absent for none.
   // `late.startAt`: when the item reached late starts, by which it is found on the User's lane.
   sides?: { leaving?: { walkMinutes: number | null }; late?: { minutes: number; startAt: string } };
+  // How far the card may widen `range` while a handle is held past its edge (P01 ticket 58): a meal's runs past its
+  // serving to the day's limit. Absent where it is the range itself, and from an older main server.
+  reach?: { startAt: string; endAt: string };
   // The span is the time the User keeps free (P01 ticket 57): `startAt` is when they leave, `arriveAt` when they reach
   // the place where it is later. An older main server leaves it out, and its span starts on arriving.
   arriveAt?: string;

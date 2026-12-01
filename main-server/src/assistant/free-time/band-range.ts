@@ -3,9 +3,11 @@
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { koreaDate } from '../korea-time.js';
+import { type TimeBand } from '../dto/answer.dto.js';
+import { koreaDate, koreaTime } from '../korea-time.js';
 import { endOfDay, onDay } from './free-time.js';
 import { type Interval } from './meal-fit.js';
 
@@ -45,6 +47,15 @@ export interface RangeBounds {
 // (`hand-overlap.ts`).
 export function mealBounds(_span: Interval, served: Interval): { opens: Date; closes: Date } {
   return { opens: served.start, closes: served.end };
+}
+
+// How far a meal's range reaches on the card (P01 ticket 58, the user's "2 나", 2026-12-01): as `bandRange` over the
+// same day with no closing, so to the day's last half hour, past the meal's serving: a Restaurant may serve between
+// meals, and one whose serving has ended at the time chosen drops out of the plan. Nothing past the range itself
+// otherwise.
+export function mealReach(asked: RangeAsked, range: { from: Date; until: Date }): Pick<TimeBand, 'reach'> {
+  const { until } = bandRange({ ...asked, bounds: { ...asked.bounds, closes: null } });
+  return until > range.until ? { reach: { startAt: koreaTime(range.from), endAt: koreaTime(until) } } : {};
 }
 
 // A fixed band's stretch (`fixedRange`): from an hour before its span to half an hour past it.
