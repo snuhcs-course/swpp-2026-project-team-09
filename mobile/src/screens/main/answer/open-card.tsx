@@ -20,7 +20,7 @@ import Reanimated, {
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
-import { color, radius, shadow, space } from '@/design-system';
+import { color, Glass, radius, space } from '@/design-system';
 import { type Caps, FADE, heightsOf, underOf, useCaps } from './card-caps';
 import { type Level, type LevelHeights, LEVELS, stepsOf } from './card-levels';
 import { type CardMotion, useCardMotion } from './card-motion';
@@ -282,7 +282,7 @@ export function OpenCard(props: FrameCardProps): ReactElement {
           style={[styles.card, moved, rested]}
           testID={testID}
         >
-          <View style={{ paddingBottom: barRoom }}>
+          <Glass level="panel" style={[styles.glass, { paddingBottom: barRoom }]}>
             {props.raising !== undefined || props.onClose !== undefined ? (
               <CardTop onHeight={card.setAbove} props={props} ruled={card.ruled} steps={card.steps} />
             ) : null}
@@ -298,7 +298,7 @@ export function OpenCard(props: FrameCardProps): ReactElement {
                 scrolls={card.scrolls}
               />
             )}
-          </View>
+          </Glass>
         </Reanimated.View>
       </GestureDetector>
       {room === null ? null : (
@@ -319,11 +319,9 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    backgroundColor: color.surface,
-    boxShadow: shadow.sheet,
   },
+  // The sheet's surface is the glass panel over the map, as every card and sheet over it (P06-170, on trial).
+  glass: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl },
   content: { paddingHorizontal: OPEN_EDGE },
   parts: { gap: space[3] },
   fade: { position: 'absolute', right: 0, left: 0, height: FADE, pointerEvents: 'none' },
