@@ -96,7 +96,7 @@ describe('the 학생증 guide', () => {
 
     await user.press(tab('수령'));
     expect(screen.getByText('방문 수령')).toBeVisible();
-    expect(screen.getByText('67동 · 두레문예관 2층')).toBeVisible();
+    expect(screen.getByText(/67동 · 두레문예관 2층/u)).toBeVisible();
     expect(screen.getByText('신청 다음 날부터')).toBeVisible();
     expect(button('길찾기')).toBeVisible();
 
@@ -134,7 +134,7 @@ describe('a guide of places side by side', () => {
     await user.press(tab('단과대'));
     await user.press(button('경청'));
 
-    expect(screen.getByText('58동 210호')).toBeVisible();
+    expect(screen.getByText(/58동 210호/u)).toBeVisible();
     expect(screen.getByText('무료')).toBeVisible();
     expect(button('길찾기')).toBeVisible();
   });
@@ -161,10 +161,14 @@ describe("a guide's pins", () => {
 
     await openGuide('thousand-won-meals');
 
-    expect(pins()).toEqual([
-      ['pick', 1],
-      ['candidate', 2],
-    ]);
+    // In any order: the chosen mark is drawn last, over the others (P06 ticket 146).
+    expect(pins()).toHaveLength(2);
+    expect(pins()).toEqual(
+      expect.arrayContaining([
+        ['pick', 1],
+        ['candidate', 2],
+      ]),
+    );
   });
 
   it('draw a passed step as they draw one to come', async () => {

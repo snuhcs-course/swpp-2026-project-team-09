@@ -2,19 +2,16 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { Text } from '@/design-system/scaled-text';
+import { View } from 'react-native';
 import type { TutorialAction } from '@/api/tutorial-types';
-import { color, font, Icon, type IconName, radius, space, type TutorialCategoryTone } from '@/design-system';
-import { ROUTE_BUTTON } from '@/features/map/route-words';
+import { ButtonRow } from '@/design-system';
 import { openSite } from './web-links';
 
-const ACTION_ICON: Record<TutorialAction['kind'], IconName> = { route: 'route', link: 'globe', ask: 'spark' };
-
-// The one filled cell among a step's buttons: 퀘스트에 넣기 (P06 ticket 94).
+// The one filled button of a step's row: 퀘스트에 넣기 (P06 ticket 94).
 export interface PrimaryAction {
   words: string;
   disabled: boolean;
@@ -22,90 +19,42 @@ export interface PrimaryAction {
 }
 
 interface ActionsProps {
-  actions: readonly TutorialAction[];
-  tone: TutorialCategoryTone;
-  onRoute: () => void;
+  // The step's other button, beside 퀘스트에 넣기: a site's or the AI's. 길찾기 is not one: it stands at the end of
+  // the place line (P06 ticket 146).
+  action: TutorialAction | null;
   onAsk: (words: string) => void;
   primary: PrimaryAction;
 }
 
-// The row's height, over which the sheet keeps its side margin (`guide-frame.tsx`).
-export const ACTION_HEIGHT = 44;
+// The row's height, the shared button row's on a card, over which the sheet keeps its side margin (`guide-frame.tsx`).
+export const ACTION_HEIGHT = 40;
 
-function ActionCell({
-  action,
-  tone,
-  onRoute,
-  onAsk,
-}: Omit<ActionsProps, 'actions' | 'primary'> & { action: TutorialAction }): ReactElement {
-  const site = action.kind === 'link';
-  const ink = tone.ink;
-  // A route's button says the app's one word for directions, whatever the content calls it.
-  const words = action.kind === 'route' ? ROUTE_BUTTON : action.words;
+// The step's buttons over the sheet's bottom: the shared button row (the card button rules of 2026-12-01, P06 ticket
+// 146), 퀘스트에 넣기 its one main button in navy on the right, the step's other button outlined on the left.
+export function Actions({ action, onAsk, primary }: ActionsProps): ReactElement {
+  const site = action?.kind === 'link';
+  const other =
+    action === null || action.kind === 'route'
+      ? null
+      : {
+          label: action.words,
+          accessibilityLabel: site ? `${action.words} (외부 사이트)` : action.words,
+          icon: site ? ('globe' as const) : ('spark' as const),
+          onPress: (): void => {
+            if (action.kind === 'link') {
+              openSite(action.url);
+            } else {
+              onAsk(action.ask);
+            }
+          },
+        };
   return (
-    <Pressable
-      accessibilityLabel={site ? `${words} (외부 사이트)` : words}
-      accessibilityRole="button"
-      onPress={() => {
-        if (action.kind === 'link') {
-          openSite(action.url);
-        } else if (action.kind === 'ask') {
-          onAsk(action.ask);
-        } else {
-          onRoute();
-        }
-      }}
-      style={[styles.action, styles.actionOther]}
-    >
-      <Icon color={ink} name={ACTION_ICON[action.kind]} size={18} />
-      <Text style={[styles.actionWords, { color: ink }]}>{words}</Text>
-    </Pressable>
-  );
-}
-
-function PrimaryCell({ primary }: { primary: PrimaryAction }): ReactElement {
-  return (
-    <Pressable
-      accessibilityLabel={primary.words}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: primary.disabled }}
-      disabled={primary.disabled}
-      onPress={primary.onPress}
-      style={[styles.action, styles.actionPrimary, primary.disabled && styles.actionDone]}
-    >
-      <Text style={[styles.actionWords, { color: color.onPrimary }]}>{primary.words}</Text>
-    </Pressable>
-  );
-}
-
-// The step's buttons and 퀘스트에 넣기, one row of equal cells over the sheet's bottom (the user's choice of 2026-11-30,
-// 가안): 길찾기, the AI's and a site's white with a grey line, and 퀘스트에 넣기 after them the one filled in navy.
-export function Actions({ actions, primary, ...rest }: ActionsProps): ReactElement {
-  return (
-    <View style={styles.actions} testID="guide-actions">
-      {actions.map((action) => (
-        <ActionCell action={action} key={`${action.kind}-${action.words}`} {...rest} />
-      ))}
-      <PrimaryCell primary={primary} />
+    <View testID="guide-actions">
+      <ButtonRow
+        main={{ label: primary.words, onPress: primary.onPress, disabled: primary.disabled }}
+        other={other}
+        size="card"
+      />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', gap: space[2] },
-  action: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    minHeight: ACTION_HEIGHT,
-    paddingVertical: space[1],
-    paddingHorizontal: space[2],
-    borderRadius: radius.md,
-  },
-  actionPrimary: { backgroundColor: color.snuBlue },
-  actionDone: { opacity: 0.5 },
-  actionOther: { borderWidth: 1, borderColor: color.borderStrong, backgroundColor: color.surface },
-  actionWords: { flexShrink: 1, fontFamily: font.semiBold, fontSize: 15, lineHeight: 20 },
-});

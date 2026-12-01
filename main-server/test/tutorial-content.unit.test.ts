@@ -173,7 +173,8 @@ describe("The quests' icons and guides (P15 ticket 53)", () => {
       'bowl',
       'box',
       'laptop',
-      'book',
+      // The 공부공간 layer's open book, as every study place's (P06 ticket 146).
+      'bookOpen',
       'bus',
       'moon',
       'cross',

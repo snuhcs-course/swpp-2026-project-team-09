@@ -5,14 +5,14 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Fragment, type ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { TutorialRow, TutorialSpot } from '@/api/tutorial-types';
-import { color, font, Icon, radius, space, type TutorialCategoryTone, tutorialTone } from '@/design-system';
-import { ROUTE_BUTTON } from '@/features/map/route-words';
+import { color, font, Icon, radius, space, tutorialTone } from '@/design-system';
 import { openSite } from './web-links';
 import { RoundGlyph } from '@/design-system/round-number';
 
@@ -34,33 +34,19 @@ export function About({ paragraphs }: { paragraphs: readonly string[] }): ReactE
   );
 }
 
-function RowLine({
-  row,
-  at,
-  last,
-  tone,
-}: {
-  row: TutorialRow;
-  at: number;
-  last: boolean;
-  tone: TutorialCategoryTone;
-}): ReactElement {
+function RowLine({ row, at, last }: { row: TutorialRow; at: number; last: boolean }): ReactElement {
   const { url } = row;
   const words = (
     <>
-      <RoundGlyph
-        height={NUMBER}
-        style={[styles.number, last ? { backgroundColor: tone.ink, color: color.onPrimary } : styles.numberIdle]}
-        width={NUMBER}
-      >
+      <RoundGlyph height={NUMBER} style={[styles.number, last ? styles.numberLast : styles.numberIdle]} width={NUMBER}>
         {String(at + 1)}
       </RoundGlyph>
       {url === undefined ? null : <Icon color={tutorialTone.link} name="globe" size={16} />}
       <Text style={[styles.rowWords, url !== undefined && styles.rowLink]}>{row.words}</Text>
-      {row.note === undefined ? null : <Text style={[styles.note, { color: tone.ink }]}>{row.note}</Text>}
+      {row.note === undefined ? null : <Text style={styles.note}>{row.note}</Text>}
     </>
   );
-  const look = [styles.row, last ? { borderWidth: 2, borderColor: tone.ink } : styles.rowIdle];
+  const look = [styles.row, last ? styles.rowLast : styles.rowIdle];
   return url === undefined ? (
     <View style={look}>{words}</View>
   ) : (
@@ -78,13 +64,13 @@ function RowLine({
 }
 
 // An online step: each press in order, numbered, joined by a line; the last one outlined.
-export function Rows({ rows, tone }: { rows: readonly TutorialRow[]; tone: TutorialCategoryTone }): ReactElement {
+export function Rows({ rows }: { rows: readonly TutorialRow[] }): ReactElement {
   return (
     <View accessibilityLabel="누르는 순서" style={styles.rows}>
       {rows.map((row, at) => (
         <Fragment key={`${row.words}-${String(at)}`}>
           {at === 0 ? null : <View style={styles.joint} />}
-          <RowLine at={at} last={at === rows.length - 1} row={row} tone={tone} />
+          <RowLine at={at} last={at === rows.length - 1} row={row} />
         </Fragment>
       ))}
     </View>
@@ -94,12 +80,11 @@ export function Rows({ rows, tone }: { rows: readonly TutorialRow[]; tone: Tutor
 interface SpotsProps {
   spots: readonly TutorialSpot[];
   shown: number;
-  tone: TutorialCategoryTone;
   onPick: (spot: number) => void;
 }
 
 // The places of a step with several: a chip each, the shown one filled; a dashed one has no pin on the map.
-export function Spots({ spots, shown, tone, onPick }: SpotsProps): ReactElement {
+export function Spots({ spots, shown, onPick }: SpotsProps): ReactElement {
   return (
     <View accessibilityLabel="장소" style={styles.wrap}>
       {spots.map((spot, at) => {
@@ -114,12 +99,10 @@ export function Spots({ spots, shown, tone, onPick }: SpotsProps): ReactElement 
             }}
             style={[
               styles.spot,
-              on
-                ? { backgroundColor: tone.ink }
-                : { ...styles.spotOff, borderStyle: spot.place === undefined ? 'dashed' : 'solid' },
+              on ? styles.spotOn : { ...styles.spotOff, borderStyle: spot.place === undefined ? 'dashed' : 'solid' },
             ]}
           >
-            <Text style={[styles.spotWords, { color: on ? color.onPrimary : tone.ink }]}>{spot.name}</Text>
+            <Text style={[styles.spotWords, on ? styles.spotWordsOn : styles.spotWordsOff]}>{spot.name}</Text>
           </Pressable>
         );
       })}
@@ -154,21 +137,6 @@ export function LinkButton({ words, url }: { words: string; url: string }): Reac
   );
 }
 
-// 길찾기 as a row in the guide's sheet, in a link's look, when the footer's cell holds the step's own first button.
-export function RouteRow({ place, onPress }: { place: string; onPress: () => void }): ReactElement {
-  return (
-    <Pressable accessibilityLabel={ROUTE_BUTTON} accessibilityRole="button" onPress={onPress} style={styles.link}>
-      <Icon color={color.snuBlue} name="route" size={20} />
-      <Text numberOfLines={1} style={styles.linkWords}>
-        {ROUTE_BUTTON}
-      </Text>
-      <Text numberOfLines={1} style={styles.linkHost}>
-        {place}
-      </Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   about: { gap: 6, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: color.border },
   aboutWords: { fontFamily: font.medium, fontSize: 14, lineHeight: 21, color: color.inkMuted },
@@ -188,6 +156,9 @@ const styles = StyleSheet.create({
   rowIdle: { boxShadow: '0 1px 2px rgba(14, 19, 48, 0.08)' },
   number: { overflow: 'hidden', borderRadius: 7, fontFamily: font.bold, fontSize: 11 },
   numberIdle: { backgroundColor: tutorialTone.idle, color: color.inkMuted },
+  // The last press of an online step, which does it: navy, as what is pressed is (P06 ticket 146).
+  numberLast: { backgroundColor: color.snuBlue, color: color.onPrimary },
+  rowLast: { borderWidth: 2, borderColor: color.snuBlue },
   rowWords: { flex: 1, fontFamily: font.bold, fontSize: 14, lineHeight: 20, color: color.ink },
   rowLink: { color: tutorialTone.link, textDecorationLine: 'underline' },
   note: {
@@ -199,6 +170,7 @@ const styles = StyleSheet.create({
     fontFamily: font.bold,
     fontSize: 11,
     lineHeight: 16,
+    color: color.snuBlue,
   },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   spot: {
@@ -208,8 +180,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[3],
     borderRadius: radius.full,
   },
+  // The shown spot as the chosen step tab is: pale blue with navy words (P06 ticket 146).
+  spotOn: { backgroundColor: color.blue100 },
   spotOff: { borderWidth: 1, borderColor: color.borderStrong },
   spotWords: { fontFamily: font.bold, fontSize: 13, lineHeight: 18 },
+  spotWordsOn: { color: color.snuBlue },
+  spotWordsOff: { color: color.inkMuted },
   link: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -198,7 +198,7 @@ function useOpenCard(props: FrameCardProps): OpenCardState {
   const level = raising?.level ?? 'low';
   const measures = useMeasures(props);
   const { padTop, above, setAbove, setNatural, caps, heights, steps } = measures;
-  const band = lowBandOf(caps, heights, { padTop, natural: measures.natural, lowEnd: null });
+  const band = lowBandOf(caps, heights, { padTop, natural: measures.natural, lowEnd: props.lowEnd ?? null });
   // Before the stage is laid out: the card's height as laid out, which a drag down measures against.
   const [laid, setLaid] = useState(0);
   const extra = above + barRoom;
