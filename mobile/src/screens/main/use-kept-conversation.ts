@@ -39,7 +39,7 @@ export interface KeptConversation {
   focusInput: () => void;
   // The turn on screen is the conversation's latest: only then do 다시 시도 and the failed words put back act on it.
   latest: boolean;
-  // An old turn on screen: which question it is, from 1, of how many (P06 ticket 167). Null on the latest.
+  // An old turn on screen: which question it is, from 1, of how many (P06 ticket 168). Null on the latest.
   viewing: { at: number; count: number } | null;
   // "최신으로": the latest turn on screen again.
   showLatest: () => void;
@@ -81,7 +81,7 @@ function viewOf(bubbles: readonly ChatBubble[], viewed: Viewed | null): readonly
 type Showing = Pick<Chat, 'send' | 'sendNew' | 'askApp' | 'addRecalculated' | 'addOwn' | 'askOwn' | 'resume'>;
 
 // What adds to the conversation shows the frame again. A message sent while an old turn is on screen goes on from
-// that turn, `view` (P06 ticket 167); a card's button pressed there adds to the conversation as it is.
+// that turn, `view` (P06 ticket 168); a card's button pressed there adds to the conversation as it is.
 function useShowing(chat: Chat, show: () => void, view: readonly ChatBubble[] | null): Showing {
   const { send, sendNew, askApp, addRecalculated, addOwn, askOwn, resume, branch } = chat;
   const end = view?.at(-1)?.id;

@@ -17,7 +17,7 @@ import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 import { answerShuttle } from './support/shuttle';
 
-// P06 ticket 167, against the fake main server: the list of questions' rules of 2026-12-01. The trash stands inside the
+// P06 ticket 168, against the fake main server: the list of questions' rules of 2026-12-01. The trash stands inside the
 // tinted row, and a kept conversation's inside its own row. A kept conversation's row is its last question, with "질문
 // N개 · …" under it. A trash erases at once, and the notice "대화를 지웠어요" offers 되돌리기 for its 3 s, which brings the
 // conversation back as it was. The map's chip is always the most recent conversation, "이어서 · …"; "지난 대화 N" and

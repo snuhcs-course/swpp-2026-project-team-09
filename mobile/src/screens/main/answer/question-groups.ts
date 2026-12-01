@@ -9,7 +9,7 @@ import type { QuestionRow } from '@/features/assistant/turn-outcome';
 // The list of questions' two groups, moved out of `question-list.tsx` for its length (P06 ticket 157).
 
 // A kept conversation as one row: how many questions it holds, and its last question, whose words, time, outcome and
-// turn the row shows and a press brings back (P06 ticket 167).
+// turn the row shows and a press brings back (P06 ticket 168).
 export interface ConversationRow {
   conversation: number;
   count: number;

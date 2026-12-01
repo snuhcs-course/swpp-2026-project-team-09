@@ -170,14 +170,14 @@ export interface Chat {
   resume: (id: number) => void;
   // The conversations kept beside the current one, the one left last first.
   earlier: readonly EarlierConversation[];
-  // "모두 지우기": erases the kept conversations, never the current one; gives what brings them back (P06 ticket 167).
+  // "모두 지우기": erases the kept conversations, never the current one; gives what brings them back (P06 ticket 168).
   clearEarlier: () => () => void;
-  // A message from an old turn: keeps the conversation, and goes on from `upTo`, that turn's end (P06 ticket 167).
+  // A message from an old turn: keeps the conversation, and goes on from `upTo`, that turn's end (P06 ticket 168).
   branch: (upTo: readonly ChatBubble[]) => void;
-  // A kept conversation's trash: erases that one, by its id. Gives what puts it back in its place (P06 ticket 167).
+  // A kept conversation's trash: erases that one, by its id. Gives what puts it back in its place (P06 ticket 168).
   removeEarlier: (id: number) => () => void;
   // The current conversation's trash: erases it, a question on its way dropped, and keeps nothing of it (P06
-  // ticket 157). Gives what brings it back as it was, without that question (P06 ticket 167).
+  // ticket 157). Gives what brings it back as it was, without that question (P06 ticket 168).
   removeCurrent: () => () => void;
   // 그만: takes back the question on its way, and drops its reply when it comes.
   stop: () => void;

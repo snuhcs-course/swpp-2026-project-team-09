@@ -19,7 +19,7 @@ import { answerShuttle } from './support/shuttle';
 // P06 ticket 157, against the fake main server: the current conversation's row in the list of questions has the trash
 // a kept conversation's row has. It erases that conversation at once and the everyday map comes back. Nothing offers
 // it again: no "이어서" chip for it, no count on the bar's middle, and a reply on its way is dropped as 그만 drops it.
-// Kept conversations stay, and the chip offers the latest of them (P06 ticket 167).
+// Kept conversations stay, and the chip offers the latest of them (P06 ticket 168).
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({

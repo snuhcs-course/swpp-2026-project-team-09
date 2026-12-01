@@ -20,7 +20,7 @@ import { answerShuttle } from './support/shuttle';
 
 // P04 ticket 49, against the fake main server: the list of questions is in two groups. "지금 대화" lists the current
 // conversation's questions, the one on screen tinted. "이전 대화" lists each kept conversation as one row, its last
-// question (P06 ticket 167), whose trash erases it at once. Its "모두 지우기" erases them at once too (P06 ticket 167),
+// question (P06 ticket 168), whose trash erases it at once. Its "모두 지우기" erases them at once too (P06 ticket 168),
 // and leaves the current conversation, with what "이어서 말하기" goes on from. The current conversation's own trash, first in the list, is P06 ticket 157's
 // (`answer-remove-current`).
 

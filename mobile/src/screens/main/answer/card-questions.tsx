@@ -52,7 +52,7 @@ const UNDO = '되돌리기';
 type Erasing = Pick<ChatSheetControl['chat'], 'clearEarlier' | 'removeCurrent' | 'removeEarlier'>;
 
 // Every erasing is at once, and the notice offers 되돌리기 for its 3 s, which brings back what it erased as it was (P06
-// ticket 167).
+// ticket 168).
 function useErasing(chat: Erasing): { [Key in keyof Erasing]: (...args: Parameters<Erasing[Key]>) => void } {
   const notice = useToast();
   const told = (words: string, undo: () => void): void => {

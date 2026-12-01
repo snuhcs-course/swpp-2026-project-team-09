@@ -17,7 +17,7 @@ import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 import { answerShuttle } from './support/shuttle';
 
-// P06 ticket 167, the rest of the list of questions' rules of 2026-12-01, against the fake main server. While an old
+// P06 ticket 168, the rest of the list of questions' rules of 2026-12-01, against the fake main server. While an old
 // turn is on screen, the tint is on its row and the trash stays on the current conversation's top row; a line over the
 // answer says which turn it is, "최신으로" goes back to the latest, and the input says "여기서 이어 말하기". A message
 // sent there goes on from that turn: the conversation as it was is kept among the earlier ones, with no mark, and the

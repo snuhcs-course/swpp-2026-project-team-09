@@ -22,7 +22,7 @@ export function oldTurnWords({ at, count }: { at: number; count: number }): stri
 }
 
 // Over an old turn's answer, one line: which question's answer is on screen, and "최신으로 ›", which puts the latest
-// back (P06 ticket 167). Nothing on the latest turn.
+// back (P06 ticket 168). Nothing on the latest turn.
 export function OldTurnLine({ control }: { control: ChatSheetControl }): ReactElement | null {
   const { viewing, showLatest } = control;
   if (viewing === null) {

@@ -23,7 +23,7 @@ import { PAST_CHATS } from './layout';
 
 // What the map screen's chip says while the answer is closed: the most recent conversation, the current one (board 17,
 // P04 ticket 11) with whether a reply came while it was closed, or else the kept one left last, by its id (P06 ticket
-// 167). Null while the answer is on screen or no conversation is left.
+// 168). Null while the answer is on screen or no conversation is left.
 export interface MapChip {
   asked: string;
   unseen: boolean;
@@ -53,7 +53,7 @@ export const OLD_TURN_PLACEHOLDER = '여기서 이어 말하기';
 
 // The AI input's placeholder: "이어서 말하기" in the answer, where a message goes on with the conversation, or the example
 // of an answer the reply on screen gives ("예: 14:00부터 16:00", the rule of 2026-11-22); "여기서 이어 말하기" while an old
-// turn is on screen, from which a message goes on (P06 ticket 167); on the main map, where a message always starts a
+// turn is on screen, from which a message goes on (P06 ticket 168); on the main map, where a message always starts a
 // new one, "무엇이든 물어보세요" (P04 ticket 33).
 export function placeholderOf({ framed, chat, latest }: Pick<ChatSheetControl, 'framed' | 'chat' | 'latest'>): string {
   if (!framed) {
@@ -75,7 +75,7 @@ interface PastChatsProps {
 }
 
 // The map screen's chip over the input, "이어서 · {question} ›": a press brings the current conversation's answer back
-// (P04 ticket 33), or takes the kept one up again at its last turn (P06 ticket 167). A reply that came while the answer
+// (P04 ticket 33), or takes the kept one up again at its last turn (P06 ticket 168). A reply that came while the answer
 // was closed puts a dot on the chip until the answer is shown again.
 export function PastChats({ control, chip, bottom }: PastChatsProps): ReactElement {
   // A question asked about a card shows the User's own words (P06 ticket 85).

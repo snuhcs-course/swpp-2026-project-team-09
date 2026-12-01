@@ -1,4 +1,4 @@
-# 167: The list of questions' rules of 2026-12-01
+# 168: The list of questions' rules of 2026-12-01
 
 Parent: [P06 spec](../spec.md)
 Status: ready-for-human (built; pictures from the emulator or the phone)

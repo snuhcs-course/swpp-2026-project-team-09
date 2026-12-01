@@ -85,7 +85,7 @@ export interface Room {
   interestsHint: boolean;
   // The line of a Quest made from a Plan is shown, above all of them. Left out, it is not.
   madeLine?: boolean;
-  // The chip "이어서 · …": a conversation is left while the answer is closed (P06 ticket 167).
+  // The chip "이어서 · …": a conversation is left while the answer is closed (P06 ticket 168).
   pastChats?: boolean;
   // The row of buttons is drawn: the User is in a Party. Left out, it is not.
   buttonRow?: boolean;

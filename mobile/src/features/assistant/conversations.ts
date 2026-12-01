@@ -66,7 +66,7 @@ function useRemoveCurrent(
 }
 
 // A conversation the User left for another, kept while the app runs (P04 ticket 10). Its id is given when it is kept
-// and never again: a conversation and the one gone on from one of its turns share their first bubbles (P06 ticket 167).
+// and never again: a conversation and the one gone on from one of its turns share their first bubbles (P06 ticket 168).
 export interface EarlierConversation {
   id: number;
   bubbles: readonly ChatBubble[];
@@ -102,7 +102,7 @@ function useKeeping(leave: (keepAsked?: boolean) => readonly ChatBubble[]): {
 // kept ones, and a kept one's trash that one (`clearEarlier`, `removeEarlier`, P04 ticket 49). The current one's trash
 // erases it, a question on its way dropped as 그만 drops it, and keeps nothing of it (`removeCurrent`, P06 ticket 157).
 // Each erasing gives what brings the conversations back as they were, the current one current again with the one
-// meanwhile put aside, without its question that was on its way (P06 ticket 167). A message sent from an old turn goes
+// meanwhile put aside, without its question that was on its way (P06 ticket 168). A message sent from an old turn goes
 // on from it: the conversation as it was is kept, and the current one is its turns up to that one (`branch`). Leaving
 // drops a question still on its way (`leave`). A message from the main map starts a new one with it (`sendNew`, P04
 // ticket 33). The app's own new conversation (`startOwn`, for `askOwn`) keeps a question still on its way with the one

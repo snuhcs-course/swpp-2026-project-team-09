@@ -42,7 +42,7 @@ interface QuestionListProps {
   onClearEarlier: () => void;
   // A kept conversation's trash: erases it at once, by its id.
   onRemoveEarlier: (conversation: number) => void;
-  // The current conversation's trash, on its top row: erases it at once (P06 tickets 157 and 167).
+  // The current conversation's trash, on its top row: erases it at once (P06 tickets 157 and 168).
   onRemoveCurrent: () => void;
 }
 
@@ -81,7 +81,7 @@ function Trash({ onPress }: { onPress: () => void }): ReactElement {
 }
 
 // One row: its shade, tinted while its answer is on screen, runs to the row's right edge, and what stands at its right
-// is inside it, the chevron or the trash, on the same line in every row (P06 ticket 167).
+// is inside it, the chevron or the trash, on the same line in every row (P06 ticket 168).
 function Row(props: {
   label: string;
   tinted: boolean;
@@ -111,7 +111,7 @@ function Row(props: {
 
 // A question of the current conversation. The one on screen is tinted, with nothing at its right; the others have a
 // chevron. The top row, the latest question, holds the conversation's trash instead, which erases the whole
-// conversation: inside the tint while the latest answer is on screen (P06 ticket 167).
+// conversation: inside the tint while the latest answer is on screen (P06 ticket 168).
 function Question({
   row,
   onPress,
@@ -168,7 +168,7 @@ function WordButton(props: { words: string; onPress: () => void }): ReactElement
   );
 }
 
-// The kept conversations: their header with "모두 지우기", which erases them at once (P06 ticket 167), and one row
+// The kept conversations: their header with "모두 지우기", which erases them at once (P06 ticket 168), and one row
 // each. The current conversation stays, what "이어서 말하기" goes on from.
 function Earlier(
   props: Pick<QuestionListProps, 'onPick' | 'onClearEarlier' | 'onRemoveEarlier'> & {
@@ -199,7 +199,7 @@ function Earlier(
 }
 
 // Every question of the conversations kept while the app runs (board 16), in the answer's card (board 6 of the
-// 2026-11-22 redesign), with no title of its own (P06 ticket 167). The current conversation's questions come first ("지금 대화"), each
+// 2026-11-22 redesign), with no title of its own (P06 ticket 168). The current conversation's questions come first ("지금 대화"), each
 // with when it was asked and what it came to, the one on screen tinted (board 9). The kept conversations follow ("이전
 // 대화"), one row each. A press brings that answer back to the map.
 export function QuestionList(props: QuestionListProps): ReactElement {

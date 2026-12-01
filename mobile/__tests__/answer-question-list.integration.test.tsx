@@ -166,7 +166,7 @@ describe("the caption's list of questions", () => {
     expect(caption().getByText(MEAL)).toBeVisible();
     expect(screen.getByLabelText(PLAN_MARK)).toBeOnTheScreen();
     await ask(user, '고마워', text('천만에요.'));
-    // P06 ticket 167: from that turn alone; the conversation with its later turns is kept apart.
+    // P06 ticket 168: from that turn alone; the conversation with its later turns is kept apart.
     const fromThere: unknown = expect.arrayContaining([{ role: 'user', text: MEAL }]);
     const notLater: unknown = expect.not.arrayContaining([{ role: 'user', text: GATE }]);
     const sent = server.received('POST /assistant/messages').at(-1)?.body;
@@ -216,7 +216,7 @@ describe('a question typed on the main map while a conversation is kept', () => 
     expect(caption().getByText(NEW)).toBeVisible();
     expect(screen.queryByRole('button', { name: CONTINUE })).toBeNull();
     await openList(user);
-    // The kept conversation is one row since P04 ticket 49: its last question and outcome (P06 ticket 167).
+    // The kept conversation is one row since P04 ticket 49: its last question and outcome (P06 ticket 168).
     expect(rowNames()).toEqual([
       `${ASKED_AT}, ${NEW}, ${NEW_REPLY}, 지금`,
       `${ASKED_AT}, ${GATE}, 질문 3개 · ${GATE_REPLY}`,
@@ -243,7 +243,7 @@ describe('a question typed on the main map while a conversation is kept', () => 
   });
 });
 
-// P04 tickets 44 and 49: a new question is the card's own "＋", not the list's; P06 ticket 167: the list has no title.
+// P04 tickets 44 and 49: a new question is the card's own "＋", not the list's; P06 ticket 168: the list has no title.
 describe("the caption's list header", () => {
   it('has no title and no "새 대화" of its own', async () => {
     const user = await askedThrice();
