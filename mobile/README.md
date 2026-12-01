@@ -821,7 +821,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   Each change goes to `POST /assistant/answers` with the User's position (`change` of `useShownAnswer`, the changes
   in `src/features/assistant/plan-input.ts`), one at a time: meanwhile the chips, the Friends, the handles, the arrows,
   and "되돌리기" take no press. Its answer replaces the one on screen: after a drag, keeping the Plan with the same
-  id or else the first; after any other change, showing the first; a failure says "다시 계산하지 못했어요. 잠시 후 다시 시도해 주세요" and changes nothing, and an answer that
+  id or else the first; after any other change, showing the first; a failure says "다시 계산하지 못했어요" and changes nothing, and an answer that
   comes after the conversation was forgotten or replaced is dropped. After a drag the band before it stays as a
   dashed outline, and "되돌리기" brings back what was shown before the drag without a request; any other change or a
   new reply drops it. Words sent while an answer is on screen carry its `input` and the id of the Plan on screen in
@@ -836,7 +836,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   Plan is on screen reads "보내는 중이에요", and the chips, the band, the arrows, the swipe, and the map take no press.
   A Quest made after its answer left the screen is told with the toast "파티를 만들고 초대를 보냈어요". 409
   `PLAN_CHANGED` recalculates from the same conditions and says "계획이 바뀌었어요. 다시 확인해 주세요"; any other failure says
-  "초대하지 못했어요. 잠시 후 다시 시도해 주세요". The made Quest's card shows the chips without a press, each Friend's
+  "초대하지 못했어요. 다시 시도해 주세요". The made Quest's card shows the chips without a press, each Friend's
   with the state ("민수 · 아직 안 봄", "수락", "거절", "5분 늦음", "빠짐"), "파티를 만들고 초대를 보냈어요" and "답이 없어도
   12:15에 가면 돼요", the Quest's steps in three columns (`quest-steps.tsx`: a white number on navy, the start, and
   the title), and "닫기" across the card, which hides the answer as ✕ does. The latest word counts
@@ -940,7 +940,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   in loop order, and has no button; a vehicle's says "셔틀버스 · 운행 중", "교내 순환 셔틀" and
   "{stop}에 있어요 · 다음 정류장 {next}", follows the vehicle's sets and closes when it goes, and "노선 보기" fits the
   camera to the whole line and closes the card. Outside weekdays from 08:00 to 21:00 in Korea's time
-  (`SERVICE_HOURS`), a notice without an icon says "지금은 셔틀버스가 운행하지 않아요 · 평일 08:00–21:00" only when the User turns the layer
+  (`SERVICE_HOURS`), a notice without an icon says "지금은 셔틀 운행 시간이 아니에요" only when the User turns the layer
   on by hand (its tile or a chat's map button): never at the app's start with the layer left on, never when the hours
   end, never after a fetch recovers. While the shuttle is not in service the 셔틀버스 tile of the 편의기능 stack reads
   "운행 종료" in place of ON or OFF, by the phone's clock checked every 5 seconds whether the layer is on or off, with no
@@ -1734,7 +1734,10 @@ The app's look is the team's design system "SNU Now", the one the wireframes are
   보기"): pressing it acts and takes the notice away. The icon says what the words say: `success` a check, `failure`
   an alert, and none for plain information. A notice says only the result of what the User just did that the screen
   does not show (copied, sent, a save that failed) and what happened to the User elsewhere (put out of a 파티); a state
-  the screen can show in place is not said by a notice. iOS announces its words and Android reads its live region.
+  the screen can show in place is not said by a notice. Its words fit two lines at font scale 1.3 in the narrowest
+  place, the map with no card on a phone 360 wide, and one line at 1.0 where they can; `notice-words-fit.unit`
+  measures every notice the code writes out against Pretendard's own widths. iOS announces its words and Android
+  reads its live region.
   `useNotReadyToast()` gives the call for a control whose feature belongs to another task: it says "준비 중이에요".
   A screen with something fixed to its bottom calls `useToastAbove(bottom, inFront, side)` with its place from
   `noticePlace`, as the tabs do; of several screens that say so, the latest still in front wins. The answer sheet's

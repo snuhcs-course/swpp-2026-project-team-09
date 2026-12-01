@@ -47,7 +47,7 @@ interface Where {
 }
 
 const MINUTE_MS = 60_000;
-const NOT_ANSWERED = '답을 가져오지 못했어요. 잠시 후 다시 시도해 주세요';
+const NOT_ANSWERED = '답을 가져오지 못했어요';
 const NO_MARKS: ReadonlyMap<string, InterestMark> = new Map();
 // Kept once, so that what is read anew keeps the marks and the cards as they were.
 const NO_NOTIFICATIONS: readonly KeptNotification[] = [];

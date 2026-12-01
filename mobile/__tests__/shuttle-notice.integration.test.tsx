@@ -35,7 +35,7 @@ jest.mock('@/auth/google', () => ({
 jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>('./support/secure-store'));
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
 
-const NOT_IN_SERVICE = '지금은 셔틀버스가 운행하지 않아요 · 평일 08:00–21:00';
+const NOT_IN_SERVICE = '지금은 셔틀 운행 시간이 아니에요';
 
 let server: FakeServer;
 

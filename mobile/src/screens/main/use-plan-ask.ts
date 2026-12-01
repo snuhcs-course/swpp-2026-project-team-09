@@ -15,7 +15,7 @@ import { useCampusPosition } from '@/features/assistant/use-tap-answer';
 
 export type PlanAction = Extract<LookupAction, { kind: 'plan' }>;
 
-export const NOT_ANSWERED = '답을 가져오지 못했어요. 잠시 후 다시 시도해 주세요';
+export const NOT_ANSWERED = '답을 가져오지 못했어요';
 
 export interface PlanAsk {
   asking: boolean;

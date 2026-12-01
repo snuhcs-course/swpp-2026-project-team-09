@@ -78,10 +78,10 @@ export function makingOf(
 }
 
 export const CHANGED = '계획이 바뀌었어요. 다시 확인해 주세요';
-const FAILED = '초대하지 못했어요. 잠시 후 다시 시도해 주세요';
-const NOT_DROPPED = '다시 고르지 못했어요. 잠시 후 다시 시도해 주세요';
+const FAILED = '초대하지 못했어요. 다시 시도해 주세요';
+const NOT_DROPPED = '다시 고르지 못했어요. 다시 시도해 주세요';
 // "여기로" invites nobody.
-const NOT_TAKEN = '답을 가져오지 못했어요. 잠시 후 다시 시도해 주세요';
+const NOT_TAKEN = '답을 가져오지 못했어요';
 
 // The first request for a Plan and its idempotency key. A press again sends the same request: the main server tells a
 // retry by the key and the whole body, which carries where the User was.

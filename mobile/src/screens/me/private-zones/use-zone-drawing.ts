@@ -16,7 +16,7 @@ import { atPoint, type MapCamera, type Point, type Size } from '@/map';
 
 export const BIGGER = '조금 더 크게 둘러 주세요';
 export const FIVE_AT_MOST = '5곳까지 그릴 수 있어요';
-const SAVED = '저장했어요 · 이 안에서는 친구에게 시간표만 보여요';
+const SAVED = '저장했어요 · 여기선 시간표만 보여요';
 const OUTLINE_MIN_POINTS = 3;
 
 // The camera the map last settled at, and the size of its view, by which a point of the view is a position.
