@@ -34,12 +34,11 @@ export interface TutorialFlow extends TutorialGuideFlow, TutorialRead {
   // A row of the list: the quest's guide, or its window without one.
   openQuest: (key: string) => void;
   closeSheet: () => void;
-  // The guide's layer off, by the chip's ✕ or the 편의기능 tile, and for a few seconds after it the line that says
-  // where to turn it on again; and on, by the tile (P06 ticket 164).
+  // The guide's layer off, by the chip's ✕ or the 편의기능 tile, with the notice that says where to turn it on again;
+  // and on, by the tile (P06 tickets 164 and 173).
   hidePill: () => void;
   showPill: () => void;
   hiding: boolean;
-  away: boolean;
   // The layer is on, and with it the chip (`useHidePill`).
   layerOn: boolean;
 }

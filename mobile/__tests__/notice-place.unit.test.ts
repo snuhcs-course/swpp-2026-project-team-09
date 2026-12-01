@@ -14,7 +14,7 @@ const INSET = 34;
 const NAV = tabBarHeight(INSET) - INSET;
 // The AI input's top over the navigation, where the credit stands while nothing stands at the left.
 const AI_TOP = 62;
-// Between the credit's line and the notice.
+// Between the credit's line and the notice over an open card.
 const CLEAR = 8;
 
 const MAP: Room = {
@@ -25,7 +25,7 @@ const MAP: Room = {
   interestsHint: false,
 };
 
-describe('Where a notice stands, so that it covers nothing', () => {
+describe('Where a notice stands: at the bottom, over no button', () => {
   it('stands 16 above the tab bar on the other tabs', () => {
     expect(noticePlace({ kind: 'tab' }, INSET)).toEqual({ bottom: NAV + 16, side: 16 });
   });
@@ -41,7 +41,7 @@ describe('Where a notice stands, so that it covers nothing', () => {
     });
   });
 
-  it('climbs with what stands at the left, the credit standing over it', () => {
+  it('climbs with what stands at the left, the credit standing over it, so that it covers no button there', () => {
     const guide = noticePlace({ kind: 'map', room: { ...MAP, tutorialStart: true } }, INSET);
 
     // The guide's pill, 44 high in the row's place, 78 over the navigation.
@@ -55,10 +55,11 @@ describe('Where a notice stands, so that it covers nothing', () => {
     });
   });
 
-  it("stands above the answer sheet's top while the answer is framed, the navigation gone", () => {
-    expect(noticePlace({ kind: 'map', room: { ...MAP, answerHeight: 300 } }, INSET)).toEqual({
-      bottom: 300 - INSET + CREDIT_ROOM + CLEAR,
-      side: 16,
-    });
+  it("stands 16 above the AI input at the screen's bottom while the answer is framed, however high its sheet is (P06 ticket 173)", () => {
+    const low = noticePlace({ kind: 'map', room: { ...MAP, answerHeight: 300 } }, INSET);
+    const high = noticePlace({ kind: 'map', room: { ...MAP, answerHeight: 600 } }, INSET);
+
+    expect(low).toEqual({ bottom: AI_TOP - INSET + 16, side: 16 });
+    expect(high).toEqual(low);
   });
 });

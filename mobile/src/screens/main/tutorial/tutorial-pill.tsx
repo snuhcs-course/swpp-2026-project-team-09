@@ -20,9 +20,6 @@ import { TUTORIAL_START } from '../layout';
 import type { TutorialFlow } from './use-tutorial-flow';
 import type { GuideSwitch } from '../layers';
 
-// Where the 새내기 가이드 is turned on again, said once its chip's ✕ turned it off (P06 tickets 94, 124 and 164).
-export const PILL_AWAY = '편의기능에서 다시 켤 수 있어요';
-
 // The 편의기능 stack's 가이드 tile: the guide's layer, on while the chip is, one switch with the chip's ✕ (P06 ticket 164).
 export function guideSwitchOf(flow: TutorialFlow): GuideSwitch {
   const on = flow.layerOn;

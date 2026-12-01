@@ -36,26 +36,8 @@ export function useTutorial(): TutorialRead {
   };
 }
 
-// How long the line that says where the guide is turned on again stays after it is turned off.
-const AWAY_MS = 4000;
-
-// The line that says where the guide is turned on again, held for a few seconds once it is turned off.
-function useAway(): [boolean, (away: boolean) => void] {
-  const [away, setAway] = useState(false);
-  useEffect(() => {
-    const timer = away
-      ? setTimeout(() => {
-          setAway(false);
-        }, AWAY_MS)
-      : null;
-    return (): void => {
-      if (timer !== null) {
-        clearTimeout(timer);
-      }
-    };
-  }, [away]);
-  return [away, setAway];
-}
+// Said in the app's one notice once the guide is turned off: where it is turned on again (P06 tickets 94 and 173).
+export const PILL_AWAY = '편의기능에서 다시 켤 수 있어요';
 
 // The layer of a tutorial the main server keeps `finished`, which the phone keeps (`storage/guide-layer`).
 function useFinishedLayer(): [boolean, (on: boolean) => void] {
@@ -84,19 +66,17 @@ export interface GuideLayer {
   hiding: boolean;
   hidePill: () => void;
   showPill: () => void;
-  away: boolean;
 }
 
 // The guide's layer on the account, turned off by the chip's ✕ or the 편의기능 tile's OFF, and on by the tile's ON (P06
-// ticket 164): one switch. The main server's answer replaces the cached tutorial. Turned off, `away` holds for a few
-// seconds the line that says where to turn it on again. A failure says so in a toast, and nothing changes. While a
+// ticket 164): one switch. The main server's answer replaces the cached tutorial. Turned off, the notice says where to turn it on
+// again. A failure says so in a toast, and nothing changes. While a
 // change is on its way, `hiding`, neither control takes a second press. A tutorial the main server keeps `finished`
 // stays so whatever `enable` and `stop` do, so its layer is the phone's (PR 951's review).
 export function useHidePill(tutorial: Tutorial | undefined): GuideLayer {
   const queryClient = useQueryClient();
   const showToast = useToast();
   const [hiding, setHiding] = useState(false);
-  const [away, setAway] = useAway();
   const [finishedOn, turnFinished] = useFinishedLayer();
   const finished = tutorial?.state === 'finished';
   const change = useCallback(
@@ -106,7 +86,9 @@ export function useHidePill(tutorial: Tutorial | undefined): GuideLayer {
         .then(
           (answer) => {
             queryClient.setQueryData<Tutorial>(TUTORIAL_KEY, answer);
-            setAway(off);
+            if (off) {
+              showToast(PILL_AWAY);
+            }
           },
           () => {
             showToast(NOT_SAVED, { icon: 'failure' });
@@ -116,7 +98,7 @@ export function useHidePill(tutorial: Tutorial | undefined): GuideLayer {
           setHiding(false);
         });
     },
-    [queryClient, showToast, setAway],
+    [queryClient, showToast],
   );
   return {
     layerOn: finished ? finishedOn : showsPill(tutorial),
@@ -124,7 +106,7 @@ export function useHidePill(tutorial: Tutorial | undefined): GuideLayer {
     hidePill: () => {
       if (finished) {
         turnFinished(false);
-        setAway(true);
+        showToast(PILL_AWAY);
         return;
       }
       change(() => apiClient.stopTutorial(), true);
@@ -136,6 +118,5 @@ export function useHidePill(tutorial: Tutorial | undefined): GuideLayer {
       }
       change(() => apiClient.enableTutorial(), false);
     },
-    away,
   };
 }
