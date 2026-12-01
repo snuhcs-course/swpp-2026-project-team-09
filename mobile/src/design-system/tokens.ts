@@ -181,15 +181,16 @@ export const mapMark = {
 // rest: the shadows, the map chip's rim, and `line`, the thin light line along a surface's top. Only `Glass`
 // (glass.tsx) reads them: a screen names a level and never these values.
 export const glass = {
-  // Outer bars, bottom sheets and cards over the map: the line, the board's floating shadow (between `shadow.float`
-  // and `shadow.mapCard`), and white at 80% where the panel is not blurred (A04-03).
-  panel: { ground: 'rgba(255, 255, 255, 0.8)', shadow: '0 4px 16px rgba(14, 19, 48, 0.16)' },
+  // Every surface over the map, the side panels, the cards and the sheets: the line, the board's floating shadow
+  // (between `shadow.float` and `shadow.mapCard`), and white at 90% where the panel is not blurred, the friend panel's
+  // white, which the owner found quiet over the map (P06-170, on trial; it was 80%, A04-03).
+  panel: { ground: 'rgba(255, 255, 255, 0.9)', shadow: '0 4px 16px rgba(14, 19, 48, 0.16)' },
   // A whole screen over the map, such as the Quest list (A04 ticket 08): blurred as a panel, and where nothing blurs a
   // denser white than a panel's, since its rows stand over the map's own names on every line.
   screen: { ground: 'rgba(255, 255, 255, 0.85)' },
-  // Chips, boxes, white buttons and light coloured chips inside a panel: white at 90%, above the 80% of the changelog
-  // of 11.24, so that they stand out on an unblurred panel's 80% (A04-03).
-  inner: { ground: 'rgba(255, 255, 255, 0.9)' },
+  // Chips, boxes, white buttons and light coloured chips inside a panel: white, so that they stand out on an unblurred
+  // panel's 90% (P06-170; it was 90% on a panel of 80%, A04-03).
+  inner: { ground: color.surface },
   // A grey input field inside a panel: the key colour at 5%.
   field: { ground: 'rgba(0, 26, 114, 0.05)' },
   // A small chip that stands on the map itself, such as a walk's minutes: white at 60%, a rim, a light shadow.

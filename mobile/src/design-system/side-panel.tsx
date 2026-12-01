@@ -3,6 +3,7 @@
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
@@ -57,7 +58,7 @@ export function SidePanel({ open, onClose, label, glass = false, children }: Sid
           ]}
         >
           {glass ? (
-            <Glass level="inner" style={styles.fill}>
+            <Glass level="panel" style={styles.fill}>
               {children}
             </Glass>
           ) : (
