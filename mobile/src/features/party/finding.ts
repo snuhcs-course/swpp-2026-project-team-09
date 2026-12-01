@@ -6,6 +6,7 @@
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Board, TimetableClass, Weekday } from '@/api/types';
@@ -22,12 +23,9 @@ export function matchesSearch(post: PostView, search: string): boolean {
   return matchesWords(search, [post.title, post.description, post.place]);
 }
 
-// 모집 중인 파티: the posts the User did not hide that match the search, in the order given.
-export function findPosts(
-  posts: readonly PostView[],
-  { search, hidden }: { search: string; hidden: readonly string[] },
-): PostView[] {
-  return posts.filter((post) => !hidden.includes(post.questId) && matchesSearch(post, search));
+// 모집 중인 파티: the posts that match the search, in the order given.
+export function findPosts(posts: readonly PostView[], search: string): PostView[] {
+  return posts.filter((post) => matchesSearch(post, search));
 }
 
 // 찾기's filter: one board, or 전체.

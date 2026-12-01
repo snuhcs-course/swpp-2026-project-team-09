@@ -6,12 +6,13 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type RefObject, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { BottomSheet, Button, color, DayTile, font, radius, SheetTitle, space } from '@/design-system';
+import { BottomSheet, Button, color, font, radius, SheetTitle, space } from '@/design-system';
 import { now } from '@/clock';
 import {
   canChoose,
@@ -28,8 +29,9 @@ import {
   choiceOf as openingChoice,
   withEnd,
   withStart,
+  choiceOn,
 } from '@/features/party/time-range';
-import { koreaDayOfMonth, koreaInstant, koreaWeekday, koreaWeekdayName } from '@/korea-time';
+import { Days } from './day-sheet';
 
 interface DateTimeSheetProps {
   open: boolean;
@@ -39,6 +41,8 @@ interface DateTimeSheetProps {
   value: StoredTime | null;
   onClose: () => void;
   onPick: (range: TimeRange) => void;
+  // The Quest's day, which the time stays on: the days are left out (P06 ticket 180). Null or left out shows them.
+  dayAt?: string | null;
 }
 
 const DAYS = 21;
@@ -52,13 +56,6 @@ function twoDigits(value: number): string {
 // "오늘 15:00–16:00", "내일 15:00–16:00", "10월 8일 (목) 15:00–16:00": what a form's time row shows for a step.
 export function whenWords(range: TimeRange): string {
   return rangeWords(range, now());
-}
-
-function dayTop(day: number, date: Date): string {
-  if (day === 0) {
-    return '오늘';
-  }
-  return day === 1 ? '내일' : koreaWeekdayName(date);
 }
 
 interface CellProps {
@@ -80,31 +77,6 @@ function Cell({ label, selected, disabled, onPress }: CellProps): ReactElement {
     >
       <Text style={[styles.cellWords, selected && styles.selectedWords, disabled && styles.faint]}>{label}</Text>
     </Pressable>
-  );
-}
-
-// The 21 days from today, in a row that scrolls, as 메뉴's day strip draws them.
-function Days({ today, day, onDay }: { today: Date; day: number; onDay: (day: number) => void }): ReactElement {
-  return (
-    <ScrollView contentContainerStyle={styles.days} horizontal showsHorizontalScrollIndicator={false}>
-      {Array.from({ length: DAYS }, (_, each) => {
-        const date = koreaInstant(today, each, 12, 0);
-        const top = dayTop(each, date);
-        return (
-          <DayTile
-            date={koreaDayOfMonth(date)}
-            key={each}
-            label={`${top} ${String(koreaDayOfMonth(date))}`}
-            onPress={() => {
-              onDay(each);
-            }}
-            selected={each === day}
-            top={top}
-            weekday={koreaWeekday(date)}
-          />
-        );
-      })}
-    </ScrollView>
   );
 }
 
@@ -223,14 +195,15 @@ interface Choosing {
 }
 
 // The choice, from `value` each time the sheet opens, with the start being set.
-function useChoosing(open: boolean, value: StoredTime | null, today: Date): Choosing {
-  const [choice, setChoice] = useState(() => openingChoice(value, today, DAYS));
+function useChoosing(open: boolean, value: StoredTime | null, today: Date, dayAt: string | null): Choosing {
+  const opening = (): RangeChoice => choiceOn(openingChoice(value, today, DAYS), dayAt, today);
+  const [choice, setChoice] = useState(opening);
   const [side, setSide] = useState<Side>('start');
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
-      setChoice(openingChoice(value, today, DAYS));
+      setChoice(opening());
       setSide('start');
     }
   }
@@ -251,9 +224,10 @@ function useChoosing(open: boolean, value: StoredTime | null, today: Date): Choo
 // start and the end with the side being set, its hour and its minute by fives, and `확인`. Changing the start keeps the
 // length, an hour until the User sets the end, and never past 23:55 of the day. Shared by the forms that ask for a
 // time.
-export function DateTimeSheet({ open, title = '언제', value, onClose, onPick }: DateTimeSheetProps): ReactElement {
+export function DateTimeSheet(props: DateTimeSheetProps): ReactElement {
+  const { open, title = '언제', value, onClose, onPick, dayAt = null } = props;
   const today = now();
-  const { choice, side, setDay, setSide, set } = useChoosing(open, value, today);
+  const { choice, side, setDay, setSide, set } = useChoosing(open, value, today, dayAt);
   const picked = rangeOf(choice, today);
   return (
     <BottomSheet
@@ -269,7 +243,7 @@ export function DateTimeSheet({ open, title = '언제', value, onClose, onPick }
       pullBody={false}
     >
       <View style={styles.body}>
-        <Days day={choice.day} onDay={setDay} today={today} />
+        {dayAt === null ? <Days day={choice.day} onDay={setDay} today={today} /> : null}
         <Sides choice={choice} onSide={setSide} side={side} />
         <Times choice={choice} onSet={set} side={side} />
         <Button
@@ -298,7 +272,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   preview: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 20, color: color.snuBlue },
-  days: { gap: space[2] },
   sides: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[3] },
   side: { paddingHorizontal: 14, paddingVertical: space[1], borderRadius: radius.full },
   sideOn: { backgroundColor: color.chosenSoft },

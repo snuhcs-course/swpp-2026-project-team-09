@@ -30,6 +30,7 @@
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type {
@@ -369,8 +370,6 @@ export const apiClient: ShownClient = {
   listPastQuests: (me) => chosen().listPastQuests(me),
   listOfficialRecruiting: () => chosen().listOfficialRecruiting(),
   joinOfficialRecruiting: (recruitingId) => chosen().joinOfficialRecruiting(recruitingId),
-  listHiddenPosts: () => chosen().listHiddenPosts(),
-  hidePost: (questId) => chosen().hidePost(questId),
   listCompanionSeekers: () => chosen().listCompanionSeekers(),
   askCompanionSeeker: (seekerId) => chosen().askCompanionSeeker(seekerId),
   askAssistant: (messages, context) => chosen().askAssistant(messages, context),

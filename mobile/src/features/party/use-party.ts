@@ -12,6 +12,7 @@
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQueries, useQuery } from '@tanstack/react-query';
@@ -20,7 +21,6 @@ import {
   classesQuery,
   companionSeekersQuery,
   friendsQuery,
-  hiddenPostsQuery,
   myJoinRequestsQuery,
   myPartyQuery,
   officialRecruitingQuery,
@@ -66,11 +66,10 @@ function combined<View>(
   };
 }
 
-// 찾기's posts: the recruiting Quests with a place left that match the search and that the User did not hide, the
-// newest first as the list holds them.
+// 찾기's posts: the recruiting Quests with a place left that match the search, the newest first as the list holds them.
 export function useFindPosts(search: string): ScreenData<PostView[]> {
-  const [entries, requests, friends, hidden, removals] = useQueries({
-    queries: [recruitingQuery('all'), myJoinRequestsQuery, friendsQuery, hiddenPostsQuery, questRemovalsQuery],
+  const [entries, requests, friends, removals] = useQueries({
+    queries: [recruitingQuery('all'), myJoinRequestsQuery, friendsQuery, questRemovalsQuery],
   });
   return combined(
     [entries, requests],
@@ -78,9 +77,9 @@ export function useFindPosts(search: string): ScreenData<PostView[]> {
       const posts = (entries.data ?? [])
         .map((entry) => entryPost(entry, requests.data ?? [], friends.data ?? [], removals.data ?? []))
         .filter((post) => hasRoom(post));
-      return findPosts(posts, { search, hidden: hidden.data ?? [] });
+      return findPosts(posts, search);
     },
-    [friends, hidden, removals],
+    [friends, removals],
   );
 }
 

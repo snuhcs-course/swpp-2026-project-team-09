@@ -16,6 +16,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -39,10 +40,9 @@ import {
   type Missing,
   missingOf,
   type PartyForm,
-  planChangeOf,
   shownSubQuest,
-  withEvent,
 } from '@/features/party/making';
+import { dayMovesOf, withEvent } from '@/features/party/quest-day';
 import { pickedOf } from '../../room/plan-form';
 import { showMine } from '../use-party-actions';
 import { eventWhere, type ProposalStart, type WhereStart } from './proposal-start';
@@ -191,7 +191,7 @@ function useSubmit(
       .then(async (place) => {
         const sent = { ...form, place };
         const elsewhere = quest === null && (await meetsElsewhere(where, form.event, place));
-        return send(sent, friends, quest === null ? null : planChangeOf(quest, sent, where.changed), elsewhere);
+        return send(sent, friends, quest === null ? [] : dayMovesOf(quest, sent.day), elsewhere);
       })
       .then((sending) => {
         setSaving(false);

@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -18,11 +19,11 @@ import { useEventView } from '@/features/events/use-events';
 import { boardName } from '@/features/party/boards';
 import type { PostView } from '@/features/party/posts';
 import type { PostDetailView } from '@/features/party/use-party';
-import { agoWords } from '@/features/quests/room-adapter';
+import { agoWords, stepViewsOf } from '@/features/quests/room-adapter';
 import { EventDetailSheet } from '../events/event-detail-sheet';
-import { PlaceWords, usePlaceOnMap } from '../place-map/place-on-map-sheet';
 import { Fill } from './post-card';
 import { PostReasons } from './post-reasons';
+import { PlanSteps } from '../room/plan-steps';
 
 // What 찾기's cards, 찾기's 모집글 sheet and the 모집글 screen show of a post. The stand-in photo and tags stay off
 // them (P06 ticket 12).
@@ -119,10 +120,10 @@ export function PostHead({ post }: { post: PostView }): ReactElement {
   );
 }
 
-// The 모집글: its head unless `headed` is false (the sheet draws it as its head), the Leader, a grey box with the time,
-// the place, the members and the event, the description and 추천 이유.
+// The 모집글 (P06 ticket 180): its head unless `headed` is false (the sheet draws it as its head), the Leader, the
+// description, the room's `일정` under the Quest's day, whose event step opens the event, the members in a grey box,
+// and 추천 이유.
 export function PostContent({ post, reasons, headed = true }: PostDetailView & { headed?: boolean }): ReactElement {
-  const placeOnMap = usePlaceOnMap();
   return (
     <View style={styles.content}>
       {headed ? <PostHead post={post} /> : null}
@@ -131,23 +132,17 @@ export function PostContent({ post, reasons, headed = true }: PostDetailView & {
         name={post.leader.name}
         role="모집자"
       />
-      <InfoBox>
-        <InfoLine icon="clock">{post.time}</InfoLine>
-        <PlaceWords onOpen={placeOnMap.open} point={post.point}>
-          {(link) => (
-            <InfoLine icon="pin" link={link}>
-              {post.place}
-            </InfoLine>
-          )}
-        </PlaceWords>
-        <InfoLine icon="users">{post.members}</InfoLine>
-        {post.event === null || post.eventId === null ? null : (
-          <EventLine event={{ id: post.eventId, title: post.event }} />
-        )}
-      </InfoBox>
       {post.description === '' ? null : <Text style={styles.description}>{post.description}</Text>}
+      <PlanSteps
+        event={post.eventId === null ? null : { id: post.eventId }}
+        holder={null}
+        questTitle={post.title}
+        steps={stepViewsOf(post.steps, now())}
+      />
+      <InfoBox>
+        <InfoLine icon="users">{post.members}</InfoLine>
+      </InfoBox>
       {reasons === null ? null : <PostReasons reasons={reasons} />}
-      {placeOnMap.sheet}
     </View>
   );
 }

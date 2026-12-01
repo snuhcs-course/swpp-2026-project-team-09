@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -112,7 +113,7 @@ export function useProposalMaking(onMade: Made, { latest, bubbles }: Kept = EVER
     sending.current.add(bubbleId);
     mark(bubbleId, 'making');
     const invitees = proposal.invitees.map(({ id }) => id);
-    void sendParty(form, invitees, null).then((sent) => {
+    void sendParty(form, invitees, []).then((sent) => {
       showToast(sent.toast, { icon: sendingIcon(sent) });
       if (sent.sent === 'refused' || sent.sent === 'held') {
         sending.current.delete(bubbleId);

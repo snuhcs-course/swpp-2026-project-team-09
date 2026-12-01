@@ -2,70 +2,225 @@
  * AI-generated with Claude
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { ReactElement, ReactNode } from 'react';
+import { type ReactElement, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import type { SubQuest } from '@/api/types';
 import { now } from '@/clock';
-import { Text } from '@/design-system/scaled-text';
-import { color, font, space } from '@/design-system';
-import { canAddStep, formPlanOf, formStepOf, withoutStep, withStep } from '@/features/party/form-steps';
-import type { FormStep } from '@/features/party/making';
+import { BottomSheet, Button, SheetScroll, SheetTitle, space } from '@/design-system';
+import { canAddStep, formPlanOf, formStepOf, shownPlace, withoutStep, withStep } from '@/features/party/form-steps';
+import type { FormEvent, PartyForm } from '@/features/party/making';
+import type { PickedPlace } from '@/features/places/picked-place';
+import { rangeWithEnd, type TimeRange } from '@/features/party/time-range';
+import { inPlanOrder } from '@/features/quests/plan-steps';
+import type { PlanStepView } from '@/features/quests/room-adapter';
+import { PlaceField, WhenField } from '../../room/plan-form';
 import { PlanSteps, type StepsHolder } from '../../room/plan-steps';
+import { SectionTitle } from '../../room/section-title';
 
-// A grey title over a part of the form: 일정, 파티 설정.
+// A title over a part of the form, 파티 설정, as the room and the `일정` draw theirs (P06 ticket 180).
 export function FormSectionTitle({ children }: { children: string }): ReactElement {
-  return <Text style={styles.title}>{children}</Text>;
+  return <SectionTitle>{children}</SectionTitle>;
 }
 
-interface FormStepsProps {
-  // The box of the time, the place and the event: the first 일정.
-  children: ReactNode;
-  // An edit changes its 일정 in the room, so it shows the box alone.
-  editing: boolean;
-  steps: FormStep[];
-  title: string;
-  // Applied to the list as it is when a save lands, which may come after another 일정 was added.
-  onChange: (update: (steps: FormStep[]) => FormStep[]) => void;
+// The first step's id in the form, its time and place being the form's own.
+const FIRST = 'first';
+const EVENT = 'event';
+export const FIRST_HINT = '시간과 장소를 정해 주세요';
+
+export interface FormWhere {
+  words: string;
+  picked: PickedPlace | null;
+  setWords: (words: string) => void;
+  setPicked: (place: PickedPlace | null) => void;
 }
 
-// 파티 만들기's `일정`: the box of the time and place, the first, then the room's numbered rows from 2, "+ 일정 추가"
-// and its sheet, kept in the form until the 파티 is posted with them (P06 ticket 161).
-export function FormSteps({ children, editing, steps, title, onChange }: FormStepsProps): ReactElement {
-  if (editing) {
-    return <>{children}</>;
-  }
-  const holder: StepsHolder = {
-    save: (sheet, content, where) => {
+interface FirstSheetProps {
+  open: boolean;
+  unset: boolean;
+  form: PartyForm;
+  where: FormWhere;
+  onTime: (range: TimeRange) => void;
+  onClose: () => void;
+}
+
+// The first step's sheet: its time on the Quest's day and its place, as a step's sheet asks them, without a name, the
+// Quest's title being it.
+function FirstSheet({ open, unset, form, where, onTime, onClose }: FirstSheetProps): ReactElement {
+  const name = unset ? '일정 추가' : '일정 수정';
+  return (
+    <BottomSheet head={<SheetTitle>{name}</SheetTitle>} label={name} onClose={onClose} open={open} testID="first-sheet">
+      {open ? <FirstFields form={form} onClose={onClose} onTime={onTime} unset={unset} where={where} /> : null}
+    </BottomSheet>
+  );
+}
+
+function FirstFields({ form, where, unset, onTime, onClose }: Omit<FirstSheetProps, 'open'>): ReactElement {
+  const [time, setTime] = useState<TimeRange | null>(() =>
+    form.startsAt === null ? null : rangeWithEnd(form.startsAt, form.endsAt),
+  );
+  const [words, setWords] = useState(where.words);
+  const [picked, setPicked] = useState(where.picked);
+  return (
+    <SheetScroll keyboardShouldPersistTaps="handled" style={styles.scroll}>
+      <View style={styles.sheet}>
+        <WhenField dayAt={form.day} onPick={setTime} time={time} />
+        <PlaceField
+          onSet={(set, place) => {
+            setWords(set);
+            setPicked(place);
+          }}
+          picked={picked}
+          words={words}
+        />
+        <View style={styles.buttons}>
+          <View style={styles.button}>
+            <Button full onPress={onClose} size="lg" variant="secondary">
+              취소
+            </Button>
+          </View>
+          <View style={styles.button}>
+            <Button
+              full
+              onPress={() => {
+                if (time !== null) {
+                  onTime(time);
+                }
+                where.setWords(words);
+                where.setPicked(picked);
+                onClose();
+              }}
+              size="lg"
+            >
+              {unset ? '추가' : '수정'}
+            </Button>
+          </View>
+        </View>
+      </View>
+    </SheetScroll>
+  );
+}
+
+// The step of the chosen event: its own time and place, which the Quest follows.
+function eventStep(event: FormEvent): SubQuest {
+  const time = rangeWithEnd(event.startsAt, event.endsAt);
+  return {
+    id: EVENT,
+    attending: true,
+    title: event.title,
+    ...time,
+    place:
+      event.place === null
+        ? null
+        : { placeId: null, label: event.place, latitude: event.latitude, longitude: event.longitude },
+    completion: 'by_time',
+    cancelled: false,
+    done: false,
+    ended: false,
+  };
+}
+
+// The first step without an event: the form's own time and place, under the Quest's title.
+function firstStep(form: PartyForm, where: FormWhere): SubQuest {
+  return {
+    id: FIRST,
+    attending: false,
+    title: form.title,
+    startsAt: form.startsAt,
+    endsAt: form.endsAt,
+    place: shownPlace(where.words.trim(), where.picked),
+    completion: 'by_time',
+    cancelled: false,
+    done: false,
+    ended: false,
+  };
+}
+
+// The day a step's time gives the form while 날짜 is not set.
+function dayOf(held: PartyForm, startsAt: string | null): string | null {
+  return held.day ?? startsAt;
+}
+
+// The rows, in time order: the event's step or the first, then the 일정 added.
+function formRows(form: PartyForm, where: FormWhere): PlanStepView[] {
+  const lead = form.event === null ? firstStep(form, where) : eventStep(form.event);
+  const ordered = inPlanOrder([lead, ...form.steps.map(({ shown }) => shown)]);
+  return formPlanOf(
+    ordered.map((step) => ({
+      content: { title: step.title, startsAt: step.startsAt, endsAt: step.endsAt },
+      shown: step,
+    })),
+    now(),
+  );
+}
+
+// The 일정 added stay in the form until the Quest is made with them.
+function formHolder(onChange: FormStepsProps['onChange']): StepsHolder {
+  return {
+    save: (sheet, content, at) => {
       const id = sheet.kind === 'edit' ? sheet.subQuest.id : `step-${sheet.key}`;
-      const step = formStepOf(id, content, where);
-      onChange((held) => withStep(held, step));
+      const step = formStepOf(id, content, at);
+      onChange((held) => ({ steps: withStep(held.steps, step), day: dayOf(held, content.startsAt) }));
       return Promise.resolve(true);
     },
     remove: (subQuest) => {
-      onChange((held) => withoutStep(held, subQuest.id));
+      onChange((held) => ({ steps: withoutStep(held.steps, subQuest.id) }));
     },
     note: null,
   };
+}
+
+interface FormStepsProps {
+  form: PartyForm;
+  where: FormWhere;
+  // Applied to the form as it is when a save lands, which may come after another 일정 was added.
+  onChange: (update: (held: PartyForm) => Partial<PartyForm>) => void;
+}
+
+// 퀘스트 만들기's `일정` (P06 ticket 180), the room's list: the event's step when one is chosen, else the first step with
+// the form's time and place, "시간과 장소를 정해 주세요" until they are set; then the 일정 added, kept in the form until
+// the Quest is made with them, in time order on the Quest's day. A step's time chosen before 날짜 gives the day.
+export function FormSteps({ form, where, onChange }: FormStepsProps): ReactElement {
+  const [first, setFirst] = useState(false);
+  const firstUnset = form.startsAt === null && where.words.trim() === '';
   return (
     <View testID="form-steps">
-      <FormSectionTitle>일정</FormSectionTitle>
-      {children}
-      <View style={styles.steps}>
-        <PlanSteps
-          addable={canAddStep(steps)}
-          firstNumber={2}
-          holder={holder}
-          placeLinks={false}
-          questTitle={title}
-          steps={formPlanOf(steps, now())}
-        />
-      </View>
+      <PlanSteps
+        addable={canAddStep(form.steps)}
+        dayAt={form.day}
+        holder={formHolder(onChange)}
+        ownStep={{
+          id: FIRST,
+          hint: firstUnset ? FIRST_HINT : null,
+          onPress: () => {
+            setFirst(true);
+          },
+        }}
+        placeLinks={false}
+        questTitle={form.title}
+        steps={formRows(form, where)}
+      />
+      <FirstSheet
+        form={form}
+        onClose={() => {
+          setFirst(false);
+        }}
+        onTime={(range) => {
+          onChange((held) => ({ ...range, day: dayOf(held, range.startsAt) }));
+        }}
+        open={first}
+        unset={firstUnset}
+        where={where}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  steps: { gap: space[1], marginTop: space[2] },
-  title: { marginBottom: space[1], fontFamily: font.bold, fontSize: 13, lineHeight: 18, color: color.inkMuted },
+  sheet: { gap: 14, paddingHorizontal: space[5] },
+  scroll: { flexShrink: 1 },
+  buttons: { flexDirection: 'row', gap: space[2], marginTop: space[1] },
+  button: { flex: 1 },
 });

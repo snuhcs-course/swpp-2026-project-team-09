@@ -16,6 +16,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
@@ -62,11 +63,13 @@ export async function invite(questId: string, friends: readonly string[]): Promi
   return { count: refused.length, full: refused.some((error) => isRefusal(error, 409, 'QUEST_FULL')) };
 }
 
-// What was done, with the one noun 파티 whatever the Quest's kind (`ROOM_WORDS`, P06 ticket 90): changed, made, or
-// posted.
-function doneOf(form: PartyForm, editing: boolean): string {
+// What was done (`ROOM_WORDS`): changed, made alone, made with Friends, or posted, as the form's button said it.
+function doneOf(form: PartyForm, editing: boolean, alone: boolean): string {
   if (editing) {
     return ROOM_WORDS.edited;
+  }
+  if (alone) {
+    return ROOM_WORDS.madeAlone;
   }
   return form.visibility === 'private' ? ROOM_WORDS.made : ROOM_WORDS.posted;
 }
@@ -80,18 +83,18 @@ function toastOf(done: string, editing: boolean, invited: number, refused: Invit
   return `${main} · ${refused.full ? FULL_TO_INVITE : `${String(refused.count)}명은 초대하지 못했어요`}`;
 }
 
-// An edit: the Quest's fields, then the time and place of its plan.
-async function change(quest: ShownQuest, form: PartyForm, plan: PlanChange | null, alone: boolean): Promise<void> {
+// An edit: the Quest's fields, then its steps, such as each moved to another 날짜.
+async function change(quest: ShownQuest, form: PartyForm, plan: readonly PlanChange[], alone: boolean): Promise<void> {
   const fields = changeOf(quest, form, alone);
   if (Object.keys(fields).length > 0) {
     await apiClient.changeQuest(quest.id, fields);
   }
-  if (plan === null) {
-    return;
+  for (const step of plan) {
+    // oxlint-disable-next-line no-await-in-loop -- one after another, as the room saves its steps
+    await (step.subQuestId === null
+      ? apiClient.addSubQuest(quest.id, step.content, newIdempotencyKey())
+      : apiClient.editSubQuest(quest.id, step.subQuestId, step.content));
   }
-  await (plan.subQuestId === null
-    ? apiClient.addSubQuest(quest.id, plan.content, newIdempotencyKey())
-    : apiClient.editSubQuest(quest.id, plan.subQuestId, plan.content));
 }
 
 // With an event, the Quest is the one attending it gives, which the form then changes: the recruiting, and `모이기`
@@ -183,7 +186,7 @@ export function sendingIcon(sending: Sending): NoticeIcon {
 // shows nothing and goes nowhere.
 export function useSendParty(
   quest: ShownQuest | null,
-): (form: PartyForm, friends: readonly string[], plan: PlanChange | null, elsewhere?: boolean) => Promise<Sending> {
+): (form: PartyForm, friends: readonly string[], plan: readonly PlanChange[], elsewhere?: boolean) => Promise<Sending> {
   const queryClient = useQueryClient();
   const askForPush = useAskForPush();
   const retry = useRetry();
@@ -224,7 +227,7 @@ export function useSendParty(
     if (invited > 0) {
       askForPush();
     }
-    const toast = toastOf(doneOf(form, quest !== null), quest !== null, invited, refused);
+    const toast = toastOf(doneOf(form, quest !== null, alone), quest !== null, invited, refused);
     return { sent: 'taken', questId, toast, invitesRefused: refused.count > 0, alone };
   };
 }
@@ -232,7 +235,7 @@ export function useSendParty(
 // The form's sending: its toast, and the room when the Quest stays after a failed step.
 export function useSend(
   quest: ShownQuest | null,
-): (form: PartyForm, friends: string[], plan: PlanChange | null, elsewhere: boolean) => Promise<Sending> {
+): (form: PartyForm, friends: string[], plan: readonly PlanChange[], elsewhere: boolean) => Promise<Sending> {
   const sendParty = useSendParty(quest);
   const showToast = useToast();
   return async (form, friends, plan, elsewhere) => {

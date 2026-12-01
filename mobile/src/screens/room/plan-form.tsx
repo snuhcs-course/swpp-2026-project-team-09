@@ -10,6 +10,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useState } from 'react';
@@ -32,6 +33,8 @@ import { usePlaceSheet } from '../place-sheet/use-place-sheet';
 interface PlanFormProps {
   // The Sub Quest edited, or null for a new one.
   editing: SubQuest | null;
+  // The Quest's day, which the step's time stays on (P06 ticket 180); null lets the time sheet choose it.
+  dayAt?: string | null;
   onCancel: () => void;
   // True once it was taken, which closes the form. `where` is the place as the form shows it, for a step not yet sent.
   onSave: (content: SubQuestContent, where: { words: string; picked: PickedPlace | null }) => Promise<boolean>;
@@ -78,13 +81,15 @@ export function WhenField({
   time,
   onPick,
   icon,
+  dayAt = null,
 }: {
   time: TimeRange | null;
   onPick: (range: TimeRange) => void;
   icon?: ReactNode;
+  dayAt?: string | null;
 }): ReactElement {
   const [picking, setPicking] = useState(false);
-  const words = time === null ? '날짜·시간 선택' : whenWords(time);
+  const words = time === null ? (dayAt === null ? '날짜·시간 선택' : '시간 선택') : whenWords(time);
   return (
     <View style={styles.field}>
       {icon === undefined ? (
@@ -109,6 +114,7 @@ export function WhenField({
         <Icon color={color.inkMuted} name="calendar" size={18} />
       </Pressable>
       <DateTimeSheet
+        dayAt={dayAt}
         onClose={() => {
           setPicking(false);
         }}
@@ -128,7 +134,7 @@ interface PlaceFieldProps {
 
 // `어디서`: the place's words, or 장소 검색 in grey, with the grey tag of its kind, in a box like `언제`'s. A press
 // opens the 파티 form's place sheet, which replaces the place but never removes it.
-function PlaceField({ words, picked, onSet }: PlaceFieldProps): ReactElement {
+export function PlaceField({ words, picked, onSet }: PlaceFieldProps): ReactElement {
   const kind = usePlaceKind(words, picked);
   const { open, sheet } = usePlaceSheet(words, onSet);
   const unset = words.trim() === '';
@@ -160,7 +166,7 @@ function PlaceField({ words, picked, onSet }: PlaceFieldProps): ReactElement {
 
 // The room's inline form for a Sub Quest, on a grey box: `내용`, `언제`, `어디서` with the place sheet, `취소` and `추가`
 // or `수정`, which waits for the content alone: 언제 and 어디서 may be left out (P06 ticket 83).
-export function PlanForm({ editing, onCancel, onSave }: PlanFormProps): ReactElement {
+export function PlanForm({ editing, dayAt = null, onCancel, onSave }: PlanFormProps): ReactElement {
   const [title, setTitle] = useState(editing?.title ?? '');
   const [opened] = useState(() => timeOf(editing));
   const [time, setTime] = useState(opened);
@@ -181,7 +187,7 @@ export function PlanForm({ editing, onCancel, onSave }: PlanFormProps): ReactEle
   return (
     <View style={styles.form}>
       <TextField label="내용" maxLength={30} onChangeText={setTitle} placeholder="301동 앞에서 만나기" value={title} />
-      <WhenField onPick={setTime} time={time} />
+      <WhenField dayAt={dayAt} onPick={setTime} time={time} />
       <PlaceField
         onSet={(set, place) => {
           setWords(set);

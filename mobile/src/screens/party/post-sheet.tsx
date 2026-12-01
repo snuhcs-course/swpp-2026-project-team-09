@@ -4,6 +4,7 @@
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -31,7 +32,7 @@ function SheetHead({ questId }: { questId: string }): ReactElement | null {
   return post === undefined ? null : <PostHead post={post} />;
 }
 
-function SheetBody({ questId, onClose, onJoin, onAsk }: PostSheetProps & { questId: string }): ReactElement {
+function SheetBody({ questId, onJoin, onAsk }: Omit<PostSheetProps, 'onClose'> & { questId: string }): ReactElement {
   const { data: detail, isPending, refetch } = usePost(questId);
   if (detail === undefined) {
     return isPending ? <LoadingState /> : <ErrorState onRetry={refetch} />;
@@ -47,7 +48,6 @@ function SheetBody({ questId, onClose, onJoin, onAsk }: PostSheetProps & { quest
       </SheetScroll>
       <PostFooter
         onAsk={onAsk}
-        onGone={onClose}
         onJoin={() => {
           onJoin(post);
         }}
@@ -67,7 +67,7 @@ export function PostSheet({ questId, onClose, onJoin, onAsk }: PostSheetProps): 
       onClose={onClose}
       open={questId !== null}
     >
-      {questId === null ? null : <SheetBody onAsk={onAsk} onClose={onClose} onJoin={onJoin} questId={questId} />}
+      {questId === null ? null : <SheetBody onAsk={onAsk} onJoin={onJoin} questId={questId} />}
     </BottomSheet>
   );
 }
