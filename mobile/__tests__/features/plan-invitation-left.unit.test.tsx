@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
@@ -39,7 +40,7 @@ describe('a request that ends after its answer left the screen', () => {
     await held.rerender(after);
     await reply.come(PLAN_QUEST);
 
-    expect(held.say).toHaveBeenCalledWith(SENT);
+    expect(held.say).toHaveBeenCalledWith(SENT, { icon: 'success' });
     expect(held.invitation().made).toBeNull();
   });
 

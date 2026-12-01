@@ -5,6 +5,7 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -13,9 +14,9 @@ import {
   madeLineBottom,
   mapInset,
   type Room,
-  takenUnderToastOverCard,
   tutorialStartBottom,
 } from '@/screens/main/layout';
+import { noticePlace } from '@/screens/notice-place';
 
 // Where the main screen puts the map's credit and Kakao's logo, and what stands at the left above the AI input (P15
 // ticket 07). Heights are counted from the navigation's top. The AI input's top is 62 while it holds one line; the
@@ -168,7 +169,7 @@ describe('the credit with the AI lowered', () => {
 });
 
 // P06 ticket 81: what stands over an open card comes down with it while the AI is lowered: the lists end 62 lower, and
-// the toast stands 62 lower.
+// the notice stands 62 lower.
 describe('an open card with the AI lowered', () => {
   it('leaves the lists the room of a stage 62 higher, a row more on a low stage', () => {
     const card = { ...NO_PARTY, cardHeight: 200 };
@@ -182,7 +183,9 @@ describe('an open card with the AI lowered', () => {
     expect(heights.filter((height) => rows(height, true) > rows(height, false)).length).toBeGreaterThan(0);
   });
 
-  it('has the toast stand 62 lower over it', () => {
-    expect(takenUnderToastOverCard(24, 200) - takenUnderToastOverCard(24, 200, true)).toBe(62);
+  it('has the notice stand 62 lower over it', () => {
+    const card = { ...NO_PARTY, cardHeight: 200 };
+    const over = (lowered: boolean): number => noticePlace({ kind: 'map', room: { ...card, lowered } }, 24).bottom;
+    expect(over(false) - over(true)).toBe(62);
   });
 });

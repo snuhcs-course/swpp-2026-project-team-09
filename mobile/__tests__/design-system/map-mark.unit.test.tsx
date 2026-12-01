@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
@@ -80,7 +81,7 @@ describe('the map mark', () => {
   it('dims a mark to 45%', async () => {
     await render(<MapMark glyph="users" ink={color.snuBlue} size="normal" state="dimmed" testID="m" />);
 
-    expect(screen.getByTestId('m')).toHaveStyle({ opacity: 0.45 });
+    expect(screen.getByTestId('m:mark')).toHaveStyle({ opacity: 0.45 });
   });
 });
 

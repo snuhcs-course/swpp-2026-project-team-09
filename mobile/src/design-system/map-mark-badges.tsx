@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -27,8 +28,9 @@ const GLYPH: Record<MarkGlyphBadge, { words: string; ground: string }> = {
 
 const { badge } = mapMark;
 
-function partOf(testID: string | undefined, part: string): string | undefined {
-  return testID === undefined ? undefined : `${testID}:${part}`;
+// A badge's test id: under its mark's, else `mark-dot`, `mark-badge` or `mark-count`.
+function partOf(testID: string | undefined, part: string): string {
+  return testID === undefined ? `mark-${part}` : `${testID}:${part}`;
 }
 
 // The signals on a mark or a pill (P06-128), one part at fixed corners of its inside: the red dot or a glyph badge at

@@ -2,9 +2,11 @@
  * AI-generated with Claude
  *
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, renderHook } from '@testing-library/react-native';
+import { ToastProvider } from '@/design-system';
 import { type Layers, useLayerStack } from '@/screens/main/layers';
 import { keepMapLayers, readMapLayers } from '@/storage/map-layers';
 
@@ -44,7 +46,7 @@ beforeEach(() => {
 describe('the layers when the main screen starts', () => {
   it('are off and keep nothing until what was kept is read, then come as kept', async () => {
     const read = readLater();
-    const { result } = await renderHook(() => useLayerStack(true));
+    const { result } = await renderHook(() => useLayerStack(true), { wrapper: ToastProvider });
     expect(result.current.layers).toEqual(ALL_OFF);
 
     await read(STUDY_AND_SHUTTLE);
@@ -55,7 +57,7 @@ describe('the layers when the main screen starts', () => {
 
   it('keep a change made before the read ends over what was kept, and the rest as kept', async () => {
     const read = readLater();
-    const { result } = await renderHook(() => useLayerStack(true));
+    const { result } = await renderHook(() => useLayerStack(true), { wrapper: ToastProvider });
     await act(() => {
       result.current.turnOn('dining');
     });
@@ -74,7 +76,7 @@ describe('the layers when the main screen starts', () => {
 describe('the layers after the read', () => {
   it("are kept at each change, the chat's included, and not for a layer turned on that is on", async () => {
     const read = readLater();
-    const { result } = await renderHook(() => useLayerStack(true));
+    const { result } = await renderHook(() => useLayerStack(true), { wrapper: ToastProvider });
     await read(ALL_OFF);
 
     await act(() => {

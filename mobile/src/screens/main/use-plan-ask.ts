@@ -3,6 +3,7 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-17  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useEffect, useRef, useState } from 'react';
@@ -53,7 +54,7 @@ export function usePlanAsk(addRecalculated: Chat['addRecalculated'], title: stri
       () => {
         if (shown.current) {
           setAsked(null);
-          showToast(NOT_ANSWERED);
+          showToast(NOT_ANSWERED, { icon: 'failure' });
         }
       },
     );

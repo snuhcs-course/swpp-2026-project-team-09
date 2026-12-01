@@ -10,7 +10,7 @@ import { Animated, Easing, Platform } from 'react-native';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 
 // The frames' slide of a panel or a sheet.
-const SLIDE_MS = 280;
+export const SLIDE_MS = 280;
 // How far below its place a sheet starts its slide.
 export const RISE = 600;
 

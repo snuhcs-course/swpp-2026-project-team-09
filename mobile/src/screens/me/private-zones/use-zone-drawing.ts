@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -95,13 +96,13 @@ function useSave(
       () => {
         setSaving(false);
         onSaved();
-        showToast(SAVED);
+        showToast(SAVED, { icon: 'success' });
       },
       (error: unknown) => {
         setSaving(false);
         const line = lineFor(error);
         if (line === null) {
-          showToast('저장하지 못했어요');
+          showToast('저장하지 못했어요', { icon: 'failure' });
         } else {
           onLine(line);
         }

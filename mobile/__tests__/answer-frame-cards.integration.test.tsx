@@ -7,6 +7,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, within } from '@testing-library/react-native';
@@ -181,8 +182,8 @@ describe('a Proposal in the frame', () => {
     await pass(500);
 
     expect(toast()).toHaveTextContent('게시판을 골라 주세요');
-    // The card's 300 from the screen's bottom, and 8 of clear room.
-    expect(toast()).toHaveStyle({ bottom: 308 });
+    // The card's 300 from the screen's bottom, the credit's 22 on it, and 8 of clear room.
+    expect(toast()).toHaveStyle({ bottom: 330 });
   });
 });
 
@@ -213,8 +214,9 @@ describe('a toast while the frame is shown', () => {
     await user.press(within(card().getByTestId('proposal-card')).getByRole('button', { name: '만들기' }));
     await pass(500);
 
-    // Where a toast sits with no card open, as main-card.integration.test.tsx has it.
-    expect(toast()).toHaveStyle({ bottom: 158 });
+    // Where a notice stands with no card open: the navigation's 80, the AI input's top 62 above it, the credit's 22 and
+    // 8 of clear room.
+    expect(toast()).toHaveStyle({ bottom: 172 });
   });
 
   it("sits above a card selected again once the frame is closed, by that card's height", async () => {
@@ -235,9 +237,9 @@ describe('a toast while the frame is shown', () => {
     });
     await press(user, '길찾기');
 
-    expect(screen.getByText('위치를 찾는 중이에요')).toBeVisible();
-    // The navigation's 80, the card's bottom 72 above it, its 180, and 8 of clear room.
-    expect(toast()).toHaveStyle({ bottom: 340 });
+    expect(screen.getByText('위치를 찾는 중이에요')).toBeOnTheScreen();
+    // The navigation's 80, the card's bottom 72 above it, its 180, the credit's 22 on it, and 8 of clear room.
+    expect(toast()).toHaveStyle({ bottom: 362 });
   });
 });
 

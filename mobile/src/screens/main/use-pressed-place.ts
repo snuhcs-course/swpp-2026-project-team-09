@@ -5,6 +5,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -36,14 +37,12 @@ export interface PressedPlace {
   touches: MapTouches;
   // A press on a mark or a face, which keeps the tap it came with from counting.
   keep: () => void;
-  // The pressed Place, marked as an answer marks its pick, under the card.
+  // The pressed Place, marked with the navy dot and the chosen halo (P06-129), under the card.
   markers: readonly MapMarker[];
 }
 
 const MARK_ID = 'pressed-place';
-const MARK_LOOK: readonly MarkerLook[] = [
-  { kind: 'answer', symbol: { type: 'dot', role: 'pick', number: null }, label: null },
-];
+const MARK_LOOK: readonly MarkerLook[] = [{ kind: 'pressed' }];
 
 // A tap's answer: the Place found, or, where none is found or the main server cannot answer, a tap on empty map.
 function settle(live: { onPlace: (place: Place) => void; onEmpty: () => void }, place: Place | null): void {
