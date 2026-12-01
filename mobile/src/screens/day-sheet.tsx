@@ -6,7 +6,7 @@
 
 import { type ReactElement, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { BottomSheet, Button, DayTile, SheetTitle, space } from '@/design-system';
+import { BottomSheet, DayTile, FloorButtons, FooterFloor, SheetTitle, space } from '@/design-system';
 import { now } from '@/clock';
 import { koreaDayOfMonth, koreaInstant, koreaWeekday, koreaWeekdayName } from '@/korea-time';
 import { dayIndex } from '@/features/party/time-range';
@@ -71,17 +71,18 @@ export function DaySheet({ open, value, onClose, onPick }: DaySheetProps): React
     <BottomSheet head={<SheetTitle>날짜</SheetTitle>} label="날짜" onClose={onClose} open={open} pullBody={false}>
       <View style={styles.body}>
         <Days day={day} onDay={setDay} today={today} />
-        <Button
-          full
-          onPress={() => {
-            onPick(koreaInstant(today, day, 12, 0).toISOString());
-            onClose();
-          }}
-          size="lg"
-        >
-          확인
-        </Button>
       </View>
+      <FooterFloor more={false}>
+        <FloorButtons
+          main={{
+            label: '확인',
+            onPress: () => {
+              onPick(koreaInstant(today, day, 12, 0).toISOString());
+              onClose();
+            },
+          }}
+        />
+      </FooterFloor>
     </BottomSheet>
   );
 }

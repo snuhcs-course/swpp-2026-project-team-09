@@ -12,7 +12,7 @@
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { Button, color, font, space, text } from '@/design-system';
+import { color, FloorButtons, font, space, text } from '@/design-system';
 import { hasRoom, type PostView } from '@/features/party/posts';
 import { REMOVED_CAPTION } from '@/features/quests/refusals';
 import type { Ask } from '../room/confirm-sheet';
@@ -60,24 +60,22 @@ function Footer({ post, join, onJoin, onWithdraw }: FooterProps): ReactElement |
   if (role.kind === 'approval' && role.requestId !== null) {
     const { requestId } = role;
     return (
-      <View style={styles.waiting}>
+      <View style={styles.joining}>
         <Note>참여 신청을 기다리는 중이에요</Note>
-        <Button
-          onPress={() => {
-            onWithdraw(requestId);
+        <FloorButtons
+          main={{
+            label: '신청 취소',
+            onPress: () => {
+              onWithdraw(requestId);
+            },
           }}
-          variant="secondary"
-        >
-          신청 취소
-        </Button>
+        />
       </View>
     );
   }
   return (
     <View style={styles.joining}>
-      <Button busy={join.busy} disabled={join.done} full onPress={onJoin} size="lg">
-        {join.label}
-      </Button>
+      <FloorButtons main={{ label: join.label, onPress: onJoin, busy: join.busy, disabled: join.done }} />
       {role.kind === 'approval' && role.removed ? <Text style={styles.caption}>{REMOVED_CAPTION}</Text> : null}
     </View>
   );
@@ -113,9 +111,7 @@ export function PostFooter({ post, joinState, onJoin, onAsk }: PostFooterProps):
 const styles = StyleSheet.create({
   joining: { gap: space[1] },
   caption: { ...text.caption, textAlign: 'center', color: color.inkMuted },
-  waiting: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   note: {
-    flex: 1,
     paddingVertical: 14,
     textAlign: 'center',
     fontFamily: font.semiBold,

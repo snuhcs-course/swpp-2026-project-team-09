@@ -2,13 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { ShownQuest } from '@/api/quest-parts-types';
-import { BottomSheet, Button, color, font, SheetTitle, space } from '@/design-system';
+import { BottomSheet, color, FloorButtons, FooterFloor, font, SheetTitle, space } from '@/design-system';
 import { changeOf, formOf, leastCapacity, missingOf, type PartyForm, staysAlone } from '@/features/party/making';
 import { ROOM_WORDS } from '@/features/quests/room-words';
 import { BoardRow, CapacityRow, VisibilityRows } from '../party/form/party-form-fields';
@@ -52,31 +53,34 @@ function SettingsBody({ quest, onClose }: Omit<SettingsSheetProps, 'open'>): Rea
     setForm((now) => ({ ...now, ...next }));
   };
   return (
-    <View style={styles.body}>
-      <VisibilityRows form={shown} onChange={onChange} />
-      {shown.visibility === 'public' ? (
-        <BoardRow board={shown.board} frameRef={null} marked={missing.includes('board')} onChange={onChange} />
-      ) : null}
-      <CapacityRow floor={floorOf(holders, 0, shown, true)} form={shown} least={least} onChange={onChange} />
-      {missing.includes('description') ? <Text style={styles.caption}>{NEEDS_TEXT}</Text> : null}
-      <Button
-        busy={saving}
-        disabled={missing.length > 0 || Object.keys(change).length === 0}
-        full
-        onPress={() => {
-          setSaving(true);
-          void changeQuest(quest.id, change).then((saved) => {
-            setSaving(false);
-            if (saved) {
-              onClose();
-            }
-          });
-        }}
-        size="lg"
-      >
-        저장
-      </Button>
-    </View>
+    <>
+      <View style={styles.body}>
+        <VisibilityRows form={shown} onChange={onChange} />
+        {shown.visibility === 'public' ? (
+          <BoardRow board={shown.board} frameRef={null} marked={missing.includes('board')} onChange={onChange} />
+        ) : null}
+        <CapacityRow floor={floorOf(holders, 0, shown, true)} form={shown} least={least} onChange={onChange} />
+        {missing.includes('description') ? <Text style={styles.caption}>{NEEDS_TEXT}</Text> : null}
+      </View>
+      <FooterFloor more={false}>
+        <FloorButtons
+          main={{
+            label: '저장',
+            busy: saving,
+            disabled: missing.length > 0 || Object.keys(change).length === 0,
+            onPress: () => {
+              setSaving(true);
+              void changeQuest(quest.id, change).then((saved) => {
+                setSaving(false);
+                if (saved) {
+                  onClose();
+                }
+              });
+            },
+          }}
+        />
+      </FooterFloor>
+    </>
   );
 }
 

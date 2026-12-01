@@ -5,6 +5,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
@@ -13,8 +14,9 @@ import { Text } from '@/design-system/scaled-text';
 import type { Place } from '@/api/types';
 import {
   BottomSheet,
-  Button,
   color,
+  FloorButtons,
+  FooterFloor,
   font,
   Icon,
   type IconName,
@@ -23,6 +25,7 @@ import {
   SheetScroll,
   SheetTitle,
   space,
+  useMoreBelow,
 } from '@/design-system';
 import { usePlaceSearch } from '@/features/places/use-place-search';
 import { type Help, HelpButton } from '../help-bubble';
@@ -202,6 +205,7 @@ function ChoiceLine({ choice }: { choice: PlaceChoice }): ReactElement {
 export function PlaceSheet({ sheet }: { sheet: PlaceSheetState }): ReactElement {
   const typed = sheet.search.trim();
   const found = useFound(sheet.search);
+  const floor = useMoreBelow();
   return (
     <BottomSheet
       head={
@@ -224,16 +228,23 @@ export function PlaceSheet({ sheet }: { sheet: PlaceSheetState }): ReactElement 
       open={sheet.open}
     >
       <View style={styles.body}>
-        <SheetScroll keyboardShouldPersistTaps="handled" style={styles.scroll}>
+        <SheetScroll
+          {...floor.scrollProps}
+          contentContainerStyle={styles.side}
+          keyboardShouldPersistTaps="handled"
+          style={styles.scroll}
+        >
           <View style={styles.lists}>
             {found.length === 0 ? null : <BuildingRows found={found} sheet={sheet} typed={typed} />}
             <OtherRows sheet={sheet} typed={typed} />
           </View>
         </SheetScroll>
-        {sheet.choice === null ? null : <ChoiceLine choice={sheet.choice} />}
-        <Button disabled={sheet.choice === null} full onPress={sheet.onConfirm} size="lg">
-          이 장소로 정하기
-        </Button>
+        <FooterFloor more={floor.more}>
+          {sheet.choice === null ? null : <ChoiceLine choice={sheet.choice} />}
+          <FloorButtons
+            main={{ label: '이 장소로 정하기', onPress: sheet.onConfirm, disabled: sheet.choice === null }}
+          />
+        </FooterFloor>
       </View>
     </BottomSheet>
   );
@@ -242,7 +253,8 @@ export function PlaceSheet({ sheet }: { sheet: PlaceSheetState }): ReactElement 
 const LEAD = 34;
 
 const styles = StyleSheet.create({
-  body: { flexShrink: 1, gap: space[3], paddingHorizontal: space[5] },
+  body: { flexShrink: 1 },
+  side: { paddingHorizontal: space[5] },
   headBlock: { gap: space[3] },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   scroll: { flexShrink: 1 },
