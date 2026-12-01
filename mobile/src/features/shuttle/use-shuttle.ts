@@ -7,20 +7,18 @@
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { shuttleQuery, shuttleVehiclesQuery } from '@/api/queries';
 import type { ShuttleVehicle } from '@/api/shuttle-types';
 import type { LatLng } from '@/api/types';
 import { now } from '@/clock';
-import { color, useToast } from '@/design-system';
+import { color } from '@/design-system';
 import type { CardView } from '@/features/map/adapter';
 import { useLayerFailureToast } from '@/features/map/use-layer-failure';
 import { useMotionAllowed } from '@/hooks/use-reduce-motion';
 import type { MapLine } from '@/map';
 import {
   CHECK_EVERY_MS,
-  inService,
-  NOT_IN_SERVICE,
   nextTravels,
   type ShuttleView,
   STALE_MS,
@@ -46,19 +44,6 @@ export interface ShuttleLayer {
   cards: readonly CardView[];
   // The line's points, for "노선 보기".
   line: readonly LatLng[];
-}
-
-// Says once, as a toast, that the shuttle is not in service: when the layer shows the route outside the service
-// hours, and when the hours end while it is on.
-function useNotInServiceToast(notInService: boolean): void {
-  const showToast = useToast();
-  const said = useRef(false);
-  useEffect(() => {
-    if (notInService && !said.current) {
-      showToast(NOT_IN_SERVICE);
-    }
-    said.current = notInService;
-  }, [notInService, showToast]);
 }
 
 // The phone's clock, read when the layer is turned on and every `CHECK_EVERY_MS` while it is on.
@@ -119,7 +104,6 @@ export function useShuttle(on: boolean): ShuttleLayer {
     [vehicles.data, checkedAt],
   );
   const travels = useTravels(view, fresh);
-  useNotInServiceToast(view !== null && !inService(new Date(checkedAt)));
   return useMemo(() => {
     if (view === null) {
       return NOTHING;
