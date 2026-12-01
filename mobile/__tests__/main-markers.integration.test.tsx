@@ -65,8 +65,8 @@ describe('the map of the main screen, with the whole campus in view', () => {
   it('has no marker for a Friend whose position is not known', async () => {
     await openMain();
 
-    expect(screen.queryByRole('button', { name: /^서지우 · /u })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^신예린 · /u })).toBeNull();
+    expect(screen.queryByRole('button', { name: '서지우' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '신예린' })).toBeNull();
   });
 
   it("shows the Party and the Shared Quest as dots, and the Global Event, which the User starred, as the star's mark, without names", async () => {
