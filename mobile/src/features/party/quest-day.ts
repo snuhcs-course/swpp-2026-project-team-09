@@ -48,7 +48,7 @@ function endOn(instant: string | null, dayAt: string): string | null {
 }
 
 // The steps an edit moves when 날짜 changed (P06 ticket 180): each timed one not the event's, which keeps the event's.
-export function dayMovesOf(quest: Quest, dayAt: string | null): PlanChange[] {
+export function dayMovesOf(quest: Pick<Quest, 'subQuests'>, dayAt: string | null): PlanChange[] {
   const first = quest.subQuests.find(({ startsAt }) => startsAt !== null)?.startsAt ?? null;
   if (dayAt === null || first === null || Date.parse(onDayOf(first, dayAt)) === Date.parse(first)) {
     return [];

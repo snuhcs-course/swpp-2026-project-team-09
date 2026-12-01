@@ -62,9 +62,9 @@ describe('planDays', () => {
       NOW,
     );
     expect(days.day).toBe('내일 · 12월 2일 (수)');
-    expect(days.rows).toEqual([
-      expect.objectContaining({ kind: 'step', number: 1, step: expect.objectContaining({ time: '09:50–10:00' }) }),
-      expect.objectContaining({ kind: 'step', number: 2, step: expect.objectContaining({ time: '12:00' }) }),
+    expect(days.rows.map((row) => (row.kind === 'step' ? [row.number, row.step.time] : row.words))).toEqual([
+      [1, '09:50–10:00'],
+      [2, '12:00'],
     ]);
   });
 
@@ -79,7 +79,7 @@ describe('planDays', () => {
   it('no timed step: no day, and an untimed step has no clock', () => {
     const days = planDays([view(step('a', null))], NOW);
     expect(days.day).toBeNull();
-    expect(days.rows).toEqual([expect.objectContaining({ step: expect.objectContaining({ time: '' }) })]);
+    expect(days.rows.map((row) => (row.kind === 'step' ? row.step.time : row.words))).toEqual(['']);
   });
 });
 
@@ -109,9 +109,22 @@ describe('onDayOf and withDay', () => {
     expect(moved.steps[0]?.content.startsAt).toBe(new Date('2026-12-04T12:00:00+09:00').toISOString());
     expect(moved.steps[0]?.shown.startsAt).toBe(new Date('2026-12-04T12:00:00+09:00').toISOString());
   });
+});
 
+describe('withEvent', () => {
   it('an event gives the form its day, and the steps added move to it', () => {
-    const event = { id: 'e', title: '베리타스', startsAt: '2026-12-05T10:00:00+09:00', endsAt: null } as FormEvent;
+    const event: FormEvent = {
+      id: 'e',
+      title: '베리타스',
+      description: '',
+      startsAt: '2026-12-05T10:00:00+09:00',
+      endsAt: null,
+      place: null,
+      latitude: 0,
+      longitude: 0,
+      sourceUrl: null,
+      source: null,
+    };
     const form = {
       ...emptyForm(),
       steps: [
@@ -128,7 +141,7 @@ describe('onDayOf and withDay', () => {
 });
 
 describe('dayMovesOf', () => {
-  const quest = {
+  const quest: Pick<Quest, 'subQuests'> = {
     subQuests: [
       step('event', '2026-12-02T10:00:00+09:00', { attending: true }),
       step('lunch', '2026-12-02T12:00:00+09:00', {
@@ -137,7 +150,7 @@ describe('dayMovesOf', () => {
       }),
       step('later', null),
     ],
-  } as Quest;
+  };
 
   it('moves each timed step but the event’s, its place sent back as it was', () => {
     expect(dayMovesOf(quest, '2026-12-04T12:00:00+09:00')).toEqual([

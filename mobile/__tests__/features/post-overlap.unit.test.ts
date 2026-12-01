@@ -12,12 +12,14 @@ import { overlapOf } from '@/features/party/finding';
 
 describe('overlapOf', () => {
   // Wednesday 10:00–11:15.
-  const CLASSES = [
+  const CLASSES: TimetableClass[] = [
     {
+      id: 'c1',
       courseName: '고급컴퓨터구조',
-      times: [{ weekday: 'wednesday', startTime: '10:00', endTime: '11:15' }],
+      times: [{ id: 't1', weekday: 'wednesday', startTime: '10:00', endTime: '11:15', placeId: null, room: null }],
+      overlaps: [],
     },
-  ] as unknown as TimetableClass[];
+  ];
 
   it('the first step that starts during a Class', () => {
     const steps = [{ startsAt: '2026-12-02T09:50:00+09:00' }, { startsAt: '2026-12-02T10:00:00+09:00' }];
