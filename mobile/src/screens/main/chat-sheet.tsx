@@ -20,6 +20,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The conversation's control: the conversation with the Assistant, which the main screen holds, and what the answer
@@ -227,7 +228,7 @@ function useAnswerOnScreen(
     location: position,
     locationMissing,
     onFailed: (): void => {
-      showToast(NOT_RECALCULATED);
+      showToast(NOT_RECALCULATED, { icon: 'failure' });
     },
     // The conversation's Classes left out, read when the recalculation is sent, and one put back (P01 ticket 40).
     skipped: leftOut,

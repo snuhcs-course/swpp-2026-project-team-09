@@ -5,6 +5,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -222,7 +223,7 @@ export function Toasts(): ReactElement {
         </Button>
         <Button
           onPress={() => {
-            showToast('서지우님은 위치가 꺼져 있어요', 2000);
+            showToast('서지우님은 위치가 꺼져 있어요');
           }}
           variant="secondary"
         >

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Share } from 'react-native';
@@ -20,7 +21,7 @@ export function useSendInviteLink(): () => Promise<boolean> {
         return true;
       },
       () => {
-        showToast('초대 링크를 만들지 못했어요');
+        showToast('초대 링크를 만들지 못했어요', { icon: 'failure' });
         return false;
       },
     );

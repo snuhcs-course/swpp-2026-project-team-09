@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -66,7 +67,7 @@ export function useHidePill(): { hiding: boolean; hidePill: () => void; away: bo
           setAway(true);
         },
         () => {
-          showToast(NOT_SAVED);
+          showToast(NOT_SAVED, { icon: 'failure' });
         },
       )
       .finally(() => {

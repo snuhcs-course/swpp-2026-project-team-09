@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INVITATION_CARD } from '@/api/mock/data/invitation-card';
@@ -88,7 +89,7 @@ describe('수락 and 거절', () => {
     await pass(500);
 
     expect(server.received(ACCEPT_ROUTE)).toHaveLength(1);
-    expect(screen.getByText('파티에 참여했어요')).toBeVisible();
+    expect(screen.getByText('파티에 참여했어요')).toBeOnTheScreen();
     expect(screen.queryByTestId('invitation-card')).toBeNull();
     expect(mapThings()).toContain(DINNER);
     expect(mapThings()).not.toContain(LAST_STEP);
@@ -105,7 +106,7 @@ describe('수락 and 거절', () => {
     await pass(500);
 
     expect(server.received(DECLINE_ROUTE)).toHaveLength(1);
-    expect(screen.getByText('초대를 거절했어요')).toBeVisible();
+    expect(screen.getByText('초대를 거절했어요')).toBeOnTheScreen();
     expect(screen.queryByTestId('invitation-card')).toBeNull();
     expect(mapThings()).toContain(DINNER);
   });
@@ -121,7 +122,7 @@ describe('수락 and 거절 that do not go through', () => {
     await user.press(invitationCard().getByRole('button', { name: '수락' }));
     await pass(500);
 
-    expect(screen.getByText('요청하지 못했어요. 다시 시도해 주세요')).toBeVisible();
+    expect(screen.getByText('요청하지 못했어요. 다시 시도해 주세요')).toBeOnTheScreen();
     expect(invitationCard().getByRole('button', { name: '수락' })).toBeEnabled();
     expect(mapThings()).toContain(LAST_STEP);
   });
@@ -157,7 +158,7 @@ describe('수락 of one invitation while another is shown', () => {
     expect(invitationCard().getByRole('button', { name: '수락' })).toBeEnabled();
     await pass(HELD_MS);
 
-    expect(screen.getByText('파티에 참여했어요')).toBeVisible();
+    expect(screen.getByText('파티에 참여했어요')).toBeOnTheScreen();
     expect(screen.queryByText(GONE)).toBeNull();
     expect(invitationCard().getByRole('button', { name: '거절' })).toBeEnabled();
     expect(server.received(SECOND_CARD_ROUTE).length).toBeGreaterThan(0);
