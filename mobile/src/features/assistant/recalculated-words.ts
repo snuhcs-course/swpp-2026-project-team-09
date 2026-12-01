@@ -23,7 +23,7 @@ export function recalculatedWords(
   said: string,
   { answer, source, plan }: { answer: AnswerReply | null; source: AnswerReply | null; plan?: Plan | null },
 ): string {
-  const shown = plan ?? answer?.plans[0];
+  const shown = answer === null ? undefined : sentencePlanOf(answer, plan);
   if (answer === null || shown === undefined) {
     return said;
   }
@@ -32,13 +32,20 @@ export function recalculatedWords(
   const moved = was !== undefined && was.startAt !== shown.startAt;
   // A sentence of another place is replaced with one that says when too, as it no longer says the time it was about.
   const other = recalculated && namesOther(said, source, shown.place.label);
-  const oldTime = was !== undefined && moved && said.includes(koreaClock(was.startAt));
+  // A time of the reply's that is not the shown Plan's now: the one it moved from, or another Plan's, which a sentence may
+  // name by its time alone (PR 932's review).
+  const oldTime = recalculated && namesOtherTime(said, source, shown.startAt);
   if (said !== '' && !other && !oldTime) {
     return said;
   }
-  const time = moved || other ? `${koreaClock(shown.startAt)}에 ` : '';
+  const time = moved || other || oldTime ? `${koreaClock(shown.startAt)}에 ` : '';
   const place = shown.place.label;
   return `${time}${companyOf(answer)}${place}${objectParticle(place)} 추천해요.`;
+}
+
+// The one choice of which Plan the sentence over an answer speaks of: the Plan on screen, else the answer's first.
+export function sentencePlanOf(answer: AnswerReply, plan: Plan | null | undefined): Plan | undefined {
+  return plan ?? answer.plans[0];
 }
 
 // The reply's Plan the shown one was recalculated from: the same id, else the same place, else the reply's first.
@@ -49,9 +56,30 @@ function sameIn(source: AnswerReply, shown: Plan): Plan | undefined {
   );
 }
 
-// Whether the reply's sentence names a place of its own answer that is not the Plan on screen.
+// A place's names as a sentence may write them: whole without spaces, and without the suffix "식당" or "앞" the model
+// may drop or write apart ("학생회관 식당", "학생회관" for 학생회관식당). A building's number ("302동" of 302동식당) or a
+// single letter ("3" of 3식당) is no name of its own: those match only whole (PR 939's review).
+function namesOf(label: string): string[] {
+  const whole = label.replaceAll(/\s/gu, '');
+  const stem = whole.replace(/(식당|앞)$/u, '');
+  return stem !== whole && stem.length > 1 && !/^\d+동$/u.test(stem) ? [whole, stem] : [whole];
+}
+
+// Whether the reply's sentence names a place of its own answer that is not the Plan on screen, loosely (`namesOf`).
 function namesOther(said: string, source: AnswerReply | null, shown: string): boolean {
-  return (source?.plans ?? []).some(({ place }) => place.label !== shown && said.includes(place.label));
+  const words = said.replaceAll(/\s/gu, '');
+  const own = namesOf(shown);
+  return (source?.plans ?? []).some(
+    ({ place }) =>
+      place.label !== shown &&
+      namesOf(place.label).some((name) => !own.some((mine) => mine.includes(name)) && words.includes(name)),
+  );
+}
+
+// Whether the reply's sentence names the start of one of its Plans that is not the Plan on screen's start now.
+function namesOtherTime(said: string, source: AnswerReply | null, shown: string): boolean {
+  const own = koreaClock(shown);
+  return (source?.plans ?? []).some(({ startAt }) => koreaClock(startAt) !== own && said.includes(koreaClock(startAt)));
 }
 
 // "김민수와 ", "김민수 외 2명과 ": the answer's Friends as its chips name them, or nothing for the User alone.

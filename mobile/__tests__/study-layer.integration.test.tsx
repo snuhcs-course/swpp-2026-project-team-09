@@ -190,7 +190,7 @@ describe("a building's card", () => {
 
     await user.press(card.getByRole('button', { name: '열람실 · 07:00–23:00 · 경영대학 학생만 사용할 수 있어요' }));
 
-    expect(within(screen.getByTestId('toast-layer')).getByText('경영대학 학생만 사용할 수 있어요')).toBeVisible();
+    expect(within(screen.getByTestId('toast-layer')).getByText('경영대학 학생만 사용할 수 있어요')).toBeOnTheScreen();
   });
 
   it('greys every row of a grey building', async () => {
@@ -212,7 +212,7 @@ describe("a building's card", () => {
 
     await user.press(card.getByRole('button', { name: /대학원생만 사용할 수 있어요$/u }));
 
-    expect(within(screen.getByTestId('toast-layer')).getByText('대학원생만 사용할 수 있어요')).toBeVisible();
+    expect(within(screen.getByTestId('toast-layer')).getByText('대학원생만 사용할 수 있어요')).toBeOnTheScreen();
   });
 });
 

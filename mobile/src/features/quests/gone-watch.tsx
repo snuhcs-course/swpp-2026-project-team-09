@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -13,7 +14,7 @@ import { apiClient } from '@/api/client';
 import { isRefusal } from '@/api/errors';
 import { questsQuery } from '@/api/queries';
 import type { Quest } from '@/api/types';
-import { useToast } from '@/design-system';
+import { type NoticeOptions, useToast } from '@/design-system';
 import { heldAlone } from './adapter';
 import { leftOnPurpose } from './leaving';
 
@@ -51,15 +52,15 @@ function goneWords(title: string, way: GoneWay): string {
 async function tellIfGone(
   questId: string,
   title: string,
-  showToast: (words: string, shownMs?: number, icon?: 'alert') => void,
+  showToast: (words: string, options?: NoticeOptions) => void,
 ): Promise<void> {
   if (leftOnPurpose(questId)) {
     return;
   }
   const way = await goneWay(questId);
   if (way !== null) {
-    // A 파티 gone is news against the User, with the alert icon, not ✓.
-    showToast(goneWords(title, way), undefined, 'alert');
+    // A 파티 gone is news against the User, with the failure's icon, not ✓.
+    showToast(goneWords(title, way), { icon: 'failure' });
   }
 }
 

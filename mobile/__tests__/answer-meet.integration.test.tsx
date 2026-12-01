@@ -51,7 +51,7 @@ jest.mock('@/auth/google', () => ({
 jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>('./support/secure-store'));
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
 
-const NOT_ANSWERED = '답을 가져오지 못했어요. 잠시 후 다시 시도해 주세요';
+const NOT_ANSWERED = '답을 가져오지 못했어요';
 
 let server: FakeServer;
 
@@ -155,9 +155,10 @@ describe('the answer of a meet (board a5)', () => {
     expect(timeBar().getByText('12:15–12:43 · 함께 28분')).toBeVisible();
     await press(user, '사람별 시간 펼치기');
     expect(timeBar().getByText('나')).toBeVisible();
-    // The next Class is on the map; under the bar, what bounds the span on the left (P04 ticket 82).
+    // Under the bar, what bounds the span on each side (P04 ticket 82; both sides since 2026-11-30, "그 뒤에 무슨 일정이
+    // 있는지 안보여"): the left by its person, the right the User's next Class.
     expect(timeBar().getByText('민수 12:15 302동 수업 끝')).toBeVisible();
-    expect(timeBar().queryByText('13:00 24동 수업')).toBeNull();
+    expect(timeBar().getByText('13:00 24동 수업')).toBeVisible();
     await pressMarker(user, '나 · 3분');
     expect(markCard().getByText('출발 · 301동에서')).toBeVisible();
     await press(user, '카드 닫기');

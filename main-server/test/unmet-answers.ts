@@ -3,12 +3,13 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnswerReply, type MealInput, type PersonConstraint } from '../src/assistant/dto/answer.dto.js';
 import { type GatheringPlace } from '../src/assistant/gathering/gathering.js';
 import { type AnswerPerson, mealAnswer } from '../src/assistant/gathering/meal-answer.js';
-import { conditionsOf } from '../src/assistant/gathering/plan-conditions.js';
+import { conditionsOf, withHandFrom } from '../src/assistant/gathering/plan-conditions.js';
 import { gatherMeal, withHours } from '../src/assistant/gathering/unmet-plans.js';
 import { type Hours } from '../src/menus/restaurant-hours.js';
 import { type SeedTravel } from '../src/travel/travel.js';
@@ -64,9 +65,12 @@ export function answerFor({
     placeId,
   };
   const { places, ...served } = withHours(input, candidates, hours ?? candidates.map(() => null));
+  // As MealPlanService: a start set by hand holds the asker (P01 ticket 57).
   const [first, ...rest] = people.map(({ userId, items }, index) => ({
     ...gatheringPerson(userId, items, null, now),
-    ...conditionsOf(input.people[index]?.constraints ?? [], DATE),
+    ...(index === 0
+      ? withHandFrom(conditionsOf(input.people[0]?.constraints ?? [], DATE), input)
+      : conditionsOf(input.people[index]?.constraints ?? [], DATE)),
   }));
   if (first === undefined) {
     throw new Error('No asker');

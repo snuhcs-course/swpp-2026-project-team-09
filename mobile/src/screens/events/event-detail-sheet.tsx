@@ -6,6 +6,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -24,6 +25,7 @@ import {
   space,
 } from '@/design-system';
 import type { EventView } from '@/features/events/adapter';
+import { PlaceWords, usePlaceOnMap } from '../place-map/place-on-map-sheet';
 import { type DescriptionLine, descriptionLines } from './description-lines';
 import { FavoriteToggle } from './favorite-toggle';
 
@@ -33,18 +35,27 @@ export function detailPartyWords(recruiting: number): string {
   return recruiting === 0 ? '파티 찾기/모집' : `모집 중인 파티 ${recruiting}`;
 }
 
-// The icon names the value on the screen, and `name` names it to a screen reader.
-function Fact({ icon, name, words }: { icon: IconName; name: string; words: string }): ReactElement {
+// The icon names the value on the screen, and `name` names it to a screen reader. A `link` is the place whose press
+// opens it on a map, in blue: the line around it names it then.
+function Fact({ icon, name, words, link = false }: FactProps): ReactElement {
+  const ink = link ? color.blue600 : color.ink;
   return (
-    <View accessibilityLabel={`${name}, ${words}`} accessible style={styles.fact}>
+    <View accessibilityLabel={link ? undefined : `${name}, ${words}`} accessible={!link} style={styles.fact}>
       <View style={styles.factIcon}>
-        <Icon color={color.inkMuted} name={icon} size={FACT_ICON} />
+        <Icon color={link ? color.blue600 : color.inkMuted} name={icon} size={FACT_ICON} />
       </View>
-      <Text lineBreakStrategyIOS="hangul-word" style={styles.value}>
+      <Text lineBreakStrategyIOS="hangul-word" style={[styles.value, { color: ink }]}>
         {words}
       </Text>
     </View>
   );
+}
+
+interface FactProps {
+  icon: IconName;
+  name: string;
+  words: string;
+  link?: boolean;
 }
 
 // A block per line of the text, each run of blank lines one wider gap.
@@ -76,15 +87,22 @@ function Head({ event }: { event: EventView }): ReactElement {
   );
 }
 
+// The time, the place, whose words open it on a small map as a 파티's place does, and the description.
 function Details({ event }: { event: EventView }): ReactElement {
   const lines = descriptionLines(event.description);
+  const placeOnMap = usePlaceOnMap();
   return (
     <SheetScroll contentContainerStyle={styles.details} style={styles.scroll}>
       <View style={styles.facts}>
         <Fact icon="clock" name="언제" words={event.time} />
-        {event.place === null ? null : <Fact icon="pin" name="어디" words={event.place} />}
+        {event.place === null ? null : (
+          <PlaceWords onOpen={placeOnMap.open} point={event.point}>
+            {(link) => <Fact icon="pin" link={link} name="어디" words={event.place ?? ''} />}
+          </PlaceWords>
+        )}
       </View>
       {lines.length === 0 ? null : <Description lines={lines} />}
+      {placeOnMap.sheet}
     </SheetScroll>
   );
 }

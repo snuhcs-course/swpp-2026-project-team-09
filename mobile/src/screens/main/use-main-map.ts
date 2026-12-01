@@ -68,6 +68,29 @@ function useFit(fit: CameraMoves['fit'], offset: number, covered: number): MainM
   );
 }
 
+// The main screen's own camera moves: by steps of zoom, to a place at a level, and back to the whole campus.
+function useMoves(move: CameraMoves['move']): Pick<MainMap, 'zoomBy' | 'goTo' | 'showCampus'> {
+  const zoomBy = useCallback(
+    (steps: number) => {
+      move((_fit, zoomNow) => ({ zoom: zoomNow + steps * ZOOM_OFFSET.step }));
+    },
+    [move],
+  );
+  const goTo = useCallback(
+    (position: LatLng, level: ZoomLevel, orCloser = false) => {
+      move((fit, zoomNow) => {
+        const zoom = fit + ZOOM_OFFSET[level];
+        return { centre: position, zoom: orCloser ? Math.max(zoom, zoomNow) : zoom };
+      });
+    },
+    [move],
+  );
+  const showCampus = useCallback(() => {
+    move((fit) => ({ centre: centreOf(CAMPUS_BOUNDS), zoom: fit }));
+  }, [move]);
+  return { zoomBy, goTo, showCampus };
+}
+
 // Owns the map's handle and follows its camera. The zoom is counted from the fit zoom, which the map gives. A move
 // asked before the map is ready is carried out when it is.
 export function useMainMap(): MainMap {
@@ -89,41 +112,12 @@ export function useMainMap(): MainMap {
     },
     [fitted],
   );
-  const zoomBy = useCallback(
-    (steps: number) => {
-      move((_fit, zoomNow) => ({ zoom: zoomNow + steps * ZOOM_OFFSET.step }));
-    },
-    [move],
-  );
-  const goTo = useCallback(
-    (position: LatLng, level: ZoomLevel, orCloser = false) => {
-      move((fit, zoomNow) => {
-        const zoom = fit + ZOOM_OFFSET[level];
-        return { centre: position, zoom: orCloser ? Math.max(zoom, zoomNow) : zoom };
-      });
-    },
-    [move],
-  );
-  const showCampus = useCallback(() => {
-    move((fit) => ({ centre: centreOf(CAMPUS_BOUNDS), zoom: fit }));
-  }, [move]);
+  const { zoomBy, goTo, showCampus } = useMoves(move);
   const covered = useNavCoverOnMain();
   const fitTo = useFit(fitInto, ZOOM_OFFSET.pins, covered);
   const fitGroup = useFit(fitInto, MAX_ZOOM, covered);
   const answerMoves = { fitAnswer: useFit(fitInto, ZOOM_OFFSET.close, covered), moveTo: place };
   const detail = camera === null || fitZoom === null ? 'overview' : zoomDetail(camera.zoom, fitZoom);
-  return {
-    ref,
-    onCameraIdle,
-    onFitZoom,
-    camera,
-    fitZoom,
-    detail,
-    zoomBy,
-    goTo,
-    showCampus,
-    fitTo,
-    fitGroup,
-    ...answerMoves,
-  };
+  const moves = { zoomBy, goTo, showCampus, fitTo, fitGroup, ...answerMoves };
+  return { ref, onCameraIdle, onFitZoom, camera, fitZoom, detail, ...moves };
 }

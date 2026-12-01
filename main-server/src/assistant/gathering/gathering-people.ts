@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Position } from '../../common/geometry.js';
@@ -12,7 +13,7 @@ import { freeTimeOf } from '../free-time/free-time.js';
 import { type GatheringPerson } from './gathering.js';
 import { type AnswerPerson } from './meal-answer.js';
 import { locationPlaceOf } from './other-friends.js';
-import { conditionsOf } from './plan-conditions.js';
+import { conditionsOf, withHandFrom } from './plan-conditions.js';
 
 // Each person of a meal's plan as the gathering reads them: their free time, where they are, and the constraints the
 // asker set, the asker first.
@@ -27,7 +28,9 @@ export function gatheringPeopleOf(
     free: freeTimeOf(items, given.date, now),
     locationPlaceId: index === 0 ? placeIdAt(position) : locationPlaceOf(friends[index - 1]),
     ...(index === 0 ? { positionOnly: true as const, ownQuests: true as const } : {}),
-    ...conditionsOf(given.people[index]?.constraints ?? [], given.date),
+    ...(index === 0
+      ? withHandFrom(conditionsOf(given.people[0]?.constraints ?? [], given.date), given)
+      : conditionsOf(given.people[index]?.constraints ?? [], given.date)),
   }));
   if (asker === undefined) {
     throw new Error('A plan has its asker');

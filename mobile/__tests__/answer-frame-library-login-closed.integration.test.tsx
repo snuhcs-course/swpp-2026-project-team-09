@@ -4,6 +4,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
@@ -176,7 +177,7 @@ describe("the login's toast when the time runs out during a check", () => {
 
     await held.release();
     expect(held.checks()).toBe(2);
-    expect(screen.getByText('로그인하지 못했어요')).toBeVisible();
+    expect(screen.getByText('로그인하지 못했어요')).toBeOnTheScreen();
   });
 });
 

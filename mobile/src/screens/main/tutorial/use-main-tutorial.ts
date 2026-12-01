@@ -2,9 +2,9 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { showsPill } from '@/features/tutorial/rules';
 import type { ChatSheetControl } from '../chat-sheet';
 import type { Selection } from '../use-selection';
 import { useAskedGuide } from './use-asked-guide';
@@ -18,5 +18,5 @@ export function useMainTutorial(
 ): { tutorial: TutorialFlow; start: boolean } {
   const tutorial = useTutorialFlow();
   useAskedGuide(tutorial, chat, selection);
-  return { tutorial, start: showsPill(tutorial.tutorial) && !selection.open && tutorial.guide === null };
+  return { tutorial, start: tutorial.layerOn && !selection.open && tutorial.guide === null };
 }

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { cutByWindow } from '../src/assistant/free-time/hand-overlap.js';
@@ -9,7 +10,7 @@ import { DATE, me, meetOf, minsu, myDay, readMeetWorld, time } from './meet-exam
 import { asked, readStudySeed } from './study-plan-example.js';
 import { classAt, TUESDAY } from './way-example.js';
 
-// An end set on the time card by hand is when the User leaves, kept, the start following it, for a meet and a study as
+// An end set on the time card by hand is when the User leaves, kept, for a meet and a study as
 // for a meal (the user's check, 2026-11-30, picture 211: the end let go at 13:10 past his 13:00 item came back earlier).
 // Partitions: a meet with both ends set by hand into the asker's 13:00 Class; a study with its end alone set by hand
 // into the same. Expected values: the end set, 13:10.

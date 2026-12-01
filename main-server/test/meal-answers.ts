@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -16,7 +17,7 @@ import {
 import { type DayItem } from '../src/assistant/free-time/free-time.js';
 import { type GatheringPlace } from '../src/assistant/gathering/gathering.js';
 import { type AnswerPerson, mealAnswer, type MealAnswerArgs } from '../src/assistant/gathering/meal-answer.js';
-import { conditionsOf } from '../src/assistant/gathering/plan-conditions.js';
+import { conditionsOf, withHandFrom } from '../src/assistant/gathering/plan-conditions.js';
 import { type Position } from '../src/common/geometry.js';
 import {
   DATE,
@@ -92,7 +93,9 @@ export function answerOf(
   const input = inputOf(people, fixed);
   const [first, ...rest] = people.map(({ userId, items }, index) => ({
     ...gatheringPerson(userId, items, null, now),
-    ...conditionsOf(input.people[index]?.constraints ?? [], DATE),
+    ...(index === 0
+      ? withHandFrom(conditionsOf(input.people[0]?.constraints ?? [], DATE), input)
+      : conditionsOf(input.people[index]?.constraints ?? [], DATE)),
   }));
   if (first === undefined) {
     throw new Error('No asker');

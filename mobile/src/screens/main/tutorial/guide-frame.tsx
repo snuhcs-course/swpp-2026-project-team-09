@@ -2,13 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ErrorState, LoadingState, space } from '@/design-system';
+import { ErrorState, LoadingState, RISE, space, useRise } from '@/design-system';
 import { atPlace } from '@/features/tutorial/guide';
 import { useBackToClose } from '@/hooks/use-back-to-close';
 import type { Room } from '../layout';
@@ -29,6 +30,44 @@ interface GuideFrameProps extends GuideActions {
 
 // The guide's camera fits its places over the height the sheet opens at (`guideFitInsets`), so its height goes nowhere.
 const NO_HEIGHT = (): void => undefined;
+
+// A quest and each of its steps stand over the list as a layer of the sheet's content (P06 ticket 164): each opens at
+// its top, and ‹ puts the list back where it was scrolled. They shared the list's scroll: a quest opened from a list
+// scrolled down opened scrolled down too (the user's phone, 2026-12-01). A spot picked in a step is not a layer: its
+// facts stand under the spots the User scrolled down to (PR 951's review).
+function itemLayer(flow: TutorialFlow, shown: GuideShown | null): { layer: string | null; layerOf: object | null } {
+  const layerOf = flow.tutorial ?? null;
+  if (shown === null) {
+    return { layer: null, layerOf };
+  }
+  const { quest, view } = shown;
+  return { layer: `${quest.key}:${view.kind ?? ''}:${String(view.step)}`, layerOf };
+}
+
+// The sheet and its buttons come up from below as the guide opens, with the app's sheet slide (P06 ticket 147); a
+// change between the list and a quest moves only the sheet's step.
+function Risen({ children }: { children: ReactNode }): ReactElement {
+  const progress = useRise();
+  const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [RISE, 0] });
+  return (
+    <Animated.View style={[styles.frame, { transform: [{ translateY }] }]} testID="guide-rise">
+      {children}
+    </Animated.View>
+  );
+}
+
+// Android's back button is the guide's only while the map's tab is in front (`use-back-to-close.ts`): from a quest to
+// the list, from the list to the map.
+function useGuideBack(flow: TutorialFlow, open: 'list' | 'guide' | null, shown: boolean): void {
+  const focused = useIsFocused();
+  useBackToClose(focused && open === 'list', flow.closeList);
+  useBackToClose(focused && open === 'guide' && shown, flow.backToList);
+}
+
+// A quest's buttons over the sheet's bottom.
+function Footer({ actions, bottom }: { actions: ReactNode; bottom: number }): ReactElement | null {
+  return actions === null ? null : <View style={[styles.actions, { bottom: bottom + space[2] }]}>{actions}</View>;
+}
 
 // What the sheet shows: the list on its category, a quest's guide, or nothing.
 function openOf(flow: TutorialFlow): 'list' | 'guide' | null {
@@ -103,18 +142,16 @@ function levelKeysOf(
 // it as ✕ does. Its head row is the list's title, or a quest's ‹, category and one-line title, with ✕; under it the
 // category chips or the step tabs, then the quests or the step; a quest's buttons stand in one row over the sheet's
 // bottom, as an answer's main button does, the sheet's side margin over it as over every sheet's footer (P06 ticket
-// 116), with the sheet's fade over the content. The sheet keeps its three set heights (the user's 현안 유지). Android's back button goes from a quest to the list and from the list to the
-// map.
+// 116), with the sheet's fade over the content. The sheet keeps its three set heights (the user's 현안 유지), its high
+// one stopping at a shorter content, and comes up with the app's sheet slide (P06 ticket 147). Android's back button
+// goes from a quest to the list and from the list to the map.
 export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): ReactElement | null {
   const open = openOf(flow);
   const shown = useShownGuide(flow);
   const toQuests = useGuideQuest();
   const { bottom } = useSafeAreaInsets();
   const { level, setLevel, byHand } = useLevel(...levelKeysOf(flow, open, shown));
-  // Android's back button is the guide's only while the map's tab is in front (`use-back-to-close.ts`).
-  const focused = useIsFocused();
-  useBackToClose(focused && open === 'list', flow.closeList);
-  useBackToClose(focused && open === 'guide' && shown !== null, flow.backToList);
+  useGuideBack(flow, open, shown !== null);
   if (open === null || (open === 'guide' && shown === null)) {
     return null;
   }
@@ -138,19 +175,23 @@ export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): Rea
       style={styles.frame}
       testID="tutorial-guide"
     >
-      <FrameCard
-        barRoom={bottom + (actions === null ? space[4] : space[2] + ACTION_HEIGHT + OPEN_EDGE)}
-        chip={head}
-        closeLabel="닫기"
-        onClose={close}
-        onHeight={NO_HEIGHT}
-        raising={{ level, setLevel: byHand, close }}
-        stageHeight={room.stage?.height ?? null}
-        testID="guide-card"
-      >
-        {content}
-      </FrameCard>
-      {actions === null ? null : <View style={[styles.actions, { bottom: bottom + space[2] }]}>{actions}</View>}
+      <Risen>
+        <FrameCard
+          capHigh
+          barRoom={bottom + (actions === null ? space[4] : space[2] + ACTION_HEIGHT + OPEN_EDGE)}
+          chip={head}
+          closeLabel="닫기"
+          {...itemLayer(flow, shown)}
+          onClose={close}
+          onHeight={NO_HEIGHT}
+          raising={{ level, setLevel: byHand, close }}
+          stageHeight={room.stage?.height ?? null}
+          testID="guide-card"
+        >
+          {content}
+        </FrameCard>
+        <Footer actions={actions} bottom={bottom} />
+      </Risen>
     </View>
   );
 }

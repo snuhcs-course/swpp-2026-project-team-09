@@ -11,9 +11,10 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, useMemo, useState } from 'react';
+import { type ReactElement, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector, type PanGesture } from 'react-native-gesture-handler';
 import type { MealInput, TimeBand as TimeBandData } from '@/api/assistant-types';
@@ -32,7 +33,8 @@ import {
 import { BandOnTrack, followed, percent, placeOf, redOf, Track, useWholeMove, wordsOf } from './band-body';
 import { BandWords, type HeadRoom } from './band-head-words';
 import { HourNotches, UnderTrack } from './band-hour-marks';
-import { BAR_HEIGHT, Hatch, NowMark, Red, useShownBand } from './band-track';
+import { type EdgeSlide, useSlidBand } from './band-edge-slide';
+import { BAR_HEIGHT, Hatch, NowMark, Red } from './band-track';
 import { type Moved, useMovedBand } from './moved-band';
 import { SkippedBlocks, SkippedLine } from './skipped-classes';
 
@@ -89,18 +91,33 @@ interface HandleProps {
   onCancel: () => void;
   // The lanes' drag that moves the band whole, which waits while the handle has the touch.
   whole: PanGesture;
+  // The track's range widened while the handle is held past its edge (P01 ticket 58).
+  slide: EdgeSlide;
 }
 
 // A handle's drag, which moves its end by the finger's distance and lets it go there; a drag that ends otherwise puts
-// it back, so that no end stays drawn where no recalculation was asked for (P01 ticket 48).
+// it back, so that no end stays drawn where no recalculation was asked for (P01 ticket 48). Held past the track's edge,
+// the range widens under the finger (`useEdgeSlide`, P01 ticket 58), and the end follows it. The band and the range
+// are read when the finger moves, not when the drag is made, so that the drag goes on while the range changes.
 function useHandlePan(props: HandleProps): PanGesture {
   const { bound, band, trackWidth, disabled, onMove, onLetGo, onCancel, whole } = props;
-  const own = bound === 'from' ? band.startAt : band.endAt;
+  const { hold, current, release } = props.slide;
+  const latest = useRef(band);
+  latest.current = band;
+  const start = useRef(0);
   return useMemo(() => {
-    const at = (translationX: number): Moved => ({
+    const clockAt = (x: number, range: Stretch): Moved => ({
       bound,
-      clock: droppedAt(bound, shareOf(own, band.range) + translationX / trackWidth, band),
+      clock: droppedAt(bound, x / trackWidth, { ...latest.current, range }),
     });
+    const follow = (translationX: number): Moved => {
+      const x = start.current + translationX;
+      const past = x > trackWidth ? x - trackWidth : -x;
+      hold(x > trackWidth ? 'right' : 'left', past, (range) => {
+        onMove(clockAt(x, range));
+      });
+      return clockAt(x, current());
+    };
     return Gesture.Pan()
       .withTestId(`time-band-${bound}`)
       .runOnJS(true)
@@ -109,20 +126,26 @@ function useHandlePan(props: HandleProps): PanGesture {
       .hitSlop({ left: HANDLE_SLOP, right: HANDLE_SLOP, top: HANDLE_SLOP_Y, bottom: HANDLE_SLOP_Y })
       .activeOffsetX([-PAN_STARTS, PAN_STARTS])
       .failOffsetY([-PAN_STARTS, PAN_STARTS])
+      .onBegin(() => {
+        const { range, startAt, endAt } = latest.current;
+        start.current = shareOf(bound === 'from' ? startAt : endAt, range) * trackWidth;
+      })
       .onUpdate(({ translationX }) => {
-        onMove(at(translationX));
+        onMove(follow(translationX));
       })
       .onEnd(({ translationX }, success) => {
+        release();
         if (success) {
-          onLetGo(at(translationX));
+          onLetGo(clockAt(start.current + translationX, current()));
         }
       })
       .onFinalize((_event, success) => {
+        release();
         if (!success) {
           onCancel();
         }
       });
-  }, [bound, band, own, trackWidth, disabled, onMove, onLetGo, onCancel, whole]);
+  }, [bound, trackWidth, disabled, onMove, onLetGo, onCancel, whole, hold, current, release]);
 }
 
 function Handle(props: HandleProps): ReactElement {
@@ -224,21 +247,10 @@ function RedOver({ band, moving }: Pick<LanesProps, 'band' | 'moving'>): ReactEl
 // and the band with a handle at each end, which a drag or a screen reader's step moves by five minutes, and lanes that
 // move it whole. Folded, the track runs over the free time around the span; else over the whole range.
 export function TimeBand(props: TimeBandProps): ReactElement {
-  const {
-    band: given,
-    fixed,
-    focus,
-    disabled,
-    onDrop,
-    handles = true,
-    moving = null,
-    onMove,
-    folded = false,
-    day = '',
-  } = props;
-  const band = useShownBand(given, folded);
+  const { band: given, fixed, focus, disabled, onDrop, handles = true, moving = null, onMove, folded = false } = props;
+  const { band, own, slide } = useSlidBand(given, folded);
   const [trackWidth, setTrackWidth] = useState(0);
-  const moved = useMovedBand(band, disabled, onDrop);
+  const moved = useMovedBand(own, disabled, onDrop);
   const whole = useWholeMove(band, trackWidth, disabled, onMove);
   const shown = moving ?? moved.shown;
   const follows = followed(moving, moved);
@@ -255,11 +267,12 @@ export function TimeBand(props: TimeBandProps): ReactElement {
       onLetGo={moved.onLetGo}
       onMove={moved.onMove}
       shown={shown}
+      slide={slide}
     />
   );
   return (
     <View style={styles.timeBand}>
-      <BandWords day={day} head={props.head} parts={wordsOf(band, moving, moved)} />
+      <BandWords day={props.day ?? ''} head={props.head} parts={wordsOf(band, moving, moved)} />
       <View style={styles.lanes}>
         <Track onWidth={setTrackWidth} whole={whole}>
           <Lanes band={band} fixed={fixed} moving={follows} />

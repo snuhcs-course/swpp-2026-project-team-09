@@ -5,6 +5,7 @@
  * 2026-10-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-10-06  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -139,8 +140,10 @@ describe("a Friend's photo that arrives late", () => {
     await pass(100);
     expect(screen.getByText('그림: file:///tmp/letters.png')).toBeVisible();
 
-    const [shownPhoto] = onStage('김서연').children;
-    if (typeof shownPhoto !== 'string') {
+    // The photo is inside the face round's frame (P06-143), not the labelled view's first child.
+    const [frame] = onStage('김서연').children;
+    const [shownPhoto] = typeof frame === 'string' || frame === undefined ? [] : frame.children;
+    if (shownPhoto !== undefined && typeof shownPhoto !== 'string') {
       await fireEvent(shownPhoto, 'load');
     }
     await pass(100);

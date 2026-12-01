@@ -55,7 +55,7 @@ export function shownCardOf(cards: readonly CardView[], selected: CardView | nul
   const all = group?.kind === 'place-group' && group.choices !== undefined ? inKindOrder(group.choices) : [];
   const here = (choice: PlaceChoice): boolean =>
     cards.some(({ id, position }) => id === choice.id && samePlace(position, selected.position));
-  const choices = group?.cluster !== undefined && selected !== group ? all.filter(here) : all;
+  const choices = group?.cluster !== undefined && selected !== group ? all.filter((choice) => here(choice)) : all;
   const first = choices[0];
   if (first === undefined || choices.length < 2) {
     return { shown: selected, tabs: null };

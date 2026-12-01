@@ -12,14 +12,18 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
-import { color, Icon, kindTone, radius, shadow, useSlide } from '@/design-system';
+import { now as clockNow } from '@/clock';
+import { color, Icon, kindTone, radius, shadow, tutorialTone, useSlide, useToast } from '@/design-system';
+import { inService, NOT_IN_SERVICE } from '@/features/shuttle/adapter';
+import { useShuttleInService } from '@/features/shuttle/use-in-service';
 import { useBackToClose } from '@/hooks/use-back-to-close';
 import { keepMapLayers, readMapLayers } from '@/storage/map-layers';
-import { GuideTile, LayerToggle, type Toggle } from './layer-tiles';
+import { LayerToggle, type Toggle } from './layer-tiles';
 import { LAYER_STACK, LAYERS_BUTTON } from './layout';
 import { FollowsLowered } from './lowered-away';
 
@@ -104,18 +108,41 @@ function useKeptLayers(): { layers: Layers; change: (layer: keyof Layers, on: (w
   return { layers, change };
 }
 
+type Change = (layer: keyof Layers, on: (was: boolean) => boolean) => void;
+
+// A change the User makes by hand: turning the shuttle on outside its hours says that it is not running, once. The
+// layer left on at the app's start, the hours ending, and a fetch that recovers say nothing: the tile reads 운행 종료.
+function useShuttleByHand(change: Change): Change {
+  const showToast = useToast();
+  return useCallback(
+    (layer, on) => {
+      let turnedOn = false;
+      change(layer, (was) => {
+        const next = on(was);
+        turnedOn = !was && next;
+        return next;
+      });
+      if (layer === 'shuttle' && turnedOn && !inService(clockNow())) {
+        showToast(NOT_IN_SERVICE);
+      }
+    },
+    [change, showToast],
+  );
+}
+
 // The stack's state. Android's back button closes the stack while the map is `inFront`, before a card under it.
 export function useLayerStack(inFront: boolean): LayerStack {
   const [open, setOpen] = useState(false);
   const { layers, change } = useKeptLayers();
+  const byHand = useShuttleByHand(change);
   const close = useCallback(() => {
     setOpen(false);
   }, []);
   const turnOn = useCallback(
     (layer: keyof Layers) => {
-      change(layer, () => true);
+      byHand(layer, () => true);
     },
-    [change],
+    [byHand],
   );
   useBackToClose(open && inFront, close, { edge: false });
   return {
@@ -129,7 +156,7 @@ export function useLayerStack(inFront: boolean): LayerStack {
       change('dining', (on) => !on);
     },
     toggleShuttle: () => {
-      change('shuttle', (on) => !on);
+      byHand('shuttle', (on) => !on);
     },
     toggleStudy: () => {
       change('study', (on) => !on);
@@ -138,10 +165,17 @@ export function useLayerStack(inFront: boolean): LayerStack {
   };
 }
 
+// The 새내기 가이드's layer: on while its chip is, turned on and off as one switch with the chip's ✕ (P06 ticket 164).
+export interface GuideSwitch {
+  on: boolean;
+  // A change on its way: the tile takes no second press.
+  busy: boolean;
+  onPress: () => void;
+}
+
 interface LayerControlsProps {
   stack: LayerStack;
-  // The 새내기 가이드's list, as its pill opens it.
-  onGuide: () => void;
+  guide: GuideSwitch;
 }
 
 // The button, navy while the stack is open, with a dot in the colour of each layer that is on.
@@ -173,8 +207,9 @@ function LayersButton({
   );
 }
 
-// The layers' toggles, from the bottom up.
-function togglesOf(stack: LayerStack): Toggle[] {
+// The layers' toggles, from the bottom up, the 새내기 가이드's at the top. The shuttle's reads 운행 종료 while it is not
+// in service.
+function togglesOf(stack: LayerStack, guide: GuideSwitch, shuttleRuns: boolean): Toggle[] {
   return [
     { label: '식당', icon: 'meal', tint: kindTone.meal.ink, on: stack.layers.dining, onPress: stack.toggleDining },
     {
@@ -183,6 +218,7 @@ function togglesOf(stack: LayerStack): Toggle[] {
       tint: kindTone.shuttle.ink,
       on: stack.layers.shuttle,
       onPress: stack.toggleShuttle,
+      notRunning: !shuttleRuns,
     },
     {
       label: '공부공간',
@@ -191,15 +227,22 @@ function togglesOf(stack: LayerStack): Toggle[] {
       on: stack.layers.study,
       onPress: stack.toggleStudy,
     },
+    {
+      label: '가이드',
+      icon: 'compass',
+      tint: tutorialTone.ink,
+      on: guide.on,
+      onPress: guide.onPress,
+      busy: guide.busy,
+    },
   ];
 }
 
 // The 편의기능 button and the stack of the `MainLayers` frame, which rises above it: the toggles from the bottom up,
-// 식당, 셔틀버스 and 공부공간, and at the top the 새내기 가이드's tile, which closes the stack and opens the guide's list
-// (P06 ticket 124). The menus open from a 식당 pin's 메뉴 보기. A transparent scrim over the map closes it.
-export function LayerControls({ stack, onGuide }: LayerControlsProps): ReactElement {
+// 식당, 셔틀버스, 공부공간 and 가이드, the 새내기 가이드's layer (P06 tickets 124 and 164). The menus open from a 식당 pin's 메뉴 보기. A transparent scrim over the map closes it.
+export function LayerControls({ stack, guide }: LayerControlsProps): ReactElement {
   const { shown, progress } = useSlide(stack.open);
-  const toggles = togglesOf(stack);
+  const toggles = togglesOf(stack, guide, useShuttleInService());
   const rise = progress.interpolate({ inputRange: [0, 1], outputRange: [RISE, 0] });
   return (
     <>
@@ -221,12 +264,6 @@ export function LayerControls({ stack, onGuide }: LayerControlsProps): ReactElem
             {toggles.map((toggle) => (
               <LayerToggle key={toggle.label} {...toggle} />
             ))}
-            <GuideTile
-              onPress={() => {
-                stack.close();
-                onGuide();
-              }}
-            />
           </Animated.View>
         ) : null}
         <LayersButton on={toggles.filter(({ on }) => on)} onPress={stack.toggleOpen} open={stack.open} />

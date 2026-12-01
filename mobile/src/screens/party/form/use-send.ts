@@ -26,7 +26,7 @@ import { newIdempotencyKey } from '@/api/idempotency-key';
 import { QUESTS_KEY, questsQuery, RECRUITING_KEY, SENT_INVITATIONS_KEY } from '@/api/queries';
 import type { ShownQuest } from '@/api/quest-parts-types';
 import type { Quest } from '@/api/types';
-import { type IconName, useToast } from '@/design-system';
+import { type NoticeIcon, useToast } from '@/design-system';
 import { OWN_PARTY_WORDS, type OwnParty, ownPartyFor, ownPartyHref } from '@/features/events/own-party';
 import {
   attendingTitleOf,
@@ -175,8 +175,8 @@ export type Sending =
 
 // The icon of a sending's toast, for every one who shows it: ✓ only for a Quest made or changed with every Friend
 // invited; a refusal, a step left to the room and a Friend left uninvited are failures, with the alert icon.
-export function sendingIcon(sending: Sending): IconName {
-  return sending.sent === 'taken' && sending.invitesRefused !== true ? 'check' : 'alert';
+export function sendingIcon(sending: Sending): NoticeIcon {
+  return sending.sent === 'taken' && sending.invitesRefused !== true ? 'success' : 'failure';
 }
 
 // Sends the form: makes the Quest, for an event by attending it, or changes it, then invites the chosen Friends. It
@@ -237,7 +237,7 @@ export function useSend(
   const showToast = useToast();
   return async (form, friends, plan, elsewhere) => {
     const sending = await sendParty(form, friends, plan, elsewhere);
-    showToast(sending.toast, undefined, sendingIcon(sending));
+    showToast(sending.toast, { icon: sendingIcon(sending) });
     if (sending.sent === 'room') {
       router.replace(`/room/${sending.questId}`);
     }

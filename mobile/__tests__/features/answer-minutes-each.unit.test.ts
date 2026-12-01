@@ -2,14 +2,18 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { MEAL_ANSWER } from '@/api/mock/data/meal-answer';
+import type { LatLng } from '@/api/types';
+import { ANSWER_SYMBOL_BOX, mapMark } from '@/design-system';
+import { atPoint, inView } from '@/map';
 import { MEAL_ANSWER_MENUS } from '@/api/mock/data/meal-answer-menus';
 import type { LabelView } from '@/features/assistant/answer-labels';
 import { drawingOf } from '@/features/assistant/answer-marks';
-import { minutesOf, seen } from '../support/answer-marks';
-import { FIRST_CAMERA, positionAt, viewAt } from '../support/answer-view';
+import { minutesOf, seen, thingOf } from '../support/answer-marks';
+import { FIRST_CAMERA, viewAt } from '../support/answer-view';
 
 // Each meal candidate's minutes left out on their own (P04 ticket 84): only where they have no room, nearer numbers
 // placed first, never because an earlier candidate had none.
@@ -33,18 +37,26 @@ const EMULATOR_VIEW: LabelView = {
 };
 
 // A Friend's face drawn at the right of 학생회관식당 (3), clear of its round: the map draws it, so 3's minutes have no room.
-const FACE_BESIDE_3 = positionAt(EMULATOR_VIEW.camera, { x: 255, y: 300 });
+// A face sits on its centre (P06-143), so it stands just beyond the round, where the minutes would run.
+function faceBeside3(): LatLng {
+  const round = thingOf(drawingOf(MEAL_ANSWER_MENUS, 0, undefined, EMULATOR_VIEW), 'answer:candidate:학생회관식당');
+  const { x, y } = inView(round.position, EMULATOR_VIEW.camera, EMULATOR_VIEW.size);
+  // Its box clear of the round's symbol box by a point, so that the map draws it.
+  const beside = ANSWER_SYMBOL_BOX / 2 + mapMark.size.chosen / 2 + 1;
+  return atPoint({ x: x + beside, y }, EMULATOR_VIEW.camera, EMULATOR_VIEW.size);
+}
 
 // Partitions: a candidate after one without room; faces the map leaves out over the rounds. Expected values: the
-// emulator's view, where 3, 4 and 5 all have room at one side once no face that is not drawn stands in the way.
+// emulator's view, where 3, 4 and 5 all have room at one side once no face that is not drawn stands in the way; with the
+// faces on their centre (P06-143) 자하연식당 2층's minutes find room at their first side, the right.
 describe("a meal candidate's minutes after one without room", () => {
   it('stay where they have room, though the candidate before them has none', () => {
-    const view = { ...EMULATOR_VIEW, avoid: [...(EMULATOR_VIEW.avoid ?? []), FACE_BESIDE_3] };
+    const view = { ...EMULATOR_VIEW, avoid: [...(EMULATOR_VIEW.avoid ?? []), faceBeside3()] };
     const drawing = drawingOf(MEAL_ANSWER_MENUS, 0, undefined, view);
 
     expect(minutesOf(drawing, '학생회관식당')).toBeNull();
     expect(minutesOf(drawing, '3식당')).toMatchObject({ side: 'right', title: '19분' });
-    expect(minutesOf(drawing, '자하연식당 2층')).toMatchObject({ side: 'left', title: '22분' });
+    expect(minutesOf(drawing, '자하연식당 2층')).toMatchObject({ side: 'right', title: '22분' });
     expect(seen(drawing, 'answer:candidate:학생회관식당').symbol).toMatchObject({ number: 3 });
   });
 });
@@ -54,7 +66,7 @@ describe('the faces a meal candidate’s minutes keep clear of', () => {
     const drawing = drawingOf(MEAL_ANSWER_MENUS, 0, undefined, EMULATOR_VIEW);
 
     expect(minutesOf(drawing, '학생회관식당')).toMatchObject({ side: 'right', title: '16분' });
-    expect(minutesOf(drawing, '자하연식당 2층')).toMatchObject({ side: 'left', title: '22분' });
+    expect(minutesOf(drawing, '자하연식당 2층')).toMatchObject({ side: 'right', title: '22분' });
   });
 });
 

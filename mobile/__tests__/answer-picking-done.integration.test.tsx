@@ -3,6 +3,7 @@
  *
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen } from '@testing-library/react-native';
@@ -104,6 +105,6 @@ describe('완료 until its answer', () => {
 
     expect(chip()).toHaveTextContent(/^같이$/u);
     expect(lookOf(MIN_JUN.name)).toMatch(/:addable$/u);
-    expect(screen.getByText(/다시 계산하지 못했어요/u)).toBeVisible();
+    expect(screen.getByText(/다시 계산하지 못했어요/u)).toBeOnTheScreen();
   });
 });

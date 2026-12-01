@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -27,8 +28,14 @@ const GLYPH: Record<MarkGlyphBadge, { words: string; ground: string }> = {
 
 const { badge } = mapMark;
 
-function partOf(testID: string | undefined, part: string): string | undefined {
-  return testID === undefined ? undefined : `${testID}:${part}`;
+// A count above 9 is "9+": each count drawn is a picture a native map keeps (P06-132).
+export function countWords(count: number): string {
+  return count > 9 ? '9+' : String(count);
+}
+
+// A badge's test id: under its mark's, else `mark-dot`, `mark-badge` or `mark-count`.
+function partOf(testID: string | undefined, part: string): string {
+  return testID === undefined ? `mark-${part}` : `${testID}:${part}`;
 }
 
 // The signals on a mark or a pill (P06-128), one part at fixed corners of its inside: the red dot or a glyph badge at
@@ -47,7 +54,7 @@ export function MarkBadges({ dot = false, glyph, count = 0, testID }: MarkSignal
       {count > 0 ? (
         <View style={styles.count} testID={partOf(testID, 'count')}>
           <RoundGlyph height={badge.count.height - 2 * badge.count.edge} style={styles.countText}>
-            {count}
+            {countWords(count)}
           </RoundGlyph>
         </View>
       ) : null}

@@ -7,8 +7,10 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import type { NoticeOptions } from '@/design-system';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AnswerReply, Plan } from '@/api/assistant-types';
@@ -23,7 +25,7 @@ import type { LatLng, Quest } from '@/api/types';
 import { onInvitationAnswer } from '@/live/invitation-answers';
 import { useAskForPush } from '@/push/push-ask-host';
 import { friendStandings, type HeardAnswer, NO_STANDINGS, type ReadMembers, type Standing } from './invited-friends';
-import { sentToastOf } from './invited-words';
+import { madeToastOf } from './invited-words';
 import { useKeepMadeQuest } from './made-quest-ids';
 import { samePlanConditions } from './plan-conditions';
 import { setRefusalWords } from './set-refusals';
@@ -61,7 +63,7 @@ export interface PlanInvitation {
 export interface Inviting {
   location: LatLng | null;
   locationMissing?: LocationMissing;
-  say: (message: string) => void;
+  say: (message: string, options?: NoticeOptions) => void;
 }
 
 // The answer's conditions, the Plan on screen, and where the User is or why that is not known, the reason left out
@@ -76,11 +78,10 @@ export function makingOf(
 }
 
 export const CHANGED = '계획이 바뀌었어요. 다시 확인해 주세요';
-const FAILED = '초대하지 못했어요. 잠시 후 다시 시도해 주세요';
-const TAKEN = '여기로 정했어요';
-const NOT_DROPPED = '다시 고르지 못했어요. 잠시 후 다시 시도해 주세요';
+const FAILED = '초대하지 못했어요. 다시 시도해 주세요';
+const NOT_DROPPED = '다시 고르지 못했어요. 다시 시도해 주세요';
 // "여기로" invites nobody.
-const NOT_TAKEN = '답을 가져오지 못했어요. 잠시 후 다시 시도해 주세요';
+const NOT_TAKEN = '답을 가져오지 못했어요';
 
 // The first request for a Plan and its idempotency key. A press again sends the same request: the main server tells a
 // retry by the key and the whole body, which carries where the User was.
@@ -150,15 +151,15 @@ function useHeard(made: PlanQuest | null, setStored: SetStored): void {
 // A Plan that changed is recalculated from conditions equal to the same, as a new object, for a change must differ.
 function tellRefusal(error: unknown, say: Inviting['say'], change: ShownAnswer['change'], alone: boolean): void {
   if (isRefusal(error, 409, 'PLAN_CHANGED')) {
-    say(CHANGED);
+    say(CHANGED, { icon: 'failure' });
     change((input) => ({ ...input }));
   } else if (setRefusalWords(error) !== null) {
-    say(setRefusalWords(error) ?? FAILED);
+    say(setRefusalWords(error) ?? FAILED, { icon: 'failure' });
   } else if (alone) {
     // A 파티 of the User's own for the event refuses "여기로" with SHARED_QUEST_HELD, worded as 파티 says it.
-    say(isRefusal(error, 409, 'SHARED_QUEST_HELD') ? refusalWords(error) : NOT_TAKEN);
+    say(isRefusal(error, 409, 'SHARED_QUEST_HELD') ? refusalWords(error) : NOT_TAKEN, { icon: 'failure' });
   } else {
-    say(FAILED);
+    say(FAILED, { icon: 'failure' });
   }
 }
 
@@ -234,7 +235,7 @@ function useInvite(
         if (settle()) {
           setStored((last) => (last.answer === answer && last.planId === plan.id ? { ...last, made } : last));
         } else {
-          live.current.inviting.say(made.alone === undefined ? sentToastOf(answer.chips, made.quest.title) : TAKEN);
+          live.current.inviting.say(madeToastOf(answer.chips, made), { icon: 'success' });
         }
       },
       (error: unknown) => {
@@ -301,7 +302,7 @@ function useAgain(
     };
     const failed = (): void => {
       setDropping(false);
-      say(NOT_DROPPED);
+      say(NOT_DROPPED, { icon: 'failure' });
     };
     const drop = (): void => {
       apiClient.dropQuest(questId).then(gone, (error: unknown) => {
