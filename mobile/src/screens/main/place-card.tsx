@@ -17,18 +17,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { LookupAction, LookupCard } from '@/api/lookup-types';
 import type { Place } from '@/api/types';
-import {
-  ActionRow,
-  Button,
-  ButtonRow,
-  color,
-  kindTone,
-  RoundIcon,
-  type RowAction,
-  space,
-  text,
-  WaitingDots,
-} from '@/design-system';
+import { ActionRow, Button, ButtonRow, color, kindTone, RoundIcon, type RowAction, space, text } from '@/design-system';
 import { useTapAnswer } from '@/features/assistant/use-tap-answer';
 import { cardId } from '@/features/map/adapter';
 import { CardFacts } from './card-facts';
@@ -151,12 +140,16 @@ function Answered({ card, onFriend, actions, plan, onGuide }: AnsweredProps): Re
 }
 
 // While the card is asked, and after a failure, as row 8 words it.
-// The dots keep a card button's room under them, as the answer's most common shape is a line and its 길찾기, so that
-// the card's height does not jump when the answer comes (the owner, 2026-12-02).
+// No dots while it is asked (the owner, 2026-12-02): the card keeps the room of the answer's most common shape, a line
+// and its 길찾기, and fills in when the answer comes. A screen reader hears "보는 중이에요".
 export function NotYet({ failed, onRetry }: { failed: boolean; onRetry: () => void }): ReactElement {
   return (
     <View style={styles.notYet}>
-      {failed ? <Text style={styles.failed}>답을 가져오지 못했어요</Text> : <WaitingDots label="보는 중이에요" />}
+      {failed ? (
+        <Text style={styles.failed}>답을 가져오지 못했어요</Text>
+      ) : (
+        <View accessibilityLabel="보는 중이에요" accessible style={styles.lineRoom} />
+      )}
       {failed ? (
         <Button onPress={onRetry} variant="secondary">
           다시 시도
@@ -213,6 +206,8 @@ const styles = StyleSheet.create({
   notYet: { alignItems: 'flex-start', gap: space[2] },
   // A card button's height (`ButtonRow`'s `card`).
   buttonRoom: { height: 40 },
+  // A fact line's height (`text.body`).
+  lineRoom: { height: 22 },
   status: { ...text.body, color: color.inkMuted },
   // A failure, as every failure line is (P01 ticket 19).
   failed: FAILURE,
