@@ -19,9 +19,11 @@ import { type MadeQuestView, useMadeQuests } from '@/features/assistant/use-made
 import { useDiningCards } from '@/features/dining/use-dining';
 import type { CardView } from '@/features/map/adapter';
 import type { ZoomDetail } from '@/map';
+import { ZOOM_OFFSET } from '@/map/campus';
+import type { LatLng } from '@/api/types';
 import { invitationCards } from '@/features/map/invitation-cards';
 import { besideFlags, madeQuestCards } from '@/features/map/made-quest-cards';
-import { groupsKey, markGroups } from '@/features/map/mark-groups';
+import { groupsKey, markGroups, partsAt } from '@/features/map/mark-groups';
 import { groupedCards } from '@/features/map/place-groups';
 import { useMapCards } from '@/features/map/use-map-cards';
 import { type ShuttleLayer, useShuttle } from '@/features/shuttle/use-shuttle';
@@ -89,19 +91,28 @@ function useCards(
   return { cards, ready: data !== undefined && invitations.known };
 }
 
-// The level a press on a group over several places goes to (P06-169, the owner): one level in, the whole campus to
-// pins and pins to names; from names, none, and the group's card opens.
-export function nextLevel(detail: ZoomDetail): ZoomLevel | null {
-  return detail === 'overview' ? 'pins' : detail === 'pins' ? 'names' : null;
+// The levels a press on a group can go to, from the furthest out.
+const LEVELS: readonly ZoomLevel[] = ['pins', 'names', 'close'];
+
+// The level a press on a group over several places goes to (P06-169, the owner): the first level further in than the
+// camera's at which its marks come apart, so that one press parts them; none when no level does, and the group's card
+// opens. Without the fit zoom yet, one level in.
+export function partingLevel(points: readonly LatLng[], detail: ZoomDetail, fitZoom: number | null): ZoomLevel | null {
+  const further = LEVELS.slice(detail === 'overview' ? 0 : detail === 'pins' ? 1 : 2);
+  if (fitZoom === null) {
+    return further[0] ?? null;
+  }
+  return further.find((level) => partsAt(points, fitZoom + ZOOM_OFFSET[level])) ?? null;
 }
 
-// A press on the map: a group over several places goes one level in on its place, or opens its card from the names
-// level; a booking party's flag opens its answer again by the party's address (P10 ticket 13), and anything else is
-// selected.
+// A press on the map: a group over several places goes to the first level that parts it, on its place, or opens its
+// card when none does; a booking party's flag opens its answer again by the party's address (P10 ticket 13), and
+// anything else is selected.
 export function pressOnMap(cards: readonly CardView[], map: MainMap, selection: Selection): (id: string) => void {
   return (id) => {
     const pressed = cards.find((card) => card.id === id);
-    const level = pressed?.cluster === undefined ? null : nextLevel(map.detail);
+    const cluster = pressed?.cluster;
+    const level = cluster === undefined ? null : partingLevel(cluster, map.detail, map.fitZoom);
     if (pressed?.request !== undefined) {
       router.setParams({ card: id });
     } else if (pressed === undefined || level === null) {

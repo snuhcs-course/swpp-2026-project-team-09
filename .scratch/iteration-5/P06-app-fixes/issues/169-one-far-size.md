@@ -35,9 +35,11 @@ A shuttle stop's square lies under every other marker. A pill or a round that co
 
 The shared parts take one `far` flag: `MapPin` (restaurant, study, shuttle and tag), `MapGroupPin` and `MapRestaurant`. `MapDot` and `MapGroupDot` are gone. A count is drawn on the far look too. Restaurants carry the interest marks' red dot and fade as every place does.
 
-### A press on a group goes one level in
+### A press on a group goes to the level that parts it
 
-On his phone, a press on a merged group went straight to the closest zoom: the fit of its members allowed zoom 19. He asked for one level at a time: "작은은 중간으로 중간은 크게로". Now a press on a group over several places goes one level in, on the group's place. From the whole campus it goes to pins, and from pins to names. From names the group's card opens. The unused `fitGroup` is gone.
+On his phone, a press on a merged group went straight to the closest zoom, because the fit of its members allowed zoom 19. He asked for one level at a time: "작은은 중간으로 중간은 크게로". Built that way, 중앙도서관 and 관정관 were still one group at pins, and a second press was needed.
+
+Now a press goes to the first level further in at which the group's marks come apart by the merge rule's overlap: pins, names or close. When no level parts them, the group's card opens. That happens for marks within about 55 m of each other, which only zoom 19 would part. The unused `fitGroup` is gone.
 
 ## Acceptance
 
@@ -45,7 +47,7 @@ On his phone, a press on a merged group went straight to the closest zoom: the f
 - [x] Every kind's own part is 24 far and 32 near, with its count, star and red dot kept; 내 일정's tag too (`map-tag.unit`).
 - [x] A shuttle stop is the 14 square, chosen with the halo (`map-tag.unit`, `map-person.unit`).
 - [x] A stop is drawn under a mark that covers it (`one-far-size.unit`).
-- [x] A press on a group goes one level in, and from names opens its card (`group-press-level.unit`).
+- [x] A press on a group goes to the first level that parts it, past a level where it is still one, and opens its card when none does (`group-press-level.unit`).
 - [ ] On the phone: the whole campus with every mark at one size.
 
 ## Comments

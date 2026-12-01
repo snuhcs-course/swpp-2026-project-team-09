@@ -122,3 +122,17 @@ export function markGroups(cards: readonly CardView[], zoom: number | null): Mar
 export function groupsKey(groups: readonly MarkGroup[]): string {
   return JSON.stringify(groups.map(({ members, position, opens }) => [members.map(({ id }) => id), position, opens]));
 }
+
+// Whether marks at these points stand apart at a zoom by the merge rule's overlap, in more than one pile.
+export function partsAt(points: readonly LatLng[], zoom: number): boolean {
+  const piles: LatLng[][] = [];
+  for (const point of points) {
+    const pile = piles.find((one) => overlap(middleOf(one), point, zoom));
+    if (pile === undefined) {
+      piles.push([point]);
+    } else {
+      pile.push(point);
+    }
+  }
+  return piles.length > 1;
+}
