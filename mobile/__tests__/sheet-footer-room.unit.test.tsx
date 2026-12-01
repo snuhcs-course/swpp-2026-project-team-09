@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -9,6 +10,7 @@ import { StyleSheet, Text, type ViewStyle } from 'react-native';
 import { getAnimatedStyle } from 'react-native-reanimated';
 import { space, text } from '@/design-system';
 import { foldedTimeCardOf } from '@/screens/main/answer/card-caps';
+import { HEADER_HEIGHT } from '@/screens/main/answer/card-header';
 import type { Level } from '@/screens/main/answer/card-levels';
 import { FrameCard } from '@/screens/main/answer/frame-card';
 import { barRoomOver, OPEN_EDGE } from '@/screens/main/answer/frame-card-parts';
@@ -36,8 +38,10 @@ const STAGE = 800;
 const MEAL_FOOTER_TOP = 12 + 50 + 8 + 50;
 const BARE_FOOTER_TOP = 12 + 50;
 const LOW_TOP = 132 + 12 + 2 * text.bodyLg.lineHeight + 12;
-const MID_TOP = STAGE * 0.6;
-const HIGH_TOP = STAGE - listsTop(0) - foldedTimeCardOf(1) - space[2];
+// Middle and high count the header, which the sheet knows from its first render (P06 ticket 134); low's two lines do not.
+const HEADER = HEADER_HEIGHT + space[2];
+const MID_TOP = STAGE * 0.6 - HEADER;
+const HIGH_TOP = STAGE - listsTop(0) - foldedTimeCardOf(1) - space[2] - HEADER;
 
 function styleOf(id: string): ViewStyle {
   const style: unknown = screen.getByTestId(id, { includeHiddenElements: true }).props.style;
