@@ -9,11 +9,16 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { useQuery } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
-import { type RefObject, useCallback, useEffect, useEffectEvent, useMemo, useRef } from 'react';
+import { type RefObject, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { shuttleQuery } from '@/api/queries';
 import type { LatLng } from '@/api/types';
 import { kindTone, useToast } from '@/design-system';
+import type { RouteTarget } from '@/features/map/route-target';
 import { useWalkingRoute } from '@/features/map/use-walking-route';
+import { nearestAlong, sliceAlong } from '@/features/shuttle/line';
+import { toShuttleView } from '@/features/shuttle/adapter';
 import { useNextQuest } from '@/features/quests/use-next-quest';
 import type { FitPadding, LineStyle, MapLine } from '@/map';
 import { ROUTE_PADDING } from './layout';
@@ -24,18 +29,24 @@ import type { Me } from './use-me';
 // of 2 after each gap of 6.
 export const ROUTE_STYLE: LineStyle = { color: kindTone.party.ink, width: 3, dash: [2, 6] };
 
+// The shuttle's ride on a route: its line in the shuttle's colour, wider than a walk (P06-173).
+export const RIDE_STYLE: LineStyle = { color: kindTone.shuttle.ink, width: 5 };
+
 export const NO_WAY = '길을 찾지 못했어요';
 
 export interface MainRoute {
-  // For `<Map>`: the one route line, or null.
+  // For `<Map>`: the route's first walk, or null.
   line: MapLine | null;
-  // "길찾기": draws the way from the User's position to the place, in place of the line that is drawn, brings both
-  // ends into view and says "…까지 길 안내". Without a position to start from it draws nothing and answers false:
+  // Every line of the route: the walk, or the walk to the shuttle, its ride and the walk on (P06-173).
+  lines: readonly MapLine[];
+  // "길찾기": draws the way the answer measured (P06-173), from `from` when it gives one, such as the main gate off
+  // campus, else from the User's position, to the place, by the shuttle's ride when it gives one, in place of the line
+  // that is drawn; brings the whole way into view and says "…까지 길 안내". Without a start it draws nothing and answers false:
   // it shows the explanation before the location prompt when the permission is missing, and otherwise brings the
   // map to the place and says why, "캠퍼스 밖에 있어요" off campus. Nothing is drawn later for it either, when the
   // position comes: neither this way nor the opening one. `padding` fits the way into what a sheet leaves of the map,
   // such as the 새내기 가이드's (`ROUTE_PADDING` by default).
-  routeTo: (place: { title: string; position: LatLng }, padding?: FitPadding) => boolean;
+  routeTo: (place: RouteTarget, padding?: FitPadding) => boolean;
   // A tap on empty map (P15 ticket 55): drops the line that is drawn or on its way, whoever asked for it. A drawn
   // opening route is not drawn by itself again until the screen starts anew: it is asked once a start of the screen,
   // and the screen stays mounted while the app runs. With nothing drawn or asked it changes nothing: an opening route
@@ -80,8 +91,76 @@ function useDrops(
 // nothing. Leaving the screen drops whatever is drawn and the opening route that was still to come, and nothing is
 // drawn by itself after that. `clear` drops what is drawn or on its way; the opening route, once asked, is not asked
 // again, but one still to come still comes.
+// The ride drawn: the part of the shuttle's loop from the boarding stop to the alighting stop, once the loop is known;
+// `failed` when the loop cannot be had, as a walk's leg not found.
+function useRide(ride: RouteTarget['ride'] | null): { line: MapLine | null; failed: boolean } {
+  const asked = ride !== null && ride !== undefined;
+  const { data, isError } = useQuery({ ...shuttleQuery, enabled: asked });
+  const drawn = useMemo(() => {
+    if (ride === null || ride === undefined || data === undefined) {
+      return null;
+    }
+    const { line } = toShuttleView(data);
+    const points = sliceAlong(line, nearestAlong(line, ride.board), nearestAlong(line, ride.alight));
+    return { id: 'walking-route:ride', points, style: RIDE_STYLE };
+  }, [ride, data]);
+  return { line: drawn, failed: asked && isError };
+}
+
+// A walk's line, once its route is found.
+function walkLine(route: ReturnType<typeof useWalkingRoute>['route'], id: string): MapLine | null {
+  return route?.status === 'OK' ? { id, points: route.route.line, style: ROUTE_STYLE } : null;
+}
+
+interface Legs {
+  // The way from `start` to `to`: one walk, or by `ride`'s shuttle the walk to it, the ride and the walk on.
+  ask: (start: LatLng, to: LatLng, ride?: RouteTarget['ride']) => void;
+  clear: () => void;
+  failed: boolean;
+  first: MapLine | null;
+  lines: readonly MapLine[];
+}
+
+// The legs of the route drawn (P06-173).
+export function useLegs(): Legs {
+  const walk = useWalkingRoute();
+  const walkOn = useWalkingRoute();
+  const [ride, setRide] = useState<RouteTarget['ride'] | null>(null);
+  const { line: rideLine, failed: rideFailed } = useRide(ride);
+  const { clear: clearWalk, ask: askWalk } = walk;
+  const { clear: clearOn, ask: askOn } = walkOn;
+  const clear = useCallback((): void => {
+    clearWalk();
+    clearOn();
+    setRide(null);
+  }, [clearWalk, clearOn]);
+  const ask = useCallback(
+    (start: LatLng, to: LatLng, by?: RouteTarget['ride']): void => {
+      setRide(by ?? null);
+      if (by === undefined) {
+        clearOn();
+        askWalk(start, to);
+      } else {
+        askWalk(start, by.board);
+        askOn(by.alight, to);
+      }
+    },
+    [askWalk, askOn, clearOn],
+  );
+  const notOk = (route: typeof walk.route): boolean => route !== undefined && route.status !== 'OK';
+  const failed = walk.isError || walkOn.isError || rideFailed || notOk(walk.route) || notOk(walkOn.route);
+  const first = useMemo(() => walkLine(walk.route, 'walking-route'), [walk.route]);
+  const last = useMemo(() => walkLine(walkOn.route, 'walking-route:on'), [walkOn.route]);
+  const lines = useMemo(
+    () => [first, rideLine, last].flatMap((one) => (one === null ? [] : [one])),
+    [first, rideLine, last],
+  );
+  return { ask, clear, failed, first, lines };
+}
+
 export function useRoute(map: MainMap, me: Me): MainRoute {
-  const { route, isError, ask, clear } = useWalkingRoute();
+  const legs = useLegs();
+  const { ask, clear } = legs;
   const showToast = useToast();
   const next = useNextQuest();
   const from = me.position;
@@ -97,33 +176,31 @@ export function useRoute(map: MainMap, me: Me): MainRoute {
   }, [from, next, ask]);
   const { dismiss, leave } = useDrops(clear, asked, wanted);
   useLeaving(leave);
-  const failed = isError || (route !== undefined && route.status !== 'OK');
   useEffect(() => {
-    if (failed && wanted.current) {
+    if (legs.failed && wanted.current) {
       wanted.current = false;
+      // A leg not found takes the whole way away, so that no ride or walk is left drawn alone (#974's review).
+      clear();
       showToast(NO_WAY, { icon: 'failure' });
     }
-  }, [failed, showToast]);
-  const routeTo: MainRoute['routeTo'] = ({ title, position }, padding = ROUTE_PADDING) => {
+  }, [legs.failed, showToast, clear]);
+  const routeTo: MainRoute['routeTo'] = ({ title, position, from: measured, ride: by }, padding = ROUTE_PADDING) => {
     asked.current = true;
-    if (me.permission === 'checking') {
+    const start = measured?.position ?? from;
+    if (measured === undefined && me.permission === 'checking') {
       return false;
     }
-    if (from === null) {
+    if (start === null) {
       if (!me.sayWhyNotHere()) {
         map.goTo(position, 'pins', true);
       }
       return false;
     }
     wanted.current = true;
-    ask(from, position);
-    map.fitTo([from, position], padding);
-    showToast(`${title}까지 길 안내`);
+    ask(start, position, by);
+    map.fitTo(by === undefined ? [start, position] : [start, by.board, by.alight, position], padding);
+    showToast(measured === undefined ? `${title}까지 길 안내` : `${measured.label}에서 ${title}까지 길 안내`);
     return true;
   };
-  const line = useMemo(
-    () => (route?.status === 'OK' ? { id: 'walking-route', points: route.route.line, style: ROUTE_STYLE } : null),
-    [route],
-  );
-  return { line, routeTo, clear: dismiss };
+  return { line: legs.first, lines: legs.lines, routeTo, clear: dismiss };
 }
