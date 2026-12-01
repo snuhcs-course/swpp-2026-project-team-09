@@ -7,6 +7,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BadRequestException, HttpStatus, Inject, Injectable } from '@nestjs/common';
@@ -15,7 +16,7 @@ import { TutorialCompletion, type User } from '../generated/prisma/client.js';
 import { notFound } from '../quests/refusals.js';
 import { UsersService } from '../users/users.service.js';
 import { TutorialDto } from './dto/tutorial.dto.js';
-import { type TutorialContent, type TutorialQuest } from './tutorial-content.js';
+import { type TutorialCategory, type TutorialContent, type TutorialQuest } from './tutorial-content.js';
 import { eligibleByDefault, questStatus, tutorialState } from './tutorial-state.js';
 
 export const TUTORIAL_CONTENT = 'TUTORIAL_CONTENT';
@@ -64,6 +65,11 @@ export class TutorialService {
   // The quests as served, the same for every User, with the facts and visits that only the Assistant reads.
   quests(): readonly TutorialQuest[] {
     return this.content.quests;
+  }
+
+  // The groups the quests are shown in, which the Assistant names a quest's by.
+  categories(): readonly TutorialCategory[] {
+    return this.content.categories;
   }
 
   // The quests done at a place, by key and title, which the Assistant's way to a quest names.

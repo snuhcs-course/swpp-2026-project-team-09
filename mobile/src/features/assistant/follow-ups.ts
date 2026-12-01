@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-17  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply, MealInput } from '@/api/assistant-types';
@@ -81,7 +82,7 @@ function answerFollowUps(answer: AnswerReply, asked: boolean, now: Date, names: 
     if (name === undefined) {
       return [];
     }
-    const tomorrow = dayOf(input.date, now) === 0 ? [`${withRang([name])} 내일 만나고 싶어`] : [];
+    const tomorrow = dayOf(input.date, now) === 0 ? [`${withRang([name])} 내일 만나기`] : [];
     return [`${withRang([name])} 같이 밥 먹자`, ...tomorrow];
   }
   if (input.kind === 'events') {

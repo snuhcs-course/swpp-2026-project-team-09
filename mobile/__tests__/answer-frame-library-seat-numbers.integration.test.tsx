@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-21  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, within } from '@testing-library/react-native';
@@ -116,8 +117,8 @@ describe('the seat hint', () => {
     expect(inCard(`library-seats-${SEATS_CARD.library.key}`).getByText(HINT)).toBeVisible();
   });
 
-  it('is absent after closing time', async () => {
-    ({ server, library } = await startLibraryChat(new Date('2026-11-02T14:10:00.000Z')));
+  it('is absent once booking has ended, at 22:45', async () => {
+    ({ server, library } = await startLibraryChat(new Date('2026-11-02T13:45:00.000Z')));
     await askForCards({ server, library }, [SEATS_CARD], { words: '좌석현황' });
     await laidOut();
 

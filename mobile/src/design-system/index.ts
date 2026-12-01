@@ -37,6 +37,7 @@ export { BottomNav, type BottomNavItem } from './bottom-nav';
 export { BottomSheet, SheetTitle } from './bottom-sheet';
 export { SheetScroll } from './sheet-scroll';
 export { Button } from './button';
+export { ActionRow, ButtonRow, type RowAction, type RowSize, rowFits } from './button-row';
 export { cardStyles } from './card';
 export { DayTile } from './day-tile';
 export { ChatInput } from './chat-input';
@@ -109,6 +110,7 @@ export {
   noticeTone,
   onKey,
   onPhoto,
+  overlapHatch,
   presence,
   questTone,
   radius,
