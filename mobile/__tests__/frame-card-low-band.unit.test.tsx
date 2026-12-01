@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Dimensions, Text } from 'react-native';
 import { text } from '@/design-system';
+import { lowBandOf } from '@/screens/main/answer/card-caps';
 import type { Level } from '@/screens/main/answer/card-levels';
 import { FrameCard } from '@/screens/main/answer/frame-card';
 
@@ -95,5 +96,28 @@ describe('the band at low over a footer without a main button', () => {
     await showAtLow(1000);
 
     expect(screen.getByTestId('answer-card-band')).toBeOnTheScreen();
+  });
+});
+
+// The one rule both sheets use (`lowBandOf`, shared with the guide's sheet, P06 ticket 146). Partitions: no caps; a
+// content that ends above the fade; a longer one; a first whole row told, ending above the last whole line and below it.
+// Expected values: low 118 over a top padding of 12, the fade of 12, and a band of 10 under four lines of 24.
+describe('lowBandOf', () => {
+  const caps = { low: 118, band: 10 };
+  const heights = { low: 118 };
+
+  it('is none before the sheet is laid out', () => {
+    expect(lowBandOf(null, null, { padTop: 12, natural: 50, lowEnd: null })).toBe(0);
+  });
+
+  it("is none over a content that ends above the fade, and the last whole line's band over a longer one", () => {
+    expect(lowBandOf(caps, heights, { padTop: 12, natural: 118 - 12, lowEnd: null })).toBe(0);
+    expect(lowBandOf(caps, heights, { padTop: 12, natural: 118 - 11, lowEnd: null })).toBe(10);
+    expect(lowBandOf(caps, heights, { padTop: 12, natural: null, lowEnd: null })).toBe(10);
+  });
+
+  it('stands under a first whole row the content tells, when that hides more than the last whole line', () => {
+    expect(lowBandOf(caps, heights, { padTop: 12, natural: 60, lowEnd: 40 })).toBe(118 - 12 - 40);
+    expect(lowBandOf(caps, heights, { padTop: 12, natural: 60, lowEnd: 100 })).toBe(10);
   });
 });

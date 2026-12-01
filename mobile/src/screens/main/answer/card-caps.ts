@@ -135,9 +135,22 @@ export function useCaps(props: FrameCardProps, above: number, padTop: number): C
   return { low, mid, high, room, band, fixedSteps: true };
 }
 
-// The band hides a line of words cut in half under the content's last whole line; a content that ends above the fade at
-// low shows whole there and needs none (a refusal's offer cells over a footer without a main button, PR 953's picture).
-export function lowBandOf(caps: Caps, natural: number | null): number {
+// The band over the footer at low (P04 ticket 63), one rule for every sheet. Where the content says where its first
+// whole row ends (`lowEnd`, P06 ticket 146): under that row or under the last whole line of words, whichever hides more.
+// Else none over a content that ends above the fade, which shows whole (P05 ticket 122: a refusal's offer cells over a
+// footer without a main button), and under the last whole line of words over a longer one.
+export function lowBandOf(
+  caps: Pick<Caps, 'band' | 'low'> | null,
+  heights: Pick<LevelHeights, 'low'> | null,
+  { padTop, natural, lowEnd }: { padTop: number; natural: number | null; lowEnd: number | null },
+): number {
+  if (caps === null) {
+    return 0;
+  }
+  if (heights !== null && lowEnd !== null) {
+    const under = heights.low - padTop - lowEnd;
+    return under > 0 && under < heights.low ? Math.max(caps.band, under) : caps.band;
+  }
   return natural !== null && natural <= caps.low - FADE ? 0 : caps.band;
 }
 

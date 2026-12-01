@@ -131,8 +131,7 @@ function useMeasures(props: FrameCardProps): {
   const [header, setAbove] = useSteadyState(topped ? cardTopHeight(props) : 0);
   const above = header ?? 0;
   const [natural, setNatural] = useSteadyState(null);
-  const laid = useCaps(props, above, padTop);
-  const caps = laid === null ? null : { ...laid, band: lowBandOf(laid, natural) };
+  const caps = useCaps(props, above, padTop);
   const heights =
     caps === null ? null : heightsOf(caps, natural, { padTop, under: underOf(props), capHigh: props.capHigh });
   // Before the stage is laid out every step is offered; laid out, those of different heights.
@@ -199,11 +198,12 @@ function useOpenCard(props: FrameCardProps): OpenCardState {
   const level = raising?.level ?? 'low';
   const measures = useMeasures(props);
   const { padTop, above, setAbove, setNatural, caps, heights, steps } = measures;
+  const band = lowBandOf(caps, heights, { padTop, natural: measures.natural, lowEnd: null });
   // Before the stage is laid out: the card's height as laid out, which a drag down measures against.
   const [laid, setLaid] = useState(0);
   const extra = above + barRoom;
   const { scroll, scrollY, onScroll, scrolls, whole, padBottom } = useContentScroll(
-    { ...measures, under: Math.max(underOf(props), measures.caps?.band ?? 0) },
+    { ...measures, under: Math.max(underOf(props), band) },
     level,
   );
   // The hint waits until the stage and the content are laid out, so that it shows only over a card with more to show.
@@ -240,7 +240,7 @@ function useOpenCard(props: FrameCardProps): OpenCardState {
     hint,
     lowHeight: heights === null ? laid : extra + heights.low,
     onLayout,
-    band: caps?.band ?? 0,
+    band,
   };
 }
 
