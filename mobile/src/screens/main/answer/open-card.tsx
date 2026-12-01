@@ -21,7 +21,7 @@ import Reanimated, {
   useSharedValue,
 } from 'react-native-reanimated';
 import { Glass, glassPanel, radius, space } from '@/design-system';
-import { type Caps, heightsOf, useCaps } from './card-caps';
+import { type Caps, FADE, heightsOf, lowBandOf, underOf, useCaps } from './card-caps';
 import { type Level, type LevelHeights, LEVELS, stepsOf } from './card-levels';
 import { type CardMotion, useCardMotion } from './card-motion';
 import { CONTENT_TOP, type FrameCardProps, LOWERED, OPEN_EDGE } from './frame-card-parts';
@@ -30,16 +30,16 @@ import { useLayerScroll, useTopOnHold, useTopWhen } from './held-height';
 import { PastHint } from './raise-handle';
 import { SheetHint, useSheetHint } from './sheet-hint';
 import { useFollowPull } from './sheet-link';
+import { LowBand } from './low-band';
 import { useSteadyState } from './steady';
 
 // The frame's sheet, attached to the bottom of the screen (P04 tickets 52, 57, and 61): one surface whose content is
 // laid out once. Its header stays at the top while the content scrolls under it; the footer, the input and the main
-// button, stands fixed over its bottom, and the content runs under a soft fade over the room above it (`OPEN_EDGE`),
-// down to the footer's top, never into plain white (P06 ticket 116). Low has one top edge for every answer; middle
-// covers about 60% of the screen; high stands just under the time card (`useCaps`). At every step the content scrolls
-// as far as lets its end come to the room's top, clear of the fade, and keeps its place when the card changes step. It
-// moves as a sheet (`useCardMotion`). Only the low card tells its height, once settled, so that the camera fits the
-// answer to it alone.
+// button, stands fixed over its bottom, and the content passes under it with a soft fade. Low has one top edge for every
+// answer; middle covers about 60% of the screen; high stands just under the time card (`useCaps`). At
+// every step the content scrolls as far as lets its end come clear of the fade, and keeps its place when the card
+// changes step. It moves as a sheet (`useCardMotion`). Only the low card tells its height, once settled, so that the
+// camera fits the answer to it alone.
 
 const FADED: ViewStyle = {
   experimental_backgroundImage: `linear-gradient(to bottom, rgba(255, 255, 255, 0), ${glassPanel.backgroundColor})`,
@@ -109,6 +109,7 @@ interface OpenCardState {
   lowHeight: number;
   hint: ReturnType<typeof useSheetHint>;
   onLayout: (event: LayoutChangeEvent) => void;
+  band: number;
 }
 
 // The sheet's measures: its header's and its content's heights, the caps, and the steps they make.
@@ -132,17 +133,24 @@ function useMeasures(props: FrameCardProps): {
   const [natural, setNatural] = useSteadyState(null);
   const caps = useCaps(props, above, padTop);
   const heights =
-    caps === null ? null : heightsOf(caps, natural, { padTop, under: 0, capHigh: props.capHigh });
+    caps === null ? null : heightsOf(caps, natural, { padTop, under: underOf(props), capHigh: props.capHigh });
   // Before the stage is laid out every step is offered; laid out, those of different heights.
   const steps = heights === null ? LEVELS : stepsOf(heights);
   return { padTop, above, setAbove, natural, setNatural, caps, heights, steps };
 }
 
-// The content's scroll view, how far it is scrolled, and its whole height, by which it scrolls at each step as far as
-// it has more than shows there. It keeps its place when the card changes step; a new question starts it at its top
-// (`useTopOnHold`).
+// The content's scroll view, how far it is scrolled, and its whole height with the fade's room under it, by which it
+// scrolls at each step as far as it has more than shows there. It keeps its place when the card changes step; a new
+// question starts it at its top (`useTopOnHold`).
 function useContentScroll(
-  { caps, heights, natural }: Pick<ReturnType<typeof useMeasures>, 'caps' | 'heights' | 'natural'>,
+  {
+    caps,
+    heights,
+    natural,
+    under,
+  }: Pick<ReturnType<typeof useMeasures>, 'caps' | 'heights' | 'natural'> & {
+    under: number;
+  },
   level: Level,
 ): Pick<OpenCardState, 'scroll' | 'onScroll' | 'scrolls' | 'padBottom'> & {
   scrollY: SharedValue<number>;
@@ -153,11 +161,12 @@ function useContentScroll(
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollY.value = event.contentOffset.y;
   });
-  const whole = natural ?? 0;
+  const whole = natural === null ? 0 : natural + under;
   const scrolls = heights !== null && whole > heights[level] + 1;
   // The scroll view is laid out at `room`, high's or more: under the content it needs as much room as the low card
-  // shows less, so that the content scrolls its end to the room's top there too, clear of the fade (PR 553's review).
-  const padBottom = caps === null || heights === null ? 0 : caps.room - heights.low;
+  // shows less, so that the content scrolls its end clear of the fade there too, and of the band over the footer at low
+  // (PR 553's review).
+  const padBottom = caps === null || heights === null ? 0 : caps.room - heights.low + Math.max(FADE, caps.band);
   return { scroll, scrollY, onScroll, scrolls, whole, padBottom };
 }
 
@@ -189,10 +198,14 @@ function useOpenCard(props: FrameCardProps): OpenCardState {
   const level = raising?.level ?? 'low';
   const measures = useMeasures(props);
   const { padTop, above, setAbove, setNatural, caps, heights, steps } = measures;
+  const band = lowBandOf(caps, heights, { padTop, natural: measures.natural, lowEnd: null });
   // Before the stage is laid out: the card's height as laid out, which a drag down measures against.
   const [laid, setLaid] = useState(0);
   const extra = above + barRoom;
-  const { scroll, scrollY, onScroll, scrolls, whole, padBottom } = useContentScroll(measures, level);
+  const { scroll, scrollY, onScroll, scrolls, whole, padBottom } = useContentScroll(
+    { ...measures, under: Math.max(underOf(props), band) },
+    level,
+  );
   // The hint waits until the stage and the content are laid out, so that it shows only over a card with more to show.
   const hint = useSheetHint(raising !== undefined && level === 'low' && measures.natural !== null && scrolls);
   const room = caps?.room ?? null;
@@ -227,6 +240,7 @@ function useOpenCard(props: FrameCardProps): OpenCardState {
     hint,
     lowHeight: heights === null ? laid : extra + heights.low,
     onLayout,
+    band,
   };
 }
 
@@ -290,8 +304,8 @@ export function OpenCard(props: FrameCardProps): ReactElement {
       </GestureDetector>
       {room === null ? null : (
         <>
-          <View style={[styles.fade, FADED, { bottom: barRoom - OPEN_EDGE }]} testID={`${testID}-fade`} />
-          <View style={[styles.floor, { height: barRoom - OPEN_EDGE }]} testID={`${testID}-floor`} />
+          <View style={[styles.fade, FADED, { bottom: barRoom }]} testID={`${testID}-fade`} />
+          <LowBand barRoom={barRoom} card={card} offset={offset} />
         </>
       )}
       {card.hint.shown ? <SheetHint bottom={card.lowHeight} /> : null}
@@ -311,8 +325,5 @@ const styles = StyleSheet.create({
   glass: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl },
   content: { paddingHorizontal: OPEN_EDGE },
   parts: { gap: space[3] },
-  fade: { position: 'absolute', right: 0, left: 0, height: OPEN_EDGE, pointerEvents: 'none' },
-  // The floor from the footer's top down, under the input and the main button, which stays while the card goes under it
-  // to close (e2, e3).
-  floor: { position: 'absolute', right: 0, bottom: 0, left: 0, pointerEvents: 'none', backgroundColor: glassPanel.backgroundColor },
+  fade: { position: 'absolute', right: 0, left: 0, height: FADE, pointerEvents: 'none' },
 });

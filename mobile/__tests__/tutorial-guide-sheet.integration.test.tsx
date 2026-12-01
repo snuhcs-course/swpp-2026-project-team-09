@@ -2,7 +2,6 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
- * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -14,6 +13,7 @@ import { startFresh } from './support/mocks';
 import { openAsFreshman, openGuide, PILL, pressAndWait, rowName, TO_LIST } from './support/tutorial';
 import { space } from '@/design-system';
 import { FLING_SPEED } from '@/screens/main/answer/card-levels';
+import { OPEN_EDGE } from '@/screens/main/answer/frame-card-parts';
 import { ACTION_HEIGHT } from '@/screens/main/tutorial/guide-actions';
 
 // The 새내기 가이드 in one shared bottom sheet (its drag is every frame card's, `answer-card-drag`), nothing over the map's top (the user's choice of 2026-11-30, 가안, P06
@@ -136,8 +136,8 @@ describe("a quest's guide after the phone check", () => {
     await openGuide('kwanjeong');
     await layStage(390, 760);
 
-    // The buttons' row 8 over the stage's bottom, and the sheet's side margin over it, as over every footer, which the
-    // fade fills down to the row's top (P06 ticket 116).
-    expect(screen.getByTestId('guide-card-fade')).toHaveStyle({ bottom: space[2] + ACTION_HEIGHT });
+    // The buttons' row 8 over the stage's bottom, and the sheet's side margin over it, as over every footer (P06 ticket
+    // 116).
+    expect(screen.getByTestId('guide-card-fade')).toHaveStyle({ bottom: space[2] + ACTION_HEIGHT + OPEN_EDGE });
   });
 });

@@ -6,7 +6,6 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
- * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
@@ -191,20 +190,28 @@ describe('low over a smaller footer', () => {
     expect(shown()).toBe(LOW);
   });
 
-  // P04 ticket 63: an answer without a main button gives that row's room to its words. What stands at low's bottom runs
-  // under the fade, with no strip of the sheet's colour over it (P06 ticket 116).
-  it('keeps the top edge over a footer without a main button, its content running under the fade', async () => {
-    await render(card('low', undefined, BARE_ROOM));
+  // P04 ticket 63: an answer without a main button gives that row's room to its words, whole lines of them, and the
+  // room under the last whole line is covered in the sheet's colour.
+  it('keeps the top edge over a footer without a main button, and shows its words in whole lines', async () => {
+    const view = await render(card('low', undefined, BARE_ROOM));
     await layContent(1000);
     await settle();
 
     const above = LOW + BAR_ROOM - BARE_ROOM;
     expect(shown()).toBe(above);
-    expect(screen.queryByTestId('answer-card-band')).toBeNull();
-    // PR 553's review: fully scrolled at low, the content's end comes to the room's top, clear of the fade under it.
+    const lines = Math.floor((above - 12 - FADE) / text.bodyLg.lineHeight);
+    expect(lines).toBe(4);
+    expect(heightOf('answer-card-band')).toBe(above - 12 - lines * text.bodyLg.lineHeight);
+    expect(getAnimatedStyle(screen.getByTestId('answer-card-band'))).toMatchObject({ opacity: 1 });
+    // PR 553's review: fully scrolled at low, the content's end comes clear of the band, not only of the fade.
     const style: unknown = screen.getByTestId('card-content').props.contentContainerStyle;
     const { paddingBottom } = StyleSheet.flatten<ViewStyle>(Array.isArray(style) ? style : [style]);
-    expect(paddingBottom).toBe(heightOf('card-content') - above);
+    expect(paddingBottom).toBe(heightOf('card-content') - above + heightOf('answer-card-band'));
+
+    // Raised to middle, the band fades away.
+    await view.rerender(card('mid', undefined, BARE_ROOM));
+    await settle();
+    expect(getAnimatedStyle(screen.getByTestId('answer-card-band'))).toMatchObject({ opacity: 0 });
   });
 });
 

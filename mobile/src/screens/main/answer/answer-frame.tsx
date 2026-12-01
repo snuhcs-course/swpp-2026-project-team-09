@@ -44,7 +44,7 @@ import { KeptCards } from './kept-scene';
 import { SlotHeld } from './sentence-slot';
 import { WaitingReply } from './failed-and-waiting';
 import { CONTENT_TOP, contentMaxOf, FrameCard } from './frame-card';
-import { barRoomOver } from './frame-card-parts';
+import { OPEN_EDGE } from './frame-card-parts';
 import { MarkCard } from './mark-card';
 import { PickTimeSheet } from './pick-time-sheet';
 import { LeaveRow } from './leave-button';
@@ -285,7 +285,7 @@ export function AnswerFrame(props: AnswerFrameProps): ReactElement | null {
   const { control, inputTop, keyboardUp, onHeight, onBarHeight, room } = props;
   return control.framed ? (
     <Framed
-      barRoom={barRoomOver(inputTop)}
+      barRoom={inputTop + OPEN_EDGE}
       control={control}
       keyboardUp={keyboardUp}
       onBarHeight={onBarHeight}

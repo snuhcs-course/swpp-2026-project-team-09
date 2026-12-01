@@ -33,13 +33,11 @@ import { type TopStops, topRoomOf } from './top-stops';
 
 // Low shows this many lines of the meal answer's words, at the phone's font size, over the fade.
 export const LOW_LINES = 2;
-// Over the meal answer's two lines at low, where low's top edge was set; the fade itself fills the room over the
-// footer (`OPEN_EDGE`).
-const FADE = space[3];
+// The soft edge where the content passes under the footer.
+export const FADE = space[3];
 // The footer low's top edge is measured over, above the navigation's inset that lifts the input (`MapBottom`): the
 // input bar of one line, and the main button's row above it with its gap (`AiInput`, the button of size "bar", 50
-// high), and 12 over them, where low's edge was set. The sheet keeps the side margin over its footer (`barRoomOver`),
-// and low's edge stays: the content shows that much less. A footer with less, an answer with no main button or the
+// high), and the room over them (`AnswerFrame`'s `barRoom`). A footer with less, an answer with no main button or the
 // list of questions open, gives what it lacks to the content.
 const MAIN_ROW = 50;
 const FOOTER = AI_INPUT.bottom + AI_INPUT.height + space[2] + MAIN_ROW + space[3];
@@ -50,15 +48,18 @@ export const MID_SHARE = 0.6;
 export interface Caps extends LevelHeights {
   // The scrolling part's laid-out height: high's under the strip at the stage's top, the most room any top leaves.
   room: number;
+  // At low, the room under the last whole line of words that the footer's band hides, so that no line shows cut in half.
+  band: number;
   // Every step stands at its cap for every content: one top edge for every answer at each step. Else, as for a card
   // without steps or while typing, every step fits a shorter content.
   fixedSteps: boolean;
 }
 
-// Low's height: two lines over the meal answer's footer, more over a smaller one. Whatever stands at its bottom, a cut
-// line or a cut row, runs under the fade (P06 ticket 116).
-function lowOf(mid: number, padTop: number, { line, footer }: { line: number; footer: number }): number {
-  return Math.min(mid, Math.max(padTop + line + FADE, padTop + LOW_LINES * line + FADE + footer));
+// Low's height and the band under its whole lines: two lines over the meal answer's footer, more over a smaller one.
+function lowOf(mid: number, padTop: number, { line, footer }: { line: number; footer: number }): [number, number] {
+  const low = Math.min(mid, Math.max(padTop + line + FADE, padTop + LOW_LINES * line + FADE + footer));
+  const lines = Math.max(1, Math.floor((low - padTop - FADE) / line));
+  return [low, Math.max(0, low - padTop - lines * line)];
 }
 
 // The place the folded time card takes, as `time-bar.tsx` lays it out: its top padding, the head's row, the track's
@@ -112,7 +113,7 @@ export function useCaps(props: FrameCardProps, above: number, padTop: number): C
   const screenRoom = Dimensions.get('screen').height - top - barRoom - above - TUCK_STRIP - space[2];
   if (raising === undefined) {
     const half = Math.max(LEAST_CONTENT, (contentMaxOf(stageHeight, barRoom) ?? LEAST_CONTENT) - above);
-    return { low: half, mid: half, high: half, room: Math.max(half, screenRoom), fixedSteps: false };
+    return { low: half, mid: half, high: half, room: Math.max(half, screenRoom), band: 0, fixedSteps: false };
   }
   const folded = foldedTimeCardOf(fontScale, props.skippedLine);
   const topRoom = topRoomUnder(stops, { stepsTop, unfolded, folded, lists: listsTop(top) });
@@ -125,13 +126,38 @@ export function useCaps(props: FrameCardProps, above: number, padTop: number): C
   // middle, its place on the UI thread came a frame after that layout, and its top edge dipped (P01 ticket 45).
   const room = Math.max(high, free - TUCK_STRIP - space[2], screenRoom);
   if (fit) {
-    return { low: mid, mid, high, room, fixedSteps: false };
+    return { low: mid, mid, high, room, band: 0, fixedSteps: false };
   }
-  const low = lowOf(mid, padTop, {
+  const [low, band] = lowOf(mid, padTop, {
     line: text.bodyLg.lineHeight * fontScale,
     footer: bottom + FOOTER - barRoom,
   });
-  return { low, mid, high, room, fixedSteps: true };
+  return { low, mid, high, room, band, fixedSteps: true };
+}
+
+// The band over the footer at low (P04 ticket 63), one rule for every sheet. Where the content says where its first
+// whole row ends (`lowEnd`, P06 ticket 146): under that row or under the last whole line of words, whichever hides more.
+// Else none over a content that ends above the fade, which shows whole (P05 ticket 122: a refusal's offer cells over a
+// footer without a main button), and under the last whole line of words over a longer one.
+export function lowBandOf(
+  caps: Pick<Caps, 'band' | 'low'> | null,
+  heights: Pick<LevelHeights, 'low'> | null,
+  { padTop, natural, lowEnd }: { padTop: number; natural: number | null; lowEnd: number | null },
+): number {
+  if (caps === null) {
+    return 0;
+  }
+  if (heights !== null && lowEnd !== null) {
+    const under = heights.low - padTop - lowEnd;
+    return under > 0 && under < heights.low ? Math.max(caps.band, under) : caps.band;
+  }
+  return natural !== null && natural <= caps.low - FADE ? 0 : caps.band;
+}
+
+// Under a stepped card's content, the room that lets its last row come clear of the fade; a card without steps shows
+// its content whole, as it did, and tells that height (PR 516's review).
+export function underOf(props: Pick<FrameCardProps, 'raising'>): number {
+  return props.raising === undefined ? 0 : FADE;
 }
 
 // The heights the card runs to. A stepped card stands at its caps whatever its content's height, so that low, middle,

@@ -16,7 +16,7 @@ import { bandDayOf, ownDayOf, partyBandOf, type PartyStep } from '@/features/par
 import type { Room } from '../layout';
 import type { Level } from './card-levels';
 import { FrameCard } from './frame-card';
-import { barRoomOver, OPEN_EDGE } from './frame-card-parts';
+import { OPEN_EDGE } from './frame-card-parts';
 import type { Raising } from './raise-handle';
 import { SheetLinkContext, useSheetLink } from './sheet-link';
 import { FixedBar } from './time-bar';
@@ -127,7 +127,7 @@ export function SceneFrame(props: SceneFrameProps): ReactElement {
       <View style={styles.scene} testID={`${testID}-scene`}>
         <View style={styles.top}>{band === null ? null : <FixedBar band={band} onHeight={props.onBarHeight} />}</View>
         <FrameCard
-          barRoom={barRoomOver(actions === null ? bottom : bottom + space[4] + footer)}
+          barRoom={bottom + space[4] + (actions === null ? 0 : footer + OPEN_EDGE)}
           chip={<Text style={styles.kicker}>{kicker}</Text>}
           closeLabel={closeLabel}
           fit

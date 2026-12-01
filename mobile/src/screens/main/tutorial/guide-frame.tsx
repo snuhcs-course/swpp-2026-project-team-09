@@ -14,7 +14,7 @@ import { useBackToClose } from '@/hooks/use-back-to-close';
 import type { Room } from '../layout';
 import { FrameCard } from '../answer/frame-card';
 import type { Level } from '../answer/card-levels';
-import { barRoomOver, OPEN_EDGE } from '../answer/frame-card-parts';
+import { OPEN_EDGE } from '../answer/frame-card-parts';
 import { ACTION_HEIGHT } from './guide-actions';
 import type { GuideShown } from './guide-panel';
 import { GuideItemActions, GuideItemBody, GuideItemHead, type GuideActions, useShownGuide } from './tutorial-guide';
@@ -183,7 +183,7 @@ export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): Rea
       <Risen>
         <FrameCard
           capHigh
-          barRoom={barRoomOver(actions === null ? bottom : bottom + space[2] + ACTION_HEIGHT)}
+          barRoom={bottom + (actions === null ? space[4] : space[2] + ACTION_HEIGHT + OPEN_EDGE)}
           chip={head}
           closeLabel="닫기"
           {...itemLayer(flow, shown)}
