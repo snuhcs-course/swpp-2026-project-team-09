@@ -30,11 +30,12 @@ import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 
 // The band of a meet dragged whole and held, the finger still down (P02 ticket 25, "While it moves"), over the fake
 // main server, which answers the meet with 민수 with the stored real answer of board a5 (`meet-answer.json`): its first
-// Plan runs from 12:15 to 12:43; 민수 is busy until 12:15 and 나 from 13:00 ("24동 수업"). The time card's track runs
-// over the free time around the span, 12:00 to 13:15, open or not (P04 ticket 61), and is laid 300 wide, four points a
-// minute, so that a drag of 100 is the band at 12:40, over 나's class: a whole move stands on the clock's five minutes
-// (P01 ticket 44; P06 ticket 88), where board a12 had 12:45. Expected values: the ticket and board a12's layout, on a stretch inside
-// the track.
+// Plan runs from 12:15 to 12:43; 민수 is busy until 12:15 and 나 from 13:00 to 13:50 ("24동 수업"). The time card's
+// track runs over the free time around the span, open or not (P04 ticket 61), and on past 나's own Class with 15 minutes
+// after it (P01 ticket 51), 12:00 to 14:05. It is laid 300 wide, 2.4 points a minute, so that a drag of 60 is the band at
+// 12:40, over 나's class: a whole move stands on the clock's five minutes (P01 ticket 44; P06 ticket 88), where board a12
+// had 12:45. The User's own item is no stop for a time set by hand: the bar's hatch shows it, with no words (P01 ticket
+// 51). Expected values: the ticket and board a12's layout, on a stretch inside the track.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -50,8 +51,8 @@ jest.mock('@/auth/google', () => ({
 jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>('./support/secure-store'));
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
 
-// Where a time lies on the track, as the share of its 75 minutes from 12:00.
-const left = (minutes: number): DimensionValue => `${(minutes / 75) * 100}%`;
+// Where a time lies on the track, as the share of its 125 minutes from 12:00.
+const left = (minutes: number): DimensionValue => `${(minutes / 125) * 100}%`;
 // 나's lane.
 const ME_LANE = MEET_ANSWER.plans[0]?.band.lanes[0]?.userId;
 
@@ -89,12 +90,12 @@ function barTop(): ViewStyle['top'] {
 }
 
 // Partitions: the band dragged over 나's class, with its lane, its words, the card's lines, the outline, and the input
-// (board a12's layout). The band is 112 points here, and its two handles, 16 wide each, stand at its ends.
+// (board a12's layout). The band is 67 points here, and its two handles, 16 wide each, stand at its ends.
 describe("the band dragged over 나's class to 12:40", () => {
   it("hatches 나's class on the lane where the band covers it, from 13:00 to 13:08, over the band and under its handles", async () => {
     await meetMinSu();
 
-    await holdBody(100);
+    await holdBody(60);
 
     const red = screen.getByTestId('time-band-red');
     const tree = JSON.stringify(screen.toJSON());
@@ -106,22 +107,19 @@ describe("the band dragged over 나's class to 12:40", () => {
     expect(body()).toHaveAccessibilityValue({ text: '12:40–13:08' });
   });
 
-  it('says who cannot come under the band, and why in the lines', async () => {
+  it('says the meeting where it is held, and no lines, as 나’s own class is no stop', async () => {
     await meetMinSu();
 
-    await holdBody(100);
+    await holdBody(60);
 
-    expect(timeBar().getByText('12:40–13:08 · 내가 안 돼요')).toBeVisible();
-    const lines = within(card().getByTestId('answer-lines'));
-    expect(lines.getByText('는 13:00부터 24동 수업이라')).toBeVisible();
-    expect(lines.getByText('이때는 만날 수 없어요')).toBeVisible();
-    expect(card().queryByText('12:15 302동 앞')).toBeNull();
+    expect(timeBar().getByText('12:40–13:08 · 함께 28분')).toBeVisible();
+    expect(card().queryByTestId('answer-lines')).toBeNull();
   });
 
   it('keeps the place before as a dashed outline at 12:15, shows no chips, and gives the input way', async () => {
     await meetMinSu();
 
-    await holdBody(100);
+    await holdBody(60);
 
     expect(screen.getByTestId('time-band-ghost')).toHaveStyle({ borderStyle: 'dashed', left: left(15) });
     expect(card().queryByRole('button', { name: '12:40' })).toBeNull();
@@ -138,7 +136,7 @@ describe('the bar while the band moves', () => {
     await meetMinSu();
     const top = barTop();
 
-    await holdBody(100);
+    await holdBody(60);
 
     expect(screen.queryByLabelText(AI_INPUT)).toBeNull();
     expect(top).toEqual(expect.any(Number));
@@ -152,7 +150,7 @@ describe('the band dragged elsewhere and held', () => {
   it("shows the times it is held at and no lines over nobody's stretch at 12:20, the Plan's place on the map", async () => {
     await meetMinSu();
 
-    await holdBody(30);
+    await holdBody(18);
 
     expect(body()).toHaveAccessibilityValue({ text: '12:20–12:48' });
     expect(screen.queryByTestId('time-band-hatch')).toBeNull();
@@ -161,14 +159,14 @@ describe('the band dragged elsewhere and held', () => {
     expect(mapThings()).toContain('302동 앞 · 12:15 만남');
   });
 
-  it("stops at the track's end, 12:47 to 13:15, where 나 cannot come for the 13:00 class", async () => {
+  it("stops at the track's end, 13:37 to 14:05, over 나's own class with no words", async () => {
     await meetMinSu();
 
     await holdBody(400);
 
-    expect(body()).toHaveAccessibilityValue({ text: '12:47–13:15' });
-    expect(timeBar().getByText('12:47–13:15 · 내가 안 돼요')).toBeVisible();
-    expect(within(card().getByTestId('answer-lines')).getByText('는 13:00부터 24동 수업이라')).toBeVisible();
+    expect(body()).toHaveAccessibilityValue({ text: '13:37–14:05' });
+    expect(timeBar().getByText('13:37–14:05 · 함께 28분')).toBeVisible();
+    expect(card().queryByTestId('answer-lines')).toBeNull();
   });
 
   it('stays where it is for a drag of less than half a step', async () => {
@@ -182,14 +180,14 @@ describe('the band dragged elsewhere and held', () => {
 });
 
 // Partitions: a drag that starts on the lanes beside the band, outside the handles' touch areas, which stand 44 points
-// wide around 60 and 172.
+// wide around 36 and 103.
 describe('the band dragged from its lanes beside it', () => {
-  it("moves whole by the finger's distance from 13:02's place, to 12:40, not to the finger", async () => {
+  it("moves whole by the finger's distance from 13:44's place, to 12:40, not to the finger", async () => {
     await meetMinSu();
 
-    await holdLanes(250, 100);
+    await holdLanes(250, 60);
 
     expect(body()).toHaveAccessibilityValue({ text: '12:40–13:08' });
-    expect(timeBar().getByText('12:40–13:08 · 내가 안 돼요')).toBeVisible();
+    expect(timeBar().getByText('12:40–13:08 · 함께 28분')).toBeVisible();
   });
 });
