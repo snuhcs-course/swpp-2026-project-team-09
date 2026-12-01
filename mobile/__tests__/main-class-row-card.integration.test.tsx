@@ -10,18 +10,18 @@ import { TAP_LOOKUPS } from '@/api/mock/data/tap-lookups';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass, screen } from './support/app';
-import { buildingCard, ENGINEERING_2, pressBuilding, STUDENT_HALL } from './support/building';
+import { ENGINEERING_2, pressBuilding, STUDENT_HALL } from './support/building';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
-import { AI_INPUT } from './support/lists';
 import { givePhone, ME, ON_CAMPUS, openMain, placeOf } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, DINNER, ME_ID, PHONE_NOW } from './support/server';
 
-// P06 ticket 138 (the user, 2026-12-01): a press on a Class's row of the Quest list opens the card of the Class's
-// building, as a press on the building on the map does, in place of the notice at the bottom that said the Class and
-// the place. Partitions: a Class at a Place, one at a Place the Places do not hold, one without a place; a card already
-// open, the same row twice, and the row of the Quest list on the whole screen. Against the fake main server.
+// A press on a Class's row of the Quest list opens the Class's own card, the one a press on its mark opens (P06-177,
+// the owner, 2026-12-01; P06 ticket 138 had opened its building's card), in place of the notice at the bottom that said
+// the Class and the place. Partitions: a Class at a Place, one at a Place the Places do not hold, one without a place; a
+// card already open, the same row twice, and the row of the Quest list on the whole screen. Against the fake main
+// server.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -107,21 +107,24 @@ async function pressClassRow(user: User): Promise<void> {
   await pass(500);
 }
 
+function classCard(): ReturnType<typeof within> {
+  return within(screen.getByTestId('map-card'));
+}
+
 function tapsAsked(): unknown[] {
   return server.received('POST /assistant/taps').map(({ body }) => body);
 }
 
 describe("A press on a Class's row of the Quest list", () => {
-  it("brings the map to the Class and opens its building's card, as a press on the building does, with no notice", async () => {
+  it('brings the map to the Class and opens its card, as a press on its mark does, with no notice', async () => {
     const user = await openMain();
     const before = placeOf(ME);
 
     await pressClassRow(user);
 
     expect(placeOf(ME)).not.toEqual(before);
-    expect(buildingCard().getByRole('header', { name: '302동' })).toBeVisible();
-    expect(tapsAsked()).toEqual([expect.objectContaining({ tapped: { kind: 'place', placeId: ENGINEERING_2.id } })]);
-    expect(screen.getByLabelText(AI_INPUT)).toHaveProp('placeholder', '302동에 대해 물어보세요');
+    expect(classCard().getByRole('header', { name: TITLE })).toBeVisible();
+    expect(classCard().getByText('강의')).toBeVisible();
     expect(screen.queryByText(NOTICE)).toBeNull();
   });
 
@@ -141,7 +144,7 @@ describe("A press on a Class's row of the Quest list", () => {
     await pressClassRow(user);
 
     expect(screen.getAllByTestId('map-card')).toHaveLength(1);
-    expect(buildingCard().getByRole('header', { name: '302동' })).toBeVisible();
+    expect(classCard().getByRole('header', { name: TITLE })).toBeVisible();
   });
 
   it('keeps the one card open when the same row is pressed again', async () => {
@@ -151,21 +154,19 @@ describe("A press on a Class's row of the Quest list", () => {
     await pressClassRow(user);
 
     expect(screen.getAllByTestId('map-card')).toHaveLength(1);
-    expect(buildingCard().getByRole('header', { name: '302동' })).toBeVisible();
+    expect(classCard().getByRole('header', { name: TITLE })).toBeVisible();
   });
 });
 
 describe('A press on the row of a Class whose Place the map cannot open', () => {
-  it('says the Class and its place, as before, when the Places hold no Place of that id', async () => {
+  it('opens its card as well when the Places hold no Place of that id: the card stands at the Class point', async () => {
     server.on('GET /places', { status: 200, body: [STUDENT_HALL] });
     const user = await openMain();
 
-    await user.press(classRow());
-    await pass(500);
+    await pressClassRow(user);
 
-    expect(screen.queryByTestId('map-card')).toBeNull();
-    expect(screen.getByText(NOTICE)).toBeVisible();
-    expect(tapsAsked()).toEqual([]);
+    expect(classCard().getByRole('header', { name: TITLE })).toBeVisible();
+    expect(screen.queryByText(NOTICE)).toBeNull();
   });
 
   it('says the Class, as before, for a Class without a place', async () => {
@@ -182,7 +183,7 @@ describe('A press on the row of a Class whose Place the map cannot open', () => 
 });
 
 describe("A press on a Class's row of the Quest list on the whole screen", () => {
-  it("comes back to the map with its building's card open", async () => {
+  it('comes back to the map with its card open', async () => {
     const user = await openMain();
     await user.press(screen.getByRole('button', { name: '퀘스트 전체 화면으로 열기' }));
     await pass(500);
@@ -191,7 +192,7 @@ describe("A press on a Class's row of the Quest list on the whole screen", () =>
     await pass(500);
     await pass(500);
 
-    expect(buildingCard().getByRole('header', { name: '302동' })).toBeVisible();
+    expect(classCard().getByRole('header', { name: TITLE })).toBeVisible();
     expect(screen.queryByText(NOTICE)).toBeNull();
   });
 });

@@ -9,6 +9,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -150,7 +151,9 @@ function Answered({ card, onFriend, actions, plan, onGuide }: AnsweredProps): Re
 }
 
 // While the card is asked, and after a failure, as row 8 words it.
-function NotYet({ failed, onRetry }: { failed: boolean; onRetry: () => void }): ReactElement {
+// The dots keep a card button's room under them, as the answer's most common shape is a line and its 길찾기, so that
+// the card's height does not jump when the answer comes (the owner, 2026-12-02).
+export function NotYet({ failed, onRetry }: { failed: boolean; onRetry: () => void }): ReactElement {
   return (
     <View style={styles.notYet}>
       {failed ? <Text style={styles.failed}>답을 가져오지 못했어요</Text> : <WaitingDots label="보는 중이에요" />}
@@ -158,7 +161,9 @@ function NotYet({ failed, onRetry }: { failed: boolean; onRetry: () => void }): 
         <Button onPress={onRetry} variant="secondary">
           다시 시도
         </Button>
-      ) : null}
+      ) : (
+        <View style={styles.buttonRoom} testID="waiting-button-room" />
+      )}
     </View>
   );
 }
@@ -206,6 +211,8 @@ const styles = StyleSheet.create({
   title: { ...text.title, color: color.ink },
   subtitle: { ...text.caption, color: color.inkMuted },
   notYet: { alignItems: 'flex-start', gap: space[2] },
+  // A card button's height (`ButtonRow`'s `card`).
+  buttonRoom: { height: 40 },
   status: { ...text.body, color: color.inkMuted },
   // A failure, as every failure line is (P01 ticket 19).
   failed: FAILURE,

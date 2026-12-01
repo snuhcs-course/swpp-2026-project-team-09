@@ -9,6 +9,7 @@
  * 2026-10-17  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { RecruitingQuest } from '@/api/party-types';
@@ -124,6 +125,8 @@ export const QUESTS: Quest[] = [
       },
     ],
     classQuest: true,
+    // The mock's Friend in the same room at the same times (P06-177).
+    classmates: [{ id: 'f1', name: '김민준', department: '컴퓨터공학부' }],
     waitingJoinRequests: 0,
     board: null,
     description: '',
