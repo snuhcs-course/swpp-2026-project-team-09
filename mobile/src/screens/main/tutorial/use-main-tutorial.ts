@@ -7,6 +7,7 @@
 
 import { type CardView, cardId } from '@/features/map/adapter';
 import type { ChatSheetControl } from '../chat-sheet';
+import type { MainMap } from '../use-main-map';
 import type { Selection } from '../use-selection';
 import { useAskedGuide } from './use-asked-guide';
 import { type TutorialFlow, useTutorialFlow } from './use-tutorial-flow';
@@ -18,15 +19,19 @@ export function useMainTutorial(
   selection: Selection,
   chat: ChatSheetControl,
   cards: readonly CardView[],
+  map: Pick<MainMap, 'goTo'>,
 ): { tutorial: TutorialFlow; start: boolean } {
   const flow = useTutorialFlow();
   const tutorial: TutorialFlow = {
     ...flow,
     openQuest: (key) => {
       const id = cardId.guide(key);
-      if (flow.list !== null && cards.some((card) => card.id === id)) {
+      const card = cards.find((one) => one.id === id);
+      if (flow.list !== null && card !== undefined) {
         flow.closeList();
         selection.select(id);
+        // The mark comes into view, as every list's row brings its thing (#972's review).
+        map.goTo(card.position, 'names');
       } else {
         flow.openQuest(key);
       }
