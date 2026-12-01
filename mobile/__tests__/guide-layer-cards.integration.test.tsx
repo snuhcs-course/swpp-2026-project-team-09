@@ -9,6 +9,7 @@ import { button, findButton, LAYERS } from './support/lists';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { zoomIn } from './support/markers';
 import { startFresh } from './support/mocks';
+import { apiClient } from '@/api/client';
 import { GUIDE_TILE_ON, openAsFreshman, pressAndWait, TO_LIST } from './support/tutorial';
 
 // The 새내기 가이드's layer on the everyday map (the user's decision of 2026-12-01, P06 ticket 172): while it is on,
@@ -82,5 +83,27 @@ describe("the guide's layer on the everyday map", () => {
     await pass(500);
 
     expect(screen.queryByRole('button', { name: LOST })).toBeNull();
+  });
+});
+
+describe('an item the User already holds', () => {
+  // The user's phone (2026-12-01): the same item was made a Quest three times, as "added" lasted only while the app
+  // ran. An item the User holds as a Quest of its own says 일정 보기 from the start, after a restart too.
+  it('says 일정 보기 for an item the User already holds, from the start', async () => {
+    const listed = apiClient.listQuests.bind(apiClient);
+    jest.spyOn(apiClient, 'listQuests').mockImplementation(async () => {
+      const quests = await listed();
+      const [first] = quests;
+      return first === undefined
+        ? quests
+        : [...quests, { ...first, id: 'held', title: '분실물센터 위치 알아두기', takenAlone: true, globalEvent: null }];
+    });
+    const user = await openAsFreshman();
+    await zoomIn(user, 3);
+
+    await pressAndWait(user, LOST);
+
+    expect(button('일정 보기')).toBeVisible();
+    expect(findButton('퀘스트에 넣기')).toBeNull();
   });
 });

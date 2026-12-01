@@ -5,13 +5,13 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef, useState } from 'react';
 import { apiClient } from '@/api/client';
 import { newIdempotencyKey } from '@/api/idempotency-key';
 import type { QuestMaking } from '@/api/party-types';
-import { QUESTS_KEY } from '@/api/queries';
-import type { TutorialGuidePlace, TutorialStep } from '@/api/tutorial-types';
+import { QUESTS_KEY, questsQuery } from '@/api/queries';
+import type { TutorialGuidePlace, TutorialQuest, TutorialStep } from '@/api/tutorial-types';
 import type { LatLng } from '@/api/types';
 import { useToast } from '@/design-system';
 import { stepsOf } from '@/features/tutorial/guide';
@@ -48,6 +48,19 @@ export function questMakingOf(
   return { title: quest.title, description: '', capacity: 1, joinPolicy: 'closed', takenAlone: true, subQuests };
 }
 
+// The items the User already holds as a Quest of their own, taken alone, by the item's title, as 퀘스트에 넣기 makes
+// it: read from the User's Quests, so that an item added before a restart says 일정 보기 too (the user's phone,
+// 2026-12-01: one item was made three times).
+function useHeldItems(quests: readonly TutorialQuest[]): ReadonlySet<string> {
+  const { data } = useQuery(questsQuery);
+  const titles = new Set(
+    (data ?? [])
+      .filter(({ takenAlone, globalEvent }) => takenAlone === true && (globalEvent ?? null) === null)
+      .map(({ title }) => title),
+  );
+  return new Set(quests.filter(({ title }) => titles.has(title)).map(({ key }) => key));
+}
+
 export interface GuideQuest {
   // The quests put into 퀘스트 while the app runs, by their keys.
   added: ReadonlySet<string>;
@@ -59,8 +72,9 @@ export interface GuideQuest {
 // 퀘스트에 넣기: makes the Quest, and the User's Quests are read again. A failure says so in a toast. What it makes keeps
 // one idempotency key until it is made, so that a press after an answer that was lost does not make it twice; a body
 // changed since (another kind, a place read) takes a new one, as the server refuses a key with another body.
-export function useGuideQuest(): GuideQuest {
+export function useGuideQuest(quests: readonly TutorialQuest[] = []): GuideQuest {
   const queryClient = useQueryClient();
+  const held = useHeldItems(quests);
   const showToast = useToast();
   const [added, setAdded] = useState<ReadonlySet<string>>(new Set());
   const [adding, setAdding] = useState<string | null>(null);
@@ -89,5 +103,5 @@ export function useGuideQuest(): GuideQuest {
     },
     [queryClient, showToast],
   );
-  return { added, adding, add };
+  return { added: held.size === 0 ? added : new Set([...added, ...held]), adding, add };
 }
