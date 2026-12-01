@@ -13,7 +13,7 @@ import { holdBackButton } from './support/back';
 import { answerEvents, card, CAREER, MY_CAREER, openEvents, SEO_YEON_GOING } from './support/events';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
-import { answerForm, fillPublic, submit } from './support/party-form';
+import { submit } from './support/party-form';
 import { askMainServer, DINNER, PHONE_NOW } from './support/server';
 
 // Back from a screen that a sheet opened returns to that sheet, as it was (P06 ticket 165), against the fake main
@@ -89,17 +89,20 @@ describe('back from a screen the 모집 중인 파티 sheet opened', () => {
 // would be with no sheet (PR 956's review).
 describe('the 모집 중인 파티 sheet once its 파티 is posted', () => {
   it('is closed, and does not rise when the 행사 tab is pressed again', async () => {
-    answerForm(server);
     answerEvents(server, { quests: [DINNER] });
     server.on('GET /quest-join-requests', { status: 200, body: [] });
+    server.on('POST /quests', { status: 201, body: MY_CAREER });
+    server.on(`PATCH /quests/${MY_CAREER.id}`, { status: 200, body: MY_CAREER });
     const { user } = await openSheet();
     await user.press(screen.getByRole('button', { name: /^파티 모집$/u }));
     await pass(500);
-    await fillPublic(user);
+    await user.type(screen.getByLabelText('제목'), '설명회 같이 가요');
+    await user.type(screen.getByLabelText('본문'), '끝나고 저녁도 먹어요');
+    await user.press(screen.getByRole('radio', { name: '진로 게시판' }));
 
     await user.press(submit('파티 올리기'));
     await pass(500);
-    expect(shownAddress()).toMatch(/^\/party/u);
+    expect(screen.getByRole('tab', { name: /^내 파티/u })).toBeSelected();
     await user.press(screen.getByRole('tab', { name: '행사' }));
     await pass(500);
 
