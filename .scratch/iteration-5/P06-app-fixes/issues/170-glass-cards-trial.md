@@ -28,13 +28,13 @@ The owner approved the trial's 90% and asked for it everywhere. These surfaces n
 - every full screen over the map: the `screen` level's white is now the panel's 90%, where it was 85%;
 - the answer sheet with its band, floor and fade;
 - the time card and its caret, and the steps card (`CARD_FACE`, the steps bar);
-- the mark's card, the question list, the asked examples and the past chats;
+- the mark's card and the asked examples;
 - the AI input bar, the context chip and the mention list;
 - the zoom control, the layers button and menu, the Quest list pill, and the made Quest's line;
 - the first-run card, the interests hint, and both room consent notices;
 - the bottom sheet.
 
-Each kept its own corners and layout; their own shadows (`float`, `mapCard`) gave way to the panel's one. Chips and buttons inside a panel stay solid white, the `inner` level. 내 일정's name tag takes the map chip's 60%, where it had its own 50%. The bottom navigation stays white: it is the app's frame on every tab, not a surface over the map.
+Each kept its own corners and layout; their own shadows (`float`, `mapCard`) gave way to the panel's one. Chips and buttons inside a panel stay solid white, the `inner` level. 내 일정's name tag takes the map chip's 60%, where it had its own 50%. The question list and the past chats wait for #968, which rewrites both; they follow it. The bottom navigation stays white: it is the app's frame on every tab, not a surface over the map.
 
 ## Acceptance
 

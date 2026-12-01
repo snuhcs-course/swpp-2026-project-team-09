@@ -12,7 +12,7 @@
 import { type ReactElement, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { color, Dialog, Icon, radius, space, text, glassPanel } from '@/design-system';
+import { color, Dialog, Icon, radius, shadow, space, text } from '@/design-system';
 import { type QuestionRow, questionRows } from '@/features/assistant/turn-outcome';
 import { turnOf } from '@/features/assistant/turn';
 import type { ChatSheetControl } from '../chat-sheet';
@@ -262,10 +262,11 @@ export function QuestionList(props: QuestionListProps): ReactElement {
 
 const styles = StyleSheet.create({
   card: {
-    ...glassPanel,
     paddingTop: space[4],
     paddingBottom: space[2],
     borderRadius: radius.lg,
+    backgroundColor: color.surface,
+    boxShadow: shadow.float,
   },
   flat: { flexShrink: 1 },
   // Words shorten or wrap inside their own row at a large font: nothing overlaps.

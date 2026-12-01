@@ -13,7 +13,7 @@ import { type ReactElement, useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { Text } from '@/design-system/scaled-text';
-import { color, font, Icon, type IconName, radius, size, space, glassPanel } from '@/design-system';
+import { color, font, Icon, type IconName, radius, shadow, size, space } from '@/design-system';
 import { readAsked } from '@/features/assistant/card-context';
 import { questionsOf } from '@/features/assistant/turn-outcome';
 import { useBackToClose } from '@/hooks/use-back-to-close';
@@ -168,7 +168,6 @@ const styles = StyleSheet.create({
   scrim: { ...StyleSheet.absoluteFill },
   list: { position: 'absolute', right: QUESTION_LIST.side, left: QUESTION_LIST.side },
   chip: {
-    ...glassPanel,
     position: 'absolute',
     left: PAST_CHATS.left,
     maxWidth: '70%',
@@ -181,6 +180,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.border,
     borderRadius: radius.full,
+    backgroundColor: color.surface,
+    boxShadow: shadow.float,
   },
   continue: { borderColor: color.snuBlue },
   pressed: { backgroundColor: color.surfaceSunken },
