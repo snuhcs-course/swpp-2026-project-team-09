@@ -4,9 +4,23 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { readdirSync, readFileSync } from 'node:fs';
-import path from 'node:path';
 import { fontWidths } from './support/font-widths';
+
+// The app's types have no Node.js: what this test uses of it, typed here.
+// oxlint-disable-next-line no-underscore-dangle -- Jest gives each test file its own folder by this name
+declare const __dirname: string;
+interface Entry {
+  name: string;
+  isDirectory: () => boolean;
+}
+const { readdirSync, readFileSync } = jest.requireActual<{
+  readdirSync: (dir: string, options: { withFileTypes: true }) => Entry[];
+  readFileSync: (file: string, encoding: 'utf8') => string;
+}>('node:fs');
+const path = jest.requireActual<{
+  join: (...parts: string[]) => string;
+  relative: (from: string, to: string) => string;
+}>('node:path');
 
 // A notice is at most two lines (`NoticeLine`). Its narrowest place is the map with no card on a phone 360 wide:
 // 72 from each side, 16 of padding at each end, and an icon of 18 with a gap of 8 before the words.
@@ -16,7 +30,9 @@ const ICON_WIDTH = 18 + 8;
 const SIZE = 14;
 const LARGE_FONT = 1.3;
 
+// oxlint-disable-next-line no-underscore-dangle -- the folder of this file, as Jest gives it
 const SOURCE = path.join(__dirname, '..', 'src');
+// oxlint-disable-next-line no-underscore-dangle -- as above
 const font = fontWidths(path.join(__dirname, '..', 'assets', 'fonts', 'Pretendard-SemiBold.otf'));
 
 function sourceFiles(directory: string): string[] {
@@ -35,16 +51,19 @@ interface Notice {
   file: string;
 }
 
+// The string constants a file declares, by name.
+function constantsOf(code: string): Map<string, string> {
+  return new Map(
+    [...code.matchAll(/const (\w+) = (?:'([^'\n]*)'|`([^`\n]*)`)/gu)].map(
+      ([, name = '', quoted, templated]) => [name, quoted ?? templated ?? ''] as const,
+    ),
+  );
+}
+
 // The words the code hands a notice as they are written in it: a string, or a constant that holds one. A part
 // filled in while the app runs, such as a name, stands as three syllables. Words made by a function are not read.
 function notices(): Notice[] {
   const files = sourceFiles(SOURCE).map((file) => ({ file, code: readFileSync(file, 'utf8') }));
-  const constantsOf = (code: string): Map<string, string> =>
-    new Map(
-      [...code.matchAll(/const (\w+) = (?:'([^'\n]*)'|`([^`\n]*)`)/gu)].map(
-        ([, name = '', quoted, templated]) => [name, quoted ?? templated ?? ''] as const,
-      ),
-    );
   const everywhere = new Map(files.flatMap(({ code }) => [...constantsOf(code)]));
   return files.flatMap(({ file, code }) => {
     const here = constantsOf(code);
