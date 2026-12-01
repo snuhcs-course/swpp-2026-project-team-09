@@ -76,7 +76,12 @@ export function MomentHead({ name, masterOn }: { name: string; masterOn: boolean
 
 // What shows of the User now: the lower of the two ends, or the Timetable while the Master Switch is off, which 켜기
 // turns on through the explanation before the location prompt.
-function SeenNow({ friend, level, masterOn, sharing }: Omit<FriendSheetProps, 'open' | 'onClose' | 'head' | 'levels'> & {
+function SeenNow({
+  friend,
+  level,
+  masterOn,
+  sharing,
+}: Omit<FriendSheetProps, 'open' | 'onClose' | 'head' | 'levels'> & {
   level: FriendLevel;
 }): ReactElement {
   const { both } = seenLevels({ ...friend, level }, { masterOn, party: null });
@@ -84,8 +89,8 @@ function SeenNow({ friend, level, masterOn, sharing }: Omit<FriendSheetProps, 'o
     <>
       {masterOn ? (
         <Text style={styles.words}>
-          지금은 <Text style={styles.strong}>{SEEN_NOW[both]}</Text> 보여요. 두 사람이 고른 것 가운데 낮은 쪽까지만
-          서로 보이고, 언제든 내 정보 › 위치 공유에서 바꿀 수 있어요.
+          지금은 <Text style={styles.strong}>{SEEN_NOW[both]}</Text> 보여요. 두 사람이 고른 것 가운데 낮은 쪽까지만 서로
+          보이고, 언제든 내 정보 › 위치 공유에서 바꿀 수 있어요.
         </Text>
       ) : (
         <View style={styles.off}>
@@ -127,7 +132,15 @@ interface FriendSheetProps {
 // One Friend in a sheet: a head that varies, then "○○님에게 보이는 나" as the three levels in place and what shows
 // now, and 확인. A level chosen here is the one 내 정보 › 위치 공유 shows. "시간표만" asks nothing first: the sheet
 // already says what each cell shows.
-export function FriendSheet({ friend, open, onClose, head, levels, masterOn, sharing }: FriendSheetProps): ReactElement {
+export function FriendSheet({
+  friend,
+  open,
+  onClose,
+  head,
+  levels,
+  masterOn,
+  sharing,
+}: FriendSheetProps): ReactElement {
   const level = levels.levelOf(friend);
   return (
     <BottomSheet head={head} label={`${friend.name}님과 친구`} onClose={onClose} open={open}>

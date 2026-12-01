@@ -155,7 +155,11 @@ function useLookup(): [Lookup, (typed: string) => void, () => void, () => void] 
     if (owner === null) {
       return;
     }
-    befriend(owner.name, () => changes.sendFriendRequest(typed), ({ status }) => status === 'friends').then(
+    befriend(
+      owner.name,
+      () => changes.sendFriendRequest(typed),
+      ({ status }) => status === 'friends',
+    ).then(
       ({ status }) => {
         if (status === 'friends') {
           setLookup(NOTHING_YET);

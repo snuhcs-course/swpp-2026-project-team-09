@@ -13,21 +13,13 @@
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import {
-  BadRequestException,
-  ConflictException,
-  HttpStatus,
-  Injectable,
-  Logger,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, ConflictException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../common/prisma.service.js';
 import { SignalsService } from '../common/signals.service.js';
 import { FriendLevel, Prisma, User } from '../generated/prisma/client.js';
 import { levelSeen } from '../location-sharing/friend-level.js';
 import { VisibilityService } from '../location-sharing/visibility.service.js';
 import { RoomRequestSync } from '../library/room-request-sync.service.js';
-import { friendsMade, UsageService } from '../usage/usage.service.js';
 import { UsersService } from '../users/users.service.js';
 import { checkFellowHolders } from './fellow-holders.js';
 import { FriendsMadeNotices } from './friends-made-notices.js';
@@ -110,7 +102,6 @@ export class FriendsService {
     private readonly signals: SignalsService,
     private readonly visibility: VisibilityService,
     private readonly roomRequests: RoomRequestSync,
-    private readonly usage: UsageService,
     private readonly made: FriendsMadeNotices,
   ) {}
 
@@ -157,8 +148,7 @@ export class FriendsService {
       return { status: 'friends' };
     });
     if (sent.status === 'friends') {
-      friendsMade(this.usage, pair, 'requests_crossed');
-      await this.made.tell(senderId, receiverId);
+      await this.made.made(senderId, receiverId, 'requests_crossed');
     }
     return sent;
   }
@@ -215,8 +205,7 @@ export class FriendsService {
       });
       return count;
     });
-    friendsMade(this.usage, pair, 'request_accepted');
-    await this.made.tell(userId, pair.userAId === userId ? pair.userBId : pair.userAId);
+    await this.made.made(userId, pair.userAId === userId ? pair.userBId : pair.userAId, 'request_accepted');
   }
 
   async decline(userId: string, requestId: string): Promise<void> {

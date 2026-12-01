@@ -24,7 +24,6 @@ import { toUserSummaryDto } from '../friends/dto/friends.dto.js';
 import { FriendsMadeNotices } from '../friends/friends-made-notices.js';
 import { FriendsService } from '../friends/friends.service.js';
 import { InviteLink } from '../generated/prisma/client.js';
-import { friendsMade, UsageService } from '../usage/usage.service.js';
 import { CreatedInviteLinkDto, InviteLinkDto, InviteLinkStatus } from './dto/invite-links.dto.js';
 
 const LIFETIME_MS = 24 * 60 * 60 * 1000;
@@ -84,7 +83,6 @@ export class InviteLinksService {
     private readonly friends: FriendsService,
     private readonly madeNotices: FriendsMadeNotices,
     private readonly settings: ConfigService<Settings, true>,
-    private readonly usage: UsageService,
   ) {}
 
   async create(senderId: string): Promise<CreatedInviteLinkDto> {
@@ -121,8 +119,7 @@ export class InviteLinksService {
         throw refusals.used();
       }
     });
-    friendsMade(this.usage, { userAId: link.senderId, userBId: userId }, 'invite_link_accepted');
-    await this.madeNotices.tell(userId, link.senderId);
+    await this.madeNotices.made(userId, link.senderId, 'invite_link_accepted');
   }
 
   private async linkOf(token: string): Promise<InviteLink & { sender: { name: string; department: string } }> {

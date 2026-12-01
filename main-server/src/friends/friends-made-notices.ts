@@ -8,10 +8,13 @@ import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../common/prisma.service.js';
 import { levelSeen } from '../location-sharing/friend-level.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { type FriendshipHow } from '../usage/usage-events.js';
+import { friendsMade, UsageService } from '../usage/usage.service.js';
 
 const NAMED = { select: { id: true, name: true, masterSwitchOn: true } } as const;
 
-// "○○님과 친구가 됐어요" in both new Friends' 알림, which opens the friend sheet.
+// What follows two Users becoming Friends: the usage event, and "○○님과 친구가 됐어요" in both new Friends' 알림,
+// which opens the friend sheet.
 @Injectable()
 export class FriendsMadeNotices {
   private readonly logger = new Logger(FriendsMadeNotices.name);
@@ -19,11 +22,17 @@ export class FriendsMadeNotices {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly usage: UsageService,
   ) {}
+
+  async made(accepterId: string, otherId: string, how: FriendshipHow): Promise<void> {
+    friendsMade(this.usage, { userAId: accepterId, userBId: otherId }, how);
+    await this.tell(accepterId, otherId);
+  }
 
   // Keeps it for both, with what the two see of each other now, and rings the phone of the one who did not accept,
   // who was not there. The friendship stands whether or not this is kept.
-  async tell(accepterId: string, otherId: string): Promise<void> {
+  private async tell(accepterId: string, otherId: string): Promise<void> {
     try {
       const [userAId, userBId] = accepterId < otherId ? [accepterId, otherId] : [otherId, accepterId];
       const row = await this.prisma.friendship.findUnique({

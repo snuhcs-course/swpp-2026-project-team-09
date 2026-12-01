@@ -42,7 +42,9 @@ const JIN_YOUNG: Friend = {
   seen: 'building',
 };
 const REQUESTS = {
-  received: [{ id: 'r1', sender: { name: JIN_YOUNG.name, department: '컴퓨터공학부' }, sentAt: '2026-10-06T03:00:00Z' }],
+  received: [
+    { id: 'r1', sender: { name: JIN_YOUNG.name, department: '컴퓨터공학부' }, sentAt: '2026-10-06T03:00:00Z' },
+  ],
   sent: [],
 };
 const RECORD: KeptNotification = {
@@ -147,7 +149,9 @@ describe('The friend sheet at the moment two become Friends', () => {
     await user.press(screen.getByRole('tab', { name: /^오늘/u }));
     await pass(500);
 
-    await user.press(screen.getByRole('button', { name: /^안진영님과 친구가 됐어요 · 지금 있는 건물까지 서로 보여요/u }));
+    await user.press(
+      screen.getByRole('button', { name: /^안진영님과 친구가 됐어요 · 지금 있는 건물까지 서로 보여요/u }),
+    );
     await pass(1000);
 
     expect(screen.getByRole('header', { name: TITLE })).toBeVisible();

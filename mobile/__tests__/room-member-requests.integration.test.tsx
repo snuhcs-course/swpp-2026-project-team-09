@@ -92,7 +92,10 @@ describe('친구 추가 on 멤버', () => {
     });
     const user = await openRoom();
     const asFriend = { ...MIN_JUN, id: SEO_YEON.id, name: SEO_YEON.name, level: 'building' };
-    server.on('GET /friends', () => ({ status: 200, body: accepted ? [MIN_JUN, JI_WOO, asFriend] : [MIN_JUN, JI_WOO] }));
+    server.on('GET /friends', () => ({
+      status: 200,
+      body: accepted ? [MIN_JUN, JI_WOO, asFriend] : [MIN_JUN, JI_WOO],
+    }));
 
     // Still words, and no question first.
     expect(section('멤버').getByRole('button', { name: '이서연님의 친구 요청 수락' })).toHaveTextContent('수락');
