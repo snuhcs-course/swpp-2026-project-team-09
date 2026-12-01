@@ -10,9 +10,17 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { BadRequestException, ConflictException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  HttpStatus,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../common/prisma.service.js';
 import { SignalsService } from '../common/signals.service.js';
 import { FriendLevel, Prisma, User } from '../generated/prisma/client.js';
@@ -22,6 +30,7 @@ import { RoomRequestSync } from '../library/room-request-sync.service.js';
 import { friendsMade, UsageService } from '../usage/usage.service.js';
 import { UsersService } from '../users/users.service.js';
 import { checkFellowHolders } from './fellow-holders.js';
+import { FriendsMadeNotices } from './friends-made-notices.js';
 import {
   endOf,
   FriendDto,
@@ -102,6 +111,7 @@ export class FriendsService {
     private readonly visibility: VisibilityService,
     private readonly roomRequests: RoomRequestSync,
     private readonly usage: UsageService,
+    private readonly made: FriendsMadeNotices,
   ) {}
 
   async ownerOf(friendId: string): Promise<User> {
@@ -148,6 +158,7 @@ export class FriendsService {
     });
     if (sent.status === 'friends') {
       friendsMade(this.usage, pair, 'requests_crossed');
+      await this.made.tell(senderId, receiverId);
     }
     return sent;
   }
@@ -205,6 +216,7 @@ export class FriendsService {
       return count;
     });
     friendsMade(this.usage, pair, 'request_accepted');
+    await this.made.tell(userId, pair.userAId === userId ? pair.userBId : pair.userAId);
   }
 
   async decline(userId: string, requestId: string): Promise<void> {

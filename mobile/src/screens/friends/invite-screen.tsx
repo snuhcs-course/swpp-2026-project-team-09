@@ -4,6 +4,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -24,10 +25,11 @@ import {
   text,
   useToast,
 } from '@/design-system';
+import { useBefriend } from '@/features/friends/friend-sheet-asked';
 import { useFriendChanges } from '@/features/friends/use-friend-changes';
 import { type InviteLinkView, useInviteLink } from '@/features/friends/use-invite-link';
 import { keep } from '@/storage/kept';
-import { alreadyFriends, becameFriends, NO_ANSWER } from './words';
+import { alreadyFriends, NO_ANSWER } from './words';
 
 type Unusable = Exclude<InviteLinkView['status'], 'usable'>;
 
@@ -63,15 +65,16 @@ function Sender({ sender, title }: { sender: UserSummary | null; title: string }
   );
 }
 
-// A press of 수락: the two become Friends, and the screen closes on 지도. A refusal shows the link's status.
+// A press of 수락: the two become Friends, and the screen closes on 지도 under the new Friend's sheet. A refusal shows
+// the link's status.
 function useAccept(token: string, onRefused: (status: Unusable) => void): (sender: UserSummary) => void {
   const changes = useFriendChanges();
   const showToast = useToast();
+  const befriend = useBefriend();
   return (sender) => {
-    changes.acceptInviteLink(token).then(
+    befriend(sender.name, () => changes.acceptInviteLink(token)).then(
       () => {
         router.dismissTo('/main');
-        showToast(becameFriends(sender.name), { icon: 'success' });
       },
       (error: unknown) => {
         const status = error instanceof ApiError && error.code !== null ? REFUSED[error.code] : undefined;

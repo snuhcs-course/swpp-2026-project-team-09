@@ -10,6 +10,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { clockOf } from '../assistant/free-time/free-time.js';
@@ -17,6 +18,7 @@ import { withCopula, withObject, withSubject, withToward } from '../assistant/ga
 import { dateAndClock, koreaDate } from '../assistant/korea-time.js';
 import { clockOfMinutes, minutesOfClock } from '../assistant/library/booking-rules.js';
 import { monthDayWords, weekdayWord } from '../assistant/library/study-room.js';
+import { friendsMadeWords } from './friends-made-words.js';
 import { type GoneKind, type NotificationWords, type PartyGone, type Told } from './notification.js';
 
 const ANSWERS = { accepted: '수락했어요', declined: '못 온대요' } as const;
@@ -271,8 +273,8 @@ function partyOrRoomWords(
 
 // `at` is the Notification's time.
 export function wordsOf(told: Told, at: Date): NotificationWords {
-  if (told.kind === 'interest-new') {
-    return interestWords(told);
+  if (told.kind === 'interest-new' || told.kind === 'friends-made') {
+    return told.kind === 'interest-new' ? interestWords(told) : friendsMadeWords(told);
   }
   if (told.kind === 'step-changed' || told.kind === 'arrived' || told.kind === 'late') {
     return memberWords(told);

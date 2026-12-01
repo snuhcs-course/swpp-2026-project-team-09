@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import * as Clipboard from 'expo-clipboard';
@@ -114,7 +115,8 @@ describe('친구 ID로 추가', () => {
     await user.press(screen.getByRole('button', { name: '추가' }));
     await pass(1000);
 
-    expect(screen.getByText('한도경님과 친구가 됐어요')).toBeVisible();
+    expect(screen.getByRole('header', { name: '한도경님과 친구가 됐어요' })).toBeVisible();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });
 

@@ -17,6 +17,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type NativeStackNavigationOptions, router, Stack, useGlobalSearchParams, useSegments } from 'expo-router';
@@ -31,6 +32,7 @@ import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { EDGE_WIDTH } from '@/navigation/swipe-rule';
 import { BackgroundSharingProvider, PositionProvider, PositionSending } from '@/position';
 import { useNotificationLinks } from '@/push/use-notification-links';
+import { FriendSheetHost } from '@/screens/friends/friend-sheet';
 import { TabTour } from '@/screens/shell/tab-tour';
 import { useOwnPlace } from '@/session/session';
 import { keep, readKeptAfterChanges } from '@/storage/kept';
@@ -160,7 +162,8 @@ function useInviteLinks(here: boolean): void {
 // from here while the Master Switch is on, in front and, where the User chose it, in the background. The User's
 // Quests are watched here too, to tell a 파티 the User was taken out of, and a switch of timetable versions left
 // unfinished is finished from here. The tour
-// of the bottom tabs is drawn from here, over the tabs, so that the tab bar itself does not change for it.
+// of the bottom tabs is drawn from here, over the tabs, so that the tab bar itself does not change for it, and so is
+// the friend sheet, which 켜기 in it needs the position for.
 export default function SignedInLayout(): ReactElement {
   const reduceMotion = useReduceMotion();
   const away = useOwnPlace('ready');
@@ -178,6 +181,7 @@ export default function SignedInLayout(): ReactElement {
           <TabTourProvider>
             <AboveTabs reduceMotion={reduceMotion} />
             <TabTour />
+            <FriendSheetHost />
           </TabTourProvider>
         </BackgroundSharingProvider>
       </PositionSending>

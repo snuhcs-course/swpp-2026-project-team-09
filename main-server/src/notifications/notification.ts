@@ -10,9 +10,11 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ItemKind } from '../assistant/free-time/item-words.js';
+import { type FriendLevel } from '../generated/prisma/client.js';
 import { type Card } from './card-address.js';
 
 // A 파티 gone by the Leader's doing: ended, told to each other member and to whoever waited on it, or the User removed.
@@ -99,6 +101,9 @@ export type Told =
     }
   // A Holder Note written or changed, told to the other Holders.
   | { kind: 'holder-note'; questId: string; userId: string; name: string; words: string }
+  // Two Users became Friends, told to both: `friendId` is the other one, and `seen` what the two see of each other
+  // then. It rings only for the one who did not accept, who was not there.
+  | { kind: 'friends-made'; friendId: string; friendName: string; seen: FriendLevel; rings: boolean }
   | {
       kind: 'interest-new';
       subject: 'event' | 'quest';

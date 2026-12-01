@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -15,7 +16,7 @@ import { pass, screen } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answer, answerRoom, HIS_PICNIC, openRoom, PICNIC, SEO_YEON_HOLDER, toast, toastIcon } from './support/room';
-import { askMainServer, JOIN_REQUESTS, PHONE_NOW } from './support/server';
+import { askMainServer, JI_WOO, JOIN_REQUESTS, MIN_JUN, PHONE_NOW } from './support/server';
 
 // The room's 친구 추가 on another member's row, an icon that asks first, and the Leader's mark on a request from a User
 // the Leader removed, against the fake main server. 김민준 is a Friend of the User and 이서연 is not.
@@ -84,8 +85,14 @@ describe('친구 추가 on 멤버', () => {
 
   it('is 수락 when the member sent one, which accepts it', async () => {
     answerFriendRequests({ received: [{ id: 'fr7', sender: SEO_YEON, sentAt: SENT_AT }] });
-    server.on('POST /friend-requests/fr7/accept', { status: 204 });
+    let accepted = false;
+    server.on('POST /friend-requests/fr7/accept', () => {
+      accepted = true;
+      return { status: 204 };
+    });
     const user = await openRoom();
+    const asFriend = { ...MIN_JUN, id: SEO_YEON.id, name: SEO_YEON.name, level: 'building' };
+    server.on('GET /friends', () => ({ status: 200, body: accepted ? [MIN_JUN, JI_WOO, asFriend] : [MIN_JUN, JI_WOO] }));
 
     // Still words, and no question first.
     expect(section('멤버').getByRole('button', { name: '이서연님의 친구 요청 수락' })).toHaveTextContent('수락');
@@ -93,7 +100,8 @@ describe('친구 추가 on 멤버', () => {
     await pass(500);
 
     expect(server.received('POST /friend-requests/fr7/accept')).toHaveLength(1);
-    expect(toast()).toHaveTextContent('이서연님과 친구가 됐어요');
+    expect(screen.getByRole('header', { name: '이서연님과 친구가 됐어요' })).toBeVisible();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('is on the rows a Holder who does not lead sees too, alone', async () => {

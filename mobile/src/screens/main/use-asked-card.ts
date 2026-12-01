@@ -9,6 +9,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -21,6 +22,7 @@ import { outRequestOf, requestFlagOf, requestWords } from '@/features/quests/roo
 import { useToast } from '@/design-system';
 import type { CardView } from '@/features/map/adapter';
 import { PARTY_GONE } from '@/features/notifications/address';
+import { showFriendSheet } from '@/features/friends/friend-sheet-asked';
 import { forgetAskedCard, useAskedCardAddress } from '@/push/asked-card';
 import { fallbackFor, readCard } from '@/push/card-address';
 import { requestAnswer } from './answer/study-group-reopen';
@@ -123,6 +125,8 @@ export function useAskedCard(
       showToast(INVITATION_GONE, { icon: 'failure' });
     } else if (address?.kind === 'party-gone') {
       showToast(PARTY_GONE, { icon: 'failure' });
+    } else if (address?.kind === 'friend') {
+      showFriendSheet(address.id);
     } else if (address !== null) {
       router.navigate(fallbackFor(address));
     }
