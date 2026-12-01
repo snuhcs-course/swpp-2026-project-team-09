@@ -141,15 +141,14 @@ describe('the "+N" of a pill', () => {
   it("is a mark's number in size", async () => {
     const faces = [face('김지민'), face('이민준'), face('박서연')];
     const kinds = ['official', 'party', 'quest', 'dining', 'library'] as const;
-    const sizeOf = (words: string): unknown => StyleSheet.flatten(screen.getByText(words).props.style).fontSize;
 
     const { rerender } = await render(<MapFacePill faces={faces} more={2} />);
-    expect(sizeOf('+2')).toBe(mapMark.number.normal);
+    expect(screen.getByText('+2')).toHaveStyle({ fontSize: mapMark.number.normal });
     await rerender(<MapFacePill faces={faces} more={2} small />);
-    expect(sizeOf('+2')).toBe(mapMark.number.small);
+    expect(screen.getByText('+2')).toHaveStyle({ fontSize: mapMark.number.small });
     await rerender(<MapGroupPin kinds={kinds} />);
-    expect(sizeOf('+2')).toBe(mapMark.number.normal);
+    expect(screen.getByText('+2')).toHaveStyle({ fontSize: mapMark.number.normal });
     await rerender(<MapGroupPin far kinds={kinds} />);
-    expect(sizeOf('+2')).toBe(mapMark.number.small);
+    expect(screen.getByText('+2')).toHaveStyle({ fontSize: mapMark.number.small });
   });
 });

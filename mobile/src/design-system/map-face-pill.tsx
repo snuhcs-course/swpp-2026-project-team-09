@@ -73,7 +73,11 @@ export function MapFacePill({
 // The end part: how many more there are.
 function More({ count, side, small }: { count: number; side: number; small: boolean }): ReactElement {
   return (
-    <RoundGlyph height={side} style={[styles.more, { fontSize: mapMark.number[small ? 'small' : 'normal'] }]} width={side}>
+    <RoundGlyph
+      height={side}
+      style={[styles.more, { fontSize: mapMark.number[small ? 'small' : 'normal'] }]}
+      width={side}
+    >
       {`+${String(count)}`}
     </RoundGlyph>
   );
