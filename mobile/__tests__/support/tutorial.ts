@@ -76,7 +76,7 @@ export async function openSheet(key: string): Promise<User> {
 }
 
 // An item's scene from its row in the list: the row opens the item's card on the map where the item has a place (P06
-// ticket 170), whose 자세히 보기 opens the scene; else the row opens the scene itself.
+// ticket 171), whose 자세히 보기 opens the scene; else the row opens the scene itself.
 export async function openRow(user: User, key: string): Promise<void> {
   await pressAndWait(user, rowName(key));
   if (screen.queryByRole('button', { name: '자세히 보기' }) !== null) {

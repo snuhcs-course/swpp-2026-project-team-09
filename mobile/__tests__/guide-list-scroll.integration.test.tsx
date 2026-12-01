@@ -52,7 +52,7 @@ describe("an item opened from the guide's list", () => {
     await pressAndWait(user, PILL);
     const scrolled = jest.spyOn(ScrollView.prototype, 'scrollTo');
 
-    // Since P06 ticket 170 a row opens the item's card, and the scene opens fresh from its 자세히 보기, at its top.
+    // Since P06 ticket 171 a row opens the item's card, and the scene opens fresh from its 자세히 보기, at its top.
     await openRow(user, 'laptop-rental');
     scrolled.mockClear();
 

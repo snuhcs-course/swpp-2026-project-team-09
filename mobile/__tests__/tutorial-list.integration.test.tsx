@@ -128,7 +128,7 @@ describe('the list over the map', () => {
 });
 
 describe("a quest's row", () => {
-  // Was: the row opened the item's scene. Now (P06 ticket 170): the list closes and the item's card opens on the map,
+  // Was: the row opened the item's scene. Now (P06 ticket 171): the list closes and the item's card opens on the map,
   // its mark chosen; its 자세히 보기 opens the scene.
   it('opens its card on the map, sends nothing, and the quest is on no Quest list', async () => {
     const user = await openAsFreshman();

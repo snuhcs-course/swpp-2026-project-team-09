@@ -1,4 +1,4 @@
-# 170: A row of the guide's list opens the item's card on the map
+# 171: A row of the guide's list opens the item's card on the map
 
 Status: in-progress
 Blocked by: #970 (the items' cards), which this branch is built on.
