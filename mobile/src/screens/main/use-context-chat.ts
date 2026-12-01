@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type RefObject, useCallback, useRef } from 'react';
@@ -69,11 +70,10 @@ export function useContextChat(
   const pressedNow = useRef<Pressed>({ tapped: null, viewport: null });
   // The steps on screen and their answers as kept on screen, which the sheet sets once it has drawn them (P03 ticket 21).
   const stepsNow = useRef<StepsKept | null>(null);
-  const bubblesNow = useRef<readonly ChatBubble[]>([]);
-  const chat = useChat((): RequestContext =>
-    contextAt(where, shownNow.current, pressedNow.current, bubblesNow.current, stepsNow.current),
+  // Read from the conversation the request goes with, which a message from an old turn has just cut (P06 ticket 168).
+  const chat = useChat((said): RequestContext =>
+    contextAt(where, shownNow.current, pressedNow.current, said, stepsNow.current),
   );
-  bubblesNow.current = chat.bubbles;
   const setTapped = useCallback((tapped: Tapped | null): void => {
     pressedNow.current = { ...pressedNow.current, tapped };
   }, []);

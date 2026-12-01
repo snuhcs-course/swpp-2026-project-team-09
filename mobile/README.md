@@ -458,8 +458,8 @@ for every route in it, the `PositionProvider` that every tab and every screen ab
   inset, whichever is larger (`navPaddingBottom` in `src/screens/shell/layout.ts`). The bar has two counts, which
   never count the same thing (A04 ticket 12). 오늘's, in red, is `useBellCount()`, what the User must do: the rows of
   답할 것 and the kept Notifications unread, said as "오늘, 답할 것 3개". The middle's, a small navy count on its edge,
-  is what the AI has ready, which the map tells the bar (`useTellReady`): the conversation to go on with ("이어서 ·
-  …", 1 while there is one) and each Quest made from a Plan that still waits for a Friend's answer, said as "지도, AI가
+  is what the AI has ready, which the map tells the bar (`useTellReady`): the current conversation to go on with ("이어서 ·
+  …", 1 while there is one; a kept one the chip offers once none is current counts nothing) and each Quest made from a Plan that still waits for a Friend's answer, said as "지도, AI가
   준비한 것 2개"; it shows only while the AI is lowered or another tab is in front. 파티 has none. While the lists
   load, and when every one failed, 오늘 has no badge.
 - 파티, 행사, 오늘 and 내 정보 are a `TabScreen` (`src/screens/shell/tab-screen.tsx`): the tab's app bar on the grey ground.
@@ -1803,14 +1803,14 @@ the map stays in sight while the User reads. `Glass` draws that surface at a nam
 its own layout (size, padding, radius) and never a colour, a border or a strength. The levels' values are
 `glass` in `tokens.ts`, which nothing but `Glass` reads.
 
-| Level      | Takes                                                                                        | Look                                                                                            |
-| ---------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `panel`    | the outer bars, the bottom sheets and the cards over the map                                 | a blur, or white at 80% where nothing blurs; a thin light line along its top, a floating shadow |
-| `screen`   | a whole screen over the map, such as the Quest list opened from the map                      | blurred as a panel, or white at 85% where nothing blurs; no shadow                              |
-| `inner`    | the chips, boxes, white buttons and light coloured chips inside a panel                      | white at 90%                                                                                    |
-| `field`    | a grey input field inside a panel                                                            | navy at 5%                                                                                      |
-| `mapChip`  | a small chip standing on the map itself: a walk's minutes, a candidate's tag, a route's time | white at 60% with a light rim, a light shadow                                                   |
-| `darkChip` | the black chip of a time and a place ("10:45 301동")                                         | the ink at 48%, for white words                                                                 |
+| Level      | Takes                                                                                         | Look                                                                                            |
+| ---------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `panel`    | every surface over the map: cards, sheets, side panels, the input, the map's buttons, notices | a blur, or white at 90% where nothing blurs; a thin light line along its top, a floating shadow |
+| `screen`   | a whole screen over the map, such as the Quest list opened from the map                       | blurred as a panel, or the panel's white at 90% where nothing blurs; no shadow                  |
+| `inner`    | the chips, boxes, white buttons and light coloured chips inside a panel                       | solid white, so that it stands out on the panel's 90%                                           |
+| `field`    | a grey input field inside a panel                                                             | navy at 5%                                                                                      |
+| `mapChip`  | a small chip standing on the map itself: a walk's minutes, a candidate's tag, a route's time  | white at 60% with a light rim, a light shadow                                                   |
+| `darkChip` | the black chip of a time and a place ("10:45 301동")                                          | the ink at 48%, for white words                                                                 |
 
 Never glass: the navy main buttons ("여기로", "일정에 넣기", "완료"), which stay solid so that the action to take stands
 out, and the full-screen white pages, such as the chat's first screen, which have no map behind them.
@@ -1821,8 +1821,9 @@ section shows each level over stripes that show through.
 A `panel` blurs what is behind it on iOS 26 and later, with the system's Liquid Glass (`GlassView` from
 `expo-glass-effect`), with no white of its own over the blur. Android does not blur: the Kakao map
 draws on a GL surface of its own, behind the app's views, and a view's blur sees only the views (ticket A04-03 tried
-`expo-blur` on the emulator). There, and on iOS before 26, the panel is white at 80%, so that its words never run into
-the map's lines. Which one a phone gets is decided inside `Glass`; no caller asks.
+`expo-blur` on the emulator). There, and on iOS before 26, the panel is white at 90%, so that its words never run into
+the map's lines. One value for every surface over the map (P06-170); a view that cannot be wrapped in `Glass` takes
+its `glassPanel` style. Which one a phone gets is decided inside `Glass`; no caller asks.
 
 ## Map
 

@@ -85,7 +85,7 @@ export interface Room {
   interestsHint: boolean;
   // The line of a Quest made from a Plan is shown, above all of them. Left out, it is not.
   madeLine?: boolean;
-  // "지난 대화 N ▾": conversations are kept and the current one holds nothing (P04 ticket 10).
+  // The chip "이어서 · …": a conversation is left while the answer is closed (P06 ticket 168).
   pastChats?: boolean;
   // The row of buttons is drawn: the User is in a Party. Left out, it is not.
   buttonRow?: boolean;
@@ -198,7 +198,7 @@ function madeLineTop(room: Room): number | null {
   return room.madeLine === true ? madeLineBottom(room) + MADE_LINE.height : interestsHintTop(room);
 }
 
-// "지난 대화 N ▾" stands at the left as the made Quest's line does, above it, 34 high.
+// The chip "이어서 · …" stands at the left as the made Quest's line does, above it, 34 high.
 export const PAST_CHATS = { left: space[4], height: 34 } as const;
 
 export function pastChatsBottom(room: Room): number {

@@ -2,12 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Reanimated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
-import { color } from '@/design-system';
+import { glassPanel } from '@/design-system';
 import type { LevelHeights } from './card-levels';
 
 // Over the footer at low, the room under the content's last whole line of words (`Caps.band`), in the sheet's colour,
@@ -41,6 +42,13 @@ export function LowBand({
 }
 
 const styles = StyleSheet.create({
-  band: { position: 'absolute', right: 0, left: 0, pointerEvents: 'none', backgroundColor: color.surface },
-  floor: { position: 'absolute', right: 0, bottom: 0, left: 0, pointerEvents: 'none', backgroundColor: color.surface },
+  band: { position: 'absolute', right: 0, left: 0, pointerEvents: 'none', backgroundColor: glassPanel.backgroundColor },
+  floor: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    left: 0,
+    pointerEvents: 'none',
+    backgroundColor: glassPanel.backgroundColor,
+  },
 });

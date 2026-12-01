@@ -96,8 +96,8 @@ describe('FullScreenPanel on glass', () => {
       </FullScreenPanel>,
     );
 
-    // Without Liquid Glass, as on Android, the screen is white at 85% (A04-08).
-    expect(screen.getByTestId('full-screen-panel')).toHaveStyle({ backgroundColor: 'rgba(255, 255, 255, 0.85)' });
+    // Without Liquid Glass, as on Android, the screen is the panel's white at 90% (A04-08, P06-170).
+    expect(screen.getByTestId('full-screen-panel')).toHaveStyle({ backgroundColor: 'rgba(255, 255, 255, 0.9)' });
     expect(screen.getByText('자료구조')).toBeVisible();
   });
 });

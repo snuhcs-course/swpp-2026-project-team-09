@@ -26,6 +26,7 @@ import { type SheetPull, useBodyPan, useScrollTop, useSheetPan, useSheetPull } f
 import { type SheetBody, SheetBodyContext } from './sheet-scroll';
 import { color, radius, space, text } from './tokens';
 import { RISE, useSlide } from './use-slide';
+import { glassPanel } from './glass';
 
 interface BottomSheetProps {
   open: boolean;
@@ -261,6 +262,7 @@ const styles = StyleSheet.create({
   room: { position: 'absolute', top: 0, right: 0, left: 0, pointerEvents: 'box-none' },
   whole: { bottom: 0 },
   sheet: {
+    ...glassPanel,
     position: 'absolute',
     right: 0,
     bottom: 0,
@@ -268,8 +270,6 @@ const styles = StyleSheet.create({
     maxHeight: '90%',
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
-    backgroundColor: color.surface,
-    boxShadow: '0 -4px 24px rgba(14, 19, 48, 0.12)',
   },
   // The handle's touch area spans the sheet's top.
   grip: { alignItems: 'center', justifyContent: 'center', height: space[6] },
