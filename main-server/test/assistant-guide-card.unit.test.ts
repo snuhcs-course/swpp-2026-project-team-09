@@ -237,7 +237,7 @@ describe('What the model reads of a card', () => {
       'admin-shuttle, night-shuttle',
       'thousand-won-meals, health-clinic, counseling-center',
       'in one or two short sentences',
-      'list its steps only when the User asks how to do it',
+      'list its steps, as a short list, only when the User asks how to do it',
       'from getMenus',
       'from the library tools',
       '확인되지 않아요',
@@ -252,13 +252,22 @@ describe('What the model reads of a card', () => {
     expect(CARD_CONTEXT_RULE).toContain('then answer the question as the rules say for what is asked');
   });
 
+  it("gives a how-to question's steps as a short list in both the rule on length and the guide's (PR 942's review)", async () => {
+    const { instructions } = chatAssistant(await chatServicesWithoutData());
+
+    expect(instructions).toContain('when the User asks how to do something, give its steps as a short list instead');
+    expect(TUTORIAL_RULES).toContain('list its steps, as a short list, only when the User asks how to do it');
+  });
+
   it("is in the prompt, with getTutorial's title and no fixed list of items", async () => {
     const services = await chatServicesWithoutData();
     for (const options of [undefined, { drawsAnswers: true }]) {
       const { instructions, tools } = chatAssistant(services, options);
 
       expect(instructions).toContain(CARD_CONTEXT_RULE);
-      expect(instructions).toContain('Keep answers short');
+      expect(instructions).toContain(
+        'When a tool returns a long text, such as a guide item, a notice or a menu, answer only what was asked, in one or two short sentences, and never retell the rest',
+      );
       expect(tools.getTutorial?.description).toContain('its title');
       expect(tools.getTutorial?.description).not.toContain('행정관 셔틀');
     }

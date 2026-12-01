@@ -4,6 +4,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -15,6 +16,7 @@ import type * as FakeSocketModule from './support/fake-socket';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { pass, screen, shownAddress } from './support/app';
+import { holdBackButton } from './support/back';
 import { hideKeyboard, KEYBOARD, showKeyboard } from './support/keyboard';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
@@ -215,6 +217,32 @@ describe('a point picked on the map from the place sheet', () => {
         place: relation === 'inside' ? { placeId: 'p301' } : point,
       },
     ]);
+  });
+});
+
+// The place sheet stands in the 일정 sheet, whose content the overlay draws out of the room's navigation: it is hidden
+// with that sheet while the map is in front (P06 ticket 165, PR 956's review).
+describe('back from the map the room’s place sheet opened', () => {
+  it('returns to both sheets as they were, neither of which the map showed', async () => {
+    const back = holdBackButton();
+    const user = await openAdd();
+    const at = shownAddress();
+    await searchPlace(user, '공학관');
+
+    await user.press(screen.getByRole('button', { name: '지도에서 직접 고르기' }));
+    await pass(500);
+    expect(shownAddress()).toBe('/place-map');
+    expect(screen.queryByLabelText('장소 검색')).toBeNull();
+    expect(screen.queryByRole('header', { name: '장소' })).toBeNull();
+    expect(screen.queryByRole('header', { name: '일정 추가' })).toBeNull();
+
+    expect(await back()).toBe(true);
+    await pass(500);
+
+    expect(shownAddress()).toBe(at);
+    expect(screen.getByLabelText('장소 검색')).toHaveDisplayValue('공학관');
+    await answer(user, '장소 닫기');
+    expect(screen.getByRole('header', { name: '일정 추가' })).toBeVisible();
   });
 });
 

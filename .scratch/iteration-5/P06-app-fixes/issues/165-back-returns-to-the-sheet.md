@@ -1,4 +1,4 @@
-# 156: Back from a screen a sheet opened returns to that sheet
+# 165: Back from a screen a sheet opened returns to that sheet
 
 Parent: [P06 spec](../spec.md)
 Status: ready-for-human (built; waits for the phone)
@@ -15,6 +15,11 @@ The shared `BottomSheet` draws through `Overlay`, above every screen of the stac
 
 One mechanism in the shared part: `BottomSheet` hides itself while its own screen is not in front (`useScreenInFront`, from the navigation's focus and blur). It stays open under the pushed screen with its content and scroll, draws nothing, takes no touch and no back button. When back returns to its screen it shows again as it was. Outside a navigator (the catalogue, a part's own test) it counts as in front. So a sheet opens a screen without closing first. The room's hand-made copy goes.
 
+Two more rules, from PR 956's review:
+
+- A sheet opened in a sheet, such as the place sheet in the 일정 sheet, is hidden with it. A sheet's content is drawn in the overlay, out of its screen's navigation, so the outer sheet hands its hidden state down.
+- A sheet whose screen is left for another tab is closed (`useScreenLeft`): after 파티 올리기, 보낸 신청 보기, or a room left for the 파티 tab, the 행사 tab or the map is found with no sheet. It stays only for a back.
+
 | Sheet → screen                                                              | Was                             | Now                                                                                              |
 | --------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------ |
 | 모집 중인 파티 (행사 tab, map card, an answer's event card) → a 파티's post | closed; back left no sheet      | back returns to the sheet                                                                        |
@@ -22,6 +27,8 @@ One mechanism in the shared part: `BottomSheet` hides itself while its own scree
 | 모집 중인 파티 → 파티 모집 (the form, or the room of a shared 파티)         | closed; back left no sheet      | back without posting returns to the sheet                                                        |
 | Place sheet (파티 만들기, the room's 일정) → 지도에서 직접 고르기           | closed, reopened only on a pick | stays under the map; a pick fills it, back shows it as it was                                    |
 | The room's 일정 sheet under the map                                         | hid itself (its own copy)       | the shared part hides it                                                                         |
+| The room's place sheet (in the 일정 sheet) → 지도에서 직접 고르기           | closed, reopened only on a pick | hidden with the 일정 sheet; back shows both as they were                                         |
+| 모집 중인 파티 → 파티 모집 → 파티 올리기 (the 파티 tab)                     | closed                          | closed; the 행사 tab shows no sheet when pressed again                                           |
 | 찾기's post sheet → 수정하기 (the form)                                     | stayed drawn over the form      | hidden under the form; back returns to it (not tested: only when 찾기 lists the User's own post) |
 
 Kept closing on purpose:
@@ -38,6 +45,8 @@ The answer frame on the map is not a sheet: a pushed screen covers it, and back 
 
 - [x] 모집 중인 파티 → a post, the User's own room, or 파티 만들기 → back returns to the sheet; the sheet does not show over the pushed screen (`events-sheet-back.integration`, failing before).
 - [x] 파티 만들기's place sheet → 지도에서 직접 고르기 → back returns to the sheet with its search (`party-form-place-sheet.integration`, failing before).
+- [x] The room › 일정 추가 › 어디서 › 지도에서 직접 고르기: neither sheet shows over the map; back returns to both (`room-place-sheet.integration`, failing before).
+- [x] 모집 중인 파티 → 파티 모집 → 파티 올리기 → the 행사 tab again: no sheet (`events-sheet-back.integration`, failing before).
 
 ## Comments
 

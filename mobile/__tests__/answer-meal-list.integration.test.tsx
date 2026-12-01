@@ -6,6 +6,7 @@
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -19,7 +20,7 @@ import { PLAN_QUEST } from '@/api/mock/data/plan-quest';
 import { raiseCard } from './support/card-grip';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
-import { askOnMap, card, timeBar } from './support/answer-map';
+import { askOnMap, card, openRow, timeBar } from './support/answer-map';
 import type { FakeServer } from './support/fake-server';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
@@ -103,18 +104,18 @@ describe('a meal answer with four candidates', () => {
     const walks = labels.map((label) => Number(/걸음 (\d+)분/u.exec(label)?.[1] ?? Number.NaN));
     expect(walks.every((walk) => !Number.isNaN(walk))).toBe(true);
     expect(walks).toEqual(walks.toSorted((one, other) => one - other));
-    expect(String(rows[0]?.props.accessibilityLabel)).toMatch(/^1 302동식당 · 걸음 \d+분 · .* · 고른 곳$/u);
+    expect(String(rows[0]?.props.accessibilityLabel)).toMatch(/^1 302동식당 · 걸음 \d+분 · .* · 고른 곳 · 열기$/u);
     expect(within(screen.getByTestId('kind-chips')).getByRole('button', { name: /^전체 4곳$/u })).toBeSelected();
   });
 });
 
 // Partitions: a row pressed; ‹ 목록 pressed.
 describe('a row of the list pressed', () => {
-  it('chooses that place and opens its menu, and ‹ 4곳 목록 returns to the list', async () => {
+  it('chooses that place, opens its menu at a press on the chosen row, and ‹ 4곳 목록 returns to the list', async () => {
     const user = await askOnMap(server, fourOf(MEAL_ANSWER_MENUS_REPLY));
     await raiseCard();
 
-    await user.press(list().getByTestId('meal-row-2'));
+    await openRow(user, list().getByTestId('meal-row-2'));
 
     const menu = within(screen.getByTestId('meal-menu'));
     expect(menu.getByText('301동식당')).toBeVisible();
@@ -123,7 +124,7 @@ describe('a row of the list pressed', () => {
 
     await user.press(menu.getByRole('button', { name: '‹ 4곳 목록' }));
     expect(screen.queryByTestId('meal-menu')).toBeNull();
-    expect(String(list().getByTestId('meal-row-2').props.accessibilityLabel)).toMatch(/ · 고른 곳$/u);
+    expect(String(list().getByTestId('meal-row-2').props.accessibilityLabel)).toMatch(/ · 고른 곳 · 열기$/u);
   });
 });
 
@@ -135,7 +136,7 @@ describe('the words over the list once something else is chosen', () => {
     const user = await askOnMap(server, fourOf(MEAL_ANSWER_MENUS_REPLY));
     await raiseCard();
 
-    await user.press(list().getByTestId('meal-row-2'));
+    await openRow(user, list().getByTestId('meal-row-2'));
     await user.press(within(screen.getByTestId('meal-menu')).getByRole('button', { name: '‹ 4곳 목록' }));
 
     expect(screen.getByTestId('meal-words')).toHaveTextContent(SENTENCE);

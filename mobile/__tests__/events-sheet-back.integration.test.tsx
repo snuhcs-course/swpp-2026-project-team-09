@@ -13,9 +13,10 @@ import { holdBackButton } from './support/back';
 import { answerEvents, card, CAREER, MY_CAREER, openEvents, SEO_YEON_GOING } from './support/events';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
+import { answerForm, fillPublic, submit } from './support/party-form';
 import { askMainServer, DINNER, PHONE_NOW } from './support/server';
 
-// Back from a screen that a sheet opened returns to that sheet, as it was (P06 ticket 156), against the fake main
+// Back from a screen that a sheet opened returns to that sheet, as it was (P06 ticket 165), against the fake main
 // server: the 행사 tab's "모집 중인 파티" sheet, whose rows open a post or a room and whose 파티 모집 opens the form.
 
 jest.mock('expo-location');
@@ -81,5 +82,27 @@ describe('back from a screen the 모집 중인 파티 sheet opened', () => {
 
     expect(shownAddress()).toBe(at);
     expect(screen.getByRole('header', { name: SHEET })).toBeVisible();
+  });
+});
+
+// Left by another way than back, the sheet is closed: posting goes to the 파티 tab, and the 행사 tab is found as it
+// would be with no sheet (PR 956's review).
+describe('the 모집 중인 파티 sheet once its 파티 is posted', () => {
+  it('is closed, and does not rise when the 행사 tab is pressed again', async () => {
+    answerForm(server);
+    answerEvents(server, { quests: [DINNER] });
+    server.on('GET /quest-join-requests', { status: 200, body: [] });
+    const { user } = await openSheet();
+    await user.press(screen.getByRole('button', { name: /^파티 모집$/u }));
+    await pass(500);
+    await fillPublic(user);
+
+    await user.press(submit('파티 올리기'));
+    await pass(500);
+    expect(shownAddress()).toMatch(/^\/party/u);
+    await user.press(screen.getByRole('tab', { name: '행사' }));
+    await pass(500);
+
+    expect(screen.queryByRole('header', { name: SHEET })).toBeNull();
   });
 });
