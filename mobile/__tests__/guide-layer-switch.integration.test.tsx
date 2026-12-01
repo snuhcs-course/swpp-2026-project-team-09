@@ -10,8 +10,9 @@ import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { answered, startFresh } from './support/mocks';
 import { HIDE_PILL, LIST, openAsFreshman, PILL, pressAndWait, type User } from './support/tutorial';
 import { apiClient } from '@/api/client';
+import { TUTORIAL_CATEGORIES, TUTORIAL_CONTENT } from '@/api/mock/data/tutorial';
 
-// The 새내기 가이드 as a layer (the user's decision of 2026-12-01, P06 ticket 148): the 편의기능 stack's 가이드 tile turns
+// The 새내기 가이드 as a layer (the user's decision of 2026-12-01, P06 ticket 164): the 편의기능 stack's 가이드 tile turns
 // it on and off as 식당, 셔틀버스 and 공부공간 are; the chip stands on the map while it is on; the chip's ✕ and the
 // tile's OFF are one switch, and the tile's ON brings the chip back. Against the mocks.
 
@@ -106,5 +107,37 @@ describe('the chip', () => {
     await pressAndWait(user, PILL);
 
     expect(screen.getByLabelText(LIST)).toBeOnTheScreen();
+  });
+});
+
+// A tutorial the main server says is `finished` stays so whatever `enable` and `stop` do (PR 951's review): the tile
+// turns its layer on and off on the phone, so that the guide can be opened again from the map.
+describe('the 가이드 tile, the tutorial finished', () => {
+  it('is OFF, turns the chip on, and off again', async () => {
+    const finished = {
+      state: 'finished' as const,
+      categories: [...TUTORIAL_CATEGORIES],
+      quests: [...TUTORIAL_CONTENT],
+    };
+    jest.spyOn(apiClient, 'getTutorial').mockResolvedValue(finished);
+    jest.spyOn(apiClient, 'enableTutorial').mockResolvedValue(finished);
+    jest.spyOn(apiClient, 'stopTutorial').mockResolvedValue(finished);
+    const user = await openMain();
+    expect(findButton(PILL)).toBeNull();
+    await openStack(user);
+
+    await user.press(tile(TILE_OFF));
+    await pass(500);
+
+    expect(tile(TILE_ON).props.accessibilityState).toMatchObject({ checked: true });
+    await pressAndWait(user, LAYERS);
+    expect(button(PILL)).toBeVisible();
+
+    await pressAndWait(user, HIDE_PILL);
+
+    expect(findButton(PILL)).toBeNull();
+    await pass(5000);
+    await openStack(user);
+    expect(tile(TILE_OFF).props.accessibilityState).toMatchObject({ checked: false });
   });
 });

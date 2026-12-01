@@ -139,7 +139,7 @@ export function useLayerStack(inFront: boolean): LayerStack {
   };
 }
 
-// The 새내기 가이드's layer: on while its chip is, turned on and off as one switch with the chip's ✕ (P06 ticket 148).
+// The 새내기 가이드's layer: on while its chip is, turned on and off as one switch with the chip's ✕ (P06 ticket 164).
 export interface GuideSwitch {
   on: boolean;
   // A change on its way: the tile takes no second press.
@@ -211,7 +211,7 @@ function togglesOf(stack: LayerStack, guide: GuideSwitch): Toggle[] {
 }
 
 // The 편의기능 button and the stack of the `MainLayers` frame, which rises above it: the toggles from the bottom up,
-// 식당, 셔틀버스, 공부공간 and 가이드, the 새내기 가이드's layer (P06 tickets 124 and 148). The menus open from a 식당 pin's 메뉴 보기. A transparent scrim over the map closes it.
+// 식당, 셔틀버스, 공부공간 and 가이드, the 새내기 가이드's layer (P06 tickets 124 and 164). The menus open from a 식당 pin's 메뉴 보기. A transparent scrim over the map closes it.
 export function LayerControls({ stack, guide }: LayerControlsProps): ReactElement {
   const { shown, progress } = useSlide(stack.open);
   const toggles = togglesOf(stack, guide);

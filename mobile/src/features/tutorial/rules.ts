@@ -15,7 +15,7 @@ import type { Tutorial, TutorialQuest } from '@/api/tutorial-types';
 // What the 새내기 가이드 shows where, from the main server's answer. It is information only (P06 ticket 76): nothing in
 // it is started or completed. Who is offered it is the server's rule alone.
 
-// The guide's layer is on, and with it the chip on the map (P06 ticket 148): while the main server offers the guide
+// The guide's layer is on, and with it the chip on the map (P06 ticket 164): while the main server offers the guide
 // and the User has not turned it off. A User who went through
 // it with an app from before ticket 76 (`active`) still sees it, one who finished or stopped it does not. What gives
 // way over the map (a card, the chat, a guide) is the screen's.

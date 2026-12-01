@@ -61,7 +61,7 @@ describe("the main server's tutorial routes", () => {
     expect(server.received('POST /tutorial/stop')).toHaveLength(1);
   });
 
-  // The 편의기능 tile's ON (P06 ticket 148).
+  // The 편의기능 tile's ON (P06 ticket 164).
   it('turns the guide on again, answered with the new tutorial', async () => {
     const server = await askMainServer({ signedIn: true });
     server.on('POST /tutorial/enable', { status: 200, body: BODY });

@@ -26,7 +26,7 @@ export const SHEET = '새내기 가이드 안내';
 export const LIST = '새내기 가이드';
 export const TO_LIST = '새내기 가이드 목록으로';
 // The 편의기능 stack's tile that opens the list (P06 ticket 124).
-// The 편의기능 stack's 가이드 tile, a layer's toggle (P06 ticket 148): what it does, off and on.
+// The 편의기능 stack's 가이드 tile, a layer's toggle (P06 ticket 164): what it does, off and on.
 export const GUIDE_TILE_OFF = '가이드 켜기';
 export const GUIDE_TILE_ON = '가이드 끄기';
 // The needle of the design system's compass, the guide's icon.

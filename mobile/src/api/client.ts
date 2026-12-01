@@ -255,7 +255,7 @@ export interface ApiClient extends KeptNotificationsClient {
   // the making is, and with 400 PLAN_PEOPLE_CHANGED when the input is not for the Quest's people.
   changePlanQuest: (questId: string, making: MakePlanQuest) => Promise<Quest>;
   // The 새내기 가이드 (`tutorial` in code): its content, and whether its layer is on. Turning it off (`stopTutorial`) or
-  // on (`enableTutorial`, P06 ticket 148) is kept on the account, from any state, answers with the new tutorial, and
+  // on (`enableTutorial`, P06 ticket 164) is kept on the account, from any state, answers with the new tutorial, and
   // is idempotent.
   getTutorial: () => Promise<Tutorial>;
   stopTutorial: () => Promise<Tutorial>;

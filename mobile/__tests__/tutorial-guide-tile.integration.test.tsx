@@ -54,7 +54,7 @@ function drawsCompass(element: ReturnType<typeof screen.getByRole>): boolean {
   return needle && !flag;
 }
 
-// The tile turns the guide's layer on and off (P06 ticket 148, `guide-layer-switch.integration`); the chip opens the
+// The tile turns the guide's layer on and off (P06 ticket 164, `guide-layer-switch.integration`); the chip opens the
 // list.
 describe('the 가이드 tile', () => {
   it('turns the guide on after a first read that failed, and its chip opens the content', async () => {
@@ -115,7 +115,7 @@ describe("the guide's rose", () => {
     await openAsFreshman();
 
     const pill = button(PILL);
-    // The compass in rose; the chip's "›" is grey (P06 ticket 148).
+    // The compass in rose; the chip's "›" is grey (P06 ticket 164).
     expect(strokes(pill)).toContain(asNative(ROSE));
     expect(
       pill.queryAll(({ props }) => StyleSheet.flatten<ViewStyle>([props.style]).backgroundColor === ROSE_SOFT),

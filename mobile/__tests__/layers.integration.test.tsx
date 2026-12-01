@@ -240,7 +240,7 @@ describe('the layers, when the app starts again', () => {
   });
 });
 
-// The 새내기 가이드's tile at the stack's top (P06 ticket 124), a layer's toggle as the others are (P06 ticket 148).
+// The 새내기 가이드's tile at the stack's top (P06 ticket 124), a layer's toggle as the others are (P06 ticket 164).
 describe("the stack's 가이드 tile", () => {
   it('stands at the top, above 공부공간, a toggle that says OFF for a User not offered the guide', async () => {
     const user = await openMain();

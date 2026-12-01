@@ -31,16 +31,17 @@ interface GuideFrameProps extends GuideActions {
 // The guide's camera fits its places over the height the sheet opens at (`guideFitInsets`), so its height goes nowhere.
 const NO_HEIGHT = (): void => undefined;
 
-// A quest and each of its steps stand over the list as a layer of the sheet's content (P06 ticket 148): each opens at
+// A quest and each of its steps stand over the list as a layer of the sheet's content (P06 ticket 164): each opens at
 // its top, and ‹ puts the list back where it was scrolled. They shared the list's scroll: a quest opened from a list
-// scrolled down opened scrolled down too (the user's phone, 2026-12-01).
+// scrolled down opened scrolled down too (the user's phone, 2026-12-01). A spot picked in a step is not a layer: its
+// facts stand under the spots the User scrolled down to (PR 951's review).
 function itemLayer(flow: TutorialFlow, shown: GuideShown | null): { layer: string | null; layerOf: object | null } {
   const layerOf = flow.tutorial ?? null;
   if (shown === null) {
     return { layer: null, layerOf };
   }
   const { quest, view } = shown;
-  return { layer: `${quest.key}:${view.kind ?? ''}:${String(view.step)}:${String(view.spot)}`, layerOf };
+  return { layer: `${quest.key}:${view.kind ?? ''}:${String(view.step)}`, layerOf };
 }
 
 // What the sheet shows: the list on its category, a quest's guide, or nothing.

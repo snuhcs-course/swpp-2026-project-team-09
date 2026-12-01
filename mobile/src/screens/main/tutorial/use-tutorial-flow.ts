@@ -35,11 +35,13 @@ export interface TutorialFlow extends TutorialGuideFlow, TutorialRead {
   openQuest: (key: string) => void;
   closeSheet: () => void;
   // The guide's layer off, by the chip's ✕ or the 편의기능 tile, and for a few seconds after it the line that says
-  // where to turn it on again; and on, by the tile (P06 ticket 148).
+  // where to turn it on again; and on, by the tile (P06 ticket 164).
   hidePill: () => void;
   showPill: () => void;
   hiding: boolean;
   away: boolean;
+  // The layer is on, and with it the chip (`useHidePill`).
+  layerOn: boolean;
 }
 
 // A row of the list: the quest's guide, or its window without one; the list closes.
@@ -63,7 +65,7 @@ function openQuestOf(
 export function useTutorialFlow(): TutorialFlow {
   const read = useTutorial();
   const { tutorial, retry } = read;
-  const pill = useHidePill();
+  const pill = useHidePill(tutorial);
   const [list, setList] = useState<ShownList | null>(null);
   const [sheet, setSheet] = useState<string | null>(null);
   const openList = (): void => {
