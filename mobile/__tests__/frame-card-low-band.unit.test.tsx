@@ -121,5 +121,8 @@ describe('lowBandOf', () => {
   it('stands exactly under the first whole row the content tells', () => {
     expect(lowBandOf(caps, heights, { padTop: 12, natural: 60, lowEnd: 40 })).toBe(118 - 12 - 40);
     expect(lowBandOf(caps, heights, { padTop: 12, natural: 60, lowEnd: 100 })).toBe(118 - 12 - 100);
+    // A told row that ends below low's room is cut by the footer whatever the band: none, so the line band does not
+    // cover the place line above it (#967's review).
+    expect(lowBandOf(caps, heights, { padTop: 12, natural: 200, lowEnd: 120 })).toBe(0);
   });
 });

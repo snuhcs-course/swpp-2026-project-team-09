@@ -95,10 +95,13 @@ function placeWordsOf(step: TutorialStep, spot: number): string {
 // A step's place line: the map cards' own (`CardFacts`, #946), the pin, the place's name and building, and "길찾기 ›"
 // at its end, in the app's navy and never the guide's rose (the user's words of 2026-12-01, P06 ticket 146). None at a
 // step without a place.
-function PlaceLine({ words, onRoute }: { words: string; onRoute: () => void }): ReactElement {
+function PlaceLine({ words, onRoute }: { words: string; onRoute: (() => void) | undefined }): ReactElement {
   return (
     <View testID="guide-place">
-      <CardFacts facts={[{ icon: 'pin', text: words, strong: false, userId: null }]} onRoute={onRoute} />
+      <CardFacts
+        facts={[{ icon: 'pin', text: words, strong: false, userId: null }]}
+        {...(onRoute === undefined ? {} : { onRoute })}
+      />
     </View>
   );
 }
@@ -124,7 +127,8 @@ function StepBody(props: BubbleProps & { step: TutorialStep }): ReactElement {
   const { chips, actions } = placeOfStep(step, position.spot);
   const routed = actions.some(({ kind }) => kind === 'route');
   const words = placeWordsOf(step, position.spot);
-  const place = routed && words !== '' ? <PlaceLine onRoute={onRoute} words={words} /> : null;
+  // Without a way there it still says where the step is, with no 길찾기 (#967's review).
+  const place = words === '' ? null : <PlaceLine onRoute={routed ? onRoute : undefined} words={words} />;
   const head = tabbed && step.title === step.tab && step.optional !== true ? null : <StepHead step={step} />;
   const first = place ?? head;
   const facts = chips === undefined || chips.length === 0 ? null : <Chips chips={chips} />;

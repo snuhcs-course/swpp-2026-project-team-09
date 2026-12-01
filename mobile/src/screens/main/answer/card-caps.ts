@@ -150,7 +150,11 @@ export function lowBandOf(
   if (heights !== null && lowEnd !== null) {
     const under = heights.low - padTop - lowEnd;
     // Exactly under the told row: the line band could cover part of it (#964's review).
-    return under > 0 && under < heights.low ? under : caps.band;
+    if (under <= 0) {
+      // The told row ends below low's room: none, so the line band covers nothing above it (#967's review).
+      return 0;
+    }
+    return under < heights.low ? under : caps.band;
   }
   return natural !== null && natural <= caps.low - FADE ? 0 : caps.band;
 }

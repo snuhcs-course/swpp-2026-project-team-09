@@ -150,7 +150,7 @@ function partsOf(
     route: GuideActions['onRoute'];
     onAsk: GuideActions['onAsk'];
     toQuests: ReturnType<typeof useGuideQuest>;
-    setLowEnd: (end: number) => void;
+    setLowEnd: (end: number | null) => void;
   },
 ): { head: ReactNode; content: ReactNode; actions: ReactNode } {
   if (shown === null) {

@@ -9,7 +9,7 @@ import { fireEvent, within } from '@testing-library/react-native';
 import { screen } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
-import { layStage } from './support/lists';
+import { button, layStage } from './support/lists';
 import { openGuide, pressAndWait, rowName, TO_LIST } from './support/tutorial';
 import { color, tutorialCategoryTone } from '@/design-system';
 
@@ -116,6 +116,13 @@ describe("a guide's scene place line", () => {
 });
 
 // The band's height over the footer at low, once the body and its first line are laid out.
+// The band's height as drawn now, 0 for none.
+function bandNow(): number {
+  const drawn = screen.queryByTestId('answer-card-band');
+  const style: unknown = drawn?.props.style;
+  return drawn === null ? 0 : Number(StyleSheet.flatten<TextStyle>(Array.isArray(style) ? style : [style]).height);
+}
+
 async function band(firstLineAt: number): Promise<number> {
   await fireEvent(screen.getByTestId('guide-body'), 'layout', {
     nativeEvent: { layout: { x: 0, y: 0, width: 358, height: 300 } },
@@ -138,5 +145,32 @@ describe("a scene sheet's low", () => {
     const lower = await band(10);
 
     expect(higher - lower).toBeCloseTo(10, 0);
+  });
+
+  // #967's review: the first line's end was never taken back, so the next item with none kept it, and the band hid
+  // what that item showed at low.
+  it("keeps no first line's end into an item that has none", async () => {
+    const user = await openGuide('lost-and-found');
+    await layStage(390, 760);
+    const lines = bandNow();
+    await band(0);
+
+    await user.press(button(TO_LIST));
+    await pressAndWait(user, rowName('s-card'));
+
+    expect(bandNow()).toBe(lines);
+  });
+});
+
+// #967's review: a step or a spot with no place on the map still says where it is, on the same line with no 길찾기.
+describe('a place line without a way there', () => {
+  it("names 상담's 공존, a spot with no place, without 길찾기", async () => {
+    const user = await openGuide('counseling-center');
+    await user.press(screen.getByRole('tab', { name: '단과대' }));
+    await user.press(button('공존'));
+
+    const place = within(screen.getByTestId('guide-place'));
+    expect(place.getByTestId('card-fact')).toHaveProp('accessibilityLabel', '공존 · 공대 학생복지공간');
+    expect(place.queryByTestId('route-link')).toBeNull();
   });
 });

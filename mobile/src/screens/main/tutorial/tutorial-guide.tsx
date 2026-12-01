@@ -143,17 +143,20 @@ export function GuideItemBody({
 }: {
   shown: Shown;
   onRoute: GuideActions['onRoute'];
-  onLowEnd?: (end: number) => void;
+  onLowEnd?: (end: number | null) => void;
 }): ReactElement {
   const { flow, guide, view } = shown;
   const route = useRouteOf(shown, onRoute);
   const [bodyTop, setBodyTop] = useState<number | null>(null);
-  const [firstEnd, setFirstEnd] = useState<number | null>(null);
+  // The first line's end with the step it was measured at: another step, or one with no first line, has none, so that
+  // no end is kept into it (#967's review).
+  const shownAt = `${view.key}:${view.kind ?? ''}:${String(view.step)}:${String(view.spot)}`;
+  const [measured, setMeasured] = useState<{ at: string; end: number } | null>(null);
+  const firstEnd = measured?.at === shownAt ? measured.end : null;
+  const end = bodyTop === null || firstEnd === null ? null : bodyTop + firstEnd;
   useEffect(() => {
-    if (bodyTop !== null && firstEnd !== null) {
-      onLowEnd?.(bodyTop + firstEnd);
-    }
-  }, [bodyTop, firstEnd, onLowEnd]);
+    onLowEnd?.(end);
+  }, [end, onLowEnd]);
   return (
     <View style={styles.body}>
       <GuideSteps {...shown} />
@@ -161,7 +164,9 @@ export function GuideItemBody({
       <GuideBody
         guide={guide}
         onBodyTop={setBodyTop}
-        onFirstLine={setFirstEnd}
+        onFirstLine={(at) => {
+          setMeasured({ at: shownAt, end: at });
+        }}
         onKind={flow.chooseKind}
         onRoute={route}
         onSpot={flow.pickSpot}
