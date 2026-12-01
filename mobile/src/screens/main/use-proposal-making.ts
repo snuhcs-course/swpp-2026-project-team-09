@@ -123,7 +123,7 @@ export function useProposalMaking(onMade: Made, { latest, bubbles }: Kept = EVER
       }
       mark(bubbleId, 'made');
       onMade(bubbleId, sent.questId);
-      if (sent.sent === 'room') {
+      if (sent.sent === 'room' || sent.alone === true) {
         router.navigate(`/room/${sent.questId}`);
       } else {
         showMine();

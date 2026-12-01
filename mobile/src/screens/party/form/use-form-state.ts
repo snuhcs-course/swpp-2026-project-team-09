@@ -199,8 +199,10 @@ function useSubmit(
           proposal?.made(sending.questId);
         }
         if (sending.sent === 'taken') {
-          if (quest === null) {
-            // A Quest taken alone shows in 내 파티 too (#829), so every Quest made lands there (P06 ticket 83).
+          if (quest === null && sending.alone === true) {
+            // A Quest taken alone is no 파티, so it is not in 내 파티 (P06 ticket 180): its room opens.
+            router.replace(`/room/${sending.questId}`);
+          } else if (quest === null) {
             showMine();
           } else {
             router.back();

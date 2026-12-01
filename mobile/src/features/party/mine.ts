@@ -11,6 +11,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MyParty, Party, Quest } from '@/api/types';
@@ -210,12 +211,16 @@ function cardOf(quest: Quest, sources: MineSources, past: boolean): MineCardView
   };
 }
 
-// The User's Quests but the Class Quests, then the past ones. A Quest taken alone is among them, its kind "혼자" (A04
-// ticket 20).
+// The User's 파티: their Quests but the Class Quests and the Quests taken alone, which are no 파티 and stay on the map's
+// list and 오늘 (P06 ticket 180), then the past ones.
+function isParty(quest: Quest): boolean {
+  return !quest.classQuest && !heldAlone(quest);
+}
+
 export function toMineCards(sources: MineSources): MineCardView[] {
   return [
-    ...sources.quests.filter(({ classQuest }) => !classQuest).map((quest) => cardOf(quest, sources, false)),
-    ...sources.past.map((quest) => cardOf(quest, sources, true)),
+    ...sources.quests.filter(isParty).map((quest) => cardOf(quest, sources, false)),
+    ...sources.past.filter(isParty).map((quest) => cardOf(quest, sources, true)),
   ];
 }
 
