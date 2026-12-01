@@ -50,6 +50,7 @@ export { FullScreenPanel } from './full-screen-panel';
 export { FLOATING_ACTION_ROOM, FloatingActionArea, useListEnd } from './floating-action';
 export { Glass, GLASS_LEVELS, type GlassLevel } from './glass';
 export { Icon, ICON_NAMES, iconOrFlag, type IconName } from './icon';
+export { InfoBox, InfoLine, infoText } from './info-line';
 export { ListRow, RoundIcon, RowCard, SectionHeader } from './list-row';
 export { Trailing } from './trailing';
 export {

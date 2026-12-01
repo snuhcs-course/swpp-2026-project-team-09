@@ -11,7 +11,7 @@
 import { act, type RenderHookResult, renderHook } from '@testing-library/react-native';
 import type { Place } from '@/api/types';
 import type { CardView } from '@/features/map/adapter';
-import { groupedByPlace } from '@/features/map/place-groups';
+import { mergedMarks } from '@/features/map/place-groups';
 import { type Selection, useSelection } from '@/screens/main/use-selection';
 
 function friendCard(id: string, name: string): CardView {
@@ -185,10 +185,10 @@ function thingAt(id: string, place: 'dining' | 'party', title: string): CardView
   };
 }
 
-const AT_HALL = groupedByPlace([
-  thingAt('party:q1', 'party', '저녁 같이'),
-  thingAt('dining:p63', 'dining', '학생회관식당'),
-]);
+const AT_HALL = mergedMarks(
+  [thingAt('party:q1', 'party', '저녁 같이'), thingAt('dining:p63', 'dining', '학생회관식당')],
+  null,
+);
 
 describe("a place's card once another card took its place", () => {
   it('does not come back when the User’s own card is closed for good', async () => {

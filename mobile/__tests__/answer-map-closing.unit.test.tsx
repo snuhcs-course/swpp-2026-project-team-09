@@ -36,6 +36,7 @@ function mapAt(camera: MapCamera, moves: MapCamera[]): MainMap {
     goTo: nothing,
     showCampus: nothing,
     fitTo: nothing,
+    fitGroup: nothing,
     fitAnswer: nothing,
     moveTo: (to): void => {
       moves.push(to);

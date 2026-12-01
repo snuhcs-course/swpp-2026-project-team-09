@@ -18,13 +18,12 @@ import { questInvitationsQuery } from '@/api/queries';
 import { type MadeQuestView, useMadeQuests } from '@/features/assistant/use-made-quests';
 import { useDiningCards } from '@/features/dining/use-dining';
 import type { CardView } from '@/features/map/adapter';
-import { clusteredEvents, eventMerges } from '@/features/map/event-merges';
 import { invitationCards } from '@/features/map/invitation-cards';
 import { besideFlags, madeQuestCards } from '@/features/map/made-quest-cards';
-import { groupedByPlace } from '@/features/map/place-groups';
+import { groupsKey, markGroups } from '@/features/map/mark-groups';
+import { groupedCards } from '@/features/map/place-groups';
 import { useMapCards } from '@/features/map/use-map-cards';
 import { type ShuttleLayer, useShuttle } from '@/features/shuttle/use-shuttle';
-import { clusteredStudy, studyMerges } from '@/features/study/adapter';
 import { useStudyCards } from '@/features/study/use-study';
 import { useGuideCards } from './tutorial/use-guide-cards';
 import { type ChatSheetControl, useChatSheet } from './chat-sheet';
@@ -38,10 +37,10 @@ import type { Selection } from './use-selection';
 
 const NO_CARDS: readonly CardView[] = [];
 
-// The zoom at which overlapping study pins and events' pins merge: the camera's while the whole campus is in view, else
-// none.
-function overviewZoom(map: MainMap): number | null {
-  return map.detail === 'overview' ? (map.camera?.zoom ?? map.fitZoom) : null;
+// The zoom at which overlapping marks merge: where the camera rests, at every level of detail (P06-132). Until the map
+// is ready, none, and only things at the same coordinates merge.
+function restingZoom(map: MainMap): number | null {
+  return map.camera?.zoom ?? map.fitZoom;
 }
 
 // The cards of the invitations the User received, and whether they are known.
@@ -51,9 +50,9 @@ export function useInvitationCards(): { cards: readonly CardView[]; known: boole
   return { cards, known: !isPending };
 }
 
-// The map's cards, and the 식당, shuttle and 공부공간 layers' while they are on, with the things at one place
-// grouped: a layer turned off takes its things out of the groups. While the whole campus is in view, study pins that
-// would overlap merge, and so do events' pins. The received invitations with no place, the flags of the Quests made from a Plan, and those Quests' own
+// The map's cards, and the 식당, shuttle and 공부공간 layers' while they are on, with the marks that overlap at the
+// resting camera's zoom merged by the one rule (`mark-groups.ts`): a layer turned off takes its things out of the
+// groups. The received invitations with no place, the flags of the Quests made from a Plan, and those Quests' own
 // cards within their flags stand apart from the groups. `ready` once the map's own cards and the invitations are known.
 function useCards(
   layers: { dining: boolean; study: boolean },
@@ -77,22 +76,22 @@ function useCards(
     () => invitations.cards.filter((card) => !placed.includes(card)),
     [invitations.cards, placed],
   );
-  const grouped = useMemo(
-    () => groupedByPlace([...rest, ...diningCards, ...studyCards, ...guideCards, ...shuttle.cards, ...placed]),
+  const all = useMemo(
+    () => [...rest, ...diningCards, ...studyCards, ...guideCards, ...shuttle.cards, ...placed],
     [rest, diningCards, studyCards, guideCards, shuttle.cards, placed],
   );
-  // Keyed by what merges, not by the zoom: a camera that moves, as a press on a list's row makes it, keeps the same
-  // cards unless the merged pins change. A selection waiting for the cards (`selectOrWait`) waits for new cards.
-  const merges = studyMerges(grouped, zoom);
-  const eventSets = eventMerges(grouped, zoom);
-  const mergesKey = JSON.stringify([merges, eventSets]);
-  // `mergesKey` stands for `merges` and `eventSets`, which are new each render.
-  const clustered = useMemo(() => clusteredEvents(clusteredStudy(grouped, merges), eventSets), [grouped, mergesKey]);
+  // The groups are counted again when the camera comes to rest, and the cards are keyed by them, not by the zoom: a
+  // move that merges nothing new keeps the same cards. A selection waiting for the cards (`selectOrWait`) waits for
+  // new cards.
+  const groups = markGroups(all, zoom);
+  const key = groupsKey(groups);
+  // `key` stands for `groups`, which are new each render.
+  const clustered = useMemo(() => groupedCards(all, groups), [all, key]);
   const cards = useMemo(() => [...clustered, ...flags, ...flagged, ...unplaced], [clustered, flags, flagged, unplaced]);
   return { cards, ready: data !== undefined && invitations.known };
 }
 
-// A press on the map: merged study or events' pins come into view, a booking party's flag opens its answer again by the
+// A press on the map: a group over several places brings its members into view, a booking party's flag opens its answer again by the
 // party's address (P10 ticket 13), and anything else is selected.
 export function pressOnMap(cards: readonly CardView[], map: MainMap, selection: Selection): (id: string) => void {
   return (id) => {
@@ -103,7 +102,7 @@ export function pressOnMap(cards: readonly CardView[], map: MainMap, selection: 
     } else if (cluster === undefined) {
       selection.select(id);
     } else {
-      map.fitTo(cluster, ROUTE_PADDING);
+      map.fitGroup(cluster, ROUTE_PADDING);
     }
   };
 }
@@ -130,7 +129,7 @@ export function useMainLayers(inFront: boolean, map: MainMap, me: Me): MainLayer
   const stack = useLayerStack(inFront);
   const shuttle = useShuttle(stack.layers.shuttle);
   const made = useMadeQuests();
-  const { cards, ready } = useCards(stack.layers, shuttle, overviewZoom(map), made);
+  const { cards, ready } = useCards(stack.layers, shuttle, restingZoom(map), made);
   const route = useRoute(map, me);
   const { chat, back } = useCameraBack(useChatSheet(stack.turnOn, me, route.routeTo), map.camera);
   return { stack, shuttle, cards, ready, chat, made, route, back };

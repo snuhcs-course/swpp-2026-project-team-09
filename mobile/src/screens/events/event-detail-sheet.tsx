@@ -18,9 +18,8 @@ import {
   color,
   eventText,
   eventTone,
-  Icon,
-  type IconName,
-  radius,
+  InfoBox,
+  InfoLine,
   SheetScroll,
   space,
 } from '@/design-system';
@@ -33,29 +32,6 @@ import { FavoriteToggle } from './favorite-toggle';
 // counts them: short enough to stand beside "원문 보기" (P06 ticket 59), the sheet it opens offering both.
 export function detailPartyWords(recruiting: number): string {
   return recruiting === 0 ? '파티 찾기/모집' : `모집 중인 파티 ${recruiting}`;
-}
-
-// The icon names the value on the screen, and `name` names it to a screen reader. A `link` is the place whose press
-// opens it on a map, in blue: the line around it names it then.
-function Fact({ icon, name, words, link = false }: FactProps): ReactElement {
-  const ink = link ? color.blue600 : color.ink;
-  return (
-    <View accessibilityLabel={link ? undefined : `${name}, ${words}`} accessible={!link} style={styles.fact}>
-      <View style={styles.factIcon}>
-        <Icon color={link ? color.blue600 : color.inkMuted} name={icon} size={FACT_ICON} />
-      </View>
-      <Text lineBreakStrategyIOS="hangul-word" style={[styles.value, { color: ink }]}>
-        {words}
-      </Text>
-    </View>
-  );
-}
-
-interface FactProps {
-  icon: IconName;
-  name: string;
-  words: string;
-  link?: boolean;
 }
 
 // A block per line of the text, each run of blank lines one wider gap.
@@ -93,14 +69,20 @@ function Details({ event }: { event: EventView }): ReactElement {
   const placeOnMap = usePlaceOnMap();
   return (
     <SheetScroll contentContainerStyle={styles.details} style={styles.scroll}>
-      <View style={styles.facts}>
-        <Fact icon="clock" name="언제" words={event.time} />
+      <InfoBox>
+        <InfoLine icon="clock" name="언제">
+          {event.time}
+        </InfoLine>
         {event.place === null ? null : (
           <PlaceWords onOpen={placeOnMap.open} point={event.point}>
-            {(link) => <Fact icon="pin" link={link} name="어디" words={event.place ?? ''} />}
+            {(link) => (
+              <InfoLine icon="pin" link={link} name="어디">
+                {event.place ?? ''}
+              </InfoLine>
+            )}
           </PlaceWords>
         )}
-      </View>
+      </InfoBox>
       {lines.length === 0 ? null : <Description lines={lines} />}
       {placeOnMap.sheet}
     </SheetScroll>
@@ -206,10 +188,6 @@ export function EventDetailSheet({ event, onClose, action }: EventDetailSheetPro
 // The `EventsDetail` frame's measures that the design system's 4-point steps do not hold: the gaps and padding of the
 // time and place box, how far the ☆'s touch area reaches past the title's corner, and the description's gaps between
 // lines and across blank lines (ticket 14).
-const BOX_GAP = 10;
-const BOX_PADDING = 14;
-const FACT_ICON = 18;
-const ICON_DROP = (eventText.value.lineHeight - FACT_ICON) / 2;
 const LINE_GAP = 7;
 const PARAGRAPH_GAP = 14;
 
@@ -220,16 +198,6 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
   title: { ...eventText.sheetTitle, flex: 1, minWidth: 0, color: color.ink },
   favorite: { marginRight: -10 },
-  facts: {
-    gap: BOX_GAP,
-    paddingVertical: BOX_PADDING,
-    paddingHorizontal: space[4],
-    borderRadius: radius.lg,
-    backgroundColor: color.surfaceSubtle,
-  },
-  fact: { flexDirection: 'row', alignItems: 'flex-start', gap: BOX_GAP },
-  factIcon: { paddingTop: ICON_DROP },
-  value: { ...eventText.value, flex: 1, color: color.ink },
   description: { ...eventText.description, color: eventTone.words },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   grow: { flex: 1 },

@@ -49,8 +49,8 @@ type PersonSeen = { stale: boolean };
 //   them changes;
 // - a place: the icon and the colour of its kind in the design system. The frames draw a Shared Quest as a Party, and a
 //   shuttle's vehicle as its stops;
-// - a group: the kinds of the things at one place, in the order `place-groups.ts` draws them.
-// `starred` is a Favorite Event's star on a place's or a group's pin: the event, or one of the events at the place.
+// - a group: the kinds of the things merged into one mark, in the order `mark-groups.ts` draws them.
+// `starred` is a Favorite Event's star on a place's or a group's pin: the event, or one of the events in the group.
 export type CardMark =
   | ({ type: 'person'; id: string; name: string; photo: string | null; presence: Presence | null } & PersonSeen)
   // `asks`: a received invitation's mark, which carries a red dot and a halo (A04 ticket 22).
@@ -68,7 +68,8 @@ export interface CardMarker {
   // word's end within 8 characters, "AI 커리어", which the map does not draw: no words stand under a place.
   short: string;
   // On a place's pin: a Party's members; the Quests that gather for a Global Event, when they are more than one; the
-  // things of one kind at one place. 0 for none, for a person and for a group of several kinds.
+  // things of a group of one kind; the things of a group of several kinds when they are more than its kinds. 0 for none
+  // and for a person.
   count: number;
   // For a person whose position is old: how many minutes ago it was measured. The marker is dimmed and its short
   // name says so. Null otherwise.
@@ -80,8 +81,8 @@ export interface CardView {
   id: string;
   // `shared-quest` is a Quest of the User's that no Party names, such as a dinner with a Friend. `dining` is the Place
   // of restaurants with menus today, `shuttle-stop` and `shuttle-vehicle` the shuttle's, while their layer is on.
-  // `place-group` is a place on the map where two or more things stand, which its card lists. `study` is a building of
-  // the 공부공간 layer, and `study-cluster` its buildings merged while the whole campus is in view. `invitation` is an
+  // `place-group` is two or more things whose marks merged into one (`mark-groups.ts`), which its card lists. `study` is
+  // a building of the 공부공간 layer. `invitation` is an
   // invitation the User received: marked at its next step's place when it has one, and its card is the invitee's own
   // way. `made-quest` is the flag of a Quest made from a Plan, whose marker's name is the flag's words and whose card is
   // the one after inviting.
@@ -96,8 +97,6 @@ export interface CardView {
     | 'shuttle-stop'
     | 'shuttle-vehicle'
     | 'study'
-    | 'study-cluster'
-    | 'event-cluster'
     | 'invitation'
     | 'made-quest'
     | 'guide';
@@ -142,7 +141,7 @@ export interface CardView {
   choices?: { id: string; kind: PlaceKind; title: string; detail: string; favorite?: boolean }[];
   // For a building of the 공부공간 layer: its Study Spaces, and 관정관's seat sectors.
   study?: StudyDetail;
-  // For merged study or event pins: where each building or event stands, which a press brings into view.
+  // For a group over several places: where each of its things stands, which a press brings into view.
   cluster?: readonly LatLng[];
   // Drawn in a translucent grey: a building none of whose Study Spaces the User may use.
   muted?: boolean;
