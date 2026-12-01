@@ -8,7 +8,7 @@
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
-import { type RefObject, useMemo, useRef, useState } from 'react';
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import type { TextInputSelectionChangeEvent } from 'react-native';
 import type { Mention } from '@/api/mention-types';
 import { friendStatusesQuery, friendsQuery } from '@/api/queries';
@@ -23,6 +23,7 @@ import {
   type MentionedText,
   type PlacedMention,
   standing,
+  untouched,
 } from '@/features/assistant/mentions';
 
 // A Friend the "@" list offers: the name, the department that tells two of one name apart, and the face.
@@ -75,6 +76,8 @@ export interface Mentions {
   choose: (friend: MentionFriend) => void;
   // Puts in the mention of the person of the card open as the field takes the focus, when it takes one (P06 ticket 137).
   mentionOnFocus: (person: string | null) => void;
+  // Empties the field when it holds only the mention the focus put in, as the keyboard goes down (P06 ticket 155).
+  dropUntouched: () => void;
 }
 
 // Whether the User is in the field, as React draws it and at once, so that the first words typed after focusing count
@@ -98,6 +101,37 @@ function useInField(): { focused: boolean; inField: RefObject<boolean>; onFocus:
   };
 }
 
+// The mention the focus puts in from a person's card, kept as it was put so that, while the User has not edited it, the
+// next card's mention replaces it and the keyboard going down takes it away (P06 tickets 137 and 155).
+function useAutoMention(
+  state: MentionedText,
+  friends: readonly MentionFriend[],
+  put: (next: MentionedText, at: number, moved: boolean) => void,
+): Pick<Mentions, 'mentionOnFocus' | 'dropUntouched'> {
+  const auto = useRef<MentionedText | null>(null);
+  // Once the field differs from it, by an edit, a pick, or a send, the mention is no longer the card's (P06 ticket 155).
+  useEffect(() => {
+    if (!untouched(state, auto.current)) {
+      auto.current = null;
+    }
+  });
+  return {
+    mentionOnFocus: (person) => {
+      const inserted = mentionAtFocus(state, person, friends, auto.current);
+      if (inserted !== null) {
+        auto.current = inserted.state;
+        put(inserted.state, inserted.cursor, true);
+      }
+    },
+    dropUntouched: () => {
+      if (untouched(state, auto.current)) {
+        auto.current = null;
+        put({ text: '', placed: [] }, 0, true);
+      }
+    },
+  };
+}
+
 // The "@" mention of Friends in the AI input: typing "@" at the start or after a space lists the User's Friends, the
 // words after it narrow them by name, and a press puts "@이름 " in as one mention, which one backspace takes away whole.
 export function useMentions(
@@ -117,11 +151,7 @@ export function useMentions(
     setCursor(at);
     setSelection(moved ? { start: at, end: at } : undefined);
   };
-  const putIn = (inserted: { state: MentionedText; cursor: number } | null): void => {
-    if (inserted !== null) {
-      put(inserted.state, inserted.cursor, true);
-    }
-  };
+  const auto = useAutoMention(state, friends, put);
   return {
     parts: mentionParts(state),
     shown: standing(state).length > 0,
@@ -140,12 +170,16 @@ export function useMentions(
       }
     },
     onFocus: field.onFocus,
-    onBlur: field.onBlur,
+    onBlur: () => {
+      field.onBlur();
+      auto.dropUntouched();
+    },
     choose: (friend) => {
-      putIn(query === null ? null : insertMention(state, { start: query.start, cursor }, friend));
+      if (query !== null) {
+        const inserted = insertMention(state, { start: query.start, cursor }, friend);
+        put(inserted.state, inserted.cursor, true);
+      }
     },
-    mentionOnFocus: (person) => {
-      putIn(mentionAtFocus(state, person, friends));
-    },
+    ...auto,
   };
 }
