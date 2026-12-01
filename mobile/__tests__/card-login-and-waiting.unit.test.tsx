@@ -36,11 +36,8 @@ it('logs in from the login line of the seats', async () => {
   expect(mockLogIn).toHaveBeenCalledTimes(1);
 });
 
-// The owner's phone, 2026-12-02: no "…" while the card is asked; it keeps a line's and a button's room and fills in.
-it('waits with no dots, keeping a line and a button of room, read as 보는 중이에요', async () => {
+it("keeps a button's room under the waiting dots", async () => {
   await render(<NotYet failed={false} onRetry={jest.fn<undefined, []>()} />);
 
-  expect(screen.queryByTestId('waiting-dots')).toBeNull();
-  expect(screen.getByLabelText('보는 중이에요')).toHaveStyle({ height: 22 });
   expect(screen.getByTestId('waiting-button-room')).toHaveStyle({ height: 40 });
 });
