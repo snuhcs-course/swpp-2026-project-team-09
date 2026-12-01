@@ -12,7 +12,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, type ReactNode, useMemo } from 'react';
+import { type ReactElement, type ReactNode, useMemo, useRef } from 'react';
 import { type DimensionValue, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { Gesture, GestureDetector, type PanGesture } from 'react-native-gesture-handler';
@@ -116,8 +116,11 @@ export function useWholeMove(
   disabled: boolean,
   onMove: OnMove | undefined,
 ): PanGesture {
+  // Read when the finger moves, so that a range widened by a handle neither makes the drag again nor is missed by it.
+  const latest = useRef(band);
+  latest.current = band;
   return useMemo(() => {
-    const at = (translationX: number): Stretch => bandMoved(band, translationX / trackWidth);
+    const at = (translationX: number): Stretch => bandMoved(latest.current, translationX / trackWidth);
     return Gesture.Pan()
       .withTestId('time-band-lanes')
       .runOnJS(true)
@@ -130,7 +133,7 @@ export function useWholeMove(
       .onEnd(({ translationX }) => {
         onMove?.(at(translationX), true);
       });
-  }, [band, trackWidth, disabled, onMove]);
+  }, [trackWidth, disabled, onMove]);
 }
 
 interface TrackProps {

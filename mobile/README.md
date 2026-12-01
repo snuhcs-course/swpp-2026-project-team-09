@@ -914,10 +914,13 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   under its icon a dot of 5 in each colour of a layer that is on. The stack rises 8 above it, or appears at once where
   the phone asks for less motion: from the bottom up the toggles 식당, 셔틀버스 and 공부공간, 60 by 64
   (`layer-tiles.tsx`), read as toggle buttons "식당 켜기" or "식당 끄기", filled with their layer's colour while on;
-  above them the 새내기 가이드's tile, the compass, 가이드 and 열기 in white on the guide's rose (`tutorialTone`) ("가이드 열기"), which closes the
-  stack and opens the guide's list, as the pill does. The pill at the bottom left is the guide's first way in; its ✕
-  puts it away for good, on the account, and says "편의기능에서 다시 볼 수 있어요" for four seconds; from then on the
-  guide opens from this tile, or from a reply of the Assistant that names it. A transparent scrim over the map ("편의기능 레이어 닫기")
+  above them the 새내기 가이드's layer, a toggle like the others ("가이드 켜기" or "가이드 끄기"), the compass on the guide's
+  rose (`tutorialTone`) while on. On is the account's tutorial being offered (`available` or `active`); its OFF and the
+  chip's ✕ are one switch (`POST /tutorial/stop`), its ON turns it back on (`POST /tutorial/enable`). A tutorial the
+  main server keeps `finished` stays so whatever those do, so its layer is kept on the phone instead
+  (`src/storage/guide-layer.ts`), off until turned on. While the layer is on, the chip "새내기 가이드 ›" stands at the
+  bottom left and opens the guide's list; turned off, it goes and "편의기능에서 다시 켤 수 있어요" shows for four seconds.
+  The tile opens no list. A transparent scrim over the map ("편의기능 레이어 닫기")
   and Android's back button close it, the button before a card under it; the zoom control is hidden while it is
   open. The phone keeps which layers are on for each User (`src/storage/map-layers.ts`), a map button's turning one
   on included, so that they start as the User left them: off until that is read, and all off for a User with nothing
@@ -1520,7 +1523,7 @@ Behind a hook are three layers:
 | `inviteToQuest`                                                      | Nothing                                                      | `POST /quests/:questId/invitations`                                     |
 | `acceptInvitation`, `declineInvitation`                              | The Quest; nothing                                           | `POST /quest-invitations/:id/accept`, `/decline`                        |
 | `askAssistant`                                                       | The Assistant's reply to the conversation                    | `POST /assistant/messages`                                              |
-| `getTutorial`, `stopTutorial`                                        | The 새내기 가이드; the same, its pill hidden                 | `GET /tutorial`, `POST /tutorial/stop`                                  |
+| `getTutorial`, `stopTutorial`, `enableTutorial`                      | The 새내기 가이드; the same, its layer off; on               | `GET /tutorial`, `POST /tutorial/stop`, `POST /tutorial/enable`         |
 
 The mock keeps the Friends, the Friend Requests and the Invite Links in memory while the app runs
 (`src/api/mock/friendships.ts`), with Friend IDs for the frame's people, and refuses as the main server does. The

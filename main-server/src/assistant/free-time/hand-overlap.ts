@@ -69,6 +69,9 @@ export interface KeptSpanBand {
   // that gap is a wait, for a Friend or an opening.
   arriveAt?: string;
   walkMinutes?: number;
+  // How far the card may widen `range` while a handle is held past its edge (P01 ticket 58): a meal's runs past its
+  // serving to the day's limit, as a Restaurant may serve between meals. Absent where it is the range itself.
+  reach?: { startAt: string; endAt: string };
 }
 
 // One item against the window: what is left of it, cut where the window covers it. One covered whole is taken out, so
