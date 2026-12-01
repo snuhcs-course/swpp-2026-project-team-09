@@ -5,6 +5,7 @@
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
@@ -13,7 +14,7 @@ import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-han
 import { MEAL_ANSWER_MENUS_REPLY } from '@/api/mock/data/meal-answer-menus';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
-import { askOnMap, card } from './support/answer-map';
+import { askOnMap, card, openRow } from './support/answer-map';
 import { pass } from './support/app';
 import { FLING_SPEED } from '@/screens/main/answer/card-levels';
 import { grip, lowerCard, raiseCard } from './support/card-grip';
@@ -308,7 +309,7 @@ describe('a drag with a layer over the answer', () => {
     const user = await askOnMap(server, MEAL_ANSWER_MENUS_REPLY);
     await layStage(390, 760);
     await raiseCard();
-    await user.press(screen.getByTestId('meal-row-2'));
+    await openRow(user, screen.getByTestId('meal-row-2'));
     expect(screen.getByTestId('meal-menu')).toBeVisible();
     expect(card().getByRole('button', { name: /이전 질문 보기$/u })).toBeVisible();
 

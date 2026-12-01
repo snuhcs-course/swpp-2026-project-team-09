@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -14,8 +15,9 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from './scaled-text';
 import { Icon } from './icon';
 import { type MapPlaceKind, placeKindLook } from './map-kinds';
-import { TAG } from './map-tag';
-import { color, font, halo, markTail, radius, shadow } from './tokens';
+import { drawnSize, markHalo, markSide } from './map-mark';
+import { MarkBadges } from './map-mark-badges';
+import { color, font, mapMark, radius } from './tokens';
 
 interface GroupProps {
   // The kinds of the things at the place, in the order they are drawn.
@@ -23,6 +25,8 @@ interface GroupProps {
   selected?: boolean;
   // A Favorite Event is among them: the official part has the filled star in place of its icon.
   starred?: boolean;
+  // The red dot: a received invitation among them, or something new.
+  dot?: boolean;
 }
 
 // What a screen reader says for the kinds: "공식 행사 · 파티".
@@ -51,35 +55,23 @@ export function KindRounds({ kinds, starred = false }: Omit<GroupProps, 'selecte
 // The coloured parts a pill draws: three at most, and past three a white end part with how many more.
 export const PILL_PARTS = 3;
 
-// A selected pill is this much larger, as a selected single pin (`map-pin.tsx`).
-export const SELECTED_SCALE = 1.18;
-
-// The pill's sizes: from close 28 inside the white ring of 2, from far away 20; a part as wide as the pill is high
-// inside the ring; the tail of a single pin, 8 wide and 6 high. A selected pill is `SELECTED_SCALE` larger.
-function sizes(
-  far: boolean,
-  selected: boolean,
-): { box: number; icon: number; ring: number; tailHalf: number; tail: number } {
-  const base = far ? TAG.bold.far : TAG.bold.near;
-  const scale = selected ? SELECTED_SCALE : 1;
-  return {
-    box: Math.round(base.box * scale),
-    icon: Math.round(base.icon * scale),
-    ring: TAG.bold.ring,
-    tailHalf: Math.round(TAIL_HALF * scale),
-    tail: Math.round(TAIL * scale),
-  };
+// The pill's height across its ring and a part's width inside it: 32 from close and while chosen, 24 from far away,
+// as the map mark (P06-129).
+function sizes(far: boolean, selected: boolean): { side: number; part: number; icon: number } {
+  const size = far ? 'small' : 'normal';
+  const state = selected ? 'chosen' : 'resting';
+  const side = markSide(size, state);
+  return { side, part: side - 2 * mapMark.ring, icon: mapMark.glyph[drawnSize(size, state)] };
 }
 
-// The pill's box without its tail, and how far the tail's tip reaches below it, for what is drawn around it, such as an
-// asking halo. The tail starts two points up, over the ring's foot, so its tip lies `TAIL_TUCK` short of its height.
+// The pill's box, for what is drawn around it, such as an asking halo. It sits on its centre: no tail.
 export function groupPillBox(
   count: number,
   { far = false, selected = false }: { far?: boolean; selected?: boolean } = {},
-): { width: number; height: number; tail: number } {
-  const { box, ring, tail } = sizes(far, selected);
+): { width: number; height: number } {
+  const { side, part } = sizes(far, selected);
   const parts = Math.min(count, PILL_PARTS + 1);
-  return { width: parts * box + (parts - 1) * SEAM + ring * 2, height: box + ring * 2, tail: tail - TAIL_TUCK };
+  return { width: parts * part + (parts - 1) * SEAM + mapMark.ring * 2, height: side };
 }
 
 interface GroupTagProps extends GroupProps {
@@ -87,32 +79,44 @@ interface GroupTagProps extends GroupProps {
   far?: boolean;
 }
 
-// The white tail at the pill's foot, which runs on from the ring: it starts under the ring's foot, over a shadow a point
-// wider at each side and a point lower.
-function Tail({ half, high }: { half: number; high: number }): ReactElement {
+// One kind's part: filled in its colour with a white icon; a 행사's white inside a ring of its navy with a navy icon, as
+// its single mark.
+function Part({
+  kind,
+  box,
+  icon,
+  star,
+  first,
+}: {
+  kind: MapPlaceKind;
+  box: number;
+  icon: number;
+  star: boolean;
+  first: boolean;
+}): ReactElement {
+  const { fill, icon: kindIcon } = placeKindLook(kind);
+  const outline = kind === 'official';
   return (
-    <>
-      <View
-        style={[styles.tailShadow, { borderLeftWidth: half + 1, borderRightWidth: half + 1, borderTopWidth: high }]}
-      />
-      <View
-        style={[
-          styles.tail,
-          { borderLeftWidth: half, borderRightWidth: half, borderTopWidth: high, marginTop: -(high + 1) },
-        ]}
-        testID="group-pill-tail"
-      />
-    </>
+    <View
+      style={[
+        styles.part,
+        { width: box, height: box, backgroundColor: outline ? color.surface : fill },
+        outline && { borderWidth: mapMark.ring, borderColor: fill, borderRadius: box / 2 },
+        !first && styles.seam,
+      ]}
+      testID="group-pill-part"
+    >
+      <Icon color={outline ? fill : color.onPrimary} filled={star} name={star ? 'star' : kindIcon} size={icon} />
+    </View>
   );
 }
 
-// Several kinds of things at one place (P06-96): a pill split into the kinds' own colours, each part with its icon in
-// white, in the app's order of kinds, parted by thin white seams, inside a white ring of 2 on the map dot's shadow, and
-// a white tail at its foot whose tip stands on the place. Four kinds or more: three coloured parts and a white end part
-// with "+N". No name at any level. A selected one is `SELECTED_SCALE` larger, with the selected pin's ring. A screen
-// reader says the kinds' names.
-function GroupTag({ kinds, selected = false, starred = false, far = false }: GroupTagProps): ReactElement {
-  const { box, icon, ring, tailHalf, tail } = sizes(far, selected);
+// Several kinds of things at one place (P06-96, P06-129): a pill of the map mark's height split into the kinds' own
+// parts, each with its icon, in the app's order of kinds, parted by thin white seams, inside a white ring of 2. Four
+// kinds or more: three parts and a white end part with "+N". No name at any level, no tail: it sits on its centre. A
+// chosen one is 32 high with the navy halo. The red dot stands at its upper right. A screen reader says the kinds.
+function GroupTag({ kinds, selected = false, starred = false, far = false, dot = false }: GroupTagProps): ReactElement {
+  const { side, part, icon } = sizes(far, selected);
   const shown = kinds.length > PILL_PARTS + 1 ? kinds.slice(0, PILL_PARTS) : kinds;
   const more = kinds.length - shown.length;
   return (
@@ -126,82 +130,56 @@ function GroupTag({ kinds, selected = false, starred = false, far = false }: Gro
       <View
         style={[
           styles.pill,
-          { height: box + ring * 2, borderWidth: ring, borderRadius: radius.full },
-          selected && styles.selected,
+          { height: side, borderRadius: side / 2 },
+          { boxShadow: selected ? `${markHalo(color.snuBlue)}, ${mapMark.chosenShadow}` : mapMark.shadow },
         ]}
         testID="group-pill"
       >
-        {shown.map((kind, index) => {
-          const { fill, icon: kindIcon } = placeKindLook(kind);
-          const star = starred && kind === 'official';
-          return (
-            <View
+        <View style={[styles.parts, { borderRadius: part / 2 }]}>
+          {shown.map((kind, index) => (
+            <Part
+              box={part}
+              first={index === 0}
+              icon={icon}
               key={kind}
-              style={[styles.part, { width: box, height: box, backgroundColor: fill }, index > 0 && styles.seam]}
-              testID="group-pill-part"
-            >
-              <Icon color={color.onPrimary} filled={star} name={star ? 'star' : kindIcon} size={icon} />
+              kind={kind}
+              star={starred && kind === 'official'}
+            />
+          ))}
+          {more > 0 ? (
+            <View style={[styles.part, styles.seam, styles.more, { width: part, height: part }]}>
+              <Text style={[styles.moreText, { fontSize: far ? 9 : 11 }]}>{`+${more}`}</Text>
             </View>
-          );
-        })}
-        {more > 0 ? (
-          <View style={[styles.part, styles.seam, styles.more, { width: box, height: box }]}>
-            <Text style={[styles.moreText, { fontSize: far ? 9 : 11 }]}>{`+${more}`}</Text>
-          </View>
-        ) : null}
+          ) : null}
+        </View>
+        <MarkBadges dot={dot} />
       </View>
-      <Tail half={tailHalf} high={tail} />
     </View>
   );
 }
 
-// From close: the pill 28 high inside its ring. `starred` draws the official part's star.
-export function MapGroupPin(props: GroupProps): ReactElement {
+// From close: the pill 32 high. `starred` draws the official part's star; `dot` the red dot.
+export function MapGroupPin(props: GroupProps & { dot?: boolean }): ReactElement {
   return <GroupTag {...props} />;
 }
 
-// From far away, when the whole campus is in view: the pill 20 high inside its ring.
-export function MapGroupDot({ kinds, selected = false }: GroupProps): ReactElement {
-  return <GroupTag far kinds={kinds} selected={selected} />;
+// From far away, when the whole campus is in view: the pill 24 high.
+export function MapGroupDot({ kinds, selected = false, dot = false }: GroupProps & { dot?: boolean }): ReactElement {
+  return <GroupTag dot={dot} far kinds={kinds} selected={selected} />;
 }
 
 const KIND = 16;
 const KIND_ICON = 10;
-const TAIL_HALF = 4;
-const TAIL = 6;
-// How far the tail starts above the pill's foot: a point for its shadow and a point into the ring.
-const TAIL_TUCK = 2;
 // The thin white line between two parts.
 const SEAM = 1;
 
 const styles = StyleSheet.create({
   pin: { alignItems: 'center', alignSelf: 'flex-start' },
-  pill: {
-    flexDirection: 'row',
-    overflow: 'hidden',
-    borderColor: color.surface,
-    backgroundColor: color.surface,
-    boxShadow: shadow.dot,
-  },
-  selected: { boxShadow: `0 0 0 4px ${halo.selected}, ${shadow.dot}` },
+  pill: { borderWidth: mapMark.ring, borderColor: color.surface, backgroundColor: color.surface },
+  parts: { flexDirection: 'row', overflow: 'hidden' },
   part: { alignItems: 'center', justifyContent: 'center' },
   seam: { marginLeft: SEAM },
   more: { backgroundColor: color.surface },
   moreText: { fontFamily: font.semiBold, color: color.snuBlue, includeFontPadding: false },
-  tailShadow: {
-    width: 0,
-    height: 0,
-    marginTop: -1,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderTopColor: markTail.shadow,
-  },
-  tail: {
-    width: 0,
-    height: 0,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderTopColor: markTail.fill,
-  },
   kind: { alignItems: 'center', justifyContent: 'center', width: KIND, height: KIND, borderRadius: radius.full },
 });

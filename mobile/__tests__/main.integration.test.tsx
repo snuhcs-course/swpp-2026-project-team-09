@@ -9,6 +9,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { pass, screen } from './support/app';
@@ -87,14 +88,16 @@ describe("the main screen's bottom navigation", () => {
     expect(screen.getByRole('tab', { name: '오늘' })).toBeVisible();
   });
 
-  it("keeps a toast where the frame has it: 158 from the bottom, 78 above the navigation's top", async () => {
+  it("keeps a notice just above the map's credit line, clear of the controls at the right", async () => {
     givePhone({ permission: 'granted' });
     const user = await openMain();
 
     await user.press(screen.getByRole('button', { name: '내 위치로 이동' }));
 
-    expect(screen.getByText('위치를 찾는 중이에요')).toBeVisible();
-    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 158 });
+    expect(screen.getByText('위치를 찾는 중이에요')).toBeOnTheScreen();
+    // In a Party: the navigation's 80, the row of buttons' top 126 above it, the credit's 22 over it, and 8 of clear
+    // room; 72 from each side.
+    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 236, left: 72, right: 72 });
   });
 });
 

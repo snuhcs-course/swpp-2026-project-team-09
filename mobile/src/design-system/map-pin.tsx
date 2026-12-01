@@ -10,6 +10,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -17,11 +18,13 @@ import { type ImageSourcePropType, StyleSheet, View } from 'react-native';
 import { Text } from './scaled-text';
 import { Avatar, type PresenceStatus } from './avatar';
 import { Glass } from './glass';
-import { Icon, type IconName } from './icon';
+import type { IconName } from './icon';
 import { type MapPlaceKind, placeKindLook } from './map-kinds';
 import { MapRestaurant, MapStudyPin } from './map-service-pin';
-import { MapCount, MapTag } from './map-tag';
-import { color, halo, radius, shadow, text } from './tokens';
+import { MapMark, markHalo } from './map-mark';
+import { MarkBadges } from './map-mark-badges';
+import { MapTag } from './map-tag';
+import { color, halo, mapMark, radius, shadow, text } from './tokens';
 
 export { type MapPlaceKind, placeKindLook } from './map-kinds';
 export type MapPinKind = MapPlaceKind | 'me' | 'friend';
@@ -53,6 +56,8 @@ interface CategoryPinProps {
   filled?: boolean;
   // Translucent grey: a place the User may not use, such as a study building none of whose spaces is open to them.
   muted?: boolean;
+  // The red dot: something new, or an invitation waiting for the User's answer.
+  dot?: boolean;
 }
 
 type MapPinProps = MePinProps | FriendPinProps | CategoryPinProps;
@@ -66,33 +71,29 @@ function Label({ children }: { children: string }): ReactElement {
   );
 }
 
-// The shuttle's pin, a vehicle: a rounded square in its colour, with its icon in white and a white border.
-function ShuttlePin({ count = 0, selected = false, label }: Omit<CategoryPinProps, 'kind'>): ReactElement {
+// The shuttle's vehicle (P06-129): the map mark's rounded square in its colour with a white bus, no stick.
+function ShuttlePin({ count = 0, selected = false, label, dot = false }: Omit<CategoryPinProps, 'kind'>): ReactElement {
   const { fill, icon, name } = placeKindLook('shuttle');
   return (
-    <View
-      accessibilityLabel={count > 0 ? `${label ?? name} ${count}` : (label ?? name)}
-      accessibilityRole="image"
-      accessibilityState={{ selected }}
-      accessible
-      style={styles.pin}
-    >
-      <View style={[styles.head, { backgroundColor: fill }, selected && styles.selectedHead]}>
-        <Icon color={color.onPrimary} name={icon} size={18} />
-        <MapCount count={count} />
-      </View>
-      <View style={[styles.tail, { backgroundColor: fill }]} />
-    </View>
+    <MapMark
+      glyph={icon}
+      ink={fill}
+      label={count > 0 ? `${label ?? name} ${count}` : (label ?? name)}
+      shape="square"
+      signals={{ count, dot }}
+      size="normal"
+      state={selected ? 'chosen' : 'resting'}
+    />
   );
 }
 
 function CategoryPin({ muted, ...props }: CategoryPinProps): ReactElement {
   const { kind, selected, label } = props;
   if (kind === 'dining') {
-    return <MapRestaurant selected={selected} />;
+    return <MapRestaurant dot={props.dot} selected={selected} />;
   }
   if (kind === 'library') {
-    return <MapStudyPin muted={muted} name={label ?? placeKindLook(kind).name} selected={selected} />;
+    return <MapStudyPin dot={props.dot} muted={muted} name={label ?? placeKindLook(kind).name} selected={selected} />;
   }
   if (kind === 'shuttle') {
     return <ShuttlePin {...props} />;
@@ -100,9 +101,9 @@ function CategoryPin({ muted, ...props }: CategoryPinProps): ReactElement {
   return <MapTag {...props} />;
 }
 
-// A marker over the map. `me` is the only use of the `me` colour. A Friend is an Avatar with the friend ring. A 행사
-// and a 파티 are bold rounds and a 퀘스트 a light tag (`MapTag`); a 식당 and a 공부공간 are small rounds with a tail;
-// the shuttle is a rounded square.
+// A marker over the map. `me` is the only use of the `me` colour. A Friend is an Avatar with the friend ring. Every
+// place is the map mark (P06-129): a 행사, a 파티 and a 퀘스트 (`MapTag`), a 식당 and a 공부공간 rounds, the shuttle a
+// rounded square, none with a tail.
 export function MapPin(props: MapPinProps): ReactElement {
   if (props.kind === 'me') {
     return (
@@ -127,12 +128,21 @@ export function MapPin(props: MapPinProps): ReactElement {
   return <CategoryPin {...props} />;
 }
 
-// A place from far away, when the whole campus is in view. A 행사, a 파티 and a 퀘스트 are their tags' smaller rounds. A
-// campus service's is a small square in its colour; a selected one is 4 larger, inside a ring of the key colour.
-export function MapDot({ kind, selected = false }: { kind: MapPlaceKind; selected?: boolean }): ReactElement {
+// A place from far away, when the whole campus is in view (P06-129): a 행사, a 파티 and a 퀘스트 the small mark of 24, a
+// campus service, such as a shuttle stop, the rounded square it was in its colour inside a white rim (the owner,
+// 2026-12-01), chosen with the halo.
+export function MapDot({
+  kind,
+  selected = false,
+  dot = false,
+}: {
+  kind: MapPlaceKind;
+  selected?: boolean;
+  dot?: boolean;
+}): ReactElement {
   const { fill, service, name } = placeKindLook(kind);
   if (!service) {
-    return <MapTag far kind={kind} selected={selected} />;
+    return <MapTag dot={dot} far kind={kind} selected={selected} />;
   }
   return (
     <View
@@ -140,8 +150,20 @@ export function MapDot({ kind, selected = false }: { kind: MapPlaceKind; selecte
       accessibilityRole="image"
       accessibilityState={{ selected }}
       accessible
-      style={[styles.dot, { backgroundColor: fill }, selected && styles.selectedDot]}
-    />
+      style={styles.pin}
+    >
+      <View
+        style={[
+          styles.stop,
+          {
+            backgroundColor: fill,
+            boxShadow: selected ? `${markHalo(fill)}, ${mapMark.chosenShadow}` : mapMark.shadow,
+          },
+        ]}
+      >
+        {dot ? <MarkBadges dot /> : null}
+      </View>
+    </View>
   );
 }
 
@@ -149,51 +171,18 @@ const ME_HALO = 48;
 const ME_DOT = 16;
 const ME_BORDER = 3;
 const ME_SMALL = 0.75;
-// The design system's sizes are the inside of a head; its white border of 2 is added around it.
-const HEAD_BORDER = 2;
-const SERVICE_HEAD = 30 + HEAD_BORDER * 2;
-// 9 of colour inside a white border of 2.
-const SERVICE_DOT = 9 + HEAD_BORDER * 2;
-const SELECTED_DOT_MORE = 4;
 
 const styles = StyleSheet.create({
   pin: {
     alignItems: 'center',
     alignSelf: 'flex-start',
   },
-  head: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: SERVICE_HEAD,
-    height: SERVICE_HEAD,
-    borderRadius: radius.md,
-    borderWidth: HEAD_BORDER,
+  stop: {
+    width: mapMark.stop.side,
+    height: mapMark.stop.side,
+    borderRadius: mapMark.stop.round,
+    borderWidth: mapMark.ring,
     borderColor: color.surface,
-    boxShadow: shadow.float,
-  },
-  selectedHead: {
-    transform: [{ scale: 1.18 }],
-    boxShadow: `0 0 0 4px ${halo.selected}, ${shadow.float}`,
-  },
-  dot: {
-    alignSelf: 'flex-start',
-    width: SERVICE_DOT,
-    height: SERVICE_DOT,
-    borderRadius: 3,
-    borderWidth: HEAD_BORDER,
-    borderColor: color.surface,
-    boxShadow: shadow.dot,
-  },
-  // The frame's ring reaches 6 from the colour: 4 beyond the white border of 2.
-  selectedDot: {
-    width: SERVICE_DOT + SELECTED_DOT_MORE,
-    height: SERVICE_DOT + SELECTED_DOT_MORE,
-    boxShadow: `0 0 0 4px ${halo.selectedDot}, ${shadow.dot}`,
-  },
-  tail: {
-    width: 2,
-    height: 8,
-    marginTop: -1,
   },
   label: {
     marginTop: 2,

@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { MEAL_ANSWER_REPLY } from '@/api/mock/data/meal-answer';
@@ -80,6 +81,7 @@ function live({ userId, latitude, longitude }: Position): Omit<Position, 'level'
   return { userId, latitude: latitude + 0.0001, longitude, measuredAt: new Date(Date.now()).toISOString() };
 }
 
+// P06-143: the green dot of the exact level is gone; a face says no level.
 function dotted(name: string): boolean {
   return String(lookOf(name)).split(':').includes('exact');
 }
@@ -112,72 +114,40 @@ afterEach(() => {
 });
 
 // Partitions: a Friend at the exact level, one at the building level, and one at the Timetable only; a fresh position,
-// one dimmed after two minutes, and a fresh one after it; a live position without a level. Expected values: P02 ticket
-// 20, boards a0, a4, and a13, and row 6's decision D10.
+// one dimmed after two minutes, and a fresh one after it. Expected values: the map-marks design of 2026-11-30, the
+// face round with no green dot at any level (P06-143), and row 6's decision D10.
 describe("a Friend's face on the everyday map", () => {
-  it('carries the green dot at the exact level, none at the building level, and is not drawn from the Timetable', async () => {
+  it('carries no green dot at the exact or the building level, and is not drawn from the Timetable', async () => {
     await openLiveOnMap();
 
-    expect(dotted(JI_EUN.name)).toBe(true);
+    expect(dotted(JI_EUN.name)).toBe(false);
     expect(dotted(MIN_SU.name)).toBe(false);
     expect(screen.queryByRole('button', { name: SEO_JUN.name })).toBeNull();
   });
 
-  it('loses the dot while dimmed, and has it again with a fresh position', async () => {
+  it('is dimmed after two minutes, and not with a fresh position', async () => {
     const socket = await openLiveOnMap();
 
     await pass(2 * MINUTE);
     expect(String(lookOf(JI_EUN.name))).toContain('stale');
-    expect(dotted(JI_EUN.name)).toBe(false);
 
     await socketServer(() => {
       socket.send('position', live(JI_EUN_MEASURED));
     });
     expect(String(lookOf(JI_EUN.name))).not.toContain('stale');
-    expect(dotted(JI_EUN.name)).toBe(true);
-  });
-
-  it('keeps the level GET /positions gave when a live position comes without one', async () => {
-    const socket = await openLiveOnMap();
-
-    await socketServer(() => {
-      socket.send('position', live(JI_EUN_MEASURED));
-      socket.send('position', live(MIN_SU_AT_302));
-    });
-
-    expect(dotted(JI_EUN.name)).toBe(true);
-    expect(dotted(MIN_SU.name)).toBe(false);
-  });
-});
-
-// Partitions: a live position whose level is not the one before, from the exact level to the building level and back.
-// Expected values: P02 ticket 20's decision 6, the level a live position carries wins.
-describe("a Friend's face when a live position carries its level", () => {
-  it('loses the dot with the building level, and has it again with the exact level', async () => {
-    const socket = await openLiveOnMap();
-
-    // At the building level the main server sends the Place's point and id: 302동's here.
-    const { latitude, longitude, placeId } = MIN_SU_AT_302;
-    await socketServer(() => {
-      socket.send('position', { ...live(JI_EUN_MEASURED), latitude, longitude, level: 'building', placeId });
-    });
     expect(dotted(JI_EUN.name)).toBe(false);
-
-    await socketServer(() => {
-      socket.send('position', { ...live(JI_EUN_MEASURED), level: 'exact' });
-    });
-    expect(dotted(JI_EUN.name)).toBe(true);
   });
 });
 
 // Partitions: a Friend at the exact level whom the answer on screen does not hold, with the "+". Expected values: P02
-// ticket 20, the dot on every look of that face, each asked for before a press needs it.
+// ticket 20, every look of that face asked for before a press needs it.
 describe("a Friend's face while an answer is on screen", () => {
-  it('keeps the dot beside the "+", and its selected look with the dot is asked for ahead', async () => {
+  it('carries the "+" faded, and its selected look is asked for ahead', async () => {
     await askOnMap(server, MEAL_ANSWER_REPLY);
 
     const face = String(lookOf(JI_EUN.name));
-    expect(face).toMatch(/:exact:faded:addable$/u);
+    expect(face).toMatch(/:faded:addable$/u);
+    expect(dotted(JI_EUN.name)).toBe(false);
     const asked = jest.mocked(useMarkerImages).mock.calls.flatMap(([looks]) => looks.map((look) => lookName(look)));
     expect(asked).toContain(face.replace(/:faded:addable$/u, ':selected'));
   });

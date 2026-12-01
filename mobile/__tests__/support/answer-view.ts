@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply, MapScene } from '@/api/assistant-types';
@@ -53,23 +54,23 @@ export function viewAt(camera: MapCamera, area: ViewArea = AREA): LabelView {
 // 301동) are 370.85 high at the lowest zoom, from 24동 (37.45942) down to 302동 (37.44887), and 77 wide; their middle
 // across is 126.95127. An answer's camera may go out to zoom 14.765 (Kakao's level 14 at 14.515 on the emulator, and a
 // quarter of a level), so where they do not fit at the lowest zoom it goes out until they fill the area between the
-// pill's and the card's room, from 100 + 8 + 24 = 132.
+// pill's and the card's room, from 100 + 8 + 22 = 130 (half the symbol box of 32, and 6).
 const OWN_AT_LOWEST = 370.85;
 
-// The first Plan of the stored answer under the emulator's card: the area runs from 132 to 914 − 406 − 8 − 66 = 434,
-// 302 high, so the camera goes out to 15.2601 + log2(302 / 370.85) = 14.9638, 24동 at 132 and 302동 at 434.
+// The first Plan of the stored answer under the emulator's card: the area runs from 130 to 914 − 406 − 8 − 64 = 436,
+// 306 high, so the camera goes out to 15.2601 + log2(306 / 370.85) = 14.9828, 24동 at 130 and 302동 at 436.
 export const FIRST_CAMERA = cameraPutting(
   { latitude: 37.44887, longitude: 126.95127 },
-  { x: 205.5, y: 434 },
-  LOWEST + Math.log2(302 / OWN_AT_LOWEST),
+  { x: 205.5, y: 436 },
+  LOWEST + Math.log2(306 / OWN_AT_LOWEST),
 );
 
-// The third Plan, and the answer for a fixed start, whose own points are the same: the area runs from 132 to
-// 914 − 406 − 8 − 24 = 476, 344 high, so the camera goes out to 15.2601 + log2(344 / 370.85) = 15.1517.
+// The third Plan, and the answer for a fixed start, whose own points are the same: the area runs from 130 to
+// 914 − 406 − 8 − 22 = 478, 348 high, so the camera goes out to 15.2601 + log2(348 / 370.85) = 15.1684.
 export const THIRD_CAMERA = cameraPutting(
   { latitude: 37.45942, longitude: 126.95127 },
-  { x: 205.5, y: 132 },
-  LOWEST + Math.log2(344 / OWN_AT_LOWEST),
+  { x: 205.5, y: 130 },
+  LOWEST + Math.log2(348 / OWN_AT_LOWEST),
 );
 
 // The third Plan at the lowest zoom, where it was shown before an answer's camera could go further out: its north

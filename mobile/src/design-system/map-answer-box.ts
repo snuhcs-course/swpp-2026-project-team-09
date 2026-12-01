@@ -6,15 +6,17 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerLabel } from './map-answer';
-import { mapText, space, type ToneKind } from './tokens';
+import { mapMark, mapText, space, type ToneKind } from './tokens';
 
 // The sizes of an answer's mark (`MapAnswerMark`) and the box its label takes, which the camera and the labels' sides
 // read without drawing it.
 
-export const ANSWER_SYMBOL_BOX = 36;
+// As wide as the chosen mark (P06-131), so that a label never covers it.
+export const ANSWER_SYMBOL_BOX = mapMark.size.chosen;
 export const GAP = 2;
 export const LABEL_MAX = 180;
 // A candidate's tag with its dishes and price under its name, and the pick's flag with its first dish after its time:
@@ -33,14 +35,13 @@ export function pickTimeMax(fontScale: number): number {
 }
 export const RING = 2;
 export const BADGE = 16;
-// A candidate's numbered round, its white ring included; a meal candidate's has none, its coral rim its edge (P04
-// ticket 91).
-export const CANDIDATE_ROUND = 20;
+// A candidate's numbered round: the map mark's pale round of 24, its rim its edge (P04 ticket 91, P06-131).
+export const CANDIDATE_ROUND = mapMark.size.small;
 // The number in a meal candidate's round, and in the meal list's badge, which reads as the same mark (P04 ticket 91).
-export const MEAL_NUMBER = 13;
-// A meal candidate's minutes capsule (P04 ticket 83): its height, and the width of its near end, which holds the
-// candidate's numbered round with a little white around it; its edge's width.
-export const CAPSULE = 26;
+export const MEAL_NUMBER = mapMark.number.small;
+// A meal candidate's minutes capsule (P04 ticket 83): its height, a map chip's (P06-131), and the width of its near end,
+// which the candidate's numbered round fills; its edge's width.
+export const CAPSULE = mapMark.chip.height;
 export const CAPSULE_EDGE = 1;
 
 // A label's height, the tallest of its kind: one line of the pick's title with the padding and the pick's border at

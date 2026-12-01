@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -141,7 +142,7 @@ function useKeepTopics(onAnswer: AskProps['onAnswer']): { keeping: boolean; keep
       },
       () => {
         setKeeping(false);
-        showToast('관심을 맡기지 못했어요');
+        showToast('관심을 맡기지 못했어요', { icon: 'failure' });
       },
     );
   };

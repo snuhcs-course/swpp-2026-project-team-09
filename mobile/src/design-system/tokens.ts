@@ -22,6 +22,7 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { IconName } from './icon';
@@ -140,35 +141,28 @@ export const halo = {
   me: 'rgba(47, 107, 255, 0.16)',
   // Around the dot of Location Sharing that is on: the `live` colour at 18%.
   live: 'rgba(11, 122, 85, 0.18)',
-  // Around a selected pin: the key colour at 18%.
-  selected: 'rgba(0, 26, 114, 0.18)',
-  // Around a selected dot, as the `Main` frame draws it: the key colour at 25%.
-  selectedDot: 'rgba(0, 26, 114, 0.25)',
   // Around merged study pins, the `Main` board's see-through outer round: the study colour at 20%, with a rim of it
   // at 25%.
   study: 'rgba(3, 105, 161, 0.2)',
   studyRim: 'rgba(3, 105, 161, 0.25)',
-  // Around a chosen tag of the map, as the `Main` board rings it: the key colour at 16%.
-  selectedTag: 'rgba(0, 26, 114, 0.16)',
 } as const;
 
-// The tail under a mark that stands on its tip (P06-96): white, as the group's pill draws it, so that it runs on from
-// the pill's white ring; its shadow, a little under it. One value, so that the single pins can follow it.
-export const markTail = { fill: color.surface, shadow: 'rgba(14, 19, 48, 0.22)' } as const;
-
-// The one mark of the map (P06-128), as the map-marks design of 2026-11-30 sets it. Four sizes, each across its white
-// ring; the glyph and the Bold number inside each (a dot holds none). A chosen or pressed mark grows to `chosen` (a dot
-// stays a dot) and takes a halo of `halo.width` in its own ink at `halo.alpha` outside its ring. Every dimmed mark is
+// The one mark of the map (P06-128), as the map-marks design of 2026-11-30 sets it. Three sizes, each across its white
+// ring; the glyph and the Bold number inside each (a dot holds none). A chosen or pressed mark is drawn at `chosen`, the
+// standard size since P06-163 (a far mark grows to it, a dot stays a dot), and takes a halo of `halo.width` in its own ink at `halo.alpha` outside its ring. Every dimmed mark is
 // `dimmed`. A candidate not chosen is pale: its kind's soft ground in a rim of `candidateRim` in its ink. The shuttle's
 // rounded square is rounded by `squareRound` of its side. The signals sit at fixed corners of the mark's inside: the
 // red dot and a glyph badge at the upper right, the count at the lower right. A chip on the map is `chip` high.
 export const mapMark = {
-  size: { dot: 14, small: 24, normal: 32, chosen: 40 },
-  glyph: { dot: 0, small: 12, normal: 16, chosen: 20 },
-  number: { dot: 0, small: 11, normal: 13, chosen: 15 },
+  size: { dot: 14, small: 24, normal: 32, chosen: 32 },
+  glyph: { dot: 0, small: 12, normal: 16, chosen: 16 },
+  number: { dot: 0, small: 11, normal: 13, chosen: 13 },
   ring: 2,
   candidateRim: 1.5,
   squareRound: 0.28,
+  // A shuttle stop on the route: a rounded square, as it was before the map mark (the owner, 2026-12-01), its side across
+  // the white rim and its rounding. 14, the set's smallest, on trial; it was 13.
+  stop: { side: 14, round: 3 },
   halo: { width: 6, alpha: 0.26 },
   dimmed: 0.45,
   shadow: '0 1px 3px rgba(14, 19, 48, 0.32)',

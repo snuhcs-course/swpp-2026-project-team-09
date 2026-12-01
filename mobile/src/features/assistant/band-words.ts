@@ -9,7 +9,8 @@
 import type { TimeBand } from '@/api/assistant-types';
 import { lengthWords } from '@/library/cards/slot-band';
 
-import { type BandBound, clockOf, type Stretch, stayStartMsOf } from './time-band';
+import { shownStayMsOf } from './band-walk';
+import { type BandBound, clockOf, type Stretch } from './time-band';
 
 export interface BandWordsPart {
   text: string;
@@ -40,8 +41,8 @@ export function shownWordsOf(band: TimeBand, shown: Stretch, bound: BandBound | 
   if (msOf(shown.startAt) === msOf(band.startAt) && msOf(shown.endAt) === msOf(band.endAt)) {
     return [{ text: band.text, strong: false }];
   }
-  // The length is the stay's own, from its arrival, the walk and any wait inside the span left out (P01 ticket 57).
-  const minutes = Math.round((msOf(shown.endAt) - stayStartMsOf(band, shown)) / 60_000);
+  // The length is the stay's own, the walk and any wait inside the span left out (P01 ticket 57, PR 939's review).
+  const minutes = Math.round((msOf(shown.endAt) - shownStayMsOf(band, shown)) / 60_000);
   const rest = SPAN.test(band.text) ? relengthed(band.text.replace(SPAN, ''), minutes) : '';
   const from = clockOf(shown.startAt);
   const until = clockOf(shown.endAt);

@@ -104,14 +104,14 @@ export function chipsWhileMoved(
 // The band's words and the card's lines while the band overlaps someone's busy stretch; null while it overlaps none.
 // The User's lane is the first. Their own items are no stop since a time set by hand may run into them (P01 ticket 50),
 // and the bar alone shows it, with no words; a Friend's stretch is still a stop, said by name. The span starts with the
-// User's own walk, `walkMs`, which a Friend's time does not bound (P01 ticket 57).
+// User's own walk and any wait, `stayGapMs`, which a Friend's time does not bound (P01 ticket 57, PR 939's review).
 export function movingWords(
   lanes: readonly Lane[],
   at: Stretch,
-  walkMs = 0,
+  stayGapMs = 0,
 ): { text: string; lines: AnswerLine[] } | null {
   const own = lanes[0]?.userId;
-  const stay = { startAt: bandTimeAt(msOf(at.startAt) + walkMs), endAt: at.endAt };
+  const stay = { startAt: bandTimeAt(msOf(at.startAt) + stayGapMs), endAt: at.endAt };
   const clashes = clashesAt(lanes, stay).filter(({ userId }) => userId !== own);
   const span = `${clockOf(at.startAt)}–${clockOf(at.endAt)}`;
   const [first] = clashes;

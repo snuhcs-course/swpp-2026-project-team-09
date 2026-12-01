@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -13,7 +14,7 @@ import { TUTORIAL_KEY, tutorialQuery } from '@/api/queries';
 import type { Tutorial } from '@/api/tutorial-types';
 import { useToast } from '@/design-system';
 
-const NOT_SAVED = '지금은 바꿀 수 없어요. 잠시 후 다시 시도해 주세요';
+const NOT_SAVED = '지금은 바꿀 수 없어요';
 
 export interface TutorialRead {
   tutorial: Tutorial | undefined;
@@ -66,7 +67,7 @@ export function useHidePill(): { hiding: boolean; hidePill: () => void; away: bo
           setAway(true);
         },
         () => {
-          showToast(NOT_SAVED);
+          showToast(NOT_SAVED, { icon: 'failure' });
         },
       )
       .finally(() => {

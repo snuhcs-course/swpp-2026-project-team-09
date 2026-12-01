@@ -27,9 +27,9 @@ import {
   clashes,
   clockOf,
   shareOf,
+  stayGapMsOf,
   stayStartMsOf,
   type Stretch,
-  walkMsOf,
 } from '@/features/assistant/time-band';
 
 // The time band on its track, which a drag on its lanes moves whole (P02 ticket 25).
@@ -102,7 +102,7 @@ export function wordsOf(band: TimeBand, moving: Stretch | null, held: HeldBand):
   if (moving === null) {
     return shownWordsOf(band, held.shown, held.bound);
   }
-  const clash = movingWords(band.lanes, moving, walkMsOf(band));
+  const clash = movingWords(band.lanes, moving, stayGapMsOf(band));
   return clash === null ? shownWordsOf(band, moving, null) : [{ text: clash.text, strong: false }];
 }
 

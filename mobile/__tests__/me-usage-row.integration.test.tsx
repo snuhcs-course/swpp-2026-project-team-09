@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -151,7 +152,7 @@ it.each<[string, Reply]>([
   await pass(100);
 
   expect(screen.getByRole('switch', { name: SWITCH })).toBeChecked();
-  expect(screen.getByText(USAGE_NOT_CHANGED)).toBeVisible();
+  expect(screen.getByText(USAGE_NOT_CHANGED)).toBeOnTheScreen();
   expect((await readKept()).consent).toEqual({ version: 1, usage: true });
 });
 

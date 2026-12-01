@@ -143,18 +143,22 @@ export function underOf(props: Pick<FrameCardProps, 'raising'>): number {
 
 // The heights the card runs to. A stepped card stands at its caps whatever its content's height, so that low, middle,
 // and high are three clear steps for every answer, a short one included, the content at the top and room under it
-// (P04 ticket 63, boards k1 and k3). A card without steps, or while typing, runs as far as its content and the room
+// (P04 ticket 63, boards k1 and k3); with `capHigh`, as the 새내기 가이드's sheet, high stops at a shorter content. A
+// card without steps, or while typing, runs as far as its content and the room
 // under it (`under`), up to each cap. A content that lays out nothing below its top padding takes no room: the card is
 // its header alone; so does a fitting card's content until it is measured.
 export function heightsOf(
   caps: Caps,
   natural: number | null,
-  { padTop, under }: { padTop: number; under: number },
+  { padTop, under, capHigh = false }: { padTop: number; under: number; capHigh?: boolean },
 ): LevelHeights {
   if (caps.fixedSteps) {
-    return natural !== null && natural <= padTop + 0.5
-      ? { low: 0, mid: 0, high: 0 }
-      : { low: caps.low, mid: caps.mid, high: caps.high };
+    if (natural !== null && natural <= padTop + 0.5) {
+      return { low: 0, mid: 0, high: 0 };
+    }
+    // `capHigh`: high stops at a shorter content, never under middle (P06 ticket 147).
+    const high = capHigh && natural !== null ? Math.max(caps.mid, Math.min(caps.high, natural + under)) : caps.high;
+    return { low: caps.low, mid: caps.mid, high };
   }
   // A content not measured yet takes no room either: the card would stand at its caps for a frame, then drop to the
   // content's height (P06 ticket 104, a 파티 scene on the user's phone).

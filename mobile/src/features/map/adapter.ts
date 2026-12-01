@@ -40,9 +40,8 @@ import { ROUTE_BUTTON } from '@/features/map/route-words';
 // The icons a card's lines use, by their names in the design system.
 export type CardIcon = 'clock' | 'pin' | 'users' | 'info' | 'route' | 'meal';
 
-// How a person's Avatar shows their position. `stale`: the position is over two minutes old, and the Avatar is
-// dimmed. `exact`: a Friend seen at the exact level on a position that is not old, whose Avatar carries a green dot.
-type PersonSeen = { stale: boolean; exact?: boolean };
+// How a person's face shows their position. `stale`: the position is over two minutes old, and the face is dimmed.
+type PersonSeen = { stale: boolean };
 
 // What stands for the thing, at the head of its card and as its marker on the map:
 // - a person: the Avatar, with the status for a Friend; `presence` is null for a member of the User's Party who is
@@ -111,8 +110,8 @@ export interface CardView {
   // hold and joins in place, `done` once it went; `active-party` opens the room of the User's Party's
   // Quest; `recruit` opens the sheet of the Quests gathering for the Global Event, or 파티 만들기 for it when
   // `recruiting` is 0; `private-party` opens it as 비공개 with the Friend invited.
-  // `menu` opens the menu panel at the restaurant. `shuttle-line` shows the shuttle's whole line. `library-seats` asks
-  // the Assistant for 관정관's seats in the chat. `not-ready` says "준비 중이에요":
+  // `menu` opens the menu panel at the restaurant. `shuttle-line` shows the shuttle's whole line. `library-seats` shows
+  // 관정관's seats in the app's own turn of the chat, with nothing sent to the Assistant. `not-ready` says "준비 중이에요":
   // the feature belongs to another task. Null for a card without one.
   primary:
     | { label: string; action: 'route' | 'active-party' | 'not-ready' | 'shuttle-line' | 'library-seats' }
@@ -338,12 +337,11 @@ function friendCards(sources: MapSources): CardView[] {
       return [];
     }
     const info = stale === null ? (detail === '' ? [] : [line('info', detail)]) : [staleLine(stale)];
-    const exact = stale === null && sources.positions.find(({ userId }) => userId === id)?.level === 'exact';
     return [
       {
         id: cardId.friend(id),
         kind: 'friend',
-        mark: { type: 'person', id, name, photo, presence, stale: stale !== null, ...(exact ? { exact } : {}) },
+        mark: { type: 'person', id, name, photo, presence, stale: stale !== null },
         marker: {
           name: detail === '' ? name : `${name} · ${detail}`,
           short: givenName(name),

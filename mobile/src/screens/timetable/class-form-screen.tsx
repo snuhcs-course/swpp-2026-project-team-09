@@ -6,6 +6,7 @@
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -62,16 +63,16 @@ function useFormActions(classId: string | null): {
   const saved = ({ overlaps }: TimetableClass): void => {
     router.back();
     if (overlaps.length > 0) {
-      showToast('저장했어요 · 겹치는 수업이 있어요', undefined, 'alert');
+      showToast('저장했어요 · 겹치는 수업이 있어요', { icon: 'success' });
     } else {
-      showToast(classId === null ? '수업을 추가했어요' : '수업을 수정했어요');
+      showToast(classId === null ? '수업을 추가했어요' : '수업을 수정했어요', { icon: 'success' });
     }
   };
   const save = (draft: ClassDraft): void => {
     setWorking(true);
     changes.save(classId, draft).then(saved, (error: unknown) => {
       setWorking(false);
-      showToast(refusalWords(error));
+      showToast(refusalWords(error), { icon: 'failure' });
     });
   };
   const remove = (): void => {
@@ -82,11 +83,13 @@ function useFormActions(classId: string | null): {
     changes.remove(classId).then(
       () => {
         router.back();
-        showToast('수업을 삭제했어요');
+        showToast('수업을 삭제했어요', { icon: 'success' });
       },
       (error: unknown) => {
         setWorking(false);
-        showToast(error instanceof VersionsRefusal ? NOT_MOVED : '삭제하지 못했어요. 다시 시도해 주세요');
+        showToast(error instanceof VersionsRefusal ? NOT_MOVED : '삭제하지 못했어요. 다시 시도해 주세요', {
+          icon: 'failure',
+        });
       },
     );
   };

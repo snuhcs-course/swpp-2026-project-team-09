@@ -6,6 +6,7 @@
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -116,7 +117,7 @@ function useSave(profile: Profile): {
         if (refusesStudentNumber(error)) {
           setStudentNumberRefused(true);
         } else {
-          showToast(NOT_SAVED);
+          showToast(NOT_SAVED, { icon: 'failure' });
         }
       },
     );

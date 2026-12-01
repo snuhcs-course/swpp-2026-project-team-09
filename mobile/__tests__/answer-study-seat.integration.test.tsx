@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, screen, within } from '@testing-library/react-native';
@@ -11,7 +12,7 @@ import { markLibraryLoggedIn } from '@/library/flag';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass } from './support/app';
-import { mapThings } from './support/answer-map';
+import { mapThings, openRow } from './support/answer-map';
 import { PLACES } from './support/dining';
 import { layStage } from './support/lists';
 import type { FakeServer } from './support/fake-server';
@@ -76,7 +77,7 @@ async function opened(row: number): Promise<{ user: Awaited<ReturnType<typeof op
   const user = await openMain();
   const everyday = mapThings();
   await sendFromBar(user, '공부할 자리 있어?');
-  await user.press(inFrame().getByTestId(`meal-row-${String(row)}`));
+  await openRow(user, inFrame().getByTestId(`meal-row-${String(row)}`));
   await layStage(390, 760);
   await pass(500);
   return { user, everyday };

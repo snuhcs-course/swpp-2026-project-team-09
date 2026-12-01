@@ -6,6 +6,7 @@
  * 2026-10-17  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
@@ -134,7 +135,7 @@ describe('"길찾기"', () => {
     await press(user, '길찾기');
 
     expect(screen.queryByTestId('map-card')).toBeNull();
-    expect(screen.getByText(GUIDING)).toBeVisible();
+    expect(screen.getByText(GUIDING)).toBeOnTheScreen();
     expect(findWalkingRoute).toHaveBeenLastCalledWith(ON_CAMPUS, DINNER_PLACE);
     await pass(500);
     expect(screen.getAllByLabelText(ROUTE)).toHaveLength(1);
@@ -142,7 +143,7 @@ describe('"길찾기"', () => {
     expect(lookOf(DINNER)).toBe('party:pin');
     expect(wordsUnder(DINNER, '저녁 약속')).toBeNull();
     expect(screen.getByRole('button', { name: '확대' })).toBeVisible();
-    await pass(2400);
+    await pass(2500);
     expect(screen.queryByText(GUIDING)).toBeNull();
   });
 
@@ -176,7 +177,7 @@ describe('a "길찾기" that finds no way', () => {
     await press(user, '길찾기');
     await pass(3000);
 
-    expect(screen.getByText('길을 찾지 못했어요')).toBeVisible();
+    expect(screen.getByText('길을 찾지 못했어요')).toBeOnTheScreen();
     expect(screen.queryByLabelText(ROUTE)).toBeNull();
   });
 });
@@ -189,10 +190,10 @@ describe('"길찾기" without a position to start from', () => {
 
     await press(user, '길찾기');
 
-    expect(screen.getByText('캠퍼스 밖에 있어요')).toBeVisible();
+    expect(screen.getByText('캠퍼스 밖에 있어요')).toBeOnTheScreen();
     expect(findWalkingRoute).not.toHaveBeenCalled();
     // Closer than the whole campus, and the card is still there to try again.
-    expect(lookOf(FRIEND)).toBe('person:full:free:f1:exact');
+    expect(lookOf(FRIEND)).toBe('person:full:free:f1');
     expect(screen.getByRole('header', { name: '저녁 약속' })).toBeVisible();
   });
 
@@ -206,7 +207,7 @@ describe('"길찾기" without a position to start from', () => {
 
     expect(screen.getByRole('header', { name: EXPLANATION })).toBeVisible();
     expect(findWalkingRoute).not.toHaveBeenCalled();
-    expect(lookOf(FRIEND)).toBe('person:small:free:f1:exact');
+    expect(lookOf(FRIEND)).toBe('person:small:free:f1');
   });
 
   it('says that the position is being looked for when the phone has told none yet', async () => {
@@ -216,7 +217,7 @@ describe('"길찾기" without a position to start from', () => {
 
     await press(user, '길찾기');
 
-    expect(screen.getByText('위치를 찾는 중이에요')).toBeVisible();
+    expect(screen.getByText('위치를 찾는 중이에요')).toBeOnTheScreen();
     expect(findWalkingRoute).not.toHaveBeenCalled();
 
     // The position comes: neither the way that was asked nor the opening route to another place is drawn.

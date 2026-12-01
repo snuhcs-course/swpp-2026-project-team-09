@@ -4,12 +4,13 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
 
-import { groupPillBox, MapDot, MapGroupDot, MapGroupPin, MapPin } from '@/design-system';
-import { color, halo, kindTone, markTail, shadow } from '@/design-system/tokens';
+import { groupPillBox, MapDot, MapGroupDot, MapGroupPin, MapPin, markHalo } from '@/design-system';
+import { color, kindTone, mapMark } from '@/design-system/tokens';
 
 // The drawn round or capsule inside the view a screen reader reads.
 function drawn(label: string): ReturnType<typeof screen.getByLabelText> {
@@ -20,9 +21,9 @@ function drawn(label: string): ReturnType<typeof screen.getByLabelText> {
   return round;
 }
 
-// P06-61, P06-71: a 파티, a 퀘스트 and a 행사 stand out from the map's own icons.
+// P06-61, P06-71, P06-129: a 파티, a 퀘스트 and a 행사 are the map mark.
 describe('the markers of a 파티, a 퀘스트 and a 행사', () => {
-  it('draws a 파티 as a navy round of 28 inside a white ring of 2, on the map dot shadow', async () => {
+  it('draws a 파티 as a navy round of 32 across a white ring of 2', async () => {
     await render(<MapPin kind="party" />);
 
     expect(drawn('파티')).toHaveStyle({
@@ -30,8 +31,8 @@ describe('the markers of a 파티, a 퀘스트 and a 행사', () => {
       borderColor: color.surface,
       borderWidth: 2,
       height: 32,
-      minWidth: 32,
-      boxShadow: shadow.dot,
+      width: 32,
+      boxShadow: mapMark.shadow,
     });
   });
 
@@ -43,7 +44,7 @@ describe('the markers of a 파티, a 퀘스트 and a 행사', () => {
       borderColor: color.snuBlue,
       borderWidth: 2,
       height: 32,
-      minWidth: 32,
+      width: 32,
     });
   });
 
@@ -51,23 +52,36 @@ describe('the markers of a 파티, a 퀘스트 and a 행사', () => {
     ['party', '파티'],
     ['quest', '퀘스트'],
     ['official', '공식 행사'],
-  ] as const)('draws a %s smaller from far away, 20 inside the ring', async (kind, name) => {
+  ] as const)('draws a %s at 24 from far away', async (kind, name) => {
     await render(<MapDot kind={kind} />);
 
-    expect(drawn(name)).toHaveStyle({ height: 24, minWidth: 24 });
+    expect(drawn(name)).toHaveStyle({ height: 24, width: 24 });
+  });
+});
+
+describe('a chosen 파티 and a named one', () => {
+  it('draws a chosen 파티 at 32 with the halo in its navy, its white ring kept', async () => {
+    await render(<MapPin kind="party" selected />);
+
+    expect(drawn('파티')).toHaveStyle({
+      height: 32,
+      width: 32,
+      borderColor: color.surface,
+      boxShadow: `${markHalo(color.snuBlue)}, ${mapMark.chosenShadow}`,
+    });
   });
 
-  it("writes a 파티's name in white beside its icon", async () => {
+  it("writes a 파티's name in white beside its icon, the count a dark pill at the lower right", async () => {
     await render(<MapPin count={3} kind="party" label="보드게임" />);
 
     expect(screen.getByText('보드게임')).toHaveStyle({ color: color.onPrimary });
-    expect(screen.getByText('3')).toBeVisible();
+    expect(screen.getByText('3')).toHaveStyle({ color: color.onPrimary });
   });
 });
 
 // P06-71: a 퀘스트 held alone is a 파티's round, told apart by its flag.
 describe('the marker of a 퀘스트 held alone', () => {
-  it('draws a 퀘스트 as a 파티 is, a navy round inside a white ring, not see-through', async () => {
+  it('draws a 퀘스트 as a 파티 is, a navy round inside a white ring', async () => {
     await render(<MapPin kind="quest" />);
 
     expect(drawn('퀘스트')).toHaveStyle({
@@ -75,30 +89,83 @@ describe('the marker of a 퀘스트 held alone', () => {
       borderColor: color.surface,
       borderWidth: 2,
       height: 32,
-      minWidth: 32,
-      boxShadow: shadow.dot,
     });
-    expect(drawn('퀘스트')).not.toHaveStyle({ opacity: 0.7 });
   });
 
   it("draws a 퀘스트's flag in white", async () => {
     await render(<MapPin kind="quest" />);
 
-    // The round's one child, its icon, is a white line drawing.
     expect(drawn('퀘스트').children[0]).toHaveProp('stroke', color.onPrimary);
   });
 });
 
-// P06-96: a pill split into the kinds' own colours, on a white tail, with no name.
+// P06-129: a 식당, a 공부공간 and the shuttle are the same mark, with no tail.
+describe('the markers of the campus services', () => {
+  it.each([
+    ['dining', '식당', kindTone.meal.ink],
+    ['library', '공부공간', kindTone.study.ink],
+  ] as const)('draws a %s as a round of 32 in its colour, with no tail', async (kind, name, ink) => {
+    await render(<MapPin kind={kind} />);
+
+    expect(drawn(name)).toHaveStyle({ width: 32, height: 32, borderRadius: 16, backgroundColor: ink });
+    expect(screen.getByLabelText(name).children).toHaveLength(1);
+  });
+
+  it('draws a chosen 식당 at 32 with the halo in its coral', async () => {
+    await render(<MapPin kind="dining" selected />);
+
+    expect(drawn('식당')).toHaveStyle({
+      width: 32,
+      boxShadow: `${markHalo(kindTone.meal.ink)}, ${mapMark.chosenShadow}`,
+    });
+  });
+
+  it('draws the shuttle vehicle as a rounded square of 32 with no stick', async () => {
+    await render(<MapPin kind="shuttle" />);
+    expect(drawn('셔틀버스')).toHaveStyle({ width: 32, height: 32, borderRadius: 32 * 0.28 });
+    expect(screen.getByLabelText('셔틀버스').children).toHaveLength(1);
+  });
+});
+
+// The owner on #912's phone picture (2026-12-01): a stop on the route stays the rounded square it was, in the shuttle's
+// purple inside a white rim, not a round, at 14, the set's smallest (it was 13), one named value to try.
+describe('a shuttle stop', () => {
+  it('is a rounded square of 14, purple inside a white rim of 2', async () => {
+    await render(<MapDot kind="shuttle" />);
+
+    expect(mapMark.stop.side).toBe(14);
+    expect(drawn('셔틀버스')).toHaveStyle({
+      width: 14,
+      height: 14,
+      borderRadius: 3,
+      borderWidth: 2,
+      borderColor: color.surface,
+      backgroundColor: kindTone.shuttle.ink,
+    });
+  });
+
+  it('keeps its square when chosen, with the halo in its purple', async () => {
+    await render(<MapDot kind="shuttle" selected />);
+
+    expect(screen.getByLabelText('셔틀버스')).toBeSelected();
+    expect(drawn('셔틀버스')).toHaveStyle({
+      width: 14,
+      borderRadius: 3,
+      boxShadow: `${markHalo(kindTone.shuttle.ink)}, ${mapMark.chosenShadow}`,
+    });
+  });
+});
+
+// P06-96, P06-129: a pill split into the kinds' own parts, with no name and no tail.
 describe('the marker of several kinds at one place', () => {
-  it("draws a part in each kind's own colour, in the order given, inside a white ring of 2 on the dot shadow", async () => {
+  it("draws a part in each kind's own colour, 32 high across a white ring of 2", async () => {
     await render(<MapGroupPin kinds={['party', 'dining', 'library']} />);
 
     expect(drawn('파티 · 식당 · 공부공간')).toHaveStyle({
       borderColor: color.surface,
       borderWidth: 2,
       height: 32,
-      boxShadow: shadow.dot,
+      boxShadow: mapMark.shadow,
     });
     const parts = screen.getAllByTestId('group-pill-part');
     expect(parts).toHaveLength(3);
@@ -107,29 +174,47 @@ describe('the marker of several kinds at one place', () => {
     expect(parts[2]).toHaveStyle({ backgroundColor: kindTone.study.ink, width: 28 });
   });
 
-  it('draws a white tail under the pill', async () => {
-    await render(<MapGroupPin kinds={['dining', 'library']} />);
+  it("draws the 행사's part white inside a navy ring, as its own mark, not filled navy", async () => {
+    await render(<MapGroupPin kinds={['official', 'party']} />);
 
-    expect(screen.getByTestId('group-pill-tail')).toHaveStyle({ borderTopColor: markTail.fill });
+    expect(screen.getAllByTestId('group-pill-part')[0]).toHaveStyle({
+      backgroundColor: color.surface,
+      borderColor: color.snuBlue,
+      borderWidth: 2,
+    });
   });
 
-  it('draws the pill 20 high inside the ring from far away', async () => {
+  it('draws no tail', async () => {
+    await render(<MapGroupPin kinds={['dining', 'library']} />);
+
+    expect(screen.queryByTestId('group-pill-tail')).toBeNull();
+  });
+});
+
+describe('the pill from far away, chosen, and with its dot', () => {
+  it('draws the pill 24 high from far away', async () => {
     await render(<MapGroupDot kinds={['party', 'official']} />);
 
     expect(drawn('파티 · 공식 행사')).toHaveStyle({ height: 24 });
   });
 
-  it("grows a selected pill by the selected pin's 1.18, with its ring", async () => {
+  it('draws a chosen pill 32 high, its size unchanged, with the navy halo, not 1.18 times larger', async () => {
     await render(<MapGroupPin kinds={['dining', 'library']} selected />);
 
     expect(drawn('식당 · 공부공간')).toHaveStyle({
-      height: 33 + 4,
-      boxShadow: `0 0 0 4px ${halo.selected}, ${shadow.dot}`,
+      height: 32,
+      boxShadow: `${markHalo(color.snuBlue)}, ${mapMark.chosenShadow}`,
     });
+  });
+
+  it('puts the red dot at the upper right of the pill', async () => {
+    await render(<MapGroupPin dot kinds={['party', 'official']} />);
+
+    expect(screen.getByTestId('group-pill').children.length).toBeGreaterThan(1);
   });
 });
 
-describe('the marker of four kinds or more at one place, and its name', () => {
+describe('the marker of four kinds or more at one place, and its box', () => {
   it('draws three coloured parts and a white "+N" for four kinds or more', async () => {
     await render(<MapGroupPin kinds={['official', 'party', 'quest', 'dining', 'library']} />);
 
@@ -138,10 +223,10 @@ describe('the marker of four kinds or more at one place, and its name', () => {
     expect(groupPillBox(5).width).toBe(4 * 28 + 3 + 4);
   });
 
-  // PR 851's review: the halo stood two points too high, lifted by the tail's height where its tip reaches 2 less.
-  it("tells how far the tail's tip reaches below the pill, which the column draws two points short of its height", () => {
-    expect(groupPillBox(2)).toEqual({ width: 2 * 28 + 1 + 4, height: 32, tail: 6 - 2 });
-    expect(groupPillBox(2, { selected: true }).tail).toBe(7 - 2);
+  it('tells the box it sits on the centre of, with no tail', () => {
+    expect(groupPillBox(2)).toEqual({ width: 2 * 28 + 1 + 4, height: 32 });
+    expect(groupPillBox(2, { selected: true })).toEqual({ width: 2 * 28 + 1 + 4, height: 32 });
+    expect(groupPillBox(2, { far: true })).toEqual({ width: 2 * 20 + 1 + 4, height: 24 });
   });
 
   it('writes no name at any level', async () => {

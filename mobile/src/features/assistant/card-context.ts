@@ -2,8 +2,10 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import type { OpenCard } from '@/api/request-context-types';
 import type { Place } from '@/api/types';
 import type { CardView } from '@/features/map/adapter';
 import { characters } from '@/features/map/short-name';
@@ -20,6 +22,8 @@ export interface CardContext {
   kind: ContextKind;
   name: string;
   source: { card: string } | { place: Place };
+  // What the request sends of the card beside its name, for a card the main server knows by its key.
+  sent?: OpenCard;
 }
 
 // Each kind's word in the question sent, and the examples over the keyboard while it is attached: questions the

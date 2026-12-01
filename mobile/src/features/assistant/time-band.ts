@@ -18,7 +18,7 @@ import type { BandRules, MealInput, TimeBand } from '@/api/assistant-types';
 import { koreaClock } from '@/korea-time';
 import { stayStartMsOf, walkMsOf } from './band-walk';
 
-export { stayStartMsOf, walkMsOf } from './band-walk';
+export { stayGapMsOf, stayStartMsOf, walkMsOf } from './band-walk';
 
 // The time band's arithmetic. Its times are Korea time with the offset, and the window's are "HH:MM".
 
@@ -286,8 +286,8 @@ export function bandNotesOf(band: TimeBand): { left: string | null; right: strin
 }
 
 // A span set into the User's own items says what it costs on each side, from the main server's facts (P01 ticket 57):
-// "13:30 83동 수업에서 나옴 · 걷기 10분" for a start inside an item, "14:50 301동 수업에 20분 늦음" for an end past
-// the next. Null without them.
+// "83동 수업 중 나옴" for a start inside an item, "301동 수업 20분 늦음" for an end past the next. Each fits its half
+// of the card on one line, so it names the item and what happens, without the clock the bar shows or the walk.
 function leavingWords(band: TimeBand): string | null {
   const leaving = band.sides?.leaving;
   const start = msOf(band.startAt);
@@ -295,9 +295,7 @@ function leavingWords(band: TimeBand): string | null {
   if (leaving === undefined || item === undefined) {
     return null;
   }
-  const walk =
-    leaving.walkMinutes === null || leaving.walkMinutes === 0 ? '' : ` · 걷기 ${String(leaving.walkMinutes)}분`;
-  return `${clockOf(band.startAt)} ${item.label ?? '일정'}에서 나옴${walk}`;
+  return `${item.label ?? '일정'} 중 나옴`;
 }
 
 function lateWords(band: TimeBand): string | null {
@@ -306,7 +304,7 @@ function lateWords(band: TimeBand): string | null {
   if (late === undefined || item === undefined) {
     return null;
   }
-  return `${clockOf(item.startAt)} ${item.label ?? '일정'}에 ${String(late.minutes)}분 늦음`;
+  return `${item.label ?? '일정'} ${String(late.minutes)}분 늦음`;
 }
 
 const FOLD_MARGIN_MS = 15 * MINUTE_MS;

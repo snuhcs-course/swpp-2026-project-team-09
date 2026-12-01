@@ -3,6 +3,7 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { UseQueryResult } from '@tanstack/react-query';
@@ -39,7 +40,7 @@ function useRemoving(): [ReadonlySet<string>, (id: string) => void] {
     };
     changes.remove(id).then(settle, () => {
       settle();
-      showToast('지우지 못했어요');
+      showToast('지우지 못했어요', { icon: 'failure' });
     });
   };
   return [removing, remove];
