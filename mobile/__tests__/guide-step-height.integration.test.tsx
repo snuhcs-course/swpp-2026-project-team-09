@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, within } from '@testing-library/react-native';
@@ -10,11 +11,12 @@ import { grip } from './support/card-grip';
 import { button } from './support/lists';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
-import { openGuide, pressAndWait, rowName, TO_LIST } from './support/tutorial';
+import { openAsFreshman, openGuide, PILL, pressAndWait, rowName, TO_LIST } from './support/tutorial';
 
-// The height a guide's step opens at (the approved design's scenes 2 and 3, P06 ticket 120): low at a step with a
-// place, middle at one without; a height set by hand stays across the steps of one item and not into the next; the low
-// sheet shows the place's name and its building line before the step's paragraphs.
+// The height a guide's step opens at: low, at a place or not (the user's rule of 2026-12-01, P06 ticket 145; ticket 120
+// opened a step without a place at the middle); the list at the middle; a height set by hand stays across the steps of
+// one item and not into the next; the low sheet shows the place's name and its building line before the step's
+// paragraphs.
 
 jest.mock('expo-location');
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(() => Promise.resolve({ type: 'opened' })) }));
@@ -48,9 +50,13 @@ function tab(name: string): ReturnType<typeof screen.getByRole> {
 }
 
 describe('a step opens', () => {
-  it('middle without a place, and low at one', async () => {
+  // Was (P06 ticket 120): middle without a place. Now (P06 ticket 145): low, with the sheet's head, the step tabs and
+  // the step's first line.
+  it('low without a place, and low at one', async () => {
     const user = await openGuide('laptop-rental');
-    expect(height()).toBe('중간');
+    expect(height()).toBe('작게');
+    expect(tab('신청')).toBeVisible();
+    expect(within(screen.getByTestId('guide-body')).getByText('온라인 신청')).toBeVisible();
 
     await user.press(tab('대여'));
 
@@ -65,16 +71,26 @@ describe('a step opens', () => {
   });
 });
 
+describe('the list', () => {
+  it('opens at the middle', async () => {
+    const user = await openAsFreshman();
+
+    await pressAndWait(user, PILL);
+
+    expect(height()).toBe('중간');
+  });
+});
+
 describe('a height set by hand', () => {
   it("stays across the item's steps, and not into the next item", async () => {
     const user = await openGuide('laptop-rental');
 
     await fireEvent(grip(), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
-    expect(height()).toBe('크게');
+    expect(height()).toBe('중간');
     await user.press(tab('대여'));
-    expect(height()).toBe('크게');
+    expect(height()).toBe('중간');
     await user.press(tab('신청'));
-    expect(height()).toBe('크게');
+    expect(height()).toBe('중간');
 
     await user.press(button(TO_LIST));
     await pressAndWait(user, rowName('lost-and-found'));
