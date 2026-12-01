@@ -147,8 +147,8 @@ describe("a press on a Friend's row", () => {
 
     expect(screen.getByRole('header', { name: '김민준' })).toBeVisible();
     expect(lookOf(FRIEND)).toBe('person:full:on:f1:selected');
-    // The "close" level is past the "names" level: the full name is under the marker.
-    expect(wordsUnder(FRIEND, '김민준')).toBeVisible();
+    // No name stands under the face, even at the "close" level (P06-175); the card's header names the Friend.
+    expect(wordsUnder(FRIEND, '김민준')).toBeNull();
     expect(placeOf(FRIEND)).not.toEqual(before);
   });
 

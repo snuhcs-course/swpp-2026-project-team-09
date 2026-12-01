@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LibraryCardData, LibrarySpace } from '@/api/assistant-types';
@@ -14,6 +15,7 @@ import { seatsCardOf } from './made';
 import type { Slot } from './payloads';
 import { roomLabel } from './seat-rooms';
 import { clockOf, dayWords, kioskDeadline, minutesOf, rangeWords, whenWords } from './times';
+import { buildingLine } from '@/features/map/building-line';
 
 // The done message of a booking (the MainChatLibReserved frame): the app's own bubble, which is never sent to the
 // Assistant. A seat's is its ticket, booked, with the time to confirm it at the 좌석배정기 (P01 ticket 15); a room's
@@ -79,7 +81,10 @@ export function doneOf(space: LibrarySpace, booked: Booked, now: Date): LibraryD
     title: `${seatWords(label)} 예약되었어요!`,
     bseqno,
     rows: [
-      { label: '장소', value: `관정관 (${space.placeNumber}동) ${String(space.floor)}층 ${space.name}` },
+      {
+        label: '장소',
+        value: `${buildingLine({ number: space.placeNumber, name: '관정관' })} ${String(space.floor)}층 ${space.name}`,
+      },
       { label: '방', value: seatWords(label) },
       { label: '시간', value: whenWords(slot.date, slot.start, slot.minutes, now) },
       { label: '예약 번호', value: bseqno },

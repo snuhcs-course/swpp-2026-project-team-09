@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { itemKind } from '../assistant/free-time/item-words.js';
@@ -24,6 +25,7 @@ import { type SeatStayBody, type SeatStayDto } from './dto/seat-stay.dto.js';
 import { startsAtOf } from './room-request-parts.js';
 import { ROOM_CATALOGUE } from './room-request-sync.service.js';
 import { type SeatLeaveBy, seatLeaveBy } from './seat-leave-by.js';
+import { buildingLabelOf } from '../assistant/gathering/place-naming.js';
 
 const MINUTE_MS = 60_000;
 
@@ -77,7 +79,7 @@ export class SeatStaysService {
           placeId: kwanjeong?.id ?? null,
           latitude: null,
           longitude: null,
-          placeLabel: kwanjeong === null ? `관정관 (${KWANJEONG_PLACE_NUMBER}동)` : null,
+          placeLabel: kwanjeong === null ? buildingLabelOf({ number: KWANJEONG_PLACE_NUMBER, name: '관정관' }) : null,
         },
         [userId],
         tx,
