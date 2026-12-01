@@ -3,12 +3,14 @@
  *
  * 2026-10-06  Opus 5.5   prompted by fyoon46
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Meal, MenuLine, RestaurantMenus } from '@/api/menu-types';
 import type { Place } from '@/api/types';
 import { type CardView, cardId } from '@/features/map/adapter';
 import { koreaCalendar, koreaClock, koreaDateKey, koreaMinutes, koreaNextDay, WEEKDAYS } from '@/korea-time';
+import { buildingLine } from '@/features/map/building-line';
 
 export const MEALS: readonly Meal[] = ['breakfast', 'lunch', 'dinner'];
 
@@ -43,17 +45,17 @@ function diningCard(place: Place, restaurants: readonly RestaurantMenus[]): Card
     throw new Error('A Place without a restaurant has no card');
   }
   const alone = restaurants.length === 1;
-  const where = place.number === null ? place.name : `${place.number}동`;
   const short = alone ? first.name : `${first.name} 외 ${restaurants.length - 1}곳`;
   return {
     id: cardId.dining(place.id),
     kind: 'dining',
     mark: { type: 'place', place: 'dining' },
     marker: { name: `식당 · ${short}`, short, count: 0, minutesOld: null },
-    subLabel: `식당 · 학식 · ${where}`,
+    // The kind alone: where it stands is the place line's (P06-173).
+    subLabel: '식당 · 학식',
     title: alone ? first.name : place.name,
     lines: [
-      { icon: 'pin', text: where },
+      { icon: 'pin', text: buildingLine(place) },
       ...restaurants.map((restaurant) => ({
         icon: 'meal' as const,
         text: alone ? servedToday(restaurant) : `${restaurant.name} · ${servedToday(restaurant)}`,
