@@ -157,7 +157,7 @@ describe('수정 on a Proposal of a 공개 파티', () => {
   it('makes the Quest at the Place and invites the Friend, as the form filled by hand does', async () => {
     const user = await edited(LUNCH);
 
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(bodies('POST /quests/own')).toEqual([
@@ -250,7 +250,7 @@ describe('the frame after 수정', () => {
 
   it('shows the Proposal as made once the form made it, so that it is not made again', async () => {
     const user = await edited(LUNCH);
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     await user.press(screen.getByRole('tab', { name: '지도' }));
@@ -265,7 +265,7 @@ describe('the frame after 수정', () => {
   // P04 ticket 19: the Proposal made in the form goes back with the made 파티's id.
   it("sends the Proposal back with the made 파티's id", async () => {
     const user = await edited(LUNCH);
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
     await user.press(screen.getByRole('tab', { name: '지도' }));
     server.on('POST /assistant/messages', {

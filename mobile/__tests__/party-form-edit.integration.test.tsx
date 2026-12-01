@@ -146,7 +146,7 @@ describe('editing', () => {
       },
     ]);
     expect(server.received(`PATCH /quests/${hike.id}`)).toEqual([]);
-    expect(toast()).toHaveTextContent('파티를 수정했어요');
+    expect(toast()).toHaveTextContent('퀘스트를 수정했어요');
   });
 });
 
@@ -195,7 +195,7 @@ describe('the toast after posting', () => {
     await user.press(screen.getByRole('checkbox', { name: MIN_JUN_HOLDER.name }));
     await user.press(screen.getByRole('button', { name: '1명 초대' }));
 
-    await user.press(submit('파티 올리기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
 
     expect(toast()).toHaveTextContent('파티를 올렸어요 · 1명에게 초대 요청');
@@ -205,7 +205,7 @@ describe('the toast after posting', () => {
     const user = await openAt('/party-form');
     await fillPublic(user);
 
-    await user.press(submit('파티 올리기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
 
     expect(toast()).toHaveTextContent(/^파티를 올렸어요$/u);

@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -93,7 +94,9 @@ function Details({ event }: { event: EventView }): ReactElement {
 // the event chosen already.
 export type SheetAction =
   | { kind: 'party'; onPress: (event: EventView) => void }
-  | { kind: 'add'; chosen: boolean; onPress: (event: EventView) => void; onRemove: () => void };
+  | { kind: 'add'; chosen: boolean; onPress: (event: EventView) => void; onRemove: () => void }
+  // The event's 파티 the User already holds, which the button opens: "내 파티 열기", "참여 중 열기" (P06 ticket 180).
+  | { kind: 'own'; words: string; onPress: (event: EventView) => void };
 
 function ActionButton({ event, action }: { event: EventView; action: SheetAction }): ReactElement {
   const press = (): void => {
@@ -103,6 +106,13 @@ function ActionButton({ event, action }: { event: EventView; action: SheetAction
     return (
       <Button full icon="users" onPress={press} size="lg">
         {detailPartyWords(event.recruiting)}
+      </Button>
+    );
+  }
+  if (action.kind === 'own') {
+    return (
+      <Button full icon="users" onPress={press} size="lg">
+        {action.words}
       </Button>
     );
   }

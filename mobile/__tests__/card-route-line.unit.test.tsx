@@ -67,7 +67,7 @@ async function shown(card: CardView, onRoute?: () => void, extra = false): Promi
   await render(
     <Card
       card={card}
-      {...(extra ? { extra: { label: '일정 보기', onPress: noop } } : {})}
+      {...(extra ? { extra: { label: '퀘스트 보기', onPress: noop } } : {})}
       onClose={noop}
       onPrimary={noop}
       {...(onRoute === undefined ? {} : { onRoute })}
@@ -83,7 +83,7 @@ describe('길찾기 on a card over the map', () => {
 
     const link = screen.getByRole('button', { name: '길찾기' });
     expect(screen.getByTestId('route-link')).toHaveTextContent('길찾기 ›');
-    expect(rowWords()).toEqual([null, '일정 보기']);
+    expect(rowWords()).toEqual([null, '퀘스트 보기']);
     await userEvent.press(link);
     expect(route).toHaveBeenCalledTimes(1);
   });

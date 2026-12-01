@@ -183,11 +183,11 @@ describe('changing the head', () => {
     server.on(`GET /quests/${PICNIC.id}`, { status: 200, body: PICNIC });
     const user = await openRoom();
 
-    await user.press(screen.getByRole('button', { name: '파티 수정' }));
+    await user.press(screen.getByRole('button', { name: '퀘스트 수정' }));
     await pass(500);
 
     expect(shownAddress()).toBe(`/party-form?questId=${PICNIC.id}`);
-    expect(screen.getByRole('header', { name: '파티 수정' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '퀘스트 수정' })).toBeVisible();
     expect(screen.getByLabelText('제목')).toHaveDisplayValue(PICNIC.title);
   });
 
@@ -219,7 +219,7 @@ describe('what is pinned and what is last', () => {
     answerRoom(server);
     await openRoom();
 
-    const end = screen.getByRole('button', { name: '파티 없애기' });
+    const end = screen.getByRole('button', { name: '퀘스트 없애기' });
     expect(scrollOf(end)).not.toBeNull();
     expect(end).toHaveStyle({ borderTopWidth: StyleSheet.hairlineWidth, minHeight: 48 });
   });
@@ -245,10 +245,10 @@ describe('the words of the room, the same for every kind (P06 ticket 90)', () =>
       '혼자',
     ],
     ['a 파티', { ...PICNIC, id: '9a7e0c1d-0000-4f00-8000-0000000a0099', joinPolicy: 'closed' as const }, '비공개 파티'],
-  ])('shows %s the same 파티, 파티 설정 and 파티 없애기, the kind only on the chip', async (_kind, quest, chip) => {
+  ])('shows %s the same 파티, 파티 설정 and 퀘스트 없애기, the kind only on the chip', async (_kind, quest, chip) => {
     const words = await actionWords(quest);
 
     expect(screen.getByTestId('room-kind')).toHaveTextContent(chip);
-    expect(words).toEqual(['파티', '파티 설정', '파티 없애기']);
+    expect(words).toEqual(['파티', '파티 설정', '퀘스트 없애기']);
   });
 });

@@ -84,7 +84,7 @@ describe('the room of a Quest taken alone', () => {
     await openRoom(TAKEN);
 
     expect(screen.getByRole('header', { name: TAKEN.title })).toBeVisible();
-    expect(screen.getByRole('button', { name: '파티 수정' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트 수정' })).toBeVisible();
     expect(screen.getByTestId('room-kind')).toHaveTextContent('혼자');
     expect(screen.getByRole('header', { name: '파티' })).toBeVisible();
     expect(screen.queryByRole('header', { name: '퀘스트' })).toBeNull();
@@ -100,23 +100,23 @@ describe('the room of a Quest taken alone', () => {
     await openRoom(seat);
 
     expect(screen.getByTestId('room-kind')).toHaveTextContent('혼자');
-    expect(screen.queryByRole('button', { name: '파티 수정' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '퀘스트 수정' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^파티 설정/u })).toBeNull();
     expect(screen.queryByRole('button', { name: '친구 초대' })).toBeNull();
   });
 
-  it('asks before 파티 없애기 in the words every kind has (P06 ticket 90)', async () => {
+  it('asks before 퀘스트 없애기 in the words every kind has (P06 ticket 90)', async () => {
     const user = await openRoom(TAKEN);
 
-    await user.press(screen.getByRole('button', { name: '파티 없애기' }));
+    await user.press(screen.getByRole('button', { name: '퀘스트 없애기' }));
 
-    expect(screen.getByText('파티를 없앨까요?')).toBeVisible();
+    expect(screen.getByText('퀘스트를 없앨까요?')).toBeVisible();
     expect(screen.getByText('사라져요.')).toBeVisible();
   });
 });
 
 // Partitions: the read room, the room once ended, and the room while it is read. Expected values: the decisions on the
-// read of PR 339 (4), with the words of P06 ticket 90: no 멤버 and so no 파티장, "파티를 없앴어요", and no kind until read.
+// read of PR 339 (4), with the words of P06 ticket 90: no 멤버 and so no 파티장, "퀘스트를 없앴어요", and no kind until read.
 describe('the room of a Quest taken alone, read and ended', () => {
   it('shows no 멤버, so no 파티장', async () => {
     await openRoom(TAKEN);
@@ -126,15 +126,15 @@ describe('the room of a Quest taken alone, read and ended', () => {
     expect(screen.queryByText('파티장')).toBeNull();
   });
 
-  it('says "파티를 없앴어요" once ended, the one noun of every kind', async () => {
+  it('says "퀘스트를 없앴어요" once ended, the one noun of every kind', async () => {
     server.on(`POST /quests/${TAKEN.id}/end`, { status: 204 });
     const user = await openRoom(TAKEN);
 
-    await user.press(screen.getByRole('button', { name: '파티 없애기' }));
-    await answer(user, '파티 없애기');
+    await user.press(screen.getByRole('button', { name: '퀘스트 없애기' }));
+    await answer(user, '퀘스트 없애기');
 
     expect(server.received(`POST /quests/${TAKEN.id}/end`)).toHaveLength(1);
-    expect(toast()).toHaveTextContent(/^파티를 없앴어요$/u);
+    expect(toast()).toHaveTextContent(/^퀘스트를 없앴어요$/u);
   });
 
   it('has no kind until the room is read', async () => {

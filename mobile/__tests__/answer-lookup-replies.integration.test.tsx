@@ -63,7 +63,7 @@ async function ask(user: User, words: string): Promise<void> {
 function showsPlan(): boolean {
   const beside = screen.queryByTestId('ai-input-beside');
   const main =
-    beside === null ? null : within(beside).queryByRole('button', { name: /만들고 초대 보내기|일정에 넣기/u });
+    beside === null ? null : within(beside).queryByRole('button', { name: /만들고 초대 보내기|퀘스트에 넣기/u });
   return main !== null && mapThings().includes(PLAN_PICK);
 }
 

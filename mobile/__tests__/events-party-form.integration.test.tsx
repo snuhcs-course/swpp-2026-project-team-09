@@ -151,7 +151,7 @@ describe('recruiting for an event', () => {
     const user = await openAt(`/party-form?eventId=${CAREER.id}`);
     await fillRecruiting(user);
 
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(server.received('POST /quests').map(({ body }) => body)).toEqual([
@@ -173,7 +173,7 @@ describe('recruiting for an event', () => {
     const user = await openAt(`/party-form?eventId=${CAREER.id}`);
     await fillRecruiting(user);
 
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(server.received(`PATCH /quests/${MY_CAREER.id}`)[0]?.body).toMatchObject({ capacity: 5 });
@@ -186,7 +186,7 @@ describe('recruiting for an event', () => {
     const user = await openAt(`/party-form?eventId=${CAREER.id}`);
     await fillRecruiting(user);
 
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(toast()).toHaveTextContent('파티장만 할 수 있어요');
@@ -202,7 +202,7 @@ describe('recruiting for an event under a title of the User’s', () => {
     const user = await openAt(`/party-form?eventId=${CAREER.id}`);
     await fillRecruiting(user, '설명회 같이 가요');
 
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(server.received('POST /quests').map(({ body }) => body)).toEqual([
@@ -219,7 +219,7 @@ describe('recruiting for an event under a title of the User’s', () => {
     const user = await openAt(`/party-form?eventId=${CAREER.id}`);
     await fillRecruiting(user, '설명회 같이 가요');
 
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(server.received(`PATCH /quests/${MY_CAREER.id}`).map(({ body }) => body)).toEqual([

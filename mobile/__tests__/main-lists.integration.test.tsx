@@ -218,7 +218,7 @@ describe("the main screen's Quest list", () => {
     process.env.EXPO_PUBLIC_MOCK_EMPTY = 'listQuests';
     await openMain();
 
-    expect(screen.getByText('오늘 일정 없음')).toBeVisible();
+    expect(screen.getByText('오늘 퀘스트 없음')).toBeVisible();
     expect(screen.getByTestId('quest-count')).toHaveTextContent('0');
   });
 

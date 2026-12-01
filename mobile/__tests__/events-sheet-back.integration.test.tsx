@@ -100,7 +100,7 @@ describe('the 모집 중인 파티 sheet once its 파티 is posted', () => {
     await user.type(screen.getByLabelText('본문'), '끝나고 저녁도 먹어요');
     await user.press(screen.getByRole('radio', { name: '진로 게시판' }));
 
-    await user.press(submit('파티 올리기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
     expect(screen.getByRole('tab', { name: /^내 파티/u })).toBeSelected();
     await user.press(screen.getByRole('tab', { name: '행사' }));

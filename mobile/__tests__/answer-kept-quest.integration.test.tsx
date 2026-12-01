@@ -136,10 +136,10 @@ describe('a lunch already set, on the map', () => {
 
 // Partitions: before and after 바꾸기 of a meeting kept apart from every candidate.
 describe('a meeting already set, on the map', () => {
-  it("is marked at its own place with 잡힌 약속 15:00, and the Plan's Friend stays drawn", async () => {
+  it("is marked at its own place with 잡힌 퀘스트 15:00, and the Plan's Friend stays drawn", async () => {
     await askOnMap(server, MEET_REPLY);
 
-    expect(mapThings()).toEqual(expect.arrayContaining(['잡힌 약속 15:00', '민수']));
+    expect(mapThings()).toEqual(expect.arrayContaining(['잡힌 퀘스트 15:00', '민수']));
   });
 
   it('is no longer marked once 바꾸기 changed it', async () => {

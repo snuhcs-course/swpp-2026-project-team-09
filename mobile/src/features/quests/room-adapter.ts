@@ -12,6 +12,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ShownQuest } from '@/api/quest-parts-types';
@@ -174,6 +175,17 @@ function activationOf({ quest, myParty, parties, declined, meId, masterOn }: Roo
 // "오늘 17:40–18:40", "10/8(목) 19:00–21:00" (`stepWhen`), or nothing with no start.
 function timeOf({ startsAt, endsAt }: SubQuest, now: Date): string {
   return startsAt === null ? '' : stepWhen(startsAt, endsAt, now);
+}
+
+// Steps as their rows show them, by their start, grey and orange by `plan-steps`: the 모집글's `일정` (P06 ticket 180).
+export function stepViewsOf(subQuests: readonly SubQuest[], now: Date): PlanStepView[] {
+  return standingsOf(subQuests, now).map(({ subQuest, stand }) => ({
+    subQuest,
+    time: timeOf(subQuest, now),
+    place: subQuest.place?.label ?? '',
+    next: stand === 'now',
+    over: stand === 'past',
+  }));
 }
 
 // By their start, those without one last, grey and orange by `plan-steps`. The room booked is on the shown step's

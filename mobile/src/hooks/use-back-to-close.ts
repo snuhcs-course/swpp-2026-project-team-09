@@ -5,10 +5,12 @@
  * 2026-10-22  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { BackHandler } from 'react-native';
+import { useScreenInFront } from './use-screen-in-front';
 
 // What a swipe from the left edge closes, the latest to open last, each with whether it lets the swipe through now
 // (`paused`), and who watches it.
@@ -48,14 +50,18 @@ export function useBackToClose(
   // The latest close, so that a caller giving a new one on each render keeps its place among the listeners: one added
   // again would stand above a sheet opened after it, and a back would close both (PR 782's review).
   const latest = useRef(close);
-  const pausedNow = useRef(paused);
+  // A screen pushed over this one, such as 퀘스트 수정 opened from 관련 행사 고르기, takes the press: what this one left
+  // open under it waits until it is in front again (P06 ticket 180).
+  const inFront = useScreenInFront();
+  const held = paused || !inFront;
+  const pausedNow = useRef(held);
   useEffect(() => {
     latest.current = close;
   });
   useEffect(() => {
-    pausedNow.current = paused;
+    pausedNow.current = held;
     changed();
-  }, [paused]);
+  }, [held]);
   useEffect(() => {
     const closing = (): void => {
       latest.current();

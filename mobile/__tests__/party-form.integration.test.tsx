@@ -60,7 +60,7 @@ async function openForm(): Promise<User> {
   return user;
 }
 
-// A title, a description and a board: what 파티 올리기 waits for.
+// A title, a description and a board: what 파티 모집하기 waits for.
 async function fillPublic(user: User): Promise<void> {
   await user.type(screen.getByLabelText('제목'), '보드게임 카페 가실 분');
   await user.type(screen.getByLabelText('본문'), '룰 몰라도 알려드려요');
@@ -92,7 +92,7 @@ describe('the required fields of a public 파티', () => {
     expect(screen.getByRole('header', { name: '파티 만들기' })).toBeVisible();
     await user.type(screen.getByLabelText('제목'), '보드게임');
     await user.type(screen.getByLabelText('본문'), '같이 해요');
-    await user.press(submit('파티 올리기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
     expect(server.received('POST /quests/own')).toEqual([]);
     expect(screen.getByText('게시판을 골라 주세요')).toBeVisible();
@@ -100,7 +100,7 @@ describe('the required fields of a public 파티', () => {
 
     expect(screen.getByRole('radio', { name: '취미 게시판' })).toBeChecked();
     expect(screen.queryByText('게시판을 골라 주세요')).toBeNull();
-    await user.press(submit('파티 올리기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
     expect(server.received('POST /quests/own')).toHaveLength(1);
   });
@@ -119,7 +119,7 @@ describe('a public 파티', () => {
       screen.getByRole('button', { name: `친구 초대 ${MIN_JUN_HOLDER.name}, ${SEO_YEON_HOLDER.name}` }),
     ).toBeVisible();
 
-    await user.press(submit('파티 올리기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
 
     const [made] = server.received('POST /quests/own');
@@ -163,7 +163,7 @@ describe('어디서, typed', () => {
     await user.type(screen.getByLabelText('장소 검색'), words);
     await user.press(screen.getByRole('button', { name: `‘${words}’ 이름만 쓰기` }));
     await user.press(screen.getByRole('button', { name: '이 장소로 정하기' }));
-    await user.press(submit('파티 올리기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
 
     expect(server.received('POST /quests/own')[0]?.body).toMatchObject({
@@ -179,7 +179,7 @@ describe('inviting into a 파티 full at that moment', () => {
     await fillPublic(user);
     await invite(user, [MIN_JUN_HOLDER.name]);
 
-    await user.press(submit('파티 올리기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
 
     expect(toast()).toHaveTextContent('파티를 올렸어요 · 자리가 다 차서 초대할 수 없어요');
@@ -203,7 +203,7 @@ describe('언제', () => {
   });
 });
 
-describe('a refused 파티 올리기', () => {
+describe('a refused 파티 모집하기', () => {
   it.each([
     [refusal(409, 'CAPACITY_BELOW_HOLDERS'), '지금 멤버 수보다 적게 정할 수 없어요'],
     [refusal(409, 'OPEN_QUEST_OF_ONE'), '공개 파티는 2명 이상으로 정해 주세요'],
@@ -216,7 +216,7 @@ describe('a refused 파티 올리기', () => {
     const user = await openForm();
     await fillPublic(user);
 
-    await user.press(submit('파티 올리기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
 
     expect(toast()).toHaveTextContent(words);
@@ -271,7 +271,7 @@ describe('the edit mode', () => {
     const user = await openAt(`/party-form?questId=${MY_HIKE.id}`);
 
     // By the word rule a holder's edit is 파티 수정, never 모집글 수정 (P06 ticket 90).
-    expect(screen.getByRole('header', { name: '파티 수정' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '퀘스트 수정' })).toBeVisible();
     await user.clear(screen.getByLabelText('제목'));
     await user.type(screen.getByLabelText('제목'), '관악산 등산');
     await user.press(screen.getByText('승인 후 참여'));
@@ -283,6 +283,6 @@ describe('the edit mode', () => {
       joinPolicy: 'approval',
     });
     expect(server.received(`POST /quests/${MY_HIKE.id}/invitations`)).toHaveLength(1);
-    expect(toast()).toHaveTextContent('파티를 수정했어요');
+    expect(toast()).toHaveTextContent('퀘스트를 수정했어요');
   });
 });

@@ -10,7 +10,7 @@ import { STUDY_PLAN_ANSWER } from '@/api/mock/data/study-plan-answer';
 import { schedulesAlone } from '@/features/assistant/plan-input';
 import { takenAlone } from '@/features/assistant/tracked-requests';
 
-// "일정에 넣기" saves the Plan on screen as a Quest taken alone (P10 ticket 19): a meal's for the asker alone, or a study
+// "퀘스트에 넣기" saves the Plan on screen as a Quest taken alone (P10 ticket 19): a meal's for the asker alone, or a study
 // place's alone but 관정's, whose seat is booked from its seat ticket (ticket 22). The main server takes a study alone
 // so since P10 ticket 24.
 
@@ -26,7 +26,7 @@ const withFriend = (input: PlanInput): PlanInput =>
 
 // Partitions: a meal alone and with a Friend; a study place alone, 관정 alone, a study together and with a Friend.
 // Expected values: the stored answers.
-describe('what "일정에 넣기" saves alone', () => {
+describe('what "퀘스트에 넣기" saves alone', () => {
   it.each<[string, PlanInput, Plan, boolean]>([
     ['a meal for the asker alone', MEAL_ANSWER_ALONE.input, MEAL, true],
     ['a meal with a Friend', withFriend(MEAL_ANSWER_ALONE.input), MEAL, false],

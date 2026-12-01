@@ -19,7 +19,7 @@ import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 
 // P05 ticket 55, against the fake main server: a reply that says it clears the answer on screen takes it off the map,
 // with its time card and its button. On the user's phone (2026-11-26), "다다음주 월요일 점심" over tomorrow's lunch was
-// refused in words while tomorrow's plan, its time card and 일정에 넣기 stayed under them. A reply of words alone that
+// refused in words while tomorrow's plan, its time card and 퀘스트에 넣기 stayed under them. A reply of words alone that
 // does not say so still keeps the answer (P04 ticket 46).
 
 jest.mock('expo-location');
@@ -36,7 +36,7 @@ jest.mock('@/auth/google', () => ({
 jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>('./support/secure-store'));
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
 
-// Tomorrow's lunch for the User alone, whose main button is 일정에 넣기.
+// Tomorrow's lunch for the User alone, whose main button is 퀘스트에 넣기.
 const LUNCH_ALONE = {
   text: '가장 덜 걷는 301동식당을 추천해요.',
   mapButtons: [],
@@ -93,13 +93,13 @@ describe('A reply after a meal answer that could plan nothing', () => {
   it('takes the answer off the screen when it says it clears it', async () => {
     const user = await openMain();
     await ask(user, '내일 점심');
-    expect(screen.getByRole('button', { name: '일정에 넣기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트에 넣기' })).toBeVisible();
     server.on('POST /assistant/messages', { status: 200, body: { ...REFUSED, clears: true }, afterMs: 500 });
 
     await ask(user, '다다음주 월요일 점심');
 
     expect(screen.getByText(REFUSED.text)).toBeVisible();
-    expect(screen.queryByRole('button', { name: '일정에 넣기' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '퀘스트에 넣기' })).toBeNull();
     await ask(user, '그럼 내일 저녁');
     expect(lastRequest()).toMatchObject({ context: { conditions: null, planId: null } });
   });
@@ -111,7 +111,7 @@ describe('A reply after a meal answer that could plan nothing', () => {
 
     await ask(user, '왜 302동은 없어?');
 
-    expect(screen.getByRole('button', { name: '일정에 넣기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트에 넣기' })).toBeVisible();
   });
 });
 
@@ -123,14 +123,14 @@ describe('A reply after a meal answer kept by key that could plan nothing', () =
     server.on('POST /assistant/messages', { status: 200, body: KEYED_LUNCH, afterMs: 500 });
     const user = await openMain();
     await ask(user, '내일 점심');
-    expect(screen.getByRole('button', { name: '일정에 넣기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트에 넣기' })).toBeVisible();
     const withdrawn = { ...REFUSED, answers: [], withdrawn: [LUNCH_KEY], clears: true };
     server.on('POST /assistant/messages', { status: 200, body: withdrawn, afterMs: 500 });
 
     await ask(user, '다다음주 월요일 점심');
 
     expect(screen.getByText(REFUSED.text)).toBeVisible();
-    expect(screen.queryByRole('button', { name: '일정에 넣기' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '퀘스트에 넣기' })).toBeNull();
   });
 
   it('keeps it when the reply names only the request that ended with none (B)', async () => {
@@ -142,6 +142,6 @@ describe('A reply after a meal answer kept by key that could plan nothing', () =
 
     await ask(user, '오늘 저녁도');
 
-    expect(screen.getByRole('button', { name: '일정에 넣기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트에 넣기' })).toBeVisible();
   });
 });

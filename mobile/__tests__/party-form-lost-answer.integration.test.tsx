@@ -17,7 +17,7 @@ import { fillPublic } from './support/party-form';
 import { toast } from './support/room';
 import { askMainServer, DINNER, PHONE_NOW } from './support/server';
 
-// 파티 올리기 pressed again after the main server made the 파티 but its answer was lost (P06 ticket 161): the second
+// 파티 모집하기 pressed again after the main server made the 파티 but its answer was lost (P06 ticket 161): the second
 // press finishes that same 파티 instead of making another or opening it over what was typed.
 
 jest.mock('expo-location');
@@ -47,10 +47,10 @@ function lostOnce(made: Reply): () => Reply {
 }
 
 async function pressTwice(user: Awaited<ReturnType<typeof openAt>>): Promise<void> {
-  await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+  await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
   await pass(500);
   expect(toast()).toHaveTextContent(/./u);
-  await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+  await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
   await pass(500);
 }
 

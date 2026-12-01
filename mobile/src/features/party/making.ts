@@ -13,6 +13,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { QuestProposal } from '@/api/assistant-types';
@@ -46,6 +47,8 @@ export interface PartyForm {
   endsAt: string | null;
   place: SubQuestPlace | undefined;
   event: FormEvent | null;
+  // The Quest's one day (P06 ticket 180), an instant on it: every step's time is on it, and an event's sets it.
+  day: string | null;
   // The 일정 after the first, which the time and place above are (P06 ticket 161).
   steps: FormStep[];
 }
@@ -83,6 +86,7 @@ export function emptyForm(): PartyForm {
     endsAt: null,
     place: undefined,
     event: null,
+    day: null,
     steps: [],
   };
 }
@@ -124,16 +128,8 @@ export function proposalForm(proposal: QuestProposal, announcers: readonly Annou
       : rangeWithEnd(startsAt, null)),
     place: place === null ? (event === null ? undefined : eventPlace(event)) : { placeId: place.id },
     event,
+    day: event?.startsAt ?? startsAt,
   };
-}
-
-// A chosen event gives its start, which `언제` may move to a meeting before it, and leaves the title to the User.
-// Taking the event away clears the time, except in an edit.
-export function withEvent(form: PartyForm, event: FormEvent | null, editing = false): PartyForm {
-  if (event === null) {
-    return editing ? { ...form, event } : { ...form, event, startsAt: null, endsAt: null };
-  }
-  return { ...form, event, ...rangeWithEnd(event.startsAt, event.endsAt) };
 }
 
 // The Sub Quest that editing changes the time and place of: the first step not grey (`plan-steps`) that is not the
@@ -180,6 +176,7 @@ export function formOf(quest: ShownQuest, event: FormEvent | null): PartyForm {
     board: quest.board,
     ...timeOf(shownSubQuest(quest)),
     event,
+    day: quest.subQuests.find(({ startsAt }) => startsAt !== null)?.startsAt ?? null,
   };
 }
 

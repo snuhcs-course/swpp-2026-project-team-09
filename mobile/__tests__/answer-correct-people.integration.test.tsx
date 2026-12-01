@@ -121,7 +121,7 @@ describe('taking a Friend out', () => {
     expect(mapThings()).toContain(ALONE_PICK);
     expect(mapThings()).not.toContain('민수');
     const beside = within(screen.getByTestId('ai-input-beside'));
-    expect(beside.getByRole('button', { name: '일정에 넣기' })).toBeVisible();
+    expect(beside.getByRole('button', { name: '퀘스트에 넣기' })).toBeVisible();
   });
 });
 

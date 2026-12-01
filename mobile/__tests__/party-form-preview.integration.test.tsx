@@ -61,7 +61,7 @@ describe('the preview', () => {
   it('opens as the 모집글 it makes: the title and the text typed in place, the poster, the box and 파티 설정', async () => {
     const user = await openAt('/party-form');
 
-    expect(screen.getByRole('header', { name: '파티 만들기' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '퀘스트 만들기' })).toBeVisible();
     // The placeholders are drawn under the empty fields, with a red asterisk, and read by the fields themselves.
     expect(screen.getByText(/^제목을 입력하세요/u, HIDDEN)).toHaveTextContent('제목을 입력하세요 *');
     expect(screen.getByText(/^어떤 파티인지 소개해 주세요/u, HIDDEN)).toHaveTextContent(
@@ -72,12 +72,12 @@ describe('the preview', () => {
     expect(poster.getByText('홍길동')).toBeVisible();
     expect(poster.getByText('컴퓨터공학부')).toBeVisible();
     expect(screen.queryByText('방금')).toBeNull();
+    // P06 ticket 180: 관련 행사 and 날짜 once, outside the 일정, whose first row asks for a time and a place.
     const box = within(screen.getByTestId('plan-box'));
-    expect(box.getByRole('button', { name: '언제 날짜·시간 선택' })).toBeVisible();
-    expect(box.getByText('날짜·시간 선택')).toBeVisible();
-    expect(box.getByRole('button', { name: '어디서 장소 검색' })).toBeVisible();
     expect(box.getByRole('button', { name: '관련 행사 고르기' })).toBeVisible();
-    for (const label of ['언제', '어디서', '관련 행사', '제목', '본문', '사진', '태그']) {
+    expect(box.getByRole('button', { name: '날짜 고르기' })).toBeVisible();
+    expect(within(screen.getByTestId('plan-steps')).getByText('시간과 장소를 정해 주세요')).toBeVisible();
+    for (const label of ['언제', '어디서', '제목', '본문', '사진', '태그']) {
       expect(screen.queryByText(label)).toBeNull();
     }
     expect(screen.queryByRole('button', { name: '카메라' })).toBeNull();
@@ -137,11 +137,11 @@ describe('파티 설정', () => {
 });
 
 describe('the required fields', () => {
-  it('leaves 파티 올리기 pressable, marks each empty one with its line and sends nothing', async () => {
+  it('leaves 파티 모집하기 pressable, marks each empty one with its line and sends nothing', async () => {
     const user = await openAt('/party-form');
 
-    expect(submit('파티 올리기')).toBeEnabled();
-    await user.press(submit('파티 올리기'));
+    expect(submit('파티 모집하기')).toBeEnabled();
+    await user.press(submit('파티 모집하기'));
     await pass(500);
 
     expect(server.received('POST /quests/own')).toEqual([]);
@@ -180,8 +180,12 @@ describe('관련 행사', () => {
 
     expect(screen.getByLabelText('제목')).toHaveDisplayValue('');
     expect(screen.getByRole('button', { name: `관련 행사 ${FESTIVAL.title}` })).toBeVisible();
-    expect(screen.getByRole('button', { name: '어디서 버들골 풍산마당' })).toBeVisible();
-    expect(screen.getByRole('button', { name: /^언제 10월 9일/u })).toBeVisible();
+    // The event gives the day, which is then not chosen, and is the 일정's row that follows it.
+    expect(screen.getByLabelText(/^날짜 10월 9일/u)).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^날짜 /u })).toBeNull();
+    const steps = within(screen.getByTestId('plan-steps'));
+    expect(steps.getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
+    expect(steps.getByText(/버들골 풍산마당$/u)).toBeVisible();
 
     await user.press(screen.getByRole('button', { name: `관련 행사 ${FESTIVAL.title}` }));
     await user.press(screen.getByRole('button', { name: `행사 · ${FESTIVAL.title}` }));
@@ -189,8 +193,8 @@ describe('관련 행사', () => {
     await user.press(screen.getByRole('button', { name: '행사 빼기' }));
 
     expect(screen.getByRole('button', { name: '관련 행사 고르기' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '언제 날짜·시간 선택' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '어디서 장소 검색' })).toBeVisible();
+    expect(screen.getByText('시간과 장소를 정해 주세요')).toBeVisible();
+    expect(screen.queryByText('행사 일정이라 행사를 따라가요')).toBeNull();
   });
 
   it('locks the event row of an edit, with no way to the picker', async () => {
@@ -198,7 +202,7 @@ describe('관련 행사', () => {
     await openAt(`/party-form?questId=${MY_CAREER.id}`);
 
     expect(within(screen.getByTestId('plan-box')).getByText(CAREER.title)).toBeVisible();
-    expect(screen.getByLabelText('바꿀 수 없어요')).toBeVisible();
+    expect(screen.getByLabelText(`관련 행사 ${CAREER.title}`)).toBeVisible();
     expect(screen.queryByRole('button', { name: /^관련 행사/u })).toBeNull();
   });
 });

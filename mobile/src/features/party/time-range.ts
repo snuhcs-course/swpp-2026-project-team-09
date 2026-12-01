@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { koreaClock, koreaDay, koreaDaysAfter, koreaHourMinute, koreaInstant } from '@/korea-time';
@@ -136,4 +137,14 @@ export function clockWords(minutes: number): string {
 // "오늘 15:00–16:00", as a form's time row shows a step's time; `spaced` for the sheet's head, "오늘 15:00 – 16:00".
 export function rangeWords({ startsAt, endsAt }: TimeRange, now: Date, spaced = false): string {
   return `${koreaDay(startsAt, now)} ${koreaClock(startsAt)}${spaced ? ' – ' : '–'}${koreaClock(endsAt)}`;
+}
+
+// The place of `dayAt` among the days the sheet offers, from today.
+export function dayIndex(dayAt: string, today: Date, days = 21): number {
+  return Math.min(Math.max(koreaDaysAfter(today, new Date(dayAt)), 0), days - 1);
+}
+
+// A choice kept on the Quest's day, when it has one.
+export function choiceOn(choice: RangeChoice, dayAt: string | null, today: Date): RangeChoice {
+  return dayAt === null ? choice : { ...choice, day: dayIndex(dayAt, today) };
 }

@@ -108,7 +108,7 @@ describe('an answer beside a lunch the User holds alone', () => {
     expect(dock().getByText(LINE)).toBeVisible();
     expect(beside().getByRole('button', { name: '그대로 두기' })).toBeVisible();
     expect(beside().getByRole('button', { name: '바꾸기' })).toBeEnabled();
-    expect(screen.queryByRole('button', { name: '일정에 넣기' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '퀘스트에 넣기' })).toBeNull();
   });
 
   it('makes the new Plan from 바꾸기, which the main server puts in place of the held one', async () => {
