@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { CardView } from '@/features/map/adapter';
@@ -102,17 +103,18 @@ describe('things at the same coordinates', () => {
     expect(party).toEqual({ ...PARTY, within: GROUP_ID });
   });
 
-  it('group across every kind of place: a Shared Quest as a Party, a Quest held alone, a restaurant, a stop', () => {
-    const [group] = mergedMarks([STOP, DINING, RUN, DINNER, PARTY, EVENT], null);
+  it('group across every kind of place: a Shared Quest as a Party, a Quest held alone, a restaurant; a stop stays out', () => {
+    const cards = mergedMarks([STOP, DINING, RUN, DINNER, PARTY, EVENT], null);
+    const group = cards.find(({ id }) => id === GROUP_ID);
 
+    expect(cards.find(({ id }) => id === STOP.id)).toEqual(STOP);
     expect(group).toMatchObject({
-      mark: { type: 'group', kinds: ['official', 'party', 'quest', 'dining', 'shuttle'] },
-      subLabel: '행사 1개 · 파티 2개 · 퀘스트 1개 · 식당 1개 · 셔틀 1개',
+      mark: { type: 'group', kinds: ['official', 'party', 'quest', 'dining'] },
+      subLabel: '행사 1개 · 파티 2개 · 퀘스트 1개 · 식당 1개',
       // Named where the event says it is, before the restaurant's Place and a Party's place.
       title: '301동 대강당',
     });
     expect(group?.choices?.map(({ kind, detail }) => [kind, detail])).toEqual([
-      ['shuttle', '다음 정류장 유전공학연구소'],
       ['dining', '오늘 점심 · 저녁'],
       ['quest', '오늘 21:00'],
       ['party', '오늘 20:10'],
@@ -123,10 +125,10 @@ describe('things at the same coordinates', () => {
 });
 
 describe('a group of things at one place', () => {
-  it("is named by a restaurant's Place, a Party's place or a stop when no event says where", () => {
+  it("is named by a restaurant's Place or a Party's place when no event says where; a stop joins none", () => {
     expect(mergedMarks([PARTY, DINING], null)[0]?.title).toBe('301동');
     expect(mergedMarks([PARTY, DINNER], null)[0]?.title).toBe('301동 식당 앞');
-    expect(mergedMarks([PARTY, STOP], null)[0]?.title).toBe('301동 정류장');
+    expect(mergedMarks([PARTY, STOP], null)).toEqual([PARTY, STOP]);
   });
 
   it("of one kind only is that kind's pin with their count, as Global Events at one point were", () => {
@@ -191,6 +193,6 @@ describe('the grouping', () => {
 
   it('names a group by its place alone, so that it stays while things come to it and leave it', () => {
     expect(mergedMarks([PARTY, DINING], null)[0]?.id).toBe(GROUP_ID);
-    expect(mergedMarks([STOP, EVENT, TALK], null)[0]?.id).toBe(GROUP_ID);
+    expect(mergedMarks([EVENT, TALK], null)[0]?.id).toBe(GROUP_ID);
   });
 });

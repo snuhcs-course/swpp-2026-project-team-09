@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // One rule merges every mark of the everyday map (P06-132): marks whose rounds overlap on the screen at the camera's
@@ -39,6 +40,9 @@ function card(id: string, place: PlaceKind, position = HALL, more: Partial<CardV
     ...more,
   };
 }
+
+// A stop of the shuttle's route.
+const stop = (id: string, position = HALL): CardView => ({ ...card(id, 'shuttle', position), kind: 'shuttle-stop' });
 
 const ids = (groups: ReturnType<typeof markGroups>): string[][] =>
   groups.map(({ members }) => members.map(({ id }) => id));
@@ -138,6 +142,32 @@ describe('the marks that are never merged', () => {
 
     expect(markGroups(cards, FAR_OUT)).toEqual([]);
     expect(markGroups(cards, null)).toEqual([]);
+  });
+});
+
+describe('a shuttle stop (the owner, 2026-12-01: "정류장은 합치지 마")', () => {
+  it('overlapping a restaurant, gives no group and no shuttle part in a pill, at any zoom', () => {
+    const cards = [stop('shuttle-stop:a'), card('dining:d', 'dining', TOUCHING)];
+
+    expect(markGroups(cards, FAR_OUT)).toEqual([]);
+    expect(markGroups(cards, CLOSE_IN)).toEqual([]);
+    expect(markGroups(cards, null)).toEqual([]);
+  });
+
+  it('overlapping another stop, stays its own square', () => {
+    expect(markGroups([stop('shuttle-stop:a'), stop('shuttle-stop:b', NORTH)], FAR_OUT)).toEqual([]);
+  });
+
+  it('stays out of a group of other marks around it, which keeps no shuttle part', () => {
+    const cards = [
+      card('event:e', 'official', HALL),
+      stop('shuttle-stop:a', TOUCHING),
+      card('dining:d', 'dining', EAST),
+    ];
+    const groups = markGroups(cards, FAR_OUT);
+
+    expect(ids(groups)).toEqual([['event:e', 'dining:d']]);
+    expect(groups[0]?.kinds).toEqual(['official', 'dining']);
   });
 });
 
