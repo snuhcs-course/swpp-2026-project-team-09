@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Redis } from 'ioredis';
@@ -54,8 +55,6 @@ const plain = (icon: CardFact['icon'], text: string, userId: string | null = nul
   userId,
 });
 
-const strong = (icon: CardFact['icon'], text: string): CardFact => ({ icon, text, strong: true, userId: null });
-
 // The asker at 12:10 after a Class in 301동 until 11:50, with the next at 13:00 in 24동, standing in 301동.
 async function tuesdayAt301(date: string): Promise<{ latitude: number; longitude: number }> {
   await stage.asking(date, '12:10');
@@ -88,7 +87,7 @@ describe('63동 pressed at lunch (board a1)', () => {
       title: '63동',
       subtitle: '학생회관',
       facts: [
-        strong('route', '걸어서 15분 · 12:25 도착'),
+        plain('route', '걸어서 15분 · 12:25 도착'),
         plain('clock', '13:00 수업 전까지 34분 머물 수 있어요'),
         plain('meal', '학생회관식당 · 오늘 제육볶음'),
       ],
@@ -127,7 +126,7 @@ describe('302동 pressed (board a14)', () => {
 
     const lookup = lookupIn(response.body);
     expect(lookup.card?.facts).toEqual([
-      strong('route', '걸어서 3분 · 12:13 도착'),
+      plain('route', '걸어서 3분 · 12:13 도착'),
       plain('clock', '13:00 수업 전까지 30분 머물 수 있어요'),
       plain('user', '김민수가 여기 있어요 · 수업 중 12:15까지', minsu.id),
     ]);
@@ -156,7 +155,7 @@ describe('73동 pressed on a Friday (board a2)', () => {
 
     const lookup = lookupIn(response.body);
     expect(lookup.card?.facts).toEqual([
-      strong('route', '걸어서 4분 · 13:54 도착'),
+      plain('route', '걸어서 4분 · 13:54 도착'),
       plain('clock', '15:30 수업 전까지 78분 머물 수 있어요'),
       plain('flag', '채용박람회 · 17:00까지 열려요'),
       plain('flag', '기업 설명회 · 16:00–17:00'),
@@ -207,7 +206,7 @@ describe("A pressed Friend's face, at each level of the Friend view", () => {
       expect(lookup.card).toEqual({
         title: '김민수',
         subtitle: words,
-        facts: [strong('clock', '수업 중 · 12:15까지'), plain('pin', '302동'), plain('route', '나에게서 걸어서 3분')],
+        facts: [plain('clock', '수업 중 · 12:15까지'), plain('pin', '302동'), plain('route', '나에게서 걸어서 3분')],
         note: null,
       });
       expect(lookup.chips).toEqual([{ kind: 'origin', text: '301동에서', userId: null }]);
@@ -224,7 +223,7 @@ describe("A pressed Friend's face, at each level of the Friend view", () => {
     expect(lookup.card).toEqual({
       title: '김민수',
       subtitle: '시간표만 보여요',
-      facts: [strong('clock', '시간표로는 12:15까지 302동 수업이에요'), plain('lock', '지금 위치는 보여 주지 않아요')],
+      facts: [plain('clock', '시간표로는 12:15까지 302동 수업이에요'), plain('lock', '지금 위치는 보여 주지 않아요')],
       note: null,
     });
     expect(keptPositionIn(response.body)).toEqual([]);
