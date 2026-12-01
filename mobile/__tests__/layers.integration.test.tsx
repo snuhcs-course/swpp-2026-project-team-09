@@ -103,7 +103,7 @@ describe('the stack', () => {
     expect(toggle('식당 켜기')).toHaveTextContent('식당OFF');
     expect(toggle('셔틀버스 켜기')).toHaveTextContent('셔틀버스OFF');
     expect(toggle('공부공간 켜기')).toHaveTextContent('공부공간OFF');
-    expect(toggle('식당 켜기')).toHaveProp('accessibilityState', { checked: false });
+    expect(toggle('식당 켜기')).toHaveProp('accessibilityState', { checked: false, busy: false, disabled: false });
     expect(findButton('메뉴 보기')).toBeNull();
     expect(screen.queryByText('메뉴')).toBeNull();
     expect(stack()).toHaveStyle({ flexDirection: 'column-reverse' });
@@ -134,7 +134,7 @@ describe('the stack', () => {
 
     await user.press(toggle('식당 켜기'));
     expect(toggle('식당 끄기')).toHaveTextContent('식당ON');
-    expect(toggle('식당 끄기')).toHaveProp('accessibilityState', { checked: true });
+    expect(toggle('식당 끄기')).toHaveProp('accessibilityState', { checked: true, busy: false, disabled: false });
     expect(toggle('식당 끄기')).toHaveStyle({ backgroundColor: '#C4452C' });
 
     await user.press(toggle('식당 끄기'));

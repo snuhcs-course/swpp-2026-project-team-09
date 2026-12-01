@@ -67,7 +67,8 @@ describe('the 가이드 tile', () => {
     await user.press(tile(TILE_OFF));
     await pass(500);
 
-    expect(tile(TILE_ON).props.accessibilityState).toMatchObject({ checked: true });
+    // Busy and disabled are set false once the change ends, not left out: Android kept them (the emulator, PR 951).
+    expect(tile(TILE_ON).props.accessibilityState).toEqual({ checked: true, busy: false, disabled: false });
     expect((await answered(apiClient.getTutorial())).state).toBe('available');
     await pressAndWait(user, LAYERS);
     expect(button(PILL)).toBeVisible();

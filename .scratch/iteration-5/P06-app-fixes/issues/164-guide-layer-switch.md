@@ -20,6 +20,7 @@ Native files: none. Migrations: none. Releases: the app (an OTA update); the mai
 
 - From the review (PR 951): a tutorial the main server keeps `finished` (every quest completed) stays `finished` whatever `enable` and `stop` do, so the switch could never turn on, and the guide could no longer be opened from the map. For such an account the layer is kept on the phone (`src/storage/guide-layer.ts`), off until the tile turns it on; the server is not changed.
 - From the review (PR 951): picking a spot in a step (상담's 단과대) threw the sheet to its top, away from the spot's facts. The layer is the item and its step, not its spot.
+- From the emulator (PR 951's pictures): after a switch, Android read the 가이드 tile as busy and disabled though the change had ended, since `busy` and `disabled` were left out rather than set false. Every key is now set.
 - The ticket was 148 when the PR opened; 148 is PR 949's, so this is 164.
 
 ## Open
@@ -32,6 +33,7 @@ Native files: none. Migrations: none. Releases: the app (an OTA update); the mai
 - [ ] `guide-list-scroll.integration` (new): an item and each of its steps open at their top, and ‹ puts the list back. Fails before.
 - [ ] `guide-layer-switch.integration`: a `finished` tutorial's tile starts OFF, turns the chip on, and the chip's ✕ turns it off. Fails before.
 - [ ] `guide-list-scroll.integration`: a spot picked in 상담's 단과대 step leaves the sheet where it was. Fails before.
+- [ ] `guide-layer-switch.integration`: once the change ends, the tile's state is `{ checked, busy: false, disabled: false }`. Fails before.
 - [ ] Swept: `tutorial-guide-tile.integration` (the tile opened the list), `tutorial-pill-away.integration` (the hint's words), `layers.integration`, `tutorial-list.integration`, the mock and server tutorial clients.
 - [ ] Whole `mobile` lint, prettier and tsc on the tree merged with `origin/5.0/Main`.
 - [ ] NEEDS PHONE: the tile and the chip switch together on the phone.

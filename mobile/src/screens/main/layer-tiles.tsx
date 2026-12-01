@@ -27,8 +27,10 @@ export function LayerToggle({ label, icon, tint, on, onPress, busy = false }: To
     <Pressable
       accessibilityLabel={`${label} ${on ? '끄기' : '켜기'}`}
       accessibilityRole="togglebutton"
-      accessibilityState={busy ? { checked: on, busy, disabled: busy } : { checked: on }}
-      {...(busy ? { disabled: true } : {})}
+      // Every key set, false too: Android keeps a key that is only left out, and read the tile busy and disabled after
+      // its change had ended (the emulator, PR 951).
+      accessibilityState={{ checked: on, busy, disabled: busy }}
+      disabled={busy}
       onPress={onPress}
       style={[styles.tile, { backgroundColor: on ? tint : color.surfaceSubtle }]}
     >
