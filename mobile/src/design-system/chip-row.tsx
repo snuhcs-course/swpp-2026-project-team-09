@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useId, useState } from 'react';
@@ -32,17 +33,21 @@ interface ChipRowProps<Key extends string> {
   // The colour of the ground the row lies on, which its end fades into: white unless the screen says otherwise, as
   // the 파티 tab's grey does.
   ground?: string;
+  // The chosen chip's colours, a kind's ink on its soft ground, as the 새내기 가이드's are its rose: left out, navy on
+  // light blue.
+  tone?: { ink: string; soft: string };
 }
 
 // A row of filters that scrolls sideways, each with its count, "전체 12", "공강 4", or without one. The filters are
-// words, the chosen one bold in navy on light blue, as the 행사 tab draws its own; a bare `Chip` stays the pill that
-// picks things.
+// words, the chosen one bold in navy on light blue, as the 행사 tab draws its own, or in a kind's colours (`tone`); a
+// bare `Chip` stays the pill that picks things.
 export function ChipRow<Key extends string>({
   chips,
   selected,
   onSelect,
   hideEmpty = false,
   ground = color.surface,
+  tone = NAVY,
 }: ChipRowProps<Key>): ReactElement {
   const shown = hideEmpty ? chips.filter(({ key, count }) => count !== 0 || key === selected) : chips;
   const { more, watch } = useMorePast();
@@ -70,9 +75,9 @@ export function ChipRow<Key extends string>({
               onPress={() => {
                 onSelect(key);
               }}
-              style={({ pressed }) => [styles.tab, chosen && styles.chosen, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.tab, chosen && { backgroundColor: tone.soft }, pressed && styles.pressed]}
             >
-              <Text numberOfLines={1} style={chosen ? styles.chosenWords : styles.words}>
+              <Text numberOfLines={1} style={chosen ? [styles.chosenWords, { color: tone.ink }] : styles.words}>
                 {words}
               </Text>
             </Pressable>
@@ -133,6 +138,8 @@ function RightFade({ ground }: { ground: string }): ReactElement {
   );
 }
 
+const NAVY = { ink: color.snuBlue, soft: color.blue100 };
+
 // A tab is drawn 40 high, as the 행사 tab's are; its touch area reaches the design system's 48 within the row.
 const TAB_HEIGHT = space[10];
 const SLOP = (size.touchMin - TAB_HEIGHT) / 2;
@@ -147,9 +154,8 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 0, flexShrink: 0, paddingVertical: ROW_PADDING },
   row: { alignItems: 'center', gap: space[1], paddingHorizontal: space[5] },
   tab: { justifyContent: 'center', height: TAB_HEIGHT, paddingHorizontal: space[4], borderRadius: radius.md },
-  chosen: { backgroundColor: color.blue100 },
   pressed: { opacity: 0.6 },
   fade: { position: 'absolute', top: 0, right: 0, bottom: 0 },
   words: { ...eventText.filter, color: color.inkMuted },
-  chosenWords: { ...eventText.filterChosen, color: color.snuBlue },
+  chosenWords: eventText.filterChosen,
 });

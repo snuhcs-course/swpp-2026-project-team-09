@@ -10,7 +10,7 @@ import { screen } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { button, layStage } from './support/lists';
-import { openGuide, pressAndWait, rowName, TO_LIST } from './support/tutorial';
+import { LIST, openAsFreshman, openGuide, PILL, pressAndWait, rowName, TO_LIST } from './support/tutorial';
 import { tutorialCategoryTone } from '@/design-system';
 
 // A guide's scene sheet keeps the app's own look (the user's words of 2026-12-01, P06 ticket 146): what is pressed is
@@ -184,5 +184,15 @@ describe('a place line without a way there', () => {
     const place = within(screen.getByTestId('guide-place'));
     expect(place.getByTestId('card-fact')).toHaveProp('accessibilityLabel', '공존 · 공대 학생복지공간');
     expect(place.queryByTestId('route-link')).toBeNull();
+  });
+
+  // The list's category tabs are the guide's too: its rose on its soft ground (the user's phone, 2026-12-02).
+  it("draws the list's chosen category tab in the guide's rose on its soft ground", async () => {
+    const user = await openAsFreshman();
+    await pressAndWait(user, PILL);
+
+    const tab = within(screen.getByLabelText(LIST)).getByRole('button', { selected: true });
+    expect(styleOf(tab).backgroundColor).toBe(tutorialCategoryTone.soft);
+    expect(styleOf(within(tab).getByText(/./u)).color).toBe(tutorialCategoryTone.ink);
   });
 });
