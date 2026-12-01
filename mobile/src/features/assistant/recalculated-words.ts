@@ -39,8 +39,32 @@ export function recalculatedWords(
     return said;
   }
   const time = moved || other || oldTime ? `${koreaClock(shown.startAt)}에 ` : '';
+  return `${time}${companyOf(answer)}${namedOf(answer, shown)}`;
+}
+
+// What the sentence names (P05 ticket 118): a meal's or a study place's Plan by its place, an event, a 파티 or a meet by
+// the Plan's own title, and a new 파티 by its place and title, which it can still recruit.
+function namedOf({ input }: AnswerReply, shown: Plan): string {
   const place = shown.place.label;
-  return `${time}${companyOf(answer)}${place}${objectParticle(place)} 추천해요.`;
+  if (input.kind === 'new-quest') {
+    return `${place}에서 ${shown.title} 파티를 모집할 수 있어요.`;
+  }
+  const name = input.kind === 'meal' || input.kind === 'study' ? place : shown.title;
+  return `${name}${particleOf(name)} 추천해요.`;
+}
+
+const DIGITS_WITH_FINAL = new Set(['0', '1', '3', '6', '7', '8']);
+
+// A name's object particle as the main server's wordless sentence reads it (`wordless-reply.ts`, PR 961's review): its
+// bracketed end not read ("채용박람회(온라인)를"), a digit by its final sound ("배드민턴 2를"), else by the last syllable,
+// a Latin letter counted closed ("AI Summit을").
+function particleOf(name: string): string {
+  const read = name.replace(/\s*\([^)]*\)$/u, '');
+  const last = read.at(-1) ?? '';
+  if (/\d/u.test(last)) {
+    return DIGITS_WITH_FINAL.has(last) ? '을' : '를';
+  }
+  return objectParticle(read);
 }
 
 // The one choice of which Plan the sentence over an answer speaks of: the Plan on screen, else the answer's first.
