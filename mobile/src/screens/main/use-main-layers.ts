@@ -26,6 +26,7 @@ import { useMapCards } from '@/features/map/use-map-cards';
 import { type ShuttleLayer, useShuttle } from '@/features/shuttle/use-shuttle';
 import { clusteredStudy, studyMerges } from '@/features/study/adapter';
 import { useStudyCards } from '@/features/study/use-study';
+import { useGuideCards } from './tutorial/use-guide-cards';
 import { type ChatSheetControl, useChatSheet } from './chat-sheet';
 import { type CameraBack, useCameraBack } from './use-camera-back';
 import { type LayerStack, useLayerStack } from './layers';
@@ -65,6 +66,7 @@ function useCards(
   const { rest, flagged } = useMemo(() => besideFlags(data ?? NO_CARDS, made), [data, made]);
   const diningCards = useDiningCards(layers.dining);
   const studyCards = useStudyCards(layers.study);
+  const guideCards = useGuideCards();
   const invitations = useInvitationCards();
   // A received invitation marked at a place is one of that place's things (P06 ticket 92); one with no place stays apart.
   const placed = useMemo(
@@ -76,8 +78,8 @@ function useCards(
     [invitations.cards, placed],
   );
   const grouped = useMemo(
-    () => groupedByPlace([...rest, ...diningCards, ...studyCards, ...shuttle.cards, ...placed]),
-    [rest, diningCards, studyCards, shuttle.cards, placed],
+    () => groupedByPlace([...rest, ...diningCards, ...studyCards, ...guideCards, ...shuttle.cards, ...placed]),
+    [rest, diningCards, studyCards, guideCards, shuttle.cards, placed],
   );
   // Keyed by what merges, not by the zoom: a camera that moves, as a press on a list's row makes it, keeps the same
   // cards unless the merged pins change. A selection waiting for the cards (`selectOrWait`) waits for new cards.

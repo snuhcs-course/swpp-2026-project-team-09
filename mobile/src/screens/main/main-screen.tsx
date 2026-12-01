@@ -26,6 +26,7 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
@@ -255,6 +256,7 @@ export function MainScreen(): ReactElement {
               onHeight={bottom.setCardHeight}
               route={route}
               scene={unasked.scene}
+              tutorial={tutorial}
               selection={selection}
               shuttleLine={shuttle.line}
             />

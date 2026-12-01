@@ -8,7 +8,6 @@ import type { LatLng } from '@/api/types';
 import type { Tutorial, TutorialGuidePlace, TutorialQuest, TutorialStep } from '@/api/tutorial-types';
 import { type CardView, cardId } from '@/features/map/adapter';
 import { shortTitle } from '@/features/map/short-name';
-import { ROUTE_BUTTON } from '@/features/map/route-words';
 import { stepsOf } from './guide';
 
 // The 새내기 가이드's items on the everyday map while its layer is on (the user's decision of 2026-12-01, P06 ticket
@@ -41,18 +40,16 @@ function guideCard(tutorial: Tutorial, quest: TutorialQuest, step: TutorialStep,
     subLabel: kicker,
     title: quest.title,
     lines: [{ icon: 'pin', text: placeWords(step, quest) }],
-    primary: { label: ROUTE_BUTTON, action: 'route' },
+    primary: { label: '퀘스트에 넣기', action: 'guide-add', key: quest.key },
     secondary: null,
     position,
     guide: { key: quest.key },
+    detail: { action: 'guide', key: quest.key },
   };
 }
 
 // Every item's card that has a place the map knows.
-export function toGuideCards(
-  tutorial: Tutorial,
-  positionOf: (place: TutorialGuidePlace) => LatLng | null,
-): CardView[] {
+export function toGuideCards(tutorial: Tutorial, positionOf: (place: TutorialGuidePlace) => LatLng | null): CardView[] {
   return tutorial.quests.flatMap((quest) => {
     const step = firstPlacedStep(quest);
     const position = step?.place === undefined ? null : positionOf(step.place);
