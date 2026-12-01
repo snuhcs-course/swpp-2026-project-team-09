@@ -7,7 +7,7 @@
 import { render, renderHook, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import type { LatLng } from '@/api/types';
-import { MapFacePill } from '@/design-system';
+import { MapFacePill, MapGroupPin, mapMark } from '@/design-system';
 import type { CardView } from '@/features/map/adapter';
 import { faceGroupId, withFaceGroups } from '@/features/map/face-groups';
 import { shownCardOf } from '@/features/map/place-tabs';
@@ -132,5 +132,24 @@ describe('the pill of faces', () => {
 
     await rerender(<MapFacePill faces={[face('김지민'), face('이민준')]} more={0} small />);
     expect(screen.getByTestId('face-pill')).toBeOnTheScreen();
+  });
+});
+
+// "+N" is a mark's number, 13 close and 11 far, in a pill of faces and in a pill of kinds alike (the owner, 2026-12-01:
+// it was 11 and 9, smaller than the faces' letters beside it).
+describe('the "+N" of a pill', () => {
+  it("is a mark's number in size", async () => {
+    const faces = [face('김지민'), face('이민준'), face('박서연')];
+    const kinds = ['official', 'party', 'quest', 'dining', 'library'] as const;
+    const sizeOf = (words: string): unknown => StyleSheet.flatten(screen.getByText(words).props.style).fontSize;
+
+    const { rerender } = await render(<MapFacePill faces={faces} more={2} />);
+    expect(sizeOf('+2')).toBe(mapMark.number.normal);
+    await rerender(<MapFacePill faces={faces} more={2} small />);
+    expect(sizeOf('+2')).toBe(mapMark.number.small);
+    await rerender(<MapGroupPin kinds={kinds} />);
+    expect(sizeOf('+2')).toBe(mapMark.number.normal);
+    await rerender(<MapGroupPin far kinds={kinds} />);
+    expect(sizeOf('+2')).toBe(mapMark.number.small);
   });
 });

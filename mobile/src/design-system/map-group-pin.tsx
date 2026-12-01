@@ -157,7 +157,7 @@ function GroupTag({
           ))}
           {more > 0 ? (
             <View style={[styles.part, styles.seam, styles.more, { width: part, height: part }]}>
-              <Text style={[styles.moreText, { fontSize: far ? 9 : 11 }]}>{`+${more}`}</Text>
+              <Text style={[styles.moreText, { fontSize: mapMark.number[far ? 'small' : 'normal'] }]}>{`+${more}`}</Text>
             </View>
           ) : null}
         </View>
