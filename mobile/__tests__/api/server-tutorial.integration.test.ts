@@ -135,7 +135,7 @@ describe('the mock build', () => {
 
     expect(tutorial.quests.map(({ key }) => key)).toEqual(TUTORIAL_CONTENT.map(({ key }) => key));
     expect(tutorial.quests).toHaveLength(12);
-    expect(tutorial.categories.map(({ label }) => label)).toEqual(['생활', '공부·학사', '이동', '건강', '문화·여가']);
+    expect(tutorial.categories.map(({ label }) => label)).toEqual(['생활', '공부', '이동', '건강', '문화·여가']);
     expect(tutorial.state).toBe('off');
   });
 

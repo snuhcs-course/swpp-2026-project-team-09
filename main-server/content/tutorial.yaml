@@ -45,7 +45,7 @@ categories:
   - key: life
     label: 생활
   - key: study
-    label: 공부·학사
+    label: 공부
   - key: transit
     label: 이동
   - key: health

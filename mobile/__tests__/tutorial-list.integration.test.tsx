@@ -78,7 +78,7 @@ describe('the list', () => {
     expect(buttons.map((each) => String(each.props.accessibilityLabel))).toEqual([
       '닫기',
       '생활',
-      '공부·학사',
+      '공부',
       '이동',
       '건강',
       '문화·여가',
@@ -94,7 +94,7 @@ describe('the list', () => {
     const user = await openAsFreshman();
     await pressAndWait(user, PILL);
 
-    await user.press(list().getByRole('button', { name: '공부·학사' }));
+    await user.press(list().getByRole('button', { name: '공부' }));
 
     expect(list().getByRole('button', { name: rowName('kwanjeong') })).toBeVisible();
     expect(list().queryByRole('button', { name: rowName('s-card') })).toBeNull();

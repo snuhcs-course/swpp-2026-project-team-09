@@ -6,11 +6,12 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { TutorialQuest } from '@/api/tutorial-types';
 
-// The quests of 생활 and 공부·학사 in `main-server/content/tutorial.yaml`, in `order`, for the mock's `TUTORIAL_CONTENT`.
+// The quests of 생활 and 공부 in `main-server/content/tutorial.yaml`, in `order`, for the mock's `TUTORIAL_CONTENT`.
 export const FIRST_QUESTS: readonly TutorialQuest[] = [
   {
     key: 's-card',
