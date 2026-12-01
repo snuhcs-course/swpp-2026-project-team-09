@@ -18,7 +18,7 @@ import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
-import { answer, answerRoom, openRoom, PICNIC, toast } from './support/room';
+import { answer, answerRoom, ME_HOLDER, openRoom, PICNIC, toast } from './support/room';
 import { askMainServer, PHONE_NOW } from './support/server';
 
 // A Quest taken alone (P03 tickets 17 and 19) beside the User's 비공개 파티, against the fake main server: no count of
@@ -38,7 +38,8 @@ jest.mock('@/auth/google', () => ({
 jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>('./support/secure-store'));
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
 
-const TAKEN = { ...PICNIC, takenAlone: true, capacity: 1 };
+// As the main server makes one (`plans.service.ts`): the User its one holder, closed, for one.
+const TAKEN = { ...PICNIC, takenAlone: true, capacity: 1, joinPolicy: 'closed' as const, holders: [ME_HOLDER] };
 
 let server: FakeServer;
 
