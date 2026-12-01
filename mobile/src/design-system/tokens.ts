@@ -384,16 +384,15 @@ export const eventText = {
   // The source over the 관련 행사 picker's title.
   source: { fontFamily: font.medium, fontSize: 13, lineHeight: 18 },
   title: { fontFamily: font.bold, fontSize: 16, lineHeight: 23, letterSpacing: -0.24 },
-  // The time and the place.
-  line: { fontFamily: font.medium, fontSize: 13, lineHeight: 18 },
+  // The time and the place, in the regular weight as a 파티 card's lines are (P06 ticket 166).
+  line: { fontFamily: font.regular, fontSize: 13, lineHeight: 18 },
   // The filters, chosen and not.
   filter: { fontFamily: font.medium, fontSize: 16, lineHeight: 22 },
   filterChosen: { fontFamily: font.bold, fontSize: 16, lineHeight: 22 },
   // "모집 중인 파티 {n}", and "함께 갈 파티 찾기".
   party: { fontFamily: font.bold, fontSize: 13, lineHeight: 18 },
   partyFind: { fontFamily: font.semiBold, fontSize: 13, lineHeight: 18 },
-  // The detail sheet: its title, the time's and the place's value, and the description.
+  // The detail sheet: its title and the description. Its time and place are `InfoLine`s, as a 파티's are.
   sheetTitle: { fontFamily: font.bold, fontSize: 21, lineHeight: 29, letterSpacing: -0.315 },
-  value: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 21 },
   description: { fontFamily: font.regular, fontSize: 14, lineHeight: 22 },
 } as const satisfies Record<string, TextStyle>;
