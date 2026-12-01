@@ -5,6 +5,7 @@
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -167,7 +168,7 @@ function useClose(view: ReturnType<typeof useLoginView>): {
   const end = useCallback(
     (outcome: Closed): void => {
       if (outcome === 'failed') {
-        showToast(LOGIN_FAILED);
+        showToast(LOGIN_FAILED, { icon: 'failure' });
       }
       settle(outcome);
     },

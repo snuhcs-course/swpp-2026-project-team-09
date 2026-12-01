@@ -19,7 +19,7 @@ Every place's mark is drawn by `MapMark` (128) and sits on its centre; no tail a
 | 식당, 공부공간            | 22 on a triangle, chosen 26         | 32 round, chosen 40 + halo in its ink            |
 | 공부공간 nobody may use   | grey at 55%                         | grey, dimmed 45%                                 |
 | Shuttle vehicle           | square 34 on a stick, chosen 1.18×  | rounded square 32, chosen 40 + halo              |
-| Shuttle stop              | square 13                           | dot 14                                           |
+| Shuttle stop              | square 13                           | rounded square 14 (`mapMark.stop`)               |
 | Group pill                | 32 on a white tail, chosen 1.18×    | 32 (far 24) on its centre, chosen 40 + navy halo |
 | Group pill's 행사 cell    | filled navy                         | white with a navy ring and glyph                 |
 | Count                     | white pill, upper right             | dark pill 18 high, lower right                   |
@@ -28,6 +28,8 @@ Every place's mark is drawn by `MapMark` (128) and sits on its centre; no tail a
 | Pressed building, no mark | navy round 30                       | navy dot 14 with the halo                        |
 
 All anchors are the centre (`standsOnTip` holds for a person alone, until 143). `markBox` no longer counts a dot's room, and `groupPillBox` has no tail, so an asking halo lies round the pill itself. `markTail`, `halo.selected`, `halo.selectedDot`, `halo.selectedTag`, `MapMarkBadge`, `MAP_MARK_ROOM`, `MapCount` and the literal 1.18s of the place marks are gone. The 공부공간 cluster keeps its look (the merge rule removes it) but takes the chosen halo.
+
+The owner on the phone picture (2026-12-01): the stops were better as squares. A stop stays the rounded square inside a white rim, at 14 on trial (it was 13), one named value; chosen, it keeps its square and takes the halo.
 
 ## Acceptance
 

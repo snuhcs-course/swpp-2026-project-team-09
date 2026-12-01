@@ -42,6 +42,7 @@ import { PlanBox } from './plan-box';
 import { PosterRow, TextInPlace, TitleInPlace } from './preview-fields';
 import { proposalStart } from './proposal-start';
 import { eventOfQuest, type FormProps, type FormState, useFormState } from './use-form-state';
+import { noticePlace } from '../../notice-place';
 
 const FOOTER = 81;
 
@@ -197,7 +198,7 @@ function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
   const body = useRef<View>(null);
   const frames: Frames = useRef({});
   const kept = useKeptHeight();
-  useToastAbove(FOOTER, useIsFocused());
+  useToastAbove(noticePlace({ kind: 'footer', height: FOOTER }, 0).bottom, useIsFocused());
   const words = wordsOf(props.quest, state.form.visibility === 'public');
   const submit = (): void => {
     dismissKeyboard();

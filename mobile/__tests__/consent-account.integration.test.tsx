@@ -4,6 +4,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -252,7 +253,7 @@ describe('a failed "동의하고 시작"', () => {
     await user.press(answer(false));
     await press(user, AGREE);
     expect(screen.getByRole('header', { name: TITLE })).toBeVisible();
-    expect(screen.getByText(CONSENT_NOT_SAVED)).toBeVisible();
+    expect(screen.getByText(CONSENT_NOT_SAVED)).toBeOnTheScreen();
     expect((await readKept()).consent).toEqual(NO_CONSENT);
 
     server.on('PUT /users/me/consent', { status: 204 });

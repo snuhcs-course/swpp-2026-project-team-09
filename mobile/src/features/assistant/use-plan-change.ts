@@ -3,6 +3,7 @@
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useRef, useState } from 'react';
@@ -30,10 +31,10 @@ interface Chosen {
 // A failure 바꾸기 may be pressed again after: a Plan that changed since the answer came is recalculated first.
 function tellFailure(error: unknown, say: Inviting['say'], change: ShownAnswer['change']): void {
   if (isRefusal(error, 409, 'PLAN_CHANGED')) {
-    say(CHANGED);
+    say(CHANGED, { icon: 'failure' });
     change((input) => ({ ...input }));
   } else {
-    say(NOT_CHANGED);
+    say(NOT_CHANGED, { icon: 'failure' });
   }
 }
 

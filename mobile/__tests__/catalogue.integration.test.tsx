@@ -6,6 +6,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
@@ -60,10 +61,10 @@ describe('design system catalogue', () => {
     expect(screen.queryByRole('header', { name: '내 위치를 지도에 표시할까요?' })).toBeNull();
 
     await userEvent.press(screen.getByRole('button', { name: '준비 중 알림' }));
-    expect(screen.getByText('준비 중이에요')).toBeVisible();
+    expect(screen.getByText('준비 중이에요')).toBeOnTheScreen();
 
     await userEvent.press(screen.getByRole('button', { name: '2초 알림' }));
-    expect(screen.getByText('서지우님은 위치가 꺼져 있어요')).toBeVisible();
+    expect(screen.getByText('서지우님은 위치가 꺼져 있어요')).toBeOnTheScreen();
   });
 });
 

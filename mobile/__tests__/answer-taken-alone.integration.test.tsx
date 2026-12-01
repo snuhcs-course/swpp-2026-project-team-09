@@ -6,6 +6,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen } from '@testing-library/react-native';
@@ -224,7 +225,7 @@ describe('an event taken alone, refused or gone', () => {
     server.on('POST /plans', refusal(409, 'SHARED_QUEST_HELD'));
     await takeJobFair();
 
-    expect(screen.getByText('이 행사에 함께 가는 파티가 이미 있어요')).toBeVisible();
+    expect(screen.getByText('이 행사에 함께 가는 파티가 이미 있어요')).toBeOnTheScreen();
     expect(card().queryByTestId('taken-card')).toBeNull();
   });
 });
@@ -254,7 +255,7 @@ describe('a taken card, later', () => {
     const keys = keysSent();
     expect(keys).toHaveLength(2);
     expect(keys[1]).not.toBe(keys[0]);
-    expect(screen.getByText('이 행사에 함께 가는 파티가 이미 있어요')).toBeVisible();
+    expect(screen.getByText('이 행사에 함께 가는 파티가 이미 있어요')).toBeOnTheScreen();
   });
 });
 

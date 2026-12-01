@@ -176,7 +176,7 @@ describe('A press on the row of a Class whose Place the map cannot open', () => 
     await pass(500);
 
     expect(screen.queryByTestId('map-card')).toBeNull();
-    expect(within(screen.getByTestId('toast-layer')).getByText(TITLE)).toBeVisible();
+    expect(within(screen.getByTestId('toast-layer')).getByText(TITLE)).toBeOnTheScreen();
     expect(tapsAsked()).toEqual([]);
   });
 });

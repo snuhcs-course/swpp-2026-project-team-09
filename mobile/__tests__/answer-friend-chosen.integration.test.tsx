@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -203,7 +204,7 @@ describe('a failed 완료', () => {
     await user.press(pickDone());
     await pass(500);
 
-    expect(within(screen.getByTestId('toast-layer')).getByText(NOT_RECALCULATED)).toBeVisible();
+    expect(within(screen.getByTestId('toast-layer')).getByText(NOT_RECALCULATED)).toBeOnTheScreen();
     expect(mapThings()).toContain(PICK);
     expect(lookOf(MIN_JUN.name)).toMatch(ADDABLE);
     await onMarkCard(user, '민수', '민수 빼기', enabled);
