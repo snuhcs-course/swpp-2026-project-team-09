@@ -31,7 +31,7 @@ describe('The User inside the Place pressed', () => {
       plain('route', '지금 여기 있어요'),
       plain('clock', '13:00 수업 전까지 49분 머물 수 있어요'),
     ]);
-    expect(lookup.basis).toEqual(['지금 있는 곳이 학생회관(63동)이에요']);
+    expect(lookup.basis).toEqual(['지금 있는 곳이 63동 학생회관이에요']);
     expect(lookup.actions.map(({ kind }) => kind)).toEqual(['plan']);
   });
 });
@@ -45,7 +45,7 @@ describe('A User whose start is the Place pressed but who is not in it', () => {
     });
 
     expect(facts(lookup)[0]).toEqual(plain('route', '바로 옆이에요'));
-    expect(lookup.basis).toEqual(['지금 위치가 학생회관(63동) 바로 옆이에요']);
+    expect(lookup.basis).toEqual(['지금 위치가 63동 학생회관 바로 옆이에요']);
     expect(lookup.actions.map(({ kind }) => kind)).toEqual(['plan', 'guide']);
   });
 
@@ -53,7 +53,7 @@ describe('A User whose start is the Place pressed but who is not in it', () => {
     const lookup = pressed('제1공학관', { location: null });
 
     expect(facts(lookup).map(({ icon }) => icon)).not.toContain('route');
-    expect(lookup.basis).toEqual(['오늘 마지막으로 끝난 일정이 제1공학관(301동)에서였어요']);
+    expect(lookup.basis).toEqual(['오늘 마지막으로 끝난 일정이 301동 제1공학관에서였어요']);
     expect(lookup.actions.map(({ kind }) => kind)).toEqual(['guide']);
   });
 

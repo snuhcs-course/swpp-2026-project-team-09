@@ -7,10 +7,10 @@
 
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Avatar, color, font, Icon, radius, space, text } from '@/design-system';
+import { Avatar, color, font, Icon, MapPerson, radius, space, text } from '@/design-system';
 import { RoundGlyph } from '@/design-system/round-number';
 import { Text } from '@/design-system/scaled-text';
-import type { CardMark, CardView } from '@/features/map/adapter';
+import type { CardMark, CardView, GroupFace } from '@/features/map/adapter';
 import type { PlaceChoice } from '@/features/map/place-tabs';
 import { FavoriteToggle } from '../events/favorite-toggle';
 import { GroupMark } from './card-choices';
@@ -31,6 +31,15 @@ function Leading({ mark }: { mark: CardMark }): ReactElement {
   if (mark.type === 'group') {
     return <GroupMark kinds={mark.kinds} />;
   }
+  if (mark.type === 'faces') {
+    const [first] = mark.faces;
+    return (
+      <Avatar
+        name={first?.name ?? ''}
+        source={first === undefined || first.photo === null ? undefined : { uri: first.photo }}
+      />
+    );
+  }
   const { tint, icon } = PLACE[mark.place];
   return (
     <View
@@ -47,7 +56,35 @@ function Leading({ mark }: { mark: CardMark }): ReactElement {
 }
 
 // Another thing at the card's place, a soft round of its kind: a press makes it the chosen one.
+// A person among faces at one point (P06-176): their face in their status's colour, a place's round's size.
+function SmallFace({ face, testID }: { face: GroupFace; testID: string }): ReactElement {
+  return (
+    <MapPerson
+      name={face.name}
+      source={face.photo === null ? undefined : { uri: face.photo }}
+      spoken={false}
+      testID={testID}
+      tone={face.presence ?? 'member'}
+    />
+  );
+}
+
 function SmallRound({ choice, onChoose }: { choice: PlaceChoice; onChoose: (id: string) => void }): ReactElement {
+  if (choice.kind === 'person') {
+    return (
+      <Pressable
+        accessibilityLabel={choice.title}
+        accessibilityRole="button"
+        hitSlop={HIT_SLOP}
+        onPress={() => {
+          onChoose(choice.id);
+        }}
+        style={({ pressed }) => [styles.cell, pressed && styles.pressed]}
+      >
+        {choice.face === undefined ? null : <SmallFace face={choice.face} testID={`choice:${choice.id}`} />}
+      </Pressable>
+    );
+  }
   const { soft, tint, icon } = PLACE[choice.kind];
   return (
     <Pressable
@@ -127,7 +164,7 @@ export function Head({ card, onClose, others = [], onChoose, onTitle, next }: He
         <Text
           numberOfLines={1}
           style={
-            mark.type === 'person'
+            mark.type === 'person' || mark.type === 'faces'
               ? styles.personLabel
               : [styles.placeLabel, { color: mark.type === 'group' ? color.inkMuted : PLACE[mark.place].tint }]
           }

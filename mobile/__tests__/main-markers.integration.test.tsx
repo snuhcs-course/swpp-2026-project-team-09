@@ -109,7 +109,7 @@ describe('the map of the main screen, closer', () => {
 });
 
 describe('the map of the main screen, closest', () => {
-  it("writes the full name under a person, and a place's short name in its tag", async () => {
+  it('writes no name under a person, who keeps it for a screen reader', async () => {
     const user = await openMain();
 
     await zoomIn(user, 3);
@@ -117,16 +117,17 @@ describe('the map of the main screen, closest', () => {
 
     expect(lookOf(FRIEND)).toBe('person:full:on:f1:selected');
     expect(lookOf(DINNER)).toBe('party:pin:label="저녁 약속"');
-    expect(wordsUnder(FRIEND, '김민준')).toBeVisible();
+    expect(wordsUnder(FRIEND, '김민준')).toBeNull();
     expect(wordsUnder(DINNER, '저녁 약속')).toBeNull();
   });
 
-  it("writes the full name under a member of the User's Party too", async () => {
+  it("writes no name under a member of the User's Party either", async () => {
     const user = await openMain();
 
     await zoomIn(user, 3);
 
-    expect(wordsUnder(MEMBER, '오현우')).toBeVisible();
+    expect(screen.getByRole('button', { name: MEMBER })).toBeVisible();
+    expect(wordsUnder(MEMBER, '오현우')).toBeNull();
   });
 
   it('writes no words under a Global Event or a Party, which keep their names for a screen reader', async () => {

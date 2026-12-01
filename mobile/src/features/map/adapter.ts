@@ -36,6 +36,8 @@ import { eventCards } from './event-cards';
 import { placeGroupId } from './place-groups';
 import { givenName, shortTitle, withParticle } from './short-name';
 import { ROUTE_BUTTON } from '@/features/map/route-words';
+import type { CardChoice, GroupFace } from './card-faces';
+export type { CardChoice, GroupFace } from './card-faces';
 
 // The icons a card's lines use, by their names in the design system.
 export type CardIcon = 'clock' | 'pin' | 'users' | 'info' | 'route' | 'meal';
@@ -55,7 +57,9 @@ export type CardMark =
   | ({ type: 'person'; id: string; name: string; photo: string | null; presence: Presence | null } & PersonSeen)
   // `asks`: a received invitation's mark, which carries a red dot and a halo (A04 ticket 22).
   | { type: 'place'; place: PlaceKind; starred?: boolean; asks?: boolean }
-  | { type: 'group'; kinds: readonly PlaceKind[]; starred?: boolean };
+  | { type: 'group'; kinds: readonly PlaceKind[]; starred?: boolean }
+  // Friends at exactly one point, as at one building they share only (P06-176): their faces, in the map's order.
+  | { type: 'faces'; faces: readonly GroupFace[] };
 
 // The kinds of a place in the design system.
 export type PlaceKind = 'official' | 'party' | 'quest' | 'dining' | 'shuttle' | 'library' | 'guide';
@@ -64,8 +68,8 @@ export type PlaceKind = 'official' | 'party' | 'quest' | 'dining' | 'shuttle' | 
 export interface CardMarker {
   // What a screen reader says for it: "김민준", "공식 행사 · AI 커리어 설명회".
   name: string;
-  // Under a person's Avatar from the "names" level of detail on: the given name, "민준". A place's title cut at a
-  // word's end within 8 characters, "AI 커리어", which the map does not draw: no words stand under a place.
+  // A person's given name, "민준", or a place's title cut at a word's end within 8 characters, "AI 커리어". The
+  // everyday map draws neither under a mark: no words stand under a person or a place (P06-176).
   short: string;
   // On a place's pin: a Party's members; the Quests that gather for a Global Event, when they are more than one; the
   // things of a group of one kind; the things of a group of several kinds when they are more than its kinds. 0 for none
@@ -138,7 +142,8 @@ export interface CardView {
   // For a place with several things: the things, each with its card's id, its kind, its title and a line of its card,
   // such as its time.
   // `favorite` marks a Favorite Event's row with ★.
-  choices?: { id: string; kind: PlaceKind; title: string; detail: string; favorite?: boolean }[];
+  // A person among faces at one point (P06-176) is a choice of the kind `person`, with their face.
+  choices?: CardChoice[];
   // For a building of the 공부공간 layer: its Study Spaces, and 관정관's seat sectors.
   study?: StudyDetail;
   // For a group over several places: where each of its things stands, which a press brings into view.
