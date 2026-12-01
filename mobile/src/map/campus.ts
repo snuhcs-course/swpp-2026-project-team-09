@@ -7,6 +7,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LatLng } from '@/api/types';
@@ -16,6 +17,9 @@ import type { MapBounds, MapProps } from './types';
 // it is off campus for the app: the User's own Avatar is not shown there, and 장소 선택 does not open on it nor pick
 // it. The lowest zoom is the one at which the view fits inside it.
 export const CAMPUS_BOUNDS: MapBounds = { south: 37.445, west: 126.945, north: 37.471, east: 126.963 };
+
+// The main gate, "서울대 정문" in the main server's seed: where a way from off campus starts, there and here alike.
+export const MAIN_GATE: LatLng = { latitude: 37.4662863019456, longitude: 126.948422649575 };
 
 // The rectangle widened by half its height to the north and to the south and by half its width to the east and to
 // the west.

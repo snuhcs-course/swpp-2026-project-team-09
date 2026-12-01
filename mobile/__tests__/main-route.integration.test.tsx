@@ -7,11 +7,13 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { pass, screen } from './support/app';
+import { MAIN_GATE } from '@/map';
 import { EXPLANATION, givePhone, NEAR_LIBRARY, OFF_CAMPUS, ON_CAMPUS, openMain } from './support/main';
 import { DINNER, FRIEND, lookOf, press, ROUTE, wordsUnder } from './support/markers';
 import { startFresh, withoutInterestMarks } from './support/mocks';
@@ -183,18 +185,17 @@ describe('a "길찾기" that finds no way', () => {
 });
 
 describe('"길찾기" without a position to start from', () => {
-  it('brings the map to the place and says that the User is off campus', async () => {
+  // The owner's phone off campus after Release 26.12.02-2: a card said the way from 정문, and 길찾기 only said "캠퍼스 밖에
+  // 있어요". Off campus every 길찾기 walks from the main gate, as the main server measures it.
+  it('walks from the main gate off campus', async () => {
     givePhone({ permission: 'granted', position: OFF_CAMPUS });
     const user = await openMain();
     await press(user, DINNER);
 
     await press(user, '길찾기');
 
-    expect(screen.getByText('캠퍼스 밖에 있어요')).toBeOnTheScreen();
-    expect(findWalkingRoute).not.toHaveBeenCalled();
-    // Closer than the whole campus, and the card is still there to try again.
-    expect(lookOf(FRIEND)).toBe('person:full:on:f1');
-    expect(screen.getByRole('header', { name: '저녁 약속' })).toBeVisible();
+    expect(screen.getByText('정문에서 저녁 약속까지 길 안내')).toBeOnTheScreen();
+    expect(findWalkingRoute.mock.calls.map(([from]) => from)).toEqual([MAIN_GATE]);
   });
 
   it('shows the explanation before the location prompt when the permission is missing', async () => {

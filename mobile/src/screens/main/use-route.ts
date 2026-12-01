@@ -21,7 +21,7 @@ import { useWalkingRoute } from '@/features/map/use-walking-route';
 import { nearestAlong, sliceAlong } from '@/features/shuttle/line';
 import { toShuttleView } from '@/features/shuttle/adapter';
 import { useNextQuest } from '@/features/quests/use-next-quest';
-import type { FitPadding, LineStyle, MapLine } from '@/map';
+import { type FitPadding, type LineStyle, MAIN_GATE, type MapLine } from '@/map';
 import { ROUTE_PADDING } from './layout';
 import type { MainMap } from './use-main-map';
 import type { Me } from './use-me';
@@ -186,8 +186,11 @@ export function useRoute(map: MainMap, me: Me): MainRoute {
       showToast(NO_WAY, { icon: 'failure' });
     }
   }, [legs.failed, showToast, clear]);
-  const routeTo: MainRoute['routeTo'] = ({ title, position, from: measured, ride: by }, padding = ROUTE_PADDING) => {
+  const routeTo: MainRoute['routeTo'] = ({ title, position, from: given, ride: by }, padding = ROUTE_PADDING) => {
     asked.current = true;
+    // Off campus every 길찾기 walks from the main gate, as the main server measures a way from there (the owner's phone,
+    // 2026-12-02): a card or an answer that says no start of its own is walked from the gate too.
+    const measured = given ?? (me.offCampus ? { label: '정문', position: MAIN_GATE } : undefined);
     const start = measured?.position ?? from;
     if (measured === undefined && me.permission === 'checking') {
       return false;
