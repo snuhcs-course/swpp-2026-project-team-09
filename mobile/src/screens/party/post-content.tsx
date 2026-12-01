@@ -9,11 +9,11 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, type ReactNode, useState } from 'react';
+import { type ReactElement, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { now } from '@/clock';
-import { Avatar, color, font, Icon, type IconName, radius, space, text } from '@/design-system';
+import { Avatar, color, font, Icon, InfoBox, InfoLine, radius, space, text } from '@/design-system';
 import { useEventView } from '@/features/events/use-events';
 import { boardName } from '@/features/party/boards';
 import type { PostView } from '@/features/party/posts';
@@ -43,42 +43,6 @@ export function PostTop({ post }: { post: Pick<PostView, 'board' | 'fill'> }): R
       {post.board === null ? null : <PostTag words={boardName(post.board)} />}
       <View style={styles.grow} />
       <Fill words={post.fill} />
-    </View>
-  );
-}
-
-interface InfoLineProps {
-  icon: IconName;
-  children: string;
-  // The lines it may take before "…"; left out, as many as it needs.
-  lines?: number;
-  // The event of a 파티 for one, in ink and a step darker than a card's muted lines. Blue only with `link`, where the
-  // line opens the event (`EventLine`); a card takes the press itself, so its event line is not blue.
-  event?: boolean;
-  // A card's smaller, muted words, or the 모집글's.
-  small?: boolean;
-  // A line whose press opens something, in blue: a place picked on the map (P06 ticket 27), or the event's line.
-  link?: boolean;
-}
-
-// A line after its icon: the time, the place, the members, or the event. Blue only for a line that opens something.
-export function InfoLine({
-  icon,
-  children,
-  lines,
-  event = false,
-  small = false,
-  link = false,
-}: InfoLineProps): ReactElement {
-  const ink = link ? color.blue600 : event || !small ? color.ink : color.inkMuted;
-  return (
-    <View style={styles.line} testID={event ? 'event-line' : undefined}>
-      <View style={small ? styles.smallIcon : styles.icon}>
-        <Icon color={link ? color.blue600 : event ? color.ink : color.inkMuted} name={icon} size={16} />
-      </View>
-      <Text numberOfLines={lines} style={[small ? styles.smallWords : styles.words, { color: ink }]}>
-        {children}
-      </Text>
     </View>
   );
 }
@@ -143,11 +107,6 @@ export function PostHost({ name, role, line }: { name: string; role?: string; li
   );
 }
 
-// The grey box of the time, the place and the rest, each an `InfoLine`.
-export function InfoBox({ children }: { children: ReactNode }): ReactElement {
-  return <View style={styles.box}>{children}</View>;
-}
-
 // The 모집글's head: the board and the fill, and the title. The sheet draws it as its own head, over the rule.
 export function PostHead({ post }: { post: PostView }): ReactElement {
   return (
@@ -194,8 +153,6 @@ export function PostContent({ post, reasons, headed = true }: PostDetailView & {
 }
 
 // The icon stands at the middle of the first line: 16 in a line of 20 on a card, of 22 in the 모집글.
-const SMALL_DROP = 2;
-const DROP = 3;
 const BOARD_HEIGHT = 20;
 
 const styles = StyleSheet.create({
@@ -213,11 +170,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.surfaceSubtle,
   },
   boardWords: { fontFamily: font.medium, fontSize: 11, lineHeight: 14, color: color.inkMuted },
-  line: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
-  smallIcon: { paddingTop: SMALL_DROP },
-  icon: { paddingTop: DROP },
-  smallWords: { flexShrink: 1, fontFamily: font.regular, fontSize: 14, lineHeight: 20 },
-  words: { flexShrink: 1, fontFamily: font.regular, fontSize: 15, lineHeight: 22 },
   content: { gap: space[4] },
   head: { gap: space[2] },
   title: { ...text.titleLg, color: color.ink },
@@ -225,12 +177,5 @@ const styles = StyleSheet.create({
   hostWords: { flex: 1, gap: 2 },
   hostName: { fontFamily: font.semiBold, fontSize: 15, lineHeight: 22, color: color.ink },
   hostLine: { fontFamily: font.medium, fontSize: 12, lineHeight: 16, color: color.inkMuted },
-  box: {
-    gap: space[2],
-    paddingVertical: 14,
-    paddingHorizontal: space[4],
-    borderRadius: radius.lg,
-    backgroundColor: color.surfaceSubtle,
-  },
   description: { fontFamily: font.regular, fontSize: 15, lineHeight: 22, color: color.ink },
 });
