@@ -13,6 +13,7 @@
 
 import { useCallback, useState } from 'react';
 import { type TutorialRead, useHidePill, useTutorial } from '@/features/tutorial/use-tutorial';
+import { type GuideQuest, useGuideQuest } from './use-guide-quest';
 import { type TutorialGuideFlow, useGuideFlow } from './use-guide-flow';
 
 // The 새내기 가이드's list: one Tutorial Category's quests; null is the first category.
@@ -42,6 +43,8 @@ export interface TutorialFlow extends TutorialGuideFlow, TutorialRead {
   away: boolean;
   // The layer is on, and with it the chip (`useHidePill`).
   layerOn: boolean;
+  // 퀘스트에 넣기 of an item, one for its scene and its card on the map (P06 ticket 172).
+  toQuests: GuideQuest;
 }
 
 // A row of the list: the quest's guide, or its window without one; the list closes.
@@ -66,6 +69,7 @@ export function useTutorialFlow(): TutorialFlow {
   const read = useTutorial();
   const { tutorial, retry } = read;
   const pill = useHidePill(tutorial);
+  const toQuests = useGuideQuest(tutorial?.quests);
   const [list, setList] = useState<ShownList | null>(null);
   const [sheet, setSheet] = useState<string | null>(null);
   const openList = (): void => {
@@ -90,6 +94,7 @@ export function useTutorialFlow(): TutorialFlow {
   return {
     ...read,
     ...pill,
+    toQuests,
     ...guide,
     list,
     sheet,

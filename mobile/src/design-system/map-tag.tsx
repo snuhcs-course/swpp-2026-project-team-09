@@ -20,11 +20,12 @@ import { MarkBadges } from './map-mark-badges';
 import { seeThrough } from './see-through';
 import { color, font, glass, mapMark, radius } from './tokens';
 
-// 내 일정's light tag: its box, the round of its icon inside, and the icon. `rim` and `tint` are the shares of the
-// kind's colour in its border and in the icon's round.
+// 내 일정's light tag: its box, the map mark's size far and near as every mark's (P06-169), the round of its icon
+// inside, and the icon, the mark's glyph. `rim` and `tint` are the shares of the kind's colour in its border and in the
+// icon's round.
 export const TAG = {
-  far: { box: 20, round: 16, icon: 11 },
-  near: { box: 26, round: 20, icon: 14 },
+  far: { box: mapMark.size.small, round: mapMark.size.small - 6, icon: mapMark.glyph.small },
+  near: { box: mapMark.size.normal, round: mapMark.size.normal - 8, icon: mapMark.glyph.normal },
   rim: 0.28,
   tint: 0.14,
 } as const;
@@ -130,7 +131,7 @@ export function MapTag(props: MapTagProps): ReactElement {
 }
 
 // 내 일정 on the map, as the changelog of 11.24 (§ 4-4) and the `Main` board draw it: a light tag on glass with
-// the kind's line icon in the kind's colour, on that colour at 14%. A round of 20 from far away, of 26 closer, and
+// the kind's line icon in the kind's colour, on that colour at 14%. 24 from far away and 32 closer, as every mark, and
 // with its name beside the icon from the "names" level. A chosen one has a navy border and the chosen halo. It sits on
 // its middle.
 function LightTag({

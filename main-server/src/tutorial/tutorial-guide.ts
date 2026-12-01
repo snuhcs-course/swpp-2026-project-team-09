@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -19,6 +20,8 @@ export const TUTORIAL_ICONS = [
   'box',
   'laptop',
   'book',
+  // The 공부공간 layer's open book, which 관정's quest names (P06 ticket 146).
+  'bookOpen',
   'grade',
   'spark',
   'download',

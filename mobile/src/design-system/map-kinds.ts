@@ -3,12 +3,13 @@
  *
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { IconName } from './icon';
 import { color, kindTone } from './tokens';
 
-export type MapPlaceKind = 'official' | 'private' | 'party' | 'quest' | 'dining' | 'library' | 'shuttle';
+export type MapPlaceKind = 'official' | 'private' | 'party' | 'quest' | 'dining' | 'library' | 'shuttle' | 'guide';
 
 // The kind decides the colour and the icon, so that pins stay apart without colour. `name` is what a screen reader
 // says for a pin without a label. A campus service's pin is drawn apart from the tags of the others. The colours are
@@ -21,6 +22,8 @@ const KINDS: Record<MapPlaceKind, { fill: string; icon: IconName; service: boole
   dining: { fill: kindTone.meal.ink, icon: kindTone.meal.icon, service: true, name: '식당' },
   library: { fill: kindTone.study.ink, icon: kindTone.study.icon, service: true, name: '공부공간' },
   shuttle: { fill: kindTone.shuttle.ink, icon: kindTone.shuttle.icon, service: true, name: '셔틀버스' },
+  // A 새내기 가이드 item while its layer is on, in the guide's rose (P06 ticket 172).
+  guide: { fill: kindTone.guide.ink, icon: kindTone.guide.icon, service: true, name: '새내기 가이드' },
 };
 
 // A kind's colour, icon and name, for a view that draws several kinds together.

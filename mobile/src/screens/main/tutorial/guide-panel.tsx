@@ -7,6 +7,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -14,7 +15,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { RoundGlyph } from '@/design-system/round-number';
 import type { TutorialGuide, TutorialQuest } from '@/api/tutorial-types';
-import { color, font, radius, space, type TutorialCategoryTone } from '@/design-system';
+import { color, font, radius, space, tutorialCategoryTone as rose } from '@/design-system';
 import { stepAt, stepsOf } from '@/features/tutorial/guide';
 import type { GuideView } from './use-guide-flow';
 import type { TutorialFlow } from './use-tutorial-flow';
@@ -28,14 +29,13 @@ export interface GuideShown {
   quest: TutorialQuest;
   guide: TutorialGuide;
   view: GuideView;
-  tone: TutorialCategoryTone;
 }
 
-// The steps' tabs of a quest's guide, in its sheet under its head row (P06 ticket 94): the shown one on light blue and
-// every other one alike (P06 ticket 76), numbered as the guide's marks on the map are, places side by side included (the
-// audit of 2026-11-30). A tab's name takes a second
-// line rather than being cut. Nothing for a guide of one step, or while a kind is chosen.
-export function GuideSteps({ flow, guide, view, tone }: GuideShown): ReactElement | null {
+// The steps' tabs of a quest's guide, in its sheet under its head row (P06 ticket 94): the shown one in the guide's rose
+// on its soft ground, as its mark on the map is (the user's choice of 2026-12-01), every other one alike (P06 ticket 76),
+// numbered as the guide's marks on the map are, places side by side included (the audit of 2026-11-30). A tab's name
+// takes a second line rather than being cut. Nothing for a guide of one step, or while a kind is chosen.
+export function GuideSteps({ flow, guide, view }: GuideShown): ReactElement | null {
   const steps = stepsOf(guide, view.kind);
   const now = stepAt(guide, view)?.index ?? 0;
   if (steps.length < 2) {
@@ -59,17 +59,12 @@ export function GuideSteps({ flow, guide, view, tone }: GuideShown): ReactElemen
             >
               <RoundGlyph
                 height={NUMBER}
-                style={[
-                  styles.tabNumber,
-                  on ? { backgroundColor: tone.ink, color: color.onPrimary } : styles.numberOff,
-                ]}
+                style={[styles.tabNumber, on ? styles.numberOn : styles.numberOff]}
                 width={NUMBER}
               >
                 {String(at + 1)}
               </RoundGlyph>
-              <Text style={[styles.tabWords, on ? [styles.tabWordsOn, { color: tone.ink }] : styles.tabWordsOff]}>
-                {step.tab}
-              </Text>
+              <Text style={[styles.tabWords, on ? styles.tabWordsOn : styles.tabWordsOff]}>{step.tab}</Text>
             </Pressable>
           );
         })}
@@ -92,11 +87,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[1],
     borderRadius: radius.md,
   },
-  tabOn: { backgroundColor: color.blue100 },
+  tabOn: { backgroundColor: rose.soft },
   tabOff: { borderWidth: 1, borderColor: color.border, backgroundColor: color.surface },
   tabNumber: { overflow: 'hidden', borderRadius: radius.full, fontFamily: font.bold, fontSize: 11 },
+  numberOn: { backgroundColor: rose.ink, color: color.onPrimary },
   numberOff: { backgroundColor: color.border, color: color.inkMuted },
   tabWords: { flexShrink: 1, fontFamily: font.medium, fontSize: 14, lineHeight: 20, textAlign: 'center' },
-  tabWordsOn: { fontFamily: font.bold },
+  tabWordsOn: { fontFamily: font.bold, color: rose.ink },
   tabWordsOff: { color: color.inkMuted },
 });

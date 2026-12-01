@@ -6,6 +6,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -86,7 +87,7 @@ describe('Global Events at one point', () => {
     answerEvents(server, { events: [STARRED, TALK] });
     const user = await openMain();
     // The star's pin at every level, with the count.
-    expect(lookOf(TWO_AT_ONE_POINT)).toBe('official:pin:2:starred');
+    expect(lookOf(TWO_AT_ONE_POINT)).toBe('official:dot:2:starred');
 
     await zoomIn(user, 2);
 
@@ -100,7 +101,7 @@ describe('Global Events at one point', () => {
     await openMain();
 
     // Its pin at every level, with the count of the two 파티 that gather for it.
-    expect(lookOf(EVENT)).toBe('official:pin:2:starred');
+    expect(lookOf(EVENT)).toBe('official:dot:2:starred');
     expect(screen.queryByRole('button', { name: /^공식 행사 \d+개/u })).toBeNull();
   });
 });
@@ -117,7 +118,7 @@ describe("the merged marker's card", () => {
     expect(screen.getByText('오늘 18:00–20:00')).toBeVisible();
     expect(screen.getAllByTestId('map-card')).toHaveLength(1);
     // The merged marker stands for the chosen event, and looks selected.
-    expect(lookOf(TWO_AT_ONE_POINT)).toBe('official:pin:2:starred:selected');
+    expect(lookOf(TWO_AT_ONE_POINT)).toBe('official:dot:2:starred:selected');
 
     await press(user, '같이 갈 사람 찾기');
     await pass(500);
@@ -144,7 +145,7 @@ describe('the merged marker, as events come and go', () => {
     });
 
     // The same marker: its card stays open, with a small round for the new event.
-    expect(lookOf(THREE_AT_ONE_POINT)).toBe('official:pin:3:starred:selected');
+    expect(lookOf(THREE_AT_ONE_POINT)).toBe('official:dot:3:starred:selected');
     expect(other('딥러닝 세미나')).toBeVisible();
 
     server.on('GET /global-events', { status: 200, body: [TALK, SEMINAR] });
@@ -153,7 +154,7 @@ describe('the merged marker, as events come and go', () => {
     });
 
     // The chosen event left: the card stays on the place's first event that is left.
-    expect(lookOf(TWO_AT_ONE_POINT)).toBe('official:pin:2:starred:selected');
+    expect(lookOf(TWO_AT_ONE_POINT)).toBe('official:dot:2:starred:selected');
     expect(chosen('AI 커리어 설명회')).toBeNull();
     expect(other('AI 커리어 설명회')).toBeNull();
     expect(chosen('컴퓨터공학부 취업 특강')).toBeVisible();
@@ -164,7 +165,7 @@ describe('the merged marker, as events come and go', () => {
     });
 
     // Its pin at every level, with the count of the two 파티 that gather for it.
-    expect(lookOf(EVENT)).toBe('official:pin:2:starred');
+    expect(lookOf(EVENT)).toBe('official:dot:2:starred');
     expect(screen.queryByRole('button', { name: /^공식 행사 \d+개/u })).toBeNull();
   });
 });
