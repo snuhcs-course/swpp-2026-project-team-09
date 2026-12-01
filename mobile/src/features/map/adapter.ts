@@ -62,7 +62,7 @@ export type CardMark =
   | { type: 'faces'; faces: readonly GroupFace[] };
 
 // The kinds of a place in the design system.
-export type PlaceKind = 'official' | 'party' | 'quest' | 'dining' | 'shuttle' | 'library';
+export type PlaceKind = 'official' | 'party' | 'quest' | 'class' | 'dining' | 'shuttle' | 'library';
 
 // The thing's marker on the map, beside its `mark` and its `position`.
 export interface CardMarker {
@@ -102,7 +102,8 @@ export interface CardView {
     | 'shuttle-vehicle'
     | 'study'
     | 'invitation'
-    | 'made-quest';
+    | 'made-quest'
+    | 'class';
   mark: CardMark;
   marker: CardMarker;
   // "공식 행사 · 컴퓨터공학부 공지"
@@ -192,6 +193,7 @@ export const cardId = {
   study: (placeId: string): string => `study:${placeId}`,
   invitation: (invitationId: string): string => `${INVITATION_CARD}${invitationId}`,
   madeQuest: (questId: string): string => `made-quest:${questId}`,
+  class: (questId: string): string => `class:${questId}`,
 } as const;
 
 // The Friend's user id of a card's id, which a marker or an Avatar on the map carries, or null for anything else.
@@ -299,6 +301,32 @@ function partyCard(
   };
 }
 
+// A class of the User's Timetable, as the Quest list has it (P06-177): its building marked by the list's round for a
+// class, the grey clock; when and where, and the way there.
+function classCard(
+  quest: Quest,
+  subQuest: ReturnType<typeof shownWhileOn>,
+  { now, meId }: { now: Date; meId: string },
+): Omit<CardView, 'id' | 'position'> {
+  const shown = {
+    start: subQuest?.startsAt ?? null,
+    end: subQuest?.endsAt ?? null,
+    label: subQuest?.place?.label ?? '',
+    now,
+    meId,
+  };
+  return {
+    kind: 'class',
+    mark: { type: 'place', place: 'class' },
+    marker: { name: `강의 · ${quest.title}`, short: shortTitle(quest.title), count: 0, minutesOld: null },
+    subLabel: '강의',
+    title: quest.title,
+    lines: whenWhereWho(quest, shown),
+    primary: { label: ROUTE_BUTTON, action: 'route' },
+    secondary: null,
+  };
+}
+
 // A Party is where and when its Quest is, and the User reads only the Quests the User holds. So what stands on the
 // map is the User's own Quests with a place; a listed Party of others has no place to stand on.
 function questCards({ quests, myParty, parties, meId, now }: MapSources): CardView[] {
@@ -306,8 +334,11 @@ function questCards({ quests, myParty, parties, meId, now }: MapSources): CardVi
     const party = partyOf(quest, myParty, parties);
     const shown = shownWhileOn(quest, party !== null);
     const position = positionOf(shown);
-    if (quest.classQuest || position === null) {
+    if (position === null) {
       return [];
+    }
+    if (quest.classQuest) {
+      return [{ id: cardId.class(quest.id), ...classCard(quest, shown, { now, meId }), position }];
     }
     const card = partyCard(quest, party, otherHolders(quest, meId), { now, meId });
     const request = requestFlagOf(quest, shown?.startsAt ?? null, now);
