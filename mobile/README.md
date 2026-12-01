@@ -1298,7 +1298,10 @@ invitations (`초대 {n}`, red).
   made 파티's room with "일부 일정을 저장하지 못했어요".
 - **A second press after a lost answer** (`form/use-retry.ts`, P06 ticket 161) finishes the 파티 the main server may
   already have made: the form, or the Proposal card, sends the same `Idempotency-Key` again while the 파티 is unchanged,
-  and attends an event it already attended without taking the Quest found for it as a 파티 held from before.
+  and for an event fills in the own 파티 found only when a lost attend of its own made it: held alone and made while
+  that attend was on its way, give or take 30 s. Any other own 파티, one a Friend joined since or one made elsewhere
+  after, still opens as held, as the Proposal card lives as long as the main screen. Only no answer or a 5xx counts as
+  lost; a 4xx refused it.
 - **From a Friend** (the frame `PartyAppt`): `파티 만들기` on a Friend's card on the map and the Friend panel's
   `{name}님과 파티 만들기` open `/party-form?friendId=<id>`, the form as 비공개 with that Friend chosen under `친구 초대`.
   Making it posts the Closed Quest and invites the Friend, with the toast `비공개 파티를 만들었어요 · 1명에게 초대 요청`.
