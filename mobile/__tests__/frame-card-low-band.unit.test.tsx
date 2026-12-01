@@ -116,8 +116,10 @@ describe('lowBandOf', () => {
     expect(lowBandOf(caps, heights, { padTop: 12, natural: null, lowEnd: null })).toBe(10);
   });
 
-  it('stands under a first whole row the content tells, when that hides more than the last whole line', () => {
+  // #964's review: the band stands exactly under the row the content tells, never over part of it (with 6 left under
+  // the row, the line band of 10 covered 4 of it).
+  it('stands exactly under the first whole row the content tells', () => {
     expect(lowBandOf(caps, heights, { padTop: 12, natural: 60, lowEnd: 40 })).toBe(118 - 12 - 40);
-    expect(lowBandOf(caps, heights, { padTop: 12, natural: 60, lowEnd: 100 })).toBe(10);
+    expect(lowBandOf(caps, heights, { padTop: 12, natural: 60, lowEnd: 100 })).toBe(118 - 12 - 100);
   });
 });
