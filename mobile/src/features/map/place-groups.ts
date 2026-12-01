@@ -6,6 +6,7 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LatLng } from '@/api/types';
@@ -14,7 +15,15 @@ import { shortTitle } from './short-name';
 
 // The kinds in the order a group draws and lists them, each with its word on a chip and, for a group of that kind
 // alone, its word as its own pin says it.
-export const PLACE_KINDS: readonly PlaceKind[] = ['official', 'party', 'quest', 'dining', 'library', 'shuttle'];
+export const PLACE_KINDS: readonly PlaceKind[] = [
+  'official',
+  'party',
+  'quest',
+  'dining',
+  'library',
+  'shuttle',
+  'guide',
+];
 
 export const KIND_WORDS: Readonly<Record<PlaceKind, { chip: string; alone: string }>> = {
   official: { chip: '행사', alone: '공식 행사' },
@@ -23,6 +32,7 @@ export const KIND_WORDS: Readonly<Record<PlaceKind, { chip: string; alone: strin
   dining: { chip: '식당', alone: '식당' },
   library: { chip: '공부', alone: '공부공간' },
   shuttle: { chip: '셔틀', alone: '셔틀버스' },
+  guide: { chip: '가이드', alone: '새내기 가이드' },
 };
 
 // The id of a place on the map where several things are, from its position alone, so that it stays while things

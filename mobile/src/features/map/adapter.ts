@@ -58,7 +58,7 @@ export type CardMark =
   | { type: 'group'; kinds: readonly PlaceKind[]; starred?: boolean };
 
 // The kinds of a place in the design system.
-export type PlaceKind = 'official' | 'party' | 'quest' | 'dining' | 'shuttle' | 'library';
+export type PlaceKind = 'official' | 'party' | 'quest' | 'dining' | 'shuttle' | 'library' | 'guide';
 
 // The thing's marker on the map, beside its `mark` and its `position`.
 export interface CardMarker {
@@ -99,7 +99,9 @@ export interface CardView {
     | 'study-cluster'
     | 'event-cluster'
     | 'invitation'
-    | 'made-quest';
+    | 'made-quest'
+    // A 새내기 가이드 item, at its first place, while the guide's layer is on (P06 ticket 165).
+    | 'guide';
   mark: CardMark;
   marker: CardMarker;
   // "공식 행사 · 컴퓨터공학부 공지"
@@ -148,6 +150,8 @@ export interface CardView {
   event?: { id: string; favorite: boolean };
   // For a Global Event or a 파티: what its card's 자세히 보기 and a press on its name open.
   detail?: CardDetail;
+  // For a 새내기 가이드 item's card: its quest's key.
+  guide?: { key: string };
 }
 
 // An event's detail sheet, as the 행사 tab opens it; a 파티's 모집글 (`post`), or the room of one the User holds that has
@@ -188,6 +192,7 @@ export const cardId = {
   study: (placeId: string): string => `study:${placeId}`,
   invitation: (invitationId: string): string => `${INVITATION_CARD}${invitationId}`,
   madeQuest: (questId: string): string => `made-quest:${questId}`,
+  guide: (questKey: string): string => `guide:${questKey}`,
 } as const;
 
 // The Friend's user id of a card's id, which a marker or an Avatar on the map carries, or null for anything else.
