@@ -9,6 +9,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useState } from 'react';
@@ -32,8 +33,8 @@ interface PlanFormProps {
   // The Sub Quest edited, or null for a new one.
   editing: SubQuest | null;
   onCancel: () => void;
-  // True once the main server took it, which closes the form.
-  onSave: (content: SubQuestContent) => Promise<boolean>;
+  // True once it was taken, which closes the form. `where` is the place as the form shows it, for a step not yet sent.
+  onSave: (content: SubQuestContent, where: { words: string; picked: PickedPlace | null }) => Promise<boolean>;
 }
 
 // The Sub Quest's place as if picked on the map. Words alone were typed, and are named again when sent.
@@ -61,6 +62,14 @@ function timeToSave(
     return { startsAt: time?.startsAt ?? null, endsAt: time?.endsAt ?? null };
   }
   return { startsAt: editing.startsAt, endsAt: storedEnd(editing.startsAt, editing.endsAt) };
+}
+
+function contentOf(
+  title: string,
+  time: Pick<SubQuestContent, 'startsAt' | 'endsAt'>,
+  place: SubQuestContent['place'],
+): SubQuestContent {
+  return { title: title.trim(), ...time, ...(place === undefined ? {} : { place }) };
 }
 
 // `언제`: a button with the range chosen, "오늘 15:00–16:00", which closes the keyboard and opens the date·time sheet.
@@ -163,11 +172,7 @@ export function PlanForm({ editing, onCancel, onSave }: PlanFormProps): ReactEle
     setSaving(true);
     void placeToSend(words, picked)
       .then((place) =>
-        onSave({
-          title: title.trim(),
-          ...timeToSave(editing, opened, time),
-          ...(place === undefined ? {} : { place }),
-        }),
+        onSave(contentOf(title, timeToSave(editing, opened, time), place), { words: words.trim(), picked }),
       )
       .finally(() => {
         setSaving(false);
