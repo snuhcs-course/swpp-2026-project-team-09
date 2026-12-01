@@ -75,10 +75,19 @@ export async function openSheet(key: string): Promise<User> {
   return user;
 }
 
+// An item's scene from its row in the list: the row opens the item's card on the map where the item has a place (P06
+// ticket 170), whose 자세히 보기 opens the scene; else the row opens the scene itself.
+export async function openRow(user: User, key: string): Promise<void> {
+  await pressAndWait(user, rowName(key));
+  if (screen.queryByRole('button', { name: '자세히 보기' }) !== null) {
+    await pressAndWait(user, '자세히 보기');
+  }
+}
+
 // A quest's guide, opened from its row in the list.
 export async function openGuide(key: string): Promise<User> {
   const user = await openAsFreshman();
   await openListAt(user, key);
-  await pressAndWait(user, rowName(key));
+  await openRow(user, key);
   return user;
 }

@@ -15,7 +15,7 @@ import { AI_INPUT, button, findButton } from './support/lists';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { FRIEND } from './support/markers';
 import { startFresh } from './support/mocks';
-import { LIST, openGuide, pressAndWait, rowName, TO_LIST } from './support/tutorial';
+import { LIST, openGuide, openRow, TO_LIST } from './support/tutorial';
 import { apiClient } from '@/api/client';
 import { TUTORIAL_CATEGORIES, TUTORIAL_CONTENT } from '@/api/mock/data/tutorial';
 
@@ -200,7 +200,7 @@ describe('a guide on the map', () => {
     await user.press(button(TO_LIST));
     expect(within(screen.getByLabelText(LIST)).getByRole('button', { name: '이동' })).toBeSelected();
 
-    await pressAndWait(user, rowName('admin-shuttle'));
+    await openRow(user, 'admin-shuttle');
     await user.press(button('닫기'));
     expect(findButton(TO_LIST)).toBeNull();
     expect(screen.getByLabelText(AI_INPUT)).toBeVisible();
