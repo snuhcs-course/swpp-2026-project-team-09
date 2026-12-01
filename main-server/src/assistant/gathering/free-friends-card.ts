@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -81,7 +82,7 @@ export async function keepFreeFriendsCard(
 }
 
 // Once every tool has run, the card kept is presented beside nothing: never in the place of what the run drew (a plan
-// with 민수, findFriend's Lookup, a refusal) or of the buttons it put under the words, whichever tool of a step finished
+// with 민수, findFriend's Lookup, a refusal, a Proposal, a card) or of the buttons it put under the words, whichever tool of a step finished
 // first (PR 897's review).
 export function presentFreeFriendsCard(presented: Presented): void {
   const card = presented.freeFriendsCard;
@@ -104,9 +105,12 @@ export function presentingFreeFriendsCard(
 const onScreen = (shown: PlanInput | null, asked: { date: string; meal?: string }): boolean =>
   shown !== null && shown.kind === 'meal' && shown.date === asked.date && shown.meal === asked.meal;
 
+// What the run drew that an answer would take the place of: the app draws a Proposal and a card such as a booking only
+// beside no answer.
 function drawsAlready(presented: Presented): boolean {
-  const { answer, lookup, refusal, mapButtons, offers = [] } = presented;
-  return answer !== null || lookup !== null || refusal !== null || mapButtons.length > 0 || offers.length > 0;
+  const { answer, lookup, refusal, proposal, cards, mapButtons, offers = [] } = presented;
+  const shown = answer !== null || lookup !== null || refusal !== null || proposal !== null || cards.length > 0;
+  return shown || mapButtons.length > 0 || offers.length > 0;
 }
 
 const NONE_MISSING: MissingInputs = { locationMissing: null, noClasses: false };

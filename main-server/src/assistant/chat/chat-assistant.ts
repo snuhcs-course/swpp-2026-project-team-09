@@ -315,13 +315,9 @@ function searchTools(services: ChatAssistantServices, framed: boolean): Record<s
 export function chatAssistant(services: ChatAssistantServices, options?: ChatAssistantOptions): Feature {
   const { menus, shuttle, freeTime, library, tutorial } = services;
   const drawsAnswers = options?.drawsAnswers ?? false;
-  const card = freeFriendsCardFor(services.plans.meals, freeTime, drawsAnswers);
-  const { getMyDay, findFreeTimeEvents, findFreeFriends, findMealRestaurants, showRestaurants } = freeTimeTools(
-    freeTime,
-    isFramed(options),
-    card,
-  );
   const framed = isFramed(options);
+  const freeTools = freeTimeTools(freeTime, framed, freeFriendsCardFor(services.plans.meals, freeTime, drawsAnswers));
+  const { getMyDay, findFreeTimeEvents, findFreeFriends, findMealRestaurants, showRestaurants } = freeTools;
   const onMap = withRefusals(
     withLookups(plannedOnMap(services, { findMealRestaurants, showRestaurants }, options), services, drawsAnswers),
     freeTime,

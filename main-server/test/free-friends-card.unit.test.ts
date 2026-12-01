@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Presented } from '../src/assistant/feature.js';
@@ -244,19 +245,35 @@ const drawRefusal = (shown: Presented): void => {
 const drawLayerButton = (shown: Presented): void => {
   shown.mapButtons.push('dining');
 };
+// "저녁에 누구 돼? 되는 애들이랑 학생회관에서 저녁 파티 만들어줘": the app draws a Proposal and its 만들기 only beside no
+// answer (PR 897's review).
+const drawProposal = (shown: Presented): void => {
+  shown.proposal = {
+    title: '저녁 같이 먹어요',
+    description: '오늘 저녁 학생회관에서 같이 먹어요',
+    joinPolicy: 'open',
+    board: 'meal',
+    capacity: 4,
+    startsAt: '2026-11-17T18:00:00+09:00',
+    place: null,
+    globalEvent: null,
+    invitees: [],
+  };
+};
 const drawOffers = (shown: Presented): void => {
   shown.offers = [{ kind: 'quest', label: '방', questId: 'q' }];
 };
 
 // The card was presented as soon as it was built, so a question or buttons that came after it found an answer drawn and
 // stood aside ("저녁에 누구 돼? 지은이랑 먹을래" with two 지은이 asked nothing). Partitions: a Lookup, a refusal, a layer's
-// button, buttons under the words.
+// button, buttons under the words, a Proposal.
 describe('The card beside what is drawn later in the run', () => {
   it.each([
     ['a Lookup', drawLookup],
     ['a refusal', drawRefusal],
     ['a layer’s button', drawLayerButton],
     ['buttons under the words', drawOffers],
+    ['a Proposal', drawProposal],
   ])('stays out beside %s', async (_, draw) => {
     const context = contextOf();
 
