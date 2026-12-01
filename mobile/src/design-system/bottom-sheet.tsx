@@ -9,6 +9,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useCallback, useMemo, useState } from 'react';
@@ -23,7 +24,7 @@ import { Overlay } from './overlay';
 import { type SheetPull, useBodyPan, useScrollTop, useSheetPan, useSheetPull } from './sheet-pull';
 import { type SheetBody, SheetBodyContext } from './sheet-scroll';
 import { color, radius, space, text } from './tokens';
-import { useSlide } from './use-slide';
+import { RISE, useSlide } from './use-slide';
 
 interface BottomSheetProps {
   open: boolean;
@@ -46,8 +47,6 @@ interface BottomSheetProps {
   testID?: string;
   children: ReactNode;
 }
-
-const RISE = 600;
 
 // What the sheet shows, its children or its head: while it is open the caller's, and while it slides out what it last
 // had open, though its caller has dropped them by then (a 모집글's head is gone the moment its post is closed).

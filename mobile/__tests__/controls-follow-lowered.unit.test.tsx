@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
@@ -42,7 +43,7 @@ async function controlsAt(slide: number): Promise<void> {
   await render(
     <LoweredSlide value={makeMutable(slide)}>
       <ZoomControl onMyPosition={noop} onZoomIn={noop} onZoomOut={noop} />
-      <LayerControls onGuide={noop} stack={STACK} />
+      <LayerControls guide={{ on: false, busy: false, onPress: noop }} stack={STACK} />
     </LoweredSlide>,
   );
 }

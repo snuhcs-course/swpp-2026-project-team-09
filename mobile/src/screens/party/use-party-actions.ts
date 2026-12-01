@@ -13,6 +13,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, type QueryKey, useQueryClient } from '@tanstack/react-query';
@@ -153,11 +154,11 @@ export function usePartyActions(): PartyActions {
       try {
         await requests();
         if (done !== null) {
-          showToast(done, undefined, undefined, link);
+          showToast(done, { icon: 'success', action: link });
         }
         return true;
       } catch (error) {
-        showToast((await refused?.(error)) ?? refusalWords(error, ENTERING), undefined, 'alert');
+        showToast((await refused?.(error)) ?? refusalWords(error, ENTERING), { icon: 'failure' });
         return false;
       } finally {
         for (const queryKey of PARTY_KEYS) {
@@ -206,12 +207,12 @@ export function useFindActions(): FindActions {
       try {
         await saving();
       } catch {
-        showToast(NOT_KEPT, undefined, 'alert');
+        showToast(NOT_KEPT, { icon: 'failure' });
         return false;
       }
       await queryClient.invalidateQueries({ queryKey });
       if (done !== null) {
-        showToast(done);
+        showToast(done, { icon: 'success' });
       }
       return true;
     };

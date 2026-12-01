@@ -3,9 +3,10 @@
  *
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { type SharedValue, useSharedValue, withSpring } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { heightOf, type Level, type LevelHeights } from './card-levels';
@@ -135,15 +136,35 @@ interface LetGoRun {
   settle: (level: Level) => void;
 }
 
+// A let-go's run at its step: React holds the place, the step settles, and the let-go hears it.
+function arrived(
+  at: number,
+  to: Level,
+  {
+    setRest,
+    settle,
+    arrive,
+  }: { setRest: (rest: number) => void; settle: (level: Level) => void; arrive: (() => void) | null },
+): void {
+  setRest(at);
+  settle(to);
+  arrive?.();
+}
+
 // The run of a let-go (`back`): to its step with the finger's speed, or none when that speed points away from the step,
 // so that no frame goes back. A toss up begins its run on the UI thread (`card-drag`): `back` only keeps its step, and
-// `landed` ends it. `arrive` is told at the run's end, with where the card rests.
+// `landed` ends it, in either order. `arrive` is told at the run's end, with where the card rests.
 function useLetGoRun(p: LetGoRun): {
   back: (to: Level, velocity?: number, started?: boolean, arrive?: () => void) => void;
   landed: (to: Level) => void;
 } {
   const { heights, room, offset, reduce, aimed, running, setRest, settle } = p;
   const arriving = useRef<(() => void) | null>(null);
+  // A toss's run that ended before `back` kept its step: the grip's word and the camera waited for a step never told.
+  const landedFirst = useRef<Level | null>(null);
+  // Whether the toss under way has had its `back`: a run that lands after it is not kept for the next toss, whose own
+  // run has only begun (PR 937's review).
+  const backed = useRef(false);
   const back = useCallback(
     (to: Level, velocity = 0, started = false, arrive: (() => void) | null = null) => {
       if (heights === null || room === null) {
@@ -153,31 +174,57 @@ function useLetGoRun(p: LetGoRun): {
       running.current = !reduce;
       const at = room - heightOf(to, heights);
       arriving.current = arrive;
+      const early = landedFirst.current;
+      landedFirst.current = null;
+      backed.current = started && early !== to;
       if (started) {
         aimed.current = at;
+        // The toss's run may have ended before its step reached React: it is told now (P06 ticket 147).
+        if (early === to) {
+          arriving.current = null;
+          arrived(at, to, { setRest, settle, arrive });
+        }
         return;
       }
       const toward = (at - offset.value) * velocity > 0 ? velocity : 0;
       runTo(offset, at, { reduce, aimed, velocity: toward }, () => {
-        setRest(at);
-        settle(to);
-        arrive?.();
+        arrived(at, to, { setRest, settle, arrive });
       });
     },
     [heights, room, offset, reduce, aimed, running, setRest, settle],
   );
-  const landed = useCallback(
+  const landed = useLanded(p, { arriving, landedFirst, backed });
+  return { back, landed };
+}
+
+// A toss's run at its end: at the place its `back` aimed for, it arrives; ended before its `back`, its step is kept for
+// it (`landedFirst`).
+function useLanded(
+  { heights, room, aimed, setRest, settle }: LetGoRun,
+  {
+    arriving,
+    landedFirst,
+    backed,
+  }: {
+    arriving: RefObject<(() => void) | null>;
+    landedFirst: RefObject<Level | null>;
+    backed: RefObject<boolean>;
+  },
+): (to: Level) => void {
+  return useCallback(
     (to: Level) => {
       if (heights !== null && room !== null && aimed.current === room - heightOf(to, heights)) {
         setRest(aimed.current);
         settle(to);
         arriving.current?.();
         arriving.current = null;
+      } else if (!backed.current) {
+        landedFirst.current = to;
       }
+      backed.current = false;
     },
-    [heights, room, aimed, setRest, settle],
+    [heights, room, aimed, setRest, settle, arriving, landedFirst, backed],
   );
-  return { back, landed };
 }
 
 // The offset running to its step. A step the User asked for runs: a let-go by `back`, a screen reader's or back's step

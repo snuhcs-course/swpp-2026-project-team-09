@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -81,7 +82,7 @@ function useInvite(
     const refused = await invite(quest.id, chosen);
     void queryClient.invalidateQueries({ queryKey: SENT_INVITATIONS_KEY });
     void queryClient.invalidateQueries({ queryKey: QUESTS_KEY });
-    showToast(toastOf(chosen.length, refused), undefined, refused.count === chosen.length ? 'alert' : undefined);
+    showToast(toastOf(chosen.length, refused), { icon: refused.count === 0 ? 'success' : 'failure' });
     if (refused.count < chosen.length) {
       askForPush();
     }

@@ -3,6 +3,7 @@
  *
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -19,8 +20,9 @@ import { answerShuttle } from './support/shuttle';
 
 // P04 ticket 49, against the fake main server: the list of questions is in two groups. "지금 대화" lists the current
 // conversation's questions, the one on screen tinted. "이전 대화" lists each kept conversation as one row, whose trash
-// erases it at once; its "모두 지우기" asks in the app's dialog. The current conversation stays, with what "이어서
-// 말하기" goes on from.
+// erases it at once; its "모두 지우기" asks in the app's dialog, and leaves the current conversation, with what "이어서
+// 말하기" goes on from. The current conversation's own trash, first in the list, is P06 ticket 157's
+// (`answer-remove-current`).
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -129,7 +131,8 @@ describe('the earlier conversations in the list of questions', () => {
   it('erases one kept conversation at once with its trash, the others staying', async () => {
     const user = await threeConversations();
 
-    const [trash] = list().getAllByRole('button', { name: '이 대화 지우기' });
+    // The first trash is the current conversation's; the second, the latest kept one's.
+    const [, trash] = list().getAllByRole('button', { name: '이 대화 지우기' });
     if (trash === undefined) {
       throw new Error('No trash');
     }

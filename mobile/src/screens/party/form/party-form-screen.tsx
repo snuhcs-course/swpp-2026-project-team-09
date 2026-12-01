@@ -21,7 +21,6 @@ import { router, useIsFocused } from 'expo-router';
 import { type ReactElement, type RefObject, useRef, useState } from 'react';
 import { Pressable, type ScrollView, StyleSheet, View } from 'react-native';
 import { dismissKeyboard } from '@/hooks/use-keyboard-height';
-import { Text } from '@/design-system/scaled-text';
 import {
   friendsQuery,
   globalEventAnnouncersQuery,
@@ -30,7 +29,7 @@ import {
   placesQuery,
   questQuery,
 } from '@/api/queries';
-import { Button, color, ErrorState, font, FullScreenPanel, LoadingState, space, useToastAbove } from '@/design-system';
+import { Button, ErrorState, FullScreenPanel, LoadingState, space, useToastAbove } from '@/design-system';
 import { type HeldProposal, heldProposal } from '@/features/party/held-proposal';
 import type { Missing } from '@/features/party/making';
 import { ROOM_WORDS } from '@/features/quests/room-words';
@@ -38,10 +37,12 @@ import { EventPicker } from './event-field';
 import { FriendSheet } from './friend-sheet';
 import { useKeptHeight } from './kept-height';
 import { BoardRow, CapacityRow, FriendsRow, VisibilityRows } from './party-form-fields';
+import { FormSectionTitle, FormSteps } from './form-steps';
 import { PlanBox } from './plan-box';
 import { PosterRow, TextInPlace, TitleInPlace } from './preview-fields';
 import { proposalStart } from './proposal-start';
 import { eventOfQuest, type FormProps, type FormState, useFormState } from './use-form-state';
+import { noticePlace } from '../../notice-place';
 
 const FOOTER = 81;
 
@@ -73,7 +74,7 @@ function Settings({ state, frames }: SettingsProps): ReactElement {
   const names = state.friends.filter(({ id }) => state.chosen.includes(id)).map(({ name }) => name);
   return (
     <View>
-      <Text style={styles.section}>파티 설정</Text>
+      <FormSectionTitle>파티 설정</FormSectionTitle>
       <CapacityRow floor={state.floor} form={form} least={state.least} onChange={change} />
       <VisibilityRows form={form} onChange={change} />
       {open ? (
@@ -111,8 +112,8 @@ interface PreviewProps {
   onChooseEvent: () => void;
 }
 
-// The page, from the top: the title, the poster, the text, the box of the time, the place and the event, and
-// '파티 설정'. A press outside a field drops the keyboard, and the words typed stay.
+// The page, from the top: the title, the poster, the text, the box of the time, the place and the event, a new 파티's
+// 일정 after it, and '파티 설정'. A press outside a field drops the keyboard, and the words typed stay.
 function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactElement {
   const { form, change, marked } = state;
   const poster = usePoster(props);
@@ -138,12 +139,21 @@ function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactEl
           value={form.description}
         />
       </View>
-      <PlanBox
-        event={{ event: form.event, locked: state.eventLocked, onChoose: onChooseEvent }}
-        onTime={change}
-        place={{ words: state.words, picked: state.picked, onWords: state.setWords, onPicked: state.setPicked }}
-        time={form.startsAt === null ? null : { startsAt: form.startsAt, endsAt: form.endsAt }}
-      />
+      <FormSteps
+        editing={state.editing}
+        onChange={(update) => {
+          change((held) => ({ steps: update(held.steps) }));
+        }}
+        steps={form.steps}
+        title={form.title}
+      >
+        <PlanBox
+          event={{ event: form.event, locked: state.eventLocked, onChoose: onChooseEvent }}
+          onTime={change}
+          place={{ words: state.words, picked: state.picked, onWords: state.setWords, onPicked: state.setPicked }}
+          time={form.startsAt === null ? null : { startsAt: form.startsAt, endsAt: form.endsAt }}
+        />
+      </FormSteps>
       <Settings frames={frames} state={state} />
     </Pressable>
   );
@@ -188,7 +198,7 @@ function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
   const body = useRef<View>(null);
   const frames: Frames = useRef({});
   const kept = useKeptHeight();
-  useToastAbove(FOOTER, useIsFocused());
+  useToastAbove(noticePlace({ kind: 'footer', height: FOOTER }, 0).bottom, useIsFocused());
   const words = wordsOf(props.quest, state.form.visibility === 'public');
   const submit = (): void => {
     dismissKeyboard();
@@ -320,5 +330,4 @@ const styles = StyleSheet.create({
   under: { flex: 1 },
   body: { gap: space[5], padding: space[4] },
   post: { gap: space[3] },
-  section: { marginBottom: space[1], fontFamily: font.bold, fontSize: 13, lineHeight: 18, color: color.inkMuted },
 });

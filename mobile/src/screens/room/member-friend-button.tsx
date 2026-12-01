@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -54,17 +55,19 @@ export function useFriendPresses(): {
   const changes = useFriendChanges();
   const showToast = useToast();
   const refusedToast = (error: unknown): void => {
-    showToast(refusedWords(error), undefined, 'alert');
+    showToast(refusedWords(error), { icon: 'failure' });
   };
   return {
     send: (member) => {
       changes.sendFriendRequestToUser(member.id).then(({ status }) => {
-        showToast(status === 'friends' ? becameFriends(member.name) : `${member.name}님에게 친구 요청을 보냈어요`);
+        showToast(status === 'friends' ? becameFriends(member.name) : `${member.name}님에게 친구 요청을 보냈어요`, {
+          icon: 'success',
+        });
       }, refusedToast);
     },
     accept: (member, requestId) => {
       changes.acceptFriendRequest(requestId).then(() => {
-        showToast(becameFriends(member.name));
+        showToast(becameFriends(member.name), { icon: 'success' });
       }, refusedToast);
     },
   };

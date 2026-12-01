@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { readFileSync } from 'node:fs';
@@ -77,6 +78,7 @@ describe('A lunch without a plan, asked in the chat, keeps its time card', () =>
     expect(answer.noPlan?.reason).toBe('no-shared-time');
     expect(answer.noPlan?.band).toEqual({
       range: { startAt: at('12:00'), endAt: at('14:30') },
+      reach: { startAt: at('12:00'), endAt: at('23:30') },
       now: at('12:10'),
       lanes: [
         {
@@ -121,6 +123,7 @@ describe('A lunch without a plan, recalculated with a Friend added, keeps its ti
     expect(answer.noPlan?.reason).toBe('no-shared-time');
     expect(answer.noPlan?.band).toEqual({
       range: { startAt: at('11:30'), endAt: at('14:30') },
+      reach: { startAt: at('11:30'), endAt: at('23:30') },
       now: at('11:30'),
       lanes: [
         { userId: stage.asker.id, name: '나', busy: [] },
@@ -157,6 +160,7 @@ describe('A lunch without a plan, recalculated with its window narrowed, keeps i
     expect(answer.plans).toEqual([]);
     expect(answer.noPlan?.band).toEqual({
       range: { startAt: at('11:00'), endAt: at('14:30') },
+      reach: { startAt: at('11:00'), endAt: at('23:30') },
       now: at('10:00'),
       lanes: [
         {
@@ -188,6 +192,7 @@ describe('A lunch without a plan, recalculated with a Class left out, keeps its 
     expect(answer.plans).toEqual([]);
     expect(answer.noPlan?.band).toEqual({
       range: { startAt: at('11:00'), endAt: at('14:30') },
+      reach: { startAt: at('11:00'), endAt: at('23:30') },
       now: at('10:00'),
       lanes: [
         { userId: stage.asker.id, name: '나', busy: [] },

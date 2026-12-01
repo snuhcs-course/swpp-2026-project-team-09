@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MapMarker, MarkerImage } from '@/map';
@@ -12,11 +13,11 @@ import { PLACE_MARK_ORDER, placeMarks } from '@/screens/main/use-pressed-place';
 
 const GRADUATE_HALL = { id: 'p39', number: '39', name: '대학원연구동', latitude: 37.45465, longitude: 126.95157 };
 const IMAGE: MarkerImage = {
-  look: 'answer:pick',
-  view: { kind: 'answer', symbol: { type: 'dot', role: 'pick', number: null }, label: null },
+  look: 'pressed',
+  view: { kind: 'pressed' },
   uri: null,
-  width: 32,
-  height: 32,
+  width: 38,
+  height: 38,
   anchor: { x: 0.5, y: 0.5 },
 };
 

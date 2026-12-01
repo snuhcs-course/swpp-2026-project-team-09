@@ -11,6 +11,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, fireEvent, within } from '@testing-library/react-native';
@@ -209,11 +210,12 @@ describe('a card', () => {
     expect(screen.queryByRole('button', { name: `${RUN.title} 관심 없음` })).toBeNull();
   });
 
-  it('shows the event of a 파티 for one in blue under the place, on one line', async () => {
+  it('shows the event of a 파티 for one under the place, on one line, in ink and not blue: the card takes the press', async () => {
     await openAt('/party');
 
     const event = card(JAZZ.title).getByText('재즈 정기공연');
-    expect(event).toHaveStyle({ color: color.blue600 });
+    expect(event).toHaveStyle({ color: color.ink });
+    expect(card(JAZZ.title).queryByTestId('event-chevron', { includeHiddenElements: true })).toBeNull();
     expect(event).toHaveProp('numberOfLines', 1);
     expect(card(RUN.title).queryByTestId('event-line')).toBeNull();
   });

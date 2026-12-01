@@ -24,3 +24,11 @@ Once an answer is recalculated, the sentence speaks of the Plan on screen, for e
 - [x] `meal-words.unit`: a recalculated answer on its second Plan, which had the reply's first place's sentence.
 
 ## Comments
+
+### Agent usage (2026-12-01)
+
+One Claude Code session (Opus 5.5, no subagents) built P01-56, P01-57 and P01-58 together, from 2026-12-01 04:05 to 06:35 KST, about 2.5 hours of agent time. The share below is an estimate by the work each took.
+
+- Agent time: about 20 minutes (estimate).
+- Tokens (this ticket's estimated share of the session's): input 60 uncached, with 10.8M cache reads and 62k cache writes; output 29k.
+- The whole session: input 512 uncached, 80,777,365 cache reads, 463,384 cache writes; output 216,510.

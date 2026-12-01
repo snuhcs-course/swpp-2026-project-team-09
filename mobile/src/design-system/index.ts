@@ -69,7 +69,6 @@ export { RoundNumber } from './round-number';
 export { STEP_ROUND, StepRound, type StepStand } from './step-round';
 export { groupPillBox, KindRounds, MapGroupDot, MapGroupPin } from './map-group-pin';
 export { AskingHalo } from './asking-halo';
-export { MAP_MARK_ROOM, MapMarkBadge } from './map-mark-badge';
 export {
   drawnSize,
   MapMark,
@@ -81,7 +80,6 @@ export {
   type MarkState,
 } from './map-mark';
 export { type MarkGlyphBadge, MarkBadges, type MarkSignals } from './map-mark-badges';
-export { MapTutorialStep, type TutorialStepShape } from './map-tutorial-pin';
 export { MapDot, MapPin, type MapPinKind, type MapPlaceKind, placeKindLook } from './map-pin';
 export { MapRestaurant, MapStudyPin } from './map-service-pin';
 export { QuestRound, type QuestRoundTone } from './quest-round';
@@ -95,9 +93,18 @@ export { EmptyState, ErrorState, LoadingState } from './states';
 export { InputBox, type InputBoxProps, type InputLook } from './input-box';
 export { TextEntry, type TextEntryProps } from './text-entry';
 export { TextField } from './text-field';
-export { useSlide } from './use-slide';
+export { RISE, useRise, useSlide } from './use-slide';
 export { WaitingDots } from './waiting-dots';
-export { type ToastAction, ToastProvider, useNotReadyToast, useToast, useToastAbove } from './toast';
+export {
+  NoticeLine,
+  type NoticeIcon,
+  type NoticeOptions,
+  type ToastAction,
+  ToastProvider,
+  useNotReadyToast,
+  useToast,
+  useToastAbove,
+} from './toast';
 export {
   classColors,
   color,
@@ -105,7 +112,7 @@ export {
   eventTone,
   font,
   halo,
-  markTail,
+  mapMark,
   kindTone,
   mapText,
   noticeTone,

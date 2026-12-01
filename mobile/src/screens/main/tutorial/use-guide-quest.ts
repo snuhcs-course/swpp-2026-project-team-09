@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -16,7 +17,7 @@ import { useToast } from '@/design-system';
 import { stepsOf } from '@/features/tutorial/guide';
 import type { GuideShown } from './guide-panel';
 
-const NOT_ADDED = '퀘스트에 넣지 못했어요. 잠시 후 다시 시도해 주세요';
+const NOT_ADDED = '퀘스트에 넣지 못했어요';
 
 type SubQuest = NonNullable<QuestMaking['subQuests']>[number];
 
@@ -79,7 +80,7 @@ export function useGuideQuest(): GuideQuest {
             void queryClient.invalidateQueries({ queryKey: QUESTS_KEY });
           },
           () => {
-            showToast(NOT_ADDED);
+            showToast(NOT_ADDED, { icon: 'failure' });
           },
         )
         .finally(() => {

@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
@@ -16,19 +17,21 @@ import { Icon } from './icon';
 import type { AnswerLabel } from './map-answer';
 import { BADGE, GAP, LABEL_MAX, markTone, pickTimeMax, RING, SUB_MAX } from './map-answer-box';
 import { RoundNumber } from './round-number';
-import { color, kindTone, mapText, radius, shadow, space, text, type ToneKind } from './tokens';
+import { color, kindTone, mapMark, mapText, radius, shadow, space, text, type ToneKind } from './tokens';
 
 const WAY_FLAGS = new Set<AnswerLabel['tone']>(['leave', 'late', 'shuttle']);
+// The chips on the map, 24 high in Bold 12 (P06-131): a way's flags, a leg's minutes and the meeting's.
+const CHIPS = new Set<AnswerLabel['tone']>([...WAY_FLAGS, 'leg', 'legOn', 'meeting']);
 // The 공부공간 layer's book before a study answer's pick's name (P10 ticket 17).
 const STUDY_BOOK = 14;
 // A meal candidate's number badge: its coral rim (P04 ticket 90).
 const MEAL_BADGE_RIM = 1.5;
 
-// A label's line: gold under a pick's title, purple under a stop's, and a candidate's kept whole beside its name.
-function lineStyle(tone: AnswerLabel['tone'], note: string | null): StyleProp<TextStyle> {
+// A label's line: gold under a pick's title (grey where it is `quiet`), purple under a stop's, and a candidate's kept whole beside its name.
+function lineStyle(tone: AnswerLabel['tone'], note: string | null, quiet: boolean): StyleProp<TextStyle> {
   return [
     styles.line,
-    tone === 'pick' && note === null && styles.pickLine,
+    tone === 'pick' && note === null && !quiet && styles.pickLine,
     tone === 'stop' && styles.stopLine,
     tone === 'candidate' && styles.candidateLine,
   ];
@@ -79,7 +82,15 @@ function titleStyle(tone: AnswerLabel['tone']): StyleProp<TextStyle> {
 }
 
 // A label's title and its line: a candidate's side by side, with its dishes under them (`sub`).
-function LabelWords({ tone, title, line, sub = null, note = null, action = null }: AnswerLabel): ReactElement {
+function LabelWords({
+  tone,
+  title,
+  line,
+  sub = null,
+  note = null,
+  action = null,
+  quiet = false,
+}: AnswerLabel): ReactElement {
   const candidate = tone === 'candidate';
   const opens = title.endsWith(OPENS);
   const titleWords = opens ? title.slice(0, -OPENS.length) : title;
@@ -96,7 +107,7 @@ function LabelWords({ tone, title, line, sub = null, note = null, action = null 
         }
       />
       {line === null ? null : (
-        <CutRow opens={action} opensStyle={styles.action} style={lineStyle(tone, note)} words={line} />
+        <CutRow opens={action} opensStyle={styles.action} style={lineStyle(tone, note, quiet)} words={line} />
       )}
     </>
   );
@@ -161,6 +172,7 @@ export function MapAnswerLabel({ label, testID }: { label: AnswerLabel; testID?:
         (sub !== null || tone === 'pick') && styles.subLabel,
         tone === 'pick' && note !== null && { maxWidth: pickTimeMax(fontScale) },
         edge,
+        CHIPS.has(tone) && styles.chip,
         tone === 'meeting' && styles.meetingLabel,
         tone === 'late' && styles.lateLabel,
         tone === 'shuttle' && styles.shuttleLabel,
@@ -214,6 +226,7 @@ const styles = StyleSheet.create({
   keptTitle: { fontFamily: mapText.smallTitle.fontFamily, color: color.inkMuted },
   sub: { ...mapText.rowLine, color: color.inkMuted },
   subLabel: { maxWidth: SUB_MAX },
+  chip: { minHeight: mapMark.chip.height },
   meetingLabel: { backgroundColor: color.ink },
   lateLabel: { backgroundColor: color.dangerSoft },
   shuttleLabel: { backgroundColor: color.svcShuttleSoft },

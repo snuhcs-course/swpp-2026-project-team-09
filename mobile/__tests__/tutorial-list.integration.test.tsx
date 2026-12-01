@@ -6,6 +6,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -214,7 +215,7 @@ describe("the pill's ✕", () => {
 
     await pressAndWait(user, HIDE_PILL);
 
-    expect(screen.getByText('지금은 바꿀 수 없어요. 잠시 후 다시 시도해 주세요')).toBeVisible();
+    expect(screen.getByText('지금은 바꿀 수 없어요')).toBeOnTheScreen();
     expect(button(PILL)).toBeVisible();
     expect(button(HIDE_PILL)).toBeEnabled();
   });

@@ -2,25 +2,24 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
 import { processColor, StyleSheet, type ViewStyle } from 'react-native';
 import { pass, screen } from './support/app';
-import { AI_INPUT, button, findButton, LAYERS } from './support/lists';
+import { button, findButton, LAYERS } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
-import { answered, startFresh } from './support/mocks';
+import { startFresh } from './support/mocks';
 import {
   COMPASS_NEEDLE,
   FLAG_CLOTH,
-  GUIDE_TILE,
-  HIDE_PILL,
-  LIST,
+  GUIDE_TILE_OFF,
+  GUIDE_TILE_ON,
   openAsFreshman,
   PILL,
   pressAndWait,
   rowName,
-  type User,
 } from './support/tutorial';
 import { apiClient } from '@/api/client';
 import { ApiError } from '@/api/errors';
@@ -45,14 +44,8 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-async function openFromStack(user: User): Promise<void> {
-  await pressAndWait(user, LAYERS);
-  await pressAndWait(user, GUIDE_TILE);
-}
-
-async function closeList(user: User): Promise<void> {
-  await user.press(within(screen.getByLabelText(LIST)).getByRole('button', { name: '닫기' }));
-  await pass(500);
+function tile(name: string): ReturnType<typeof screen.getByRole> {
+  return screen.getByRole('togglebutton', { name });
 }
 
 function drawsCompass(element: ReturnType<typeof screen.getByRole>): boolean {
@@ -61,38 +54,20 @@ function drawsCompass(element: ReturnType<typeof screen.getByRole>): boolean {
   return needle && !flag;
 }
 
+// The tile turns the guide's layer on and off (P06 ticket 164, `guide-layer-switch.integration`); the chip opens the
+// list.
 describe('the 가이드 tile', () => {
-  it('opens the list for a User who is not offered the guide, and puts no pill on the map', async () => {
-    const user = await openMain();
-    expect(findButton(PILL)).toBeNull();
-
-    await openFromStack(user);
-    expect(button(rowName('s-card'))).toBeVisible();
-    await closeList(user);
-
-    expect(screen.getByLabelText(AI_INPUT)).toBeVisible();
-    expect(findButton(PILL)).toBeNull();
-  });
-
-  it("opens the list once the pill's ✕ put it away, and leaves the pill away", async () => {
-    const user = await openAsFreshman();
-    await pressAndWait(user, HIDE_PILL);
-
-    await openFromStack(user);
-    expect(within(screen.getByLabelText(LIST)).getByRole('button', { name: '생활' })).toBeSelected();
-    await closeList(user);
-
-    expect(findButton(PILL)).toBeNull();
-    expect((await answered(apiClient.getTutorial())).state).toBe('stopped');
-  });
-
-  it('reads the content again after a first read that failed, without showing the old failure', async () => {
+  it('turns the guide on after a first read that failed, and its chip opens the content', async () => {
     const read = jest.spyOn(apiClient, 'getTutorial').mockRejectedValue(new ApiError(503, 'DOWN'));
     const user = await openMain();
     await pass(20000);
     read.mockRestore();
+    await pressAndWait(user, LAYERS);
 
-    await openFromStack(user);
+    await user.press(tile(GUIDE_TILE_OFF));
+    await pass(500);
+    await pressAndWait(user, LAYERS);
+    await pressAndWait(user, PILL);
 
     expect(screen.queryByText('불러오지 못했어요')).toBeNull();
     expect(button(rowName('s-card'))).toBeVisible();
@@ -102,7 +77,7 @@ describe('the 가이드 tile', () => {
     const user = await openMain();
     await pressAndWait(user, LAYERS);
 
-    expect(drawsCompass(button(GUIDE_TILE))).toBe(true);
+    expect(drawsCompass(tile(GUIDE_TILE_OFF))).toBe(true);
   });
 });
 
@@ -125,22 +100,23 @@ function asNative(hex: string): unknown {
 }
 
 describe("the guide's rose", () => {
-  it('fills the tile, with white icon and words, as an ON layer is filled', async () => {
-    const user = await openMain();
+  it('fills the tile while the guide is on, with white icon and words, as an ON layer is filled', async () => {
+    const user = await openAsFreshman();
     await pressAndWait(user, LAYERS);
 
-    const tile = button(GUIDE_TILE);
-    expect(tile).toHaveStyle({ backgroundColor: ROSE });
-    expect(StyleSheet.flatten<ViewStyle>([tile.props.style]).boxShadow).toBeUndefined();
-    expect(strokes(tile)).toEqual([asNative('#FFFFFF')]);
-    expect(within(tile).getByText('열기')).toHaveStyle({ color: '#FFFFFF' });
+    const on = tile(GUIDE_TILE_ON);
+    expect(on).toHaveStyle({ backgroundColor: ROSE });
+    expect(StyleSheet.flatten<ViewStyle>([on.props.style]).boxShadow).toBeUndefined();
+    expect(strokes(on)).toEqual([asNative('#FFFFFF')]);
+    expect(within(on).getByText('ON')).toHaveStyle({ color: '#FFFFFF' });
   });
 
   it("draws the pill's compass in rose on its soft ground", async () => {
     await openAsFreshman();
 
     const pill = button(PILL);
-    expect(strokes(pill)).toEqual([asNative(ROSE)]);
+    // The compass in rose; the chip's "›" is grey (P06 ticket 164).
+    expect(strokes(pill)).toContain(asNative(ROSE));
     expect(
       pill.queryAll(({ props }) => StyleSheet.flatten<ViewStyle>([props.style]).backgroundColor === ROSE_SOFT),
     ).toHaveLength(1);

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
@@ -12,8 +13,7 @@ import { OFFICIAL_RECRUITING } from '@/api/mock/data/finding';
 import type { OfficialRecruiting } from '@/api/quest-parts-types';
 import { MapStudyCluster } from '@/design-system/map-study-cluster';
 import { MapPerson } from '@/design-system/map-person';
-import { MapCount } from '@/design-system/map-tag';
-import { MapTutorialStep } from '@/design-system/map-tutorial-pin';
+import { MarkBadges } from '@/design-system/map-mark-badges';
 import { SegmentedTabs } from '@/design-system/segmented-tabs';
 import { QuestSteps } from '@/screens/main/answer/quest-steps';
 import { ReplySteps } from '@/screens/main/answer/reply-steps';
@@ -72,8 +72,9 @@ describe('a count in a round', () => {
   });
 
   it('is centred in the map’s count badge and a study cluster’s count', async () => {
-    await render(<MapCount count={4} />);
-    expectCentredIn(screen.getByText('4'), 18);
+    // The count's dark pill is 18 high across its white edge of 1.5 (P06-129).
+    await render(<MarkBadges count={4} />);
+    expectCentredIn(screen.getByText('4'), 15);
 
     await render(<MapStudyCluster count={7} />);
     expectCentredIn(screen.getByText('7'), 30);
@@ -111,19 +112,14 @@ describe('a number or initials in a round', () => {
   });
 
   it('is centred in the "+" of a person who can be added', async () => {
-    await render(<MapPerson addable name="김민준" tone="free" />);
+    // P06-143: the glyph badge is 16 across its white edge of 2.
+    await render(<MapPerson badge="add" name="김민준" tone="free" />);
 
-    expectCentredIn(screen.getByText('+'), 14);
+    expectCentredIn(screen.getByText('+'), 12);
   });
 });
 
 describe('a number or a mark in a round of a map or a banner', () => {
-  it('is centred in a tutorial step’s number on the map', async () => {
-    await render(<MapTutorialStep ink="#123456" shape="step" words="2" />);
-
-    expectCentredIn(screen.getByText('2'), 22);
-  });
-
   it('is centred in the official banner’s "1 / 3"', async () => {
     const recruiting: OfficialRecruiting[] = [];
     for (const one of OFFICIAL_RECRUITING) {

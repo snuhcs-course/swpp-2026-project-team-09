@@ -11,6 +11,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { renderHook } from '@testing-library/react-native';
@@ -58,9 +59,9 @@ function spanIn(points: readonly LatLng[], camera: MapCamera | undefined): { top
 
 // Partitions: the answer comes; the Plan on screen changes; the card grows; the answer is closed. Expected values:
 // at the lowest zoom every point is 425.7 high and the Plans' own points 370.8 (see `answer-camera.unit.test.ts`).
-// The first Plan's area holds every point; the third Plan's under a card of 380, from 32 to 502, holds its own. The
+// The first Plan's area holds every point; the third Plan's under a card of 380, from 30 to 504, holds its own. The
 // top is the stage's, 0, with nothing over it (the way back is in the card, P04 ticket 52), and the 8 of ticket 08's
-// area with 24 for the marks.
+// area with 22 for the marks.
 describe("the answer's camera", () => {
   it('goes in one move to the fit of every point of the first Plan, and asks the map for no fit', async () => {
     const asked: Asked = { fits: 0, cameras: [] };
@@ -69,9 +70,10 @@ describe("the answer's camera", () => {
     expect(asked.fits).toBe(0);
     expect(asked.cameras).toHaveLength(1);
     const { top, bottom } = spanIn(drawingOf(MEAL_ANSWER, 0).points, asked.cameras[0]);
-    // 32 and 566 with the 8 of ticket 08's area at the top and at the bottom.
-    expect(top).toBeCloseTo(32, 0);
-    expect(bottom).toBeCloseTo(566, 0);
+    // 30 and 568 with the 8 of ticket 08's area at the top and at the bottom, and 22 for the marks: half the symbol box
+    // of 32 (P06-163) and a margin of 6.
+    expect(top).toBeCloseTo(30, 0);
+    expect(bottom).toBeCloseTo(568, 0);
   });
 
   it('moves again for another Plan, and when the card grows', async () => {
@@ -83,9 +85,9 @@ describe("the answer's camera", () => {
 
     await rerender({ ...FIRST, shown: shownAt(2), room: { ...ROOM, answerHeight: 380 } });
     expect(asked.cameras).toHaveLength(3);
-    // The area from 32 to 502 is 470 high, more than the Plan's own 370.85, so they are fitted inside it, closer in.
+    // The area from 30 to 504 is 474 high, more than the Plan's own 370.85, so they are fitted inside it, closer in.
     const { top, bottom } = spanIn(drawingOf(MEAL_ANSWER, 2).own, asked.cameras[2]);
-    expect({ inside: top >= 32 && bottom <= 502 }).toEqual({ inside: true });
+    expect({ inside: top >= 30 && bottom <= 504 }).toEqual({ inside: true });
     expect(bottom - top).toBeGreaterThan(370.85);
   });
 
@@ -172,9 +174,9 @@ describe('the labels the answer draws', () => {
 });
 
 // The first Plan under the card of 406 with 3식당 200 metres south of 302동, the bottom-most of every point. The room
-// below every point is 24: the pick's two lines need 66 − 200 / 4.5 = 21.6, 3식당's label at its left 18. Below the
-// Plan's own points, 302동 is the bottom-most, and the pick's two lines need 66. At the lowest zoom, 15.2601, those
-// points are 370.85 high, and the area leaves them 32 to 914 − 406 − 8 − 66 = 434, 402 high, with nothing over the
+// below every point is 22: the pick's two lines need 64 − 200 / 4.5 = 19.6, 3식당's label at its left 16. Below the
+// Plan's own points, 302동 is the bottom-most, and the pick's two lines need 64. At the lowest zoom, 15.2601, those
+// points are 370.85 high, and the area leaves them 30 to 914 − 406 − 8 − 64 = 436, 406 high, with nothing over the
 // map's top (the way back is in the card, P04 ticket 52): the camera stays at the lowest zoom, where the pick's lines
 // stay under 302동 and 3식당's symbol box clear of them.
 describe("the room the camera leaves when it fits the Plan's own points alone", () => {

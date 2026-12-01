@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { apiClient } from '@/api/client';
@@ -171,7 +172,7 @@ describe('a refused press', () => {
 
     await pressed(held);
 
-    expect(held.say).toHaveBeenCalledWith(CHANGED);
+    expect(held.say).toHaveBeenCalledWith(CHANGED, { icon: 'failure' });
     const [alter] = held.change.mock.calls[0] ?? [];
     const input = alter?.(MEAL_ANSWER.input);
     expect(input).toEqual(MEAL_ANSWER.input);
@@ -188,7 +189,7 @@ describe('a refused press', () => {
 
     await pressed(held);
 
-    expect(held.say).toHaveBeenCalledWith(FAILED);
+    expect(held.say).toHaveBeenCalledWith(FAILED, { icon: 'failure' });
     expect(held.change).not.toHaveBeenCalled();
     expect(held.invitation()).toMatchObject({ sending: false, made: null });
   });

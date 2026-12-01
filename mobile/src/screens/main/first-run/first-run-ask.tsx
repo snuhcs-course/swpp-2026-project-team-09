@@ -135,7 +135,7 @@ function useKeepTopics(onAnswer: AskProps['onAnswer']): { keeping: boolean; keep
       },
       () => {
         setKeeping(false);
-        showToast('관심을 맡기지 못했어요');
+        showToast('관심을 맡기지 못했어요', { icon: 'failure' });
       },
     );
   };

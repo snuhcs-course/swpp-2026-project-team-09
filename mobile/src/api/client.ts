@@ -29,6 +29,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type {
@@ -253,10 +254,12 @@ export interface ApiClient extends KeptNotificationsClient {
   // The Quest changed to the Plan named, its Holders and waiting invitations kept. Refused with 409 PLAN_CHANGED as
   // the making is, and with 400 PLAN_PEOPLE_CHANGED when the input is not for the Quest's people.
   changePlanQuest: (questId: string, making: MakePlanQuest) => Promise<Quest>;
-  // The 새내기 가이드 (`tutorial` in code): its content, and whether the map's pill is shown. Hiding the pill
-  // (`stopTutorial`) is kept on the account, from any state, answers with the new tutorial, and is idempotent.
+  // The 새내기 가이드 (`tutorial` in code): its content, and whether its layer is on. Turning it off (`stopTutorial`) or
+  // on (`enableTutorial`, P06 ticket 164) is kept on the account, from any state, answers with the new tutorial, and
+  // is idempotent.
   getTutorial: () => Promise<Tutorial>;
   stopTutorial: () => Promise<Tutorial>;
+  enableTutorial: () => Promise<Tutorial>;
   // The User's watched interests, the newest first. Null from a main server that does not keep them yet.
   listInterests: () => Promise<WatchedInterest[] | null>;
   // Keeps the words, 1 to 60 characters once trimmed, or answers the interest of the same words the User has. Refused
@@ -389,6 +392,7 @@ export const apiClient: ShownClient = {
   reportLate: (questId, minutes, location) => chosen().reportLate(questId, minutes, location),
   getTutorial: () => chosen().getTutorial(),
   stopTutorial: () => chosen().stopTutorial(),
+  enableTutorial: () => chosen().enableTutorial(),
   listInterests: () => chosen().listInterests(),
   watchInterest: (words) => chosen().watchInterest(words),
   removeInterest: (interestId) => chosen().removeInterest(interestId),

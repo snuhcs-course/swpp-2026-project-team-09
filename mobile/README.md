@@ -486,11 +486,12 @@ for every route in it, the `PositionProvider` that every tab and every screen ab
   the open card on the map through `useBackToClose(open, close)` (`src/hooks/use-back-to-close.ts`), the latest to
   open first; a screen above the tabs through the stack. With nothing open, back on 파티, 행사 or 내 정보 shows 지도
   (`backBehavior: 'firstRoute'`), and on 지도 it leaves the app. The card answers only while the map is in front.
-- **A toast** sits where the screen in front says (`useToastAbove(height, inFront)`): on 지도 where the main screen
-  puts it, on another tab 16 above the navigation (the frames' 96 from the bottom), and on a screen above the tabs
-  just above the phone's own bar.
+- **A notice** stands where the screen in front says (`useToastAbove(bottom, inFront, side)`), and covers nothing.
+  One function gives every place (`noticePlace` in `src/screens/notice-place.ts`): on 지도 just above the map's credit
+  line, on another tab 16 above the navigation, 24 above a screen's footer, and on a screen above the tabs just above
+  the phone's own bar. While the keyboard is up it stands on the keyboard.
 - Side panels and bottom sheets are drawn in the `OverlayHost` of `AppProviders`: over every screen and the
-  navigation, and under the toast, which a Modal would hide.
+  navigation, and under the notice, which a Modal would hide.
 
 The sign-in screen has one button. A press asks the sign-in module (`src/auth/sign-in.ts`), and the screen shows the
 check, then follows the ending: `enter` for a User who signed in, the default state after a closed sheet, and a
@@ -543,24 +544,26 @@ above the navigation.
 - `useMe(map)` gives the User's Avatar for the map, the position while it is on campus, "내 위치로 이동", the
   explanation before the location prompt, and `sayWhyNotHere()` for a part that needs a position and has none.
 - What floats over the map is a child of `OverMap` in `main-screen.tsx` and places itself by the offsets of
-  `layout.ts`, which are counted from the navigation's top edge: the zoom control's bottom is 136 above it, a
-  toast's bottom 78, the row of buttons' and the 편의기능 button's 78, a card's bottom 72 and the AI input's 12. The
-  input is 50 high, so a card ends 10 above it. The two lists are counted from the top: 52 from the screen's top
-  edge, or 8 under a status bar that leaves less. While a card is open a toast sits 8 above the card, never over
-  its buttons: the card tells its height and the screen tells the toast while it is in front (`useToastAbove`). The children are in the
+  `layout.ts`, which are counted from the navigation's top edge: the zoom control's bottom is 136 above it, the
+  row of buttons' and the 편의기능 button's 78, a card's bottom 72 and the AI input's 12. The input is 50 high, so a
+  card ends 10 above it. The two lists are counted from the top: 52 from the screen's top edge, or 8 under a status
+  bar that leaves less. A notice stands 8 above the map's credit line, wherever the map's inset puts it (`mapInset`,
+  `noticePlace`): over what stands at the left above the AI input, 72 from each side so that it stays clear of the
+  편의기능 button and the zoom control; over an open card and the credit on it; over the answer sheet's top while the
+  answer is framed. The card tells its height and the screen tells the notice while it is in front
+  (`useToastAbove`). The children are in the
   wireframe's order, the later above the earlier: the lists, the zoom control or the card, the controls.
 - **Markers.** `useMapCards()` gives one `CardView` for each thing on the map, and `useThings(cards, detail,
 selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under its card's id. A Friend who can be
-  seen and a member of the User's Party who is no Friend are the wireframe's teardrop at every zoom, in the status's
-  colour or the Party's: small while the whole campus is in view, at full size from the `pins` level, and with the
-  full name under it from the `names` level. A Friend whose position is at the exact level (`Position.level`) carries
-  a green dot at the face, none at the building level or while dimmed. A live position's level replaces the one before; one without a
-  level keeps it. A Friend whose position is not known has no marker. The Global Event,
-  the User's Party and a Shared Quest are light glass tags (`MapTag`, changelog 11.24 § 4-4): the kind's line icon in its
-  colour on that colour at 14%, a round of 20 while the whole campus is in view, of 26 from the `pins` level, and the
-  icon with the short name inside the tag from the `names` level, drawn into the marker's picture, on a ground of 95%
-  so that the map's own words under it do not read through. A tag sits on its
-  middle; a chosen one has a navy border and ring. A 퀘스트's tag is at 70%, with a lighter rim and shadow. Several
+  seen and a member of the User's Party who is no Friend are the map mark's face round at every zoom (`MapPerson`, P06-143), its rim in the
+  status's colour or the Party's: small while the whole campus is in view, at full size from the `pins` level, and with
+  the full name under it from the `names` level. A face sits on its centre and carries no dot for how its position was
+  measured. A live position's level replaces the one before; one without a level keeps it. A Friend whose position is not known has no marker. The Global Event,
+  the User's Party and a Shared Quest are `MapTag`'s map mark (`MapMark`, P06-129): a round of 24 while the whole
+  campus is in view and of 32 from the `pins` level, a 파티 and a 퀘스트 filled with a white icon, a 행사 white inside a
+  ring of its colour; from the `names` level a capsule of that height with the icon and the short name, drawn into the
+  marker's picture. A mark sits on its centre and has no tail; a chosen one is 32, the standard size (P06-163), with a halo 6 wide in its own colour
+  at 26%. 내 일정 keeps the light glass tag (changelog 11.24 § 4-4). Several
   kinds at one place are one such tag with a round for each kind. A Party's pin counts its members; a Global Event's counts the Quests
   that gather for it (`GET /quests/recruiting`) when they are more than one. Of the Global Events, only Favorite Events
   stand on the map (`src/features/map/event-pins.ts`), unless the interest marks keep them: once the main server
@@ -717,9 +720,8 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
     "닫기") brings the camera back to where the everyday map was when the frame was shown (`use-camera-back.ts`); a
     map button and route guidance leave it to their own moves. A message sent from the
     everyday map goes on with the conversation and shows the frame, and so does any turn a card's button or a mark
-    asks. "새 대화" forgets the conversation and closes the frame, and the toast "대화를 지웠어요" offers 되돌리기 for 5
-    seconds, which brings every turn back while nothing new was said (`forget-with-undo.ts`); it is the only way the
-    conversation is forgotten while the app runs. "그만" takes the question on its way back and drops its reply when it comes: the frame shows
+    asks. "새 대화" forgets the conversation and closes the frame; it is the only way the conversation is forgotten
+    while the app runs. "그만" takes the question on its way back and drops its reply when it comes: the frame shows
     the turn before, or closes when there is none.
   - When the conversation has turns before the one on screen, "지난 답 N개" under its reply opens them below it, the
     latest first, read-only (`earlier-turns.tsx`): for each, the words asked, the reply's lines (a Plan's first
@@ -783,8 +785,8 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   the shuttle's vehicles, and the User's own Avatar give way; the Avatars of Friends and of the other people of the
   User's Party stay, but for those of the Plan's people, whom the marks draw, and those near one of the Plan's own
   marks, which they would lie over (`nearOwnMark`). A face shows two characters of the name, so its tag leaves out a
-  name that short ("18분" beside the face "민수"). A face's ring says how the Friend is seen: a green dot at its lower
-  right for the source `exact`, a plain ring for `building`, and a dashed one for `timetable`. The looks of every Plan
+  name that short ("18분" beside the face "민수"). A face's rim says how the Friend is seen: solid for a measured
+  position (`exact` or `building`), dashed for one guessed from the Timetable (`timetable`). The looks of every Plan
   are asked for when the answer comes. The camera
   goes in one glide to where `answerCamera` (`src/features/assistant/answer-camera.ts`) works it out for the view:
   the fit of the answer's points between the pill and the card, with the room the marks there need (`roomsOf`) and 64
@@ -819,7 +821,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   Each change goes to `POST /assistant/answers` with the User's position (`change` of `useShownAnswer`, the changes
   in `src/features/assistant/plan-input.ts`), one at a time: meanwhile the chips, the Friends, the handles, the arrows,
   and "되돌리기" take no press. Its answer replaces the one on screen: after a drag, keeping the Plan with the same
-  id or else the first; after any other change, showing the first; a failure says "다시 계산하지 못했어요. 잠시 후 다시 시도해 주세요" and changes nothing, and an answer that
+  id or else the first; after any other change, showing the first; a failure says "다시 계산하지 못했어요" and changes nothing, and an answer that
   comes after the conversation was forgotten or replaced is dropped. After a drag the band before it stays as a
   dashed outline, and "되돌리기" brings back what was shown before the drag without a request; any other change or a
   new reply drops it. Words sent while an answer is on screen carry its `input` and the id of the Plan on screen in
@@ -834,7 +836,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   Plan is on screen reads "보내는 중이에요", and the chips, the band, the arrows, the swipe, and the map take no press.
   A Quest made after its answer left the screen is told with the toast "파티를 만들고 초대를 보냈어요". 409
   `PLAN_CHANGED` recalculates from the same conditions and says "계획이 바뀌었어요. 다시 확인해 주세요"; any other failure says
-  "초대하지 못했어요. 잠시 후 다시 시도해 주세요". The made Quest's card shows the chips without a press, each Friend's
+  "초대하지 못했어요. 다시 시도해 주세요". The made Quest's card shows the chips without a press, each Friend's
   with the state ("민수 · 아직 안 봄", "수락", "거절", "5분 늦음", "빠짐"), "파티를 만들고 초대를 보냈어요" and "답이 없어도
   12:15에 가면 돼요", the Quest's steps in three columns (`quest-steps.tsx`: a white number on navy, the start, and
   the title), and "닫기" across the card, which hides the answer as ✕ does. The latest word counts
@@ -912,10 +914,13 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   under its icon a dot of 5 in each colour of a layer that is on. The stack rises 8 above it, or appears at once where
   the phone asks for less motion: from the bottom up the toggles 식당, 셔틀버스 and 공부공간, 60 by 64
   (`layer-tiles.tsx`), read as toggle buttons "식당 켜기" or "식당 끄기", filled with their layer's colour while on;
-  above them the 새내기 가이드's tile, the compass, 가이드 and 열기 in white on the guide's rose (`tutorialTone`) ("가이드 열기"), which closes the
-  stack and opens the guide's list, as the pill does. The pill at the bottom left is the guide's first way in; its ✕
-  puts it away for good, on the account, and says "편의기능에서 다시 볼 수 있어요" for four seconds; from then on the
-  guide opens from this tile, or from a reply of the Assistant that names it. A transparent scrim over the map ("편의기능 레이어 닫기")
+  above them the 새내기 가이드's layer, a toggle like the others ("가이드 켜기" or "가이드 끄기"), the compass on the guide's
+  rose (`tutorialTone`) while on. On is the account's tutorial being offered (`available` or `active`); its OFF and the
+  chip's ✕ are one switch (`POST /tutorial/stop`), its ON turns it back on (`POST /tutorial/enable`). A tutorial the
+  main server keeps `finished` stays so whatever those do, so its layer is kept on the phone instead
+  (`src/storage/guide-layer.ts`), off until turned on. While the layer is on, the chip "새내기 가이드 ›" stands at the
+  bottom left and opens the guide's list; turned off, it goes and "편의기능에서 다시 켤 수 있어요" shows for four seconds.
+  The tile opens no list. A transparent scrim over the map ("편의기능 레이어 닫기")
   and Android's back button close it, the button before a card under it; the zoom control is hidden while it is
   open. The phone keeps which layers are on for each User (`src/storage/map-layers.ts`), a map button's turning one
   on included, so that they start as the User left them: off until that is read, and all off for a User with nothing
@@ -938,9 +943,12 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   in loop order, and has no button; a vehicle's says "셔틀버스 · 운행 중", "교내 순환 셔틀" and
   "{stop}에 있어요 · 다음 정류장 {next}", follows the vehicle's sets and closes when it goes, and "노선 보기" fits the
   camera to the whole line and closes the card. Outside weekdays from 08:00 to 21:00 in Korea's time
-  (`SERVICE_HOURS`), a toast with the bus icon says "지금은 셔틀버스가 운행하지 않아요 · 평일 08:00–21:00" for 3.5
-  seconds: each time the layer is turned on, and once when the hours end while it is on (checked every 5 seconds).
-  Nothing else at the bottom moves for it. Turning the layer off takes everything away and closes a stop's or a
+  (`SERVICE_HOURS`), a notice without an icon says "지금은 셔틀 운행 시간이 아니에요" only when the User turns the layer
+  on by hand (its tile or a chat's map button): never at the app's start with the layer left on, never when the hours
+  end, never after a fetch recovers. While the shuttle is not in service the 셔틀버스 tile of the 편의기능 stack reads
+  "운행 종료" in place of ON or OFF, by the phone's clock checked every 5 seconds whether the layer is on or off, with no
+  request (`useShuttleInService`): the off tile's grey ground, its icon and words in the shuttle's colour while the
+  layer is on. Nothing else at the bottom moves for it. Turning the layer off takes everything away and closes a stop's or a
   vehicle's card.
 - **How a vehicle travels.** The operator reports a vehicle only at a stop. A vehicle seen for the first time is
   placed at its stop. One reported at a new stop travels there along the line in the line's direction, the order of
@@ -1235,7 +1243,7 @@ mark the Quest while they run, are not told; what happened before the app starte
   "활성화 끄기" for its Leader (`POST /parties/mine/end`) or "활성화에서 나가기". A Party running without the User
   names its Leader, with "거절" and "참여"; "거절" sends nothing and is kept on the phone by the Party's id
   (`declinedParties` of `src/storage/kept.ts`), so the box then says "활성화 중인 파티예요" with "참여";
-- `일정` (`plan-section.tsx`): the Sub Quests by their start, the next one in the Party's colour, the ended ones and
+- `일정` (`plan-section.tsx`, its rows, "+ 일정 추가" and sheet in `plan-steps.tsx`): the Sub Quests by their start, the next one in the Party's colour, the ended ones and
   those done dimmed; "완료로 표시" for every Holder, and on one done "완료 취소", which unmarks it; "+ 추가",
   "일정 수정" and "일정 삭제" for the Leader alone. The rules of who edits Sub Quests and who opens the Party are in
   one module, `src/features/quests/rules.ts`. The inline form
@@ -1288,6 +1296,20 @@ invitations (`초대 {n}`, red).
   with a fresh `Idempotency-Key`, then invite each chosen Friend and show 내 파티. The rules of the body and of what
   changed are in `src/features/party/making.ts`. The edit mode leaves out `언제` and `어디서`, which the room's 일정
   changes, sends `PATCH /quests/:questId` with what changed and invites the newly chosen Friends.
+- **일정 at 파티 만들기** (P06 ticket 161): the time and place box is the 파티's first 일정, under a grey "일정" title as "파티
+  설정"'s. Below it a new form shows the room's own `PlanSteps` (`room/plan-steps.tsx`): rows numbered from 2, their
+  place plain words with no map link, "+ 일정 추가" and the same 일정 sheet, whose
+  일정 삭제 takes one out before posting. "+ 일정 추가" goes at 20 일정, the main server's most. They are kept in the form (`steps`, `src/features/party/form-steps.ts`)
+  and sent in the one press: without an event in `POST /quests/own` as `subQuests` in their order, which the main
+  server makes with the 파티 in one transaction, so a refusal makes nothing and keeps the form; for an event, attending
+  makes the Quest alone, so they follow it one by one with their own `Idempotency-Key`, and one refused opens the
+  made 파티's room with "일부 일정을 저장하지 못했어요".
+- **A second press after a lost answer** (`form/use-retry.ts`, P06 ticket 161) finishes the 파티 the main server may
+  already have made: the form, or the Proposal card, sends the same `Idempotency-Key` again while the 파티 is unchanged,
+  and for an event fills in the own 파티 found only when a lost attend of its own made it: held alone and made while
+  that attend was on its way, give or take 30 s. Any other own 파티, one a Friend joined since or one made elsewhere
+  after, still opens as held, as the Proposal card lives as long as the main screen. Only no answer or a 5xx counts as
+  lost; a 4xx refused it.
 - **From a Friend** (the frame `PartyAppt`): `파티 만들기` on a Friend's card on the map and the Friend panel's
   `{name}님과 파티 만들기` open `/party-form?friendId=<id>`, the form as 비공개 with that Friend chosen under `친구 초대`.
   Making it posts the Closed Quest and invites the Friend, with the toast `비공개 파티를 만들었어요 · 1명에게 초대 요청`.
@@ -1501,7 +1523,7 @@ Behind a hook are three layers:
 | `inviteToQuest`                                                      | Nothing                                                      | `POST /quests/:questId/invitations`                                     |
 | `acceptInvitation`, `declineInvitation`                              | The Quest; nothing                                           | `POST /quest-invitations/:id/accept`, `/decline`                        |
 | `askAssistant`                                                       | The Assistant's reply to the conversation                    | `POST /assistant/messages`                                              |
-| `getTutorial`, `stopTutorial`                                        | The 새내기 가이드; the same, its pill hidden                 | `GET /tutorial`, `POST /tutorial/stop`                                  |
+| `getTutorial`, `stopTutorial`, `enableTutorial`                      | The 새내기 가이드; the same, its layer off; on               | `GET /tutorial`, `POST /tutorial/stop`, `POST /tutorial/enable`         |
 
 The mock keeps the Friends, the Friend Requests and the Invite Links in memory while the app runs
 (`src/api/mock/friendships.ts`), with Friend IDs for the frame's people, and refuses as the main server does. The
@@ -1707,34 +1729,52 @@ The app's look is the team's design system "SNU Now", the one the wireframes are
     못했어요" and "다시 시도").
   - `WaitingDots`: three dots of 8 that pulse in turn while something is on its way, still where the phone asks for
     less motion, read aloud as the words they stand for ("보는 중", "보는 중이에요").
-- **Toast**: the design system has none and the wireframes use one. It is the `Main` wireframe's: a dark bar from 16
-  to 16 from the sides with a check mark before its words, and no shadow. `useToast()` gives the call that shows a sentence for 2.4
-  seconds, or for the time given as its second argument (`showToast(words, 2000)`), and `useNotReadyToast()` the call
-  for a control whose feature belongs to another task: it says "준비 중이에요". A toast sits just above the phone's own
-  bar; a screen with something fixed to its bottom calls `useToastAbove(height, inFront)` so that it sits above that
-  too while it is in front, as the tabs do. Of several screens that say so, the latest still in front wins.
+- **Notice** (`toast.tsx`): the app's one part for a line it shows by itself. `NoticeLine` draws it: ink at 62%, white
+  words, fully rounded, as wide as its words in the middle of its place, two lines at most, no shadow. `useToast()`
+  gives the call that shows one, `showToast(words, { icon, action })`, and `ToastProvider` draws it, one at a time, a
+  new one replacing the one before. Every notice stays 3 seconds, with an action or without one, fades in and out with
+  the panels' 280 ms, and a press on the line takes it away at once. An action is a word inside the line ("보낸 신청
+  보기"): pressing it acts and takes the notice away. The icon says what the words say: `success` a check, `failure`
+  an alert, and none for plain information. A notice says only the result of what the User just did that the screen
+  does not show (copied, sent, a save that failed) and what happened to the User elsewhere (put out of a 파티); a state
+  the screen can show in place is not said by a notice. Its words fit two lines at font scale 1.3 in the narrowest
+  place, the map with no card on a phone 360 wide, and one line at 1.0 where they can; `notice-words-fit.unit`
+  measures every notice the code writes out against Pretendard's own widths. iOS announces its words and Android
+  reads its live region.
+  `useNotReadyToast()` gives the call for a control whose feature belongs to another task: it says "준비 중이에요".
+  A screen with something fixed to its bottom calls `useToastAbove(bottom, inFront, side)` with its place from
+  `noticePlace`, as the tabs do; of several screens that say so, the latest still in front wins. The answer sheet's
+  hint over its grip, the time card's under it, and the guide's hint over the map (`HintLine`) are drawn with the same
+  `NoticeLine` in places of their own, in one line, and take no touch.
 - The app is light only. The design system has no dark theme, so `app.json` says `light`.
 
 A repeated element that the design system lacks becomes a shared component here, not a copy in each screen.
 
+Every mark on the map is one part, `MapMark` (`map-mark.tsx`, P06-128): a round, a face round or the shuttle's
+rounded square at one of three sizes from `mapMark` in `tokens.ts` (14, 24 and 32, each across its white ring of
+2), on its centre and with no tail. A chosen mark is 32, the standard size (P06-163), told by its fill, a halo 6 wide in its own colour at 26% and its label (a dot stays 14),
+and a dimmed one is at 45%. `MarkBadges` draws the signals the same way on every mark: the red dot of 12 or a glyph
+badge of 16 at the upper right and the count, a dark pill 18 high, at the lower right.
+
 `MapDot` is a marker from far away, which the frames draw and the design system does not name. A 행사, a 파티 and a
-퀘스트 are `MapTag`'s round of 20; a campus service is its colour in a white border, 4 larger and inside a ring of the
-key colour when selected. `MapStudyPin` is the 공부공간 layer's round of 22 in `svcStudy` with a white open book (`bookOpen`) and a tail (grey and
-faint for a building the User may not use), and `MapStudyCluster` a light see-through round of that colour with the
+퀘스트 are `MapTag`'s mark of 24; a campus service, such as a shuttle stop, is a rounded square of 14, as it was before at 13
+(`mapMark.stop`), in its colour inside a white rim, with the halo when selected.
+`MapStudyPin` is the 공부공간 layer's mark of 32 in `svcStudy` with a white open book (`bookOpen`) (grey and dimmed
+for a building the User may not use), and `MapStudyCluster` a light see-through round of that colour with the
 count in a round of it (changelog 11.24 § 4-6; the canvas's sky sank into the map's campus). The 식당 layer's pin is
 `pinDining` coral; its button, card and the chat's restaurant cards are the darker `svcDining` coral, which white
 words read on. 공부공간 shows the open book everywhere.
 
-`MapPerson` is a person on the map, which the `Main` wireframe draws and the design system does not name: a teardrop
-filled with a colour of `presence`, with the person's small Avatar in it, 24 wide in its `small` form and 36
-otherwise. Its box ends at its tip. A selected one is 1.18 times as large, inside a white ring and a ring of the key
-colour. `exact` puts a green dot of 11 on the drop's rim at the face's lower right, outside the Avatar, and `addable` a
-"+" at its upper right; with either the box grows at the sides and the top, and the tip keeps its place. `presence`
+`MapPerson` is a person on the map, the same on the everyday map and in an answer (P06-143): `MapMark`'s face round,
+the photo or two letters of the name on a soft ground inside a rim of 2 in a colour of `presence`, 24 in its `small`
+form and 32 otherwise, on its centre. A selected one is 32 with the halo in its rim's colour; a stale or faded one is
+at 45%. `dashed` draws the rim dashed, for a position guessed from the Timetable. `badge` puts a glyph badge of 16 at
+its upper right: "+" (`add`), "✓" (`accepted`) or "?" (`waiting`). `presence`
 names the colours of what a person is doing: `free`, `class`, `moving` and `off`, the statuses, which an Avatar's dot
 uses too, and `member`, a member of the User's Party who is no Friend.
 
-`MapRestaurant` is a restaurant on the map (changelog 11.24 § 4-5): a coral round of 22 with a white fork and knife, a
-white ring and a triangular tail; selected, 26 inside a ring of the key colour. `DayTile` is a day to choose as the
+`MapRestaurant` is a restaurant on the map (changelog 11.24 § 4-5): the coral mark of 32 with a white fork and knife;
+selected, the same 32 with the halo. `DayTile` is a day to choose as the
 `PartyCreate` frame's date sheet draws it: 52 by 60, the day's name over its number, Sunday in red, Saturday in blue,
 the chosen one in navy.
 
@@ -1905,13 +1945,16 @@ for each look and kept for as long as the app runs:
     which is new with every answer of the server, is no part of the name;
   - a place of each kind of the design system, as a `dot` from far away or a `pin` from close, a pin with its
     `count` when it has one, `selected` or not, such as `official:dot`, `party:pin:4` and `party:pin:4:selected`;
-  - a mark of an answer (`answer`): `MapAnswerMark`, a symbol box of 36, which may be empty, and a label at one side
-    of it, words included, named by what it draws, such as `answer:[…]`. It stands on the centre of its symbol box.
+  - a mark of an answer (`answer`): `MapAnswerMark`, a symbol box of 32, the chosen mark's side, which may be empty,
+    and a label at one side of it, words included, named by what it draws, such as `answer:[…]`. It stands on the
+    centre of its symbol box. Its numbered marks are `MapMark`'s (P06-131): the chosen place filled at 32 with the
+    halo, a candidate not chosen the pale round of 24 for every kind, a dropped place, a shuttle stop and a Quest
+    already set a dot of 14; the minutes capsule and the chips are 24 high in Bold 12.
 - Two looks that draw the same picture have the same name, so the pictures stay few: two for each person in each
   tone the person was seen in, a dot and a pin for each kind of place and count, and the selected look of the one
   thing that is selected. No look but an answer's has a label: a name is the map's own text.
-- A person's marker and a pin stand on their tip, the bottom of their view; a dot and the User's own Avatar sit on
-  their middle (`anchor`).
+- Every look sits on its middle (`anchor`), people and places alike, since none has a tail (P06-129, P06-143); an
+  answer's look stands on the centre of its symbol box.
 - The main screen asks for every unselected look of its cards when the cards come, so that a change of the level of
   detail finds its pictures made. A selected look is made when something is selected.
 - `useMarkerImages(looks)` answers one `MarkerImage` for each look, in the order asked. An image names its look at
