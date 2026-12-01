@@ -20,8 +20,8 @@ import { NO_ANSWER } from './no-answer';
 
 // The emulator's numbers: a stage of 411 by 914 under no status bar, and a card of 274. Nothing takes the top (the way
 // back is in the card) and the card 274 at the bottom, each with the 8 of ticket 08's area and the room the marks there need: for the first
-// Plan 26 above (자하연식당 2층's label is at its left) and 68 below (the pick's two lines under 302동, 20 + 2 + 46), so
-// the area is from 34 to 564; for the third Plan 26 and 26 (302동's labels are at its sides). A campus map of that
+// Plan 22 above (자하연식당 2층's label is at its left) and 64 below (the pick's two lines under 302동, 16 + 2 + 46), so
+// the area is from 30 to 568; for the third Plan 22 and 22 (302동's labels are at its sides). A campus map of that
 // view goes no further out than zoom 15.26 (see `answer-camera.unit.test.ts`).
 export const SIZE = { width: 411, height: 914 };
 export const ROOM: Room = {

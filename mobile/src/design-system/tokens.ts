@@ -147,16 +147,16 @@ export const halo = {
   studyRim: 'rgba(3, 105, 161, 0.25)',
 } as const;
 
-// The one mark of the map (P06-128), as the map-marks design of 2026-11-30 sets it. Four sizes, each across its white
-// ring; the glyph and the Bold number inside each (a dot holds none). A chosen or pressed mark grows to `chosen` (a dot
-// stays a dot) and takes a halo of `halo.width` in its own ink at `halo.alpha` outside its ring. Every dimmed mark is
+// The one mark of the map (P06-128), as the map-marks design of 2026-11-30 sets it. Three sizes, each across its white
+// ring; the glyph and the Bold number inside each (a dot holds none). A chosen or pressed mark is drawn at `chosen`, the
+// standard size since P06-163 (a far mark grows to it, a dot stays a dot), and takes a halo of `halo.width` in its own ink at `halo.alpha` outside its ring. Every dimmed mark is
 // `dimmed`. A candidate not chosen is pale: its kind's soft ground in a rim of `candidateRim` in its ink. The shuttle's
 // rounded square is rounded by `squareRound` of its side. The signals sit at fixed corners of the mark's inside: the
 // red dot and a glyph badge at the upper right, the count at the lower right. A chip on the map is `chip` high.
 export const mapMark = {
-  size: { dot: 14, small: 24, normal: 32, chosen: 40 },
-  glyph: { dot: 0, small: 12, normal: 16, chosen: 20 },
-  number: { dot: 0, small: 11, normal: 13, chosen: 15 },
+  size: { dot: 14, small: 24, normal: 32, chosen: 32 },
+  glyph: { dot: 0, small: 12, normal: 16, chosen: 16 },
+  number: { dot: 0, small: 11, normal: 13, chosen: 13 },
   ring: 2,
   candidateRim: 1.5,
   squareRound: 0.28,

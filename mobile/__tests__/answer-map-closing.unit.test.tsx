@@ -14,7 +14,7 @@ import type { MainMap } from '@/screens/main/use-main-map';
 import { FIRST_CAMERA } from './support/answer-view';
 
 // The emulator's numbers: the everyday map's lowest zoom, the fit zoom the map tells, is 15.26 in its view of 411 by
-// 914; the camera of the stored answer's first Plan under the card of 406 rests further out, at 14.9445.
+// 914; the camera of the stored answer's first Plan under the card of 406 rests further out, at 14.9828.
 const FIT_ZOOM = 15.26;
 const AT_LOWEST: MapCamera = { centre: FIRST_CAMERA.centre, zoom: FIT_ZOOM };
 const EVERYDAY = { nativeMinLevel: WHOLE_CAMPUS_LEVEL, outerZoom: WHOLE_CAMPUS_ZOOM };

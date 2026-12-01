@@ -143,7 +143,7 @@ const SMALL_INK: Record<'dropped' | 'stop' | 'kept', string> = {
   kept: color.inkMuted,
 };
 
-// A numbered or small mark of an answer (P06-131), on the map mark: the chosen place filled at 40 with the halo, holding
+// A numbered or small mark of an answer (P06-131), on the map mark: the chosen place filled at 32 with the halo, holding
 // its number, a 관정 booking's study book or a step's kind's icon; a candidate pale at 24; a dropped place, a shuttle
 // stop or a Quest already set a dot of 14; the next Class's square of 18.
 function Dot(symbol: DotSymbol & { testID?: string }): ReactElement {
@@ -222,7 +222,7 @@ function SideLabel({ label, testID }: { label: AnswerLabel; testID?: string }): 
   );
 }
 
-// A mark of an answer on the map, as one picture: a symbol box of 40 by 40, which may be empty, and a label at one
+// A mark of an answer on the map, as one picture: a symbol box of 32 by 32, which may be empty, and a label at one
 // side of it. Its anchor is the centre of the symbol box, so that a label never covers its own point. A meal
 // candidate's minutes are a capsule alone (`MinutesCapsule`).
 export function MapAnswerMark({

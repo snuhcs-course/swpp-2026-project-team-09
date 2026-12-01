@@ -54,14 +54,14 @@ jest.mock('expo', (): object => ({
 
 // The emulator's numbers: a view 411 wide, 826 high over the tab bar (its 64 and the phone's own bar of 24) when the
 // map opened, and 914 once the tab bar gave way to a received invitation's card, which took 411 of it, under a status
-// bar of 24. What the card leaves for the way runs from 24 + 8 + 26 for ticket 08's area and the marks' room (half the
-// symbol box of 40, P06-131, and 6) to 914 - 411 - 8 - 26.
+// bar of 24. What the card leaves for the way runs from 24 + 8 + 22 for ticket 08's area and the marks' room (half the
+// symbol box of 32, P06-163, and 6) to 914 - 411 - 8 - 22.
 const WIDTH = 411;
 const OPENED = 826;
 const FRAMED = 914;
 const STATUS_BAR = 24;
 const CARD = 411;
-const AREA = { top: 58, bottom: 469 };
+const AREA = { top: 54, bottom: 473 };
 
 // What the Android module shows for a camera it was sent (`SnuNowMapView.kt`): a zoom no lower than its lowest zoom,
 // placed through the camera's height by a scale it measured when it opened. Kakao's camera shows as much from top to
@@ -173,7 +173,7 @@ describe('the camera asked of the Android module in a view grown since it opened
     const { points } = wayDrawing();
 
     // The padding of the area above, with the 8 of ticket 08's area.
-    map.ref.current?.fitTo(points, { padding: { top: 58, right: 64, bottom: 445, left: 64 }, animated: true });
+    map.ref.current?.fitTo(points, { padding: { top: 54, right: 64, bottom: 441, left: 64 }, animated: true });
 
     const ys = heightsOf(points, shownBy(mockMoveCamera.mock.lastCall?.[0], OPENED, FRAMED));
     expect(Math.min(...ys)).toBeGreaterThanOrEqual(AREA.top - 1);

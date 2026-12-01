@@ -60,12 +60,12 @@ describe('the markers of a 파티, a 퀘스트 and a 행사', () => {
 });
 
 describe('a chosen 파티 and a named one', () => {
-  it('draws a chosen 파티 at 40 with the halo in its navy, its white ring kept', async () => {
+  it('draws a chosen 파티 at 32 with the halo in its navy, its white ring kept', async () => {
     await render(<MapPin kind="party" selected />);
 
     expect(drawn('파티')).toHaveStyle({
-      height: 40,
-      width: 40,
+      height: 32,
+      width: 32,
       borderColor: color.surface,
       boxShadow: `${markHalo(color.snuBlue)}, ${mapMark.chosenShadow}`,
     });
@@ -111,11 +111,11 @@ describe('the markers of the campus services', () => {
     expect(screen.getByLabelText(name).children).toHaveLength(1);
   });
 
-  it('draws a chosen 식당 at 40 with the halo in its coral', async () => {
+  it('draws a chosen 식당 at 32 with the halo in its coral', async () => {
     await render(<MapPin kind="dining" selected />);
 
     expect(drawn('식당')).toHaveStyle({
-      width: 40,
+      width: 32,
       boxShadow: `${markHalo(kindTone.meal.ink)}, ${mapMark.chosenShadow}`,
     });
   });
@@ -198,11 +198,11 @@ describe('the pill from far away, chosen, and with its dot', () => {
     expect(drawn('파티 · 공식 행사')).toHaveStyle({ height: 24 });
   });
 
-  it('draws a chosen pill 40 high with the navy halo, not 1.18 times larger', async () => {
+  it('draws a chosen pill 32 high, its size unchanged, with the navy halo, not 1.18 times larger', async () => {
     await render(<MapGroupPin kinds={['dining', 'library']} selected />);
 
     expect(drawn('식당 · 공부공간')).toHaveStyle({
-      height: 40,
+      height: 32,
       boxShadow: `${markHalo(color.snuBlue)}, ${mapMark.chosenShadow}`,
     });
   });
@@ -225,7 +225,7 @@ describe('the marker of four kinds or more at one place, and its box', () => {
 
   it('tells the box it sits on the centre of, with no tail', () => {
     expect(groupPillBox(2)).toEqual({ width: 2 * 28 + 1 + 4, height: 32 });
-    expect(groupPillBox(2, { selected: true })).toEqual({ width: 2 * 36 + 1 + 4, height: 40 });
+    expect(groupPillBox(2, { selected: true })).toEqual({ width: 2 * 28 + 1 + 4, height: 32 });
     expect(groupPillBox(2, { far: true })).toEqual({ width: 2 * 20 + 1 + 4, height: 24 });
   });
 

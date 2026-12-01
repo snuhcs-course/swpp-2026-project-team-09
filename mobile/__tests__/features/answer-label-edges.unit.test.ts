@@ -58,8 +58,8 @@ describe('labels at one side of neighbouring marks', () => {
 const AT_3 = inView({ latitude: 37.45647, longitude: 126.94851 }, THIRD_AT_LOWEST, SIZE);
 // 60 further: 3식당 at (188.5, 235.7), room at its left for "자하연식당 2층 12:35" with its number, 150 wide.
 const ROOMIER = cameraPutting({ latitude: 37.45647, longitude: 126.94851 }, { x: AT_3.x + 60, y: AT_3.y });
-// 20 further: 3식당 at (148.5, 235.7), its label from 23.5 to 128.5.
-const NEAR_EDGE = cameraPutting({ latitude: 37.45647, longitude: 126.94851 }, { x: AT_3.x + 20, y: AT_3.y });
+// 18 further: 3식당 at (146.5, 235.7), its label from 23.5 to 128.5, 18 from its point (the symbol box of 32, P06-163).
+const NEAR_EDGE = cameraPutting({ latitude: 37.45647, longitude: 126.94851 }, { x: AT_3.x + 18, y: AT_3.y });
 
 function drawnWith(label: string, across: number, down: number, camera = ROOMIER): ReturnType<typeof drawingOf> {
   // Changed from the stored copy: the Place stands that far right of and below 3식당 in the view.
@@ -90,10 +90,9 @@ describe('the bounds of neighbouring marks', () => {
   });
 
   it('moves a label only as far as the left edge of the area lets it', () => {
-    // The next Class 24동, 40 below and 30 right of 3식당, at (178.5, 275.7): "13:00 수업 · 24동", 113 wide, runs
-    // from 43.5 to 156.5, 22 from its point. To end on 3식당's edge it would start past 16, so it moves 43.5 − 16 =
-    // 27.5, in whole points 27.
-    expect(seen(drawnWith('24동', 30, 40, NEAR_EDGE), NEXT_CLASS).label).toMatchObject({ side: 'left', shift: 27 });
+    // The next Class 24동, 40 below and 30 right of 3식당, at (176.5, 275.7): "13:00 수업 · 24동", 113 wide, runs
+    // from 45.5 to 158.5. To end on 128.5 it would start at 15.5, so it moves 45.5 − 16 = 29.5, in whole points 29.
+    expect(seen(drawnWith('24동', 30, 40, NEAR_EDGE), NEXT_CLASS).label).toMatchObject({ side: 'left', shift: 29 });
   });
 });
 
@@ -113,8 +112,7 @@ function words(title: string): Words {
 }
 
 // The marks of the bounds above placed one by one: 3식당 and 자하연식당 2층 59.5 below and 20 right of it, whose label
-// would move 20 to share 3식당's right edge, from 35.5, but the area's edge at 16 lets it move 19; and a symbol without
-// a label, 40 square, at (10, 295.2).
+// would move 20 to share 3식당's right edge, from 39.5 to 19.5; and a symbol without a label, 32 square, at (10, 295.2).
 function placedWith(symbolAt: number | null): ReturnType<typeof placeLabels> {
   const sides = ['left', 'right', 'below', 'above'] as const;
   const three = seenAt(AT_3.x, AT_3.y);
@@ -132,7 +130,7 @@ function placedWith(symbolAt: number | null): ReturnType<typeof placeLabels> {
 // Partitions: a move with nothing in its way; a move onto another point's symbol box.
 describe('a label moving to share an edge', () => {
   it('moves when nothing is in its way', () => {
-    expect(placedWith(null)[1]).toMatchObject({ side: 'left', shift: 19 });
+    expect(placedWith(null)[1]).toMatchObject({ side: 'left', shift: 20 });
   });
 
   it("stays where it is when the move would cover another point's symbol, from -8 to 28", () => {
@@ -160,9 +158,9 @@ function threes(
   );
 }
 
-// Labels at the right of the point (100, 300), from 122 to 167 and 287 to 313, and of its neighbour (110, 260), from
-// 132 to 177 and 247 to 273: the first moves 10 to start on 132, from 132 to 177. Symbol boxes are 40 square on their
-// points.
+// Labels at the right of the point (100, 300), from 118 to 163 and 287 to 313, and of its neighbour (110, 260), from
+// 128 to 173 and 247 to 273: the first moves 10 to start on 128, from 128 to 173. Symbol boxes are 32 square on their
+// points (P06-163).
 const SHARING_RIGHT = [
   { at: [100, 300], sides: ['right'] },
   { at: [110, 260], sides: ['right'] },
@@ -182,9 +180,9 @@ describe('labels placed one by one at points of a view', () => {
     expect(next).toMatchObject({ side: 'right' });
   });
 
-  it('stays where it is when the move would cover a label that stays, from 170 to 215', () => {
-    // The label at the left of (235, 300), 170 to 215, has no neighbour; the move to 130 to 175 would cover it, and
-    // no symbol (217 to 253).
+  it('stays where it is when the move would cover a label that stays, from 172 to 217', () => {
+    // The label at the left of (235, 300), 172 to 217, has no neighbour; the move to 128 to 173 would cover it, and
+    // no symbol (219 to 251).
     const [moving] = threes([...SHARING_RIGHT, { at: [235, 300], sides: ['left'] }]);
 
     expect(moving).toMatchObject({ side: 'right' });
@@ -192,13 +190,13 @@ describe('labels placed one by one at points of a view', () => {
   });
 
   it('moves only the first of two labels that would move towards each other into one place', () => {
-    // At the left of (245, 300), 178 to 223, and of its neighbour (235, 340), 168 to 213 and 327 to 353, the first
-    // moves 10 to end on 213, from 168 to 213. Each move alone clears the other label where it stood (132 to 177
-    // against 178 to 223, and 168 to 213 against 122 to 167), but both would cover each other from 168 to 177.
+    // At the left of (240, 300), 177 to 222, and of its neighbour (230, 340), 167 to 212 and 327 to 353, the first
+    // moves 10 to end on 212, from 167 to 212. Each move alone clears the other label where it stood (128 to 173
+    // against 177 to 222, and 167 to 212 against 118 to 163), but both would cover each other from 167 to 173.
     const [right, , left] = threes([
       ...SHARING_RIGHT,
-      { at: [245, 300], sides: ['left'] },
-      { at: [235, 340], sides: ['left'] },
+      { at: [240, 300], sides: ['left'] },
+      { at: [230, 340], sides: ['left'] },
     ]);
 
     expect(right).toMatchObject({ side: 'right', shift: 10 });
