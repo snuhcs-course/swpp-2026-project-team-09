@@ -3,6 +3,7 @@
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -70,12 +71,12 @@ function useAccept(token: string, onRefused: (status: Unusable) => void): (sende
     changes.acceptInviteLink(token).then(
       () => {
         router.dismissTo('/main');
-        showToast(becameFriends(sender.name));
+        showToast(becameFriends(sender.name), { icon: 'success' });
       },
       (error: unknown) => {
         const status = error instanceof ApiError && error.code !== null ? REFUSED[error.code] : undefined;
         if (status === undefined) {
-          showToast(NO_ANSWER);
+          showToast(NO_ANSWER, { icon: 'failure' });
         } else {
           onRefused(status);
         }

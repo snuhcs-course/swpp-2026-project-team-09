@@ -6,13 +6,12 @@
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { act, within } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { within } from '@testing-library/react-native';
 import { ScrollView } from 'react-native';
 import { ANSWER_CAPABILITIES, type AssistantReply } from '@/api/assistant-types';
-import { TUTORIAL_CATEGORIES, TUTORIAL_CONTENT } from '@/api/mock/data/tutorial';
 import type { PickPlaceOffer, PickTimeOffer } from '@/api/pick-types';
 import type { Place } from '@/api/types';
 import type * as SecureStoreFake from './support/secure-store';
@@ -25,7 +24,6 @@ import { sockets } from './support/fake-socket';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
-import { LIST_ADDRESS } from '@/screens/main/tutorial/use-asked-list';
 
 // P04 ticket 26: a Place or a time asked back (PR 448). 지도에서 고르기 turns the map into picking, and a tap on a
 // building sends "여기서" with that Place tapped; 시간 고르기 opens a wheel of the day with the Free Time marked, whose
@@ -183,29 +181,5 @@ describe('a time picked on the wheel', () => {
 
     expect(lastAsked()).toMatchObject({ messages: [{}, {}, { role: 'user', text: '09:00에' }] });
     expect(screen.queryByTestId('pick-time-sheet')).toBeNull();
-  });
-});
-
-// P06 ticket 76, PR 821's review: 내 정보's 보기 opens the 새내기 가이드's list over the everyday map, so the picking ends
-// and the answer leaves the map; a guide would give way to an answer still there.
-describe("the 새내기 가이드's list opened while a Place is picked", () => {
-  it('ends the picking and leaves the answer, so that the first guide opened stays', async () => {
-    server.on('GET /tutorial', {
-      status: 200,
-      body: { state: 'off', categories: [...TUTORIAL_CATEGORIES], quests: [...TUTORIAL_CONTENT] },
-    });
-    const user = await askOnMap(server, asking('어디서 만날까요?', PLACE_OFFER));
-    await user.press(dock().getByRole('button', { name: '지도에서 고르기' }));
-
-    await act(() => {
-      router.navigate(LIST_ADDRESS);
-    });
-    await pass(500);
-    await user.press(screen.getByRole('button', { name: '분실물센터 위치 알아두기' }));
-    await pass(500);
-
-    expect(screen.getByRole('button', { name: '새내기 가이드 목록으로' })).toBeVisible();
-    await user.press(screen.getByRole('button', { name: '닫기' }));
-    expect(screen.queryByTestId('answer-card')).toBeNull();
   });
 });

@@ -4,6 +4,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -81,9 +82,18 @@ function springBack(down: SharedValue<number>, reduce: boolean): void {
   down.value = reduce ? 0 : withSpring(0, BACK);
 }
 
+// Content scrolled less than this from its top is at its top: a fling back may end on a fraction (P06 ticket 126).
+export const AT_TOP = 0.5;
+
 // How far the sheet's content is scrolled from its top, which `SheetScroll` keeps: 0 for a body that does not scroll.
-export function useScrollTop(): SharedValue<number> {
-  return useSharedValue(0);
+// Each opening and each closing starts it again at 0, so that what the last content left cannot keep the next one from
+// the pull (P06 ticket 126).
+export function useScrollTop(open: boolean, shown: boolean): SharedValue<number> {
+  const scrollTop = useSharedValue(0);
+  useEffect(() => {
+    scrollTop.value = 0;
+  }, [open, shown, scrollTop]);
+  return scrollTop;
 }
 
 // The body's pull: once the finger moves down with the content at its top, the sheet follows it from there, and closes
@@ -101,7 +111,7 @@ export function useBodyPan(sheet: SheetPull, scrollTop: SharedValue<number>): Pa
     })
     .onUpdate(({ translationY }) => {
       'worklet';
-      if (scrollTop.value > 0 && down.value === 0) {
+      if (scrollTop.value > AT_TOP && down.value === 0) {
         // Still scrolling: the pull counts from where the content reaches its top.
         from.value = translationY;
         return;

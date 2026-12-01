@@ -3,6 +3,8 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { TutorialGuide, TutorialGuidePlace, TutorialKind, TutorialStep } from '@/api/tutorial-types';
@@ -49,6 +51,26 @@ export function placesOf(guide: TutorialGuide): TutorialGuidePlace[] {
   const steps = [...(guide.steps ?? []), ...(guide.kinds ?? []).flatMap(({ steps: kindSteps }) => kindSteps)];
   const places: TutorialGuidePlace[] = [];
   for (const { place, spots } of steps) {
+    if (place !== undefined) {
+      places.push(place);
+    }
+    for (const spot of spots ?? []) {
+      if (spot.place !== undefined) {
+        places.push(spot.place);
+      }
+    }
+  }
+  return places;
+}
+
+// The places of the item's numbered marks, for the camera to fit them all (P06 ticket 120): the chosen kind's steps and
+// their spots, or every kind's while a kind is to be chosen.
+export function markedPlacesOf(guide: TutorialGuide, kind: string | null): TutorialGuidePlace[] {
+  if (isChoosing(guide, kind)) {
+    return placesOf(guide);
+  }
+  const places: TutorialGuidePlace[] = [];
+  for (const { place, spots } of stepsOf(guide, kind)) {
     if (place !== undefined) {
       places.push(place);
     }

@@ -7,6 +7,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -80,6 +81,7 @@ export const mockTutorial: Pick<ApiClient, 'getTutorial' | 'stopTutorial' | 'ena
       stopped = true;
       return body();
     }),
+  // As the main server's: on again, from any state.
   enableTutorial: () =>
     answer('enableTutorial', () => {
       enabled = true;

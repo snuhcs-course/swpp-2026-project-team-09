@@ -16,6 +16,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useIsFocused } from 'expo-router';
@@ -36,6 +37,7 @@ import { Head } from './room-head';
 import { InviteRow } from './room-invite';
 import { TextRow } from './text-row';
 import { type RoomActions, useRoomActions } from './use-room-actions';
+import { noticePlace } from '../notice-place';
 
 // Back to where the room was opened from, or to the map when it was the first screen.
 function leaveRoom(): void {
@@ -96,7 +98,7 @@ function useCloseWhenGone(gone: boolean, room: RoomView | undefined, left: { cur
     if (gone && !left.current) {
       left.current = true;
       if (!shown.current) {
-        showToast(PARTY_GONE, undefined, 'alert');
+        showToast(PARTY_GONE, { icon: 'failure' });
       }
       leaveRoom();
     }
@@ -145,6 +147,12 @@ function Body({ room, actions, open, typing, onEnd }: BodyProps): ReactElement {
   );
 }
 
+// The notice's bottom over the pinned bar, `barHeight` high, with its padding and its line; null while none is pinned.
+function noticeOverBar(barHeight: number | null): number {
+  return noticePlace({ kind: 'footer', height: barHeight === null ? 0 : barHeight + space[3] + space[4] + 1 }, 0)
+    .bottom;
+}
+
 // A Quest's room, the frame's `PartyDetail`: what the Holders plan, who comes and whether the Quest's Party runs.
 export function RoomScreen({ questId }: { questId: string }): ReactElement {
   const { data: room, isPending, refetch, gone } = useRoom(questId);
@@ -158,7 +166,7 @@ export function RoomScreen({ questId }: { questId: string }): ReactElement {
   // The pinned bar's height, its padding and its line: a toast stands above it.
   const [barHeight, setBarHeight] = useState(0);
   const pinned = room !== undefined && !heldAlone(room.quest) && showsActivation(room);
-  useToastAbove(pinned ? barHeight + space[3] + space[4] + 1 : 0, open && pinned);
+  useToastAbove(noticeOverBar(pinned ? barHeight : null), open && pinned);
   const onLeft = (): void => {
     left.current = true;
     leaveRoom();

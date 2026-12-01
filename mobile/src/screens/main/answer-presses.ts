@@ -6,15 +6,14 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LatLng } from '@/api/types';
 import type { AnswerDrawing } from '@/features/assistant/answer-marks';
 import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
-import { listsPlans } from '@/features/assistant/listed-plans';
-import { drawsMeal } from '@/features/assistant/meal-marks';
 import { friendIdOf } from '@/features/map/adapter';
-import { openMealMenu } from './answer/meal-card';
+import { pressPlan } from './answer/answer-press';
 
 const PICK_ID = 'answer:pick';
 const ME_ID = 'answer:me';
@@ -85,23 +84,31 @@ export function planPress(
   };
 }
 
-// "메뉴 ›": a press on a meal answer's chosen place, its label included, raises the card to that restaurant's menu
-// (board E4), and a study answer's to that place's spaces (P10 ticket 19); any other mark opens as before.
+// A press on the chosen place, its label included, is a press on the chosen Plan's row (P05 ticket 117, `pressPlan`):
+// a meal's menu, a study place's spaces, an event's detail sheet, a 파티's scene, else the place's own card over the map
+// (`onMark`); with nothing to show, the answer's sheet rises. Any other mark opens as before.
 export function withMealMenu(
-  control: { answer: Pick<ShownAnswer, 'answer' | 'plan' | 'openMenu'> },
+  control: {
+    answer: Pick<ShownAnswer, 'answer' | 'plan' | 'openMenu' | 'openScene'> &
+      Partial<Pick<ShownAnswer, 'index' | 'show'>>;
+    card?: { raise: (earlier: boolean) => void };
+  },
   onMark: OnMark,
 ): OnMark {
   return (id, position, pick) => {
     const { answer, plan } = control.answer;
-    if (id === 'answer:pick' && answer !== null && plan !== null && drawsMeal(answer)) {
-      openMealMenu(control, plan.id);
+    if (id !== PICK_ID || answer === null || plan === null) {
+      onMark(id, position, pick);
       return;
     }
-    // An answer that lists its Plans opens no box over the map at its pick, as a meal's opens none: its list's row says
-    // the time and the place, and its sentence the rest (the user's phone, 2026-11-30).
-    if (id === 'answer:pick' && answer !== null && listsPlans(answer)) {
-      return;
-    }
-    onMark(id, position, pick);
+    const index = control.answer.index ?? answer.plans.findIndex(({ id: planId }) => planId === plan.id);
+    const shown = { ...control.answer, index, show: control.answer.show ?? ignoreMark };
+    const card = (): void => {
+      onMark(id, position, pick);
+    };
+    const raise = (): void => {
+      control.card?.raise(false);
+    };
+    pressPlan({ answer, shown, card, raise }, plan.id);
   };
 }

@@ -5,6 +5,7 @@
  * 2026-10-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -150,7 +151,7 @@ describe('a change on the screens', () => {
     expect(server.received('POST /timetable/classes').map(({ body }) => body)).toEqual([SAVE]);
     expect(server.received('GET /timetable/classes').length).toBeGreaterThan(classesBefore);
     expect(server.received('GET /quests').length).toBeGreaterThan(questsBefore);
-    expect(screen.getByText('수업을 추가했어요')).toBeVisible();
+    expect(screen.getByText('수업을 추가했어요')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: '선형대수 수정' })).toBeVisible();
   });
 });

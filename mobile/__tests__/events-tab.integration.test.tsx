@@ -10,6 +10,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -141,7 +142,7 @@ describe('a row', () => {
     answerEvents(server, { quests: [DINNER, MY_CAREER] });
     await openEvents();
 
-    const line = { fontFamily: font.medium, fontSize: 13, lineHeight: 18 };
+    const line = { fontFamily: font.regular, fontSize: 13, lineHeight: 18 };
     expect(screen.getByTestId(`event-${CAREER.id}`)).toHaveStyle({ paddingVertical: 12 });
     expect(card(CAREER).getByText('6')).toHaveStyle({ fontFamily: font.bold, fontSize: 22, lineHeight: 28 });
     expect(card(CAREER).getByText('10월 · 오늘')).toHaveStyle({ fontFamily: font.medium, fontSize: 12 });
@@ -180,11 +181,12 @@ describe('the detail sheet', () => {
     expect(screen.getByRole('header', { name: LONG_TITLE })).toBeVisible();
     expect(screen.getByText('오늘 18:00–20:00')).toBeVisible();
     expect(within(screen.getByTestId('event-detail')).getByText(LONG_PLACE)).toBeVisible();
-    // No 언제 and 어디 on the screen, where the icons say it; a screen reader still hears them.
+    // No 언제 and 어디 on the screen, where the icons say it; a screen reader still hears 언제, and the place as the
+    // button that opens it on a map, as a 파티's place is.
     expect(screen.queryByText('언제')).toBeNull();
     expect(screen.queryByText('어디')).toBeNull();
     expect(screen.getByLabelText('언제, 오늘 18:00–20:00')).toBeVisible();
-    expect(screen.getByLabelText(`어디, ${LONG_PLACE}`)).toBeVisible();
+    expect(screen.getByRole('button', { name: LONG_PLACE })).toBeVisible();
     expect(screen.getByText(CAREER.description)).toBeVisible();
     await user.press(screen.getByRole('button', { name: '원문 보기' }));
     expect(openURL).toHaveBeenCalledWith(CAREER.sourceUrl);

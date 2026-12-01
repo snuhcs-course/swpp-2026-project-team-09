@@ -4,6 +4,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MealInput, TimeBand } from '@/api/assistant-types';
@@ -250,6 +251,40 @@ describe('the span the combined bar previews', () => {
       endAt: BAND.endAt,
       text: BAND.text,
     });
+  });
+});
+
+// P01 ticket 57: the span holds the User's walk before the meal, and the preview reads the meal.
+describe('the span the combined bar previews, with a walk', () => {
+  // P01 ticket 57: the span holds the walk from leaving to arriving, and the words say the meal's own length.
+  it('says the meal’s own length, the walk inside the span left out', () => {
+    const lanes = [
+      { userId: 'me', name: '나', busy: [] },
+      { userId: 'minsu', name: '민수', busy: [busy('11:30', '12:30')] },
+    ];
+    const walking = { ...BAND, arriveAt: new Date(Date.parse(BAND.startAt) + 10 * 60_000).toISOString() };
+
+    // 민수 is free at 12:30, when the meal starts; the walk goes back in front of it.
+    expect(previewOf(walking, lanes).text).toBe('12:20–12:48 · 식사 18분');
+  });
+
+  // PR 939's review: a Friend busy over the walk alone gave "11:50–12:00 · 식사 -5분".
+  it('reads the Friends against the meal, the walk put back before where it lands', () => {
+    const lanes = [
+      { userId: 'me', name: '나', busy: [] },
+      { userId: 'minsu', name: '민수', busy: [busy('12:00', '13:00')] },
+    ];
+    const walking = {
+      ...BAND,
+      range: { startAt: at('11:30'), endAt: at('17:30') },
+      startAt: at('11:50'),
+      arriveAt: at('12:05'),
+      endAt: at('13:05'),
+      text: '11:50–13:05 · 식사 60분',
+    };
+
+    expect(previewOf(walking, lanes)).toMatchObject({ startAt: at('12:45'), endAt: at('14:00') });
+    expect(previewOf(walking, lanes).text).toBe('12:45–14:00 · 식사 60분');
   });
 });
 

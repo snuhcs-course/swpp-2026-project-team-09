@@ -5,6 +5,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -12,6 +13,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { Chip, color, radius, space, text } from '@/design-system';
 import { CheckBox } from '../../check-box';
+import { type TellAct, useTellAct } from './act-stage';
+import { DECLINE, Pill, Pills } from './library-parts';
 
 // The room book card's choices: the room, the 사용 용도 and the nearest free starts as chips, and a media room's
 // 서약서 with its "서약서 동의" box.
@@ -88,3 +91,33 @@ const styles = StyleSheet.create({
   agree: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: 36 },
   agreeLabel: { ...text.label, color: color.ink },
 });
+
+// 예약하기, which waits for the 사용 용도 and the 서약서, and 예약 안 함 at its left: in the row over the input inside the
+// answer frame (P05 ticket 116), else under the card's choices.
+export function RoomButtons({
+  act,
+  bubbleId,
+  onBook,
+  onDecline,
+}: {
+  act: TellAct | null;
+  bubbleId: number;
+  onBook: (() => void) | null;
+  onDecline: () => void;
+}): ReactElement | null {
+  useTellAct(act, bubbleId, {
+    words: '예약하기',
+    onPress: onBook ?? onDecline,
+    disabled: onBook === null,
+    danger: false,
+    secondary: { words: DECLINE, onPress: onDecline, disabled: false },
+    // Drawn only while on screen, as under a follow-up answered in words (`KeptCards`, PR 953's review).
+    forShown: true,
+  });
+  return act === null ? (
+    <Pills>
+      <Pill disabled={onBook === null} label="예약하기" onPress={onBook ?? onDecline} primary />
+      <Pill label={DECLINE} onPress={onDecline} />
+    </Pills>
+  ) : null;
+}

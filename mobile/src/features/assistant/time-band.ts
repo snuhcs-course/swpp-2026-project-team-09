@@ -11,10 +11,14 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { BandRules, MealInput, TimeBand } from '@/api/assistant-types';
 import { koreaClock } from '@/korea-time';
+import { stayStartMsOf, walkMsOf } from './band-walk';
+
+export { stayGapMsOf, stayStartMsOf, walkMsOf } from './band-walk';
 
 // The time band's arithmetic. Its times are Korea time with the offset, and the window's are "HH:MM".
 
@@ -29,6 +33,8 @@ interface Band {
   range: Stretch;
   startAt: string;
   endAt: string;
+  arriveAt?: string;
+  walkMinutes?: number;
   rules?: BandRules;
 }
 
@@ -111,7 +117,7 @@ function stepUp(ms: number, step: number): number {
 }
 
 // Where a handle may stand: inside the range from its earliest start, at least the shortest length from the other
-// handle, and at most the longest.
+// handle after the walk to the place, and at most the longest.
 function kept(ms: number, bound: BandBound, band: Band): number {
   const { leastMinutes, mostMinutes } = rulesOf(band);
   const step = stepMsOf(band);
@@ -121,10 +127,10 @@ function kept(ms: number, bound: BandBound, band: Band): number {
     bound === 'from'
       ? [
           Math.max(stepUp(earliestMsOf(band), step), stepUp(msOf(band.endAt) - most, step)),
-          stepDown(msOf(band.endAt) - least, step),
+          stepDown(msOf(band.endAt) - least - walkMsOf(band), step),
         ]
       : [
-          stepUp(msOf(band.startAt) + least, step),
+          stepUp(stayStartMsOf(band, band) + least, step),
           Math.min(stepDown(msOf(band.range.endAt), step), stepDown(msOf(band.startAt) + most, step)),
         ];
   return Math.min(Math.max(ms, lowest), highest);
@@ -225,9 +231,14 @@ function aroundOf(band: TimeBand): {
   );
   const start = msOf(band.startAt);
   const end = msOf(band.endAt);
-  const [last] = all.filter(({ endAt }) => msOf(endAt) <= start).toSorted((a, b) => msOf(b.endAt) - msOf(a.endAt));
+  // An item the span runs into counts on its side too, so that its edge is still said while they overlap (the user's
+  // check, 2026-11-30, picture 240): on the left one begun before the span and ending inside it, on the right any begun
+  // after its start, one wholly inside it included (picture 245: "19:10 파티" inside 17:46–19:30).
+  const [last] = all
+    .filter(({ startAt, endAt }) => msOf(startAt) < start && msOf(endAt) < end)
+    .toSorted((a, b) => msOf(b.endAt) - msOf(a.endAt));
   const [next] = all
-    .filter(({ startAt }) => msOf(startAt) >= end)
+    .filter(({ startAt }) => msOf(startAt) > start)
     .toSorted((a, b) => msOf(a.startAt) - msOf(b.startAt));
   const now = msOf(band.now);
   return { last, next, nowBefore: now >= msOf(band.range.startAt) && now <= start };
@@ -243,6 +254,10 @@ export interface BandNote {
 }
 
 export function bandNoteOf(band: TimeBand): BandNote | null {
+  const leaving = leavingWords(band);
+  if (leaving !== null) {
+    return { side: 'left', words: leaving };
+  }
   const { last, next, nowBefore } = aroundOf(band);
   if (last !== undefined && !(nowBefore && msOf(band.now) > msOf(last.endAt))) {
     return { side: 'left', words: `${last.who}${clockOf(last.endAt)} ${last.label ?? '일정'} 끝` };
@@ -267,7 +282,29 @@ export function bandNotesOf(band: TimeBand): { left: string | null; right: strin
       ? `${clockOf(band.now)} 지금`
       : null;
   const right = next === undefined ? null : `${next.who}${clockOf(next.startAt)} ${next.label ?? '일정'}`;
-  return { left, right };
+  return { left: leavingWords(band) ?? left, right: lateWords(band) ?? right };
+}
+
+// A span set into the User's own items says what it costs on each side, from the main server's facts (P01 ticket 57):
+// "83동 수업 중 나옴" for a start inside an item, "301동 수업 20분 늦음" for an end past the next. Each fits its half
+// of the card on one line, so it names the item and what happens, without the clock the bar shows or the walk.
+function leavingWords(band: TimeBand): string | null {
+  const leaving = band.sides?.leaving;
+  const start = msOf(band.startAt);
+  const item = band.lanes[0]?.busy.find(({ startAt, endAt }) => msOf(startAt) < start && msOf(endAt) > start);
+  if (leaving === undefined || item === undefined) {
+    return null;
+  }
+  return `${item.label ?? '일정'} 중 나옴`;
+}
+
+function lateWords(band: TimeBand): string | null {
+  const late = band.sides?.late;
+  const item = band.lanes[0]?.busy.find(({ startAt }) => late !== undefined && msOf(startAt) === msOf(late.startAt));
+  if (late === undefined || item === undefined) {
+    return null;
+  }
+  return `${item.label ?? '일정'} ${String(late.minutes)}분 늦음`;
 }
 
 const FOLD_MARGIN_MS = 15 * MINUTE_MS;

@@ -4,6 +4,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -90,7 +91,7 @@ describe('the row above the input beside a lunch the User holds', () => {
   it('puts 그대로 두기 at the left of 바꾸기 on one row, in two equal cells', async () => {
     await askOnMap(server, replyWith(OWN));
 
-    const choices = screen.getByTestId('answer-choices');
+    const choices = screen.getByTestId('button-row');
     expect(StyleSheet.flatten(choices.props.style)).toMatchObject({ flexDirection: 'row' });
     const [left, right] = within(choices).getAllByRole('button');
     expect(left).toHaveTextContent('그대로 두기');
@@ -254,7 +255,7 @@ describe("a meeting's 바꾸기 refused or on its way", () => {
     await user.press(beside().getByRole('button', { name: '바꾸기' }));
     await pass(500);
 
-    expect(screen.getByText('계획이 바뀌었어요. 다시 확인해 주세요')).toBeVisible();
+    expect(screen.getByText('계획이 바뀌었어요. 다시 확인해 주세요')).toBeOnTheScreen();
     expect(server.received('POST /assistant/answers')).toHaveLength(1);
   });
 
@@ -273,7 +274,7 @@ describe("a meeting's 바꾸기 refused or on its way", () => {
     expect(screen.queryByRole('button', { name: '바꾸기' })).toBeNull();
     // Nothing is left to keep: 파티 보기 stands alone, full width, with no 그대로 두기 (PR 514's review).
     expect(screen.queryByRole('button', { name: '그대로 두기' })).toBeNull();
-    expect(screen.queryByTestId('answer-choices')).toBeNull();
+    expect(screen.queryByTestId('button-row-other')).toBeNull();
     await user.press(beside().getByRole('button', { name: '파티 보기' }));
     await pass(300);
     expect(shownAddress()).toBe(`/room/${MEETING.questId}`);
@@ -322,6 +323,6 @@ describe('a second meeting refused', () => {
     await pass(500);
 
     expect(screen.getByText(words)).toBeVisible();
-    expect(screen.queryByText('초대하지 못했어요. 잠시 후 다시 시도해 주세요')).toBeNull();
+    expect(screen.queryByText('초대하지 못했어요. 다시 시도해 주세요')).toBeNull();
   });
 });

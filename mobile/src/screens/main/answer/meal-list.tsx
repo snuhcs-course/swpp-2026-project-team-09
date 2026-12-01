@@ -9,6 +9,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -32,6 +33,7 @@ import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
 import { withParticle } from '@/features/map/short-name';
 import { koreaClock } from '@/korea-time';
 import { listsPlans } from '@/features/assistant/listed-plans';
+import { chosenOpens, pressPlan } from './answer-press';
 import { ClosedRow, Heading, Row } from './candidate-rows';
 import { LISTED_ORDER_WORDS, listedCountWords, listedRowOf } from './listed-rows';
 import { KindChips } from './kind-chips';
@@ -198,19 +200,45 @@ export function listOrderWords(answer: AnswerReply): string {
   return walksKnown(answer) ? '추천 순' : '일찍 여는 순';
 }
 
-// A press opens the place: a Restaurant's menu, or a study place's spaces (P10 ticket 19); an event or a 파티, with
-// nothing of its own to open, is chosen, as a press on its mark chooses it.
-function pressRow(answer: AnswerReply, shown: Pick<ShownAnswer, 'openMenu' | 'show'>, planId: string): void {
-  if (listsPlans(answer)) {
-    shown.show(planId);
-  } else {
+// A row and its mark are the same press (P05 ticket 117, `pressPlan`): the first chooses the Plan, a press on the
+// chosen one opens it. The list is the raised sheet already: a Plan with nothing more to show only stays chosen.
+function pressRow(answer: AnswerReply, shown: MealListProps['shown'], planId: string): void {
+  const card = (): void => {
     shown.openMenu(planId);
-  }
+  };
+  pressPlan({ answer, shown, card, raise: stayChosen }, planId);
+}
+
+function stayChosen(): void {
+  // The raised list already shows the chosen Plan.
+}
+
+// A row of the list: the chosen one marked, with "›" when a press on it opens more than the choice (`chosenOpens`).
+function listRowOf(
+  answer: AnswerReply,
+  shown: MealListProps['shown'],
+  busy: boolean,
+): (one: CandidateRow) => ReactElement {
+  const chosen = answer.plans[shown.index]?.id;
+  const opens = chosenOpens(answer, answer.plans[shown.index], shown.openScene);
+  return (one) => (
+    <Row
+      chosen={one.planId === chosen}
+      disabled={busy}
+      key={one.planId}
+      onPress={() => {
+        pressRow(answer, shown, one.planId);
+      }}
+      opens={opens && one.planId === chosen}
+      row={one}
+      tone={answerTone(answer.input.kind)}
+    />
+  );
 }
 
 interface MealListProps {
   answer: AnswerReply;
-  shown: Pick<ShownAnswer, 'index' | 'openMenu' | 'show' | 'chooseKind' | 'change'>;
+  shown: Pick<ShownAnswer, 'index' | 'openMenu' | 'show' | 'chooseKind' | 'change' | 'openScene'>;
   // A Plan is being sent or is made, or a recalculation is on its way: nothing is chosen, as on the map.
   busy: boolean;
 }
@@ -226,22 +254,9 @@ export function MealList({ answer, shown, busy }: MealListProps): ReactElement |
     return null;
   }
   const study = answer.input.kind === 'study';
-  const chosen = answer.plans[shown.index]?.id;
   const rows = candidateRowsOf(answer, kind);
-
   const closed = answer.closed ?? [];
-  const row = (one: CandidateRow): ReactElement => (
-    <Row
-      chosen={one.planId === chosen}
-      disabled={busy}
-      key={one.planId}
-      onPress={() => {
-        pressRow(answer, shown, one.planId);
-      }}
-      row={one}
-      tone={answerTone(answer.input.kind)}
-    />
-  );
+  const row = listRowOf(answer, shown, busy);
   return (
     <View style={styles.list} testID="meal-list">
       <Text numberOfLines={1} style={styles.order} testID="meal-list-order">

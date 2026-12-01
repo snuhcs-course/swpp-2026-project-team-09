@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { chatAssistant } from '../src/assistant/chat/chat-assistant.js';
@@ -33,9 +34,9 @@ describe('What the model reads of the 새내기 가이드', () => {
   });
 
   it('says where the list opens, that nothing in it is completed, and that 튜토리얼 means it', () => {
-    expect(TUTORIAL_RULES).toContain(
-      'from the 새내기 가이드 button on the map, or from 내 정보 › 새내기 가이드 › 보기',
-    );
+    // P06 ticket 124: the list opens from the 편의기능 stack's 가이드 tile, and 내 정보 has no row for it.
+    expect(TUTORIAL_RULES).toContain('from 편의기능 › 가이드 on the map');
+    expect(TUTORIAL_RULES).not.toContain('내 정보');
     expect(TUTORIAL_RULES).toContain('nothing in it is started, completed or stopped, and it has no progress');
     expect(TUTORIAL_RULES).toContain('Users may still call it the 튜토리얼');
   });

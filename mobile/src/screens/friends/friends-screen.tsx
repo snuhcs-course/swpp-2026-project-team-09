@@ -7,6 +7,7 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -125,11 +126,11 @@ function useEnd(): (friend: FriendView) => void {
   return (friend) => {
     changes.endFriendship(friend.id).then(
       () => {
-        showToast(`${friend.name}님과 친구를 끊었어요`);
+        showToast(`${friend.name}님과 친구를 끊었어요`, { icon: 'success' });
       },
       (error: unknown) => {
         if (!isRefusal(error, 404, 'FRIEND_NOT_FOUND')) {
-          showToast(NO_ANSWER);
+          showToast(NO_ANSWER, { icon: 'failure' });
         }
       },
     );

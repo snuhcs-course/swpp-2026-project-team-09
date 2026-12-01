@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { mealBounds } from '../src/assistant/free-time/band-range.js';
@@ -93,7 +94,15 @@ describe('cutByWindow', () => {
 describe('planOverlaps, by the Plan’s own times', () => {
   it('says how late it reaches the next Class', () => {
     expect(planOverlaps([CLASS_1300], ['c13'], span('12:20', '13:10'))).toEqual([
-      { itemId: 'c13', isClass: true, withOthers: undefined, word: '수업', minutes: 10, side: 'late' },
+      {
+        itemId: 'c13',
+        isClass: true,
+        withOthers: undefined,
+        word: '수업',
+        minutes: 10,
+        side: 'late',
+        start: CLASS_1300.start,
+      },
     ]);
   });
 

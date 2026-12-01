@@ -5,6 +5,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
@@ -93,6 +94,7 @@ function ChipList({ control, bottom, stageHeight, onClose }: ChipListProps): Rea
             control.focusInput();
           }}
           onClearEarlier={control.chat.clearEarlier}
+          onRemoveCurrent={control.chat.removeCurrent}
           onRemoveEarlier={control.chat.removeEarlier}
           onPick={(row) => {
             onClose();

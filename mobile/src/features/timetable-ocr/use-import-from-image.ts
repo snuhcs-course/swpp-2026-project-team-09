@@ -4,6 +4,7 @@
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -15,7 +16,7 @@ import type { SentGrid } from '@/api/timetable-reading-types';
 import { placesQuery } from '@/api/queries';
 import { asksMainServer } from '@/api/servers';
 import type { Place } from '@/api/types';
-import { useNotReadyToast, useToast } from '@/design-system';
+import { type NoticeOptions, useNotReadyToast, useToast } from '@/design-system';
 import type { TimetableVersions } from '@/features/timetable/use-versions';
 import { MOST_VERSIONS, readVersions } from '@/features/timetable/versions';
 import { agreeToReading, readingAgreed } from '@/storage/reading-notice';
@@ -83,7 +84,7 @@ interface Steps {
   versions: TimetableVersions;
   read: ReadImage;
   places: () => Promise<Place[]>;
-  show: (message: string, shownMs?: number, icon?: 'alert') => void;
+  show: (message: string, options?: NoticeOptions) => void;
   showNotReady: () => void;
   // The image was picked: the sheet `시간표를 읽고 있어요` shows until the import is done.
   picked: () => void;
@@ -154,7 +155,7 @@ async function readPicked(
 
 async function importImage({ versions, read, places, show, showNotReady, picked, agreesToSend }: Steps): Promise<void> {
   if ((await versionNames(versions)).length >= MOST_VERSIONS) {
-    show(TOO_MANY, undefined, 'alert');
+    show(TOO_MANY, { icon: 'failure' });
     return;
   }
   const send = await sendsToServer(agreesToSend);
@@ -179,12 +180,12 @@ async function importImage({ versions, read, places, show, showNotReady, picked,
     return;
   }
   if (outcome.kind === 'failed') {
-    show(NOTHING_READ, undefined, 'alert');
+    show(NOTHING_READ, { icon: 'failure' });
     return;
   }
   const plan = importPlan(outcome.reading, await versionNames(versions));
   if (plan === null) {
-    show(NOTHING_READ, undefined, 'alert');
+    show(NOTHING_READ, { icon: 'failure' });
     return;
   }
   const made = await versions.make(plan.name, plan.classes);
@@ -227,7 +228,7 @@ export function useImportFromImage(versions: TimetableVersions, read: ReadImage 
       return;
     }
     if (versions.busy) {
-      show(NOT_SAVED, undefined, 'alert');
+      show(NOT_SAVED, { icon: 'failure' });
       return;
     }
     running.current = true;
@@ -245,7 +246,7 @@ export function useImportFromImage(versions: TimetableVersions, read: ReadImage 
       agreesToSend,
     })
       .catch(() => {
-        show(NOT_SAVED, undefined, 'alert');
+        show(NOT_SAVED, { icon: 'failure' });
       })
       .finally(() => {
         running.current = false;

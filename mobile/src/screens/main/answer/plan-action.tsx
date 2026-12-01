@@ -8,6 +8,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -15,28 +16,32 @@ import type { ReactElement } from 'react';
 import type { QuestOffer } from '@/api/party-change-types';
 import type { Lookup } from '@/api/lookup-types';
 import type { Refusal } from '@/api/refusal-types';
-import { Button } from '@/design-system';
+import { ButtonRow, type RowAction } from '@/design-system';
 import { addingWordsOf } from '@/features/assistant/adding-words';
 import { peopleOf, schedulesAlone } from '@/features/assistant/plan-input';
 import { type SetQuest, setQuestOf } from '@/features/assistant/set-quest';
 import type { ChatSheetControl } from '../chat-sheet';
 import { CHANGE_WORDS, type ProposalMaking } from '../chat-proposal-card';
-import { type Choice, ChoiceRow } from './choice-row';
-import { lookupMainOf, useLookupMain } from './lookup-card';
+import { leaveActionOf } from './leave-button';
+import { lookupMainOf, lookupSecondaryOf, useLookupMain } from './lookup-card';
+import { pressOffer } from './refusal-reply';
 import { RoomOfferButton, roomOfferOn } from './room-offer';
 import { lookupTakesTheMap } from '@/features/assistant/step-choice';
 import { lookupReplyOf, onScreenOf, planShown } from './reply-words';
-import { lookupDocks } from './words-rest';
 import type { StepBack } from '../library/act-stage';
-import { ConfirmRow } from './confirm-row';
+import { toldActionOf, type Which } from './told-action';
 
 // The main button of the Plan on screen, beside the input: it says what it does.
 export interface PlanAction {
   words: string;
+  // What a screen reader says in place of the words, when they alone do not name what it acts on.
+  label?: string;
   onPress: () => void;
   disabled: boolean;
+  // Its request is on its way: the dots in place of its words (P05 ticket 116: a 파티's 참여하기).
+  busy?: boolean;
   // A secondary choice on the same row, at the left (P04 ticket 50): 그대로 두기 beside a Quest the User holds.
-  secondary?: Choice;
+  secondary?: { words: string; onPress: () => void; disabled: boolean };
   // Drawn in red: a booking's 예약 취소 (P01 ticket 15).
   danger?: boolean;
   // An armed step: the round ✕ at the left that un-arms it without acting (P01 ticket 21).
@@ -45,7 +50,7 @@ export interface PlanAction {
 
 // "만들고 초대 보내기" for a Plan with a Friend, as "이대로 초대" made it into a Quest and invited them; "일정에 넣기" for a meal's Plan
 // alone, as "여기로" took it; beside a Quest the User holds, "바꾸기" or "파티 보기", and "파티 보기" with no Plan. None once
-// the Plan is sent, or for a Plan whose card holds its own buttons (events, parties, a new recruiting Quest).
+// the Plan is sent, or for a Plan whose card tells its own (events, parties, a new recruiting Quest).
 export function planActionOf(control: ChatSheetControl): PlanAction | null {
   const { answer: shown, invitation, framed } = control;
   const { answer, plan } = shown;
@@ -60,6 +65,10 @@ export function planActionOf(control: ChatSheetControl): PlanAction | null {
     return null;
   }
   const { kind } = answer.input;
+  // Their cards tell their own actions to the same row (`RowFourButtons`, P05 ticket 116).
+  if (kind === 'events' || kind === 'quests' || kind === 'new-quest') {
+    return null;
+  }
   const people = peopleOf(answer.input).length;
   // While a follow-up's reply is on its way the Plan on screen is about to be replaced.
   const disabled = shown.recalculating || invitation.sending || invitation.changing || control.chat.waiting;
@@ -83,7 +92,7 @@ export function planActionOf(control: ChatSheetControl): PlanAction | null {
     };
     return { ...main, secondary: keep };
   }
-  if (kind !== 'new-quest' && people > 1) {
+  if (people > 1) {
     return {
       words: invitation.sending ? '보내는 중이에요' : '만들고 초대 보내기',
       onPress: invitation.invite,
@@ -132,28 +141,30 @@ function setQuestAction(set: SetQuest, { invitation, answer }: ChatSheetControl,
   return { words: invitation.sending ? '바꾸는 중이에요' : '바꾸기', onPress: invitation.invite, disabled };
 }
 
+// Every answer's actions stand in the one row over the input (P05 ticket 116), whichever card told them.
 export function PlanActionButton({ action }: { action: PlanAction }): ReactElement {
-  if (action.back !== undefined) {
-    return <ConfirmRow action={action} back={action.back} />;
-  }
-  if (action.secondary !== undefined) {
-    return <ChoiceRow main={action} secondary={action.secondary} />;
-  }
+  const { words, label, onPress, disabled, busy, danger, secondary, back } = action;
   return (
-    <Button
-      disabled={action.disabled}
-      onPress={action.onPress}
-      full
-      size="bar"
-      variant={action.danger === true ? 'danger' : 'primary'}
-    >
-      {action.words}
-    </Button>
+    <AnswerRow
+      back={back}
+      main={{ label: words, accessibilityLabel: label, onPress, disabled, busy, danger }}
+      other={
+        secondary === undefined
+          ? undefined
+          : { label: secondary.words, onPress: secondary.onPress, disabled: secondary.disabled }
+      }
+    />
   );
 }
 
+// The answer's fixed row over the input: the cards' `ButtonRow` at the input's height, the two standing one over the
+// other when their words do not fit their halves.
+function AnswerRow({ main, other, back }: { main: RowAction; other?: RowAction; back?: StepBack }): ReactElement {
+  return <ButtonRow back={back ?? null} main={main} other={other ?? null} size="bar" stackWhenLong />;
+}
+
 // The answer's main button beside the input: the Plan's, else that of the Lookup on screen when it docks ("길찾기",
-// "길찾기", "만나고 싶다", or the first offer of a refusal beside it), else a reply's 파티 수정하기 (P04 ticket 25).
+// "길찾기", "만나기", or the first offer of a refusal beside it), else a reply's 파티 수정하기 (P04 ticket 25).
 export type AnswerAction =
   | { kind: 'plan'; plan: PlanAction }
   | { kind: 'lookup'; lookup: Lookup; refusal: Refusal | null }
@@ -176,13 +187,23 @@ export function proposalActionOf(control: ChatSheetControl): PlanAction | null {
   }
   const { bubbleId, proposal } = shown;
   const making = leaving.proposals.makingOf(bubbleId);
-  if (proposal.change !== undefined) {
+  const changes = proposal.change !== undefined;
+  // At the left, as the card had it: 수정, which opens the party form, or 파티 보기 for a change (P05 ticket 116).
+  const secondary = {
+    words: changes ? '파티 보기' : '수정',
+    onPress: (): void => {
+      leaving.proposals.edit(bubbleId, proposal);
+    },
+    disabled: (making !== 'ready' && !changes) || chat.waiting,
+  };
+  if (changes) {
     return {
       words: CHANGE_WORDS[making],
       onPress: () => {
         leaving.proposals.make(bubbleId, proposal);
       },
       disabled: making !== 'ready' || chat.waiting,
+      secondary,
     };
   }
   const ready = proposal.invitees.length > 0 ? '만들고 초대 보내기' : '만들기';
@@ -192,6 +213,7 @@ export function proposalActionOf(control: ChatSheetControl): PlanAction | null {
       leaving.proposals.make(bubbleId, proposal);
     },
     disabled: making !== 'ready' || chat.waiting,
+    secondary,
   };
 }
 
@@ -205,15 +227,10 @@ export function bookingActionOf({ booking, bookingStage, framed, chat }: ChatShe
   return { words: seen.words, onPress: press, disabled: seen.disabled || chat.waiting };
 }
 
-// A booking's ticket's main button (P01 ticket 15): after a booking, 길찾기, or 예약 취소 once its "예약 취소 ›" was
-// pressed; a return card's 반납하기; a cancel card's 예약 취소. Only that of the bubble on screen, the last.
-export function libraryActOf({ framed, chat, libraryAct }: ChatSheetControl): PlanAction | null {
-  const { seen, press } = libraryAct;
-  if (!framed || seen === null || chat.bubbles.at(-1)?.id !== seen.bubbleId) {
-    return null;
-  }
-  const back = seen.back === null ? {} : { back: { label: seen.back, onPress: libraryAct.stepBack } };
-  return { words: seen.words, onPress: press, disabled: seen.disabled || chat.waiting, danger: seen.danger, ...back };
+// A card's own actions, the one on screen of the cards that tell them (`toldActionOf`).
+export function libraryActOf(control: ChatSheetControl, which?: Which): PlanAction | null {
+  const { framed, chat, libraryAct } = control;
+  return framed ? toldActionOf(libraryAct, chat.bubbles.at(-1)?.id, chat.waiting, which) : null;
 }
 
 // Of several requests (P04 ticket 09), the button is the shown step's action: its booking's, then its ticket's once
@@ -224,8 +241,13 @@ function stepActionOf(control: ChatSheetControl): PlanAction | null {
   const { steps, activeStep, chat } = control;
   const step = steps?.steps[activeStep];
   const lookupTurn = lookupTakesTheMap(chat.bubbles.find(({ id }) => id === steps?.bubbleId));
-  if (step === undefined || step.status !== 'shown' || lookupTurn) {
+  if (step === undefined || lookupTurn) {
     return null;
+  }
+  // A step the main server could not fit (`not-done`) may keep its answer, whose card still tells its actions (PR 953's
+  // review): an events, 파티 or new 파티 step, or a 파티 step's 새로 모집.
+  if (step.status !== 'shown') {
+    return libraryActOf(control, 'shown');
   }
   return step.kind === 'seat' || step.kind === 'room'
     ? (bookingActionOf(control) ?? libraryActOf(control))
@@ -238,10 +260,14 @@ export function answerActionOf(control: ChatSheetControl): AnswerAction | null {
   if (control.card.earlier.open) {
     return null;
   }
+  // The latest turn's own action comes before the button of a scene the map keeps from a turn before (PR 953's review):
+  // a Quest asked to be cancelled or left (취소하기, 나가기), and a refusal's offers.
+  const own = leaveActionOf(control) ?? libraryActOf(control, 'turn');
   const plan =
-    control.steps === null
+    own ??
+    (control.steps === null
       ? (planActionOf(control) ?? proposalActionOf(control) ?? bookingActionOf(control) ?? libraryActOf(control))
-      : stepActionOf(control);
+      : stepActionOf(control));
   if (plan !== null) {
     return { kind: 'plan', plan };
   }
@@ -258,9 +284,7 @@ export function answerActionOf(control: ChatSheetControl): AnswerAction | null {
   // An answer that only tells a fact (an hours or a menu answer) has no main action in the dock; its Place's card keeps
   // the way (P04 ticket 55). A refusal's offer beside it is still the reply's own.
   const fact = lookup.fact === true && refusal === null;
-  return !fact && lookupDocks(lookup, refusal) && lookupMainOf(lookup, refusal) !== null
-    ? { kind: 'lookup', lookup, refusal }
-    : null;
+  return !fact && lookupMainOf(lookup, refusal) !== null ? { kind: 'lookup', lookup, refusal } : null;
 }
 
 interface LookupActionProps {
@@ -278,11 +302,20 @@ function LookupActionButton({ control, lookup, refusal }: LookupActionProps): Re
     onAsk: chat.send,
     addRecalculated: chat.addRecalculated,
   });
+  const second = lookupSecondaryOf(refusal);
+  const secondary =
+    second === null
+      ? undefined
+      : {
+          label: second.label,
+          onPress: (): void => {
+            pressOffer(second, chat.send);
+          },
+          disabled: chat.waiting,
+        };
   // Disabled while the next reply is on its way: it would act on the turn before.
   return main === null ? null : (
-    <Button disabled={chat.waiting} onPress={main.onPress} full size="bar">
-      {main.label}
-    </Button>
+    <AnswerRow main={{ label: main.label, onPress: main.onPress, disabled: chat.waiting }} other={secondary} />
   );
 }
 

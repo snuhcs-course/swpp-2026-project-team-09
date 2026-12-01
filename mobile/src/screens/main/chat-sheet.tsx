@@ -20,6 +20,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The conversation's control: the conversation with the Assistant, which the main screen holds, and what the answer
@@ -212,7 +213,7 @@ function useStepsShown(
   };
 }
 
-const NOT_RECALCULATED = '다시 계산하지 못했어요. 잠시 후 다시 시도해 주세요';
+const NOT_RECALCULATED = '다시 계산하지 못했어요';
 
 // The answer on screen, kept in `shownNow` for the context of the next request, and the Quest made from its Plan.
 function useAnswerOnScreen(
@@ -227,7 +228,7 @@ function useAnswerOnScreen(
     location: position,
     locationMissing,
     onFailed: (): void => {
-      showToast(NOT_RECALCULATED);
+      showToast(NOT_RECALCULATED, { icon: 'failure' });
     },
     // The conversation's Classes left out, read when the recalculation is sent, and one put back (P01 ticket 40).
     skipped: leftOut,
@@ -325,7 +326,7 @@ export function useChatSheet(turnOn: (layer: MapLayer) => void, where: Where, st
       act: libraryAct.tell,
     },
     ...onScreen,
-    answer: useMenuRaising(onScreen.answer, card.setRaised, chat.bubbles),
+    answer: useMenuRaising(onScreen.answer, card.setRaised, chat.bubbles, recruiting.openScene),
     lookup: useShownLookup(sceneBubbles, start, kept.hide),
     ...shown,
     ...steps,

@@ -22,6 +22,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -67,7 +68,7 @@ import { GuideFrame } from './tutorial/guide-frame';
 import type { GuideActions } from './tutorial/tutorial-guide';
 import { TutorialSheet } from './tutorial/tutorial-sheet';
 import { HintLine } from './answer/sheet-hint';
-import { PILL_AWAY, TutorialPill } from './tutorial/tutorial-pill';
+import { guideSwitchOf, PILL_AWAY, TutorialPill } from './tutorial/tutorial-pill';
 import type { CardAsk } from './use-card-ask';
 import type { UnaskedCards } from './use-map-view';
 import { useMentionFriends } from './use-mentions';
@@ -170,7 +171,7 @@ function EverydayBottom(props: EverydayProps): ReactElement {
       <AwayLayer away={away}>
         <BottomControls cardOpen={bottomCard || out} onActiveParty={onParty} />
       </AwayLayer>
-      {bottomCard || !everyday ? null : <LayerControls stack={stack} />}
+      {bottomCard || !everyday ? null : <LayerControls guide={guideSwitchOf(tutorial)} stack={stack} />}
       <AwayLayer away={away}>
         {room.tutorialStart && !keyboardUp && !out ? (
           <TutorialPill bottom={tutorialStartBottom(room)} flow={tutorial} />

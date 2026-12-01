@@ -17,14 +17,10 @@ interface Given {
   otherOpen: boolean;
 }
 
-async function render(
-  close: () => void,
-  given: Given,
-  closeUnder?: () => void,
-): Promise<(next: Given) => Promise<void>> {
+async function render(close: () => void, given: Given): Promise<(next: Given) => Promise<void>> {
   const { rerender } = await renderHook(
     ({ open, otherOpen }: Given) => {
-      useGuideGivesWay(open, otherOpen, close, closeUnder);
+      useGuideGivesWay(open, otherOpen, close);
     },
     { initialProps: given },
   );
@@ -62,23 +58,5 @@ describe('a guide while something else opens over the map', () => {
     await next({ open: false, otherOpen: true });
 
     expect(closed).toEqual([]);
-  });
-
-  // #854's review: 내 정보's 새내기 가이드 opened nothing with a 파티's scene on the map, as the list gave way to it at once.
-  it("stays when it opens over what was there, a 파티's scene, which closes", async () => {
-    const closed: string[] = [];
-    const next = await render(
-      () => {
-        closed.push('guide');
-      },
-      { open: false, otherOpen: true },
-      () => {
-        closed.push('scene');
-      },
-    );
-
-    await next({ open: true, otherOpen: true });
-
-    expect(closed).toEqual(['scene']);
   });
 });

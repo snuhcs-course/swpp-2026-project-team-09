@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -12,17 +13,23 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { Plan, PlanInput } from '@/api/assistant-types';
 import type { RecruitOffer } from '@/api/recruiting-plan-types';
-import { Button, ChoiceGrid, color, type GridChoice, space, text } from '@/design-system';
+import { ActionRow, ChoiceGrid, color, type GridChoice, space, text } from '@/design-system';
+import { droppedLine } from '@/features/assistant/dropped-line';
 import { newPartyOf, partiesOf } from '@/features/assistant/row-four-inputs';
 import type { PlanInvitation } from '@/features/assistant/use-plan-invitation';
 import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
 import { type JoinFlow, useJoinFlow } from '../../party/use-join-flow';
+import { type ActTold, type TellAct, useTellAct } from '../library/act-stage';
 import { type RowFourActions, useRowFourActions } from './row-four-actions';
 
 interface RowFourButtonsProps {
   shown: ShownAnswer;
   invitation: PlanInvitation;
   busy: boolean;
+  // Where the answer's actions are told, to stand in the row over the input, and the bubble they are told for (P05
+  // ticket 116). None outside the answer frame.
+  act?: TellAct;
+  bubbleId?: number;
 }
 
 interface Pressed {
@@ -78,32 +85,6 @@ function joinOf(plan: Plan, flow: JoinFlow): Pressed[] {
   ];
 }
 
-// An events Plan's "여기로", which takes it alone as "이대로 초대" makes a Plan with a Friend and is the main one,
-// "파티 찾기", which asks for the 파티 going to it, and "새로 모집"; a party's Plan's join button and "새로 모집". Each is
-// four letters at most, so that three fit one row on one line each.
-function pressesOf(
-  input: PlanInput,
-  plan: Plan,
-  props: RowFourButtonsProps,
-  { actions, flow }: { actions: RowFourActions; flow: JoinFlow },
-): Pressed[] {
-  const { shown, invitation } = props;
-  if (input.kind === 'events') {
-    const parties = partiesOf(plan);
-    return [
-      { label: '여기로', onPress: invitation.invite },
-      {
-        label: '파티 찾기',
-        onPress: () => {
-          shown.change(() => parties);
-        },
-      },
-      recruit(input, plan, shown, actions),
-    ];
-  }
-  return [...joinOf(plan, flow), recruit(input, plan, shown, actions)];
-}
-
 // The Friends free then who are not in a new party, each with the line of their day; a press adds one.
 function candidateCells(plan: Plan, pending: string | null): GridChoice[] {
   return (plan.candidates ?? []).map(({ userId, name, line }) => {
@@ -123,85 +104,111 @@ function candidateCells(plan: Plan, pending: string | null): GridChoice[] {
   });
 }
 
-function NewParty({ shown, invitation, busy, plan }: RowFourButtonsProps & { plan: Plan }): ReactElement {
-  const cells = candidateCells(plan, shown.pendingAdd);
-  return (
-    <>
-      {cells.length === 0 ? null : (
-        <View style={styles.candidates} testID="party-candidates">
-          <Text style={styles.caption}>그때 비어 있는 친구</Text>
-          <ChoiceGrid choices={cells} disabled={busy} onChoose={shown.add} />
-        </View>
-      )}
-      <Button disabled={busy} full onPress={invitation.invite}>
-        {invitation.sending ? '올리는 중이에요' : '만들고 모집하기'}
-      </Button>
-    </>
-  );
+// The words of an events answer's left action: the 파티 going to the event (the drawing of 2026-12-01; "파티 찾기"
+// before).
+export const PARTIES_WORDS = '같이 갈 파티';
+
+interface Told {
+  // The row's actions, null for none.
+  row: ActTold | null;
+  // "새로 모집 ›" under the list, null when it is the row's main action or there is none.
+  more: Pressed | null;
 }
 
-// A row of cells of one width, each word on one line, the first the main one.
-function Cells({ presses, busy }: { presses: Pressed[]; busy: boolean }): ReactElement {
-  return (
-    <View style={styles.row} testID="row-four-buttons">
-      {presses.map(({ label, onPress, done, busy: pressing }, index) => (
-        <View key={label} style={styles.cell} testID="row-four-cell">
-          <Button
-            busy={pressing}
-            disabled={busy || done === true}
-            full
-            onPress={onPress}
-            size="cell"
-            variant={index === 0 ? 'primary' : 'secondary'}
-          >
-            {label}
-          </Button>
-        </View>
-      ))}
+const toldOf = (main: Pressed, busy: boolean, secondary?: Pressed): ActTold => ({
+  words: main.label,
+  onPress: main.onPress,
+  disabled: busy || main.done === true,
+  busy: main.busy === true,
+  danger: false,
+  forShown: true,
+  ...(secondary === undefined
+    ? {}
+    : { secondary: { words: secondary.label, onPress: secondary.onPress, disabled: busy || secondary.done === true } }),
+});
+
+// An events Plan: "여기로", the main one, which takes it alone as "이대로 초대" makes a Plan with a Friend, and at its
+// left "같이 갈 파티", which asks for the 파티 going to it; a party's Plan: its join button. "새로 모집" asks a new
+// question, so it stands under the list as a row "… ›", or as the main action of an answer that has no other. A new
+// party's Plan: "만들고 모집하기", which posts it as "이대로 초대" makes a meal's Quest. A 파티 answer with no Plan: the one
+// "새로 모집" the main server offers (alpha S4, 2026-11-30).
+function toldFor(props: RowFourButtonsProps, { actions, flow }: { actions: RowFourActions; flow: JoinFlow }): Told {
+  const { shown, invitation, busy } = props;
+  const { answer, plan } = shown;
+  if (answer === null) {
+    return { row: null, more: null };
+  }
+  if (plan === null) {
+    const offer = answer.noPlan?.recruit;
+    return { row: offer === undefined ? null : toldOf(recruitOffered(offer, shown, actions), busy), more: null };
+  }
+  const { input } = answer;
+  if (input.kind === 'new-quest') {
+    const words = invitation.sending ? '올리는 중이에요' : '만들고 모집하기';
+    return { row: toldOf({ label: words, onPress: invitation.invite }, busy), more: null };
+  }
+  if (input.kind !== 'events' && input.kind !== 'quests') {
+    return { row: null, more: null };
+  }
+  const more = recruit(input, plan, shown, actions);
+  if (input.kind === 'events') {
+    const parties = partiesOf(plan);
+    const find = {
+      label: PARTIES_WORDS,
+      onPress: (): void => {
+        shown.change(() => parties);
+      },
+    };
+    return { row: toldOf({ label: '여기로', onPress: invitation.invite }, busy, find), more };
+  }
+  const [join] = joinOf(plan, flow);
+  return join === undefined ? { row: toldOf(more, busy), more: null } : { row: toldOf(join, busy), more };
+}
+
+function NewParty({ shown, busy, plan }: { shown: ShownAnswer; busy: boolean; plan: Plan }): ReactElement | null {
+  const cells = candidateCells(plan, shown.pendingAdd);
+  return cells.length === 0 ? null : (
+    <View style={styles.candidates} testID="party-candidates">
+      <Text style={styles.caption}>그때 비어 있는 친구</Text>
+      <ChoiceGrid choices={cells} disabled={busy} onChoose={shown.add} />
     </View>
   );
 }
 
-// The buttons of an events Plan, a party's Plan, and a new party's Plan, in a row of cells of one width, events and
-// parties after what was dropped with its reason in faint ink, since their scene draws none of it; a new party's Plan
-// has its Friends who could come and "만들고 모집하기", which posts it as "이대로 초대" makes a meal's Quest. A 파티 answer
-// with no Plan has the one "새로 모집" the main server offers (alpha S4, 2026-11-30). Nothing for a meal's or a meet's.
+// What an events Plan, a party's Plan, and a new party's Plan hold besides their list (P05 ticket 116): their actions
+// stand in the row over the input, told here; events and parties keep what was dropped, named once by its title with
+// its reason, in faint ink, since their scene draws none of it, and "새로 모집 ›"; a new party's Plan its Friends who
+// could come. Nothing for a meal's or a meet's.
 export function RowFourButtons(props: RowFourButtonsProps): ReactElement | null {
   const actions = useRowFourActions();
   const flow = useJoinFlow();
+  const { row, more } = toldFor(props, { actions, flow });
+  useTellAct(props.act ?? null, props.bubbleId ?? 0, row);
   const { answer, plan } = props.shown;
-  if (answer === null) {
+  if (answer === null || plan === null) {
     return null;
-  }
-  if (plan === null) {
-    const offer = answer.noPlan?.recruit;
-    return offer === undefined ? null : (
-      <Cells busy={props.busy} presses={[recruitOffered(offer, props.shown, actions)]} />
-    );
   }
   const { input } = answer;
   if (input.kind === 'new-quest') {
-    return <NewParty {...props} plan={plan} />;
+    return <NewParty busy={props.busy} plan={plan} shown={props.shown} />;
   }
   if (input.kind !== 'events' && input.kind !== 'quests') {
     return null;
   }
   return (
     <>
-      {answer.dropped.map(({ reason }) => (
-        <Text key={reason} style={styles.caption}>
-          {reason}
+      {answer.dropped.map(droppedLine).map((line, index) => (
+        <Text key={`${String(index)}:${line}`} style={styles.caption}>
+          {line}
         </Text>
       ))}
-      <Cells busy={props.busy} presses={pressesOf(input, plan, props, { actions, flow })} />
+      {more === null ? null : <ActionRow action={{ label: more.label, onPress: more.onPress, disabled: props.busy }} />}
       {flow.sheet}
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: space[2] },
-  cell: { flex: 1, minWidth: 0 },
   candidates: { gap: space[2] },
   caption: { ...text.caption, color: color.inkMuted },
 });

@@ -6,15 +6,18 @@
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { screen as found } from '@testing-library/react-native';
+import { screen as found, within } from '@testing-library/react-native';
 import { holdBackButton } from './support/back';
 import { pass, screen, startApp } from './support/app';
 import { button, findButton, LAYERS } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { FRIEND, NOT_READY, press } from './support/markers';
 import { startFresh } from './support/mocks';
+import { GUIDE_TILE_OFF, GUIDE_TILE_ON, LIST } from './support/tutorial';
 
 // The 편의기능 stack of the `MainLayers` frame, against the mocks.
 
@@ -100,7 +103,7 @@ describe('the stack', () => {
     expect(toggle('식당 켜기')).toHaveTextContent('식당OFF');
     expect(toggle('셔틀버스 켜기')).toHaveTextContent('셔틀버스OFF');
     expect(toggle('공부공간 켜기')).toHaveTextContent('공부공간OFF');
-    expect(toggle('식당 켜기')).toHaveProp('accessibilityState', { checked: false });
+    expect(toggle('식당 켜기')).toHaveProp('accessibilityState', { checked: false, busy: false, disabled: false });
     expect(findButton('메뉴 보기')).toBeNull();
     expect(screen.queryByText('메뉴')).toBeNull();
     expect(stack()).toHaveStyle({ flexDirection: 'column-reverse' });
@@ -131,7 +134,7 @@ describe('the stack', () => {
 
     await user.press(toggle('식당 켜기'));
     expect(toggle('식당 끄기')).toHaveTextContent('식당ON');
-    expect(toggle('식당 끄기')).toHaveProp('accessibilityState', { checked: true });
+    expect(toggle('식당 끄기')).toHaveProp('accessibilityState', { checked: true, busy: false, disabled: false });
     expect(toggle('식당 끄기')).toHaveStyle({ backgroundColor: '#C4452C' });
 
     await user.press(toggle('식당 끄기'));
@@ -234,6 +237,32 @@ describe('the layers, when the app starts again', () => {
     await press(user, LAYERS);
 
     expect(toggle('식당 켜기')).toHaveTextContent('식당OFF');
+  });
+});
+
+// The 새내기 가이드's tile at the stack's top (P06 ticket 124), a layer's toggle as the others are (P06 ticket 164).
+describe("the stack's 가이드 tile", () => {
+  it('stands at the top, above 공부공간, a toggle that says OFF for a User not offered the guide', async () => {
+    const user = await openMain();
+    await press(user, LAYERS);
+
+    expect(toggle(GUIDE_TILE_OFF)).toHaveTextContent('가이드OFF');
+    const names = within(screen.getByLabelText(STACK))
+      .getAllByText(/^(?:식당|셔틀버스|공부공간|가이드)$/u)
+      .map((element) => String(element.props.children));
+    expect(names).toEqual(['식당', '셔틀버스', '공부공간', '가이드']);
+  });
+
+  it('turns the guide on, keeps the stack open, opens no list, and puts its dot under the 편의기능 button', async () => {
+    const user = await openMain();
+    await press(user, LAYERS);
+
+    await user.press(toggle(GUIDE_TILE_OFF));
+    await pass(500);
+
+    expect(toggle(GUIDE_TILE_ON)).toHaveTextContent('가이드ON');
+    expect(screen.queryByLabelText(LIST)).toBeNull();
+    expect(found.queryAllByTestId('layer-dot', { includeHiddenElements: true })).toHaveLength(1);
   });
 });
 

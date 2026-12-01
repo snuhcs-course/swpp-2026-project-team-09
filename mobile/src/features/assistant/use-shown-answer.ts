@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AnswerReply, Cuisine, LeftOutClass, Plan, PlanInput } from '@/api/assistant-types';
 import { apiClient } from '@/api/client';
+import type { ShownRecruitingQuest } from '@/api/quest-parts-types';
 import type { LocationMissing } from '@/api/refusal-types';
 import type { LatLng } from '@/api/types';
 import {
@@ -103,6 +104,8 @@ export interface ShownAnswer {
   // Shows that Plan and opens its restaurant's menu; `closeMenu` returns to the list.
   openMenu: (planId: string) => void;
   closeMenu: () => void;
+  // Opens a 파티 answer's 파티 in its party scene, the frame giving way (`useRecruitingFrom`); left out, none opens.
+  openScene?: (quest: ShownRecruitingQuest) => void;
 }
 
 // Where the User is, or why that is not known, which a recalculation sends, and what a failed one says.

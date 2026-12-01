@@ -4,6 +4,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -46,27 +47,34 @@ function WayLine({ row, when }: { row: CandidateRow; when: string }): ReactEleme
   );
 }
 
+// What a screen reader reads of a row.
+function saidOf({ number, name, when, dishes, price }: CandidateRow, chosen: boolean, opens: boolean): string {
+  return [`${String(number)} ${name}`, when, dishes, price, chosen ? '고른 곳' : null, opens ? '열기' : null]
+    .filter((words) => words !== null)
+    .join(' · ');
+}
+
 export function Row({
   row,
   chosen,
   tone,
   disabled,
   onPress,
+  opens = false,
 }: {
   row: CandidateRow;
   chosen: boolean;
+  // A press opens more than the choice, as a chosen 파티's scene: "›" at its end, as the chosen mark's label has.
+  opens?: boolean;
   // The answer's kind, whose colour the chosen row and the numbers take, as on the map.
   tone: ToneKind;
   disabled: boolean;
   onPress: () => void;
 }): ReactElement {
   const { number, name, when, dishes, price } = row;
-  const said = [`${String(number)} ${name}`, when, dishes, price, chosen ? '고른 곳' : null]
-    .filter((words) => words !== null)
-    .join(' · ');
   return (
     <Pressable
-      accessibilityLabel={said}
+      accessibilityLabel={saidOf(row, chosen, opens)}
       accessibilityRole="button"
       accessibilityState={{ selected: chosen, disabled }}
       disabled={disabled}
@@ -92,6 +100,7 @@ export function Row({
         )}
       </View>
       {price === null ? null : <Text style={styles.price}>{price}</Text>}
+      {opens ? <Text style={styles.opens}>›</Text> : null}
     </Pressable>
   );
 }
@@ -163,4 +172,5 @@ const styles = StyleSheet.create({
   clock: { color: color.quest },
   dishes: { ...text.caption, color: color.inkMuted },
   price: { ...text.caption, color: color.inkMuted },
+  opens: { ...text.body, alignSelf: 'center', fontFamily: font.bold, color: color.ink },
 });

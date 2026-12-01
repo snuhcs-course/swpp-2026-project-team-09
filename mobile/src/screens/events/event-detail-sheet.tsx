@@ -6,6 +6,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -17,13 +18,13 @@ import {
   color,
   eventText,
   eventTone,
-  Icon,
-  type IconName,
-  radius,
+  InfoBox,
+  InfoLine,
   SheetScroll,
   space,
 } from '@/design-system';
 import type { EventView } from '@/features/events/adapter';
+import { PlaceWords, usePlaceOnMap } from '../place-map/place-on-map-sheet';
 import { type DescriptionLine, descriptionLines } from './description-lines';
 import { FavoriteToggle } from './favorite-toggle';
 
@@ -31,20 +32,6 @@ import { FavoriteToggle } from './favorite-toggle';
 // counts them: short enough to stand beside "원문 보기" (P06 ticket 59), the sheet it opens offering both.
 export function detailPartyWords(recruiting: number): string {
   return recruiting === 0 ? '파티 찾기/모집' : `모집 중인 파티 ${recruiting}`;
-}
-
-// The icon names the value on the screen, and `name` names it to a screen reader.
-function Fact({ icon, name, words }: { icon: IconName; name: string; words: string }): ReactElement {
-  return (
-    <View accessibilityLabel={`${name}, ${words}`} accessible style={styles.fact}>
-      <View style={styles.factIcon}>
-        <Icon color={color.inkMuted} name={icon} size={FACT_ICON} />
-      </View>
-      <Text lineBreakStrategyIOS="hangul-word" style={styles.value}>
-        {words}
-      </Text>
-    </View>
-  );
 }
 
 // A block per line of the text, each run of blank lines one wider gap.
@@ -76,15 +63,28 @@ function Head({ event }: { event: EventView }): ReactElement {
   );
 }
 
+// The time, the place, whose words open it on a small map as a 파티's place does, and the description.
 function Details({ event }: { event: EventView }): ReactElement {
   const lines = descriptionLines(event.description);
+  const placeOnMap = usePlaceOnMap();
   return (
     <SheetScroll contentContainerStyle={styles.details} style={styles.scroll}>
-      <View style={styles.facts}>
-        <Fact icon="clock" name="언제" words={event.time} />
-        {event.place === null ? null : <Fact icon="pin" name="어디" words={event.place} />}
-      </View>
+      <InfoBox>
+        <InfoLine icon="clock" name="언제">
+          {event.time}
+        </InfoLine>
+        {event.place === null ? null : (
+          <PlaceWords onOpen={placeOnMap.open} point={event.point}>
+            {(link) => (
+              <InfoLine icon="pin" link={link} name="어디">
+                {event.place ?? ''}
+              </InfoLine>
+            )}
+          </PlaceWords>
+        )}
+      </InfoBox>
       {lines.length === 0 ? null : <Description lines={lines} />}
+      {placeOnMap.sheet}
     </SheetScroll>
   );
 }
@@ -188,10 +188,6 @@ export function EventDetailSheet({ event, onClose, action }: EventDetailSheetPro
 // The `EventsDetail` frame's measures that the design system's 4-point steps do not hold: the gaps and padding of the
 // time and place box, how far the ☆'s touch area reaches past the title's corner, and the description's gaps between
 // lines and across blank lines (ticket 14).
-const BOX_GAP = 10;
-const BOX_PADDING = 14;
-const FACT_ICON = 18;
-const ICON_DROP = (eventText.value.lineHeight - FACT_ICON) / 2;
 const LINE_GAP = 7;
 const PARAGRAPH_GAP = 14;
 
@@ -202,16 +198,6 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
   title: { ...eventText.sheetTitle, flex: 1, minWidth: 0, color: color.ink },
   favorite: { marginRight: -10 },
-  facts: {
-    gap: BOX_GAP,
-    paddingVertical: BOX_PADDING,
-    paddingHorizontal: space[4],
-    borderRadius: radius.lg,
-    backgroundColor: color.surfaceSubtle,
-  },
-  fact: { flexDirection: 'row', alignItems: 'flex-start', gap: BOX_GAP },
-  factIcon: { paddingTop: ICON_DROP },
-  value: { ...eventText.value, flex: 1, color: color.ink },
   description: { ...eventText.description, color: eventTone.words },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   grow: { flex: 1 },

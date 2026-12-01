@@ -8,10 +8,11 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useState } from 'react';
-import { type TutorialRead, useBringPillBack, useHidePill, useTutorial } from '@/features/tutorial/use-tutorial';
+import { type TutorialRead, useHidePill, useTutorial } from '@/features/tutorial/use-tutorial';
 import { type TutorialGuideFlow, useGuideFlow } from './use-guide-flow';
 
 // The 새내기 가이드's list: one Tutorial Category's quests; null is the first category.
@@ -23,7 +24,7 @@ export interface TutorialFlow extends TutorialGuideFlow, TutorialRead {
   list: ShownList | null;
   // The key of the quest whose window is open, for a quest without a guide.
   sheet: string | null;
-  // The map's pill, and 보기 of 내 정보: the list, on the first category.
+  // The map's pill and the 편의기능 stack's 가이드 tile: the list, on the first category.
   openList: () => void;
   // A category's tab.
   showCategory: (category: string) => void;
@@ -33,12 +34,14 @@ export interface TutorialFlow extends TutorialGuideFlow, TutorialRead {
   // A row of the list: the quest's guide, or its window without one.
   openQuest: (key: string) => void;
   closeSheet: () => void;
-  // The pill's ✕, and for a few seconds after it the line that says where to see the guide again.
+  // The guide's layer off, by the chip's ✕ or the 편의기능 tile, and for a few seconds after it the line that says
+  // where to turn it on again; and on, by the tile (P06 ticket 164).
   hidePill: () => void;
+  showPill: () => void;
   hiding: boolean;
   away: boolean;
-  // 내 정보's 보기 puts the pill back (P06 ticket 94).
-  bringPillBack: () => void;
+  // The layer is on, and with it the chip (`useHidePill`).
+  layerOn: boolean;
 }
 
 // A row of the list: the quest's guide, or its window without one; the list closes.
@@ -62,8 +65,7 @@ function openQuestOf(
 export function useTutorialFlow(): TutorialFlow {
   const read = useTutorial();
   const { tutorial, retry } = read;
-  const pill = useHidePill();
-  const bringPillBack = useBringPillBack();
+  const pill = useHidePill(tutorial);
   const [list, setList] = useState<ShownList | null>(null);
   const [sheet, setSheet] = useState<string | null>(null);
   const openList = (): void => {
@@ -88,7 +90,6 @@ export function useTutorialFlow(): TutorialFlow {
   return {
     ...read,
     ...pill,
-    bringPillBack,
     ...guide,
     list,
     sheet,

@@ -16,11 +16,12 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { space } from '@/design-system';
 import { CREDIT_ROOM } from '@/map';
-import { NAV_HEIGHT, navPaddingBottom } from '../shell/layout';
 
 // Where the `Main` frame puts what floats over the map. The frame counts from its bottom edge, where its navigation
 // takes 80: the bar's 64 and 16 under it, the room for the phone's own bar. Here everything is counted from the
@@ -218,7 +219,8 @@ function underCredit(room: Room): number {
 // The 편의기능 button: a round of 48 at the right of that row, 16 from the side.
 export const LAYERS_BUTTON = { right: space[4], bottom: BUTTON_ROW.bottom, size: 48 } as const;
 
-// The stack of layers over it: toggles of 60 in a padding of 6, centred over the button and 8 above it.
+// The stack over it: four tiles of 60 by 64, the three layers' toggles and the 새내기 가이드's (P06 ticket 124), 6 apart
+// in a padding of 6, 286 high, centred over the button and 8 above it.
 const STACK_WIDTH = 60 + 2 * 6;
 export const LAYER_STACK = {
   right: LAYERS_BUTTON.right + (LAYERS_BUTTON.size - STACK_WIDTH) / 2,
@@ -258,28 +260,3 @@ export const ROUTE_PADDING = {
   bottom: 142 + NAME.under,
   left: 16 + NAME.half,
 } as const;
-
-// The toast's bottom is 158 from the frame's bottom, 78 above the navigation: over the row of buttons, clear of the
-// AI input.
-const TOAST_BOTTOM = 78;
-
-// What the main screen tells the toast is taken at its bottom. The toast itself adds the phone's own bar, `inset`,
-// and its own clear room of `space[6]`.
-export function takenUnderToast(inset: number): number {
-  return NAV_HEIGHT + navPaddingBottom(inset) - inset + TOAST_BOTTOM - space[6];
-}
-
-// Between an open card's top and a toast.
-const OVER_CARD = space[2];
-
-// The same while a card is open: the toast sits above the card, so that it never lies over the card's buttons, where
-// the card stands (`cardBottom`).
-export function takenUnderToastOverCard(inset: number, cardHeight: number, lowered = false): number {
-  return NAV_HEIGHT + navPaddingBottom(inset) - inset + cardBottom({ lowered }) + cardHeight + OVER_CARD - space[6];
-}
-
-// The same while the answer frame is shown: the navigation gives way, and the frame's card, `cardHeight` high from the
-// screen's bottom, holds the bar. The toast sits above the card.
-export function takenUnderToastOverAnswer(inset: number, cardHeight: number): number {
-  return cardHeight + OVER_CARD - inset - space[6];
-}

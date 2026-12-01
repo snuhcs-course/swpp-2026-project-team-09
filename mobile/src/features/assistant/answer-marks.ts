@@ -13,6 +13,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply, Cuisine, KeptQuest, MapScene, Plan } from '@/api/assistant-types';
@@ -43,7 +44,7 @@ import { answerTone } from './answer-tone';
 import { type Placed, thingsInOrder } from './answer-things';
 import { NO_STANDINGS, type Standing, standingWords } from './invited-friends';
 import { candidateDraft, leftOutByRank, pickDraft, sideRank } from './answer-candidates';
-import { listsPlans } from './listed-plans';
+import { listsPlans, partyOf } from './listed-plans';
 import { kindShown } from './meal-kinds';
 import { overPriceIds } from './meal-price';
 import { drawsMeal, hiddenRoutes, mealDrafts, sceneLines, wayMinutesDrafts } from './meal-marks';
@@ -343,7 +344,9 @@ export function drawingOf(
             line: `${group.room.name} · ${String(group.people)}명`,
           },
         }),
-    opens: listsPlans(answer) ? false : 'pick',
+    // The chosen Plan's pick opens it (P05 ticket 117, `pressPlan`): a 파티's its scene, an event's its detail sheet; a
+    // 파티 with nothing to show raises the sheet, and says no "›".
+    opens: answer.input.kind === 'quests' && partyOf(answer, plan) === null ? false : 'pick',
     framesAll: listsPlans(answer),
     number: planIndex + 1,
     plans: answer.plans,

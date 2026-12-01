@@ -3,22 +3,23 @@
  *
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
 
 import { MEAL_ANSWER_MENUS } from '@/api/mock/data/meal-answer-menus';
-import { type AnswerLabel, color, font, MapAnswerMark, shadow } from '@/design-system';
+import { type AnswerLabel, color, font, MapAnswerMark, mapMark, markHalo, shadow } from '@/design-system';
 import { MealList } from '@/screens/main/answer/meal-list';
 import { ignoreMark } from '@/screens/main/answer-presses';
 
 // A meal candidate's numbered round (P04 ticket 91, the user's words on his phone): it read as three circles, a white
 // ring with its shadow, the coral rim, and the soft ground. The coral rim is now its outside edge, and the round and its
-// number take the white ring's room: the round is as wide as round and ring were, so capsules and placement keep it.
+// number take the white ring's room. Since P06-131 it is the map mark's pale candidate: 24 across, its number Bold 11.
 
-const ROUND = 20;
+const ROUND = 24;
 const RIM = 1.5;
-const NUMBER_SIZE = 13;
+const NUMBER_SIZE = 11;
 
 // Partitions: the round alone on the map, alone where its minutes gave way, and inside its capsule. Expected values: the
 // ticket's sizes, the footprint of the round with its white ring before.
@@ -66,19 +67,18 @@ describe("MapAnswerMark: a meal candidate's round without a white ring", () => {
   });
 });
 
-// Partitions: the chosen meal round and another answer's candidate. Expected values: the ticket, which keeps their white
-// ring: the chosen round is one solid disc in it, not a rim inside a ring.
-describe('MapAnswerMark: the rounds that keep their white ring', () => {
-  it.each([
-    ['the chosen meal round', { type: 'dot', role: 'pick', number: 1, meal: true } as const, color.meal],
-    ["another answer's candidate", { type: 'dot', role: 'candidate', number: 2 } as const, color.snuBlue],
-  ] as const)('keeps it on %s', async (_, symbol, ground) => {
-    await render(<MapAnswerMark label={null} symbol={symbol} testID="m" />);
+// The chosen meal round keeps its white ring: one solid disc in it, not a rim inside a ring, and the chosen halo outside
+// it (P06-131). Every other answer's candidate is the meal's pale round (`map-answer-marks.unit`).
+describe('MapAnswerMark: the chosen round keeps its white ring', () => {
+  it('keeps it on the chosen meal round, with the halo outside', async () => {
+    await render(
+      <MapAnswerMark label={null} symbol={{ type: 'dot', role: 'pick', number: 1, meal: true }} testID="m" />,
+    );
 
     expect(screen.getByTestId('m:dot')).toHaveStyle({
       borderColor: color.surface,
-      backgroundColor: ground,
-      boxShadow: shadow.dot,
+      backgroundColor: color.meal,
+      boxShadow: `${markHalo(color.meal)}, ${mapMark.chosenShadow}`,
     });
   });
 });

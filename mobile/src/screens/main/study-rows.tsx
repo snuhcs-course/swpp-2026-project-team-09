@@ -3,6 +3,7 @@
  *
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { openBrowserAsync } from 'expo-web-browser';
@@ -15,14 +16,18 @@ import { type LiveSeats, useLiveSeats } from '@/features/study/use-study';
 
 export const LOG_IN_FOR_SEATS = '로그인하면 좌석 현황을 볼 수 있어요';
 
-// 관정관's seats: "남은 좌석 k / 전체 n" with a Library Session, the login line without one, and nothing after a
-// failed read, so that the hours stand alone.
+// 관정관's seats: "남은 좌석 k / 전체 n" with a Library Session, the login line without one, and nothing when no sector
+// is bookable now, so that the hours stand alone. A failed read says so in the row the reading line took (P06 ticket
+// 134).
 function seatWords(seats: LiveSeats): string | null {
   if (seats.state === 'loggedOut') {
     return LOG_IN_FOR_SEATS;
   }
   if (seats.state === 'loading') {
     return '좌석 현황을 읽고 있어요';
+  }
+  if (seats.state === 'failed') {
+    return '좌석 현황을 읽지 못했어요';
   }
   return seats.state === 'counted' ? `남은 좌석 ${seats.free} / 전체 ${seats.total}` : null;
 }
@@ -50,7 +55,7 @@ function Row({ row }: { row: StudyRow }): ReactElement {
         disabled={refusal === null}
         onPress={() => {
           if (refusal !== null) {
-            showToast(refusal);
+            showToast(refusal, { icon: 'failure' });
           }
         }}
         style={styles.words}

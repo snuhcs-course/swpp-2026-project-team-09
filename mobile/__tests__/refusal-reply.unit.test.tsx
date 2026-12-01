@@ -3,9 +3,10 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import { KIM_MINSU, LEE_MINSU, pick, WHICH_MINSU, whichFriend } from './support/which-friend';
@@ -79,6 +80,22 @@ describe('the buttons', () => {
     expect(interest).toHaveStyle({ flex: 1, backgroundColor: color.surface });
   });
 
+  // PR 953's picture of "심심해": a third of the row is narrow, and Android broke "지금 비는 친구" as "지금 비는 친 / 구".
+  // Each word is laid out whole, so that a second line starts at a word.
+  it('break a label of two lines between its words, never inside one', async () => {
+    await show(copy('심심해'));
+
+    const [free, party, events] = offers();
+    expect(within(free ?? screen.root).getByText('친구')).toBeOnTheScreen();
+    expect(within(events ?? screen.root).getByText('행사')).toBeOnTheScreen();
+    expect(party).toHaveTextContent('같이 놀 파티');
+    expect(within(free ?? screen.root).getByTestId('refusal-offer-words')).toHaveStyle({
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'center',
+    });
+  });
+
   it('make a single offer the main one (board n5)', async () => {
     await show(copy('우리 과 조교님 어디 계셔?'));
 
@@ -96,9 +113,9 @@ describe('an offer pressed', () => {
   it("sends an ask's words as if typed", async () => {
     await show(copy('민수 어제 어디 있었어?'));
 
-    await fireEvent.press(screen.getByRole('button', { name: '만나고 싶다' }));
+    await fireEvent.press(screen.getByRole('button', { name: '만나기' }));
 
-    expect(onAsk).toHaveBeenCalledWith('민수랑 만나고 싶어');
+    expect(onAsk).toHaveBeenCalledWith('민수랑 만나기');
     expect(router.push).not.toHaveBeenCalled();
   });
 

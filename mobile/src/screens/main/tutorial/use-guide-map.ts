@@ -5,103 +5,31 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useEffect, useEffectEvent, useMemo, useRef } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { LatLng } from '@/api/types';
-import type { Tutorial, TutorialGuide, TutorialGuidePlace, TutorialStep } from '@/api/tutorial-types';
-import { type GuidePosition, isChoosing, placesOf, stepAt, stepsAtOnePlace, stepsOf } from '@/features/tutorial/guide';
-import { tutorialCategoryTone } from '@/design-system';
-import { type FitPadding, type MapCamera, type MapLine, type MapMarker, type MarkerLook, useMarkerImages } from '@/map';
-import { MID_SHARE } from '../answer/card-caps';
+import type { Tutorial, TutorialGuide } from '@/api/tutorial-types';
+import type { LabelView } from '@/features/assistant/answer-labels';
+import { isChoosing } from '@/features/tutorial/guide';
+import { useFontScale } from '@/design-system/scaled-text';
+import { type FitPadding, type MapCamera, type MapLine, type MapMarker, useMarkerImages } from '@/map';
 import { listsTop, ROUTE_PADDING, type Room } from '../layout';
 import type { MainMap } from '../use-main-map';
 import { useGuidePositions } from './guide-places';
+import { choicePins, guideFitPoints, type Pin, type PositionOf, scenePins } from './scene-marks';
 import type { GuideView } from './use-guide-flow';
+
+export { GUIDE_PIN } from './scene-marks';
 import type { TutorialFlow } from './use-tutorial-flow';
 
-// What the map draws while a quest's guide is open (the canvas's `MainTut*` boards): the guide's places as its pins,
-// and, for numbered steps, the way from the User through them; nothing else of the everyday map but the User. The
-// camera fits every place of the guide, and the User unless the guide leaves them out, once as the guide opens and as a
-// kind is chosen: the map stays as the steps change.
-
-export const GUIDE_PIN = 'tutorial-guide:';
-
-interface Pin {
-  id: string;
-  look: MarkerLook;
-  position: LatLng;
-  label?: string;
-  // A step's pin shows that step; a spot's, that spot.
-  step?: number;
-  spot?: number;
-}
-
-type PositionOf = (place: TutorialGuidePlace) => LatLng | null;
-
-// While choosing a kind: every kind's places, small, with their names.
-function choicePins(guide: TutorialGuide, ink: string, positionOf: PositionOf): Pin[] {
-  const seen = new Set<string>();
-  return (guide.kinds ?? []).flatMap(({ steps }) =>
-    steps.flatMap(({ place, name }): Pin[] => {
-      const position = place === undefined ? null : positionOf(place);
-      const key = position === null ? '' : `${String(position.latitude)},${String(position.longitude)}`;
-      if (position === null || seen.has(key)) {
-        return [];
-      }
-      seen.add(key);
-      return [
-        { id: `${GUIDE_PIN}kind:${key}`, look: { kind: 'tutorialStep', shape: 'dot', ink }, position, label: name },
-      ];
-    }),
-  );
-}
-
-// One pin for the steps at one place, with the step's number and name: the step shown large with a ring, every other one
-// alike, passed or to come (P06 ticket 76).
-function stepPins(guide: TutorialGuide, position: GuidePosition, ink: string, positionOf: PositionOf): Pin[] {
-  const steps = stepsOf(guide, position.kind);
-  const now = stepAt(guide, position)?.index ?? 0;
-  return stepsAtOnePlace(steps).flatMap((group): Pin[] => {
-    const first = group[0] ?? 0;
-    const shown = group.includes(now);
-    const at = shown ? now : first;
-    const step: TutorialStep | undefined = steps[at];
-    const place = step?.place === undefined ? null : positionOf(step.place);
-    if (step === undefined || place === null) {
-      return [];
-    }
-    return [
-      {
-        id: `${GUIDE_PIN}step:${String(at)}`,
-        look: { kind: 'tutorialStep', shape: shown ? 'now' : 'step', ink, words: String(at + 1) },
-        position: place,
-        label: step.name,
-        step: at,
-      },
-    ];
-  });
-}
-
-// The spots of the step shown, the shown one with its ring, each with its name.
-function spotPins(guide: TutorialGuide, position: GuidePosition, ink: string, positionOf: PositionOf): Pin[] {
-  const spots = stepAt(guide, position)?.step.spots ?? [];
-  return spots.flatMap((spot, at): Pin[] => {
-    const place = spot.place === undefined ? null : positionOf(spot.place);
-    return place === null
-      ? []
-      : [
-          {
-            id: `${GUIDE_PIN}spot:${String(at)}`,
-            look: { kind: 'tutorialStep', shape: at === position.spot ? 'spotNow' : 'spot', ink },
-            position: place,
-            label: spot.name,
-            spot: at,
-          },
-        ];
-  });
-}
+// What the map draws while a quest's guide is open, its scene (P06 ticket 145): the guide's places on the map's one
+// mark in the guide's rose (`kindTone.guide`), the shown step chosen with its number and the answer's pick label, every
+// other step pale and numbered with no label, and at a step without a place none chosen, each dimmed; nothing else of
+// the everyday map but the User. The camera fits the guide's places alone, over the low sheet, once as the guide opens
+// and as a kind is chosen: the map stays as the steps change.
 
 export interface GuideMap {
   markers: MapMarker[];
@@ -124,38 +52,35 @@ function pinsOf(
   tutorial: Tutorial,
   view: GuideView,
   positionOf: PositionOf,
+  labels: LabelView | null,
 ): { pins: Pin[]; guide: TutorialGuide } | null {
   const quest = tutorial.quests.find(({ key }) => key === view.key);
   const guide = quest?.guide;
   if (quest === undefined || guide === undefined) {
     return null;
   }
-  const { ink } = tutorialCategoryTone;
   const pins = isChoosing(guide, view.kind)
-    ? choicePins(guide, ink, positionOf)
-    : [...stepPins(guide, view, ink, positionOf), ...spotPins(guide, view, ink, positionOf)];
+    ? choicePins(guide, positionOf)
+    : scenePins(guide, view, positionOf, labels);
   return { pins, guide };
 }
 
-// The room the fit leaves at the bottom before the stage is laid out.
-const UNDER_CARD = 240;
 const CLEAR = 24;
 
-// The fit's room around the guide's places (P06 ticket 94): under the lists' top, and over the sheet as it opens,
-// at the middle step, which covers `MID_SHARE` of the screen whatever it holds (`card-caps.ts`). The card tells no
-// height of its own there, so the fit does not wait for one (#854's review).
-export function guideFitInsets(
-  room: Pick<Room, 'stage'>,
-  insetTop: number,
-): { top: number; right: number; bottom: number; left: number } {
-  const card = room.stage === null ? UNDER_CARD : Math.round((room.stage.height + insetTop) * MID_SHARE);
-  // The map starts at the screen's top, under the status bar, which the lists' top does not count (#854's review).
-  return { top: insetTop + listsTop(insetTop) + CLEAR, right: 48, bottom: card + CLEAR, left: 48 };
-}
-
-// The guide's sheet lowered for 길찾기, at the usual font size: its head, its low content and the footer's row with
-// its room (#854's review measured 264).
+// The guide's sheet at its low step, at the usual font size: its head, its low content and the footer's row with its
+// room (#854's review measured 264).
 const LOW_SHEET = 264;
+
+// The fit's room around the guide's places (P06 ticket 94): under the lists' top, and over the sheet at its low step,
+// the height every scene opens at (P06 ticket 145; ticket 120 opened a step without a place at the middle). The card
+// tells no height of its own there, so the fit does not wait for one (#854's review).
+export function guideFitInsets(
+  insetTop: number,
+  insetBottom: number,
+): { top: number; right: number; bottom: number; left: number } {
+  // The map starts at the screen's top, under the status bar, which the lists' top does not count (#854's review).
+  return { top: insetTop + listsTop(insetTop) + CLEAR, right: 48, bottom: insetBottom + LOW_SHEET + CLEAR, left: 48 };
+}
 
 // 길찾기's fit in a guide (#854's review): the everyday map's room at the top and the sides, and over the guide's low
 // sheet at the bottom, so that both ends of the way show over it.
@@ -163,23 +88,21 @@ export function guideRoutePadding(insetBottom: number): FitPadding {
   return { ...ROUTE_PADDING, bottom: insetBottom + LOW_SHEET + CLEAR };
 }
 
-// The camera's fit: the places between the top card and the frame's card.
+// The camera's fit: the item's places alone, the User left out, over the low sheet (P06 ticket 145).
 function useGuideCamera(
   guide: TutorialGuide | null,
   view: GuideView | null,
-  deps: GuideMapDeps,
+  map: MainMap,
   positionOf: PositionOf,
 ): void {
-  const { map, room, me } = deps;
-  const { top: inset } = useSafeAreaInsets();
+  const { top: inset, bottom } = useSafeAreaInsets();
   const fit = useEffectEvent(() => {
     if (guide === null || view === null) {
       return;
     }
-    const places = placesOf(guide).flatMap((place) => positionOf(place) ?? []);
-    const points = guide.withoutUser === true || me === null ? places : [...places, me];
+    const points = guideFitPoints(guide, view.kind, positionOf);
     if (points.length > 0) {
-      map.fitTo(points, guideFitInsets(room, inset));
+      map.fitTo(points, guideFitInsets(inset, bottom));
     }
   });
   const key = view === null ? null : `${view.key}:${view.kind ?? ''}`;
@@ -188,6 +111,24 @@ function useGuideCamera(
       fit();
     }
   }, [key, guide === null]);
+}
+
+// The view a scene's label chooses its side at (`sceneLabelSide`): the camera the map stands at, and the screen
+// between the status bar and the low sheet. Null until both are known.
+function useSceneView(map: MainMap, room: Room): LabelView | null {
+  const { top, bottom } = useSafeAreaInsets();
+  const fontScale = useFontScale();
+  const { camera } = map;
+  const width = room.stage?.width;
+  const height = room.stage?.height;
+  return useMemo(() => {
+    if (camera === null || width === undefined || height === undefined) {
+      return null;
+    }
+    const size = { width, height: height + top };
+    const area = { top: top + CLEAR, right: width, bottom: size.height - bottom - LOW_SHEET, left: 0 };
+    return { camera, size, area, fontScale };
+  }, [camera, width, height, top, bottom, fontScale]);
 }
 
 // Closing a guide brings the map back to where the everyday map was when the guide opened, as the answer frame's way
@@ -220,13 +161,14 @@ export function useGuideMap(deps: GuideMapDeps): GuideMap | null {
   const { flow } = deps;
   const { tutorial, guide: view } = flow;
   const positionOf = useGuidePositions(view !== null);
+  const labels = useSceneView(deps.map, deps.room);
   const drawn = useMemo(
-    () => (tutorial === undefined || view === null ? null : pinsOf(tutorial, view, positionOf)),
-    [tutorial, view, positionOf],
+    () => (tutorial === undefined || view === null ? null : pinsOf(tutorial, view, positionOf, labels)),
+    [tutorial, view, positionOf, labels],
   );
   const images = useMarkerImages(drawn?.pins.map(({ look }) => look) ?? []);
   useGuideCameraBack(view !== null, deps);
-  useGuideCamera(drawn?.guide ?? null, view, deps, positionOf);
+  useGuideCamera(drawn?.guide ?? null, view, deps.map, positionOf);
   if (drawn === null || view === null || tutorial === undefined) {
     return null;
   }
@@ -241,7 +183,7 @@ export function useGuideMap(deps: GuideMapDeps): GuideMap | null {
             position: pin.position,
             image,
             order: 3,
-            ...(pin.label === undefined ? {} : { text: pin.label }),
+            ...(pin.label === undefined || pin.named !== true ? {} : { text: pin.label }),
           },
         ];
   });

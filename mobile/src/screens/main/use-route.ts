@@ -6,6 +6,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useFocusEffect } from 'expo-router';
@@ -100,7 +101,7 @@ export function useRoute(map: MainMap, me: Me): MainRoute {
   useEffect(() => {
     if (failed && wanted.current) {
       wanted.current = false;
-      showToast(NO_WAY);
+      showToast(NO_WAY, { icon: 'failure' });
     }
   }, [failed, showToast]);
   const routeTo: MainRoute['routeTo'] = ({ title, position }, padding = ROUTE_PADDING) => {

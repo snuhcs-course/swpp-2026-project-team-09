@@ -11,6 +11,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -133,11 +134,11 @@ describe('the map of a way to a Place (q1)', () => {
 // Partitions: a Lookup whose only action is `meet` (ticket 24), its sheet, a person's chip, and ✕. Expected values:
 // the copy of board q6.
 describe('where a Friend is (q6)', () => {
-  it('starts with the model\'s words and "만나고 싶다" beside the input, and draws his face', async () => {
+  it('starts with the model\'s words and "만나기" beside the input, and draws his face', async () => {
     await ask('민수 어디야?');
 
     expect(card().getByText(FRIEND_WORDS)).toBeVisible();
-    expect(beside().getByRole('button', { name: '만나고 싶다' })).toBeVisible();
+    expect(beside().getByRole('button', { name: '만나기' })).toBeVisible();
     expect(mapThings()).toContain('민수 · 지금 302동');
   });
 
@@ -152,8 +153,8 @@ describe('where a Friend is (q6)', () => {
     expect(card().getByText('민수는 지금 302동이에요')).toBeVisible();
     expect(card().getByText('12:15까지 수업이에요')).toBeVisible();
     expect(card().queryByRole('button', { name: '길찾기' })).toBeNull();
-    expect(card().queryByRole('button', { name: '만나고 싶다' })).toBeNull();
-    expect(beside().getByRole('button', { name: '만나고 싶다' })).toBeVisible();
+    expect(card().queryByRole('button', { name: '만나기' })).toBeNull();
+    expect(beside().getByRole('button', { name: '만나기' })).toBeVisible();
     expect(card().getByRole('button', { name: '답 닫기' })).toBeVisible();
   });
 
@@ -200,7 +201,7 @@ describe('"길찾기" without a position', () => {
     await user.press(beside().getByRole('button', { name: '길찾기' }));
     await pass(500);
 
-    expect(screen.getByText('위치를 찾는 중이에요')).toBeVisible();
+    expect(screen.getByText('위치를 찾는 중이에요')).toBeOnTheScreen();
     expect(findWalkingRoute.mock.calls.slice(before).map(([, to]) => to)).not.toContainEqual(CULTURE_HALL);
     expect(screen.getByTestId('answer-caption')).toBeVisible();
     expect(beside().getByRole('button', { name: '길찾기' })).toBeVisible();

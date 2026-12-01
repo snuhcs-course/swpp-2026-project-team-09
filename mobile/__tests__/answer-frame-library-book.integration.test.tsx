@@ -9,6 +9,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -288,7 +289,9 @@ describe("the seat book card's network and session", () => {
   it('logs in again when the session ended, then sends the pressed booking once more', async () => {
     await askForCards({ server, library }, [SEAT_CARD]);
     expectNoWrite(library);
-    library.answerNext('sessionEnded');
+    // The login's check finds the session ended too (P06-125).
+    library.answerNextTo('setRoomBooking', 'sessionEnded');
+    library.answerNextTo('getMyBookingList', 'sessionEnded');
 
     await press('예약하기');
     expect(seatCard().getByText('관정도서관 로그인이 끝났어요. 다시 로그인해 주세요.')).toBeVisible();

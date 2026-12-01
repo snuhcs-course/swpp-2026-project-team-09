@@ -3,6 +3,7 @@
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerLine, ConditionChip } from '@/api/assistant-types';
@@ -48,6 +49,14 @@ export function sentLineOf(names: readonly string[], word: string): string {
 // What the toast says once the invitations went out while another answer is on screen: the card's first line.
 export function sentToastOf(chips: readonly ConditionChip[], title: string): string {
   return sentLineOf(invitedNamesOf(chips), invitedWordOf(title));
+}
+
+// The same for a made Quest: the invitations sent, or, for "여기로", which invites nobody, the place taken.
+export function madeToastOf(
+  chips: readonly ConditionChip[],
+  made: { alone?: unknown; quest: { title: string } },
+): string {
+  return made.alone === undefined ? sentToastOf(chips, made.quest.title) : '여기로 정했어요';
 }
 
 // "오늘 14:00 학생회관식당 · 수락하면 알려 드려요", "12/2(수) 14:00 …": the start alone, as the line has no room for

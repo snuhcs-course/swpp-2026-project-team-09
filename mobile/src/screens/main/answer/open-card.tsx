@@ -7,6 +7,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -20,13 +21,13 @@ import Reanimated, {
   useSharedValue,
 } from 'react-native-reanimated';
 import { color, radius, shadow, space } from '@/design-system';
-import { type Caps, FADE, heightsOf, underOf, useCaps } from './card-caps';
+import { type Caps, FADE, heightsOf, lowBandOf, underOf, useCaps } from './card-caps';
 import { type Level, type LevelHeights, LEVELS, stepsOf } from './card-levels';
 import { type CardMotion, useCardMotion } from './card-motion';
 import { CONTENT_TOP, type FrameCardProps, LOWERED, OPEN_EDGE } from './frame-card-parts';
-import { CardTop } from './card-header';
+import { CardTop, cardTopHeight } from './card-header';
 import { useLayerScroll, useTopOnHold, useTopWhen } from './held-height';
-import { CloseHint } from './raise-handle';
+import { PastHint } from './raise-handle';
 import { SheetHint, useSheetHint } from './sheet-hint';
 import { useFollowPull } from './sheet-link';
 import { LowBand } from './low-band';
@@ -124,12 +125,15 @@ function useMeasures(props: FrameCardProps): {
 } {
   const topped = props.raising !== undefined || props.onClose !== undefined;
   const padTop = topped ? space[3] : CONTENT_TOP;
-  // Measured from layouts, they move the sheet only by half a point or more (`steady.ts`).
-  const [header, setAbove] = useSteadyState(0);
+  // Measured from layouts, they move the sheet only by half a point or more (`steady.ts`). The header starts at the
+  // height it is laid out at: counted 0 until measured, the sheet's place and its layout moved by its height in one
+  // render, they reached the screen a frame apart, and the sheet stood that far off its place (P06 ticket 134).
+  const [header, setAbove] = useSteadyState(topped ? cardTopHeight(props) : 0);
   const above = header ?? 0;
   const [natural, setNatural] = useSteadyState(null);
   const caps = useCaps(props, above, padTop);
-  const heights = caps === null ? null : heightsOf(caps, natural, { padTop, under: underOf(props) });
+  const heights =
+    caps === null ? null : heightsOf(caps, natural, { padTop, under: underOf(props), capHigh: props.capHigh });
   // Before the stage is laid out every step is offered; laid out, those of different heights.
   const steps = heights === null ? LEVELS : stepsOf(heights);
   return { padTop, above, setAbove, natural, setNatural, caps, heights, steps };
@@ -194,11 +198,12 @@ function useOpenCard(props: FrameCardProps): OpenCardState {
   const level = raising?.level ?? 'low';
   const measures = useMeasures(props);
   const { padTop, above, setAbove, setNatural, caps, heights, steps } = measures;
+  const band = lowBandOf(caps, heights, { padTop, natural: measures.natural, lowEnd: null });
   // Before the stage is laid out: the card's height as laid out, which a drag down measures against.
   const [laid, setLaid] = useState(0);
   const extra = above + barRoom;
   const { scroll, scrollY, onScroll, scrolls, whole, padBottom } = useContentScroll(
-    { ...measures, under: Math.max(underOf(props), measures.caps?.band ?? 0) },
+    { ...measures, under: Math.max(underOf(props), band) },
     level,
   );
   // The hint waits until the stage and the content are laid out, so that it shows only over a card with more to show.
@@ -235,7 +240,7 @@ function useOpenCard(props: FrameCardProps): OpenCardState {
     hint,
     lowHeight: heights === null ? laid : extra + heights.low,
     onLayout,
-    band: caps?.band ?? 0,
+    band,
   };
 }
 
@@ -304,7 +309,7 @@ export function OpenCard(props: FrameCardProps): ReactElement {
         </>
       )}
       {card.hint.shown ? <SheetHint bottom={card.lowHeight} /> : null}
-      {motion.past ? <CloseHint barRoom={barRoom} cardHeight={card.lowHeight} drop={drop} /> : null}
+      <PastHint barRoom={barRoom} cardHeight={card.lowHeight} drop={drop} past={motion.past} />
     </>
   );
 }

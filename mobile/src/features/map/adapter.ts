@@ -21,6 +21,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LibrarySpace } from '@/api/assistant-types';
@@ -39,9 +40,8 @@ import { ROUTE_BUTTON } from '@/features/map/route-words';
 // The icons a card's lines use, by their names in the design system.
 export type CardIcon = 'clock' | 'pin' | 'users' | 'info' | 'route' | 'meal';
 
-// How a person's Avatar shows their position. `stale`: the position is over two minutes old, and the Avatar is
-// dimmed. `exact`: a Friend seen at the exact level on a position that is not old, whose Avatar carries a green dot.
-type PersonSeen = { stale: boolean; exact?: boolean };
+// How a person's face shows their position. `stale`: the position is over two minutes old, and the face is dimmed.
+type PersonSeen = { stale: boolean };
 
 // What stands for the thing, at the head of its card and as its marker on the map:
 // - a person: the Avatar, with the status for a Friend; `presence` is null for a member of the User's Party who is
@@ -49,8 +49,8 @@ type PersonSeen = { stale: boolean; exact?: boolean };
 //   them changes;
 // - a place: the icon and the colour of its kind in the design system. The frames draw a Shared Quest as a Party, and a
 //   shuttle's vehicle as its stops;
-// - a group: the kinds of the things at one place, in the order `place-groups.ts` draws them.
-// `starred` is a Favorite Event's star on a place's or a group's pin: the event, or one of the events at the place.
+// - a group: the kinds of the things merged into one mark, in the order `mark-groups.ts` draws them.
+// `starred` is a Favorite Event's star on a place's or a group's pin: the event, or one of the events in the group.
 export type CardMark =
   | ({ type: 'person'; id: string; name: string; photo: string | null; presence: Presence | null } & PersonSeen)
   // `asks`: a received invitation's mark, which carries a red dot and a halo (A04 ticket 22).
@@ -68,7 +68,8 @@ export interface CardMarker {
   // word's end within 8 characters, "AI 커리어", which the map does not draw: no words stand under a place.
   short: string;
   // On a place's pin: a Party's members; the Quests that gather for a Global Event, when they are more than one; the
-  // things of one kind at one place. 0 for none, for a person and for a group of several kinds.
+  // things of a group of one kind; the things of a group of several kinds when they are more than its kinds. 0 for none
+  // and for a person.
   count: number;
   // For a person whose position is old: how many minutes ago it was measured. The marker is dimmed and its short
   // name says so. Null otherwise.
@@ -80,8 +81,8 @@ export interface CardView {
   id: string;
   // `shared-quest` is a Quest of the User's that no Party names, such as a dinner with a Friend. `dining` is the Place
   // of restaurants with menus today, `shuttle-stop` and `shuttle-vehicle` the shuttle's, while their layer is on.
-  // `place-group` is a place on the map where two or more things stand, which its card lists. `study` is a building of
-  // the 공부공간 layer, and `study-cluster` its buildings merged while the whole campus is in view. `invitation` is an
+  // `place-group` is two or more things whose marks merged into one (`mark-groups.ts`), which its card lists. `study` is
+  // a building of the 공부공간 layer. `invitation` is an
   // invitation the User received: marked at its next step's place when it has one, and its card is the invitee's own
   // way. `made-quest` is the flag of a Quest made from a Plan, whose marker's name is the flag's words and whose card is
   // the one after inviting.
@@ -96,8 +97,6 @@ export interface CardView {
     | 'shuttle-stop'
     | 'shuttle-vehicle'
     | 'study'
-    | 'study-cluster'
-    | 'event-cluster'
     | 'invitation'
     | 'made-quest';
   mark: CardMark;
@@ -110,14 +109,14 @@ export interface CardView {
   // hold and joins in place, `done` once it went; `active-party` opens the room of the User's Party's
   // Quest; `recruit` opens the sheet of the Quests gathering for the Global Event, or 파티 만들기 for it when
   // `recruiting` is 0; `private-party` opens it as 비공개 with the Friend invited.
-  // `menu` opens the menu panel at the restaurant. `shuttle-line` shows the shuttle's whole line. `library-seats` asks
-  // the Assistant for 관정관's seats in the chat. `not-ready` says "준비 중이에요":
+  // `menu` opens the menu panel at the restaurant. `shuttle-line` shows the shuttle's whole line. `library-seats` shows
+  // 관정관's seats in the app's own turn of the chat, with nothing sent to the Assistant. `not-ready` says "준비 중이에요":
   // the feature belongs to another task. Null for a card without one.
   primary:
     | { label: string; action: 'route' | 'active-party' | 'not-ready' | 'shuttle-line' | 'library-seats' }
     | { label: string; action: 'menu'; restaurant: string }
     | { label: string; action: 'room'; questId: string }
-    | { label: string; action: 'join'; questId: string; done?: boolean }
+    | { label: string; action: 'join'; questId: string; done?: boolean; busy?: boolean }
     | { label: string; action: 'recruit'; eventId: string; recruiting: number }
     | { label: string; action: 'private-party'; userId: string }
     | null;
@@ -140,7 +139,7 @@ export interface CardView {
   choices?: { id: string; kind: PlaceKind; title: string; detail: string; favorite?: boolean }[];
   // For a building of the 공부공간 layer: its Study Spaces, and 관정관's seat sectors.
   study?: StudyDetail;
-  // For merged study or event pins: where each building or event stands, which a press brings into view.
+  // For a group over several places: where each of its things stands, which a press brings into view.
   cluster?: readonly LatLng[];
   // Drawn in a translucent grey: a building none of whose Study Spaces the User may use.
   muted?: boolean;
@@ -172,6 +171,7 @@ export interface StudyDetail {
 }
 
 const FRIEND_CARD = 'friend:';
+const MEMBER_CARD = 'party-member:';
 const INVITATION_CARD = 'invitation:';
 
 // A card's id from the id of what it shows, for a part of a screen that holds the thing and not its card.
@@ -180,7 +180,7 @@ export const cardId = {
   placeGroup: placeGroupId,
   quest: (questId: string): string => `party:${questId}`,
   friend: (userId: string): string => `${FRIEND_CARD}${userId}`,
-  partyMember: (userId: string): string => `party-member:${userId}`,
+  partyMember: (userId: string): string => `${MEMBER_CARD}${userId}`,
   dining: (placeId: string): string => `dining:${placeId}`,
   shuttleStop: (stopId: string): string => `shuttle-stop:${stopId}`,
   shuttleVehicle: (carId: string): string => `shuttle-vehicle:${carId}`,
@@ -192,6 +192,11 @@ export const cardId = {
 // The Friend's user id of a card's id, which a marker or an Avatar on the map carries, or null for anything else.
 export function friendIdOf(id: string): string | null {
   return id.startsWith(FRIEND_CARD) ? id.slice(FRIEND_CARD.length) : null;
+}
+
+// The user id of a 파티 member's card's id, or null for anything else.
+export function memberIdOf(id: string): string | null {
+  return id.startsWith(MEMBER_CARD) ? id.slice(MEMBER_CARD.length) : null;
 }
 
 // The invitation's id of a card's id, or null for anything else.
@@ -239,7 +244,7 @@ function openPartyCard(
     subLabel: `파티 · ${String(quest.holders.length)}/${String(quest.capacity)}명`,
     title: party.title,
     lines: whenWhereWho(quest, shown),
-    primary: { label: party.mine ? '파티 열기' : '참여하기', action: 'room', questId: quest.id },
+    primary: { label: '파티 열기', action: 'room', questId: quest.id },
     secondary: null,
     detail: { action: 'post', questId: quest.id },
   };
@@ -331,12 +336,11 @@ function friendCards(sources: MapSources): CardView[] {
       return [];
     }
     const info = stale === null ? (detail === '' ? [] : [line('info', detail)]) : [staleLine(stale)];
-    const exact = stale === null && sources.positions.find(({ userId }) => userId === id)?.level === 'exact';
     return [
       {
         id: cardId.friend(id),
         kind: 'friend',
-        mark: { type: 'person', id, name, photo, presence, stale: stale !== null, ...(exact ? { exact } : {}) },
+        mark: { type: 'person', id, name, photo, presence, stale: stale !== null },
         marker: {
           name: detail === '' ? name : `${name} · ${detail}`,
           short: givenName(name),
