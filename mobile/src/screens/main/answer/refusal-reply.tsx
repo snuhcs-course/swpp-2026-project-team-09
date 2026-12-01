@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Href, router } from 'expo-router';
@@ -65,6 +66,23 @@ export function hasMain(offers: readonly ButtonOffer[]): boolean {
   return offers.length === 1 || new Set(offers.map(({ kind }) => kind)).size > 1;
 }
 
+// A cell's words, each laid out whole: Android breaks Korean between any two syllables ("지금 비는 친 / 구" in a third of
+// the row), so that a second line starts at a word. Each word but the last keeps its space, which the label reads with.
+function CellWords({ words, main }: { words: string; main: boolean }): ReactElement {
+  const parts = words.split(' ');
+  return (
+    <View style={styles.words} testID="refusal-offer-words">
+      {parts.map((part, index) => (
+        // A word may come twice in a label, and its place is its meaning.
+        // oxlint-disable-next-line react/no-array-index-key
+        <Text key={index} style={[styles.label, main && styles.mainLabel]}>
+          {index < parts.length - 1 ? `${part} ` : part}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
 interface OfferCellProps {
   offer: ButtonOffer;
   main: boolean;
@@ -86,9 +104,7 @@ export function OfferCell({ offer, main, onAsk }: OfferCellProps): ReactElement 
       ]}
       testID="refusal-offer"
     >
-      <Text numberOfLines={2} style={[styles.label, main && styles.mainLabel]}>
-        {offer.label}
-      </Text>
+      <CellWords main={main} words={offer.label} />
     </Pressable>
   );
 }
@@ -211,6 +227,7 @@ const styles = StyleSheet.create({
   other: { backgroundColor: color.surface, borderColor: color.borderStrong },
   mainPressed: { backgroundColor: color.snuBluePressed, borderColor: color.snuBluePressed },
   otherPressed: { backgroundColor: color.blue50 },
+  words: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
   label: { ...text.label, color: color.snuBlue, textAlign: 'center' },
   mainLabel: { color: color.onPrimary },
 });
