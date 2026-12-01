@@ -110,6 +110,10 @@ function lookOf(card: CardView, detail: ZoomDetail, selected: boolean, groupAsks
   if (mark.place === 'library') {
     return { kind: 'library', form: 'pin', selected, ...(muted === true ? { muted } : {}) };
   }
+  // A 새내기 가이드 item: the guide's round at every level, as a 공부공간's (P06 ticket 172, #970's review).
+  if (mark.place === 'guide') {
+    return { kind: 'guide', form: 'pin', count: marker.count, selected };
+  }
   if (mark.place === 'shuttle') {
     return { kind: 'shuttle', form: kind === 'shuttle-vehicle' ? 'pin' : 'dot', selected };
   }
