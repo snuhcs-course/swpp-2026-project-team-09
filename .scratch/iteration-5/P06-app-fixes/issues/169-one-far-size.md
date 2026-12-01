@@ -35,12 +35,17 @@ A shuttle stop's square lies under every other marker. A pill or a round that co
 
 The shared parts take one `far` flag: `MapPin` (restaurant, study, shuttle and tag), `MapGroupPin` and `MapRestaurant`. `MapDot` and `MapGroupDot` are gone. A count is drawn on the far look too. Restaurants carry the interest marks' red dot and fade as every place does.
 
+### A press on a group goes one level in
+
+On his phone, a press on a merged group went straight to the closest zoom: the fit of its members allowed zoom 19. He asked for one level at a time: "작은은 중간으로 중간은 크게로". Now a press on a group over several places goes one level in, on the group's place. From the whole campus it goes to pins, and from pins to names. From names the group's card opens. The unused `fitGroup` is gone.
+
 ## Acceptance
 
 - [x] At the overview level every single mark and every group is the dot form, and closer the pin form (`one-far-size.unit`, failing before for restaurant, study, star, invitation, vehicle, stop and groups).
 - [x] Every kind's own part is 24 far and 32 near, with its count, star and red dot kept; 내 일정's tag too (`map-tag.unit`).
 - [x] A shuttle stop is the 14 square, chosen with the halo (`map-tag.unit`, `map-person.unit`).
 - [x] A stop is drawn under a mark that covers it (`one-far-size.unit`).
+- [x] A press on a group goes one level in, and from names opens its card (`group-press-level.unit`).
 - [ ] On the phone: the whole campus with every mark at one size.
 
 ## Comments

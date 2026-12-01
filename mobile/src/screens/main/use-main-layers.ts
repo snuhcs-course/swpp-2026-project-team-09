@@ -18,6 +18,7 @@ import { questInvitationsQuery } from '@/api/queries';
 import { type MadeQuestView, useMadeQuests } from '@/features/assistant/use-made-quests';
 import { useDiningCards } from '@/features/dining/use-dining';
 import type { CardView } from '@/features/map/adapter';
+import type { ZoomDetail } from '@/map';
 import { invitationCards } from '@/features/map/invitation-cards';
 import { besideFlags, madeQuestCards } from '@/features/map/made-quest-cards';
 import { groupsKey, markGroups } from '@/features/map/mark-groups';
@@ -28,8 +29,7 @@ import { useStudyCards } from '@/features/study/use-study';
 import { type ChatSheetControl, useChatSheet } from './chat-sheet';
 import { type CameraBack, useCameraBack } from './use-camera-back';
 import { type LayerStack, useLayerStack } from './layers';
-import { ROUTE_PADDING } from './layout';
-import type { MainMap } from './use-main-map';
+import type { MainMap, ZoomLevel } from './use-main-map';
 import type { Me } from './use-me';
 import { type MainRoute, useRoute } from './use-route';
 import type { Selection } from './use-selection';
@@ -89,18 +89,25 @@ function useCards(
   return { cards, ready: data !== undefined && invitations.known };
 }
 
-// A press on the map: a group over several places brings its members into view, a booking party's flag opens its answer again by the
-// party's address (P10 ticket 13), and anything else is selected.
+// The level a press on a group over several places goes to (P06-169, the owner): one level in, the whole campus to
+// pins and pins to names; from names, none, and the group's card opens.
+export function nextLevel(detail: ZoomDetail): ZoomLevel | null {
+  return detail === 'overview' ? 'pins' : detail === 'pins' ? 'names' : null;
+}
+
+// A press on the map: a group over several places goes one level in on its place, or opens its card from the names
+// level; a booking party's flag opens its answer again by the party's address (P10 ticket 13), and anything else is
+// selected.
 export function pressOnMap(cards: readonly CardView[], map: MainMap, selection: Selection): (id: string) => void {
   return (id) => {
     const pressed = cards.find((card) => card.id === id);
-    const cluster = pressed?.cluster;
+    const level = pressed?.cluster === undefined ? null : nextLevel(map.detail);
     if (pressed?.request !== undefined) {
       router.setParams({ card: id });
-    } else if (cluster === undefined) {
+    } else if (pressed === undefined || level === null) {
       selection.select(id);
     } else {
-      map.fitGroup(cluster, ROUTE_PADDING);
+      map.goTo(pressed.position, level);
     }
   };
 }
