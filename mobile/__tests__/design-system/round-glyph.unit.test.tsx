@@ -14,7 +14,6 @@ import type { OfficialRecruiting } from '@/api/quest-parts-types';
 import { MapStudyCluster } from '@/design-system/map-study-cluster';
 import { MapPerson } from '@/design-system/map-person';
 import { MarkBadges } from '@/design-system/map-mark-badges';
-import { MapTutorialStep } from '@/design-system/map-tutorial-pin';
 import { SegmentedTabs } from '@/design-system/segmented-tabs';
 import { QuestSteps } from '@/screens/main/answer/quest-steps';
 import { ReplySteps } from '@/screens/main/answer/reply-steps';
@@ -121,12 +120,6 @@ describe('a number or initials in a round', () => {
 });
 
 describe('a number or a mark in a round of a map or a banner', () => {
-  it('is centred in a tutorial step’s number on the map', async () => {
-    await render(<MapTutorialStep ink="#123456" shape="step" words="2" />);
-
-    expectCentredIn(screen.getByText('2'), 22);
-  });
-
   it('is centred in the official banner’s "1 / 3"', async () => {
     const recruiting: OfficialRecruiting[] = [];
     for (const one of OFFICIAL_RECRUITING) {

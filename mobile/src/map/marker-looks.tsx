@@ -44,9 +44,7 @@ import {
   type MapPlaceKind,
   MapRestaurant,
   MapStudyCluster,
-  MapTutorialStep,
   type PersonTone,
-  type TutorialStepShape,
 } from '@/design-system';
 import { answerName } from './answer-look-name';
 import type { Size } from './projection';
@@ -64,7 +62,6 @@ import type { Size } from './projection';
 // - for each set of kinds that stand together at one place, the dot and the pin, and each of them selected; the pin
 //   also with the star or the red dot of an invitation among them;
 // - the same places and sets with the red dot of a mark newly posted or faded (`fresh`, `faded`);
-// - one for each shape, colour and number of a guide's places.
 // No other look holds a name or a label: a person's name is the map's own text under the marker (`text` of
 // `MapMarker`).
 //
@@ -139,8 +136,6 @@ export type MarkerLook =
       starred?: boolean;
       asks?: boolean;
     } & InterestLook)
-  // A place of a tutorial quest's guide, in its category's colour `ink`, with its step's number.
-  | { kind: 'tutorialStep'; shape: TutorialStepShape; ink: string; words?: string }
   // A mark of an answer: its symbol and its label, words included, in one picture.
   | { kind: 'answer'; symbol: AnswerSymbol | null; label: AnswerLabel | null };
 
@@ -155,9 +150,6 @@ export function lookName(look: MarkerLook): string {
   }
   if (look.kind === 'pressed') {
     return 'pressed';
-  }
-  if (look.kind === 'tutorialStep') {
-    return `tutorialStep:${JSON.stringify([look.shape, look.ink, look.words ?? ''])}`;
   }
   if (look.kind === 'answer') {
     return answerName(look.symbol, look.label);
@@ -289,9 +281,6 @@ function PlainLookView({ look, onPhotoSettled, testID }: LookViewProps): ReactEl
   }
   if (look.kind === 'pressed') {
     return <MapMark ink={color.snuBlue} size="dot" state="chosen" testID={testID} />;
-  }
-  if (look.kind === 'tutorialStep') {
-    return <MapTutorialStep ink={look.ink} shape={look.shape} words={look.words} />;
   }
   if (look.kind === 'answer') {
     return <MapAnswerMark label={look.label} symbol={look.symbol} testID={testID} />;
