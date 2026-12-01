@@ -6,6 +6,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type MealInput, type PersonConstraint } from '../dto/answer.dto.js';
@@ -17,11 +18,52 @@ import { type GatheringPerson } from './gathering.js';
 
 export type PersonConditions = Pick<GatheringPerson, 'chosenPlaceId' | 'notBefore' | 'leaveBy'>;
 
+// A start set on the time card by hand is when the asker leaves (P01 ticket 57), not when the meal starts: it holds the
+// asker, as their "not before", and not the window the gathering plans in. A start said in words still starts the meal.
+// The bands and the steps still read the start the User set (`windowOf`, PR 939's review).
+export function handFromOf({ date, window }: Pick<MealInput, 'date' | 'window'>): Date | null {
+  return window.byHand === true && window.from !== null ? onDay(date, window.from) : null;
+}
+
+// The start the User fixed for the meal itself, which the gathering plans from: one said in words.
+export const startSaid = ({ window }: Pick<MealInput, 'window'>): string | null =>
+  window.byHand === true ? null : window.from;
+
+// When the asker wanted to start, and the start past which they arrive late: the start said in words and the window's;
+// for one set by hand, which is when they leave (P01 ticket 57), a walk after it. Null for none.
+export function startAsked(
+  input: Pick<MealInput, 'date' | 'window'>,
+  walkMinutes: number | null,
+  { held, now }: { held: Interval; now: Date },
+): { wanted: Date; lateAfter: Date } | null {
+  const hand = handFromOf(input);
+  if (hand !== null) {
+    // A start set before now is now: the asker cannot leave earlier (PR 939's review).
+    const wanted = new Date(latest([hand, now]).getTime() + (walkMinutes ?? 0) * 60_000);
+    return { wanted, lateAfter: latest([held.start, wanted]) };
+  }
+  return input.window.from === null ? null : { wanted: onDay(input.date, input.window.from), lateAfter: held.start };
+}
+
+// The asker's conditions with a start set by hand as their "not before".
+export function withHandFrom(
+  conditions: PersonConditions,
+  input: Pick<MealInput, 'date' | 'window'>,
+): PersonConditions {
+  const from = handFromOf(input);
+  if (from === null) {
+    return conditions;
+  }
+  const notBefore = conditions.notBefore === undefined ? from : latest([conditions.notBefore, from]);
+  return { ...conditions, notBefore };
+}
+
 // The meal's window when its food is served, narrowed by the start the User fixed: the end the User fixed ends the meal,
 // not its serving (P05 ticket 46).
-export function servingWindowOf({ date, meal, window }: MealInput): Interval {
-  const { start, end } = mealWindow(date, meal);
-  return { start: window.from === null ? start : latest([start, onDay(date, window.from)]), end };
+export function servingWindowOf(input: MealInput): Interval {
+  const { start, end } = mealWindow(input.date, input.meal);
+  const from = startSaid(input);
+  return { start: from === null ? start : latest([start, onDay(input.date, from)]), end };
 }
 
 // The end the User fixed for the meal, or null.

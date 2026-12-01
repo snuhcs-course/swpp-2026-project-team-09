@@ -7,6 +7,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { TimeBand } from '@/api/assistant-types';
@@ -64,7 +65,8 @@ afterEach(() => {
 
 function windowed(from: string | null, until: string | null): object {
   return {
-    input: { ...MEAL_ANSWER.input, window: { from, until } },
+    // Set on the time card by hand (P01 ticket 50).
+    input: { ...MEAL_ANSWER.input, window: { from, until, byHand: true } },
     location: ON_CAMPUS,
     clientCapabilities: SENT_CAPABILITIES,
   };
@@ -105,7 +107,7 @@ describe('a handle let go', () => {
     await step('until', 'increment');
 
     expect(recalculations(server).at(-1)).toEqual({
-      input: { ...MEAL_ANSWER_FIXED_START.input, window: { from: '12:40', until: '13:00' } },
+      input: { ...MEAL_ANSWER_FIXED_START.input, window: { from: '12:40', until: '13:00', byHand: true } },
       location: ON_CAMPUS,
       clientCapabilities: SENT_CAPABILITIES,
     });

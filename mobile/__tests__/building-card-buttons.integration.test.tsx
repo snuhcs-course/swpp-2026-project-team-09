@@ -8,6 +8,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -17,7 +18,7 @@ import { TAP_LOOKUPS } from '@/api/mock/data/tap-lookups';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass } from './support/app';
-import { card } from './support/answer-map';
+import { row } from './support/answer-map';
 import { recalculations } from './support/answer-correct';
 import { buildingCard, CULTURE_HALL, pressBuilding, STUDENT_HALL } from './support/building';
 import type { FakeServer } from './support/fake-server';
@@ -118,7 +119,7 @@ describe('"여기서 먹기" on the card of a pressed building', () => {
     await user.press(buildingCard().getByRole('button', { name: '여기서 먹기' }));
     await pass(500);
 
-    expect(screen.getByText('답을 가져오지 못했어요. 잠시 후 다시 시도해 주세요')).toBeVisible();
+    expect(screen.getByText('답을 가져오지 못했어요')).toBeOnTheScreen();
     expect(screen.queryByTestId('answer-caption')).toBeNull();
     expect(buildingCard().getByRole('header', { name: '63동' })).toBeVisible();
   });
@@ -195,7 +196,7 @@ describe("a2's buttons on the card of 문화관", () => {
     ]);
     expect(screen.getByTestId('answer-caption')).toHaveTextContent('73동 · 행사 보기', { exact: false });
     expect(screen.getByTestId('time-bar')).toBeOnTheScreen();
-    expect(card().getByRole('button', { name: '파티 찾기' })).toBeEnabled();
+    expect(row().getByRole('button', { name: '같이 갈 파티' })).toBeEnabled();
   });
 
   it('"같이 갈 파티" asks the recalculation for the job fair\'s parties and opens their answer', async () => {

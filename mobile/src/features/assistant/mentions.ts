@@ -223,16 +223,23 @@ export function placedIn(text: string, mentions: readonly Mention[]): PlacedMent
   return placed;
 }
 
+// What a User's message was said of, which the requests that send it last carry, 다시 시도's included, and no later
+// one does: a press, such as a Friend picked from a question, as `tapped`; the Friends it mentions with "@"; and the
+// card it was asked from (P05 ticket 120).
+export interface SaidOf {
+  tapped?: NonNullable<RequestContext['tapped']>;
+  mentions?: readonly Mention[];
+  card?: RequestContext['card'];
+}
+
 // The request's context with what the User's last message was said of: the Friend or Place pressed, carried as
-// `tapped`, and the Friends it mentions, left out when none.
-export function withSaidOf(
-  context: RequestContext,
-  bubbles: readonly { role: string; tapped?: RequestContext['tapped']; mentions?: readonly Mention[] }[],
-): MentionedContext {
-  const { tapped, mentions = [] } = bubbles.findLast(({ role }) => role === 'user') ?? {};
+// `tapped`, the Friends it mentions, and the card it was asked from, each left out when none.
+export function withSaidOf(context: RequestContext, bubbles: readonly (SaidOf & { role: string })[]): MentionedContext {
+  const { tapped, mentions = [], card } = bubbles.findLast(({ role }) => role === 'user') ?? {};
   return {
     ...context,
     ...(tapped === undefined ? {} : { tapped }),
     ...(mentions.length === 0 ? {} : { mentions: [...mentions] }),
+    ...(card === undefined ? {} : { card }),
   };
 }

@@ -32,12 +32,9 @@ describe('A card of the map', () => {
     });
   });
 
-  it.each(['friend', 'party-member', 'shuttle-vehicle', 'study-cluster', 'event-cluster'] as const)(
-    'attaches nothing for a %s card',
-    (kind) => {
-      expect(contextOfCard({ id: 'c1', kind, title: '김민준' })).toBeNull();
-    },
-  );
+  it.each(['friend', 'party-member', 'shuttle-vehicle'] as const)('attaches nothing for a %s card', (kind) => {
+    expect(contextOfCard({ id: 'c1', kind, title: '김민준' })).toBeNull();
+  });
 });
 
 describe('A question about a card', () => {

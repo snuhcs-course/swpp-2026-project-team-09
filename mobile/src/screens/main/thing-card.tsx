@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -9,17 +10,16 @@ import type { ReactElement } from 'react';
 import type { LatLng } from '@/api/types';
 import type { CardView } from '@/features/map/adapter';
 import { useNotReadyToast } from '@/design-system';
-import { LIVE_SEATS_WORDS } from '@/features/study/adapter';
 import type { PickedEvent } from '@/screens/events/event-sheets';
 import { useOpenPartyCreate } from '@/screens/events/use-party-create';
-import { withSceneLead } from './answer/quest-scene-frame';
+import { withSceneAction } from './answer/quest-scene-frame';
 import type { ChatSheetControl } from './chat-sheet';
 import { ROUTE_PADDING } from './layout';
 import { openMenus } from './map-bottom';
 import { type MapJoin, useMapJoin } from './map-join';
-import { withMeet } from './meet-button';
+import { seatStatusTurn } from './library/own-bubbles';
+import { useMeet } from './meet-button';
 import { CardOrSeen } from './seen-card';
-import { askAssistant } from './use-main-layers';
 import type { MainMap } from './use-main-map';
 import type { QuestScene } from './use-quest-scene';
 import type { MainRoute } from './use-route';
@@ -34,7 +34,7 @@ export interface SelectedCardProps {
   onActiveParty: () => void;
   // "같이 갈 사람 찾기" of an event that 파티 gather for: their sheet, as the 행사 tab opens it.
   onEventParties: (event: PickedEvent) => void;
-  // 좌석 현황 of 관정관's card asks the Assistant in the chat. No card is shown while the answer frame is.
+  // 좌석 현황 of 관정관's card opens the chat on the app's own turn. No card is shown while the answer frame is.
   chat: ChatSheetControl;
   onHeight: (height: number) => void;
   // The scene of a Quest of the User's own, which its card's "일정 보기" opens in the card's place.
@@ -42,8 +42,8 @@ export interface SelectedCardProps {
 }
 
 // What the buttons of the selected thing's card do. "길찾기" closes the card once the route is asked for.
-// "메뉴 보기" opens the menu panel at the restaurant. 관정관's "좌석 현황" closes the card and asks the Assistant for
-// its seats in the chat. "노선 보기" brings the shuttle's whole line into view and closes
+// "메뉴 보기" opens the menu panel at the restaurant. 관정관's "좌석 현황" closes the card and opens the chat on the app's
+// own turn with its first room's seats card, sending nothing to the Assistant. "노선 보기" brings the shuttle's whole line into view and closes
 // the card. "파티 열기" opens a Quest's room, a recruiting 파티's "참여하기" asks to join it in place (`useMapJoin`),
 // "같이 갈 사람 찾기" the sheet of the 파티 gathering for the Global
 // Event, or 파티 만들기 for it when none does, and a
@@ -62,8 +62,11 @@ function usePrimaryPress(props: SelectedCardProps, join: MapJoin): (card: CardVi
     if (primary.action === 'menu') {
       openMenus(primary.restaurant);
     } else if (primary.action === 'library-seats') {
+      const turn = seatStatusTurn(card.title, card.study?.sectors ?? []);
       onClose();
-      askAssistant(chat)(LIVE_SEATS_WORDS);
+      if (turn !== null) {
+        chat.chat.askOwn(turn.asked, turn.bubble);
+      }
     } else if (primary.action === 'shuttle-line') {
       map.fitTo(shuttleLine, ROUTE_PADDING);
       onClose();
@@ -89,22 +92,41 @@ function usePrimaryPress(props: SelectedCardProps, join: MapJoin): (card: CardVi
 
 // The card of the selected thing, if any, and the join confirmation its 참여하기 opens.
 export function ThingCard(props: SelectedCardProps): ReactElement | null {
-  const { selection, chat, onHeight } = props;
+  const { selection, chat } = props;
   const join = useMapJoin();
-  const press = usePrimaryPress(props, join);
   const { shown: card } = selection;
   if (card === null || chat.framed || card.kind === 'invitation' || card.kind === 'made-quest') {
-    return null;
+    return join.sheet;
   }
+  // One per card: the meet asked from a card is dropped with it, as `usePlanAsk` drops an answer by its unmount.
+  return <ShownCard {...props} card={card} join={join} key={card.id} />;
+}
+
+// The kinds whose card has a place and a way there, which "길찾기 ›" on its place line starts (P06 ticket 144).
+const ROUTED: ReadonlySet<CardView['kind']> = new Set(['global-event', 'party', 'shared-quest', 'dining', 'study']);
+
+function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin }): ReactElement {
+  const { selection, chat, onHeight, card, join, route } = props;
+  const press = usePrimaryPress(props, join);
+  const meet = useMeet(join.cardOf(card), chat);
   return (
     <>
       <CardOrSeen
-        {...withSceneLead(withMeet(join.cardOf(card), chat), props.scene)}
+        {...withSceneAction(meet, props.scene)}
         onChoose={selection.select}
         onHeight={onHeight}
         onPrimary={() => {
           press(card);
         }}
+        {...(ROUTED.has(card.kind)
+          ? {
+              onRoute: (): void => {
+                if (route.routeTo(card)) {
+                  selection.close();
+                }
+              },
+            }
+          : {})}
         selection={selection}
         tabs={selection.tabs}
       />

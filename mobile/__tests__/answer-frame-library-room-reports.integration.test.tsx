@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { partyChangedWords } from '@/screens/main/library/book-room-card';
@@ -57,9 +58,9 @@ const BOOKED = { ok: true, room: 'G412' };
 describe('the report of a room booked', () => {
   it('shows the booking done when the report fails, books once, and sends the report again when the requests are asked again', async () => {
     server.on(RESULT, 'no-answer');
-    const shown = await readyCard({ server, library });
+    await readyCard({ server, library });
 
-    await pressIn(shown, '예약하기');
+    await pressIn(inDock(), '예약하기');
 
     expect(library.writes().filter(({ endpoint }) => endpoint === 'setRoomBooking')).toHaveLength(1);
     expect(inFrame().getByText('G412 예약되었어요!')).toBeVisible();
@@ -89,9 +90,9 @@ describe('the report of a room booked', () => {
     library.addBooking(
       bookingRow({ BSEQNO: 2000001, SEATNO: 14103009, ROOMNO: 141, SECTORNO: 14103, SEAT_VNAME: 'G412' }),
     );
-    const shown = await readyCard({ server, library });
+    await readyCard({ server, library });
 
-    await pressIn(shown, '예약하기');
+    await pressIn(inDock(), '예약하기');
 
     // The card's one sentence slot holds the turn's latest line (P01-20): the room booked and the party changed, in
     // the place of the booking's own "예약되었어요".

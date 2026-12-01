@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AssistantReply } from '@/api/assistant-types';
@@ -97,13 +98,14 @@ describe('the time bar', () => {
     expect(bar().getByText('내일(화) 점심 12:15–12:43 · 식사 28분')).toBeVisible();
   });
 
-  // Since P04 ticket 82 what starts after the span stands under the bar only when nothing bounds it on the left.
-  it('is folded to one row, with what bounds the span on the left under it', async () => {
+  // What bounds the span stands under the bar on both sides (P04 ticket 82; the right too since 2026-11-30, "그 뒤에
+  // 무슨 일정이 있는지 안보여").
+  it('is folded to one row, with what bounds the span on each side under it', async () => {
     await askOnMap(server, MEAL_ANSWER_REPLY);
 
     expect(bar().queryByText('민수')).toBeNull();
     expect(bar().getByText('민수 12:15 302동 수업 끝')).toBeVisible();
-    expect(bar().queryByText('13:00 24동 수업')).toBeNull();
+    expect(bar().getByText('13:00 24동 수업')).toBeVisible();
   });
 
   it('unfolds to a row for each person at a press, its ends kept, and folds again', async () => {
@@ -204,8 +206,9 @@ function bodyPlace(): Pick<ViewStyle, 'left' | 'width'> {
 
 // P04 ticket 61 (boards p1, p2). Partitions: pulled down past the rows' height and pushed back up; a press on the band's
 // words. Expected values: open, the track keeps its range, the free time around the span between the busy stretches at
-// its ends, 12:00 to 13:15, and not the band's whole range of 11:30 to 13:30; a busy stretch that runs past it is cut at
-// the track's end: 나's class from 13:00 to 13:30 at 80% to the end, 민수's from 11:30 to 12:15 from the start to 20%.
+// its ends, 12:00 to 13:30, and not the band's whole range of 11:30 to 13:30: it passes the User's own 13:00 Class to
+// the range's end (P01 ticket 50); a busy stretch that runs past it is cut at the track's ends: 나's class from 13:00 at
+// two thirds to the end, 민수's from 11:30 to 12:15 from the start to a sixth.
 describe("the time bar's grip pulled down", () => {
   it('brings out a row for each person under a track that keeps its range, and folds them when pushed up', async () => {
     await askOnMap(server, MEAL_ANSWER_REPLY);
@@ -224,8 +227,8 @@ describe("the time bar's grip pulled down", () => {
     const busy = within(screen.getByTestId('time-card-rows'))
       .getAllByTestId('time-card-busy')
       .map((one) => placeOf(one));
-    expect(busy).toContainEqual({ left: '80%', width: `${(1 - 60 / 75) * 100}%` });
-    expect(busy).toContainEqual({ left: '0%', width: '20%' });
+    expect(busy).toContainEqual({ left: `${(60 / 90) * 100}%`, width: `${(1 - 60 / 90) * 100}%` });
+    expect(busy).toContainEqual({ left: '0%', width: `${(15 / 90) * 100}%` });
 
     await dragGrip(-64);
 

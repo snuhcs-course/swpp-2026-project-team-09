@@ -7,6 +7,7 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
@@ -206,9 +207,10 @@ describe("a toast on a tab's screen", () => {
     await user.press(screen.getByRole('tab', { name: '지도' }));
 
     await user.press(screen.getByRole('button', { name: '내 위치로 이동' }));
-    expect(screen.getByText(FINDING_POSITION)).toBeVisible();
+    expect(screen.getByText(FINDING_POSITION)).toBeOnTheScreen();
 
-    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 158 });
+    // In a Party: the navigation's 80, the row of buttons' top 126 above it, the credit's 22 over it, and 8 of room.
+    expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 236 });
   });
 });
 

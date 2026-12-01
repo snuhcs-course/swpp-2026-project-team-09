@@ -5,10 +5,11 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LatLng } from '@/api/types';
-import { ANSWER_SYMBOL_BOX, type AnswerLabel, answerLabelBox, type LabelSide } from '@/design-system';
+import { ANSWER_SYMBOL_BOX, type AnswerLabel, answerLabelBox, type LabelSide, mapMark, text } from '@/design-system';
 import { inView } from '@/map';
 import type { ViewArea } from './answer-camera';
 import type { LabelView, MarkPoint, Words } from './answer-labels';
@@ -73,9 +74,11 @@ export function boxIn(view: LabelView, position: LatLng, label: AnswerLabel): Vi
   return { top: y + box.top, right: x + box.right, bottom: y + box.bottom, left: x + box.left };
 }
 
-// A Friend's face drawn over the map by the map itself (`LabelView.avoid`, an everyday Avatar): a pin standing on its
-// point, about 44 points wide and 52 high. A face that is a mark's symbol is a circle on its point, as a dot is.
-const FACE = { half: 22, above: 52, below: 4 };
+// A Friend's face drawn over the map by the map itself (`LabelView.avoid`, an everyday face): a round on its centre, as
+// large as a chosen one (P06-143), with its name under it from the "names" level. A face that is a mark's symbol is a
+// circle on its point, as a dot is.
+const FACE_HALF = mapMark.size.chosen / 2;
+const FACE = { half: FACE_HALF, above: FACE_HALF, below: FACE_HALF + text.micro.lineHeight };
 
 export function faceBox(view: LabelView, position: LatLng): ViewArea {
   const { x, y } = inView(position, view.camera, view.size);

@@ -7,6 +7,7 @@
  * 2026-11-18  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import * as Clipboard from 'expo-clipboard';
@@ -100,7 +101,7 @@ function MyFriendId(): ReactElement {
           onPress={() => {
             if (friendId !== undefined) {
               void Clipboard.setStringAsync(friendId).then(() => {
-                showToast('친구 ID를 복사했어요');
+                showToast('친구 ID를 복사했어요', { icon: 'success' });
               });
             }
           }}
@@ -155,11 +156,11 @@ function useLookup(): [Lookup, (typed: string) => void, () => void, () => void] 
       ({ status }) => {
         if (status === 'friends') {
           setLookup(NOTHING_YET);
-          showToast(becameFriends(owner.name));
+          showToast(becameFriends(owner.name), { icon: 'success' });
           return;
         }
         setLookup((now) => (now.typed === typed ? { ...now, sent: true } : now));
-        showToast(`${owner.name}님에게 친구 요청을 보냈어요`, undefined, undefined, TO_FRIENDS);
+        showToast(`${owner.name}님에게 친구 요청을 보냈어요`, { icon: 'success', action: TO_FRIENDS });
       },
       (error: unknown) => {
         setLookup((now) => (now.typed === typed ? { ...now, error: refusalWords(error, owner) } : now));

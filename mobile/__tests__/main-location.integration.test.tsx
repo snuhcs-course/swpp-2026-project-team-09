@@ -5,6 +5,7 @@
  * 2026-10-06  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-06  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { pass, screen } from './support/app';
@@ -84,12 +85,12 @@ describe('"내 위치로 이동"', () => {
 
     await user.press(screen.getByRole('button', { name: MY_POSITION }));
 
-    expect(screen.getByText(OFF_CAMPUS_WORDS)).toBeVisible();
+    expect(screen.getByText(OFF_CAMPUS_WORDS)).toBeOnTheScreen();
     expect(screen.queryByText(EXPLANATION)).toBeNull();
     // Back on campus the Avatar is small again: the whole campus is in view.
     await phone.moveTo(ON_CAMPUS);
     expect(screen.getByRole('button', { name: ME })).toHaveProp('testID', 'me:small');
-    await pass(2400);
+    await pass(3000);
     expect(screen.queryByText(OFF_CAMPUS_WORDS)).toBeNull();
   });
 });

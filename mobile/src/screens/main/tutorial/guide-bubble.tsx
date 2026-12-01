@@ -116,6 +116,10 @@ function StepBody(props: BubbleProps & { step: TutorialStep }): ReactElement {
   const { name, sub, chips } = placeOfStep(guide, step, position.spot);
   // A place named as its step is named once, in the step's head (P06 ticket 91).
   const placeName = name === step.title ? null : name;
+  const facts = chips === undefined || chips.length === 0 ? null : <Chips chips={chips} />;
+  // The low sheet shows the place, its building line and its facts first (P06 ticket 120); a spot's facts follow
+  // the spots, as they are the shown spot's.
+  const spotted = step.spots !== undefined;
   return (
     <>
       {tabbed && step.title === step.tab && step.optional !== true ? null : <StepHead step={step} />}
@@ -125,10 +129,11 @@ function StepBody(props: BubbleProps & { step: TutorialStep }): ReactElement {
           {sub === null ? null : <Text style={styles.sub}>{sub}</Text>}
         </View>
       )}
+      {spotted ? null : facts}
       {step.link === undefined ? null : <LinkButton url={step.link.url} words={step.link.words} />}
       {step.spots === undefined ? null : <Spots onPick={onSpot} shown={position.spot} spots={step.spots} tone={tone} />}
       {step.rows === undefined ? null : <Rows rows={step.rows} tone={tone} />}
-      {chips === undefined || chips.length === 0 ? null : <Chips chips={chips} />}
+      {spotted ? facts : null}
     </>
   );
 }
@@ -140,9 +145,9 @@ export function stepActionsOf(guide: TutorialGuide, position: GuidePosition): re
   return shown === null ? [] : placeOfStep(guide, shown.step, position.spot).actions;
 }
 
-// What a quest's guide says in the sheet (P06 ticket 94), which scrolls as the sheet does: the guide's or the step's
-// paragraphs, then the kinds to choose from, or the step shown with its place, its link, its spots, its rows and its
-// facts.
+// What a quest's guide says in the sheet (P06 ticket 94), which scrolls as the sheet does: the guide's paragraphs and
+// the kinds to choose from, or the step shown with its place, its facts, its link, its spots and its rows, and its
+// paragraphs after them, so that the low sheet shows the place (P06 ticket 120).
 export function GuideBody(props: BubbleProps): ReactElement | null {
   const { guide, position, tone, onKind } = props;
   const choosing = isChoosing(guide, position.kind);
@@ -150,7 +155,7 @@ export function GuideBody(props: BubbleProps): ReactElement | null {
   const about = shown?.step.about ?? guide.about;
   return (
     <View style={styles.content} testID="guide-body">
-      {about === undefined || choosing ? null : <About paragraphs={about} />}
+      {about === undefined || !choosing ? null : <About paragraphs={about} />}
       {choosing
         ? (guide.kinds ?? []).map((kind) => (
             <KindOption
@@ -164,6 +169,7 @@ export function GuideBody(props: BubbleProps): ReactElement | null {
           ))
         : null}
       {!choosing && shown !== null ? <StepBody {...props} step={shown.step} /> : null}
+      {about === undefined || choosing ? null : <About paragraphs={about} />}
     </View>
   );
 }

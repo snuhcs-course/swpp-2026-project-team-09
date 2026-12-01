@@ -6,13 +6,14 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
 import { type AccessibilityActionInfo, type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { color, Icon, radius, size, space, text } from '@/design-system';
-import type { Level } from './card-levels';
+import { type Level, stepOf } from './card-levels';
 import { type FrameCardProps, OPEN_EDGE } from './frame-card-parts';
 import type { Raising } from './raise-handle';
 
@@ -32,6 +33,8 @@ const GRIP_TOP = 6;
 const GRIP_HEIGHT = 4;
 const GRIP_ZONE = GRIP_TOP + GRIP_HEIGHT + GRIP_TOP;
 export const HEADER_HEIGHT = GRIP_ZONE + MARK;
+// The room under the header's row, which its hairline lies over.
+const TOP_ROOM = space[2];
 
 // The look the history chip and "＋ 새 대화" share: as high as ✕'s circle, so that the row's three shapes are one height
 // (the user's phone test), and a press area of the least touch size around it.
@@ -56,7 +59,7 @@ export const chipLook = StyleSheet.create({
 // down a step, and close (P04 ticket 63). Only the steps that can act now are offered (PR 516's review).
 function actionsOf(raising: Raising, steps: readonly Level[]): AccessibilityActionInfo[] {
   const { level, close } = raising;
-  const at = Math.max(0, steps.indexOf(level));
+  const at = Math.max(0, steps.indexOf(stepOf(steps, level)));
   return [
     ...(at < steps.length - 1 ? [{ name: 'increment', label: '답 크게 보기' }] : []),
     ...(at > 0 ? [{ name: 'decrement', label: '답 작게 보기' }] : []),
@@ -66,7 +69,7 @@ function actionsOf(raising: Raising, steps: readonly Level[]): AccessibilityActi
 
 function adjust(raising: Raising, steps: readonly Level[], action: string): void {
   const { level, setLevel, close } = raising;
-  const at = Math.max(0, steps.indexOf(level));
+  const at = Math.max(0, steps.indexOf(stepOf(steps, level)));
   const up = steps[at + 1];
   const down = steps[at - 1];
   if (action === 'increment' && up !== undefined) {
@@ -82,7 +85,7 @@ const SAID: Record<Level, string> = { low: '작게', mid: '중간', high: '크�
 
 // The grip, with no words under it (P04 ticket 61): a drag anywhere on the card moves it, and a screen reader steps it.
 function Grip({ raising, steps }: { raising: Raising; steps: readonly Level[] }): ReactElement {
-  const { level } = raising;
+  const level = stepOf(steps, raising.level);
   return (
     <View
       accessibilityActions={actionsOf(raising, steps)}
@@ -169,6 +172,13 @@ export function CardHeader(props: CardHeaderProps): ReactElement {
   );
 }
 
+// The header's height as `CardTop` lays it out: its row and the room under it, or the grip's zone alone. Every part
+// of it has a fixed height, so that the sheet places itself by it before its first layout (P06 ticket 134).
+export function cardTopHeight(props: Pick<FrameCardProps, 'chip' | 'onAskNew' | 'onClose'>): number {
+  const { chip = null, onAskNew = null, onClose = null } = props;
+  return rowed({ chip, onAskNew, onClose }) ? HEADER_HEIGHT + TOP_ROOM : GRIP_ZONE;
+}
+
 // The header, which stays while the content scrolls under it, and a hairline under its row that parts the two, as
 // comment sheets do (the user's phone check): only over a content that shows something. The line lies over the header's
 // room under the row and takes none of its own, so that drawing it never changes the header's height, which the steps
@@ -203,7 +213,7 @@ export function CardTop(p: {
 }
 
 const styles = StyleSheet.create({
-  top: { paddingBottom: space[2] },
+  top: { paddingBottom: TOP_ROOM },
   rule: {
     position: 'absolute',
     right: 0,

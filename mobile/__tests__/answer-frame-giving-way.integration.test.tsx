@@ -9,6 +9,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, within } from '@testing-library/react-native';
@@ -138,14 +139,14 @@ describe("the map's credit while the frame is shown", () => {
       nativeEvent: { layout: { x: 0, y: 400, width: 390, height: 300 } },
     });
 
-    // The card's 300 from the stage's bottom, which the hidden tab bar leaves at the screen's, and the map's own 8.
-    expect(button('지도 데이터 출처 보기')).toHaveStyle({ left: 16, bottom: 308 });
+    // The card's 300 from the stage's bottom, which the hidden tab bar leaves at the screen's, and the credit's 4.5.
+    expect(button('지도 데이터 출처 보기')).toHaveStyle({ left: 16, bottom: 304.5 });
     await closeFrame(user);
-    // The conversation is kept, so the 이어서 chip stands over the input, and the credit 8 above it: what stands alone
+    // The conversation is kept, so the 이어서 chip stands over the input, and the credit 4.5 above it: what stands alone
     // at the left above the input puts the map's inset at 112 (main-layout.unit.test.ts), 50 over the input's 62, and
     // the navigation the map lies under adds its 70.
     expect(screen.getByRole('button', { name: /^이어서, /u })).toBeVisible();
-    expect(button('지도 데이터 출처 보기')).toHaveStyle({ left: 16, bottom: 80 + 50 + 70 });
+    expect(button('지도 데이터 출처 보기')).toHaveStyle({ left: 16, bottom: 80 + 50 + 66.5 });
   });
 });
 

@@ -5,13 +5,13 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { Button, color, font, radius, space, text } from '@/design-system';
+import { ButtonRow, color, font, radius, space, text } from '@/design-system';
 import type { FriendView } from '@/features/friends/adapter';
 import { seenCardOf } from '@/features/friends/profile';
 import { useFriendProfile } from '@/features/friends/use-friend-profile';
@@ -20,7 +20,7 @@ import { type CardMark, friendIdOf } from '@/features/map/adapter';
 import { usePlaceNear } from '@/features/places/use-place-at';
 import { Card, CardFrame, type CardProps, Line } from './card';
 import { Head } from './card-head';
-import { placeWords } from './my-card';
+import { CHANGE_SHARING, placeWords } from './my-card';
 import type { Selection } from './use-selection';
 
 // The selection whose card is shown: its close, and its "어디까지 보이나".
@@ -52,16 +52,7 @@ function SeenCard({ friend, mark, onClose, onHeight }: SeenCardProps): ReactElem
           </View>
         </>
       )}
-      <View style={styles.buttons}>
-        <Button
-          onPress={() => {
-            router.push('/me/location-sharing');
-          }}
-          variant="secondary"
-        >
-          바꾸기
-        </Button>
-      </View>
+      <ButtonRow other={CHANGE_SHARING} />
     </CardFrame>
   );
 }
@@ -91,5 +82,4 @@ const styles = StyleSheet.create({
     backgroundColor: color.blue50,
   },
   noteWords: { ...text.caption, fontFamily: font.semiBold, color: color.blue600 },
-  buttons: { flexDirection: 'row' },
 });

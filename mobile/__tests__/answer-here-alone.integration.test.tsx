@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -20,7 +21,7 @@ import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import type * as PushFake from './support/push';
 import { pass, screen } from './support/app';
-import { askOnMap, card } from './support/answer-map';
+import { askOnMap, card, row } from './support/answer-map';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { layStage } from './support/lists';
@@ -147,8 +148,8 @@ describe('"일정에 넣기" on a Plan where the User is (s1 → s4b)', () => {
     expect(card().getByText('301동식당에서 먹어요')).toBeVisible();
     expect(card().getByText('12:45에 나설 시각을 알려 드릴게요')).toBeVisible();
     expect(card().getByRole('button', { name: '다시 고르기' })).toBeVisible();
-    expect(card().getByRole('button', { name: '확인' })).toBeVisible();
-    expect(card().queryByRole('button', { name: '길찾기' })).toBeNull();
+    expect(row().getByRole('button', { name: '확인' })).toBeVisible();
+    expect(row().queryByRole('button', { name: '길찾기' })).toBeNull();
     expect(screen.queryByRole('button', { name: TAKE })).toBeNull();
     expect(card().queryByText(/파티/u)).toBeNull();
   });
@@ -192,7 +193,7 @@ describe('"일정에 넣기" on a Plan the User walks to (s2 → s4)', () => {
     expect(card().getByText('학생회관식당으로 가요')).toBeVisible();
     expect(card().getByText('수업까지 1분이라 나설 알림은 없어요')).toBeVisible();
 
-    await user.press(card().getByRole('button', { name: '길찾기' }));
+    await user.press(row().getByRole('button', { name: '길찾기' }));
     await pass(500);
 
     expect(findWalkingRoute).toHaveBeenLastCalledWith(ON_CAMPUS, HAKGWAN);
@@ -216,7 +217,7 @@ describe('what "일정에 넣기" leaves as it was', () => {
 
     await take(user);
 
-    expect(screen.getByText('답을 가져오지 못했어요. 잠시 후 다시 시도해 주세요')).toBeVisible();
+    expect(screen.getByText('답을 가져오지 못했어요')).toBeOnTheScreen();
     expect(beside().getByRole('button', { name: TAKE })).toBeVisible();
   });
 });

@@ -15,7 +15,7 @@ import { useFriendProfile } from '@/features/friends/use-friend-profile';
 import { useFriends } from '@/features/friends/use-friends';
 import { Card, type CardProps } from './card';
 import type { ChatSheetControl } from './chat-sheet';
-import { withMeet } from './meet-button';
+import { useMeet } from './meet-button';
 import { CardOrSeen, type SeenSelection } from './seen-card';
 import type { OffMapFriends } from './use-selection';
 
@@ -91,8 +91,19 @@ export function OffMapFriendCard({
   if (friend === null) {
     return null;
   }
-  const props = profileCardProps(friend, onHeight);
-  return <CardOrSeen {...props} {...withMeet(props.card, chat)} selection={selection} />;
+  return <MeetCard chat={chat} props={profileCardProps(friend, onHeight)} selection={selection} />;
+}
+
+function MeetCard({
+  props,
+  chat,
+  selection,
+}: {
+  props: ReturnType<typeof profileCardProps>;
+  chat: ChatSheetControl;
+  selection: SeenSelection;
+}): ReactElement {
+  return <CardOrSeen {...props} {...useMeet(props.card, chat)} selection={selection} />;
 }
 
 // What is inside the answer frame may open a Friend's profile (`useOpenFriendProfile`), which stands over the frame's

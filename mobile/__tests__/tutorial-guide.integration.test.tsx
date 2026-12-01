@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -23,7 +24,8 @@ import { TUTORIAL_CATEGORIES, TUTORIAL_CONTENT } from '@/api/mock/data/tutorial'
 // of the 학생증, the spots of 상담, the pins, and what gives way while a guide is open.
 
 // A guide's pin: its look's name starts so.
-const STEP_PIN = /^tutorialStep/u;
+// A guide's mark: the answer's numbered mark in the guide's rose (P06 ticket 145).
+const STEP_PIN = /^answer:/u;
 const COMPLETION = /완료|^다음$|^이전$|✓/u;
 
 jest.mock('expo-location');
@@ -54,10 +56,12 @@ function tab(name: string): ReturnType<typeof screen.getByRole> {
 }
 
 // The guide's pins: each one's shape and words, as its look's name holds them.
+// Each mark's round: its role (`pick` for the step shown, `candidate` for the others) and its number.
 function pins(): unknown[] {
   return screen.queryAllByTestId(STEP_PIN).map((pin) => {
-    const look: unknown = JSON.parse(String(pin.props.testID).slice('tutorialStep:'.length));
-    return Array.isArray(look) ? [look[0], look[2]] : look;
+    const look: unknown = JSON.parse(String(pin.props.testID).slice('answer:'.length));
+    const round: unknown = Array.isArray(look) ? look[2] : null;
+    return Array.isArray(round) ? round.slice(0, 2) : round;
   });
 }
 
@@ -158,8 +162,8 @@ describe("a guide's pins", () => {
     await openGuide('thousand-won-meals');
 
     expect(pins()).toEqual([
-      ['now', '1'],
-      ['step', '2'],
+      ['pick', 1],
+      ['candidate', 2],
     ]);
   });
 
@@ -168,8 +172,8 @@ describe("a guide's pins", () => {
     const before = pins();
     await user.press(screen.getAllByRole('tab').at(-1) ?? button('닫기'));
 
-    expect(before).toContainEqual(['now', '1']);
-    expect(pins()).toContainEqual(['step', '1']);
+    expect(before).toContainEqual(['pick', 1]);
+    expect(pins()).toContainEqual(['candidate', 1]);
   });
 });
 

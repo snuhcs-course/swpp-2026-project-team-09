@@ -4,12 +4,14 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type AnswerReply, type MeetInput, type TimeBand } from '../dto/answer.dto.js';
-import { clockOf } from '../free-time/free-time.js';
+import { LONGEST_MEAL_SECONDS } from '../../travel/judgement-constants.js';
+import { type AnswerReply, type MealInput, type MeetInput, type TimeBand } from '../dto/answer.dto.js';
+import { clockOf, onDay } from '../free-time/free-time.js';
 import { type Interval, mealWindow } from '../free-time/meal-fit.js';
-import { bandRange, mealBounds, type RangeBounds } from '../free-time/band-range.js';
+import { bandRange, mealBounds, mealReach, type RangeBounds } from '../free-time/band-range.js';
 import { koreaDate, koreaTime } from '../korea-time.js';
 import { type GatheringArgs, type GatheringNaming, type Naming, type OtherFriend } from './answer-words.js';
 import { MINUTE_MS } from './gathering.js';
@@ -79,17 +81,41 @@ export function withBand(noPlan: AnswerReply['noPlan'], bandOf: () => TimeBand):
 // where it found no plan.
 export function mealNoPlanBand(naming: Naming): TimeBand {
   const { input, now, others } = naming.args;
-  const asked = windowOf(input);
+  const asked = handSpanOf(input, now) ?? windowOf(input);
   const { skipped = [] } = naming.asker;
   const label = (placeId: string): string => naming.placeLabel(placeId);
   const meal = mealWindow(input.date, input.meal);
   const window = asked.start < asked.end ? asked : meal;
-  const rows = (from: Date, until: Date): BandRows => ({
-    lanes: lanesOf(naming, from, until),
-    ...othersWithoutPlace(others, { from, until, label }),
-    ...(skipped.length === 0 ? {} : { skipped: skippedOf(skipped, naming) }),
-  });
-  return windowBand(window, now, rows, { hours: mealBounds(window, meal) });
+  const bounds = mealBounds(window, meal);
+  // The lanes run over the reach, past the serving, so that what lies there shows once the range widens (PR 943's
+  // review).
+  const reachUntil = bandRange({ now, date: input.date, span: window, bounds: { ...bounds, closes: null } }).until;
+  const rows = (from: Date, until: Date): BandRows => {
+    const to = until > reachUntil ? until : reachUntil;
+    return {
+      lanes: lanesOf(naming, from, to),
+      ...othersWithoutPlace(others, { from, until: to, label }),
+      ...(skipped.length === 0 ? {} : { skipped: skippedOf(skipped, naming) }),
+    };
+  };
+  const band = windowBand(window, now, rows, { hours: bounds, reach: window.end });
+  const from = new Date(band.range.startAt);
+  const reachAsked = { now, date: input.date, span: window, bounds };
+  return { ...band, ...mealReach(reachAsked, { from, until: new Date(band.range.endAt) }) };
+}
+
+// The span the User set on the card by hand, past the meal's serving too (PR 943's review): from the start set, or the
+// meal's, to the end set, or the longest meal after the start. A start that has passed counts as now, as in `leaveOf`
+// (PR 943's review). Null for a window not set by hand, and for one whose end has passed too.
+function handSpanOf({ date, meal, window }: MealInput, now: Date): Interval | null {
+  if (window.byHand !== true || (window.from === null && window.until === null)) {
+    return null;
+  }
+  const set = window.from === null ? mealWindow(date, meal).start : onDay(date, window.from);
+  const start = set < now ? now : set;
+  const end =
+    window.until === null ? new Date(start.getTime() + LONGEST_MEAL_SECONDS * 1000) : onDay(date, window.until);
+  return start < end ? { start, end } : null;
 }
 
 // A meeting's: the day's hours as the User narrowed them, or the day's own when that left none, over the day's hours,

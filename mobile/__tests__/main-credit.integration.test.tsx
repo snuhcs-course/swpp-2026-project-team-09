@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent } from '@testing-library/react-native';
@@ -68,20 +69,21 @@ describe("the map's credit as the User joins and leaves a Party", () => {
   it('rises over the row of buttons when the User joins, and comes back to the AI input when they leave', async () => {
     const party = answerMyParty(server, null);
     await openLive();
-    // The input's top is 62 above the navigation, which is 80 high, and the map's own margin of 8 is over it.
+    // The input's top is 62 above the navigation, which is 80 high, and the credit stands 4.5 over it, in line with
+    // Kakao's logo.
     expect(findButton(/^활성 파티/u)).toBeNull();
-    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 70 });
+    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 66.5 });
 
     party.set(DINNER_PARTY_MINE);
     await partyChanged();
     // The row ends 126 above the navigation.
     expect(button(ACTIVE_PARTY)).toBeVisible();
-    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 134 });
+    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 130.5 });
 
     party.set(null);
     await partyChanged();
     expect(findButton(/^활성 파티/u)).toBeNull();
-    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 70 });
+    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 66.5 });
   });
 });
 
@@ -97,12 +99,12 @@ describe("the map's credit as the AI input comes back", () => {
     const user = await openMain();
     await layInput(90);
     // The input's top is 12 and 90 above the navigation.
-    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 110 });
+    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 106.5 });
 
     await openInvitation();
     await user.press(invitationCard().getByRole('button', { name: '초대 닫기' }));
     await layInput(50);
 
-    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 70 });
+    expect(button(CREDIT)).toHaveStyle({ left: 16, bottom: 80 + 66.5 });
   });
 });

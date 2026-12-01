@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -11,13 +12,14 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import Animated from 'react-native-reanimated';
 import {
-  Button,
+  ButtonRow,
   Chip,
   color,
   font,
   Icon,
   type IconName,
   radius,
+  type RowAction,
   shadow,
   space,
   text,
@@ -43,7 +45,7 @@ interface FrameProps {
   // Under the lines: the chips, or a line with its icon.
   more?: ReactNode;
   later: () => void;
-  primary: ReactElement;
+  primary: RowAction;
   foot: string;
   onHeight: (height: number) => void;
 }
@@ -78,12 +80,8 @@ function Frame({ step, icon, title, lines, more, later, primary, foot, onHeight 
         </View>
       </View>
       {more}
-      <View style={styles.buttons}>
-        <Button onPress={later} variant="ghost">
-          {LATER}
-        </Button>
-        <View style={styles.primary}>{primary}</View>
-      </View>
+      {/* "초대 링크 보내기" with its icon does not fit half the card at a larger font (PR 935's review). */}
+      <ButtonRow main={primary} other={{ label: LATER, onPress: later }} stackWhenLong />
       <Text style={styles.foot}>{foot}</Text>
     </Animated.View>
   );
@@ -111,16 +109,12 @@ function TimetableAsk({ onAnswer, onHeight }: AskProps): ReactElement {
         </View>
       }
       onHeight={onHeight}
-      primary={
-        <Button
-          full
-          onPress={() => {
-            router.push('/me/timetable');
-          }}
-        >
-          시간표 넣기
-        </Button>
-      }
+      primary={{
+        label: '시간표 넣기',
+        onPress: () => {
+          router.push('/me/timetable');
+        },
+      }}
       step={1}
       title="시간표부터 넣어 주세요"
     />
@@ -141,7 +135,7 @@ function useKeepTopics(onAnswer: AskProps['onAnswer']): { keeping: boolean; keep
       },
       () => {
         setKeeping(false);
-        showToast('관심을 맡기지 못했어요');
+        showToast('관심을 맡기지 못했어요', { icon: 'failure' });
       },
     );
   };
@@ -178,17 +172,13 @@ function InterestsAsk({ onAnswer, onHeight }: AskProps): ReactElement {
         </View>
       }
       onHeight={onHeight}
-      primary={
-        <Button
-          disabled={chosen.length === 0 || keeping}
-          full
-          onPress={() => {
-            keepTopics([...chosen]);
-          }}
-        >
-          {chosen.length === 0 ? '맡기기' : `${chosen.length}개 맡기기`}
-        </Button>
-      }
+      primary={{
+        label: chosen.length === 0 ? '맡기기' : `${chosen.length}개 맡기기`,
+        disabled: chosen.length === 0 || keeping,
+        onPress: () => {
+          keepTopics([...chosen]);
+        },
+      }}
       step={2}
       title="무엇에 관심이 있어요?"
     />
@@ -207,21 +197,17 @@ function FriendAsk({ onAnswer, onHeight }: AskProps): ReactElement {
       }}
       lines={['친구에게는 먼저 내가 있는 건물이 보여요']}
       onHeight={onHeight}
-      primary={
-        <Button
-          full
-          icon="send"
-          onPress={() => {
-            void send().then((sent) => {
-              if (sent) {
-                onAnswer('friend');
-              }
-            });
-          }}
-        >
-          초대 링크 보내기
-        </Button>
-      }
+      primary={{
+        label: '초대 링크 보내기',
+        icon: 'send',
+        onPress: () => {
+          void send().then((sent) => {
+            if (sent) {
+              onAnswer('friend');
+            }
+          });
+        },
+      }}
       step={3}
       title="친구 한 명을 불러 보세요"
     />
@@ -273,7 +259,5 @@ const styles = StyleSheet.create({
   note: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   noteWords: { ...text.body, fontSize: 14, lineHeight: 20, flexShrink: 1, color: color.inkMuted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
-  buttons: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  primary: { flex: 1 },
   foot: { ...text.caption, color: color.inkMuted },
 });

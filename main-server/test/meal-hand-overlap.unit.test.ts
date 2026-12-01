@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { OVERLAP_RULE } from '../src/assistant/free-time/hand-overlap.js';
@@ -77,8 +78,8 @@ describe('What the model reads of the lunch set into the Class', () => {
 });
 
 // The user's check, 2026-11-30 (picture 211): the end dragged to 13:10 past his 13:00 item, with no start, came back as
-// 12:00–13:00: the meal starts at the earliest arrival and lasts an hour at most. A hand-set end is kept, and the start
-// follows it (P01 ticket 51).
+// 12:00–13:00: the meal starts at the earliest arrival and lasts an hour at most. A hand-set end is kept (P01 ticket
+// 51), and moves the end alone (P01 ticket 57).
 describe('A lunch whose end alone was dragged past the next Class', () => {
   const ENDED = { from: null, until: '13:10', byHand: true as const };
 
@@ -87,11 +88,11 @@ describe('A lunch whose end alone was dragged past the next Class', () => {
     return { ...asker, ...askerItems(asker.items, { ...NO_ASKER_DAY, window: ENDED }, DATE) };
   }
 
-  it('keeps the end it was dragged to, the start following it, and says it runs into the Class', () => {
+  it('keeps the end it was dragged to, the start where it is with no hand, and says it runs into the Class', () => {
     const { band } = firstPlan(answerOf([endAsker(), minsu()], { fixed: { window: ENDED } }));
+    const free = firstPlan(answerOf([me(), minsu()])).band;
 
-    expect(band.endAt).toBe(time('13:10'));
-    expect(Date.parse(band.endAt) - Date.parse(band.startAt)).toBeLessThanOrEqual(60 * 60_000);
+    expect([band.startAt, band.endAt]).toEqual([free.startAt, time('13:10')]);
     expect(band.overlap).toMatchObject({ side: 'late' });
   });
 });

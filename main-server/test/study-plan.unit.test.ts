@@ -4,6 +4,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { readFileSync } from 'node:fs';
@@ -192,7 +193,8 @@ describe('A study plan before the next Class', () => {
     const { plans } = asked({ clock: '12:10', items });
     const sinyang = plans.find(({ id: planId }) => planId === '공대 신양학술정보관');
 
-    expect(sinyang?.band.text).toBe('12:18–14:52 · 2시간 34분');
+    // From when the User leaves (P01 ticket 57), the length the stay's own.
+    expect(sinyang?.band.text).toBe('12:10–14:52 · 2시간 34분');
   });
 });
 

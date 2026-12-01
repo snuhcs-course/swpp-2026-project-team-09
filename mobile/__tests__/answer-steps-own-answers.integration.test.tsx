@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, screen, type userEvent, within } from '@testing-library/react-native';
@@ -83,12 +84,10 @@ async function choose(user: User, number: number): Promise<void> {
   await pass(300);
 }
 
-// A plan browsed in the step's list, as a press on its row chooses it in a meal alone; the menu the press opens is
-// closed again, back to the list (P03 ticket 25: a step lists its plans and has no pager).
+// A plan browsed in the step's list, as a first press on its row chooses it in a meal alone (P03 ticket 25: a step
+// lists its plans and has no pager; P05 ticket 117: the first press chooses, opening nothing).
 async function browse(user: User, number: number): Promise<void> {
   await user.press(screen.getByTestId(`meal-row-${String(number)}`));
-  await pass(300);
-  await user.press(screen.getByTestId('meal-menu-back'));
   await pass(300);
 }
 

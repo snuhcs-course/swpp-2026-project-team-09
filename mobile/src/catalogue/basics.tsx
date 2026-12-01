@@ -8,15 +8,18 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import {
+  ActionRow,
   Avatar,
   Badge,
   Button,
+  ButtonRow,
   Chip,
   color,
   Icon,
@@ -28,6 +31,7 @@ import {
   MapPin,
   space,
   text,
+  useNotReadyToast,
 } from '@/design-system';
 import samplePhoto from '../../assets/images/icon.png';
 import { Row, Section } from './layout';
@@ -69,6 +73,40 @@ export function Buttons(): ReactElement {
       <Button full icon="users" size="lg">
         함께 갈 사람 찾기
       </Button>
+    </Section>
+  );
+}
+
+// The button row of the cards and the answer (the card button rules of 2026-12-01).
+export function ButtonRows(): ReactElement {
+  const showNotReady = useNotReadyToast();
+  return (
+    <Section name="ButtonRow · ActionRow">
+      <ButtonRow
+        main={{ label: '같이 갈 사람 찾기', onPress: showNotReady }}
+        other={{ label: '자세히 보기', onPress: showNotReady }}
+      />
+      <ButtonRow main={{ label: '메뉴 보기', onPress: showNotReady }} />
+      <ButtonRow other={{ label: '바꾸기', onPress: showNotReady }} />
+      <ButtonRow other={{ label: '철회', onPress: showNotReady, danger: true }} />
+      <ButtonRow main={{ label: '참여하기', onPress: showNotReady, busy: true }} />
+      <ActionRow action={{ label: '같이 갈 파티', onPress: showNotReady }} />
+      <ButtonRow
+        main={{ label: '수락', onPress: showNotReady }}
+        other={{ label: '거절', onPress: showNotReady }}
+        size="bar"
+      />
+      <ButtonRow
+        back={{ label: '취소하지 않기', onPress: showNotReady }}
+        main={{ label: '예약 취소', onPress: showNotReady, danger: true }}
+        size="bar"
+      />
+      <ButtonRow
+        main={{ label: '김민수 초대하고 바꾸기', onPress: showNotReady }}
+        other={{ label: '다른 시간 보기', onPress: showNotReady }}
+        size="bar"
+        stackWhenLong
+      />
     </Section>
   );
 }

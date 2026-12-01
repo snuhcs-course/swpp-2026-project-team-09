@@ -3,13 +3,14 @@
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import type { ReplyOffer } from '@/api/assistant-types';
 import type { QuestOffer } from '@/api/party-change-types';
-import { Button } from '@/design-system';
+import { ButtonRow } from '@/design-system';
 import { turnsOf } from '@/features/assistant/turn';
 import type { ChatBubble } from '@/features/assistant/use-chat';
 
@@ -31,15 +32,15 @@ export function roomOfferOn(bubbles: readonly ChatBubble[]): QuestOffer | null {
 
 export function RoomOfferButton({ offer, disabled }: { offer: QuestOffer; disabled: boolean }): ReactElement {
   return (
-    <Button
-      disabled={disabled}
-      full
-      size="bar"
-      onPress={() => {
-        router.push(`/room/${offer.questId}`);
+    <ButtonRow
+      main={{
+        label: offer.label,
+        disabled,
+        onPress: () => {
+          router.push(`/room/${offer.questId}`);
+        },
       }}
-    >
-      {offer.label}
-    </Button>
+      size="bar"
+    />
   );
 }
