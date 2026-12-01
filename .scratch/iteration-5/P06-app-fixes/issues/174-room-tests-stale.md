@@ -1,4 +1,4 @@
-# 171: The room's two stale integration tests
+# 174: The room's two stale integration tests
 
 Parent: [P06 spec](../spec.md)
 Status: done
