@@ -168,6 +168,8 @@ function toldOf(row: readonly ButtonOffer[], onAsk: RefusalAsk): ActTold | null 
     disabled: false,
     danger: false,
     forShown: true,
+    // The reply's own offers: they stand before a kept scene's button (PR 953's review).
+    turn: true,
     ...(second === undefined ? {} : { secondary: { words: second.label, onPress: press(second), disabled: false } }),
   };
 }

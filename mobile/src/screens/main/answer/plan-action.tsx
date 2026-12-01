@@ -29,6 +29,7 @@ import { RoomOfferButton, roomOfferOn } from './room-offer';
 import { lookupTakesTheMap } from '@/features/assistant/step-choice';
 import { lookupReplyOf, onScreenOf, planShown } from './reply-words';
 import type { StepBack } from '../library/act-stage';
+import { toldActionOf, type Which } from './told-action';
 
 // The main button of the Plan on screen, beside the input: it says what it does.
 export interface PlanAction {
@@ -226,35 +227,10 @@ export function bookingActionOf({ booking, bookingStage, framed, chat }: ChatShe
   return { words: seen.words, onPress: press, disabled: seen.disabled || chat.waiting };
 }
 
-// A card's own actions (P01 ticket 15; P05 ticket 116): a booking's ticket's 길찾기, or 예약 취소 once its "예약 취소 ›"
-// was pressed; a return card's 반납하기; a cancel card's 예약 취소; a room's 예약 안 함 · 예약하기; an events or 파티
-// answer's, a Plan taken alone, a refusal's offers. A ticket's only for the bubble on screen, the last; the answer on
-// screen's own card's whenever it tells them.
-export function libraryActOf({ framed, chat, libraryAct }: ChatSheetControl): PlanAction | null {
-  const { seen, press } = libraryAct;
-  if (!framed || seen === null || (!seen.forShown && chat.bubbles.at(-1)?.id !== seen.bubbleId)) {
-    return null;
-  }
-  const back = seen.back === null ? {} : { back: { label: seen.back, onPress: libraryAct.stepBack } };
-  const secondary =
-    seen.secondary === null
-      ? {}
-      : {
-          secondary: {
-            words: seen.secondary.words,
-            onPress: libraryAct.pressSecondary,
-            disabled: seen.secondary.disabled || chat.waiting,
-          },
-        };
-  return {
-    words: seen.words,
-    onPress: press,
-    disabled: seen.disabled || chat.waiting,
-    busy: seen.busy,
-    danger: seen.danger,
-    ...back,
-    ...secondary,
-  };
+// A card's own actions, the one on screen of the cards that tell them (`toldActionOf`).
+export function libraryActOf(control: ChatSheetControl, which?: Which): PlanAction | null {
+  const { framed, chat, libraryAct } = control;
+  return framed ? toldActionOf(libraryAct, chat.bubbles.at(-1)?.id, chat.waiting, which) : null;
 }
 
 // Of several requests (P04 ticket 09), the button is the shown step's action: its booking's, then its ticket's once
@@ -265,8 +241,13 @@ function stepActionOf(control: ChatSheetControl): PlanAction | null {
   const { steps, activeStep, chat } = control;
   const step = steps?.steps[activeStep];
   const lookupTurn = lookupTakesTheMap(chat.bubbles.find(({ id }) => id === steps?.bubbleId));
-  if (step === undefined || step.status !== 'shown' || lookupTurn) {
+  if (step === undefined || lookupTurn) {
     return null;
+  }
+  // A step the main server could not fit (`not-done`) may keep its answer, whose card still tells its actions (PR 953's
+  // review): an events, 파티 or new 파티 step, or a 파티 step's 새로 모집.
+  if (step.status !== 'shown') {
+    return libraryActOf(control, 'shown');
   }
   return step.kind === 'seat' || step.kind === 'room'
     ? (bookingActionOf(control) ?? libraryActOf(control))
@@ -279,14 +260,16 @@ export function answerActionOf(control: ChatSheetControl): AnswerAction | null {
   if (control.card.earlier.open) {
     return null;
   }
+  // The latest turn's own action comes before the button of a scene the map keeps from a turn before (PR 953's review):
+  // a Quest asked to be cancelled or left (취소하기, 나가기), and a refusal's offers.
+  const own = leaveActionOf(control) ?? libraryActOf(control, 'turn');
   const plan =
-    control.steps === null
+    own ??
+    (control.steps === null
       ? (planActionOf(control) ?? proposalActionOf(control) ?? bookingActionOf(control) ?? libraryActOf(control))
-      : stepActionOf(control);
-  // A Quest asked to be cancelled or left: 취소하기 or 나가기 (P05 ticket 116).
-  const leave = plan ?? leaveActionOf(control);
-  if (leave !== null) {
-    return { kind: 'plan', plan: leave };
+      : stepActionOf(control));
+  if (plan !== null) {
+    return { kind: 'plan', plan };
   }
   const room = control.framed ? roomOfferOn(control.chat.bubbles) : null;
   if (room !== null) {

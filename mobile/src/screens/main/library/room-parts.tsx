@@ -111,6 +111,8 @@ export function RoomButtons({
     disabled: onBook === null,
     danger: false,
     secondary: { words: DECLINE, onPress: onDecline, disabled: false },
+    // Drawn only while on screen, as under a follow-up answered in words (`KeptCards`, PR 953's review).
+    forShown: true,
   });
   return act === null ? (
     <Pills>

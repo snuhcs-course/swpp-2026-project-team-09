@@ -41,9 +41,14 @@ export interface ActTold {
   // Told by the card of the answer on screen, which is drawn only while it is on screen: its row stands whichever
   // bubble is the latest (an answer's own card under the app's own line after 여기로).
   forShown?: boolean;
+  // The latest reply's own offers (a refusal's): while its bubble is the latest they stand before the button of a scene
+  // the map keeps from a turn before (PR 953's review).
+  turn?: boolean;
 }
 
 export interface ActSeen {
+  // The card that told it.
+  teller: string;
   bubbleId: number;
   words: string;
   disabled: boolean;
@@ -53,65 +58,70 @@ export interface ActSeen {
   busy: boolean;
   secondary: { words: string; disabled: boolean } | null;
   forShown: boolean;
+  turn: boolean;
 }
 
 export interface ActStage {
+  // The first card's, as they first told; `all` holds every card's, in that order, for the screen to choose by what is
+  // on screen (`libraryActOf`).
   seen: ActSeen | null;
+  all: readonly ActSeen[];
   // `teller` names the card that tells, so that one that is gone takes away only its own.
   tell: (teller: string, bubbleId: number, told: ActTold | null) => void;
-  press: () => void;
-  pressSecondary: () => void;
+  // Each presses the first card's, or the one `teller` names.
+  press: (teller?: string) => void;
+  pressSecondary: (teller?: string) => void;
   // The ✕ of an armed step.
-  stepBack: () => void;
+  stepBack: (teller?: string) => void;
 }
 
-function same(one: ActSeen | null, other: ActSeen | null): boolean {
+function same(one: readonly ActSeen[], other: readonly ActSeen[]): boolean {
   return JSON.stringify(one) === JSON.stringify(other);
 }
 
+function seenOf(teller: string, bubbleId: number, told: ActTold): ActSeen {
+  return {
+    teller,
+    bubbleId,
+    words: told.words,
+    disabled: told.disabled,
+    danger: told.danger,
+    back: told.back?.label ?? null,
+    busy: told.busy === true,
+    secondary: told.secondary === undefined ? null : { words: told.secondary.words, disabled: told.secondary.disabled },
+    forShown: told.forShown === true,
+    turn: told.turn === true,
+  };
+}
+
+const NONE: readonly ActSeen[] = [];
+
 // The cards that tell a main button, in the order they first told it: the first has it, whichever renders last, so
-// that two cards in one reply never take it in turns; once it tells none, the next has it (PR 646's review).
+// that two cards in one reply never take it in turns; once it tells none, the next has it (PR 646's review). The
+// screen may choose another by what is on screen (`libraryActOf`, PR 953's review).
 export function useActStage(): ActStage {
   const tellers = useRef(new Map<string, { bubbleId: number; told: ActTold }>());
-  const [seen, setSeen] = useState<ActSeen | null>(null);
+  const [all, setAll] = useState<readonly ActSeen[]>(NONE);
   const tell = useCallback((teller: string, bubbleId: number, told: ActTold | null): void => {
     if (told === null) {
       tellers.current.delete(teller);
     } else {
       tellers.current.set(teller, { bubbleId, told });
     }
-    const [first] = tellers.current.values();
-    const next =
-      first === undefined
-        ? null
-        : {
-            bubbleId: first.bubbleId,
-            words: first.told.words,
-            disabled: first.told.disabled,
-            danger: first.told.danger,
-            back: first.told.back?.label ?? null,
-            busy: first.told.busy === true,
-            secondary:
-              first.told.secondary === undefined
-                ? null
-                : { words: first.told.secondary.words, disabled: first.told.secondary.disabled },
-            forShown: first.told.forShown === true,
-          };
-    setSeen((last) => (same(last, next) ? last : next));
+    const next = [...tellers.current].map(([id, one]) => seenOf(id, one.bubbleId, one.told));
+    setAll((last) => (same(last, next) ? last : next));
   }, []);
-  const press = useCallback(() => {
+  const toldBy = useCallback((teller?: string): ActTold | undefined => {
+    if (teller !== undefined) {
+      return tellers.current.get(teller)?.told;
+    }
     const [first] = tellers.current.values();
-    first?.told.onPress();
+    return first?.told;
   }, []);
-  const pressSecondary = useCallback(() => {
-    const [first] = tellers.current.values();
-    first?.told.secondary?.onPress();
-  }, []);
-  const stepBack = useCallback(() => {
-    const [first] = tellers.current.values();
-    first?.told.back?.onPress();
-  }, []);
-  return { seen, tell, press, pressSecondary, stepBack };
+  const press = useCallback((teller?: string) => toldBy(teller)?.onPress(), [toldBy]);
+  const pressSecondary = useCallback((teller?: string) => toldBy(teller)?.secondary?.onPress(), [toldBy]);
+  const stepBack = useCallback((teller?: string) => toldBy(teller)?.back?.onPress(), [toldBy]);
+  return { seen: all[0] ?? null, all, tell, press, pressSecondary, stepBack };
 }
 
 export type TellAct = ActStage['tell'];

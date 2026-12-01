@@ -4,11 +4,13 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, type userEvent, within } from '@testing-library/react-native';
 import type { ReplyStep } from '@/api/assistant-types';
 import type { Place } from '@/api/types';
+import { EVENTS_ANSWER } from '@/api/mock/data/events-answer';
 import { MEAL_ANSWER } from '@/api/mock/data/meal-answer';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
@@ -166,6 +168,26 @@ describe('A reply to a seat and then dinner', () => {
     expect(within(inFrame().getByTestId('steps-not-done')).getByText('열람실은 당일만 예약할 수 있어요')).toBeVisible();
     expect(mark('7층 7A 열람실 2 구역')).toBe('7층 7A 열람실 2 구역 › · 못 했어요');
     expect(beside('만들고 초대 보내기')).toBeVisible();
+  });
+});
+
+// PR 953's review: the main server marks an events step `not-done` when the step before it ends late, and keeps its
+// answer; its card still draws, and its actions stand in the row over the input once the step is chosen.
+describe('A step not done that keeps its answer', () => {
+  it('has its card’s actions over the input when chosen', async () => {
+    const eventsStep: ReplyStep = {
+      ...mealStep,
+      kind: 'events',
+      title: '채용박람회',
+      status: 'not-done',
+      reason: '앞 일정이 늦게 끝나요',
+    };
+    const user = await ask({ cards: [SEAT_CARD], answer: EVENTS_ANSWER, steps: [seatStep(), eventsStep] });
+
+    await user.press(screen.getByTestId('step-word-2'));
+    await pass(300);
+
+    expect(beside('여기로')).toBeVisible();
   });
 });
 
