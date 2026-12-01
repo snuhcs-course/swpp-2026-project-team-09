@@ -58,3 +58,10 @@ Unchanged on purpose:
   - the line over an old turn.
 
 ## Comments
+
+### Agent usage (2026-12-01)
+
+- Agent time: about 2 h 30 min, one session (open-jump), an estimate. Most of it was integration tests running slowly while several sessions shared the Mac.
+- Tokens: not readable from this session's tools. The session also covers tickets 134, 152 and 157, so they can't be split per ticket.
+
+PR: #968.
