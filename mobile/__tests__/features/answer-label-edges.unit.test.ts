@@ -58,7 +58,7 @@ describe('labels at one side of neighbouring marks', () => {
 const AT_3 = inView({ latitude: 37.45647, longitude: 126.94851 }, THIRD_AT_LOWEST, SIZE);
 // 60 further: 3식당 at (188.5, 235.7), room at its left for "자하연식당 2층 12:35" with its number, 150 wide.
 const ROOMIER = cameraPutting({ latitude: 37.45647, longitude: 126.94851 }, { x: AT_3.x + 60, y: AT_3.y });
-// 18 further: 3식당 at (146.5, 235.7), its label from 23.5 to 128.5, 18 from its point (the symbol box of 32, P06-152).
+// 18 further: 3식당 at (146.5, 235.7), its label from 23.5 to 128.5, 18 from its point (the symbol box of 32, P06-163).
 const NEAR_EDGE = cameraPutting({ latitude: 37.45647, longitude: 126.94851 }, { x: AT_3.x + 18, y: AT_3.y });
 
 function drawnWith(label: string, across: number, down: number, camera = ROOMIER): ReturnType<typeof drawingOf> {
@@ -160,7 +160,7 @@ function threes(
 
 // Labels at the right of the point (100, 300), from 118 to 163 and 287 to 313, and of its neighbour (110, 260), from
 // 128 to 173 and 247 to 273: the first moves 10 to start on 128, from 128 to 173. Symbol boxes are 32 square on their
-// points (P06-152).
+// points (P06-163).
 const SHARING_RIGHT = [
   { at: [100, 300], sides: ['right'] },
   { at: [110, 260], sides: ['right'] },

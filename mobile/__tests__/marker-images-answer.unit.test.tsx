@@ -62,7 +62,7 @@ afterEach(() => {
 });
 
 // Partitions: a label at the right, at the left, and below. The picture has 12 of clear room around the look, so the
-// anchor is the symbol box's centre, 12 + 16 from the picture's edge (the box of 32, P06-152). Expected values: the brief's anchor.
+// anchor is the symbol box's centre, 12 + 16 from the picture's edge (the box of 32, P06-163). Expected values: the brief's anchor.
 describe("the anchor of an answer's picture", () => {
   it('stands on the centre of the symbol box with a label at the right', async () => {
     await render(<Sample look={me('right')} />);

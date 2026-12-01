@@ -30,7 +30,7 @@ function sideOf({ things }: AnswerDrawing, name: string): string | null {
 // 자하연식당 2층, the top-most point of every Plan of the stored answer.
 const JAHAYEON = { latitude: 37.46098, longitude: 126.95252 };
 
-// The worked numbers: a mark's symbol box is 32 (P06-152), so 16 on each side of its point; a label above or below adds the gap
+// The worked numbers: a mark's symbol box is 32 (P06-163), so 16 on each side of its point; a label above or below adds the gap
 // of 2 and its height, 26 for one line and 46 for two; a mark south of the top-most point needs a point less above for
 // each 4.5 metres (a degree of latitude is 111,320 metres), and the same north of the bottom-most; at least 22.
 // Partitions: labels only at the sides at the top; a two-line label below the bottom-most point; side labels at the

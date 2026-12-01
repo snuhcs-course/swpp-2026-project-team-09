@@ -12,7 +12,7 @@ import { color, font, kindTone, mapMark } from '@/design-system/tokens';
 
 // P06-128: the map-marks design of 2026-11-30, one mark for every kind.
 describe('the tokens of the map mark', () => {
-  // P06-152, the owner on his phone: a chosen mark of 40 was too large. Chosen is the standard 32, told by its fill,
+  // P06-163, the owner on his phone: a chosen mark of 40 was too large. Chosen is the standard 32, told by its fill,
   // its halo and its label.
   it('has three sizes, chosen the standard one, the glyphs and Bold numbers inside them, one ring, one halo, one dim', () => {
     expect(mapMark.size).toEqual({ dot: 14, small: 24, normal: 32, chosen: 32 });

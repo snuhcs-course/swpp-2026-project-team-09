@@ -55,7 +55,7 @@ jest.mock('expo', (): object => ({
 // The emulator's numbers: a view 411 wide, 826 high over the tab bar (its 64 and the phone's own bar of 24) when the
 // map opened, and 914 once the tab bar gave way to a received invitation's card, which took 411 of it, under a status
 // bar of 24. What the card leaves for the way runs from 24 + 8 + 22 for ticket 08's area and the marks' room (half the
-// symbol box of 32, P06-152, and 6) to 914 - 411 - 8 - 22.
+// symbol box of 32, P06-163, and 6) to 914 - 411 - 8 - 22.
 const WIDTH = 411;
 const OPENED = 826;
 const FRAMED = 914;

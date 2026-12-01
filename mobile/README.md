@@ -558,7 +558,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   the User's Party and a Shared Quest are `MapTag`'s map mark (`MapMark`, P06-129): a round of 24 while the whole
   campus is in view and of 32 from the `pins` level, a 파티 and a 퀘스트 filled with a white icon, a 행사 white inside a
   ring of its colour; from the `names` level a capsule of that height with the icon and the short name, drawn into the
-  marker's picture. A mark sits on its centre and has no tail; a chosen one is 32, the standard size (P06-152), with a halo 6 wide in its own colour
+  marker's picture. A mark sits on its centre and has no tail; a chosen one is 32, the standard size (P06-163), with a halo 6 wide in its own colour
   at 26%. 내 일정 keeps the light glass tag (changelog 11.24 § 4-4). Several
   kinds at one place are one such tag with a round for each kind. A Party's pin counts its members; a Global Event's counts the Quests
   that gather for it (`GET /quests/recruiting`) when they are more than one. Of the Global Events, only Favorite Events
@@ -1706,7 +1706,7 @@ A repeated element that the design system lacks becomes a shared component here,
 
 Every mark on the map is one part, `MapMark` (`map-mark.tsx`, P06-128): a round, a face round or the shuttle's
 rounded square at one of three sizes from `mapMark` in `tokens.ts` (14, 24 and 32, each across its white ring of
-2), on its centre and with no tail. A chosen mark is 32, the standard size (P06-152), told by its fill, a halo 6 wide in its own colour at 26% and its label (a dot stays 14),
+2), on its centre and with no tail. A chosen mark is 32, the standard size (P06-163), told by its fill, a halo 6 wide in its own colour at 26% and its label (a dot stays 14),
 and a dimmed one is at 45%. `MarkBadges` draws the signals the same way on every mark: the red dot of 12 or a glyph
 badge of 16 at the upper right and the count, a dark pill 18 high, at the lower right.
 

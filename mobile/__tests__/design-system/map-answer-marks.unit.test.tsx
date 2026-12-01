@@ -10,7 +10,7 @@ import { ANSWER_SYMBOL_BOX, type AnswerLabel, CAPSULE, MapAnswerMark, markHalo }
 import { color, font, kindTone, mapMark } from '@/design-system/tokens';
 
 // P06-131: an answer's numbered marks on the one mark part (the map-marks design of 2026-11-30), as the meal answer
-// draws them: the chosen place filled at 32, the standard size (P06-152), with the halo, a candidate not chosen pale at 24, a dropped one a dot of 14.
+// draws them: the chosen place filled at 32, the standard size (P06-163), with the halo, a candidate not chosen pale at 24, a dropped one a dot of 14.
 describe("an answer's chosen place", () => {
   it.each([
     ['a meal', { meal: true }, kindTone.meal.ink],

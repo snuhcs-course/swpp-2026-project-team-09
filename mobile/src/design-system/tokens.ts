@@ -149,7 +149,7 @@ export const halo = {
 
 // The one mark of the map (P06-128), as the map-marks design of 2026-11-30 sets it. Three sizes, each across its white
 // ring; the glyph and the Bold number inside each (a dot holds none). A chosen or pressed mark is drawn at `chosen`, the
-// standard size since P06-152 (a far mark grows to it, a dot stays a dot), and takes a halo of `halo.width` in its own ink at `halo.alpha` outside its ring. Every dimmed mark is
+// standard size since P06-163 (a far mark grows to it, a dot stays a dot), and takes a halo of `halo.width` in its own ink at `halo.alpha` outside its ring. Every dimmed mark is
 // `dimmed`. A candidate not chosen is pale: its kind's soft ground in a rim of `candidateRim` in its ink. The shuttle's
 // rounded square is rounded by `squareRound` of its side. The signals sit at fixed corners of the mark's inside: the
 // red dot and a glyph badge at the upper right, the count at the lower right. A chip on the map is `chip` high.

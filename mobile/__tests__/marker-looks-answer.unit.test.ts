@@ -105,7 +105,7 @@ describe("an answer's look with a label moved to share an edge", () => {
 
 // Partitions: a look on its middle, a look on its tip, an answer's look with a label at each of the four sides and
 // without a label, and a box not laid out yet. Expected values: the brief's anchor, the centre of the 32-point
-// symbol box (P06-152).
+// symbol box (P06-163).
 describe("a look's anchor as shares of its box", () => {
   // P06-129: no place's mark has a tail; every one sits on its centre.
   it('is the middle of a round thing, of a tag and of a 공부공간, a 식당 and a shuttle, whatever the size', () => {

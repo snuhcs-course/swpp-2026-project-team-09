@@ -240,7 +240,7 @@ const FIRST_PLAN_POINTS = distinct([
 // the way back is in the card (P04 ticket 52). So the top is the 8 of ticket 08's area and the room the marks need
 // above the top-most point, 22, half the symbol box of 32 and 6 (자하연식당 2층's label is at its left); below, the card, the 8 of ticket
 // 08's area, and the room the marks need under the bottom-most point: for the first Plan 64, half the symbol box and
-// the gap and the two lines of the pick's label under 302동, 16 + 2 + 46 (P06-152); 64 at each side.
+// the gap and the two lines of the pick's label under 302동, 16 + 2 + 46 (P06-163); 64 at each side.
 // A Plan's card at rest is docked (P04 ticket 04), the bottom sheet on the screen's bottom edge (P04 ticket 52): it covers
 // its own height.
 

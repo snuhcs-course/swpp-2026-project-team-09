@@ -42,7 +42,7 @@ function placeOf(name: string): { left: number; top: number } {
 }
 
 // Partitions: a label at each of the four sides. Expected values: the brief's anchor, the centre of the symbol box,
-// 16 from the look's edge on the label's other side (the box of 32, P06-152), against the round of 36's 18.
+// 16 from the look's edge on the label's other side (the box of 32, P06-163), against the round of 36's 18.
 describe("an answer's look on the plain ground", () => {
   it.each([
     ['right', 100, 36, 2, 0],

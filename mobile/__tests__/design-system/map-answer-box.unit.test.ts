@@ -24,7 +24,7 @@ function label(
 // a space, "·", or ":" 0.29, "W" and "→" 1.0, a digit 0.67), at 12 points, or 14 for the pick's title; the sum rounded
 // up, at most 180. The heights: 26 for one line (the pick's title 18, the padding of 2 and the border of 2 at the top
 // and at the bottom) and 46 for two (18 and 16, the padding of 4 and the border). 18 from the point: half the symbol
-// box of 32 (P06-152) and the gap of 2.
+// box of 32 (P06-163) and the gap of 2.
 // Partitions: a label at each side; one line and two; with a badge; past the widest.
 describe("an answer's label box around its point", () => {
   it('is 113 wide at the left for "13:00 수업 · 24동", 26 high, and centred on the point', () => {

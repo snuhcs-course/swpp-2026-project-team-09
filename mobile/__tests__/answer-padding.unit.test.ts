@@ -25,7 +25,7 @@ const ONE_POINT: AnswerDrawing = {
 // ticket 52), and a received invitation's card; each under a status bar of 24 and over a card of 200. Expected values:
 // the lists' top, where the bar stands, 52 from the screen's top, which is 28 under that status bar, and the bar's own
 // height, or the status bar alone; the 8 of ticket 08's area between the labels and the top or the card, 22 for the
-// marks above and below (half the symbol box of 32 and 6, P06-152), and 64 at each side.
+// marks above and below (half the symbol box of 32 and 6, P06-163), and 64 at each side.
 describe('the room a drawing is fitted into', () => {
   it('keeps only the status bar at the top for an answer without a time bar', () => {
     // The 8 at the top and at the bottom are ticket 08's area.

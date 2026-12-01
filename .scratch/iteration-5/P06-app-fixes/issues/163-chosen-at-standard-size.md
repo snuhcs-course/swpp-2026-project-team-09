@@ -1,4 +1,4 @@
-# 152: A chosen mark at the standard size
+# 163: A chosen mark at the standard size
 
 Status: ready-for-human
 Blocked by: 131 (built on it: its symbol box is the chosen mark's side).

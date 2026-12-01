@@ -78,7 +78,7 @@ describe("the first Plan's labels at the emulator's camera", () => {
   it("puts the pick's two lines above 302동 when the area ends four points higher, over 301동's symbol", () => {
     // Below would end at 498, 2 past 496; above, 184.4 to 289.4 and 370 to 416, it covers 301동's symbol box (219.5
     // to 251.5, 381.1 to 413.1) but stays inside the area, and the pick's label is never left out (ticket 25). The
-    // symbol box is 32 since P06-152.
+    // symbol box is 32 since P06-163.
     const shorter = drawingOf(MEAL_ANSWER, 0, NO_STANDINGS, viewAt(FIRST_CAMERA, { ...AREA, bottom: AREA.bottom - 4 }));
 
     expect(seen(shorter, 'answer:pick').label).toMatchObject({ side: 'above', line: '12:15 점심' });

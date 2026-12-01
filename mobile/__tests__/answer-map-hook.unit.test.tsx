@@ -71,7 +71,7 @@ describe("the answer's camera", () => {
     expect(asked.cameras).toHaveLength(1);
     const { top, bottom } = spanIn(drawingOf(MEAL_ANSWER, 0).points, asked.cameras[0]);
     // 30 and 568 with the 8 of ticket 08's area at the top and at the bottom, and 22 for the marks: half the symbol box
-    // of 32 (P06-152) and a margin of 6.
+    // of 32 (P06-163) and a margin of 6.
     expect(top).toBeCloseTo(30, 0);
     expect(bottom).toBeCloseTo(568, 0);
   });
