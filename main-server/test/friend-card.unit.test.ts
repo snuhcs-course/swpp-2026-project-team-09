@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type CardFact, type Lookup } from '../src/assistant/dto/answer.dto.js';
@@ -44,8 +45,6 @@ function tapped(
 
 const plain = (icon: CardFact['icon'], text: string): CardFact => ({ icon, text, strong: false, userId: null });
 
-const strong = (icon: CardFact['icon'], text: string): CardFact => ({ icon, text, strong: true, userId: null });
-
 const FROM_CHIP = [{ kind: 'origin', text: '301동에서', userId: null }];
 
 describe('김민수 at the building he is in (board a4)', () => {
@@ -57,7 +56,7 @@ describe('김민수 at the building he is in (board a4)', () => {
     expect(lookup.card).toEqual({
       title: '김민수',
       subtitle: '지금 있는 건물까지 보여요',
-      facts: [strong('clock', '수업 중 · 12:15까지'), plain('pin', '302동'), plain('route', '나에게서 걸어서 3분')],
+      facts: [plain('clock', '수업 중 · 12:15까지'), plain('pin', '302동'), plain('route', '나에게서 걸어서 3분')],
       note: null,
     });
     expect(lookup.chips).toEqual(FROM_CHIP);
@@ -79,7 +78,7 @@ describe('김지은 at her exact location (board a13)', () => {
     expect(lookup.card).toEqual({
       title: '김지은',
       subtitle: '정확한 위치까지 보여요',
-      facts: [strong('clock', '수업 중 · 12:15까지'), plain('pin', '8동'), plain('route', '나에게서 걸어서 16분')],
+      facts: [plain('clock', '수업 중 · 12:15까지'), plain('pin', '8동'), plain('route', '나에게서 걸어서 16분')],
       note: null,
     });
   });
@@ -87,7 +86,7 @@ describe('김지은 at her exact location (board a13)', () => {
   it('leaves the walk and the chip out when where I am is not known', () => {
     const lookup = tapped(view('김민수', { level: 'building', placeId: id('제2공학관') }), [], { start: null });
 
-    expect(lookup.card?.facts).toEqual([strong('clock', '오늘 수업 없음'), plain('pin', '302동')]);
+    expect(lookup.card?.facts).toEqual([plain('clock', '오늘 수업 없음'), plain('pin', '302동')]);
     expect(lookup.chips).toEqual([]);
   });
 
@@ -115,7 +114,7 @@ describe('박서준 at the Timetable only (board a10)', () => {
     expect(lookup.card).toEqual({
       title: '박서준',
       subtitle: '시간표만 보여요',
-      facts: [strong('clock', '시간표로는 12:50까지 43-1동 수업이에요'), plain('lock', '지금 위치는 보여 주지 않아요')],
+      facts: [plain('clock', '시간표로는 12:50까지 43-1동 수업이에요'), plain('lock', '지금 위치는 보여 주지 않아요')],
       note: null,
     });
     expect(lookup.chips).toEqual([]);
@@ -125,7 +124,7 @@ describe('박서준 at the Timetable only (board a10)', () => {
     const lookup = tapped(view('박서준'), [...in431(), classAt(TUESDAY, '14:00', '15:15', '제2공학관')]);
 
     expect(lookup.card?.facts).toEqual([
-      strong('clock', '시간표로는 12:50까지 43-1동 수업이에요'),
+      plain('clock', '시간표로는 12:50까지 43-1동 수업이에요'),
       plain('calendar', '다음 수업 14:00 · 302동'),
       plain('lock', '지금 위치는 보여 주지 않아요'),
     ]);
@@ -137,7 +136,7 @@ describe('박서준 at the Timetable only (board a10)', () => {
     });
 
     expect(lookup.card?.facts).toEqual([
-      strong('clock', '12:50에 43-1동 수업이 끝났어요 · 공강 14:00까지'),
+      plain('clock', '12:50에 43-1동 수업이 끝났어요 · 공강 14:00까지'),
       plain('calendar', '다음 수업 14:00 · 302동'),
       plain('lock', '지금 위치는 보여 주지 않아요'),
     ]);
@@ -149,7 +148,7 @@ describe('박서준 at the Timetable only (board a10)', () => {
     });
 
     expect(lookup.card?.facts.slice(0, 2)).toEqual([
-      strong('clock', '공강 · 14:00까지'),
+      plain('clock', '공강 · 14:00까지'),
       plain('calendar', '다음 수업 14:00 · 302동'),
     ]);
   });
@@ -182,7 +181,7 @@ describe('A Friend pressed while the Friend view shows the Timetable only', () =
     expect(['8동', '두산인문관', String(latitude), String(longitude)].filter((word) => text.includes(word))).toEqual(
       [],
     );
-    expect(lookup?.card?.facts[0]).toEqual(strong('clock', '12:15에 302동 수업이 끝났어요 · 오늘 수업 끝'));
+    expect(lookup?.card?.facts[0]).toEqual(plain('clock', '12:15에 302동 수업이 끝났어요 · 오늘 수업 끝'));
   });
 
   it('is none for a User who is not a Friend of the asker, read before anything of where the asker is', async () => {

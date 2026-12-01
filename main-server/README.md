@@ -2728,6 +2728,14 @@ Anthropic API as the AI's key says
   condition chips; the dropped places; and the `input` to send back changed to recalculate. It also always carries
   `lookup`, `null` when there is none: an answer drawn on the map that has no Plan (`kind` `way`), with its condition
   chips, at most two lines, basis, map scene, time band or `null`, and the card's actions (`guide`, `remind`, `meet`).
+  A `guide` is 길찾기 along the way the answer measured (P06-173, `guideOf` in `src/assistant/lookup/shuttle-lookup.ts`):
+  `to`, the place (`placeId`, `label`, `latitude`, `longitude`); `from`, only when the way was measured from somewhere
+  other than where the User is, such as `{ "label": "정문" }` off campus or the last item's building, and never when
+  that start is the Place itself; and `ride`, only when
+  the way takes the shuttle, `{ "board", "alight" }`, the stops it is taken at and left at. The app walks from `from`, or
+  from the User's position, to `ride.board`, rides the shuttle's loop to `ride.alight`, and walks on to `to`; without
+  `ride`, it walks to `to`. A guide without a measured way, such as a menu's, the 새내기 가이드's, or a building card's when no start is known, has
+  `to` alone, and the app walks from the User's position.
   A Lookup that only tells a fact, a Restaurant's hours or menu, carries `fact: true`: the app shows no main button in
   the dock, while its actions keep the way for the Restaurant's own card. Every other Lookup leaves it out.
   A tool that draws a Plan clears the Lookup, and one that draws a Lookup clears the answer. The full shape of each is
@@ -2966,11 +2974,15 @@ reason stop, 2 cards, 0 map buttons, no Proposal)`. A way or a Place the map dra
   { "tapped": { "kind": "place", "placeId": "…" }, "location": { "latitude": 37.45016, "longitude": 126.95259 } }
   ```
 
-  answers `200` with a Lookup that carries a `card` (`title`, `subtitle`, `facts`, and `note`), worked out by
+  answers `200` with a Lookup that carries a `card` (`title`, `subtitle`, `facts`, and `note`; every fact has
+  `strong: false` since P06-173, a card's lines being of one weight), worked out by
   `src/assistant/lookup/place-lookup.ts` or `friend-lookup.ts`. The model is not called, and the User's daily messages
   are not counted.
 
-  - **A building** (kind `place`): the walk there and when the User arrives, or `지금 여기 있어요` only when the outline
+  - **A building** (kind `place`): the walk there and when the User arrives, said from where it was measured unless
+    that is where the User is (`정문에서 걸어서 16분 · 18:46 도착` off campus, `24동에서 걸어서 4분 · 13:54 도착` from the
+    last item's building), or by the shuttle (`셔틀로 15분 · 18:58 도착`) with a detail fact under it of how it is taken
+    (`18:43에 나서 경영대 정류장에서 18:47 셔틀`), which keeps the `route` icon and carries `detail: true`, drawn as a small grey line, or `지금 여기 있어요` only when the outline
     of the Place holds their location; how long they can stay before their next item today; each Restaurant there with
     a menu for the meal now; the published events there today; and the Friends the User's map shows in it. Its actions
     are `plan` buttons (`여기서 먹기`, `행사 보기`, `같이 갈 파티`), whose `input` goes to `POST /assistant/answers`, and the

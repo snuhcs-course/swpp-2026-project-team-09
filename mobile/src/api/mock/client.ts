@@ -23,6 +23,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -34,7 +35,7 @@ import { keep, readKept } from '@/storage/kept';
 import { answer } from './answer';
 import { mockAssistantReply, mockRecalculation, mockTap } from './assistant';
 import { replyWithOtherFriends, withOtherFriends } from './other-friends';
-import { FRIEND_STATUSES, MY_FRIEND_ID } from './data/friends';
+import { MY_FRIEND_ID } from './data/friends';
 import { LATE_WAY } from './data/late-way';
 import { MENUS } from './data/menus';
 import { PLACES } from './data/places';
@@ -247,7 +248,6 @@ export const mockClient: ApiClient = {
     });
   },
   listPositions: () => answer('listPositions', friendships.listPositions, []),
-  listFriendStatuses: () => answer('listFriendStatuses', () => FRIEND_STATUSES, []),
   listQuests: () => answer('listQuests', () => [...QUESTS, ...mockMadeQuests()], []),
   listQuestInvitations: () => answer('listQuestInvitations', () => questInvitationsAt(now()), []),
   listNotifications: () => answer('listNotifications', () => keptListed(), []),

@@ -208,13 +208,10 @@ export const glass = {
 // user's 가안, 2026-11-30, red chosen over grey).
 export const overlapHatch: string = color.meal;
 
-// The colour that says what a person is doing: a status's dot on an Avatar, a row's dot in the friend list and the
-// fill of a person's marker on the map. `member` is a member of the User's Party who is not a Friend.
+// The colour of a person: a status's dot on an Avatar, a row's dot in the friend list and the rim of a person's
+// marker on the map. `on` is a Friend whose position is shared, `member` a member of the User's Party who is not a
+// Friend.
 export const presence = {
-  free: color.live,
-  class: color.snuBlue,
-  moving: color.warning,
-  // A Friend whose position is shared, with no status beyond it.
   on: color.live,
   off: color.inkSubtle,
   member: color.party,
