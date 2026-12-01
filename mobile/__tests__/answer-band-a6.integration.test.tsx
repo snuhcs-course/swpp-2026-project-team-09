@@ -15,7 +15,7 @@ import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { screen } from './support/app';
 import { card, mapThings, timeBar } from './support/answer-map';
-import { recalculations } from './support/answer-correct';
+import { pointsFor, recalculations } from './support/answer-correct';
 import { dragBody, layTrack } from './support/band-move';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
@@ -31,8 +31,9 @@ import { SENT_CAPABILITIES } from './support/capabilities';
 // Board a6 (P02 ticket 25): a5's band let go and the answer that comes back, over the fake main server, which answers
 // the meet with 민수 with the stored real answer of a5 (`meet-answer.json`) and the request after the let-go with the
 // stored real answer of a6 (`meet-answer-a6.json`), asked from 14:00. The time card's track keeps the free time around
-// a5's span, 12:00 to 13:15 (P04 ticket 61), so the band is let go at 12:30, the furthest a drag goes being inside it;
-// 14:00 itself is asked in the chat. Expected values: the stored a6 answer, whose first Plan is 302동 앞 for 83 minutes
+// a5's span and runs on past the User's own 13:00–13:50 Class, 12:00 to 14:05 (P04 ticket 61, P01 ticket 51). The band
+// is let go at 12:30, clear of that Class, so it is a start set by hand with its end left open; 14:00 itself is asked
+// in the chat. Expected values: the stored a6 answer, whose first Plan is 302동 앞 for 83 minutes
 // where the board drew 신양학술정보관 앞 for 80. The Plan's place and people are on the map, its time on the time bar,
 // and its basis in the card of its flag (P04 tickets 01 to 04).
 
@@ -72,8 +73,8 @@ afterEach(() => {
 
 type User = Awaited<ReturnType<typeof openMain>>;
 
-// Asks "만나기" from 민수's card, then drags the band's body from 12:15 to 12:30 on a track laid four points a
-// minute, and lets it go; the main server answers the second request with a6.
+// Asks "만나기" from 민수's card, then drags the band's body from 12:15 to 12:30 on its track laid 300 wide, and lets
+// it go; the main server answers the second request with a6.
 async function letGoAt1230(): Promise<User> {
   const user = await openMain();
   await layStage(390, 760);
@@ -81,7 +82,7 @@ async function letGoAt1230(): Promise<User> {
   await meetFromCard(user);
   await layTrack(300);
   server.on('POST /assistant/answers', { status: 200, body: MEET_ANSWER_FROM_14 });
-  await dragBody(60);
+  await dragBody(pointsFor(15, MEET_ANSWER.plans[0]?.band, 300));
   return user;
 }
 
@@ -95,7 +96,7 @@ describe('the band of a5 let go and answered with a6', () => {
     const user = await letGoAt1230();
 
     expect(recalculations(server).at(-1)).toEqual({
-      input: { ...MEET_ANSWER.input, window: { from: '12:30', until: null } },
+      input: { ...MEET_ANSWER.input, window: { from: '12:30', until: null, byHand: true } },
       location: ON_CAMPUS,
       clientCapabilities: SENT_CAPABILITIES,
     });
