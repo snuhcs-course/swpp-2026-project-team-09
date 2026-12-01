@@ -48,17 +48,17 @@ export function questMakingOf(
   return { title: quest.title, description: '', capacity: 1, joinPolicy: 'closed', takenAlone: true, subQuests };
 }
 
-// The items the User already holds as a Quest of their own, taken alone, by the item's title, as 퀘스트에 넣기 makes
-// it: read from the User's Quests, so that an item added before a restart says 일정 보기 too (the user's phone,
-// 2026-12-01: one item was made three times).
-function useHeldItems(quests: readonly TutorialQuest[]): ReadonlySet<string> {
+// The items the User already holds as a Quest of their own, by the item's title, as 퀘스트에 넣기 makes it: read from
+// the User's Quests, so that an item added before a restart says 일정 보기 too (the user's phone, 2026-12-01: one item
+// was made three times). A Friend invited to it since leaves it held; a Quest renamed since is no longer the item.
+function useHeldItems(quests: readonly TutorialQuest[] | undefined): ReadonlySet<string> {
   const { data } = useQuery(questsQuery);
   const titles = new Set(
     (data ?? [])
-      .filter(({ takenAlone, globalEvent }) => takenAlone === true && (globalEvent ?? null) === null)
+      .filter(({ classQuest, globalEvent }) => !classQuest && (globalEvent ?? null) === null)
       .map(({ title }) => title),
   );
-  return new Set(quests.filter(({ title }) => titles.has(title)).map(({ key }) => key));
+  return new Set((quests ?? []).filter(({ title }) => titles.has(title)).map(({ key }) => key));
 }
 
 export interface GuideQuest {
@@ -72,7 +72,7 @@ export interface GuideQuest {
 // 퀘스트에 넣기: makes the Quest, and the User's Quests are read again. A failure says so in a toast. What it makes keeps
 // one idempotency key until it is made, so that a press after an answer that was lost does not make it twice; a body
 // changed since (another kind, a place read) takes a new one, as the server refuses a key with another body.
-export function useGuideQuest(quests: readonly TutorialQuest[] = []): GuideQuest {
+export function useGuideQuest(quests: readonly TutorialQuest[] | undefined): GuideQuest {
   const queryClient = useQueryClient();
   const held = useHeldItems(quests);
   const showToast = useToast();

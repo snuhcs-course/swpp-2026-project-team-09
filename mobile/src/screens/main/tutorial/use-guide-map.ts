@@ -183,7 +183,6 @@ export function useGuideMap(deps: GuideMapDeps): GuideMap | null {
             position: pin.position,
             image,
             order: 3,
-            ...(pin.label === undefined || pin.named !== true ? {} : { text: pin.label }),
           },
         ];
   });
