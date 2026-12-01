@@ -14,6 +14,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { renderHook } from '@testing-library/react-native';
@@ -50,10 +51,9 @@ describe('the friend list', () => {
       id: 'f1',
       name: '김민준',
       department: '컴퓨터공학부',
-      presence: 'free',
-      line: '공강 · 중앙도서관',
-      detail: '공강 · 중앙도서관 근처 · 15:00까지 비어 있어요',
-      walk: '도보 4분',
+      presence: 'on',
+      line: '위치 켜짐',
+      walk: '',
       photo: null,
       position: { latitude: 37.45952, longitude: 126.95209 },
       minutesOld: null,
@@ -250,14 +250,11 @@ describe('the cards of people', () => {
 
     const cards = result.current.data ?? [];
     expect(cards.find(({ id }) => id === 'friend:f1')).toMatchObject({
-      mark: { type: 'person', id: 'f1', name: '김민준', photo: null, presence: 'free' },
-      marker: { name: '김민준 · 공강 · 중앙도서관 근처 · 15:00까지 비어 있어요', short: '민준', count: 0 },
+      mark: { type: 'person', id: 'f1', name: '김민준', photo: null, presence: 'on' },
+      marker: { name: '김민준', short: '민준', count: 0 },
       subLabel: '컴퓨터공학부',
       title: '김민준',
-      lines: [
-        { icon: 'info', text: '공강 · 중앙도서관 근처 · 15:00까지 비어 있어요' },
-        { icon: 'route', text: '도보 4분' },
-      ],
+      lines: [],
       primary: { label: '파티 만들기', action: 'private-party', userId: 'f1' },
     });
     expect(cards.find(({ id }) => id === 'party-member:pm1')).toMatchObject({

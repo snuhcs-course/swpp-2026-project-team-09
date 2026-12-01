@@ -4,6 +4,7 @@
  * 2026-10-23  Opus 5.5   prompted by TaeHyun79
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // What the map and friends adapters' unit tests build their sources from: 13:00 in Korea on Tuesday 6 October 2026,
@@ -100,7 +101,7 @@ export function measured(userId: string, ago: number, at = HALL): Position {
   return { userId, ...at, measuredAt: new Date(NOW.getTime() - ago).toISOString() };
 }
 
-// A Friend seen at the point, free, with a detail and a walk.
+// A Friend seen at the point, near 중앙도서관, with a walk.
 export function friendView(person: Person, more: Partial<FriendView> = {}): FriendView {
   const friend: Friend = {
     ...person,
@@ -113,9 +114,8 @@ export function friendView(person: Person, more: Partial<FriendView> = {}): Frie
   };
   return {
     ...friend,
-    presence: 'free',
-    line: '공강',
-    detail: '공강 · 중앙도서관 근처',
+    presence: 'on',
+    line: '중앙도서관',
     walk: '도보 4분',
     photo: null,
     position: HALL,

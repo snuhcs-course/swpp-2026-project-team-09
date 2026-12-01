@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { KeptNotification } from '@/api/waiting-types';
@@ -179,7 +180,7 @@ describe('the items told as newly posted', () => {
 
 const PIN = { kind: 'official', form: 'pin', count: 2 } as const;
 const GROUP = { kind: 'group', kinds: ['official', 'party'], form: 'dot' } as const;
-const PERSON = { kind: 'person', id: 'min-jun', tone: 'free', name: '김민준', photo: null } as const;
+const PERSON = { kind: 'person', id: 'min-jun', tone: 'on', name: '김민준', photo: null } as const;
 
 // Partitions: a place's look, a group's, a person's; fresh, faded, plain, no mark. Expected values: decision 10, the
 // fields only when set and only on a place or a group.
