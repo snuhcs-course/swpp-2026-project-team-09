@@ -420,7 +420,7 @@ quests:
   - key: kwanjeong
     order: 5
     category: study
-    icon: book
+    icon: bookOpen
     title: 관정도서관 예약하기
     brief: 관정도서관 열람실을 예약하고 이용해 보세요.
     # *unsourced*: the second and third lines (30분 안에 확인, and the limits for missing it) are on no public page of

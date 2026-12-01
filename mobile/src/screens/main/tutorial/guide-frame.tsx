@@ -167,7 +167,7 @@ export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): Rea
   if (shown !== null) {
     head = <GuideItemHead shown={shown} />;
     content = <GuideItemBody onRoute={route} shown={shown} />;
-    actions = <GuideItemActions onAsk={onAsk} onRoute={route} shown={shown} toQuests={toQuests} />;
+    actions = <GuideItemActions onAsk={onAsk} shown={shown} toQuests={toQuests} />;
   }
   return (
     <View

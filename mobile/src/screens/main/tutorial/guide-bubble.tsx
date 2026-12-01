@@ -5,23 +5,14 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { TutorialAction, TutorialGuide, TutorialKind, TutorialStep } from '@/api/tutorial-types';
-import {
-  color,
-  font,
-  Glass,
-  Icon,
-  iconOrFlag,
-  radius,
-  space,
-  type TutorialCategoryTone,
-  tutorialTone,
-} from '@/design-system';
+import { color, font, Glass, Icon, iconOrFlag, radius, space, tutorialTone } from '@/design-system';
 import { type GuidePosition, isChoosing, stepAt, stepsOf } from '@/features/tutorial/guide';
 import { Chips } from './guide-facts';
 import { About, LinkButton, Rows, Spots } from './guide-parts';
@@ -32,26 +23,19 @@ const KIND_TILE = 44;
 export interface BubbleProps {
   guide: TutorialGuide;
   position: GuidePosition;
-  tone: TutorialCategoryTone;
+  // 길찾기 to the step's place, or its spot's: "길찾기 ›" at the end of its place line (P06 ticket 146).
+  onRoute: () => void;
   onKind: (kind: string) => void;
   onSpot: (spot: number) => void;
 }
 
 // A kind to choose: its icon, its title and the places on its way.
-function KindOption({
-  kind,
-  tone,
-  onPress,
-}: {
-  kind: TutorialKind;
-  tone: TutorialCategoryTone;
-  onPress: () => void;
-}): ReactElement {
+function KindOption({ kind, onPress }: { kind: TutorialKind; onPress: () => void }): ReactElement {
   return (
     <Pressable accessibilityLabel={kind.title} accessibilityRole="button" onPress={onPress}>
       <Glass level="inner" style={styles.kind}>
-        <View style={[styles.kindTile, { backgroundColor: tone.soft }]}>
-          <Icon color={tone.ink} name={iconOrFlag(kind.icon)} size={22} />
+        <View style={styles.kindTile}>
+          <Icon color={color.snuBlue} name={iconOrFlag(kind.icon)} size={22} />
         </View>
         <View style={styles.kindWords}>
           <Text style={styles.kindTitle}>{kind.title}</Text>
@@ -110,10 +94,42 @@ function placeOfStep(
   };
 }
 
+// A step's place: its name and its building line, with 길찾기 in navy at the end of the last of them, or alone, a link
+// in the app's own look and never the guide's rose (the user's words of 2026-12-01, P06 ticket 146).
+function PlaceLine({
+  name,
+  sub,
+  onRoute,
+}: {
+  name: string | null;
+  sub: string | null;
+  onRoute: (() => void) | null;
+}): ReactElement {
+  const route =
+    onRoute === null ? null : (
+      <Pressable accessibilityLabel={ROUTE_BUTTON} accessibilityRole="button" hitSlop={ROUTE_SLOP} onPress={onRoute}>
+        <Text style={styles.routeLink}>{`${ROUTE_BUTTON} ›`}</Text>
+      </Pressable>
+    );
+  const last = sub ?? name;
+  return (
+    <View testID="guide-place">
+      {name === null || last === name ? null : <Text style={styles.place}>{name}</Text>}
+      <View style={styles.placeLine}>
+        {last === null ? null : (
+          <Text style={[last === name ? styles.place : styles.sub, styles.placeWords]}>{last}</Text>
+        )}
+        {route}
+      </View>
+    </View>
+  );
+}
+
 function StepBody(props: BubbleProps & { step: TutorialStep }): ReactElement {
-  const { guide, position, tone, onSpot, step } = props;
+  const { guide, position, onSpot, onRoute, step } = props;
   const tabbed = stepsOf(guide, position.kind).length > 1;
-  const { name, sub, chips } = placeOfStep(guide, step, position.spot);
+  const { name, sub, chips, actions } = placeOfStep(guide, step, position.spot);
+  const routed = actions.some(({ kind }) => kind === 'route');
   // A place named as its step is named once, in the step's head (P06 ticket 91).
   const placeName = name === step.title ? null : name;
   const facts = chips === undefined || chips.length === 0 ? null : <Chips chips={chips} />;
@@ -123,16 +139,13 @@ function StepBody(props: BubbleProps & { step: TutorialStep }): ReactElement {
   return (
     <>
       {tabbed && step.title === step.tab && step.optional !== true ? null : <StepHead step={step} />}
-      {name === null ? null : (
-        <View>
-          {placeName === null ? null : <Text style={styles.place}>{placeName}</Text>}
-          {sub === null ? null : <Text style={styles.sub}>{sub}</Text>}
-        </View>
+      {name === null && !routed ? null : (
+        <PlaceLine name={placeName} onRoute={routed ? onRoute : null} sub={name === null ? null : sub} />
       )}
       {spotted ? null : facts}
       {step.link === undefined ? null : <LinkButton url={step.link.url} words={step.link.words} />}
-      {step.spots === undefined ? null : <Spots onPick={onSpot} shown={position.spot} spots={step.spots} tone={tone} />}
-      {step.rows === undefined ? null : <Rows rows={step.rows} tone={tone} />}
+      {step.spots === undefined ? null : <Spots onPick={onSpot} shown={position.spot} spots={step.spots} />}
+      {step.rows === undefined ? null : <Rows rows={step.rows} />}
       {spotted ? facts : null}
     </>
   );
@@ -149,7 +162,7 @@ export function stepActionsOf(guide: TutorialGuide, position: GuidePosition): re
 // the kinds to choose from, or the step shown with its place, its facts, its link, its spots and its rows, and its
 // paragraphs after them, so that the low sheet shows the place (P06 ticket 120).
 export function GuideBody(props: BubbleProps): ReactElement | null {
-  const { guide, position, tone, onKind } = props;
+  const { guide, position, onKind } = props;
   const choosing = isChoosing(guide, position.kind);
   const shown = stepAt(guide, position);
   const about = shown?.step.about ?? guide.about;
@@ -164,7 +177,6 @@ export function GuideBody(props: BubbleProps): ReactElement | null {
               onPress={() => {
                 onKind(kind.key);
               }}
-              tone={tone}
             />
           ))
         : null}
@@ -174,8 +186,13 @@ export function GuideBody(props: BubbleProps): ReactElement | null {
   );
 }
 
+const ROUTE_SLOP = 8;
+
 const styles = StyleSheet.create({
   content: { gap: 10 },
+  placeLine: { flexDirection: 'row', alignItems: 'baseline', gap: space[2] },
+  placeWords: { flexShrink: 1 },
+  routeLink: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 20, color: color.snuBlue },
   kind: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -191,6 +208,7 @@ const styles = StyleSheet.create({
     width: KIND_TILE,
     height: KIND_TILE,
     borderRadius: radius.md,
+    backgroundColor: color.blue50,
   },
   kindWords: { flex: 1, gap: space[1] },
   kindTitle: { fontFamily: font.bold, fontSize: 16, lineHeight: 22, color: color.ink },

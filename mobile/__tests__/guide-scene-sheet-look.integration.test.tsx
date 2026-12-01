@@ -1,0 +1,98 @@
+/*******************************************************************************
+ * AI-generated with Claude
+ *
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
+ ******************************************************************************/
+
+import { StyleSheet, type TextStyle } from 'react-native';
+import { within } from '@testing-library/react-native';
+import { screen } from './support/app';
+import { givePhone, ON_CAMPUS } from './support/main';
+import { startFresh } from './support/mocks';
+import { openGuide } from './support/tutorial';
+import { color, tutorialCategoryTone } from '@/design-system';
+
+// A guide's scene sheet keeps the app's own look (the user's words of 2026-12-01, P06 ticket 146): what is pressed is
+// navy, the chosen step tab is pale blue with navy, 길찾기 is the navy "길찾기 ›" at the end of the place line, the footer
+// is the shared button row with 퀘스트에 넣기 its one main button, and nothing in the sheet is the guide's rose, which
+// stays on the map's marks, the 편의기능 tile, an item's icon and the list head's compass.
+
+jest.mock('expo-location');
+jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(() => Promise.resolve({ type: 'opened' })) }));
+jest.mock('@/hooks/use-reduce-motion', () => ({
+  useReduceMotion: (): boolean => true,
+  useMotionAllowed: (): boolean => false,
+  useReduceMotionSetting: (): boolean => true,
+}));
+
+jest.setTimeout(150000);
+
+beforeEach(async () => {
+  jest.useFakeTimers();
+  await startFresh();
+  givePhone({ permission: 'granted', position: ON_CAMPUS });
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+});
+
+type ReactTestInstance = ReturnType<typeof screen.getByTestId>;
+
+const ROSE = new Set([tutorialCategoryTone.ink, tutorialCategoryTone.soft].map((one) => one.toLowerCase()));
+
+// A part's style, flattened.
+function styleOf(node: ReactTestInstance): TextStyle {
+  const style: unknown = node.props.style;
+  return StyleSheet.flatten<TextStyle>(Array.isArray(style) ? style : [style]);
+}
+
+// Every colour a part of `node` is drawn in: its style's and its icon's.
+function coloursIn(node: ReactTestInstance): string[] {
+  const { color: ink, backgroundColor, borderColor } = styleOf(node);
+  const props: Record<string, unknown> = node.props;
+  const own: unknown[] = [ink, backgroundColor, borderColor, props.color, props.stroke, props.fill];
+  const children = node.children.flatMap((child: ReactTestInstance | string) =>
+    typeof child === 'string' ? [] : coloursIn(child),
+  );
+  return [...own.flatMap((one) => (typeof one === 'string' ? [one.toLowerCase()] : [])), ...children];
+}
+
+describe("a guide's scene sheet", () => {
+  it('holds no rose, its footer and its tabs included', async () => {
+    await openGuide('thousand-won-meals');
+
+    const drawn = coloursIn(screen.getByTestId('tutorial-guide'));
+    expect(drawn.filter((one) => ROSE.has(one))).toEqual([]);
+  });
+
+  it('draws the chosen step tab pale blue with its number and words in navy', async () => {
+    await openGuide('thousand-won-meals');
+
+    const tab = screen.getByRole('tab', { name: '학생회관' });
+    expect(styleOf(tab).backgroundColor).toBe(color.blue100);
+    expect(styleOf(within(tab).getByText('1')).backgroundColor).toBe(color.snuBlue);
+    expect(styleOf(within(tab).getByText('학생회관')).color).toBe(color.snuBlue);
+  });
+
+  it('puts 길찾기 at the end of the place line, and 퀘스트에 넣기 alone in the footer', async () => {
+    await openGuide('lost-and-found');
+
+    const place = screen.getByTestId('guide-place');
+    expect(within(place).getByRole('button', { name: '길찾기' })).toBeVisible();
+    expect(within(place).getByText('길찾기 ›')).toBeVisible();
+    const footer = within(screen.getByTestId('guide-actions'));
+    expect(footer.getAllByRole('button')).toHaveLength(1);
+    expect(footer.getByRole('button', { name: '퀘스트에 넣기' })).toBeVisible();
+  });
+
+  it("keeps a step's other button beside 퀘스트에 넣기", async () => {
+    await openGuide('kwanjeong');
+
+    const footer = within(screen.getByTestId('guide-actions'));
+    expect(footer.getAllByRole('button')).toHaveLength(2);
+    expect(footer.getByRole('button', { name: 'AI로 예약' })).toBeVisible();
+    expect(footer.getByRole('button', { name: '퀘스트에 넣기' })).toBeVisible();
+  });
+});
