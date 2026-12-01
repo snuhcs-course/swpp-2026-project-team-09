@@ -36,7 +36,7 @@ export function useTutorial(): TutorialRead {
   };
 }
 
-// Said in the app's one notice once the guide is turned off: where it is turned on again (P06 tickets 94 and 173).
+// Said in the app's one notice once the guide is turned off: where it is turned on again (P06 tickets 94 and 175).
 export const PILL_AWAY = '편의기능에서 다시 켤 수 있어요';
 
 // The layer of a tutorial the main server keeps `finished`, which the phone keeps (`storage/guide-layer`).

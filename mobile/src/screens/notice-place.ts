@@ -10,7 +10,7 @@ import { aiInputTop, LAYERS_BUTTON, mapInset, type Room } from './main/layout';
 import { tabBarHeight } from './shell/layout';
 
 // Where a screen has the notice stand: at the bottom, just above the bar there, never over the middle of a sheet
-// (P06 ticket 173). The keyboard, while it is up, lifts it (`ToastProvider`).
+// (P06 ticket 175). The keyboard, while it is up, lifts it (`ToastProvider`).
 // - `tab`: the tabs other than 지도, 16 above the tab bar;
 // - `footer`: a screen with a footer `height` over the phone's own bar, 24 above it;
 // - `map`: the main map, just above the map's credit line, wherever the map's inset puts it (`mapInset`): over what

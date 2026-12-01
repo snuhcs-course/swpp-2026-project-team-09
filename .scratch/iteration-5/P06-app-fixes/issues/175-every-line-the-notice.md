@@ -1,4 +1,4 @@
-# 173: Every notice and hint is the one notice line, and the notice stands at the bottom
+# 175: Every notice and hint is the one notice line, and the notice stands at the bottom
 
 Parent: [P06 spec](../spec.md)
 Status: ready-for-agent (built; waits for the user's check on the phone)

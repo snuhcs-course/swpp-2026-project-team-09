@@ -55,7 +55,7 @@ describe('Where a notice stands: at the bottom, over no button', () => {
     });
   });
 
-  it("stands 16 above the AI input at the screen's bottom while the answer is framed, however high its sheet is (P06 ticket 173)", () => {
+  it("stands 16 above the AI input at the screen's bottom while the answer is framed, however high its sheet is (P06 ticket 175)", () => {
     const low = noticePlace({ kind: 'map', room: { ...MAP, answerHeight: 300 } }, INSET);
     const high = noticePlace({ kind: 'map', room: { ...MAP, answerHeight: 600 } }, INSET);
 
