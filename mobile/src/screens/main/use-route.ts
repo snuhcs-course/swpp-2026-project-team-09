@@ -91,10 +91,12 @@ function useDrops(
 // nothing. Leaving the screen drops whatever is drawn and the opening route that was still to come, and nothing is
 // drawn by itself after that. `clear` drops what is drawn or on its way; the opening route, once asked, is not asked
 // again, but one still to come still comes.
-// The ride drawn: the part of the shuttle's loop from the boarding stop to the alighting stop, once the loop is known.
-function useRide(ride: RouteTarget['ride'] | null): MapLine | null {
-  const { data } = useQuery({ ...shuttleQuery, enabled: ride !== null && ride !== undefined });
-  return useMemo(() => {
+// The ride drawn: the part of the shuttle's loop from the boarding stop to the alighting stop, once the loop is known;
+// `failed` when the loop cannot be had, as a walk's leg not found.
+function useRide(ride: RouteTarget['ride'] | null): { line: MapLine | null; failed: boolean } {
+  const asked = ride !== null && ride !== undefined;
+  const { data, isError } = useQuery({ ...shuttleQuery, enabled: asked });
+  const drawn = useMemo(() => {
     if (ride === null || ride === undefined || data === undefined) {
       return null;
     }
@@ -102,6 +104,7 @@ function useRide(ride: RouteTarget['ride'] | null): MapLine | null {
     const points = sliceAlong(line, nearestAlong(line, ride.board), nearestAlong(line, ride.alight));
     return { id: 'walking-route:ride', points, style: RIDE_STYLE };
   }, [ride, data]);
+  return { line: drawn, failed: asked && isError };
 }
 
 // A walk's line, once its route is found.
@@ -119,11 +122,11 @@ interface Legs {
 }
 
 // The legs of the route drawn (P06-173).
-function useLegs(): Legs {
+export function useLegs(): Legs {
   const walk = useWalkingRoute();
   const walkOn = useWalkingRoute();
   const [ride, setRide] = useState<RouteTarget['ride'] | null>(null);
-  const rideLine = useRide(ride);
+  const { line: rideLine, failed: rideFailed } = useRide(ride);
   const { clear: clearWalk, ask: askWalk } = walk;
   const { clear: clearOn, ask: askOn } = walkOn;
   const clear = useCallback((): void => {
@@ -145,7 +148,7 @@ function useLegs(): Legs {
     [askWalk, askOn, clearOn],
   );
   const notOk = (route: typeof walk.route): boolean => route !== undefined && route.status !== 'OK';
-  const failed = walk.isError || walkOn.isError || notOk(walk.route) || notOk(walkOn.route);
+  const failed = walk.isError || walkOn.isError || rideFailed || notOk(walk.route) || notOk(walkOn.route);
   const first = useMemo(() => walkLine(walk.route, 'walking-route'), [walk.route]);
   const last = useMemo(() => walkLine(walkOn.route, 'walking-route:on'), [walkOn.route]);
   const lines = useMemo(

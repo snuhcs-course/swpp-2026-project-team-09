@@ -47,7 +47,10 @@ describe("a card's facts", () => {
   it('draw a detail fact small under the one above, with no icon, on one line', async () => {
     await render(
       <CardFacts
-        facts={[fact('route', '셔틀로 15분 · 18:58 도착'), { ...fact('route', '18:43 출발 · 경영대 정류장 18:47 탑승'), detail: true }]}
+        facts={[
+          fact('route', '셔틀로 15분 · 18:58 도착'),
+          { ...fact('route', '18:43 출발 · 경영대 정류장 18:47 탑승'), detail: true },
+        ]}
       />,
     );
 
