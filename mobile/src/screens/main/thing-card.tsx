@@ -12,13 +12,13 @@ import type { CardView } from '@/features/map/adapter';
 import { useNotReadyToast } from '@/design-system';
 import type { PickedEvent } from '@/screens/events/event-sheets';
 import { useOpenPartyCreate } from '@/screens/events/use-party-create';
-import { withSceneLead } from './answer/quest-scene-frame';
+import { withSceneAction } from './answer/quest-scene-frame';
 import type { ChatSheetControl } from './chat-sheet';
 import { ROUTE_PADDING } from './layout';
 import { openMenus } from './map-bottom';
 import { type MapJoin, useMapJoin } from './map-join';
 import { seatStatusTurn } from './library/own-bubbles';
-import { withMeet } from './meet-button';
+import { useMeet } from './meet-button';
 import { CardOrSeen } from './seen-card';
 import type { MainMap } from './use-main-map';
 import type { QuestScene } from './use-quest-scene';
@@ -92,22 +92,41 @@ function usePrimaryPress(props: SelectedCardProps, join: MapJoin): (card: CardVi
 
 // The card of the selected thing, if any, and the join confirmation its 참여하기 opens.
 export function ThingCard(props: SelectedCardProps): ReactElement | null {
-  const { selection, chat, onHeight } = props;
+  const { selection, chat } = props;
   const join = useMapJoin();
-  const press = usePrimaryPress(props, join);
   const { shown: card } = selection;
   if (card === null || chat.framed || card.kind === 'invitation' || card.kind === 'made-quest') {
-    return null;
+    return join.sheet;
   }
+  // One per card: the meet asked from a card is dropped with it, as `usePlanAsk` drops an answer by its unmount.
+  return <ShownCard {...props} card={card} join={join} key={card.id} />;
+}
+
+// The kinds whose card has a place and a way there, which "길찾기 ›" on its place line starts (P06 ticket 144).
+const ROUTED: ReadonlySet<CardView['kind']> = new Set(['global-event', 'party', 'shared-quest', 'dining', 'study']);
+
+function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin }): ReactElement {
+  const { selection, chat, onHeight, card, join, route } = props;
+  const press = usePrimaryPress(props, join);
+  const meet = useMeet(join.cardOf(card), chat);
   return (
     <>
       <CardOrSeen
-        {...withSceneLead(withMeet(join.cardOf(card), chat), props.scene)}
+        {...withSceneAction(meet, props.scene)}
         onChoose={selection.select}
         onHeight={onHeight}
         onPrimary={() => {
           press(card);
         }}
+        {...(ROUTED.has(card.kind)
+          ? {
+              onRoute: (): void => {
+                if (route.routeTo(card)) {
+                  selection.close();
+                }
+              },
+            }
+          : {})}
         selection={selection}
         tabs={selection.tabs}
       />

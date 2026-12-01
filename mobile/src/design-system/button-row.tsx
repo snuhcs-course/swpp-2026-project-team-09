@@ -71,15 +71,9 @@ export function ButtonRow(props: ButtonRowProps): ReactElement | null {
     return null;
   }
   const measured = stackWhenLong && main !== null && left !== null;
-  const oneRow = !measured || rowFits(row, [widths.other, widths.main], size);
+  const oneRow = !measured || rowFits(row, [withIcon(widths.other, left), withIcon(widths.main, main)], size);
   return (
-    <View
-      onLayout={({ nativeEvent }) => {
-        setRow(nativeEvent.layout.width);
-      }}
-      style={[oneRow ? styles.row : styles.stack, style]}
-      testID={back === null ? 'button-row' : 'confirm-row'}
-    >
+    <View style={style} testID={back === null ? 'button-row' : 'confirm-row'}>
       {measured ? (
         <>
           <Measure
@@ -98,11 +92,27 @@ export function ButtonRow(props: ButtonRowProps): ReactElement | null {
           />
         </>
       ) : null}
-      {back === null ? null : <Back {...back} size={size} />}
-      {left === null ? null : <Cell action={left} main={false} oneRow={oneRow} size={size} />}
-      {main === null ? null : <Cell action={main} main oneRow={oneRow} size={size} />}
+      {/* The cells' own width, inside whatever padding the row's style adds (PR 926's review). */}
+      <View
+        onLayout={({ nativeEvent }) => {
+          setRow(nativeEvent.layout.width);
+        }}
+        style={oneRow ? styles.row : styles.stack}
+        testID="button-row-cells"
+      >
+        {back === null ? null : <Back {...back} size={size} />}
+        {left === null ? null : <Cell action={left} main={false} oneRow={oneRow} size={size} />}
+        {main === null ? null : <Cell action={main} main oneRow={oneRow} size={size} />}
+      </View>
     </View>
   );
+}
+
+// An action's icon and the gap before its words take room beside them in its cell (PR 926's review).
+const ICON_ROOM = 20 + space[2];
+
+function withIcon(width: number | undefined, action: RowAction): number | undefined {
+  return width === undefined || action.icon === undefined ? width : width + ICON_ROOM;
 }
 
 function Cell({

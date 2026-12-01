@@ -3,6 +3,7 @@
  *
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Party, Person } from '@/api/types';
@@ -25,7 +26,7 @@ const TAE_O: Person = { id: 'f4', name: '윤태오', department: '물리학과' 
 const HA_EUN: Person = { id: 'f5', name: '정하은', department: '수학과' };
 
 describe("the card of a 파티's or a Quest's mark", () => {
-  it('says when, where and who of a 파티 others run, and keeps 참여하기', () => {
+  it('says when, where and who of a 파티 others run, and 파티 열기, which opens its room', () => {
     const party: Party = {
       id: 'p1',
       title: 'AI 커리어 설명회 같이 가요',
@@ -48,7 +49,7 @@ describe("the card of a 파티's or a Quest's mark", () => {
         { icon: 'pin', text: '301동 앞' },
         { icon: 'users', text: '김민준, 최유나 · 3/6명' },
       ],
-      primary: { label: '참여하기', action: 'room', questId: 'q1' },
+      primary: { label: '파티 열기', action: 'room', questId: 'q1' },
     });
   });
 
