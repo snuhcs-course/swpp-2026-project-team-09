@@ -4,7 +4,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, within } from '@testing-library/react-native';
 import { screen } from './support/app';
 import { hideKeyboard, KEYBOARD, showKeyboard } from './support/keyboard';
 import { AI_INPUT } from './support/lists';
@@ -82,5 +82,22 @@ describe('A mention the User typed beside', () => {
 
     expect(field()).toHaveTextContent('@김민준 밥 먹자');
     expect(screen.queryByText('@박지호')).toBeNull();
+  });
+});
+
+// TaeHyun79's steps on PR 940: once the field left the card's mention, a mention the User picks by "@" is theirs, even of
+// the same Friend in the same place.
+describe('A mention the User picks by "@" after the card’s was taken away', () => {
+  it('stays when the keyboard goes down', async () => {
+    const user = await openMain();
+    await focusWithCard(user, FRIEND);
+    await fireEvent.changeText(field(), '@김민준');
+    expect(field()).toHaveProp('value', '');
+
+    await user.type(field(), '@', { skipBlur: true });
+    await user.press(within(screen.getByTestId('mention-list')).getByLabelText('김민준, 컴퓨터공학부, 언급'));
+    await hideKeyboard();
+
+    expect(field()).toHaveTextContent('@김민준 ');
   });
 });

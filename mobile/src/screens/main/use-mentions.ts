@@ -8,7 +8,7 @@
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
-import { type RefObject, useMemo, useRef, useState } from 'react';
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import type { TextInputSelectionChangeEvent } from 'react-native';
 import type { Mention } from '@/api/mention-types';
 import { friendStatusesQuery, friendsQuery } from '@/api/queries';
@@ -109,6 +109,12 @@ function useAutoMention(
   put: (next: MentionedText, at: number, moved: boolean) => void,
 ): Pick<Mentions, 'mentionOnFocus' | 'dropUntouched'> {
   const auto = useRef<MentionedText | null>(null);
+  // Once the field differs from it, by an edit, a pick, or a send, the mention is no longer the card's (P06 ticket 155).
+  useEffect(() => {
+    if (!untouched(state, auto.current)) {
+      auto.current = null;
+    }
+  });
   return {
     mentionOnFocus: (person) => {
       const inserted = mentionAtFocus(state, person, friends, auto.current);
