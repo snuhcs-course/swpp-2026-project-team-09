@@ -22,7 +22,7 @@ import { busyIn } from '../gathering/meal-scene.js';
 import { halfHoursAround } from '../free-time/band-range.js';
 import { koreaTime } from '../korea-time.js';
 import { type ShuttleTrip } from './shuttle-trip.js';
-import { type Way } from './way.js';
+import { atPlace, type Way } from './way.js';
 import { dueWords, gated, part, REMIND_WALK_MINUTES, type WayNaming } from './way-naming.js';
 
 // The words and the map of a way that takes the shuttle, and the line of a walk's basis that weighs it.
@@ -81,8 +81,11 @@ export function shuttleFacts({ trip }: ShuttleTaken, naming: WayNaming): [string
 // guides by it, so that the map draws what the answer said.
 export function guideOf(way: Way, to: PlacePoint, naming: WayNaming): LookupAction {
   const shuttle = takenShuttle(way);
+  // No start when it is where the User is, or the Place itself: the app then walks from where the User is.
   const from =
-    way.start.basis === 'location' ? {} : { from: naming.labelledPoint(way.start.placeId, naming.from(way)) };
+    way.start.basis === 'location' || atPlace(way)
+      ? {}
+      : { from: naming.labelledPoint(way.start.placeId, naming.from(way)) };
   const stops = shuttle?.trip.stops ?? [];
   const board = stops[0];
   const alight = stops.at(-1);

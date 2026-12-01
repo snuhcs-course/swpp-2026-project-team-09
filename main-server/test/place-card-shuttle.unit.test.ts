@@ -26,7 +26,7 @@ describe('58동 pressed at 10:00, with no shuttle reported', () => {
   it('says the shuttle, its arrival, and the stop to take it at', () => {
     expect(facts(atTen())).toEqual([
       plain('route', '셔틀로 14분 · 10:14 도착'),
-      plain(null, '301동 정류장에서 타요 · 기다림 약 4분'),
+      { ...plain('route', '301동 정류장에서 타요 · 기다림 약 4분'), detail: true },
     ]);
   });
 
@@ -70,7 +70,7 @@ describe('58동 pressed at 16:40, with a shuttle reported', () => {
 
     expect(facts(lookup)).toEqual([
       plain('route', '셔틀로 10분 · 17:02 도착'),
-      plain(null, '16:52에 나서 301동 정류장에서 16:54 셔틀'),
+      { ...plain('route', '16:52에 나서 301동 정류장에서 16:54 셔틀'), detail: true },
     ]);
     expect(lookup.actions).toEqual([
       {

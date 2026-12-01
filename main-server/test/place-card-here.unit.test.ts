@@ -94,3 +94,19 @@ describe('a Place pressed off campus', () => {
     });
   });
 });
+
+// The review of #974: a guide never goes from the Place to itself, and a card with no way measured still has 길찾기,
+// to the Place from where the User is, as before.
+describe('A guide the app walks from where the User is', () => {
+  it('has no start when the way starts at the Place pressed', () => {
+    const lookup = pressed('제1공학관', { location: null });
+
+    expect(lookup.actions).toEqual([{ kind: 'guide', to: point('제1공학관', '301동') }]);
+  });
+
+  it('is the Place alone when no way is measured: no location, nothing ended today', () => {
+    const lookup = pressed('대학원연구동(1단계)', { items: [], location: null });
+
+    expect(lookup.actions).toEqual([{ kind: 'guide', to: point('대학원연구동(1단계)', '39동') }]);
+  });
+});

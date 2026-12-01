@@ -176,9 +176,11 @@ export function useRoute(map: MainMap, me: Me): MainRoute {
   useEffect(() => {
     if (legs.failed && wanted.current) {
       wanted.current = false;
+      // A leg not found takes the whole way away, so that no ride or walk is left drawn alone (#974's review).
+      clear();
       showToast(NO_WAY, { icon: 'failure' });
     }
-  }, [legs.failed, showToast]);
+  }, [legs.failed, showToast, clear]);
   const routeTo: MainRoute['routeTo'] = ({ title, position, from: measured, ride: by }, padding = ROUTE_PADDING) => {
     asked.current = true;
     const start = measured?.position ?? from;

@@ -33,10 +33,20 @@ function isStep(value: unknown): value is LookupStep {
   return isTextOrNull(field(value, 'at')) && isText(field(value, 'text'));
 }
 
+// A guide's start and ride (P06-173): each left out, or of its shape.
+function isGuideStart(value: unknown): boolean {
+  const from = field(value, 'from');
+  return from === undefined || isPlacePoint(from);
+}
+
+function isGuideRide(ride: unknown): boolean {
+  return ride === undefined || (isPlacePoint(field(ride, 'board')) && isPlacePoint(field(ride, 'alight')));
+}
+
 function isAction(value: unknown): value is LookupAction {
   switch (field(value, 'kind')) {
     case 'guide':
-      return isPlacePoint(field(value, 'to'));
+      return isPlacePoint(field(value, 'to')) && isGuideStart(value) && isGuideRide(field(value, 'ride'));
     case 'remind':
       return hasTexts(value, ['at', 'text']);
     case 'meet':
@@ -50,25 +60,15 @@ function isAction(value: unknown): value is LookupAction {
   }
 }
 
-const isNamedIcon = isOneOf<NonNullable<CardFact['icon']>>([
-  'route',
-  'clock',
-  'meal',
-  'flag',
-  'user',
-  'pin',
-  'lock',
-  'calendar',
-]);
-// A detail line has no icon (P06-173).
-const isIcon = (value: unknown): boolean => value === null || isNamedIcon(value);
+const isIcon = isOneOf<CardFact['icon']>(['route', 'clock', 'meal', 'flag', 'user', 'pin', 'lock', 'calendar']);
 
 function isFact(value: unknown): value is CardFact {
   return (
     isIcon(field(value, 'icon')) &&
     isText(field(value, 'text')) &&
     typeof field(value, 'strong') === 'boolean' &&
-    isTextOrNull(field(value, 'userId'))
+    isTextOrNull(field(value, 'userId')) &&
+    (field(value, 'detail') === undefined || field(value, 'detail') === true)
   );
 }
 

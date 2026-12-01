@@ -31,11 +31,11 @@ function placeFactOf(facts: readonly CardFact[]): number {
   return way >= 0 ? way : facts.findIndex(({ userId }) => userId === null);
 }
 
-// Every line has one weight (P06-173). A line without an icon is a detail of the line above it, such as how the shuttle
+// Every line has one weight (P06-173). A detail line (`detail`) is of the line above it, such as how the shuttle
 // is taken: small, under the words above, on one line.
 function Fact({ fact, onFriend, onRoute }: { fact: CardFact } & FactsPropsOf): ReactElement {
-  const { icon, text: words, userId } = fact;
-  if (icon === null) {
+  const { icon, text: words, userId, detail } = fact;
+  if (detail === true) {
     return (
       <Text accessibilityLabel={words} numberOfLines={1} style={styles.detail} testID="card-fact">
         {words}

@@ -155,7 +155,7 @@ describe('73동 pressed on a Friday (board a2)', () => {
 
     const lookup = lookupIn(response.body);
     expect(lookup.card?.facts).toEqual([
-      plain('route', '걸어서 4분 · 13:54 도착'),
+      plain('route', '24동에서 걸어서 4분 · 13:54 도착'),
       plain('clock', '15:30 수업 전까지 78분 머물 수 있어요'),
       plain('flag', '채용박람회 · 17:00까지 열려요'),
       plain('flag', '기업 설명회 · 16:00–17:00'),
