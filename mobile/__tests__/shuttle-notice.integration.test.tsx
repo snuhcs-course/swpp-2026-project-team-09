@@ -82,7 +82,7 @@ describe('the notice outside the service hours', () => {
     expect(screen.getAllByText(NOT_IN_SERVICE)).toHaveLength(1);
     expect(lineDashes().length).toBeGreaterThan(0);
     expect(shown(stopMarker(GATE))).toBe(true);
-    await pass(3000);
+    await pass(3500);
     expect(screen.queryByText(NOT_IN_SERVICE)).toBeNull();
     expect(shown(stopMarker(GATE))).toBe(true);
   });

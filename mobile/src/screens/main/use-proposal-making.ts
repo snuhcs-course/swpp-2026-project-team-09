@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -16,10 +17,11 @@ import type { QuestProposal } from '@/api/assistant-types';
 import { globalEventAnnouncersQuery } from '@/api/queries';
 import { now } from '@/clock';
 import { useToast } from '@/design-system';
+import { ownPartyHref } from '@/features/events/own-party';
 import { holdProposal } from '@/features/party/held-proposal';
 import { isReady, type PartyForm, proposalForm } from '@/features/party/making';
 import type { ChatBubble } from '@/features/assistant/use-chat';
-import { sendingIcon, useSendParty } from '../party/form/use-send';
+import { type Sending, sendingIcon, useSendParty } from '../party/form/use-send';
 import { showMine } from '../party/use-party-actions';
 import type { ProposalActions } from './chat-cards';
 import type { ProposalMaking } from './chat-proposal-card';
@@ -77,6 +79,13 @@ interface Kept {
 
 const EVERY_TURN: Kept = { latest: true, bubbles: [] };
 
+// Sending found a 파티 the User already holds for the event, which nothing changed: it opens, as the form's does.
+function openHeld(sent: Sending): void {
+  if (sent.sent === 'held') {
+    router.navigate(ownPartyHref(sent.own));
+  }
+}
+
 // `latest` is false while an earlier turn is reopened from the pill's list, where a change of a made 파티 is not sent.
 // `bubbles` are the conversation's, whose changes of a made 파티 keep the step they were worked out from.
 export function useProposalMaking(onMade: Made, { latest, bubbles }: Kept = EVERY_TURN): ProposalActions {
@@ -97,17 +106,18 @@ export function useProposalMaking(onMade: Made, { latest, bubbles }: Kept = EVER
     const form = proposalForm(proposal, announcers);
     const blocked = blockOf(proposal, form);
     if (blocked !== null) {
-      showToast(blocked);
+      showToast(blocked, { icon: 'failure' });
       return;
     }
     sending.current.add(bubbleId);
     mark(bubbleId, 'making');
     const invitees = proposal.invitees.map(({ id }) => id);
     void sendParty(form, invitees, null).then((sent) => {
-      showToast(sent.toast, undefined, sendingIcon(sent));
-      if (sent.sent === 'refused') {
+      showToast(sent.toast, { icon: sendingIcon(sent) });
+      if (sent.sent === 'refused' || sent.sent === 'held') {
         sending.current.delete(bubbleId);
         mark(bubbleId, 'ready');
+        openHeld(sent);
         return;
       }
       mark(bubbleId, 'made');

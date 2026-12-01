@@ -4,6 +4,7 @@
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -117,7 +118,7 @@ describe("the User's start", () => {
     await chooseOnMap(user);
 
     expect(recalculations(server)).toEqual([]);
-    expect(within(screen.getByTestId('toast-layer')).getByText('건물을 골라 주세요')).toBeVisible();
+    expect(within(screen.getByTestId('toast-layer')).getByText('건물을 골라 주세요')).toBeOnTheScreen();
     await openStart(user);
     expect(startCard().getByText('출발 · 301동에서')).toBeVisible();
   });

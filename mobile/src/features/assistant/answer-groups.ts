@@ -8,6 +8,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { KeptQuest, MapScene } from '@/api/assistant-types';
@@ -230,12 +231,7 @@ export function faceOf(
   standing: Standing | undefined,
 ): Face {
   const badge = standing === undefined ? undefined : BADGES[standing.state];
-  const face: Face = {
-    type: 'face',
-    name,
-    dashed: source === 'timetable',
-    ...(source === 'exact' ? { exact: true } : {}),
-  };
+  const face: Face = { type: 'face', name, dashed: source === 'timetable' };
   return badge === undefined ? face : { ...face, badge };
 }
 

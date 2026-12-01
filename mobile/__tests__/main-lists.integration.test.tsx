@@ -146,7 +146,7 @@ describe("a press on a Friend's row", () => {
     await press(user, FRIEND_ROW);
 
     expect(screen.getByRole('header', { name: '김민준' })).toBeVisible();
-    expect(lookOf(FRIEND)).toBe('person:full:free:f1:exact:selected');
+    expect(lookOf(FRIEND)).toBe('person:full:free:f1:selected');
     // The "close" level is past the "names" level: the full name is under the marker.
     expect(wordsUnder(FRIEND, '김민준')).toBeVisible();
     expect(placeOf(FRIEND)).not.toEqual(before);
@@ -176,7 +176,7 @@ describe("a press on a Friend's row before the map's cards came", () => {
     expect(screen.queryByTestId('map-card')).toBeNull();
     await pass(3000);
     expect(screen.getByRole('header', { name: '김민준' })).toBeVisible();
-    expect(lookOf(FRIEND)).toBe('person:full:free:f1:exact:selected');
+    expect(lookOf(FRIEND)).toBe('person:full:free:f1:selected');
   });
 
   it('opens nothing when the card was closed or another was asked for before the cards came', async () => {

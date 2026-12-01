@@ -13,6 +13,7 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
@@ -23,7 +24,8 @@ import { type FirstRun, useFirstRun } from '@/features/first-run/use-first-run';
 import { useActiveParty } from '@/features/parties/use-active-party';
 import { useAiRaised } from '../shell/ai-raised';
 import { useHideTabBarOnMain } from '../shell/main-tab-bar';
-import { AI_INPUT, type Room, takenUnderToast, takenUnderToastOverAnswer, takenUnderToastOverCard } from './layout';
+import { noticePlace } from '../notice-place';
+import { AI_INPUT, type Room } from './layout';
 import { type Taken, takenBy } from './map-bottom';
 import type { MainLayers } from './use-main-layers';
 import { useMadeQuestCard } from './use-made-quest-card';
@@ -35,16 +37,11 @@ import { useReceivedInvitation } from './use-received-invitation';
 import type { Selection } from './use-selection';
 import { mapChipOf } from './past-chats';
 
-// While the map is in front, a toast sits over the row of buttons or above an open card, wherever the card stands;
-// while the answer frame is shown, above its card once that is laid out, and where it sits without a card until then.
-function useToastOverMap({ cardHeight, answerHeight, lowered }: Room, framed: boolean): void {
+// While the map is in front, a notice stands just above the map's credit line (`noticePlace`).
+function useToastOverMap(room: Room): void {
   const { bottom } = useSafeAreaInsets();
-  let taken =
-    cardHeight === null ? takenUnderToast(bottom) : takenUnderToastOverCard(bottom, cardHeight, lowered === true);
-  if (framed) {
-    taken = answerHeight === null ? takenUnderToast(bottom) : takenUnderToastOverAnswer(bottom, answerHeight);
-  }
-  useToastAbove(taken, useIsFocused());
+  const place = noticePlace({ kind: 'map', room }, bottom);
+  useToastAbove(place.bottom, useIsFocused(), place.side);
 }
 
 interface RoomParts {
@@ -97,7 +94,7 @@ export function useRoom(
     inputHeight,
     lowered,
   };
-  useToastOverMap(room, framed);
+  useToastOverMap(room);
   return {
     room,
     setStage,

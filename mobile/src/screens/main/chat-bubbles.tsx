@@ -13,6 +13,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
@@ -24,6 +25,7 @@ import { type CardActions, Cards, type ProposalActions } from './chat-cards';
 import { ChatProposalCard } from './chat-proposal-card';
 import type { LibraryDone } from '@/library/cards/done';
 import { LibraryDoneRows } from './library/library-done';
+import { seatsBubbleOf } from './library/own-bubbles';
 
 // The map button of each layer, with the layer's own icon.
 const MAP_BUTTONS: Record<MapLayer, { label: string; icon: IconName }> = {
@@ -72,7 +74,10 @@ function Done({
       bubbleId={bubbleId}
       done={done}
       onSeats={() => {
-        actions.library.addOwn({ text: '좌석 현황이에요.', cards: [{ kind: 'library', library: done.seatsCard }] });
+        const bubble = seatsBubbleOf(done.seatsCard);
+        if (bubble !== null) {
+          actions.library.addOwn(bubble);
+        }
       }}
     />
   );

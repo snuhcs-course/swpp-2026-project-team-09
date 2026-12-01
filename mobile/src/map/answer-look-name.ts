@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerLabel, AnswerSymbol } from '@/design-system';
@@ -13,12 +14,7 @@ export function answerName(symbol: AnswerSymbol | null, label: AnswerLabel | nul
   const drawn = [
     symbol?.type ?? null,
     symbol?.type === 'face'
-      ? [
-          symbol.name,
-          symbol.dashed,
-          ...(symbol.badge === undefined ? [] : [symbol.badge]),
-          ...(symbol.exact === true ? ['exact'] : []),
-        ]
+      ? [symbol.name, symbol.dashed, ...(symbol.badge === undefined ? [] : [symbol.badge])]
       : null,
     symbol?.type === 'dot'
       ? [

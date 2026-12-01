@@ -6,9 +6,10 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { act } from '@testing-library/react-native';
+import { act, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { pass, screen } from './support/app';
 import { friendRows, openFriendScreen } from './support/friends';
@@ -17,6 +18,7 @@ import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { FRIEND } from './support/markers';
 import { startFresh } from './support/mocks';
 import { apiClient } from '@/api/client';
+import { color } from '@/design-system';
 
 // 친구 관리 against the mocks: the frame's twelve Friends, ten of whom the User sees.
 
@@ -128,5 +130,16 @@ describe('친구 끊기', () => {
 
     expect(screen.queryByRole('header', { name: '김민준님과 친구를 끊을까요?' })).toBeNull();
     expect(friendRows()).toContain('김민준');
+  });
+});
+
+describe("친구's head", () => {
+  it('draws the rule under "‹ 친구", over the search field, as the tabs and the sheets do', async () => {
+    await openFriendScreen('/me/friends');
+
+    expect(within(screen.getByTestId('full-screen-panel')).getByTestId('app-bar')).toHaveStyle({
+      borderBottomWidth: 1,
+      borderBottomColor: color.border,
+    });
   });
 });

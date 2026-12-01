@@ -52,15 +52,16 @@ interface InfoLineProps {
   children: string;
   // The lines it may take before "…"; left out, as many as it needs.
   lines?: number;
-  // The event of a 파티 for one, in blue: on a card, whose press opens the 파티; in the 모집글 and the room, `EventLine`.
+  // The event of a 파티 for one, in ink and a step darker than a card's muted lines. Blue only with `link`, where the
+  // line opens the event (`EventLine`); a card takes the press itself, so its event line is not blue.
   event?: boolean;
   // A card's smaller, muted words, or the 모집글's.
   small?: boolean;
-  // A line whose press opens something, in the 행사 line's blue: a place picked on the map (P06 ticket 27).
+  // A line whose press opens something, in blue: a place picked on the map (P06 ticket 27), or the event's line.
   link?: boolean;
 }
 
-// A line after its icon: the time, the place, the members, or the event in blue.
+// A line after its icon: the time, the place, the members, or the event. Blue only for a line that opens something.
 export function InfoLine({
   icon,
   children,
@@ -69,12 +70,11 @@ export function InfoLine({
   small = false,
   link = false,
 }: InfoLineProps): ReactElement {
-  const blue = event || link;
-  const ink = blue ? color.blue600 : small ? color.inkMuted : color.ink;
+  const ink = link ? color.blue600 : event || !small ? color.ink : color.inkMuted;
   return (
     <View style={styles.line} testID={event ? 'event-line' : undefined}>
       <View style={small ? styles.smallIcon : styles.icon}>
-        <Icon color={blue ? color.blue600 : color.inkMuted} name={icon} size={16} />
+        <Icon color={link ? color.blue600 : event ? color.ink : color.inkMuted} name={icon} size={16} />
       </View>
       <Text numberOfLines={lines} style={[small ? styles.smallWords : styles.words, { color: ink }]}>
         {children}
@@ -95,8 +95,10 @@ export function EventLine({ event }: { event: { id: string; title: string } }): 
   return (
     <>
       {view === null ? (
-        <View accessibilityLabel={label} accessible testID="event-line">
-          <InfoLine icon="calendar">{title}</InfoLine>
+        <View accessibilityLabel={label} accessible>
+          <InfoLine event icon="calendar">
+            {title}
+          </InfoLine>
         </View>
       ) : (
         <Pressable
@@ -110,7 +112,7 @@ export function EventLine({ event }: { event: { id: string; title: string } }): 
           style={({ pressed }) => [styles.linkRow, pressed && styles.pressed]}
         >
           <View style={styles.grow}>
-            <InfoLine event icon="calendar">
+            <InfoLine event icon="calendar" link>
               {title}
             </InfoLine>
           </View>

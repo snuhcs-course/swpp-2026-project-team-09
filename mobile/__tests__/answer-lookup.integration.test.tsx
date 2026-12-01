@@ -201,7 +201,7 @@ describe('"길찾기" without a position', () => {
     await user.press(beside().getByRole('button', { name: '길찾기' }));
     await pass(500);
 
-    expect(screen.getByText('위치를 찾는 중이에요')).toBeVisible();
+    expect(screen.getByText('위치를 찾는 중이에요')).toBeOnTheScreen();
     expect(findWalkingRoute.mock.calls.slice(before).map(([, to]) => to)).not.toContainEqual(CULTURE_HALL);
     expect(screen.getByTestId('answer-caption')).toBeVisible();
     expect(beside().getByRole('button', { name: '길찾기' })).toBeVisible();

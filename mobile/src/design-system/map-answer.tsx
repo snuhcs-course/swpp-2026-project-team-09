@@ -11,36 +11,27 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { Text } from './scaled-text';
-import { Icon, type IconName } from './icon';
+import type { IconName } from './icon';
 import { MapPin } from './map-pin';
-import {
-  ANSWER_SYMBOL_BOX,
-  CANDIDATE_ROUND,
-  CAPSULE,
-  CAPSULE_EDGE,
-  GAP,
-  markTone,
-  MEAL_NUMBER,
-  RING,
-} from './map-answer-box';
+import { ANSWER_SYMBOL_BOX, CAPSULE, CAPSULE_EDGE, GAP, markTone, RING } from './map-answer-box';
 import { FaceSymbol, type FaceBadge } from './map-answer-face';
 import { MapAnswerLabel } from './map-answer-label';
-import { RoundNumber } from './round-number';
-import { color, kindTone, mapText, radius, shadow, space, text, type ToneKind } from './tokens';
+import { MapMark } from './map-mark';
+import { color, kindTone, mapMark, mapText, radius, shadow, space, type ToneKind } from './tokens';
 
 export { ANSWER_SYMBOL_BOX, answerLabelBox, CAPSULE, MEAL_NUMBER } from './map-answer-box';
 
 export type AnswerSymbol =
   | { type: 'me' }
-  // `dashed`: the position comes from the Timetable. `exact`: a green dot at the face's lower right, the position
-  // measured at the exact level. `badge`: a "?" (`waiting`) or a "✓" (`accepted`) at the face's upper right; the
-  // caller says what it means.
-  | { type: 'face'; name: string; dashed: boolean; badge?: FaceBadge; exact?: boolean }
+  // `dashed`: the position comes from the Timetable. `badge`: a "?" (`waiting`) or a "✓" (`accepted`) at the face's
+  // upper right; the caller says what it means.
+  | { type: 'face'; name: string; dashed: boolean; badge?: FaceBadge }
   // `faded`: drawn pale. `meal`: a listed answer's place (P04 ticket 85): the pick solid with a white number, a
   // candidate soft with a rim and number in its kind's colour; left out, a candidate a small dot. `kind`: the kind
   // whose colour the pick and a candidate take (`kindTone`); left out, a study answer's with `study`, a meal's with
@@ -120,10 +111,9 @@ function partOf(testID: string | undefined, part: string): string | undefined {
 
 type DotSymbol = Extract<AnswerSymbol, { type: 'dot' }>;
 
-// A listed answer's other candidate (P04 ticket 85): a soft ground in a rim, and a number, in its kind's colour. The
-// rim is its outside edge, with no white ring or shadow around it: the round and its number take that room (P04 ticket
-// 91).
-function MealCandidate({
+// A candidate not chosen (P04 ticket 85, P06-131): the map mark's pale round of 24, a soft ground in a rim and a number
+// in its kind's colour, for every kind of answer.
+function CandidateRound({
   number,
   kind,
   testID,
@@ -134,48 +124,53 @@ function MealCandidate({
 }): ReactElement {
   const { ink, soft } = kindTone[kind];
   return (
-    <View style={[styles.mealCandidate, { borderColor: ink, backgroundColor: soft }]} testID={testID}>
-      {number === null ? null : (
-        <RoundNumber inside={MEAL_INSIDE} number={number} style={[styles.mealNumber, { color: ink }]} />
-      )}
-    </View>
+    <MapMark
+      ink={ink}
+      number={number ?? undefined}
+      part="dot"
+      size="small"
+      soft={soft}
+      state="candidate"
+      testID={testID}
+    />
   );
 }
 
-// The size of a dot that may hold a number, by its role.
-const PICK_DOT = 30;
-const DOT_SIZES: Partial<Record<DotSymbol['role'], number>> = { pick: PICK_DOT, candidate: CANDIDATE_ROUND };
-// The inside of a meal candidate's coral round: its size less its coral rim.
-const MEAL_RIM = 1.5;
-const MEAL_INSIDE = CANDIDATE_ROUND - 2 * MEAL_RIM;
+// The ground of a small dot, by its role.
+const SMALL_INK: Record<'dropped' | 'stop' | 'kept', string> = {
+  dropped: kindTone.dropped.soft,
+  stop: color.svcShuttle,
+  kept: color.inkMuted,
+};
 
-// The icon inside a pick's round: the study layer's book of a 관정 booking, as the layer's own marks draw it, or a
-// step's kind's icon.
-const STUDY_BOOK = 16;
-
+// A numbered or small mark of an answer (P06-131), on the map mark: the chosen place filled at 40 with the halo, holding
+// its number, a 관정 booking's study book or a step's kind's icon; a candidate pale at 24; a dropped place, a shuttle
+// stop or a Quest already set a dot of 14; the next Class's square of 18.
 function Dot(symbol: DotSymbol & { testID?: string }): ReactElement {
   const { role, number, meal = false, study = false, icon, testID } = symbol;
   const kind = markTone(symbol);
-  if (meal && role === 'candidate') {
-    return <MealCandidate kind={kind} number={number} testID={testID} />;
+  if (role === 'candidate') {
+    return <CandidateRound kind={kind} number={number} testID={testID} />;
   }
-  const inside = (DOT_SIZES[role] ?? CANDIDATE_ROUND) - 2 * RING;
-  const studyPick = study && role === 'pick';
+  if (role === 'next') {
+    return <View style={styles.next} testID={partOf(testID, 'dot')} />;
+  }
+  if (role !== 'pick') {
+    return <MapMark ink={SMALL_INK[role]} part="dot" size="dot" testID={testID} />;
+  }
   // A 관정 booking's pick holds the study layer's book, as a step's round holds its kind's icon.
-  const glyph = icon ?? (studyPick && !meal ? 'bookOpen' : undefined);
-  const ground = role === 'pick' || role === 'candidate' ? { backgroundColor: kindTone[kind].ink } : null;
+  const glyph = icon ?? (study && !meal ? 'bookOpen' : undefined);
   return (
-    <View style={[styles.dot, styles[role], ground]} testID={testID}>
-      {glyph === undefined ? null : (
-        // Its test id beside its round's: "m:dot" → "m:book" for the study layer's book, "m:icon" for another.
-        <View testID={testID?.replace(/:dot$/u, glyph === 'bookOpen' ? ':book' : ':icon')}>
-          <Icon color={color.onPrimary} name={glyph} size={STUDY_BOOK} />
-        </View>
-      )}
-      {number === null ? null : (
-        <RoundNumber inside={inside} number={number} style={role === 'pick' ? styles.pickNumber : styles.number} />
-      )}
-    </View>
+    <MapMark
+      glyph={glyph}
+      glyphPart={glyph === 'bookOpen' ? 'book' : 'icon'}
+      ink={kindTone[kind].ink}
+      number={glyph === undefined ? (number ?? undefined) : undefined}
+      part="dot"
+      size="normal"
+      state="chosen"
+      testID={testID}
+    />
   );
 }
 
@@ -187,7 +182,7 @@ function MarkSymbol({ symbol, testID }: { symbol: AnswerSymbol; testID?: string 
   if (symbol.type === 'face') {
     return <FaceSymbol {...symbol} testID={testID} />;
   }
-  return <Dot {...symbol} testID={partOf(testID, 'dot')} />;
+  return <Dot {...symbol} testID={testID} />;
 }
 
 // A meal candidate's minutes (P04 ticket 83): a white capsule whose near end is room for the candidate's numbered round.
@@ -199,7 +194,7 @@ function MinutesCapsule({ label, testID }: { label: AnswerLabel; testID?: string
   const { number, side, title, faded = false, clock = false, study, kind } = label;
   const round =
     number === null ? null : (
-      <MealCandidate kind={markTone({ kind, meal: true, study })} number={number} testID={partOf(testID, 'dot')} />
+      <CandidateRound kind={markTone({ kind, meal: true, study })} number={number} testID={testID} />
     );
   if (round !== null && title === '') {
     return <View testID={testID}>{round}</View>;
@@ -227,7 +222,7 @@ function SideLabel({ label, testID }: { label: AnswerLabel; testID?: string }): 
   );
 }
 
-// A mark of an answer on the map, as one picture: a symbol box of 36 by 36, which may be empty, and a label at one
+// A mark of an answer on the map, as one picture: a symbol box of 40 by 40, which may be empty, and a label at one
 // side of it. Its anchor is the centre of the symbol box, so that a label never covers its own point. A meal
 // candidate's minutes are a capsule alone (`MinutesCapsule`).
 export function MapAnswerMark({
@@ -252,45 +247,34 @@ export function MapAnswerMark({
       testID={testID}
     >
       <View style={styles.box} testID={partOf(testID, 'symbol')}>
-        {symbol === null ? null : <MarkSymbol symbol={symbol} testID={testID} />}
+        {symbol === null ? null : (
+          // In the box's middle: the map mark keeps to its start, which would beat the box's centring.
+          <View style={styles.held}>
+            <MarkSymbol symbol={symbol} testID={testID} />
+          </View>
+        )}
       </View>
       {label === null ? null : <SideLabel label={label} testID={partOf(testID, 'label')} />}
     </View>
   );
 }
 
-const CANDIDATE_DOT = CANDIDATE_ROUND;
-const SMALL_DOT = 14;
 const NEXT_SQUARE = 18;
 
 const styles = StyleSheet.create({
   mark: { alignSelf: 'flex-start', alignItems: 'center', gap: GAP },
-  faded: { opacity: 0.45 },
+  faded: { opacity: mapMark.dimmed },
   box: { alignItems: 'center', justifyContent: 'center', width: ANSWER_SYMBOL_BOX, height: ANSWER_SYMBOL_BOX },
-  dot: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.full,
+  held: { alignSelf: 'center' },
+  next: {
+    width: NEXT_SQUARE,
+    height: NEXT_SQUARE,
+    borderRadius: radius.sm,
     borderWidth: RING,
     borderColor: color.surface,
+    backgroundColor: color.snuBlue,
     boxShadow: shadow.dot,
   },
-  pick: { width: PICK_DOT, height: PICK_DOT },
-  candidate: { width: CANDIDATE_DOT, height: CANDIDATE_DOT },
-  dropped: { width: SMALL_DOT, height: SMALL_DOT, backgroundColor: kindTone.dropped.soft },
-  next: { width: NEXT_SQUARE, height: NEXT_SQUARE, borderRadius: radius.sm, backgroundColor: color.snuBlue },
-  stop: { width: SMALL_DOT, height: SMALL_DOT, backgroundColor: color.svcShuttle },
-  kept: { width: SMALL_DOT, height: SMALL_DOT, backgroundColor: color.inkMuted },
-  pickNumber: { ...mapText.smallTitle, color: color.onPrimary },
-  mealCandidate: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: CANDIDATE_ROUND,
-    height: CANDIDATE_ROUND,
-    borderRadius: radius.full,
-    borderWidth: MEAL_RIM,
-  },
-  mealNumber: { fontFamily: mapText.smallTitle.fontFamily, fontSize: MEAL_NUMBER },
   capsule: {
     alignSelf: 'flex-start',
     alignItems: 'center',
@@ -303,11 +287,10 @@ const styles = StyleSheet.create({
   },
   capsuleRight: { flexDirection: 'row', paddingRight: space[2] },
   capsuleLeft: { flexDirection: 'row-reverse', paddingLeft: space[2] },
-  // The near end, under the round or holding it, and the gap before the words.
-  roundRoom: { width: CAPSULE - CAPSULE_EDGE + space[1] },
-  roomRight: { alignItems: 'flex-start', paddingLeft: (CAPSULE - CANDIDATE_DOT) / 2 - CAPSULE_EDGE },
-  roomLeft: { alignItems: 'flex-end', paddingRight: (CAPSULE - CANDIDATE_DOT) / 2 - CAPSULE_EDGE },
+  // The near end: the round fills it, over the capsule's edge, and the gap before the words.
+  roundRoom: { width: CAPSULE - CAPSULE_EDGE + space[1], marginVertical: -CAPSULE_EDGE },
+  roomRight: { alignItems: 'flex-start', marginLeft: -CAPSULE_EDGE },
+  roomLeft: { alignItems: 'flex-end', marginRight: -CAPSULE_EDGE },
   minutes: { ...mapText.smallTitle, color: color.ink },
   clock: { color: color.quest },
-  number: { ...text.micro, fontFamily: mapText.smallTitle.fontFamily, letterSpacing: 0, color: color.onPrimary },
 });
