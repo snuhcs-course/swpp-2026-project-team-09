@@ -40,9 +40,8 @@ import { ROUTE_BUTTON } from '@/features/map/route-words';
 // The icons a card's lines use, by their names in the design system.
 export type CardIcon = 'clock' | 'pin' | 'users' | 'info' | 'route' | 'meal';
 
-// How a person's Avatar shows their position. `stale`: the position is over two minutes old, and the Avatar is
-// dimmed. `exact`: a Friend seen at the exact level on a position that is not old, whose Avatar carries a green dot.
-type PersonSeen = { stale: boolean; exact?: boolean };
+// How a person's face shows their position. `stale`: the position is over two minutes old, and the face is dimmed.
+type PersonSeen = { stale: boolean };
 
 // What stands for the thing, at the head of its card and as its marker on the map:
 // - a person: the Avatar, with the status for a Friend; `presence` is null for a member of the User's Party who is
@@ -338,12 +337,11 @@ function friendCards(sources: MapSources): CardView[] {
       return [];
     }
     const info = stale === null ? (detail === '' ? [] : [line('info', detail)]) : [staleLine(stale)];
-    const exact = stale === null && sources.positions.find(({ userId }) => userId === id)?.level === 'exact';
     return [
       {
         id: cardId.friend(id),
         kind: 'friend',
-        mark: { type: 'person', id, name, photo, presence, stale: stale !== null, ...(exact ? { exact } : {}) },
+        mark: { type: 'person', id, name, photo, presence, stale: stale !== null },
         marker: {
           name: detail === '' ? name : `${name} · ${detail}`,
           short: givenName(name),

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply, MapScene } from '@/api/assistant-types';
@@ -92,11 +93,11 @@ function minsuSeenAt(source: Source): MapScene {
 }
 
 // Partitions: a Friend at the exact level, at the building level, and from the Timetable; the User's own symbol.
-// Expected values: P02 ticket 20, the green dot at the exact level only, the plain ring at the building level, and
-// the dashed ring from the Timetable as before.
+// Expected values: the plain ring at the exact and the building level (P06-143: the green dot is gone), and the
+// dashed ring from the Timetable as before.
 describe("a face's level", () => {
   it.each([
-    ['exact', { type: 'face', name: '민수', dashed: false, exact: true }],
+    ['exact', { type: 'face', name: '민수', dashed: false }],
     ['building', { type: 'face', name: '민수', dashed: false }],
     ['timetable', { type: 'face', name: '민수', dashed: true }],
   ] as const)('draws a Friend at the %s level as the ticket says', (source, symbol) => {

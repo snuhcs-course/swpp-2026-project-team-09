@@ -551,16 +551,15 @@ above the navigation.
   wireframe's order, the later above the earlier: the lists, the zoom control or the card, the controls.
 - **Markers.** `useMapCards()` gives one `CardView` for each thing on the map, and `useThings(cards, detail,
 selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under its card's id. A Friend who can be
-  seen and a member of the User's Party who is no Friend are the wireframe's teardrop at every zoom, in the status's
-  colour or the Party's: small while the whole campus is in view, at full size from the `pins` level, and with the
-  full name under it from the `names` level. A Friend whose position is at the exact level (`Position.level`) carries
-  a green dot at the face, none at the building level or while dimmed. A live position's level replaces the one before; one without a
-  level keeps it. A Friend whose position is not known has no marker. The Global Event,
-  the User's Party and a Shared Quest are light glass tags (`MapTag`, changelog 11.24 § 4-4): the kind's line icon in its
-  colour on that colour at 14%, a round of 20 while the whole campus is in view, of 26 from the `pins` level, and the
-  icon with the short name inside the tag from the `names` level, drawn into the marker's picture, on a ground of 95%
-  so that the map's own words under it do not read through. A tag sits on its
-  middle; a chosen one has a navy border and ring. A 퀘스트's tag is at 70%, with a lighter rim and shadow. Several
+  seen and a member of the User's Party who is no Friend are the map mark's face round at every zoom (`MapPerson`, P06-143), its rim in the
+  status's colour or the Party's: small while the whole campus is in view, at full size from the `pins` level, and with
+  the full name under it from the `names` level. A face sits on its centre and carries no dot for how its position was
+  measured. A live position's level replaces the one before; one without a level keeps it. A Friend whose position is not known has no marker. The Global Event,
+  the User's Party and a Shared Quest are `MapTag`'s map mark (`MapMark`, P06-129): a round of 24 while the whole
+  campus is in view and of 32 from the `pins` level, a 파티 and a 퀘스트 filled with a white icon, a 행사 white inside a
+  ring of its colour; from the `names` level a capsule of that height with the icon and the short name, drawn into the
+  marker's picture. A mark sits on its centre and has no tail; a chosen one is 40 with a halo 6 wide in its own colour
+  at 26%. 내 일정 keeps the light glass tag (changelog 11.24 § 4-4). Several
   kinds at one place are one such tag with a round for each kind. A Party's pin counts its members; a Global Event's counts the Quests
   that gather for it (`GET /quests/recruiting`) when they are more than one. Of the Global Events, only Favorite Events
   stand on the map (`src/features/map/event-pins.ts`), unless the interest marks keep them: once the main server
@@ -783,8 +782,8 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   the shuttle's vehicles, and the User's own Avatar give way; the Avatars of Friends and of the other people of the
   User's Party stay, but for those of the Plan's people, whom the marks draw, and those near one of the Plan's own
   marks, which they would lie over (`nearOwnMark`). A face shows two characters of the name, so its tag leaves out a
-  name that short ("18분" beside the face "민수"). A face's ring says how the Friend is seen: a green dot at its lower
-  right for the source `exact`, a plain ring for `building`, and a dashed one for `timetable`. The looks of every Plan
+  name that short ("18분" beside the face "민수"). A face's rim says how the Friend is seen: solid for a measured
+  position (`exact` or `building`), dashed for one guessed from the Timetable (`timetable`). The looks of every Plan
   are asked for when the answer comes. The camera
   goes in one glide to where `answerCamera` (`src/features/assistant/answer-camera.ts`) works it out for the view:
   the fit of the answer's points between the pill and the card, with the room the marks there need (`roomsOf`) and 64
@@ -1731,24 +1730,30 @@ The app's look is the team's design system "SNU Now", the one the wireframes are
 
 A repeated element that the design system lacks becomes a shared component here, not a copy in each screen.
 
+Every mark on the map is one part, `MapMark` (`map-mark.tsx`, P06-128): a round, a face round or the shuttle's
+rounded square at one of four sizes from `mapMark` in `tokens.ts` (14, 24, 32 and 40, each across its white ring of
+2), on its centre and with no tail. A chosen mark is 40 with a halo 6 wide in its own colour at 26% (a dot stays 14),
+and a dimmed one is at 45%. `MarkBadges` draws the signals the same way on every mark: the red dot of 12 or a glyph
+badge of 16 at the upper right and the count, a dark pill 18 high, at the lower right.
+
 `MapDot` is a marker from far away, which the frames draw and the design system does not name. A 행사, a 파티 and a
-퀘스트 are `MapTag`'s round of 20; a campus service is its colour in a white border, 4 larger and inside a ring of the
-key colour when selected. `MapStudyPin` is the 공부공간 layer's round of 22 in `svcStudy` with a white open book (`bookOpen`) and a tail (grey and
-faint for a building the User may not use), and `MapStudyCluster` a light see-through round of that colour with the
+퀘스트 are `MapTag`'s mark of 24; a campus service is a dot of 14 in its colour, with the halo when selected.
+`MapStudyPin` is the 공부공간 layer's mark of 32 in `svcStudy` with a white open book (`bookOpen`) (grey and dimmed
+for a building the User may not use), and `MapStudyCluster` a light see-through round of that colour with the
 count in a round of it (changelog 11.24 § 4-6; the canvas's sky sank into the map's campus). The 식당 layer's pin is
 `pinDining` coral; its button, card and the chat's restaurant cards are the darker `svcDining` coral, which white
 words read on. 공부공간 shows the open book everywhere.
 
-`MapPerson` is a person on the map, which the `Main` wireframe draws and the design system does not name: a teardrop
-filled with a colour of `presence`, with the person's small Avatar in it, 24 wide in its `small` form and 36
-otherwise. Its box ends at its tip. A selected one is 1.18 times as large, inside a white ring and a ring of the key
-colour. `exact` puts a green dot of 11 on the drop's rim at the face's lower right, outside the Avatar, and `addable` a
-"+" at its upper right; with either the box grows at the sides and the top, and the tip keeps its place. `presence`
+`MapPerson` is a person on the map, the same on the everyday map and in an answer (P06-143): `MapMark`'s face round,
+the photo or two letters of the name on a soft ground inside a rim of 2 in a colour of `presence`, 24 in its `small`
+form and 32 otherwise, on its centre. A selected one is 40 with the halo in its rim's colour; a stale or faded one is
+at 45%. `dashed` draws the rim dashed, for a position guessed from the Timetable. `badge` puts a glyph badge of 16 at
+its upper right: "+" (`add`), "✓" (`accepted`) or "?" (`waiting`). `presence`
 names the colours of what a person is doing: `free`, `class`, `moving` and `off`, the statuses, which an Avatar's dot
 uses too, and `member`, a member of the User's Party who is no Friend.
 
-`MapRestaurant` is a restaurant on the map (changelog 11.24 § 4-5): a coral round of 22 with a white fork and knife, a
-white ring and a triangular tail; selected, 26 inside a ring of the key colour. `DayTile` is a day to choose as the
+`MapRestaurant` is a restaurant on the map (changelog 11.24 § 4-5): the coral mark of 32 with a white fork and knife;
+selected, 40 with the halo. `DayTile` is a day to choose as the
 `PartyCreate` frame's date sheet draws it: 52 by 60, the day's name over its number, Sunday in red, Saturday in blue,
 the chosen one in navy.
 
@@ -1919,13 +1924,16 @@ for each look and kept for as long as the app runs:
     which is new with every answer of the server, is no part of the name;
   - a place of each kind of the design system, as a `dot` from far away or a `pin` from close, a pin with its
     `count` when it has one, `selected` or not, such as `official:dot`, `party:pin:4` and `party:pin:4:selected`;
-  - a mark of an answer (`answer`): `MapAnswerMark`, a symbol box of 36, which may be empty, and a label at one side
-    of it, words included, named by what it draws, such as `answer:[…]`. It stands on the centre of its symbol box.
+  - a mark of an answer (`answer`): `MapAnswerMark`, a symbol box of 40, the chosen mark's side, which may be empty,
+    and a label at one side of it, words included, named by what it draws, such as `answer:[…]`. It stands on the
+    centre of its symbol box. Its numbered marks are `MapMark`'s (P06-131): the chosen place filled at 40 with the
+    halo, a candidate not chosen the pale round of 24 for every kind, a dropped place, a shuttle stop and a Quest
+    already set a dot of 14; the minutes capsule and the chips are 24 high in Bold 12.
 - Two looks that draw the same picture have the same name, so the pictures stay few: two for each person in each
   tone the person was seen in, a dot and a pin for each kind of place and count, and the selected look of the one
   thing that is selected. No look but an answer's has a label: a name is the map's own text.
-- A person's marker and a pin stand on their tip, the bottom of their view; a dot and the User's own Avatar sit on
-  their middle (`anchor`).
+- Every look sits on its middle (`anchor`), people and places alike, since none has a tail (P06-129, P06-143); an
+  answer's look stands on the centre of its symbol box.
 - The main screen asks for every unselected look of its cards when the cards come, so that a change of the level of
   detail finds its pictures made. A selected look is made when something is selected.
 - `useMarkerImages(looks)` answers one `MarkerImage` for each look, in the order asked. An image names its look at

@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BackHandler } from 'react-native';
@@ -120,7 +121,7 @@ describe('an open card', () => {
 
     await press(user, '닫기');
     expect(screen.queryByTestId('map-card')).toBeNull();
-    expect(lookOf(FRIEND)).toBe('person:small:free:f1:exact');
+    expect(lookOf(FRIEND)).toBe('person:small:free:f1');
     expect(screen.getByRole('button', { name: '확대' })).toBeVisible();
   });
 

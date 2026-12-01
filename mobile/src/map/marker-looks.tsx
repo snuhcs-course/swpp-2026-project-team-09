@@ -25,9 +25,11 @@
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
+import { View } from 'react-native';
 import {
   ANSWER_SYMBOL_BOX,
   CAPSULE,
+  color,
   type AnswerLabel,
   type AnswerSymbol,
   type LabelSide,
@@ -35,7 +37,8 @@ import {
   MapDot,
   MapGroupDot,
   MapGroupPin,
-  MapMarkBadge,
+  MapMark,
+  mapMark,
   MapPerson,
   MapPin,
   type MapPlaceKind,
@@ -87,11 +90,11 @@ interface InterestLook {
 export type MarkerLook =
   // The User's own Avatar. `small` is its look while the whole campus is in view: three quarters of its size.
   | { kind: 'me'; small?: boolean }
-  // A person: a Friend in the status's colour, or a member of the User's Party in the tone `member`. The frames'
-  // teardrop with the person's letters or photo in it. `small` is its look while the whole campus is in view.
+  // A person: a Friend in the status's colour, or a member of the User's Party in the tone `member`. The face round
+  // with the person's letters or photo in it (P06-143). `small` is its look while the whole campus is in view.
   // `id` is the person's own, which names the look; `name` and `photo` are what is drawn. `stale` is dimmed: the
-  // position is old. `addable` carries a "+": a press adds the Friend to the answer on screen. `exact` carries a green
-  // dot: a Friend seen at the exact level. `faded` is faint: an answer is up that the person is not in.
+  // position is old. `addable` carries a "+": a press adds the Friend to the answer on screen. `faded` is dimmed: an
+  // answer is up that the person is not in.
   | {
       kind: 'person';
       id: string;
@@ -101,7 +104,6 @@ export type MarkerLook =
       stale?: boolean;
       faded?: boolean;
       addable?: boolean;
-      exact?: boolean;
       name: string;
       photo: string | null;
     }
@@ -124,7 +126,9 @@ export type MarkerLook =
   | { kind: 'study-cluster'; count: number; selected?: boolean }
   // The Place of restaurants with menus today, at every level of detail.
   | { kind: 'restaurant'; selected?: boolean }
-  // Things of several kinds at one place: a pill of a part for each kind, in the order given, on a white tail (P06-96).
+  // A building pressed that holds no mark (P06-129): the navy dot of 14 with the chosen halo.
+  | { kind: 'pressed' }
+  // Things of several kinds at one place: a pill of a part for each kind, in the order given, on its centre (P06-96, P06-129).
   // `starred` draws the official part's star on a pin: a Favorite Event is among them. `asks` carries the red dot of a
   // received invitation among them. No name: the pill has none at any level.
   | ({
@@ -148,6 +152,9 @@ function parts(...names: (string | false)[]): string {
 export function lookName(look: MarkerLook): string {
   if (look.kind === 'me') {
     return look.small === true ? 'me:small' : 'me';
+  }
+  if (look.kind === 'pressed') {
+    return 'pressed';
   }
   if (look.kind === 'tutorialStep') {
     return `tutorialStep:${JSON.stringify([look.shape, look.ink, look.words ?? ''])}`;
@@ -175,12 +182,11 @@ export function lookName(look: MarkerLook): string {
   }
   if (look.kind === 'person') {
     const photo = look.photo !== null && 'photo';
-    const exact = look.exact === true && 'exact';
     const stale = look.stale === true && 'stale';
     const faded = look.faded === true && 'faded';
     const addable = look.addable === true && 'addable';
     const size = look.small === true ? 'small' : 'full';
-    return parts('person', size, look.tone, look.id, photo, exact, stale, faded, selected, addable);
+    return parts('person', size, look.tone, look.id, photo, stale, faded, selected, addable);
   }
   return placeName(look, selected);
 }
@@ -211,47 +217,27 @@ function interestParts({ fresh, faded }: InterestLook): (string | false)[] {
   return [fresh === true && 'fresh', faded === true && 'faded'];
 }
 
-// A mark's red dot and fade around a place's or a group's view, which grows to hold the dot: below too for a look that
-// sits on its middle, so that its middle stays the box's.
+// Whether a place's or a group's look carries the red dot: something newly posted for the User, or a received
+// invitation waiting for the User's answer.
+function dotOf(look: Extract<MarkerLook, { form: MarkerForm }>): boolean {
+  return look.fresh === true || ('asks' in look && look.asks === true);
+}
+
+// A faded mark is dimmed as every dimmed mark is (P06-129).
 function withInterest(look: Extract<MarkerLook, { form: MarkerForm }>, view: ReactElement): ReactElement {
-  const asks = 'asks' in look && look.asks === true;
-  if (look.fresh !== true && look.faded !== true && !asks) {
-    return view;
-  }
-  return (
-    <MapMarkBadge
-      asks={asks}
-      counted={'count' in look && look.form === 'pin' && (look.count ?? 0) > 0}
-      faded={look.faded}
-      form={standsOnTip(look) ? 'pin' : 'dot'}
-      fresh={look.fresh}
-      named={'label' in look && look.label !== undefined}
-    >
-      {view}
-    </MapMarkBadge>
-  );
+  return look.faded === true ? <View style={{ alignSelf: 'flex-start', opacity: mapMark.dimmed }}>{view}</View> : view;
 }
 
 export function hasPhoto(look: MarkerLook): boolean {
   return look.kind === 'person' && look.photo !== null;
 }
 
-// The pins with a tail stand on their tip, the bottom of their view: a person's marker, a restaurant's, the tutorial's
-// place, a group's pill, and a 공부공간's and the shuttle's pin. Everything else sits on its middle: a round thing, and
-// the tags of a 행사, a 파티 and a 퀘스트.
-export function standsOnTip(look: MarkerLook): boolean {
-  if (look.kind === 'person' || look.kind === 'restaurant' || look.kind === 'group') {
-    return true;
-  }
-  return (look.kind === 'library' || look.kind === 'shuttle') && look.form === 'pin';
-}
-
-// The point of a look's box that stands on its position, as shares of the box's width and height: the tip, the
-// middle, or for an answer's look the centre of its symbol box, and for a meal candidate's minutes the centre of the
+// The point of a look's box that stands on its position, as shares of the box's width and height: the middle, as
+// every mark sits on its centre (P06-143), or for an answer's look the centre of its symbol box, and for a meal candidate's minutes the centre of the
 // capsule's near end, where the candidate's round stands (P04 ticket 83). A box not laid out yet stands on its middle.
 export function anchorShare(look: MarkerLook, { width, height }: Size): { x: number; y: number } {
   if (look.kind !== 'answer' || look.label === null) {
-    return { x: 0.5, y: standsOnTip(look) ? 1 : 0.5 };
+    return { x: 0.5, y: 0.5 };
   }
   if (width <= 0 || height <= 0) {
     return { x: 0.5, y: 0.5 };
@@ -285,8 +271,7 @@ function PlainLookView({ look, onPhotoSettled, testID }: LookViewProps): ReactEl
   if (look.kind === 'person') {
     return (
       <MapPerson
-        addable={look.addable}
-        exact={look.exact}
+        badge={look.addable === true ? 'add' : undefined}
         name={look.name}
         onPhotoSettled={onPhotoSettled}
         selected={look.selected}
@@ -302,6 +287,9 @@ function PlainLookView({ look, onPhotoSettled, testID }: LookViewProps): ReactEl
   if (look.kind === 'restaurant') {
     return <MapRestaurant selected={look.selected} />;
   }
+  if (look.kind === 'pressed') {
+    return <MapMark ink={color.snuBlue} size="dot" state="chosen" testID={testID} />;
+  }
   if (look.kind === 'tutorialStep') {
     return <MapTutorialStep ink={look.ink} shape={look.shape} words={look.words} />;
   }
@@ -310,15 +298,19 @@ function PlainLookView({ look, onPhotoSettled, testID }: LookViewProps): ReactEl
   }
   if (look.kind === 'group') {
     return look.form === 'dot' ? (
-      <MapGroupDot kinds={look.kinds} selected={look.selected} />
+      <MapGroupDot dot={dotOf(look)} kinds={look.kinds} selected={look.selected} />
     ) : (
-      <MapGroupPin kinds={look.kinds} selected={look.selected} starred={look.starred} />
+      <MapGroupPin dot={dotOf(look)} kinds={look.kinds} selected={look.selected} starred={look.starred} />
     );
   }
   if (look.kind === 'study-cluster') {
     return <MapStudyCluster count={look.count} selected={look.selected} />;
   }
-  return look.form === 'dot' ? <MapDot kind={look.kind} selected={look.selected} /> : <PlacePin look={look} />;
+  return look.form === 'dot' ? (
+    <MapDot dot={dotOf(look)} kind={look.kind} selected={look.selected} />
+  ) : (
+    <PlacePin look={look} />
+  );
 }
 
 // A place's pin, whose icon is the filled star for a Favorite Event.
@@ -328,6 +320,7 @@ function PlacePin({ look }: { look: Extract<MarkerLook, { kind: MapPlaceKind }> 
   return (
     <MapPin
       count={count}
+      dot={dotOf(look)}
       filled={star}
       icon={star ? 'star' : undefined}
       kind={kind}
@@ -338,7 +331,7 @@ function PlacePin({ look }: { look: Extract<MarkerLook, { kind: MapPlaceKind }> 
   );
 }
 
-// The design system's view of a look, with an interest mark's red dot or fade around a place's or a group's.
+// The design system's view of a look, a place's or a group's faded when an interest mark fades it.
 export function LookView(props: LookViewProps): ReactElement {
   const { look } = props;
   return 'form' in look ? withInterest(look, <PlainLookView {...props} />) : <PlainLookView {...props} />;
