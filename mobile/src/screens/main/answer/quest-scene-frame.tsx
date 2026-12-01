@@ -28,10 +28,11 @@ export const MANAGE_WORDS = '관리';
 // What a screen reader says for the sheet's ✕.
 const CLOSE_SCENE = '일정 닫기';
 
-// The scene's actions for the User's own: 관리, which opens the room, and 파티 활성화 as the room's main one (none for a
-// Quest taken alone, or a Party already on).
+// The scene's actions for the User's own: 파티 활성화 as the room's, the main one at the right (none for a Quest taken
+// alone, or a Party already on), and 관리, which opens the room, at its left; 관리 alone is the main one (P05 ticket
+// 116).
 function MineActions({ quest }: { quest: Quest }): ReactElement {
-  const partyOn = usePartyOn(quest.id, '파티 활성화');
+  const { action, sheets } = usePartyOn(quest.id, '파티 활성화');
   const manage = {
     label: MANAGE_WORDS,
     onPress: (): void => {
@@ -40,8 +41,8 @@ function MineActions({ quest }: { quest: Quest }): ReactElement {
   };
   return (
     <>
-      <ButtonRow main={partyOn.action} other={manage} />
-      {partyOn.sheets}
+      {action === null ? <ButtonRow main={manage} size="bar" /> : <ButtonRow main={action} other={manage} size="bar" />}
+      {sheets}
     </>
   );
 }

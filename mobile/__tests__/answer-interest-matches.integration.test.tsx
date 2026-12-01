@@ -2,13 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { EVENTS_ANSWER } from '@/api/mock/data/events-answer';
 import { QUESTS_ANSWER } from '@/api/mock/data/quests-answer';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
-import { card, mapThings } from './support/answer-map';
+import { mapThings, row } from './support/answer-map';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { givePhone, ON_CAMPUS } from './support/main';
@@ -66,7 +67,7 @@ describe('what matches the User’s interests', () => {
     await sayOnMap(server, '내 관심사에 맞는 거 다 보여 줘', reply);
 
     expect(mapThings()).toContain('채용박람회 · 13:54 채용박람회');
-    expect(card().getByRole('button', { name: '파티 찾기' })).toBeEnabled();
+    expect(row().getByRole('button', { name: '같이 갈 파티' })).toBeEnabled();
   });
 
   it('draws the Quests answer of "관심사에 맞는 파티 보여 줘"', async () => {
@@ -76,6 +77,6 @@ describe('what matches the User’s interests', () => {
     await sayOnMap(server, '관심사에 맞는 파티 보여 줘', reply);
 
     expect(mapThings()).toContain('배드민턴 한 게임 · 18:00 배드민턴 한 게임');
-    expect(card().getByRole('button', { name: '참여하기' })).toBeEnabled();
+    expect(row().getByRole('button', { name: '참여하기' })).toBeEnabled();
   });
 });

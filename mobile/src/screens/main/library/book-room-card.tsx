@@ -6,6 +6,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -26,8 +27,8 @@ import { roomCancelCardOf } from '@/library/cards/made';
 import { useAskForPush } from '@/push/push-ask-host';
 import { type RoomRequest, roomRequests } from '@/api/room-requests';
 import { BOOK_FAILED, CLOSED, type Closed, NOT_BOOKED } from './book-seat-card';
-import { CardBox, DECLINE, FailureNote, Notes, Pill, Pills, Said, SpaceRow } from './library-parts';
-import { Choices, Pledge } from './room-parts';
+import { CardBox, FailureNote, Notes, Said, SpaceRow } from './library-parts';
+import { Choices, Pledge, RoomButtons } from './room-parts';
 import { checkedCompanions, PartyStatus, usePartyRequest } from './room-party';
 import { roomTimesFor } from './room-times';
 import { WaitingRoomCard } from './waiting-room-card';
@@ -57,6 +58,8 @@ interface BookRoomCardProps {
   // The card's place in the chat, by which the chat keeps how it ended.
   place: string;
   actions: LibraryCardActions;
+  // The bubble the card is in, for which it tells its 예약 안 함 · 예약하기 (P05 ticket 116).
+  bubbleId: number;
 }
 
 export interface RoomWrite {
@@ -177,6 +180,8 @@ function RoomChoices(props: FormProps): ReactElement {
       )}
       {withParty ? <PartyStatus party={party} /> : null}
       <RoomButtons
+        act={actions.act ?? null}
+        bubbleId={props.bubbleId}
         onBook={
           ready
             ? () => {
@@ -190,16 +195,6 @@ function RoomChoices(props: FormProps): ReactElement {
         }}
       />
     </>
-  );
-}
-
-// 예약하기, which waits for the 사용 용도 and the 서약서, and 예약 안 함.
-function RoomButtons({ onBook, onDecline }: { onBook: (() => void) | null; onDecline: () => void }): ReactElement {
-  return (
-    <Pills>
-      <Pill disabled={onBook === null} label="예약하기" onPress={onBook ?? onDecline} primary />
-      <Pill label={DECLINE} onPress={onDecline} />
-    </Pills>
   );
 }
 

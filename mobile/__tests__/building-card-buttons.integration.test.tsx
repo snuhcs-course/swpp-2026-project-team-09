@@ -18,7 +18,7 @@ import { TAP_LOOKUPS } from '@/api/mock/data/tap-lookups';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass } from './support/app';
-import { card } from './support/answer-map';
+import { row } from './support/answer-map';
 import { recalculations } from './support/answer-correct';
 import { buildingCard, CULTURE_HALL, pressBuilding, STUDENT_HALL } from './support/building';
 import type { FakeServer } from './support/fake-server';
@@ -196,7 +196,7 @@ describe("a2's buttons on the card of 문화관", () => {
     ]);
     expect(screen.getByTestId('answer-caption')).toHaveTextContent('73동 · 행사 보기', { exact: false });
     expect(screen.getByTestId('time-bar')).toBeOnTheScreen();
-    expect(card().getByRole('button', { name: '파티 찾기' })).toBeEnabled();
+    expect(row().getByRole('button', { name: '같이 갈 파티' })).toBeEnabled();
   });
 
   it('"같이 갈 파티" asks the recalculation for the job fair\'s parties and opens their answer', async () => {

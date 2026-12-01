@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
@@ -20,7 +21,16 @@ import { openMain } from './support/main';
 import { JI_WOO, MIN_JUN, REQUEST_ID, requestOf } from './support/room-requests';
 import type { FakeServer } from './support/fake-server';
 import type { FakeLibrary } from './support/kwanjeong/fake-library';
-import { askForCards, card, expectNoWrite, inCard, inFrame, pressIn, startLibraryChat } from './support/library-chat';
+import {
+  askForCards,
+  card,
+  expectNoWrite,
+  inCard,
+  inFrame,
+  pressIn,
+  startLibraryChat,
+  inDock,
+} from './support/library-chat';
 
 // A study plan after the booking window (P05 ticket 07): the room card of a key that ends in `:wait` gathers the
 // consents without reading the library's rooms, and says when it can be booked. The room-window Notification's
@@ -95,7 +105,7 @@ describe('a room card that waits for the booking window', () => {
 
     expect(shown.getByLabelText('관정관 4층 그룹스터디룸 6인실 11월 9일 (월) 17:00–20:00')).toBeVisible();
     expect(shown.getByText('· 김민준 17:20 도착 · 19:40에 먼저 나서요')).toBeVisible();
-    expect(shown.getByRole('button', { name: '예약하기' })).toBeDisabled();
+    expect(inDock().getByRole('button', { name: '예약하기' })).toBeDisabled();
 
     await pressIn(shown, '과제');
     await pressIn(shown, SEND_ASK);
@@ -107,7 +117,7 @@ describe('a room card that waits for the booking window', () => {
     const after = inCard(`library-book-${NEXT_MONDAY.library.key}`);
     expect(after.getByText('김민준님, 서지우님의 답을 기다리고 있어요')).toBeVisible();
     expect(after.getByText('11월 6일 09:00 예약 창이 열리면 예약할 수 있어요')).toBeVisible();
-    expect(after.getByRole('button', { name: '예약하기' })).toBeDisabled();
+    expect(inDock().getByRole('button', { name: '예약하기' })).toBeDisabled();
     expect(library.requestsTo('getRoomList')).toEqual([]);
     expectNoWrite(library);
     expect(await waitingRoomOf(QUEST_ID)).toEqual({
@@ -137,7 +147,7 @@ describe('the room-window Notification’s address', () => {
     expect(screen.queryByTestId('answer-caption')).toBeNull();
     const shown = inCard(`library-book-${TODAY.library.key}`);
     expect(shown.getByText(ALL_CONSENTED)).toBeVisible();
-    expect(shown.getByRole('button', { name: '예약하기' })).toBeEnabled();
+    expect(inDock().getByRole('button', { name: '예약하기' })).toBeEnabled();
     expect(library.requestsTo('getRoomList')).not.toEqual([]);
     expect(server.received('POST /library/room-requests')).toEqual([]);
     expectNoWrite(library);

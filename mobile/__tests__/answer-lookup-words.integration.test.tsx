@@ -4,16 +4,17 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
 import type { AssistantReply } from '@/api/assistant-types';
-import { DAY_LOOKUP_REPLY } from '@/api/mock/data/day-lookup';
+import { DAY_LOOKUP, DAY_LOOKUP_REPLY } from '@/api/mock/data/day-lookup';
 import { NOT_RUNNING_LOOKUP_REPLY } from '@/api/mock/data/way-lookups';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass, screen } from './support/app';
-import { askOnMap, card } from './support/answer-map';
+import { askOnMap, card, row } from './support/answer-map';
 import { raiseCard } from './support/card-grip';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
@@ -111,5 +112,16 @@ describe("the main server's stand-in sentence beside a Lookup", () => {
 
     expect(card().getByTestId('lookup-card')).toBeVisible();
     expect(card().queryByText(STAND_IN)).toBeNull();
+  });
+
+  // Every answer's actions stand in the row over the input, a day's open card's too (P05 ticket 116).
+  it("stands a day's 길찾기 in the row over the input, not in its open card", async () => {
+    const to = { placeId: '24', label: '24동', latitude: 37.4594, longitude: 126.9523 };
+    const lookup = { ...DAY_LOOKUP, actions: [...DAY_LOOKUP.actions, { kind: 'guide' as const, to }] };
+    await askOnMap(server, { ...DAY_LOOKUP_REPLY, text: STAND_IN, lookup });
+
+    expect(card().getByTestId('lookup-card')).toBeVisible();
+    expect(card().queryByRole('button', { name: '길찾기' })).toBeNull();
+    expect(row().getByRole('button', { name: '길찾기' })).toBeEnabled();
   });
 });

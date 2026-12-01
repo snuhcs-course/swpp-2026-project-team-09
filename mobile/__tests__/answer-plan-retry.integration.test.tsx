@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-17  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { EVENTS_ANSWER } from '@/api/mock/data/events-answer';
@@ -9,7 +10,7 @@ import { takenAloneOf } from '@/api/mock/data/taken-alone';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass } from './support/app';
-import { card } from './support/answer-map';
+import { card, row } from './support/answer-map';
 import { type FakeServer, type Reply, refusal } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { givePhone, NEAR_LIBRARY, ON_CAMPUS, type Phone } from './support/main';
@@ -60,12 +61,12 @@ afterEach(() => {
 async function pressAgainAfter(first: Reply): Promise<{ key?: string; body: unknown }[]> {
   server.on('POST /plans', first);
   const user = await sayOnMap(server, '오늘 볼 만한 거 있어?', EVENTS_REPLY);
-  await user.press(card().getByRole('button', { name: '여기로' }));
+  await user.press(row().getByRole('button', { name: '여기로' }));
   await pass(500);
   await phone.moveTo(NEAR_LIBRARY);
   server.on('POST /plans', { status: 201, body: TAKEN });
 
-  await user.press(card().getByRole('button', { name: '여기로' }));
+  await user.press(row().getByRole('button', { name: '여기로' }));
   await pass(500);
 
   return server.received('POST /plans').map(({ idempotencyKey, body }) => ({ key: idempotencyKey, body }));

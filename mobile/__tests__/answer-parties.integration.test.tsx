@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply } from '@/api/assistant-types';
@@ -12,7 +13,7 @@ import { QUESTS_ANSWER } from '@/api/mock/data/quests-answer';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass, screen, shownAddress } from './support/app';
-import { card, mapThings } from './support/answer-map';
+import { card, mapThings, row } from './support/answer-map';
 import { recalculations } from './support/answer-correct';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
@@ -97,7 +98,7 @@ describe("a recruiting parties' answer (board Join 1)", () => {
   it('draws the party the User can reach, its two buttons, the dropped party with its reason, and no "＋ 같이"', async () => {
     await sayOnMap(server, ASKED, QUESTS_REPLY);
 
-    expect(card().getByRole('button', { name: '참여하기' })).toBeEnabled();
+    expect(row().getByRole('button', { name: '참여하기' })).toBeEnabled();
     expect(card().getByRole('button', { name: '새로 모집' })).toBeEnabled();
     expect(card().queryByRole('button', { name: /친구 추가/u })).toBeNull();
     expect(card().getByText('17:00 파티는 17:02에야 도착해요')).toBeVisible();
@@ -107,7 +108,7 @@ describe("a recruiting parties' answer (board Join 1)", () => {
   it("shows a Friend's party first, as the main server orders it", async () => {
     const user = await sayOnMap(server, ASKED, { ...QUESTS_REPLY, answer: WITH_MIN_SU });
 
-    await user.press(card().getByRole('button', { name: '참여하기' }));
+    await user.press(row().getByRole('button', { name: '참여하기' }));
     await pass(500);
 
     expect(screen.getByText(`‘${MIN_SU_PARTY.title}’에 참여할까요?`)).toBeVisible();
@@ -122,7 +123,7 @@ describe("joining from a party's Plan (boards Join 3 and Together 6)", () => {
     const user = await sayOnMap(server, ASKED, QUESTS_REPLY);
     const address = shownAddress();
 
-    await user.press(card().getByRole('button', { name: '참여하기' }));
+    await user.press(row().getByRole('button', { name: '참여하기' }));
     await pass(500);
 
     expect(screen.getByText(`‘${party.title}’에 참여할까요?`)).toBeVisible();
@@ -138,9 +139,9 @@ describe("joining from a party's Plan (boards Join 3 and Together 6)", () => {
   it('says "참여 신청" for an Approval Quest, and asks with the same confirmation', async () => {
     const user = await sayOnMap(server, ASKED, { ...QUESTS_REPLY, answer: APPROVAL });
     const address = shownAddress();
-    expect(card().queryByRole('button', { name: '참여하기' })).toBeNull();
+    expect(row().queryByRole('button', { name: '참여하기' })).toBeNull();
 
-    await user.press(card().getByRole('button', { name: '참여 신청' }));
+    await user.press(row().getByRole('button', { name: '참여 신청' }));
     await pass(500);
 
     expect(screen.getByText(`‘${party.title}’에 참여할까요?`)).toBeVisible();
@@ -189,6 +190,6 @@ describe('"새로 모집" on a party\'s Plan', () => {
         clientCapabilities: SENT_CAPABILITIES,
       },
     ]);
-    expect(card().getByRole('button', { name: '만들고 모집하기' })).toBeEnabled();
+    expect(row().getByRole('button', { name: '만들고 모집하기' })).toBeEnabled();
   });
 });
