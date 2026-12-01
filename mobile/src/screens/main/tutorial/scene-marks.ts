@@ -73,6 +73,10 @@ export type PositionOf = (place: TutorialGuidePlace) => LatLng | null;
 
 const GUIDE: ToneKind = 'guide';
 
+// A guide place with no number, a kind's or a spot's: the guide's solid round with its compass and no words, as the
+// layer's marks on the everyday map are (the user's phone, 2026-12-01).
+const PLACE: MarkerLook = { kind: 'guide', form: 'pin', selected: false };
+
 function candidate(number: number | null, faded: boolean): MarkerLook {
   return {
     kind: 'answer',
@@ -97,16 +101,7 @@ export function choicePins(guide: TutorialGuide, positionOf: PositionOf): Pin[] 
         return [];
       }
       seen.add(key);
-      return [
-        {
-          id: `${GUIDE_PIN}kind:${key}`,
-          look: candidate(null, false),
-          position,
-          label: name,
-          named: true,
-          order: PALE_ORDER,
-        },
-      ];
+      return [{ id: `${GUIDE_PIN}kind:${key}`, look: PLACE, position, label: name, order: PALE_ORDER }];
     }),
   );
 }
@@ -163,7 +158,7 @@ function spotPins(guide: TutorialGuide, position: GuidePosition, positionOf: Pos
     }
     drawn.pins.push({
       id: `${GUIDE_PIN}spot:${String(at)}`,
-      look: candidate(null, false),
+      look: PLACE,
       position: place,
       label: spot.name,
       spot: at,
