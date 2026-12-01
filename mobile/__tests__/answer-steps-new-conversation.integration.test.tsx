@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, type userEvent, within } from '@testing-library/react-native';
@@ -146,6 +147,22 @@ describe('A single answer after the steps of a study place and lunch', () => {
     const user = await afterSteps();
     await ask(user, '점심만 다시', MEAL_ANSWER_REPLY);
     expect(screen.queryByTestId('steps-top')).toBeNull();
+
+    await ask(user, '고마워', MEAL_ANSWER_REPLY);
+
+    expectNoSteps();
+  });
+});
+
+// P06 ticket 168: a message from an old turn goes on from that turn, and its request tells the main server that turn's
+// steps only, not those of the later turns the conversation it came from still holds (#968's review).
+describe('A message from an old turn before the steps', () => {
+  it('tells the main server none of the later steps', async () => {
+    const user = await openMain();
+    await layStage(390, 760);
+    await ask(user, '점심', MEAL_ANSWER_REPLY);
+    await ask(user, STEPS_WORDS, studyLunch());
+    await pickFromList(user, '^[^,]*, 점심,');
 
     await ask(user, '고마워', MEAL_ANSWER_REPLY);
 

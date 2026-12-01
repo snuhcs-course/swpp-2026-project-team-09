@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply } from '@/api/assistant-types';
@@ -37,6 +38,18 @@ export function keptOnScreen(
 ): ReadonlyMap<string, Kept> {
   const stale = [...kept].filter(([key, one]) => givenAgain(bubbles, one, key));
   return stale.length === 0 ? kept : new Map([...kept].filter(([key, one]) => !givenAgain(bubbles, one, key)));
+}
+
+// What is kept of the conversation shown: an entry counts only while the reply it was kept after is in it. A
+// conversation and the one gone on from one of its turns share their first bubble, and so one map, but not their later
+// replies (#968's review).
+export function keptInConversation(
+  kept: ReadonlyMap<string, Kept>,
+  bubbles: readonly ChatBubble[],
+): ReadonlyMap<string, Kept> {
+  const ids = new Set(bubbles.map(({ id }) => id));
+  const away = [...kept].filter(([, one]) => !ids.has(one.after));
+  return away.length === 0 ? kept : new Map([...kept].filter(([, one]) => ids.has(one.after)));
 }
 
 // What is kept once the answer on screen of the step chosen, under `chosenKey`, became `answer` at plan `index`: one

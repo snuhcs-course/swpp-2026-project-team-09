@@ -307,7 +307,7 @@ export function useChatSheet(turnOn: (layer: MapLayer) => void, where: Where, st
   const onScreen = useAnswerOnScreen(sceneBubbles, where, shownNow, chat, stepAnswer);
   const shown = { ...onMap, booking: useStudyBooking(onMap.booking, onScreen.answer, scene, chat) };
   const booking = useBookingLeaving(shown, bookingStage, stepAnswer.activeStep);
-  const outcomes = usePlanOutcomes(kept.said, onScreen.answer, onScreen.invitation, chat.earlier);
+  const outcomes = usePlanOutcomes(kept.said, onScreen.answer, onScreen.invitation);
   const steps = useStepsShown(shown, { stepAnswer, shown: onScreen.answer, stepsNow }, chat, sceneBubbles);
   const [pick, recruiting] = [usePicking(chat), useRecruitingFrom(kept)];
   return {

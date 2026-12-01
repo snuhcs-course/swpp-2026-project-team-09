@@ -8,11 +8,10 @@ import type { QuestionRow } from '@/features/assistant/turn-outcome';
 
 // The list of questions' two groups, moved out of `question-list.tsx` for its length (P06 ticket 157).
 
-// A kept conversation as one row: its first question, how many it holds, and its last question's time, outcome and turn,
-// which a press brings back.
+// A kept conversation as one row: how many questions it holds, and its last question, whose words, time, outcome and
+// turn the row shows and a press brings back (P06 ticket 168).
 export interface ConversationRow {
   conversation: number;
-  first: string;
   count: number;
   last: QuestionRow;
 }
@@ -28,11 +27,8 @@ export function groupsOf(rows: readonly QuestionRow[]): { now: QuestionRow[]; ea
   }
   const earlier = [...byConversation].flatMap(([conversation, questions]): ConversationRow[] => {
     const inOrder = questions.toSorted((one, other) => one.turnId - other.turnId);
-    const [first] = inOrder;
     const last = inOrder.at(-1);
-    return first === undefined || last === undefined
-      ? []
-      : [{ conversation, first: first.asked, count: questions.length, last }];
+    return last === undefined ? [] : [{ conversation, count: questions.length, last }];
   });
   return {
     now: rows.filter(({ conversation }) => conversation === null),
@@ -40,9 +36,7 @@ export function groupsOf(rows: readonly QuestionRow[]): { now: QuestionRow[]; ea
   };
 }
 
-// The second line of a kept conversation's row: "질문 3개 · 셔틀 두 대가 …", or just the outcome of a single question.
+// The second line of a kept conversation's row: "질문 3개 · 셔틀 두 대가 …", one question's too.
 export function conversationLine({ count, last }: ConversationRow): string {
-  return count === 1
-    ? last.outcome
-    : [`질문 ${String(count)}개`, last.outcome].filter((part) => part !== '').join(' · ');
+  return [`질문 ${String(count)}개`, last.outcome].filter((part) => part !== '').join(' · ');
 }
