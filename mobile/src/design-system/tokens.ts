@@ -185,9 +185,9 @@ export const glass = {
   // (between `shadow.float` and `shadow.mapCard`), and white at 90% where the panel is not blurred, the friend panel's
   // white, which the owner found quiet over the map (P06-170, on trial; it was 80%, A04-03).
   panel: { ground: 'rgba(255, 255, 255, 0.9)', shadow: '0 4px 16px rgba(14, 19, 48, 0.16)' },
-  // A whole screen over the map, such as the Quest list (A04 ticket 08): blurred as a panel, and where nothing blurs a
-  // denser white than a panel's, since its rows stand over the map's own names on every line.
-  screen: { ground: 'rgba(255, 255, 255, 0.85)' },
+  // A whole screen over the map, such as the Quest list (A04 ticket 08): blurred as a panel, and where nothing blurs
+  // the panel's white, 90%, as every surface over the map (P06-170).
+  screen: { ground: 'rgba(255, 255, 255, 0.9)' },
   // Chips, boxes, white buttons and light coloured chips inside a panel: white, so that they stand out on an unblurred
   // panel's 90% (P06-170; it was 90% on a panel of 80%, A04-03).
   inner: { ground: color.surface },

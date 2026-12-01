@@ -20,7 +20,7 @@ import Reanimated, {
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
-import { color, Glass, radius, space } from '@/design-system';
+import { Glass, glassPanel, radius, space } from '@/design-system';
 import { type Caps, FADE, heightsOf, underOf, useCaps } from './card-caps';
 import { type Level, type LevelHeights, LEVELS, stepsOf } from './card-levels';
 import { type CardMotion, useCardMotion } from './card-motion';
@@ -42,7 +42,7 @@ import { useSteadyState } from './steady';
 // camera fits the answer to it alone.
 
 const FADED: ViewStyle = {
-  experimental_backgroundImage: `linear-gradient(to bottom, rgba(255, 255, 255, 0), ${color.surface})`,
+  experimental_backgroundImage: `linear-gradient(to bottom, rgba(255, 255, 255, 0), ${glassPanel.backgroundColor})`,
 };
 
 interface ScrollingProps {
