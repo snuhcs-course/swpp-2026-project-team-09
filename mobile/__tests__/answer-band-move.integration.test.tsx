@@ -13,7 +13,6 @@
 import { within } from '@testing-library/react-native';
 import { type DimensionValue, StyleSheet, type ViewStyle } from 'react-native';
 import { MEET_ANSWER } from '@/api/mock/data/meet-answer';
-import { color } from '@/design-system';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { screen } from './support/app';
@@ -92,18 +91,18 @@ function barTop(): ViewStyle['top'] {
 // Partitions: the band dragged over 나's class, with its lane, its words, the card's lines, the outline, and the input
 // (board a12's layout). The band is 112 points here, and its two handles, 16 wide each, stand at its ends.
 describe("the band dragged over 나's class to 12:40", () => {
-  it("draws 나's class red on the lane where the band covers it, from 13:00 to 13:08, over the band and its handles", async () => {
+  it("hatches 나's class on the lane where the band covers it, from 13:00 to 13:08, over the band and under its handles", async () => {
     await meetMinSu();
 
     await holdBody(100);
 
-    const track = screen.getByTestId('time-band-track');
     const red = screen.getByTestId('time-band-red');
-    expect(track.children.at(-1)).toBe(red);
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree.indexOf('"time-band-red"')).toBeLessThan(tree.indexOf('"time-band-handle-from"'));
     expect(red).toHaveStyle({ pointerEvents: 'none' });
-    const clash = within(within(red).getByTestId(`time-band-red-${ME_LANE}`)).getByTestId('time-band-clash');
-    expect(clash).toHaveStyle({ backgroundColor: color.warning, left: left(60) });
-    expect(screen.getAllByTestId('time-band-clash')).toHaveLength(1);
+    const hatch = within(within(red).getByTestId(`time-band-red-${ME_LANE}`)).getByTestId('time-band-hatch');
+    expect(hatch).toHaveStyle({ left: left(60) });
+    expect(screen.getAllByTestId('time-band-hatch')).toHaveLength(1);
     expect(body()).toHaveAccessibilityValue({ text: '12:40–13:08' });
   });
 
@@ -156,7 +155,7 @@ describe('the band dragged elsewhere and held', () => {
     await holdBody(30);
 
     expect(body()).toHaveAccessibilityValue({ text: '12:20–12:48' });
-    expect(screen.queryByTestId('time-band-clash')).toBeNull();
+    expect(screen.queryByTestId('time-band-hatch')).toBeNull();
     expect(timeBar().getByText('12:20–12:48 · 함께 28분')).toBeVisible();
     expect(card().queryByTestId('answer-lines')).toBeNull();
     expect(mapThings()).toContain('302동 앞 · 12:15 만남');

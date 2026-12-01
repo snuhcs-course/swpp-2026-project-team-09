@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { NO_CONTEXT } from '../src/assistant/dto/answer.dto.js';
@@ -35,7 +36,8 @@ const QUESTS: TutorialQuest[] = [
   { ...QUEST, key: 'kwanjeong', order: 2, title: '관정도서관 예약하기', places: [{ place: '62-1' }] },
 ];
 
-const tutorial: Pick<TutorialService, 'quests'> = { quests: () => QUESTS };
+const tutorial: Pick<TutorialService, 'quests' | 'categories'> = { quests: () => QUESTS, categories: () => [] };
+const places = { numbered: (): null => null };
 
 const emptyPresented = (): Presented => ({
   mapButtons: [],
@@ -64,7 +66,7 @@ describe('getTutorial', () => {
   it('names the quest it read, which the app opens', async () => {
     const context = contextOf(['answer']);
 
-    await getTutorial(tutorial).run({ questKey: 'kwanjeong' }, context);
+    await getTutorial(tutorial, places).run({ questKey: 'kwanjeong' }, context);
 
     expect(context.presented.guide).toEqual({ questKey: 'kwanjeong' });
   });
@@ -72,7 +74,7 @@ describe('getTutorial', () => {
   it('names no quest when it read the whole guide: the app opens the list', async () => {
     const context = contextOf(['answer']);
 
-    await getTutorial(tutorial).run({}, context);
+    await getTutorial(tutorial, places).run({}, context);
 
     expect(context.presented.guide).toEqual({ questKey: null });
   });
@@ -80,7 +82,7 @@ describe('getTutorial', () => {
   it('still offers 가는 길 보기 for a quest at a place, which an app before the guide shows', async () => {
     const context = contextOf(['answer']);
 
-    await getTutorial(tutorial).run({ questKey: 'kwanjeong' }, context);
+    await getTutorial(tutorial, places).run({ questKey: 'kwanjeong' }, context);
 
     expect(context.presented.offers).toHaveLength(1);
   });

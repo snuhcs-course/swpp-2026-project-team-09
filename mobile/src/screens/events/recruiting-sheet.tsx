@@ -5,6 +5,8 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -55,17 +57,19 @@ function Row({ row, onPress }: { row: RecruitRowView; onPress: () => void }): Re
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={styles.rowBody}>
-        <View style={styles.rowTop}>
-          <RowBadge badge={row.badge} />
-          <Text style={styles.fill}>{row.fill}</Text>
+      <View style={styles.line}>
+        <View style={styles.rowBody}>
+          <View style={styles.rowTop}>
+            <RowBadge badge={row.badge} />
+            <Text style={styles.fill}>{row.fill}</Text>
+          </View>
+          <Text numberOfLines={1} style={styles.rowTitle}>
+            {row.title}
+          </Text>
+          {row.meta === '' ? null : <Text style={styles.meta}>{row.meta}</Text>}
         </View>
-        <Text numberOfLines={1} style={styles.rowTitle}>
-          {row.title}
-        </Text>
-        {row.meta === '' ? null : <Text style={styles.meta}>{row.meta}</Text>}
+        <Icon color={color.inkFaint} name="chevronRight" size={20} />
       </View>
-      <Icon color={color.inkFaint} name="chevronRight" size={20} />
     </Pressable>
   );
 }
@@ -92,16 +96,26 @@ function Rows({
 }): ReactElement {
   const recruiting = useQuery(eventRecruitingQuery(event.id));
   if (recruiting.isPending) {
-    return <LoadingState />;
+    return (
+      <View style={styles.side}>
+        <LoadingState />
+      </View>
+    );
   }
   if (recruiting.isError) {
-    return <ErrorState onRetry={() => void recruiting.refetch()} />;
+    return (
+      <View style={styles.side}>
+        <ErrorState onRetry={() => void recruiting.refetch()} />
+      </View>
+    );
   }
   const rows = toRecruitRows(event.id, quests, recruiting.data, myUserId(), now());
   return (
     <>
       {rows.length === 0 ? (
-        <EmptyState words="아직 모집 중인 파티가 없어요" />
+        <View style={styles.side}>
+          <EmptyState words="아직 모집 중인 파티가 없어요" />
+        </View>
       ) : (
         <SheetScroll style={styles.list}>
           {rows.map((row) => (
@@ -128,20 +142,23 @@ export function RecruitingSheet({ event, quests, onClose, onRow, onRecruit }: Re
       label="파티 찾기/모집"
       onClose={onClose}
       open={event !== null}
+      rows
     >
       {event === null ? null : (
         <View style={styles.body}>
           <Rows event={event} onRow={onRow} quests={quests} />
-          <Button
-            full
-            icon="plus"
-            onPress={() => {
-              onRecruit(event.id);
-            }}
-            size="lg"
-          >
-            파티 모집
-          </Button>
+          <View style={styles.side}>
+            <Button
+              full
+              icon="plus"
+              onPress={() => {
+                onRecruit(event.id);
+              }}
+              size="lg"
+            >
+              파티 모집
+            </Button>
+          </View>
         </View>
       )}
     </BottomSheet>
@@ -149,11 +166,16 @@ export function RecruitingSheet({ event, quests, onClose, onRow, onRecruit }: Re
 }
 
 const styles = StyleSheet.create({
-  body: { gap: space[3], paddingHorizontal: space[5] },
+  // The rows run from side to side, so that a row's ground does; each keeps the sheets' 20 inside, as do the button and
+  // the states.
+  body: { gap: space[3] },
+  side: { paddingHorizontal: space[5] },
   head: { gap: space[1] },
   event: { ...text.caption, color: color.inkMuted },
   list: { flexGrow: 0, maxHeight: 360 },
-  row: {
+  row: { paddingHorizontal: space[5] },
+  // The dividing line keeps its 20 in from each side, under the words.
+  line: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[3],

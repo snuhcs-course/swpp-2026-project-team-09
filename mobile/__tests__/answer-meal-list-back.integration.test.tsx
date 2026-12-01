@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, screen, within } from '@testing-library/react-native';
@@ -12,7 +13,7 @@ import { holdBackButton } from './support/back';
 import { grip, raiseCard } from './support/card-grip';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
-import { askOnMap } from './support/answer-map';
+import { askOnMap, openRow } from './support/answer-map';
 import type { FakeServer } from './support/fake-server';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
@@ -93,7 +94,7 @@ describe('the list and a menu opened from it', () => {
     await raiseCard();
     const scrolled = jest.spyOn(ScrollView.prototype, 'scrollTo');
 
-    await user.press(list().getByTestId('meal-row-3'));
+    await openRow(user, list().getByTestId('meal-row-3'));
     expect(cardScrolls(scrolled)).toContainEqual({ y: 0, animated: false });
     scrolled.mockClear();
 
@@ -111,7 +112,7 @@ describe('the list and a menu opened from it', () => {
     if (first === undefined) {
       throw new Error('The list has a row of 한식');
     }
-    await user.press(first);
+    await openRow(user, first);
     expect(screen.getByTestId('meal-menu')).toBeOnTheScreen();
     const scrolled = jest.spyOn(ScrollView.prototype, 'scrollTo');
 
@@ -127,7 +128,7 @@ describe('the list and a menu opened from it', () => {
     const user = await askOnMap(server, fourOf(MEAL_ANSWER_MENUS_REPLY));
     expect(grip()).toHaveAccessibilityValue({ text: '작게' });
 
-    await user.press(list().getByTestId('meal-row-1'));
+    await openRow(user, list().getByTestId('meal-row-1'));
 
     expect(screen.getByTestId('meal-menu')).toBeOnTheScreen();
     expect(grip()).toHaveAccessibilityValue({ text: '중간' });
@@ -144,7 +145,7 @@ describe('the content under a menu opened from the list', () => {
     await layParts(1400);
     const before = roomUnder();
 
-    await user.press(list().getByTestId('meal-row-4'));
+    await openRow(user, list().getByTestId('meal-row-4'));
     await layParts(380);
     expect(roomUnder() - before).toBe(1400 - 380);
 
