@@ -60,7 +60,6 @@ function mapOf(cameras: MapCamera[]): MainMap {
     goTo: nothing,
     showCampus: nothing,
     fitTo: nothing,
-    fitGroup: nothing,
     fitAnswer: nothing,
     moveTo: (camera): void => {
       cameras.push(camera);

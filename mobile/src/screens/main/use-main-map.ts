@@ -18,7 +18,6 @@ import {
   type FitPadding,
   type MapCamera,
   type MapHandle,
-  MAX_ZOOM,
   ZOOM_OFFSET,
   type ZoomDetail,
   zoomDetail,
@@ -49,9 +48,6 @@ export interface MainMap {
   // To the closest view that shows all the points inside what the padding leaves of the view, and no closer than
   // the "pins" level, which is where the `Main` frame goes for a route.
   fitTo: (points: readonly LatLng[], padding: FitPadding) => void;
-  // The same for a group of marks over several places (P06-132), as close as the closest zoom, where the merge rule
-  // asks whether a fit parts them.
-  fitGroup: (points: readonly LatLng[], padding: FitPadding) => void;
   // The same for an answer drawn on the map, no closer than the "close" level.
   fitAnswer: (points: readonly LatLng[], padding: FitPadding) => void;
   // To a camera, also one further out than the fit zoom, which the map's own rules then hold.
@@ -115,9 +111,8 @@ export function useMainMap(): MainMap {
   const { zoomBy, goTo, showCampus } = useMoves(move);
   const covered = useNavCoverOnMain();
   const fitTo = useFit(fitInto, ZOOM_OFFSET.pins, covered);
-  const fitGroup = useFit(fitInto, MAX_ZOOM, covered);
   const answerMoves = { fitAnswer: useFit(fitInto, ZOOM_OFFSET.close, covered), moveTo: place };
   const detail = camera === null || fitZoom === null ? 'overview' : zoomDetail(camera.zoom, fitZoom);
-  const moves = { zoomBy, goTo, showCampus, fitTo, fitGroup, ...answerMoves };
+  const moves = { zoomBy, goTo, showCampus, fitTo, ...answerMoves };
   return { ref, onCameraIdle, onFitZoom, camera, fitZoom, detail, ...moves };
 }

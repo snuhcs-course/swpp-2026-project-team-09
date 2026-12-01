@@ -31,7 +31,6 @@ export function mapOf(fitZoom: number | null, asked: Asked): MainMap {
     goTo: nothing,
     showCampus: nothing,
     fitTo: nothing,
-    fitGroup: nothing,
     fitAnswer: (): void => {
       asked.fits += 1;
     },

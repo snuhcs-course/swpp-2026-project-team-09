@@ -65,15 +65,15 @@ describe('the map of the main screen, with the whole campus in view', () => {
   it('has no marker for a Friend whose position is not known', async () => {
     await openMain();
 
-    expect(screen.queryByRole('button', { name: /^서지우 · /u })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^신예린 · /u })).toBeNull();
+    expect(screen.queryByRole('button', { name: '서지우' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '신예린' })).toBeNull();
   });
 
-  it("shows the Party and the Shared Quest as dots, and the Global Event, which the User starred, as the star's pin, without names", async () => {
+  it("shows the Party and the Shared Quest as dots, and the Global Event, which the User starred, as the star's mark, without names", async () => {
     await openMain();
 
-    expect(lookOf(EVENT)).toBe('official:pin:starred');
-    expect(lookOf(PARTY)).toBe('party:dot');
+    expect(lookOf(EVENT)).toBe('official:dot:starred');
+    expect(lookOf(PARTY)).toBe('party:dot:4');
     expect(lookOf(DINNER)).toBe('party:dot');
     expect(wordsUnder(FRIEND, '김민준')).toBeNull();
     expect(wordsUnder(DINNER, '저녁 약속')).toBeNull();
@@ -152,7 +152,7 @@ describe('a selected marker', () => {
 
     await press(user, EVENT);
     expect(lookOf(FRIEND)).toBe('person:small:on:f1');
-    expect(lookOf(EVENT)).toBe('official:pin:starred:selected');
+    expect(lookOf(EVENT)).toBe('official:dot:starred:selected');
   });
 
   it('is drawn above the others, the User included', async () => {

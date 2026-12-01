@@ -34,8 +34,6 @@ import {
   type AnswerSymbol,
   type LabelSide,
   MapAnswerMark,
-  MapDot,
-  MapGroupDot,
   MapGroupPin,
   MapMark,
   mapMark,
@@ -43,6 +41,7 @@ import {
   MapPin,
   type MapPlaceKind,
   MapRestaurant,
+  MapStop,
   type PersonTone,
 } from '@/design-system';
 import { countWords } from '@/design-system/map-mark-badges';
@@ -56,11 +55,12 @@ import type { Size } from './projection';
 //   of a Friend seen at the exact level or dimmed while the person's position was old, and each of them selected,
 //   which only the one selected person ever asks for, or with the "+" of a Friend who can be added to the answer on
 //   screen;
-// - for each kind of place, the dot and the pin, the pin once for each count it shows, and each of them selected;
-//   an official pin also with a Favorite Event's star; from the "names" level, a 행사's, a 파티's and a 퀘스트's pin
-//   once for each place, with its short name in its tag;
-// - for each set of kinds that stand together at one place, the dot and the pin, and each of them selected; the pin
-//   also with the star or the red dot of an invitation among them;
+// - for each kind of place, the dot and the pin, each once for each count it shows, and each of them selected; an
+//   official one also with a Favorite Event's star; from the "names" level, a 행사's, a 파티's and a 퀘스트's pin once
+//   for each place, with its short name in its tag;
+// - for each set of kinds that stand together at one place, the dot and the pin, and each of them selected, also
+//   with the star or the red dot of an invitation among them;
+// - the shuttle stop's square, and selected;
 // - the same places and sets with the red dot of a mark newly posted or faded (`fresh`, `faded`);
 // No other look holds a name or a label: a person's name is the map's own text under the marker (`text` of
 // `MapMarker`).
@@ -74,7 +74,8 @@ import type { Size } from './projection';
 // levels they are no longer in, the selected looks once nothing is selected, a pin's looks for the counts it no
 // longer shows, and a person's pictures when their name or their photo changed, which are then made again.
 
-// A dot is the look from far away, a pin the look from close.
+// A dot is the look with the whole campus in view, 24, and a pin the look from closer, 32: one rule for every mark,
+// whatever its kind and whatever it carries (P06-169).
 export type MarkerForm = 'dot' | 'pin';
 
 // An interest mark's: `fresh` carries the red dot and a halo, something newly posted for the User; `faded` is drawn faint, shown for want
@@ -104,9 +105,8 @@ export type MarkerLook =
       name: string;
       photo: string | null;
     }
-  // A place, of each kind the design system has. `count` is drawn on a pin, never on a dot; 0 or left out, none.
-  // `muted` is translucent grey: a study building none of whose spaces the User may use. `starred` draws a pin's
-  // icon as the filled star: a Favorite Event, or official events at one place of which one is. `label` is a 행사's,
+  // A place, of each kind the design system has. `count`, 0 or left out, none. `muted` is translucent grey: a study
+  // building none of whose spaces the User may use. `starred` draws the mark's icon as the filled star: a Favorite Event, or official events at one place of which one is. `label` is a 행사's,
   // a 파티's or a 퀘스트's short name in its tag. `fresh` and `faded` are an interest mark's (`InterestLook`). `asks`
   // carries a red dot: a received invitation, which waits for the User's answer (A04 ticket 22).
   | ({
@@ -119,12 +119,14 @@ export type MarkerLook =
       asks?: boolean;
       label?: string;
     } & InterestLook)
-  // The Place of restaurants with menus today, at every level of detail; with `count`, several merged (P06-132).
-  | { kind: 'restaurant'; count?: number; selected?: boolean }
+  // The Place of restaurants with menus today; with `count`, several merged (P06-132).
+  | ({ kind: 'restaurant'; form: MarkerForm; count?: number; selected?: boolean } & InterestLook)
+  // A shuttle stop on the route: its square at every level.
+  | { kind: 'stop'; selected?: boolean }
   // A building pressed that holds no mark (P06-129): the navy dot of 14 with the chosen halo.
   | { kind: 'pressed' }
   // Things of several kinds at one place: a pill of a part for each kind, in the order given, on its centre (P06-96, P06-129).
-  // `starred` draws the official part's star on a pin: a Favorite Event is among them. `asks` carries the red dot of a
+  // `starred` draws the official part's star: a Favorite Event is among them. `asks` carries the red dot of a
   // received invitation among them. No name: the pill has none at any level. `count` is how many things it holds.
   | ({
       kind: 'group';
@@ -155,7 +157,10 @@ export function lookName(look: MarkerLook): string {
   }
   const selected = look.selected === true && 'selected';
   if (look.kind === 'restaurant') {
-    return parts('restaurant', counted(look.count), selected);
+    return parts('restaurant', look.form, counted(look.count), selected, ...interestParts(look));
+  }
+  if (look.kind === 'stop') {
+    return parts('stop', selected);
   }
   if (look.kind === 'group') {
     return parts(
@@ -190,7 +195,7 @@ function placeName(look: Extract<MarkerLook, { kind: MapPlaceKind }>, selected: 
   return parts(
     look.kind,
     look.form,
-    look.form === 'pin' && counted(look.count),
+    counted(look.count),
     look.muted === true && 'muted',
     look.starred === true && 'starred',
     look.asks === true && 'asks',
@@ -278,7 +283,10 @@ function PlainLookView({ look, onPhotoSettled, testID }: LookViewProps): ReactEl
     );
   }
   if (look.kind === 'restaurant') {
-    return <MapRestaurant count={look.count} selected={look.selected} />;
+    return <MapRestaurant count={look.count} dot={dotOf(look)} far={look.form === 'dot'} selected={look.selected} />;
+  }
+  if (look.kind === 'stop') {
+    return <MapStop selected={look.selected} />;
   }
   if (look.kind === 'pressed') {
     return <MapMark ink={color.snuBlue} size="dot" state="chosen" testID={testID} />;
@@ -289,31 +297,33 @@ function PlainLookView({ look, onPhotoSettled, testID }: LookViewProps): ReactEl
   if (look.kind === 'group') {
     return <GroupView look={look} />;
   }
-  return look.form === 'dot' ? (
-    <MapDot dot={dotOf(look)} kind={look.kind} selected={look.selected} />
-  ) : (
-    <PlacePin look={look} />
-  );
+  return <PlacePin look={look} />;
 }
 
-// A group's pill: the small one from far away, else the pin with its count (P06-132).
+// A group's pill with its count (P06-132), far or near as every mark.
 function GroupView({ look }: { look: Extract<MarkerLook, { kind: 'group' }> }): ReactElement {
   const { count, form, kinds, selected, starred } = look;
-  return form === 'dot' ? (
-    <MapGroupDot dot={dotOf(look)} kinds={kinds} selected={selected} />
-  ) : (
-    <MapGroupPin count={count} dot={dotOf(look)} kinds={kinds} selected={selected} starred={starred} />
+  return (
+    <MapGroupPin
+      count={count}
+      dot={dotOf(look)}
+      far={form === 'dot'}
+      kinds={kinds}
+      selected={selected}
+      starred={starred}
+    />
   );
 }
 
-// A place's pin, whose icon is the filled star for a Favorite Event.
+// A place's mark, far or near, whose icon is the filled star for a Favorite Event.
 function PlacePin({ look }: { look: Extract<MarkerLook, { kind: MapPlaceKind }> }): ReactElement {
-  const { count, kind, label, muted, selected, starred } = look;
+  const { count, form, kind, label, muted, selected, starred } = look;
   const star = starred === true;
   return (
     <MapPin
       count={count}
       dot={dotOf(look)}
+      far={form === 'dot'}
       filled={star}
       icon={star ? 'star' : undefined}
       kind={kind}
