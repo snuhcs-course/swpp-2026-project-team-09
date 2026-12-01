@@ -458,8 +458,8 @@ for every route in it, the `PositionProvider` that every tab and every screen ab
   inset, whichever is larger (`navPaddingBottom` in `src/screens/shell/layout.ts`). The bar has two counts, which
   never count the same thing (A04 ticket 12). 오늘's, in red, is `useBellCount()`, what the User must do: the rows of
   답할 것 and the kept Notifications unread, said as "오늘, 답할 것 3개". The middle's, a small navy count on its edge,
-  is what the AI has ready, which the map tells the bar (`useTellReady`): the conversation to go on with ("이어서 ·
-  …", 1 while there is one) and each Quest made from a Plan that still waits for a Friend's answer, said as "지도, AI가
+  is what the AI has ready, which the map tells the bar (`useTellReady`): the current conversation to go on with ("이어서 ·
+  …", 1 while there is one; a kept one the chip offers once none is current counts nothing) and each Quest made from a Plan that still waits for a Friend's answer, said as "지도, AI가
   준비한 것 2개"; it shows only while the AI is lowered or another tab is in front. 파티 has none. While the lists
   load, and when every one failed, 오늘 has no badge.
 - 파티, 행사, 오늘 and 내 정보 are a `TabScreen` (`src/screens/shell/tab-screen.tsx`): the tab's app bar on the grey ground.
@@ -577,8 +577,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   (`src/features/map/event-merges.ts`), into one official pin with their count, the star when one is a Favorite Event,
   and an interest mark's red dot first; a press zooms in to them. A short name is the title cut at a word's end within 8 characters,
   counted in whole characters, so that an emoji is never cut. A given name is the name without its first syllable for
-  a Korean name of three syllables, and the whole name otherwise (`src/features/map/short-name.ts`). A marker is read as the wireframe reads it: "김민준 · 공강 · 중앙도서관 근처 · 15:00까지 비어 있어요", "공식 행사 · AI 커리어
-  설명회". The selected marker has the selected look and is drawn above the others, the User's own Avatar included.
+  a Korean name of three syllables, and the whole name otherwise (`src/features/map/short-name.ts`). A marker is read as the wireframe reads it: "김민준", "공식 행사 · AI 커리어 설명회". The selected marker has the selected look and is drawn above the others, the User's own Avatar included.
   A Friend's or a member's Avatar whose position was measured 2 minutes ago or more is dimmed (the look `stale`,
   a picture of its own), and its card's line says "마지막 위치 {n}분 전"; at 10 minutes it leaves the map, while the
   Friend's row stays in the list. `useMapCards()` checks the age every 15 seconds and whenever a position arrives.
@@ -656,12 +655,10 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
     map's credit, on what stands at the left above the AI input or on the input; while a card is open, under both is
     the credit's strip on the card. The Quest column is 182 wide; the friend column is 160 or, on a screen narrower
     than 374, what the Quest column leaves (`friendsWidth`), 146 at 360, so the two never share a point.
-  - A Friend's row has the dot in the status's colour (`presence`), the name and the line. Against the main server,
-    which serves no statuses, the line is the Place nearest the Friend from `GET /positions`'s `nearPlace`
-    ("중앙도서관 본관", or "위치 켜짐" while it is not known) or "위치 꺼짐", with "· N분 전 위치" after an old
-    position; the mock's statuses give "공강 · 중앙도서관". The Friend's card has the walk from
-    `walkMinutes`: "도보 N분", "근처" for the same Place, and nothing while the User's own position is unknown.
-    "수업 중" and "이동 중" wait for the FriendView of the Friend levels. A press brings the map to the Friend at the `close` level and opens their card; for a Friend whose
+  - A Friend's row has the dot in the colour of the location on or off (`presence`), the name and the line: the
+    Place nearest the Friend from `GET /positions`'s `nearPlace` ("중앙도서관 본관", or "위치 켜짐" while it is not
+    known) or "위치 꺼짐", with "· N분 전 위치" after an old position. The Friend's card has the walk from
+    `walkMinutes`: "도보 N분", "근처" for the same Place, and nothing while the User's own position is unknown. A press brings the map to the Friend at the `close` level and opens their card; for a Friend whose
     position is not known it opens the same card without moving the map.
   - A Quest's row has the round with its icon, the kicker, the title and the time with the place, and the rail joins
     the rounds. The adapter says the row's `tone`, and `QuestRound` draws it (changelog 11.24 § 4-1): a class is a
@@ -982,9 +979,9 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
 **The friend panel** (`friend-panel.tsx`, the `MainFriends` frame) is a `SidePanel` from the left over the whole
 screen, on the glass layer's `inner` level over the map; while it is open, what floats over the map and the tab bar
 give way, so that only the map shows through: "친구 {N}" and ✕ "닫기"; the search "친구 검색", by name only as `matchesWords` matches, with
-"결과 없음" when nobody is found; the chips 전체, 공강, 수업 중, 이동 중 and 위치 꺼짐 with their counts, those of 0
-hidden but 전체; and the Friends grouped by presence ("공강 · 4"), each row with the Avatar and its status, the name
-and the department, the detail (or the line where the app has no detail), and the round glass calendar button
+"결과 없음" when nobody is found; the chips 전체, 위치 켜짐 and 위치 꺼짐 with their counts, those of 0
+hidden but 전체; and the Friends grouped by presence ("위치 켜짐 · 10"), each row with the Avatar and its status, the name
+and the department, the line, and the round glass calendar button
 "{이름}님과 파티 만들기". Its footer, with no ground of its own, has "공유 설정" on the right, which closes the panel and shows 내
 정보 at `/me?show=sharing`, and the glass button "+ 친구 추가", which closes the panel and opens 친구 추가. The scrim ("친구 패널
 닫기"), ✕ and Android's back button close it.
@@ -1434,7 +1431,7 @@ the entries it needs. So an operation that two screens need is asked once, and o
 
 When an operation fails:
 
-- `listFriendStatuses` and `listGlobalEventAnnouncers`, the app's own, never fail a screen: it shows what it has without them.
+- `listGlobalEventAnnouncers`, the app's own, never fails a screen: it shows what it has without it.
 - The friend list and the Quest list have `isError` and no `data`.
 - The map has `isError` and keeps in `data` the cards that are still right: without the Global Events, the Friends'
   cards still show; without the recruiting Quests, an event's card only lacks its line of them.
@@ -1494,7 +1491,6 @@ Behind a hook are three layers:
 | `createInviteLink`                                                   | A new Invite Link's address                                  | `POST /invite-links`                                                    |
 | `getInviteLink`, `acceptInviteLink`                                  | Who sent the link and its status; nothing                    | `GET /invite-links/:token`, `POST /invite-links/:token/accept`          |
 | `listPositions`                                                      | The positions the User may see                               | `GET /positions`, and the socket's `position`                           |
-| `listFriendStatuses`                                                 | Each Friend's status, place and photo                        | The mock's in a mock build; none against the main server                |
 | `listQuests`                                                         | The User's Quests and today's Class Quests                   | `GET /quests`                                                           |
 | `listQuestInvitations`                                               | The invitations into a Quest                                 | `GET /quest-invitations`                                                |
 | `listJoinRequests`                                                   | The requests to join a Quest the User leads                  | `GET /quests/:questId/join-requests`                                    |
@@ -1726,7 +1722,7 @@ The app's look is the team's design system "SNU Now", the one the wireframes are
     field's own border or ring puts its side padding back to the platform's, and its words jump to the border.
   - `ListRow` (an Avatar or a `RoundIcon` of 40, the name in 15/600 or 16/600 for `large`, an aside, a kicker, one
     or two lines, a trailing slot, 56 to 72 high over a line of 1, one button when it has a press) and
-    `SectionHeader` ("공강 · 4").
+    `SectionHeader` ("위치 켜짐 · 10").
   - `Switch`, React Native's switch in navy, and `SwitchRow` with a label and a description.
   - `EmptyState` (the caller's words in `inkFaint`), `LoadingState` ("불러오는 중") and `ErrorState` ("불러오지
     못했어요" and "다시 시도").
@@ -1773,8 +1769,7 @@ the photo or two letters of the name on a soft ground inside a rim of 2 in a col
 form and 32 otherwise, on its centre. A selected one is 32 with the halo in its rim's colour; a stale or faded one is
 at 45%. `dashed` draws the rim dashed, for a position guessed from the Timetable. `badge` puts a glyph badge of 16 at
 its upper right: "+" (`add`), "✓" (`accepted`) or "?" (`waiting`). `presence`
-names the colours of what a person is doing: `free`, `class`, `moving` and `off`, the statuses, which an Avatar's dot
-uses too, and `member`, a member of the User's Party who is no Friend.
+names the colours of a person: `on` and `off`, a Friend's location, which an Avatar's dot uses too, and `member`, a member of the User's Party who is no Friend.
 
 `MapRestaurant` is a restaurant on the map (changelog 11.24 § 4-5): the coral mark of 32 with a white fork and knife;
 selected, the same 32 with the halo. `DayTile` is a day to choose as the
@@ -1806,14 +1801,14 @@ the map stays in sight while the User reads. `Glass` draws that surface at a nam
 its own layout (size, padding, radius) and never a colour, a border or a strength. The levels' values are
 `glass` in `tokens.ts`, which nothing but `Glass` reads.
 
-| Level      | Takes                                                                                        | Look                                                                                            |
-| ---------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `panel`    | the outer bars, the bottom sheets and the cards over the map                                 | a blur, or white at 80% where nothing blurs; a thin light line along its top, a floating shadow |
-| `screen`   | a whole screen over the map, such as the Quest list opened from the map                      | blurred as a panel, or white at 85% where nothing blurs; no shadow                              |
-| `inner`    | the chips, boxes, white buttons and light coloured chips inside a panel                      | white at 90%                                                                                    |
-| `field`    | a grey input field inside a panel                                                            | navy at 5%                                                                                      |
-| `mapChip`  | a small chip standing on the map itself: a walk's minutes, a candidate's tag, a route's time | white at 60% with a light rim, a light shadow                                                   |
-| `darkChip` | the black chip of a time and a place ("10:45 301동")                                         | the ink at 48%, for white words                                                                 |
+| Level      | Takes                                                                                         | Look                                                                                            |
+| ---------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `panel`    | every surface over the map: cards, sheets, side panels, the input, the map's buttons, notices | a blur, or white at 90% where nothing blurs; a thin light line along its top, a floating shadow |
+| `screen`   | a whole screen over the map, such as the Quest list opened from the map                       | blurred as a panel, or the panel's white at 90% where nothing blurs; no shadow                  |
+| `inner`    | the chips, boxes, white buttons and light coloured chips inside a panel                       | solid white, so that it stands out on the panel's 90%                                           |
+| `field`    | a grey input field inside a panel                                                             | navy at 5%                                                                                      |
+| `mapChip`  | a small chip standing on the map itself: a walk's minutes, a candidate's tag, a route's time  | white at 60% with a light rim, a light shadow                                                   |
+| `darkChip` | the black chip of a time and a place ("10:45 301동")                                          | the ink at 48%, for white words                                                                 |
 
 Never glass: the navy main buttons ("여기로", "일정에 넣기", "완료"), which stay solid so that the action to take stands
 out, and the full-screen white pages, such as the chat's first screen, which have no map behind them.
@@ -1824,8 +1819,9 @@ section shows each level over stripes that show through.
 A `panel` blurs what is behind it on iOS 26 and later, with the system's Liquid Glass (`GlassView` from
 `expo-glass-effect`), with no white of its own over the blur. Android does not blur: the Kakao map
 draws on a GL surface of its own, behind the app's views, and a view's blur sees only the views (ticket A04-03 tried
-`expo-blur` on the emulator). There, and on iOS before 26, the panel is white at 80%, so that its words never run into
-the map's lines. Which one a phone gets is decided inside `Glass`; no caller asks.
+`expo-blur` on the emulator). There, and on iOS before 26, the panel is white at 90%, so that its words never run into
+the map's lines. One value for every surface over the map (P06-170); a view that cannot be wrapped in `Glass` takes
+its `glassPanel` style. Which one a phone gets is decided inside `Glass`; no caller asks.
 
 ## Map
 

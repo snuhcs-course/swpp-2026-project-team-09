@@ -18,7 +18,7 @@ import { type MapPlaceKind, placeKindLook } from './map-kinds';
 import { drawnSize, MapMark, markHalo, markSide, type MarkState } from './map-mark';
 import { MarkBadges } from './map-mark-badges';
 import { seeThrough } from './see-through';
-import { color, font, mapMark, radius } from './tokens';
+import { color, font, glass, mapMark, radius } from './tokens';
 
 // 내 일정's light tag: its box, the map mark's size far and near as every mark's (P06-169), the round of its icon
 // inside, and the icon, the mark's glyph. `rim` and `tint` are the shares of the kind's colour in its border and in the
@@ -208,5 +208,5 @@ const styles = StyleSheet.create({
   name: { maxWidth: NAME_WIDTH, fontFamily: font.semiBold, fontSize: 11.5, lineHeight: 14, letterSpacing: -0.12 },
   namedTag: { gap: 5, paddingRight: 9, paddingLeft: 3 },
   // Under a named tag's glass, white at 50%, so that the map's own words under the tag do not read through its name.
-  namedFrame: { backgroundColor: 'rgba(255, 255, 255, 0.5)' },
+  namedFrame: { backgroundColor: glass.mapChip.ground },
 });

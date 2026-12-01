@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -124,11 +125,12 @@ describe('the card of a refusal', () => {
   });
 });
 
+// An open offer is the reply's main action: it stands in the row over the input (P05 ticket 116).
 describe('an open offer of a refusal', () => {
   it('opens 친구 추가 from not-a-friend (board n5)', async () => {
     const user = await askRefused('우리 과 조교님 어디 계셔?');
 
-    await user.press(card().getByRole('button', { name: '친구 추가' }));
+    await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '친구 추가' }));
     await pass(500);
 
     expect(shownAddress()).toBe('/me/friends/add');
@@ -137,7 +139,7 @@ describe('an open offer of a refusal', () => {
   it('opens the 위치 공유 screen from who-looked (board n7)', async () => {
     const user = await askRefused('누가 내 위치 찾아봤어?');
 
-    await user.press(card().getByRole('button', { name: '위치 공유 보기' }));
+    await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '위치 공유 보기' }));
     await pass(500);
 
     expect(shownAddress()).toBe('/me/location-sharing');

@@ -181,15 +181,16 @@ export const mapMark = {
 // rest: the shadows, the map chip's rim, and `line`, the thin light line along a surface's top. Only `Glass`
 // (glass.tsx) reads them: a screen names a level and never these values.
 export const glass = {
-  // Outer bars, bottom sheets and cards over the map: the line, the board's floating shadow (between `shadow.float`
-  // and `shadow.mapCard`), and white at 80% where the panel is not blurred (A04-03).
-  panel: { ground: 'rgba(255, 255, 255, 0.8)', shadow: '0 4px 16px rgba(14, 19, 48, 0.16)' },
-  // A whole screen over the map, such as the Quest list (A04 ticket 08): blurred as a panel, and where nothing blurs a
-  // denser white than a panel's, since its rows stand over the map's own names on every line.
-  screen: { ground: 'rgba(255, 255, 255, 0.85)' },
-  // Chips, boxes, white buttons and light coloured chips inside a panel: white at 90%, above the 80% of the changelog
-  // of 11.24, so that they stand out on an unblurred panel's 80% (A04-03).
-  inner: { ground: 'rgba(255, 255, 255, 0.9)' },
+  // Every surface over the map, the side panels, the cards and the sheets: the line, the board's floating shadow
+  // (between `shadow.float` and `shadow.mapCard`), and white at 90% where the panel is not blurred, the friend panel's
+  // white, which the owner found quiet over the map (P06-170, on trial; it was 80%, A04-03).
+  panel: { ground: 'rgba(255, 255, 255, 0.9)', shadow: '0 4px 16px rgba(14, 19, 48, 0.16)' },
+  // A whole screen over the map, such as the Quest list (A04 ticket 08): blurred as a panel, and where nothing blurs
+  // the panel's white, 90%, as every surface over the map (P06-170).
+  screen: { ground: 'rgba(255, 255, 255, 0.9)' },
+  // Chips, boxes, white buttons and light coloured chips inside a panel: white, so that they stand out on an unblurred
+  // panel's 90% (P06-170; it was 90% on a panel of 80%, A04-03).
+  inner: { ground: color.surface },
   // A grey input field inside a panel: the key colour at 5%.
   field: { ground: 'rgba(0, 26, 114, 0.05)' },
   // A small chip that stands on the map itself, such as a walk's minutes: white at 60%, a rim, a light shadow.
@@ -207,13 +208,10 @@ export const glass = {
 // user's 가안, 2026-11-30, red chosen over grey).
 export const overlapHatch: string = color.meal;
 
-// The colour that says what a person is doing: a status's dot on an Avatar, a row's dot in the friend list and the
-// fill of a person's marker on the map. `member` is a member of the User's Party who is not a Friend.
+// The colour of a person: a status's dot on an Avatar, a row's dot in the friend list and the rim of a person's
+// marker on the map. `on` is a Friend whose position is shared, `member` a member of the User's Party who is not a
+// Friend.
 export const presence = {
-  free: color.live,
-  class: color.snuBlue,
-  moving: color.warning,
-  // A Friend whose position is shared, with no status beyond it.
   on: color.live,
   off: color.inkSubtle,
   member: color.party,
@@ -384,16 +382,15 @@ export const eventText = {
   // The source over the 관련 행사 picker's title.
   source: { fontFamily: font.medium, fontSize: 13, lineHeight: 18 },
   title: { fontFamily: font.bold, fontSize: 16, lineHeight: 23, letterSpacing: -0.24 },
-  // The time and the place.
-  line: { fontFamily: font.medium, fontSize: 13, lineHeight: 18 },
+  // The time and the place, in the regular weight as a 파티 card's lines are (P06 ticket 166).
+  line: { fontFamily: font.regular, fontSize: 13, lineHeight: 18 },
   // The filters, chosen and not.
   filter: { fontFamily: font.medium, fontSize: 16, lineHeight: 22 },
   filterChosen: { fontFamily: font.bold, fontSize: 16, lineHeight: 22 },
   // "모집 중인 파티 {n}", and "함께 갈 파티 찾기".
   party: { fontFamily: font.bold, fontSize: 13, lineHeight: 18 },
   partyFind: { fontFamily: font.semiBold, fontSize: 13, lineHeight: 18 },
-  // The detail sheet: its title, the time's and the place's value, and the description.
+  // The detail sheet: its title and the description. Its time and place are `InfoLine`s, as a 파티's are.
   sheetTitle: { fontFamily: font.bold, fontSize: 21, lineHeight: 29, letterSpacing: -0.315 },
-  value: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 21 },
   description: { fontFamily: font.regular, fontSize: 14, lineHeight: 22 },
 } as const satisfies Record<string, TextStyle>;

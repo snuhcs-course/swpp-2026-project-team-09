@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useId, useState } from 'react';
@@ -34,7 +35,7 @@ interface ChipRowProps<Key extends string> {
   ground?: string;
 }
 
-// A row of filters that scrolls sideways, each with its count, "전체 12", "공강 4", or without one. The filters are
+// A row of filters that scrolls sideways, each with its count, "전체 12", "위치 켜짐 10", or without one. The filters are
 // words, the chosen one bold in navy on light blue, as the 행사 tab draws its own; a bare `Chip` stays the pill that
 // picks things.
 export function ChipRow<Key extends string>({

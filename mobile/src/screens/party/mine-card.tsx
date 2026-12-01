@@ -10,17 +10,18 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { cardStyles, color, font, Icon, radius, shadow, space, text } from '@/design-system';
+import { cardStyles, color, font, Icon, InfoLine, radius, shadow, space, text } from '@/design-system';
 import { RoundGlyph } from '@/design-system/round-number';
 import type { MineCardView } from '@/features/party/mine';
 import { LiveDot } from './live-dot';
-import { InfoLine, PostTag } from './post-content';
+import { PostTag } from './post-content';
 
 // The outline of the strip's `참여`, as the frame draws it.
 const JOIN_EDGE = '#C9CDD8';

@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -42,8 +43,8 @@ interface Held {
   choice: PlaceChoice | null;
 }
 
-// The sheet, which opens on the place's words so far with nothing chosen. Back from the map view without a place, it
-// stays closed.
+// The sheet, which opens on the place's words so far with nothing chosen. It stays open under the map view, which
+// hides it: a place picked there is chosen in it, and back without one shows it as it was.
 export function usePlaceSheet(
   words: string,
   onSet: (words: string, picked: PickedPlace | null) => void,
@@ -65,7 +66,6 @@ export function usePlaceSheet(
         setHeld((was) => ({ ...was, choice }));
       },
       onMap: () => {
-        close();
         waitForPlace((place) => {
           setHeld((was) => ({ ...was, open: true, choice: { kind: 'picked', place, from: 'map' } }));
         });

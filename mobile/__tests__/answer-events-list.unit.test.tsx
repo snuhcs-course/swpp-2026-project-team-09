@@ -2,13 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, userEvent, within } from '@testing-library/react-native';
 import { type ReactElement, type ReactNode, useState } from 'react';
 import { ToastProvider } from '@/design-system';
-import { StyleSheet } from 'react-native';
 
 import type { AnswerReply, Plan } from '@/api/assistant-types';
 import { EVENTS_ANSWER } from '@/api/mock/data/events-answer';
@@ -17,6 +17,7 @@ import type { PlanInvitation } from '@/features/assistant/use-plan-invitation';
 import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
 import { MealList, mealCard } from '@/screens/main/answer/meal-list';
 import { RowFourButtons } from '@/screens/main/answer/row-four-buttons';
+import { toldRow } from './support/told-row';
 import { ignoreMark } from '@/screens/main/answer-presses';
 import { NO_ANSWER } from './support/no-answer';
 
@@ -136,26 +137,22 @@ function shownOf(answer: AnswerReply): ShownAnswer {
   return { ...NO_ANSWER, source: answer, answer, plan: answer.plans[0] ?? null, index: 0 };
 }
 
-// Partitions: an events Plan's three buttons, a 파티 Plan's two. Expected values: the shortened words, each of which fits
-// a third of a 360-point phone at the font scale 1.3.
-describe('the buttons of an events or a 파티 Plan', () => {
+// Partitions: an events Plan's actions, a 파티 Plan's. Expected values: the decision of 2026-12-01 ("AI 답변의 한 틀"
+// 1): the main one and the one at its left stand in the row over the input, and "새로 모집" asks a new question, so it
+// stands under the list as a row "… ›" (P05 ticket 116).
+describe('the actions of an events or a 파티 Plan', () => {
   it.each([
-    ['events', EVENTS_ANSWER, ['여기로', '파티 찾기', '새로 모집']],
-    ['파티', QUESTS_ANSWER, ['참여하기', '새로 모집']],
-  ])('are cells of one width, each word on one line, on an %s Plan', async (_kind, answer, words) => {
-    await render(<RowFourButtons busy={false} invitation={INVITATION} shown={shownOf(answer)} />, {
+    ['events', EVENTS_ANSWER, '여기로', '같이 갈 파티'],
+    ['파티', QUESTS_ANSWER, '참여하기', undefined],
+  ])('tell the row %s main and its other, and keep 새로 모집 under the list', async (_kind, answer, main, other) => {
+    const row = toldRow();
+    await render(<RowFourButtons act={row.act} busy={false} invitation={INVITATION} shown={shownOf(answer)} />, {
       wrapper: Providers,
     });
-    const row = screen.getByTestId('row-four-buttons');
 
-    for (const word of words) {
-      const label = within(row).getByText(word);
-      expect(label.props.numberOfLines).toBe(1);
-    }
-    const cells = within(row).getAllByTestId('row-four-cell');
-    expect(cells).toHaveLength(words.length);
-    for (const cell of cells) {
-      expect(StyleSheet.flatten(cell.props.style)).toMatchObject({ flex: 1, minWidth: 0 });
-    }
+    expect(row.told()?.words).toBe(main);
+    expect(row.told()?.secondary?.words).toBe(other);
+    expect(within(screen.getByTestId('action-row')).getByText('새로 모집')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: main })).toBeNull();
   });
 });

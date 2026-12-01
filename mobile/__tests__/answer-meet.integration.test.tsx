@@ -210,6 +210,16 @@ const MET_QUEST: PlanQuest = {
 };
 
 // Partitions: the basis, the next Plan by its flag, and "만들고 초대 보내기" down to the request and its reply.
+// P05 ticket 118: every answer starts with a sentence. A meet asked from a Friend's card comes with no words of the
+// model's, so the app writes the line from its first Plan, and the low card shows it first, with no press.
+describe('the sentence of a meet', () => {
+  it("is the app's line naming its first Plan, first in the card", async () => {
+    await meetMinJun();
+
+    expect(card().getByTestId('meal-words')).toHaveTextContent(/302동 앞에서 만나기를 추천해요\.$/u);
+  });
+});
+
 describe("the controls of a meet's answer", () => {
   it("opens the basis the main server wrote in the pick's card", async () => {
     const user = await meetMinJun();

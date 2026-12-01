@@ -59,7 +59,6 @@ import type {
   ClassSave,
   Friend,
   FriendLevel,
-  FriendStatus,
   ListedGlobalEvent,
   InviteLink,
   LatLng,
@@ -136,7 +135,6 @@ export interface ApiClient extends KeptNotificationsClient {
   // Also refused with 400 OWN_INVITE_LINK, 409 INVITE_LINK_USED, 410 INVITE_LINK_EXPIRED and 409 ALREADY_FRIENDS.
   acceptInviteLink: (token: string) => Promise<void>;
   listPositions: () => Promise<Position[]>;
-  listFriendStatuses: () => Promise<FriendStatus[]>;
   listQuests: () => Promise<Quest[]>;
   listQuestInvitations: () => Promise<QuestInvitation[]>;
   // Only for a Quest the User leads.
@@ -313,7 +311,6 @@ export const apiClient: ShownClient = {
   getInviteLink: (token) => chosen().getInviteLink(token),
   acceptInviteLink: (token) => chosen().acceptInviteLink(token),
   listPositions: () => chosen().listPositions(),
-  listFriendStatuses: () => chosen().listFriendStatuses(),
   listQuests: () => chosen().listQuests(),
   listQuestInvitations: () => chosen().listQuestInvitations(),
   ...keptNotificationsOf(chosen),

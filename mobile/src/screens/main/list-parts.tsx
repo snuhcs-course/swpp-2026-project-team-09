@@ -2,11 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-10-06  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
 import { Animated, type Insets, Platform, Pressable, StyleSheet } from 'react-native';
-import { color, Icon, radius, shadow } from '@/design-system';
+import { color, Icon, radius, glassPanel } from '@/design-system';
 import { LISTS, listWindow } from './layout';
 
 // What the friend list and the Quest list of the main screen share: the round button that collapses a list, and the
@@ -144,13 +145,12 @@ export function RowWindow({ rows, shown, side, testID }: RowWindowProps): ReactE
 
 const styles = StyleSheet.create({
   collapse: {
+    ...glassPanel,
     alignItems: 'center',
     justifyContent: 'center',
     width: BUTTON,
     height: BUTTON,
     borderRadius: radius.full,
-    backgroundColor: color.surface,
-    boxShadow: shadow.float,
   },
   pressed: { backgroundColor: color.surfaceSunken },
   turned: { transform: [{ rotate: '180deg' }] },

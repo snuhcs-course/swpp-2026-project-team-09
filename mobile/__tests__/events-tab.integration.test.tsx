@@ -142,7 +142,7 @@ describe('a row', () => {
     answerEvents(server, { quests: [DINNER, MY_CAREER] });
     await openEvents();
 
-    const line = { fontFamily: font.medium, fontSize: 13, lineHeight: 18 };
+    const line = { fontFamily: font.regular, fontSize: 13, lineHeight: 18 };
     expect(screen.getByTestId(`event-${CAREER.id}`)).toHaveStyle({ paddingVertical: 12 });
     expect(card(CAREER).getByText('6')).toHaveStyle({ fontFamily: font.bold, fontSize: 22, lineHeight: 28 });
     expect(card(CAREER).getByText('10월 · 오늘')).toHaveStyle({ fontFamily: font.medium, fontSize: 12 });

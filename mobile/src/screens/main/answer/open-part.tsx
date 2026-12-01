@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -93,6 +94,7 @@ export function OpenPart(props: OpenPartProps): ReactElement {
       <BubbleParts
         bubble={part}
         cardActions={cardActions}
+        dockedProposal={control.proposal?.bubbleId ?? null}
         onRetry={bubble.failure === 'unavailable' && bubble === last && !waiting && control.latest ? retry : null}
         onShowLayer={control.leaving.showLayer}
         words={words}

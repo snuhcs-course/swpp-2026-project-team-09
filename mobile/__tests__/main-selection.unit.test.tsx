@@ -6,6 +6,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, type RenderHookResult, renderHook } from '@testing-library/react-native';
@@ -18,7 +19,7 @@ function friendCard(id: string, name: string): CardView {
   return {
     id: `friend:${id}`,
     kind: 'friend',
-    mark: { type: 'person', id, name, photo: null, presence: 'free', stale: false },
+    mark: { type: 'person', id, name, photo: null, presence: 'on', stale: false },
     marker: { name, short: name, count: 0, minutesOld: null },
     subLabel: '컴퓨터공학부 22',
     title: name,

@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -40,9 +41,9 @@ export function useEventSheets(): EventSheetsState {
   return {
     recruitEvent,
     setRecruitEvent,
-    // A Quest the User holds opens its room; another's opens its recruiting post, where the User joins or asks to.
+    // A Quest the User holds opens its room; another's opens its recruiting post, where the User joins or asks to. The
+    // sheet stays under it, so back returns to it.
     onRow: (row) => {
-      setRecruitEvent(null);
       if (row.held) {
         router.push(`/room/${row.questId}`);
         return;
@@ -51,7 +52,6 @@ export function useEventSheets(): EventSheetsState {
     },
     // A User who holds the event's 파티 with others is led to it; anyone else recruits.
     onRecruit: (eventId) => {
-      setRecruitEvent(null);
       openPartyCreate(eventId);
     },
   };

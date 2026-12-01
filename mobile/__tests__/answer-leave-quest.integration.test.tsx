@@ -5,6 +5,7 @@
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -13,10 +14,10 @@ import type { LeaveQuestOffer } from '@/api/leave-quest-types';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass, screen } from './support/app';
-import { askOnMap } from './support/answer-map';
+import { askOnMap, row } from './support/answer-map';
 import { type FakeServer, refusal } from './support/fake-server';
 import { sockets } from './support/fake-socket';
-import { KEYBOARD, showKeyboard } from './support/keyboard';
+import { hideKeyboard, KEYBOARD, showKeyboard } from './support/keyboard';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, ME_ID, PHONE_NOW } from './support/server';
@@ -81,28 +82,35 @@ it('says quest-cancel to the main server', () => {
 
 // Partitions: the keyboard up on the question (the rule of 2026-11-22: the ways to answer stay above the keyboard).
 describe('a Quest asked to be cancelled, while the User types', () => {
-  it('keeps its row above the keyboard, under the question whole', async () => {
+  it('keeps the Quest it cancels above the keyboard, and its button gives way as every main does', async () => {
     await askOnMap(server, replyWith(DINNER));
 
     await showKeyboard(KEYBOARD);
 
     expect(screen.getByTestId('typing-words')).toHaveTextContent(QUESTION, { exact: true });
-    expect(screen.getByRole('button', { name: '취소하기, 저녁 약속 · 오늘 18:00' })).toBeEnabled();
+    expect(within(screen.getByTestId('leave-quest')).getByText('저녁 약속')).toBeVisible();
+    expect(screen.queryByTestId('ai-input-beside')).toBeNull();
+
+    await hideKeyboard();
+
+    expect(row().getByRole('button', { name: '취소하기, 저녁 약속 · 오늘 18:00' })).toBeEnabled();
   });
 });
 
 // Partitions: 취소하기 and 나가기; today and tomorrow.
 describe('a Quest asked to be cancelled', () => {
-  it('stands as its own row with the Quest it cancels, under the question', async () => {
+  it('stands in the row over the input, in red, with the Quest it cancels as a line under the question', async () => {
     await askOnMap(server, replyWith(DINNER));
 
     expect(dock().getByText(QUESTION)).toBeVisible();
-    const row = screen.getByRole('button', { name: '취소하기, 저녁 약속 · 오늘 18:00' });
-    expect(row).toBeEnabled();
-    expect(within(row).getByText('저녁 약속')).toBeVisible();
-    expect(within(row).getByText('취소하기')).toBeVisible();
-    // Its own row: no main button beside the input.
-    expect(screen.queryByTestId('ai-input-beside')).toBeNull();
+    // The one row over the input (P05 ticket 116): its main at the right, outlined in the danger colour.
+    const button = row().getByRole('button', { name: '취소하기, 저녁 약속 · 오늘 18:00' });
+    expect(button).toBeEnabled();
+    expect(within(button).getByText('취소하기')).toHaveStyle({ color: color.danger });
+    const line = dock().getByTestId('leave-quest');
+    expect(within(line).getByText('저녁 약속')).toBeVisible();
+    expect(within(line).getByText(' · 오늘 18:00')).toBeVisible();
+    expect(within(line).queryByRole('button')).toBeNull();
   });
 
   it('says 나가기 and the day of a Quest tomorrow that others hold', async () => {

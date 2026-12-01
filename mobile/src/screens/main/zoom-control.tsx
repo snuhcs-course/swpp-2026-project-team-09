@@ -3,11 +3,12 @@
  *
  * 2026-10-05  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { color, Icon, type IconName, radius, shadow } from '@/design-system';
+import { color, Icon, type IconName, radius, glassPanel } from '@/design-system';
 import { ZOOM_CONTROL } from './layout';
 import { FollowsLowered } from './lowered-away';
 
@@ -60,14 +61,13 @@ const HIT_SLOP = 2;
 
 const styles = StyleSheet.create({
   pill: {
+    ...glassPanel,
     position: 'absolute',
     right: ZOOM_CONTROL.right,
     bottom: ZOOM_CONTROL.bottom,
     alignItems: 'center',
     width: CONTROL,
     borderRadius: radius.full,
-    backgroundColor: color.surface,
-    boxShadow: shadow.float,
   },
   control: {
     alignItems: 'center',

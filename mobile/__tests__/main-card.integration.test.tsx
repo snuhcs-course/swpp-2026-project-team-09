@@ -41,14 +41,7 @@ afterEach(() => {
 
 // The card's title, its sub-label, its lines and its own button.
 const CARDS = [
-  [
-    'a Friend',
-    FRIEND,
-    '김민준',
-    '컴퓨터공학부',
-    ['공강 · 중앙도서관 근처 · 15:00까지 비어 있어요', '도보 4분'],
-    '파티 만들기',
-  ],
+  ['a Friend', FRIEND, '김민준', '컴퓨터공학부', [], '파티 만들기'],
   [
     "a member of the User's Party",
     MEMBER,
@@ -100,11 +93,11 @@ describe('a press on a marker of the main screen', () => {
     expect(screen.getByRole('button', { name: '닫기' })).toBeVisible();
   });
 
-  it("heads a Friend's card with the Avatar and the status, and a member's with the Avatar alone", async () => {
+  it("heads a Friend's card with the Avatar and the location on, and a member's with the Avatar alone", async () => {
     const user = await openMain();
 
     await press(user, FRIEND);
-    expect(screen.getByLabelText('김민준 · 공강')).toBeVisible();
+    expect(screen.getByLabelText('김민준 · 위치 켜짐')).toBeVisible();
 
     await press(user, MEMBER);
     expect(screen.getByLabelText('오현우')).toBeVisible();
@@ -121,7 +114,7 @@ describe('an open card', () => {
 
     await press(user, '닫기');
     expect(screen.queryByTestId('map-card')).toBeNull();
-    expect(lookOf(FRIEND)).toBe('person:small:free:f1');
+    expect(lookOf(FRIEND)).toBe('person:small:on:f1');
     expect(screen.getByRole('button', { name: '확대' })).toBeVisible();
   });
 

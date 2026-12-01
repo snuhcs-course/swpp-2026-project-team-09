@@ -3,12 +3,13 @@
  *
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import { color, radius, shadow, space } from '@/design-system';
+import { color, glassPanel, radius, space } from '@/design-system';
 import { STRIP_SLOP, type TimeCardGrip } from './time-card-grip';
 
 // The time card's grip and its strip, and the caret on its top edge (out of `time-bar.tsx` for its length), and the
@@ -31,8 +32,8 @@ export function Caret({ at }: { at: number }): ReactElement {
   );
 }
 
-// The card's face: its corners, its white and its shadow.
-export const CARD_FACE = { borderRadius: radius.xl, backgroundColor: color.surface, boxShadow: shadow.float } as const;
+// The card's face: its corners and the panel's glass, as every surface over the map (P06-170).
+export const CARD_FACE = { borderRadius: radius.xl, ...glassPanel } as const;
 
 // The grip's line in the middle of a strip.
 export function GripLine(): ReactElement {
@@ -101,7 +102,7 @@ const styles = StyleSheet.create({
     height: CARET,
     marginLeft: -CARET / 2,
     borderRadius: 2,
-    backgroundColor: color.surface,
+    backgroundColor: glassPanel.backgroundColor,
     // The approved page's soft edge, so that the caret reads over a light map.
     boxShadow: '-2px -2px 3px rgba(20, 30, 60, 0.08)',
     transform: [{ rotate: '45deg' }],

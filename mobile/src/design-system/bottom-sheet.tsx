@@ -12,19 +12,21 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, type ReactNode, useCallback, useMemo, useState } from 'react';
+import { createContext, type ReactElement, type ReactNode, use, useCallback, useMemo, useState } from 'react';
 import { Animated, type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './scaled-text';
 import { GestureDetector, type PanGesture } from 'react-native-gesture-handler';
 import Reanimated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useBackToClose } from '@/hooks/use-back-to-close';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
+import { useScreenInFront, useScreenLeft } from '@/hooks/use-screen-in-front';
 import { useInsets } from './insets';
 import { Overlay } from './overlay';
 import { type SheetPull, useBodyPan, useScrollTop, useSheetPan, useSheetPull } from './sheet-pull';
 import { type SheetBody, SheetBodyContext } from './sheet-scroll';
 import { color, radius, space, text } from './tokens';
 import { RISE, useSlide } from './use-slide';
+import { glassPanel } from './glass';
 
 interface BottomSheetProps {
   open: boolean;
@@ -40,8 +42,8 @@ interface BottomSheetProps {
   // True for a body that starts with rows divided by lines: the first starts right at the head's rule, as the rows
   // follow each other, with no room above it (P06 ticket 126).
   rows?: boolean;
-  // While another screen is in front, such as the map a field inside it opened: the sheet stays open with what was
-  // typed in it, but draws nothing and takes no touch and no back button (P06 ticket 90, PR 843's review).
+  // Kept open but not drawn, for a reason of the caller's. While a screen pushed over the sheet's own screen is in front,
+  // the sheet is hidden so by itself.
   hidden?: boolean;
   // The whole sheet's, head and body.
   testID?: string;
@@ -56,6 +58,22 @@ function useLastContent(open: boolean, children: ReactNode): ReactNode {
     setLast(children);
   }
   return open ? children : last;
+}
+
+// Whether the sheet a sheet's content stands in is hidden. A sheet's content is drawn in the overlay above every
+// screen, out of its screen's navigation, so a sheet opened from it, such as the place sheet in the room's 일정 sheet,
+// is hidden with it.
+const InHiddenSheet = createContext(false);
+
+// A screen the sheet opened, such as a 파티's post from a row, is pushed over the sheet's screen. The sheet stays open
+// under it with its content and scroll, draws nothing, takes no touch and no back button, and shows again as it was
+// once back returns to its screen (P06 tickets 90 and 167). So a sheet opens a screen without closing first. Its screen
+// left for another tab, as after 파티 올리기, it closes: it stays only for a back.
+function useHidden(open: boolean, onClose: () => void, held: boolean): boolean {
+  const inFront = useScreenInFront();
+  const inHidden = use(InHiddenSheet);
+  useScreenLeft(open, onClose);
+  return held || inHidden || !inFront;
 }
 
 // How the sheet closes, by one call of `onClose`: Android's back while it is open, and the taps and the drag, which do
@@ -192,10 +210,11 @@ export function BottomSheet({
   head,
   pullBody = true,
   rows,
-  hidden = false,
+  hidden: held = false,
   testID,
   children,
 }: BottomSheetProps): ReactElement | null {
+  const hidden = useHidden(open, onClose, held);
   const { shown, progress } = useSlide(open);
   const { keyboard, bottom } = useStand();
   const close = useClose(open, onClose, hidden);
@@ -225,7 +244,7 @@ export function BottomSheet({
             >
               <Top head={top} onClose={close} pan={pan} />
               <Body body={body} flush={rows === true || top === undefined} pulls={pullBody}>
-                {content}
+                <InHiddenSheet value={hidden}>{content}</InHiddenSheet>
               </Body>
             </Reanimated.View>
           </Animated.View>
@@ -243,6 +262,7 @@ const styles = StyleSheet.create({
   room: { position: 'absolute', top: 0, right: 0, left: 0, pointerEvents: 'box-none' },
   whole: { bottom: 0 },
   sheet: {
+    ...glassPanel,
     position: 'absolute',
     right: 0,
     bottom: 0,
@@ -250,8 +270,6 @@ const styles = StyleSheet.create({
     maxHeight: '90%',
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
-    backgroundColor: color.surface,
-    boxShadow: '0 -4px 24px rgba(14, 19, 48, 0.12)',
   },
   // The handle's touch area spans the sheet's top.
   grip: { alignItems: 'center', justifyContent: 'center', height: space[6] },

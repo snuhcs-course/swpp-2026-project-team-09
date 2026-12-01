@@ -84,8 +84,9 @@ describe("the sheet's type", () => {
       fontSize: 21,
       lineHeight: 29,
     });
+    // The time and the place in the regular weight of a 파티 모집글's box (P06 ticket 166).
     for (const value of ['오늘 18:00–20:00', CAREER.place ?? '']) {
-      expect(sheet.getByText(value)).toHaveStyle({ fontFamily: font.semiBold, fontSize: 14, lineHeight: 21 });
+      expect(sheet.getByText(value)).toHaveStyle({ fontFamily: font.regular, fontSize: 15, lineHeight: 22 });
     }
     expect(sheet.getByText(CAREER.description)).toHaveStyle({ fontFamily: font.regular, fontSize: 14, lineHeight: 22 });
   });

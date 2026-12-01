@@ -2548,8 +2548,8 @@ Anthropic API as the AI's key says
   `useDesc`, `useDescOptions` (when the card asks for the 사용용도), `pledge` (the 서약서 text or null), `companions`
   (`[{ "friendId", "name" }]`), `questId`, `notes`, `until` (the end of a myBookings period) and `target`
   (`{ "date"?, "spaceId"?, "start"? }` for cancel and return), every field always there and null when it does not
-  apply. Two keys are the exception, there only on a `book` card for a seat whose start the server filled from when the
-  User arrives at 관정관:
+  apply. Two keys are the exception, there only on a `book` card for a seat, or a room other than a group study room,
+  whose start the server filled from when the User arrives at 관정관:
   - `arrival` (`{ "at", "walkMinutes", "from" }`) holds when the User reaches 관정관 (HH:MM), their walk in minutes, and
     the label of the Place they set out from, such as `24동`. When the arrival is before the space opens, the card's
     `start` is the opening. `arrival` is left out when where the User sets out from is not known, the seat then being
@@ -2793,9 +2793,12 @@ Anthropic API as the AI's key says
     (50) that day in Korea, without calling the model. Redis counts them under `assistant:messages:<userId>:<date>`.
   - **The reply's text** is the text of the model's steps in order, a step that repeats the one before it left out,
     since the model may write beside a tool call and close with a line or with nothing. A run that wrote no text but
-    shows cards, map buttons or a Proposal says `아래에서 확인해 보세요.` above them, and the server logs that it did, as
-    `The Assistant answered with its fixed sentence: no step had text (finish reason stop, 2 cards, 0 map buttons, no
-Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with nothing else shown says nothing instead
+    shows an answer with Plans says one sentence of the app's kind from its first Plan (`wordless-reply.ts`): a meal's
+    or a study's names the place, an events, 파티 or meet answer's names the Plan's title (`채용박람회를 추천해요.`), and
+    a new 파티's its place and title (`체육관에서 배드민턴 파티를 모집할 수 있어요.`). Any other run without text that shows
+    cards, map buttons, a Proposal or an answer with no Plan says `아래에서 확인해 보세요.` above them. Either way the
+    server logs that no step had text, as `The Assistant answered with its fixed sentence: no step had text (finish
+reason stop, 2 cards, 0 map buttons, no Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with nothing else shown says nothing instead
     (`text: ""`, `wordless-reply.ts`): the map says its Place, minutes and times, and the rules have the model write a
     sentence beside a way only for what the map cannot say, such as a late arrival, the shuttle, or a closed gate.
   - **The Approval line** (P12, `approval-line.ts`): when the cards show a Quest whose Join Policy is Approval and the
@@ -2888,8 +2891,8 @@ Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with noth
     `POST /assistant/answers` take `skipped: [{ date, classId }]`, and every reply of an app that draws answers gives
     the conversation's list back as `skipped`, which the app sends with its next message. Every tool that reads the
     asker's day takes `skipClasses` and `attendClasses`: `planMeal`, `planMeet`, `planStudy`, `planStudyGroup`,
-    `planEvents`, `planQuests`, `planNewQuest`, and `proposeLibraryBooking` for a seat for today without a start, whose
-    arrival and time to leave read the day as left. `leaveClassesOut` names them with nothing to plan. Each band,
+    `planEvents`, `planQuests`, `planNewQuest`, and `proposeLibraryBooking` for a seat, or a room other than a group
+    study room, for today without a start, whose arrival and time to leave read the day as left. `leaveClassesOut` names them with nothing to plan. Each band,
     with a plan or without one, lists them in `skipped` and the asker's lane leaves them out; a Friend's Class is never
     left out. The model reads `[Classes left out: …]` after the User's message, and one rule, `LEFT_OUT_RULES`, says
     so for every kind; the meal rules no longer say it. A meal's `input.skipped` is still read for the apps before.
@@ -3319,18 +3322,22 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
     the 사용용도 and the people (GR_MIN–GR_MAX as numbers, at most 8 for a party, G201 never), listing every refusal
     at once (`library/booking-rules.ts`), and shows a `library` card (`library/library-card.ts`). For an app that
     draws answers (`clientCapabilities` with `answer`), `LIBRARY_ANSWER_RULES` replace the rule that asks for the time:
-    a seat for today without `start` has its time filled from the User's arrival at 관정관 (`library/seat-arrival.ts`).
+    a seat for today without `start`, or a room other than a group study room, has its time filled from the User's
+    arrival at 관정관 (`library/seat-arrival.ts`, `library/seat-fill.ts`); a room on a later day is still asked for its
+    time. For an app that says `study-group`, a group study room asked for with no time, such as "관정스터디룸
+    예약해줘", goes to `planStudyGroup` instead, with or without Friends named.
     The User is ready now, or at the end of the item under way, and sets out from where a Plan would start (the
     gathering's `originOf`); the arrival adds the walking minutes to Place 62-1. The start is the first step mark at or
     after the arrival and not before opening, and the length the one given, or else the space's maximum cut to closing
     in whole steps. The filled request goes through the same check; the card's first note says what it was filled
     for, and `shown` adds `arrival` (`at`, the Place's name as `from`, `walkMinutes`) and `leaveBy` (when to leave
     for the next Class or Sub Quest with a Place that starts before the booking ends, or null, also when that time is
-    not later than the arrival). A room, a named start or another day is checked as before, and any other app is asked
-    for the time. For the same app, words that fit several bookable seat spaces are not asked back: `findLibrarySpace`
+    not later than the arrival). A named start or another day is checked as before, a room on another day with no time
+    is asked for it, and any other app is asked for the time. For the same app, words that fit several bookable seat spaces are not asked back: `findLibrarySpace`
     answers `found` with only the first of them, in the catalogue's order with `7F-7A-zone2` first, its card's notes
     say "맞는 곳이 N곳이라 첫 곳으로 채웠어요", and the phone's room chip lets the User choose another; several rooms
-    are still asked about. The card's space carries the
+    are still asked about, except the group study rooms asked with no time, which go to `planStudyGroup` for an app
+    that says `study-group`. The card's space carries the
     catalogue's `kind`, by which the phone groups the seat spaces of a floor. For the same app, a question about the
     free seats of a seat space ("관정 7층 자리 있어?") or its 좌석 현황 is asked as that seat (P05 ticket 61):
     `findLibrarySpace`, then `proposeLibraryBooking`, whose book card the phone draws as the seat ticket with its free

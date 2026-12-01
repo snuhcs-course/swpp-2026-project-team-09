@@ -102,8 +102,11 @@ export function ThingCard(props: SelectedCardProps): ReactElement | null {
   return <ShownCard {...props} card={card} join={join} key={card.id} />;
 }
 
+// The kinds whose card has a place and a way there, which "길찾기 ›" on its place line starts (P06 ticket 144).
+const ROUTED: ReadonlySet<CardView['kind']> = new Set(['global-event', 'party', 'shared-quest', 'dining', 'study']);
+
 function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin }): ReactElement {
-  const { selection, chat, onHeight, card, join } = props;
+  const { selection, chat, onHeight, card, join, route } = props;
   const press = usePrimaryPress(props, join);
   const meet = useMeet(join.cardOf(card), chat);
   return (
@@ -115,6 +118,15 @@ function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin })
         onPrimary={() => {
           press(card);
         }}
+        {...(ROUTED.has(card.kind)
+          ? {
+              onRoute: (): void => {
+                if (route.routeTo(card)) {
+                  selection.close();
+                }
+              },
+            }
+          : {})}
         selection={selection}
         tabs={selection.tabs}
       />

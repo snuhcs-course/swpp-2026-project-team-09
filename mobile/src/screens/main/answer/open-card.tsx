@@ -20,8 +20,8 @@ import Reanimated, {
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
-import { color, radius, shadow, space } from '@/design-system';
-import { type Caps, FADE, heightsOf, underOf, useCaps } from './card-caps';
+import { Glass, glassPanel, radius, space } from '@/design-system';
+import { type Caps, FADE, heightsOf, lowBandOf, underOf, useCaps } from './card-caps';
 import { type Level, type LevelHeights, LEVELS, stepsOf } from './card-levels';
 import { type CardMotion, useCardMotion } from './card-motion';
 import { CONTENT_TOP, type FrameCardProps, LOWERED, OPEN_EDGE } from './frame-card-parts';
@@ -42,7 +42,7 @@ import { useSteadyState } from './steady';
 // camera fits the answer to it alone.
 
 const FADED: ViewStyle = {
-  experimental_backgroundImage: `linear-gradient(to bottom, rgba(255, 255, 255, 0), ${color.surface})`,
+  experimental_backgroundImage: `linear-gradient(to bottom, rgba(255, 255, 255, 0), ${glassPanel.backgroundColor})`,
 };
 
 interface ScrollingProps {
@@ -198,11 +198,12 @@ function useOpenCard(props: FrameCardProps): OpenCardState {
   const level = raising?.level ?? 'low';
   const measures = useMeasures(props);
   const { padTop, above, setAbove, setNatural, caps, heights, steps } = measures;
+  const band = lowBandOf(caps, heights, { padTop, natural: measures.natural, lowEnd: null });
   // Before the stage is laid out: the card's height as laid out, which a drag down measures against.
   const [laid, setLaid] = useState(0);
   const extra = above + barRoom;
   const { scroll, scrollY, onScroll, scrolls, whole, padBottom } = useContentScroll(
-    { ...measures, under: Math.max(underOf(props), measures.caps?.band ?? 0) },
+    { ...measures, under: Math.max(underOf(props), band) },
     level,
   );
   // The hint waits until the stage and the content are laid out, so that it shows only over a card with more to show.
@@ -239,7 +240,7 @@ function useOpenCard(props: FrameCardProps): OpenCardState {
     hint,
     lowHeight: heights === null ? laid : extra + heights.low,
     onLayout,
-    band: caps?.band ?? 0,
+    band,
   };
 }
 
@@ -282,7 +283,7 @@ export function OpenCard(props: FrameCardProps): ReactElement {
           style={[styles.card, moved, rested]}
           testID={testID}
         >
-          <View style={{ paddingBottom: barRoom }}>
+          <Glass level="panel" style={[styles.glass, { paddingBottom: barRoom }]}>
             {props.raising !== undefined || props.onClose !== undefined ? (
               <CardTop onHeight={card.setAbove} props={props} ruled={card.ruled} steps={card.steps} />
             ) : null}
@@ -298,7 +299,7 @@ export function OpenCard(props: FrameCardProps): ReactElement {
                 scrolls={card.scrolls}
               />
             )}
-          </View>
+          </Glass>
         </Reanimated.View>
       </GestureDetector>
       {room === null ? null : (
@@ -319,11 +320,9 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    backgroundColor: color.surface,
-    boxShadow: shadow.sheet,
   },
+  // The sheet's surface is the glass panel over the map, as every card and sheet over it (P06-170, on trial).
+  glass: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl },
   content: { paddingHorizontal: OPEN_EDGE },
   parts: { gap: space[3] },
   fade: { position: 'absolute', right: 0, left: 0, height: FADE, pointerEvents: 'none' },

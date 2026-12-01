@@ -9,6 +9,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -254,12 +255,10 @@ describe('the frame after 수정', () => {
 
     await user.press(screen.getByRole('tab', { name: '지도' }));
 
-    // The main button and the Proposal's card in the sheet's content, which stays mounted at every step (P04 ticket 61).
+    // Once, in the row over the input: the docked Proposal's card draws no buttons of its own (P05 ticket 116).
     const made = screen.getAllByRole('button', { name: '만들었어요' });
-    expect(made).toHaveLength(2);
-    for (const button of made) {
-      expect(button).toBeDisabled();
-    }
+    expect(made).toHaveLength(1);
+    expect(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '만들었어요' })).toBeDisabled();
     expect(server.received('POST /quests/own')).toHaveLength(1);
   });
 

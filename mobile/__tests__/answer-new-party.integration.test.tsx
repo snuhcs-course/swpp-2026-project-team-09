@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -14,7 +15,7 @@ import type { NewQuestInput } from '@/api/recruiting-plan-types';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass } from './support/app';
-import { card, timeBar } from './support/answer-map';
+import { card, row, timeBar } from './support/answer-map';
 import { recalculations } from './support/answer-correct';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
@@ -116,8 +117,7 @@ describe("a new party's answer (board Recruit 4)", () => {
 
     expect(timeBar().getByText('17:10–17:40 · 30분')).toBeVisible();
     expect(timeBar().getByRole('button', { name: '초대할 친구 추가' })).toBeEnabled();
-    expect(card().getByRole('button', { name: POST })).toBeEnabled();
-    expect(screen.queryByTestId('ai-input-beside')).toBeNull();
+    expect(row().getByRole('button', { name: POST })).toBeEnabled();
     expect(screen.queryByLabelText('시작 시각')).toBeNull();
     const flag = await pressOnMap(user, '배드민턴 · 17:10 배드민턴');
     expect(flag.getByText('공개')).toBeVisible();
@@ -184,7 +184,7 @@ describe('"만들고 모집하기" (boards Together 11 and Recruit 5)', () => {
     server.on('POST /plans', { status: 201, body: POSTED });
     const user = await sayOnMap(server, ASKED, NEW_QUEST_REPLY);
 
-    await user.press(card().getByRole('button', { name: POST }));
+    await user.press(row().getByRole('button', { name: POST }));
     await pass(500);
 
     const sent = server.received('POST /plans');
@@ -209,7 +209,7 @@ describe('"만들고 모집하기" (boards Together 11 and Recruit 5)', () => {
     server.on('POST /plans', { status: 201, body: POSTED_ALONE });
     const user = await sayOnMap(server, ASKED, { ...NEW_QUEST_REPLY, answer: OPEN_TO_ALL });
 
-    await user.press(card().getByRole('button', { name: POST }));
+    await user.press(row().getByRole('button', { name: POST }));
     await pass(500);
 
     expect(server.received('POST /plans').map(({ body }) => body)).toEqual([
