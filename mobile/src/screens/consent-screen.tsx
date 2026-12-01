@@ -45,7 +45,7 @@ export const USAGE_ITEM = {
   noLabel: 'X (사용 기록 보내지 않기)',
   hint: '사용 기록을 고르면 시작할 수 있어요',
 } as const;
-export const CONSENT_NOT_SAVED = '동의를 저장하지 못했어요. 잠시 후 다시 눌러 주세요.';
+export const CONSENT_NOT_SAVED = '동의를 저장하지 못했어요';
 
 const DOCUMENTS: readonly LegalDocument[] = ['terms', 'privacy', 'location'];
 const WIDEST = 390;

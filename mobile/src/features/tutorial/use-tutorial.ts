@@ -14,7 +14,7 @@ import { TUTORIAL_KEY, tutorialQuery } from '@/api/queries';
 import type { Tutorial } from '@/api/tutorial-types';
 import { useToast } from '@/design-system';
 
-const NOT_SAVED = '지금은 바꿀 수 없어요. 잠시 후 다시 시도해 주세요';
+const NOT_SAVED = '지금은 바꿀 수 없어요';
 
 export interface TutorialRead {
   tutorial: Tutorial | undefined;

@@ -213,7 +213,7 @@ function useStepsShown(
   };
 }
 
-const NOT_RECALCULATED = '다시 계산하지 못했어요. 잠시 후 다시 시도해 주세요';
+const NOT_RECALCULATED = '다시 계산하지 못했어요';
 
 // The answer on screen, kept in `shownNow` for the context of the next request, and the Quest made from its Plan.
 function useAnswerOnScreen(

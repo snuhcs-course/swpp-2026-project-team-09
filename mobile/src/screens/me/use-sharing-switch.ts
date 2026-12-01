@@ -54,7 +54,7 @@ function useOffQuestion({ turn, markOffAsked }: MasterSwitch): Pick<SharingSwitc
       } else if (answer === 'building') {
         changes.lowerLevels('building').then(
           () => {
-            showToast('모든 친구에게 지금 있는 건물까지만 보여요', { icon: 'success' });
+            showToast('모든 친구에게 건물까지만 보여요', { icon: 'success' });
           },
           () => {
             showToast(NOT_CHANGED, { icon: 'failure' });

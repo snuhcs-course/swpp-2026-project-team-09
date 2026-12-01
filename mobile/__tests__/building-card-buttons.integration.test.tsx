@@ -119,7 +119,7 @@ describe('"여기서 먹기" on the card of a pressed building', () => {
     await user.press(buildingCard().getByRole('button', { name: '여기서 먹기' }));
     await pass(500);
 
-    expect(screen.getByText('답을 가져오지 못했어요. 잠시 후 다시 시도해 주세요')).toBeOnTheScreen();
+    expect(screen.getByText('답을 가져오지 못했어요')).toBeOnTheScreen();
     expect(screen.queryByTestId('answer-caption')).toBeNull();
     expect(buildingCard().getByRole('header', { name: '63동' })).toBeVisible();
   });

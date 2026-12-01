@@ -323,6 +323,6 @@ describe('a second meeting refused', () => {
     await pass(500);
 
     expect(screen.getByText(words)).toBeVisible();
-    expect(screen.queryByText('초대하지 못했어요. 잠시 후 다시 시도해 주세요')).toBeNull();
+    expect(screen.queryByText('초대하지 못했어요. 다시 시도해 주세요')).toBeNull();
   });
 });

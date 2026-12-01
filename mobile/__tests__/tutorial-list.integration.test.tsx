@@ -215,7 +215,7 @@ describe("the pill's ✕", () => {
 
     await pressAndWait(user, HIDE_PILL);
 
-    expect(screen.getByText('지금은 바꿀 수 없어요. 잠시 후 다시 시도해 주세요')).toBeOnTheScreen();
+    expect(screen.getByText('지금은 바꿀 수 없어요')).toBeOnTheScreen();
     expect(button(PILL)).toBeVisible();
     expect(button(HIDE_PILL)).toBeEnabled();
   });

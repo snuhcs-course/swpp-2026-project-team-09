@@ -47,7 +47,7 @@ jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>(
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
 
 const HELD_MS = 3000;
-const NOT_RECALCULATED = '다시 계산하지 못했어요. 잠시 후 다시 시도해 주세요';
+const NOT_RECALCULATED = '다시 계산하지 못했어요';
 
 const PICK = '302동식당 · 12:15 점심';
 

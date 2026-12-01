@@ -24,7 +24,7 @@ import type { ProposalMaking } from './chat-proposal-card';
 // Says a notice, as `useToast` gives it.
 type Say = (words: string, options?: NoticeOptions) => void;
 
-const STALE_CHANGE = '파티가 그사이 바뀌었어요. 다시 물어봐 주세요';
+const STALE_CHANGE = '파티가 바뀌었어요. 다시 물어봐 주세요';
 
 // What a change rests on: the step's time, end, and place.
 function stepKeyOf({ startsAt, endsAt, place }: SubQuest): string {
