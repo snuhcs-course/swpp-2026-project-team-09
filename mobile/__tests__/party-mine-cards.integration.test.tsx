@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -117,7 +118,9 @@ describe('the words of a card of 내 파티', () => {
     expect(hike.getByText(MY_HIKE.title)).toHaveProp('numberOfLines', 2);
     expect(hike.getByText('오늘 20:10–21:30')).toHaveProp('numberOfLines', 1);
     expect(hike.getByText('학생회관 (63동)')).toHaveProp('numberOfLines', 2);
-    expect(hike.getByText(event.title)).toHaveStyle({ color: color.blue600 });
+    // In ink, not blue: the card takes the press, so the line opens nothing of its own.
+    expect(hike.getByText(event.title)).toHaveStyle({ color: color.ink });
+    expect(hike.queryByTestId('event-chevron', { includeHiddenElements: true })).toBeNull();
     expect(hike.getByText(event.title)).toHaveProp('numberOfLines', 1);
     expect(hike.queryByText('·')).toBeNull();
     expect(card(DINNER.title).queryByTestId('event-line')).toBeNull();
