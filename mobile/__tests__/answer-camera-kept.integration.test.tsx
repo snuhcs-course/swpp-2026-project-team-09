@@ -4,6 +4,7 @@
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Dimensions } from 'react-native';
@@ -23,7 +24,8 @@ import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 
 // P02 ticket 37 against the fake main server: the map keeps one size when the navigation gives way to the answer
-// frame, so a reply with nothing to draw moves nothing, and the frame's own way out brings back the everyday camera.
+// frame, so a reply with nothing to draw moves nothing, and leaving the frame leaves the camera where the answer put it
+// (P06 ticket 179): the map does not move when the chat closes.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -99,7 +101,7 @@ describe("the frame's own way out", () => {
         await back();
       },
     ],
-  ])('brings the camera back to where the everyday map was, with %s', async (_way, leave) => {
+  ])('leaves the camera where the answer put it, with %s (P06 ticket 179)', async (_way, leave) => {
     const placed = jest.spyOn(projection, 'inView');
     const user = await openMain();
     const before = cameraNow(placed);
@@ -107,11 +109,13 @@ describe("the frame's own way out", () => {
     await user.type(screen.getByLabelText(AI_INPUT), '배고파');
     await user.press(screen.getByRole('button', { name: '보내기' }));
     await pass(500);
+    const answered = cameraNow(placed);
+    expect(answered).not.toBe(before);
 
     await leave(user);
     await pass(500);
 
     expect(cameraNow(placed)).toContain('zoom');
-    expect(cameraNow(placed)).toBe(before);
+    expect(cameraNow(placed)).toBe(answered);
   });
 });

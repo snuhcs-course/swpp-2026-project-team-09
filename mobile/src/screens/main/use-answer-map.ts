@@ -11,9 +11,10 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { AnswerReply, MapScene } from '@/api/assistant-types';
 import type { LatLng } from '@/api/types';
 import type { Draft } from '@/features/assistant/answer-groups';
@@ -154,43 +155,6 @@ type Limits = Pick<AnswerMap, 'nativeMinLevel' | 'outerZoom'>;
 export const ANSWER_LIMITS: Limits = { nativeMinLevel: ANSWER_MIN_LEVEL, outerZoom: ANSWER_OUTER_ZOOM };
 // The everyday map, and a 새내기 가이드 quest's guide, go out until the whole campus is in view.
 export const EVERYDAY_LIMITS: Limits = { nativeMinLevel: WHOLE_CAMPUS_LEVEL, outerZoom: WHOLE_CAMPUS_ZOOM };
-// A native map measures its camera back with a little noise: a zoom less than this under the lowest zoom is at it, as
-// the module counts it (`CameraRules.same`).
-const STILL_ZOOM = 0.01;
-
-// Whether an answer, a way or a guide has just been taken off the map, and the camera it left further out than the fit
-// zoom has not yet come back in: only then does the everyday map glide in, so that a User's own pinch out to the whole
-// campus is never pulled back.
-function useJustClosed(drawn: boolean, back: boolean): boolean {
-  const [state, setState] = useState({ drawn, closing: false });
-  if (state.drawn !== drawn) {
-    setState({ drawn, closing: !drawn });
-  } else if (state.closing && back) {
-    setState({ drawn, closing: false });
-  }
-  return state.drawn === drawn ? state.closing && !back : !drawn && !back;
-}
-
-// The limits of the everyday map's camera. A camera an answer, a received invitation's way or a guide left further out
-// than the fit zoom glides back in to it at the same centre once that is closed, as before the map could go out to the
-// whole campus; the answer's limits stay until it rests there: dropped at once, they would make the native map jump.
-export function useEverydayLimits({ camera, fitZoom, moveTo }: MainMap, drawn: boolean): Limits {
-  const back = camera === null || fitZoom === null || camera.zoom >= fitZoom - STILL_ZOOM;
-  const closing = useJustClosed(drawn, back);
-  const target = closing && camera !== null && fitZoom !== null ? { centre: camera.centre, zoom: fitZoom } : null;
-  const out = target !== null;
-  const glide = useEffectEvent(() => {
-    if (target !== null) {
-      moveTo(target);
-    }
-  });
-  // Again whenever the camera rests short of it.
-  useEffect(() => {
-    glide();
-  }, [out, camera]);
-  return out ? ANSWER_LIMITS : EVERYDAY_LIMITS;
-}
-
 // The everyday map's Avatars, and the cards that say whose they are.
 export type EverydayAvatars = { avatars: readonly MapAvatar[]; cards: readonly CardView[] };
 

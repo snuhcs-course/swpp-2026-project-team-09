@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useEffect, useEffectEvent, useRef } from 'react';
@@ -120,8 +121,9 @@ function movesOf(state: { current: FramingState }, glideNow: () => boolean, came
 }
 
 // An event, when the drawing is on the map (`here`) and is new there or framed for another key: at once for a press, or
-// once its layout has stayed the same for `STILL_MS` when it is drawn from a new reply or answer.
-function framedAgain(now: FramingState, here: boolean, { key, from }: Frame, moves: Moves): void {
+// once its layout has stayed the same for `STILL_MS` when it is drawn from a new reply or answer, or comes before its
+// card has told a height (`unlaid`), as when "이어서" shows the frame again (P06 ticket 179): it moves once, under the card.
+function framedAgain(now: FramingState, here: boolean, { key, from }: Frame, moves: Moves, unlaid: boolean): void {
   const came = here && !now.drawn;
   const replied = now.seen !== undefined && now.seen !== null && !Object.is(now.seen, from);
   Object.assign(now, { drawn: here, seen: from });
@@ -129,7 +131,7 @@ function framedAgain(now: FramingState, here: boolean, { key, from }: Frame, mov
     return;
   }
   Object.assign(now, { framed: key, open: true, glidedFrom: undefined, restedAt: null });
-  if (replied) {
+  if (replied || unlaid) {
     moves.later();
   } else {
     moves.stop();
@@ -197,7 +199,7 @@ export function useFramedCamera(
   const moves = movesOf(state, glideNow, () => map.camera);
   const here = frame.active !== false && drawing !== null;
   const onEvent = useEffectEvent(() => {
-    framedAgain(state.current, here, frame, moves);
+    framedAgain(state.current, here, frame, moves, framing.card === null);
   });
   const onLayout = useEffectEvent(() => {
     laidOutAgain(state.current, here, { framing, camera: map.camera }, moves);
