@@ -458,8 +458,8 @@ for every route in it, the `PositionProvider` that every tab and every screen ab
   inset, whichever is larger (`navPaddingBottom` in `src/screens/shell/layout.ts`). The bar has two counts, which
   never count the same thing (A04 ticket 12). 오늘's, in red, is `useBellCount()`, what the User must do: the rows of
   답할 것 and the kept Notifications unread, said as "오늘, 답할 것 3개". The middle's, a small navy count on its edge,
-  is what the AI has ready, which the map tells the bar (`useTellReady`): the conversation to go on with ("이어서 ·
-  …", 1 while there is one) and each Quest made from a Plan that still waits for a Friend's answer, said as "지도, AI가
+  is what the AI has ready, which the map tells the bar (`useTellReady`): the current conversation to go on with ("이어서 ·
+  …", 1 while there is one; a kept one the chip offers once none is current counts nothing) and each Quest made from a Plan that still waits for a Friend's answer, said as "지도, AI가
   준비한 것 2개"; it shows only while the AI is lowered or another tab is in front. 파티 has none. While the lists
   load, and when every one failed, 오늘 has no badge.
 - 파티, 행사, 오늘 and 내 정보 are a `TabScreen` (`src/screens/shell/tab-screen.tsx`): the tab's app bar on the grey ground.

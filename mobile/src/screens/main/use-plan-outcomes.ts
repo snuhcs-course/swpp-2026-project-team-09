@@ -5,10 +5,10 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useEffect, useState } from 'react';
-import type { EarlierConversation } from '@/features/assistant/conversations';
 import { holdsAnswer } from '@/features/assistant/answer-holder';
 import type { PlanInvitation } from '@/features/assistant/use-plan-invitation';
 import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
@@ -35,22 +35,14 @@ function outcomeOf(
 // What became of each reply's Plan, by the reply's bubble id, for the list of questions (P04 ticket 10): the Quest made
 // from the Plan on screen, a Quest already set changed to it (바꾸기), or that Quest left as it is (그대로 두기) is kept
 // with the reply whose answer is on screen, a recalculation's included, once the invitation says so. It is kept while
-// the app runs, as the conversations are.
+// the app runs, as the conversations are, an erased one's too: 되돌리기 brings it back as it was, and a bubble's id is
+// never given again (P06 ticket 168).
 export function usePlanOutcomes(
   bubbles: readonly ChatBubble[],
   shown: ShownAnswer,
   invitation: PlanInvitation,
-  earlier: readonly EarlierConversation[] = [],
 ): PlanOutcomes {
   const [outcomes, setOutcomes] = useState<PlanOutcomes>(new Map());
-  // The outcomes of erased conversations go with them (P04 ticket 49).
-  useEffect(() => {
-    const alive = new Set([...bubbles, ...earlier.flatMap((kept) => kept.bubbles)].map(({ id }) => id));
-    setOutcomes((last) => {
-      const kept = [...last].filter(([id]) => alive.has(id));
-      return kept.length === last.size ? last : new Map(kept);
-    });
-  }, [bubbles, earlier]);
   const { made, changed, left } = invitation;
   const { source, plan } = shown;
   // The reply that holds the answer on screen (`holdsAnswer`).

@@ -16,7 +16,7 @@ import { StyleSheet, View } from 'react-native';
 import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { Text } from '@/design-system/scaled-text';
 import { now } from '@/clock';
-import { space } from '@/design-system';
+import { space, useToast } from '@/design-system';
 import { turnOf } from '@/features/assistant/turn';
 import { type TypingWords, typingWordsOf } from '@/features/assistant/typing-words';
 import { koreaDateKey } from '@/korea-time';
@@ -45,27 +45,50 @@ const SENTENCE_LINES = 2;
 // While typing, about two rows above the input.
 export const TYPING_QUESTIONS_MAX = 150;
 
-// The conversations' questions in the card, flat (board 6 of the 2026-11-22 redesign): a press shows that turn. Opened
-// by the caption, its header has "＋ 새 질문" (`onAskNew`, P04 tickets 44 and 49).
+const ERASED = '대화를 지웠어요';
+const ERASED_ALL = '이전 대화를 모두 지웠어요';
+const UNDO = '되돌리기';
+
+type Erasing = Pick<ChatSheetControl['chat'], 'clearEarlier' | 'removeCurrent' | 'removeEarlier'>;
+
+// Every erasing is at once, and the notice offers 되돌리기 for its 3 s, which brings back what it erased as it was (P06
+// ticket 168).
+function useErasing(chat: Erasing): { [Key in keyof Erasing]: (...args: Parameters<Erasing[Key]>) => void } {
+  const notice = useToast();
+  // Nothing to bring back, as of a conversation that held only a question on its way: the words alone.
+  const told = (words: string, undo: (() => void) | null): void => {
+    notice(words, undo === null ? {} : { action: { label: UNDO, onPress: undo } });
+  };
+  return {
+    clearEarlier: () => {
+      told(ERASED_ALL, chat.clearEarlier());
+    },
+    removeCurrent: () => {
+      told(ERASED, chat.removeCurrent());
+    },
+    removeEarlier: (id) => {
+      told(ERASED, chat.removeEarlier(id));
+    },
+  };
+}
+
+// The conversations' questions in the card (board 6 of the 2026-11-22 redesign): a press shows that turn.
 export function CardQuestions({
   control,
   onDone,
   maxHeight,
-  onAskNew,
 }: {
   control: ChatSheetControl;
   onDone: () => void;
   maxHeight?: number;
-  onAskNew?: () => void;
 }): ReactElement {
+  const { clearEarlier, removeCurrent, removeEarlier } = useErasing(control.chat);
   return (
     <QuestionList
-      flat
       maxHeight={maxHeight}
-      onAskNew={onAskNew}
-      onClearEarlier={control.chat.clearEarlier}
-      onRemoveCurrent={control.chat.removeCurrent}
-      onRemoveEarlier={control.chat.removeEarlier}
+      onClearEarlier={clearEarlier}
+      onRemoveCurrent={removeCurrent}
+      onRemoveEarlier={removeEarlier}
       onPick={(row) => {
         onDone();
         control.showTurn(row.turnId, row.conversation);
@@ -75,26 +98,10 @@ export function CardQuestions({
   );
 }
 
-// The questions the caption opens, and "＋ 새 질문" in their header: the answer closed as "←" closes it, then the cursor
-// in the main map's input. They take their whole height in the card's content, which scrolls them at every step (P04
-// ticket 63).
-export function CaptionQuestions(props: {
-  control: ChatSheetControl;
-  list: QuestionsOpen;
-  onClose: () => void;
-}): ReactElement {
-  const { control, list, onClose } = props;
-  return (
-    <CardQuestions
-      control={control}
-      onAskNew={() => {
-        list.close();
-        onClose();
-        control.focusInput();
-      }}
-      onDone={list.close}
-    />
-  );
+// The questions the caption opens. They take their whole height in the card's content, which scrolls them at every
+// step (P04 ticket 63).
+export function CaptionQuestions({ control, list }: { control: ChatSheetControl; list: QuestionsOpen }): ReactElement {
+  return <CardQuestions control={control} onDone={list.close} />;
 }
 
 // The reply's words that stand above the keyboard (the rule of 2026-11-22): its question whole, up to three lines, or

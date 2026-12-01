@@ -8,6 +8,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, within } from '@testing-library/react-native';
@@ -197,7 +198,7 @@ describe('the words kept after a failure, on the main map (n16)', () => {
     await user.press(screen.getByTestId('answer-caption'));
     const list = within(screen.getByTestId('question-list'));
     expect(list.getAllByTestId('question-row')).toHaveLength(2);
-    expect(list.getByRole('button', { name: /배고파, 답을 가져오지 못함$/u })).toBeVisible();
+    expect(list.getByRole('button', { name: /배고파, 질문 1개 · 답을 가져오지 못함$/u })).toBeVisible();
   });
 });
 
