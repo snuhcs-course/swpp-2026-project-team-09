@@ -18,7 +18,7 @@
 import { type ReactElement, useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { now as clockNow } from '@/clock';
-import { color, Icon, kindTone, radius, tutorialTone, useSlide, useToast, glassPanel } from '@/design-system';
+import { color, glassPanel, Icon, kindTone, radius, shadow, tutorialTone, useSlide, useToast } from '@/design-system';
 import { inService, NOT_IN_SERVICE } from '@/features/shuttle/adapter';
 import { useShuttleInService } from '@/features/shuttle/use-in-service';
 import { useBackToClose } from '@/hooks/use-back-to-close';
@@ -298,7 +298,8 @@ const styles = StyleSheet.create({
     height: LAYERS_BUTTON.size,
     borderRadius: radius.full,
   },
-  buttonOpen: { backgroundColor: color.snuBlue },
+  // Open, the navy button: no panel line along its top.
+  buttonOpen: { backgroundColor: color.snuBlue, boxShadow: shadow.float },
   dots: {
     position: 'absolute',
     right: 0,

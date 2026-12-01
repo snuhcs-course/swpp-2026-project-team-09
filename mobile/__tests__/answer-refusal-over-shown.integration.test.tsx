@@ -163,6 +163,8 @@ describe('a refusal to accept for a Friend (board n8b)', () => {
 
     expect(card().getByText('수락은 민수가 직접 해요')).toBeVisible();
     expect(card().queryByText('12:15 302동식당')).toBeNull();
+    // PR 961's review: the refusal's lines say it all, so they open no words of the reply's (which are those lines).
+    expect(card().queryByRole('button', { name: /전체 보기/u })).toBeNull();
     expect(mapThings()).toContain('302동식당 · 12:15 점심');
     expect(beside().getByRole('button', { name: INVITE })).toBeVisible();
   });

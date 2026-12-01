@@ -21,7 +21,7 @@ import Reanimated, {
   useSharedValue,
 } from 'react-native-reanimated';
 import { Glass, glassPanel, radius, space } from '@/design-system';
-import { type Caps, FADE, heightsOf, underOf, useCaps } from './card-caps';
+import { type Caps, FADE, heightsOf, lowBandOf, underOf, useCaps } from './card-caps';
 import { type Level, type LevelHeights, LEVELS, stepsOf } from './card-levels';
 import { type CardMotion, useCardMotion } from './card-motion';
 import { CONTENT_TOP, type FrameCardProps, LOWERED, OPEN_EDGE } from './frame-card-parts';
@@ -198,11 +198,12 @@ function useOpenCard(props: FrameCardProps): OpenCardState {
   const level = raising?.level ?? 'low';
   const measures = useMeasures(props);
   const { padTop, above, setAbove, setNatural, caps, heights, steps } = measures;
+  const band = lowBandOf(caps, heights, { padTop, natural: measures.natural, lowEnd: null });
   // Before the stage is laid out: the card's height as laid out, which a drag down measures against.
   const [laid, setLaid] = useState(0);
   const extra = above + barRoom;
   const { scroll, scrollY, onScroll, scrolls, whole, padBottom } = useContentScroll(
-    { ...measures, under: Math.max(underOf(props), measures.caps?.band ?? 0) },
+    { ...measures, under: Math.max(underOf(props), band) },
     level,
   );
   // The hint waits until the stage and the content are laid out, so that it shows only over a card with more to show.
@@ -239,7 +240,7 @@ function useOpenCard(props: FrameCardProps): OpenCardState {
     hint,
     lowHeight: heights === null ? laid : extra + heights.low,
     onLayout,
-    band: caps?.band ?? 0,
+    band,
   };
 }
 

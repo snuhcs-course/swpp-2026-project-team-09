@@ -6,7 +6,6 @@
 
 import { type ReactElement, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useIsFocused } from 'expo-router';
 import { Text } from '@/design-system/scaled-text';
 import { newIdempotencyKey } from '@/api/idempotency-key';
 import type { SubQuestContent } from '@/api/room-types';
@@ -125,13 +124,10 @@ interface SheetProps {
 // 일정 추가 or 일정 수정 in the shared bottom sheet: the form, what saving does, and a quiet 일정 삭제 at its foot. A step
 // is deleted at once, without a question, as before.
 function StepSheet({ holder, editing, onClose }: SheetProps): ReactElement {
-  // The map that 어디서 opens is pushed over the screen: the sheet gives way to it and keeps what was typed.
-  const inFront = useIsFocused();
   const name = editing?.kind === 'edit' ? '일정 수정' : '일정 추가';
   return (
     <BottomSheet
       head={<SheetTitle>{name}</SheetTitle>}
-      hidden={!inFront}
       label={name}
       onClose={onClose}
       open={editing !== null}

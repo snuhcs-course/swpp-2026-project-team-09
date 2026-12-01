@@ -8,7 +8,8 @@ import type { LookupAction } from '@/api/lookup-types';
 import { placeActions } from '@/screens/main/place-card';
 
 // The card button rules of 2026-12-01 on a pressed building's card: the first plan is the main one, the second the
-// outlined one, and each after them a row of the card; 길찾기 takes the first place left. Partitions: no plan, one plan,
+// outlined one, and each after them a row of the card; 길찾기 is the link at the end of the place line beside a plan
+// (P06 ticket 144), and the one button without one. Partitions: no plan, one plan,
 // two plans, three plans; with and without the way there.
 
 const GUIDE: LookupAction = {
@@ -26,28 +27,33 @@ function nothing(): void {
 
 const PLAN = { asked: null, asking: false, ask: nothing };
 
-function words(actions: readonly LookupAction[]): { main?: string; other?: string; rows: string[] } {
-  const { main, other, rows } = placeActions(actions, { plan: PLAN, onGuide: nothing });
+function words(actions: readonly LookupAction[]): { main?: string; other?: string; rows: string[]; link: boolean } {
+  const { main, other, rows, onRoute } = placeActions(actions, { plan: PLAN, onGuide: nothing });
   return {
     ...(main === null ? {} : { main: main.label }),
     ...(other === null ? {} : { other: other.label }),
     rows: rows.map(({ label }) => label),
+    link: onRoute !== undefined,
   };
 }
 
 describe("a pressed building's card's actions", () => {
-  it('make 길찾기 the main one where there is no plan', () => {
-    expect(words([GUIDE])).toEqual({ main: '길찾기', rows: [] });
+  it('make 길찾기 the one button where there is no plan, with no link', () => {
+    expect(words([GUIDE])).toEqual({ main: '길찾기', rows: [], link: false });
   });
 
-  it('stand 길찾기 on the left beside a single plan, the main one', () => {
-    expect(words([planOf('여기서 먹기'), GUIDE])).toEqual({ main: '여기서 먹기', other: '길찾기', rows: [] });
+  it('give a single plan the row alone, and 길찾기 to the place line', () => {
+    expect(words([planOf('여기서 먹기'), GUIDE])).toEqual({ main: '여기서 먹기', rows: [], link: true });
   });
 
-  it('keep two cells for three plans and the way there, the rest rows of the card', () => {
+  it('keep two cells for three plans, the third a row of the card, and 길찾기 on the place line', () => {
     const actions = [planOf('여기서 먹기'), planOf('행사 보기'), planOf('같이 갈 파티'), GUIDE];
 
-    expect(words(actions)).toEqual({ main: '여기서 먹기', other: '행사 보기', rows: ['같이 갈 파티', '길찾기'] });
+    expect(words(actions)).toEqual({ main: '여기서 먹기', other: '행사 보기', rows: ['같이 갈 파티'], link: true });
+  });
+
+  it('have no link for a building the User is at', () => {
+    expect(words([planOf('여기서 먹기')])).toEqual({ main: '여기서 먹기', rows: [], link: false });
   });
 
   it('show the asked plan busy and the others disabled while it is asked', () => {
