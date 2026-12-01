@@ -90,10 +90,18 @@ function ShuttlePin({ count = 0, selected = false, label, dot = false }: Omit<Ca
 function CategoryPin({ muted, ...props }: CategoryPinProps): ReactElement {
   const { kind, selected, label } = props;
   if (kind === 'dining') {
-    return <MapRestaurant dot={props.dot} selected={selected} />;
+    return <MapRestaurant count={props.count} dot={props.dot} selected={selected} />;
   }
   if (kind === 'library') {
-    return <MapStudyPin dot={props.dot} muted={muted} name={label ?? placeKindLook(kind).name} selected={selected} />;
+    return (
+      <MapStudyPin
+        count={props.count}
+        dot={props.dot}
+        muted={muted}
+        name={label ?? placeKindLook(kind).name}
+        selected={selected}
+      />
+    );
   }
   if (kind === 'shuttle') {
     return <ShuttlePin {...props} />;

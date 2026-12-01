@@ -11,14 +11,22 @@ import { MapMark } from './map-mark';
 import { color, kindTone } from './tokens';
 
 // A restaurant on the map (P06-129): the map mark of 32 in the meal's coral with a white fork and knife, and the
-// halo while chosen. It sits on its centre. `dot` carries the red dot.
-export function MapRestaurant({ selected = false, dot = false }: { selected?: boolean; dot?: boolean }): ReactElement {
+// halo while chosen. It sits on its centre. `dot` carries the red dot, `count` how many are merged here (P06-132).
+export function MapRestaurant({
+  selected = false,
+  dot = false,
+  count = 0,
+}: {
+  selected?: boolean;
+  dot?: boolean;
+  count?: number;
+}): ReactElement {
   return (
     <MapMark
       glyph={kindTone.meal.icon}
       ink={kindTone.meal.ink}
-      label="식당"
-      signals={{ dot }}
+      label={count > 0 ? `식당 ${count}` : '식당'}
+      signals={{ count, dot }}
       size="normal"
       state={selected ? 'chosen' : 'resting'}
     />
@@ -32,16 +40,24 @@ interface StudyPinProps {
   // Grey and dimmed: a building none of whose Study Spaces the User may use.
   muted?: boolean;
   dot?: boolean;
+  // Study buildings merged here (P06-132).
+  count?: number;
 }
 
 // A building of the 공부공간 layer: the map mark in the study colour with a white open book.
-export function MapStudyPin({ name, selected = false, muted = false, dot = false }: StudyPinProps): ReactElement {
+export function MapStudyPin({
+  name,
+  selected = false,
+  muted = false,
+  dot = false,
+  count = 0,
+}: StudyPinProps): ReactElement {
   return (
     <MapMark
       glyph={kindTone.study.icon}
       ink={muted ? color.inkSubtle : kindTone.study.ink}
-      label={name}
-      signals={{ dot }}
+      label={count > 0 ? `${name} ${count}` : name}
+      signals={{ count, dot }}
       size="normal"
       state={selected ? 'chosen' : muted ? 'dimmed' : 'resting'}
     />

@@ -10,12 +10,12 @@
 
 import type { LatLng } from '@/api/types';
 import type { CardView, PlaceKind } from './adapter';
+import { type MarkGroup, markGroups } from './mark-groups';
 import { shortTitle } from './short-name';
 
-// The kinds in the order a group draws and lists them, each with its word on a chip and, for a group of that kind
-// alone, its word as its own pin says it.
-export const PLACE_KINDS: readonly PlaceKind[] = ['official', 'party', 'quest', 'dining', 'library', 'shuttle'];
+export { PLACE_KINDS } from './mark-groups';
 
+// Each kind's word on a chip and, for a group of that kind alone, its word as its own pin says it.
 export const KIND_WORDS: Readonly<Record<PlaceKind, { chip: string; alone: string }>> = {
   official: { chip: '행사', alone: '공식 행사' },
   party: { chip: '파티', alone: '파티' },
@@ -31,18 +31,10 @@ export function placeGroupId({ latitude, longitude }: LatLng): string {
   return `place:${latitude},${longitude}`;
 }
 
-// A thing grouped at a place, with the kind it is listed and drawn as.
+// A thing in a group, with the kind it is listed and drawn as.
 interface Member {
   card: CardView;
   kind: PlaceKind;
-}
-
-// A thing that stands still at a place: a person and a shuttle's vehicle move, and are never grouped.
-// A booking party flagged for its room request stands apart, as the flag of a Quest made from a Plan does.
-function memberOf(card: CardView): Member | null {
-  return card.mark.type === 'place' && card.glideMs === undefined && card.request === undefined
-    ? { card, kind: card.mark.place }
-    : null;
 }
 
 // Where a thing says it is: its line with a pin, or a stop's own name.
@@ -61,34 +53,51 @@ function placeName(members: readonly Member[]): string {
   return ordered.map((member) => placeWords(member)).find((words) => words !== null) ?? '같은 장소';
 }
 
-// The card of a place where two or more things are. Of one kind, its marker is that kind's pin with their count; of
-// several, a circle with a small one for each kind. Either has the star when one of them is a Favorite Event. Its card
-// lists them, each with its first line that is not where, and ★ on a Favorite Event's row.
-function groupCard(position: LatLng, members: readonly Member[]): CardView {
+type Choice = NonNullable<CardView['choices']>[number];
+
+// A thing's row in its group's card: its first line that is not where, and ★ for a Favorite Event.
+function choiceOf({ card: { id, title, lines, event }, kind }: Member): Choice {
+  const choice: Choice = { id, kind, title, detail: lines.find(({ icon }) => icon !== 'pin')?.text ?? '' };
+  if (event?.favorite === true) {
+    choice.favorite = true;
+  }
+  return choice;
+}
+
+// The card of a group: of one kind, its marker is that kind's mark with the count; of several, the pill of its kinds,
+// with the count of all its things when they are more than its kinds. Either has the star when one of them is a
+// Favorite Event, and one kind's the red dot when one is a received invitation (P06 ticket 92). At one place it is
+// named by the place alone, so that it stays while things come and go; over several places, by its first member, and a
+// press brings its members into view. Its card lists them, each with its first line that is not where, and ★ on a
+// Favorite Event's row.
+function groupCard({ members: cards, position, kinds, total, opens }: MarkGroup): CardView {
+  const members: Member[] = cards.flatMap((card) =>
+    card.mark.type === 'place' ? [{ card, kind: card.mark.place }] : [],
+  );
   const place = placeName(members);
-  const starred = members.some(({ card }) => card.event?.favorite === true);
+  const starred = members.some(
+    ({ card }) => card.event?.favorite === true || (card.mark.type === 'place' && card.mark.starred === true),
+  );
   const star = starred ? { starred } : {};
   const asking = members.some(({ card }) => card.mark.type === 'place' && card.mark.asks === true)
     ? { asks: true }
     : {};
-  const kinds = PLACE_KINDS.filter((kind) => members.some((member) => member.kind === kind));
-  // The one kind of a group of one kind, or null.
   const alone = kinds.length === 1 ? (kinds[0] ?? null) : null;
   const subLabel =
     alone === null
       ? kinds
           .map((kind) => `${KIND_WORDS[kind].chip} ${members.filter((one) => one.kind === kind).length}개`)
           .join(' · ')
-      : `${KIND_WORDS[alone].alone} ${members.length}개`;
+      : `${KIND_WORDS[alone].alone} ${total}개`;
+  const spread = opens === 'fit';
   return {
-    id: placeGroupId(position),
+    id: spread ? `group:${cards[0]?.id ?? ''}` : placeGroupId(position),
     kind: 'place-group',
-    // A received invitation among one kind's things marks the pin as its own mark does: the red dot (P06 ticket 92).
     mark: alone === null ? { type: 'group', kinds, ...star } : { type: 'place', place: alone, ...star, ...asking },
     marker: {
-      name: `${subLabel} · ${place}`,
+      name: `${subLabel} · ${place}${spread ? ' · 눌러서 확대' : ''}`,
       short: shortTitle(place),
-      count: alone === null ? 0 : members.length,
+      count: alone !== null || total > kinds.length ? total : 0,
       minutesOld: null,
     },
     subLabel,
@@ -97,35 +106,39 @@ function groupCard(position: LatLng, members: readonly Member[]): CardView {
     primary: null,
     secondary: null,
     position,
-    choices: members.map(({ card: { id, title, lines, event }, kind }) => ({
-      id,
-      kind,
-      title,
-      detail: lines.find(({ icon }) => icon !== 'pin')?.text ?? '',
-      ...(event?.favorite === true ? { favorite: true } : {}),
-    })),
+    choices: members.map((member) => choiceOf(member)),
+    ...(spread ? { cluster: cards.map((card) => card.position) } : {}),
   };
 }
 
-// The cards in the same order, with the things at exactly one place grouped: the place's card comes where the first
-// thing's would, and each thing's card stays, for a row that selects it, marked as within the place. A thing alone
-// at its place, a person and a shuttle's vehicle keep their cards as they are. Things only near each other are apart.
-export function groupedByPlace(cards: readonly CardView[]): CardView[] {
-  const atPlace = new Map<string, Member[]>();
-  for (const card of cards) {
-    const member = memberOf(card);
-    if (member !== null) {
-      const key = placeGroupId(card.position);
-      atPlace.set(key, [...(atPlace.get(key) ?? []), member]);
+// The cards in the same order with each group of `markGroups` merged: the group's card comes where its first thing's
+// would, and each thing's card stays, for a tab that opens it, within the group, so that it has no marker of its own.
+// With no group, the same cards.
+export function groupedCards(cards: readonly CardView[], groups: readonly MarkGroup[]): readonly CardView[] {
+  if (groups.length === 0) {
+    return cards;
+  }
+  const made = new Map<string, CardView>();
+  for (const group of groups) {
+    const whole = groupCard(group);
+    for (const member of group.members) {
+      made.set(member.id, whole);
     }
   }
+  const shown = new Set<string>();
   return cards.flatMap((card): CardView[] => {
-    const key = placeGroupId(card.position);
-    const together = memberOf(card) === null ? [] : (atPlace.get(key) ?? []);
-    if (together.length < 2) {
+    const whole = made.get(card.id);
+    if (whole === undefined) {
       return [card];
     }
-    const within = { ...card, within: key };
-    return together[0]?.card === card ? [groupCard(card.position, together), within] : [within];
+    const within = { ...card, within: whole.id };
+    const first = !shown.has(whole.id);
+    shown.add(whole.id);
+    return first ? [whole, within] : [within];
   });
+}
+
+// The cards with the marks that overlap at the zoom merged by the one rule.
+export function mergedMarks(cards: readonly CardView[], zoom: number | null): readonly CardView[] {
+  return groupedCards(cards, markGroups(cards, zoom));
 }
