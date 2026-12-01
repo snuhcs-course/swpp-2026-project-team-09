@@ -5,6 +5,7 @@
  ******************************************************************************/
 
 import { toCards } from '@/features/map/adapter';
+import { ROUTED } from '@/screens/main/thing-card';
 import { quest, sources } from '../support/map-sources';
 
 // What the Quest list holds stands on the map (P06-177, the owner, 2026-12-01): a class of the User's Timetable too,
@@ -65,5 +66,13 @@ describe('a class of the Timetable on the map', () => {
 
   it('has no mark without a place', () => {
     expect(toCards(sources({ quests: [aClass(null)] }))).toEqual([]);
+  });
+});
+
+// The owner's phone, 2026-12-02: the class card's 길찾기 stood as a button, as the class was missing from the kinds
+// whose place line ends with "길찾기 ›".
+describe("a class card's 길찾기", () => {
+  it('ends its place line, as on every card with a place and a way there', () => {
+    expect(ROUTED.has('class')).toBe(true);
   });
 });
