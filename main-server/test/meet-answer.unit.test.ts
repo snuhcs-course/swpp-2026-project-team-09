@@ -124,9 +124,12 @@ describe("a5's time band", () => {
           ],
         },
       ],
-      startAt: time('12:15'),
+      // From when the asker leaves (P01 ticket 57); they meet on arriving.
+      arriveAt: time('12:15'),
+      walkMinutes: 3,
+      startAt: time('12:12'),
       endAt: time('12:43'),
-      text: '12:15–12:43 · 함께 28분',
+      text: '12:12–12:43 · 함께 28분',
     });
   });
 });

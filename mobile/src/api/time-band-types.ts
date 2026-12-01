@@ -5,6 +5,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // A person's lane of a Plan's time band: their busy stretches of the band's day, cut to its range, each saying what it
@@ -55,6 +56,15 @@ export interface TimeBand {
   // A time the User set by hand that runs into their own items (P01 ticket 50): the one line under the bar, the main
   // server's ("수업에 10분 늦어요"), with the larger overlap's minutes and side. Absent for none, and from an older server.
   overlap?: { text: string; minutes: number; side: 'late' | 'early' | 'inside'; itemId: string };
+  // What that time does on each side, for the notes under the bar (P01 ticket 57): the span starts inside an item the
+  // User leaves then, with the walk from it; its end reaches the next item that many minutes late. Absent for none.
+  // `late.startAt`: when the item reached late starts, by which it is found on the User's lane.
+  sides?: { leaving?: { walkMinutes: number | null }; late?: { minutes: number; startAt: string } };
+  // The span is the time the User keeps free (P01 ticket 57): `startAt` is when they leave, `arriveAt` when they reach
+  // the place where it is later. An older main server leaves it out, and its span starts on arriving.
+  arriveAt?: string;
+  // The User's walk inside the span, beside `arriveAt`; the rest of the gap is a wait, for a Friend or an opening.
+  walkMinutes?: number;
   startAt: string;
   endAt: string;
   text: string;

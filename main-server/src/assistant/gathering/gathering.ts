@@ -9,6 +9,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { SERVING_CUTOFF_SECONDS, SHORTEST_MEAL_SECONDS } from '../../travel/judgement-constants.js';
@@ -24,7 +25,7 @@ import {
   walkingMinutes as minutes,
 } from './gathering-travel.js';
 import { type Meeting, meetingOnTheWay } from './merging-point.js';
-import { endOf, keptEndStart, type Serving } from './gathering-ends.js';
+import { endOf, type Serving } from './gathering-ends.js';
 
 export { type Serving } from './gathering-ends.js';
 import { PLAN_ORDERS, type PlanOrder } from './plan-order.js';
@@ -168,10 +169,11 @@ export function gather(
     keepsEnd = serving?.keepsEnd === true,
   }: { merging?: boolean; startsBy?: Date; order?: PlanOrder; serving?: Serving; keepsEnd?: boolean } = {},
 ): Gathering {
-  const stretches = sharedTime(
+  const common = sharedTime(
     people.map(({ free }) => free),
     when.window,
   );
+  const stretches = heldStretches(common, people[0].notBefore);
   const plans = stretches.map((stretch) =>
     planIn(stretch, people, places, when, { travel, merging, order, serving, keepsEnd }),
   );
@@ -182,6 +184,12 @@ export function gather(
     held.find(({ fits }) => fits.length > 0) ??
     (startsBy === undefined ? first : { ...first, fits: [], dropped: held[0]?.dropped ?? [] })
   );
+}
+
+// The stretches not over by the asker's start set by hand, which gave the words when nothing fit; all if none is left.
+function heldStretches(stretches: readonly Interval[], notBefore: Date | undefined): readonly Interval[] {
+  const held = notBefore === undefined ? stretches : stretches.filter(({ end }) => end > notBefore);
+  return held.length > 0 ? held : stretches;
 }
 
 function planIn(
@@ -337,11 +345,7 @@ function fitAt(
   const givesWay = keepsEnd && asker.next?.start.getTime() === (serving?.until ?? window.end).getTime();
   const binding = givesWay ? arriving.slice(1) : arriving;
   const leaveBys = binding.flatMap(({ leaveBy }) => (leaveBy === null ? [] : [leaveBy]));
-  const start = keptEndStart(
-    latest([window.start, ...arriving.map((part) => part.canArriveAt ?? part.readyAt)]),
-    leaveBys,
-    serving,
-  );
+  const start = latest([window.start, ...arriving.map((part) => part.canArriveAt ?? part.readyAt)]);
   const end = endOf(leaveBys, start, window, serving);
   // Everyone sets out as late as still has them there at the start, so the meeting moves with the start. Where the
   // asker's leave-by gave way, they leave at the end kept, which every word of their part says.

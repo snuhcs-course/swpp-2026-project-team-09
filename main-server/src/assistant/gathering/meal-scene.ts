@@ -11,6 +11,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { itemClock, itemKind } from '../free-time/item-words.js';
@@ -19,6 +20,8 @@ import { byStart, clockOf, type DayItem } from '../free-time/free-time.js';
 import { type Interval, mealWindow } from '../free-time/meal-fit.js';
 import { bandRange, mealBounds, windowHolds } from '../free-time/band-range.js';
 import { overlapBand, ownStart, planOverlaps } from '../free-time/hand-overlap.js';
+import { keptSpan, leaveOf } from '../free-time/kept-span.js';
+import { handFromOf } from './plan-conditions.js';
 import { koreaTime } from '../korea-time.js';
 
 const MINUTE_MS = 60_000;
@@ -249,15 +252,36 @@ function servedWindow(meal: Interval, own: Interval | undefined): Interval {
 // given as it is, even outside the range.
 // What a gathering Plan's own times cost of the asker's items a window set by hand cut (P01 ticket 50): from when they
 // leave for the Plan's place to when they reach their next item, each by its walk.
-export function gatheringOverlap(fit: GatheringFit, naming: GatheringNaming): Pick<TimeBand, 'overlap'> {
+export function gatheringOverlap(fit: GatheringFit, naming: GatheringNaming): Pick<TimeBand, 'overlap' | 'sides'> {
   const { whole, cutIds } = naming.asker;
   const mine = fit.parts[0];
   if (cutIds === undefined || mine === undefined) {
     return {};
   }
-  const leaveAt = new Date(fit.start.getTime() - (mine.walkMinutes ?? 0) * MINUTE_MS);
+  const leaveAt = askerLeave(fit, naming);
   const arriveAt = new Date(fit.end.getTime() + (mine.next?.walkMinutes ?? 0) * MINUTE_MS);
-  return overlapBand(planOverlaps(whole, cutIds, { leaveAt, arriveAt }));
+  return overlapBand(planOverlaps(whole, cutIds, { leaveAt, arriveAt }), mine.walkMinutes);
+}
+
+// When the asker leaves for a gathering Plan's place (P01 ticket 57): the start they set by hand, else a walk before
+// the start.
+export function askerLeave(fit: Pick<GatheringFit, 'start' | 'parts'>, naming: GatheringNaming): Date {
+  const { input, now } = naming.args;
+  return leaveOf(fit.start, fit.parts[0]?.walkMinutes ?? null, { handFrom: handFromOf(input), now });
+}
+
+// A gathering Plan's band span, from the asker's leave to its end, and its words: the two clocks, then the length the
+// Plan's own stay has, as `length` writes it.
+export function gatheringSpan(
+  fit: GatheringFit,
+  naming: GatheringNaming,
+  length: string | null,
+): Pick<TimeBand, 'startAt' | 'endAt' | 'arriveAt' | 'walkMinutes' | 'text'> {
+  const leave = askerLeave(fit, naming);
+  return {
+    ...keptSpan(leave, { arrival: fit.start, end: fit.end, walkMinutes: fit.parts[0]?.walkMinutes ?? null }),
+    text: `${clockOf(leave)}–${clockOf(fit.end)}${length === null ? '' : ` · ${length}`}`,
+  };
 }
 
 // The start of the asker's next item as they know it, before a window set by hand cut it.
@@ -267,12 +291,13 @@ export function shownStartOf(naming: GatheringNaming, next: { start: Date; place
 }
 
 export function bandOf(fit: GatheringFit, naming: Naming): TimeBand {
-  const { start, end, togetherMinutes } = fit;
+  const { end, togetherMinutes } = fit;
   const { now, input } = naming.args;
   const { items, skipped = [] } = naming.asker;
   const meal = mealWindow(input.date, input.meal);
   const freed = skipped.length > 0 ? [freedReach(items, skipped, meal.end)] : [];
-  const span = { start, end };
+  // From the leave, so that the bar's own start lies in its range (PR 939's review).
+  const span = { start: askerLeave(fit, naming), end };
   const holds = [...windowHolds(input.date, input.window), ...freed];
   const bounds = mealBounds(span, servedWindow(meal, fit.window));
   const { from, until } = bandRange({ now, date: input.date, span, bounds, holds });
@@ -283,8 +308,6 @@ export function bandOf(fit: GatheringFit, naming: Naming): TimeBand {
     ...othersOf(naming, fit, from, until),
     ...(skipped.length === 0 ? {} : { skipped: skippedOf(skipped, naming) }),
     ...gatheringOverlap(fit, naming),
-    startAt: koreaTime(start),
-    endAt: koreaTime(end),
-    text: `${clockOf(start)}–${clockOf(end)}${minutesSaid(fit) ? ` · 식사 ${togetherMinutes}분` : ''}`,
+    ...gatheringSpan(fit, naming, minutesSaid(fit) ? `식사 ${togetherMinutes}분` : null),
   };
 }

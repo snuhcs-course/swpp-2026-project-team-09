@@ -6,6 +6,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { shownStartOf } from './meal-scene.js';
@@ -176,4 +177,12 @@ export function unfitLines(naming: GatheringNaming, window: Interval, words: Sta
   return shortest !== undefined && drop.shortest.minutes < SHORTEST_MINUTES
     ? shortestLines(drop, shortest, naming, held, words)
     : togetherLines(drop, naming, held);
+}
+
+// When a person reaches the place on their own: ready, plus their whole walk; ready alone when their origin is unknown.
+const ownArrival = ({ readyAt, walkMinutes }: PersonPart): number => readyAt.getTime() + (walkMinutes ?? 0) * 60_000;
+
+// The person who reaches the place last on their own, the earlier person on a tie.
+export function lastToArrive(parts: readonly PersonPart[]): PersonPart | undefined {
+  return parts.toSorted((a, b) => ownArrival(b) - ownArrival(a))[0];
 }

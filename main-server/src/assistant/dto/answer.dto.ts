@@ -15,7 +15,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type BandOverlap } from '../free-time/hand-overlap.js';
+import { type BandOverlap, type KeptSpanBand } from '../free-time/hand-overlap.js';
 import { type OpenCard, openCardSchema } from './open-card.dto.js';
 import { type PlanStudy } from './study-plan.dto.js';
 import { z } from 'zod';
@@ -302,7 +302,7 @@ export interface MapScene {
   flags: { at: Position; text: string; role: FlagRole; placeId?: string }[];
 }
 
-export interface TimeBand {
+export interface TimeBand extends KeptSpanBand {
   range: { startAt: string; endAt: string };
   now: string;
   // A busy stretch of a Plan's band says what it is: "302동 수업", "수업", or "일정".
