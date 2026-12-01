@@ -28,8 +28,7 @@ import { AnswerLines } from './answer-lines';
 import { CardNote } from './card-note';
 import { MealList, mealCard } from './meal-list';
 import { MealMenu } from './meal-menu';
-import { mealWordsOf } from './meal-words';
-import { recalculatedWords } from '@/features/assistant/recalculated-words';
+import { answerWordsOf } from './meal-words';
 import { stayGapMsOf } from '@/features/assistant/time-band';
 import { OfferButtons } from './offer-buttons';
 import { PlanStepper } from './plan-stepper';
@@ -97,8 +96,8 @@ export function linesOf(
   return words?.lines ?? (plan === null ? (answer.noPlan?.lines ?? []) : []);
 }
 
-// The line, which a press opens to the reply's whole words under it and closes again; without words to open, it
-// takes no press.
+// The lines of an answer with no Plan, which say why in place of the model's sentence: a press opens the reply's
+// whole words under them and closes them again; without words to open, they take no press.
 function Said({
   lines,
   refusal,
@@ -177,11 +176,24 @@ function settled({ made, changed, left }: PlanInvitation): boolean {
   return made !== null || changed !== null || left !== null;
 }
 
-// The words over a meal answer's list (`mealWordsOf`); none over a restaurant's menu, nor under a refusal's lines over
-// the Plan, which already say them, nor while a later bubble holds the card's sentence slot (P10 ticket 29). They come
-// first, so that the low sheet shows them (P04 ticket 61).
-function MealWords({ said, shown }: { said: string; shown: ShownAnswer }): ReactElement | null {
-  const words = useSlotHeld() ? '' : mealWordsOf(said, shown);
+// The sentence every answer starts with (`answerWordsOf`, P05 ticket 118): the model's words, else the app's line from
+// the reply's facts; none over a restaurant's menu, nor under a refusal's lines over the Plan, which already say them,
+// nor while a later bubble holds the card's sentence slot (P10 ticket 29). It comes first, so that the low sheet shows
+// it (P04 ticket 61).
+function AnswerWords({
+  said,
+  shown,
+  lines = [],
+}: {
+  said: string;
+  shown: ShownAnswer;
+  // The card's lines under it: a sentence one of them says already gives way to it.
+  lines?: readonly AnswerLine[];
+}): ReactElement | null {
+  const told = useSlotHeld() ? '' : answerWordsOf(said, shown);
+  const written = lines.map((line) => line.map(({ text: piece }) => piece).join(''));
+  const repeats = written.includes(told) || written.join(' ') === told || written.join('') === told;
+  const words = repeats ? '' : told;
   return words === '' || shown.menuFor !== null ? null : (
     <View testID="meal-words">
       <ChatMarkdown style={styles.words} text={words} />
@@ -193,10 +205,9 @@ function MealWords({ said, shown }: { said: string; shown: ShownAnswer }): React
 // list, or the chosen one's menu, which shows neither (P04 ticket 54). People are picked in its time card (P04 ticket
 // 64).
 function MealBody(props: PlanCardProps & { busy: boolean }): ReactElement {
-  const { shown, answer, invitation, over = [], said = '' } = props;
+  const { shown, answer, invitation } = props;
   return (
     <>
-      {over.length > 0 ? null : <MealWords said={said} shown={shown} />}
       {shown.menuFor === null ? <AnswerHints offers={answer.offers ?? []} /> : null}
       <MealSheet
         answer={answer}
@@ -230,10 +241,12 @@ function MealSheet({
   return <MealList answer={answer} busy={busy} shown={shown} />;
 }
 
-// The reply's words over an answer of any other kind, and once it is recalculated the words every kind takes then
-// (P04 ticket 97); a reply without words that was not recalculated keeps its lines alone.
-function wordsOf(said: string, shown: ShownAnswer): string {
-  return shown.answer !== null && shown.answer !== shown.source ? recalculatedWords(said, shown) : said;
+// Whether the card starts with the reply's sentence (P05 ticket 118): not under a refusal's lines over the Plan, which
+// say it, nor for a study answer's group study room, which says its own (`StudyGroupBody`), nor for an answer with no
+// Plan whose lines say why, in place of the model's sentence; otherwise always, so that no card is its header alone.
+function wordsFirst(shown: ShownAnswer, over: readonly AnswerLine[], lines: readonly AnswerLine[]): boolean {
+  const group = shown.plan?.study?.group;
+  return over.length === 0 && group === undefined && (shown.plan !== null || lines.length === 0);
 }
 
 export function PlanCard(props: PlanCardProps): ReactElement {
@@ -242,13 +255,11 @@ export function PlanCard(props: PlanCardProps): ReactElement {
   const fix = useCorrections(shown, answer.input, onClose, focus);
   const meal = shown.plan !== null && mealCard(answer);
   const group = shown.plan?.study?.group;
+  const lines = linesOf(shown, answer, over);
   return (
     <View style={styles.plan}>
-      <Said
-        lines={linesOf(shown, answer, over)}
-        refusal={over.length}
-        said={meal || group !== undefined ? '' : wordsOf(said, shown)}
-      />
+      {wordsFirst(shown, over, lines) ? <AnswerWords lines={lines} said={said} shown={shown} /> : null}
+      <Said lines={lines} refusal={over.length} said={wordsFirst(shown, over, lines) ? '' : said} />
       {meal ? <MealBody {...props} busy={busy} /> : null}
       {/* A meal with no Plan keeps its conditions, each with its ✕ (P01 ticket 31). */}
       {shown.plan === null && answer.input.kind === 'meal' ? (
@@ -283,7 +294,7 @@ export function PlanCard(props: PlanCardProps): ReactElement {
 
 const styles = StyleSheet.create({
   plan: { gap: space[3] },
-  said: { gap: space[2] },
   // The model's words over a meal's list, as every answer's sentence (P01 ticket 19).
+  said: { gap: space[2] },
   words: SENTENCE,
 });

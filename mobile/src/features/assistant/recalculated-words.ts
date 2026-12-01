@@ -39,8 +39,18 @@ export function recalculatedWords(
     return said;
   }
   const time = moved || other || oldTime ? `${koreaClock(shown.startAt)}에 ` : '';
+  return `${time}${companyOf(answer)}${namedOf(answer, shown)}`;
+}
+
+// What the sentence names (P05 ticket 118): a meal's or a study place's Plan by its place, an event, a 파티 or a meet by
+// the Plan's own title, and a new 파티 by its place and title, which it can still recruit.
+function namedOf({ input }: AnswerReply, shown: Plan): string {
   const place = shown.place.label;
-  return `${time}${companyOf(answer)}${place}${objectParticle(place)} 추천해요.`;
+  if (input.kind === 'new-quest') {
+    return `${place}에서 ${shown.title} 파티를 모집할 수 있어요.`;
+  }
+  const name = input.kind === 'meal' || input.kind === 'study' ? place : shown.title;
+  return `${name}${objectParticle(name)} 추천해요.`;
 }
 
 // The one choice of which Plan the sentence over an answer speaks of: the Plan on screen, else the answer's first.
