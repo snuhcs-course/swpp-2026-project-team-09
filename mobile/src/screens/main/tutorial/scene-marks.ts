@@ -55,17 +55,26 @@ export interface Pin {
   id: string;
   look: MarkerLook;
   position: LatLng;
-  // The place's name, which the map reads out, and writes under the mark where `named`.
+  // The place's name, which the map reads out.
   label?: string;
-  named?: boolean;
   // A step's pin shows that step; a spot's, that spot.
   step?: number;
   spot?: number;
+  // Which is drawn on top: the chosen mark over the pale ones (#962's review).
+  order: number;
 }
+
+// The scene's marks over the map's own; the chosen one over the others.
+const PALE_ORDER = 3;
+const CHOSEN_ORDER = 4;
 
 export type PositionOf = (place: TutorialGuidePlace) => LatLng | null;
 
 const GUIDE: ToneKind = 'guide';
+
+// A guide place with no number, a kind's or a spot's: the guide's solid round with its compass and no words, as the
+// layer's marks on the everyday map are (the user's phone, 2026-12-01).
+const PLACE: MarkerLook = { kind: 'guide', form: 'pin', selected: false };
 
 function candidate(number: number | null, faded: boolean): MarkerLook {
   return {
@@ -80,7 +89,7 @@ function wordsOf(name: string, place: { chips?: TutorialChip[]; sub?: string }):
   return { tone: 'pick', title: name, line: sceneLabelLine(place), number: null, kind: GUIDE, quiet: true };
 }
 
-// While choosing a kind: every kind's places, pale, with their names under them.
+// While choosing a kind: every kind's places, each the guide's round with no words.
 export function choicePins(guide: TutorialGuide, positionOf: PositionOf): Pin[] {
   const seen = new Set<string>();
   return (guide.kinds ?? []).flatMap(({ steps }) =>
@@ -91,7 +100,7 @@ export function choicePins(guide: TutorialGuide, positionOf: PositionOf): Pin[] 
         return [];
       }
       seen.add(key);
-      return [{ id: `${GUIDE_PIN}kind:${key}`, look: candidate(null, false), position, label: name, named: true }];
+      return [{ id: `${GUIDE_PIN}kind:${key}`, look: PLACE, position, label: name, order: PALE_ORDER }];
     }),
   );
 }
@@ -128,6 +137,7 @@ function stepPins(guide: TutorialGuide, position: GuidePosition, positionOf: Pos
       position: place,
       label: name,
       step: at,
+      order: PALE_ORDER,
     });
   }
   return drawn;
@@ -147,10 +157,11 @@ function spotPins(guide: TutorialGuide, position: GuidePosition, positionOf: Pos
     }
     drawn.pins.push({
       id: `${GUIDE_PIN}spot:${String(at)}`,
-      look: candidate(null, false),
+      look: PLACE,
       position: place,
       label: spot.name,
       spot: at,
+      order: PALE_ORDER,
     });
   });
   return drawn;
@@ -183,6 +194,7 @@ export function scenePins(
   if (pin !== undefined) {
     drawn[chosen.index] = {
       ...pin,
+      order: CHOSEN_ORDER,
       look: {
         kind: 'answer',
         symbol: { type: 'dot', role: 'pick', number: chosen.number, kind: GUIDE },

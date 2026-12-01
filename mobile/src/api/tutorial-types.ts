@@ -6,6 +6,7 @@
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LatLng } from './types';
@@ -28,7 +29,7 @@ export interface TutorialLink {
   url: string;
 }
 
-// A Tutorial Category: one of the groups the quests are shown in (생활, 공부·학사, …). Its quests come one after
+// A Tutorial Category: one of the groups the quests are shown in (생활, 공부, …). Its quests come one after
 // another in `order`.
 export interface TutorialCategory {
   key: string;

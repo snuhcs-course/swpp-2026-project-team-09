@@ -209,7 +209,7 @@ function useMainParts(): MainParts {
   const selection = useSelection(cards, inFront, me.position !== null, useOffMapFriends());
   const party = useActivePartyRoom();
   useAskedByAddress(ready ? cards : null, map, selection, chat);
-  const { tutorial, start } = useMainTutorial(selection, chat);
+  const { tutorial, start } = useMainTutorial(selection, chat, cards, map);
   // The 새내기 가이드's list or a quest's guide takes the whole map, in the answer frame's two cards (P06 ticket 94).
   const guided = tutorial.guide !== null || tutorial.list !== null;
   const framedRoom = useFramedRoom(selection, layers, me, {
@@ -253,6 +253,7 @@ export function MainScreen(): ReactElement {
               onHeight={bottom.setCardHeight}
               route={route}
               scene={unasked.scene}
+              tutorial={tutorial}
               selection={selection}
               shuttleLine={shuttle.line}
             />

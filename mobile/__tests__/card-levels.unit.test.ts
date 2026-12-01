@@ -100,7 +100,7 @@ describe('a card shorter than a step', () => {
   });
 });
 
-// A level kept from a taller content may have no step of its own (PR 937's review): the guide's high stops at middle
+// A level kept from a taller content may have no step of its own (PR 937's review): a short content's high stops at middle
 // for a short step, while the sheet's level stays high. The card stands at the highest step at or under that level.
 describe('the step a level stands at', () => {
   it.each([

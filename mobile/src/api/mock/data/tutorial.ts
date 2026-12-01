@@ -5,6 +5,7 @@
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { isTutorialGuide } from '@/api/server/tutorial-guide-answers';
@@ -20,7 +21,7 @@ import { LAST_QUESTS } from './tutorial-quests-last';
 
 export const TUTORIAL_CATEGORIES: readonly TutorialCategory[] = [
   { key: 'life', label: '생활' },
-  { key: 'study', label: '공부·학사' },
+  { key: 'study', label: '공부' },
   { key: 'transit', label: '이동' },
   { key: 'health', label: '건강' },
   { key: 'culture', label: '문화·여가' },

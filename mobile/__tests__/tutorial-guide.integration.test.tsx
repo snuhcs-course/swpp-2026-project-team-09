@@ -15,7 +15,7 @@ import { AI_INPUT, button, findButton } from './support/lists';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { FRIEND } from './support/markers';
 import { startFresh } from './support/mocks';
-import { LIST, openGuide, pressAndWait, rowName, TO_LIST } from './support/tutorial';
+import { LIST, openGuide, openRow, TO_LIST } from './support/tutorial';
 import { apiClient } from '@/api/client';
 import { TUTORIAL_CATEGORIES, TUTORIAL_CONTENT } from '@/api/mock/data/tutorial';
 
@@ -76,7 +76,7 @@ describe('the 학생증 guide', () => {
     expect(screen.getAllByText('학생지원센터').length).toBeGreaterThan(0);
     expect(screen.queryByLabelText('단계')).toBeNull();
     expect(screen.queryByText('종류를 골라 주세요')).toBeNull();
-    expect(screen.queryAllByTestId(STEP_PIN)).toHaveLength(2);
+    expect(screen.queryAllByTestId('guide:pin')).toHaveLength(2);
     // The words are in the frame's card, which scrolls them on a low screen or with a large font (P06 ticket 94).
     expect(within(screen.getByTestId('guide-card')).getByTestId('guide-body')).toBeVisible();
   });
@@ -96,7 +96,7 @@ describe('the 학생증 guide', () => {
 
     await user.press(tab('수령'));
     expect(screen.getByText('방문 수령')).toBeVisible();
-    expect(screen.getByText('67동 · 두레문예관 2층')).toBeVisible();
+    expect(screen.getByText(/67동 · 두레문예관 2층/u)).toBeVisible();
     expect(screen.getByText('신청 다음 날부터')).toBeVisible();
     expect(button('길찾기')).toBeVisible();
 
@@ -134,7 +134,7 @@ describe('a guide of places side by side', () => {
     await user.press(tab('단과대'));
     await user.press(button('경청'));
 
-    expect(screen.getByText('58동 210호')).toBeVisible();
+    expect(screen.getByText(/58동 210호/u)).toBeVisible();
     expect(screen.getByText('무료')).toBeVisible();
     expect(button('길찾기')).toBeVisible();
   });
@@ -161,10 +161,14 @@ describe("a guide's pins", () => {
 
     await openGuide('thousand-won-meals');
 
-    expect(pins()).toEqual([
-      ['pick', 1],
-      ['candidate', 2],
-    ]);
+    // In any order: the chosen mark is drawn last, over the others (P06 ticket 146).
+    expect(pins()).toHaveLength(2);
+    expect(pins()).toEqual(
+      expect.arrayContaining([
+        ['pick', 1],
+        ['candidate', 2],
+      ]),
+    );
   });
 
   it('draw a passed step as they draw one to come', async () => {
@@ -200,7 +204,7 @@ describe('a guide on the map', () => {
     await user.press(button(TO_LIST));
     expect(within(screen.getByLabelText(LIST)).getByRole('button', { name: '이동' })).toBeSelected();
 
-    await pressAndWait(user, rowName('admin-shuttle'));
+    await openRow(user, 'admin-shuttle');
     await user.press(button('닫기'));
     expect(findButton(TO_LIST)).toBeNull();
     expect(screen.getByLabelText(AI_INPUT)).toBeVisible();

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -10,7 +11,7 @@ import { holdBackButton } from './support/back';
 import { AI_INPUT, button, findButton } from './support/lists';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
-import { LIST, openGuide, pressAndWait, rowName, TO_LIST } from './support/tutorial';
+import { LIST, openGuide, openRow, pressAndWait, TO_LIST } from './support/tutorial';
 
 // Every way out of a 새내기 가이드 quest's guide leaves nothing of it on the everyday map, and the guide draws no
 // straight line as the User's way (the persona test of 2026-11-30, P06 ticket 91).
@@ -82,7 +83,7 @@ describe("a guide's 길찾기", () => {
     await pass(500);
     expect(screen.queryByTestId(WALKING_ROUTE)).toBeNull();
 
-    await pressAndWait(user, rowName('lost-and-found'));
+    await openRow(user, 'lost-and-found');
     await pressAndWait(user, '길찾기');
     await pass(1000);
     await user.press(button(TO_LIST));

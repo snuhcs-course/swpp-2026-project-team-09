@@ -182,8 +182,7 @@ export function useGuideMap(deps: GuideMapDeps): GuideMap | null {
             name: pin.label ?? '새내기 가이드 장소',
             position: pin.position,
             image,
-            order: 3,
-            ...(pin.label === undefined || pin.named !== true ? {} : { text: pin.label }),
+            order: pin.order,
           },
         ];
   });
