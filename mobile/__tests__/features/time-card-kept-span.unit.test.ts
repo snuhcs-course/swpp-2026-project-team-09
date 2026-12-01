@@ -6,8 +6,11 @@
 
 import type { TimeBand } from '@/api/assistant-types';
 import { shownWordsOf } from '@/features/assistant/band-words';
-import { bandNotesOf, droppedAt } from '@/features/assistant/time-band';
+import { bandNotesOf, clockOf, droppedAt } from '@/features/assistant/time-band';
+import { space, text as type } from '@/design-system';
+import { ANSWER_TOP } from '@/screens/main/layout';
 import { redOf, wordsOf } from '@/screens/main/answer/band-body';
+import { wordsWidthIn } from '../support/font-advance';
 
 // The time card's bar is the time the User keeps free (P01 ticket 57, the user's "1 가", 2026-12-01): the start handle
 // is when they leave, the end when they leave the place; a handle stops while dragged where it may not go, and the notes
@@ -68,16 +71,16 @@ describe('A handle with a wait before the meal', () => {
 });
 
 describe('The notes under the bar', () => {
-  it('say the User leaves the item the start was set inside, with the walk', () => {
+  it('say the User leaves the item the start was set inside, without the clock or the walk', () => {
     const band = { ...BAND, sides: { leaving: { walkMinutes: 10 } } };
 
-    expect(bandNotesOf(band).left).toBe('13:30 83동 수업에서 나옴 · 걷기 10분');
+    expect(bandNotesOf(band).left).toBe('83동 수업 중 나옴');
   });
 
   it('say how late the end reaches the next item', () => {
     const band = { ...BAND, endAt: at('15:00'), sides: { late: { minutes: 20, startAt: at('14:50') } } };
 
-    expect(bandNotesOf(band).right).toBe('14:50 301동 수업에 20분 늦음');
+    expect(bandNotesOf(band).right).toBe('301동 수업 20분 늦음');
   });
 
   // PR 939's review: the first item after the span's start is not always the one reached late.
@@ -101,7 +104,7 @@ describe('The notes under the bar', () => {
       sides: { late: { minutes: 50, startAt: at('12:30') } },
     };
 
-    expect(bandNotesOf(band).right).toBe('12:30 83동 수업에 50분 늦음');
+    expect(bandNotesOf(band).right).toBe('83동 수업 50분 늦음');
   });
 
   it('stay as they were with no overlap', () => {
@@ -191,5 +194,50 @@ describe('A bar that waits for a Friend, moved whole', () => {
       .join('');
 
     expect(said).toBe('12:05–13:25 · 식사 30분');
+  });
+});
+
+// The emulator's pictures of PR 939: the notes were cut at a phone's width ("· 11:40 301동 수…", "13:00 24동 수업…"), so
+// what a span costs could not be read. Each note now fits its half of the row under the bar on a phone 360 wide at the
+// usual font size: the card stands 16 in from each side with 16 inside, and the row holds the range's two end times
+// and the two notes, 8 apart, the notes sharing what is left. Widths are Pretendard-Medium's own, as the row draws it.
+const caption = (line: string): number => wordsWidthIn('Pretendard-Medium', line, type.caption.fontSize);
+
+const half = (band: TimeBand): number => {
+  const row = 360 - 2 * ANSWER_TOP.side - 2 * space[4];
+  const ends = caption(clockOf(band.range.startAt)) + caption(clockOf(band.range.endAt));
+  return (row - ends - 3 * space[2]) / 2;
+};
+
+describe('The notes on a phone 360 wide', () => {
+  // Picture 02's lunch: 11:40–13:05 from 301동식당, the start inside 301동 수업 11:30–11:50, the end at 13:05 before
+  // 24동 수업 at 13:00, reached 10 minutes late with the walk to it.
+  const lunch: TimeBand = {
+    range: { startAt: at('11:30'), endAt: at('13:30') },
+    now: at('11:00'),
+    lanes: [
+      {
+        userId: 'me',
+        name: '나',
+        busy: [
+          { startAt: at('11:30'), endAt: at('11:50'), label: '301동 수업' },
+          { startAt: at('13:00'), endAt: at('13:30'), label: '24동 수업' },
+        ],
+      },
+    ],
+    startAt: at('11:40'),
+    arriveAt: at('11:50'),
+    walkMinutes: 10,
+    endAt: at('13:05'),
+    text: '11:40–13:05 · 식사 75분',
+    sides: { leaving: { walkMinutes: 10 }, late: { minutes: 10, startAt: at('13:00') } },
+  };
+
+  it('say leaving and lateness each in its half', () => {
+    const { left, right } = bandNotesOf(lunch);
+
+    expect([left, right]).toEqual(['301동 수업 중 나옴', '24동 수업 10분 늦음']);
+    expect(caption(`· ${left ?? ''}`)).toBeLessThanOrEqual(half(lunch));
+    expect(caption(`${right ?? ''} ·`)).toBeLessThanOrEqual(half(lunch));
   });
 });

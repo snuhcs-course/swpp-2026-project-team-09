@@ -2927,8 +2927,8 @@ Proposal)`. A way or a Place the map draws (a `way` or `place` Lookup) with noth
     - An end set by hand moves the end alone: the meal ends then, however long, and its start is where it is with no
       hand. Before, the start followed the end to an hour before it.
     - `band.sides` says what that time does on each side, for the app's notes under the bar: `leaving: { walkMinutes }`
-      when the span starts inside an item ("13:30 83동 수업에서 나옴 · 걷기 10분"), and `late: { minutes, startAt }`
-      when its end reaches the next item late ("14:50 301동 수업에 20분 늦음"), `startAt` being that item's own start.
+      when the span starts inside an item ("83동 수업 중 나옴"), and `late: { minutes, startAt }`
+      when its end reaches the next item late ("301동 수업 20분 늦음"), `startAt` being that item's own start.
       `overlap` stays for the model's words.
     - An app before this reads the new span as plain times: its handle sits at the leave, and it ignores `arriveAt`,
       `walkMinutes` and `sides`. Deploy the main server before the app that reads them.
