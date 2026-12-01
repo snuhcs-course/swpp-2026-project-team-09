@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Redis } from 'ioredis';
@@ -164,6 +165,25 @@ describe('73동 pressed on a Friday (board a2)', () => {
       { kind: 'plan', label: '행사 보기', input: { kind: 'events', date, eventIds: [jobFair, session] } },
       { kind: 'plan', label: '같이 갈 파티', input: { kind: 'quests', globalEventId: jobFair, questIds: null } },
     ]);
+  });
+});
+
+// The owner's phone off campus, 2026-12-02: the app sends a tap no position off campus, so the card said no way at all
+// once no item had ended that day. It now says it is off campus, and the way is measured from the main gate.
+describe('A building pressed off campus', () => {
+  it('is the walk from the main gate, and 길찾기 from there', async () => {
+    await stage.asking('2078-01-07', '01:10');
+    const culture = await stage.numbered('73');
+
+    const response = await tap({
+      tapped: { kind: 'place', placeId: culture.id },
+      location: null,
+      locationMissing: 'off-campus',
+    });
+
+    const lookup = lookupIn(response.body);
+    expect(lookup.card?.facts[0]?.text).toMatch(/^정문에서 (걸어서|셔틀로) \d+분 · \d\d:\d\d 도착$/u);
+    expect(lookup.actions.find(({ kind }) => kind === 'guide')).toMatchObject({ from: { label: '정문' } });
   });
 });
 

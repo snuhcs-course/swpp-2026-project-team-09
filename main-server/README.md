@@ -2968,7 +2968,8 @@ reason stop, 2 cards, 0 map buttons, no Proposal)`. A way or a Place the map dra
 
 - `POST /assistant/taps` with a User's access token, what the User pressed on the everyday map, a building
   (`{ "kind": "place", "placeId" }`) or a Friend's face (`{ "kind": "friend", "userId" }`), and where the User is now
-  (`location`, as above):
+  (`location`, as above), or, when the app has no location to send, why (`locationMissing`, optional:
+  `'permission' | 'off-campus' | null`):
 
   ```json
   { "tapped": { "kind": "place", "placeId": "…" }, "location": { "latitude": 37.45016, "longitude": 126.95259 } }
@@ -2979,6 +2980,11 @@ reason stop, 2 cards, 0 map buttons, no Proposal)`. A way or a Place the map dra
   `src/assistant/lookup/place-lookup.ts` or `friend-lookup.ts`. The model is not called, and the User's daily messages
   are not counted.
 
+  - **Off campus** (P06-184): with `locationMissing: 'off-campus'` and no `location`, a building's way is measured
+    from the main gate (`정문에서 걸어서 16분 · 18:46 도착`) and its guide starts there. Without the field the way is
+    measured from the last item ended that day, or not at all when there is none. An app from before this field sends
+    neither, and is answered as before. Release order: the server before the app's bundle, as a Release does, because
+    a server from before this field refuses the key.
   - **A building** (kind `place`): the walk there and when the User arrives, said from where it was measured unless
     that is where the User is (`정문에서 걸어서 16분 · 18:46 도착` off campus, `24동에서 걸어서 4분 · 13:54 도착` from the
     last item's building), or by the shuttle (`셔틀로 15분 · 18:58 도착`) with a detail fact under it of how it is taken
@@ -2988,8 +2994,10 @@ reason stop, 2 cards, 0 map buttons, no Proposal)`. A way or a Place the map dra
     are `plan` buttons (`여기서 먹기`, `행사 보기`, `같이 갈 파티`), whose `input` goes to `POST /assistant/answers`, and the
     way there unless the User is in it.
   - **A Friend** (kind `friend`): the Friend Lookup with a card of their full name, what the User sees of them, and
-    their Timetable label, Place, and walk from the User, or at the Timetable only their Class and the next one. It is
-    read only through the Friend view, as `findFriend` is.
+    their Timetable label, Place, and walk from the User, or at the Timetable only their Class and the next one. The
+    walk says where it was measured from, as a building's does: `나에게서 걸어서 3분` from the User's position,
+    `정문에서 걸어서 16분` off campus, `301동에서 걸어서 3분` from the last item's building. It is read only through the
+    Friend view, as `findFriend` is.
   - **Refused with 400:** a body of another shape, and a `placeId` that is no Place. **Refused with 404
     `FRIEND_NOT_FOUND`:** a `userId` who is not the User's Friend.
 
