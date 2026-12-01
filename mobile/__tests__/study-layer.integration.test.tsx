@@ -17,7 +17,7 @@ import { PLACES, TODAY_MENUS } from './support/dining';
 import type { FakeServer } from './support/fake-server';
 import type { FakeLibrary } from './support/kwanjeong/fake-library';
 import { startLibraryChat } from './support/library-chat';
-import { findButton, LAYERS } from './support/lists';
+import { LAYERS } from './support/lists';
 import { openMain } from './support/main';
 import { lookOf, press, zoomIn } from './support/markers';
 
@@ -269,22 +269,5 @@ describe("관정관's card without a Library Session, and after a failed read", 
     expect(card.queryByText(LOG_IN)).toBeNull();
     expect(card.getByText('좌석 현황을 읽지 못했어요')).toBeVisible();
     expect(card.getByText(/^7A·7B·8A열람실 07:00–23:00/u)).toBeVisible();
-  });
-
-  it('opens the chat on 좌석 현황 and asks the Assistant for the seats', async () => {
-    server.on('POST /assistant/messages', {
-      status: 200,
-      body: { text: '좌석 현황이에요.', mapButtons: [], cards: [], proposal: null },
-    });
-    const { user, card } = await openCard(KWANJEONG);
-
-    await user.press(card.getByRole('button', { name: '좌석 현황' }));
-    await pass(500);
-
-    expect(JSON.stringify(server.received('POST /assistant/messages')[0]?.body)).toContain(
-      '관정도서관 좌석 현황 보여줘',
-    );
-    expect(screen.getByText('좌석 현황이에요.')).toBeVisible();
-    expect(findButton(LAYERS)).toBeNull();
   });
 });

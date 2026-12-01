@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -19,7 +20,10 @@ import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
 import { MealList } from '@/screens/main/answer/meal-list';
 import { RowFourButtons } from '@/screens/main/answer/row-four-buttons';
 import { ignoreMark, withMealMenu } from '@/screens/main/answer-presses';
+import { openCardDetail } from '@/screens/main/card-detail';
 import { seen } from './support/answer-marks';
+
+jest.mock('@/screens/main/card-detail', () => ({ openCardDetail: jest.fn() }));
 import { NO_ANSWER } from './support/no-answer';
 
 // The user's phone, 2026-11-30 ("갈 파티 있어?"): a 파티 answer's chosen label on the map opened nothing, and its list's
@@ -88,7 +92,7 @@ describe("a 파티 answer's list", () => {
     expect(openScene).not.toHaveBeenCalled();
   });
 
-  it("keeps an events answer's chosen row a choice", async () => {
+  it('opens an events answer\'s chosen event, its row with "›" (P05 ticket 117)', async () => {
     const show = jest.fn<undefined, [string]>();
     const openScene = jest.fn<undefined, [ShownRecruitingQuest]>();
     await render(<MealList answer={EVENTS_ANSWER} busy={false} shown={listShown(show, openScene)} />, {
@@ -97,13 +101,14 @@ describe("a 파티 answer's list", () => {
 
     await userEvent.setup().press(screen.getByTestId('meal-row-1'));
 
-    expect(show).toHaveBeenCalledWith(EVENTS_ANSWER.plans[0]?.id);
+    expect(show).not.toHaveBeenCalled();
     expect(openScene).not.toHaveBeenCalled();
-    expect(within(screen.getByTestId('meal-row-1')).queryByText('›')).toBeNull();
+    expect(openCardDetail).toHaveBeenCalledWith({ action: 'event', eventId: EVENTS_ANSWER.plans[0]?.id });
+    expect(within(screen.getByTestId('meal-row-1')).getByText('›')).toBeVisible();
   });
 });
 
-// Partitions: a 파티 answer's pick, an events answer's. Expected values: the stored Plan's Quest; nothing.
+// Partitions: a 파티 answer's pick, an events answer's. Expected values: the stored Plan's Quest; the event's id.
 function press(answer: AnswerReply, openScene: Open, onMark: () => void): void {
   const control = { answer: { answer, plan: answer.plans[0] ?? null, openMenu: ignoreMark, openScene } };
   withMealMenu(control, onMark)('answer:pick', { latitude: 0, longitude: 0 });
@@ -121,7 +126,7 @@ describe("a 파티 answer's chosen mark", () => {
     expect(seen(drawingOf(PARTIES, 0), 'answer:pick').label?.title).toBe(`${FIRST.scene.places[0]?.tag ?? ''} ›`);
   });
 
-  it("opens nothing on an events answer's", () => {
+  it("opens the event's detail sheet on an events answer's, no box over the map (P05 ticket 117)", () => {
     const openScene = jest.fn<undefined, [ShownRecruitingQuest]>();
     const onMark = jest.fn<undefined, []>();
 
@@ -129,6 +134,7 @@ describe("a 파티 answer's chosen mark", () => {
 
     expect(openScene).not.toHaveBeenCalled();
     expect(onMark).not.toHaveBeenCalled();
+    expect(openCardDetail).toHaveBeenCalledWith({ action: 'event', eventId: EVENTS_ANSWER.plans[0]?.id });
   });
 });
 

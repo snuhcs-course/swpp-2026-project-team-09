@@ -13,6 +13,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply, Cuisine, KeptQuest, MapScene, Plan } from '@/api/assistant-types';
@@ -343,8 +344,9 @@ export function drawingOf(
             line: `${group.room.name} · ${String(group.people)}명`,
           },
         }),
-    // A 파티's pick opens its scene (`openPartyScene`); an event's opens nothing.
-    opens: listsPlans(answer) && partyOf(answer, plan) === null ? false : 'pick',
+    // The chosen Plan's pick opens it (P05 ticket 117, `pressPlan`): a 파티's its scene, an event's its detail sheet; a
+    // 파티 with nothing to show raises the sheet, and says no "›".
+    opens: answer.input.kind === 'quests' && partyOf(answer, plan) === null ? false : 'pick',
     framesAll: listsPlans(answer),
     number: planIndex + 1,
     plans: answer.plans,

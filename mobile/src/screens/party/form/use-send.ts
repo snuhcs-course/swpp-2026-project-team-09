@@ -18,15 +18,16 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { apiClient } from '@/api/client';
 import { isRefusal } from '@/api/errors';
 import { newIdempotencyKey } from '@/api/idempotency-key';
-import { QUESTS_KEY, RECRUITING_KEY, SENT_INVITATIONS_KEY } from '@/api/queries';
+import { QUESTS_KEY, questsQuery, RECRUITING_KEY, SENT_INVITATIONS_KEY } from '@/api/queries';
 import type { ShownQuest } from '@/api/quest-parts-types';
 import type { Quest } from '@/api/types';
 import { type NoticeIcon, useToast } from '@/design-system';
+import { OWN_PARTY_WORDS, type OwnParty, ownPartyFor, ownPartyHref } from '@/features/events/own-party';
 import {
   attendingTitleOf,
   changeOf,
@@ -41,6 +42,7 @@ import { refusalWords } from '@/features/quests/refusals';
 import { ROOM_WORDS } from '@/features/quests/room-words';
 import { useAskForPush } from '@/push/push-ask-host';
 import { trackAction } from '@/telemetry';
+import { answerLost, type LostAttend, madeByLostAttend, useRetry } from './use-retry';
 
 const NOT_SAVED = '저장하지 못했어요. 다시 시도해 주세요';
 // Inviting into a 파티 its Holders fill at that moment; one with places left invites any number.
@@ -102,20 +104,73 @@ async function recruitFor(attended: Quest, form: PartyForm, elsewhere: boolean):
   }
 }
 
+export const STEPS_NOT_SAVED = '일부 일정을 저장하지 못했어요';
+
+// The words of the room's toast when what follows attending fails, or null when it all went through. Attending makes
+// the Quest alone, so the form's 일정 after the event's follow it one by one, in their order (P06 ticket 161).
+async function finishAttended(attended: Quest, form: PartyForm, elsewhere: boolean): Promise<string | null> {
+  try {
+    await recruitFor(attended, form, elsewhere);
+  } catch (error) {
+    return refusalWords(error, {}, NOT_SAVED);
+  }
+  try {
+    for (const { content } of form.steps) {
+      // oxlint-disable-next-line no-await-in-loop -- the 일정 keep their order
+      await apiClient.addSubQuest(attended.id, content, newIdempotencyKey());
+    }
+  } catch {
+    return STEPS_NOT_SAVED;
+  }
+  return null;
+}
+
+// Attending would hand back the 파티 the User already holds for the event, which the form must not change: the User's
+// Quests are read afresh first, as the 파티 may have been made on another device since the form opened. The one a lost
+// attend of this form or card made is no such 파티: attending again hands it back to be filled in.
+async function attend(
+  queryClient: QueryClient,
+  form: PartyForm,
+  eventId: string,
+  lost: Map<string, LostAttend>,
+): Promise<{ attended: Quest } | { held: Sending }> {
+  const own = ownPartyFor(await queryClient.query({ ...questsQuery, staleTime: 0 }), eventId);
+  if (own !== null && !madeByLostAttend(own, lost.get(eventId))) {
+    return { held: { sent: 'held', own, toast: OWN_PARTY_WORDS[own.kind] } };
+  }
+  const from = Date.now();
+  try {
+    return { attended: await making(form, () => apiClient.attendGlobalEvent(eventId, attendingTitleOf(form))) };
+  } catch (error) {
+    if (answerLost(error)) {
+      lost.set(eventId, { from: lost.get(eventId)?.from ?? from, to: Date.now() });
+    }
+    throw error;
+  }
+}
+
+function refetchAfter(queryClient: QueryClient): void {
+  for (const queryKey of [QUESTS_KEY, RECRUITING_KEY, SENT_INVITATIONS_KEY]) {
+    void queryClient.invalidateQueries({ queryKey });
+  }
+}
+
 // A 파티 made, for the usage data: by attending a Global Event too, whether or not it made a new Quest.
 function making<Answer>(form: PartyForm, request: () => Promise<Answer>): Promise<Answer> {
   return trackAction({ action: 'party_creation', visibility: form.visibility }, request);
 }
 
-// What sending did: `taken`, `refused` with the form kept, or `room` when a step after attending the event failed and
-// the Quest stays, which its room finishes.
-export type Sent = 'taken' | 'refused' | 'room';
+// What sending did: `taken`, `refused` with the form kept, `room` when a step after attending the event failed and
+// the Quest stays, which its room finishes, or `held` when the User already holds a 파티 for the event, which nothing
+// changed and which the sender opens.
+export type Sent = 'taken' | 'refused' | 'room' | 'held';
 
 // What sending did, with the Quest it made or changed and the words of its toast. Whoever sends shows the toast and
 // moves on: the form, or the chat's Proposal card. `invitesRefused`: a Friend was not invited, which the toast says
 // with the alert icon although the Quest was made or changed.
 export type Sending =
   | { sent: 'refused'; toast: string }
+  | { sent: 'held'; own: OwnParty; toast: string }
   | { sent: 'taken' | 'room'; questId: string; toast: string; invitesRefused?: boolean; alone?: boolean };
 
 // The icon of a sending's toast, for every one who shows it: ✓ only for a Quest made or changed with every Friend
@@ -131,10 +186,9 @@ export function useSendParty(
 ): (form: PartyForm, friends: readonly string[], plan: PlanChange | null, elsewhere?: boolean) => Promise<Sending> {
   const queryClient = useQueryClient();
   const askForPush = useAskForPush();
+  const retry = useRetry();
   const refetch = (): void => {
-    for (const queryKey of [QUESTS_KEY, RECRUITING_KEY, SENT_INVITATIONS_KEY]) {
-      void queryClient.invalidateQueries({ queryKey });
-    }
+    refetchAfter(queryClient);
   };
   return async (form, friends, plan, elsewhere = false) => {
     const alone = staysAlone(form, friends.length, quest);
@@ -145,22 +199,24 @@ export function useSendParty(
         await change(quest, form, plan, alone);
         questId = quest.id;
       } else if (form.event === null) {
-        questId = (await making(form, () => apiClient.makeQuest(makingOf(form, alone), newIdempotencyKey()))).id;
+        const made = makingOf(form, alone);
+        questId = (await making(form, () => apiClient.makeQuest(made, retry.keyFor(made)))).id;
       } else {
-        const eventId = form.event.id;
-        attended = await making(form, () => apiClient.attendGlobalEvent(eventId, attendingTitleOf(form)));
+        const answer = await attend(queryClient, form, form.event.id, retry.lost);
+        if ('held' in answer) {
+          return answer.held;
+        }
+        ({ attended } = answer);
         questId = attended.id;
       }
     } catch (error) {
       return { sent: 'refused', toast: refusalWords(error, {}, NOT_SAVED) };
     }
-    if (attended !== null) {
-      try {
-        await recruitFor(attended, form, elsewhere);
-      } catch (error) {
-        refetch();
-        return { sent: 'room', questId, toast: refusalWords(error, {}, NOT_SAVED) };
-      }
+    retry.done();
+    const left = attended === null ? null : await finishAttended(attended, form, elsewhere);
+    if (left !== null) {
+      refetch();
+      return { sent: 'room', questId, toast: left };
     }
     const refused = await invite(questId, friends);
     const invited = friends.length - refused.count;
@@ -184,6 +240,9 @@ export function useSend(
     showToast(sending.toast, { icon: sendingIcon(sending) });
     if (sending.sent === 'room') {
       router.replace(`/room/${sending.questId}`);
+    }
+    if (sending.sent === 'held') {
+      router.push(ownPartyHref(sending.own));
     }
     return sending;
   };
