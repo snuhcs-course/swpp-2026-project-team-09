@@ -1228,6 +1228,7 @@ A Quest reads:
     }
   ],
   "classQuest": false,
+  "classmates": [],
   "takenAlone": false,
   "waitingJoinRequests": 0,
   "roomRequest": null
@@ -1243,6 +1244,8 @@ A Quest reads:
   made.
 - `classQuest` is `true` for a Class Quest and `false` for every stored Quest. `leader` and `createdAt` are `null` for
   a Class Quest only.
+- `classmates` lists, for a Class Quest, the User's Friends who take the same class today, each once and by name, in
+  the shape of `holders`; it is `[]` for every stored Quest (see Class Quests below).
 - `takenAlone` is `true` for a Quest taken alone, which gathers nobody (P06 ticket 84). A Quest of the User's own,
   without a Global Event, is one by rule from what it is now: Closed, held by one Holder, and with no invitation waiting
   for an answer, whatever its capacity; so one whose 인원 was brought down to one is, and one whose invitation was
@@ -1321,6 +1324,10 @@ from `TimetableService.classesOf`:
   instants (the `HH:MM` at +09:00), `completion` is `by_time`, and `cancelled` and `done` are `false`. Its `place` is
   the time's Place, labelled `<Place name> <room>`, or the Place's name alone for a time without a room; a time without
   a Place gives `null`, and its room is not shown.
+- Its `classmates` are the accepted Friends with a time today on the same weekday, at the same `startTime` and
+  `endTime`, at the same Place and in the same room as one of the class's times; the course name is not compared, and
+  a time without a Place or a room matches nobody. Every Friend sees at least the other's Timetable, so no level or
+  Master Switch hides them. `ClassQuestsService` loads the Friends' times for today's weekday in one query.
 - It ends by time and leaves the list once all its Sub Quests have ended, as any Quest. `GET /quests/:questId` answers
   it, ended or not, on a day its class has a time, and `QUEST_NOT_FOUND` on another day.
 
