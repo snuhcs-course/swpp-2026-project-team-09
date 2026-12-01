@@ -44,3 +44,8 @@ Choices made where the page left it open:
 - [x] The tests that waited for the toast wait for the sheet's header: friend-requests, friends-add, friends-server, invite-link-cold-start, room-member-requests, usage-friend-actions.
 
 ## Comments
+
+### Agent usage (2026-12-02)
+
+- Agent time: about 2 h 30 min in one session (an estimate), much of it waiting on test runs while the Mac's load stood between 25 and 100.
+- Tokens: not read out in this session; no subagents.
