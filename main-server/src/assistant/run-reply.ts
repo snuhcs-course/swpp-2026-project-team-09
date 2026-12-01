@@ -53,11 +53,24 @@ export async function replyOf(
   }
   const said = saidText(text, presented);
   if (said !== '') {
-    return { ...presented, text: said, noTextFinishReason: null };
+    return { ...wordsOnEmptyAnswer(presented, said), text: said, noTextFinishReason: null };
   }
   const wordless = wordlessText(presented);
   if (wordless === null) {
     return null;
   }
   return { ...presented, text: wordless, noTextFinishReason: warnsOfNoText(presented, wordless) ? finishReason : null };
+}
+
+// An answer with nothing to read, no plan and no line, as "누구 돼?"'s card, carries the model's words as its one line:
+// a card with no plan draws only its lines, so the words were on no screen (PR 897's review).
+export function wordsOnEmptyAnswer<Shown extends Pick<Presented, 'answer'>>(presented: Shown, said: string): Shown {
+  const { answer } = presented;
+  if (answer === null || answer.plans.length > 0 || answer.noPlan === null || answer.noPlan.lines.length > 0) {
+    return presented;
+  }
+  return {
+    ...presented,
+    answer: { ...answer, noPlan: { ...answer.noPlan, lines: [[{ text: said, strong: false }]] } },
+  };
 }

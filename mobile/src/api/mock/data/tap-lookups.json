@@ -53,7 +53,6 @@
       "subtitle": "학생회관",
       "facts": [
         { "icon": "route", "text": "걸어서 15분 · 12:25 도착", "strong": true, "userId": null },
-        { "icon": "clock", "text": "13:00 수업 전까지 34분 머물 수 있어요", "strong": false, "userId": null },
         { "icon": "meal", "text": "학생회관식당 · 오늘 순두부찌개", "strong": false, "userId": null }
       ],
       "note": "점심시간이에요. 여기서 드실래요?"
@@ -115,7 +114,6 @@
       "subtitle": "문화관",
       "facts": [
         { "icon": "route", "text": "걸어서 4분 · 13:54 도착", "strong": true, "userId": null },
-        { "icon": "clock", "text": "15:30 수업 전까지 78분 머물 수 있어요", "strong": false, "userId": null },
         { "icon": "flag", "text": "채용박람회 · 17:00까지 열려요", "strong": false, "userId": null },
         { "icon": "flag", "text": "기업 설명회 · 16:00–17:00", "strong": false, "userId": null }
       ],
@@ -162,10 +160,7 @@
     "card": {
       "title": "39동",
       "subtitle": "대학원연구동(1단계)",
-      "facts": [
-        { "icon": "route", "text": "걸어서 8분 · 12:18 도착", "strong": true, "userId": null },
-        { "icon": "clock", "text": "13:00 수업 전까지 33분 머물 수 있어요", "strong": false, "userId": null }
-      ],
+      "facts": [{ "icon": "route", "text": "걸어서 8분 · 12:18 도착", "strong": true, "userId": null }],
       "note": null
     }
   },
@@ -232,7 +227,6 @@
       "subtitle": "제2공학관",
       "facts": [
         { "icon": "route", "text": "걸어서 3분 · 12:13 도착", "strong": true, "userId": null },
-        { "icon": "clock", "text": "13:00 수업 전까지 30분 머물 수 있어요", "strong": false, "userId": null },
         { "icon": "meal", "text": "302동식당 · 오늘 돈까스", "strong": false, "userId": null },
         {
           "icon": "user",

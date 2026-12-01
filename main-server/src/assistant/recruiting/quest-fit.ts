@@ -4,12 +4,13 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { isDateOnly } from '../events/event-times.js';
 import { type TravelProvider } from '../../travel/travel.js';
 import { attempt, type EventPlan, type EventPlanning, type PlacedEvent } from '../events/event-fit.js';
-import { type DayItem, type FreeInterval, freeTimeOf } from '../free-time/free-time.js';
+import { apartFrom, type DayItem, type FreeInterval, freeTimeOf } from '../free-time/free-time.js';
 import { koreaDate } from '../korea-time.js';
 
 // Which recruiting Quests the asker could join, each judged on its first Sub Quest ahead that has a start and a Place
@@ -30,8 +31,10 @@ export interface DayQuest {
   id: string;
   title: string;
   steps: QuestStep[];
-  // A Quest for a Global Event: the event's end, until which a step with no end lasts.
+  // A Quest for a Global Event: the event's end, until which a step with no end lasts, and its id, whose steps of the
+  // asker's own are left out of their day: joining takes the place of their Quest for it.
   eventEnd: Date | null;
+  globalEventId?: string;
   // The asker's Friends among its Holders, in the order they entered.
   friendNames: string[];
   // Every place taken: no 파티 to join, so it is dropped. Absent when a place is left.
@@ -112,6 +115,7 @@ const eventOf = (quest: DayQuest, { start, end, placeId, place }: TimedStep): Pl
   place,
   // A step keeps a step's reading, unless it is a day with no time of day's attending step (P05 ticket 103).
   ...(isDateOnly({ start, end: laterEnd(end, quest.eventEnd) }) ? {} : { step: true as const }),
+  ...(quest.globalEventId === undefined ? {} : { globalEventId: quest.globalEventId }),
 });
 
 // The stretch of Free Time the step starts in, or else the first after it: the asker comes once the item ends.
@@ -133,7 +137,7 @@ function fitOne(quest: DayQuest, day: QuestDay, travel: TravelProvider): QuestPl
     return { quest, event, reason: { kind: 'started' } };
   }
   const date = koreaDate(step.start);
-  const items = day.itemsOn(date);
+  const items = apartFrom(day.itemsOn(date), quest.globalEventId);
   const stretch = stretchFor(freeTimeOf(items, date, day.now), step.start);
   if (stretch === undefined) {
     return null;
