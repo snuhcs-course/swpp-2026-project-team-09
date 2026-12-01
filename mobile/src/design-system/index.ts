@@ -68,6 +68,7 @@ export {
 export { MapPerson, type PersonTone } from './map-person';
 export { RoundNumber } from './round-number';
 export { STEP_ROUND, StepRound, type StepStand } from './step-round';
+export { MapFacePill } from './map-face-pill';
 export { groupPillBox, KindRounds, MapGroupDot, MapGroupPin } from './map-group-pin';
 export { AskingHalo } from './asking-halo';
 export {

@@ -27,7 +27,9 @@ export interface ShownCard {
 function inKindOrder(choices: readonly PlaceChoice[]): PlaceChoice[] {
   const asks = ({ id }: PlaceChoice): boolean => invitationIdOf(id) !== null;
   const kept = PLACE_KINDS.flatMap((kind) => choices.filter((choice) => choice.kind === kind && !asks(choice)));
-  return [...kept, ...choices.filter((choice) => asks(choice))];
+  // Faces at one point keep their own order (P06-175).
+  const people = choices.filter(({ kind }) => kind === 'person');
+  return [...kept, ...people, ...choices.filter((choice) => asks(choice))];
 }
 
 // The place's other things, a small round each in the card's head (P06 ticket 106): the chosen one is left out, the

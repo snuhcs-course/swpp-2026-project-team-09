@@ -19,7 +19,7 @@
  ******************************************************************************/
 
 import { kindTone } from '@/design-system';
-import { type CardView, invitationIdOf, type PlaceKind } from '@/features/map/adapter';
+import { type CardView, type GroupFace, invitationIdOf, type PlaceKind } from '@/features/map/adapter';
 import { withGroupMarks } from '@/features/map/group-marks';
 import { type InterestMark, markedLook } from '@/features/map/interest-marks';
 import { requestLook } from '@/features/quests/room-request-flag';
@@ -74,6 +74,26 @@ function groupedLook({ mark, marker }: CardView, selected: boolean, invited: boo
   return { kind: mark.place, form: 'pin', ...count, selected, ...badge };
 }
 
+// The pill of faces at one point (P06-175): three faces at most, the rest as "+N", small with the whole campus in
+// view, as a face is.
+const FACES_SHOWN = 3;
+
+function facesLook(faces: readonly GroupFace[], far: boolean, selected: boolean): MarkerLook {
+  return {
+    kind: 'faces',
+    faces: faces.slice(0, FACES_SHOWN).map(({ id, name, photo, presence, stale }) => ({
+      id,
+      name,
+      photo,
+      tone: presence ?? 'member',
+      stale,
+    })),
+    more: Math.max(0, faces.length - FACES_SHOWN),
+    small: far,
+    selected,
+  };
+}
+
 // A card's look at a level of detail. A person is the face round at every level, small while the whole campus is in
 // view, and dimmed while their position is old. A place is a
 // dot there, a pin with its count closer, and from the "names" level a 행사, a 파티 and a 퀘스트 have their short name
@@ -95,6 +115,9 @@ function lookOf(card: CardView, detail: ZoomDetail, selected: boolean, groupAsks
     const { title, line } = flag ?? { title: marker.name, line: null };
     const label = { side: 'above', tone: 'pick', title, line, number: null } as const;
     return { kind: 'answer', symbol: { type: 'dot', role: 'pick', number: null }, label };
+  }
+  if (mark.type === 'faces') {
+    return facesLook(mark.faces, far, selected);
   }
   if (kind === 'place-group' || mark.type === 'group') {
     return groupedLook(card, selected, groupAsks);

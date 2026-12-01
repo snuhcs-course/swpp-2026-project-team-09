@@ -21,6 +21,7 @@ import type { CardView } from '@/features/map/adapter';
 import { invitationCards } from '@/features/map/invitation-cards';
 import { besideFlags, madeQuestCards } from '@/features/map/made-quest-cards';
 import { groupsKey, markGroups } from '@/features/map/mark-groups';
+import { withFaceGroups } from '@/features/map/face-groups';
 import { groupedCards } from '@/features/map/place-groups';
 import { useMapCards } from '@/features/map/use-map-cards';
 import { type ShuttleLayer, useShuttle } from '@/features/shuttle/use-shuttle';
@@ -85,7 +86,11 @@ function useCards(
   const key = groupsKey(groups);
   // `key` stands for `groups`, which are new each render.
   const clustered = useMemo(() => groupedCards(all, groups), [all, key]);
-  const cards = useMemo(() => [...clustered, ...flags, ...flagged, ...unplaced], [clustered, flags, flagged, unplaced]);
+  // Friends at one point are one pill of faces (P06-175).
+  const cards = useMemo(
+    () => withFaceGroups([...clustered, ...flags, ...flagged, ...unplaced]),
+    [clustered, flags, flagged, unplaced],
+  );
   return { cards, ready: data !== undefined && invitations.known };
 }
 
