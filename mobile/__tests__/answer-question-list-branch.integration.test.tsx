@@ -159,6 +159,19 @@ describe('a message sent while an old turn is on screen', () => {
     expect(rowNames()).toEqual([`${AT}, ${NEXT}, ${REPLY}, 지금`, OLD, `${AT}, ${SECOND}, 질문 2개 · ${REPLY}`]);
   });
 
+  it('keeps the conversation it came from, which the chip takes up again at its last turn', async () => {
+    const user = await oldTurnOnScreen();
+    await ask(user, NEXT);
+    await user.press(screen.getByTestId('answer-caption'));
+    await user.press(within(shadeOf(`${AT}, ${NEXT}, ${REPLY}, 지금`)).getByRole('button', { name: TRASH }));
+    await pass(3500);
+
+    await user.press(screen.getByRole('button', { name: `이어서, ${SECOND}` }));
+
+    expect(caption().getByText(SECOND)).toBeVisible();
+    expect(screen.queryByTestId('old-turn-line')).toBeNull();
+  });
+
   it('from the latest turn, goes on with the conversation and keeps nothing apart', async () => {
     const user = await openMain();
     await ask(user, FIRST);

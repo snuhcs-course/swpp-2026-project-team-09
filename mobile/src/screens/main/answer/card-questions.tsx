@@ -55,8 +55,9 @@ type Erasing = Pick<ChatSheetControl['chat'], 'clearEarlier' | 'removeCurrent' |
 // ticket 168).
 function useErasing(chat: Erasing): { [Key in keyof Erasing]: (...args: Parameters<Erasing[Key]>) => void } {
   const notice = useToast();
-  const told = (words: string, undo: () => void): void => {
-    notice(words, { action: { label: UNDO, onPress: undo } });
+  // Nothing to bring back, as of a conversation that held only a question on its way: the words alone.
+  const told = (words: string, undo: (() => void) | null): void => {
+    notice(words, undo === null ? {} : { action: { label: UNDO, onPress: undo } });
   };
   return {
     clearEarlier: () => {

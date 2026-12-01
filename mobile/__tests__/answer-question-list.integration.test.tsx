@@ -227,9 +227,7 @@ describe('a question typed on the main map while a conversation is kept', () => 
     const user = await askedAnew();
     await openList(user);
 
-    await user.press(
-      list().getByRole('button', { name: (name: string) => name.startsWith(`${ASKED_AT}, ${GATE}, 질문 3개`) }),
-    );
+    await user.press(list().getByRole('button', { name: `${ASKED_AT}, ${GATE}, 질문 3개 · ${GATE_REPLY}` }));
 
     expect(caption().getByText(GATE)).toBeVisible();
     expect(card().getByText(GATE_REPLY)).toBeVisible();

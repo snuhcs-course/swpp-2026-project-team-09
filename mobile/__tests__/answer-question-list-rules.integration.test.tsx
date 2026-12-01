@@ -164,6 +164,18 @@ describe("되돌리기 after the current conversation's trash", () => {
     expect(rowNames()).toEqual([CURRENT, KEPT_TWO]);
   });
 
+  it('is not offered when the conversation held only a question on its way, which nothing can bring back', async () => {
+    const user = await openMain();
+    await ask(user, FIRST, 100);
+
+    await user.press(screen.getByTestId('answer-caption'));
+    await user.press(list().getByRole('button', { name: TRASH }));
+    await pass(300);
+
+    expect(screen.getByText(ERASED)).toBeVisible();
+    expect(screen.queryByRole('button', { name: UNDO })).toBeNull();
+  });
+
   it('does not send again a question that was on its way', async () => {
     const user = await openMain();
     await ask(user, FIRST);

@@ -54,14 +54,14 @@ function useRemoveCurrent(
 ): Kept['removeCurrent'] {
   const putAside = useRef(putAsideNow);
   putAside.current = putAsideNow;
-  return useCallback((): (() => void) => {
+  return useCallback((): (() => void) | null => {
     const left = leave();
-    return () => {
-      if (left.length > 0) {
-        putAside.current();
-        show(left);
-      }
-    };
+    return left.length === 0
+      ? null
+      : () => {
+          putAside.current();
+          show(left);
+        };
   }, [leave, show]);
 }
 

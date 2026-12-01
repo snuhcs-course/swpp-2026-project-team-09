@@ -178,7 +178,7 @@ export interface Chat {
   removeEarlier: (id: number) => () => void;
   // The current conversation's trash: erases it, a question on its way dropped, and keeps nothing of it (P06
   // ticket 157). Gives what brings it back as it was, without that question (P06 ticket 168).
-  removeCurrent: () => () => void;
+  removeCurrent: () => (() => void) | null;
   // 그만: takes back the question on its way, and drops its reply when it comes.
   stop: () => void;
   // Adds the app's own bubble, which no request sends.
@@ -354,7 +354,7 @@ function useCardsKept(): ReturnType<typeof useOutcomes> & ReturnType<typeof useR
 // The conversation with the Assistant, kept in memory by whoever holds the hook; the server keeps none of it. Each
 // message sends the conversation, and the reply is shown whole. `readContext` gives what the app knows when a request
 // is sent, 다시 시도's included.
-export function useChat(readContext: () => RequestContext): Chat {
+export function useChat(readContext: (said: readonly ChatBubble[]) => RequestContext): Chat {
   const { bubbles, said, show, add } = useBubbles();
   const context = useRef(readContext);
   context.current = readContext;
@@ -367,15 +367,14 @@ export function useChat(readContext: () => RequestContext): Chat {
   // Asks the Assistant to answer the conversation as it stands, the User's message last.
   const ask = useCallback((): void => {
     const asked = conversation.current;
+    const sent = said.current;
     setWaiting(true);
-    void answerTo(messagesToSend(said.current, roomsShown.current), contextFor(context.current(), said.current)).then(
-      (answer) => {
-        if (asked === conversation.current) {
-          add(answer);
-          setWaiting(false);
-        }
-      },
-    );
+    void answerTo(messagesToSend(sent, roomsShown.current), contextFor(context.current(sent), sent)).then((answer) => {
+      if (asked === conversation.current) {
+        add(answer);
+        setWaiting(false);
+      }
+    });
   }, [add, said, roomsShown, setWaiting]);
 
   // A message while a reply is on its way takes that question back first.

@@ -82,7 +82,14 @@ type Showing = Pick<Chat, 'send' | 'sendNew' | 'askApp' | 'addRecalculated' | 'a
 
 // What adds to the conversation shows the frame again. A message sent while an old turn is on screen goes on from
 // that turn, `view` (P06 ticket 168); a card's button pressed there adds to the conversation as it is.
-function useShowing(chat: Chat, show: () => void, view: readonly ChatBubble[] | null): Showing {
+// A kept conversation is taken up again at its last turn, whatever turn of it was on screen (P06 ticket 168); a question
+// of the list sets its own turn after.
+function useShowing(
+  chat: Chat,
+  show: () => void,
+  view: readonly ChatBubble[] | null,
+  setViewed: (next: null) => void,
+): Showing {
   const { send, sendNew, askApp, addRecalculated, addOwn, askOwn, resume, branch } = chat;
   const end = view?.at(-1)?.id;
   return useMemo(
@@ -116,11 +123,12 @@ function useShowing(chat: Chat, show: () => void, view: readonly ChatBubble[] | 
         askOwn(asked, bubble);
       },
       resume: (id) => {
+        setViewed(null);
         show();
         resume(id);
       },
     }),
-    [send, sendNew, askApp, addRecalculated, addOwn, askOwn, resume, branch, show, view, end],
+    [send, sendNew, askApp, addRecalculated, addOwn, askOwn, resume, branch, show, view, end, setViewed],
   );
 }
 
@@ -169,7 +177,7 @@ export function useKeptConversation(chat: Chat): KeptConversation {
   const { started, setStarted, focusInput } = useStarted();
   const { bubbles, earlier } = chat;
   const view = useMemo(() => viewOf(bubbles, viewed), [bubbles, viewed]);
-  const showing = useShowing(chat, show, view);
+  const showing = useShowing(chat, show, view, setViewed);
   const { resume } = showing;
   const { startNew } = chat;
   const startAgain = useCallback((): void => {
