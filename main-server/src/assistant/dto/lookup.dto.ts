@@ -81,13 +81,15 @@ export interface LookupCard {
 }
 
 export interface CardFact {
-  // Null for a detail of the fact above it, drawn small under it with no icon (P06-173).
-  icon: 'route' | 'clock' | 'meal' | 'flag' | 'user' | 'pin' | 'lock' | 'calendar' | null;
+  icon: 'route' | 'clock' | 'meal' | 'flag' | 'user' | 'pin' | 'lock' | 'calendar';
   text: string;
   // Never set since P06-173: every line of a card has one weight. Kept for apps that still read it.
   strong: boolean;
   // A Friend's line, which opens that Friend's card.
   userId: string | null;
+  // A detail of the fact above it, such as how the shuttle is taken: an app since P06-173 draws it small under it with
+  // no icon. Left out otherwise, so that an app released before keeps reading every fact as it did.
+  detail?: true;
 }
 
 export type LookupAction =

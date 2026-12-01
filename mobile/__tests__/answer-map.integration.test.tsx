@@ -61,7 +61,7 @@ const CLOSE = '답 닫기';
 const FRIEND = '김민준';
 const EVENT = '공식 행사 · AI 커리어 설명회';
 // The dinner Quest and 학생회관식당 at one Place.
-const QUEST_AND_RESTAURANT = '파티 1개 · 식당 1개 · 63동';
+const QUEST_AND_RESTAURANT = '파티 1개 · 식당 1개 · 63동 학생회관';
 
 let server: FakeServer;
 

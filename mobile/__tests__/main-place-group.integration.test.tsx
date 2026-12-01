@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -54,7 +55,7 @@ const FAIR: ListedGlobalEvent = {
 
 const EVENT_AND_PARTY = '행사 1개 · 파티 1개 · 학생회관';
 const WITH_DINING = '행사 1개 · 파티 1개 · 식당 1개 · 학생회관';
-const PARTY_AND_DINING = '파티 1개 · 식당 1개 · 63동';
+const PARTY_AND_DINING = '파티 1개 · 식당 1개 · 63동 학생회관';
 const DINNER = '파티 · 저녁 약속';
 const FAIR_MARKER = '공식 행사 · 동아리 박람회';
 const STUDENT_CENTRE = '식당 · 학생회관식당';

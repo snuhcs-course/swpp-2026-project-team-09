@@ -185,7 +185,7 @@ function routeFacts({ way, shuttle, here }: Held, naming: WayNaming): CardFact[]
     return [fact('route', `${from}걸어서 ${way.walkMinutes}분 · ${clockOf(way.arrival)} 도착`)];
   }
   const [main, how] = shuttleFacts(shuttle, naming);
-  return [fact('route', `${from}${main}`), fact(null, how)];
+  return [fact('route', `${from}${main}`), { ...fact('route', how), detail: true }];
 }
 
 function factsOf(held: Held, now: Date, naming: WayNaming): CardFact[] {
@@ -234,7 +234,8 @@ function actionsOf({ placeId, way, meal }: PlaceArgs, held: Held, naming: WayNam
   if (held.here) {
     return actions;
   }
-  return held.way === null ? actions : [...actions, guideOf(held.way, held.point, naming)];
+  // Without a way measured, the guide is the place alone, which the app walks to from where the User is, as before.
+  return [...actions, held.way === null ? { kind: 'guide', to: held.point } : guideOf(held.way, held.point, naming)];
 }
 
 // The way's chips: where the User sets out from, and their next item.
