@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, type Ref, useCallback, useRef } from 'react';
@@ -18,6 +19,7 @@ import { useRevealFocused } from '@/hooks/use-reveal-focused';
 import { useInsets } from './insets';
 import { AppBar } from './app-bar';
 import { Glass } from './glass';
+import { SurfaceBehind } from './surface-behind';
 import { color, space } from './tokens';
 
 interface FullScreenPanelProps {
@@ -160,7 +162,7 @@ export function FullScreenPanel({
   if (glass) {
     return (
       <Glass level="screen" style={[styles.glass, { paddingBottom: keyboard }]} testID="full-screen-panel">
-        {content}
+        <SurfaceBehind value="map">{content}</SurfaceBehind>
       </Glass>
     );
   }
