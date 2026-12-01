@@ -38,12 +38,12 @@ function Faces({ name }: { name: string }): ReactElement {
   const moving = useMotionAllowed();
   const apart = useRef(new Animated.Value(moving ? 1 : 0)).current;
   useEffect(() => {
-    if (!moving) {
-      apart.setValue(0);
-      return;
-    }
     const meeting = Animated.timing(apart, { toValue: 0, duration: MEET_MS, useNativeDriver: true });
-    meeting.start();
+    if (moving) {
+      meeting.start();
+    } else {
+      apart.setValue(0);
+    }
     return (): void => {
       meeting.stop();
     };

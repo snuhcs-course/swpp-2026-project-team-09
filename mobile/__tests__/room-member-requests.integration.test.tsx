@@ -63,6 +63,17 @@ function answerFriendRequests(body: object): void {
   server.on('GET /friend-requests', { status: 200, body: { received: [], sent: [], ...body } });
 }
 
+// 이서연's request accepted, after which the Friends hold her.
+function answerAccepting(): void {
+  let accepted = false;
+  server.on('POST /friend-requests/fr7/accept', () => {
+    accepted = true;
+    return { status: 204 };
+  });
+  const asFriend = { ...MIN_JUN, id: SEO_YEON.id, name: SEO_YEON.name, level: 'building' };
+  server.on('GET /friends', () => ({ status: 200, body: accepted ? [MIN_JUN, JI_WOO, asFriend] : [MIN_JUN, JI_WOO] }));
+}
+
 describe('친구 추가 on 멤버', () => {
   it('is an icon on the row of a member who is no Friend only', async () => {
     await openRoom();
@@ -85,17 +96,8 @@ describe('친구 추가 on 멤버', () => {
 
   it('is 수락 when the member sent one, which accepts it', async () => {
     answerFriendRequests({ received: [{ id: 'fr7', sender: SEO_YEON, sentAt: SENT_AT }] });
-    let accepted = false;
-    server.on('POST /friend-requests/fr7/accept', () => {
-      accepted = true;
-      return { status: 204 };
-    });
     const user = await openRoom();
-    const asFriend = { ...MIN_JUN, id: SEO_YEON.id, name: SEO_YEON.name, level: 'building' };
-    server.on('GET /friends', () => ({
-      status: 200,
-      body: accepted ? [MIN_JUN, JI_WOO, asFriend] : [MIN_JUN, JI_WOO],
-    }));
+    answerAccepting();
 
     // Still words, and no question first.
     expect(section('멤버').getByRole('button', { name: '이서연님의 친구 요청 수락' })).toHaveTextContent('수락');

@@ -64,7 +64,7 @@ export function useBefriend(): <Answer>(
     const before = queryClient.getQueryData(friendsQuery.queryKey)?.map(({ id }) => id) ?? null;
     const answer = await accept();
     if (made(answer)) {
-      const after = await queryClient.fetchQuery({ ...friendsQuery, staleTime: 0 }).catch(() => null);
+      const after = await queryClient.query({ ...friendsQuery, staleTime: 0 }).catch(() => null);
       const friend = after === null ? null : newFriendOf(name, before, after);
       if (friend !== null) {
         showFriendSheet(friend.id);

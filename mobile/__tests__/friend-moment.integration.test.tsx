@@ -59,14 +59,24 @@ const RECORD: KeptNotification = {
 const TITLE = '안진영님과 친구가 됐어요';
 const LEVEL = `PUT /friends/${JIN_YOUNG.id}/level`;
 
+const LEVELS: readonly Friend['level'][] = ['timetable', 'building', 'exact'];
+
+function levelIn(body: unknown): Friend['level'] {
+  const sent = typeof body === 'object' && body !== null && 'level' in body ? body.level : null;
+  return LEVELS.find((each) => each === sent) ?? 'building';
+}
+
 let server: FakeServer;
 let accepted: boolean;
+// The User's end for 안진영, as the fake main server stores it.
+let level: Friend['level'];
 
 beforeEach(async () => {
   jest.useFakeTimers({ now: PHONE_NOW });
   await startFresh();
   sockets.length = 0;
   accepted = false;
+  level = 'building';
   server = await askMainServer({ signedIn: true });
   answerMainScreen(server);
   server.on('GET /friend-requests', () => ({ status: 200, body: accepted ? { received: [], sent: [] } : REQUESTS }));
@@ -74,8 +84,14 @@ beforeEach(async () => {
     accepted = true;
     return { status: 204 };
   });
-  server.on('GET /friends', () => ({ status: 200, body: accepted ? [MIN_JUN, JIN_YOUNG] : [MIN_JUN] }));
-  server.on(LEVEL, { status: 204 });
+  server.on('GET /friends', () => ({
+    status: 200,
+    body: accepted ? [MIN_JUN, { ...JIN_YOUNG, level, seen: level === 'timetable' ? level : 'building' }] : [MIN_JUN],
+  }));
+  server.on(LEVEL, ({ body }) => {
+    level = levelIn(body);
+    return { status: 204 };
+  });
   givePhone({ permission: 'granted', position: ON_CAMPUS });
 });
 
@@ -129,7 +145,9 @@ describe('The friend sheet at the moment two become Friends', () => {
 
     expect(screen.queryByRole('header', { name: TITLE })).toBeNull();
   });
+});
 
+describe('The friend sheet with the Master Switch off, and again from 오늘', () => {
   it('says only the Timetable shows while the Master Switch is off, with 켜기', async () => {
     await acceptRequest(false);
 

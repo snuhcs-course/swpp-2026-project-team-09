@@ -132,15 +132,20 @@ describe('opening an Invite Link', () => {
   });
 });
 
+// The link's acceptance, after which the Friends hold 유지안.
+function answerAccepting(): void {
+  let accepted = false;
+  server.on(`POST /invite-links/${TOKEN}/accept`, () => {
+    accepted = true;
+    return { status: 204 };
+  });
+  const jiAn = { ...MIN_JUN, id: '6d1c3f5e-4444-4a5b-8c9d-000000000004', name: '유지안', level: 'building' };
+  server.on('GET /friends', () => ({ status: 200, body: accepted ? [MIN_JUN, JI_WOO, jiAn] : [MIN_JUN, JI_WOO] }));
+}
+
 describe('the accept screen', () => {
   it("accepts, closes on 지도 and opens the new Friend's sheet", async () => {
-    let accepted = false;
-    server.on(`POST /invite-links/${TOKEN}/accept`, () => {
-      accepted = true;
-      return { status: 204 };
-    });
-    const JI_AN = { ...MIN_JUN, id: '6d1c3f5e-4444-4a5b-8c9d-000000000004', name: '유지안', level: 'building' };
-    server.on('GET /friends', () => ({ status: 200, body: accepted ? [MIN_JUN, JI_WOO, JI_AN] : [MIN_JUN, JI_WOO] }));
+    answerAccepting();
     const user = await openMain();
     await openLink();
 
