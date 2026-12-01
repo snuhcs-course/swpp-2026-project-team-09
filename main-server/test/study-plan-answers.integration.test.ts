@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { randomUUID } from 'node:crypto';
@@ -61,7 +62,7 @@ describe("A study plan's input", () => {
     expect(answer.plans[0]?.id).toBe('중앙도서관');
     expect(open.slice(open.indexOf('unknown')).every((state) => state === 'unknown')).toBe(true);
     expect(answer.plans.every(({ startAt }) => startAt === `${DATE}T23:30:00+09:00`)).toBe(true);
-    expect(answer.closed?.map(({ place }) => place.label)).toContain('관정관(62-1동)');
+    expect(answer.closed?.map(({ place }) => place.label)).toContain('62-1동 관정관');
     expect(answer.choosable).toBe(true);
   });
 

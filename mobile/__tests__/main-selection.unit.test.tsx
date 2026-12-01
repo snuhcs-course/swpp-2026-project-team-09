@@ -12,6 +12,7 @@
 import { act, type RenderHookResult, renderHook } from '@testing-library/react-native';
 import type { Place } from '@/api/types';
 import type { CardView } from '@/features/map/adapter';
+import { withFaceGroups } from '@/features/map/face-groups';
 import { mergedMarks } from '@/features/map/place-groups';
 import { type Selection, useSelection } from '@/screens/main/use-selection';
 
@@ -47,6 +48,23 @@ describe('the selection of the main screen', () => {
     await rerender({ cards: [JI_HO] });
     expect(result.current.open).toBe(false);
     await rerender({ cards: [MIN_JUN, JI_HO] });
+
+    expect(result.current.selected).toBeNull();
+    expect(result.current.open).toBe(false);
+  });
+
+  // #975's review: a Friend in a pill of faces whose location goes off closes their card, as any Friend's; it never
+  // becomes the card of another face in the pill.
+  it('is dropped for good also for a Friend in a pill of faces', async () => {
+    const SEO_YEON = friendCard('f2', '이서연');
+    const { result, rerender } = await renderHook(({ cards }: { cards: CardView[] }) => useSelection(cards, true), {
+      initialProps: { cards: withFaceGroups([MIN_JUN, JI_HO, SEO_YEON]) },
+    });
+    await act(() => {
+      result.current.select(MIN_JUN.id);
+    });
+
+    await rerender({ cards: withFaceGroups([JI_HO, SEO_YEON]) });
 
     expect(result.current.selected).toBeNull();
     expect(result.current.open).toBe(false);

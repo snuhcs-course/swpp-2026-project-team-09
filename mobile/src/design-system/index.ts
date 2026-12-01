@@ -25,6 +25,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The team's design system "SNU Now", ported to React Native. A screen takes its colours, text styles and shared
@@ -49,6 +50,7 @@ export { EventCard, type EventKind } from './event-card';
 export { FullScreenPanel } from './full-screen-panel';
 export { FLOATING_ACTION_ROOM, FloatingActionArea, useListEnd } from './floating-action';
 export { Glass, GLASS_LEVELS, type GlassLevel, glassPanel } from './glass';
+export { type Behind, SurfaceBehind } from './surface-behind';
 export { Icon, ICON_NAMES, iconOrFlag, type IconName } from './icon';
 export { InfoBox, InfoLine, infoText } from './info-line';
 export { ListRow, RoundIcon, RowCard, SectionHeader } from './list-row';
@@ -68,7 +70,8 @@ export {
 export { MapPerson, type PersonTone } from './map-person';
 export { RoundNumber } from './round-number';
 export { STEP_ROUND, StepRound, type StepStand } from './step-round';
-export { groupPillBox, KindRounds, MapGroupDot, MapGroupPin } from './map-group-pin';
+export { MapFacePill } from './map-face-pill';
+export { groupPillBox, KindRounds, MapGroupPin } from './map-group-pin';
 export { AskingHalo } from './asking-halo';
 export {
   drawnSize,
@@ -81,7 +84,7 @@ export {
   type MarkState,
 } from './map-mark';
 export { type MarkGlyphBadge, MarkBadges, type MarkSignals } from './map-mark-badges';
-export { MapDot, MapPin, type MapPinKind, type MapPlaceKind, placeKindLook } from './map-pin';
+export { MapPin, MapStop, type MapPinKind, type MapPlaceKind, placeKindLook } from './map-pin';
 export { MapRestaurant, MapStudyPin } from './map-service-pin';
 export { QuestRound, type QuestRoundTone } from './quest-round';
 export { MapStudyCluster } from './map-study-cluster';

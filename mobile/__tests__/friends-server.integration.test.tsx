@@ -6,6 +6,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -223,7 +224,7 @@ describe('Friends on the map', () => {
 
     await pass(150_000);
     expect(lookOf('김민준')).toMatch(/:stale/u);
-    expect(wordsUnder('김민준', '김민준 · 2분 전')).not.toBeNull();
+    expect(wordsUnder('김민준', '김민준 · 2분 전')).toBeNull();
     expect(screen.getByText('위치 켜짐 · 2분 전 위치')).toBeVisible();
 
     await pass(480_000);

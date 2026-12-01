@@ -122,3 +122,26 @@ export function markGroups(cards: readonly CardView[], zoom: number | null): Mar
 export function groupsKey(groups: readonly MarkGroup[]): string {
   return JSON.stringify(groups.map(({ members, position, opens }) => [members.map(({ id }) => id), position, opens]));
 }
+
+// Whether a group's things stand apart at a zoom, by the map's own piling (`pilesOf`: in their order, by kind first,
+// each against a pile's first position), so that a press decides as the map draws (P06-169).
+export function partsAt(things: readonly CardView[], zoom: number): boolean {
+  const members = things.flatMap((card): Member[] =>
+    card.mark.type === 'place' ? [{ card, kind: card.mark.place }] : [],
+  );
+  return pilesOf(members, zoom).length > 1;
+}
+
+// The step of the search for the zoom that parts a group.
+const PART_STEP = 0.05;
+
+// The closest zoom from `from` to the closest zoom of all at which a group's things part, in small steps; null when
+// even the closest does not part them, as things at one place.
+export function partingZoom(things: readonly CardView[], from: number): number | null {
+  for (let zoom = from; zoom <= MAX_ZOOM; zoom += PART_STEP) {
+    if (partsAt(things, zoom)) {
+      return zoom;
+    }
+  }
+  return partsAt(things, MAX_ZOOM) ? MAX_ZOOM : null;
+}

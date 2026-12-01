@@ -25,10 +25,10 @@ import {
   Icon,
   ICON_NAMES,
   MapAnswerMark,
-  MapDot,
   MapRestaurant,
   MapPerson,
   MapPin,
+  MapStop,
   space,
   text,
   useNotReadyToast,
@@ -254,8 +254,9 @@ export function MapPins(): ReactElement {
         <MapPin kind="library" label="관정관" />
         <MapPin icon="book" kind="official" label="다른 아이콘" />
         <MapPin kind="friend" label="사진" name="사진" source={samplePhoto} />
-        <MapDot kind="official" />
-        <MapDot kind="party" selected />
+        <MapPin far kind="official" />
+        <MapPin far kind="party" selected />
+        <MapStop />
         <MapRestaurant />
         <MapRestaurant selected />
         <MapPerson name="김민준" small tone="on" />

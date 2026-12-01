@@ -22,7 +22,6 @@ import type { IconName } from './icon';
 import { type MapPlaceKind, placeKindLook } from './map-kinds';
 import { MapRestaurant, MapStudyPin } from './map-service-pin';
 import { MapMark, markHalo } from './map-mark';
-import { MarkBadges } from './map-mark-badges';
 import { MapTag } from './map-tag';
 import { color, halo, mapMark, radius, shadow, text } from './tokens';
 
@@ -58,6 +57,8 @@ interface CategoryPinProps {
   muted?: boolean;
   // The red dot: something new, or an invitation waiting for the User's answer.
   dot?: boolean;
+  // With the whole campus in view: the far look, 24, as every mark; closer, 32 (P06-169).
+  far?: boolean;
 }
 
 type MapPinProps = MePinProps | FriendPinProps | CategoryPinProps;
@@ -72,7 +73,13 @@ function Label({ children }: { children: string }): ReactElement {
 }
 
 // The shuttle's vehicle (P06-129): the map mark's rounded square in its colour with a white bus, no stick.
-function ShuttlePin({ count = 0, selected = false, label, dot = false }: Omit<CategoryPinProps, 'kind'>): ReactElement {
+function ShuttlePin({
+  count = 0,
+  selected = false,
+  label,
+  dot = false,
+  far = false,
+}: Omit<CategoryPinProps, 'kind'>): ReactElement {
   const { fill, icon, name } = placeKindLook('shuttle');
   return (
     <MapMark
@@ -81,7 +88,7 @@ function ShuttlePin({ count = 0, selected = false, label, dot = false }: Omit<Ca
       label={count > 0 ? `${label ?? name} ${count}` : (label ?? name)}
       shape="square"
       signals={{ count, dot }}
-      size="normal"
+      size={far ? 'small' : 'normal'}
       state={selected ? 'chosen' : 'resting'}
     />
   );
@@ -90,13 +97,14 @@ function ShuttlePin({ count = 0, selected = false, label, dot = false }: Omit<Ca
 function CategoryPin({ muted, ...props }: CategoryPinProps): ReactElement {
   const { kind, selected, label } = props;
   if (kind === 'dining') {
-    return <MapRestaurant count={props.count} dot={props.dot} selected={selected} />;
+    return <MapRestaurant count={props.count} dot={props.dot} far={props.far} selected={selected} />;
   }
   if (kind === 'library') {
     return (
       <MapStudyPin
         count={props.count}
         dot={props.dot}
+        far={props.far}
         muted={muted}
         name={label ?? placeKindLook(kind).name}
         selected={selected}
@@ -136,22 +144,10 @@ export function MapPin(props: MapPinProps): ReactElement {
   return <CategoryPin {...props} />;
 }
 
-// A place from far away, when the whole campus is in view (P06-129): a 행사, a 파티 and a 퀘스트 the small mark of 24, a
-// campus service, such as a shuttle stop, the rounded square it was in its colour inside a white rim (the owner,
-// 2026-12-01), chosen with the halo.
-export function MapDot({
-  kind,
-  selected = false,
-  dot = false,
-}: {
-  kind: MapPlaceKind;
-  selected?: boolean;
-  dot?: boolean;
-}): ReactElement {
-  const { fill, service, name } = placeKindLook(kind);
-  if (!service) {
-    return <MapTag dot={dot} far kind={kind} selected={selected} />;
-  }
+// A shuttle stop on the route (the owner, 2026-12-01): the rounded square in the shuttle's colour inside a white rim, the
+// same at every level, chosen with the halo.
+export function MapStop({ selected = false }: { selected?: boolean }): ReactElement {
+  const { fill, name } = placeKindLook('shuttle');
   return (
     <View
       accessibilityLabel={name}
@@ -168,9 +164,7 @@ export function MapDot({
             boxShadow: selected ? `${markHalo(fill)}, ${mapMark.chosenShadow}` : mapMark.shadow,
           },
         ]}
-      >
-        {dot ? <MarkBadges dot /> : null}
-      </View>
+      />
     </View>
   );
 }

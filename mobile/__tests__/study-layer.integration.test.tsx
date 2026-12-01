@@ -129,7 +129,7 @@ describe('the 공부공간 layer', () => {
     await toggleStudy(user);
 
     expect(pin(CLUSTER)).toBeVisible();
-    expect(lookOf(CLUSTER)).toBe('library:pin:2');
+    expect(lookOf(CLUSTER)).toBe('library:dot:2');
     expect(pin(CENTRAL)).toBeNull();
     expect(pin(KWANJEONG)).toBeNull();
     expect(pin(HUMANITIES)).toBeVisible();

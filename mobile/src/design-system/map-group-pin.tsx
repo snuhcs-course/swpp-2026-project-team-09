@@ -117,6 +117,11 @@ function Part({
 // parts, each with its icon, in the app's order of kinds, parted by thin white seams, inside a white ring of 2. Four
 // kinds or more: three parts and a white end part with "+N". No name at any level, no tail: it sits on its centre. A
 // chosen one is 32 high with the navy halo. The red dot stands at its upper right. A screen reader says the kinds.
+// A pill's "+N" in a mark's number size (P06-176).
+function moreSize(far: boolean): number {
+  return mapMark.number[far ? 'small' : 'normal'];
+}
+
 function GroupTag({
   kinds,
   selected = false,
@@ -157,7 +162,7 @@ function GroupTag({
           ))}
           {more > 0 ? (
             <View style={[styles.part, styles.seam, styles.more, { width: part, height: part }]}>
-              <Text style={[styles.moreText, { fontSize: far ? 9 : 11 }]}>{`+${more}`}</Text>
+              <Text style={[styles.moreText, { fontSize: moreSize(far) }]}>{`+${more}`}</Text>
             </View>
           ) : null}
         </View>
@@ -167,14 +172,10 @@ function GroupTag({
   );
 }
 
-// From close: the pill 32 high. `starred` draws the official part's star; `dot` the red dot.
-export function MapGroupPin(props: GroupProps & { dot?: boolean }): ReactElement {
+// The pill, 32 high from close and 24 with the whole campus in view (`far`), as every mark (P06-169). `starred` draws
+// the official part's star; `dot` the red dot.
+export function MapGroupPin(props: GroupTagProps & { dot?: boolean }): ReactElement {
   return <GroupTag {...props} />;
-}
-
-// From far away, when the whole campus is in view: the pill 24 high.
-export function MapGroupDot({ kinds, selected = false, dot = false }: GroupProps & { dot?: boolean }): ReactElement {
-  return <GroupTag dot={dot} far kinds={kinds} selected={selected} />;
 }
 
 const KIND = 16;
