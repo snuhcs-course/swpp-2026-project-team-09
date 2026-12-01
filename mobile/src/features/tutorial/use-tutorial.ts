@@ -109,7 +109,7 @@ export function useHidePill(tutorial: Tutorial | undefined): GuideLayer {
             setAway(off);
           },
           () => {
-            showToast(NOT_SAVED);
+            showToast(NOT_SAVED, { icon: 'failure' });
           },
         )
         .finally(() => {

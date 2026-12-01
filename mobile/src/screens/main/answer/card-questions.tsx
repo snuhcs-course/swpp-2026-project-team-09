@@ -8,6 +8,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -63,6 +64,7 @@ export function CardQuestions({
       maxHeight={maxHeight}
       onAskNew={onAskNew}
       onClearEarlier={control.chat.clearEarlier}
+      onRemoveCurrent={control.chat.removeCurrent}
       onRemoveEarlier={control.chat.removeEarlier}
       onPick={(row) => {
         onDone();

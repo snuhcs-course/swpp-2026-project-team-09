@@ -10,7 +10,10 @@
 import { useCallback, useRef, useState } from 'react';
 import type { Bubbles, Chat, ChatBubble } from './use-chat';
 
-type Kept = Pick<Chat, 'earlier' | 'startNew' | 'resume' | 'sendNew' | 'clearEarlier' | 'removeEarlier'>;
+type Kept = Pick<
+  Chat,
+  'earlier' | 'startNew' | 'resume' | 'sendNew' | 'clearEarlier' | 'removeEarlier' | 'removeCurrent'
+>;
 
 // "모두 지우기" and a kept conversation's trash.
 function useErasing(
@@ -38,7 +41,8 @@ export interface EarlierConversation {
 
 // The conversations kept beside the current one: "새 대화" moves the current one among them, and a press on one of
 // their questions takes it up again in place of the current one, which is kept in its turn. "모두 지우기" erases the
-// kept ones, and a kept one's trash that one, never the current one (`clearEarlier`, `removeEarlier`, P04 ticket 49); a
+// kept ones, and a kept one's trash that one (`clearEarlier`, `removeEarlier`, P04 ticket 49). The current one's trash
+// erases it, a question on its way dropped as 그만 drops it, and keeps nothing of it (`removeCurrent`, P06 ticket 157); a
 // conversation that holds nothing is not kept. Leaving drops a question still on its way (`leave`). A message from the
 // main map starts a new one with it (`sendNew`, P04 ticket 33). The app's own new conversation (`startOwn`, for
 // `askOwn`) keeps a question still on its way with the one put aside, as the User asked for no new conversation; its
@@ -86,6 +90,9 @@ export function useConversations(
     },
     [send, startNew],
   );
+  const removeCurrent = useCallback((): void => {
+    leave();
+  }, [leave]);
   const { clearEarlier, removeEarlier } = useErasing(keep, keptNow);
-  return { earlier, startNew, startOwn, resume, sendNew, clearEarlier, removeEarlier };
+  return { earlier, startNew, startOwn, resume, sendNew, clearEarlier, removeEarlier, removeCurrent };
 }

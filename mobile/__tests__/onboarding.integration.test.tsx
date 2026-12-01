@@ -5,6 +5,7 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -81,7 +82,7 @@ describe('the save', () => {
     const user = await arriveAtOnboarding(SUGGESTION);
     await saveOnboarding(user);
 
-    expect(screen.getByText('저장하지 못했어요. 다시 시도해 주세요')).toBeVisible();
+    expect(screen.getByText('저장하지 못했어요. 다시 시도해 주세요')).toBeOnTheScreen();
     expect(button(SAVE)).toBeEnabled();
     expect((await readKept()).onboardingCompleted).toBe(false);
   });

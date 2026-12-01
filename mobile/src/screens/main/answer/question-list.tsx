@@ -6,6 +6,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -16,6 +17,7 @@ import { type QuestionRow, questionRows } from '@/features/assistant/turn-outcom
 import { turnOf } from '@/features/assistant/turn';
 import type { ChatSheetControl } from '../chat-sheet';
 import { AskedLine } from '../kind-square';
+import { type ConversationRow, conversationLine, groupsOf } from './question-groups';
 
 const TITLE = '이전 질문';
 // What a screen reader hears of the question on screen, which the row's tint shows.
@@ -46,45 +48,8 @@ interface QuestionListProps {
   onClearEarlier: () => void;
   // A kept conversation's trash: erases it at once, by its id.
   onRemoveEarlier: (conversation: number) => void;
-}
-
-// A kept conversation as one row: its first question, how many it holds, and its last question's time, outcome and turn,
-// which a press brings back.
-export interface ConversationRow {
-  conversation: number;
-  first: string;
-  count: number;
-  last: QuestionRow;
-}
-
-// The current conversation's questions, latest first, and the kept conversations, each as one row, the latest first
-// (P04 ticket 49).
-export function groupsOf(rows: readonly QuestionRow[]): { now: QuestionRow[]; earlier: ConversationRow[] } {
-  const byConversation = new Map<number, QuestionRow[]>();
-  for (const row of rows) {
-    if (row.conversation !== null) {
-      byConversation.set(row.conversation, [...(byConversation.get(row.conversation) ?? []), row]);
-    }
-  }
-  const earlier = [...byConversation].flatMap(([conversation, questions]): ConversationRow[] => {
-    const inOrder = questions.toSorted((one, other) => one.turnId - other.turnId);
-    const [first] = inOrder;
-    const last = inOrder.at(-1);
-    return first === undefined || last === undefined
-      ? []
-      : [{ conversation, first: first.asked, count: questions.length, last }];
-  });
-  return {
-    now: rows.filter(({ conversation }) => conversation === null),
-    earlier: earlier.toSorted((one, other) => other.last.turnId - one.last.turnId),
-  };
-}
-
-// The second line of a kept conversation's row: "질문 3개 · 셔틀 두 대가 …", or just the outcome of a single question.
-function conversationLine({ count, last }: ConversationRow): string {
-  return count === 1
-    ? last.outcome
-    : [`질문 ${String(count)}개`, last.outcome].filter((part) => part !== '').join(' · ');
+  // The current conversation's trash, on its latest question's row: erases it at once (P06 ticket 157).
+  onRemoveCurrent: () => void;
 }
 
 // A row's time, its two lines, and what stands at its right; a question about a card has its kind's square (P06 ticket 85).
@@ -106,22 +71,58 @@ function RowWords({ time, first, second }: { time: string; first: string; second
   );
 }
 
-// A question of the current conversation. The one on screen is tinted, with no mark at its right; the others have a
-// chevron.
-function Question({ row, onPress }: { row: QuestionRow; onPress: () => void }): ReactElement {
-  const label = [row.time, row.asked, row.outcome, row.onScreen ? ON_SCREEN : ''].filter((part) => part !== '');
+// A conversation's trash at its row's right, as a kept conversation's and the current one's.
+function Trash({ onPress }: { onPress: () => void }): ReactElement {
   return (
+    <Pressable
+      accessibilityLabel="이 대화 지우기"
+      accessibilityRole="button"
+      hitSlop={TRASH_SLOP}
+      onPress={onPress}
+      style={({ pressed }) => [pressed && styles.pressed]}
+    >
+      <Icon color={color.inkMuted} name="trash" size={TRASH} />
+    </Pressable>
+  );
+}
+
+// A question of the current conversation. The one on screen is tinted, with no mark at its right; the others have a
+// chevron. The latest question's row holds the conversation's trash beside it, where a kept conversation's stands.
+function Question({
+  row,
+  onPress,
+  onRemove,
+}: {
+  row: QuestionRow;
+  onPress: () => void;
+  onRemove?: () => void;
+}): ReactElement {
+  const label = [row.time, row.asked, row.outcome, row.onScreen ? ON_SCREEN : ''].filter((part) => part !== '');
+  const question = (
     <Pressable
       accessibilityLabel={label.join(', ')}
       accessibilityRole="button"
       accessibilityState={{ selected: row.onScreen }}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, row.onScreen && styles.onScreen, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.row,
+        onRemove !== undefined && styles.conversationBody,
+        row.onScreen && styles.onScreen,
+        pressed && styles.pressed,
+      ]}
       testID="question-row"
     >
       <RowWords first={row.asked} second={row.outcome} time={row.time} />
       {row.onScreen ? null : <Icon color={color.inkMuted} name="chevronRight" size={16} />}
     </Pressable>
+  );
+  return onRemove === undefined ? (
+    question
+  ) : (
+    <View style={styles.conversation}>
+      {question}
+      <Trash onPress={onRemove} />
+    </View>
   );
 }
 
@@ -141,15 +142,7 @@ function Conversation(props: { row: ConversationRow; onPick: () => void; onRemov
       >
         <RowWords first={row.first} second={second} time={row.last.time} />
       </Pressable>
-      <Pressable
-        accessibilityLabel="이 대화 지우기"
-        accessibilityRole="button"
-        hitSlop={TRASH_SLOP}
-        onPress={onRemove}
-        style={({ pressed }) => [pressed && styles.pressed]}
-      >
-        <Icon color={color.inkMuted} name="trash" size={TRASH} />
-      </Pressable>
+      <Trash onPress={onRemove} />
     </View>
   );
 }
@@ -228,7 +221,7 @@ function Earlier(
 // conversations follow ("이전 대화"), one row each. A press brings that answer back to the map. In the answer's card
 // it is flat (board 6 of the 2026-11-22 redesign).
 export function QuestionList(props: QuestionListProps): ReactElement {
-  const { rows, onPick, maxHeight, flat = false, onAskNew, onClearEarlier, onRemoveEarlier } = props;
+  const { rows, onPick, maxHeight, flat = false, onAskNew, onClearEarlier, onRemoveEarlier, onRemoveCurrent } = props;
   const { now, earlier } = groupsOf(rows);
   return (
     <View style={[flat ? styles.flat : styles.card, { maxHeight }]} testID="question-list">
@@ -249,12 +242,13 @@ export function QuestionList(props: QuestionListProps): ReactElement {
         testID="question-list-rows"
       >
         {earlier.length > 0 && now.length > 0 ? <Text style={[styles.group, styles.groupRow]}>지금 대화</Text> : null}
-        {now.map((row) => (
+        {now.map((row, at) => (
           <Question
             key={row.turnId}
             onPress={() => {
               onPick(row);
             }}
+            onRemove={at === 0 ? onRemoveCurrent : undefined}
             row={row}
           />
         ))}

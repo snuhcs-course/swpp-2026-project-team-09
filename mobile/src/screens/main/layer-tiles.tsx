@@ -16,30 +16,45 @@ export interface Toggle {
   tint: string;
   on: boolean;
   onPress: () => void;
+  // The shuttle while it is not in service: the off tile's grey ground and the words 운행 종료, its icon and words in
+  // its own colour while the layer is on. Left out, false.
+  notRunning?: boolean;
   // A change on its way: the tile takes no second press.
   busy?: boolean;
 }
 
 // A layer's tile of the 편의기능 stack: filled with its colour and ON while the layer is on.
-export function LayerToggle({ label, icon, tint, on, onPress, busy = false }: Toggle): ReactElement {
-  const ink = on ? color.onPrimary : color.inkMuted;
+export function LayerToggle({
+  label,
+  icon,
+  tint,
+  on,
+  onPress,
+  notRunning = false,
+  busy = false,
+}: Toggle): ReactElement {
+  const filled = on && !notRunning;
+  const ink = filled ? color.onPrimary : on ? tint : color.inkMuted;
+  const state = notRunning ? NOT_RUNNING : on ? 'ON' : 'OFF';
   return (
     <Pressable
-      accessibilityLabel={`${label} ${on ? '끄기' : '켜기'}`}
+      accessibilityLabel={`${label} ${on ? '끄기' : '켜기'}${notRunning ? ` · ${NOT_RUNNING}` : ''}`}
       accessibilityRole="togglebutton"
       // Every key set, false too: Android keeps a key that is only left out, and read the tile busy and disabled after
       // its change had ended (the emulator, PR 951).
       accessibilityState={{ checked: on, busy, disabled: busy }}
       disabled={busy}
       onPress={onPress}
-      style={[styles.tile, { backgroundColor: on ? tint : color.surfaceSubtle }]}
+      style={[styles.tile, { backgroundColor: filled ? tint : color.surfaceSubtle }]}
     >
       <Icon color={ink} name={icon} size={22} />
       <Text style={[styles.label, { color: ink }]}>{label}</Text>
-      <Text style={[styles.state, { color: ink }, !on && styles.stateOff]}>{on ? 'ON' : 'OFF'}</Text>
+      <Text style={[styles.state, { color: ink }, !on && styles.stateOff]}>{state}</Text>
     </Pressable>
   );
 }
+
+const NOT_RUNNING = '운행 종료';
 
 const TILE = { width: 60, height: 64 } as const;
 

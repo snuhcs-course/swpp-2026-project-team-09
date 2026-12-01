@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -101,7 +102,7 @@ function useRun(): { busy: boolean; run: Run } {
     async (change: () => Promise<number>, switches = true, sayBusy = false): Promise<boolean> => {
       if (running.current) {
         if (sayBusy) {
-          show(NOT_SAVED, undefined, 'alert');
+          show(NOT_SAVED, { icon: 'failure' });
         }
         return false;
       }
@@ -112,10 +113,10 @@ function useRun(): { busy: boolean; run: Run } {
         const refused = await change();
         done = true;
         if (refused > 0) {
-          show(refusedWords(refused), undefined, 'alert');
+          show(refusedWords(refused), { icon: 'failure' });
         }
       } catch (error) {
-        show(await failureWords(error), undefined, 'alert');
+        show(await failureWords(error), { icon: 'failure' });
       } finally {
         running.current = false;
         setBusy(false);

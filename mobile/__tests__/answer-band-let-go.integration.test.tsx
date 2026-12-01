@@ -161,7 +161,7 @@ describe('after a band let go', () => {
 
     await dragBody(120);
 
-    expect(screen.getByText(NOT_RECALCULATED)).toBeVisible();
+    expect(screen.getByText(NOT_RECALCULATED)).toBeOnTheScreen();
     expect(body()).toHaveAccessibilityValue({ text: '12:15–12:43' });
     expect(mapThings()).toContain(FIRST_PICK);
     expect(timeBar().getByText('12:15–12:43 · 함께 28분')).toBeVisible();

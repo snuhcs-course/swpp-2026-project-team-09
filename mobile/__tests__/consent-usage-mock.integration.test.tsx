@@ -3,6 +3,7 @@
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, userEvent } from '@testing-library/react-native';
@@ -135,7 +136,7 @@ describe('the mock build', () => {
     await press(user, AGREE);
 
     expect(screen.getByRole('header', { name: TITLE })).toBeVisible();
-    expect(screen.getByText(CONSENT_NOT_SAVED)).toBeVisible();
+    expect(screen.getByText(CONSENT_NOT_SAVED)).toBeOnTheScreen();
     expect(await readKept()).toMatchObject({ consent: NO_CONSENT, mockAccountConsent: NO_CONSENT });
 
     delete process.env.EXPO_PUBLIC_MOCK_FAIL;

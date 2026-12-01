@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -44,7 +45,7 @@ export function useFavorite(eventId: string): Favorite {
       show(next);
       apiClient.setFavoriteEvent(eventId, next).catch(() => {
         show(!next);
-        showToast(FAVORITE_NOT_CHANGED);
+        showToast(FAVORITE_NOT_CHANGED, { icon: 'failure' });
         void queryClient.invalidateQueries({ queryKey: GLOBAL_EVENTS_KEY });
       });
     },

@@ -106,14 +106,14 @@ export function useProposalMaking(onMade: Made, { latest, bubbles }: Kept = EVER
     const form = proposalForm(proposal, announcers);
     const blocked = blockOf(proposal, form);
     if (blocked !== null) {
-      showToast(blocked);
+      showToast(blocked, { icon: 'failure' });
       return;
     }
     sending.current.add(bubbleId);
     mark(bubbleId, 'making');
     const invitees = proposal.invitees.map(({ id }) => id);
     void sendParty(form, invitees, null).then((sent) => {
-      showToast(sent.toast, undefined, sendingIcon(sent));
+      showToast(sent.toast, { icon: sendingIcon(sent) });
       if (sent.sent === 'refused' || sent.sent === 'held') {
         sending.current.delete(bubbleId);
         mark(bubbleId, 'ready');
