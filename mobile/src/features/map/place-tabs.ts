@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LatLng } from '@/api/types';
@@ -43,14 +44,18 @@ export function nextOf({ choices, chosen }: PlaceTabs, shown: string | undefined
   return turn.find(({ id }) => id !== shown)?.id;
 }
 
-// The place's card opens on its first thing; a thing at a place with others opens on its own tab.
+// The place's card opens on its first thing; a thing at a place with others opens on its own tab. In a group over
+// several places (P06-132) the tabs are the thing's own place's alone, the others' being other buildings'.
 export function shownCardOf(cards: readonly CardView[], selected: CardView | null): ShownCard {
   if (selected === null) {
     return { shown: null, tabs: null };
   }
   const group =
     selected.kind === 'place-group' ? selected : cards.find(({ id }) => id === selected.within && id !== selected.id);
-  const choices = group?.kind === 'place-group' && group.choices !== undefined ? inKindOrder(group.choices) : [];
+  const all = group?.kind === 'place-group' && group.choices !== undefined ? inKindOrder(group.choices) : [];
+  const here = (choice: PlaceChoice): boolean =>
+    cards.some(({ id, position }) => id === choice.id && samePlace(position, selected.position));
+  const choices = group?.cluster !== undefined && selected !== group ? all.filter(here) : all;
   const first = choices[0];
   if (first === undefined || choices.length < 2) {
     return { shown: selected, tabs: null };
@@ -59,17 +64,27 @@ export function shownCardOf(cards: readonly CardView[], selected: CardView | nul
   return { shown: cards.find(({ id }) => id === chosen) ?? selected, tabs: { choices, chosen } };
 }
 
+function samePlace(one: LatLng, other: LatLng): boolean {
+  return placeGroupId(one) === placeGroupId(other);
+}
+
 // The card a press on a building opens in place of the building's own (P06 ticket 92): the place's card where several
-// things stand at the building's point, or the one thing's own card, so that every press on one place opens one card.
-// Only a building with nothing there keeps its own card.
+// things stand at the building's point, or its first thing in the kinds' order, so that every press on one place
+// opens one card, also when the place's things are merged with a neighbour's at the camera's zoom (P06-132). A group
+// over several places stands between them and is never found. Only a building with nothing there keeps its own card.
 export function cardAtPlace(cards: readonly CardView[], place: LatLng): CardView | undefined {
   const key = placeGroupId(place);
-  return cards.find(
-    (card) =>
-      card.within === undefined &&
-      (card.kind === 'place-group' || card.mark.type === 'place') &&
-      placeGroupId(card.position) === key,
+  const own = cards.find((card) => card.id === key && card.within === undefined);
+  if (own !== undefined) {
+    return own;
+  }
+  const here = cards.flatMap((card): PlaceChoice[] =>
+    card.kind !== 'place-group' && card.mark.type === 'place' && placeGroupId(card.position) === key
+      ? [{ id: card.id, kind: card.mark.place, title: card.title, detail: '' }]
+      : [],
   );
+  const first = inKindOrder(here)[0];
+  return cards.find(({ id }) => id === first?.id);
 }
 
 // The id a press selects: a place's card opens on its first thing, in the kinds' order, so that what is selected is

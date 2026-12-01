@@ -8,6 +8,7 @@
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -99,7 +100,7 @@ export function pressOnMap(cards: readonly CardView[], map: MainMap, selection: 
     } else if (cluster === undefined) {
       selection.select(id);
     } else {
-      map.fitTo(cluster, ROUTE_PADDING);
+      map.fitGroup(cluster, ROUTE_PADDING);
     }
   };
 }
