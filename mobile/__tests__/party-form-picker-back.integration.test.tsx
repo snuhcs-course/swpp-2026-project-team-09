@@ -48,19 +48,31 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-describe('back from the Quest an event picker opened', () => {
-  it('goes back to 관련 행사 고르기 with one press of Android’s back', async () => {
+// The user on 2026-12-02 (P06 ticket 180): the row of an event the User already holds a Quest for opens the event's
+// sheet like every other row, whose button leads to that Quest; back goes one step each.
+describe('an event the User already holds a Quest for, in 관련 행사 고르기', () => {
+  it('opens its sheet, whose 내 파티 열기 opens 퀘스트 수정, and back returns one step at a time', async () => {
     const back = holdBackButton();
     const user = await openAt('/party-form');
     await user.press(screen.getByRole('button', { name: '관련 행사 고르기' }));
-    await user.press(screen.getByRole('button', { name: new RegExp(`^행사 · ${CAREER.title} · `, 'u') }));
+    await user.press(screen.getByRole('button', { name: new RegExp(`^행사 · ${CAREER.title} · 내 파티`, 'u') }));
+    await pass(500);
+
+    expect(shownAddress()).toBe('/party-form');
+    expect(screen.getByRole('header', { name: CAREER.title })).toBeVisible();
+    expect(screen.queryByRole('button', { name: '이 행사 추가' })).toBeNull();
+    await user.press(screen.getByRole('button', { name: '내 파티 열기' }));
     await pass(500);
     expect(screen.getByRole('header', { name: '퀘스트 수정' })).toBeVisible();
 
     expect(await back()).toBe(true);
     await pass(500);
-
     expect(shownAddress()).toBe('/party-form');
+    expect(screen.getByRole('button', { name: '내 파티 열기' })).toBeVisible();
+
+    expect(await back()).toBe(true);
+    await pass(500);
+    expect(screen.queryByRole('button', { name: '내 파티 열기' })).toBeNull();
     expect(screen.getByRole('header', { name: '관련 행사 고르기' })).toBeVisible();
   });
 });
