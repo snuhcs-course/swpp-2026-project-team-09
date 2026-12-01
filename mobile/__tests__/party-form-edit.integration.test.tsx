@@ -6,6 +6,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -21,8 +22,8 @@ import { answerForm, fillPublic, pressTimes, submit } from './support/party-form
 import { answer, MIN_JUN_HOLDER, toast } from './support/room';
 import { askMainServer, PHONE_NOW } from './support/server';
 
-// 파티 만들기's 인원 for 공개 and 비공개, editing 언제, 어디서 and 관련 행사, and the toasts after posting, against the
-// fake main server.
+// 퀘스트 만들기's 인원 for 공개 and 비공개, editing 날짜 and 관련 행사, and the toasts after posting, against the fake
+// main server.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -122,7 +123,8 @@ describe('the least 인원', () => {
 });
 
 describe('editing', () => {
-  it('shows 언제, 어디서 and 관련 행사, and an event picked fills the plan’s time and place, not its title', async () => {
+  // P06 ticket 180: an edit shows 관련 행사 and 날짜 alone; the room changes the 일정.
+  it('shows 관련 행사 and 날짜 without the 일정, and a 날짜 moved sends each timed step to that day', async () => {
     const hike = { ...MY_HIKE, holders: [...MY_HIKE.holders] };
     const [step] = hike.subQuests;
     server.on(`GET /quests/${hike.id}`, { status: 200, body: hike });
@@ -130,60 +132,52 @@ describe('editing', () => {
     server.on(`PUT /quests/${hike.id}/sub-quests/${step?.id ?? ''}`, { status: 200, body: step });
     const user = await openAt(`/party-form?questId=${hike.id}`);
 
-    expect(screen.getByRole('button', { name: '언제 오늘 20:10–21:30' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '어디서 학생회관 (63동)' })).toBeVisible();
-    await user.press(screen.getByRole('button', { name: '관련 행사 고르기' }));
-    await pickEvent(user, CAREER);
-    expect(screen.getByLabelText('제목')).toHaveDisplayValue(MY_HIKE.title);
+    expect(screen.getByRole('button', { name: '관련 행사 고르기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: /^날짜 오늘 · 10월 6일/u })).toBeVisible();
+    expect(screen.queryByTestId('plan-steps')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^언제 /u })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^어디서 /u })).toBeNull();
+    await user.press(screen.getByRole('button', { name: /^날짜 /u }));
+    await user.press(screen.getByRole('button', { name: '내일 7' }));
+    await user.press(screen.getByRole('button', { name: '확인' }));
+    expect(screen.getByRole('button', { name: /^날짜 내일 · 10월 7일/u })).toBeVisible();
     await answer(user, '수정 완료');
 
     expect(server.received(`PUT /quests/${hike.id}/sub-quests/${step?.id ?? ''}`).map(({ body }) => body)).toEqual([
       {
         title: step?.title,
-        startsAt: CAREER.startsAt,
-        endsAt: CAREER.endsAt,
-        place: { latitude: CAREER.latitude, longitude: CAREER.longitude, label: '301동 대강당' },
+        startsAt: '2026-10-07T11:10:00.000Z',
+        endsAt: '2026-10-07T12:30:00.000Z',
+        place: { placeId: 'p63' },
       },
     ]);
     expect(server.received(`PATCH /quests/${hike.id}`)).toEqual([]);
     expect(toast()).toHaveTextContent('퀘스트를 수정했어요');
   });
+
+  it('keeps the title when an event is picked', async () => {
+    server.on(`GET /quests/${MY_HIKE.id}`, { status: 200, body: MY_HIKE });
+    const user = await openAt(`/party-form?questId=${MY_HIKE.id}`);
+
+    await user.press(screen.getByRole('button', { name: '관련 행사 고르기' }));
+    await pickEvent(user, CAREER);
+
+    expect(screen.getByRole('button', { name: `관련 행사 ${CAREER.title}` })).toBeVisible();
+    expect(screen.getByLabelText('제목')).toHaveDisplayValue(MY_HIKE.title);
+  });
 });
 
 describe('editing a Quest for an event', () => {
-  it('shows the event, which stays', async () => {
+  it('shows the event and its day, which stay, and no 일정 to change', async () => {
     server.on(`GET /quests/${MY_CAREER.id}`, { status: 200, body: MY_CAREER });
     await openAt(`/party-form?questId=${MY_CAREER.id}`);
 
     expect(screen.getByTestId('plan-box')).toHaveTextContent(CAREER.title, { exact: false });
     expect(screen.queryByRole('button', { name: /^관련 행사/u })).toBeNull();
-    expect(screen.getByRole('button', { name: '언제 오늘 18:00–20:00' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '어디서 301동 대강당' })).toBeVisible();
-  });
-
-  it('meets before the event with 모이기 when the time of a Quest for an event changes, and leaves the event as it is', async () => {
-    const [attending] = MY_CAREER.subQuests;
-    const meeting = { ...attending, id: 'sq-meet', attending: false, title: '모이기' };
-    server.on(`GET /quests/${MY_CAREER.id}`, { status: 200, body: MY_CAREER });
-    server.on(`POST /quests/${MY_CAREER.id}/sub-quests`, { status: 201, body: meeting });
-    const user = await openAt(`/party-form?questId=${MY_CAREER.id}`);
-
-    await user.press(screen.getByRole('button', { name: '언제 오늘 18:00–20:00' }));
-    await user.press(screen.getByRole('button', { name: '17시' }));
-    await user.press(screen.getByRole('button', { name: '확인' }));
-    await answer(user, '수정 완료');
-
-    expect(server.received(`POST /quests/${MY_CAREER.id}/sub-quests`).map(({ body }) => body)).toEqual([
-      {
-        title: '모이기',
-        // The start moved keeps the event's two hours (P06 ticket 88).
-        startsAt: '2026-10-06T08:00:00.000Z',
-        endsAt: '2026-10-06T10:00:00.000Z',
-        place: { latitude: 37.45016, longitude: 126.95259, label: '301동 대강당' },
-      },
-    ]);
-    expect(server.received(`PUT /quests/${MY_CAREER.id}/sub-quests/${attending?.id ?? ''}`)).toEqual([]);
-    expect(server.received(`PATCH /quests/${MY_CAREER.id}`)).toEqual([]);
+    expect(screen.getByLabelText(/^날짜 오늘 · 10월 6일/u)).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^날짜/u })).toBeNull();
+    expect(screen.queryByTestId('plan-steps')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^언제 /u })).toBeNull();
   });
 });
 

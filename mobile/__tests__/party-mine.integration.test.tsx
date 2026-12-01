@@ -13,6 +13,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -25,7 +26,7 @@ import { socketServer } from './support/live';
 import { pass, screen, shownAddress } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
-import { answerMyParty, DINNER_PARTY_MINE, myPicnicParty, PICNIC, toast } from './support/room';
+import { answerMyParty, DINNER_PARTY_MINE, ME_HOLDER, myPicnicParty, PICNIC, toast } from './support/room';
 import { answerParty, MY_HIKE, openAt } from './support/party';
 import { askMainServer, DINNER, DINNER_PARTY, LOBBY, PHONE_NOW } from './support/server';
 
@@ -138,6 +139,27 @@ describe('내 파티', () => {
     await user.press(screen.getByText('공개 1'));
     expect(screen.getByRole('button', { name: MY_HIKE.title })).toBeVisible();
     expect(screen.queryByRole('button', { name: DINNER.title })).toBeNull();
+  });
+});
+
+describe('a Quest taken alone', () => {
+  it('stays out of 내 파티 and its counts, which hold 파티 only', async () => {
+    const alone: Quest = {
+      ...DINNER,
+      id: 'quest-alone',
+      title: '혼자 도서관 공부',
+      capacity: 1,
+      holders: [ME_HOLDER],
+      takenAlone: true,
+    };
+    setAnswers({ quests: [DINNER, MY_HIKE, alone] });
+    await openAt('/party?tab=mine');
+
+    expect(screen.getByRole('button', { name: DINNER.title })).toBeVisible();
+    expect(screen.queryByRole('button', { name: alone.title })).toBeNull();
+    expect(screen.queryByText(alone.title)).toBeNull();
+    expect(screen.getByText('전체 2')).toBeVisible();
+    expect(screen.getByText('비공개 1')).toBeVisible();
   });
 });
 

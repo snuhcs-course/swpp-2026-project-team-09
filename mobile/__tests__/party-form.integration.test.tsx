@@ -12,6 +12,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Keyboard } from 'react-native';
@@ -24,7 +25,7 @@ import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answer, MIN_JUN_HOLDER, SEO_YEON_HOLDER, toast, toastIcon } from './support/room';
 import { answerParty, MY_HIKE, openAt } from './support/party';
-import { invite } from './support/party-form';
+import { closeFirst, invite, openFirst, setFirstPlace } from './support/party-form';
 import { askMainServer, PHONE_NOW } from './support/server';
 
 // 파티 만들기 in public and in private, and its edit mode, against the fake main server.
@@ -89,7 +90,7 @@ describe('the required fields of a public 파티', () => {
   it('sends nothing until it has a title, a description and a board', async () => {
     const user = await openForm();
 
-    expect(screen.getByRole('header', { name: '파티 만들기' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '퀘스트 만들기' })).toBeVisible();
     await user.type(screen.getByLabelText('제목'), '보드게임');
     await user.type(screen.getByLabelText('본문'), '같이 해요');
     await user.press(submit('파티 모집하기'));
@@ -112,8 +113,10 @@ describe('a public 파티', () => {
     await fillPublic(user);
     await user.press(screen.getByRole('button', { name: '인원 늘리기' }));
     await user.press(screen.getByText('승인 후 참여'));
+    await openFirst(user);
     await user.press(screen.getByRole('button', { name: '언제 날짜·시간 선택' }));
     await user.press(screen.getByRole('button', { name: '확인' }));
+    await closeFirst(user);
     await invite(user, [MIN_JUN_HOLDER.name, SEO_YEON_HOLDER.name]);
     expect(
       screen.getByRole('button', { name: `친구 초대 ${MIN_JUN_HOLDER.name}, ${SEO_YEON_HOLDER.name}` }),
@@ -159,10 +162,7 @@ describe('어디서, typed', () => {
     const user = await openForm();
     await fillPublic(user);
 
-    await user.press(screen.getByRole('button', { name: '어디서 장소 검색' }));
-    await user.type(screen.getByLabelText('장소 검색'), words);
-    await user.press(screen.getByRole('button', { name: `‘${words}’ 이름만 쓰기` }));
-    await user.press(screen.getByRole('button', { name: '이 장소로 정하기' }));
+    await setFirstPlace(user, words);
     await user.press(submit('파티 모집하기'));
     await pass(500);
 
@@ -187,8 +187,8 @@ describe('inviting into a 파티 full at that moment', () => {
   });
 });
 
-describe('언제', () => {
-  it('closes the keyboard before the time sheet opens', async () => {
+describe('날짜', () => {
+  it('closes the keyboard before the day sheet opens', async () => {
     const sheetShownWhenDismissed: boolean[] = [];
     jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {
       sheetShownWhenDismissed.push(screen.queryByRole('button', { name: '확인' }) !== null);
@@ -196,7 +196,7 @@ describe('언제', () => {
     const user = await openForm();
     await user.type(screen.getByLabelText('제목'), '보드게임');
 
-    await user.press(screen.getByRole('button', { name: '언제 날짜·시간 선택' }));
+    await user.press(screen.getByRole('button', { name: '날짜 고르기' }));
 
     expect(sheetShownWhenDismissed).toEqual([false]);
     expect(screen.getByRole('button', { name: '확인' })).toBeVisible();
@@ -221,7 +221,7 @@ describe('a refused 파티 모집하기', () => {
 
     expect(toast()).toHaveTextContent(words);
     expect(toastIcon()).toBe('alert');
-    expect(screen.getByRole('header', { name: '파티 만들기' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '퀘스트 만들기' })).toBeVisible();
   });
 });
 

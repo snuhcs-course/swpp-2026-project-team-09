@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -82,7 +83,7 @@ async function typePlace(words: string): Promise<Awaited<ReturnType<typeof openR
   const user = await openRoom();
   await user.press(screen.getByRole('button', { name: '일정 추가' }));
   await user.type(screen.getByLabelText('내용'), '모이기');
-  await user.press(screen.getByRole('button', { name: '언제 날짜·시간 선택' }));
+  await user.press(screen.getByRole('button', { name: '언제 시간 선택' }));
   await answer(user, '확인');
   await setPlace(user, words, `‘${words.trim()}’ 이름만 쓰기`);
   return user;
