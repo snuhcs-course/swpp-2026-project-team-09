@@ -20,6 +20,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { queryOptions, type UseQueryOptions } from '@tanstack/react-query';
@@ -37,7 +38,6 @@ import type { JoinRequest } from './waiting-types';
 export const LOBBY_KEY = ['lobby'] as const;
 export const FRIENDS_KEY = ['friends'] as const;
 export const POSITIONS_KEY = ['positions'] as const;
-export const FRIEND_STATUSES_KEY = ['friend-statuses'] as const;
 export const QUESTS_KEY = ['quests'] as const;
 export const MY_PARTY_KEY = ['my-party'] as const;
 export const PARTIES_KEY = ['parties'] as const;
@@ -81,10 +81,6 @@ export const positionsQuery = queryOptions({
   queryKey: POSITIONS_KEY,
   queryFn: () => apiClient.listPositions(),
   refetchInterval: () => (clockMoves() ? POSITIONS_EVERY_MS : false),
-});
-export const friendStatusesQuery = queryOptions({
-  queryKey: FRIEND_STATUSES_KEY,
-  queryFn: () => apiClient.listFriendStatuses(),
 });
 export const questsQuery = queryOptions({ queryKey: QUESTS_KEY, queryFn: () => apiClient.listQuests() });
 // Null, for a User in no Party, is an answer as any other.

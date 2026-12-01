@@ -7,6 +7,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -71,7 +72,7 @@ function useDoneAct(
   return {
     words: ROUTE_BUTTON,
     onPress: () => {
-      guide(walk.to);
+      guide({ kind: 'guide', to: walk.to });
     },
     disabled: false,
     danger: false,

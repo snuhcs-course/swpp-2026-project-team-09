@@ -39,6 +39,7 @@ import type { MainRoute } from './use-route';
 import type { Selection } from './use-selection';
 import { FAILURE } from './answer/line-types';
 import { ROUTE_BUTTON } from '@/features/map/route-words';
+import { targetOfGuide } from '@/features/map/route-target';
 
 type GuideAction = Extract<LookupAction, { kind: 'guide' }>;
 
@@ -187,8 +188,8 @@ export function PlaceCard({ place, selection, chat, route, onHeight }: PlaceCard
           onFriend={(userId) => {
             selection.select(cardId.friend(userId));
           }}
-          onGuide={({ to }) => {
-            if (route.routeTo({ title: to.label, position: { latitude: to.latitude, longitude: to.longitude } })) {
+          onGuide={(action) => {
+            if (route.routeTo(targetOfGuide(action))) {
               selection.close();
             }
           }}
