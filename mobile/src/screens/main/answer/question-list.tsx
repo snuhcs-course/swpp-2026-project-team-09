@@ -9,26 +9,24 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, useState } from 'react';
+import type { ReactElement } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { color, Dialog, Icon, radius, shadow, space, text } from '@/design-system';
+import { color, Icon, radius, space, text } from '@/design-system';
 import { type QuestionRow, questionRows } from '@/features/assistant/turn-outcome';
 import { turnOf } from '@/features/assistant/turn';
 import type { ChatSheetControl } from '../chat-sheet';
 import { AskedLine } from '../kind-square';
 import { type ConversationRow, conversationLine, groupsOf } from './question-groups';
 
-const TITLE = '이전 질문';
 // What a screen reader hears of the question on screen, which the row's tint shows.
 const ON_SCREEN = '지금';
 // The time's column, as wide as "00:00", so that the questions stand in line; the time starts at its left.
 const TIME_WIDTH = 48;
-// The title, the group names, the rows' times, and the words and marks at the right stand on the two lines of the
-// sheet's own inset, with no side padding of their own (P04 ticket 49); over the map, the card's. A row's tint and
-// press area reach this far past those lines, so that its words stay on them.
+// The group names, the rows' times, and the marks at the right stand on the two lines of the card's inset
+// (P04 ticket 49). A row's tint and press area reach this far past those lines, so that its words stay on them.
 const BLEED = space[2];
-// The touch area beyond words and marks at a row's right, about 44 square.
+// The touch area beyond words at a row's right, about 44 square.
 const WORD_SLOP = { top: 6, bottom: 6, left: space[3], right: space[3] };
 const TRASH = 20;
 const TRASH_SLOP = (44 - TRASH) / 2;
@@ -37,18 +35,14 @@ interface QuestionListProps {
   rows: readonly QuestionRow[];
   // A question pressed, or a kept conversation's row: its turn on the map, in its conversation.
   onPick: (row: QuestionRow) => void;
-  // The most the list's card takes; it scrolls beyond. Left out, the list takes its whole height.
+  // The most the list takes; the card's content scrolls it, so that a drag on it moves the card as on any answer (P04
+  // ticket 63).
   maxHeight?: number;
-  // In the answer's card: no card of its own around it, and no scroll of its own: the card's content scrolls it, so
-  // that a drag on it moves the card as on any answer (P04 ticket 63).
-  flat?: boolean;
-  // "＋ 새 대화" at the header's right; none without it.
-  onAskNew?: () => void;
-  // "모두 지우기", once the User says 지우기 in its dialog.
+  // "모두 지우기": erases the kept conversations at once.
   onClearEarlier: () => void;
   // A kept conversation's trash: erases it at once, by its id.
   onRemoveEarlier: (conversation: number) => void;
-  // The current conversation's trash, on its latest question's row: erases it at once (P06 ticket 157).
+  // The current conversation's trash, on its top row: erases it at once (P06 tickets 157 and 167).
   onRemoveCurrent: () => void;
 }
 
@@ -71,7 +65,7 @@ function RowWords({ time, first, second }: { time: string; first: string; second
   );
 }
 
-// A conversation's trash at its row's right, as a kept conversation's and the current one's.
+// A conversation's trash at its row's right, inside the row's shade.
 function Trash({ onPress }: { onPress: () => void }): ReactElement {
   return (
     <Pressable
@@ -79,15 +73,45 @@ function Trash({ onPress }: { onPress: () => void }): ReactElement {
       accessibilityRole="button"
       hitSlop={TRASH_SLOP}
       onPress={onPress}
-      style={({ pressed }) => [pressed && styles.pressed]}
+      style={({ pressed }) => [styles.trash, pressed && styles.pressed]}
     >
       <Icon color={color.inkMuted} name="trash" size={TRASH} />
     </Pressable>
   );
 }
 
-// A question of the current conversation. The one on screen is tinted, with no mark at its right; the others have a
-// chevron. The latest question's row holds the conversation's trash beside it, where a kept conversation's stands.
+// One row: its shade, tinted while its answer is on screen, runs to the row's right edge, and what stands at its right
+// is inside it, the chevron or the trash, on the same line in every row (P06 ticket 167).
+function Row(props: {
+  label: string;
+  tinted: boolean;
+  words: { time: string; first: string; second: string };
+  onPress: () => void;
+  onRemove?: () => void;
+  chevron: boolean;
+}): ReactElement {
+  const { label, tinted, words, onPress, onRemove, chevron } = props;
+  return (
+    <View style={[styles.row, tinted && styles.onScreen]} testID="question-shade">
+      <Pressable
+        accessibilityLabel={label}
+        accessibilityRole="button"
+        accessibilityState={{ selected: tinted }}
+        onPress={onPress}
+        style={({ pressed }) => [styles.body, pressed && styles.pressed]}
+        testID="question-row"
+      >
+        <RowWords {...words} />
+        {chevron && onRemove === undefined ? <Icon color={color.inkMuted} name="chevronRight" size={16} /> : null}
+      </Pressable>
+      {onRemove === undefined ? null : <Trash onPress={onRemove} />}
+    </View>
+  );
+}
+
+// A question of the current conversation. The one on screen is tinted, with nothing at its right; the others have a
+// chevron. The top row, the latest question, holds the conversation's trash instead, which erases the whole
+// conversation: inside the tint while the latest answer is on screen (P06 ticket 167).
 function Question({
   row,
   onPress,
@@ -98,91 +122,65 @@ function Question({
   onRemove?: () => void;
 }): ReactElement {
   const label = [row.time, row.asked, row.outcome, row.onScreen ? ON_SCREEN : ''].filter((part) => part !== '');
-  const question = (
-    <Pressable
-      accessibilityLabel={label.join(', ')}
-      accessibilityRole="button"
-      accessibilityState={{ selected: row.onScreen }}
+  return (
+    <Row
+      chevron={!row.onScreen}
+      label={label.join(', ')}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.row,
-        onRemove !== undefined && styles.conversationBody,
-        row.onScreen && styles.onScreen,
-        pressed && styles.pressed,
-      ]}
-      testID="question-row"
-    >
-      <RowWords first={row.asked} second={row.outcome} time={row.time} />
-      {row.onScreen ? null : <Icon color={color.inkMuted} name="chevronRight" size={16} />}
-    </Pressable>
-  );
-  return onRemove === undefined ? (
-    question
-  ) : (
-    <View style={styles.conversation}>
-      {question}
-      <Trash onPress={onRemove} />
-    </View>
+      onRemove={onRemove}
+      tinted={row.onScreen}
+      words={{ time: row.time, first: row.asked, second: row.outcome }}
+    />
   );
 }
 
-// A kept conversation: a press takes it up again at its last turn; its trash erases it at once.
+// A kept conversation: its last question, the one a press takes it up again at; its trash erases it at once.
 function Conversation(props: { row: ConversationRow; onPick: () => void; onRemove: () => void }): ReactElement {
   const { row, onPick, onRemove } = props;
   const second = conversationLine(row);
-  const label = [row.last.time, row.first, second].filter((part) => part !== '').join(', ');
+  const label = [row.last.time, row.last.asked, second].filter((part) => part !== '').join(', ');
   return (
-    <View style={styles.conversation}>
-      <Pressable
-        accessibilityLabel={label}
-        accessibilityRole="button"
-        onPress={onPick}
-        style={({ pressed }) => [styles.row, styles.conversationBody, pressed && styles.pressed]}
-        testID="question-row"
-      >
-        <RowWords first={row.first} second={second} time={row.last.time} />
-      </Pressable>
-      <Trash onPress={onRemove} />
-    </View>
+    <Row
+      chevron={false}
+      label={label}
+      onPress={onPick}
+      onRemove={onRemove}
+      tinted={false}
+      words={{ time: row.last.time, first: row.last.asked, second }}
+    />
   );
 }
 
-// A small word button at a row's right: "＋ 새 대화" and "모두 지우기". Its words end at the row's right edge, as the
-// rows' chevrons and the trash marks do; the touch area reaches past them.
-function WordButton(props: { words: string; label?: string; onPress: () => void; strong?: boolean }): ReactElement {
-  const { words, label = words, onPress, strong = false } = props;
+// "모두 지우기" at the group's right. Its words end at the row's right edge, where the rows' chevrons and trash marks
+// end; the touch area reaches past them.
+function WordButton(props: { words: string; onPress: () => void }): ReactElement {
+  const { words, onPress } = props;
   return (
     <Pressable
-      accessibilityLabel={label}
+      accessibilityLabel={words}
       accessibilityRole="button"
       hitSlop={WORD_SLOP}
       onPress={onPress}
       style={({ pressed }) => [styles.wordButton, pressed && styles.pressed]}
     >
-      <Text style={[styles.wordButtonWords, strong && styles.strong]}>{words}</Text>
+      <Text style={styles.wordButtonWords}>{words}</Text>
     </Pressable>
   );
 }
 
-// The kept conversations: their header with "모두 지우기", which asks in the app's own dialog, and one row each. The
-// current conversation stays, what "이어서 말하기" goes on from.
+// The kept conversations: their header with "모두 지우기", which erases them at once (P06 ticket 167), and one row
+// each. The current conversation stays, what "이어서 말하기" goes on from.
 function Earlier(
   props: Pick<QuestionListProps, 'onPick' | 'onClearEarlier' | 'onRemoveEarlier'> & {
     rows: readonly ConversationRow[];
   },
 ): ReactElement {
   const { rows, onPick, onClearEarlier, onRemoveEarlier } = props;
-  const [asking, setAsking] = useState(false);
   return (
     <>
       <View style={styles.groupRow}>
         <Text style={styles.group}>이전 대화</Text>
-        <WordButton
-          onPress={() => {
-            setAsking(true);
-          }}
-          words="모두 지우기"
-        />
+        <WordButton onPress={onClearEarlier} words="모두 지우기" />
       </View>
       {rows.map((row) => (
         <Conversation
@@ -196,49 +194,26 @@ function Earlier(
           row={row}
         />
       ))}
-      <Dialog
-        body="지금 대화는 그대로 남아요."
-        cancelLabel="취소"
-        confirmLabel="지우기"
-        onCancel={() => {
-          setAsking(false);
-        }}
-        onConfirm={() => {
-          setAsking(false);
-          onClearEarlier();
-        }}
-        title="이전 대화를 모두 지울까요?"
-        tone="danger"
-        visible={asking}
-      />
     </>
   );
 }
 
-// Every question of the conversations kept while the app runs (board 16), under the title "이전 질문" with "＋ 새 대화"
-// always in reach at its right, outside the scroll (P04 ticket 49). The current conversation's questions come first
-// ("지금 대화"), each with when it was asked and what it came to, the one on screen tinted (board 9). The kept
-// conversations follow ("이전 대화"), one row each. A press brings that answer back to the map. In the answer's card
-// it is flat (board 6 of the 2026-11-22 redesign).
+// Every question of the conversations kept while the app runs (board 16), in the answer's card (board 6 of the
+// 2026-11-22 redesign), with no title of its own (P06 ticket 167). The current conversation's questions come first ("지금 대화"), each
+// with when it was asked and what it came to, the one on screen tinted (board 9). The kept conversations follow ("이전
+// 대화"), one row each. A press brings that answer back to the map.
 export function QuestionList(props: QuestionListProps): ReactElement {
-  const { rows, onPick, maxHeight, flat = false, onAskNew, onClearEarlier, onRemoveEarlier, onRemoveCurrent } = props;
+  const { rows, onPick, maxHeight, onClearEarlier, onRemoveEarlier, onRemoveCurrent } = props;
   const { now, earlier } = groupsOf(rows);
   return (
-    <View style={[flat ? styles.flat : styles.card, { maxHeight }]} testID="question-list">
-      <View style={[styles.header, flat && styles.flatHeader]}>
-        <Text style={styles.title}>{TITLE}</Text>
-        {/* In the card, the card's own header holds "＋ 새 대화" (P04 ticket 52): the flat form shows none. */}
-        {onAskNew === undefined || flat ? null : (
-          <WordButton label="새 대화" onPress={onAskNew} strong words="＋ 새 대화" />
-        )}
-      </View>
-      {/* In the card, the scroll reaches BLEED past the lines and pads back to them, so that Android's clip at its
-          bounds leaves the rows' tint and rounded corners whole. */}
+    <View style={[styles.list, { maxHeight }]} testID="question-list">
+      {/* The scroll reaches BLEED past the lines and pads back to them, so that Android's clip at its bounds leaves the
+          rows' tint and rounded corners whole. */}
       <ScrollView
-        contentContainerStyle={flat ? styles.flatRows : styles.rows}
+        contentContainerStyle={styles.rows}
         keyboardShouldPersistTaps="handled"
-        scrollEnabled={!flat}
-        style={flat ? styles.flatScroll : undefined}
+        scrollEnabled={false}
+        style={styles.scroll}
         testID="question-list-rows"
       >
         {earlier.length > 0 && now.length > 0 ? <Text style={[styles.group, styles.groupRow]}>지금 대화</Text> : null}
@@ -261,26 +236,7 @@ export function QuestionList(props: QuestionListProps): ReactElement {
 }
 
 const styles = StyleSheet.create({
-  card: {
-    paddingTop: space[4],
-    paddingBottom: space[2],
-    borderRadius: radius.lg,
-    backgroundColor: color.surface,
-    boxShadow: shadow.float,
-  },
-  flat: { flexShrink: 1 },
-  // Words shorten or wrap inside their own row at a large font: nothing overlaps.
-  header: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[2],
-    paddingHorizontal: space[4],
-    paddingBottom: space[2],
-  },
-  flatHeader: { paddingHorizontal: 0, paddingBottom: space[1] },
-  title: { ...text.caption, flexShrink: 1, color: color.inkMuted },
+  list: { flexShrink: 1 },
   groupRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -292,24 +248,30 @@ const styles = StyleSheet.create({
   },
   group: { ...text.caption, flexShrink: 1, color: color.inkSubtle },
   onScreen: { backgroundColor: color.blue50 },
-  conversation: { flexDirection: 'row', alignItems: 'center' },
-  conversationBody: { flex: 1, minWidth: 0, marginRight: 0, paddingRight: space[2] },
   wordButton: { justifyContent: 'center', minHeight: 32 },
   wordButtonWords: { ...text.label, color: color.inkMuted },
-  strong: { color: color.snuBlue },
-  rows: { paddingHorizontal: space[4] },
-  flatScroll: { marginHorizontal: -BLEED },
-  flatRows: { paddingHorizontal: BLEED },
+  scroll: { marginHorizontal: -BLEED },
+  rows: { paddingHorizontal: BLEED },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[3],
     minHeight: 56,
-    paddingVertical: space[2],
-    paddingHorizontal: BLEED,
+    paddingRight: BLEED,
     marginHorizontal: -BLEED,
     borderRadius: radius.md,
   },
+  body: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[3],
+    alignSelf: 'stretch',
+    paddingVertical: space[2],
+    paddingLeft: BLEED,
+  },
+  trash: { justifyContent: 'center' },
   pressed: { opacity: 0.6 },
   // At least as wide as "00:00"; a large font widens it rather than wrapping the time.
   time: { minWidth: TIME_WIDTH },
@@ -318,9 +280,6 @@ const styles = StyleSheet.create({
   asked: { ...text.label, color: color.ink },
   outcome: { ...text.caption, color: color.inkMuted },
 });
-
-// Where the list stands and how much it may take, over the map.
-export const QUESTION_LIST = { side: space[4], gap: space[2], share: 0.6 } as const;
 
 // The rows of the list for the conversations a control keeps, the turn on screen marked.
 export function questionRowsOf(control: ChatSheetControl): QuestionRow[] {

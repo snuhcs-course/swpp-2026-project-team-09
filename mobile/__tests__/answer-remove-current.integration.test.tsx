@@ -18,8 +18,8 @@ import { answerShuttle } from './support/shuttle';
 
 // P06 ticket 157, against the fake main server: the current conversation's row in the list of questions has the trash
 // a kept conversation's row has. It erases that conversation at once and the everyday map comes back. Nothing offers
-// it again: no "이어서" chip, no count on the bar's middle, and a reply on its way is dropped as 그만 drops it. Kept
-// conversations stay, and the chip for them follows the rule it always had.
+// it again: no "이어서" chip for it, no count on the bar's middle, and a reply on its way is dropped as 그만 drops it.
+// Kept conversations stay, and the chip offers the latest of them (P06 ticket 167).
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -123,7 +123,7 @@ describe("the current conversation's trash", () => {
 
 // Partitions: kept conversations beside the current one; the bar's middle pressed after.
 describe('the map after the current conversation is erased', () => {
-  it('leaves the kept conversations, which the map offers as before as "지난 대화"', async () => {
+  it('leaves the kept conversations, the latest of which the map offers as "이어서 · …"', async () => {
     const user = await openMain();
     await ask(user, KEPT);
     await user.press(screen.getByRole('button', { name: '답 닫기' }));
@@ -133,12 +133,8 @@ describe('the map after the current conversation is erased', () => {
 
     expect(screen.queryByTestId('answer-card')).toBeNull();
     expect(screen.queryByRole('button', { name: `이어서, ${ASKED}` })).toBeNull();
-    await user.press(screen.getByRole('button', { name: '지난 대화 1개' }));
-    expect(
-      list()
-        .getAllByTestId('question-row')
-        .map((row) => String(row.props.accessibilityLabel)),
-    ).toEqual([expect.stringContaining(KEPT)]);
+    await user.press(screen.getByRole('button', { name: `이어서, ${KEPT}` }));
+    expect(within(screen.getByTestId('answer-caption')).getByText(KEPT)).toBeVisible();
   });
 
   it("leaves the bar's middle with nothing ready: pressed twice, the AI comes back up empty", async () => {

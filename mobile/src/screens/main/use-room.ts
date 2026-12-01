@@ -111,7 +111,7 @@ export function useRoom(
 // What takes the bottom of the map, and the room the rest has. The first run's card shows while nothing is selected,
 // the User's own card and a pressed building's neither, and the answer frame is not shown. `framed`:
 // the answer frame, a received invitation's card, or a made Quest's. `madeLine`: a Quest made from a Plan has its line
-// over the input, and `pastChats` "지난 대화 N ▾".
+// over the input, and `pastChats` the chip "이어서 · …".
 export function useBottomRoom(
   selection: Selection,
   {

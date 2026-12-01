@@ -4,6 +4,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -155,7 +156,7 @@ describe("the caption's list of questions", () => {
     expect(card().getByText(GATE_REPLY)).toBeVisible();
   });
 
-  it("brings the first question's Plan back to the map, and the next message goes on from the latest turn", async () => {
+  it("brings the first question's Plan back to the map, and the next message goes on from that turn", async () => {
     const user = await askedThrice();
     await openList(user);
 
@@ -165,14 +166,12 @@ describe("the caption's list of questions", () => {
     expect(caption().getByText(MEAL)).toBeVisible();
     expect(screen.getByLabelText(PLAN_MARK)).toBeOnTheScreen();
     await ask(user, '고마워', text('천만에요.'));
-    const latest: unknown = expect.arrayContaining([
-      { role: 'user', text: GATE },
-      expect.objectContaining({ role: 'assistant', text: GATE_REPLY }),
-      { role: 'user', text: '고마워' },
-    ]);
-    expect(server.received('POST /assistant/messages').at(-1)?.body).toEqual(
-      expect.objectContaining({ messages: latest }),
-    );
+    // P06 ticket 167: from that turn alone; the conversation with its later turns is kept apart.
+    const fromThere: unknown = expect.arrayContaining([{ role: 'user', text: MEAL }]);
+    const notLater: unknown = expect.not.arrayContaining([{ role: 'user', text: GATE }]);
+    const sent = server.received('POST /assistant/messages').at(-1)?.body;
+    expect(sent).toEqual(expect.objectContaining({ messages: fromThere }));
+    expect(sent).toEqual(expect.objectContaining({ messages: notLater }));
     expect(caption().getByText('고마워')).toBeVisible();
   });
 });
@@ -217,10 +216,10 @@ describe('a question typed on the main map while a conversation is kept', () => 
     expect(caption().getByText(NEW)).toBeVisible();
     expect(screen.queryByRole('button', { name: CONTINUE })).toBeNull();
     await openList(user);
-    // The kept conversation is one row since P04 ticket 49: its first question, and its last one's outcome.
+    // The kept conversation is one row since P04 ticket 49: its last question and outcome (P06 ticket 167).
     expect(rowNames()).toEqual([
       `${ASKED_AT}, ${NEW}, ${NEW_REPLY}, 지금`,
-      `${ASKED_AT}, ${MEAL}, 질문 3개 · ${GATE_REPLY}`,
+      `${ASKED_AT}, ${GATE}, 질문 3개 · ${GATE_REPLY}`,
     ]);
   });
 
@@ -228,7 +227,7 @@ describe('a question typed on the main map while a conversation is kept', () => 
     const user = await askedAnew();
     await openList(user);
 
-    await user.press(list().getByRole('button', { name: new RegExp(`^${ASKED_AT}, ${MEAL}, 질문 3개`, 'u') }));
+    await user.press(list().getByRole('button', { name: new RegExp(`^${ASKED_AT}, ${GATE}, 질문 3개`, 'u') }));
 
     expect(caption().getByText(GATE)).toBeVisible();
     expect(card().getByText(GATE_REPLY)).toBeVisible();
@@ -244,14 +243,14 @@ describe('a question typed on the main map while a conversation is kept', () => 
   });
 });
 
-// P04 tickets 44 and 49: the list's header is its title alone; a new question is the card's own "＋", not the list's.
+// P04 tickets 44 and 49: a new question is the card's own "＋", not the list's; P06 ticket 167: the list has no title.
 describe("the caption's list header", () => {
-  it('titles the list "이전 질문", with no "새 대화" of its own', async () => {
+  it('has no title and no "새 대화" of its own', async () => {
     const user = await askedThrice();
 
     await openList(user);
 
-    expect(list().getByText('이전 질문')).toBeVisible();
+    expect(list().queryByText('이전 질문')).toBeNull();
     expect(list().queryByRole('button', { name: '새 대화' })).toBeNull();
   });
 });

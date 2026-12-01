@@ -19,9 +19,9 @@ import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 import { answerShuttle } from './support/shuttle';
 
 // P04 ticket 49, against the fake main server: the list of questions is in two groups. "지금 대화" lists the current
-// conversation's questions, the one on screen tinted. "이전 대화" lists each kept conversation as one row, whose trash
-// erases it at once; its "모두 지우기" asks in the app's dialog, and leaves the current conversation, with what "이어서
-// 말하기" goes on from. The current conversation's own trash, first in the list, is P06 ticket 157's
+// conversation's questions, the one on screen tinted. "이전 대화" lists each kept conversation as one row, its last
+// question (P06 ticket 167), whose trash erases it at once. Its "모두 지우기" erases them at once too (P06 ticket 167),
+// and leaves the current conversation, with what "이어서 말하기" goes on from. The current conversation's own trash, first in the list, is P06 ticket 157's
 // (`answer-remove-current`).
 
 jest.mock('expo-location');
@@ -100,12 +100,11 @@ const rowNames = (): string[] =>
     .map((row) => String(row.props.accessibilityLabel));
 
 const CURRENT = `${AT}, ${NOW}, ${REPLY}, 지금`;
-const ONE = `${AT}, ${OTHER}, ${REPLY}`;
-const TWO = `${AT}, ${FIRST}, 질문 2개 · ${REPLY}`;
-const DIALOG = '이전 대화를 모두 지울까요?';
+const ONE = `${AT}, ${OTHER}, 질문 1개 · ${REPLY}`;
+const TWO = `${AT}, ${SECOND}, 질문 2개 · ${REPLY}`;
 
 // Partitions: the two groups and the tinted row; a kept conversation of two questions taken up; one trashed; 모두
-// 지우기 cancelled and confirmed, and a message after it.
+// 지우기, and a message after it.
 describe('the earlier conversations in the list of questions', () => {
   it('lists the current questions, the one on screen tinted, then each kept conversation as one row', async () => {
     await threeConversations();
@@ -138,30 +137,15 @@ describe('the earlier conversations in the list of questions', () => {
     }
     await user.press(trash);
 
-    expect(screen.queryByRole('header', { name: DIALOG })).toBeNull();
     expect(rowNames()).toEqual([CURRENT, TWO]);
   });
 });
 
 describe('"모두 지우기"', () => {
-  it("asks in the app's dialog, and 취소 keeps everything", async () => {
-    const user = await threeConversations();
-
-    await user.press(list().getByRole('button', { name: '모두 지우기' }));
-
-    expect(screen.getByRole('header', { name: DIALOG })).toBeVisible();
-    expect(screen.getByText('지금 대화는 그대로 남아요.')).toBeVisible();
-    await user.press(screen.getByRole('button', { name: '취소' }));
-    await pass(300);
-    expect(screen.queryByRole('header', { name: DIALOG })).toBeNull();
-    expect(rowNames()).toEqual([CURRENT, ONE, TWO]);
-  });
-
   it('erases the kept conversations only, and the next message goes on from the current one', async () => {
     const user = await threeConversations();
-    await user.press(list().getByRole('button', { name: '모두 지우기' }));
 
-    await user.press(screen.getByRole('button', { name: '지우기' }));
+    await user.press(list().getByRole('button', { name: '모두 지우기' }));
     await pass(300);
 
     expect(rowNames()).toEqual([CURRENT]);
