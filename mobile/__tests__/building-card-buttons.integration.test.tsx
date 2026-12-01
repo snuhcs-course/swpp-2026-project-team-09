@@ -9,6 +9,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -169,8 +170,9 @@ describe('"길찾기" on the card of a pressed building', () => {
         endLongitude: String(STUDENT_HALL.longitude),
       },
     ]);
-    expect(screen.getByText('63동까지 길 안내')).toBeVisible();
-    expect(screen.queryByTestId('map-card')).toBeNull();
+    // The card stays with its way, and no toast says it (P06-189).
+    expect(screen.queryByText('63동까지 길 안내')).toBeNull();
+    expect(screen.getByTestId('map-card')).toBeVisible();
   });
 });
 

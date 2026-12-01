@@ -194,9 +194,7 @@ export function PlaceCard({ place, selection, chat, route, onHeight }: PlaceCard
             selection.select(cardId.friend(userId));
           }}
           onGuide={(action) => {
-            if (route.routeTo(targetOfGuide(action))) {
-              selection.close();
-            }
+            route.routeTo(targetOfGuide(action));
           }}
           plan={plan}
         />

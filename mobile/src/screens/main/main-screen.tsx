@@ -52,6 +52,7 @@ import { RoomRequestInbox } from './room-consent';
 import { type MainLayers, useMainLayers } from './use-main-layers';
 import { type MainMap, useMainMap } from './use-main-map';
 import { type Me, useMe } from './use-me';
+import { useCardRoute, useRouteEnds } from './route-with-card';
 import { useActivePartyRoom } from './use-active-party-room';
 import { useMapCovered } from './map-cover';
 import { useAskedByAddress } from './use-asked-card';
@@ -148,9 +149,9 @@ function MainZoomControl({ map, me }: { map: MainMap; me: Me }): ReactElement {
 
 // The walking route, and the shuttle's line under it; and the route's clearing, for a tap on empty map (P15 ticket
 // 55).
-function useRouteLines(shuttle: ShuttleLayer, route: MainRoute): Pick<Everyday, 'lines' | 'clearRoute'> {
+function useRouteLines(shuttle: ShuttleLayer, route: MainRoute): Pick<Everyday, 'lines' | 'routeEnds' | 'clearRoute'> {
   const lines = useMemo(() => [...shuttle.lines, ...route.lines], [shuttle.lines, route.lines]);
-  return { lines, clearRoute: route.clear };
+  return { lines, routeEnds: useRouteEnds(route.ends), clearRoute: route.clear };
 }
 
 // The friend list and the Quest list, which give way to a card at the top.
@@ -196,6 +197,8 @@ type MainParts = {
   // attached as the chat's context (P06 ticket 85).
   atBottom: { away: Away; cardAsk: CardAsk };
   view: MapView;
+  // The route as the open card asks for it: kept with the card and fitted above it (P06-189).
+  cardRoute: MainRoute;
 } & ReturnType<typeof useFramedRoom>;
 
 // Everything the main screen holds, and what its map draws: the everyday map, an answer, or a 새내기 가이드 quest's
@@ -225,12 +228,26 @@ function useMainParts(): MainParts {
   const view = useMapView(chat, map, room, { me, ...routeLines, cards, selection, guide }, unasked);
   const away = useLoweredAway(framedRoom.room);
   const cardAsk = useCardAsk(selection, layers.chat.said, layers.chat.framed);
-  return { map, me, layers, selection, party, tutorial, guided, view, atBottom: { away, cardAsk }, ...framedRoom };
+  const cardRoute = useCardRoute(layers.route, selection, room);
+  return {
+    map,
+    me,
+    layers,
+    selection,
+    party,
+    tutorial,
+    guided,
+    view,
+    atBottom: { away, cardAsk },
+    cardRoute,
+    ...framedRoom,
+  };
 }
 
 // `eventSheets`: the sheet of the 파티 gathering for an event, which its card's "같이 갈 사람 찾기" opens over the map.
 function MainStage(): ReactElement {
-  const { map, me, layers, selection, party, tutorial, guided, view, atBottom, ...framedRoom } = useMainParts();
+  const { map, me, layers, selection, party, tutorial, guided, view, atBottom, cardRoute, ...framedRoom } =
+    useMainParts();
   const { stack, shuttle, chat, route } = layers;
   const { unasked, framed, taken, firstRun, room, ...bottom } = framedRoom;
   const eventSheets = useEventSheetsOver();
@@ -250,7 +267,7 @@ function MainStage(): ReactElement {
               onActiveParty={party.open}
               onEventParties={eventSheets.open}
               onHeight={bottom.setCardHeight}
-              route={route}
+              route={cardRoute}
               scene={unasked.scene}
               selection={selection}
               shuttleLine={shuttle.line}

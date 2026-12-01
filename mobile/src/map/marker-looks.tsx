@@ -22,6 +22,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -135,6 +136,9 @@ export type MarkerLook =
     }
   // A building pressed that holds no mark (P06-129): the navy dot of 14 with the chosen halo.
   | { kind: 'pressed' }
+  // The two ends of a drawn way (P06-189): an open round at its start, a filled one at its end, the mark's dot of 14.
+  | { kind: 'route-start' }
+  | { kind: 'route-end' }
   // Things of several kinds at one place: a pill of a part for each kind, in the order given, on its centre (P06-96, P06-129).
   // `starred` draws the official part's star: a Favorite Event is among them. `asks` carries the red dot of a
   // received invitation among them. No name: the pill has none at any level. `count` is how many things it holds.
@@ -159,8 +163,8 @@ export function lookName(look: MarkerLook): string {
   if (look.kind === 'me') {
     return look.small === true ? 'me:small' : 'me';
   }
-  if (look.kind === 'pressed') {
-    return 'pressed';
+  if (look.kind === 'pressed' || look.kind === 'route-start' || look.kind === 'route-end') {
+    return look.kind;
   }
   if (look.kind === 'answer') {
     return answerName(look.symbol, look.label);
@@ -311,6 +315,9 @@ function PlainLookView({ look, onPhotoSettled, testID }: LookViewProps): ReactEl
   }
   if (look.kind === 'pressed') {
     return <MapMark ink={color.snuBlue} size="dot" state="chosen" testID={testID} />;
+  }
+  if (look.kind === 'route-start' || look.kind === 'route-end') {
+    return <MapMark ink={color.snuBlue} outline={look.kind === 'route-start'} size="dot" testID={testID} />;
   }
   if (look.kind === 'answer') {
     return <MapAnswerMark label={look.label} symbol={look.symbol} testID={testID} />;

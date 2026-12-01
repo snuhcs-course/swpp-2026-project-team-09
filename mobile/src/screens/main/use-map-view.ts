@@ -108,6 +108,8 @@ function everydayAvatars(
 export interface Everyday {
   me: Me;
   lines: readonly MapLine[];
+  // The open and filled rounds at the ends of the way drawn (P06-189).
+  routeEnds: readonly MapMarker[];
   // Clears the walking route: a tap on empty map of the everyday map calls it.
   clearRoute: () => void;
   cards: readonly CardView[];
@@ -186,6 +188,27 @@ function useDrawnAnswer(
   return scene ?? plan ?? lookup;
 }
 
+// A pill of faces is the everyday map's: with a question, an answer, a Lookup or a scene on it, each Friend is drawn,
+// picked and found as their own face (#975's review).
+function useApartFaces(cards: readonly CardView[], apart: boolean): readonly CardView[] {
+  return useMemo(() => (apart ? withoutFaceGroups(cards) : cards), [apart, cards]);
+}
+
+// A tap on empty map of the everyday map closes the open card and its way with it (P06-189), and clears a way no card
+// drew; elsewhere it does nothing.
+function useTapClears(everyday: boolean, close: () => void, clearRoute: () => void): (() => void) | undefined {
+  return useMemo(
+    () =>
+      everyday
+        ? (): void => {
+            close();
+            clearRoute();
+          }
+        : undefined,
+    [everyday, close, clearRoute],
+  );
+}
+
 // What the map draws and what a press on it does. The everyday map: the things of the cards, the selected one drawn
 // selected, the User's own Avatar, which takes a press, and the lines. A tap on a
 // building opens its card and the Place is marked, and a press on an interest mark opens its answer instead of a card.
@@ -202,14 +225,11 @@ export function useMapView(
   chat: ChatSheetControl,
   map: MainMap,
   room: Room,
-  { me, lines, cards: everydayCards, selection, clearRoute, guide }: Everyday,
+  { me, lines, routeEnds, cards: everydayCards, selection, clearRoute, guide }: Everyday,
   { invitation, made, scene }: UnaskedCards,
 ): MapView {
   const unasked = invitation.shown || made.shown !== null || scene.shown || chat.recruiting.shown;
-  // A pill of faces is the everyday map's: with a question, an answer, a Lookup or a scene on it, each Friend is drawn,
-  // picked and found as their own face (#975's review).
-  const apart = chat.framed || unasked;
-  const cards = useMemo(() => (apart ? withoutFaceGroups(everydayCards) : everydayCards), [apart, everydayCards]);
+  const cards = useApartFaces(everydayCards, chat.framed || unasked);
   const marks = useMarkPresses(chat.chat, me, cards);
   const things = useThings(cards, map.detail, selection.selected?.id ?? null, marks.byId);
   useViewport(chat, map, room);
@@ -222,22 +242,25 @@ export function useMapView(
   const everyday = answer === null && way === null && !chat.framed && !unasked && guide === null;
   useLooksAhead(everyday);
   const { target, picking } = pressTarget(chat, unasked, selection);
-  const tapClears = everyday ? clearRoute : undefined;
+  const tapClears = useTapClears(everyday, selection.close, clearRoute);
   const pressed = usePressedPlace(map.camera, target, chat.setTapped, everyday || picking, things.markers, tapClears);
   const around = pressed.touches;
   if (guide !== null && !chat.framed) {
     return guidedView(guide, me, around);
   }
-  if (answer !== null) {
-    return { ...answer, around };
-  }
-  if (way !== null) {
-    return { ...way, around };
+  const drawn = answer ?? way;
+  if (drawn !== null) {
+    return { ...drawn, around };
   }
   const avatars = everydayAvatars(things.avatars, cards, { unasked, framed: chat.framed });
   const mine = pressableMe(me.avatars, avatars, map.camera, room.stage);
   return {
-    contents: everydayLayers(chat.framed, { things, pressed: pressed.markers, lines, people: [...avatars, ...mine] }),
+    contents: everydayLayers(chat.framed, {
+      things,
+      pressed: [...pressed.markers, ...routeEnds],
+      lines,
+      people: [...avatars, ...mine],
+    }),
     onPress:
       chat.framed || unasked
         ? ignorePress

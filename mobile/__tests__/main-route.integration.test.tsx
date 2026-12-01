@@ -15,7 +15,7 @@ import { router } from 'expo-router';
 import { pass, screen } from './support/app';
 import { MAIN_GATE } from '@/map';
 import { EXPLANATION, givePhone, NEAR_LIBRARY, OFF_CAMPUS, ON_CAMPUS, openMain } from './support/main';
-import { DINNER, FRIEND, lookOf, press, ROUTE, wordsUnder } from './support/markers';
+import { DINNER, FRIEND, lookOf, press, ROUTE } from './support/markers';
 import { startFresh, withoutInterestMarks } from './support/mocks';
 import { apiClient } from '@/api/client';
 import { QUESTS } from '@/api/mock/data/quests';
@@ -36,6 +36,9 @@ const DINNER_PLACE = { latitude: 37.45907, longitude: 126.95023 };
 const AI_QUEST_PLACE = { latitude: 37.45091, longitude: 126.95289 };
 const AI_QUEST = '파티 · AI 커리어 설명회';
 const GUIDING = '저녁 약속까지 길 안내';
+// The two ends of a drawn way, as a screen reader names them.
+const ROUTE_START = '출발';
+const ROUTE_END = '도착';
 
 let findWalkingRoute = jest.spyOn(apiClient, 'findWalkingRoute');
 
@@ -128,28 +131,60 @@ describe('a Quest whose place is words alone', () => {
   });
 });
 
+// P06-189, the owner's choice 가 (2026-12-02): a route belongs to its card. 길찾기 keeps the card open and draws the way
+// above it, with an open round at its start and a filled one at its end; nothing toasts for a way drawn; the way goes
+// with its card; a second press brings the whole way into view again.
 describe('"길찾기"', () => {
-  it('closes the card, draws the way from the User to the place, shows both ends and says where it leads', async () => {
+  it('keeps the card open, draws the way with its two ends, and says nothing', async () => {
     givePhone({ permission: 'granted', position: ON_CAMPUS });
     const user = await openMain();
     await press(user, DINNER);
 
     await press(user, '길찾기');
 
-    expect(screen.queryByTestId('map-card')).toBeNull();
-    expect(screen.getByText(GUIDING)).toBeOnTheScreen();
+    expect(screen.getByTestId('map-card')).toBeVisible();
     expect(findWalkingRoute).toHaveBeenLastCalledWith(ON_CAMPUS, DINNER_PLACE);
     await pass(500);
     expect(screen.getAllByLabelText(ROUTE)).toHaveLength(1);
-    // The two ends are a few steps apart: the map came to the "pins" level, as the frame does, and no closer.
-    expect(lookOf(DINNER)).toBe('party:pin');
-    expect(wordsUnder(DINNER, '저녁 약속')).toBeNull();
-    expect(screen.getByRole('button', { name: '확대' })).toBeVisible();
-    await pass(2500);
+    // The ends take no press: they are images, named for a screen reader.
+    expect(screen.getByRole('image', { name: ROUTE_START })).toHaveProp('testID', 'route-start');
+    expect(screen.getByRole('image', { name: ROUTE_END })).toHaveProp('testID', 'route-end');
     expect(screen.queryByText(GUIDING)).toBeNull();
   });
+});
 
-  it('replaces the line that is drawn: one route at a time', async () => {
+describe('"길찾기", with its card', () => {
+  it('goes with its card', async () => {
+    givePhone({ permission: 'granted', position: ON_CAMPUS });
+    const user = await openMain();
+    await press(user, DINNER);
+    await press(user, '길찾기');
+    await pass(500);
+
+    await press(user, '닫기');
+    await pass(500);
+
+    expect(screen.queryByLabelText(ROUTE)).toBeNull();
+    expect(screen.queryByLabelText(ROUTE_END)).toBeNull();
+  });
+
+  it('asks no new way on a second press, and brings the way into view again', async () => {
+    givePhone({ permission: 'granted', position: ON_CAMPUS });
+    const user = await openMain();
+    await press(user, DINNER);
+    await press(user, '길찾기');
+    await pass(500);
+    const asked = findWalkingRoute.mock.calls.length;
+
+    await press(user, '길찾기');
+    await pass(500);
+
+    expect(findWalkingRoute).toHaveBeenCalledTimes(asked);
+    expect(screen.getAllByLabelText(ROUTE)).toHaveLength(1);
+    expect(screen.getByTestId('map-card')).toBeVisible();
+  });
+
+  it("goes when another card is chosen, and that card's 길찾기 draws its own", async () => {
     // Without a Party, the Quest of the AI event is a Shared Quest too, with its own "길찾기".
     process.env.EXPO_PUBLIC_MOCK_EMPTY = 'getMyParty,listParties';
     givePhone({ permission: 'granted', position: ON_CAMPUS });
@@ -159,28 +194,13 @@ describe('"길찾기"', () => {
     await pass(500);
 
     await press(user, AI_QUEST);
+    await pass(500);
+    expect(screen.queryByLabelText(ROUTE)).toBeNull();
     await press(user, '길찾기');
     await pass(500);
 
-    expect(screen.getByText('AI 커리어 설명회까지 길 안내')).toBeVisible();
     expect(findWalkingRoute.mock.calls.map(([, to]) => to)).toEqual([CLASS, DINNER_PLACE, AI_QUEST_PLACE]);
     expect(screen.getAllByLabelText(ROUTE)).toHaveLength(1);
-  });
-});
-
-describe('a "길찾기" that finds no way', () => {
-  it('says so', async () => {
-    givePhone({ permission: 'granted', position: ON_CAMPUS });
-    const user = await openMain();
-    await pass(500);
-    process.env.EXPO_PUBLIC_MOCK_FAIL = 'findWalkingRoute';
-    await press(user, DINNER);
-
-    await press(user, '길찾기');
-    await pass(3000);
-
-    expect(screen.getByText('길을 찾지 못했어요')).toBeOnTheScreen();
-    expect(screen.queryByLabelText(ROUTE)).toBeNull();
   });
 });
 
@@ -194,8 +214,8 @@ describe('"길찾기" without a position to start from', () => {
 
     await press(user, '길찾기');
 
-    expect(screen.getByText('정문에서 저녁 약속까지 길 안내')).toBeOnTheScreen();
     expect(findWalkingRoute.mock.calls.map(([from]) => from)).toEqual([MAIN_GATE]);
+    expect(screen.queryByText(/길 안내/u)).toBeNull();
   });
 
   it('shows the explanation before the location prompt when the permission is missing', async () => {

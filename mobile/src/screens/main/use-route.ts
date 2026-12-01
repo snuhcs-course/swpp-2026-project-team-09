@@ -23,12 +23,15 @@ import { toShuttleView } from '@/features/shuttle/adapter';
 import { useNextQuest } from '@/features/quests/use-next-quest';
 import { type FitPadding, type LineStyle, MAIN_GATE, type MapLine } from '@/map';
 import { ROUTE_PADDING } from './layout';
+import { connectedEnds } from './route-with-card';
 import type { MainMap } from './use-main-map';
 import type { Me } from './use-me';
 
 // The route line as the `Main` frame draws it: dots of the Quest's colour, the party's navy (`kindTone`), 3 wide, a dash
 // of 2 after each gap of 6.
 export const ROUTE_STYLE: LineStyle = { color: kindTone.party.ink, width: 3, dash: [2, 6] };
+
+const RIDE_ID = 'walking-route:ride';
 
 // The shuttle's ride on a route: its line in the shuttle's colour, wider than a walk (P06-173).
 export const RIDE_STYLE: LineStyle = { color: kindTone.shuttle.ink, width: 5 };
@@ -40,9 +43,11 @@ export interface MainRoute {
   line: MapLine | null;
   // Every line of the route: the walk, or the walk to the shuttle, its ride and the walk on (P06-173).
   lines: readonly MapLine[];
+  // Where the way drawn starts and ends, marked by an open and a filled round (P06-189); null while none is drawn.
+  ends: { start: LatLng; end: LatLng } | null;
   // "길찾기": draws the way the answer measured (P06-173), from `from` when it gives one, such as the main gate off
   // campus, else from the User's position, to the place, by the shuttle's ride when it gives one, in place of the line
-  // that is drawn; brings the whole way into view and says "…까지 길 안내". Without a start it draws nothing and answers false:
+  // that is drawn; brings the whole way into view, with no toast (P06-189); the same way pressed again only brings it into view again. Without a start it draws nothing and answers false:
   // it shows the explanation before the location prompt when the permission is missing, and otherwise brings the
   // map to the place and says why, "캠퍼스 밖에 있어요" off campus. Nothing is drawn later for it either, when the
   // position comes: neither this way nor the opening one. `padding` fits the way into what a sheet leaves of the map,
@@ -103,7 +108,7 @@ function useRide(ride: RouteTarget['ride'] | null): { line: MapLine | null; fail
     }
     const { line } = toShuttleView(data);
     const points = sliceAlong(line, nearestAlong(line, ride.board), nearestAlong(line, ride.alight));
-    return { id: 'walking-route:ride', points, style: RIDE_STYLE };
+    return { id: RIDE_ID, points, style: RIDE_STYLE };
   }, [ride, data]);
   // Only a loop never had: a refetch that fails keeps the loop drawn (#974's review).
   return { line: drawn, failed: asked && isLoadingError };
@@ -160,33 +165,54 @@ export function useLegs(): Legs {
   return { ask, clear, failed, first, lines };
 }
 
+function wayKey(points: readonly LatLng[]): string {
+  return points.map(({ latitude, longitude }) => `${String(latitude)},${String(longitude)}`).join(' ');
+}
+
+// The opening route: the way to the User's next Quest by time, asked once, as soon as the User has a position.
+function useOpeningRoute(
+  asked: RefObject<boolean>,
+  from: LatLng | null,
+  to: LatLng | null,
+  ask: (start: LatLng, to: LatLng) => void,
+): void {
+  useEffect(() => {
+    if (!asked.current && from !== null && to !== null) {
+      asked.current = true;
+      ask(from, to);
+    }
+  }, [asked, from, to, ask]);
+}
+
+// A way the User asked for that is not found says so; a leg not found takes the whole way away, so that no ride or
+// walk is left drawn alone (#974's review).
+function useSaysNoWay(failed: boolean, wanted: RefObject<boolean>, clear: () => void): void {
+  const showToast = useToast();
+  useEffect(() => {
+    if (failed && wanted.current) {
+      wanted.current = false;
+      clear();
+      showToast(NO_WAY, { icon: 'failure' });
+    }
+  }, [failed, wanted, showToast, clear]);
+}
+
 export function useRoute(map: MainMap, me: Me): MainRoute {
   const legs = useLegs();
   const { ask, clear } = legs;
-  const showToast = useToast();
   const next = useNextQuest();
   const from = me.position;
   // The opening route is not drawn any more: it was asked for, a "길찾기" was pressed, or the screen was left.
   const asked = useRef(false);
   // The route at hand is one the User asked for: only that one says when no way is found.
   const wanted = useRef(false);
-  useEffect(() => {
-    if (!asked.current && from !== null && next !== null) {
-      asked.current = true;
-      ask(from, next.position);
-    }
-  }, [from, next, ask]);
+  // The way the User asked for last, by its points, while it is drawn or on its way.
+  const drawn = useRef<string | null>(null);
+  useOpeningRoute(asked, from, next?.position ?? null, ask);
   const { dismiss, leave } = useDrops(clear, asked, wanted);
   useLeaving(leave);
-  useEffect(() => {
-    if (legs.failed && wanted.current) {
-      wanted.current = false;
-      // A leg not found takes the whole way away, so that no ride or walk is left drawn alone (#974's review).
-      clear();
-      showToast(NO_WAY, { icon: 'failure' });
-    }
-  }, [legs.failed, showToast, clear]);
-  const routeTo: MainRoute['routeTo'] = ({ title, position, from: given, ride: by }, padding = ROUTE_PADDING) => {
+  useSaysNoWay(legs.failed, wanted, clear);
+  const routeTo: MainRoute['routeTo'] = ({ position, from: given, ride: by }, padding = ROUTE_PADDING) => {
     asked.current = true;
     // Off campus every 길찾기 walks from the main gate, as the main server measures a way from there (the owner's phone,
     // 2026-12-02): a card or an answer that says no start of its own is walked from the gate too.
@@ -201,11 +227,21 @@ export function useRoute(map: MainMap, me: Me): MainRoute {
       }
       return false;
     }
-    wanted.current = true;
-    ask(start, position, by);
-    map.fitTo(by === undefined ? [start, position] : [start, by.board, by.alight, position], padding);
-    showToast(measured === undefined ? `${title}까지 길 안내` : `${measured.label}에서 ${title}까지 길 안내`);
+    const points = by === undefined ? [start, position] : [start, by.board, by.alight, position];
+    // The same way pressed again is not asked again: the camera is only brought to the whole of it (P06-189, 가).
+    const key = wayKey(points);
+    if (drawn.current !== key || legs.lines.length === 0) {
+      wanted.current = true;
+      drawn.current = key;
+      ask(start, position, by);
+    }
+    // No toast for a way drawn: the card it belongs to says where it leads (P06-189).
+    map.fitTo(points, padding);
     return true;
   };
-  return { line: legs.first, lines: legs.lines, routeTo, clear: dismiss };
+  const drop = useCallback((): void => {
+    drawn.current = null;
+    dismiss();
+  }, [dismiss]);
+  return { line: legs.first, lines: legs.lines, ends: connectedEnds(legs.lines), routeTo, clear: drop };
 }
