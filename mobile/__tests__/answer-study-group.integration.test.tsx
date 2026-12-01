@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -113,6 +114,8 @@ describe('The study answer together, short of people', () => {
     await pass(500);
 
     expect(inFrame().getByText('그룹스터디룸은 네 명부터예요. 한 명만 더 부르면 돼요.')).toBeVisible();
+    // PR 961's review: the room's words stand below (`GroupWords`), so its lines open nothing.
+    expect(inFrame().queryByRole('button', { name: /전체 보기/u })).toBeNull();
     expect(ticket().getByText('4명부터')).toBeVisible();
     await user.press(inDock().getByRole('button', { name: '+ 같이 한 명 더' }));
     expect(pickRows()).toContainEqual(expect.stringMatching(/^최준호 · /u));
