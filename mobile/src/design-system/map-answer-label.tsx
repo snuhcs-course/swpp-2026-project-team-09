@@ -27,11 +27,11 @@ const STUDY_BOOK = 14;
 // A meal candidate's number badge: its coral rim (P04 ticket 90).
 const MEAL_BADGE_RIM = 1.5;
 
-// A label's line: gold under a pick's title, purple under a stop's, and a candidate's kept whole beside its name.
-function lineStyle(tone: AnswerLabel['tone'], note: string | null): StyleProp<TextStyle> {
+// A label's line: gold under a pick's title (grey where it is `quiet`), purple under a stop's, and a candidate's kept whole beside its name.
+function lineStyle(tone: AnswerLabel['tone'], note: string | null, quiet: boolean): StyleProp<TextStyle> {
   return [
     styles.line,
-    tone === 'pick' && note === null && styles.pickLine,
+    tone === 'pick' && note === null && !quiet && styles.pickLine,
     tone === 'stop' && styles.stopLine,
     tone === 'candidate' && styles.candidateLine,
   ];
@@ -82,7 +82,15 @@ function titleStyle(tone: AnswerLabel['tone']): StyleProp<TextStyle> {
 }
 
 // A label's title and its line: a candidate's side by side, with its dishes under them (`sub`).
-function LabelWords({ tone, title, line, sub = null, note = null, action = null }: AnswerLabel): ReactElement {
+function LabelWords({
+  tone,
+  title,
+  line,
+  sub = null,
+  note = null,
+  action = null,
+  quiet = false,
+}: AnswerLabel): ReactElement {
   const candidate = tone === 'candidate';
   const opens = title.endsWith(OPENS);
   const titleWords = opens ? title.slice(0, -OPENS.length) : title;
@@ -99,7 +107,7 @@ function LabelWords({ tone, title, line, sub = null, note = null, action = null 
         }
       />
       {line === null ? null : (
-        <CutRow opens={action} opensStyle={styles.action} style={lineStyle(tone, note)} words={line} />
+        <CutRow opens={action} opensStyle={styles.action} style={lineStyle(tone, note, quiet)} words={line} />
       )}
     </>
   );

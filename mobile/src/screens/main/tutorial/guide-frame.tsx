@@ -10,7 +10,6 @@ import { Animated, StyleSheet, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorState, LoadingState, RISE, space, useRise } from '@/design-system';
-import { atPlace } from '@/features/tutorial/guide';
 import { useBackToClose } from '@/hooks/use-back-to-close';
 import type { Room } from '../layout';
 import { FrameCard } from '../answer/frame-card';
@@ -28,7 +27,8 @@ interface GuideFrameProps extends GuideActions {
   room: Room;
 }
 
-// The guide's camera fits its places over the height the sheet opens at (`guideFitInsets`), so its height goes nowhere.
+// The guide's camera fits its places over the sheet's low step, where every scene opens (`guideFitInsets`), so its
+// height goes nowhere.
 const NO_HEIGHT = (): void => undefined;
 
 // The sheet and its buttons come up from below as the guide opens, with the app's sheet slide (P06 ticket 147); a
@@ -81,9 +81,14 @@ interface Levels {
   byHand: (level: Level) => void;
 }
 
-// The sheet's level (P06 ticket 120): for each item opened, and each step of it, low at a place and middle without one
-// (`atPlace`); the list at the middle. A level set by hand stays while the User moves between the steps of one item,
-// and goes with the item.
+// The level the list opens at (the user's rule of 2026-12-01).
+const LIST_LEVEL: Level = 'mid';
+// The level an item and each of its steps open at, at a place or not (the user's rule of 2026-12-01, P06 ticket 145;
+// ticket 120 opened a step without a place at the middle).
+const SCENE_LEVEL: Level = 'low';
+
+// The sheet's level: for each item opened, and each step of it, `SCENE_LEVEL`; the list at `LIST_LEVEL`. A level set by
+// hand stays while the User moves between the steps of one item, and goes with the item.
 function useLevel(item: string | null, step: string | null, opening: Level): Levels {
   const [level, setLevel] = useState<Level>(opening);
   const hand = useRef(false);
@@ -118,10 +123,10 @@ function levelKeysOf(
   shown: GuideShown | null,
 ): [string | null, string | null, Level] {
   if (open !== 'guide' || shown === null) {
-    return [open, null, 'mid'];
+    return [open, null, LIST_LEVEL];
   }
-  const { guide, view } = shown;
-  return [flow.guide?.key ?? null, `${view.kind ?? ''}:${String(view.step)}`, atPlace(guide, view) ? 'low' : 'mid'];
+  const { view } = shown;
+  return [flow.guide?.key ?? null, `${view.kind ?? ''}:${String(view.step)}`, SCENE_LEVEL];
 }
 
 // The 새내기 가이드 in one shared bottom sheet (the user's choice of 2026-11-30, 가안, P06 ticket 94), nothing over the

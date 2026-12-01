@@ -78,6 +78,9 @@ export interface AnswerLabel {
   note?: string | null;
   // Words after the line that say what a press opens ("메뉴 ›"), in the link's colour. Left out, none.
   action?: string | null;
+  // A pick's line in the muted grey, not the time's gold: a line that is not the pick's own time, as a guide's place's
+  // hours or building (P06 ticket 145). Left out, not.
+  quiet?: boolean;
   // Drawn pale, as a candidate that does not fit or is far. Left out, not.
   faded?: boolean;
   // A meal answer's pick or candidate, menus or none: its edge and number badge in coral (P04 ticket 90). Left out, its

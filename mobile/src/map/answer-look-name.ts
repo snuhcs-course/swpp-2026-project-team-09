@@ -43,6 +43,7 @@ export function answerName(symbol: AnswerSymbol | null, label: AnswerLabel | nul
           ...(label.meal === true ? ['meal'] : []),
           ...(label.study === true ? ['study'] : []),
           ...(label.clock === true ? ['clock'] : []),
+          ...(label.quiet === true ? ['quiet'] : []),
           ...(label.kind === undefined ? [] : [{ kind: label.kind }]),
         ],
   ];

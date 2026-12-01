@@ -80,7 +80,6 @@ export {
   type MarkState,
 } from './map-mark';
 export { type MarkGlyphBadge, MarkBadges, type MarkSignals } from './map-mark-badges';
-export { MapTutorialStep, type TutorialStepShape } from './map-tutorial-pin';
 export { MapDot, MapPin, type MapPinKind, type MapPlaceKind, placeKindLook } from './map-pin';
 export { MapRestaurant, MapStudyPin } from './map-service-pin';
 export { QuestRound, type QuestRoundTone } from './quest-round';

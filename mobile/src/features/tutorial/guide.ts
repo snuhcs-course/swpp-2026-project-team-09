@@ -4,6 +4,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { TutorialGuide, TutorialGuidePlace, TutorialKind, TutorialStep } from '@/api/tutorial-types';
@@ -80,17 +81,6 @@ export function markedPlacesOf(guide: TutorialGuide, kind: string | null): Tutor
     }
   }
   return places;
-}
-
-// Whether the step shown stands at a place, its own or the spot shown's: the sheet then opens low, so that the map
-// leads, and middle otherwise, to read the step (P06 ticket 120). None while a kind is to be chosen.
-export function atPlace(guide: TutorialGuide, position: GuidePosition): boolean {
-  if (isChoosing(guide, position.kind)) {
-    return false;
-  }
-  const step = stepAt(guide, position)?.step;
-  const spot = step?.spots?.[position.spot];
-  return (spot?.place ?? step?.place) !== undefined;
 }
 
 function samePlace(one: TutorialGuidePlace, other: TutorialGuidePlace): boolean {

@@ -228,6 +228,10 @@ export const questTone = {
   closed: { round: color.snuBlue, kicker: color.ink },
 } as const;
 
+// The 새내기 가이드's own colour, a rose on its soft ground (the user's choice of 2026-11-30), apart from the key navy
+// and every kind's tone: its pill, its 편의기능 tile, its list's head, its pins and its marks on the map.
+const guideRose = { ink: '#C2357F', soft: '#FCE8F1' } as const;
+
 // One colour means one thing, the same on every screen (the user's rule of 2026-11-28): each kind's ink, the soft
 // ground under it, and the icon that names the kind where one does, so that a kind is never told by colour alone.
 // The time colour is for times alone: a time card's words and span, and the time on a flag or a row. Late is for what
@@ -245,13 +249,11 @@ export const kindTone = {
   time: { ink: color.quest, soft: color.questSoft, icon: null },
   late: { ink: color.danger, soft: color.dangerSoft, icon: 'alert' },
   dropped: { ink: color.inkSubtle, soft: color.border, icon: null },
+  // The 새내기 가이드's places in a scene (P06 ticket 145).
+  guide: { ink: guideRose.ink, soft: guideRose.soft, icon: 'compass' },
 } as const satisfies Record<string, { ink: string; soft: string; icon: IconName | null }>;
 
 export type ToneKind = keyof typeof kindTone;
-
-// The 새내기 가이드's own colour, a rose on its soft ground (the user's choice of 2026-11-30), apart from the key navy
-// and every kind's tone: its pill, its 편의기능 tile, its list's head, its pins and its marks on the map.
-const guideRose = { ink: '#C2357F', soft: '#FCE8F1' } as const;
 
 // The 새내기 가이드's look (P06 ticket 60): its rose alone as its accent, with the greys of `color`. `round` is the map
 // pill's.
