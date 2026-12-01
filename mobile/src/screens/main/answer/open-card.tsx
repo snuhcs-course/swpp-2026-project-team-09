@@ -21,7 +21,7 @@ import Reanimated, {
   useSharedValue,
 } from 'react-native-reanimated';
 import { color, radius, shadow, space } from '@/design-system';
-import { type Caps, FADE, heightsOf, underOf, useCaps } from './card-caps';
+import { type Caps, FADE, heightsOf, lowBandOf, underOf, useCaps } from './card-caps';
 import { type Level, type LevelHeights, LEVELS, stepsOf } from './card-levels';
 import { type CardMotion, useCardMotion } from './card-motion';
 import { CONTENT_TOP, type FrameCardProps, LOWERED, OPEN_EDGE } from './frame-card-parts';
@@ -131,7 +131,8 @@ function useMeasures(props: FrameCardProps): {
   const [header, setAbove] = useSteadyState(topped ? cardTopHeight(props) : 0);
   const above = header ?? 0;
   const [natural, setNatural] = useSteadyState(null);
-  const caps = useCaps(props, above, padTop);
+  const laid = useCaps(props, above, padTop);
+  const caps = laid === null ? null : { ...laid, band: lowBandOf(laid, natural) };
   const heights =
     caps === null ? null : heightsOf(caps, natural, { padTop, under: underOf(props), capHigh: props.capHigh });
   // Before the stage is laid out every step is offered; laid out, those of different heights.

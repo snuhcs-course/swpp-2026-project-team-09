@@ -135,6 +135,12 @@ export function useCaps(props: FrameCardProps, above: number, padTop: number): C
   return { low, mid, high, room, band, fixedSteps: true };
 }
 
+// The band hides a line of words cut in half under the content's last whole line; a content that ends above the fade at
+// low shows whole there and needs none (a refusal's offer cells over a footer without a main button, PR 953's picture).
+export function lowBandOf(caps: Caps, natural: number | null): number {
+  return natural !== null && natural <= caps.low - FADE ? 0 : caps.band;
+}
+
 // Under a stepped card's content, the room that lets its last row come clear of the fade; a card without steps shows
 // its content whole, as it did, and tells that height (PR 516's review).
 export function underOf(props: Pick<FrameCardProps, 'raising'>): number {
