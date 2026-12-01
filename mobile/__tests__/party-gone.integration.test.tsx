@@ -192,8 +192,8 @@ describe("the User's own leave or end", () => {
     const user = await openRoom();
     await connect();
 
-    await user.press(screen.getByRole('button', { name: '파티 없애기' }));
-    await answer(user, '파티 없애기');
+    await user.press(screen.getByRole('button', { name: '퀘스트 없애기' }));
+    await answer(user, '퀘스트 없애기');
     await questsChanged();
 
     expect(server.received(`POST /quests/${PICNIC.id}/end`)).toHaveLength(1);

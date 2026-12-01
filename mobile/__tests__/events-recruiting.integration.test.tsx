@@ -305,7 +305,7 @@ describe('+ 파티 모집 with a Quest the User holds alone for the event', () =
 
     expect(shownAddress()).toBe(`/party-form?questId=${MY_CAREER.id}`);
     // MY_CAREER is 비공개, whose edit form is 파티 수정, as a 공개 one's is.
-    expect(screen.getByRole('header', { name: '파티 수정' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '퀘스트 수정' })).toBeVisible();
     expect(screen.getByRole('button', { name: '수정 완료' })).toBeVisible();
     expect(screen.getByDisplayValue(MY_CAREER.title)).toBeVisible();
   });

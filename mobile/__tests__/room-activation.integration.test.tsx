@@ -81,7 +81,7 @@ describe("the room's app bar and title", () => {
     expect(screen.getByRole('button', { name: '뒤로' })).toBeVisible();
     // The pencil after the title opens the 파티 form, and 파티 설정 its sheet (P06 ticket 90).
     expect(screen.getByRole('header', { name: '자하연 피크닉' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '파티 수정' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트 수정' })).toBeVisible();
     expect(screen.getByRole('button', { name: '파티 설정 공개 · 4명' })).toBeVisible();
     expect(screen.queryByRole('button', { name: '모집글 보기' })).toBeNull();
     for (const badge of ['파티 · 3/4명', '내가 만든 파티', '비공개', '퀘스트']) {

@@ -56,7 +56,7 @@ export async function sendParty(user: User, friends: readonly string[]): Promise
   if (friends.length > 0) {
     await invite(user, friends);
   }
-  await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+  await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
   await pass(500);
 }
 

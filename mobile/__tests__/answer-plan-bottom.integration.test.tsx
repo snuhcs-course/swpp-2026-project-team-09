@@ -85,10 +85,10 @@ describe("a Plan's bottom", () => {
     expect(mapThings()).toContain('민수 · 아직 안 봄');
   });
 
-  it('takes a Plan alone from "일정에 넣기"', async () => {
+  it('takes a Plan alone from "퀘스트에 넣기"', async () => {
     const user = await askOnMap(server, ALONE_REPLY);
 
-    await user.press(beside().getByRole('button', { name: '일정에 넣기' }));
+    await user.press(beside().getByRole('button', { name: '퀘스트에 넣기' }));
     await pass(500);
 
     expect(server.received('POST /plans')).toHaveLength(1);

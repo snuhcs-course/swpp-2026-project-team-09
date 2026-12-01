@@ -87,7 +87,7 @@ describe('일정 at 파티 만들기', () => {
     expectRows(['카페에서 쉬기', '저녁 먹기']);
     expect(screen.getByRole('button', { name: /^2 카페에서 쉬기/u })).toBeVisible();
     expect(screen.getByRole('button', { name: /^3 저녁 먹기/u })).toBeVisible();
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(server.received('POST /quests/own')).toHaveLength(1);
@@ -105,7 +105,7 @@ describe('일정 at 파티 만들기', () => {
     await user.press(screen.getByRole('button', { name: /^2 카페에서 쉬기/u }));
     await user.press(screen.getByRole('button', { name: '일정 삭제' }));
     expectRows(['저녁 먹기']);
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expectSent(['보드게임 카페 가실 분', '저녁 먹기']);
@@ -119,7 +119,7 @@ describe('일정 at 파티 만들기, a refusal', () => {
     await fillPublic(user);
     await addStep(user, '카페에서 쉬기');
 
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(toast()).toHaveTextContent('저장하지 못했어요. 다시 시도해 주세요');
@@ -162,7 +162,7 @@ describe('일정 at 파티 만들기 for an event', () => {
     await addStep(user, '카페에서 쉬기');
     await addStep(user, '저녁 먹기');
 
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     const added = server.received(`POST /quests/${MY_CAREER.id}/sub-quests`);
@@ -180,7 +180,7 @@ describe('일정 at 파티 만들기 for an event', () => {
     await fillPublic(user);
     await addStep(user, '카페에서 쉬기');
 
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(shownAddress()).toBe(`/room/${MY_CAREER.id}`);

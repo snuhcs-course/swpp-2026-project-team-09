@@ -81,7 +81,7 @@ describe('the mark of a Quest already set', () => {
     const drawing = drawingOf(beside(MEET_ANSWER, MEETING), 0);
 
     expect(seen(drawing, 'answer:kept')).toMatchObject({
-      name: '잡힌 약속 15:00',
+      name: '잡힌 퀘스트 15:00',
       symbol: { type: 'dot', role: 'kept', number: null },
     });
     expect(drawing.points).toContainEqual({ latitude: 37.45965, longitude: 126.95168 });

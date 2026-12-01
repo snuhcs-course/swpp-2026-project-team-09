@@ -22,7 +22,7 @@ import { askMainServer, DINNER, FRIEND_REQUESTS, INVITATION, PHONE_NOW } from '.
 import { CLASS_LATER, KEPT, lay, TIMETABLE, TOMORROW_PARTY } from './support/today';
 
 // 오늘 (A04 ticket 10), the bar's fourth slot, against the fake main server on Tuesday 6 October 2026 at 13:00 in
-// Korea: 답할 것, 오늘 일정 and 지난 알림 on one page.
+// Korea: 답할 것, 오늘 퀘스트 and 지난 알림 on one page.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -77,7 +77,7 @@ function sections(): string[] {
   return screen
     .getAllByRole('header')
     .map((header) => String(header.props.accessibilityLabel ?? header.props.children))
-    .filter((name) => /^(답할 것|오늘 일정|지난 알림)/u.test(name));
+    .filter((name) => /^(답할 것|오늘 퀘스트|지난 알림)/u.test(name));
 }
 
 function section(name: string): ReturnType<typeof within> {
@@ -94,17 +94,17 @@ describe('오늘', () => {
     expect(shownAddress()).toBe('/today');
   });
 
-  it('shows 답할 것, 오늘 일정 and 지난 알림 in that order', async () => {
+  it('shows 답할 것, 오늘 퀘스트 and 지난 알림 in that order', async () => {
     await openToday();
 
-    expect(sections()).toEqual(['답할 것 1', '오늘 일정', '지난 알림']);
+    expect(sections()).toEqual(['답할 것 1', '오늘 퀘스트', '지난 알림']);
   });
 
   it('hides 답할 것 when nothing waits', async () => {
     setAnswers({ invitations: [] });
     await openToday();
 
-    expect(sections()).toEqual(['오늘 일정', '지난 알림']);
+    expect(sections()).toEqual(['오늘 퀘스트', '지난 알림']);
   });
 });
 
@@ -191,7 +191,7 @@ describe('the read marks of 지난 알림', () => {
 
 // The user (2026-11-29), on a phone whose font size is above the default: "19:00" wrapped to "19:0 / 0" in a column
 // fixed at 44 (P06 ticket 78). The column follows the words, as wide as the phone's scale (capped at 1.3) makes them.
-describe('오늘 일정 on a phone with larger words', () => {
+describe('오늘 퀘스트 on a phone with larger words', () => {
   it('keeps each time on one line, in a column as wide as the scaled words', async () => {
     const window = Dimensions.get('window');
     Dimensions.set({ window: { ...window, fontScale: 1.3 } });
@@ -207,12 +207,12 @@ describe('오늘 일정 on a phone with larger words', () => {
   });
 });
 
-describe('오늘 일정', () => {
+describe('오늘 퀘스트', () => {
   it('folds the rows over into one line, with no line for now, and has one line for tomorrow', async () => {
     const user = await openToday();
     const day = section('day');
 
-    expect(day.getByRole('button', { name: '지난 일정 2개' })).toBeCollapsed();
+    expect(day.getByRole('button', { name: '지난 퀘스트 2개' })).toBeCollapsed();
     expect(day.queryByText('선형대수')).toBeNull();
     expect(day.getByText('알고리즘')).toBeVisible();
     expect(day.queryByText('지금 13:00')).toBeNull();
@@ -221,9 +221,9 @@ describe('오늘 일정', () => {
     expect(day.getByText('내일 2개 · 강의 1, 파티 1')).toBeVisible();
     expect(day.queryByText('운영체제')).toBeNull();
 
-    await user.press(day.getByRole('button', { name: '지난 일정 2개' }));
+    await user.press(day.getByRole('button', { name: '지난 퀘스트 2개' }));
 
-    expect(day.getByRole('button', { name: '지난 일정 2개' })).toBeExpanded();
+    expect(day.getByRole('button', { name: '지난 퀘스트 2개' })).toBeExpanded();
     expect(day.getByText('선형대수')).toBeVisible();
     expect(day.getByText('자료구조')).toBeVisible();
   });
@@ -247,12 +247,12 @@ describe('오늘 일정', () => {
     expect(screen.queryByRole('header', { name: '오늘' })).toBeNull();
   });
 
-  it('says 오늘 일정 없음 on a day with nothing', async () => {
+  it('says 오늘 퀘스트 없음 on a day with nothing', async () => {
     setAnswers({ quests: [] });
     timetable = [];
     await openToday();
 
-    expect(section('day').getByText('오늘 일정 없음')).toBeVisible();
+    expect(section('day').getByText('오늘 퀘스트 없음')).toBeVisible();
   });
 });
 

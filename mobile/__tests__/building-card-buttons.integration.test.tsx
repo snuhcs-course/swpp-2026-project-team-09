@@ -96,7 +96,7 @@ describe('"여기서 먹기" on the card of a pressed building', () => {
     expect(screen.getByTestId('answer-caption')).toHaveTextContent('63동 · 여기서 먹기', { exact: false });
     // The answer is on the map and the bar, its button beside the input (P04 ticket 04).
     expect(screen.getByTestId('time-bar')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: '일정에 넣기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트에 넣기' })).toBeVisible();
     expect(screen.queryByTestId('map-card')).toBeNull();
   });
 
@@ -138,7 +138,7 @@ describe('"여기서 먹기" while its answer is on its way', () => {
     await pass(1000);
     // The answer is on the map and the bar, its button beside the input (P04 ticket 04).
     expect(screen.getByTestId('time-bar')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: '일정에 넣기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트에 넣기' })).toBeVisible();
   });
 });
 

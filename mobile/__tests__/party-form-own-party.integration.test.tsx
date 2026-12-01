@@ -152,7 +152,7 @@ async function sendFor(held: typeof MY_CAREER): Promise<void> {
   // Made meanwhile on another device: the list the form opened with did not have it.
   server.on('GET /quests', { status: 200, body: [DINNER, held] });
 
-  await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+  await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
   await pass(500);
 }
 

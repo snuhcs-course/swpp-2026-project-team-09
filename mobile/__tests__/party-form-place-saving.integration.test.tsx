@@ -173,7 +173,7 @@ describe('a place set, then replaced', () => {
 
     await setPlace(user, ...first);
     await setPlace(user, ...last);
-    await user.press(submit('파티 올리기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
 
     expect(server.received('POST /quests/own')[0]?.body).toMatchObject({ subQuest: { place } });
@@ -208,7 +208,7 @@ describe('a place changed for an event, at the event’s own time', () => {
     await fillPublic(user);
 
     await setPlace(user, '정문');
-    await user.press(submit('파티 올리기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
 
     expect(server.received(`POST /quests/${MY_CAREER.id}/sub-quests`).map(({ body }) => body)).toEqual([
@@ -234,7 +234,7 @@ describe('a place changed for an event, at the event’s own time', () => {
     await fillPublic(user);
 
     await setPlace(user, words, row);
-    await user.press(submit('파티 올리기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
 
     expect(server.received('POST /quests')).toHaveLength(1);

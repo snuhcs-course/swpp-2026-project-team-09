@@ -32,7 +32,7 @@ import { givePushPhone } from './support/push';
 import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 import { SENT_CAPABILITIES } from './support/capabilities';
 
-// "일정에 넣기" beside the input (P05-14's "여기로", P04 ticket 04) against the fake main server, over its stored
+// "퀘스트에 넣기" beside the input (P05-14's "여기로", P04 ticket 04) against the fake main server, over its stored
 // answer to "배고파" for the User alone (boards s1 and s2: 301동식당 where the User is, then 학생회관식당 15 minutes
 // away, the Class at 24동 at 13:00). The Plan becomes a Quest the User holds alone through POST /plans (P03-15), and
 // the card draws the reply's two lines (boards s4b and s4).
@@ -112,7 +112,7 @@ afterEach(() => {
 
 type User = Awaited<ReturnType<typeof askOnMap>>;
 
-const TAKE = '일정에 넣기';
+const TAKE = '퀘스트에 넣기';
 
 function beside(): ReturnType<typeof within> {
   return within(screen.getByTestId('ai-input-beside'));
@@ -129,7 +129,7 @@ function made(): unknown[] {
 
 // Partitions: the Plan where the User is, its request, its card, the push sheet, and "다시 고르기". Expected values:
 // boards s1 and s4b.
-describe('"일정에 넣기" on a Plan where the User is (s1 → s4b)', () => {
+describe('"퀘스트에 넣기" on a Plan where the User is (s1 → s4b)', () => {
   it('makes the Plan on screen into a Quest, and says the User will be told when to leave', async () => {
     const user = await askOnMap(server, REPLY);
 
@@ -181,7 +181,7 @@ describe('"일정에 넣기" on a Plan where the User is (s1 → s4b)', () => {
 });
 
 // Partitions: the Plan the User walks to, and "길찾기". Expected values: boards s2 and s4.
-describe('"일정에 넣기" on a Plan the User walks to (s2 → s4)', () => {
+describe('"퀘스트에 넣기" on a Plan the User walks to (s2 → s4)', () => {
   it('says no leave-by is kept for a short walk on, and "길찾기" guides the User to the Restaurant', async () => {
     server.on('POST /plans', { status: 201, body: madeAlone(S4) });
     const user = await askOnMap(server, REPLY, () => layStage(390, 760));
@@ -202,7 +202,7 @@ describe('"일정에 넣기" on a Plan the User walks to (s2 → s4)', () => {
 });
 
 // Partitions: a Plan with a Friend, and a failure. Expected values: "만들고 초대 보내기", and the failure's toast.
-describe('what "일정에 넣기" leaves as it was', () => {
+describe('what "퀘스트에 넣기" leaves as it was', () => {
   it('does not stand on a Plan with a Friend, which keeps "만들고 초대 보내기"', async () => {
     await askOnMap(server, MEAL_ANSWER_REPLY);
 

@@ -45,7 +45,7 @@ export function submit(name: string): ReturnType<typeof screen.getByRole> {
   return screen.getByRole('button', { name });
 }
 
-// A title, a description and a board: what 파티 올리기 waits for.
+// A title, a description and a board: what 파티 모집하기 waits for.
 export async function fillPublic(user: User): Promise<void> {
   await user.type(screen.getByLabelText('제목'), '보드게임 카페 가실 분');
   await user.type(screen.getByLabelText('본문'), '룰 몰라도 알려드려요');

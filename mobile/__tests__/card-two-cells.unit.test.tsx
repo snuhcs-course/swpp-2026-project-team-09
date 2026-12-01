@@ -74,10 +74,10 @@ describe("a card's buttons", () => {
   });
 
   it('leave 자세히 보기 out beside an added action, which stands on the left: never three', async () => {
-    await shown(DINNER, { label: '일정 보기', onPress: noop });
+    await shown(DINNER, { label: '퀘스트 보기', onPress: noop });
 
     expect(screen.queryByText('자세히 보기')).toBeNull();
-    expect(shownRow()).toEqual({ other: '일정 보기', main: '파티 열기' });
+    expect(shownRow()).toEqual({ other: '퀘스트 보기', main: '파티 열기' });
   });
 
   it('make a Friend’s 파티 만들기 the main one, with 만나기 on the left', async () => {
@@ -101,9 +101,9 @@ describe("a card's buttons", () => {
 
   it('never make 길찾기 the main one beside another action', () => {
     const route = { ...DINNER, primary: { label: '길찾기', action: 'route' } as const };
-    const row = cardRow(route, { extra: { label: '일정 보기', onPress: noop }, onPrimary: noop });
+    const row = cardRow(route, { extra: { label: '퀘스트 보기', onPress: noop }, onPrimary: noop });
 
-    expect([row.other?.label, row.main?.label]).toEqual(['길찾기', '일정 보기']);
+    expect([row.other?.label, row.main?.label]).toEqual(['길찾기', '퀘스트 보기']);
   });
 
   it('show a join on its way as busy, and one done as disabled', () => {

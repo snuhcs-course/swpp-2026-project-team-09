@@ -107,7 +107,7 @@ describe('a building of the list', () => {
     expect(screen.queryByLabelText('장소 검색')).toBeNull();
     expect(screen.getByRole('button', { name: '어디서 제2공학관 302동' })).toBeVisible();
     expect(placeRow().getByText('학교 건물')).toBeVisible();
-    await user.press(submit('파티 올리기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
     expect(server.received('POST /quests/own')[0]?.body).toMatchObject({ subQuest: { place: { placeId: 'p302' } } });
   });
@@ -131,7 +131,7 @@ describe('words not of the list', () => {
     expect(screen.getByRole('button', { name: `어디서 ${words}` })).toBeVisible();
     expect(placeRow().getByText(tag)).toBeVisible();
     expect(screen.queryByText('지도·도보 시간·도착 알림에 쓰이지 않아요')).toBeNull();
-    await user.press(submit('파티 올리기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
     expect(server.received('POST /quests/own')[0]?.body).toMatchObject({ subQuest: { place } });
   });
@@ -157,7 +157,7 @@ describe('a place picked on the map', () => {
     await user.press(screen.getByRole('button', { name: CONFIRM }));
     expect(screen.getByRole('button', { name: `어디서 ${words}` })).toBeVisible();
     expect(placeRow().getByText(tag)).toBeVisible();
-    await user.press(submit('파티 올리기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
     const sent = relation === 'inside' ? { placeId: 'p301' } : { label: words };
     expect(server.received('POST /quests/own')[0]?.body).toMatchObject({ subQuest: { place: sent } });
