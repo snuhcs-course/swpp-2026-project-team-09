@@ -11,12 +11,12 @@ import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { button, layStage } from './support/lists';
 import { openGuide, pressAndWait, rowName, TO_LIST } from './support/tutorial';
-import { color, tutorialCategoryTone } from '@/design-system';
+import { tutorialCategoryTone } from '@/design-system';
 
 // A guide's scene sheet keeps the app's own look (the user's words of 2026-12-01, P06 ticket 146): what is pressed is
-// navy, the chosen step tab is pale blue with navy, 길찾기 is the navy "길찾기 ›" at the end of the place line, the footer
-// is the shared button row with 퀘스트에 넣기 its one main button, and nothing in the sheet is the guide's rose, which
-// stays on the map's marks, the 편의기능 tile, an item's icon and the list head's compass.
+// navy, 길찾기 is the navy "길찾기 ›" at the end of the place line, the footer is the shared button row with 퀘스트에 넣기
+// its one navy main button. The chosen step tab is the guide's rose on its soft ground, as the step's mark on the map is
+// (the user's choice of 2026-12-01): nothing else in the sheet is rose.
 
 jest.mock('expo-location');
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(() => Promise.resolve({ type: 'opened' })) }));
@@ -61,20 +61,21 @@ function coloursIn(node: ReactTestInstance): string[] {
 }
 
 describe("a guide's scene sheet", () => {
-  it('holds no rose, its footer and its tabs included', async () => {
+  it('holds no rose but in its chosen step tab, its footer included', async () => {
     await openGuide('thousand-won-meals');
 
     const drawn = coloursIn(screen.getByTestId('tutorial-guide'));
-    expect(drawn.filter((one) => ROSE.has(one))).toEqual([]);
+    const chosen = coloursIn(screen.getByRole('tab', { selected: true }));
+    expect(drawn.filter((one) => ROSE.has(one))).toEqual(chosen.filter((one) => ROSE.has(one)));
   });
 
-  it('draws the chosen step tab pale blue with its number and words in navy', async () => {
+  it("draws the chosen step tab in the guide's rose on its soft ground, its number as the map's mark", async () => {
     await openGuide('thousand-won-meals');
 
     const tab = screen.getByRole('tab', { name: '학생회관' });
-    expect(styleOf(tab).backgroundColor).toBe(color.blue100);
-    expect(styleOf(within(tab).getByText('1')).backgroundColor).toBe(color.snuBlue);
-    expect(styleOf(within(tab).getByText('학생회관')).color).toBe(color.snuBlue);
+    expect(styleOf(tab).backgroundColor).toBe(tutorialCategoryTone.soft);
+    expect(styleOf(within(tab).getByText('1')).backgroundColor).toBe(tutorialCategoryTone.ink);
+    expect(styleOf(within(tab).getByText('학생회관')).color).toBe(tutorialCategoryTone.ink);
   });
 });
 
