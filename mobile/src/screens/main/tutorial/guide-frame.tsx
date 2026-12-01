@@ -169,8 +169,8 @@ function partsOf(
 // it as ✕ does. Its head row is the list's title, or a quest's ‹, category and one-line title, with ✕; under it the
 // category chips or the step tabs, then the quests or the step; a quest's buttons stand in one row over the sheet's
 // bottom, as an answer's main button does, the sheet's side margin over it as over every sheet's footer (P06 ticket
-// 116), with the sheet's fade over the content. The sheet keeps its three set heights (the user's 현안 유지), its high
-// one stopping at a shorter content, and comes up with the app's sheet slide (P06 ticket 147). Android's back button
+// 116), with the sheet's fade over the content. The sheet keeps the three set heights of every sheet (the user's 현안 유지;
+// no exception, 2026-12-01), and comes up with the app's sheet slide (P06 ticket 147). Android's back button
 // goes from a quest to the list and from the list to the map.
 export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): ReactElement | null {
   const open = openOf(flow);
@@ -198,7 +198,6 @@ export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): Rea
     >
       <Risen>
         <FrameCard
-          capHigh
           lowEnd={shown === null ? null : lowEnd}
           barRoom={bottom + (actions === null ? space[4] : space[2] + ACTION_HEIGHT + OPEN_EDGE)}
           chip={head}

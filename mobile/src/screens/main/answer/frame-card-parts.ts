@@ -56,9 +56,6 @@ export interface FrameCardProps {
   skippedLine?: boolean;
   // Low shows the content whole up to the middle step, as while the keyboard is up.
   fit?: boolean;
-  // A stepped card's high step stops at a shorter content, never under middle (P06 ticket 147). Left out, high is its
-  // cap whatever the content.
-  capHigh?: boolean;
   // Null leaves the card empty.
   children: ReactNode;
 }
