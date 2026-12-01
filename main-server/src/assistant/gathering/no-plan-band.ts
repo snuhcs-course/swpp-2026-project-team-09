@@ -81,7 +81,7 @@ export function withBand(noPlan: AnswerReply['noPlan'], bandOf: () => TimeBand):
 // where it found no plan.
 export function mealNoPlanBand(naming: Naming): TimeBand {
   const { input, now, others } = naming.args;
-  const asked = handSpanOf(input) ?? windowOf(input);
+  const asked = handSpanOf(input, now) ?? windowOf(input);
   const { skipped = [] } = naming.asker;
   const label = (placeId: string): string => naming.placeLabel(placeId);
   const meal = mealWindow(input.date, input.meal);
@@ -105,15 +105,17 @@ export function mealNoPlanBand(naming: Naming): TimeBand {
 }
 
 // The span the User set on the card by hand, past the meal's serving too (PR 943's review): from the start set, or the
-// meal's, to the end set, or the longest meal after the start. Null for a window not set by hand.
-function handSpanOf({ date, meal, window }: MealInput): Interval | null {
+// meal's, to the end set, or the longest meal after the start. A start that has passed counts as now, as in `leaveOf`
+// (PR 943's review). Null for a window not set by hand, and for one whose end has passed too.
+function handSpanOf({ date, meal, window }: MealInput, now: Date): Interval | null {
   if (window.byHand !== true || (window.from === null && window.until === null)) {
     return null;
   }
-  const start = window.from === null ? mealWindow(date, meal).start : onDay(date, window.from);
+  const set = window.from === null ? mealWindow(date, meal).start : onDay(date, window.from);
+  const start = set < now ? now : set;
   const end =
     window.until === null ? new Date(start.getTime() + LONGEST_MEAL_SECONDS * 1000) : onDay(date, window.until);
-  return { start, end };
+  return start < end ? { start, end } : null;
 }
 
 // A meeting's: the day's hours as the User narrowed them, or the day's own when that left none, over the day's hours,

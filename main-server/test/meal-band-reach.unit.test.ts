@@ -82,3 +82,18 @@ describe('The lanes of a lunch’s band', () => {
     );
   });
 });
+
+// PR 943's review: `handSpanOf` gave the span as it was set, so a start that had passed came back as a bar in the past.
+// A start set to 11:50, asked again at 13:05 with nothing serving: the bar ran 11:50–12:50, ending before now.
+describe('A lunch’s band with nothing planned, its start set by hand and passed', () => {
+  beforeAll(() => readUnmetWorld());
+
+  it('starts at now, as a passed start counts as now, and keeps the longest meal after it', () => {
+    const window = { from: '11:50', until: null, byHand: true as const };
+    const hours = restaurants().map(() => ({ opensAt: '11:00', closesAt: '13:00' }));
+    const band = answerFor({ people: [me()], clock: '13:05', window, hours }).noPlan?.band;
+
+    expect(band?.startAt).toBe(time('13:05'));
+    expect(Date.parse(band?.endAt ?? '')).toBeGreaterThan(Date.parse(time('13:05')));
+  });
+});
