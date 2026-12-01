@@ -3,6 +3,7 @@
  *
  * 2026-10-05  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
@@ -38,10 +39,10 @@ describe('MapPin', () => {
   });
 
   it('shows a Friend as an Avatar with the status', async () => {
-    await render(<MapPin kind="friend" name="김서연" status="moving" />);
+    await render(<MapPin kind="friend" name="김서연" status="on" />);
 
     expect(screen.getByText('서연')).toBeVisible();
-    expect(screen.getByLabelText('김서연 · 이동 중')).toBeVisible();
+    expect(screen.getByLabelText('김서연 · 위치 켜짐')).toBeVisible();
   });
 });
 

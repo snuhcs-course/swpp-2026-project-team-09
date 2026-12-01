@@ -204,22 +204,8 @@ export interface PositionKept {
   privateZone?: boolean;
 }
 
-// `on` is a Friend the User can see who has no status: all the main server says is that the position is shared.
-export type Presence = 'free' | 'class' | 'moving' | 'on' | 'off';
-
-// The app's own: what the frame's friend list and card show and no answer holds.
-export interface FriendStatus {
-  userId: string;
-  presence: Presence;
-  // "중앙도서관"; "" for a Friend whose location is off.
-  where: string;
-  // "공강 · 중앙도서관 근처 · 15:00까지 비어 있어요"
-  detail: string;
-  // "도보 4분": how far the Friend is from the User. "" when it is not known.
-  walk: string;
-  // An image address. Null shows the name's letters.
-  photo: string | null;
-}
+// `on` is a Friend the User can see, whose position is shared; `off` one the User cannot.
+export type Presence = 'on' | 'off';
 
 // --- Quests ---
 

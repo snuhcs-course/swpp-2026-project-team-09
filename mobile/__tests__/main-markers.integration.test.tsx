@@ -55,18 +55,18 @@ describe('the map of the main screen, with the whole campus in view', () => {
   it('shows the Friends who can be seen and the member of the Party as small teardrops in their colours', async () => {
     await openMain();
 
-    expect(lookOf(FRIEND)).toBe('person:small:free:f1');
-    expect(lookOf('정하은 · 수업 중 · 301동 · 13:50에 끝나요')).toBe('person:small:class:f5');
-    expect(lookOf('임채원 · 이동 중 · 교내 순환 셔틀 · 302동 방향')).toBe('person:small:moving:f10');
+    expect(lookOf(FRIEND)).toBe('person:small:on:f1');
+    expect(lookOf('정하은')).toBe('person:small:on:f5');
+    expect(lookOf('임채원')).toBe('person:small:on:f10');
     expect(lookOf(MEMBER)).toBe('person:small:member:pm1');
-    expect(screen.getAllByTestId(/^person:small:(free|class|moving):/u)).toHaveLength(10);
+    expect(screen.getAllByTestId(/^person:small:on:/u)).toHaveLength(10);
   });
 
   it('has no marker for a Friend whose position is not known', async () => {
     await openMain();
 
-    expect(screen.queryByRole('button', { name: /^서지우 · /u })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^신예린 · /u })).toBeNull();
+    expect(screen.queryByRole('button', { name: '서지우' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '신예린' })).toBeNull();
   });
 
   it("shows the Party and the Shared Quest as dots, and the Global Event, which the User starred, as the star's mark, without names", async () => {
@@ -86,7 +86,7 @@ describe('the map of the main screen, closer', () => {
 
     await zoomIn(user, 2);
 
-    expect(lookOf(FRIEND)).toBe('person:full:free:f1');
+    expect(lookOf(FRIEND)).toBe('person:full:on:f1');
     expect(lookOf(MEMBER)).toBe('person:full:member:pm1');
     // One Party goes to the Global Event: its pin has no count.
     expect(lookOf(EVENT)).toBe('official:pin:starred');
@@ -115,7 +115,7 @@ describe('the map of the main screen, closest', () => {
     await zoomIn(user, 3);
     await press(user, FRIEND);
 
-    expect(lookOf(FRIEND)).toBe('person:full:free:f1:selected');
+    expect(lookOf(FRIEND)).toBe('person:full:on:f1:selected');
     expect(lookOf(DINNER)).toBe('party:pin:label="저녁 약속"');
     expect(wordsUnder(FRIEND, '김민준')).toBeNull();
     expect(wordsUnder(DINNER, '저녁 약속')).toBeNull();
@@ -149,10 +149,10 @@ describe('a selected marker', () => {
     const user = await openMain();
 
     await press(user, FRIEND);
-    expect(lookOf(FRIEND)).toBe('person:small:free:f1:selected');
+    expect(lookOf(FRIEND)).toBe('person:small:on:f1:selected');
 
     await press(user, EVENT);
-    expect(lookOf(FRIEND)).toBe('person:small:free:f1');
+    expect(lookOf(FRIEND)).toBe('person:small:on:f1');
     expect(lookOf(EVENT)).toBe('official:dot:starred:selected');
   });
 
