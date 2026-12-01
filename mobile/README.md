@@ -1299,6 +1299,9 @@ invitations (`초대 {n}`, red).
   sends `PATCH /quests/:questId` with the description, the capacity, the Join Policy and the board, adds the Sub Quest
   `모이기` when `언제` moved from the event's start, and invites (`form/use-send.ts`). When a step after attending is
   refused, the Quest stays: the form says why and opens its room.
+  The picker's row of an event the User already holds a 파티 for adds the 파티's badge and fill as 파티 찾기/모집
+  draws them, "내 파티 1/4명 · 열기" ("참여 중" when another leads it), with › in place of the check, and leads to that
+  파티 instead of choosing the event (see 파티 찾기/모집 below).
 - **내 파티**: the chips `전체`, `비공개` and `공개`, and the groups `활성화 중`, `활성화 알림`, then the next Sub Quest's
   day (`오늘`, `내일`, `이번 주` to Sunday, `다음 주`, `그 이후`, `시간 미정`). A card has the kind, a Badge of its
   members, its recruiting or its running Party, the next Sub Quest and the Holders; a Party running without the User
@@ -1345,9 +1348,15 @@ User enters a Quest, `QUEST_ENDED` says "이미 끝난 파티예요".
   "참여 중" with its Leader otherwise), then the Quests gathering for it (`GET /quests/recruiting?globalEventId=`),
   each with its fill and its next Sub Quest. The User's own opens its room; another's asks "‘{title}’에
   참여할까요?" and joins an Open Quest (`POST /quests/:questId/join`, then its room) or asks to join an Approval one
-  (`POST /quest-join-requests`). "+ 파티 모집", like the map card's "같이 갈 사람 찾기", opens the room of a Quest the
-  User already holds with others for the event, with "이 행사에 함께 가는 파티가 이미 있어요", and 파티 만들기 with the
-  event chosen otherwise (`/party-form?eventId=<id>`, `use-party-create.ts`).
+  (`POST /quest-join-requests`). **An event the User already holds a 파티 for** (`src/features/events/own-party.ts`):
+  one person holds one Quest per event, so every way of making a 파티 for it leads to that 파티 instead, through
+  `useOpenOwnParty` in `use-party-create.ts`: held alone, its edit form (`/party-form?questId=<id>`); held with others,
+  its room with "이 행사에 함께 가는 파티가 이미 있어요". "+ 파티 모집", the map card's "같이 갈 사람 찾기" and the
+  marked row of 관련 행사 고르기 all do this, and open 파티 만들기 with the event chosen otherwise
+  (`/party-form?eventId=<id>`). A Quest taken alone ("여기로") is no 파티: making one for its event turns it into one.
+  Sending the form reads the User's Quests afresh before attending, and when a 파티 for the event turns up there (made
+  on another device meanwhile), it changes nothing, says "이 행사에 내 파티가 이미 있어요" or the words above, and opens
+  that 파티 as above; the chat's Proposal card does the same.
 
 **The date·time sheet** (`src/screens/date-time-sheet.tsx`) is shared: "언제" with the range in words ("오늘 15:00 –
 16:00"), 21 days from today in Korea's time, a start → end line whose pale pill is the side being set, the hours and the
@@ -2643,6 +2652,16 @@ session the cells show names only, and a tap fills the largest space of the room
 seat for its time, the phone fills the space of the same kind with the most free seats, else the one with the most.
 The chat keeps the room shown with the card, and later requests send the card by the key of that room's book card,
 which names the space and the time and no count.
+
+### 좌석 현황 on 관정관's card (P06 ticket 135)
+
+"좌석 현황" on 관정관's card of the 공부공간 layer sends nothing to the Assistant. It starts a new conversation with the
+app's own turn (`askOwn`): "관정관 좌석 현황" as the User's words, and as the reply the seats bubble a booking's
+"좌석 현황 보기" gives too (`seatsBubble` in `library/own-bubbles.ts`), for the first room of the room list's order
+that the layer's sectors hold, its largest seat space (`firstRoomSpace`: the 7층 열람실). The seats card shows the
+login line and 로그인 without a library session, "다시 시도" after a failed read, the seat map once the seats are read,
+and, while the reading room is closed, one line from its hours, such as "오늘 23:00에 닫았어요 · 내일 07:00에 열어요",
+with no seat map and no read. Words the User types about the seats still go to the Assistant.
 
 ### Privacy
 

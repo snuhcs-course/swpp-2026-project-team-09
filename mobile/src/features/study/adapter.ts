@@ -4,6 +4,7 @@
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LibrarySpace } from '@/api/assistant-types';
@@ -22,7 +23,6 @@ import { ROUTE_BUTTON } from '@/features/map/route-words';
 // campus is in view.
 
 export const NO_HOURS = '운영 시간 확인 필요';
-export const LIVE_SEATS_WORDS = '관정도서관 좌석 현황 보여줘';
 
 // "경영대학 학생만 사용할 수 있어요"; for 대학원, "대학원생만 사용할 수 있어요".
 export function refusalOf(restrictedTo: string): string {

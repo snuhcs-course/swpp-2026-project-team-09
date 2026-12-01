@@ -175,7 +175,7 @@ export function fixedBefore(plan: Pick<Plan, 'band' | 'parts' | 'startAt'>): Fix
 }
 
 // Where a person of a Plan sets out from, as the answer used it: the end of a fixed thing of theirs at its place (a
-// Class or a Quest ending between now and the Plan's start), the place alone when no such thing ends there in that
+// Class or a Quest ending between now and the Plan's start, or one the Plan was moved to run into), the place alone when no such thing ends there in that
 // time, as an older reply gives for a Class already over, their own position, or null when it is not known.
 export type StartPoint =
   | { kind: 'item'; at: string; label: string | null; place: string }
@@ -194,17 +194,31 @@ export function startOf(plan: Pick<Plan, 'band' | 'parts' | 'startAt'>, userId?:
   const now = Date.parse(plan.band.now);
   const start = Date.parse(plan.startAt);
   const lane = plan.band.lanes.find((one) => one.userId === part.userId);
-  const item = (lane?.busy ?? []).findLast(({ endAt }) => Date.parse(endAt) >= now && Date.parse(endAt) <= start);
+  // One the meal was moved to run into counts too: where the User sets out from and when it ends did not change (the
+  // user's check, 2026-11-30, picture 240: "18:00 303동" became "303동").
+  const end = Date.parse(plan.band.endAt);
+  const item = (lane?.busy ?? []).findLast(
+    ({ startAt, endAt }) => Date.parse(endAt) >= now && Date.parse(startAt) < start && Date.parse(endAt) < end,
+  );
   return item === undefined
     ? { kind: 'place', place: origin.place.label }
     : { kind: 'item', at: item.endAt, label: item.label ?? null, place: origin.place.label };
 }
 
-// The fixed thing after the Plan, starting at or after its end, with the time it starts; null for none.
-export function fixedAfter(plan: Pick<Plan, 'band' | 'parts' | 'endAt'>): FixedThing | null {
+// The fixed thing after the Plan, with the time it starts; null for none: the first one starting after its start and
+// ending after its end, so that one the Plan's end was moved to run into is still it, as on the other side (PR 901's
+// review: "20:00 303동" beside the Class at 18:40 in 303동 the meal ran into).
+export function fixedAfter(plan: Pick<Plan, 'band' | 'parts' | 'startAt' | 'endAt'>): FixedThing | null {
+  const start = Date.parse(plan.startAt);
   const end = Date.parse(plan.endAt);
-  const next = myBusy(plan).find(({ startAt }) => Date.parse(startAt) >= end);
+  const next = myBusy(plan).find(({ startAt, endAt }) => Date.parse(startAt) > start && Date.parse(endAt) > end);
   return next === undefined ? null : { at: next.startAt, label: next.label ?? null };
+}
+
+// The first fixed thing starting at or after the Plan's end, which bounds the time it may take.
+function startingAfter(plan: Pick<Plan, 'band' | 'parts' | 'endAt'>): string | undefined {
+  const end = Date.parse(plan.endAt);
+  return myBusy(plan).find(({ startAt }) => Date.parse(startAt) >= end)?.startAt;
 }
 
 const MINUTE = 60_000;
@@ -213,12 +227,12 @@ const MINUTE = 60_000;
 const SHORTEST_MEAL = 15;
 
 // Whether a meal Plan fits its band: arriving inside it, fifteen minutes there, and the walk on, before the next fixed
-// thing, or before the band's end with none.
+// thing, or before the band's end with none. That is the first one starting after the meal's end: one a meal set by
+// hand runs into was planned over by the main server, and fades nothing.
 export function fitsBand(plan: Pick<Plan, 'band' | 'parts' | 'scene' | 'startAt' | 'endAt'>): boolean {
   const start = Date.parse(plan.startAt);
   const on = plan.scene.routes.find(({ role }) => role === 'next')?.minutes ?? 0;
-  const next = fixedAfter(plan);
-  const end = Date.parse(next?.at ?? plan.band.range.endAt);
+  const end = Date.parse(startingAfter(plan) ?? plan.band.range.endAt);
   return start >= Date.parse(plan.band.range.startAt) && start + (SHORTEST_MEAL + on) * MINUTE <= end;
 }
 

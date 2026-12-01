@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AssistantReply } from '@/api/assistant-types';
@@ -284,10 +285,8 @@ describe("Several requests' steps on the map, once framed", () => {
     const { user, moves, framed } = await framedSteps();
 
     // Another plan is chosen in the step's list, as a meal alone's (P03 ticket 25: a step lists its plans and has no
-    // pager); the menu the press opens is closed again.
+    // pager); a first press on a row only chooses it (P05 ticket 117).
     await user.press(screen.getByTestId('meal-row-2'));
-    await pass(300);
-    await user.press(screen.getByTestId('meal-menu-back'));
     await pass(1000);
 
     expect(screen.getByTestId('meal-row-2')).toBeSelected();
