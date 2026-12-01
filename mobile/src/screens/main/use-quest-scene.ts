@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -33,6 +34,8 @@ export interface QuestScene {
   // The one way into it: its map card's "일정 보기", a press on its row of the Quest list on the map, and the same on
   // the whole screen, by the main screen's address `/main?scene=<questId>`. An open card gives way to it.
   open: (questId: string) => void;
+  // Whether the Quest is one the User holds, whose scene `open` can show: a recruiting 파티 of others has none.
+  owns: (questId: string) => boolean;
   // ✕, Android's back button, and a drag down close it to the map.
   close: () => void;
 }
@@ -70,7 +73,8 @@ export function useQuestScene(selection: Selection, framed: boolean): QuestScene
   useBackToClose(quest !== null && focused, close, { edge: false });
   const steps = useMemo(() => (quest === null ? NO_STEPS : inPlanOrder(quest.subQuests)), [quest]);
   const scene = useMemo(() => (quest === null ? null : placedSceneOf(steps)), [quest, steps]);
-  return { shown: quest !== null, quest, steps, scene, step, showStep: setStep, open, close };
+  const owns = useCallback((id: string): boolean => quests?.some((held) => held.id === id) ?? false, [quests]);
+  return { shown: quest !== null, quest, steps, scene, step, showStep: setStep, open, owns, close };
 }
 
 interface OpenCards {
