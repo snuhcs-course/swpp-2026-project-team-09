@@ -68,7 +68,7 @@ const InHiddenSheet = createContext(false);
 
 // A screen the sheet opened, such as a 파티's post from a row, is pushed over the sheet's screen. The sheet stays open
 // under it with its content and scroll, draws nothing, takes no touch and no back button, and shows again as it was
-// once back returns to its screen (P06 tickets 90 and 165). So a sheet opens a screen without closing first. Its screen
+// once back returns to its screen (P06 tickets 90 and 167). So a sheet opens a screen without closing first. Its screen
 // left for another tab, as after 파티 올리기, it closes: it stays only for a back.
 function useHidden(open: boolean, onClose: () => void, held: boolean): boolean {
   const inFront = useScreenInFront();

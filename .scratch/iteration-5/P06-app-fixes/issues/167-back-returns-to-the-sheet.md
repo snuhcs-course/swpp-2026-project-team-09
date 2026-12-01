@@ -1,4 +1,4 @@
-# 165: Back from a screen a sheet opened returns to that sheet
+# 167: Back from a screen a sheet opened returns to that sheet
 
 Parent: [P06 spec](../spec.md)
 Status: ready-for-human (built; waits for the phone)

@@ -16,7 +16,7 @@ import { startFresh } from './support/mocks';
 import { submit } from './support/party-form';
 import { askMainServer, DINNER, PHONE_NOW } from './support/server';
 
-// Back from a screen that a sheet opened returns to that sheet, as it was (P06 ticket 165), against the fake main
+// Back from a screen that a sheet opened returns to that sheet, as it was (P06 ticket 167), against the fake main
 // server: the 행사 tab's "모집 중인 파티" sheet, whose rows open a post or a room and whose 파티 모집 opens the form.
 
 jest.mock('expo-location');

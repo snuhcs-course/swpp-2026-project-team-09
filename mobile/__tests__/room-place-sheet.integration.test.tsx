@@ -221,7 +221,7 @@ describe('a point picked on the map from the place sheet', () => {
 });
 
 // The place sheet stands in the 일정 sheet, whose content the overlay draws out of the room's navigation: it is hidden
-// with that sheet while the map is in front (P06 ticket 165, PR 956's review).
+// with that sheet while the map is in front (P06 ticket 167, PR 956's review).
 describe('back from the map the room’s place sheet opened', () => {
   it('returns to both sheets as they were, neither of which the map showed', async () => {
     const back = holdBackButton();
