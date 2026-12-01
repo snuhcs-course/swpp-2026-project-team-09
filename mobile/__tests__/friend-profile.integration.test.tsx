@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -17,8 +18,7 @@ import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, JI_WOO, MIN_JUN, PHONE_NOW } from './support/server';
 
 // A Friend's profile card on the everyday map (P02 ticket 18), opened by a press on the face of the fake main server's
-// 김민준, whom the User sees at the exact position, over the main server's Friends. The main server's statuses are the
-// mock's, which name no Friend of the fake server, so his card has no status line.
+// 김민준, whom the User sees at the exact position, over the main server's Friends.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({

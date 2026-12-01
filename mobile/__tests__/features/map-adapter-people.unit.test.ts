@@ -30,27 +30,24 @@ import {
 import { cardId, friendIdOf, toCards } from '@/features/map/adapter';
 
 describe('toCards of Friends', () => {
-  it('a Friend with a recent position → the Avatar, the status and the way, and 파티 만들기', () => {
+  it('a Friend with a recent position → the Avatar, the way, and 파티 만들기', () => {
     const [card] = toCards(sources({ friends: [friendView(MIN_JUN)], positions: [measured('min-jun', MINUTE)] }));
     expect(card).toEqual({
       id: 'friend:min-jun',
       kind: 'friend',
-      mark: { type: 'person', id: 'min-jun', name: '김민준', photo: null, presence: 'free', stale: false },
-      marker: { name: '김민준 · 공강 · 중앙도서관 근처', short: '민준', count: 0, minutesOld: null },
+      mark: { type: 'person', id: 'min-jun', name: '김민준', photo: null, presence: 'on', stale: false },
+      marker: { name: '김민준', short: '민준', count: 0, minutesOld: null },
       subLabel: '경영학과',
       title: '김민준',
-      lines: [
-        { icon: 'info', text: '공강 · 중앙도서관 근처' },
-        { icon: 'route', text: '도보 4분' },
-      ],
+      lines: [{ icon: 'route', text: '도보 4분' }],
       primary: { label: '파티 만들기', action: 'private-party', userId: 'min-jun' },
       secondary: null,
       position: HALL,
     });
   });
 
-  it('a Friend whose position is 5 minutes old → dimmed, with the age in place of the status', () => {
-    const friends = [friendView(MIN_JUN, { detail: '', walk: '' })];
+  it('a Friend whose position is 5 minutes old → dimmed, with the age', () => {
+    const friends = [friendView(MIN_JUN, { walk: '' })];
     const [card] = toCards(sources({ friends, positions: [measured('min-jun', 5 * MINUTE)] }));
     expect(card).toMatchObject({ mark: { stale: true }, marker: { name: '김민준', minutesOld: 5 } });
     expect(card?.lines).toEqual([{ icon: 'info', text: '마지막 위치 5분 전' }]);
