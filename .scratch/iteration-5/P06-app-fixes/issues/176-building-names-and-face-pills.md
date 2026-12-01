@@ -24,11 +24,23 @@ These are from the owner, 2026-12-01, on the proposal pages "건물 이름과 �
   - A press opens the first face's card, whose head has a small face round for each other. This is how a place's things switch.
   - Faces only near each other stay apart, and a face never joins a place's mark.
   - `withFaceGroups` (`face-groups.ts`), `MapFacePill`, and a `faces` mark and look. A person is a card choice of the kind `person`.
+- **From the owner's emulator check (2026-12-01):**
+  - The pill is drawn among the Avatars, so it stands over a place's mark, as one face does.
+  - A face in a card's head is 32, as large as a place's round and "+N".
+  - No name stands under a face on the map, as none stands under a place. The card says who it is and how old the position is.
+  - A pill's "+N" is a mark's number in size, 13 close and 11 far, in the faces' pill and the kinds' pill alike.
 
 ## Acceptance
 
 - [x] The server's labels take the number first (`study-lookup.unit`, `way-lookup.unit`, `way-deadline.unit`, `way-already-there.unit`, `way-shuttle-estimate.unit`, `study-plan.unit`, `place-card-here.unit`).
 - [x] Faces at one point are one group, opened on the first face with a round for each other. One face, faces near each other, and a place at the point stay apart. The pill draws three faces and "+N" (`face-groups.unit`).
-- [ ] On the phone: building names in the new form after a Release; a pill of faces where two Friends share one building.
+- [x] The pill stands among the Avatars; a face in the head is a place's round's size; no name under a face; "+N" is a mark's number (`face-groups.unit`).
+- [x] On the emulator with the mock: the pill near and far, its card, and the fixes (`emulator-shots/176/01-08`).
+- [ ] On the phone: building names in the new form after a Release.
 
 ## Comments
+
+### Agent usage (2026-12-01)
+
+- Agent time: about 3 hours over this session, an estimate.
+- Tokens: not measured apart from the session's other tickets (#969, #974), which shared it.
