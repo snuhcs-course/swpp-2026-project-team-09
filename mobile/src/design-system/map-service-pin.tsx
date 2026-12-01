@@ -10,7 +10,7 @@ import type { ReactElement } from 'react';
 import { MapMark } from './map-mark';
 import { color, kindTone } from './tokens';
 
-// A restaurant on the map (P06-129): the map mark of 32 in the meal's coral with a white fork and knife, 40 with the
+// A restaurant on the map (P06-129): the map mark of 32 in the meal's coral with a white fork and knife, and the
 // halo while chosen. It sits on its centre. `dot` carries the red dot.
 export function MapRestaurant({ selected = false, dot = false }: { selected?: boolean; dot?: boolean }): ReactElement {
   return (

@@ -42,13 +42,13 @@ function placeOf(name: string): { left: number; top: number } {
 }
 
 // Partitions: a label at each of the four sides. Expected values: the brief's anchor, the centre of the symbol box,
-// 20 from the look's edge on the label's other side (the box of 40), against the round of 36's 18.
+// 16 from the look's edge on the label's other side (the box of 32, P06-163), against the round of 36's 18.
 describe("an answer's look on the plain ground", () => {
   it.each([
-    ['right', 100, 36, -2, 0],
-    ['left', 100, 36, -62, 0],
-    ['below', 120, 80, -42, -2],
-    ['above', 120, 80, -42, -42],
+    ['right', 100, 36, 2, 0],
+    ['left', 100, 36, -66, 0],
+    ['below', 120, 80, -42, 2],
+    ['above', 120, 80, -42, -46],
   ] as const)('stands on the centre of its symbol box with a label %s', async (side, width, height, dx, dy) => {
     await render(<Map {...EMPTY} markers={[ROUND, answerAt(side)]} />);
 

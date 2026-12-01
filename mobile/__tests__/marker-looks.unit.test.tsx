@@ -66,14 +66,14 @@ describe("a person's look drawn", () => {
     expect(screen.queryByText('+')).toBeNull();
   });
 
-  it('is the face round of 32 in its presence rim, with no green dot, and 40 with the halo while chosen', async () => {
+  it('is the face round of 32 in its presence rim, with no green dot, and 32 with the halo while chosen', async () => {
     const { rerender } = await render(<LookView look={SEO_YEON} testID="look" />);
     expect(screen.getByTestId('look:face')).toHaveStyle({ width: 32, borderColor: presence.free });
     expect(screen.queryByTestId('look:exact')).toBeNull();
 
     await rerender(<LookView look={{ ...SEO_YEON, selected: true }} testID="look" />);
     expect(screen.getByTestId('look:face')).toHaveStyle({
-      width: 40,
+      width: 32,
       boxShadow: `${markHalo(presence.free)}, ${mapMark.chosenShadow}`,
     });
   });

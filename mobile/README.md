@@ -562,7 +562,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   the User's Party and a Shared Quest are `MapTag`'s map mark (`MapMark`, P06-129): a round of 24 while the whole
   campus is in view and of 32 from the `pins` level, a 파티 and a 퀘스트 filled with a white icon, a 행사 white inside a
   ring of its colour; from the `names` level a capsule of that height with the icon and the short name, drawn into the
-  marker's picture. A mark sits on its centre and has no tail; a chosen one is 40 with a halo 6 wide in its own colour
+  marker's picture. A mark sits on its centre and has no tail; a chosen one is 32, the standard size (P06-163), with a halo 6 wide in its own colour
   at 26%. 내 일정 keeps the light glass tag (changelog 11.24 § 4-4). Several
   kinds at one place are one such tag with a round for each kind. A Party's pin counts its members; a Global Event's counts the Quests
   that gather for it (`GET /quests/recruiting`) when they are more than one. Of the Global Events, only Favorite Events
@@ -1748,13 +1748,14 @@ The app's look is the team's design system "SNU Now", the one the wireframes are
 A repeated element that the design system lacks becomes a shared component here, not a copy in each screen.
 
 Every mark on the map is one part, `MapMark` (`map-mark.tsx`, P06-128): a round, a face round or the shuttle's
-rounded square at one of four sizes from `mapMark` in `tokens.ts` (14, 24, 32 and 40, each across its white ring of
-2), on its centre and with no tail. A chosen mark is 40 with a halo 6 wide in its own colour at 26% (a dot stays 14),
+rounded square at one of three sizes from `mapMark` in `tokens.ts` (14, 24 and 32, each across its white ring of
+2), on its centre and with no tail. A chosen mark is 32, the standard size (P06-163), told by its fill, a halo 6 wide in its own colour at 26% and its label (a dot stays 14),
 and a dimmed one is at 45%. `MarkBadges` draws the signals the same way on every mark: the red dot of 12 or a glyph
 badge of 16 at the upper right and the count, a dark pill 18 high, at the lower right.
 
 `MapDot` is a marker from far away, which the frames draw and the design system does not name. A 행사, a 파티 and a
-퀘스트 are `MapTag`'s mark of 24; a campus service is a dot of 14 in its colour, with the halo when selected.
+퀘스트 are `MapTag`'s mark of 24; a campus service, such as a shuttle stop, is a rounded square of 14, as it was before at 13
+(`mapMark.stop`), in its colour inside a white rim, with the halo when selected.
 `MapStudyPin` is the 공부공간 layer's mark of 32 in `svcStudy` with a white open book (`bookOpen`) (grey and dimmed
 for a building the User may not use), and `MapStudyCluster` a light see-through round of that colour with the
 count in a round of it (changelog 11.24 § 4-6; the canvas's sky sank into the map's campus). The 식당 layer's pin is
@@ -1763,14 +1764,14 @@ words read on. 공부공간 shows the open book everywhere.
 
 `MapPerson` is a person on the map, the same on the everyday map and in an answer (P06-143): `MapMark`'s face round,
 the photo or two letters of the name on a soft ground inside a rim of 2 in a colour of `presence`, 24 in its `small`
-form and 32 otherwise, on its centre. A selected one is 40 with the halo in its rim's colour; a stale or faded one is
+form and 32 otherwise, on its centre. A selected one is 32 with the halo in its rim's colour; a stale or faded one is
 at 45%. `dashed` draws the rim dashed, for a position guessed from the Timetable. `badge` puts a glyph badge of 16 at
 its upper right: "+" (`add`), "✓" (`accepted`) or "?" (`waiting`). `presence`
 names the colours of what a person is doing: `free`, `class`, `moving` and `off`, the statuses, which an Avatar's dot
 uses too, and `member`, a member of the User's Party who is no Friend.
 
 `MapRestaurant` is a restaurant on the map (changelog 11.24 § 4-5): the coral mark of 32 with a white fork and knife;
-selected, 40 with the halo. `DayTile` is a day to choose as the
+selected, the same 32 with the halo. `DayTile` is a day to choose as the
 `PartyCreate` frame's date sheet draws it: 52 by 60, the day's name over its number, Sunday in red, Saturday in blue,
 the chosen one in navy.
 
@@ -1941,9 +1942,9 @@ for each look and kept for as long as the app runs:
     which is new with every answer of the server, is no part of the name;
   - a place of each kind of the design system, as a `dot` from far away or a `pin` from close, a pin with its
     `count` when it has one, `selected` or not, such as `official:dot`, `party:pin:4` and `party:pin:4:selected`;
-  - a mark of an answer (`answer`): `MapAnswerMark`, a symbol box of 40, the chosen mark's side, which may be empty,
+  - a mark of an answer (`answer`): `MapAnswerMark`, a symbol box of 32, the chosen mark's side, which may be empty,
     and a label at one side of it, words included, named by what it draws, such as `answer:[…]`. It stands on the
-    centre of its symbol box. Its numbered marks are `MapMark`'s (P06-131): the chosen place filled at 40 with the
+    centre of its symbol box. Its numbered marks are `MapMark`'s (P06-131): the chosen place filled at 32 with the
     halo, a candidate not chosen the pale round of 24 for every kind, a dropped place, a shuttle stop and a Quest
     already set a dot of 14; the minutes capsule and the chips are 24 high in Bold 12.
 - Two looks that draw the same picture have the same name, so the pictures stay few: two for each person in each

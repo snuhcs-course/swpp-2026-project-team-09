@@ -55,7 +55,7 @@ export function KindRounds({ kinds, starred = false }: Omit<GroupProps, 'selecte
 // The coloured parts a pill draws: three at most, and past three a white end part with how many more.
 export const PILL_PARTS = 3;
 
-// The pill's height across its ring and a part's width inside it: 32 from close, 24 from far away, 40 while chosen,
+// The pill's height across its ring and a part's width inside it: 32 from close and while chosen, 24 from far away,
 // as the map mark (P06-129).
 function sizes(far: boolean, selected: boolean): { side: number; part: number; icon: number } {
   const size = far ? 'small' : 'normal';
@@ -114,7 +114,7 @@ function Part({
 // Several kinds of things at one place (P06-96, P06-129): a pill of the map mark's height split into the kinds' own
 // parts, each with its icon, in the app's order of kinds, parted by thin white seams, inside a white ring of 2. Four
 // kinds or more: three parts and a white end part with "+N". No name at any level, no tail: it sits on its centre. A
-// chosen one is 40 high with the navy halo. The red dot stands at its upper right. A screen reader says the kinds.
+// chosen one is 32 high with the navy halo. The red dot stands at its upper right. A screen reader says the kinds.
 function GroupTag({ kinds, selected = false, starred = false, far = false, dot = false }: GroupTagProps): ReactElement {
   const { side, part, icon } = sizes(far, selected);
   const shown = kinds.length > PILL_PARTS + 1 ? kinds.slice(0, PILL_PARTS) : kinds;

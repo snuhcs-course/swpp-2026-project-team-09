@@ -56,7 +56,7 @@ interface MapPersonProps {
 
 // A person on the map, on the everyday map and in an answer alike (P06-143): the map mark's face round, the photo or
 // the letters on a pale ground inside a rim of 2 in the tone's colour, solid where the position is measured and dashed
-// where it is guessed. 32 across, 24 from far away; chosen, 40 with the halo in the rim's colour; dimmed at 45%. It
+// where it is guessed. 32 across, 24 from far away; chosen, 32 with the halo in the rim's colour; dimmed at 45%. It
 // sits on its centre.
 export function MapPerson({
   name,

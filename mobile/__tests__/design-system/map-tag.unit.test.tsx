@@ -60,12 +60,12 @@ describe('the markers of a 파티, a 퀘스트 and a 행사', () => {
 });
 
 describe('a chosen 파티 and a named one', () => {
-  it('draws a chosen 파티 at 40 with the halo in its navy, its white ring kept', async () => {
+  it('draws a chosen 파티 at 32 with the halo in its navy, its white ring kept', async () => {
     await render(<MapPin kind="party" selected />);
 
     expect(drawn('파티')).toHaveStyle({
-      height: 40,
-      width: 40,
+      height: 32,
+      width: 32,
       borderColor: color.surface,
       boxShadow: `${markHalo(color.snuBlue)}, ${mapMark.chosenShadow}`,
     });
@@ -111,30 +111,46 @@ describe('the markers of the campus services', () => {
     expect(screen.getByLabelText(name).children).toHaveLength(1);
   });
 
-  it('draws a chosen 식당 at 40 with the halo in its coral', async () => {
+  it('draws a chosen 식당 at 32 with the halo in its coral', async () => {
     await render(<MapPin kind="dining" selected />);
 
     expect(drawn('식당')).toHaveStyle({
-      width: 40,
+      width: 32,
       boxShadow: `${markHalo(kindTone.meal.ink)}, ${mapMark.chosenShadow}`,
     });
   });
 
-  it('draws the shuttle vehicle as a rounded square of 32 with no stick, and a stop as a dot of 14', async () => {
+  it('draws the shuttle vehicle as a rounded square of 32 with no stick', async () => {
     await render(<MapPin kind="shuttle" />);
     expect(drawn('셔틀버스')).toHaveStyle({ width: 32, height: 32, borderRadius: 32 * 0.28 });
     expect(screen.getByLabelText('셔틀버스').children).toHaveLength(1);
-
-    await render(<MapDot kind="shuttle" />);
-    expect(drawn('셔틀버스')).toHaveStyle({ width: 14, height: 14, backgroundColor: kindTone.shuttle.ink });
   });
+});
 
-  it('keeps a chosen stop a dot of 14, with the halo in its purple', async () => {
-    await render(<MapDot kind="shuttle" selected />);
+// The owner on #912's phone picture (2026-12-01): a stop on the route stays the rounded square it was, in the shuttle's
+// purple inside a white rim, not a round, at 14, the set's smallest (it was 13), one named value to try.
+describe('a shuttle stop', () => {
+  it('is a rounded square of 14, purple inside a white rim of 2', async () => {
+    await render(<MapDot kind="shuttle" />);
 
+    expect(mapMark.stop.side).toBe(14);
     expect(drawn('셔틀버스')).toHaveStyle({
       width: 14,
       height: 14,
+      borderRadius: 3,
+      borderWidth: 2,
+      borderColor: color.surface,
+      backgroundColor: kindTone.shuttle.ink,
+    });
+  });
+
+  it('keeps its square when chosen, with the halo in its purple', async () => {
+    await render(<MapDot kind="shuttle" selected />);
+
+    expect(screen.getByLabelText('셔틀버스')).toBeSelected();
+    expect(drawn('셔틀버스')).toHaveStyle({
+      width: 14,
+      borderRadius: 3,
       boxShadow: `${markHalo(kindTone.shuttle.ink)}, ${mapMark.chosenShadow}`,
     });
   });
@@ -182,11 +198,11 @@ describe('the pill from far away, chosen, and with its dot', () => {
     expect(drawn('파티 · 공식 행사')).toHaveStyle({ height: 24 });
   });
 
-  it('draws a chosen pill 40 high with the navy halo, not 1.18 times larger', async () => {
+  it('draws a chosen pill 32 high, its size unchanged, with the navy halo, not 1.18 times larger', async () => {
     await render(<MapGroupPin kinds={['dining', 'library']} selected />);
 
     expect(drawn('식당 · 공부공간')).toHaveStyle({
-      height: 40,
+      height: 32,
       boxShadow: `${markHalo(color.snuBlue)}, ${mapMark.chosenShadow}`,
     });
   });
@@ -209,7 +225,7 @@ describe('the marker of four kinds or more at one place, and its box', () => {
 
   it('tells the box it sits on the centre of, with no tail', () => {
     expect(groupPillBox(2)).toEqual({ width: 2 * 28 + 1 + 4, height: 32 });
-    expect(groupPillBox(2, { selected: true })).toEqual({ width: 2 * 36 + 1 + 4, height: 40 });
+    expect(groupPillBox(2, { selected: true })).toEqual({ width: 2 * 28 + 1 + 4, height: 32 });
     expect(groupPillBox(2, { far: true })).toEqual({ width: 2 * 20 + 1 + 4, height: 24 });
   });
 

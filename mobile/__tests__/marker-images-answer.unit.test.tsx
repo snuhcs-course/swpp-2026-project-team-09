@@ -62,14 +62,14 @@ afterEach(() => {
 });
 
 // Partitions: a label at the right, at the left, and below. The picture has 12 of clear room around the look, so the
-// anchor is the symbol box's centre, 12 + 20 from the picture's edge (the box of 40). Expected values: the brief's anchor.
+// anchor is the symbol box's centre, 12 + 16 from the picture's edge (the box of 32, P06-163). Expected values: the brief's anchor.
 describe("the anchor of an answer's picture", () => {
   it('stands on the centre of the symbol box with a label at the right', async () => {
     await render(<Sample look={me('right')} />);
 
     await madeAt(160, 60);
 
-    expect(screen.getByText('기준: 0.2000 0.5000')).toBeVisible();
+    expect(screen.getByText('기준: 0.1750 0.5000')).toBeVisible();
   });
 
   it('stands on the centre of the symbol box with a label at the left', async () => {
@@ -77,7 +77,7 @@ describe("the anchor of an answer's picture", () => {
 
     await madeAt(160, 60);
 
-    expect(screen.getByText('기준: 0.8000 0.5000')).toBeVisible();
+    expect(screen.getByText('기준: 0.8250 0.5000')).toBeVisible();
   });
 
   it('stands on the centre of the symbol box with a label below', async () => {
@@ -85,6 +85,6 @@ describe("the anchor of an answer's picture", () => {
 
     await madeAt(120, 100);
 
-    expect(screen.getByText('기준: 0.5000 0.3200')).toBeVisible();
+    expect(screen.getByText('기준: 0.5000 0.2800')).toBeVisible();
   });
 });

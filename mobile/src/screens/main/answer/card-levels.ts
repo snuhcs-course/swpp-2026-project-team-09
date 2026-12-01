@@ -3,6 +3,7 @@
  *
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The answer sheet's steps (P04 ticket 61): low, its header and about two lines; middle, about half the stage; high,
@@ -42,6 +43,13 @@ export function stepsOf(heights: LevelHeights): Level[] {
     }
   }
   return steps;
+}
+
+// The step `level` stands at: itself, or the highest step under it when a shorter content left it none (PR 937's
+// review).
+export function stepOf(steps: readonly Level[], level: Level): Level {
+  const most = LEVELS.indexOf(level);
+  return steps.findLast((step) => LEVELS.indexOf(step) <= most) ?? steps[0] ?? 'low';
 }
 
 function nearest(steps: readonly Level[], at: number, heights: LevelHeights): Level {

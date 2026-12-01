@@ -94,7 +94,7 @@ export { EmptyState, ErrorState, LoadingState } from './states';
 export { InputBox, type InputBoxProps, type InputLook } from './input-box';
 export { TextEntry, type TextEntryProps } from './text-entry';
 export { TextField } from './text-field';
-export { useSlide } from './use-slide';
+export { RISE, useRise, useSlide } from './use-slide';
 export { WaitingDots } from './waiting-dots';
 export {
   NoticeLine,
