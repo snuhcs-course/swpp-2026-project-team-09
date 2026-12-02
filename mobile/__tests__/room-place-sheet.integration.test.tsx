@@ -6,6 +6,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -120,7 +121,7 @@ function edited(): unknown[] {
 }
 
 describe('어디서 in the room’s 일정 form', () => {
-  it('is a row of 장소 검색 in grey, which drops the keyboard and opens the place sheet and its ? over the room', async () => {
+  it('is a row of 장소 검색 in grey, which drops the keyboard and opens the place sheet over the room', async () => {
     const sheetShownWhenDismissed: boolean[] = [];
     const user = await openAdd();
     expect(placeRow().getByText('장소 검색')).toHaveStyle({ color: color.inkSubtle });
@@ -135,10 +136,10 @@ describe('어디서 in the room’s 일정 form', () => {
     expect(sheetShownWhenDismissed).toEqual([false]);
     expect(screen.getByRole('header', { name: '장소' })).toBeVisible();
     expect(screen.getByLabelText('장소 검색')).toBeVisible();
-    expect(screen.getByRole('button', { name: '지도에서 직접 고르기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '지도에서 고르기' })).toBeVisible();
     expect(screen.getByRole('button', { name: CONFIRM })).toBeDisabled();
-    await user.press(screen.getByRole('button', { name: '장소 종류 도움말' }));
-    expect(within(screen.getByTestId('help-bubble')).getByText('장소 종류')).toBeVisible();
+    // P06 ticket 199: the ? of 장소 종류 is gone.
+    expect(screen.queryByRole('button', { name: '장소 종류 도움말' })).toBeNull();
   });
 
   it('opens a sheet that stands above the keyboard, as on the 파티 form', async () => {
@@ -175,7 +176,7 @@ describe('a place set with 이 장소로 정하기 on a new 일정', () => {
   it.each([
     ['공학관 앞 벤치', '이름만', { label: '공학관 앞 벤치' }],
     ['301동', '학교 건물', { placeId: 'p301' }],
-  ])('is %j kept with 이름만 쓰기, tagged %j and added as before', async (words, tag, place) => {
+  ])('is %j typed as 장소 이름 with nothing chosen, tagged %j and added as before', async (words, tag, place) => {
     const user = await openAdd();
 
     await setPlace(user, words);
@@ -190,18 +191,22 @@ describe('a place set with 이 장소로 정하기 on a new 일정', () => {
 
 describe('a point picked on the map from the place sheet', () => {
   it.each([
-    ['near', '제1공학관 근처', '지도 위치'],
+    ['near', '정문 앞 벤치', '지도 위치'],
     ['inside', '제1공학관 301동', '학교 건물'],
-  ] as const)('is set chosen %s a building, %j, tagged %j, and added as before', async (relation, words, tag) => {
+  ] as const)('is set chosen %s a building, named %j, tagged %j, and added', async (relation, words, tag) => {
     server.on('GET /places/at', { status: 200, body: { place: ENGINEERING_1, relation } });
     const user = await openAdd();
 
     await user.press(screen.getByRole('button', { name: '어디서 장소 검색' }));
-    await user.press(screen.getByRole('button', { name: '지도에서 직접 고르기' }));
+    await user.press(screen.getByRole('button', { name: '지도에서 고르기' }));
     await pass(500);
     expect(shownAddress()).toBe('/place-map');
     await answer(user, '이 위치로 정하기');
-    expect(screen.getByRole('button', { name: `${words} · 지도에서 고른 위치 · 다시 고르기` })).toBeSelected();
+    expect(screen.getByTestId('place-chosen')).toBeVisible();
+    // A point is named by the User; a building by itself (P06 ticket 199).
+    if (relation === 'near') {
+      await user.type(screen.getByLabelText('장소 이름'), words);
+    }
     await user.press(screen.getByRole('button', { name: CONFIRM }));
 
     expect(screen.getByRole('button', { name: `어디서 ${words}` })).toBeVisible();
@@ -230,7 +235,7 @@ describe('back from the map the room’s place sheet opened', () => {
     const at = shownAddress();
     await searchPlace(user, '공학관');
 
-    await user.press(screen.getByRole('button', { name: '지도에서 직접 고르기' }));
+    await user.press(screen.getByRole('button', { name: '지도에서 고르기' }));
     await pass(500);
     expect(shownAddress()).toBe('/place-map');
     expect(screen.queryByLabelText('장소 검색')).toBeNull();
@@ -259,8 +264,7 @@ describe('the place of a new 일정', () => {
     await answer(user, '확인');
     await setPlace(user, '공학', '제1공학관 301동');
     await user.press(screen.getByRole('button', { name: '어디서 제1공학관 301동' }));
-    await user.press(screen.getByRole('button', { name: '검색어 지우기' }));
-    expect(screen.queryByRole('button', { name: /이름만 쓰기$/u })).toBeNull();
+    await user.clear(screen.getByLabelText('장소 이름'));
     expect(screen.getByRole('button', { name: CONFIRM })).toBeDisabled();
     await answer(user, '장소 닫기');
 
@@ -276,7 +280,7 @@ describe('an edited 일정', () => {
     [1, PICNIC, '자하연', '학교 건물'],
     [0, TYPED, '서울대입구역', '이름만'],
   ] as const)(
-    'shows the place of step %i with its tag, and its sheet opens on its words with nothing chosen: %#',
+    'shows the place of step %i with its tag, and its sheet opens on its name with nothing chosen: %#',
     async (index, quest, words, tag) => {
       const user = await openEdit(index, quest);
 
@@ -286,21 +290,19 @@ describe('an edited 일정', () => {
       await pass(500);
       await pass(500);
 
-      expect(screen.getByLabelText('장소 검색')).toHaveDisplayValue(words);
-      expect(screen.queryByTestId('place-choice')).toBeNull();
-      expect(screen.getByRole('button', { name: CONFIRM })).toBeDisabled();
+      expect(screen.getByLabelText('장소 검색')).toHaveDisplayValue('');
+      expect(screen.getByLabelText('장소 이름')).toHaveDisplayValue(words);
+      expect(screen.queryByTestId('place-chosen')).toBeNull();
     },
   );
 
   it.each([
     ['제1공학관 301동', '학교 건물', { placeId: 'p301' }],
-    ['‘정문 앞’ 이름만 쓰기', '이름만', { label: '정문 앞' }],
+    [undefined, '이름만', { label: '정문 앞' }],
   ])('sends with 수정 the place set from the row %j, tagged %j', async (row, tag, place) => {
     const user = await openEdit(0);
 
-    await searchPlace(user, row.startsWith('‘') ? '정문 앞' : '공학');
-    await user.press(screen.getByRole('button', { name: row }));
-    await user.press(screen.getByRole('button', { name: CONFIRM }));
+    await setPlace(user, row === undefined ? '정문 앞' : '공학', row);
     await pass(500);
 
     expect(placeRow().getByText(tag)).toBeVisible();

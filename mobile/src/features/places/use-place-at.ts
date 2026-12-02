@@ -4,6 +4,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -92,4 +93,25 @@ export function usePlaceNear(point: LatLng | null): Place | null | undefined {
     select: placeOf,
     placeholderData: keepPreviousData,
   }).data;
+}
+
+// "301동 근처": the building a point picked on the map is in or near, by its number where it has one (P06 ticket 199).
+export function nearWordsOf(at: PlaceAt): string | null {
+  if (at.place === null) {
+    return null;
+  }
+  const { name, number } = at.place;
+  return `${number === null ? name : `${number}동`} 근처`;
+}
+
+// The words of the building near a point, null for none, unknown, or no point.
+export function useNearWords(point: LatLng | null): string | null {
+  return (
+    useQuery({
+      queryKey: placeAtKey(point),
+      queryFn: () => askPlaceAt(point),
+      enabled: point !== null,
+      select: nearWordsOf,
+    }).data ?? null
+  );
 }

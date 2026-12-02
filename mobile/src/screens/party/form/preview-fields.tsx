@@ -4,12 +4,13 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, Ref } from 'react';
 import { StyleSheet, type TextStyle, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { Avatar, color, font, Icon, space, TextEntry } from '@/design-system';
+import { Avatar, color, font, space, TextEntry } from '@/design-system';
 import { MarkLine, markStyles, Required } from './mark';
 
 // The top of the 파티 form, as its 모집글 will show: the title and the text, typed where they will stand, and the poster
@@ -61,7 +62,6 @@ export function TitleInPlace({ value, onChange, marked, frameRef }: InPlaceProps
               value={value}
             />
           </View>
-          <Icon color={color.inkSubtle} name="pencil" size={PENCIL} />
         </View>
       </View>
       {marked ? <MarkLine missing="title" /> : null}
@@ -96,7 +96,6 @@ export function TextInPlace({
               value={value}
             />
           </View>
-          <Icon color={color.inkSubtle} name="pencil" size={PENCIL} />
         </View>
       </View>
       {marked ? <MarkLine missing="description" /> : null}
@@ -116,8 +115,6 @@ export function PosterRow({ name, department }: { name: string; department: stri
     </View>
   );
 }
-
-const PENCIL = 16;
 
 const styles = StyleSheet.create({
   field: { gap: space[1] },

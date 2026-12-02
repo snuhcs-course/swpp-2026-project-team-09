@@ -3,6 +3,7 @@
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -141,11 +142,9 @@ describe('일정 at 파티 만들기, a slow save', () => {
     await user.press(screen.getByRole('button', { name: '일정 추가' }));
     await user.type(screen.getByLabelText('내용'), '카페에서 쉬기');
     await user.press(within(screen.getByTestId('step-sheet')).getByRole('button', { name: /^어디서 /u }));
-    await user.type(screen.getByLabelText('장소 검색'), '녹두 카페');
-    await user.press(screen.getByRole('button', { name: '‘녹두 카페’ 이름만 쓰기' }));
+    await user.type(screen.getByLabelText('장소 이름'), '녹두 카페');
     await user.press(screen.getByRole('button', { name: '이 장소로 정하기' }));
     await user.press(screen.getByRole('button', { name: '추가' }));
-    await user.press(screen.getByRole('button', { name: '취소' }));
 
     await addStep(user, '저녁 먹기');
     await pass(6000);
@@ -231,7 +230,7 @@ describe('the first 일정’s title at 파티 만들기', () => {
     await user.clear(screen.getByLabelText('내용'));
     await user.press(screen.getByRole('button', { name: '추가' }));
     expect(screen.getByText('내용을 입력해 주세요')).toBeVisible();
-    expect(screen.getByTestId('first-sheet')).toBeVisible();
+    expect(screen.getByTestId('step-sheet')).toBeVisible();
     await user.type(screen.getByLabelText('내용'), '카페 앞에서 모이기');
     await user.press(screen.getByRole('button', { name: '추가' }));
     expectRows(['카페 앞에서 모이기']);

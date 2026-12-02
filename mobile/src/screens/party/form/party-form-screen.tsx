@@ -15,6 +15,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -115,7 +116,8 @@ interface PreviewProps {
   onChooseEvent: () => void;
 }
 
-// The page: the title, the poster, the text, 관련 행사 and 날짜, a new Quest's 일정, and 파티 설정 (P06 ticket 180).
+// The page, the same for a new Quest and an edit (P06 ticket 199): the title, the poster, the text, 관련 행사 and 날짜,
+// 일정, and 파티 설정.
 function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactElement {
   const { form, change, marked } = state;
   const poster = usePoster(props);
@@ -149,18 +151,16 @@ function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactEl
         onDay={(dayAt) => {
           change((held) => withDay(held, dayAt));
         }}
-        onClearDay={state.editing ? null : clearDay(change)}
-        undated={props.quest?.subQuests.every(({ startsAt }) => startsAt === null) === true}
+        onClearDay={clearDay(change)}
       />
-      {state.editing ? null : (
-        <FormSteps
-          form={form}
-          frameRef={frameRef(frames, 'time')}
-          marked={marked.includes('time')}
-          onChange={change}
-          where={{ words: state.words, picked: state.picked, setWords: state.setWords, setPicked: state.setPicked }}
-        />
-      )}
+      <FormSteps
+        first={!state.editing}
+        form={form}
+        frameRef={frameRef(frames, 'time')}
+        marked={marked.includes('time')}
+        onChange={change}
+        where={{ words: state.words, picked: state.picked, setWords: state.setWords, setPicked: state.setPicked }}
+      />
       <Settings frames={frames} state={state} />
     </Pressable>
   );

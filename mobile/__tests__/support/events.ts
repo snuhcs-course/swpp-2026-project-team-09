@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type userEvent, within } from '@testing-library/react-native';
@@ -145,10 +146,11 @@ export async function openEvents(more: Parameters<typeof openMain>[1] = {}): Pro
   return user;
 }
 
-// 관련 행사 고르기 in 파티 만들기: a row opens the event's sheet, whose 이 행사 추가 picks it and returns to the form.
+// 관련 행사 고르기 in the Quest form: a row opens the event's sheet, whose 이 행사 선택, or 이 행사로 바꾸기 over another
+// event chosen, picks it and returns to the form (P06 ticket 199).
 export async function pickEvent(user: User, event: Pick<GlobalEvent, 'title'>): Promise<void> {
   await user.press(screen.getByRole('button', { name: `행사 · ${event.title}` }));
-  await user.press(screen.getByRole('button', { name: '이 행사 추가' }));
+  await user.press(screen.getByRole('button', { name: /^이 행사(로 바꾸기| 선택)$/u }));
 }
 
 export function card(event: GlobalEvent): ReturnType<typeof within> {

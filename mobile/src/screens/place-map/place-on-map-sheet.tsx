@@ -4,6 +4,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useRef, useState } from 'react';
@@ -21,8 +22,9 @@ const PIN_LOOK: readonly MarkerLook[] = [{ kind: 'party', form: 'pin' }];
 const MAP_HEIGHT = 220;
 const ROUND = 40;
 
-// The map opens at the place, close, with nothing of the campus shown before (A04 ticket 16).
-function PinMap({ point }: { point: PointOnMap }): ReactElement {
+// The map opens at the place, close, with nothing of the campus shown before (A04 ticket 16). `small`: the still map
+// of a place being set, which a press passes through (P06 ticket 199).
+export function PinMap({ point, small }: { point: PointOnMap; small?: number }): ReactElement {
   const [image] = useMarkerImages(PIN_LOOK);
   const map = useRef<MapHandle>(null);
   const markers =
@@ -30,7 +32,11 @@ function PinMap({ point }: { point: PointOnMap }): ReactElement {
       ? []
       : [{ id: 'place', name: `장소 · ${point.label}`, position: point.position, image, passive: true }];
   return (
-    <View style={styles.map}>
+    <View
+      pointerEvents={small === undefined ? 'auto' : 'none'}
+      style={[styles.map, { height: small ?? MAP_HEIGHT }]}
+      testID="pin-map"
+    >
       <OpeningMap
         avatars={[]}
         {...CAMPUS_CAMERA}
@@ -118,7 +124,7 @@ export function PlaceWords({ point, onOpen, children }: PlaceWordsProps): ReactE
 
 const styles = StyleSheet.create({
   body: { gap: space[3], paddingHorizontal: space[5] },
-  map: { height: MAP_HEIGHT, overflow: 'hidden', borderRadius: radius.lg, backgroundColor: color.surfaceSubtle },
+  map: { overflow: 'hidden', borderRadius: radius.lg, backgroundColor: color.surfaceSubtle },
   spot: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   round: {
     alignItems: 'center',

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: the day's words today, tomorrow and later; a range on one day, without an end and over midnight; a plan
@@ -10,7 +11,8 @@
 
 import type { Quest, SubQuest } from '@/api/types';
 import { emptyForm, type FormEvent } from '@/features/party/making';
-import { dayMovesOf, withDay, withEvent, withoutDay } from '@/features/party/quest-day';
+import { stepChangesOf, storedStepsOf } from '@/features/party/form-steps';
+import { withDay, withEvent, withoutDay } from '@/features/party/quest-day';
 import { clockRange, onDayOf, planDays, questDayWords } from '@/features/quests/plan-days';
 import type { PlanStepView } from '@/features/quests/room-adapter';
 
@@ -196,7 +198,7 @@ describe('withEvent for an event already going on', () => {
   });
 });
 
-describe('dayMovesOf', () => {
+describe('an edit moved to another 날짜 (stepChangesOf)', () => {
   const quest: Pick<Quest, 'subQuests'> = {
     subQuests: [
       step('event', '2026-12-02T10:00:00+09:00', { attending: true }),
@@ -208,8 +210,11 @@ describe('dayMovesOf', () => {
     ],
   };
 
+  const moved = (dayAt: string): ReturnType<typeof stepChangesOf> =>
+    stepChangesOf(quest, withDay({ ...emptyForm(), steps: storedStepsOf(quest) }, dayAt).steps);
+
   it('moves each timed step but the event’s, its place sent back as it was', () => {
-    expect(dayMovesOf(quest, '2026-12-04T12:00:00+09:00')).toEqual([
+    expect(moved('2026-12-04T12:00:00+09:00')).toEqual([
       {
         subQuestId: 'lunch',
         content: {
@@ -222,8 +227,7 @@ describe('dayMovesOf', () => {
     ]);
   });
 
-  it('the same day, or none, moves nothing', () => {
-    expect(dayMovesOf(quest, '2026-12-02T20:00:00+09:00')).toEqual([]);
-    expect(dayMovesOf(quest, null)).toEqual([]);
+  it('the same day moves nothing', () => {
+    expect(moved('2026-12-02T20:00:00+09:00')).toEqual([]);
   });
 });

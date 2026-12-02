@@ -11,6 +11,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -209,7 +210,7 @@ describe('수정 on a Proposal of a 비공개 파티 for an event', () => {
     expect(screen.getByText('4명')).toBeVisible();
     expect(screen.getByRole('button', { name: `친구 초대 ${SEO_YEON_HOLDER.name}, ${YU_NA.name}` })).toBeVisible();
     await user.press(meeting ?? screen.getByTestId('plan-steps'));
-    expect(screen.getByTestId('first-sheet')).toBeVisible();
+    expect(screen.getByTestId('step-sheet')).toBeVisible();
   });
 
   it('attends the event, sets the Quest, meets before it and invites the Friends still Friends', async () => {

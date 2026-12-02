@@ -9,6 +9,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -74,7 +75,7 @@ describe('the event picker', () => {
     expect(screen.getByLabelText('행사 검색')).toHaveProp('placeholder', '제목·장소·내용 검색');
   });
 
-  it("opens a row's sheet over the picker, without choosing it: 원문 보기 and 이 행사 추가, no party button", async () => {
+  it("opens a row's sheet over the picker, without choosing it: 원문 보기 and 이 행사 선택, no party button", async () => {
     const user = await openAt('/party-form');
     await user.press(screen.getByRole('button', { name: '관련 행사 고르기' }));
 
@@ -84,7 +85,7 @@ describe('the event picker', () => {
     const sheet = within(screen.getByTestId('event-detail'));
     expect(sheet.getByRole('header', { name: CAREER.title })).toBeVisible();
     expect(screen.getByRole('button', { name: '원문 보기' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '이 행사 추가' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '이 행사 선택' })).toBeEnabled();
     expect(screen.queryByRole('button', { name: /파티/u })).toBeNull();
 
     await user.press(screen.getByRole('button', { name: `${CAREER.title} 닫기` }));
@@ -93,7 +94,7 @@ describe('the event picker', () => {
     expect(screen.getByRole('button', { name: `행사 · ${CAREER.title}` })).not.toBeSelected();
   });
 
-  it('marks the chosen event when it opens again, and its sheet offers 행사 빼기 in place of 이 행사 추가', async () => {
+  it('marks the chosen event when it opens again, and its sheet offers 행사 빼기 in place of 이 행사 선택', async () => {
     const user = await openAt('/party-form');
     await user.press(screen.getByRole('button', { name: '관련 행사 고르기' }));
     await pickEvent(user, CAREER);
@@ -104,11 +105,33 @@ describe('the event picker', () => {
     expect(screen.getByRole('button', { name: `행사 · ${CAREER.title}` })).toBeSelected();
     expect(screen.getByRole('button', { name: `행사 · ${MAJOR.title}` })).not.toBeSelected();
     await user.press(screen.getByRole('button', { name: `행사 · ${CAREER.title}` }));
-    expect(screen.queryByRole('button', { name: '이 행사 추가' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '이 행사 선택' })).toBeNull();
     await user.press(screen.getByRole('button', { name: '행사 빼기' }));
 
     expect(screen.queryByRole('header', { name: '관련 행사 고르기' })).toBeNull();
     expect(screen.getByRole('button', { name: '관련 행사 고르기' })).toBeVisible();
+  });
+});
+
+const ICON_BOX = '0 0 24 24';
+
+// The owner's phone, 2026-12-03 (P06 ticket 199): "이 행사 추가" replaced the event a form already had.
+describe('another event over the one chosen', () => {
+  it('is 이 행사로 바꾸기, without the plus, and replaces the event and its day', async () => {
+    const user = await openAt('/party-form');
+    await user.press(screen.getByRole('button', { name: '관련 행사 고르기' }));
+    await pickEvent(user, CAREER);
+
+    await user.press(screen.getByRole('button', { name: `관련 행사 ${CAREER.title}` }));
+    await user.press(screen.getByRole('button', { name: `행사 · ${MAJOR.title}` }));
+    expect(screen.queryByRole('button', { name: '이 행사 선택' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '이 행사 추가' })).toBeNull();
+    const change = screen.getByRole('button', { name: '이 행사로 바꾸기' });
+    // No icon: the words say it, as the plus of "추가" no longer would.
+    expect(change.queryAll((node) => node.props.viewBox === ICON_BOX)).toEqual([]);
+    await user.press(change);
+
+    expect(screen.getByRole('button', { name: `관련 행사 ${MAJOR.title}` })).toBeVisible();
   });
 });
 
@@ -125,7 +148,7 @@ describe('관련 행사', () => {
     expect(step.getByText(`17:00 · ${MAJOR.place ?? ''}`)).toBeVisible();
   });
 
-  it('chooses an event with its sheet’s 이 행사 추가, which gives the form its day and its step and leaves the title empty', async () => {
+  it('chooses an event with its sheet’s 이 행사 선택, which gives the form its day and its step and leaves the title empty', async () => {
     const user = await openAt('/party-form');
 
     await user.press(screen.getByRole('button', { name: '관련 행사 고르기' }));

@@ -9,6 +9,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -173,7 +174,7 @@ describe("the Leader's 일정 form, adding", () => {
     expect(screen.getByRole('button', { name: '언제 오늘 20:30–21:30' })).toBeVisible();
 
     await user.press(screen.getByRole('button', { name: '어디서 장소 검색' }));
-    await user.press(screen.getByRole('button', { name: '지도에서 직접 고르기' }));
+    await user.press(screen.getByRole('button', { name: '지도에서 고르기' }));
     await pass(500);
     expect(shownAddress()).toBe('/place-map');
     expect(screen.getByText('지도를 움직여 핀에 맞추기')).toBeVisible();
@@ -213,7 +214,7 @@ describe("the Leader's 일정 form, 언제", () => {
 });
 
 describe('the map view', () => {
-  it('names a point near a Place after it, and sends it as a point', async () => {
+  it('sends a point near a Place as a point with the name typed', async () => {
     server.on('GET /places/at', { status: 200, body: { place: ENGINEERING, relation: 'near' } });
     server.on(`POST ${STEPS}`, { status: 201, body: MEET });
     const user = await openRoom();
@@ -223,10 +224,12 @@ describe('the map view', () => {
     await answer(user, '확인');
 
     await user.press(screen.getByRole('button', { name: '어디서 장소 검색' }));
-    await user.press(screen.getByRole('button', { name: '지도에서 직접 고르기' }));
+    await user.press(screen.getByRole('button', { name: '지도에서 고르기' }));
     await pass(500);
     expect(screen.getByText('직접 찍은 위치 · 가장 가까운 건물 기준')).toBeVisible();
     await answer(user, '이 위치로 정하기');
+    // A point is named by the User (P06 ticket 199).
+    await user.type(screen.getByLabelText('장소 이름'), '301동 앞 벤치');
     await user.press(screen.getByRole('button', { name: '이 장소로 정하기' }));
     await answer(user, '추가');
 
@@ -237,7 +240,7 @@ describe('the map view', () => {
         title: '모이기',
         startsAt: '2026-10-06T05:00:00.000Z',
         endsAt: '2026-10-06T06:00:00.000Z',
-        place: { latitude: Number(query.latitude), longitude: Number(query.longitude), label: '제1공학관 근처' },
+        place: { latitude: Number(query.latitude), longitude: Number(query.longitude), label: '301동 앞 벤치' },
       },
     ]);
   });

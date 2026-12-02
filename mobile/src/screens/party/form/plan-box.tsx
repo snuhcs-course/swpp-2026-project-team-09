@@ -6,6 +6,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -28,13 +29,14 @@ interface RowProps {
   label: string;
   // The value, or null for the grey 고르기.
   words: string | null;
-  // Null when the row takes no press: the value is kept, as the edited Quest's event or an event's day.
+  // Null when the row takes no press: the value is kept, as the edited Quest's event or an event's day. Kept unset,
+  // it reads 없음.
   onPress: (() => void) | null;
   testID: string;
 }
 
 function Row({ icon, label, words, onPress, testID }: RowProps): ReactElement {
-  const shown = words ?? '고르기';
+  const shown = words ?? (onPress === null ? '없음' : '고르기');
   const body = (
     <>
       <Icon color={color.ink} name={icon} size={ICON} />
@@ -69,7 +71,7 @@ function Row({ icon, label, words, onPress, testID }: RowProps): ReactElement {
   );
 }
 
-// 날짜's 지우기 for a new Quest (P06 ticket 192): the day and the times on it go.
+// 날짜's 지우기 (P06 ticket 192): the day and the times on it go, of a new Quest and of an edited one.
 export function clearDay(change: FormState['change']): () => void {
   return () => {
     change(withoutDay);
@@ -83,16 +85,13 @@ interface EventDayRowsProps {
   onChooseEvent: () => void;
   day: string | null;
   onDay: (dayAt: string) => void;
-  // An edited Quest with no timed step: a Quest has no day without a time (the owner, 2026-12-02), so 날짜 미정 takes
-  // no press, and the room's 일정 sets a time.
-  undated?: boolean;
-  // 날짜's 지우기, for a new Quest; null where the day stays.
-  onClearDay: (() => void) | null;
+  // 날짜's 지우기: the day and the times on it go.
+  onClearDay: () => void;
 }
 
 // `관련 행사`, which opens the picker, and `날짜`, which opens the day sheet; with an event the day is the event's.
 export function EventDayRows(props: EventDayRowsProps): ReactElement {
-  const { event, eventLocked, onChooseEvent, day, onDay, undated = false, onClearDay } = props;
+  const { event, eventLocked, onChooseEvent, day, onDay, onClearDay } = props;
   const [picking, setPicking] = useState(false);
   return (
     <View style={styles.rows} testID="plan-box">
@@ -107,17 +106,17 @@ export function EventDayRows(props: EventDayRowsProps): ReactElement {
         icon="clock"
         label="날짜"
         onPress={
-          event === null && !undated
+          event === null
             ? () => {
                 setPicking(true);
               }
             : null
         }
         testID="day-row"
-        words={undated ? '미정' : day === null ? null : questDayWords(day, now())}
+        words={day === null ? null : questDayWords(day, now())}
       />
       <DaySheet
-        {...(onClearDay === null ? {} : { onClear: onClearDay })}
+        onClear={onClearDay}
         onClose={() => {
           setPicking(false);
         }}

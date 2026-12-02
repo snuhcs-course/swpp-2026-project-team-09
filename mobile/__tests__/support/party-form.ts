@@ -6,6 +6,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type userEvent, within } from '@testing-library/react-native';
@@ -73,7 +74,7 @@ export async function openFirst(user: User): Promise<void> {
 }
 
 export async function closeFirst(user: User): Promise<void> {
-  const sheet = within(screen.getByTestId('first-sheet'));
+  const sheet = within(screen.getByTestId('step-sheet'));
   await user.press(sheet.getByRole('button', { name: /^(추가|수정)$/u }));
 }
 
@@ -87,10 +88,21 @@ export async function searchPlace(user: User, words: string): Promise<void> {
   await pass(500);
 }
 
-// Sets the place to a row of the sheet: a building found for the words, by its name, or the words kept as typed.
-export async function setPlace(user: User, words: string, row = `‘${words}’ 이름만 쓰기`): Promise<void> {
-  await searchPlace(user, words);
-  await user.press(screen.getByRole('button', { name: row }));
+// Sets the place (P06 ticket 199): a building found for the words, by its row, or else the words typed as 장소 이름
+// with nothing chosen.
+export async function setPlace(user: User, words: string, row?: string): Promise<void> {
+  if (row === undefined) {
+    await user.press(screen.getByRole('button', { name: /^어디서 /u }));
+    const again = screen.queryByRole('button', { name: '다시 고르기' });
+    if (again !== null) {
+      await user.press(again);
+    }
+    await user.clear(screen.getByLabelText('장소 이름'));
+    await user.type(screen.getByLabelText('장소 이름'), words);
+  } else {
+    await searchPlace(user, words);
+    await user.press(screen.getByRole('button', { name: row }));
+  }
   await user.press(screen.getByRole('button', { name: '이 장소로 정하기' }));
 }
 

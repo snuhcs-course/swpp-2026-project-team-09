@@ -17,6 +17,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
@@ -28,6 +29,7 @@ import { QUESTS_KEY, questsQuery, RECRUITING_KEY, SENT_INVITATIONS_KEY } from '@
 import type { ShownQuest } from '@/api/quest-parts-types';
 import type { Quest } from '@/api/types';
 import { type NoticeIcon, useToast } from '@/design-system';
+import type { StepChange } from '@/features/party/form-steps';
 import { OWN_PARTY_WORDS, type OwnParty, ownPartyFor, ownPartyHref } from '@/features/events/own-party';
 import {
   attendingTitleOf,
@@ -35,7 +37,6 @@ import {
   makingOf,
   meetingOf,
   type PartyForm,
-  type PlanChange,
   recruitingOf,
   staysAlone,
 } from '@/features/party/making';
@@ -83,11 +84,20 @@ function toastOf(done: string, editing: boolean, invited: number, refused: Invit
   return `${main} · ${refused.full ? FULL_TO_INVITE : `${String(refused.count)}명은 초대하지 못했어요`}`;
 }
 
-// An edit: the Quest's fields, then its steps, such as each moved to another 날짜. Whether it sent anything.
+function sendStep(questId: string, step: StepChange): Promise<unknown> {
+  if ('cancel' in step) {
+    return apiClient.cancelSubQuest(questId, step.cancel);
+  }
+  return step.subQuestId === null
+    ? apiClient.addSubQuest(questId, step.content, newIdempotencyKey())
+    : apiClient.editSubQuest(questId, step.subQuestId, step.content);
+}
+
+// An edit: the Quest's fields, then its 일정 added, changed and taken away (P06 ticket 199). Whether it sent anything.
 async function change(
   quest: ShownQuest,
   form: PartyForm,
-  plan: readonly PlanChange[],
+  plan: readonly StepChange[],
   alone: boolean,
 ): Promise<boolean> {
   const fields = changeOf(quest, form, alone);
@@ -96,9 +106,7 @@ async function change(
   }
   for (const step of plan) {
     // oxlint-disable-next-line no-await-in-loop -- one after another, as the room saves its steps
-    await (step.subQuestId === null
-      ? apiClient.addSubQuest(quest.id, step.content, newIdempotencyKey())
-      : apiClient.editSubQuest(quest.id, step.subQuestId, step.content));
+    await sendStep(quest.id, step);
   }
   return Object.keys(fields).length > 0 || plan.length > 0;
 }
@@ -205,7 +213,7 @@ function takenWords(
 // shows nothing and goes nowhere.
 export function useSendParty(
   quest: ShownQuest | null,
-): (form: PartyForm, friends: readonly string[], plan: readonly PlanChange[], elsewhere?: boolean) => Promise<Sending> {
+): (form: PartyForm, friends: readonly string[], plan: readonly StepChange[], elsewhere?: boolean) => Promise<Sending> {
   const queryClient = useQueryClient();
   const askForPush = useAskForPush();
   const retry = useRetry();
@@ -255,7 +263,7 @@ export function useSendParty(
 // The form's sending: its toast, and the room when the Quest stays after a failed step.
 export function useSend(
   quest: ShownQuest | null,
-): (form: PartyForm, friends: string[], plan: readonly PlanChange[], elsewhere: boolean) => Promise<Sending> {
+): (form: PartyForm, friends: string[], plan: readonly StepChange[], elsewhere: boolean) => Promise<Sending> {
   const sendParty = useSendParty(quest);
   const showToast = useToast();
   return async (form, friends, plan, elsewhere) => {

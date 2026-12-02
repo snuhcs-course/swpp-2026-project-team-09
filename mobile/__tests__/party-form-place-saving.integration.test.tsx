@@ -5,6 +5,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -141,7 +142,7 @@ describe('a place set, then replaced', () => {
 });
 
 describe('the place sheet closed without 이 장소로 정하기', () => {
-  it('leaves the place as it was, and opens again on its words with nothing chosen', async () => {
+  it('leaves the place as it was, and opens again on its name with nothing chosen', async () => {
     const user = await openAt('/party-form');
     await openFirst(user);
     await setPlace(user, '정문');
@@ -153,8 +154,8 @@ describe('the place sheet closed without 이 장소로 정하기', () => {
     expect(screen.getByRole('button', { name: '어디서 정문' })).toBeVisible();
 
     await user.press(screen.getByRole('button', { name: '어디서 정문' }));
-    expect(screen.getByLabelText('장소 검색')).toHaveDisplayValue('정문');
-    expect(screen.queryByTestId('place-choice')).toBeNull();
-    expect(screen.getByRole('button', { name: '이 장소로 정하기' })).toBeDisabled();
+    expect(screen.getByLabelText('장소 검색')).toHaveDisplayValue('');
+    expect(screen.getByLabelText('장소 이름')).toHaveDisplayValue('정문');
+    expect(screen.queryByTestId('place-chosen')).toBeNull();
   });
 });

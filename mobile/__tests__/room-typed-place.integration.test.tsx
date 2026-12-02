@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -78,14 +79,14 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-// The form for a new Sub Quest up to `어디서`, with the words typed into the place sheet and kept as typed.
+// The form for a new Sub Quest up to `어디서`, with the words typed as the place sheet's 장소 이름 (P06 ticket 199).
 async function typePlace(words: string): Promise<Awaited<ReturnType<typeof openRoom>>> {
   const user = await openRoom();
   await user.press(screen.getByRole('button', { name: '일정 추가' }));
   await user.type(screen.getByLabelText('내용'), '모이기');
   await user.press(screen.getByRole('button', { name: '언제 시간 선택' }));
   await answer(user, '확인');
-  await setPlace(user, words, `‘${words.trim()}’ 이름만 쓰기`);
+  await setPlace(user, words);
   return user;
 }
 
@@ -161,7 +162,7 @@ describe('a Sub Quest whose place is words alone', () => {
 });
 
 describe('a point picked on the map', () => {
-  it('goes as words alone once other words are kept with 이름만 쓰기, as on the 파티 form', async () => {
+  it('goes as words alone once other words are typed as 장소 이름 with nothing chosen, as on the Quest form', async () => {
     const user = await openRoom();
 
     // A step's whole row opens its sheet (P06 ticket 90).
