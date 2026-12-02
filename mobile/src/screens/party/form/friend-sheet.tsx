@@ -29,13 +29,17 @@ import {
 } from '@/design-system';
 import { FRIEND_SEARCH, matchesFriend } from '@/features/friends/matches-friend';
 import { FriendRow } from './friend-picker';
+import { inviteLimitWords } from './form-words';
 
 interface FriendSheetProps {
   open: boolean;
   friends: readonly Friend[];
   chosen: readonly string[];
-  // How many may be chosen: the free places.
+  // How many may be chosen: the free places under 공개, the most under 비공개.
   most: number;
+  // `most` is the places left, as under 공개 and in a room; otherwise the most that may be invited, as under 비공개,
+  // where the Friends invited raise 인원.
+  placesLeft: boolean;
   onClose: () => void;
   onChosen: (ids: string[]) => void;
 }
@@ -81,9 +85,21 @@ function FriendList({ friends, search, checked, most, onChecked, scrollProps }: 
   );
 }
 
+// How many places are left, over '완료' or 'n명 초대', on the footer floor.
+function InviteFloor(props: { count: number; limit: string; more: boolean; onInvite: () => void }): ReactElement {
+  const { count, limit, more, onInvite } = props;
+  return (
+    <FooterFloor more={more}>
+      <Text style={styles.left}>{limit}</Text>
+      <FloorButtons main={{ label: count === 0 ? '완료' : `${String(count)}명 초대`, onPress: onInvite }} />
+    </FooterFloor>
+  );
+}
+
 // 친구 초대, the 파티 form's sheet: the search, the list of Friends with a check, how many places are left, and 'n명
 // 초대', which keeps the Friends checked. Closed another way, it keeps the ones chosen before.
-export function FriendSheet({ open, friends, chosen, most, onClose, onChosen }: FriendSheetProps): ReactElement {
+export function FriendSheet(props: FriendSheetProps): ReactElement {
+  const { open, friends, chosen, most, placesLeft, onClose, onChosen } = props;
   const [search, setSearch] = useState('');
   const [checked, setChecked] = useState<readonly string[]>(chosen);
   // Each opening starts from the Friends chosen so far.
@@ -117,18 +133,15 @@ export function FriendSheet({ open, friends, chosen, most, onClose, onChosen }: 
           scrollProps={floor.scrollProps}
           search={search}
         />
-        <FooterFloor more={floor.more}>
-          <Text style={styles.left}>{`남은 자리 ${String(most)}명까지 초대할 수 있어요`}</Text>
-          <FloorButtons
-            main={{
-              label: checked.length === 0 ? '완료' : `${String(checked.length)}명 초대`,
-              onPress: () => {
-                onChosen([...checked]);
-                onClose();
-              },
-            }}
-          />
-        </FooterFloor>
+        <InviteFloor
+          count={checked.length}
+          limit={inviteLimitWords(placesLeft, most)}
+          more={floor.more}
+          onInvite={() => {
+            onChosen([...checked]);
+            onClose();
+          }}
+        />
       </View>
     </BottomSheet>
   );

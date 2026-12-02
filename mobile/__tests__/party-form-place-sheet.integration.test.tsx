@@ -4,6 +4,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -18,7 +19,7 @@ import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answer } from './support/room';
 import { openAt } from './support/party';
-import { answerForm, fillPublic, submit } from './support/party-form';
+import { answerForm, closeFirst, fillPublic, openFirst, submit } from './support/party-form';
 import { askMainServer, PHONE_NOW } from './support/server';
 
 // 파티 만들기's place sheet as the user reviewed it on 2026-11-28 (P06 ticket 34): a row picked gets ✓ and the
@@ -72,8 +73,10 @@ function choice(): ReturnType<typeof screen.getByTestId> {
   return screen.getByTestId('place-choice');
 }
 
-// The place sheet with the words typed into its search, once the Places are listed.
+// The place sheet over the 일정's first row's sheet (P06 ticket 180), with the words typed into its search, once the
+// Places are listed.
 async function searchPlace(user: User, words: string): Promise<void> {
+  await openFirst(user);
   await user.press(screen.getByRole('button', { name: /^어디서 /u }));
   await user.type(screen.getByLabelText('장소 검색'), words);
   await pass(500);
@@ -107,7 +110,8 @@ describe('a building of the list', () => {
     expect(screen.queryByLabelText('장소 검색')).toBeNull();
     expect(screen.getByRole('button', { name: '어디서 제2공학관 302동' })).toBeVisible();
     expect(placeRow().getByText('학교 건물')).toBeVisible();
-    await user.press(submit('파티 올리기'));
+    await closeFirst(user);
+    await user.press(submit('파티 모집하기'));
     await pass(500);
     expect(server.received('POST /quests/own')[0]?.body).toMatchObject({ subQuest: { place: { placeId: 'p302' } } });
   });
@@ -131,7 +135,8 @@ describe('words not of the list', () => {
     expect(screen.getByRole('button', { name: `어디서 ${words}` })).toBeVisible();
     expect(placeRow().getByText(tag)).toBeVisible();
     expect(screen.queryByText('지도·도보 시간·도착 알림에 쓰이지 않아요')).toBeNull();
-    await user.press(submit('파티 올리기'));
+    await closeFirst(user);
+    await user.press(submit('파티 모집하기'));
     await pass(500);
     expect(server.received('POST /quests/own')[0]?.body).toMatchObject({ subQuest: { place } });
   });
@@ -146,6 +151,7 @@ describe('a place picked on the map', () => {
     const user = await openAt('/party-form');
     await fillPublic(user);
 
+    await openFirst(user);
     await user.press(screen.getByRole('button', { name: '어디서 장소 검색' }));
     await user.press(screen.getByRole('button', { name: '지도에서 직접 고르기' }));
     await pass(500);
@@ -157,7 +163,8 @@ describe('a place picked on the map', () => {
     await user.press(screen.getByRole('button', { name: CONFIRM }));
     expect(screen.getByRole('button', { name: `어디서 ${words}` })).toBeVisible();
     expect(placeRow().getByText(tag)).toBeVisible();
-    await user.press(submit('파티 올리기'));
+    await closeFirst(user);
+    await user.press(submit('파티 모집하기'));
     await pass(500);
     const sent = relation === 'inside' ? { placeId: 'p301' } : { label: words };
     expect(server.received('POST /quests/own')[0]?.body).toMatchObject({ subQuest: { place: sent } });
@@ -188,6 +195,7 @@ describe('a building searched while a Hangul syllable is being typed', () => {
 describe('the ? beside 장소', () => {
   it('opens the dark bubble of the three kinds, and a press anywhere closes it', async () => {
     const user = await openAt('/party-form');
+    await openFirst(user);
     await user.press(screen.getByRole('button', { name: '어디서 장소 검색' }));
 
     await user.press(screen.getByRole('button', { name: '장소 종류 도움말' }));

@@ -41,7 +41,7 @@ function SheetHead({ questId }: { questId: string }): ReactElement | null {
   return post === undefined ? null : <PostHead post={post} />;
 }
 
-function SheetBody({ questId, onClose, onJoin, onAsk }: PostSheetProps & { questId: string }): ReactElement {
+function SheetBody({ questId, onJoin, onAsk }: Omit<PostSheetProps, 'onClose'> & { questId: string }): ReactElement {
   const { data: detail, isPending, refetch } = usePost(questId);
   const floor = useMoreBelow();
   if (detail === undefined) {
@@ -54,12 +54,11 @@ function SheetBody({ questId, onClose, onJoin, onAsk }: PostSheetProps & { quest
   return (
     <View style={styles.body}>
       <SheetScroll {...floor.scrollProps} contentContainerStyle={styles.content} style={styles.scroll}>
-        <PostContent headed={false} post={post} reasons={detail.reasons} />
+        <PostContent headed={false} post={post} overlap={detail.overlap} />
       </SheetScroll>
       <FooterFloor more={floor.more}>
         <PostFooter
           onAsk={onAsk}
-          onGone={onClose}
           onJoin={() => {
             onJoin(post);
           }}
@@ -80,7 +79,7 @@ export function PostSheet({ questId, onClose, onJoin, onAsk }: PostSheetProps): 
       onClose={onClose}
       open={questId !== null}
     >
-      {questId === null ? null : <SheetBody onAsk={onAsk} onClose={onClose} onJoin={onJoin} questId={questId} />}
+      {questId === null ? null : <SheetBody onAsk={onAsk} onJoin={onJoin} questId={questId} />}
     </BottomSheet>
   );
 }

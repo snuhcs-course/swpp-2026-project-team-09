@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -116,6 +117,7 @@ export function InviteRow({ room }: { room: RoomView }): ReactElement | null {
         friends={friends}
         most={most}
         onChosen={(chosen) => void send(chosen)}
+        placesLeft
         onClose={() => {
           setOpen(false);
         }}

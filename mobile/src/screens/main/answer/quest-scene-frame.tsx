@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -47,9 +48,9 @@ function MineActions({ quest }: { quest: Quest }): ReactElement {
   );
 }
 
-// "일정 보기" on the map card of a Quest of the User's own opens its scene: the card's main action beside its own
+// "퀘스트 보기" on the map card of a Quest of the User's own opens its scene: the card's main action beside its own
 // 길찾기, or its outlined one beside "파티 열기". A recruiting 파티 of others has no scene of the User's to open.
-export const SCHEDULE_WORDS = '일정 보기';
+export const SCHEDULE_WORDS = '퀘스트 보기';
 
 const QUEST_CARD = 'party:';
 

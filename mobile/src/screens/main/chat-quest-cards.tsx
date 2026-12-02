@@ -5,6 +5,7 @@
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -15,6 +16,7 @@ import type { ShownQuestCard } from '@/api/quest-parts-types';
 import { space } from '@/design-system';
 import { entryPost, type PostView } from '@/features/party/posts';
 import { PostCard } from '../party/post-card';
+import { SCHEDULE_WORDS } from './answer/quest-scene-frame';
 import type { JoinButtonState } from '../party/use-join-flow';
 import { ChatTravelBox } from './chat-travel-box';
 
@@ -57,7 +59,7 @@ export function ChatQuestCards({ cards, actions }: ChatQuestCardsProps): ReactEl
                 actions.scene(quest);
               }
             }}
-            openWords={actions.scene === undefined ? undefined : '일정 보기'}
+            openWords={actions.scene === undefined ? undefined : SCHEDULE_WORDS}
             post={post}
           >
             <ChatTravelBox box={box} />

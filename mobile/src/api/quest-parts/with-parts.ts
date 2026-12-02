@@ -11,6 +11,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ChatCard } from '@/api/assistant-types';
@@ -22,7 +23,6 @@ import { now } from '@/clock';
 import type { Build } from './build';
 import { facesOfQuest, facesOfSummary } from './faces';
 import { pastQuestsOf } from './past-quests';
-import { hidePost, listHiddenPosts } from './hidden-posts';
 import { joinOfficialRecruiting, listOfficialRecruiting } from './official';
 import { noteOf } from './notes';
 import { askCompanionSeeker, listCompanionSeekers } from './seekers';
@@ -103,8 +103,6 @@ function mockedOnly(build: Build): Pick<ShownClient, MockedOnly> {
     listPastQuests: (me) => Promise.resolve(pastQuestsOf(me, now(), build).map((quest) => questWithParts(quest))),
     listOfficialRecruiting: () => listOfficialRecruiting(build),
     joinOfficialRecruiting,
-    listHiddenPosts,
-    hidePost,
     listCompanionSeekers: () => listCompanionSeekers(build),
     askCompanionSeeker,
   };
@@ -114,7 +112,5 @@ type MockedOnly =
   | 'listPastQuests'
   | 'listOfficialRecruiting'
   | 'joinOfficialRecruiting'
-  | 'listHiddenPosts'
-  | 'hidePost'
   | 'listCompanionSeekers'
   | 'askCompanionSeeker';

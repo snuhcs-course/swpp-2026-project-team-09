@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -11,7 +12,6 @@ import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { type FakeServer, refusal } from './support/fake-server';
 import { sockets } from './support/fake-socket';
-import { color } from '@/design-system';
 import { pass, screen, shownAddress } from './support/app';
 import { holdBackButton } from './support/back';
 import { answerEvents, BOOK_TALK, CAREER, MAJOR, MY_CAREER } from './support/events';
@@ -20,9 +20,9 @@ import { startFresh } from './support/mocks';
 import { answerRoom, openRoom } from './support/room';
 import { askMainServer, DINNER, PHONE_NOW } from './support/server';
 
-// The line of a Quest's Global Event in its room's time and place box, against the fake main server: blue with a ›,
-// and a press shows the 행사 tab's detail sheet over the room, without its party button, for an event the app's list
-// holds (P06 ticket 19).
+// The step of a Quest's Global Event in its room's 일정, against the fake main server: a row with a › that says it
+// follows the event, and a press shows the 행사 tab's detail sheet over the room, without its party button, for an
+// event the app's list holds (P06 tickets 19 and 180).
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -65,18 +65,25 @@ function sheet(): ReturnType<typeof within> {
   return within(screen.getByTestId('event-detail'));
 }
 
-describe("a press on the event's line in a Quest's room", () => {
+// The event's step, the 일정's first row: a button for an event the app's list holds.
+function eventStep(): ReturnType<typeof screen.getByRole> {
+  return within(screen.getByTestId('plan-steps')).getByRole('button', { name: /^1 /u });
+}
+
+describe("a press on the event's step in a Quest's room", () => {
   it('opens the detail sheet over the room, with 원문 보기 and no party button, and its scrim closes it', async () => {
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
     answerRoom(server, MY_CAREER);
     answerEvents(server, { quests: [DINNER, MY_CAREER] });
     const user = await openRoom(MY_CAREER);
-    const line = screen.getByRole('button', { name: `행사 · ${CAREER.title}` });
-    expect(within(line).getByTestId('event-line')).toHaveStyle({ flexDirection: 'row' });
-    expect(within(line).getByTestId('event-chevron', { includeHiddenElements: true })).toBeTruthy();
+    expect(eventStep()).toHaveAccessibleName('1 18:00–20:00 · 301동 대강당');
+    expect(eventStep().props.accessibilityHint).toBe('행사 자세히 보기');
+    expect(within(eventStep()).getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
+    // The event is the 일정's row: the head has no line of its own for it (P06 ticket 180).
+    expect(screen.queryByRole('button', { name: `행사 · ${CAREER.title}` })).toBeNull();
     expect(screen.queryByText('공식 행사')).toBeNull();
 
-    await user.press(screen.getByRole('button', { name: `행사 · ${CAREER.title}` }));
+    await user.press(eventStep());
     await pass(500);
 
     expect(shownAddress()).toBe(`/room/${MY_CAREER.id}`);
@@ -93,18 +100,18 @@ describe("a press on the event's line in a Quest's room", () => {
 
     expect(screen.queryByTestId('event-detail')).toBeNull();
     expect(shownAddress()).toBe(`/room/${MY_CAREER.id}`);
-    expect(screen.getByRole('button', { name: `행사 · ${CAREER.title}` })).toBeVisible();
+    expect(eventStep()).toBeVisible();
   });
 });
 
-describe("a press on the event's line, for an event without a page", () => {
+describe("a press on the event's step, for an event without a page", () => {
   it('has neither 원문 보기 nor the party button without a page, and the back button closes it', async () => {
     const back = holdBackButton();
     answerRoom(server, MY_MAJOR);
     answerEvents(server, { quests: [DINNER, MY_MAJOR] });
     const user = await openRoom(MY_MAJOR);
 
-    await user.press(screen.getByRole('button', { name: `행사 · ${MAJOR.title}` }));
+    await user.press(eventStep());
     await pass(500);
 
     expect(sheet().getByRole('header', { name: MAJOR.title })).toBeVisible();
@@ -119,22 +126,25 @@ describe("a press on the event's line, for an event without a page", () => {
   });
 });
 
-describe("the event's line in a Quest's room, for an event the app's list does not hold", () => {
+describe("the event's step in a Quest's room, for an event the app's list does not hold", () => {
   it.each([
     ['that ended or was withdrawn, so the list lacks it', { status: 200, body: [MAJOR, BOOK_TALK] }],
     ['whose list failed', refusal(500)],
-  ])('leaves the line without the › and unpressable for an event %s', async (_case, events) => {
+  ])('leaves the step without the › and unpressable for an event %s', async (_case, events) => {
     answerRoom(server, MY_CAREER);
     answerEvents(server, { quests: [DINNER, MY_CAREER] });
     server.on('GET /global-events', events);
     const user = await openRoom(MY_CAREER);
 
-    expect(screen.queryByRole('button', { name: `행사 · ${CAREER.title}` })).toBeNull();
-    const eventCard = screen.getByLabelText(`행사 · ${CAREER.title}`);
-    expect(within(eventCard).getByText(CAREER.title)).toBeVisible();
-    expect(within(eventCard).getByText(CAREER.title)).not.toHaveStyle({ color: color.blue600 });
-    expect(screen.queryByTestId('event-chevron', { includeHiddenElements: true })).toBeNull();
-    await user.press(eventCard);
+    const plan = within(screen.getByTestId('plan-steps'));
+    expect(plan.queryByRole('button', { name: /^1 /u })).toBeNull();
+    const [step] = plan.getAllByTestId('plan-step');
+    if (step === undefined) {
+      throw new Error('the 일정 has the event step');
+    }
+    expect(within(step).getByText('18:00–20:00 · 301동 대강당')).toBeVisible();
+    expect(within(step).getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
+    await user.press(step);
     await pass(500);
 
     expect(screen.queryByTestId('event-detail')).toBeNull();
