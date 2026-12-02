@@ -4,7 +4,7 @@
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, type ReactNode, use, useMemo, useRef, useState } from 'react';
+import { type ReactElement, type ReactNode, use, useEffect, useMemo, useRef, useState } from 'react';
 import {
   type LayoutChangeEvent,
   type NativeScrollEvent,
@@ -46,10 +46,16 @@ export interface MoreBelowProps {
 }
 
 // Whether the content of a scroll has more below what shows, heard from the scroll's own events. It renders again only
-// when that changes, not on every scrolled frame.
-export function useMoreBelow(): { more: boolean; scrollProps: MoreBelowProps } {
+// when that changes, not on every scrolled frame. `open` is for an owner that stays mounted while its sheet draws the
+// scroll anew at each opening: each opening starts at the top (#986's review).
+export function useMoreBelow(open = true): { more: boolean; scrollProps: MoreBelowProps } {
   const [more, setMore] = useState(false);
   const seen = useRef({ view: 0, whole: 0, top: 0 });
+  useEffect(() => {
+    if (open) {
+      seen.current = { view: 0, whole: 0, top: 0 };
+    }
+  }, [open]);
   const scrollProps = useMemo<MoreBelowProps>(() => {
     const settle = (): void => {
       const { view, whole, top } = seen.current;

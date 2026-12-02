@@ -77,7 +77,7 @@ function Footer({ post, join, onJoin, onWithdraw }: FooterProps): ReactElement |
     <View style={styles.joining}>
       <FloorButtons main={{ label: join.label, onPress: onJoin, busy: join.busy, disabled: join.done }} />
       {role.kind === 'approval' && role.removed ? <Text style={styles.caption}>{REMOVED_CAPTION}</Text> : null}
-    </View>
+    </>
   );
 }
 

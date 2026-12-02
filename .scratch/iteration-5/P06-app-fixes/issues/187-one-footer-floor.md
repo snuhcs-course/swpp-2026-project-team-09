@@ -55,7 +55,15 @@ Not in scope: the tab bar; the map cards' low band.
 
 ## What it takes over from #900 (P06-116)
 
-#900 is closed in favour of this ticket, which carries its whole change: the room the map's sheets keep over their footer is the side margin 16 (`OPEN_EDGE`), not 12. That is `barRoom={inputTop + OPEN_EDGE}` in `answer-frame.tsx`, and `footer + OPEN_EDGE` in `scene-frame.tsx` (the party scene, the received invitation, and the quest scene). With it come #900's two tests, `answer-raise.integration` and `invitation-card.integration`. Low's top edge stays where it is, and low shows 4 less. #964's band rule is untouched.
+#900 is closed in favour of this ticket, which carries its whole change: the room the map's sheets keep over their footer is the side margin 16 (`OPEN_EDGE`), not 12. That is `barRoom={inputTop + OPEN_EDGE}` in `answer-frame.tsx`, and `footer + OPEN_EDGE` in `scene-frame.tsx` (the party scene, the received invitation, and the quest scene). With it come #900's two tests, `answer-raise.integration` and `invitation-card.integration`. Low counts the same 16 (`MAIN_FOOTER` in `card-caps.ts`, from #986's review), so its words show as before and its top edge stands 4 higher. The arithmetic, at the usual font size:
+
+- Low's content is its top padding 12, two lines of 24 and the fade of 12: 72, the same as on Main.
+- The footer under it was the meal answer's 132: the input's 12 and 50, a gap of 8, the main button's row of 50, and 12 over them. It is now 136, with 16 over them.
+- So low's top edge stands 136 + 72 = 208 over the stage's bottom, where it stood at 204.
+- Keeping the edge at 204 would leave 44 for words and fade, so floor(44 / 24) = 1 line. That is the review's must-fix: the second line gone and a band of 32 over the button.
+- With the edge 4 higher, low shows two lines with a band of 12, as on Main.
+
+The owner chose this on 2026-12-02: 16 over the footer and two lines at low are both rules, and the edge 4 higher follows from them. The tests that read low's place were updated to the frame's real numbers: `frame-card-sheet.unit`, `answer-raise.integration` and `answer-send-sheet-one-move.integration`. #964's band rule is untouched.
 
 ## Acceptance
 
