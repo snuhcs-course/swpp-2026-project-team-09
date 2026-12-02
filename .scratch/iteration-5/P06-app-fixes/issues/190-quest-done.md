@@ -85,3 +85,8 @@ The nine of ticket 180 are unchanged; of the files this ticket ran, these failed
   P06-180 fixes of the same afternoon apart. It is an estimate.
 - Tokens: the server subagent used about 432,000 tokens in all over its two runs, without a split of input and output
   or of cache reads and writes. The session's own totals are not readable from here.
+
+### Agent usage (2026-12-03)
+
+- Agent time: about 25 minutes of one session for the own-only follow-up, server (PR 995) and app (PR 990) together (an estimate from the transcript, gaps over 5 minutes left out). The same figures stand under both halves of ticket 190 and count once.
+- Tokens: about 13.5 M input, of which about 13.3 M cache reads, 0.17 M cache writes and under 1,000 uncached, and about 0.05 M output. No subagents.
