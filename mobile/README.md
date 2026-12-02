@@ -1828,7 +1828,8 @@ out, and the full-screen white pages, such as the chat's first screen, which hav
 
 A shared part whose surface depends on where it is opened, such as `BottomSheet`, reads what lies behind it from
 `SurfaceBehind` (P06-183). The main screen, a glass `FullScreenPanel` and a glass `SidePanel` give `map`, and a sheet
-opened from a sheet passes it on. Then the sheet is the glass panel. Everywhere else, such as the 파티, 행사, 오늘 and
+opened from a sheet passes it on. The app's own question sheets, drawn outside every screen, take it from the tab in
+front (`FrontSurface`, P06-186). Then the sheet is the glass panel. Everywhere else, such as the 파티, 행사, 오늘 and
 내 정보 tabs and the screens pushed over them, it is opaque white. No caller picks a sheet's colour.
 
 A new Assistant panel over the map uses `Glass` at the level that fits, not colours of its own. The catalogue's `Glass`

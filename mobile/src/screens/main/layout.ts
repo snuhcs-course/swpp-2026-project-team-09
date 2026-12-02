@@ -18,10 +18,11 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { space } from '@/design-system';
-import { CREDIT_ROOM } from '@/map';
+import { CREDIT_ROOM, type FitPadding } from '@/map';
 
 // Where the `Main` frame puts what floats over the map. The frame counts from its bottom edge, where its navigation
 // takes 80: the bar's 64 and 16 under it, the room for the phone's own bar. Here everything is counted from the
@@ -254,6 +255,15 @@ export function mapInset(room: Room): { bottom: number; left: number; right: num
 // A route is fitted into what is left, less the room for the name under a pin at either end: a name is up to about
 // 60 wide, half of it at each side of the pin, and 19 high with its distance from the pin's foot.
 const NAME = { half: 30, under: 24 } as const;
+// A way drawn from a card is fitted into the map the card leaves free: above the card, as high as it is laid out
+// (P06-189); without a card, `ROUTE_PADDING`.
+export function routePaddingOver(room: Pick<Room, 'cardHeight' | 'lowered'>): FitPadding {
+  if (room.cardHeight === null) {
+    return ROUTE_PADDING;
+  }
+  return { ...ROUTE_PADDING, bottom: cardBottom(room) + room.cardHeight + LISTS.clear + NAME.under };
+}
+
 export const ROUTE_PADDING = {
   top: 288,
   right: 78 + NAME.half,

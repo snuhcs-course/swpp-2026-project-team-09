@@ -12,6 +12,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { BottomSheet, color, FloorButtons, FooterFloor, SheetTitle, space, text } from '@/design-system';
 import { useSession } from '@/session/session';
+import { FrontSurface } from '@/navigation/front-surface';
 import { keep, readKeptAfterChanges } from '@/storage/kept';
 import { askPushPermission, pushPermission } from './device';
 import { pushUsable, registerPush } from './push-registration';
@@ -101,7 +102,9 @@ export function PushAskHost({ children }: { children: ReactNode }): ReactElement
   return (
     <AskForPushContext value={askForPush}>
       {children}
-      <PushSheet onClose={close} open={open} />
+      <FrontSurface>
+        <PushSheet onClose={close} open={open} />
+      </FrontSurface>
     </AskForPushContext>
   );
 }

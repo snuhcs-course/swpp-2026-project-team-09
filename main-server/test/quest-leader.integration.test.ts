@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -154,19 +155,16 @@ describe('The Leader removing a Holder', () => {
     expect(await notificationKinds(third)).toEqual([]);
   });
 
-  it('takes the Holder’s progress, which the User does not get back on being accepted again', async () => {
+  it('takes the Holder’s mark of done, which the User does not get back on being accepted again', async () => {
     const { questId, holders } = await joinedQuest();
     const [leader, second] = holders;
-    const { subQuests } = z
-      .object({ subQuests: z.array(z.object({ id: z.string() })) })
-      .parse((await getQuest(app, second, questId)).body);
-    await markDone(app, second, { questId, subQuestId: subQuests[0]?.id ?? '' });
+    await markDone(app, second, questId);
 
     await removeHolder(app, leader, questId, second.id);
 
     const requestId = await joinRequestOf(app, second, questId);
     expect((await answerJoinRequest(app, leader, { questId, requestId }, 'accept')).status).toBe(204);
-    expect((await getQuest(app, second, questId)).body).toMatchObject({ subQuests: [{ done: false }] });
+    expect((await getQuest(app, second, questId)).body).toMatchObject({ done: false });
   });
 
   it('is refused for a User who does not hold the Quest', async () => {
