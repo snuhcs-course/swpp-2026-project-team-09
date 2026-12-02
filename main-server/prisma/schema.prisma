@@ -36,6 +36,7 @@
 // 2026-11-29  Opus 5.5   prompted by TaeHyun79
 // 2026-11-30  Opus 5.5   prompted by fyoon46
 // 2026-12-02  Opus 5.5   prompted by fyoon46
+// 2026-12-03  Opus 5.5   prompted by fyoon46
 // *****************************************************************************
 
 // The main database's schema. Change it, then record the change as a migration (see README.md).
@@ -615,8 +616,8 @@ model Quest {
   // code writes or reads it; dropping the column is a separate change.
   matchId       String?            @unique @map("match_id") @db.Uuid
   createdAt     DateTime           @default(now()) @map("created_at")
-  // When the Leader marked the Quest done for every Holder; empty while not. The Leader's undoing clears it, and a
-  // Holder's own mark (QuestHolder.doneAt) stays apart from it.
+  // Left from the Leader's mark for every Holder, removed in P06 ticket 190: a mark is now only the Holder's own
+  // (QuestHolder.doneAt). No code writes or reads it; dropping the column is a separate change.
   doneAt        DateTime?          @map("done_at")
   holders       QuestHolder[]
   subQuests     SubQuest[]
