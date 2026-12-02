@@ -20,7 +20,7 @@ import { Avatar, type PresenceStatus } from './avatar';
 import { Glass } from './glass';
 import type { IconName } from './icon';
 import { type MapPlaceKind, placeKindLook } from './map-kinds';
-import { MapRestaurant, MapStudyPin } from './map-service-pin';
+import { MapGuide, MapRestaurant, MapStudyPin } from './map-service-pin';
 import { MapMark, markHalo } from './map-mark';
 import { MapTag } from './map-tag';
 import { color, halo, mapMark, radius, shadow, text } from './tokens';
@@ -113,6 +113,9 @@ function CategoryPin({ muted, ...props }: CategoryPinProps): ReactElement {
   }
   if (kind === 'shuttle') {
     return <ShuttlePin {...props} />;
+  }
+  if (kind === 'guide') {
+    return <MapGuide count={props.count} dot={props.dot} selected={selected} />;
   }
   return <MapTag {...props} />;
 }

@@ -269,6 +269,7 @@ function MainStage(): ReactElement {
               onHeight={bottom.setCardHeight}
               route={cardRoute}
               scene={unasked.scene}
+              tutorial={tutorial}
               selection={selection}
               shuttleLine={shuttle.line}
             />

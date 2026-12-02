@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -19,6 +20,7 @@ const LOOK: Record<ContextKind, { ink: string; icon: IconName }> = {
   party: { ink: kindTone.party.ink, icon: kindTone.party.icon },
   stop: { ink: kindTone.shuttle.ink, icon: kindTone.shuttle.icon },
   building: { ink: color.inkMuted, icon: 'pin' },
+  guide: { ink: kindTone.guide.ink, icon: kindTone.guide.icon },
 };
 
 // A kind's colour and icon, as the examples over the keyboard draw them while a card is attached.

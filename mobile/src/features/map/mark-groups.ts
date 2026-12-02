@@ -23,6 +23,7 @@ export const PLACE_KINDS: readonly PlaceKind[] = [
   'dining',
   'library',
   'shuttle',
+  'guide',
 ];
 
 export interface MarkGroup {

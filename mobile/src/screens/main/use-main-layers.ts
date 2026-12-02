@@ -30,6 +30,7 @@ import { groupedCards } from '@/features/map/place-groups';
 import { useMapCards } from '@/features/map/use-map-cards';
 import { type ShuttleLayer, useShuttle } from '@/features/shuttle/use-shuttle';
 import { useStudyCards } from '@/features/study/use-study';
+import { useGuideCards } from './tutorial/use-guide-cards';
 import { type ChatSheetControl, useChatSheet } from './chat-sheet';
 import { type LayerStack, useLayerStack } from './layers';
 import type { MainMap, ZoomLevel } from './use-main-map';
@@ -67,6 +68,7 @@ function useCards(
   const { rest, flagged } = useMemo(() => besideFlags(data ?? NO_CARDS, made), [data, made]);
   const diningCards = useDiningCards(layers.dining);
   const studyCards = useStudyCards(layers.study);
+  const guideCards = useGuideCards();
   const invitations = useInvitationCards();
   // A received invitation marked at a place is one of that place's things (P06 ticket 92); one with no place stays apart.
   const placed = useMemo(
@@ -78,8 +80,8 @@ function useCards(
     [invitations.cards, placed],
   );
   const all = useMemo(
-    () => [...rest, ...diningCards, ...studyCards, ...shuttle.cards, ...placed],
-    [rest, diningCards, studyCards, shuttle.cards, placed],
+    () => [...rest, ...diningCards, ...studyCards, ...guideCards, ...shuttle.cards, ...placed],
+    [rest, diningCards, studyCards, guideCards, shuttle.cards, placed],
   );
   // The groups are counted again when the camera comes to rest, and the cards are keyed by them, not by the zoom: a
   // move that merges nothing new keeps the same cards. A selection waiting for the cards (`selectOrWait`) waits for
