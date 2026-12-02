@@ -1132,18 +1132,20 @@ signal can reach them.
 
 A Quest is what one or more Users set out to do and what Users gather around: a title, its Holders, a Leader, a
 capacity, a Join Policy, an optional Global Event and one or more Sub Quests, which carry the times and places. A Quest
-with two or more Holders is a Shared Quest; nothing else tells it apart. The plan is shared and progress is personal: a
-Sub Quest is one record for all Holders, and whether it is done is kept for each Holder. A User gets a Quest by
+with two or more Holders is a Shared Quest; nothing else tells it apart. The plan is shared and done is personal: a
+Sub Quest is one record for all Holders, and whether the Quest is done is kept for each Holder. A User gets a Quest by
 attending a published Global Event or by making one of their own, and enters another's by joining it, by a request to
 join that the Leader accepts or by the Leader's invitation. A plan with a
 Friend is a Closed Quest the User makes and invites the Friend into. The routes, all a User's:
 
-- `POST /quests` with `{ "globalEventId": "...", "title"? }` attends the Global Event and answers 201 with the User's
+- `POST /quests` with `{ "globalEventId": "...", "title"?, "takenAlone"? }` attends the Global Event and answers 201 with the User's
   Quest for it. The first time it creates the Quest, with the `title` given (1 to 50 characters once trimmed) or else
   the event's, the User as its only Holder and the Sub Quest for attending. The title is the Quest's own: it does not
   follow later changes to the event's title, which the attending Sub Quest and `globalEvent` still read. Attending
   again, also twice at the same moment, answers the same Quest and changes nothing, its title included, so it takes no
-  `Idempotency-Key`.
+  `Idempotency-Key`. With `"takenAlone": true` (P06 ticket 190) a new Quest is taken alone, capacity 1 and no 파티, so
+  it counts as no 파티 made; a Quest the User took alone for the event stays alone, and one that is not taken alone is
+  answered as it is. Without it, a Quest the User took alone for the event gathers others from then on.
 - `POST /quests/own` makes a Quest of the User's own, without a Global Event, and answers 201 with it. It requires an
   `Idempotency-Key`, which is why it is a route apart from attending. The body:
   `{ "title": "저녁 같이 먹어요", "subQuests": [{ ... }, { ... }], "joinPolicy": "open", "board": "meal", "description": "…" }`:
@@ -1164,10 +1166,11 @@ Friend is a Closed Quest the User makes and invites the Friend into. The routes,
 - `POST /quests/:questId/join` joins an Open Quest and answers 201 with it. A second join is refused, so it takes no
   `Idempotency-Key`. A User the Leader removed from the Quest is refused, and asks to join instead (below).
 - `GET /quests` answers the User's Quests in the order they were created, then today's Class Quests (below), leaving
-  out each Quest whose Sub Quests have all ended, that is each is cancelled or past its end time; the User's marks of
-  done do not count. A Quest whose Party is still on stays, past its last end, until the Party is turned off or its
+  out each Quest whose Sub Quests have all ended, that is each is cancelled or past its end time; a Quest marked
+  done stays. A stored Quest whose last end, of its Sub Quests not cancelled, is on today's date in Korea stays as well
+  until that day ends (P06 ticket 190), so that the app can fold it; one moved later is simply not ended any more. A Quest whose Party is still on stays, past its last end, until the Party is turned off or its
   last member leaves (P06 ticket 95). `GET /quests/:questId` answers one, ended or not.
-- `DELETE /quests/:questId` drops the Quest and answers 204. It removes the User as a Holder, with the User's progress.
+- `DELETE /quests/:questId` drops the Quest and answers 204. It removes the User as a Holder, with the User's mark of done.
   The other Holders keep the Quest. When the last Holder drops it, it is deleted with its Sub Quests, and its running
   Party, if any, is closed with it in the same transaction (`QuestParty.drop`), its members told `party-changed`.
 - `POST /quests/:questId/sub-quests` adds a Sub Quest and answers 201 with it. It requires an `Idempotency-Key` (see
@@ -1185,9 +1188,14 @@ Friend is a Closed Quest the User makes and invites the Friend into. The routes,
   Sub Quest. The released app's 일정 수정 leaves `endsAt` out whatever was changed: the step keeps the end it had when
   the start stays, and its length, kept on the start's day, when the start moves; a step that had no end ends an hour
   later. `DELETE /quests/:questId/sub-quests/:subQuestId` cancels it, which removes it, and answers 204.
-- `POST /quests/:questId/sub-quests/:subQuestId/done` marks the Sub Quest done for the User alone and answers 204. A
-  second mark changes nothing. `DELETE /quests/:questId/sub-quests/:subQuestId/done` removes the User's mark and answers
-  204; without a mark it changes nothing. Neither touches another Holder's marks.
+- `POST /quests/:questId/done` marks the whole Quest done at `now()` of `CLOCK` and answers 204. The Leader's mark,
+  that of a Quest taken alone included, is for every Holder and is the Quest's (`quests.done_at`); a member's is their
+  own (`quest_holders.done_at`). `DELETE /quests/:questId/done` answers 204 and removes the Leader's mark for every
+  Holder, or a member's own; a member's undoing never removes the Leader's mark, and the Leader's leaves a member's own.
+  A second mark or undoing changes nothing. The Leader's mark stays when the role is handed over, for the new Leader to
+  undo. Done does not end the Quest and changes nothing of its listing, recruiting, ending or Party, and it sends no
+  push or Notification. A change of the Leader's mark sends `quests-changed` to every Holder, a member's to that member
+  alone; one that changes nothing sends nothing.
 - `PUT /quests/:questId/note` with `{ "holderNote": "회색 코트, 정문 왼쪽이에요" }` writes or replaces the User's own
   Holder Note in the Quest and answers 204; the empty text clears it. The words become one trimmed line, each run of
   spaces, line breaks and other control characters one space, and are at most 40 characters, counted by code point, so
@@ -1227,6 +1235,8 @@ A Quest reads:
       "ended": false
     }
   ],
+  "done": false,
+  "doneForAll": false,
   "classQuest": false,
   "classmates": [],
   "takenAlone": false,
@@ -1239,7 +1249,11 @@ A Quest reads:
   with the attending one, then in the order they were added.
 - A Sub Quest's `place` is `null` when it has none. `placeId` is the Place's id for a Place from the list, whose name
   is then the `label`, and `null` for a point.
-- `done` and `ended` are the reading User's. Overlapping times, within a Quest or across a User's Quests, are accepted.
+- `done` is the reading User's: `true` once the Leader marked the Quest done for every Holder or the reader marked it
+  for themselves. `doneForAll` is `true` while the Leader's mark stands, which only the Leader undoes. A Sub Quest's
+  `ended` is the same for every Holder. A Sub Quest's `done` is always `false`: it is kept only for apps from before
+  P06 ticket 190, whose answer check requires it, and nothing sets it. Overlapping times, within a Quest or across a
+  User's Quests, are accepted.
 - `board` is `null` for a Closed Quest, `description` is `""` when there is none, and `createdAt` is when the Quest was
   made.
 - `classQuest` is `true` for a Class Quest and `false` for every stored Quest. `leader` and `createdAt` are `null` for
@@ -1306,9 +1320,9 @@ an Administrator edits a published event or cancels it, the Holders of every Que
 
 **How a Sub Quest ends.** Its `completion` is `by_time` when it has an end time and `by_hand` when it has none; for the
 attending Sub Quest, when the Global Event has none. A Sub Quest is ended when its end time has passed or when it is
-cancelled, for every Holder alike. A mark of done is shown as `done` and does not end it. This is computed when it is
+cancelled, for every Holder alike. A Holder's mark of done on the Quest does not end it. This is computed when it is
 read and nothing is written. The time it is computed at is `now()` of `CLOCK` (`src/quests/clock.ts`), which a test
-moves with `vi.spyOn(app.get<Clock>(CLOCK), 'now')`, as `test/quest-progress.integration.test.ts` does.
+moves with `vi.spyOn(app.get<Clock>(CLOCK), 'now')`, as `test/quest-done.integration.test.ts` does.
 
 **Class Quests.** A Class Quest stands for one of the User's classes on a day it is held. It is computed from the
 [timetable](#timetable) each time `GET /quests` or `GET /quests/:questId` is read, and nothing is stored for it, so a
@@ -1321,7 +1335,7 @@ from `TimetableService.classesOf`:
   `null`, `description` is `""`, `capacity` is 1, `joinPolicy` is `closed` and the User is its only Holder.
 - It has one Sub Quest for each of the class's times today, in the order of their starts. The Sub Quest's `id` is the
   time's, `attending` is `false`, its `title` is the course name, `startsAt` and `endsAt` are today's start and end as
-  instants (the `HH:MM` at +09:00), `completion` is `by_time`, and `cancelled` and `done` are `false`. Its `place` is
+  instants (the `HH:MM` at +09:00), `completion` is `by_time`, and `cancelled` and `done` are `false`. The Quest's `done` and `doneForAll` are `false`. Its `place` is
   the time's Place, labelled `<Place name> <room>`, or the Place's name alone for a time without a room; a time without
   a Place gives `null`, and its room is not shown.
 - Its `classmates` are the accepted Friends with a time today on the same weekday, at the same `startTime` and
@@ -1332,8 +1346,8 @@ from `TimetableService.classesOf`:
   it, ended or not, on a day its class has a time, and `QUEST_NOT_FOUND` on another day.
 
 It takes no part in what Users do with stored Quests. For the identifier of any of the User's classes, held today or
-not, these routes refuse with 409 `CLASS_QUEST` and change nothing: dropping it; adding a Sub Quest, and editing,
-cancelling, marking one done and undoing the mark; leaving a Holder Note; joining; asking to join; the Leader's
+not, these routes refuse with 409 `CLASS_QUEST` and change nothing: dropping it; adding a Sub Quest, and editing and
+cancelling one; marking it done and undoing the mark; leaving a Holder Note; joining; asking to join; the Leader's
 controls, ending it included; listing, accepting and declining its requests to join; and inviting, listing its
 invitations and cancelling one. Another
 User's class is no Quest of the User, and each of these routes answers it as a Quest the User does not hold:
@@ -1373,7 +1387,7 @@ storing a Quest breaks them.
 **The list of recruiting Quests** holds the `open` and `approval` Quests that the reader does not hold and that have a
 Sub Quest ahead, the newest first, by `createdAt`; `?board=` narrows it to one board, and a board outside the four is
 refused with 400. A Sub Quest is ahead while it is not cancelled and its end time has not passed; a Holder's mark of
-done does not count. A `closed` Quest is in no list. Each entry reads:
+done on the Quest does not count. A `closed` Quest is in no list. Each entry reads:
 
 ```json
 {
@@ -1506,12 +1520,13 @@ How they are stored: `quests` holds the title, the Global Event, which never cha
 migration checks to be from 1 to 8, `join_policy`, `board` of the type `quest_board`, which a check keeps set exactly
 when the Join Policy is not `closed`, and `description`, which a check keeps to 200 characters; `quest_holders` one row
 for each Holder, unique for the Quest and the User, with the time the Holder entered and their Holder Note, `note` and
-`noted_at`, which a check keeps both set, the words 1 to 40 characters, or both empty; `sub_quests` the Sub Quests,
-`attending` marking the one for the Global Event, of which a Quest has at most one; and `sub_quest_progress` one row for
-each Sub Quest a Holder marked done, which goes with the Holder's row; `quest_join_requests` and `quest_invitations` one
-row for each waiting request and invitation, unique for the Quest and the User, deleted with the Quest. Checks in the
-migration keep the attending Sub Quest without title, time and place, the end after the start, and the place a Place, a
-point with its label, or neither.
+`noted_at`, which a check keeps both set, the words 1 to 40 characters, or both empty, and `done_at`, when the Holder
+marked the Quest done for themselves, empty while not done; `quests.done_at` when the Leader marked it done for every
+Holder; `sub_quests` the Sub Quests, `attending` marking the one for the Global Event, of which a Quest has at most
+one; `quest_join_requests` and `quest_invitations` one row for each waiting request and invitation, unique for the
+Quest and the User, deleted with the Quest. Checks in the migration keep the
+attending Sub Quest without title, time and place, the end after the start, and the place a Place, a point with its
+label, or neither.
 
 Another feature changes Quests in its own transaction with `QuestsService`, exported by `QuestsModule`. Every change to
 one Quest locks it first, so that changes run one after another:
@@ -1548,8 +1563,8 @@ a Holder, the removed one included, and when an Administrator edits or cancels t
 the Leader ends the Quest, it goes to every Holder and to every User whose request or invitation was waiting, all read
 before the Quest is deleted. It goes to the Leader when a request arrives or is withdrawn and when an invitation is
 declined, to the Leader and the User when the Leader declines the User's request, to a User who declines an
-invitation, and to an invited User when invited and when the Leader cancels the invitation. A mark of done and its
-undoing are the Holder's own and send nothing. The signal carries nothing, and the app fetches `GET /quests`, the
+invitation, and to an invited User when invited and when the Leader cancels the invitation. The Leader's mark of done and
+its undoing go to every Holder, a member's to that member alone. The signal carries nothing, and the app fetches `GET /quests`, the
 requests to join and the invitations again (see [Signals](#signals)).
 
 In a test, `test/quests.ts` stores a Global Event with a connection of its own, in any state and without the signals of
@@ -1736,8 +1751,8 @@ two Users taking the last free place, by any way in, one User entering two Parti
 one Quest run one after the other: the later is refused with its code.
 
 **Which Sub Quests are ahead.** For the Quest given at opening, a Sub Quest is ahead while it is not cancelled and its
-end time has not passed at `now()` of `CLOCK`, the same for every Holder. A mark of done is one Holder's own, so it does
-not stop the opening.
+end time has not passed at `now()` of `CLOCK`, the same for every Holder. A Holder's mark of done on the Quest does not
+stop the opening.
 
 **Location Sharing.** A common Party is a relationship of [Location Sharing](#location-sharing): two members see each
 other while both have the Party's switch on, which starts on with each membership. Holding the Party's Quest is no

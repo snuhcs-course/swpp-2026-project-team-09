@@ -9,6 +9,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Put, Query } from '@nestjs/common';
@@ -33,6 +34,7 @@ import {
 import { QuestDto, RecruitingQuestDto, SubQuestDto } from './dto/quest.dto.js';
 import { HolderNoteService } from './holder-note.service.js';
 import { LeaderService } from './leader.service.js';
+import { QuestDoneService } from './quest-done.service.js';
 import { QuestParty } from './quest-party.js';
 import { QuestsService } from './quests.service.js';
 import { RecruitingService } from './recruiting.service.js';
@@ -47,12 +49,13 @@ export class QuestsController {
     private readonly leader: LeaderService,
     private readonly questParty: QuestParty,
     private readonly holderNote: HolderNoteService,
+    private readonly questDone: QuestDoneService,
   ) {}
 
   // A repeat gives the same Quest, so it takes no Idempotency-Key.
   @Post()
   attend(@CurrentUser() user: SignedInUser, @Body({ schema: attendSchema }) body: AttendDto): Promise<QuestDto> {
-    return this.quests.attend(user.id, body.globalEventId, body.title);
+    return this.quests.attend(user.id, body);
   }
 
   // A route of its own, since only making a Quest needs a key.
@@ -174,23 +177,20 @@ export class QuestsController {
     return this.subQuests.cancel(user.id, questId, subQuestId);
   }
 
-  @Post(':questId/sub-quests/:subQuestId/done')
+  // The Leader's mark is for every Holder, a member's their own (QuestDoneService). A second mark changes nothing, so it
+  // takes no Idempotency-Key.
+  @Post(':questId/done')
   @HttpCode(HttpStatus.NO_CONTENT)
-  markDone(
-    @CurrentUser() user: SignedInUser,
-    @Param('questId', { schema: z.uuid() }) questId: string,
-    @Param('subQuestId', { schema: z.uuid() }) subQuestId: string,
-  ): Promise<void> {
-    return this.subQuests.markDone(user.id, questId, subQuestId);
+  markDone(@CurrentUser() user: SignedInUser, @Param('questId', { schema: z.uuid() }) questId: string): Promise<void> {
+    return this.questDone.mark(user.id, questId, true);
   }
 
-  @Delete(':questId/sub-quests/:subQuestId/done')
+  @Delete(':questId/done')
   @HttpCode(HttpStatus.NO_CONTENT)
   unmarkDone(
     @CurrentUser() user: SignedInUser,
     @Param('questId', { schema: z.uuid() }) questId: string,
-    @Param('subQuestId', { schema: z.uuid() }) subQuestId: string,
   ): Promise<void> {
-    return this.subQuests.unmarkDone(user.id, questId, subQuestId);
+    return this.questDone.mark(user.id, questId, false);
   }
 }

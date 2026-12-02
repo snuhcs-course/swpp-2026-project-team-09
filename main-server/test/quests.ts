@@ -6,6 +6,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -157,18 +158,13 @@ export function cancelSubQuest(app: INestApplication<Server>, user: TestUser, pa
   );
 }
 
-export function markDone(app: INestApplication<Server>, user: TestUser, path: SubQuestPath): request.Test {
-  return withAccessToken(
-    request(app.getHttpServer()).post(`/quests/${path.questId}/sub-quests/${path.subQuestId}/done`),
-    user.accessToken,
-  );
+// Marks the whole Quest done for the User alone.
+export function markDone(app: INestApplication<Server>, user: TestUser, questId: string): request.Test {
+  return withAccessToken(request(app.getHttpServer()).post(`/quests/${questId}/done`), user.accessToken);
 }
 
-export function unmarkDone(app: INestApplication<Server>, user: TestUser, path: SubQuestPath): request.Test {
-  return withAccessToken(
-    request(app.getHttpServer()).delete(`/quests/${path.questId}/sub-quests/${path.subQuestId}/done`),
-    user.accessToken,
-  );
+export function unmarkDone(app: INestApplication<Server>, user: TestUser, questId: string): request.Test {
+  return withAccessToken(request(app.getHttpServer()).delete(`/quests/${questId}/done`), user.accessToken);
 }
 
 export interface SubQuestPath {
