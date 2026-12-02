@@ -104,7 +104,7 @@ describe('the banner where nobody sees it', () => {
   it('stops turning while another screen stands above 찾기', async () => {
     const user = await openAt('/party');
 
-    await user.press(screen.getByRole('button', { name: '파티 만들기' }));
+    await user.press(screen.getByRole('button', { name: '퀘스트 만들기' }));
     await pass(4500);
     await act(() => {
       router.back();

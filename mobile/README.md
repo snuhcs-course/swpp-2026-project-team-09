@@ -452,7 +452,7 @@ for every route in it, the `PositionProvider` that every tab and every screen ab
   stay (A04 ticket 12). Raised, it is filled `snuBlue` with a white icon; lowered, or on another tab, white with a
   `snuBlue` ring and icon; on the map it has the selected tab's light ring and is `expanded` while
   raised. Whether the AI is raised is held by `AiRaisedProvider` (`src/screens/shell/ai-raised.tsx`) in the tabs'
-  layout, in memory only, and the tabs start raised. 파티 만들기 is the 파티 tab's pencil button. A tab stays mounted
+  layout, in memory only, and the tabs start raised. The 파티 tab's pencil button, "퀘스트 만들기" to a screen reader, opens the party form. A tab stays mounted
   while another is shown, so the map keeps its native view, its camera, the open card, the route and the collapsed
   lists. The bar has no line on top but the frames' shadow (`shadow.nav`), and under its items 16 or the phone's own
   inset, whichever is larger (`navPaddingBottom` in `src/screens/shell/layout.ts`). The bar has two counts, which
@@ -468,7 +468,7 @@ for every route in it, the `PositionProvider` that every tab and every screen ab
   variant: no box, the magnifier and the words (18 SemiBold, `text.title`) in the title's place on the bar's white,
   and no clear ✕ of its own, since the one ✕ closes the search and drops the words; Android's back closes an open search
   before it leaves the tab. The words narrow the list together with the tab's filters. 파티 has the search and the
-  tabs 찾기, 내 파티 and 초대, and 파티 만들기 floats over all three (`FloatingActionArea`: a navy rounded square of 56
+  tabs 찾기, 내 파티 and 초대, and the pencil to the party form floats over all three (`FloatingActionArea`: a navy rounded square of 56
   with a white pencil, 16 from the right and 12 above the navigation, which gives way while the keyboard is up; every
   list inside ends with `useListEnd`, which keeps `FLOATING_ACTION_ROOM` free so that the last card scrolls wholly
   above the button); its address names the tab (`/party?tab=invites`). 내 정보's
@@ -754,7 +754,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
     words are cut with "…", never the "›" (`CutRow` in `map-answer-label.tsx`).
   - A Restaurant card of a 공강에 밥 answer (`chat-restaurant-cards.tsx`) shows the name, "63동 · 오늘 점심", "식사 가능 시간
     N분", the first two menu lines with "외 N개", a chip per person, "{name} {도보|셔틀} N분" or "{name} —", with the
-    longest highlighted, and 파티 만들기, which opens the party form filled from the card's Proposal as 수정 does, with
+    longest highlighted, and 파티 모집하기, which opens the party form filled from the card's Proposal as 수정 does, with
     no model call.
 - **The answer on the map** (`use-answer-map.ts`, `use-map-view.ts`). The answer on screen is that of the
   conversation's last reply (a failure and the app's own bubble are none), so it stays while a follow-up waits or has
@@ -982,7 +982,7 @@ give way, so that only the map shows through: "친구 {N}" and ✕ "닫기"; the
 "결과 없음" when nobody is found; the chips 전체, 위치 켜짐 and 위치 꺼짐 with their counts, those of 0
 hidden but 전체; and the Friends grouped by presence ("위치 켜짐 · 10"), each row with the Avatar and its status, the name
 and the department, the line, and the round glass calendar button
-"{이름}님과 파티 만들기". Its footer, with no ground of its own, has "공유 설정" on the right, which closes the panel and shows 내
+"{이름}님과 파티 모집하기". Its footer, with no ground of its own, has "공유 설정" on the right, which closes the panel and shows 내
 정보 at `/me?show=sharing`, and the glass button "+ 친구 추가", which closes the panel and opens 친구 추가. The scrim ("친구 패널
 닫기"), ✕ and Android's back button close it.
 A Friend is under "위치 꺼짐" whenever the main server says the User cannot see them (`visible`), whatever the app's
@@ -1303,8 +1303,10 @@ red).
   as the room's `파티 없애기` does, and `수정하기`; for another Holder "이미 참여 중인 파티예요". The stand-in photo and tags are not shown.
 - **파티 만들기** (`form/`) asks `제목`, `본문` ({n}/200), `언제` through the date·time sheet, `인원` from 2 to 8 in
   public, `어디서` as the room's 일정 form, `공개 범위` with `바로 참여` and `승인 후 참여` under 공개, `게시판` in public
-  through a sheet of the boards, and `친구 초대` from `GET /friends`. `파티 올리기` (public) sends `POST /quests/own`
-  with the board, the capacity and the Join Policy; `파티 만들기` (private) a Closed Quest for 8 without a board; both
+  through a sheet of the boards, and `친구 초대` from `GET /friends`. `파티 모집하기` sends `POST /quests/own`
+  with the board, the capacity and the Join Policy under 공개, and a Closed Quest for 8 without a board under 비공개
+  (one word for both: 만들기 goes only with 퀘스트, 모집 only with 파티, P06 ticket 195; `퀘스트 만들기` for a Quest
+  taken alone); both
   with a fresh `Idempotency-Key`, then invite each chosen Friend and show 내 파티. The rules of the body and of what
   changed are in `src/features/party/making.ts`. The edit mode leaves out `언제` and `어디서`, which the room's 일정
   changes, sends `PATCH /quests/:questId` with what changed and invites the newly chosen Friends.
@@ -1322,9 +1324,9 @@ red).
   that attend was on its way, give or take 30 s. Any other own 파티, one a Friend joined since or one made elsewhere
   after, still opens as held, as the Proposal card lives as long as the main screen. Only no answer or a 5xx counts as
   lost; a 4xx refused it.
-- **From a Friend** (the frame `PartyAppt`): `파티 만들기` on a Friend's card on the map and the Friend panel's
-  `{name}님과 파티 만들기` open `/party-form?friendId=<id>`, the form as 비공개 with that Friend chosen under `친구 초대`.
-  Making it posts the Closed Quest and invites the Friend, with the toast `비공개 파티를 만들었어요 · 1명에게 초대 요청`.
+- **From a Friend** (the frame `PartyAppt`): `파티 모집하기` on a Friend's card on the map and the Friend panel's
+  `{name}님과 파티 모집하기` open `/party-form?friendId=<id>`, the form as 비공개 with that Friend chosen under `친구 초대`.
+  Making it posts the Closed Quest and invites the Friend, with the toast `파티를 모집했어요 · 1명에게 초대 요청`.
 - **관련 행사**, before `제목` in a new form (`event-field.tsx`): `행사 선택` opens the event picker, the 행사 list's
   cards without their buttons under the search `행사 검색`. A chosen event shows in a navy box with its source, title,
   time and place and ✕ `행사 빼기`, and gives the form its title, which cannot be changed, its start as `언제` and its

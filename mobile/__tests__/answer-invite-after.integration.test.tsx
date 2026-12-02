@@ -7,6 +7,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -26,7 +27,7 @@ import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, DINNER, PHONE_NOW } from './support/server';
 import { SENT_CAPABILITIES } from './support/capabilities';
 
-// What follows a press of "만들고 초대 보내기" beside the input, once "이대로 초대" on the card, for the answer to "배고파, 민수랑 같이" (P02 ticket 05), against the
+// What follows a press of "파티 모집하기" beside the input, once "이대로 초대" on the card, for the answer to "배고파, 민수랑 같이" (P02 ticket 05), against the
 // fake main server: a signal of 민수's answer, each refusal, and the card's ✕. The Quest is the stored
 // reply to POST /plans for the first Plan, with 민수 invited.
 
@@ -44,7 +45,7 @@ jest.mock('@/auth/google', () => ({
 jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>('./support/secure-store'));
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
 
-const INVITE = '만들고 초대 보내기';
+const INVITE = '파티 모집하기';
 const PICK = '302동식당 · 12:15 점심';
 const MINSU = '35976b5c-4daf-454f-b10e-c8b09a33ca37';
 const ASKER = { id: '11ca538e-e4ef-48d9-9a1f-b7160c553bee', name: '유상', department: '컴퓨터공학부' };
@@ -130,7 +131,7 @@ describe('how 민수 stands after inviting', () => {
 });
 
 // Partitions: 409 PLAN_CHANGED; a refusal of another kind.
-describe('a refused "만들고 초대 보내기"', () => {
+describe('a refused "파티 모집하기"', () => {
   it('after PLAN_CHANGED says the Plan changed and recalculates from the same conditions', async () => {
     server.on('POST /plans', refusal(409, 'PLAN_CHANGED'));
     server.on('POST /assistant/answers', { status: 200, body: MEAL_ANSWER });

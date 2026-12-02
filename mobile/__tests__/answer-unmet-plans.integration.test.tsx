@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -104,12 +105,10 @@ describe('board n11: nothing fits 지금', () => {
 
 // Partitions: the eased Plan's card. Going back would only show again that nothing fits 지금 (P04 ticket 86).
 describe('board n11b: eased to 13:00', () => {
-  it('has no 처음으로 and no row of buttons, with "만들고 초대 보내기" beside the input', async () => {
+  it('has no 처음으로 and no row of buttons, with "파티 모집하기" beside the input', async () => {
     await askOnMap(server, EASED_REPLY);
 
-    expect(
-      within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '만들고 초대 보내기' }),
-    ).toBeVisible();
+    expect(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '파티 모집하기' })).toBeVisible();
     expect(card().queryByRole('button', { name: '처음으로' })).toBeNull();
     expect(card().queryByTestId('plan-steps')).toBeNull();
   });

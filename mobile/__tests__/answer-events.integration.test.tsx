@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -74,7 +75,7 @@ describe('an events answer (board Alone 1)', () => {
     ]);
   });
 
-  it('draws the job fair first, its 같이 갈 파티 · 여기로 in the row over the input and 새로 모집 › under the list', async () => {
+  it('draws the job fair first, its 같이 갈 파티 · 여기로 in the row over the input and 파티 모집하기 › under the list', async () => {
     await sayOnMap(server, ASKED, EVENTS_REPLY);
 
     expect(mapThings()).toContain('채용박람회 · 13:54 채용박람회');
@@ -82,7 +83,7 @@ describe('an events answer (board Alone 1)', () => {
     // The main one at the right, a secondary at the left (P05 ticket 116).
     expect(within(row().getByTestId('button-row-other')).getByRole('button', { name: '같이 갈 파티' })).toBeEnabled();
     expect(within(row().getByTestId('button-row-main')).getByRole('button', { name: '여기로' })).toBeEnabled();
-    expect(within(card().getByTestId('action-row')).getByText('새로 모집')).toBeVisible();
+    expect(within(card().getByTestId('action-row')).getByText('파티 모집하기')).toBeVisible();
     expect(card().queryByRole('button', { name: '여기로' })).toBeNull();
     expect(card().queryByRole('button', { name: /친구 추가/u })).toBeNull();
   });
@@ -138,10 +139,10 @@ describe('the buttons of an events Plan', () => {
     expect(row().getByRole('button', { name: '참여하기' })).toBeEnabled();
   });
 
-  it('"새로 모집" recalculates a new party for its event with the User alone, and draws it', async () => {
+  it('"파티 모집하기" recalculates a new party for its event with the User alone, and draws it', async () => {
     const user = await sayOnMap(server, ASKED, EVENTS_REPLY);
 
-    await user.press(card().getByRole('button', { name: '새로 모집' }));
+    await user.press(card().getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(recalculations(server)).toEqual([
@@ -160,7 +161,7 @@ describe('the buttons of an events Plan', () => {
       },
     ]);
     expect(mapThings()).toContain('배드민턴 · 17:10 배드민턴');
-    expect(row().getByRole('button', { name: '만들고 모집하기' })).toBeEnabled();
+    expect(row().getByRole('button', { name: '파티 모집하기' })).toBeEnabled();
   });
 });
 

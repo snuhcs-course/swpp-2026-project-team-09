@@ -7,6 +7,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, type RenderHookResult, renderHook } from '@testing-library/react-native';
@@ -25,7 +26,7 @@ function friendCard(id: string, name: string): CardView {
     subLabel: '컴퓨터공학부 22',
     title: name,
     lines: [],
-    primary: { label: '파티 만들기', action: 'not-ready' },
+    primary: { label: '파티 모집하기', action: 'not-ready' },
     secondary: null,
     position: { latitude: 37.4598, longitude: 126.9521 },
   };

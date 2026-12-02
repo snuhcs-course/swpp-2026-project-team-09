@@ -2560,7 +2560,7 @@ Anthropic API as the AI's key says
   (`"HH:MM"`) with `endUnknown`. Older apps ignore them. A `restaurant` card (`{ "kind": "restaurant", "restaurant": { … } }`)
   holds `key`, `name`, `placeNumber`, `date`, `meal`, `eatingMinutes`, `lines` (those that are not notes, as `GET /menus`
   serves them), `people` (`[{ "name", "mode", "minutes", "longest" }]`, with `나` for the User and `mode` and `minutes`
-  null when the way is unknown) and its `proposal`, the meal Quest the server filled in for the card's 파티 만들기. An APK
+  null when the way is unknown) and its `proposal`, the meal Quest the server filled in for the card's 파티 모집하기. An APK
   from before P4 refuses a reply with such a card as its ordinary failure. The app sends a card back only
   as its reference, `{ "kind", "id" }`, the last Proposal with its values and its `globalEvent` as `{ "id", "title" }`,
   and never the map buttons. Nothing of a conversation is stored: the app keeps it. A `library` card

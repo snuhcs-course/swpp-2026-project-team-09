@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ChatMessage, PlanInput, RequestContext } from '@/api/assistant-types';
@@ -35,8 +36,8 @@ describe('the mock of the words of row 4', () => {
     expect(mockAssistantReply(said('배드민턴 칠 사람'), CONTEXT).answer).toEqual(QUESTS_ANSWER);
   });
 
-  it('answers "새로 모집" with the answer of a new party', () => {
-    expect(mockAssistantReply(said('새로 모집'), CONTEXT).answer).toEqual(NEW_QUEST_ANSWER);
+  it('answers "파티 모집하기" with the answer of a new party', () => {
+    expect(mockAssistantReply(said('파티 모집하기'), CONTEXT).answer).toEqual(NEW_QUEST_ANSWER);
   });
 });
 

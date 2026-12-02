@@ -5,6 +5,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -100,7 +101,7 @@ describe('a Proposal with a Place', () => {
     expect(mapThings()).toContain(FLAG);
     expect(mapThings()).toContain(MIN_JUN.name);
     expect(mapLines()).toHaveLength(1);
-    expect(screen.getByRole('button', { name: '만들고 초대 보내기' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '파티 모집하기' })).toBeEnabled();
     // The sheet's content is the raised card's at every step (P04 ticket 61): the reply's words over the Proposal's
     // card, which no dock now stands in place of at rest.
     expect(frame().getByText(REPLY)).toBeOnTheScreen();
@@ -135,7 +136,7 @@ describe("a Proposal's button", () => {
   it('makes the Quest as 만들기 made it, inviting the Friend', async () => {
     const user = await proposed();
 
-    await user.press(screen.getByRole('button', { name: '만들고 초대 보내기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(server.received('POST /quests/own')[0]?.body).toMatchObject({
@@ -150,13 +151,13 @@ describe("a Proposal's button", () => {
     ]);
   });
 
-  it('reads "만들기" when it invites nobody', async () => {
+  it('reads "파티 모집하기" when an open one invites nobody', async () => {
     await proposed({ ...AT_THE_UNION, invitees: [] });
 
     // Once, in the row over the input, with 수정 at its left: the docked card draws no buttons (P05 ticket 116).
     const beside = within(screen.getByTestId('ai-input-beside'));
-    expect(screen.getAllByRole('button', { name: '만들기' })).toHaveLength(1);
-    expect(beside.getByRole('button', { name: '만들기' })).toBeEnabled();
+    expect(screen.getAllByRole('button', { name: '파티 모집하기' })).toHaveLength(1);
+    expect(beside.getByRole('button', { name: '파티 모집하기' })).toBeEnabled();
     expect(beside.getByRole('button', { name: '수정' })).toBeEnabled();
   });
 });
@@ -167,6 +168,7 @@ describe('a Proposal without a Place', () => {
 
     expect(frame().getByTestId('proposal-card')).toBeVisible();
     expect(mapThings()).not.toContain(expect.stringContaining('학생회관에서 만나요 ›'));
-    expect(screen.queryByRole('button', { name: '만들고 초대 보내기' })).toBeNull();
+    // The card's own button alone: none beside the input.
+    expect(screen.getAllByRole('button', { name: '파티 모집하기' })).toHaveLength(1);
   });
 });

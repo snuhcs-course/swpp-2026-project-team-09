@@ -3,6 +3,7 @@
  *
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -81,9 +82,7 @@ describe("a meal's answer under a follow-up", () => {
 
     expect(mapThings()).toContain(PICK);
     expect(screen.getByTestId('time-bar')).toBeVisible();
-    expect(
-      within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '만들고 초대 보내기' }),
-    ).toBeVisible();
+    expect(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '파티 모집하기' })).toBeVisible();
     expect(card().getByText(WORDS_ONLY.text)).toBeVisible();
     expect(screen.getByTestId('answer-caption')).toHaveTextContent(FOLLOW_UP);
   });
@@ -116,7 +115,7 @@ describe("a meal's answer under a follow-up with its own action", () => {
 
     const row = within(screen.getByTestId('ai-input-beside'));
     expect(row.getByRole('button', { name: '취소하기, 저녁 약속 · 오늘 18:00' })).toBeEnabled();
-    expect(row.queryByRole('button', { name: '만들고 초대 보내기' })).toBeNull();
+    expect(row.queryByRole('button', { name: '파티 모집하기' })).toBeNull();
   });
 
   it("gives the row to a refusal's 친구 추가, the scene kept", async () => {
@@ -131,6 +130,6 @@ describe("a meal's answer under a follow-up with its own action", () => {
     expect(mapThings()).toContain(PICK);
     const row = within(screen.getByTestId('ai-input-beside'));
     expect(row.getByRole('button', { name: '친구 추가' })).toBeEnabled();
-    expect(row.queryByRole('button', { name: '만들고 초대 보내기' })).toBeNull();
+    expect(row.queryByRole('button', { name: '파티 모집하기' })).toBeNull();
   });
 });

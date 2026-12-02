@@ -7,6 +7,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -168,12 +169,12 @@ const HELD_MS = 3000;
 
 // Partitions: a row pressed while the Plan on screen is being sent (review of PR 440).
 describe('the list while the Plan is sent', () => {
-  it('chooses nothing while "만들고 초대 보내기" is on its way, and the made card shows for the Plan sent', async () => {
+  it('chooses nothing while "파티 모집하기" is on its way, and the made card shows for the Plan sent', async () => {
     server.on('POST /plans', { status: 201, body: PLAN_QUEST, afterMs: HELD_MS });
     const user = await askOnMap(server, fourOf(MEAL_ANSWER_MENUS_REPLY));
     await raiseCard();
 
-    await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '만들고 초대 보내기' }));
+    await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '파티 모집하기' }));
     const third = list().getByTestId('meal-row-3');
     expect(third).toBeDisabled();
     await user.press(third);

@@ -9,6 +9,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -107,7 +108,7 @@ describe('"만나기" on a Friend\'s card', () => {
     const buttons = friendCard().getAllByRole('button');
     const meet = buttons.indexOf(friendCard().getByRole('button', { name: MEET }));
     expect(meet).toBe(buttons.indexOf(friendCard().getByRole('button', { name: '어디까지 보이나' })) + 1);
-    expect(meet).toBeLessThan(buttons.indexOf(friendCard().getByRole('button', { name: '파티 만들기' })));
+    expect(meet).toBeLessThan(buttons.indexOf(friendCard().getByRole('button', { name: '파티 모집하기' })));
   });
 
   it("asks the meet of the User and the face's Friend today, from where the User is, and opens it in the frame", async () => {
@@ -209,7 +210,7 @@ const MET_QUEST: PlanQuest = {
   },
 };
 
-// Partitions: the basis, the next Plan by its flag, and "만들고 초대 보내기" down to the request and its reply.
+// Partitions: the basis, the next Plan by its flag, and "파티 모집하기" down to the request and its reply.
 // P05 ticket 118: every answer starts with a sentence. A meet asked from a Friend's card comes with no words of the
 // model's, so the app writes the line from its first Plan, and the low card shows it first, with no press.
 describe('the sentence of a meet', () => {
@@ -240,11 +241,11 @@ describe("the controls of a meet's answer", () => {
     expect(timeBar().getByText('12:18–12:45 · 함께 27분')).toBeVisible();
   });
 
-  it('sends the meet and its first Plan with "만들고 초대 보내기", and the card then says the Quest was made', async () => {
+  it('sends the meet and its first Plan with "파티 모집하기", and the card then says the Quest was made', async () => {
     server.on('POST /plans', { status: 201, body: MET_QUEST });
     const user = await meetMinJun();
 
-    await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '만들고 초대 보내기' }));
+    await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(server.received('POST /plans').map(({ body }) => body)).toEqual([
