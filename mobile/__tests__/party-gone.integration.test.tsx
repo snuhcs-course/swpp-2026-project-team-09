@@ -178,7 +178,7 @@ describe("the User's own leave or end", () => {
     await connect();
 
     await fromMenu(user, '파티 나가기');
-    await answer(user, '파티 나가기');
+    await answer(user, '나가기');
     await questsChanged();
 
     expect(server.received(`DELETE /quests/${PICNIC.id}`)).toHaveLength(1);
@@ -226,7 +226,7 @@ describe("a refused leave of the User's own", () => {
     const user = await openRoom(HIS_PICNIC);
     await connect();
     await fromMenu(user, '파티 나가기');
-    await answer(user, '파티 나가기');
+    await answer(user, '나가기');
     await pass(TOAST_GONE_MS);
 
     removeUser();

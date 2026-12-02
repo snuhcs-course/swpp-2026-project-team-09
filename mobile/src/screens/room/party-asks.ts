@@ -19,7 +19,8 @@ export function offAsk(onConfirm: () => void): Ask {
     title: '활성화를 끌까요?',
     body: '내 위치 공유만 멈춰요. 다른 멤버는 그대로예요.',
     confirm: '끄기',
-    danger: true,
+    // It can be turned on again: navy, not red (P06 ticket 203).
+    danger: false,
     onConfirm,
   };
 }

@@ -263,11 +263,11 @@ describe('leaving the room', () => {
     expect(
       screen.getByText(
         mine === null
-          ? '내 파티 목록에서 사라져요.'
-          : '내 파티 목록에서 사라져요. 활성화 중이라 위치 공유도 바로 멈춰요.',
+          ? '내 퀘스트에서 빠져요. 파티는 그대로 남아요.'
+          : '내 퀘스트에서 빠져요. 파티는 그대로 남아요. 활성화 중이라 위치 공유도 바로 멈춰요.',
       ),
     ).toBeVisible();
-    await answer(user, '파티 나가기');
+    await answer(user, '나가기');
 
     expect(
       server

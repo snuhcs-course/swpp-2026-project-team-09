@@ -171,7 +171,7 @@ describe('a request to join', () => {
 describe("the Leader's ending sheet", () => {
   it.each([
     ['a private Quest', PRIVATE, null, '멤버 2명의 퀘스트에서도 사라져요.'],
-    ['a public Quest', PUBLIC, null, '멤버 2명의 퀘스트에서도 사라져요. 모집글도 내려가요.'],
+    ['a public Quest', PUBLIC, null, '멤버 2명의 퀘스트에서도 사라지고, 모집글도 내려가요.'],
     [
       'a private Quest switched on',
       PRIVATE,
@@ -182,7 +182,7 @@ describe("the Leader's ending sheet", () => {
       'a public Quest switched on',
       PUBLIC,
       myPicnicParty(ME_ID),
-      '멤버 2명의 퀘스트에서도 사라져요. 모집글도 내려가요. 활성화 중이라 위치 공유도 바로 멈춰요.',
+      '멤버 2명의 퀘스트에서도 사라지고, 모집글도 내려가요. 활성화 중이라 위치 공유도 바로 멈춰요.',
     ],
   ])('says what ending %s does', async (_what, quest, mine, words) => {
     answerRoom(server, quest);

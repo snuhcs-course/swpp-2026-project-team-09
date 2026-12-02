@@ -84,7 +84,7 @@ function goingAsk(room: RoomView, actions: RoomActions, onLeft: () => void): Ask
   return {
     title: ROOM_WORDS.leaveAsk,
     body: `${ROOM_WORDS.leaveBody}${live}`,
-    confirm: ROOM_WORDS.leave,
+    confirm: ROOM_WORDS.leaveConfirm,
     danger: true,
     onConfirm: () => void actions.leaveQuest(room.quest.id, party).then(leave),
   };
