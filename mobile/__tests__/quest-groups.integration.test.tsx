@@ -4,6 +4,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-17  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -93,7 +94,7 @@ describe("the Quest list on the whole screen's groups", () => {
       '이번 주',
       '다음 주',
       '그 이후',
-      '시간 미정',
+      '시간 미정 · 1',
     ]);
     const rows = screen.getAllByRole('button', { name: /^비공개 파티 · 김민준 · /u });
     expect(rows.map((row) => String(row.props.accessibilityLabel))).toEqual([
@@ -102,7 +103,7 @@ describe("the Quest list on the whole screen's groups", () => {
       '비공개 파티 · 김민준 · 스터디 · 학생회관 (63동) · 14:00',
       '비공개 파티 · 김민준 · 축제 · 학생회관 (63동) · 18:00',
       '비공개 파티 · 김민준 · MT · 학생회관 (63동) · 10:00',
-      '비공개 파티 · 김민준 · 보드게임 · 학생회관 (63동) · 시간 미정',
+      '비공개 파티 · 김민준 · 보드게임 · 학생회관 (63동)',
     ]);
     expect(screen.queryByText('지난 모임')).toBeNull();
   });

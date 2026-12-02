@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: before, during and after a step with an end; a step without one before a later start and as the last;
@@ -21,7 +22,6 @@ function step(id: string, startsAt: string | null, more: Partial<SubQuest> = {})
     place: null,
     completion: 'by_hand',
     cancelled: false,
-    done: false,
     ended: false,
     ...more,
   };
@@ -94,13 +94,6 @@ describe('standingsOf, cancelled, ended and marked steps', () => {
     expect(stands([MEET, { ...TALK, cancelled: true }, LUNCH], '2026-10-06T11:00:00+09:00')).toEqual([
       ['모이기', 'now'],
       ['설명회', 'past'],
-      ['점심', 'later'],
-    ]);
-  });
-
-  it('a step marked done by the User → as if not marked', () => {
-    expect(stands([{ ...MEET, done: true }, LUNCH], '2026-10-06T09:00:00+09:00')).toEqual([
-      ['모이기', 'now'],
       ['점심', 'later'],
     ]);
   });

@@ -131,7 +131,6 @@ function stepOf(step: NextSubQuest): SubQuest {
     attending: step.attending ?? false,
     completion: 'by_time',
     cancelled: false,
-    done: false,
     ended: false,
   };
 }

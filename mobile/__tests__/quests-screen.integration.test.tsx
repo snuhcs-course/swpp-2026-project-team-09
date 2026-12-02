@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -69,10 +70,11 @@ describe('the Quest list on the whole screen', () => {
     expect(screen.getByRole('tab', { name: '지도' })).toBeSelected();
   });
 
-  it('lies on glass over the map, whose floating parts give way until it closes (A04 ticket 08)', async () => {
+  // The user, 2026-12-02 (P06 ticket 190): a whole screen, opaque, not glass.
+  it('is opaque white over the map, whose floating parts give way until it closes', async () => {
     const user = await openQuests();
 
-    expect(screen.getByTestId('full-screen-panel')).toHaveStyle({ backgroundColor: 'rgba(255, 255, 255, 0.9)' });
+    expect(screen.getByTestId('full-screen-panel')).toHaveStyle({ backgroundColor: '#FFFFFF' });
     expect(screen.getByTestId('over-map', { includeHiddenElements: true })).toHaveStyle({ opacity: 0 });
 
     await user.press(screen.getByRole('button', { name: '닫기' }));
@@ -193,13 +195,15 @@ describe('a Quest whose time is not set', () => {
     jest.spyOn(mockClient, 'listQuests').mockResolvedValue([...QUESTS, untimedBoardGame()]);
   });
 
-  it('is counted and listed last, under 시간 미정, with 시간 미정 for its time', async () => {
+  // Its group's title says 시간 미정, so its row says no time at its end (P06 ticket 190).
+  it('is counted and listed last, under 시간 미정, with no time of its own', async () => {
     await openQuests();
 
     expect(screen.getByRole('header', { name: '퀘스트 4' })).toBeVisible();
-    expect(screen.getByRole('header', { name: '시간 미정' })).toBeVisible();
-    const row = screen.getByRole('button', { name: '비공개 파티 · 김민준 · 보드게임 · 녹두 · 시간 미정' });
-    expect(within(row).getByText('시간 미정')).toBeVisible();
+    // Its title counts its rows, as 완료's does (the user, 2026-12-02, P06 ticket 190).
+    expect(screen.getByRole('header', { name: '시간 미정 · 1' })).toBeVisible();
+    const row = screen.getByRole('button', { name: '비공개 파티 · 김민준 · 보드게임 · 녹두' });
+    expect(within(row).queryByText('시간 미정')).toBeNull();
     const labels = screen.getAllByRole('button', { name: /^(강의|공개 파티|비공개 파티)/u });
     expect(labels.at(-1)?.props.accessibilityLabel).toBe(row.props.accessibilityLabel);
   });

@@ -33,6 +33,8 @@ function mockRow(id: string, time: string, over: boolean): QuestRowView {
     daysAway: 0,
     pastDay: false,
     ended: false,
+    done: false,
+    undoable: false,
     over,
     position: null,
     placeId: null,

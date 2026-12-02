@@ -24,6 +24,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -48,7 +49,7 @@ import { mockFriendships as friendships } from './friendships';
 import { mockInvitationCard } from './invitation-card';
 import { mockInterests } from './interests';
 import { mockParty } from './party';
-import { mockBetterPlan, mockChangedPlanQuest, mockMadeQuests, mockPlanQuest } from './plan-quest';
+import { mockBetterPlan, mockChangedPlanQuest, mockMadeQuests, mockPlanQuest, withMockDone } from './plan-quest';
 import { mockSeatStays } from './seat-stays';
 import { insidePrivateZone, mockPrivateZones } from './private-zones';
 import { mockTimetable as timetable } from './timetable';
@@ -248,7 +249,7 @@ export const mockClient: ApiClient = {
     });
   },
   listPositions: () => answer('listPositions', friendships.listPositions, []),
-  listQuests: () => answer('listQuests', () => [...QUESTS, ...mockMadeQuests()], []),
+  listQuests: () => answer('listQuests', () => withMockDone([...QUESTS, ...mockMadeQuests()]), []),
   listQuestInvitations: () => answer('listQuestInvitations', () => questInvitationsAt(now()), []),
   listNotifications: () => answer('listNotifications', () => keptListed(), []),
   deleteNotification: async (id) => {

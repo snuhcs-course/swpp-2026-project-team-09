@@ -45,7 +45,6 @@ export function formStepOf(
       place: shownPlace(where.words, where.picked),
       completion: 'by_time',
       cancelled: false,
-      done: false,
       ended: false,
     },
   };

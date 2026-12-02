@@ -62,7 +62,7 @@ export {
 } from './footer-floor';
 export { Icon, ICON_NAMES, iconOrFlag, type IconName } from './icon';
 export { InfoBox, InfoLine, infoText } from './info-line';
-export { ListRow, RoundIcon, RowCard, SectionHeader } from './list-row';
+export { FADED, ListRow, RoundIcon, RowCard, SectionHeader } from './list-row';
 export { Trailing } from './trailing';
 export {
   ANSWER_SYMBOL_BOX,

@@ -217,9 +217,18 @@ export function isParty(quest: Quest): boolean {
   return !quest.classQuest && !heldAlone(quest);
 }
 
+// The main server lists a Quest that ended today, for the Quest list's 완료 (P06 ticket 190); 내 파티 shows it only while
+// its Party is still on, as before.
+function stillShown(quest: Quest, { myParty, parties }: MineSources): boolean {
+  const over = quest.subQuests.length > 0 && quest.subQuests.every(({ ended, cancelled }) => ended || cancelled);
+  return !over || partyOf(quest, myParty, parties) !== null;
+}
+
 export function toMineCards(sources: MineSources): MineCardView[] {
   return [
-    ...sources.quests.filter(isParty).map((quest) => cardOf(quest, sources, false)),
+    ...sources.quests
+      .filter((quest) => isParty(quest) && stillShown(quest, sources))
+      .map((quest) => cardOf(quest, sources, false)),
     ...sources.past.filter(isParty).map((quest) => cardOf(quest, sources, true)),
   ];
 }
