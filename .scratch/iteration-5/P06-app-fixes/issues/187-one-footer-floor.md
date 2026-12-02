@@ -55,7 +55,7 @@ Not in scope: the tab bar; the map cards' low band.
 
 ## What it takes over from #900 (P06-116)
 
-#900 is closed in favour of this ticket, which carries its whole change: the room the map's sheets keep over their footer is the side margin 16 (`OPEN_EDGE`), not 12. That is `barRoom={inputTop + OPEN_EDGE}` in `answer-frame.tsx`, and `footer + OPEN_EDGE` in `scene-frame.tsx` (the party scene, the received invitation, and the quest scene). With it come #900's two tests, `answer-raise.integration` and `invitation-card.integration`. Low's top edge stays where it is, and low shows 4 less. #964's band rule is untouched.
+#900 is closed in favour of this ticket, which carries its whole change: the room the map's sheets keep over their footer is the side margin 16 (`OPEN_EDGE`), not 12. That is `barRoom={inputTop + OPEN_EDGE}` in `answer-frame.tsx`, and `footer + OPEN_EDGE` in `scene-frame.tsx` (the party scene, the received invitation, and the quest scene). With it come #900's two tests, `answer-raise.integration` and `invitation-card.integration`. Low counts the same 16 (`MAIN_FOOTER` in `card-caps.ts`, from #986's review), so its words show as before and its top edge stands 4 higher; counting 12 there cost the meal answer its second line at low. #964's band rule is untouched.
 
 ## Acceptance
 
