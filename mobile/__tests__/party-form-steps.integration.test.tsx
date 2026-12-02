@@ -191,3 +191,29 @@ describe('일정 at 파티 만들기 for an event', () => {
     expect(toast()).toHaveTextContent('일부 일정을 저장하지 못했어요');
   });
 });
+
+describe('일정 at 파티 만들기 for an event far ahead', () => {
+  // The review of PR 987: an event 21 days or more ahead put every 일정 on the 21st day while 날짜 showed the
+  // event's. The 일정 keeps the event's day, however far on.
+  it('keeps an 일정 on the day of an event 30 days ahead', async () => {
+    const later = { ...CAREER, startsAt: '2026-11-05T09:00:00.000Z', endsAt: '2026-11-05T11:00:00.000Z' };
+    answerEvents(server, { events: [later] });
+    server.on('POST /quests', { status: 201, body: MY_CAREER });
+    server.on(`PATCH /quests/${MY_CAREER.id}`, { status: 200, body: MY_CAREER });
+    server.on(`POST /quests/${MY_CAREER.id}/sub-quests`, { status: 201, body: MY_CAREER.subQuests[0] });
+    const user = await openAt(`/party-form?eventId=${later.id}`);
+    await fillPublic(user);
+    await user.press(screen.getByRole('button', { name: '일정 추가' }));
+    await user.type(screen.getByLabelText('내용'), '카페에서 쉬기');
+    await user.press(screen.getByRole('button', { name: '언제 시간 선택' }));
+    await user.press(screen.getByRole('button', { name: '20시' }));
+    await answer(user, '확인');
+    await answer(user, '추가');
+
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
+    await pass(500);
+
+    const [added] = server.received(`POST /quests/${MY_CAREER.id}/sub-quests`);
+    expect(JSON.stringify(added?.body)).toMatch(/"startsAt":"2026-11-05T/u);
+  });
+});
