@@ -340,7 +340,7 @@
     }
   },
   "kwanjeong": {
-    "icon": "book",
+    "icon": "bookOpen",
     "guide": {
       "steps": [
         {

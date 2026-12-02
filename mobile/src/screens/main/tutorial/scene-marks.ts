@@ -61,7 +61,13 @@ export interface Pin {
   // A step's pin shows that step; a spot's, that spot.
   step?: number;
   spot?: number;
+  // Which is drawn on top: the chosen mark over the pale ones (#962's review).
+  order: number;
 }
+
+// The scene's marks over the map's own; the chosen one over the others.
+const PALE_ORDER = 3;
+const CHOSEN_ORDER = 4;
 
 export type PositionOf = (place: TutorialGuidePlace) => LatLng | null;
 
@@ -91,7 +97,16 @@ export function choicePins(guide: TutorialGuide, positionOf: PositionOf): Pin[] 
         return [];
       }
       seen.add(key);
-      return [{ id: `${GUIDE_PIN}kind:${key}`, look: candidate(null, false), position, label: name, named: true }];
+      return [
+        {
+          id: `${GUIDE_PIN}kind:${key}`,
+          look: candidate(null, false),
+          position,
+          label: name,
+          named: true,
+          order: PALE_ORDER,
+        },
+      ];
     }),
   );
 }
@@ -128,6 +143,7 @@ function stepPins(guide: TutorialGuide, position: GuidePosition, positionOf: Pos
       position: place,
       label: name,
       step: at,
+      order: PALE_ORDER,
     });
   }
   return drawn;
@@ -151,6 +167,7 @@ function spotPins(guide: TutorialGuide, position: GuidePosition, positionOf: Pos
       position: place,
       label: spot.name,
       spot: at,
+      order: PALE_ORDER,
     });
   });
   return drawn;
@@ -183,6 +200,7 @@ export function scenePins(
   if (pin !== undefined) {
     drawn[chosen.index] = {
       ...pin,
+      order: CHOSEN_ORDER,
       look: {
         kind: 'answer',
         symbol: { type: 'dot', role: 'pick', number: chosen.number, kind: GUIDE },

@@ -81,7 +81,7 @@ describe('The Tutorial Categories', () => {
   it('lists the five Tutorial Categories in display order', () => {
     expect(content.categories).toEqual([
       { key: 'life', label: '생활' },
-      { key: 'study', label: '공부·학사' },
+      { key: 'study', label: '공부' },
       { key: 'transit', label: '이동' },
       { key: 'health', label: '건강' },
       { key: 'culture', label: '문화·여가' },
@@ -173,7 +173,8 @@ describe("The quests' icons and guides (P15 ticket 53)", () => {
       'bowl',
       'box',
       'laptop',
-      'book',
+      // The 공부공간 layer's open book, as every study place's (P06 ticket 146).
+      'bookOpen',
       'bus',
       'moon',
       'cross',
