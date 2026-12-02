@@ -44,13 +44,20 @@ Decided later the same day:
   card, way, row or next-Quest route; its own card has "완료" outlined left of "퀘스트 보기". `footer-floor.tsx` is
   taken as it is on P06-187 for `FloorButtons`.
 
+Also on this branch (decided 2026-12-02): the Quest list's 퀘스트 만들기 opens `/party-form?alone=1`, which starts
+비공개 for one and goes back to the list once made; a new Quest with an event, 비공개, 인원 1 and nobody invited is a
+Quest taken alone, its button 퀘스트 만들기, attending with `takenAlone` (the server part is on
+`5.0/P06-190-quest-done-server`); 내 파티 leaves out a 파티 that ended today unless its Party is on.
+
+The server part is released first from `5.0/P06-190-quest-done-server` (adds the two `done_at` columns only), and
+`sub_quest_progress` is dropped later from `5.0/P06-190-drop-step-progress`; see their notes.
+
 ## Not checked on a phone
 
 The motion (the 0.7 s hold, the row closing in 0.2 s, the rows below moving up, the fold title fading in), the
 circle's size and hit area, and the mark leaving the map were checked only by the tests.
 
-Open for the user: 내 파티 now also shows a 파티 that ended today until midnight, as `GET /quests` lists it; before,
-only one whose Party was still on stayed. An ended class still leaves the Quest list.
+An ended class still leaves the Quest list.
 
 ## Tests red on 5.0/Main too
 
