@@ -6,20 +6,21 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { Text } from '@/design-system/scaled-text';
-import { color, font, Icon, radius, shadow, size, space } from '@/design-system';
+import { color, Icon, shadow, size, space } from '@/design-system';
 import { readAsked } from '@/features/assistant/card-context';
 import { questionsOf } from '@/features/assistant/turn-outcome';
 import { turnOf } from '@/features/assistant/turn';
 import { typingWordsOf } from '@/features/assistant/typing-words';
 import { markdownLabel } from './chat-markdown';
 import type { ChatSheetControl } from './chat-sheet';
-import { PAST_CHATS } from './layout';
+import { MAP_CHIP, MAP_CHIP_WORDS, PAST_CHATS } from './layout';
 
 // What the map screen's chip says while the answer is closed: the most recent conversation, the current one (board 17,
 // P04 ticket 11) with whether a reply came while it was closed, or else the kept one left last, by its id (P06 ticket
@@ -116,17 +117,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    height: PAST_CHATS.height,
-    paddingRight: 10,
-    paddingLeft: 12,
+    ...MAP_CHIP,
     borderWidth: 1,
     borderColor: color.snuBlue,
-    borderRadius: radius.full,
     backgroundColor: color.surface,
     boxShadow: shadow.float,
   },
   pressed: { backgroundColor: color.surfaceSunken },
-  words: { flexShrink: 1, fontFamily: font.semiBold, fontSize: 13, lineHeight: 18, color: color.snuBlue },
+  words: { flexShrink: 1, ...MAP_CHIP_WORDS, color: color.snuBlue },
   unseen: {
     position: 'absolute',
     top: -space[1],

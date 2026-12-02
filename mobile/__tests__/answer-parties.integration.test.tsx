@@ -7,6 +7,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply } from '@/api/assistant-types';
@@ -112,7 +113,7 @@ describe("a recruiting parties' answer (board Join 1)", () => {
     await user.press(row().getByRole('button', { name: '참여하기' }));
     await pass(500);
 
-    expect(screen.getByText(`‘${MIN_SU_PARTY.title}’에 참여할까요?`)).toBeVisible();
+    expect(screen.getByText('이 파티에 참여할까요?')).toBeVisible();
   });
 });
 
@@ -127,13 +128,13 @@ describe("joining from a party's Plan (boards Join 3 and Together 6)", () => {
     await user.press(row().getByRole('button', { name: '참여하기' }));
     await pass(500);
 
-    expect(screen.getByText(`‘${party.title}’에 참여할까요?`)).toBeVisible();
+    expect(screen.getByText('이 파티에 참여할까요?')).toBeVisible();
     expect(server.received().filter(({ method, path }) => method === 'POST' && path.includes('/join'))).toEqual([]);
 
     await answer(user, '참여하기');
 
     expect(server.received(`POST /quests/${party.id}/join`)).toHaveLength(1);
-    expect(toast()).toHaveTextContent(`${party.title} 참여 완료`);
+    expect(toast()).toHaveTextContent('파티에 참여했어요');
     expect(shownAddress()).toBe(address);
   });
 
@@ -145,7 +146,7 @@ describe("joining from a party's Plan (boards Join 3 and Together 6)", () => {
     await user.press(row().getByRole('button', { name: '참여 신청' }));
     await pass(500);
 
-    expect(screen.getByText(`‘${party.title}’에 참여할까요?`)).toBeVisible();
+    expect(screen.getByText('이 파티에 참여를 신청할까요?')).toBeVisible();
     expect(shownAddress()).toBe(address);
   });
 });

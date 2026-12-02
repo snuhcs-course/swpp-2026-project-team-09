@@ -8,6 +8,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -17,7 +18,7 @@ import { router } from 'expo-router';
 import { pass, screen, shownAddress } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
-import { cardName, openAt } from './support/party';
+import { cardName, openAt, openPostOn } from './support/party';
 import { answer, toast } from './support/room';
 
 // 찾기 and 파티 모집글 against the mocks, which show every mocked part: official recruiting and the people looking for
@@ -83,11 +84,12 @@ describe('the banner of official recruiting', () => {
     const user = await openAt('/party');
 
     await user.press(screen.getByRole('button', { name: /^서울대 중앙 러닝 동아리 · /u }));
-    expect(screen.getByText('‘서울대 중앙 러닝 동아리 경찰과 도둑 파티 모집!’에 참여할까요?')).toBeVisible();
+    expect(screen.getByText('이 파티에 참여할까요?')).toBeVisible();
+    expect(screen.getByText('서울대 중앙 러닝 동아리 경찰과 도둑 파티 모집!')).toBeVisible();
     expect(screen.getByText('러닝 동아리 주최 ([N]명 모집)')).toBeVisible();
     await answer(user, '참여하기');
 
-    expect(toast()).toHaveTextContent('서울대 중앙 러닝 동아리 경찰과 도둑 파티 모집! 참여 완료');
+    expect(toast()).toHaveTextContent('파티에 참여했어요');
     expect(await AsyncStorage.getItem('snunow.joined-official:me')).toBe('["official-running"]');
   });
 });
@@ -211,7 +213,7 @@ describe('같이 할 사람을 찾는 중', () => {
 
 describe('파티 모집글', () => {
   it('shows no 추천 이유, and no photo, tag badges or faces', async () => {
-    await openAt('/post/post-0');
+    await openPostOn('post-0');
 
     expect(screen.queryByLabelText(/^사진/u)).toBeNull();
     expect(screen.queryByText('지난주 버들골 러닝')).toBeNull();
@@ -224,14 +226,10 @@ describe('파티 모집글', () => {
   });
 
   it('shows 참여하기 alone on another’s post, without 관심 없음', async () => {
-    await openAt('/party');
-    await act(() => {
-      router.push('/post/post-0');
-    });
-    await pass(500);
+    await openPostOn('post-0');
 
     expect(screen.getByRole('button', { name: '참여하기' })).toBeVisible();
     expect(screen.queryByRole('button', { name: '관심 없음' })).toBeNull();
-    expect(shownAddress()).toBe('/post/post-0');
+    expect(shownAddress()).toMatch(/^\/party/u);
   });
 });

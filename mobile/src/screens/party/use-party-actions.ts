@@ -15,6 +15,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, type QueryKey, useQueryClient } from '@tanstack/react-query';
@@ -140,6 +141,9 @@ async function withdrawOnce(run: Run, queryClient: QueryClient, requestId: strin
   }
 }
 
+// Every way into a 파티 says the same when it went through (P06-201).
+const JOINED = '파티에 참여했어요';
+
 // A Holder joined, for the usage data.
 function joining<Answer>(how: JoinHow, request: () => Promise<Answer>): Promise<Answer> {
   return trackAction({ action: 'party_join', how }, request);
@@ -167,22 +171,18 @@ export function usePartyActions(): PartyActions {
       }
     };
     return {
-      join: async ({ questId, title, joinPolicy }, stay = false) => {
+      join: async ({ questId, joinPolicy }, stay = false) => {
         if (joinPolicy === 'approval') {
           return run(() => apiClient.askToJoinQuest(questId), '참여를 신청했어요', undefined, TO_SENT_REQUESTS);
         }
-        const joined = await run(
-          () => joining('joined_directly', () => apiClient.joinQuest(questId)),
-          `${title} 참여 완료`,
-        );
+        const joined = await run(() => joining('joined_directly', () => apiClient.joinQuest(questId)), JOINED);
         if (joined && !stay) {
           showMine();
         }
         return joined;
       },
       withdraw: (requestId, questId) => withdrawOnce(run, queryClient, requestId, questId),
-      accept: ({ id }) =>
-        run(() => joining('invitation_accepted', () => apiClient.acceptInvitation(id)), '파티에 참여했어요'),
+      accept: ({ id }) => run(() => joining('invitation_accepted', () => apiClient.acceptInvitation(id)), JOINED),
       decline: ({ id }) => run(() => apiClient.declineInvitation(id), null),
     };
   }, [queryClient, showToast]);
@@ -215,12 +215,8 @@ export function useFindActions(): FindActions {
       return true;
     };
     return {
-      joinOfficial: async ({ id, title }) => {
-        await keep(
-          () => apiClient.joinOfficialRecruiting(id),
-          OFFICIAL_RECRUITING_KEY,
-          `${title.replaceAll('\n', ' ')} 참여 완료`,
-        );
+      joinOfficial: async ({ id }) => {
+        await keep(() => apiClient.joinOfficialRecruiting(id), OFFICIAL_RECRUITING_KEY, JOINED);
       },
       askSeeker: async ({ id, name }) => {
         await keep(() => apiClient.askCompanionSeeker(id), COMPANION_SEEKERS_KEY, `${name}님에게 같이 하자고 했어요`);

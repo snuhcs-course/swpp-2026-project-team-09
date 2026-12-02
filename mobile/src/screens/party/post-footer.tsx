@@ -7,6 +7,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -19,7 +20,7 @@ import type { Ask } from '../room/confirm-sheet';
 import { joinLabel } from './post-card';
 import { usePartyActions, withdrawAsk } from './use-party-actions';
 
-// The 모집글's buttons, on its screen and in 찾기's sheet.
+// The 모집글's buttons, at the foot of its sheet.
 
 interface JoinButton {
   label: string;
@@ -47,14 +48,11 @@ function joinButtonOf(post: PostView): JoinButton {
 }
 
 // What the reader can do: join or ask; wait on a request; or nothing. A full 파티 shows `정원이 다 찼어요`, disabled, in
-// place of joining; a Holder or a waiting request shows its own state first. The Leader's own post has no buttons: it
-// opens the room, whose pencil and last row change and remove it (P06 ticket 180).
+// place of joining; a waiting request shows its own state first. A post of the User's own Quest has no buttons: it
+// opens the room (P06 ticket 180, P06-201).
 function Footer({ post, join, onJoin, onWithdraw }: FooterProps): ReactElement | null {
   const { role } = post;
-  if (role.kind === 'holder') {
-    return <Note>이미 참여 중인 파티예요</Note>;
-  }
-  if (role.kind === 'leader') {
+  if (role.kind === 'holder' || role.kind === 'leader') {
     return null;
   }
   if (role.kind === 'approval' && role.requestId !== null) {
