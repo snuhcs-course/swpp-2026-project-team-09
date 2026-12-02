@@ -9,7 +9,16 @@ import { type ReactElement, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { SubQuest } from '@/api/types';
 import { now } from '@/clock';
-import { BottomSheet, Button, SheetScroll, SheetTitle, space } from '@/design-system';
+import {
+  BottomSheet,
+  Button,
+  FloorButtons,
+  FooterFloor,
+  SheetScroll,
+  SheetTitle,
+  space,
+  useMoreBelow,
+} from '@/design-system';
 import { canAddStep, formPlanOf, formStepOf, shownPlace, withoutStep, withStep } from '@/features/party/form-steps';
 import { type FormEvent, meetingOf, type PartyForm } from '@/features/party/making';
 import type { PickedPlace } from '@/features/places/picked-place';
@@ -85,44 +94,40 @@ function FirstFields({ form, where, unset, onTime, onClose, onRemove }: FirstShe
   );
   const [words, setWords] = useState(where.words);
   const [picked, setPicked] = useState(where.picked);
+  const floor = useMoreBelow();
   return (
-    <SheetScroll keyboardShouldPersistTaps="handled" style={styles.scroll}>
-      <View style={styles.sheet}>
-        <WhenField dayAt={form.day} onPick={setTime} time={time} />
-        <PlaceField
-          onSet={(set, place) => {
-            setWords(set);
-            setPicked(place);
-          }}
-          picked={picked}
-          words={words}
-        />
-        <View style={styles.buttons}>
-          <View style={styles.button}>
-            <Button full onPress={onClose} size="lg" variant="secondary">
-              취소
-            </Button>
-          </View>
-          <View style={styles.button}>
-            <Button
-              full
-              onPress={() => {
-                if (time !== null) {
-                  onTime(time);
-                }
-                where.setWords(words);
-                where.setPicked(picked);
-                onClose();
-              }}
-              size="lg"
-            >
-              {unset ? '추가' : '수정'}
-            </Button>
-          </View>
+    <>
+      <SheetScroll {...floor.scrollProps} keyboardShouldPersistTaps="handled" style={styles.scroll}>
+        <View style={styles.sheet}>
+          <WhenField dayAt={form.day} onPick={setTime} time={time} />
+          <PlaceField
+            onSet={(set, place) => {
+              setWords(set);
+              setPicked(place);
+            }}
+            picked={picked}
+            words={words}
+          />
         </View>
+      </SheetScroll>
+      <FooterFloor more={floor.more}>
+        <FloorButtons
+          main={{
+            label: unset ? '추가' : '수정',
+            onPress: () => {
+              if (time !== null) {
+                onTime(time);
+              }
+              where.setWords(words);
+              where.setPicked(picked);
+              onClose();
+            },
+          }}
+          other={{ label: '취소', onPress: onClose }}
+        />
         {onRemove === null ? null : <RemoveMeeting onClose={onClose} onRemove={onRemove} />}
-      </View>
-    </SheetScroll>
+      </FooterFloor>
+    </>
   );
 }
 
@@ -277,6 +282,4 @@ export function FormSteps({ form, where, onChange, marked, frameRef }: FormSteps
 const styles = StyleSheet.create({
   sheet: { gap: 14, paddingHorizontal: space[5] },
   scroll: { flexShrink: 1 },
-  buttons: { flexDirection: 'row', gap: space[2], marginTop: space[1] },
-  button: { flex: 1 },
 });

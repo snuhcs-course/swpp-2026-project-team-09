@@ -170,8 +170,9 @@ describe('"길찾기" on the card of a pressed building', () => {
         endLongitude: String(STUDENT_HALL.longitude),
       },
     ]);
-    expect(screen.getByText('63동까지 길 안내')).toBeVisible();
-    expect(screen.queryByTestId('map-card')).toBeNull();
+    // The card stays with its way, and no toast says it (P06-189).
+    expect(screen.queryByText('63동까지 길 안내')).toBeNull();
+    expect(screen.getByTestId('map-card')).toBeVisible();
   });
 });
 

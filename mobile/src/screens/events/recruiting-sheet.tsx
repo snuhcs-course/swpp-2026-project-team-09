@@ -7,6 +7,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -20,17 +21,20 @@ import { now } from '@/clock';
 import {
   Badge,
   BottomSheet,
-  Button,
   color,
   EmptyState,
   ErrorState,
+  FloorButtons,
+  FooterFloor,
   font,
   Icon,
   LoadingState,
+  type MoreBelowProps,
   SheetScroll,
   SheetTitle,
   space,
   text,
+  useMoreBelow,
 } from '@/design-system';
 import { recruitingCounts, type RecruitRowView, toRecruitRows } from '@/features/events/adapter';
 
@@ -91,8 +95,10 @@ function Rows({
   event,
   quests,
   onRow,
+  scrollProps,
 }: Omit<RecruitingSheetProps, 'onClose' | 'onRecruit' | 'event'> & {
   event: { id: string; title: string };
+  scrollProps: MoreBelowProps;
 }): ReactElement {
   const recruiting = useQuery(eventRecruitingQuery(event.id));
   if (recruiting.isPending) {
@@ -117,7 +123,7 @@ function Rows({
           <EmptyState words="아직 모집 중인 파티가 없어요" />
         </View>
       ) : (
-        <SheetScroll style={styles.list}>
+        <SheetScroll {...scrollProps} style={styles.list}>
           {rows.map((row) => (
             <Row
               key={row.questId}
@@ -133,6 +139,31 @@ function Rows({
   );
 }
 
+function Body({
+  event,
+  quests,
+  onRow,
+  onRecruit,
+}: Omit<RecruitingSheetProps, 'onClose' | 'event'> & { event: { id: string; title: string } }): ReactElement {
+  const floor = useMoreBelow();
+  return (
+    <View style={styles.body}>
+      <Rows event={event} onRow={onRow} quests={quests} scrollProps={floor.scrollProps} />
+      <FooterFloor more={floor.more}>
+        <FloorButtons
+          main={{
+            label: '파티 모집',
+            icon: 'plus',
+            onPress: () => {
+              onRecruit(event.id);
+            },
+          }}
+        />
+      </FooterFloor>
+    </View>
+  );
+}
+
 // The `Events` frame's 파티 찾기/모집: the User's own Quest for the event and the Quests gathering for it, and
 // `+ 파티 모집`.
 export function RecruitingSheet({ event, quests, onClose, onRow, onRecruit }: RecruitingSheetProps): ReactElement {
@@ -144,31 +175,14 @@ export function RecruitingSheet({ event, quests, onClose, onRow, onRecruit }: Re
       open={event !== null}
       rows
     >
-      {event === null ? null : (
-        <View style={styles.body}>
-          <Rows event={event} onRow={onRow} quests={quests} />
-          <View style={styles.side}>
-            <Button
-              full
-              icon="plus"
-              onPress={() => {
-                onRecruit(event.id);
-              }}
-              size="lg"
-            >
-              파티 모집
-            </Button>
-          </View>
-        </View>
-      )}
+      {event === null ? null : <Body event={event} onRecruit={onRecruit} onRow={onRow} quests={quests} />}
     </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  // The rows run from side to side, so that a row's ground does; each keeps the sheets' 20 inside, as do the button and
-  // the states.
-  body: { gap: space[3] },
+  // The rows run from side to side, so that a row's ground does; each keeps the sheets' 20 inside, as do the states.
+  body: { flexShrink: 1 },
   side: { paddingHorizontal: space[5] },
   head: { gap: space[1] },
   event: { ...text.caption, color: color.inkMuted },

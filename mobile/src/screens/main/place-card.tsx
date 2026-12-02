@@ -206,10 +206,9 @@ export function PlaceCard({ place, selection, chat, route, onHeight }: PlaceCard
   const card = tap.answer?.card ?? null;
   const title = card?.title ?? placeWords(place);
   const plan = usePlanAsk(chat.chat.addRecalculated, title);
+  // The card stays: the way is drawn above it, and goes with it (P06-189).
   const guide = (action: GuideAction): void => {
-    if (route.routeTo(targetOfGuide(action))) {
-      selection.close();
-    }
+    route.routeTo(targetOfGuide(action));
   };
   const held = useHeldRoute(tap.answer?.actions ?? null, guide);
   const setHeld = held.hold;

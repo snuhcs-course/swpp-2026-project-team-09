@@ -30,7 +30,7 @@ import {
   placesQuery,
   questQuery,
 } from '@/api/queries';
-import { Button, ErrorState, FullScreenPanel, LoadingState, space, useToastAbove } from '@/design-system';
+import { ErrorState, FloorButtons, FullScreenPanel, LoadingState, space, useToastAbove } from '@/design-system';
 import { type HeldProposal, heldProposal } from '@/features/party/held-proposal';
 import type { Missing } from '@/features/party/making';
 import { withDay } from '@/features/party/quest-day';
@@ -203,13 +203,10 @@ function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
       scrollTo(scroll.current, body.current, frames.current[first]);
     }
   };
+  const main = { label: words.submit, onPress: submit, busy: state.saving, disabled: state.editing && !state.changed };
   return (
     <FullScreenPanel
-      footer={
-        <Button busy={state.saving} disabled={state.editing && !state.changed} full onPress={submit} size="lg">
-          {words.submit}
-        </Button>
-      }
+      footer={<FloorButtons main={main} />}
       footerHidesForKeyboard
       leave={{ kind: 'back', onPress: router.back }}
       scrollRef={scroll}

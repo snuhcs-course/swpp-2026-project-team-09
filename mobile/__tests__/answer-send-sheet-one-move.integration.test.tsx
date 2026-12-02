@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent } from '@testing-library/react-native';
@@ -38,7 +39,8 @@ jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>(
 
 const REPLY = '오늘 학생회관식당 점심은 제육볶음이에요.';
 // The sheet's low top over the stage's bottom with the keyboard down, on this stage: the input's room and low's step.
-const LOW_TOP = 204;
+// 208: Main's 204 and the 4 more over the footer, OPEN_EDGE 16 for 12, while low keeps two lines (P06 ticket 187).
+const LOW_TOP = 208;
 
 let server: FakeServer;
 
