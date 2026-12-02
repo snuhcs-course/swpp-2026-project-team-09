@@ -5,11 +5,14 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
 
 import { groupPillBox, MapGroupPin, MapPin, MapStop, markHalo } from '@/design-system';
+import { TAG } from '@/design-system/map-tag';
+import { seeThrough } from '@/design-system/see-through';
 import { color, kindTone, mapMark } from '@/design-system/tokens';
 
 // The drawn round or capsule inside the view a screen reader reads.
@@ -230,12 +233,21 @@ describe('the pill from far away, chosen, and with its dot', () => {
     expect(drawn('파티 · 공식 행사')).toHaveStyle({ height: 24 });
   });
 
-  it('draws a chosen pill 32 high, its size unchanged, with the navy halo, not 1.18 times larger', async () => {
+  it("draws a chosen pill 32 high, its size unchanged, with the halo in its first kind's colour, not 1.18 times larger", async () => {
     await render(<MapGroupPin kinds={['dining', 'library']} selected />);
 
     expect(drawn('식당 · 공부공간')).toHaveStyle({
       height: 32,
-      boxShadow: `${markHalo(color.snuBlue)}, ${mapMark.chosenShadow}`,
+      boxShadow: `${markHalo(kindTone.meal.ink)}, ${mapMark.chosenShadow}`,
+    });
+  });
+
+  // P06-207: a chosen pill of a class and 내 일정 took the navy halo, a colour neither kind has.
+  it("draws a chosen pill of a class first with the class's grey halo, not navy", async () => {
+    await render(<MapGroupPin kinds={['class', 'private']} selected />);
+
+    expect(drawn('강의 · 내 일정')).toHaveStyle({
+      boxShadow: `${markHalo(kindTone.class.ink)}, ${mapMark.chosenShadow}`,
     });
   });
 
@@ -265,5 +277,41 @@ describe('the marker of four kinds or more at one place, and its box', () => {
     await render(<MapGroupPin kinds={['party', 'official']} />);
 
     expect(screen.queryByText(/./u)).toBeNull();
+  });
+});
+
+// P06-207: the owner's phone (2026-12-03) showed a chosen class with a navy border and a navy halo. A chosen light tag
+// keeps its kind's own look: its icon and round as when not chosen, its border and its halo in its own colour.
+describe('a chosen light tag', () => {
+  it.each([
+    ['class', kindTone.class.ink],
+    ['private', color.private],
+  ] as const)("draws a chosen %s's border and halo in its own colour, not navy", async (kind, ink) => {
+    await render(<MapPin kind={kind} label="한국정치의" selected />);
+
+    expect(drawn('한국정치의')).toHaveStyle({
+      borderWidth: 1.5,
+      borderColor: ink,
+      boxShadow: `${markHalo(ink)}, 0 2px 8px rgba(14, 19, 48, 0.12)`,
+    });
+    expect(screen.getByLabelText('한국정치의')).toBeSelected();
+  });
+
+  it.each([false, true])("keeps a class's grey icon on its pale grey round, chosen %s", async (selected) => {
+    await render(<MapPin kind="class" selected={selected} />);
+
+    const round = screen.getByTestId('light-tag-round');
+    expect(round).toHaveStyle({ backgroundColor: seeThrough(kindTone.class.ink, TAG.tint) });
+    expect(round.children[0]).toHaveProp('stroke', kindTone.class.ink);
+  });
+
+  it('keeps a class not chosen as it was: a border of 1 in its grey at the rim share, no halo', async () => {
+    await render(<MapPin kind="class" />);
+
+    expect(drawn('강의')).toHaveStyle({
+      borderWidth: 1,
+      borderColor: seeThrough(kindTone.class.ink, TAG.rim),
+      boxShadow: '0 2px 8px rgba(14, 19, 48, 0.12)',
+    });
   });
 });
