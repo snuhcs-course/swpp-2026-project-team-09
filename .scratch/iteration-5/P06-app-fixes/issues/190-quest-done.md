@@ -39,7 +39,7 @@ Decided later the same day:
   the Quest. A done Quest is still listed, and so is one whose last step ended today in Korea (`isListed`). Migration
   `20261202120000_quest_done` adds both `done_at` columns and drops `sub_quest_progress`.
 - App: `src/screens/quests/quest-row.tsx` (the row and its circle), `quests-screen.tsx` (opaque, chips with 혼자, the
-  완료 fold, Reanimated moves, the footer), `src/features/quests/use-quest-done.ts` (the 0.7 s hold, the optimistic
+  완료 fold, Reanimated moves, the footer), `src/features/quests/use-quest-done.ts` (the optimistic
   move and its undo on a refusal), `ListRow`'s `faded`, `QuestRound`'s flag. On the map a done Quest has no mark,
   card, way, row or next-Quest route; its own card has "완료" outlined left of "퀘스트 보기". `footer-floor.tsx` is
   taken as it is on P06-187 for `FloorButtons`.
@@ -52,9 +52,13 @@ Quest taken alone, its button 퀘스트 만들기, attending with `takenAlone` (
 The server part is released first from `5.0/P06-190-quest-done-server` (adds the two `done_at` columns only), and
 `sub_quest_progress` is dropped later from `5.0/P06-190-drop-step-progress`; see their notes.
 
+On the owner's phone (2026-12-02, "잘 되네") two changes followed: the row folds into 완료 at once, with no 0.7 s
+hold (so a second press no longer takes it back; undo is the ✓ in 완료), and the untimed group's title counts its rows,
+"시간 미정 · N", as 완료's does.
+
 ## Not checked on a phone
 
-The motion (the 0.7 s hold, the row closing in 0.2 s, the rows below moving up, the fold title fading in), the
+The motion (the row closing in 0.2 s, the rows below moving up, the fold title fading in), the
 circle's size and hit area, and the mark leaving the map were checked only by the tests.
 
 An ended class still leaves the Quest list.

@@ -66,18 +66,15 @@ function circle(name = DINNER_DONE): ReturnType<typeof screen.getByRole> {
   return screen.getByRole('checkbox', { name });
 }
 
-// The user, 2026-12-02 (P06 ticket 190): a circle at a row's end marks the whole Quest done; the row folds into 완료.
+// The user, 2026-12-02 (P06 ticket 190): a circle at a row's end marks the whole Quest done; the row folds into 완료
+// at once, with no wait ("그냥 바로 사라지는 편이 좋을 듯").
 describe('the circle of done on the Quest list', () => {
-  it('fills at once and dims the row, then after 0.7 s sends the mark and folds the row into 완료 · 1', async () => {
+  it('sends the mark and folds the row into 완료 · 1 at once', async () => {
     const mark = jest.spyOn(mockClient, 'markQuestDone');
     const user = await openQuests();
 
     await user.press(circle());
-    expect(circle()).toBeChecked();
-    expect(screen.getByRole('button', { name: DINNER })).toBeVisible();
-    expect(mark).not.toHaveBeenCalled();
-
-    await pass(700);
+    await pass(0);
     expect(mark).toHaveBeenCalledWith('q-dinner');
     expect(screen.queryByRole('button', { name: DINNER })).toBeNull();
     expect(screen.getByRole('header', { name: '퀘스트 2' })).toBeVisible();
@@ -87,20 +84,6 @@ describe('the circle of done on the Quest list', () => {
     await user.press(screen.getByRole('button', { name: '완료 · 1' }));
     expect(screen.getByRole('button', { name: DINNER })).toBeVisible();
     expect(circle()).toBeChecked();
-  });
-
-  it('is taken back by a second press within 0.7 s, and nothing is sent', async () => {
-    const mark = jest.spyOn(mockClient, 'markQuestDone');
-    const user = await openQuests();
-
-    await user.press(circle());
-    await pass(300);
-    await user.press(circle());
-    await pass(1000);
-
-    expect(mark).not.toHaveBeenCalled();
-    expect(circle()).not.toBeChecked();
-    expect(screen.queryByRole('button', { name: /^완료 · /u })).toBeNull();
   });
 });
 
@@ -115,8 +98,7 @@ describe('the ✓ of a Quest in 완료, and a refused mark', () => {
 
     await user.press(screen.getByRole('button', { name: '완료 · 1' }));
     await user.press(circle());
-    expect(circle()).not.toBeChecked();
-    await pass(700);
+    await pass(0);
 
     expect(unmark).toHaveBeenCalledWith('q-dinner');
     expect(screen.queryByRole('button', { name: /^완료 · /u })).toBeNull();
@@ -128,7 +110,7 @@ describe('the ✓ of a Quest in 완료, and a refused mark', () => {
     const user = await openQuests();
 
     await user.press(circle());
-    await pass(700);
+    await pass(500);
     await pass(500);
 
     expect(screen.getByRole('button', { name: DINNER })).toBeVisible();
@@ -261,7 +243,7 @@ describe("the Leader's ✓ of the mark for everyone", () => {
 
     await user.press(screen.getByRole('button', { name: '완료 · 1' }));
     await user.press(circle());
-    await pass(700);
+    await pass(500);
 
     expect(unmark).toHaveBeenCalledWith('q-dinner');
   });

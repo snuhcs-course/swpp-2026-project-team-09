@@ -200,7 +200,8 @@ describe('a Quest whose time is not set', () => {
     await openQuests();
 
     expect(screen.getByRole('header', { name: '퀘스트 4' })).toBeVisible();
-    expect(screen.getByRole('header', { name: '시간 미정' })).toBeVisible();
+    // Its title counts its rows, as 완료's does (the user, 2026-12-02, P06 ticket 190).
+    expect(screen.getByRole('header', { name: '시간 미정 · 1' })).toBeVisible();
     const row = screen.getByRole('button', { name: '비공개 파티 · 김민준 · 보드게임 · 녹두' });
     expect(within(row).queryByText('시간 미정')).toBeNull();
     const labels = screen.getAllByRole('button', { name: /^(강의|공개 파티|비공개 파티)/u });
