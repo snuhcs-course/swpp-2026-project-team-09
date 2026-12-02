@@ -47,8 +47,10 @@ function DoneCircle({
 
 interface QuestRowProps {
   row: QuestRowView;
-  // What the circle shows: the Quest's mark of done, or what was just pressed.
+  // Done, ended or marked: the row is dimmed but for its circle.
   done: boolean;
+  // What the circle shows: the Quest's mark, or what was just pressed, which shows for a beat before the row moves.
+  checked: boolean;
   onPress: () => void;
   // A press on the circle, or `fixed` for a ✓ that does nothing on a press. A class has none (`null`), and keeps the
   // circle's room empty so that the times stand in one column.
@@ -59,7 +61,7 @@ interface QuestRowProps {
 // 190). A row marked done is dimmed but for its circle. A Quest whose time is not set says no time: its group's title
 // says it. A booking party whose room request is out says the request in its line instead of its place and no time
 // (P10 ticket 13).
-export function QuestRow({ row, done, onPress, onDone }: QuestRowProps): ReactElement {
+export function QuestRow({ row, done, checked, onPress, onDone }: QuestRowProps): ReactElement {
   const request = row.reopens === true;
   const line = request ? (row.requestLine ?? row.meta) : row.place;
   const time = request || row.time === UNTIMED ? '' : row.time;
@@ -79,7 +81,7 @@ export function QuestRow({ row, done, onPress, onDone }: QuestRowProps): ReactEl
           {onDone === null ? (
             <View style={styles.circle} testID="done-circle-room" />
           ) : (
-            <DoneCircle done={done} onPress={onDone === 'fixed' ? null : onDone} title={row.title} />
+            <DoneCircle done={checked} onPress={onDone === 'fixed' ? null : onDone} title={row.title} />
           )}
         </View>
       }

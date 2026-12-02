@@ -66,16 +66,23 @@ function circle(name = DINNER_DONE): ReturnType<typeof screen.getByRole> {
   return screen.getByRole('checkbox', { name });
 }
 
-// The user, 2026-12-02 (P06 ticket 190): a circle at a row's end marks the whole Quest done; the row folds into 완료
-// at once, with no wait ("그냥 바로 사라지는 편이 좋을 듯").
+// The user, 2026-12-02 (P06 ticket 190): a circle at a row's end marks the whole Quest done. The mark is sent at once;
+// the ✓ shows for a beat, then the row folds into 완료 ("체크되는 표시까지는 보고 접혔으면 하네").
 describe('the circle of done on the Quest list', () => {
-  it('sends the mark and folds the row into 완료 · 1 at once', async () => {
+  it('fills with ✓ and sends the mark at once, then folds the row into 완료 · 1 after a beat', async () => {
     const mark = jest.spyOn(mockClient, 'markQuestDone');
+    const unmark = jest.spyOn(mockClient, 'unmarkQuestDone');
     const user = await openQuests();
 
     await user.press(circle());
-    await pass(0);
     expect(mark).toHaveBeenCalledWith('q-dinner');
+    expect(circle()).toBeChecked();
+    expect(screen.getByRole('button', { name: DINNER })).toBeVisible();
+    // A second press in the beat does nothing.
+    await user.press(circle());
+    expect(unmark).not.toHaveBeenCalled();
+    await pass(300);
+    expect(mark).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('button', { name: DINNER })).toBeNull();
     expect(screen.getByRole('header', { name: '퀘스트 2' })).toBeVisible();
     expect(screen.getByRole('button', { name: '전체 2' })).toBeVisible();
@@ -98,9 +105,11 @@ describe('the ✓ of a Quest in 완료, and a refused mark', () => {
 
     await user.press(screen.getByRole('button', { name: '완료 · 1' }));
     await user.press(circle());
-    await pass(0);
-
     expect(unmark).toHaveBeenCalledWith('q-dinner');
+    expect(circle()).not.toBeChecked();
+    expect(screen.getByRole('button', { name: '완료 · 1' })).toBeVisible();
+    await pass(300);
+
     expect(screen.queryByRole('button', { name: /^완료 · /u })).toBeNull();
     expect(screen.getByRole('header', { name: '퀘스트 3' })).toBeVisible();
   });
