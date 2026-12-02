@@ -43,6 +43,12 @@ Choices made where the proposal left it open:
 - [x] A row under "위치 꺼짐" shows name and department only (`friend-panel-requests.integration`).
 - [x] "공유 설정" and "친구 추가" are two buttons of one width on the footer floor (`friend-panel-requests.integration`); `friend-panel.integration` now finds "공유 설정" as a button, not a link.
 - [x] The dot shows while a request waits, goes with 오늘's count when the last is answered in the panel or in 친구 요청, and is absent with none (`friend-panel-requests.integration`).
+- [x] The sessions emulator on the mock (three requests): the block, the 위치 꺼짐 chip, two after a 거절, 수락 with its toast, none left, and the dot on and off. Pictures in the orchestrator's notes folder, `p06-191/`.
 - [ ] The owner's phone.
 
 ## Comments
+
+### Agent usage (2026-12-02)
+
+- Agent time: about 1 h 30 min in one session (an estimate), including the 182 + 191 preview merge and the emulator pictures; the wait for the emulator is not counted.
+- Tokens: not read out in this session; no subagents.
