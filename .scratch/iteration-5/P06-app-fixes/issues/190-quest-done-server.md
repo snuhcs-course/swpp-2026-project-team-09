@@ -61,3 +61,8 @@ ALTER TABLE "quest_holders" ADD COLUMN     "done_at" TIMESTAMP(3);
 
 - Agent time: about 2 hours 30 minutes over one session's subagent work in two worktrees (an estimate).
 - Tokens: about 9.5 M input, of which about 9.0 M cache reads and 0.4 M cache writes, and about 0.12 M output, for this subagent. This is an estimate from the session's length: the subagent cannot read its own counters. The coordinator's share is not included.
+
+### Agent usage (2026-12-03)
+
+- Agent time: about 25 minutes of one session for the own-only follow-up, server (PR 995) and app (PR 990) together (an estimate from the transcript, gaps over 5 minutes left out). The same figures stand under both halves of ticket 190 and count once.
+- Tokens: about 13.5 M input, of which about 13.3 M cache reads, 0.17 M cache writes and under 1,000 uncached, and about 0.05 M output. No subagents.
