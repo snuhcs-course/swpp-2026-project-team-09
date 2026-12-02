@@ -10,6 +10,7 @@
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { within } from '@testing-library/react-native';
 import { font } from '@/design-system';
 import { screen, shownAddress } from './support/app';
 import { holdBackButton } from './support/back';
@@ -54,8 +55,9 @@ function shownFriends(): string[] {
     .map((button) => String(button.props.accessibilityLabel).replace('님과 파티 만들기', ''));
 }
 
+// The groups' heads over the Friends, not the received requests' above the chips.
 function sectionHeaders(): unknown[] {
-  return screen
+  return within(screen.getByTestId('friend-panel-list'))
     .getAllByRole('header')
     .map((header) => header.props.children as unknown)
     .filter((words) => typeof words === 'string' && words.includes(' · '));

@@ -6,6 +6,7 @@
 
 import { act, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { FRIEND_PANEL_INSET } from '@/screens/main/friend-panel-inset';
 import { color, font } from '@/design-system';
 import { pass, screen } from './support/app';
 import { FRIEND_PILL } from './support/lists';
@@ -98,6 +99,18 @@ describe("the friend panel's received requests' title", () => {
     const look = { fontFamily: font.semiBold, fontSize: 12, lineHeight: 16, color: color.inkMuted };
     expect(group).toHaveStyle(look);
     expect(title).toHaveStyle(look);
+  });
+});
+
+describe("the friend panel's received requests on the friend rows' column", () => {
+  // The owner on the pictures (2026-12-02): the requests' faces and names did not line up with the Friends' under them.
+  it('draws each request as a friend row is drawn, inside the same side insets as the Friends', async () => {
+    await openPanel();
+
+    const inset = { paddingLeft: FRIEND_PANEL_INSET.left, paddingRight: FRIEND_PANEL_INSET.right };
+    expect(screen.getByTestId('friend-panel-list').props.contentContainerStyle).toMatchObject(inset);
+    expect(screen.getByTestId('received-requests')).toHaveStyle({ ...inset, marginLeft: 0, marginRight: 0 });
+    expect(block().getAllByTestId('list-row')).toHaveLength(3);
   });
 });
 

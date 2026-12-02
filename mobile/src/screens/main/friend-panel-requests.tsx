@@ -8,43 +8,44 @@ import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { Avatar, Button, color, font, radius, SectionHeader, space, text } from '@/design-system';
+import { Avatar, Button, color, ListRow, SectionHeader, space, text } from '@/design-system';
 import type { FriendRequestView } from '@/features/friends/adapter';
 import { requestsShown } from '@/features/friends/requests-shown';
 import { useFriendRequests } from '@/features/friends/use-friend-requests';
 import { useAnswer } from '../friends/use-answer';
+import { FRIEND_PANEL_INSET } from './friend-panel-inset';
 
-function RequestRow({ request, first }: { request: FriendRequestView; first: boolean }): ReactElement {
+// One request as a friend row is drawn, so that its face, name and buttons stand on the Friends' column.
+function RequestRow({ request, last }: { request: FriendRequestView; last: boolean }): ReactElement {
   const answer = useAnswer();
   return (
-    <View style={[styles.row, !first && styles.between]}>
-      <Avatar name={request.name} />
-      <View style={styles.words}>
-        <Text numberOfLines={1} style={styles.name}>
-          {request.name}
-        </Text>
-        <Text numberOfLines={1} style={styles.department}>
-          {request.department}
-        </Text>
-      </View>
-      <Button
-        label={`${request.name}님의 요청 거절`}
-        onPress={() => {
-          answer(request, 'decline');
-        }}
-        variant="secondary"
-      >
-        거절
-      </Button>
-      <Button
-        label={`${request.name}님의 요청 수락`}
-        onPress={() => {
-          answer(request, 'accept');
-        }}
-      >
-        수락
-      </Button>
-    </View>
+    <ListRow
+      last={last}
+      leading={<Avatar name={request.name} />}
+      lines={[request.department]}
+      title={request.name}
+      trailing={
+        <View style={styles.buttons}>
+          <Button
+            label={`${request.name}님의 요청 거절`}
+            onPress={() => {
+              answer(request, 'decline');
+            }}
+            variant="secondary"
+          >
+            거절
+          </Button>
+          <Button
+            label={`${request.name}님의 요청 수락`}
+            onPress={() => {
+              answer(request, 'accept');
+            }}
+          >
+            수락
+          </Button>
+        </View>
+      }
+    />
   );
 }
 
@@ -62,7 +63,7 @@ export function ReceivedRequests({ onLeave }: { onLeave: () => void }): ReactEle
     <View style={styles.block} testID="received-requests">
       <SectionHeader>{`받은 요청 · ${received.length}`}</SectionHeader>
       {rows.map((request, index) => (
-        <RequestRow first={index === 0} key={request.id} request={request} />
+        <RequestRow key={request.id} last={more === 0 && index === rows.length - 1} request={request} />
       ))}
       {more === 0 ? null : (
         <Pressable
@@ -72,7 +73,7 @@ export function ReceivedRequests({ onLeave }: { onLeave: () => void }): ReactEle
             onLeave();
             router.push('/me/friends/requests');
           }}
-          style={[styles.more, styles.between]}
+          style={styles.more}
         >
           <Text style={styles.moreWords}>{`${more}개 더 보기`}</Text>
         </Pressable>
@@ -81,23 +82,17 @@ export function ReceivedRequests({ onLeave }: { onLeave: () => void }): ReactEle
   );
 }
 
-// The board's line between two requests: the key colour at 9%.
-const BETWEEN = 'rgba(0, 26, 114, 0.09)';
-
 const styles = StyleSheet.create({
+  // A tinted band across the panel, its rows inside the Friends' insets.
   block: {
     marginTop: space[3],
-    marginHorizontal: space[5],
-    paddingHorizontal: space[3],
-    paddingBottom: space[1],
-    borderRadius: radius.lg,
+    marginLeft: 0,
+    marginRight: 0,
+    paddingLeft: FRIEND_PANEL_INSET.left,
+    paddingRight: FRIEND_PANEL_INSET.right,
     backgroundColor: color.blue50,
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingVertical: space[2] },
-  between: { borderTopWidth: 1, borderTopColor: BETWEEN },
-  words: { flex: 1, minWidth: 0 },
-  name: { ...text.bodyLg, fontFamily: font.bold, color: color.ink },
-  department: { ...text.caption, color: color.inkMuted },
+  buttons: { flexDirection: 'row', gap: space[2] },
   more: { alignItems: 'center', paddingVertical: space[3] },
   moreWords: { ...text.label, color: color.blue600 },
 });
