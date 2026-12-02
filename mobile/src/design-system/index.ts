@@ -26,6 +26,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The team's design system "SNU Now", ported to React Native. A screen takes its colours, text styles and shared
@@ -61,6 +62,16 @@ export {
   useMoreBelow,
 } from './footer-floor';
 export { Icon, ICON_NAMES, iconOrFlag, type IconName } from './icon';
+export {
+  MAP_CHIP,
+  MAP_CHIP_GAP,
+  MAP_CHIP_MARK,
+  MAP_CHIP_SLOP,
+  MAP_CHIP_WORDS,
+  MapChip,
+  type MapChipLead,
+  type MapChipLook,
+} from './map-chip';
 export { InfoBox, InfoLine, infoText } from './info-line';
 export { FADED, ListRow, RoundIcon, RowCard, SectionHeader } from './list-row';
 export { Trailing } from './trailing';
