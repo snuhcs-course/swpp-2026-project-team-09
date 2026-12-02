@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -15,6 +16,7 @@ import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, JI_WOO, MIN_JUN, PHONE_NOW } from './support/server';
 import { apiClient } from '@/api/client';
+import { color, glass } from '@/design-system/tokens';
 import { MEAL_ANSWER } from '@/api/mock/data/meal-answer';
 import { MEAL_PLAN_1 } from '@/api/mock/data/meal-answer-plan-1';
 import { PLAN_QUEST } from '@/api/mock/data/plan-quest';
@@ -123,6 +125,25 @@ describe('After a Plan became a Quest', () => {
 
     expect(screen.queryByText(SKIP_LINE)).toBeNull();
     expect(bodies(ASKED)).toEqual([]);
+  });
+});
+
+describe("The question's surface, by the tab in front (P06-186)", () => {
+  it('is the glass panel while the map is in front', async () => {
+    await openMain();
+
+    await makeQuest(AT_TIMETABLE);
+
+    expect(screen.getByLabelText('친구에게 보일 위치')).toHaveStyle({ backgroundColor: glass.panel.ground });
+  });
+
+  it('is opaque white while another tab is in front', async () => {
+    const user = await openMain();
+    await user.press(screen.getByRole('tab', { name: '내 정보' }));
+
+    await makeQuest(AT_TIMETABLE);
+
+    expect(screen.getByLabelText('친구에게 보일 위치')).toHaveStyle({ backgroundColor: color.surface });
   });
 });
 
