@@ -63,6 +63,7 @@ describe('every card kind with 길찾기 (P06-193)', () => {
   });
 
   it('are all the kinds that have it', () => {
-    expect([...ROUTED].toSorted()).toEqual([...KINDS].toSorted());
+    // The guide's card (the tutorial's branch) has 길찾기 too, and asks its building's way the same way.
+    expect([...ROUTED].toSorted()).toEqual([...KINDS, 'guide'].toSorted());
   });
 });
