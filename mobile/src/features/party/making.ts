@@ -51,6 +51,9 @@ export interface PartyForm {
   day: string | null;
   // The 일정 after the first, which the time and place above are (P06 ticket 161).
   steps: FormStep[];
+  // The first 일정's own title, set in its sheet (P06 ticket 197); left out, the Quest's title, or `모이기` before an
+  // event.
+  firstTitle?: string;
 }
 
 // An 일정 added below the time and place: what is sent, and the step as its row shows it until then.
@@ -226,7 +229,7 @@ export function staysAlone(form: PartyForm, friends: number, quest: Quest | null
 export function makingOf(form: PartyForm, alone = false): QuestMaking {
   const title = form.title.trim();
   const subQuest = {
-    title,
+    title: (form.firstTitle ?? title).trim(),
     ...(form.startsAt === null ? {} : timeToSend(form)),
     ...(form.place === undefined ? {} : { place: form.place }),
   };
@@ -294,6 +297,8 @@ export function recruitingOf(attended: Quest, form: PartyForm): QuestChange {
 // The Sub Quest `모이기`, when `언제` moved from the event's time, its start or its end (PR 841's review), or when the User
 // set a place of their own (`elsewhere`), which the attended Quest would otherwise lose: the event's own step keeps the
 // event's. At the event's own time it goes without an end, as the one made up may have passed.
+export const MEETING_TITLE = '모이기';
+
 export function meetingOf(form: PartyForm, elsewhere = false): SubQuestContent | null {
   if (form.event === null || form.startsAt === null) {
     return null;
@@ -304,7 +309,11 @@ export function meetingOf(form: PartyForm, elsewhere = false): SubQuestContent |
     return null;
   }
   const time = timeSet ? timeToSend(form) : { startsAt: form.startsAt, endsAt: null };
-  return { title: '모이기', ...time, ...(form.place === undefined ? {} : { place: form.place }) };
+  return {
+    title: (form.firstTitle ?? MEETING_TITLE).trim(),
+    ...time,
+    ...(form.place === undefined ? {} : { place: form.place }),
+  };
 }
 
 // The change to the plan an edit makes: the time and place of the Sub Quest still to come, or a first one with them.

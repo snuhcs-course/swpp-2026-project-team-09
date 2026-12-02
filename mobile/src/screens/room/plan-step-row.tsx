@@ -55,8 +55,8 @@ function StepLine({ step, onPlace }: Pick<StepRowProps, 'step' | 'onPlace'>): Re
 
 // A numbered row: the step's name, then one grey line "17:00–18:30 · 제2공학관". A name that only repeats the Quest's
 // title is left out, and the line takes its place. The round's look says whether it is next or behind.
-export function StepRow({ step, number, questTitle, onPress, onPlace, hint }: StepRowProps): ReactElement {
-  const name = ownTitle(step, questTitle);
+export function StepRow({ step, number, onPress, onPlace, hint }: StepRowProps): ReactElement {
+  const name = ownTitle(step);
   const event = step.subQuest.attending;
   const words = (
     <>
