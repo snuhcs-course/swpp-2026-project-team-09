@@ -8,13 +8,14 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useFontScale } from '@/design-system/scaled-text';
 import { use } from 'react';
 import { Dimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { space, text } from '@/design-system';
+import { FLOOR_FADE, space, text } from '@/design-system';
 import { AI_INPUT, listsTop } from '../layout';
 import type { LevelHeights } from './card-levels';
 import { BAR_ADD_HEIGHT } from './condition-chips';
@@ -34,7 +35,7 @@ import { type TopStops, topRoomOf } from './top-stops';
 // Low shows this many lines of the meal answer's words, at the phone's font size, over the fade.
 export const LOW_LINES = 2;
 // The soft edge where the content passes under the footer.
-export const FADE = space[3];
+export const FADE = FLOOR_FADE;
 // The footer low's top edge is measured over, above the navigation's inset that lifts the input (`MapBottom`): the
 // input bar of one line, and the main button's row above it with its gap (`AiInput`, the button of size "bar", 50
 // high), and the room over them (`AnswerFrame`'s `barRoom`). A footer with less, an answer with no main button or the

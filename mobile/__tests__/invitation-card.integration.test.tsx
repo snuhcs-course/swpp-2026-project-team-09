@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, within } from '@testing-library/react-native';
@@ -144,13 +145,20 @@ describe("the sheet of an invitation's scene", () => {
     ).toBeEnabled();
   });
 
-  it('stands 거절 · 수락 in a footer above the screen’s bottom, outside the sheet’s scrolling content', async () => {
+  // The owner's phone on 2026-11-30: the room between the sheet's content and the buttons is the sheet's side margin,
+  // 16, as under them (P06 ticket 116).
+  it('stands 거절 · 수락 in a footer above the screen’s bottom, the side margin over it', async () => {
     await openMain();
 
     await openInvitation();
+    await layStage(390, 760);
+    await fireEvent(invitationCard().getByTestId('invitation-footer'), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 358, height: 52 } },
+    });
 
     // 16 over the navigation's inset, which the tests' safe area gives as 0.
     expect(invitationCard().getByTestId('invitation-footer')).toHaveStyle({ bottom: 16 });
+    expect(invitationCard().getByTestId('invitation-frame-fade')).toHaveStyle({ bottom: 16 + 52 + 16 });
     expect(within(invitationCard().getByTestId('invitation-card')).queryByRole('button', { name: '수락' })).toBeNull();
   });
 });

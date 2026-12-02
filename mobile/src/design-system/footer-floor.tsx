@@ -1,0 +1,153 @@
+/*******************************************************************************
+ * AI-generated with Claude
+ *
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ ******************************************************************************/
+
+import { type ReactElement, type ReactNode, use, useMemo, useRef, useState } from 'react';
+import {
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type StyleProp,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from 'react-native';
+import { Button } from './button';
+import type { RowAction } from './button-row';
+import { glassPanel } from './glass';
+import { type Behind, SurfaceBehind } from './surface-behind';
+import { color, space } from './tokens';
+
+// How tall the fade over the floor's top edge is, the map cards' too.
+export const FLOOR_FADE = space[3];
+
+// The floor's ground: the surface's own, the glass panel over the map and the surface elsewhere (P06-183).
+export function floorGround(behind: Behind): string {
+  return behind === 'map' ? glassPanel.backgroundColor : color.surface;
+}
+
+// A fade from nothing to the surface's ground, over which content passes out of sight.
+export function FloorFade({ style, testID }: { style?: StyleProp<ViewStyle>; testID?: string }): ReactElement {
+  const ground = floorGround(use(SurfaceBehind));
+  const faded: ViewStyle = {
+    experimental_backgroundImage: `linear-gradient(to bottom, rgba(255, 255, 255, 0), ${ground})`,
+  };
+  return <View style={[styles.fade, faded, style]} testID={testID} />;
+}
+
+type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>;
+
+export interface MoreBelowProps {
+  onLayout: (event: LayoutChangeEvent) => void;
+  onContentSizeChange: (width: number, height: number) => void;
+  onScroll: (event: ScrollEvent) => void;
+}
+
+// Whether the content of a scroll has more below what shows, heard from the scroll's own events. It renders again only
+// when that changes, not on every scrolled frame.
+export function useMoreBelow(): { more: boolean; scrollProps: MoreBelowProps } {
+  const [more, setMore] = useState(false);
+  const seen = useRef({ view: 0, whole: 0, top: 0 });
+  const scrollProps = useMemo<MoreBelowProps>(() => {
+    const settle = (): void => {
+      const { view, whole, top } = seen.current;
+      setMore(whole - (top + view) > 1);
+    };
+    return {
+      onLayout: ({ nativeEvent }): void => {
+        seen.current.view = nativeEvent.layout.height;
+        settle();
+      },
+      onContentSizeChange: (_width, height): void => {
+        seen.current.whole = height;
+        settle();
+      },
+      onScroll: ({ nativeEvent }): void => {
+        seen.current = {
+          view: nativeEvent.layoutMeasurement.height,
+          whole: nativeEvent.contentSize.height,
+          top: nativeEvent.contentOffset.y,
+        };
+        settle();
+      },
+    };
+  }, []);
+  return { more, scrollProps };
+}
+
+interface FooterFloorProps {
+  // The content above has more below what shows: it fades out over the floor's top edge. Otherwise no fade, no line.
+  more: boolean;
+  // Room under the buttons: the safe area and 16 on a screen; a sheet gives its own.
+  bottom?: number;
+  children?: ReactNode;
+}
+
+// The ground under bottom buttons, one for every card, sheet and screen (P06-187): sides 16, 12 above the buttons, and
+// no colour of its own, so that the surface's ground shows. The content scrolls above it.
+export function FooterFloor({ more, bottom = 0, children }: FooterFloorProps): ReactElement {
+  return (
+    <View style={[styles.floor, { paddingBottom: bottom }]} testID="footer-floor">
+      {more ? <FloorFade style={styles.overTop} testID="footer-floor-fade" /> : null}
+      {children}
+    </View>
+  );
+}
+
+// The floor's buttons, by the card button rule (P06-173): the other on the left, outlined and as wide as its words;
+// the main on the right, filled navy, filling the rest. A button alone is the main one. A danger one stays outlined red.
+export function FloorButtons({
+  main: givenMain = null,
+  other: givenOther = null,
+}: {
+  main?: RowAction | null;
+  other?: RowAction | null;
+}): ReactElement | null {
+  const main = givenMain ?? givenOther;
+  const other = givenMain === null ? null : givenOther;
+  if (main === null) {
+    return null;
+  }
+  return (
+    <View style={styles.row} testID="floor-buttons">
+      {other === null ? null : (
+        <View testID="floor-other">
+          <FloorButton action={other} main={false} />
+        </View>
+      )}
+      <View style={styles.main} testID="floor-main">
+        <FloorButton action={main} main />
+      </View>
+    </View>
+  );
+}
+
+function FloorButton({ action, main }: { action: RowAction; main: boolean }): ReactElement {
+  const { label, onPress, busy, disabled, accessibilityLabel, icon, testID, danger } = action;
+  return (
+    <Button
+      busy={busy}
+      disabled={disabled}
+      full={main}
+      {...(icon === undefined ? {} : { icon })}
+      {...(accessibilityLabel === undefined ? {} : { label: accessibilityLabel })}
+      {...(testID === undefined ? {} : { testID })}
+      onPress={onPress}
+      size="lg"
+      variant={danger === true ? 'danger' : main ? 'primary' : 'secondary'}
+    >
+      {label}
+    </Button>
+  );
+}
+
+const styles = StyleSheet.create({
+  floor: { gap: space[2], paddingTop: space[3], paddingHorizontal: space[4] },
+  fade: { height: FLOOR_FADE, pointerEvents: 'none' },
+  // Over the last of the content, right above the floor.
+  overTop: { position: 'absolute', right: 0, bottom: '100%', left: 0 },
+  row: { flexDirection: 'row', gap: space[2] },
+  main: { flex: 1 },
+});

@@ -9,13 +9,14 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BackHandler } from 'react-native';
 import { act, fireEvent } from '@testing-library/react-native';
 import { pass, screen, shownAddress } from './support/app';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
-import { DINNER, EVENT, FRIEND, lookOf, MEMBER, PARTY, press, zoomIn } from './support/markers';
+import { DINNER, FRIEND, lookOf, MEMBER, PARTY, press, zoomIn } from './support/markers';
 import { startFresh, withoutInterestMarks } from './support/mocks';
 
 jest.mock('expo-location');
@@ -39,6 +40,10 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
+// The Global Event "AI 커리어 설명회" stands at the very point of the class "자료구조": one place pill is both, and a
+// press on it opens the event's card, the first of its things (P06-177).
+const EVENT_PLACE = '행사 1개 · 강의 1개 · 301동 대강당';
+
 // The card's title, its sub-label, its lines and its own button.
 const CARDS = [
   ['a Friend', FRIEND, '김민준', '컴퓨터공학부', [], '파티 만들기'],
@@ -52,7 +57,7 @@ const CARDS = [
   ],
   [
     'the Global Event',
-    EVENT,
+    EVENT_PLACE,
     'AI 커리어 설명회',
     '공식 행사 · 컴퓨터공학부 공지',
     ['오늘 18:00–20:00', '301동 대강당', '같이 갈 파티 1개 모집 중'],
@@ -122,7 +127,7 @@ describe('an open card', () => {
     const user = await openMain();
 
     await press(user, FRIEND);
-    await press(user, EVENT);
+    await press(user, EVENT_PLACE);
 
     expect(screen.queryByRole('header', { name: '김민준' })).toBeNull();
     expect(screen.getByRole('header', { name: 'AI 커리어 설명회' })).toBeVisible();
@@ -155,7 +160,7 @@ describe('no "가까이 보기"', () => {
       // oxlint-disable-next-line no-await-in-loop -- one level after the other, as a User zooms
       await zoomIn(user, presses);
       // oxlint-disable-next-line no-await-in-loop
-      await press(user, EVENT);
+      await press(user, EVENT_PLACE);
       expect(screen.getByRole('header', { name: 'AI 커리어 설명회' })).toBeVisible();
       expect(screen.queryByRole('button', { name: LOOK_CLOSER })).toBeNull();
       // oxlint-disable-next-line no-await-in-loop

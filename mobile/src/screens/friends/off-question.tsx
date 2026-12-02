@@ -4,12 +4,13 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { BottomSheet, Button, color, SheetTitle, space, text } from '@/design-system';
+import { BottomSheet, Button, color, FooterFloor, SheetTitle, space, text } from '@/design-system';
 
 export type OffAnswer = 'off' | 'building' | 'cancel';
 
@@ -42,6 +43,8 @@ export function OffQuestion({ name, open, onAnswer }: OffQuestionProps): ReactEl
     >
       <View style={styles.body}>
         <Text style={styles.words}>{`어느 쪽을 골라도 ${name ?? '친구'}에게는 아무 표시도 가지 않아요.`}</Text>
+      </View>
+      <FooterFloor more={false}>
         <View style={styles.answers}>
           {ANSWERS.map(({ answer, words }) => (
             <View key={answer} style={styles.answer}>
@@ -58,15 +61,15 @@ export function OffQuestion({ name, open, onAnswer }: OffQuestionProps): ReactEl
           ))}
         </View>
         <Text style={styles.footer}>시간표는 계속 보여요</Text>
-      </View>
+      </FooterFloor>
     </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { gap: space[3], paddingHorizontal: space[5] },
+  body: { paddingHorizontal: space[5] },
   words: { ...text.body, color: color.inkMuted },
-  answers: { flexDirection: 'row', gap: space[2], marginTop: space[1] },
+  answers: { flexDirection: 'row', gap: space[2] },
   answer: { flex: 1 },
   footer: { ...text.caption, color: color.inkMuted, textAlign: 'center' },
 });

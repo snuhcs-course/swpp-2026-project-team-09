@@ -5,11 +5,20 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { SHORTEST_STAY_SECONDS } from '../../travel/judgement-constants.js';
 import { shownMinutes, type TravelMode, type TravelProvider } from '../../travel/travel.js';
-import { byStart, clockOf, type DayItem, type FreeInterval, freeTimeOf, onDay } from '../free-time/free-time.js';
+import {
+  apartFrom,
+  byStart,
+  clockOf,
+  type DayItem,
+  type FreeInterval,
+  freeTimeOf,
+  onDay,
+} from '../free-time/free-time.js';
 import { earliest, latest } from '../free-time/meal-fit.js';
 import { MINUTE_MS, minutesBetween, originOf, type PersonPart } from '../gathering/gathering.js';
 import { STEP_LENGTH_SECONDS } from '../../quests/step-end.js';
@@ -32,6 +41,9 @@ export interface DayEvent {
   // A 파티's step read as an event (quest-fit.ts), which keeps a step's reading: with no end it lasts the shortest stay
   // from its start and is under way after it, not a Global Event's start alone.
   step?: true;
+  // The Global Event it is, or a 파티's step is for, whose steps of the asker's own are left out of their day
+  // (`apartFrom`); absent for a step of a Quest of one's own.
+  globalEventId?: string;
 }
 
 export type PlacedEvent = DayEvent & { placeId: string };
@@ -271,10 +283,16 @@ function byOrder(a: EventPlan, b: EventPlan): number {
 
 export function fitEvents(day: EventDay, travel: TravelProvider): EventPlanning {
   const stretches = freeTimeOf(day.items, day.date, day.now);
+  // Each event over the asker's day apart from their own steps for it, which an event they attend would lie over.
+  const fitApart = (event: PlacedEvent): EventPlan | EventDrop => {
+    const items = apartFrom(day.items, event.globalEventId);
+    const own = items === day.items ? stretches : freeTimeOf(items, day.date, day.now);
+    return fitOne(event, own, { ...day, items }, travel);
+  };
   const fitted = day.events
     .flatMap((event) => openOn(event, day.date) ?? [])
     .filter((event): event is PlacedEvent => event.placeId !== null && !hasEnded(event, day.now))
-    .map((event) => fitOne(event, stretches, day, travel));
+    .map((event) => fitApart(event));
   const [stretch] = stretches;
   return {
     first:

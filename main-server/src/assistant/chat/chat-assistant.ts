@@ -22,6 +22,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { freeFriendsCardFor, presentingFreeFriendsCard } from '../gathering/free-friends-card.js';
 import { FriendViewService } from '../../friends/friend-view.service.js';
 import { GlobalEventsService } from '../../global-events/global-events.service.js';
 import { type InterestsService } from '../../interests/interests.service.js';
@@ -313,12 +314,10 @@ function searchTools(services: ChatAssistantServices, framed: boolean): Record<s
 // The chat Assistant of the main screen's input bar (P07): its system prompt and its tools.
 export function chatAssistant(services: ChatAssistantServices, options?: ChatAssistantOptions): Feature {
   const { menus, shuttle, freeTime, library, tutorial } = services;
-  const { getMyDay, findFreeTimeEvents, findFreeFriends, findMealRestaurants, showRestaurants } = freeTimeTools(
-    freeTime,
-    isFramed(options),
-  );
   const drawsAnswers = options?.drawsAnswers ?? false;
   const framed = isFramed(options);
+  const freeTools = freeTimeTools(freeTime, framed, freeFriendsCardFor(services.plans.meals, freeTime, drawsAnswers));
+  const { getMyDay, findFreeTimeEvents, findFreeFriends, findMealRestaurants, showRestaurants } = freeTools;
   const onMap = withRefusals(
     withLookups(plannedOnMap(services, { findMealRestaurants, showRestaurants }, options), services, drawsAnswers),
     freeTime,
@@ -335,7 +334,7 @@ export function chatAssistant(services: ChatAssistantServices, options?: ChatAss
     instructions: instructionsOf(planned.rules, libraryRulesOf(studies), drawsAnswers, framed),
     requestInstructions: requestInstructionsOf,
     cardsAfterRun: ({ presented, judged }) => withTravelBoxes(presented.cards, judged),
-    ...(drawsAnswers ? { afterRun: stepsAfterRun(services) } : {}),
+    ...(drawsAnswers ? { afterRun: presentingFreeFriendsCard(stepsAfterRun(services)) } : {}),
     libraryCatalogue: library.catalogue,
     tools: {
       getMenus: getMenus(menus),

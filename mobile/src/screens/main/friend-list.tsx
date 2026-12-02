@@ -6,14 +6,29 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { color, font, Icon, mapText, onKey, presence, radius, shadow, space, text, textHalo } from '@/design-system';
+import {
+  color,
+  font,
+  Icon,
+  mapMark,
+  mapText,
+  onKey,
+  presence,
+  radius,
+  shadow,
+  space,
+  text,
+  textHalo,
+} from '@/design-system';
 import { type FriendView, withAge } from '@/features/friends/adapter';
+import { useRequestWaits } from '@/features/friends/use-friend-requests';
 import { useFriends } from '@/features/friends/use-friends';
 import { cardId } from '@/features/map/adapter';
 import { FriendPanel } from './friend-panel';
@@ -35,14 +50,22 @@ interface RowsProps {
   onPress: (friend: FriendView) => void;
 }
 
+// What the pill says beside its label: the number of Friends, and that a request waits.
+function pillValue(count: number | null, waits: boolean): { text: string } | undefined {
+  const words = [...(count === null ? [] : [`${count}명`]), ...(waits ? ['받은 요청 있음'] : [])];
+  return words.length === 0 ? undefined : { text: words.join(', ') };
+}
+
 // The pill at the list's head: "친구" and the number of Friends in the list. It opens the friend panel. Until the
-// Friends are known it has no number.
+// Friends are known it has no number. A red dot without a number sits at its corner while a Friend Request sent to the
+// User waits for an answer (P06 ticket 191).
 function FriendPill({ count, onPress }: { count: number | null; onPress: () => void }): ReactElement {
+  const waits = useRequestWaits();
   return (
     <Pressable
       accessibilityLabel="친구 목록 열기"
       accessibilityRole="button"
-      accessibilityValue={count === null ? undefined : { text: `${count}명` }}
+      accessibilityValue={pillValue(count, waits)}
       hitSlop={PILL_REACH}
       onPress={onPress}
       style={({ pressed }) => [styles.pill, pressed && styles.pillPressed]}
@@ -55,6 +78,7 @@ function FriendPill({ count, onPress }: { count: number | null; onPress: () => v
         </Text>
       )}
       <Icon color={color.onPrimary} name="chevronRight" size={16} />
+      {waits ? <View style={styles.requestDot} testID="friend-request-dot" /> : null}
     </Pressable>
   );
 }
@@ -166,6 +190,8 @@ export function FriendList({ map, selection, room }: FriendListProps): ReactElem
 const PILL_REACH = { top: space[1], bottom: space[1] } as const;
 const HEADER_GAP = 6;
 const DOT = 10;
+// The red dot of a waiting request: the map marks' dot badge, in a white rim, at the pill's upper right.
+const REQUEST_DOT = mapMark.badge.dot.side;
 
 const styles = StyleSheet.create({
   list: { position: 'absolute', left: LISTS.side, gap: LISTS.gap, pointerEvents: 'box-none' },
@@ -180,6 +206,17 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     backgroundColor: color.snuBlue,
     boxShadow: shadow.float,
+  },
+  requestDot: {
+    position: 'absolute',
+    top: 0,
+    right: space[1],
+    width: REQUEST_DOT,
+    height: REQUEST_DOT,
+    borderWidth: mapMark.badge.edge,
+    borderColor: color.surface,
+    borderRadius: radius.full,
+    backgroundColor: color.danger,
   },
   pillPressed: { backgroundColor: color.snuBluePressed },
   pillLabel: { ...text.label, color: color.onPrimary },

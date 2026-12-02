@@ -232,13 +232,11 @@ function placeLineOf(card: Pick<CardContent, 'lines'>): number {
   return card.lines.findIndex(({ icon }) => icon === 'pin');
 }
 
-// Whether 길찾기 stands at the end of the place line (P06 ticket 144) rather than in the row: on a card that has a place
-// line and a way there, unless 길찾기 is the card's one action, which keeps its button.
-export function routeOnLine(
-  card: Pick<CardContent, 'primary' | 'lines'>,
-  { routes, others }: { routes: boolean; others: boolean },
-): boolean {
-  return routes && placeLineOf(card) >= 0 && (card.primary?.action !== 'route' || others);
+// Whether 길찾기 stands at the end of the place line (P06 ticket 144) rather than in the row: on every card that has a
+// place line and a way there, also where it is the card's one action (the owner, 2026-12-01). A card without a place
+// line keeps it as its button.
+export function routeOnLine(card: Pick<CardContent, 'lines'>, { routes }: { routes: boolean }): boolean {
+  return routes && placeLineOf(card) >= 0;
 }
 
 export function cardRow(
@@ -294,10 +292,7 @@ function Buttons({
 function Body(props: CardProps): ReactElement {
   const { card, onChoose, onSeen, onDetail, onRoute, extra, onPrimary } = props;
   const openDetail = detailOf(card, onDetail);
-  const onLine = routeOnLine(card, {
-    routes: onRoute !== undefined,
-    others: extra !== undefined || openDetail !== undefined,
-  });
+  const onLine = routeOnLine(card, { routes: onRoute !== undefined });
   return (
     <>
       <Note mark={card.mark} />

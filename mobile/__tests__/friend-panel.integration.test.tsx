@@ -7,6 +7,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { font } from '@/design-system';
@@ -192,14 +193,14 @@ describe("the friend panel's footer and buttons", () => {
     await openPanel();
 
     expect(screen.queryByText(/명과 위치 공유 중$/u)).toBeNull();
-    expect(screen.getByRole('link', { name: '공유 설정' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '공유 설정' })).toBeVisible();
     expect(screen.getByRole('button', { name: '친구 추가' })).toBeVisible();
   });
 
   it('closes and shows 내 정보 at its 위치 공유 card from "공유 설정"', async () => {
     const user = await openPanel();
 
-    await user.press(screen.getByRole('link', { name: '공유 설정' }));
+    await user.press(screen.getByRole('button', { name: '공유 설정' }));
 
     expect(screen.queryByRole('header', { name: '친구 12' })).toBeNull();
     expect(screen.getByRole('tab', { name: '내 정보' })).toBeSelected();

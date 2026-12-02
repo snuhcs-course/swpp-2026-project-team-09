@@ -87,11 +87,7 @@ describe('63동 pressed at lunch (board a1)', () => {
     expect(lookup.card).toEqual({
       title: '63동',
       subtitle: '학생회관',
-      facts: [
-        plain('route', '걸어서 15분 · 12:25 도착'),
-        plain('clock', '13:00 수업 전까지 34분 머물 수 있어요'),
-        plain('meal', '학생회관식당 · 오늘 제육볶음'),
-      ],
+      facts: [plain('route', '걸어서 15분 · 12:25 도착'), plain('meal', '학생회관식당 · 오늘 제육볶음')],
       note: '점심시간이에요. 여기서 드실래요?',
     });
     expect(lookup.chips.map(({ text }) => text)).toEqual(['301동에서', '13:00 수업까지']);
@@ -128,7 +124,6 @@ describe('302동 pressed (board a14)', () => {
     const lookup = lookupIn(response.body);
     expect(lookup.card?.facts).toEqual([
       plain('route', '걸어서 3분 · 12:13 도착'),
-      plain('clock', '13:00 수업 전까지 30분 머물 수 있어요'),
       plain('user', '김민수가 여기 있어요 · 수업 중 12:15까지', minsu.id),
     ]);
     expect(lookup.scene.people).toMatchObject([{ userId: minsu.id, source: 'building' }]);
@@ -157,7 +152,6 @@ describe('73동 pressed on a Friday (board a2)', () => {
     const lookup = lookupIn(response.body);
     expect(lookup.card?.facts).toEqual([
       plain('route', '24동에서 걸어서 4분 · 13:54 도착'),
-      plain('clock', '15:30 수업 전까지 78분 머물 수 있어요'),
       plain('flag', '채용박람회 · 17:00까지 열려요'),
       plain('flag', '기업 설명회 · 16:00–17:00'),
     ]);

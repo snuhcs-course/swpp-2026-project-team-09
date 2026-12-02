@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -20,7 +21,7 @@ import { useWalkingRoute } from '@/features/map/use-walking-route';
 import { nearestAlong, sliceAlong } from '@/features/shuttle/line';
 import { toShuttleView } from '@/features/shuttle/adapter';
 import { useNextQuest } from '@/features/quests/use-next-quest';
-import type { FitPadding, LineStyle, MapLine } from '@/map';
+import { type FitPadding, type LineStyle, MAIN_GATE, type MapLine } from '@/map';
 import { ROUTE_PADDING } from './layout';
 import type { MainMap } from './use-main-map';
 import type { Me } from './use-me';
@@ -95,7 +96,7 @@ function useDrops(
 // `failed` when the loop cannot be had, as a walk's leg not found.
 function useRide(ride: RouteTarget['ride'] | null): { line: MapLine | null; failed: boolean } {
   const asked = ride !== null && ride !== undefined;
-  const { data, isError } = useQuery({ ...shuttleQuery, enabled: asked });
+  const { data, isLoadingError } = useQuery({ ...shuttleQuery, enabled: asked });
   const drawn = useMemo(() => {
     if (ride === null || ride === undefined || data === undefined) {
       return null;
@@ -104,7 +105,8 @@ function useRide(ride: RouteTarget['ride'] | null): { line: MapLine | null; fail
     const points = sliceAlong(line, nearestAlong(line, ride.board), nearestAlong(line, ride.alight));
     return { id: 'walking-route:ride', points, style: RIDE_STYLE };
   }, [ride, data]);
-  return { line: drawn, failed: asked && isError };
+  // Only a loop never had: a refetch that fails keeps the loop drawn (#974's review).
+  return { line: drawn, failed: asked && isLoadingError };
 }
 
 // A walk's line, once its route is found.
@@ -184,8 +186,11 @@ export function useRoute(map: MainMap, me: Me): MainRoute {
       showToast(NO_WAY, { icon: 'failure' });
     }
   }, [legs.failed, showToast, clear]);
-  const routeTo: MainRoute['routeTo'] = ({ title, position, from: measured, ride: by }, padding = ROUTE_PADDING) => {
+  const routeTo: MainRoute['routeTo'] = ({ title, position, from: given, ride: by }, padding = ROUTE_PADDING) => {
     asked.current = true;
+    // Off campus every 길찾기 walks from the main gate, as the main server measures a way from there (the owner's phone,
+    // 2026-12-02): a card or an answer that says no start of its own is walked from the gate too.
+    const measured = given ?? (me.offCampus ? { label: '정문', position: MAIN_GATE } : undefined);
     const start = measured?.position ?? from;
     if (measured === undefined && me.permission === 'checking') {
       return false;

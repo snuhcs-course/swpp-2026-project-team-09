@@ -104,8 +104,17 @@ describe('길찾기 on a card over the map', () => {
     expect(rowWords()).toEqual([null, '메뉴 보기']);
   });
 
-  it('stays the button of a card whose one action it is, with no link', async () => {
+  // One rule (the owner, 2026-12-01): 길찾기 ends the place line also where it is the card's one action, and the card
+  // then has no row; only a card with no place line keeps it as its button.
+  it('ends the place line also where it is the card’s one action, and the card has no row', async () => {
     await shown(STUDY, noop);
+
+    expect(screen.getByTestId('route-link')).toBeVisible();
+    expect(rowWords()).toEqual([null, null]);
+  });
+
+  it('stays the button of a card with no place line', async () => {
+    await shown({ ...STUDY, lines: [] }, noop);
 
     expect(screen.queryByTestId('route-link')).toBeNull();
     expect(rowWords()).toEqual([null, '길찾기']);

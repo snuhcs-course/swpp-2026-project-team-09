@@ -1228,6 +1228,7 @@ A Quest reads:
     }
   ],
   "classQuest": false,
+  "classmates": [],
   "takenAlone": false,
   "waitingJoinRequests": 0,
   "roomRequest": null
@@ -1243,6 +1244,8 @@ A Quest reads:
   made.
 - `classQuest` is `true` for a Class Quest and `false` for every stored Quest. `leader` and `createdAt` are `null` for
   a Class Quest only.
+- `classmates` lists, for a Class Quest, the User's Friends who take the same class today, each once and by name, in
+  the shape of `holders`; it is `[]` for every stored Quest (see Class Quests below).
 - `takenAlone` is `true` for a Quest taken alone, which gathers nobody (P06 ticket 84). A Quest of the User's own,
   without a Global Event, is one by rule from what it is now: Closed, held by one Holder, and with no invitation waiting
   for an answer, whatever its capacity; so one whose 인원 was brought down to one is, and one whose invitation was
@@ -1321,6 +1324,10 @@ from `TimetableService.classesOf`:
   instants (the `HH:MM` at +09:00), `completion` is `by_time`, and `cancelled` and `done` are `false`. Its `place` is
   the time's Place, labelled `<Place name> <room>`, or the Place's name alone for a time without a room; a time without
   a Place gives `null`, and its room is not shown.
+- Its `classmates` are the accepted Friends with a time today on the same weekday, at the same `startTime` and
+  `endTime`, at the same Place and in the same room as one of the class's times; the course name is not compared, and
+  a time without a Place or a room matches nobody. Every Friend sees at least the other's Timetable, so no level or
+  Master Switch hides them. `ClassQuestsService` loads the Friends' times for today's weekday in one query.
 - It ends by time and leaves the list once all its Sub Quests have ended, as any Quest. `GET /quests/:questId` answers
   it, ended or not, on a day its class has a time, and `QUEST_NOT_FOUND` on another day.
 
@@ -2989,7 +2996,7 @@ reason stop, 2 cards, 0 map buttons, no Proposal)`. A way or a Place the map dra
     that is where the User is (`정문에서 걸어서 16분 · 18:46 도착` off campus, `24동에서 걸어서 4분 · 13:54 도착` from the
     last item's building), or by the shuttle (`셔틀로 15분 · 18:58 도착`) with a detail fact under it of how it is taken
     (`18:43에 나서 경영대 정류장에서 18:47 셔틀`), which keeps the `route` icon and carries `detail: true`, drawn as a small grey line, or `지금 여기 있어요` only when the outline
-    of the Place holds their location; how long they can stay before their next item today; each Restaurant there with
+    of the Place holds their location (no line of how long they can stay, P06-188); each Restaurant there with
     a menu for the meal now; the published events there today; and the Friends the User's map shows in it. Its actions
     are `plan` buttons (`여기서 먹기`, `행사 보기`, `같이 갈 파티`), whose `input` goes to `POST /assistant/answers`, and the
     way there unless the User is in it.
@@ -3151,6 +3158,15 @@ The module (`src/assistant/`) has four parts. Only the adapter knows the SDK:
       accepted Friends free with them, whatever their Location Sharing switch: those who share at least 15 unbroken
       minutes of it, each with id, name, department and the `overlap`, and no others. With `friendIds` it adds what they
       all share with the User (`shared`).
+      For an app that draws answers, a `found` result for a named `meal` also presents that meal's time card
+      (`gathering/free-friends-card.ts`, P05 ticket 113). It is a meal `answer` with `plans: []`, no Restaurant dropped
+      or closed, and `noPlan: { reason: 'no-fit', band }`. The band has the meal's window, the User's lane, and their
+      Friends in `others` for "+ 같이", and none of them chosen. The reply carries the model's words as the card's one line
+      in `noPlan.lines`, as for any answer with no plan and no line (`run-reply.ts`). The tool only builds the card; it is
+      presented once every tool of the run has run, since the tools of one step run together. It is left out when the run
+      drew an answer, a Lookup, a refusal, a Proposal, a card, a layer's button or buttons under the words, whichever tool
+      finished first, or when that meal's plan is on screen (`conditions`). It is also left out when building it fails.
+      An app that does not draw answers gets the words alone, as before.
     - `findMealRestaurants(date, meal, friendIds, window?, departurePlace?, departureTime?, leaveBy?)` answers the time shared, the
       oldest `collectedAt` of the day and the Restaurants that fit, in order (`free-time/meal-fit.ts`): each with its key,
       name, Place, its served lines (neither notes nor closures), `start`, `eatingMinutes` and each person's way. A Restaurant is one with
@@ -3241,7 +3257,10 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
       the lines, the flag, the band, `[Ahead: …]` and what searchGlobalEvents and resolveGlobalEvent give the model
       (the days alone, as YYYY-MM-DD). A day with no time of day clashes with no item. In the User's day
       (`heldSubQuests`, `busySteps`), the attending step of an event with a start alone is busy an hour from its start,
-      and that of an event on a day with no time of day is no item. An event over
+      and that of an event on a day with no time of day is no item. The events answer, the 파티 answer and a new 파티's
+      plan leave the User's own steps for the same Global Event out of their day (`apartFrom`), so an event they attend
+      clashes with nothing of its own; a new 파티's plan keeps them for a person who shares a 파티 for it with others
+      (`dayForNewParty`), who cannot leave it. An event over
       several days is open each day within its hours, read from its start's and its end's clock (`openOn`); one stored
       by dates only, or whose hours cross midnight, stays open around the clock. `eventIds` are accepted only when `searchGlobalEvents` returned them in
       the message. It answers the model `planned` with each plan's title, place, arrival, stay, leave-by, and clash in

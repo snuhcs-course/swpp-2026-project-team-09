@@ -4,6 +4,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -12,16 +13,19 @@ import { Text } from '@/design-system/scaled-text';
 import type { Friend } from '@/api/types';
 import {
   BottomSheet,
-  Button,
   color,
   EmptyState,
+  FloorButtons,
+  FooterFloor,
   font,
   NO_RESULTS,
+  type MoreBelowProps,
   radius,
   SearchField,
   SheetScroll,
   SheetTitle,
   space,
+  useMoreBelow,
 } from '@/design-system';
 import { FRIEND_SEARCH, matchesFriend } from '@/features/friends/matches-friend';
 import { FriendRow } from './friend-picker';
@@ -42,14 +46,20 @@ interface ListProps {
   checked: readonly string[];
   most: number;
   onChecked: (ids: readonly string[]) => void;
+  scrollProps: MoreBelowProps;
 }
 
 // The Friends the search finds, each with its check; none more once the free places are taken.
-function FriendList({ friends, search, checked, most, onChecked }: ListProps): ReactElement {
+function FriendList({ friends, search, checked, most, onChecked, scrollProps }: ListProps): ReactElement {
   const full = checked.length >= most;
   const found = friends.filter((friend) => matchesFriend(friend, search));
   return (
-    <SheetScroll keyboardShouldPersistTaps="handled" style={styles.scroll}>
+    <SheetScroll
+      {...scrollProps}
+      contentContainerStyle={styles.side}
+      keyboardShouldPersistTaps="handled"
+      style={styles.scroll}
+    >
       <View style={styles.list}>
         {found.length === 0 && friends.length > 0 ? <EmptyState words={NO_RESULTS} /> : null}
         {found.map((friend) => {
@@ -78,6 +88,7 @@ export function FriendSheet({ open, friends, chosen, most, onClose, onChosen }: 
   const [checked, setChecked] = useState<readonly string[]>(chosen);
   // Each opening starts from the Friends chosen so far.
   const [wasOpen, setWasOpen] = useState(open);
+  const floor = useMoreBelow();
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
@@ -98,18 +109,26 @@ export function FriendSheet({ open, friends, chosen, most, onClose, onChosen }: 
       open={open}
     >
       <View style={styles.body}>
-        <FriendList checked={checked} friends={friends} most={most} onChecked={setChecked} search={search} />
-        <Text style={styles.left}>{`남은 자리 ${String(most)}명까지 초대할 수 있어요`}</Text>
-        <Button
-          full
-          onPress={() => {
-            onChosen([...checked]);
-            onClose();
-          }}
-          size="lg"
-        >
-          {checked.length === 0 ? '완료' : `${String(checked.length)}명 초대`}
-        </Button>
+        <FriendList
+          checked={checked}
+          friends={friends}
+          most={most}
+          onChecked={setChecked}
+          scrollProps={floor.scrollProps}
+          search={search}
+        />
+        <FooterFloor more={floor.more}>
+          <Text style={styles.left}>{`남은 자리 ${String(most)}명까지 초대할 수 있어요`}</Text>
+          <FloorButtons
+            main={{
+              label: checked.length === 0 ? '완료' : `${String(checked.length)}명 초대`,
+              onPress: () => {
+                onChosen([...checked]);
+                onClose();
+              },
+            }}
+          />
+        </FooterFloor>
       </View>
     </BottomSheet>
   );
@@ -117,7 +136,8 @@ export function FriendSheet({ open, friends, chosen, most, onClose, onChosen }: 
 
 const styles = StyleSheet.create({
   head: { gap: space[3] },
-  body: { flexShrink: 1, gap: space[3], paddingHorizontal: space[5] },
+  body: { flexShrink: 1 },
+  side: { paddingHorizontal: space[5] },
   scroll: { flexShrink: 1 },
   list: { overflow: 'hidden', borderWidth: 1, borderColor: color.border, borderRadius: radius.md },
   left: { fontFamily: font.regular, fontSize: 12, lineHeight: 16, color: color.inkMuted },

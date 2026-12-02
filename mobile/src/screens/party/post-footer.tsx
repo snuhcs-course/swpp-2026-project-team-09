@@ -6,17 +6,18 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { type ReactElement, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { myPartyQuery } from '@/api/queries';
 import type { MyParty } from '@/api/types';
 import { myUserId } from '@/auth/sign-in';
-import { Button, color, Dialog, font, space, text } from '@/design-system';
+import { color, Dialog, FloorButtons, font, text } from '@/design-system';
 import { objectParticle } from '@/features/map/short-name';
 import { hasRoom, type PostView } from '@/features/party/posts';
 import { REMOVED_CAPTION } from '@/features/quests/refusals';
@@ -58,24 +59,15 @@ function Note({ children }: { children: string }): ReactElement {
 // The Leader's: end the Quest, or edit the post.
 function OwnButtons({ questId, onEnd }: { questId: string; onEnd: () => void }): ReactElement {
   return (
-    <View style={styles.buttons}>
-      <View style={styles.button}>
-        <Button full onPress={onEnd} size="lg" variant="danger">
-          {ROOM_WORDS.end}
-        </Button>
-      </View>
-      <View style={styles.button}>
-        <Button
-          full
-          onPress={() => {
-            router.push({ pathname: '/party-form', params: { questId } });
-          }}
-          size="lg"
-        >
-          수정하기
-        </Button>
-      </View>
-    </View>
+    <FloorButtons
+      main={{
+        label: '수정하기',
+        onPress: () => {
+          router.push({ pathname: '/party-form', params: { questId } });
+        },
+      }}
+      other={{ label: ROOM_WORDS.end, onPress: onEnd, danger: true }}
+    />
   );
 }
 
@@ -101,33 +93,27 @@ function Footer({ post, join, onJoin, onHide, onWithdraw, onEnd }: FooterProps):
   if (role.kind === 'approval' && role.requestId !== null) {
     const { requestId } = role;
     return (
-      <View style={styles.waiting}>
+      <>
         <Note>참여 신청을 기다리는 중이에요</Note>
-        <Button
-          onPress={() => {
-            onWithdraw(requestId);
+        <FloorButtons
+          main={{
+            label: '신청 취소',
+            onPress: () => {
+              onWithdraw(requestId);
+            },
           }}
-          variant="secondary"
-        >
-          신청 취소
-        </Button>
-      </View>
+        />
+      </>
     );
   }
   return (
-    <View style={styles.joining}>
-      <View style={styles.buttons}>
-        <Button onPress={onHide} size="lg" variant="secondary">
-          관심 없음
-        </Button>
-        <View style={styles.button}>
-          <Button busy={join.busy} disabled={join.done} full onPress={onJoin} size="lg">
-            {join.label}
-          </Button>
-        </View>
-      </View>
+    <>
+      <FloorButtons
+        main={{ label: join.label, onPress: onJoin, busy: join.busy, disabled: join.done }}
+        other={{ label: '관심 없음', onPress: onHide }}
+      />
       {role.kind === 'approval' && role.removed ? <Text style={styles.caption}>{REMOVED_CAPTION}</Text> : null}
-    </View>
+    </>
   );
 }
 
@@ -211,11 +197,7 @@ export function PostFooter({ post, joinState, onJoin, onAsk, onGone }: PostFoote
 }
 
 const styles = StyleSheet.create({
-  joining: { gap: space[1] },
-  buttons: { flexDirection: 'row', gap: space[2] },
-  button: { flex: 1 },
   caption: { ...text.caption, textAlign: 'center', color: color.inkMuted },
-  waiting: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   note: {
     flex: 1,
     paddingVertical: 14,
