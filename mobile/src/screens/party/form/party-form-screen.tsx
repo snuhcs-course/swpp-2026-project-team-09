@@ -40,7 +40,7 @@ import { FriendSheet } from './friend-sheet';
 import { useKeptHeight } from './kept-height';
 import { BoardRow, CapacityRow, FriendsRow, VisibilityRows } from './party-form-fields';
 import { FormSectionTitle, FormSteps } from './form-steps';
-import { EventDayRows } from './plan-box';
+import { clearDay, EventDayRows } from './plan-box';
 import { wordsOf } from './form-words';
 import { PosterRow, TextInPlace, TitleInPlace } from './preview-fields';
 import { proposalStart } from './proposal-start';
@@ -149,6 +149,7 @@ function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactEl
         onDay={(dayAt) => {
           change((held) => withDay(held, dayAt));
         }}
+        onClearDay={state.editing ? null : clearDay(change)}
         undated={props.quest?.subQuests.every(({ startsAt }) => startsAt === null) === true}
       />
       {state.editing ? null : (
