@@ -97,3 +97,29 @@ describe('an edit that sends nothing', () => {
     expect(screen.queryByText('퀘스트를 수정했어요')).toBeNull();
   });
 });
+
+// The review of PR 987 (TaeHyun79): a Quest with no event, a 12:00–13:00 step and an untimed 2차, edited at 14:00. The
+// timed step is past, so the edit form reads no time but a day; the rule for a new Quest must not hold the edit, whose
+// form has no 일정 to set a time in.
+describe('an edit of a Quest whose only timed step has passed, with an untimed one after it', () => {
+  it('is saved', async () => {
+    jest.setSystemTime(new Date('2026-10-06T05:00:00.000Z'));
+    const [step] = MY_HIKE.subQuests;
+    if (step === undefined) {
+      throw new Error('MY_HIKE has no step');
+    }
+    const lunch = { ...step, id: 'lunch', startsAt: '2026-10-06T03:00:00.000Z', endsAt: '2026-10-06T04:00:00.000Z' };
+    const second = { ...step, id: 'second', title: '2차', startsAt: null, endsAt: null };
+    const quest = { ...MY_HIKE, globalEvent: null, subQuests: [lunch, second] };
+    server.on(`GET /quests/${quest.id}`, { status: 200, body: quest });
+    server.on(`PATCH /quests/${quest.id}`, { status: 200, body: quest });
+    const user = await openAt(`/party-form?questId=${quest.id}`);
+    await user.clear(screen.getByLabelText('제목'));
+    await user.type(screen.getByLabelText('제목'), '점심 먹고 2차');
+
+    await answer(user, '수정 완료');
+    await pass(500);
+
+    expect(server.received(`PATCH /quests/${quest.id}`).map(({ body }) => body)).toEqual([{ title: '점심 먹고 2차' }]);
+  });
+});
