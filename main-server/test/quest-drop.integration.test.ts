@@ -43,8 +43,8 @@ afterAll(async () => {
   await app.close();
 });
 
-// A Quest for a new Global Event held by both Users, as a match gives, with a Sub Quest the first added, and marked
-// done by the first.
+// A Quest for a new Global Event led by the first User and held by both, as a match gives, with a Sub Quest the first
+// added.
 async function sharedQuest(
   user: TestUser,
   other: TestUser,
@@ -53,7 +53,6 @@ async function sharedQuest(
   const { questId } = await questFor(app, user, event.id);
   await prisma.questHolder.create({ data: { questId, userId: other.id, globalEventId: event.id } });
   const subQuestId = await subQuestIn(app, user, questId);
-  await markDone(app, user, questId);
   return { questId, subQuestId, globalEventId: event.id };
 }
 
@@ -90,16 +89,17 @@ describe('Dropping a Quest', () => {
   it('removes only the Holder and the Holder’s mark of done while others hold it', async () => {
     const [user, other] = await Promise.all([signInUser(app), signInUser(app)]);
     const { questId, subQuestId } = await sharedQuest(user, other);
+    await markDone(app, other, questId);
 
-    await dropQuest(app, user, questId);
+    await dropQuest(app, other, questId);
 
-    expect((await getQuest(app, user, questId)).body).toMatchObject(refused(404, 'QUEST_NOT_FOUND'));
-    expect((await getQuest(app, other, questId)).body).toMatchObject({
-      holders: [{ id: other.id }],
+    expect((await getQuest(app, other, questId)).body).toMatchObject(refused(404, 'QUEST_NOT_FOUND'));
+    expect((await getQuest(app, user, questId)).body).toMatchObject({
+      holders: [{ id: user.id }],
       done: false,
       subQuests: [{ attending: true }, { id: subQuestId }],
     });
-    expect(await prisma.questHolder.count({ where: { questId, userId: user.id } })).toBe(0);
+    expect(await prisma.questHolder.count({ where: { questId, userId: other.id } })).toBe(0);
   });
 });
 
@@ -164,11 +164,10 @@ describe('quests-changed', () => {
     await cancelSubQuest(app, other, { questId, subQuestId });
     await dropQuest(app, other, questId);
 
-    // Attending, adding, marking done, editing, cancelling and dropping for the User, the mark of done for the User
-    // alone; adding, editing, cancelling and dropping for the other Holder. Beside them, a `notice` for each step the
-    // other Holder changed: two for the User, and one for the other Holder.
+    // Attending, adding, editing, cancelling and dropping for the User; the last four for the other Holder. Beside
+    // them, a `notice` for each step the other Holder changed: two for the User, and one for the other Holder.
     await vi.waitFor(() => {
-      expect(countsOf(signalsTo(user))).toEqual({ 'quests-changed': 6, notice: 2 });
+      expect(countsOf(signalsTo(user))).toEqual({ 'quests-changed': 5, notice: 2 });
       expect(countsOf(signalsTo(other))).toEqual({ 'quests-changed': 4, notice: 1 });
     });
   });

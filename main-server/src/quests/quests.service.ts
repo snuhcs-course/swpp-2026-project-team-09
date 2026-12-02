@@ -146,7 +146,7 @@ export class QuestsService {
   }
 
   // The stored Quests, then today's Class Quests. Leaves out the Quests whose Sub Quests are all cancelled or past
-  // their end, but one whose Party is still on (`isListed`); a Quest the User marked done stays.
+  // their end, but one whose Party is still on or that ended today in Korea (`isListed`); a Quest marked done stays.
   async list(userId: string): Promise<QuestDto[]> {
     const quests = await this.prisma.quest.findMany({
       where: { holders: { some: { userId } } },
@@ -159,7 +159,7 @@ export class QuestsService {
     return [
       ...quests.map((quest) => toQuestDto(quest, userId, now, roomsOf(quest.id))),
       ...(await this.classQuests.todayFor(userId, now)),
-    ].filter((quest) => isListed(quest, partyOn.has(quest.id)));
+    ].filter((quest) => isListed(quest, partyOn.has(quest.id), now));
   }
 
   // Every Sub Quest of the stored Quests the User holds, whether it passed or not, but a seat's stay, which is no busy

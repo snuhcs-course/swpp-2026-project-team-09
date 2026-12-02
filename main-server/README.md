@@ -1164,8 +1164,9 @@ Friend is a Closed Quest the User makes and invites the Friend into. The routes,
 - `POST /quests/:questId/join` joins an Open Quest and answers 201 with it. A second join is refused, so it takes no
   `Idempotency-Key`. A User the Leader removed from the Quest is refused, and asks to join instead (below).
 - `GET /quests` answers the User's Quests in the order they were created, then today's Class Quests (below), leaving
-  out each Quest whose Sub Quests have all ended, that is each is cancelled or past its end time; a Quest the User marked
-  done stays. A Quest whose Party is still on stays, past its last end, until the Party is turned off or its
+  out each Quest whose Sub Quests have all ended, that is each is cancelled or past its end time; a Quest marked
+  done stays. A stored Quest whose last end, of its Sub Quests not cancelled, is on today's date in Korea stays as well
+  until that day ends (P06 ticket 190), so that the app can fold it; one moved later is simply not ended any more. A Quest whose Party is still on stays, past its last end, until the Party is turned off or its
   last member leaves (P06 ticket 95). `GET /quests/:questId` answers one, ended or not.
 - `DELETE /quests/:questId` drops the Quest and answers 204. It removes the User as a Holder, with the User's mark of done.
   The other Holders keep the Quest. When the last Holder drops it, it is deleted with its Sub Quests, and its running
@@ -1185,11 +1186,14 @@ Friend is a Closed Quest the User makes and invites the Friend into. The routes,
   Sub Quest. The released app's 일정 수정 leaves `endsAt` out whatever was changed: the step keeps the end it had when
   the start stays, and its length, kept on the start's day, when the start moves; a step that had no end ends an hour
   later. `DELETE /quests/:questId/sub-quests/:subQuestId` cancels it, which removes it, and answers 204.
-- `POST /quests/:questId/done` marks the whole Quest done for the User alone, at `now()` of `CLOCK`, and answers 204. A
-  second mark changes nothing. `DELETE /quests/:questId/done` removes the User's mark and answers 204; without a mark it
-  changes nothing. Neither touches another Holder's mark. Done does not end the Quest and changes nothing of its
-  listing, recruiting, ending or Party. A change sends `quests-changed` to the User alone, for their other devices; one
-  that changes nothing sends nothing.
+- `POST /quests/:questId/done` marks the whole Quest done at `now()` of `CLOCK` and answers 204. The Leader's mark,
+  that of a Quest taken alone included, is for every Holder and is the Quest's (`quests.done_at`); a member's is their
+  own (`quest_holders.done_at`). `DELETE /quests/:questId/done` answers 204 and removes the Leader's mark for every
+  Holder, or a member's own; a member's undoing never removes the Leader's mark, and the Leader's leaves a member's own.
+  A second mark or undoing changes nothing. The Leader's mark stays when the role is handed over, for the new Leader to
+  undo. Done does not end the Quest and changes nothing of its listing, recruiting, ending or Party, and it sends no
+  push or Notification. A change of the Leader's mark sends `quests-changed` to every Holder, a member's to that member
+  alone; one that changes nothing sends nothing.
 - `PUT /quests/:questId/note` with `{ "holderNote": "회색 코트, 정문 왼쪽이에요" }` writes or replaces the User's own
   Holder Note in the Quest and answers 204; the empty text clears it. The words become one trimmed line, each run of
   spaces, line breaks and other control characters one space, and are at most 40 characters, counted by code point, so
@@ -1229,6 +1233,7 @@ A Quest reads:
     }
   ],
   "done": false,
+  "doneForAll": false,
   "classQuest": false,
   "classmates": [],
   "takenAlone": false,
@@ -1241,7 +1246,8 @@ A Quest reads:
   with the attending one, then in the order they were added.
 - A Sub Quest's `place` is `null` when it has none. `placeId` is the Place's id for a Place from the list, whose name
   is then the `label`, and `null` for a point.
-- `done` is the reading User's: `true` once they marked the Quest done. A Sub Quest's `ended` is the same for every
+- `done` is the reading User's: `true` once the Leader marked the Quest done for every Holder or the reader marked it
+  for themselves. `doneForAll` is `true` while the Leader's mark stands, which only the Leader undoes. A Sub Quest's `ended` is the same for every
   Holder. Overlapping times, within a Quest or across a User's Quests, are accepted.
 - `board` is `null` for a Closed Quest, `description` is `""` when there is none, and `createdAt` is when the Quest was
   made.
@@ -1324,7 +1330,7 @@ from `TimetableService.classesOf`:
   `null`, `description` is `""`, `capacity` is 1, `joinPolicy` is `closed` and the User is its only Holder.
 - It has one Sub Quest for each of the class's times today, in the order of their starts. The Sub Quest's `id` is the
   time's, `attending` is `false`, its `title` is the course name, `startsAt` and `endsAt` are today's start and end as
-  instants (the `HH:MM` at +09:00), `completion` is `by_time`, and `cancelled` is `false`. Its `place` is
+  instants (the `HH:MM` at +09:00), `completion` is `by_time`, and `cancelled` is `false`. Its `done` and `doneForAll` are `false`. Its `place` is
   the time's Place, labelled `<Place name> <room>`, or the Place's name alone for a time without a room; a time without
   a Place gives `null`, and its room is not shown.
 - Its `classmates` are the accepted Friends with a time today on the same weekday, at the same `startTime` and
@@ -1510,9 +1516,10 @@ migration checks to be from 1 to 8, `join_policy`, `board` of the type `quest_bo
 when the Join Policy is not `closed`, and `description`, which a check keeps to 200 characters; `quest_holders` one row
 for each Holder, unique for the Quest and the User, with the time the Holder entered and their Holder Note, `note` and
 `noted_at`, which a check keeps both set, the words 1 to 40 characters, or both empty, and `done_at`, when the Holder
-marked the Quest done, empty while not done; `sub_quests` the Sub Quests, `attending` marking the one for the Global
-Event, of which a Quest has at most one; `quest_join_requests` and `quest_invitations` one row for each waiting
-request and invitation, unique for the Quest and the User, deleted with the Quest. Checks in the migration keep the
+marked the Quest done for themselves, empty while not done; `quests.done_at` when the Leader marked it done for every
+Holder; `sub_quests` the Sub Quests, `attending` marking the one for the Global Event, of which a Quest has at most
+one; `quest_join_requests` and `quest_invitations` one row for each waiting request and invitation, unique for the
+Quest and the User, deleted with the Quest. Checks in the migration keep the
 attending Sub Quest without title, time and place, the end after the start, and the place a Place, a point with its
 label, or neither.
 
@@ -1551,8 +1558,8 @@ a Holder, the removed one included, and when an Administrator edits or cancels t
 the Leader ends the Quest, it goes to every Holder and to every User whose request or invitation was waiting, all read
 before the Quest is deleted. It goes to the Leader when a request arrives or is withdrawn and when an invitation is
 declined, to the Leader and the User when the Leader declines the User's request, to a User who declines an
-invitation, and to an invited User when invited and when the Leader cancels the invitation. A mark of done and its
-undoing are the Holder's own and go to the Holder alone. The signal carries nothing, and the app fetches `GET /quests`, the
+invitation, and to an invited User when invited and when the Leader cancels the invitation. The Leader's mark of done and
+its undoing go to every Holder, a member's to that member alone. The signal carries nothing, and the app fetches `GET /quests`, the
 requests to join and the invitations again (see [Signals](#signals)).
 
 In a test, `test/quests.ts` stores a Global Event with a connection of its own, in any state and without the signals of

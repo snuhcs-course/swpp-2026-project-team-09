@@ -26,6 +26,7 @@ import {
   subQuestIn,
   unmarkDone,
 } from './quests.js';
+import { handOver } from './quest-recruiting.js';
 import { refused, SignalWatcher, signalsWhile } from './signals.js';
 import { startApp } from './start-app.js';
 
@@ -55,19 +56,28 @@ function setClock(at: Date): void {
   vi.spyOn(app.get<Clock>(CLOCK), 'now').mockReturnValue(at);
 }
 
-// Who holds a Quest for a new Global Event, and a second Holder of it, as a match or a Party gives.
-async function sharedQuest(): Promise<{ user: TestUser; other: TestUser; questId: string }> {
-  const [user, other] = await Promise.all([signInUser(app), signInUser(app)]);
+// A Quest for a new Global Event led by `leader`, with `member` a second Holder, as a match or a Party gives.
+async function sharedQuest(): Promise<{ leader: TestUser; member: TestUser; questId: string }> {
+  const [leader, member] = await Promise.all([signInUser(app), signInUser(app)]);
   const event = await storeEvent(prisma);
-  const { questId } = await questFor(app, user, event.id);
-  await prisma.questHolder.create({ data: { questId, userId: other.id, globalEventId: event.id } });
-  return { user, other, questId };
+  const { questId } = await questFor(app, leader, event.id);
+  await prisma.questHolder.create({ data: { questId, userId: member.id, globalEventId: event.id } });
+  return { leader, member, questId };
 }
 
-async function doneAtOf(questId: string, userId: string): Promise<Date | null> {
-  const holder = await prisma.questHolder.findUniqueOrThrow({ where: { questId_userId: { questId, userId } } });
-  return holder.doneAt;
+// The Quest's mark for every Holder, and each Holder's own.
+async function marksOf(questId: string): Promise<{ forAll: Date | null; own: Record<string, Date | null> }> {
+  const quest = await prisma.quest.findUniqueOrThrow({ where: { id: questId }, include: { holders: true } });
+  return { forAll: quest.doneAt, own: Object.fromEntries(quest.holders.map(({ userId, doneAt }) => [userId, doneAt])) };
 }
+
+async function readsOf(user: TestUser, questId: string): Promise<unknown> {
+  return (await getQuest(app, user, questId)).body;
+}
+
+const NOT_DONE = { done: false, doneForAll: false };
+const DONE_FOR_ALL = { done: true, doneForAll: true };
+const DONE_ALONE = { done: true, doneForAll: false };
 
 describe('A Sub Quest with an end time', () => {
   it('is ended once the end time has passed, and not before', async () => {
@@ -106,158 +116,145 @@ describe('A Sub Quest with an end time', () => {
   });
 });
 
-describe('Marking a Quest done', () => {
-  it('reads not done before it is marked', async () => {
+describe('A Quest not marked', () => {
+  it('reads not done, in GET /quests/:id and GET /quests', async () => {
     const user = await signInUser(app);
     const { questId } = await questFor(app, user, (await storeEvent(prisma)).id);
 
-    expect((await getQuest(app, user, questId)).body).toMatchObject({ done: false });
-    expect((await getQuests(app, user)).body).toMatchObject([{ id: questId, done: false }]);
-  });
-
-  it('marks it done for the User at the clock’s time, and keeps it listed and its steps not ended', async () => {
-    const user = await signInUser(app);
-    const { questId } = await questFor(app, user, (await storeEvent(prisma)).id);
-    const at = new Date(Date.now() + HOUR);
-    setClock(at);
-
-    const response = await markDone(app, user, questId);
-
-    expect(response.status).toBe(204);
-    expect(await doneAtOf(questId, user.id)).toEqual(at);
-    expect((await getQuest(app, user, questId)).body).toMatchObject({ done: true, subQuests: [{ ended: false }] });
-    expect((await getQuests(app, user)).body).toMatchObject([{ id: questId, done: true }]);
-  });
-
-  it('changes nothing when it is done already', async () => {
-    const user = await signInUser(app);
-    const { questId } = await questFor(app, user, (await storeEvent(prisma)).id);
-    const first = new Date(Date.now() + HOUR);
-    setClock(first);
-    await markDone(app, user, questId);
-    setClock(new Date(first.getTime() + HOUR));
-
-    const again = await markDone(app, user, questId);
-
-    expect(again.status).toBe(204);
-    expect(await doneAtOf(questId, user.id)).toEqual(first);
-    expect((await getQuest(app, user, questId)).body).toMatchObject({ done: true });
+    expect(await readsOf(user, questId)).toMatchObject(NOT_DONE);
+    expect((await getQuests(app, user)).body).toMatchObject([{ id: questId, ...NOT_DONE }]);
   });
 });
 
-describe('A mark of done on a Quest of several Holders', () => {
-  it('leaves the other Holders not done', async () => {
-    const { user, other, questId } = await sharedQuest();
+describe('The Leader’s mark of done', () => {
+  it('marks the Quest done for every Holder at the clock’s time, and keeps it listed and its steps not ended', async () => {
+    const { leader, member, questId } = await sharedQuest();
+    const at = new Date(Date.now() + HOUR);
+    setClock(at);
+
+    const response = await markDone(app, leader, questId);
+
+    expect(response.status).toBe(204);
+    expect(await marksOf(questId)).toEqual({ forAll: at, own: { [leader.id]: null, [member.id]: null } });
+    expect(await readsOf(leader, questId)).toMatchObject({ ...DONE_FOR_ALL, subQuests: [{ ended: false }] });
+    expect(await readsOf(member, questId)).toMatchObject(DONE_FOR_ALL);
+    expect((await getQuests(app, member)).body).toMatchObject([{ id: questId, ...DONE_FOR_ALL }]);
+  });
+
+  it('is the Quest’s for a Quest held alone, whose one Holder leads it', async () => {
+    const user = await signInUser(app);
+    const { questId } = await questFor(app, user, (await storeEvent(prisma)).id);
 
     await markDone(app, user, questId);
 
-    expect((await getQuest(app, user, questId)).body).toMatchObject({ done: true });
-    expect((await getQuest(app, other, questId)).body).toMatchObject({ done: false });
-    expect((await getQuests(app, other)).body).toMatchObject([{ id: questId, done: false }]);
+    expect((await marksOf(questId)).forAll).not.toBeNull();
+    expect(await readsOf(user, questId)).toMatchObject(DONE_FOR_ALL);
   });
 
-  it('tells the User’s own devices only, and only of a change', async () => {
-    const { user, other, questId } = await sharedQuest();
+  it('tells every Holder, and a second mark changes nothing and tells nobody', async () => {
+    const { leader, member, questId } = await sharedQuest();
+    const first = new Date(Date.now() + HOUR);
+    setClock(first);
 
-    const marked = await signalsWhile(app, watcher, 'quests-changed', () => markDone(app, user, questId));
-    const repeated = await signalsWhile(app, watcher, 'quests-changed', () => markDone(app, user, questId));
+    const marked = await signalsWhile(app, watcher, 'quests-changed', () => markDone(app, leader, questId));
+    setClock(new Date(first.getTime() + HOUR));
+    const repeated = await signalsWhile(app, watcher, 'quests-changed', () => markDone(app, leader, questId));
 
-    expect(marked).toEqual([{ name: 'quests-changed', userIds: [user.id] }]);
-    expect(marked.some(({ userIds }) => userIds?.includes(other.id) === true)).toBe(false);
+    expect(marked).toEqual([{ name: 'quests-changed', userIds: [leader.id, member.id] }]);
     expect(repeated).toEqual([]);
+    expect((await marksOf(questId)).forAll).toEqual(first);
+  });
+});
+
+describe('Undoing the Leader’s mark of done', () => {
+  it('is undone by the Leader for every Holder, telling every Holder', async () => {
+    const { leader, member, questId } = await sharedQuest();
+    await markDone(app, leader, questId);
+
+    const signals = await signalsWhile(app, watcher, 'quests-changed', () => unmarkDone(app, leader, questId));
+
+    expect(signals).toEqual([{ name: 'quests-changed', userIds: [leader.id, member.id] }]);
+    expect(await readsOf(leader, questId)).toMatchObject(NOT_DONE);
+    expect(await readsOf(member, questId)).toMatchObject(NOT_DONE);
   });
 
-  it('is refused to a User who is not a Holder, and for a Quest that does not exist', async () => {
+  it('leaves a member who marked their own done when the Leader undoes it', async () => {
+    const { leader, member, questId } = await sharedQuest();
+    await markDone(app, member, questId);
+    await markDone(app, leader, questId);
+
+    await unmarkDone(app, leader, questId);
+
+    expect(await readsOf(member, questId)).toMatchObject(DONE_ALONE);
+    expect(await readsOf(leader, questId)).toMatchObject(NOT_DONE);
+  });
+
+  it('stays when the Leader hands the role over, and the new Leader may undo it', async () => {
+    const { leader, member, questId } = await sharedQuest();
+    await markDone(app, leader, questId);
+
+    expect((await handOver(app, leader, questId, member.id)).status).toBe(204);
+    expect(await readsOf(member, questId)).toMatchObject(DONE_FOR_ALL);
+    await unmarkDone(app, member, questId);
+
+    expect(await readsOf(leader, questId)).toMatchObject(NOT_DONE);
+    expect(await readsOf(member, questId)).toMatchObject(NOT_DONE);
+  });
+});
+
+describe('A member’s mark of done', () => {
+  it('marks the Quest done for the member alone, and tells only them', async () => {
+    const { leader, member, questId } = await sharedQuest();
+    const at = new Date(Date.now() + HOUR);
+    setClock(at);
+
+    const signals = await signalsWhile(app, watcher, 'quests-changed', () => markDone(app, member, questId));
+
+    expect(signals).toEqual([{ name: 'quests-changed', userIds: [member.id] }]);
+    expect(await marksOf(questId)).toEqual({ forAll: null, own: { [leader.id]: null, [member.id]: at } });
+    expect(await readsOf(member, questId)).toMatchObject(DONE_ALONE);
+    expect(await readsOf(leader, questId)).toMatchObject(NOT_DONE);
+    expect((await getQuests(app, member)).body).toMatchObject([{ id: questId, ...DONE_ALONE }]);
+  });
+
+  it('is undone by the member alone, and a second undoing changes nothing and tells nobody', async () => {
+    const { member, questId } = await sharedQuest();
+    await markDone(app, member, questId);
+
+    const undone = await signalsWhile(app, watcher, 'quests-changed', () => unmarkDone(app, member, questId));
+    const again = await signalsWhile(app, watcher, 'quests-changed', async () => {
+      expect((await unmarkDone(app, member, questId)).status).toBe(204);
+    });
+
+    expect(undone).toEqual([{ name: 'quests-changed', userIds: [member.id] }]);
+    expect(again).toEqual([]);
+    expect(await readsOf(member, questId)).toMatchObject(NOT_DONE);
+  });
+
+  it('cannot undo the Leader’s mark: the member’s undoing leaves the Quest done for every Holder', async () => {
+    const { leader, member, questId } = await sharedQuest();
+    await markDone(app, leader, questId);
+
+    const response = await unmarkDone(app, member, questId);
+
+    expect(response.status).toBe(204);
+    expect((await marksOf(questId)).forAll).not.toBeNull();
+    expect(await readsOf(member, questId)).toMatchObject(DONE_FOR_ALL);
+  });
+});
+
+describe('Marking a Quest one does not hold', () => {
+  it('is refused, both ways, and for a Quest that does not exist', async () => {
     const [user, stranger] = await Promise.all([signInUser(app), signInUser(app)]);
     const { questId } = await questFor(app, user, (await storeEvent(prisma)).id);
 
     const notHeld = await markDone(app, stranger, questId);
+    const notHeldUndo = await unmarkDone(app, stranger, questId);
     const unknown = await markDone(app, user, randomUUID());
 
     expect(notHeld.body).toMatchObject(refused(404, 'QUEST_NOT_FOUND'));
+    expect(notHeldUndo.body).toMatchObject(refused(404, 'QUEST_NOT_FOUND'));
     expect(unknown.body).toMatchObject(refused(404, 'QUEST_NOT_FOUND'));
-    expect((await getQuest(app, user, questId)).body).toMatchObject({ done: false });
-  });
-});
-
-describe('Undoing a mark of done', () => {
-  it('reads not done again, and the Quest stays listed', async () => {
-    const user = await signInUser(app);
-    const { questId } = await questFor(app, user, (await storeEvent(prisma)).id);
-    await markDone(app, user, questId);
-
-    const response = await unmarkDone(app, user, questId);
-
-    expect(response.status).toBe(204);
-    expect(await doneAtOf(questId, user.id)).toBeNull();
-    expect((await getQuest(app, user, questId)).body).toMatchObject({ done: false });
-    expect((await getQuests(app, user)).body).toMatchObject([{ id: questId, done: false }]);
-  });
-
-  it('changes nothing when it is not done, and tells nobody', async () => {
-    const user = await signInUser(app);
-    const { questId } = await questFor(app, user, (await storeEvent(prisma)).id);
-
-    const signals = await signalsWhile(app, watcher, 'quests-changed', async () => {
-      expect((await unmarkDone(app, user, questId)).status).toBe(204);
-    });
-
-    expect(signals).toEqual([]);
-    expect((await getQuest(app, user, questId)).body).toMatchObject({ done: false });
-  });
-
-  it('leaves the other Holders’ marks as they were', async () => {
-    const { user, other, questId } = await sharedQuest();
-    await markDone(app, user, questId);
-    await markDone(app, other, questId);
-
-    const signals = await signalsWhile(app, watcher, 'quests-changed', () => unmarkDone(app, user, questId));
-
-    expect(signals).toEqual([{ name: 'quests-changed', userIds: [user.id] }]);
-    expect((await getQuest(app, user, questId)).body).toMatchObject({ done: false });
-    expect((await getQuest(app, other, questId)).body).toMatchObject({ done: true });
-  });
-
-  it('is refused to a User who is not a Holder', async () => {
-    const [user, stranger] = await Promise.all([signInUser(app), signInUser(app)]);
-    const { questId } = await questFor(app, user, (await storeEvent(prisma)).id);
-    await markDone(app, user, questId);
-
-    const notHeld = await unmarkDone(app, stranger, questId);
-
-    expect(notHeld.body).toMatchObject(refused(404, 'QUEST_NOT_FOUND'));
-    expect((await getQuest(app, user, questId)).body).toMatchObject({ done: true });
-  });
-});
-
-describe('The Quest list', () => {
-  it('leaves out a Quest whose Sub Quests are all cancelled, which can still be read', async () => {
-    const user = await signInUser(app);
-    const ahead = await questFor(app, user, (await storeEvent(prisma)).id);
-    const event = await storeEvent(prisma);
-    const { questId } = await questFor(app, user, event.id);
-
-    await prisma.globalEvent.update({ where: { id: event.id }, data: { state: 'cancelled' } });
-
-    expect((await getQuests(app, user)).body).toMatchObject([{ id: ahead.questId }]);
-    expect((await getQuest(app, user, questId)).body).toMatchObject({ subQuests: [{ cancelled: true, ended: true }] });
-  });
-
-  it('leaves out a Quest once the end times of its Sub Quests have passed, done or not', async () => {
-    const user = await signInUser(app);
-    const event = await storeEvent(prisma);
-    const { questId } = await questFor(app, user, event.id);
-    await markDone(app, user, questId);
-
-    setClock(event.endsAt ?? new Date());
-
-    expect((await getQuests(app, user)).body).toEqual([]);
-    expect((await getQuest(app, user, questId)).body).toMatchObject({ done: true, subQuests: [{ ended: true }] });
-  });
-
-  it('is empty for a User who holds no Quest', async () => {
-    const user = await signInUser(app);
-
-    expect((await getQuests(app, user)).body).toEqual([]);
+    expect(await readsOf(user, questId)).toMatchObject(NOT_DONE);
   });
 });

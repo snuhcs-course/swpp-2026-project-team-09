@@ -26,7 +26,7 @@ import { ANY_STRING, refused } from './signals.js';
 import { startApp } from './start-app.js';
 
 // A stored Quest the reader has not marked done, which has no classmates.
-const STORED = { done: false, classQuest: false, classmates: [] };
+const STORED = { done: false, doneForAll: false, classQuest: false, classmates: [] };
 
 // Neither taken alone nor a seat's stay (P05 ticket 89).
 const NOT_ALONE = { takenAlone: false, seatStay: false };

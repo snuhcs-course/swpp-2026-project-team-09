@@ -177,7 +177,8 @@ export class QuestsController {
     return this.subQuests.cancel(user.id, questId, subQuestId);
   }
 
-  // Marks the Quest done for the User alone. A second mark changes nothing, so it takes no Idempotency-Key.
+  // The Leader's mark is for every Holder, a member's their own (QuestDoneService). A second mark changes nothing, so it
+  // takes no Idempotency-Key.
   @Post(':questId/done')
   @HttpCode(HttpStatus.NO_CONTENT)
   markDone(@CurrentUser() user: SignedInUser, @Param('questId', { schema: z.uuid() }) questId: string): Promise<void> {

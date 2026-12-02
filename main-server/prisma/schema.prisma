@@ -615,6 +615,9 @@ model Quest {
   // code writes or reads it; dropping the column is a separate change.
   matchId       String?            @unique @map("match_id") @db.Uuid
   createdAt     DateTime           @default(now()) @map("created_at")
+  // When the Leader marked the Quest done for every Holder; empty while not. The Leader's undoing clears it, and a
+  // Holder's own mark (QuestHolder.doneAt) stays apart from it.
+  doneAt        DateTime?          @map("done_at")
   holders       QuestHolder[]
   subQuests     SubQuest[]
   joinRequests  QuestJoinRequest[]

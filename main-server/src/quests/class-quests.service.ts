@@ -88,6 +88,7 @@ function toClassQuestDto(
     holders: [holder],
     subQuests,
     done: false,
+    doneForAll: false,
     classQuest: true,
     classmates: classmatesOf(times, friendTimes),
     ...NOT_ALONE,

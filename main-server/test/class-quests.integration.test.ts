@@ -29,7 +29,7 @@ import { aClass, addClass, aTime, deleteClass, replaceClass, twoPlaceIds } from 
 const NOT_ALONE = { takenAlone: false, seatStay: false };
 
 // A Class Quest with no Friend taking the same class.
-const CLASS_ALONE = { done: false, classQuest: true, classmates: [] };
+const CLASS_ALONE = { done: false, doneForAll: false, classQuest: true, classmates: [] };
 
 // A Quest with no room request and no room booked (P05 ticket 68).
 const NO_ROOMS = { roomRequest: null, bookedRoom: null };
