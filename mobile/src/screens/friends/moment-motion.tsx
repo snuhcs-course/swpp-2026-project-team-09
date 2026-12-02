@@ -12,11 +12,11 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
-  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import { Avatar, color, radius, space } from '@/design-system';
-import { useMotionAllowed } from '@/hooks/use-reduce-motion';
+import { SLIDE_MS } from '@/design-system/use-slide';
+import { useReduceMotionSetting } from '@/hooks/use-reduce-motion';
 
 // Scratch, for the owner to choose (2026-12-03): two livelier looks of the moment two Users became Friends, each under
 // 1.2 s. A: the faces meet with a small overshoot, a soft ring spreads once from where they touch, the title rises in.
@@ -26,9 +26,9 @@ export type MomentMotion = 'a' | 'b';
 const APART = 28;
 const MEET_MS = 520;
 const FACE = 56;
-const RING_MS = 600;
+const RING_MS = 520;
 const TITLE_MS = 320;
-const DOT_MS = 640;
+const DOT_MS = 560;
 const DOT = 6;
 
 // Where each dot goes: right of left, up then down, its colour.
@@ -43,11 +43,17 @@ const DOTS = [
 
 const meet = Easing.bezier(0.34, 1.56, 0.64, 1);
 
-function useMeeting(moving: boolean): SharedValue<number> {
-  const apart = useSharedValue(moving ? 1 : 0);
+// The motion waits for the sheet to rise, so that the meeting is seen. The phone answers whether it asks for less
+// motion only after the first render: the faces start apart, and meet once it says it does not.
+function useMeeting(reduce: boolean | null): SharedValue<number> {
+  const apart = useSharedValue(reduce === true ? 0 : 1);
   useEffect(() => {
-    apart.value = moving ? withTiming(0, { duration: MEET_MS, easing: meet }) : 0;
-  }, [apart, moving]);
+    if (reduce === false) {
+      apart.value = withDelay(SLIDE_MS, withTiming(0, { duration: MEET_MS, easing: meet }));
+    } else if (reduce === true) {
+      apart.value = 0;
+    }
+  }, [apart, reduce]);
   return apart;
 }
 
@@ -68,7 +74,10 @@ function Ring({ moving }: { moving: boolean }): ReactElement | null {
   const spread = useSharedValue(0);
   useEffect(() => {
     if (moving) {
-      spread.value = withDelay(MEET_MS - 120, withTiming(1, { duration: RING_MS, easing: Easing.out(Easing.quad) }));
+      spread.value = withDelay(
+        SLIDE_MS + MEET_MS - 200,
+        withTiming(1, { duration: RING_MS, easing: Easing.out(Easing.quad) }),
+      );
     }
   }, [moving, spread]);
   const look = useAnimatedStyle(() => ({
@@ -100,8 +109,9 @@ function Dot({ x, up, down, tint, index }: (typeof DOTS)[number] & { index: numb
 // The two faces coming together, with variant A's ring or variant B's dots; all still where the phone asks for less
 // motion.
 export function MomentFaces({ name, motion }: { name: string; motion: MomentMotion }): ReactElement {
-  const moving = useMotionAllowed();
-  const apart = useMeeting(moving);
+  const reduce = useReduceMotionSetting();
+  const moving = reduce === false;
+  const apart = useMeeting(reduce);
   return (
     <View style={styles.faces}>
       {motion === 'a' ? <Ring moving={moving} /> : null}
@@ -118,11 +128,15 @@ export function MomentFaces({ name, motion }: { name: string; motion: MomentMoti
 
 // The title and what follows it, rising in once the faces have met.
 export function RisingIn({ children }: { children: ReactNode }): ReactElement {
-  const moving = useMotionAllowed();
-  const shown = useSharedValue(moving ? 0 : 1);
+  const reduce = useReduceMotionSetting();
+  const shown = useSharedValue(reduce === true ? 1 : 0);
   useEffect(() => {
-    shown.value = moving ? withSequence(withDelay(MEET_MS - 80, withTiming(1, { duration: TITLE_MS }))) : 1;
-  }, [moving, shown]);
+    if (reduce === false) {
+      shown.value = withDelay(SLIDE_MS + MEET_MS - 80, withTiming(1, { duration: TITLE_MS }));
+    } else if (reduce === true) {
+      shown.value = 1;
+    }
+  }, [reduce, shown]);
   const look = useAnimatedStyle(() => ({ opacity: shown.value, transform: [{ translateY: (1 - shown.value) * 8 }] }));
   return <Animated.View style={[styles.rising, look]}>{children}</Animated.View>;
 }
