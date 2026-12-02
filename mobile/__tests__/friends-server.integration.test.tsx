@@ -7,6 +7,7 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -264,7 +265,7 @@ describe('friends-changed', () => {
     expect(screen.queryByRole('button', { name: /^위치 꺼짐/u })).toBeNull();
     expect(screen.getByRole('button', { name: '전체 2' })).toBeVisible();
     expect(screen.getByRole('button', { name: '위치 켜짐 2' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '서지우님과 파티 만들기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '서지우님과 파티 모집하기' })).toBeVisible();
     expect(screen.queryByText(/명과 위치 공유 중$/u)).toBeNull();
   });
 

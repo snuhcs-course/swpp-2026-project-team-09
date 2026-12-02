@@ -89,7 +89,7 @@ it('sends the stages of a private 파티 made', async () => {
   await user.type(screen.getByLabelText('제목'), '저녁 같이');
   await invite(user, [MIN_JUN_HOLDER.name]);
 
-  await send(user, '파티 만들기');
+  await send(user, '파티 모집하기');
 
   expect(server.received('POST /quests/own')).toHaveLength(1);
   expect(eventsOfAction(client)).toEqual([

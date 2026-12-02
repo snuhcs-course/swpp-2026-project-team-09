@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { myUserId } from '@/auth/sign-in';
@@ -33,7 +34,7 @@ export function useMeetAsk(
 }
 
 // A card of the everyday map with its added action: "만나기" on a Friend's card, the outlined one beside its
-// "파티 만들기", and none on any other card.
+// "파티 모집하기", and none on any other card.
 export function useMeet<Shown extends { id: string; title: string }>(
   card: Shown,
   chat: ChatSheetControl,

@@ -8,6 +8,7 @@
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -73,7 +74,7 @@ afterEach(() => {
 
 type User = Awaited<ReturnType<typeof askOnMap>>;
 
-const INVITE = '만들고 초대 보내기';
+const INVITE = '파티 모집하기';
 
 function beside(): ReturnType<typeof within> {
   return within(screen.getByTestId('ai-input-beside'));

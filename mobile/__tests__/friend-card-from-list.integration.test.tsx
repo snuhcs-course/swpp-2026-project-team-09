@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -96,7 +97,7 @@ describe("a Friend's row", () => {
     expect(friendCard().getByRole('button', { name: '어디까지 보이나' })).toHaveTextContent('시간표만 보여요');
     expect(friendCard().getByText('친구 ID SJ5U9BVN')).toBeVisible();
     expect(friendCard().getByText('11월 5일부터 친구')).toBeVisible();
-    expect(friendCard().getByRole('button', { name: '파티 만들기' })).toBeVisible();
+    expect(friendCard().getByRole('button', { name: '파티 모집하기' })).toBeVisible();
     expect(friendCard().queryByRole('button', { name: '가까이 보기' })).toBeNull();
     expect(screen.queryByText(LOCATION_OFF)).toBeNull();
     expect(placeOf(MIN_JUN.name)).toEqual(before);
@@ -181,7 +182,7 @@ describe('파티 만들기 on the card', () => {
     const user = await openMain();
     await press(user, row(friend));
 
-    await user.press(friendCard().getByRole('button', { name: '파티 만들기' }));
+    await user.press(friendCard().getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(shownAddress()).toBe(`/party-form?friendId=${friend.id}`);

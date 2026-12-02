@@ -85,12 +85,12 @@ describe("a card's buttons", () => {
     const friend: CardView = {
       ...DINNER,
       id: 'friend:u1',
-      primary: { label: '파티 만들기', action: 'private-party', userId: 'u1' },
+      primary: { label: '파티 모집하기', action: 'private-party', userId: 'u1' },
     };
     const { detail: _left, ...withoutDetail } = friend;
     await shown(withoutDetail, { label: '만나기', onPress: noop });
 
-    expect(shownRow()).toEqual({ other: '만나기', main: '파티 만들기' });
+    expect(shownRow()).toEqual({ other: '만나기', main: '파티 모집하기' });
   });
 
   it('give the row to the card’s own action alone', async () => {

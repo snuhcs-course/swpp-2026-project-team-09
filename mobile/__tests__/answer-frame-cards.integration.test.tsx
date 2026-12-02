@@ -8,6 +8,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, within } from '@testing-library/react-native';
@@ -115,9 +116,7 @@ describe('a reply that carries an answer', () => {
     expect(mapThings()).toContain('302동식당 · 12:15 점심');
     expect(card().queryByTestId('answer-lines')).toBeNull();
     expect(card().getByText(MEAL_ANSWER_REPLY.text)).toBeVisible();
-    expect(
-      within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '만들고 초대 보내기' }),
-    ).toBeVisible();
+    expect(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '파티 모집하기' })).toBeVisible();
   });
 
   it('shows the lines that say why when the answer has no Plan', async () => {
@@ -163,7 +162,7 @@ describe('a Proposal in the frame', () => {
     server.on('POST /quests/own', { status: 201, body: MY_HIKE });
     const user = await askFramed({ text: '이렇게 만들까요?', mapButtons: [], cards: [], proposal: LUNCH });
 
-    await user.press(within(card().getByTestId('proposal-card')).getByRole('button', { name: '만들기' }));
+    await user.press(within(card().getByTestId('proposal-card')).getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(screen.getByRole('tab', { name: /^내 파티/u })).toBeSelected();
@@ -178,7 +177,7 @@ describe('a Proposal in the frame', () => {
       nativeEvent: { layout: { x: 0, y: 400, width: 390, height: 300 } },
     });
 
-    await user.press(within(card().getByTestId('proposal-card')).getByRole('button', { name: '만들기' }));
+    await user.press(within(card().getByTestId('proposal-card')).getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(toast()).toHaveTextContent('게시판을 골라 주세요');
@@ -211,7 +210,7 @@ describe('a toast while the frame is shown', () => {
   it("sits where it sits without a card until the frame's card is laid out", async () => {
     const user = await askOverCard();
 
-    await user.press(within(card().getByTestId('proposal-card')).getByRole('button', { name: '만들기' }));
+    await user.press(within(card().getByTestId('proposal-card')).getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     // Where a notice stands with no card open: the navigation's 80, the AI input's top 62 above it, the credit's 22 and

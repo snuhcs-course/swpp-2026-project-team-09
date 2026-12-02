@@ -70,7 +70,7 @@ function beside(): ReturnType<typeof within> {
 }
 
 describe("a Plan's bottom", () => {
-  it('says nothing the map says, and sends the Plan from "만들고 초대 보내기" beside the input', async () => {
+  it('says nothing the map says, and sends the Plan from "파티 모집하기" beside the input', async () => {
     server.on('POST /plans', { status: 201, body: PLAN_QUEST });
     const user = await askOnMap(server, MEAL_ANSWER_REPLY);
 
@@ -79,7 +79,7 @@ describe("a Plan's bottom", () => {
     expect(card().queryByText('1/5')).toBeNull();
     expect(card().queryByRole('button', { name: '이대로 초대' })).toBeNull();
 
-    await user.press(beside().getByRole('button', { name: '만들고 초대 보내기' }));
+    await user.press(beside().getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(server.received('POST /plans')).toHaveLength(1);

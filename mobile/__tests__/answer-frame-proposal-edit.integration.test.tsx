@@ -179,7 +179,7 @@ describe('수정 on a Proposal of a 공개 파티', () => {
       },
     ]);
     expect(bodies(`POST /quests/${MY_HIKE.id}/invitations`)).toEqual([{ userId: MIN_JUN_HOLDER.id }]);
-    expect(toast()).toHaveTextContent('파티를 올렸어요 · 1명에게 초대 요청');
+    expect(toast()).toHaveTextContent('파티를 모집했어요 · 1명에게 초대 요청');
     expect(screen.getByRole('tab', { name: /^내 파티/u })).toBeSelected();
   });
 });
@@ -215,7 +215,7 @@ describe('수정 on a Proposal of a 비공개 파티 for an event', () => {
   it('attends the event, sets the Quest, meets before it and invites the Friends still Friends', async () => {
     const user = await edited(CLOSED);
 
-    await user.press(screen.getByRole('button', { name: '파티 만들기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(bodies('POST /quests')).toEqual([{ globalEventId: CAREER.id, title: CLOSED.title }]);
@@ -227,7 +227,7 @@ describe('수정 on a Proposal of a 비공개 파티 for an event', () => {
       { userId: SEO_YEON_HOLDER.id },
       { userId: YU_NA.id },
     ]);
-    expect(toast()).toHaveTextContent('파티를 만들었어요 · 2명에게 초대 요청');
+    expect(toast()).toHaveTextContent('파티를 모집했어요 · 2명에게 초대 요청');
   });
 
   // The review of 2026-11-28: as the card's own 만들기 does, a Place that holds the event adds no step beside the event's.
@@ -235,7 +235,7 @@ describe('수정 on a Proposal of a 비공개 파티 for an event', () => {
     server.on('GET /places/at', { status: 200, body: { place: PLACES[3], relation: 'inside' } });
     const user = await edited({ ...CLOSED, startsAt: CAREER.startsAt, place: { id: 'p302', name: '제2공학관' } });
 
-    await user.press(screen.getByRole('button', { name: '파티 만들기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(bodies('POST /quests')).toHaveLength(1);
@@ -252,7 +252,7 @@ describe('the frame after 수정', () => {
     await pass(500);
 
     expect(screen.getByTestId('answer-caption')).toHaveTextContent(ASKED, { exact: false });
-    expect(screen.getByRole('button', { name: '만들고 초대 보내기' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '파티 모집하기' })).toBeEnabled();
     expect(server.received('POST /quests/own')).toEqual([]);
   });
 
@@ -264,9 +264,9 @@ describe('the frame after 수정', () => {
     await user.press(screen.getByRole('tab', { name: '지도' }));
 
     // Once, in the row over the input: the docked Proposal's card draws no buttons of its own (P05 ticket 116).
-    const made = screen.getAllByRole('button', { name: '만들었어요' });
+    const made = screen.getAllByRole('button', { name: '모집했어요' });
     expect(made).toHaveLength(1);
-    expect(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '만들었어요' })).toBeDisabled();
+    expect(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '모집했어요' })).toBeDisabled();
     expect(server.received('POST /quests/own')).toHaveLength(1);
   });
 
