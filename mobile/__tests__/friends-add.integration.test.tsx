@@ -123,7 +123,7 @@ describe('the 친구 ID field as it looks', () => {
     await user.type(screen.getByLabelText('친구 ID'), 'yj7a-4y6');
 
     expect(screen.getByLabelText('친구 ID')).toHaveDisplayValue('yj7a-4y6');
-    expect(screen.getByLabelText('친구 ID')).toHaveStyle({ color: 'transparent' });
+    expect(screen.getByLabelText('친구 ID')).toHaveStyle({ color: 'rgba(255, 255, 255, 0)' });
     expect(within(screen.getByTestId('input-capitals')).getByText('YJ7A-4Y6')).toBeVisible();
   });
 });

@@ -130,7 +130,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: FACES_HIGH,
   },
-  me: { marginLeft: -space[3] },
+  // The rings touch, and neither face's letters are covered.
+  me: { marginLeft: -space[1] },
   clip: {
     position: 'absolute',
     top: -SHEET_HEAD_INSET.top,

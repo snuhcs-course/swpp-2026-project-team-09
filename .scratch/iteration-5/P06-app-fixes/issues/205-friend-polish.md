@@ -46,7 +46,24 @@ Choices made here:
 - [x] Reduce-motion end state: faces together, words shown, no ring; the ring's box is cut at the sheet's top (`friend-moment-faces.unit`).
 - [x] The field shows capitals over a transparent field that keeps the small letters (`friends-add.integration`, failing first).
 - [x] Typing stops at eight letters and digits; a pasted ID with separators is taken; Hangul, typed or pasted, never shows (`friends-add.integration`; not run against the old code, by the owner's word to skip tests that CI runs).
-- [ ] The sessions emulator on the mock: before and after for each, the ring video and three stills, Gboard type / delete in the middle / paste / select on the 친구 ID field.
+- [x] The sessions emulator on the mock: before and after for each, the ring video and three stills, Gboard typing fast past eight, a delete in the middle, a Hangul paste and the language key on the 친구 ID field. Pictures in the orchestrator's notes folder, `queue/p06-205/` (README in Korean).
 - [ ] The owner's look at the pictures.
 
+Found on the emulator, fixed before the pictures:
+
+- The field's own small letters showed under the capitals: Android draws a field whose colour is `'transparent'` in its default ink. The hidden words are white at no alpha. The test checks that colour; no Jest test can show Android's drawing.
+- The capitals stood near the top of the box: the overlay's text took the words' `flexGrow` and filled the box. It is now as tall as its line, centred.
+- With both faces ringed, "나" covered the end of the Friend's initials ("도경"). The two faces now overlap by 4 instead of 12, so the rings touch and both initials show whole.
+
+Not verified:
+
+- The ring itself is in no picture: under the Mac's load (25–36) the emulator's screen recording keeps a few frames a second and skipped the ring's half second. No frame of the video has any of the ring's green above the sheet's top. The clip is covered by `friend-moment-faces.unit`.
+- Selecting with the handles was not driven on the emulator. The caret stands where a typed letter goes (pictured after a delete in the middle).
+- The 14-file Jest sweep was stopped on the owner's word ("테스트는 최대한 하지 말아줘"); GitHub Actions runs it. Run under that load, many integration files had timed out before it was stopped.
+
 ## Comments
+
+### Agent usage (2026-12-03)
+
+- Agent time: about 2 h 30 min in one session (an estimate), of which about 1 h on the emulator under heavy load; no subagents.
+- Tokens: not read out in this session.

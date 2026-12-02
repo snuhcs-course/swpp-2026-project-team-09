@@ -197,6 +197,8 @@ const styles = StyleSheet.create({
   multiline: { textAlignVertical: 'top' },
   disabledWords: { color: color.inkMuted },
   over: { ...StyleSheet.absoluteFill, justifyContent: 'center', pointerEvents: 'none' },
-  even: { fontFamily: EVEN },
-  hidden: { fontFamily: EVEN, color: 'transparent' },
+  // As tall as its line, centred in the box as the field's own words are.
+  even: { flexGrow: 0, fontFamily: EVEN },
+  // Android draws a field whose colour is 'transparent' in its default ink: white at no alpha hides the words.
+  hidden: { fontFamily: EVEN, color: 'rgba(255, 255, 255, 0)' },
 });
