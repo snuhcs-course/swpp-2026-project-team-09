@@ -16,6 +16,7 @@
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, type QueryKey, useQueryClient } from '@tanstack/react-query';
@@ -54,17 +55,17 @@ const ROOM_KEYS: readonly QueryKey[] = [
   SENT_INVITATIONS_KEY,
 ];
 
-// How the User gets out of another Party first: not at all, leaving it (true), or ending it ('end'), the one the User
-// leads.
-export type LeaveFirst = boolean | 'end';
+// Whether the User first leaves another Party they are in: only their own sharing stops there, even in one they lead
+// (P06 ticket 202).
+export type LeaveFirst = boolean;
 
 export interface RoomActions {
   // `leaveFirst` gets the User out of the other Party first.
   openParty: (quest: Quest, leaveFirst: LeaveFirst) => Promise<void>;
   joinParty: (partyId: string, leaveFirst: LeaveFirst) => Promise<void>;
   declineParty: (partyId: string) => void;
+  // 활성화 끄기, the same for every member: only the User's own sharing stops (P06 ticket 202).
   leaveParty: () => Promise<void>;
-  endParty: () => Promise<void>;
   setSharing: (on: boolean) => Promise<void>;
   // True once the main server took it.
   addSubQuest: (questId: string, content: SubQuestContent, key: string) => Promise<boolean>;
@@ -78,8 +79,9 @@ export interface RoomActions {
   // True once the main server took it.
   writeNote: (questId: string, words: string) => Promise<boolean>;
   // `party` is how the User is in the Quest's Party. True once the Quest is left. Their toasts are `ROOM_WORDS`'.
-  leaveQuest: (questId: string, party: 'leads' | 'member' | 'none') => Promise<boolean>;
-  endQuest: (questId: string, party: 'leads' | 'member' | 'none') => Promise<boolean>;
+  // `inParty`: the User is in the Quest's activated Party, which they leave first.
+  leaveQuest: (questId: string, inParty: boolean) => Promise<boolean>;
+  endQuest: (questId: string, inParty: boolean) => Promise<boolean>;
 }
 
 // The Party another Holder opened for the Quest at the same moment, which the refusal names.
@@ -92,24 +94,21 @@ function runningPartyOf(error: unknown): string | null {
   return typeof partyId === 'string' ? partyId : null;
 }
 
-// Leaves the Party the User is in, or ends it, before entering another. Gives the title of a Party it ended, which
-// the room then no longer shows as the User's, or null.
+// Leaves the Party the User is in before entering another. Gives the title of the Party left, which the room then no
+// longer shows as the User's, or null.
 async function leaveIf(queryClient: QueryClient, first: LeaveFirst): Promise<string | null> {
-  if (first === 'end') {
-    const title = queryClient.getQueryData<MyParty | null>(MY_PARTY_KEY)?.title ?? '';
-    await apiClient.endParty();
-    queryClient.setQueryData<MyParty | null>(MY_PARTY_KEY, null);
-    return title;
+  if (!first) {
+    return null;
   }
-  if (first) {
-    await apiClient.leaveParty();
-  }
-  return null;
+  const title = queryClient.getQueryData<MyParty | null>(MY_PARTY_KEY)?.title ?? '';
+  await apiClient.leaveParty();
+  queryClient.setQueryData<MyParty | null>(MY_PARTY_KEY, null);
+  return title;
 }
 
-// Why entering the other Party failed: after ending the User's own, that it is off although the User is in no Party.
-function enteringWords(ended: string | null, error: unknown): string {
-  return ended === null ? refusalWords(error) : `‘${ended}’ 활성화는 꺼졌지만 새 파티에 들어가지 못했어요`;
+// Why entering the other Party failed: after leaving the User's own, that it is off although the User is in no Party.
+function enteringWords(left: string | null, error: unknown): string {
+  return left === null ? refusalWords(error) : `‘${left}’ 활성화는 껐지만 새 파티에 들어가지 못했어요`;
 }
 
 // What every action uses: the cache, the toasts, with the check mark for what was done and the alert for why not, and
@@ -186,7 +185,7 @@ function openPartyWith({ queryClient, showToast, showFailure, refetch, run }: To
   };
 }
 
-type PartyActions = Pick<RoomActions, 'joinParty' | 'leaveParty' | 'endParty' | 'setSharing'>;
+type PartyActions = Pick<RoomActions, 'joinParty' | 'leaveParty' | 'setSharing'>;
 
 function partyActions(tools: Tools): PartyActions {
   const { queryClient, showToast, showFailure, refetch, run } = tools;
@@ -204,10 +203,7 @@ function partyActions(tools: Tools): PartyActions {
       }
     },
     leaveParty: async () => {
-      await run(() => apiClient.leaveParty(), '활성화에서 나왔어요 · 위치 공유 멈춤');
-    },
-    endParty: async () => {
-      await run(() => apiClient.endParty(), '활성화를 껐어요');
+      await run(() => apiClient.leaveParty(), '활성화를 껐어요 · 내 위치 공유 멈춤');
     },
     setSharing: async (on) => {
       showSharing(queryClient, on);
@@ -262,17 +258,17 @@ function peopleActions({ run }: Tools): PeopleActions {
     },
     writeNote: (questId, words) => run(() => apiClient.writeHolderNote(questId, words), null),
     // The User's own leave and end are not told again as a 파티 that is gone.
-    leaveQuest: (questId, party) =>
+    leaveQuest: (questId, inParty) =>
       leavingOnPurpose(questId, () =>
         run(async () => {
-          await outOfParty(party, false);
+          await outOfParty(inParty);
           await apiClient.dropQuest(questId);
         }, ROOM_WORDS.left),
       ),
-    endQuest: (questId, party) =>
+    endQuest: (questId, inParty) =>
       leavingOnPurpose(questId, () =>
         run(async () => {
-          await outOfParty(party, true);
+          await outOfParty(inParty);
           await apiClient.endQuest(questId);
         }, ROOM_WORDS.ended),
       ),

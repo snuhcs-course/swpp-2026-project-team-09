@@ -13,6 +13,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -22,13 +23,14 @@ import { Icon, type IconName } from './icon';
 import { WaitingDots } from './waiting-dots';
 import { color, font, radius, size as sizes, space, text } from './tokens';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive' | 'muted';
 type Size = 'md' | 'lg' | 'bar' | 'cell';
 
 interface CommonProps {
   // One `primary` per screen or sheet; everything else is `secondary` or `ghost`. `danger` is for an action that
   // revokes sharing or leaves a Party, and is always confirmed; `destructive`, red and filled, is the answer of a
-  // dialog that confirms it.
+  // dialog that confirms it. `muted`, a grey fill with ink words and no outline, is a confirm sheet's 취소 (P06 ticket
+  // 203).
   variant?: Variant;
   // `md` is 40 points high inside a 48-point touch area; `lg` is the full-width button at the foot of a sheet or form;
   // `bar` is the answer's main button beside the AI input: the input's own height and fully rounded corners. `cell` is
@@ -67,6 +69,7 @@ const LABEL_COLOR: Record<Variant, string> = {
   ghost: color.blue600,
   danger: color.danger,
   destructive: color.onPrimary,
+  muted: color.ink,
 };
 
 // The touch area of an `md` button reaches the design system's minimum without growing the button.
@@ -161,6 +164,7 @@ const styles = StyleSheet.create({
   ghost: { backgroundColor: 'transparent' },
   danger: { backgroundColor: color.surface, borderColor: color.danger },
   destructive: { backgroundColor: color.danger },
+  muted: { backgroundColor: color.fillMuted },
   disabled: { backgroundColor: color.surfaceSunken, borderColor: 'transparent' },
   label: { ...text.label },
   labelLg: { ...text.bodyLg, fontFamily: font.semiBold },
@@ -175,4 +179,5 @@ const pressedStyles = StyleSheet.create({
   ghost: { backgroundColor: color.blue50 },
   danger: { backgroundColor: color.dangerSoft },
   destructive: { opacity: 0.85 },
+  muted: { backgroundColor: color.surfaceSunken },
 });

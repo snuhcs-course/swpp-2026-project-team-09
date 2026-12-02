@@ -6,6 +6,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
@@ -32,6 +33,11 @@ export interface PersonRowProps {
   onPress?: () => void;
   // Under the row, at its full width.
   below?: ReactNode;
+  // In place of the person's face, as the empty seat's dashed round.
+  face?: ReactNode;
+  // What a screen reader says of a row that takes a press, in place of its name and line.
+  label?: string;
+  testID?: string;
   children?: ReactNode;
 }
 
@@ -48,6 +54,28 @@ function Face({ name, leader, dimmed }: { name: string; leader: boolean; dimmed:
   );
 }
 
+type WordsProps = Pick<PersonRowProps, 'name' | 'department' | 'line' | 'lineInk' | 'mark'> & {
+  note: ReactNode;
+  face: ReactNode;
+};
+
+function PersonWords({ name, department, line, lineInk, mark, note, face }: WordsProps): ReactElement {
+  return (
+    <>
+      {face}
+      <View style={styles.words}>
+        <View style={styles.nameLine}>
+          <Text style={styles.name}>{name}</Text>
+          {mark === undefined ? null : <Text style={styles.markPill}>{mark}</Text>}
+          <Text style={styles.department}>{department}</Text>
+        </View>
+        {line === null ? null : <Text style={[styles.line, { color: lineInk ?? color.inkMuted }]}>{line}</Text>}
+        {note}
+      </View>
+    </>
+  );
+}
+
 export function PersonRow({
   name,
   department,
@@ -60,30 +88,25 @@ export function PersonRow({
   last = false,
   onPress,
   below = null,
+  face,
+  label,
+  testID = 'person-row',
   children,
 }: PersonRowProps): ReactElement {
   const words = (
-    <>
-      <Face dimmed={dimmed} leader={leader} name={name} />
-      <View style={styles.words}>
-        <View style={styles.nameLine}>
-          <Text style={styles.name}>{name}</Text>
-          {mark === undefined ? null : <Text style={styles.markPill}>{mark}</Text>}
-          <Text style={styles.department}>{department}</Text>
-        </View>
-        {line === null ? null : <Text style={[styles.line, { color: lineInk ?? color.inkMuted }]}>{line}</Text>}
-        {note}
-      </View>
-    </>
+    <PersonWords
+      {...{ name, department, line, lineInk, mark, note }}
+      face={face ?? <Face dimmed={dimmed} leader={leader} name={name} />}
+    />
   );
   return (
-    <View style={[styles.box, last && styles.lastBox]} testID="person-row">
+    <View style={[styles.box, last && styles.lastBox]} testID={testID}>
       <View style={[styles.row, below === null ? styles.alone : styles.overBelow]}>
         {onPress === undefined ? (
           <View style={styles.person}>{words}</View>
         ) : (
           <Pressable
-            accessibilityLabel={`${name}${leader ? ' · 파티장' : ''}${line === null ? '' : ` · ${line}`}`}
+            accessibilityLabel={label ?? `${name}${leader ? ' · 파티장' : ''}${line === null ? '' : ` · ${line}`}`}
             accessibilityRole="button"
             hitSlop={below === null ? undefined : OVER_BELOW}
             onPress={onPress}

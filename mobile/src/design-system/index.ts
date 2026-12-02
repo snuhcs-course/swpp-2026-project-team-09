@@ -26,6 +26,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The team's design system "SNU Now", ported to React Native. A screen takes its colours, text styles and shared
@@ -98,6 +99,7 @@ export { MapRestaurant, MapStudyPin } from './map-service-pin';
 export { QuestRound, type QuestRoundTone } from './quest-round';
 export { MapStudyCluster } from './map-study-cluster';
 export { Overlay, OverlayHost } from './overlay';
+export { MoreMenu, type MoreMenuItem } from './more-menu';
 export { NO_RESULTS, SearchField } from './search-field';
 export { type Segment, SegmentedTabs } from './segmented-tabs';
 export { SidePanel } from './side-panel';

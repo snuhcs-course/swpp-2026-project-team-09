@@ -31,6 +31,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type {
@@ -202,8 +203,6 @@ export interface ApiClient extends KeptNotificationsClient {
   leaveParty: () => Promise<void>;
   setPartySharing: (on: boolean) => Promise<void>;
   removePartyMember: (userId: string) => Promise<void>;
-  // Ends the User's Party for every member.
-  endParty: () => Promise<void>;
   findPlaceAt: (position: LatLng) => Promise<PlaceAt>;
   // The newest first; every board and Global Event without a filter.
   listRecruitingQuests: (filter?: { board?: Board; globalEventId?: string }) => Promise<RecruitingQuest[]>;
@@ -356,7 +355,6 @@ export const apiClient: ShownClient = {
   leaveParty: () => chosen().leaveParty(),
   setPartySharing: (on) => chosen().setPartySharing(on),
   removePartyMember: (userId) => chosen().removePartyMember(userId),
-  endParty: () => chosen().endParty(),
   findPlaceAt: (position) => chosen().findPlaceAt(position),
   listRecruitingQuests: (filter) => chosen().listRecruitingQuests(filter),
   joinQuest: (questId) => chosen().joinQuest(questId),

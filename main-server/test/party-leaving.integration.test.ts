@@ -4,6 +4,7 @@
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-10-05  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -80,6 +81,27 @@ describe('Leaving a Party', () => {
         { id: third.id, leader: false },
       ],
     });
+  });
+});
+
+// P06 ticket 202: 활성화 끄기 is every member's own leaving. The Leader of a Party of two turning it off leaves the other
+// sharing and leading it; the last one turning it off ends it.
+describe('활성화 끄기 by the Leader of a Party of two', () => {
+  it('leaves the other member in it, sharing and leading, and the last one ends it', async () => {
+    const [leader, member] = await Promise.all([signInUser(app), signInUser(app)]);
+    const partyId = await partyWith(leader, [member]);
+
+    expect((await leaveParty(app, leader)).status).toBe(204);
+
+    expect((await getMyParty(app, leader)).body).toMatchObject(refused(404, 'NOT_IN_PARTY'));
+    expect((await getMyParty(app, member)).body).toMatchObject({
+      id: partyId,
+      sharing: true,
+      members: [{ id: member.id, leader: true }],
+    });
+
+    expect((await leaveParty(app, member)).status).toBe(204);
+    expect((await joinParty(app, member, partyId)).body).toMatchObject(refused(404, 'PARTY_NOT_FOUND'));
   });
 });
 

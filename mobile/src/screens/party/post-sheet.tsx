@@ -5,6 +5,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -31,7 +32,7 @@ interface PostSheetProps {
   onClose: () => void;
   // `참여하기` and `참여 신청`, for the join sheet.
   onJoin: (post: PostView) => void;
-  // What `신청 취소` and `없애기` ask, for the confirm sheet.
+  // What `신청 취소` asks, for the confirm sheet.
   onAsk: (ask: Ask) => void;
 }
 

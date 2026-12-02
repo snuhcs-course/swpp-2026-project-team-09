@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The words of a Quest's room, its form and their toasts, in one place (P06 ticket 90), so that they can be changed at
@@ -17,12 +18,16 @@ export const ROOM_WORDS = {
   // A member leaving.
   leave: '파티 나가기',
   leaveAsk: '파티에서 나갈까요?',
-  leaveBody: '내 파티 목록에서 사라져요.',
+  leaveBody: '내 퀘스트에서 빠져요. 파티는 그대로 남아요.',
+  leaveConfirm: '나가기',
   left: '파티에서 나왔어요',
-  // The Leader removing it, of every kind.
-  end: '퀘스트 없애기',
-  endAsk: '퀘스트를 없앨까요?',
-  ended: '퀘스트를 없앴어요',
+  // The Leader removing it, of every kind, from the room's ⋮ (P06 ticket 198: 삭제, never 없애기).
+  end: '삭제하기',
+  endAsk: '퀘스트를 삭제할까요?',
+  endConfirm: '삭제',
+  ended: '퀘스트를 삭제했어요',
+  // The room's ⋮ row that opens 퀘스트 수정.
+  editMenu: '수정하기',
   // The form's head: making one, and changing one.
   make: '퀘스트 만들기',
   edit: '퀘스트 수정',
@@ -41,8 +46,9 @@ export function makingWordsOf(alone: boolean): { ready: string; making: string; 
     : { ready: ROOM_WORDS.recruit, making: '모집하는 중', made: '모집했어요' };
 }
 
-// What removing it does: gone from the members' Quests too, and a posted one's post taken down.
+// What removing it does: gone from the members' Quests too, or from the User's own list, and a posted one's post taken
+// down, in one sentence (P06 ticket 203).
 export function endBody(others: number, posted: boolean): string {
-  const gone = others > 0 ? `멤버 ${String(others)}명의 퀘스트에서도 사라져요.` : '사라져요.';
-  return posted ? `${gone} 모집글도 내려가요.` : gone;
+  const gone = others > 0 ? `멤버 ${String(others)}명의 퀘스트에서도 사라` : '내 퀘스트 목록에서 사라';
+  return posted ? `${gone}지고, 모집글도 내려가요.` : `${gone}져요.`;
 }

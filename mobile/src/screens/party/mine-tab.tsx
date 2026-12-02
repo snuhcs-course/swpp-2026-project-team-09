@@ -10,6 +10,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -49,7 +50,7 @@ function useEnter(entry: PartyEntry): (card: MineCardView) => void {
   const myParty = useQuery(myPartyQuery).data ?? null;
   return ({ strip }) => {
     if (strip !== null) {
-      entry.join(strip.partyId, strip.title, myParty === null ? null : { title: myParty.title, leads: false });
+      entry.join(strip.partyId, strip.title, myParty === null ? null : { title: myParty.title });
     }
   };
 }

@@ -4,19 +4,18 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { router } from 'expo-router';
-import { type ReactElement, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import type { ReactElement } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { color, font, Icon, radius, space } from '@/design-system';
+import { color, font, radius, space } from '@/design-system';
 import { heldAlone } from '@/features/quests/adapter';
 import { KIND_WORDS } from '@/features/quests/kind-words';
 import type { RoomView } from '@/features/quests/room-adapter';
 import { ROOM_WORDS } from '@/features/quests/room-words';
 import { PostHost } from '../party/post-content';
-import { SettingsSheet } from './settings-sheet';
 
 // The room's head (P06 ticket 90, moved out of `room-screen.tsx` for its length).
 
@@ -28,73 +27,25 @@ function kindOf(room: RoomView): string {
   return room.quest.joinPolicy === 'closed' ? KIND_WORDS.closedParty : KIND_WORDS.openParty;
 }
 
-// Whoever may change the Quest: its Leader, also of a Quest taken alone, but not of a seat's stay (P06 ticket 67).
-function editsQuest(room: RoomView): boolean {
-  return room.leads && room.quest.seatStay !== true;
-}
-
-// The small pencil after the title, which 파티 만들기 also draws: a press opens the 파티 form filled with the Quest, one
-// form for making and changing it, for every kind (P06 ticket 90, the user: "파티 만들기의 UI를 재활용하는게 best").
-function Pencil({ room }: { room: RoomView }): ReactElement {
-  return (
-    <Pressable
-      accessibilityLabel={ROOM_WORDS.edit}
-      accessibilityRole="button"
-      hitSlop={space[3]}
-      onPress={() => {
-        router.push({ pathname: '/party-form', params: { questId: room.quest.id } });
-      }}
-    >
-      <Icon color={color.inkSubtle} name="pencil" size={18} />
-    </Pressable>
-  );
-}
-
-// "파티 설정" with its values in grey, "비공개 · 4명"; with "›" for whoever may change them, a press that opens the
-// settings in the shared bottom sheet. It stands under the room's `일정` (P06 ticket 180).
+// "파티 설정" with its values in grey at the right edge, "비공개 · 4명": a line to read, changed in 퀘스트 수정 (P06
+// ticket 198). It stands under the room's `일정` (P06 ticket 180).
 export function SettingsRow({ room }: { room: RoomView }): ReactElement {
   const { quest } = room;
-  const [open, setOpen] = useState(false);
   const values = `${quest.joinPolicy === 'closed' ? '비공개' : '공개'} · ${String(quest.capacity)}명`;
-  const words = (
-    <>
+  return (
+    <View
+      accessibilityLabel={`${ROOM_WORDS.settings} ${values}`}
+      accessible
+      style={styles.settings}
+      testID="room-settings"
+    >
       <Text style={styles.settingsName}>{ROOM_WORDS.settings}</Text>
       <Text style={styles.settingsValues}>{values}</Text>
-    </>
-  );
-  if (!editsQuest(room)) {
-    return (
-      <View style={styles.settings} testID="room-settings">
-        {words}
-      </View>
-    );
-  }
-  return (
-    <>
-      <Pressable
-        accessibilityLabel={`${ROOM_WORDS.settings} ${values}`}
-        accessibilityRole="button"
-        onPress={() => {
-          setOpen(true);
-        }}
-        style={({ pressed }) => [styles.settings, pressed && styles.pressed]}
-        testID="room-settings"
-      >
-        {words}
-        <Icon color={color.inkSubtle} name="chevronRight" size={16} />
-      </Pressable>
-      <SettingsSheet
-        onClose={() => {
-          setOpen(false);
-        }}
-        open={open}
-        quest={quest}
-      />
-    </>
+    </View>
   );
 }
 
-// The kind's chip and the title with its pencil, the maker without a time, and the Quest's text (P06 ticket 90). The
+// The kind's chip and the title, the maker without a time, and the Quest's text (P06 ticket 90). The
 // next step and the event are the `일정`'s rows, and '파티 설정' stands under them (P06 ticket 180).
 export function Head({ room }: { room: RoomView }): ReactElement {
   const { quest, host, text: description } = room;
@@ -103,12 +54,9 @@ export function Head({ room }: { room: RoomView }): ReactElement {
       <Text style={styles.kind} testID="room-kind">
         {kindOf(room)}
       </Text>
-      <View style={styles.titleLine}>
-        <Text accessibilityRole="header" style={[styles.title, styles.grow]}>
-          {quest.title}
-        </Text>
-        {editsQuest(room) ? <Pencil room={room} /> : null}
-      </View>
+      <Text accessibilityRole="header" style={styles.title}>
+        {quest.title}
+      </Text>
       {host === null ? null : <PostHost line={host.line} name={host.name} />}
       {description === '' ? null : <Text style={styles.description}>{description}</Text>}
     </View>
@@ -117,9 +65,6 @@ export function Head({ room }: { room: RoomView }): ReactElement {
 
 const styles = StyleSheet.create({
   head: { gap: space[3] },
-  titleLine: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
-  grow: { flex: 1 },
-  pressed: { opacity: 0.6 },
   settings: {
     flexDirection: 'row',
     alignItems: 'center',

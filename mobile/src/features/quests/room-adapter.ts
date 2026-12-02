@@ -13,6 +13,7 @@
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ShownQuest } from '@/api/quest-parts-types';
@@ -39,7 +40,7 @@ export type ActivationView =
   | { state: 'none' }
   // The User is in it. `joined`: the Master Switch and the Party switch are both on, without which nobody sees the
   // User, who then reads as not in. `people` names the members the User sees, and the User once joined.
-  | { state: 'in'; leadsParty: boolean; switchOn: boolean; joined: boolean; people: PartyPerson[] }
+  | { state: 'in'; switchOn: boolean; joined: boolean; people: PartyPerson[] }
   // It runs without the User, who has not answered. `people`: its members, which `GET /parties` names for a Quest the
   // User holds, else its Leader.
   | { state: 'waiting'; partyId: string; title: string; people: PartyPerson[] }
@@ -80,10 +81,9 @@ export interface RoomDestination {
   at: LatLng;
 }
 
-// The other Party the User is in: switching to this Quest's leaves it, or ends it when the User leads it.
+// The other Party the User is in: switching to this Quest's leaves it, the User's own sharing alone stopping there.
 export interface OtherParty {
   title: string;
-  leads: boolean;
 }
 
 // The maker's row: "김하늘" over "컴퓨터공학부", with no time, as the room is no post (P06 ticket 90).
@@ -150,12 +150,10 @@ function peopleOf(members: readonly { id: string; name: string }[], meId: string
 
 function activationOf({ quest, myParty, parties, declined, meId, masterOn }: RoomSources): ActivationView {
   if (myParty?.quest?.id === quest.id) {
-    const leadsParty = myParty.members.some(({ id, leader }) => id === meId && leader);
     const joined = masterOn && myParty.sharing;
     const members = myParty.members.filter(({ id, visible }) => (id === meId ? joined : visible));
     return {
       state: 'in',
-      leadsParty,
       switchOn: myParty.sharing,
       joined,
       people: peopleOf(members, meId),
@@ -253,11 +251,8 @@ function destinationOf(plan: readonly PlanStepView[]): RoomDestination | null {
   return { label: ahead.label, at: { latitude: ahead.latitude, longitude: ahead.longitude } };
 }
 
-export function otherPartyOf(myParty: MyParty | null, inParty: boolean, meId: string): OtherParty | null {
-  if (myParty === null || inParty) {
-    return null;
-  }
-  return { title: myParty.title, leads: myParty.members.some(({ id, leader }) => id === meId && leader) };
+export function otherPartyOf(myParty: MyParty | null, inParty: boolean): OtherParty | null {
+  return myParty === null || inParty ? null : { title: myParty.title };
 }
 
 function hostOf({ leader }: ShownQuest): HostView | null {
@@ -316,7 +311,7 @@ export function toRoom(sources: RoomSources): RoomView {
     destination: destinationOf(plan),
     editsPlan: editsSubQuests(quest, meId),
     activation,
-    otherParty: otherPartyOf(myParty, inParty, meId),
+    otherParty: otherPartyOf(myParty, inParty),
     plan,
     members: membersOf(sources, inParty),
     fill: closed ? null : `${String(quest.holders.length)}/${String(quest.capacity)}명`,

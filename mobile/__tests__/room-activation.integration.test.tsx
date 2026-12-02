@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, within } from '@testing-library/react-native';
@@ -73,17 +74,18 @@ afterEach(() => {
 });
 
 describe("the room's app bar and title", () => {
-  it('shows the Leader of an Open Quest the title with its pencil and 파티 설정, with no 모집글 보기 or badges', async () => {
+  it('shows the Leader of an Open Quest the title, the ⋮ and 파티 설정, with no 모집글 보기 or badges', async () => {
     await openRoom();
 
     // 퀘스트 in the head for every kind; the kind is the chip over the title (P06 tickets 90 and 180).
     expect(screen.getByRole('header', { name: '퀘스트' })).toBeVisible();
     expect(screen.getByTestId('room-kind')).toHaveTextContent('공개 파티');
     expect(screen.getByRole('button', { name: '뒤로' })).toBeVisible();
-    // The pencil after the title opens the 파티 form, and 파티 설정 its sheet (P06 ticket 90).
+    // The ⋮ opens the 파티 form; the title has no pencil and 파티 설정 is a line to read (P06 ticket 198).
     expect(screen.getByRole('header', { name: '자하연 피크닉' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '퀘스트 수정' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '파티 설정 공개 · 4명' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '더보기' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: '퀘스트 수정' })).toBeNull();
+    expect(screen.getByLabelText('파티 설정 공개 · 4명')).toBeVisible();
     expect(screen.queryByRole('button', { name: '모집글 보기' })).toBeNull();
     for (const badge of ['파티 · 3/4명', '내가 만든 파티', '비공개']) {
       expect(screen.queryByText(badge)).toBeNull();
@@ -93,9 +95,9 @@ describe("the room's app bar and title", () => {
   });
 });
 
-// What the help's "?" said: its first line stays as the caption under the button; the next two are said by the
-// questions a press asks (전체 위치 공유, another Party), and the last is the reason shown while no step is ahead (P06
-// ticket 90).
+// What the help's "?" said: its first line was the caption under the button until P06 ticket 198, whose question now
+// says it; the next two are said by the questions a press asks (전체 위치 공유, another Party), and the last is the
+// reason shown while no step is ahead (P06 ticket 90).
 const CAPTION = '켜면 참여한 멤버끼리만 지도에서 서로의 위치를 봐요';
 
 // The room's body fades out over the activation bar while more of it lies below, as every full screen's does over
@@ -121,12 +123,12 @@ describe("the room's body over the activation bar", () => {
 });
 
 describe('활성화 while none runs', () => {
-  it('shows 파티 활성화 with one line of what it does, and no ?', async () => {
+  it('shows 파티 활성화 with no caption under it, and no ?', async () => {
     await openRoom(HIS_PICNIC);
     expect(activationBox().queryByText('아직 활성화하지 않았어요')).toBeNull();
 
     expect(activationBox().getByRole('button', { name: '파티 활성화' })).toBeEnabled();
-    expect(activationBox().getByText(CAPTION)).toBeVisible();
+    expect(activationBox().queryByText(CAPTION)).toBeNull();
     expect(screen.queryByRole('button', { name: '파티 활성화 도움말' })).toBeNull();
   });
 
@@ -141,7 +143,7 @@ describe('활성화 while none runs', () => {
     await user.press(screen.getByRole('button', { name: '파티 활성화' }));
 
     expect(screen.getByRole('header', { name: '파티를 활성화할까요?' })).toBeVisible();
-    expect(screen.getByText('멤버 2명에게 알림이 가요. 수락한 멤버끼리만 서로 위치를 볼 수 있어요.')).toBeVisible();
+    expect(screen.getByText('멤버 2명에게 알림이 가요. 수락한 멤버끼리 서로의 정확한 위치를 봐요.')).toBeVisible();
     await answer(user, '활성화');
 
     expect(server.received('POST /parties').map(({ body }) => body)).toEqual([
@@ -185,7 +187,7 @@ describe('활성화 running', () => {
     const card = within(screen.getByTestId('activation-on'));
     expect(card.getByText('위치 공유 중')).toBeVisible();
     expect(card.getByLabelText('김민준, 나, 이서연 참여 중')).toBeVisible();
-    expect(card.getByRole('button', { name: '활성화에서 나가기' })).toBeVisible();
+    expect(card.getByRole('button', { name: '활성화 끄기' })).toBeVisible();
     expect(screen.queryByRole('switch', { name: '내 위치 공유' })).toBeNull();
   });
 });
@@ -201,7 +203,7 @@ describe('opening 활성화 beside another Party', () => {
 
     expect(
       screen.getByText(
-        '멤버 2명에게 알림이 가요. 수락한 멤버끼리만 서로 위치를 볼 수 있어요.\n한 번에 한 파티에만 참여할 수 있어요. 지금 참여 중인 ‘저녁 먹으러 가요’ 활성화에서는 나가게 돼요.',
+        '멤버 2명에게 알림이 가요. 수락한 멤버끼리 서로의 정확한 위치를 봐요.\n한 번에 한 파티에만 참여할 수 있어요. 지금 참여 중인 ‘저녁 먹으러 가요’ 활성화에서는 나가게 돼요.',
       ),
     ).toBeVisible();
     await answer(user, '활성화');
@@ -242,14 +244,14 @@ describe('a refused opening of 활성화', () => {
 });
 
 describe('활성 파티 for a Party tied to no Quest', () => {
-  it('asks to leave it, since it has no room', async () => {
+  it('asks to turn it off, since it has no room', async () => {
     answerMyParty(server, { ...myPicnicParty(MIN_JUN.id), quest: null });
     server.on('POST /parties/mine/leave', { status: 204 });
     const user = await openMain();
 
     await user.press(screen.getByRole('button', { name: '활성 파티 자하연 피크닉 열기' }));
-    expect(screen.getByRole('header', { name: '활성화에서 나갈까요?' })).toBeVisible();
-    await answer(user, '나가기');
+    expect(screen.getByRole('header', { name: '활성화를 끌까요?' })).toBeVisible();
+    await answer(user, '끄기');
 
     expect(shownAddress()).toBe('/main');
     expect(server.received('POST /parties/mine/leave')).toHaveLength(1);
