@@ -201,6 +201,22 @@ describe('날짜', () => {
     expect(sheetShownWhenDismissed).toEqual([false]);
     expect(screen.getByRole('button', { name: '확인' })).toBeVisible();
   });
+
+  // P06 ticket 192: a day picked by mistake can be taken away, since a new Quest with a day needs a time.
+  it('takes a chosen day away with 지우기, the row reading 고르기 again', async () => {
+    const user = await openForm();
+    await user.press(screen.getByRole('button', { name: '날짜 고르기' }));
+    await user.press(screen.getByRole('button', { name: '10월 9일 (금)' }));
+    await user.press(screen.getByRole('button', { name: '확인' }));
+    await pass(500);
+    expect(screen.getByRole('button', { name: '날짜 10월 9일 (금)' })).toBeVisible();
+
+    await user.press(screen.getByRole('button', { name: '날짜 10월 9일 (금)' }));
+    await user.press(screen.getByRole('button', { name: '지우기' }));
+    await pass(500);
+
+    expect(screen.getByRole('button', { name: '날짜 고르기' })).toBeVisible();
+  });
 });
 
 describe('a refused 파티 모집하기', () => {

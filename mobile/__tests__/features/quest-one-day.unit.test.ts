@@ -10,7 +10,7 @@
 
 import type { Quest, SubQuest } from '@/api/types';
 import { emptyForm, type FormEvent } from '@/features/party/making';
-import { dayMovesOf, withDay, withEvent } from '@/features/party/quest-day';
+import { dayMovesOf, withDay, withEvent, withoutDay } from '@/features/party/quest-day';
 import { clockRange, onDayOf, planDays, questDayWords } from '@/features/quests/plan-days';
 import type { PlanStepView } from '@/features/quests/room-adapter';
 
@@ -108,6 +108,32 @@ describe('onDayOf and withDay', () => {
     expect(moved.endsAt).toBe(new Date('2026-12-04T10:00:00+09:00').toISOString());
     expect(moved.steps[0]?.content.startsAt).toBe(new Date('2026-12-04T12:00:00+09:00').toISOString());
     expect(moved.steps[0]?.shown.startsAt).toBe(new Date('2026-12-04T12:00:00+09:00').toISOString());
+  });
+});
+
+// 날짜's 지우기 (P06 ticket 192): since a new Quest with a day needs a time, a day picked by mistake had no way out.
+describe('withoutDay', () => {
+  it('takes the day away, and the times on it of the form and every step added', () => {
+    const form = {
+      ...emptyForm(),
+      day: '2026-12-04T12:00:00+09:00',
+      startsAt: '2026-12-04T09:00:00+09:00',
+      endsAt: '2026-12-04T10:00:00+09:00',
+      steps: [
+        {
+          content: { title: '점심', startsAt: '2026-12-04T12:00:00+09:00', endsAt: '2026-12-04T13:00:00+09:00' },
+          shown: step('s', '2026-12-04T12:00:00+09:00'),
+        },
+      ],
+    };
+
+    const cleared = withoutDay(form);
+
+    expect(cleared.day).toBeNull();
+    expect([cleared.startsAt, cleared.endsAt]).toEqual([null, null]);
+    expect([cleared.steps[0]?.content.startsAt, cleared.steps[0]?.content.endsAt]).toEqual([null, null]);
+    expect([cleared.steps[0]?.shown.startsAt, cleared.steps[0]?.shown.endsAt]).toEqual([null, null]);
+    expect(cleared.steps[0]?.content.title).toBe('점심');
   });
 });
 

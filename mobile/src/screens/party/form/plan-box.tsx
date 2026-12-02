@@ -16,7 +16,9 @@ import { now } from '@/clock';
 import { color, font, Icon, type IconName } from '@/design-system';
 import type { FormEvent } from '@/features/party/making';
 import { questDayWords } from '@/features/quests/plan-days';
+import { withoutDay } from '@/features/party/quest-day';
 import { DaySheet } from '../../day-sheet';
+import type { FormState } from './use-form-state';
 
 // The form's two rows above its `일정` (P06 ticket 180): `관련 행사` and `날짜`, each once for the Quest, as a Quest is for
 // one event and on one day. A row is the 파티 설정 rows' shape: the icon, the name, and the value with "›".
@@ -67,6 +69,13 @@ function Row({ icon, label, words, onPress, testID }: RowProps): ReactElement {
   );
 }
 
+// 날짜's 지우기 for a new Quest (P06 ticket 192): the day and the times on it go.
+export function clearDay(change: FormState['change']): () => void {
+  return () => {
+    change(withoutDay);
+  };
+}
+
 interface EventDayRowsProps {
   event: FormEvent | null;
   // The edited Quest's own event, which the main server cannot change.
@@ -77,11 +86,13 @@ interface EventDayRowsProps {
   // An edited Quest with no timed step: a Quest has no day without a time (the owner, 2026-12-02), so 날짜 미정 takes
   // no press, and the room's 일정 sets a time.
   undated?: boolean;
+  // 날짜's 지우기, for a new Quest; null where the day stays.
+  onClearDay: (() => void) | null;
 }
 
 // `관련 행사`, which opens the picker, and `날짜`, which opens the day sheet; with an event the day is the event's.
 export function EventDayRows(props: EventDayRowsProps): ReactElement {
-  const { event, eventLocked, onChooseEvent, day, onDay, undated = false } = props;
+  const { event, eventLocked, onChooseEvent, day, onDay, undated = false, onClearDay } = props;
   const [picking, setPicking] = useState(false);
   return (
     <View style={styles.rows} testID="plan-box">
@@ -106,6 +117,7 @@ export function EventDayRows(props: EventDayRowsProps): ReactElement {
         words={undated ? '미정' : day === null ? null : questDayWords(day, now())}
       />
       <DaySheet
+        {...(onClearDay === null ? {} : { onClear: onClearDay })}
         onClose={() => {
           setPicking(false);
         }}
