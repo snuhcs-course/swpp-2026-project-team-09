@@ -85,6 +85,17 @@ function FriendList({ friends, search, checked, most, onChecked, scrollProps }: 
   );
 }
 
+// How many places are left, over '완료' or 'n명 초대', on the footer floor.
+function InviteFloor(props: { count: number; limit: string; more: boolean; onInvite: () => void }): ReactElement {
+  const { count, limit, more, onInvite } = props;
+  return (
+    <FooterFloor more={more}>
+      <Text style={styles.left}>{limit}</Text>
+      <FloorButtons main={{ label: count === 0 ? '완료' : `${String(count)}명 초대`, onPress: onInvite }} />
+    </FooterFloor>
+  );
+}
+
 // 친구 초대, the 파티 form's sheet: the search, the list of Friends with a check, how many places are left, and 'n명
 // 초대', which keeps the Friends checked. Closed another way, it keeps the ones chosen before.
 export function FriendSheet(props: FriendSheetProps): ReactElement {
@@ -122,18 +133,15 @@ export function FriendSheet(props: FriendSheetProps): ReactElement {
           scrollProps={floor.scrollProps}
           search={search}
         />
-        <FooterFloor more={floor.more}>
-          <Text style={styles.left}>{inviteLimitWords(placesLeft, most)}</Text>
-          <FloorButtons
-            main={{
-              label: checked.length === 0 ? '완료' : `${String(checked.length)}명 초대`,
-              onPress: () => {
-                onChosen([...checked]);
-                onClose();
-              },
-            }}
-          />
-        </FooterFloor>
+        <InviteFloor
+          count={checked.length}
+          limit={inviteLimitWords(placesLeft, most)}
+          more={floor.more}
+          onInvite={() => {
+            onChosen([...checked]);
+            onClose();
+          }}
+        />
       </View>
     </BottomSheet>
   );
