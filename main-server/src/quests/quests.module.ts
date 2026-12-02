@@ -13,6 +13,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Module } from '@nestjs/common';
@@ -27,6 +28,7 @@ import { UsersModule } from '../users/users.module.js';
 import { ClassQuestsService } from './class-quests.service.js';
 import { CLOCK, systemClock } from './clock.js';
 import { HolderNoteService } from './holder-note.service.js';
+import { QuestDoneService } from './quest-done.service.js';
 import { InvitationsController } from './invitations.controller.js';
 import { InvitationsService } from './invitations.service.js';
 import { JoinRequestsController } from './join-requests.controller.js';
@@ -62,6 +64,7 @@ import { SubQuestsService } from './sub-quests.service.js';
     QuestParty,
     TimesToLeave,
     HolderNoteService,
+    QuestDoneService,
     { provide: CLOCK, useValue: systemClock },
   ],
   exports: [QuestsService, RecruitingService, InvitationsService, CLOCK, LeaderService, QuestParty, TimesToLeave],

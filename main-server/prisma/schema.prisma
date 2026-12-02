@@ -35,6 +35,7 @@
 // 2026-11-28  Opus 5.5   prompted by Jaehyun0320
 // 2026-11-29  Opus 5.5   prompted by TaeHyun79
 // 2026-11-30  Opus 5.5   prompted by fyoon46
+// 2026-12-02  Opus 5.5   prompted by fyoon46
 // *****************************************************************************
 
 // The main database's schema. Change it, then record the change as a migration (see README.md).
@@ -673,7 +674,8 @@ model QuestHolder {
   // are set or both empty.
   note          String?
   notedAt       DateTime?          @map("noted_at")
-  progress      SubQuestProgress[]
+  // When this Holder marked the Quest done; empty while not done. Done is each Holder's own.
+  doneAt        DateTime?          @map("done_at")
 
   @@unique([questId, userId])
   @@unique([userId, globalEventId])
@@ -699,25 +701,10 @@ model SubQuest {
   longitude  Float?
   placeLabel String?            @map("place_label")
   createdAt  DateTime           @default(now()) @map("created_at")
-  progress   SubQuestProgress[]
 
   @@unique([questId], where: { attending: true })
   @@index([questId])
   @@map("sub_quests")
-}
-
-// A Sub Quest one Holder marked as done. Progress is each Holder's own.
-model SubQuestProgress {
-  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  subQuestId String      @map("sub_quest_id") @db.Uuid
-  subQuest   SubQuest    @relation(fields: [subQuestId], references: [id], onDelete: Cascade)
-  holderId   String      @map("holder_id") @db.Uuid
-  holder     QuestHolder @relation(fields: [holderId], references: [id], onDelete: Cascade)
-  doneAt     DateTime    @default(now()) @map("done_at")
-
-  @@unique([subQuestId, holderId])
-  @@index([holderId])
-  @@map("sub_quest_progress")
 }
 
 // A User's request to join an Approval Quest, which waits for the Leader's answer (README.md: Quests).

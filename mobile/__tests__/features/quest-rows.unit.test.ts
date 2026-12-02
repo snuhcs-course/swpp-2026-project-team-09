@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { JoinPolicy, MyParty, Party, Person, Quest, SubQuest } from '@/api/types';
@@ -62,7 +63,6 @@ function quest(
         place: PLACE,
         completion: 'by_time',
         cancelled: false,
-        done: false,
         ended: false,
       },
     ],

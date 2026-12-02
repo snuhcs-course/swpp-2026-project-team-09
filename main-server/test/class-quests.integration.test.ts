@@ -10,6 +10,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -28,7 +29,7 @@ import { aClass, addClass, aTime, deleteClass, replaceClass, twoPlaceIds } from 
 const NOT_ALONE = { takenAlone: false, seatStay: false };
 
 // A Class Quest with no Friend taking the same class.
-const CLASS_ALONE = { classQuest: true, classmates: [] };
+const CLASS_ALONE = { done: false, classQuest: true, classmates: [] };
 
 // A Quest with no room request and no room booked (P05 ticket 68).
 const NO_ROOMS = { roomRequest: null, bookedRoom: null };
@@ -113,7 +114,6 @@ describe('The Quest list on a day with a class', () => {
           },
           completion: 'by_time',
           cancelled: false,
-          done: false,
           ended: false,
         },
       ],

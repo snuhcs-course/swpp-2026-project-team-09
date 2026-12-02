@@ -8,6 +8,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -50,7 +51,7 @@ export class SubQuestsService {
         data: { questId, ...(await columnsOf(content, tx)) },
         include: SUB_QUEST_INCLUDE,
       });
-      const step = toSubQuestDto(subQuest, null, userId, this.clock.now());
+      const step = toSubQuestDto(subQuest, null, this.clock.now());
       return { result: step, step, cancelled: false };
     });
   }
@@ -63,7 +64,7 @@ export class SubQuestsService {
         data: await columnsOf(content, tx, stored),
         include: SUB_QUEST_INCLUDE,
       });
-      const step = toSubQuestDto(subQuest, null, userId, this.clock.now());
+      const step = toSubQuestDto(subQuest, null, this.clock.now());
       return { result: step, step, cancelled: false };
     });
   }
@@ -76,23 +77,7 @@ export class SubQuestsService {
       }
       const before = await tx.subQuest.findUniqueOrThrow({ where: { id: subQuestId }, include: SUB_QUEST_INCLUDE });
       await tx.subQuest.delete({ where: { id: subQuestId } });
-      return { result: undefined, step: toSubQuestDto(before, null, userId, this.clock.now()), cancelled: true };
-    });
-  }
-
-  // The mark is the Holder's own, so no other Holder is told.
-  async markDone(userId: string, questId: string, subQuestId: string): Promise<void> {
-    await this.quests.inQuest(userId, questId, async (tx, holder) => {
-      await this.findInQuestOrThrow(questId, subQuestId, tx);
-      await tx.subQuestProgress.createMany({ data: { subQuestId, holderId: holder.id }, skipDuplicates: true });
-    });
-  }
-
-  // Removes the Holder's own mark, if there is one; no other Holder is told.
-  async unmarkDone(userId: string, questId: string, subQuestId: string): Promise<void> {
-    await this.quests.inQuest(userId, questId, async (tx, holder) => {
-      await this.findInQuestOrThrow(questId, subQuestId, tx);
-      await tx.subQuestProgress.deleteMany({ where: { subQuestId, holderId: holder.id } });
+      return { result: undefined, step: toSubQuestDto(before, null, this.clock.now()), cancelled: true };
     });
   }
 

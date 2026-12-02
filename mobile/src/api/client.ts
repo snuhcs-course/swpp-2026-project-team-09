@@ -182,9 +182,10 @@ export interface ApiClient extends KeptNotificationsClient {
   addSubQuest: (questId: string, content: SubQuestContent, idempotencyKey: string) => Promise<SubQuest>;
   editSubQuest: (questId: string, subQuestId: string, content: SubQuestContent) => Promise<SubQuest>;
   cancelSubQuest: (questId: string, subQuestId: string) => Promise<void>;
-  markSubQuestDone: (questId: string, subQuestId: string) => Promise<void>;
-  // Removes the User's mark; nothing happens without one.
-  unmarkSubQuestDone: (questId: string, subQuestId: string) => Promise<void>;
+  // Marks the whole Quest done for the User alone (P06 ticket 190); again does nothing.
+  markQuestDone: (questId: string) => Promise<void>;
+  // Takes the User's mark of done away; nothing happens without one.
+  unmarkQuestDone: (questId: string) => Promise<void>;
   handOverQuest: (questId: string, userId: string) => Promise<void>;
   removeHolder: (questId: string, userId: string) => Promise<void>;
   // Writes the User's 한마디 in the Quest, in place of the one before; the empty text clears it.
@@ -339,8 +340,8 @@ export const apiClient: ShownClient = {
   addSubQuest: (questId, content, key) => chosen().addSubQuest(questId, content, key),
   editSubQuest: (questId, subQuestId, content) => chosen().editSubQuest(questId, subQuestId, content),
   cancelSubQuest: (questId, subQuestId) => chosen().cancelSubQuest(questId, subQuestId),
-  markSubQuestDone: (questId, subQuestId) => chosen().markSubQuestDone(questId, subQuestId),
-  unmarkSubQuestDone: (questId, subQuestId) => chosen().unmarkSubQuestDone(questId, subQuestId),
+  markQuestDone: (questId) => chosen().markQuestDone(questId),
+  unmarkQuestDone: (questId) => chosen().unmarkQuestDone(questId),
   handOverQuest: (questId, userId) => chosen().handOverQuest(questId, userId),
   removeHolder: (questId, userId) => chosen().removeHolder(questId, userId),
   writeHolderNote: (questId, words) => chosen().writeHolderNote(questId, words),

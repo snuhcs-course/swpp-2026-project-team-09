@@ -37,9 +37,7 @@ function questOf(summary: QuestSummary, next: RecruitingQuest['nextSubQuest'] | 
     joinPolicy,
     holders: [leader, ME],
     subQuests:
-      next === null
-        ? []
-        : [{ ...next, attending: false, completion: 'by_hand', cancelled: false, done: false, ended: false }],
+      next === null ? [] : [{ ...next, attending: false, completion: 'by_hand', cancelled: false, ended: false }],
     classQuest: false,
     waitingJoinRequests: 0,
     board,
@@ -110,7 +108,6 @@ function attendedOf(globalEventId: string, given?: string): Quest {
         place: place === null ? null : { placeId: null, label: place, latitude, longitude },
         completion: 'by_time',
         cancelled: false,
-        done: false,
         ended: false,
       },
     ],

@@ -21,6 +21,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { busySteps } from '../assistant/events/event-times.js';
@@ -145,7 +146,7 @@ export class QuestsService {
   }
 
   // The stored Quests, then today's Class Quests. Leaves out the Quests whose Sub Quests are all cancelled or past
-  // their end, but one whose Party is still on (`isListed`); a mark of done does not count.
+  // their end, but one whose Party is still on (`isListed`); a Quest the User marked done stays.
   async list(userId: string): Promise<QuestDto[]> {
     const quests = await this.prisma.quest.findMany({
       where: { holders: { some: { userId } } },
@@ -250,7 +251,7 @@ export class QuestsService {
     return this.create({ title, globalEventId: null, subQuest: inOrder(subQuests) }, holderIds, settings, tx);
   }
 
-  // Removes the Holder with the Holder's progress, and the Quest with its Sub Quests when nobody holds it any more.
+  // Removes the Holder, and the Quest with its Sub Quests when nobody holds it any more.
   // When the Leader goes, the Holder who entered earliest leads. Lock the Quest first.
   // Answers the Holder who leads now when the Leader went, else null.
   async removeHolder(questId: string, userId: string, tx: Prisma.TransactionClient): Promise<string | null> {
@@ -275,8 +276,8 @@ export class QuestsService {
   }
 
   // Whether the User may become a Holder of a Shared Quest for the Global Event: yes when the User holds no Quest for
-  // it, or holds one alone, which this deletes with its Sub Quests and the User's progress; no when the User holds a
-  // Shared Quest for it, which stays.
+  // it, or holds one alone, which this deletes with its Sub Quests; no when the User holds a Shared Quest for it, which
+  // stays.
   async freeForSharedQuest(userId: string, globalEventId: string, tx: Prisma.TransactionClient): Promise<boolean> {
     const questId = await this.heldFor(userId, globalEventId, tx);
     if (questId === null) {
@@ -302,8 +303,8 @@ export class QuestsService {
     return questId !== null && (await this.holderIds(questId, tx)).length > 1;
   }
 
-  // The Quests among these that have a Sub Quest ahead: one not cancelled whose end time has not passed. A mark of done
-  // is one Holder's own and does not count.
+  // The Quests among these that have a Sub Quest ahead: one not cancelled whose end time has not passed. A Holder's
+  // mark of done on the Quest does not count.
   async withSubQuestsAhead(questIds: readonly string[], tx: Prisma.TransactionClient = this.prisma): Promise<string[]> {
     const quests = await tx.quest.findMany({ where: { id: { in: [...questIds] } }, include: QUEST_INCLUDE });
     const now = this.clock.now();

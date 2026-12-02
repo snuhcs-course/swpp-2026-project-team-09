@@ -6,6 +6,7 @@
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
  * 2026-10-17  Fable 5.1  prompted by TaeHyun79
  * 2026-10-17  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -74,7 +75,6 @@ const cafeAdded = {
   place: { placeId: null, label: '자하연 앞 카페', latitude: 37.4601, longitude: 126.9512 },
   completion: 'by_time',
   cancelled: false,
-  done: false,
   ended: false,
 };
 

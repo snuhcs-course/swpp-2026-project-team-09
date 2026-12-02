@@ -1033,16 +1033,24 @@ once. The accept screen drops the kept token, and a later link replaces it. Andr
 only through App Links (see "Invite Links on Android" above).
 
 **The Quest list on the whole screen** (`src/screens/quests/`, the `MainQuests` frame, `/quests`) is a
-`FullScreenPanel` that comes up from the bottom: ✕ "닫기" and "퀘스트 {n}", n the Quests that have not ended; the
-chips "전체", "강의" and "파티", whose counts stay while one filters; and the rows grouped by the Korean day of the
+white `FullScreenPanel`, opaque, that comes up from the bottom: ✕ "닫기" and "퀘스트 {n}", n the Quests that have not
+ended and are not marked done; the chips "전체", "강의", "파티" and "혼자", whose counts stay while one filters; and the rows grouped by the Korean day of the
 start of the Sub Quest each shows (`toQuestGroups`, `src/features/quests/quest-groups.ts`): first "지난 일정", a
 Quest whose step started on an earlier day and has no end still ahead, its time with its date ("11/29 19:00"); then
 "오늘 · 10월 1일 (목)", where a step that started earlier and is still going on, such as an exhibition of weeks, also
 stands with its date; "내일 · …", "이번 주" (2 to 4 days ahead), "다음 주" (5 to 11), "그 이후", and "시간 미정" last
 for a Quest without a start.
-A Quest whose Sub Quests all ended (past their end time) or were cancelled is not shown; marks of done do not count.
-A row is 72 high: the round of 40 (`QuestRound`, solid, one navy for every Party), the kind ("강의", "공개 파티", "비공개 파티 · 김민준"), the
-title, the place and the time. A class's row closes the screen and goes back to the map by `/main?quest=<id>`, which the
+A Quest whose Sub Quests all ended (past their end time) or were cancelled is not shown.
+A row is 72 high: the round of 40 (`QuestRound`, solid, one navy for every Party, a flag for a Quest taken alone), the
+kind ("강의", "공개 파티", "비공개 파티 · 김민준", "혼자"), the title, the place, then at its end the start (none for a
+Quest without one: its group says "시간 미정") and the circle of done (`quest-row.tsx`, P06 ticket 190), which a class
+has not. A press on the circle fills it with ✓ and dims the row at once; after 0.7 s (`useDoneMarks`, a second press
+in that time takes it back and sends nothing) `POST /quests/:id/done` is sent and the row folds into "완료 · N" at the
+bottom, folded until pressed, with the rows below moving up (Reanimated, none with the phone's reduce motion). Its ✓
+there undoes it the same way, by `DELETE`; a refusal opens the row again in place with a toast. Under the list, one
+filled "퀘스트 만들기" opens the form. A Quest marked done is off the map: its mark, its way, its row on the map's
+Quest list and the next Quest's route; its own card on the map has "완료" outlined left of "퀘스트 보기", which closes
+the card and marks it. A class's row closes the screen and goes back to the map by `/main?quest=<id>`, which the
 Quest list on the map carries out as a press of its own row. A booking party's row whose room request is out goes back
 and opens that answer again (`/main?card=party:<id>`). A 파티's or a Quest alone's row goes back and opens its party scene
 on the map (`rowPressOf`, `/main?scene=<questId>`), whose 관리 opens the room. Without a
@@ -1243,8 +1251,8 @@ mark the Quest while they run, are not told; what happened before the app starte
   "활성화 끄기" for its Leader (`POST /parties/mine/end`) or "활성화에서 나가기". A Party running without the User
   names its Leader, with "거절" and "참여"; "거절" sends nothing and is kept on the phone by the Party's id
   (`declinedParties` of `src/storage/kept.ts`), so the box then says "활성화 중인 파티예요" with "참여";
-- `일정` (`plan-section.tsx`, its rows, "+ 일정 추가" and sheet in `plan-steps.tsx`): the Sub Quests by their start, the next one in the Party's colour, the ended ones and
-  those done dimmed; "완료로 표시" for every Holder, and on one done "완료 취소", which unmarks it; "+ 추가",
+- `일정` (`plan-section.tsx`, its rows, "+ 일정 추가" and sheet in `plan-steps.tsx`): the Sub Quests by their start, the next one in the Party's colour, the ended ones
+  dimmed; a step has no mark of done (a Quest is done as a whole, on the Quest list); "+ 추가",
   "일정 수정" and "일정 삭제" for the Leader alone. The rules of who edits Sub Quests and who opens the Party are in
   one module, `src/features/quests/rules.ts`. The inline form
   (`plan-form.tsx`) asks `내용`, `언제` through the date·time sheet and `어디서`, typed or chosen on the map view; it
@@ -1504,8 +1512,8 @@ Behind a hook are three layers:
 | `listShuttleVehicles`                                                | The shuttle's vehicles in service, at their stops            | `GET /shuttle/vehicles`, and the socket's set                           |
 | `getQuest`, `dropQuest`                                              | One Quest, ended or not; nothing                             | `GET`, `DELETE /quests/:questId`                                        |
 | `addSubQuest`, `editSubQuest`                                        | The Sub Quest                                                | `POST /quests/:questId/sub-quests`, `PUT …/:subQuestId`                 |
-| `cancelSubQuest`, `markSubQuestDone`                                 | Nothing                                                      | `DELETE …/:subQuestId`, `POST …/:subQuestId/done`                       |
-| `unmarkSubQuestDone`                                                 | Nothing                                                      | `DELETE …/:subQuestId/done`                                             |
+| `cancelSubQuest`                                                     | Nothing                                                      | `DELETE …/:subQuestId`                                                  |
+| `markQuestDone`, `unmarkQuestDone`                                   | Nothing                                                      | `POST`, `DELETE /quests/:questId/done`                                  |
 | `handOverQuest`, `removeHolder`, `endQuest`                          | Nothing                                                      | `PUT /quests/:questId/leader`, `DELETE …/holders/:userId`, `POST …/end` |
 | `writeHolderNote`                                                    | Nothing                                                      | `PUT /quests/:questId/note`                                             |
 | `acceptJoinRequest`, `declineJoinRequest`                            | Nothing                                                      | `POST /quests/:questId/join-requests/:id/accept`, `/decline`            |

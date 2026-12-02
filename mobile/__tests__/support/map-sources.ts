@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // What the map and friends adapters' unit tests build their sources from: 13:00 in Korea on Tuesday 6 October 2026,
@@ -84,7 +85,6 @@ export function quest(id: string, more: Partial<Quest> = {}): Quest {
         place: GATE,
         completion: 'by_hand',
         cancelled: false,
-        done: false,
         ended: false,
       },
     ],

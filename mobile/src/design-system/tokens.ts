@@ -23,6 +23,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { IconName } from './icon';
@@ -224,6 +225,7 @@ export const questTone = {
   class: { round: color.inkMuted, kicker: color.inkMuted },
   open: { round: color.snuBlue, kicker: color.ink },
   closed: { round: color.snuBlue, kicker: color.ink },
+  alone: { round: color.snuBlue, kicker: color.ink },
 } as const;
 
 // The 새내기 가이드's own colour, a rose on its soft ground (the user's choice of 2026-11-30), apart from the key navy
