@@ -1704,7 +1704,14 @@ The app's look is the team's design system "SNU Now", the one the wireframes are
     icon in 48.
     A `Button` with an icon and no words is the icon alone in a square of 40, read by its `label`.
   - `FullScreenPanel`: a screen above the tabs, white, with an app bar, what stays under it, a body that scrolls and
-    an optional footer.
+    an optional footer on the footer floor.
+  - `FooterFloor` and `FloorButtons` (P06-187): the one ground under bottom buttons, for every sheet, full screen and
+    map card. It has no colour of its own, so the surface's ground shows (`SurfaceBehind`), and no line over it. The
+    content scrolls above it and fades out over its top edge, 12 high, to that ground, only while more lies below
+    (`useMoreBelow`): content that fits, or is scrolled to its end, has no fade. Sides 16, 12 above the buttons, and
+    the safe area and 16 below (a sheet gives its own). The buttons follow the card button rule: the other on the
+    left, outlined and as wide as its words; the main on the right, filled navy, filling the rest; a button alone is
+    the main one; a danger one stays outlined red. The map cards' fade is `FloorFade`.
   - `SidePanel` (from the left, 324 wide, radius 24 at its right, the scrim) and `BottomSheet` (a handle, its
     `head` under it closed by a thin rule, top radius 24, the scrim). The scrim and Android's back button close
     them; the sheet also closes by a drag down on its handle or head, and by a pull down on its body, which a
@@ -1821,7 +1828,8 @@ out, and the full-screen white pages, such as the chat's first screen, which hav
 
 A shared part whose surface depends on where it is opened, such as `BottomSheet`, reads what lies behind it from
 `SurfaceBehind` (P06-183). The main screen, a glass `FullScreenPanel` and a glass `SidePanel` give `map`, and a sheet
-opened from a sheet passes it on. Then the sheet is the glass panel. Everywhere else, such as the 파티, 행사, 오늘 and
+opened from a sheet passes it on. The app's own question sheets, drawn outside every screen, take it from the tab in
+front (`FrontSurface`, P06-186). Then the sheet is the glass panel. Everywhere else, such as the 파티, 행사, 오늘 and
 내 정보 tabs and the screens pushed over them, it is opaque white. No caller picks a sheet's colour.
 
 A new Assistant panel over the map uses `Glass` at the level that fits, not colours of its own. The catalogue's `Glass`

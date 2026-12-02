@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -12,7 +13,7 @@ import type { CardDetail, CardView } from '@/features/map/adapter';
 import { Card, cardRow } from '@/screens/main/card';
 
 // P06 ticket 106 and the card button rules of 2026-12-01: a card's buttons are two equal cells at most, the card's own
-// action the main one on the right, filled, and its added action (a Friend's "만나기", a Quest's "일정 보기"), else
+// action the main one on the right, filled, and its added action (a Friend's "만나기", a Quest's "퀘스트 보기"), else
 // 자세히 보기, the outlined one on the left. 길찾기 is never the main one beside another action. Partitions: own and
 // detail, own and added, own alone, 길찾기 and added, a join on its way, a join done.
 
@@ -74,10 +75,10 @@ describe("a card's buttons", () => {
   });
 
   it('leave 자세히 보기 out beside an added action, which stands on the left: never three', async () => {
-    await shown(DINNER, { label: '일정 보기', onPress: noop });
+    await shown(DINNER, { label: '퀘스트 보기', onPress: noop });
 
     expect(screen.queryByText('자세히 보기')).toBeNull();
-    expect(shownRow()).toEqual({ other: '일정 보기', main: '파티 열기' });
+    expect(shownRow()).toEqual({ other: '퀘스트 보기', main: '파티 열기' });
   });
 
   it('make a Friend’s 파티 만들기 the main one, with 만나기 on the left', async () => {
@@ -101,9 +102,9 @@ describe("a card's buttons", () => {
 
   it('never make 길찾기 the main one beside another action', () => {
     const route = { ...DINNER, primary: { label: '길찾기', action: 'route' } as const };
-    const row = cardRow(route, { extra: { label: '일정 보기', onPress: noop }, onPrimary: noop });
+    const row = cardRow(route, { extra: { label: '퀘스트 보기', onPress: noop }, onPrimary: noop });
 
-    expect([row.other?.label, row.main?.label]).toEqual(['길찾기', '일정 보기']);
+    expect([row.other?.label, row.main?.label]).toEqual(['길찾기', '퀘스트 보기']);
   });
 
   it('show a join on its way as busy, and one done as disabled', () => {

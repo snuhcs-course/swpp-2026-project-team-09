@@ -15,6 +15,8 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -24,10 +26,10 @@ import {
   Place,
   Prisma,
   QuestBoard,
-  RoomRequestStatus,
   SubQuest,
 } from '../../generated/prisma/client.js';
 import { aloneOf } from '../taken-alone.js';
+import { type QuestRoomRequestDto, type QuestRooms } from './quest-rooms.dto.js';
 
 // A Place from the list, with its id, a point with the label the app showed, or the label alone without a position.
 // The attending Sub Quest's is the Global Event's position and place text.
@@ -46,12 +48,12 @@ export interface SubQuestDto {
   startsAt: string | null;
   endsAt: string | null;
   place: SubQuestPlaceDto | null;
-  // How it ends: by its end time passing, or by the Holder marking it done.
+  // How it ends: by its end time passing, or, without an end time, never by itself.
   completion: 'by_time' | 'by_hand';
   // Only the attending Sub Quest is ever cancelled, with its Global Event.
   cancelled: boolean;
-  // Marked done by the User who reads it.
-  done: boolean;
+  // Always false: kept only for apps from before P06 ticket 190, whose answer check requires it. Nothing sets it.
+  done: false;
   // For the User who reads it.
   ended: boolean;
 }
@@ -94,8 +96,16 @@ export interface QuestDto {
   // In the order they entered.
   holders: HolderDto[];
   subQuests: SubQuestDto[];
+  // Done as the User who reads it reads it: marked done by the Leader for every Holder, or by the reader alone. It does
+  // not end the Quest, and a done Quest is still listed. False for a Class Quest.
+  done: boolean;
+  // Marked done by the Leader for every Holder, which only the Leader undoes. False for a Class Quest.
+  doneForAll: boolean;
   // Computed from the timetable and never stored (class-quests.service.ts).
   classQuest: boolean;
+  // For a Class Quest, the User's Friends with a time today at the same Place and room, from the same start to the same
+  // end, as one of its times, each once and by name; a time without a Place or a room matches nobody. [] otherwise.
+  classmates: HolderDto[];
   // Taken alone, from a Plan for one person or a booked seat: never a 파티.
   takenAlone: boolean;
   // A booked seat's stay at 관정관, one person's booking: the one Quest taken alone that never gathers, so its room offers
@@ -111,20 +121,6 @@ export interface QuestDto {
   // The room the library booked for the Quest's booked room request, as the booker's phone reported it ("G412"), for
   // its Holders, the only Users a Quest is shown to (P05 ticket 68); null for every other Quest.
   bookedRoom: string | null;
-}
-
-// A Quest's room request and the room booked for it, as QuestDto carries them.
-export interface QuestRooms {
-  request: QuestRoomRequestDto | null;
-  booked: string | null;
-}
-
-// A booking party's room request (P10): its status, and of the companions still in, how many consented and were asked.
-export interface QuestRoomRequestDto {
-  id: string;
-  status: RoomRequestStatus;
-  consented: number;
-  asked: number;
 }
 
 // A Quest as a User who does not hold it reads it: in the list of recruiting Quests, in a request to join it and in an
@@ -158,12 +154,12 @@ export type SubQuestContent = Pick<SubQuestDto, 'id' | 'startsAt' | 'endsAt' | '
   questTitle: string;
   // Its Quest has other Holders: a 파티, which the User's day calls 파티, else 일정 (P01 ticket 52).
   withOthers?: boolean;
+  // The Global Event its Quest is for; absent for a Quest of the User's own.
+  globalEventId?: string;
 };
 
-// Every Holder's progress, from which the reader's own is picked.
 export const SUB_QUEST_INCLUDE = {
   place: true,
-  progress: { select: { holder: { select: { userId: true } } } },
 } satisfies Prisma.SubQuestInclude;
 
 export const HOLDER_SELECT = { id: true, name: true, department: true } satisfies Prisma.UserSelect;
@@ -229,11 +225,10 @@ export function toPlaceDto({
 }
 
 export function subQuestContentsOf({ title, subQuests, globalEvent, holders }: StoredQuest): SubQuestContent[] {
-  const withOthers = holders.length > 1;
+  const held = { withOthers: holders.length > 1, ...(globalEvent === null ? {} : { globalEventId: globalEvent.id }) };
   return subQuests.map((subQuest) => {
-    const { startsAt, endsAt, place, cancelled } = contentOf(subQuest, globalEvent);
-    const { id, attending } = subQuest;
-    return { id, questTitle: title, startsAt, endsAt, place, cancelled, attending, withOthers };
+    const { title: _eventTitle, ...content } = contentOf(subQuest, globalEvent);
+    return { id: subQuest.id, questTitle: title, ...content, attending: subQuest.attending, ...held };
   });
 }
 
@@ -242,27 +237,20 @@ function passed({ cancelled, endsAt }: Pick<SubQuestDto, 'cancelled' | 'endsAt'>
   return cancelled || (endsAt !== null && new Date(endsAt) <= now);
 }
 
-// As `userId` reads it. Ended is computed at `now` and never stored; the User's mark of done does not end it.
-export function toSubQuestDto(
-  subQuest: StoredSubQuest,
-  globalEvent: GlobalEvent | null,
-  userId: string,
-  now: Date,
-): SubQuestDto {
+// Ended is computed at `now` and never stored, the same for every Holder.
+export function toSubQuestDto(subQuest: StoredSubQuest, globalEvent: GlobalEvent | null, now: Date): SubQuestDto {
   const content = contentOf(subQuest, globalEvent);
-  const done = subQuest.progress.some(({ holder }) => holder.userId === userId);
   return {
     id: subQuest.id,
     attending: subQuest.attending,
     ...content,
     completion: content.endsAt === null ? 'by_hand' : 'by_time',
-    done,
+    done: false,
     ended: passed(content, now),
   };
 }
 
-// Whether a Sub Quest of the Quest has not passed for every Holder. A mark of done is one Holder's own and does not
-// count.
+// Whether a Sub Quest of the Quest has not passed for every Holder. A Holder's mark of done on the Quest does not count.
 export function hasSubQuestsAhead(quest: StoredQuest, now: Date): boolean {
   return quest.subQuests.some((subQuest) => !passed(contentOf(subQuest, quest.globalEvent), now));
 }
@@ -298,8 +286,11 @@ export function toQuestDto(quest: StoredQuest, userId: string, now: Date, rooms:
     description: quest.description,
     createdAt: quest.createdAt.toISOString(),
     holders: quest.holders.map(({ user }) => user),
-    subQuests: quest.subQuests.map((subQuest) => toSubQuestDto(subQuest, globalEvent, userId, now)),
+    subQuests: quest.subQuests.map((subQuest) => toSubQuestDto(subQuest, globalEvent, now)),
+    done: quest.doneAt !== null || quest.holders.some((holder) => holder.userId === userId && holder.doneAt !== null),
+    doneForAll: quest.doneAt !== null,
     classQuest: false,
+    classmates: [],
     ...aloneOf(quest),
     waitingJoinRequests: quest.leaderId === userId ? _count.joinRequests : 0,
     members: [

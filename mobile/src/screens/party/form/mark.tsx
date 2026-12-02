@@ -4,6 +4,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -18,6 +19,7 @@ export const MARK_WORDS: Record<Missing, string> = {
   title: '제목을 입력해 주세요',
   description: '본문을 입력해 주세요',
   board: '게시판을 골라 주세요',
+  time: '시간을 정해 주세요',
 };
 
 // The red line of a marked field.

@@ -4,6 +4,7 @@
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-10-05  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -128,10 +129,10 @@ describe('Opening the Party of a Quest', () => {
     expect(response.body).toMatchObject({ quest: { id: questId, title: '저녁 같이 먹어요', globalEvent: null } });
   });
 
-  it('takes a Quest whose Sub Quests the opener marked done while their time is ahead', async () => {
+  it('takes a Quest the opener marked done while its time is ahead', async () => {
     const user = await signInUser(app);
-    const { questId, attendingId } = await questOf(user);
-    await markDone(app, user, { questId, subQuestId: attendingId });
+    const { questId } = await questOf(user);
+    await markDone(app, user, questId);
 
     expect((await openParty(app, user, { questId })).status).toBe(201);
   });

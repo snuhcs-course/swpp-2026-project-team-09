@@ -4,6 +4,7 @@
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Injectable } from '@nestjs/common';
@@ -25,21 +26,30 @@ export function stepItemsOn(
   placeIdOf: (place: SubQuestContent['place']) => string | null,
 ): DayItem[] {
   const dayStart = startOfDay(date);
-  return subQuests.flatMap(({ id, questTitle, startsAt, endsAt, place, cancelled, attending, withOthers }) => {
-    const start = dateOf(startsAt);
-    const stored = dateOf(endsAt);
-    if (cancelled || start === null) {
-      return [];
-    }
-    const item = { id, name: questTitle, placeId: placeIdOf(place), isClass: false, withOthers: withOthers === true };
-    if (attending || stored === null) {
-      return koreaDate(start) === date ? [{ ...item, start, end: busyEnd(start, stored) }] : [];
-    }
-    if (koreaDate(start) === date) {
-      return [{ ...item, start, end: stored }];
-    }
-    return start < dayStart && stored > dayStart ? [{ ...item, start: dayStart, end: stored }] : [];
-  });
+  return subQuests.flatMap(
+    ({ id, questTitle, startsAt, endsAt, place, cancelled, attending, withOthers, globalEventId }) => {
+      const start = dateOf(startsAt);
+      const stored = dateOf(endsAt);
+      if (cancelled || start === null) {
+        return [];
+      }
+      const item = {
+        id,
+        name: questTitle,
+        placeId: placeIdOf(place),
+        isClass: false,
+        withOthers: withOthers === true,
+        ...(globalEventId === undefined ? {} : { globalEventId }),
+      };
+      if (attending || stored === null) {
+        return koreaDate(start) === date ? [{ ...item, start, end: busyEnd(start, stored) }] : [];
+      }
+      if (koreaDate(start) === date) {
+        return [{ ...item, start, end: stored }];
+      }
+      return start < dayStart && stored > dayStart ? [{ ...item, start: dayStart, end: stored }] : [];
+    },
+  );
 }
 
 // The items of any User's day, read from their Timetable and the Quests they hold.

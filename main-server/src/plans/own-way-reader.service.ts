@@ -3,6 +3,7 @@
  *
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -60,10 +61,10 @@ export class OwnWayReader {
     return new Date(Math.ceil(this.clock.now().getTime() / MINUTE_MS) * MINUTE_MS);
   }
 
-  // The Quest's steps as the User reads them, in the order of their starts, and its gathering.
-  stepsOf(quest: StoredQuest, userId: string, now: Date): { steps: SubQuestDto[]; gathered: Gathered | null } {
+  // The Quest's steps, in the order of their starts, and its gathering.
+  stepsOf(quest: StoredQuest, now: Date): { steps: SubQuestDto[]; gathered: Gathered | null } {
     const steps = quest.subQuests
-      .map((subQuest) => toSubQuestDto(subQuest, quest.globalEvent, userId, now))
+      .map((subQuest) => toSubQuestDto(subQuest, quest.globalEvent, now))
       .toSorted((a, b) => startOf(a) - startOf(b));
     return {
       steps,

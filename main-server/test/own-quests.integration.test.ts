@@ -12,6 +12,8 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -24,6 +26,9 @@ import { signInUser } from './friends.js';
 import { attend, connectToDatabase, getQuests, makeQuest, place132, storeEvent } from './quests.js';
 import { ANY_STRING, refused, SignalWatcher } from './signals.js';
 import { startApp } from './start-app.js';
+
+// A stored Quest the reader has not marked done, which has no classmates.
+const STORED = { done: false, doneForAll: false, classQuest: false, classmates: [] };
 
 // Neither taken alone nor a seat's stay (P05 ticket 89).
 const NOT_ALONE = { takenAlone: false, seatStay: false };
@@ -54,7 +59,7 @@ const subQuest = {
 };
 
 const post = { joinPolicy: 'open', board: 'meal', description: '학관에서 저녁 먹을 사람' };
-// A Sub Quest nobody cancelled or marked, whose end has not passed.
+// A Sub Quest nobody cancelled, whose end has not passed. Its `done` is always false (P06 ticket 190).
 const UNTOUCHED = { cancelled: false, done: false, ended: false };
 
 describe('Making a Quest of one’s own', () => {
@@ -89,7 +94,7 @@ describe('Making a Quest of one’s own', () => {
           ...UNTOUCHED,
         },
       ],
-      classQuest: false,
+      ...STORED,
       ...NOT_ALONE,
       waitingJoinRequests: 0,
       members: [{ user: holder, state: 'accepted', lateMinutes: null, holderNote: null }],

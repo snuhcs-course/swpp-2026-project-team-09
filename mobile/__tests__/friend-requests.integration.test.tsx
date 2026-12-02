@@ -38,7 +38,9 @@ describe('친구 요청', () => {
     await pass(500);
 
     expect(screen.getByRole('header', { name: '친구 요청 3' })).toBeVisible();
-    expect(screen.getByText('수락하면 서로의 위치를 지도에서 볼 수 있어요')).toBeVisible();
+    expect(
+      screen.getByText('수락하면 친구가 되고, 서로의 위치를 지도에서 볼 수 있어요. 위치 공유는 친구마다 끌 수 있어요.'),
+    ).toBeVisible();
     expect(screen.getByRole('header', { name: '받은 요청 · 3' })).toBeVisible();
     expect(screen.getByRole('header', { name: '보낸 요청 · 1' })).toBeVisible();
     expect(screen.getByText('백승호')).toBeVisible();

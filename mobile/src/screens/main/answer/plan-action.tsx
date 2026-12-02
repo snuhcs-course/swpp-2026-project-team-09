@@ -9,6 +9,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -99,7 +100,7 @@ export function planActionOf(control: ChatSheetControl): PlanAction | null {
       disabled,
     };
   }
-  return schedulesAlone(answer.input, plan) ? { words: '일정에 넣기', onPress: invitation.invite, disabled } : null;
+  return schedulesAlone(answer.input, plan) ? { words: '퀘스트에 넣기', onPress: invitation.invite, disabled } : null;
 }
 
 // No Plan beside a Quest the User holds, such as one asked with a Friend added who cannot come in it (P05 ticket 85): its

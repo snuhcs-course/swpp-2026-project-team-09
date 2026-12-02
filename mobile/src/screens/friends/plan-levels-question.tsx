@@ -6,6 +6,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useEffect, useState } from 'react';
@@ -14,7 +15,19 @@ import { Text } from '@/design-system/scaled-text';
 import { onAskLevels } from '@/api/plan-asks';
 import type { AskLevel } from '@/api/plan-quest-types';
 import type { FriendLevel } from '@/api/types';
-import { BottomSheet, Button, color, Icon, radius, SheetTitle, size, space, text, useToast } from '@/design-system';
+import {
+  BottomSheet,
+  color,
+  FloorButtons,
+  FooterFloor,
+  Icon,
+  radius,
+  SheetTitle,
+  size,
+  space,
+  text,
+  useToast,
+} from '@/design-system';
 import { useFriendChanges } from '@/features/friends/use-friend-changes';
 import { LevelTrack } from './level-track';
 import { NOT_CHANGED } from './use-levels';
@@ -135,11 +148,11 @@ function PlanLevelsSheet({ asking: { named, left, open }, onRemove, onFinish }: 
           ))}
         </View>
         <LevelTrack label="평소에 보일 위치" level={chosen} onChoose={onFinish} />
-        <Button full onPress={skip} variant="ghost">
-          넘기기
-        </Button>
-        <Text style={styles.footer}>넘기면 지금처럼 둬요. 친구에게 알림은 가지 않아요</Text>
       </View>
+      <FooterFloor more={false}>
+        <FloorButtons main={{ label: '넘기기', onPress: skip }} />
+        <Text style={styles.footer}>넘기면 지금처럼 둬요. 친구에게 알림은 가지 않아요</Text>
+      </FooterFloor>
     </BottomSheet>
   );
 }

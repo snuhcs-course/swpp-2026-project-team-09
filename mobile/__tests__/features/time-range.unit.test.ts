@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: the opening with no value (mid-afternoon, late evening, after 23:00), an old step with no end, a stored
@@ -11,6 +12,7 @@
 
 import {
   choiceOf,
+  choiceOn,
   type RangeChoice,
   rangeOf,
   rangeWithEnd,
@@ -129,5 +131,20 @@ describe('the instants and the words', () => {
       startsAt: iso('22:00'),
       endsAt: iso('23:55'),
     });
+  });
+});
+
+// A Quest's day has no limit forward since 날짜 is a month calendar (P06 ticket 192): a step's time keeps it, however far
+// on, where the 21 days of the old strip cut it at the 21st.
+describe("a step's time on its Quest's day", () => {
+  it.each([
+    ['today', '2026-10-06', 0],
+    ['three weeks on', '2026-10-27', 21],
+    ['two months on', '2026-12-06', 61],
+  ])('keeps the day %s', (_name, date, days) => {
+    const kept = choiceOn(choice('15:00', '16:00'), iso('12:00', date), at('09:00'));
+
+    expect(kept.day).toBe(days);
+    expect(rangeOf(kept, at('09:00')).startsAt).toBe(iso('15:00', date));
   });
 });

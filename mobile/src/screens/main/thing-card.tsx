@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -41,7 +42,7 @@ export interface SelectedCardProps {
   scene: QuestScene;
 }
 
-// What the buttons of the selected thing's card do. "길찾기" closes the card once the route is asked for.
+// What the buttons of the selected thing's card do. "길찾기" draws the way above the card, which stays (P06-189).
 // "메뉴 보기" opens the menu panel at the restaurant. 관정관's "좌석 현황" closes the card and opens the chat on the app's
 // own turn with its first room's seats card, sending nothing to the Assistant. "노선 보기" brings the shuttle's whole line into view and closes
 // the card. "파티 열기" opens a Quest's room, a recruiting 파티's "참여하기" asks to join it in place (`useMapJoin`),
@@ -82,10 +83,11 @@ function usePrimaryPress(props: SelectedCardProps, join: MapJoin): (card: CardVi
       openPartyCreate(primary.eventId);
     } else if (primary.action === 'private-party') {
       router.push({ pathname: '/party-form', params: { friendId: primary.userId } });
-    } else if (primary.action !== 'route') {
+    } else if (primary.action === 'route') {
+      // The card stays: the way is drawn above it, and goes with it (P06-189).
+      route.routeTo(card);
+    } else {
       showNotReady();
-    } else if (route.routeTo(card)) {
-      onClose();
     }
   };
 }
@@ -103,7 +105,14 @@ export function ThingCard(props: SelectedCardProps): ReactElement | null {
 }
 
 // The kinds whose card has a place and a way there, which "길찾기 ›" on its place line starts (P06 ticket 144).
-const ROUTED: ReadonlySet<CardView['kind']> = new Set(['global-event', 'party', 'shared-quest', 'dining', 'study']);
+export const ROUTED: ReadonlySet<CardView['kind']> = new Set([
+  'global-event',
+  'party',
+  'shared-quest',
+  'dining',
+  'study',
+  'class',
+]);
 
 function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin }): ReactElement {
   const { selection, chat, onHeight, card, join, route } = props;
@@ -121,9 +130,7 @@ function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin })
         {...(ROUTED.has(card.kind)
           ? {
               onRoute: (): void => {
-                if (route.routeTo(card)) {
-                  selection.close();
-                }
+                route.routeTo(card);
               },
             }
           : {})}

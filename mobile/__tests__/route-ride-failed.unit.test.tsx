@@ -2,12 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactElement, ReactNode } from 'react';
 import { apiClient } from '@/api/client';
+import { shuttleQuery } from '@/api/queries';
 import { SHUTTLE } from '@/api/mock/data/shuttle';
 import { useLegs } from '@/screens/main/use-route';
 
@@ -63,5 +65,35 @@ describe('a way by the shuttle', () => {
     await waitFor(() => {
       expect(result.current.failed).toBe(true);
     });
+  });
+});
+
+describe('a way by the shuttle, its loop kept', () => {
+  // #974's review: a refetch that fails while the loop is still had takes no way away.
+  it('is still found when a refetch of the loop fails, the loop kept', async () => {
+    getShuttle.mockReset().mockResolvedValue(SHUTTLE);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const kept = ({ children }: { children: ReactNode }): ReactElement => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const { result } = await renderHook(() => useLegs(), { wrapper: kept });
+    await act(() => {
+      result.current.ask(START, TO, RIDE);
+    });
+    await waitFor(() => {
+      expect(result.current.lines).toHaveLength(3);
+    });
+
+    getShuttle.mockRejectedValue(new Error('offline'));
+    await act(async () => {
+      await client.refetchQueries().catch(() => null);
+    });
+
+    expect(client.getQueryState(shuttleQuery.queryKey)?.status).toBe('error');
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(result.current.failed).toBe(false);
+    expect(result.current.lines).toHaveLength(3);
   });
 });

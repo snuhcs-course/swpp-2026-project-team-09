@@ -28,14 +28,11 @@ import type { LibrarySpace } from '@/api/assistant-types';
 import type { RecruitingQuest } from '@/api/party-types';
 import type { LatLng, ListedGlobalEvent, MyParty, Party, Position, Presence, Quest } from '@/api/types';
 import { type FriendView, keptPositions, minutesOld } from '@/features/friends/adapter';
-import { heldAlone, otherHolders, partyOf, positionOf, type QuestParty } from '@/features/quests/adapter';
-import { shownWhileOn } from '@/features/quests/kept-step';
-import { type RequestFlag, requestFlagOf, requestWords } from '@/features/quests/room-request-flag';
-import { type Shown, whenWhereWho } from './card-lines';
+import type { RequestFlag } from '@/features/quests/room-request-flag';
+import { classCards, questCards } from './quest-cards';
 import { eventCards } from './event-cards';
 import { placeGroupId } from './place-groups';
-import { givenName, shortTitle, withParticle } from './short-name';
-import { ROUTE_BUTTON } from '@/features/map/route-words';
+import { givenName } from './short-name';
 import type { CardChoice, GroupFace } from './card-faces';
 export type { CardChoice, GroupFace } from './card-faces';
 
@@ -62,7 +59,7 @@ export type CardMark =
   | { type: 'faces'; faces: readonly GroupFace[] };
 
 // The kinds of a place in the design system.
-export type PlaceKind = 'official' | 'party' | 'quest' | 'dining' | 'shuttle' | 'library';
+export type PlaceKind = 'official' | 'party' | 'quest' | 'class' | 'dining' | 'shuttle' | 'library';
 
 // The thing's marker on the map, beside its `mark` and its `position`.
 export interface CardMarker {
@@ -102,7 +99,8 @@ export interface CardView {
     | 'shuttle-vehicle'
     | 'study'
     | 'invitation'
-    | 'made-quest';
+    | 'made-quest'
+    | 'class';
   mark: CardMark;
   marker: CardMarker;
   // "공식 행사 · 컴퓨터공학부 공지"
@@ -192,6 +190,7 @@ export const cardId = {
   study: (placeId: string): string => `study:${placeId}`,
   invitation: (invitationId: string): string => `${INVITATION_CARD}${invitationId}`,
   madeQuest: (questId: string): string => `made-quest:${questId}`,
+  class: (questId: string): string => `class:${questId}`,
 } as const;
 
 // The Friend's user id of a card's id, which a marker or an Avatar on the map carries, or null for anything else.
@@ -228,95 +227,6 @@ export interface MapSources {
   now: Date;
   // The interest marks choose the events (`event-pins.ts`): every event's card is made, for the marks to keep some.
   forInterestMarks?: boolean;
-}
-
-// A Party that others may join: its members and how to join, in the Quest's room. Its size is the 파티's, Holders over
-// the Quest's capacity, as the room shows it (P06 ticket 30).
-function openPartyCard(
-  quest: Pick<Quest, 'id' | 'holders' | 'capacity' | 'takenAlone' | 'bookedRoom'>,
-  party: QuestParty,
-  shown: Shown,
-): Omit<CardView, 'id' | 'position'> {
-  return {
-    kind: 'party',
-    mark: { type: 'place', place: 'party' },
-    marker: {
-      name: `파티 · ${party.title}`,
-      short: shortTitle(party.title),
-      count: party.memberCount,
-      minutesOld: null,
-    },
-    subLabel: `파티 · ${String(quest.holders.length)}/${String(quest.capacity)}명`,
-    title: party.title,
-    lines: whenWhereWho(quest, shown),
-    primary: { label: '파티 열기', action: 'room', questId: quest.id },
-    secondary: null,
-    detail: { action: 'post', questId: quest.id },
-  };
-}
-
-// A Party that others may join shows its members and how to join. A closed Party and a Shared Quest that is no
-// Party's show when and where, and the way there; the frames word both as a "비공개 파티" and draw both as a Party. A
-// Quest the User holds alone is worded and drawn as a Quest, and one taken alone with "여기로" is never called a 파티.
-function partyCard(
-  quest: Quest,
-  party: QuestParty | null,
-  others: string,
-  { now, meId }: { now: Date; meId: string },
-): Omit<CardView, 'id' | 'position'> {
-  const subQuest = shownWhileOn(quest, party !== null);
-  const shown = {
-    start: subQuest?.startsAt ?? null,
-    end: subQuest?.endsAt ?? null,
-    label: subQuest?.place?.label ?? '',
-    now,
-    meId,
-  };
-  if (party !== null && quest.joinPolicy !== 'closed') {
-    return openPartyCard(quest, party, shown);
-  }
-  const alone = party === null && others === '';
-  // Worded as the Quest list words the same Quest, by its own Join Policy: "공개 파티 · 4명", or "비공개 파티" with
-  // whom the User holds it.
-  const kindWords =
-    quest.joinPolicy === 'closed'
-      ? `비공개 파티${others === '' ? '' : ` · ${withParticle(others)}`}`
-      : `공개 파티 · ${quest.holders.length}명`;
-  const title = party?.title ?? quest.title;
-  return {
-    kind: party === null ? 'shared-quest' : 'party',
-    mark: { type: 'place', place: alone ? 'quest' : 'party' },
-    marker: { name: `${alone ? '퀘스트' : '파티'} · ${title}`, short: shortTitle(title), count: 0, minutesOld: null },
-    subLabel: heldAlone(quest) ? '퀘스트' : kindWords,
-    title,
-    lines: [
-      ...whenWhereWho(quest, shown),
-      ...(party === null && !alone ? [line('info', '활성화에 참여하면 서로 위치가 공유돼요')] : []),
-    ],
-    primary: { label: ROUTE_BUTTON, action: 'route' },
-    secondary: null,
-    ...(alone ? {} : { detail: { action: 'room', questId: quest.id } as const }),
-  };
-}
-
-// A Party is where and when its Quest is, and the User reads only the Quests the User holds. So what stands on the
-// map is the User's own Quests with a place; a listed Party of others has no place to stand on.
-function questCards({ quests, myParty, parties, meId, now }: MapSources): CardView[] {
-  return quests.flatMap((quest): CardView[] => {
-    const party = partyOf(quest, myParty, parties);
-    const shown = shownWhileOn(quest, party !== null);
-    const position = positionOf(shown);
-    if (quest.classQuest || position === null) {
-      return [];
-    }
-    const card = partyCard(quest, party, otherHolders(quest, meId), { now, meId });
-    const request = requestFlagOf(quest, shown?.startsAt ?? null, now);
-    if (request !== null) {
-      const marker = { ...card.marker, name: `${requestWords(request)} · ${request.state}` };
-      return [{ id: cardId.quest(quest.id), ...card, marker, request, position }];
-    }
-    return [{ id: cardId.quest(quest.id), ...card, position }];
-  });
 }
 
 // How old a person's last position is, in minutes, once it is old enough to dim: null while it is fresh, and
@@ -399,5 +309,11 @@ function partyMemberCards(sources: MapSources): CardView[] {
 
 // One card for each thing on the map that a press opens, before things at one place are grouped.
 export function toCards(sources: MapSources): CardView[] {
-  return [...eventCards(sources), ...questCards(sources), ...friendCards(sources), ...partyMemberCards(sources)];
+  return [
+    ...eventCards(sources),
+    ...questCards(sources),
+    ...classCards(sources),
+    ...friendCards(sources),
+    ...partyMemberCards(sources),
+  ];
 }
