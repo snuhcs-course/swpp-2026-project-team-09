@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -99,7 +100,7 @@ describe('the 모집 중인 파티 sheet', () => {
     const row = screen.getByRole('button', { name: /^내 파티 1\/1명/u });
     expect(inset(row)).toBe(0);
     expect(inset(within(row).getByText(MY_CAREER.title))).toBe(space[5]);
-    expect(inset(screen.getByRole('button', { name: '파티 모집' }))).toBe(space[5]);
+    expect(inset(screen.getByRole('button', { name: '파티 모집하기' }))).toBe(space[5]);
   });
 });
 

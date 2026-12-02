@@ -71,7 +71,7 @@ function doneOf(form: PartyForm, editing: boolean, alone: boolean): string {
   if (alone) {
     return ROOM_WORDS.madeAlone;
   }
-  return form.visibility === 'private' ? ROOM_WORDS.made : ROOM_WORDS.posted;
+  return ROOM_WORDS.recruited;
 }
 
 // "파티를 올렸어요 · 2명에게 초대 요청", and the Friends the main server refused after it.

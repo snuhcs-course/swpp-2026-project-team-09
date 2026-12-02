@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { openBrowserAsync } from 'expo-web-browser';
@@ -18,6 +19,7 @@ import { Button, cardStyles, color, font, Icon, type IconName, kindTone, space, 
 import { boardName } from '@/features/party/boards';
 import { type PartyForm, proposalForm } from '@/features/party/making';
 import { whenOf } from '@/features/party/posts';
+import { makingWordsOf } from '@/features/quests/room-words';
 
 // Where a Proposal's making stands: not yet, on its way, or done, after which the card makes nothing more; `stale`, a
 // change of a made 파티 whose step changed since it came (P04 ticket 27), which sends nothing more either.
@@ -81,12 +83,16 @@ function changedRows(rows: readonly Row[]): Row[] {
   return rows.filter(({ label }) => CHANGED_ROWS.has(label));
 }
 
-const MAKE_WORDS: Record<ProposalMaking, string> = {
-  ready: '만들기',
-  making: '만드는 중',
-  made: '만들었어요',
-  stale: '만들기',
-};
+// What making a Proposal says: 퀘스트 만들기 for one the User takes alone (비공개, for one, nobody invited), else 파티
+// 모집하기, and the same words while it is on its way and once made (P06 ticket 195).
+export function makeWordsOf(
+  proposal: Pick<QuestProposal, 'joinPolicy' | 'capacity' | 'invitees'>,
+): Record<ProposalMaking, string> {
+  const alone = proposal.joinPolicy === 'closed' && proposal.capacity <= 1 && proposal.invitees.length === 0;
+  const { ready, making, made } = makingWordsOf(alone);
+  return { ready, making, made, stale: ready };
+}
+
 // A 파티 already made, changed in place (P04 ticket 25).
 export const CHANGE_WORDS: Record<ProposalMaking, string> = {
   ready: '바꾸기',
@@ -157,7 +163,7 @@ export function ChatProposalCard({
           </View>
           <View style={styles.button}>
             <Button disabled={making !== 'ready'} full onPress={onMake} variant="primary">
-              {(changes ? CHANGE_WORDS : MAKE_WORDS)[making]}
+              {(changes ? CHANGE_WORDS : makeWordsOf(proposal))[making]}
             </Button>
           </View>
         </View>

@@ -242,7 +242,7 @@ describe('words typed under the card of a pressed building', () => {
     expect(
       within(screen.getByTestId('main-map-touches')).getByRole('button', { name: '302동식당 · 12:15 점심' }),
     ).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: '만들고 초대 보내기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '파티 모집하기' })).toBeVisible();
   });
 
   it('carry nothing tapped once the card is closed', async () => {

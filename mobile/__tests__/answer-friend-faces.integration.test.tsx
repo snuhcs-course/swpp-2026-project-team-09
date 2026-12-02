@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -103,11 +104,11 @@ describe('the + on a face', () => {
     expect(lookOf(MIN_JUN.name)).not.toMatch(/addable/u);
   });
 
-  it('is on no face after "만들고 초대 보내기"', async () => {
+  it('is on no face after "파티 모집하기"', async () => {
     server.on('POST /plans', { status: 201, body: PLAN_QUEST });
     const user = await askOnMap(server, MEAL_ANSWER_REPLY);
 
-    await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '만들고 초대 보내기' }));
+    await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(card().getByText('김민수에게 점심 초대를 보냈어요')).toBeVisible();

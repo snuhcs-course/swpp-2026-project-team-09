@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -25,6 +26,7 @@ import { EVENT_RULES } from '../src/assistant/events/event-tools.js';
 import { FREE_TIME_EVENT_RULES } from '../src/assistant/free-time/free-time-rules.js';
 import { MEET_RULES } from '../src/assistant/gathering/meet-tools.js';
 import { RECRUITING_RULES } from '../src/assistant/recruiting/recruiting-tools.js';
+import { showRestaurants } from '../src/assistant/free-time/restaurant-card.js';
 import { chatServicesWithoutData } from './chat-services.js';
 
 // An app that draws events, 파티 and meets on the map (events in the frame) is given no tool of a chat card of an event
@@ -172,6 +174,8 @@ describe('What the User types to an app that draws events, 파티 and meets', ()
     ['그 전시 같이 갈 사람 있어?', ['planQuests']],
     ['같이 갈 사람 모집해 줘', ['planNewQuest']],
     ['새로 모집', ['planNewQuest']],
+    // The app's button for a new 파티 since P06 ticket 195, which it sends as the User's words.
+    ['파티 모집하기', ['planNewQuest']],
     ['민수랑 3시에 보자', ['planMeet']],
   ];
 
@@ -234,7 +238,7 @@ describe('What a framed app is told of a search that ends with none', () => {
 
     expect(none).toHaveLength(1);
     expect(none[0]).toContain('Never plan a new 파티 for it');
-    expect(none[0]).toContain('새로 모집');
+    expect(none[0]).toContain('the app offers 파티 모집하기');
   });
 
   it('still plans with no ids when a search finds none that fit, so the app shows it', () => {
@@ -260,5 +264,16 @@ describe('What a framed app is told of a search that ends with none', () => {
 
   it('sends a change of a 파티 made from the map to 수정 in its room', () => {
     expect(lines().filter((line) => line.includes('수정 in its room'))).toHaveLength(1);
+  });
+});
+
+// P06 ticket 195 (the user, 2026-12-02: 만들기 goes with 퀘스트, 모집 with 파티): the model is told the Restaurant card's
+// button by the words the app now draws.
+describe("What the model is told of a Restaurant card's button", () => {
+  it('is 파티 모집하기', () => {
+    const { description } = showRestaurants();
+
+    expect(description).toContain('파티 모집하기');
+    expect(description).not.toContain('파티 만들기');
   });
 });

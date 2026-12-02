@@ -8,6 +8,7 @@
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -15,6 +16,7 @@ import { type ReactElement, useState } from 'react';
 import { FloatingActionArea, SegmentedTabs } from '@/design-system';
 import { usePartyCounts } from '@/features/party/use-party';
 import { TabSwipe } from '@/navigation/tab-swipe';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 import { TabScreen, type TabSearch } from '../shell/tab-screen';
 import { FindTab } from './find-tab';
 import { InvitesTab } from './invites-tab';
@@ -67,7 +69,7 @@ export function PartyScreen({ tab, onTab }: PartyScreenProps): ReactElement {
     <TabScreen search={search} title="파티">
       <FloatingActionArea
         icon="pencil"
-        label="파티 만들기"
+        label={ROOM_WORDS.make}
         onPress={() => {
           router.push('/party-form');
         }}

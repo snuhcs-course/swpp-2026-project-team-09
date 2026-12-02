@@ -7,6 +7,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -74,11 +75,11 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-// "만들고 초대 보내기" beside the input, the main server then listing the Quest it made among the User's.
+// "파티 모집하기" beside the input, the main server then listing the Quest it made among the User's.
 async function inviteAndClose(): Promise<void> {
   server.on('POST /plans', { status: 201, body: PLAN_QUEST });
   const user = await askOnMap(server, MEAL_ANSWER_REPLY);
-  await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '만들고 초대 보내기' }));
+  await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '파티 모집하기' }));
   await pass(500);
   await user.press(card().getByRole('button', { name: '답 닫기' }));
   await pass(500);
@@ -104,7 +105,7 @@ describe('the flag of a made Quest', () => {
     expect(flag.getByText('11/17(화) · 수락 0/1', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
-  it('stands where the answer was after "만들고 초대 보내기" and ✕, the phone keeping the Quest\'s id', async () => {
+  it('stands where the answer was after "파티 모집하기" and ✕, the phone keeping the Quest\'s id', async () => {
     await inviteAndClose();
 
     expect(mapThings()).toContain(FLAG);

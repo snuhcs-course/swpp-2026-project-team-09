@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -71,7 +72,7 @@ afterEach(() => {
 
 async function pressMake(user: Awaited<ReturnType<typeof openMain>>): Promise<void> {
   const card = within(within(screen.getByTestId('answer-card')).getByTestId('proposal-card'));
-  await user.press(card.getByRole('button', { name: '만들기' }));
+  await user.press(card.getByRole('button', { name: '파티 모집하기' }));
   await pass(500);
 }
 
