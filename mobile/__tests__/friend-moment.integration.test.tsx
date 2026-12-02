@@ -158,6 +158,20 @@ describe('The friend sheet with the Master Switch off, and again from 오늘', (
     expect(levels().getByRole('radio', { name: '정확한 위치' })).toBeDisabled();
   });
 
+  // Seen on the emulator (2026-12-02): with the location not yet allowed, 켜기 opened nothing.
+  it.each(['unasked', 'refused'] as const)(
+    'opens the location explanation from 켜기, the location %s',
+    async (permission) => {
+      givePhone({ permission, position: ON_CAMPUS });
+      const user = await acceptRequest(false);
+
+      await user.press(screen.getByRole('button', { name: '전체 위치 공유 켜기' }));
+      await pass(500);
+
+      expect(screen.getByText('내 위치를 지도에 표시할까요?')).toBeVisible();
+    },
+  );
+
   it("opens again from 오늘's record of the new friendship", async () => {
     accepted = true;
     server.on('GET /notifications', { status: 200, body: [RECORD] });
