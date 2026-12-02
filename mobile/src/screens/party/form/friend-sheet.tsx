@@ -88,7 +88,7 @@ export function FriendSheet({ open, friends, chosen, most, onClose, onChosen }: 
   const [checked, setChecked] = useState<readonly string[]>(chosen);
   // Each opening starts from the Friends chosen so far.
   const [wasOpen, setWasOpen] = useState(open);
-  const floor = useMoreBelow();
+  const floor = useMoreBelow(open);
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {

@@ -21,13 +21,16 @@ function noop(): void {
   // A stub's press does nothing.
 }
 
-function Surface(): ReactElement {
-  const floor = useMoreBelow();
+// `open` as a sheet's owner, which stays mounted while the sheet draws its content anew at each opening.
+function Surface({ open = true }: { open?: boolean }): ReactElement {
+  const floor = useMoreBelow(open);
   return (
     <>
-      <ScrollView {...floor.scrollProps} testID="content">
-        <Text>내용</Text>
-      </ScrollView>
+      {open ? (
+        <ScrollView {...floor.scrollProps} testID="content">
+          <Text>내용</Text>
+        </ScrollView>
+      ) : null}
       <FooterFloor more={floor.more}>
         <FloorButtons main={{ label: '저장', onPress: noop }} />
       </FooterFloor>
@@ -78,6 +81,20 @@ describe("the footer floor's fade", () => {
     expect(screen.queryByTestId('footer-floor-fade')).toBeNull();
 
     await scrolledTo(100, 200, 600);
+    expect(screen.getByTestId('footer-floor-fade')).toBeOnTheScreen();
+  });
+
+  // #986's review: the place and friend sheets keep the hook in their owner, so a list scrolled to its end, closed and
+  // opened again at its top showed no fade until the first scroll.
+  it('fades again in a sheet opened anew after it was scrolled to its end', async () => {
+    const shown = await render(<Surface />);
+    await laidOut(200, 600);
+    await scrolledTo(400, 200, 600);
+
+    await shown.rerender(<Surface open={false} />);
+    await shown.rerender(<Surface />);
+    await laidOut(200, 600);
+
     expect(screen.getByTestId('footer-floor-fade')).toBeOnTheScreen();
   });
 });
