@@ -59,8 +59,8 @@ const subQuest = {
 };
 
 const post = { joinPolicy: 'open', board: 'meal', description: '학관에서 저녁 먹을 사람' };
-// A Sub Quest nobody cancelled, whose end has not passed.
-const UNTOUCHED = { cancelled: false, ended: false };
+// A Sub Quest nobody cancelled, whose end has not passed. Its `done` is always false (P06 ticket 190).
+const UNTOUCHED = { cancelled: false, done: false, ended: false };
 
 describe('Making a Quest of one’s own', () => {
   it('gives a Quest without a Global Event, led and held by the User, with the Sub Quest given', async () => {

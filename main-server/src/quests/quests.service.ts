@@ -28,23 +28,15 @@ import { busySteps } from '../assistant/events/event-times.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../common/prisma.service.js';
 import { SignalsService } from '../common/signals.service.js';
-import {
-  GlobalEvent,
-  GlobalEventState,
-  JoinPolicy,
-  type Meal,
-  Prisma,
-  QuestBoard,
-  QuestHolder,
-  SubQuest,
-} from '../generated/prisma/client.js';
+import { GlobalEvent, GlobalEventState, Prisma, QuestHolder, SubQuest } from '../generated/prisma/client.js';
 import { RoomRequestSync } from '../library/room-request-sync.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { partyMade, UsageService } from '../usage/usage.service.js';
 import { UsersService } from '../users/users.service.js';
 import { ClassQuestsService } from './class-quests.service.js';
 import { CLOCK, type Clock } from './clock.js';
-import { type MakeQuestDto } from './dto/quest-requests.dto.js';
+import { type QuestSettings } from './quest-settings.js';
+import { type AttendDto, type MakeQuestDto } from './dto/quest-requests.dto.js';
 import {
   hasSubQuestsAhead,
   QUEST_INCLUDE,
@@ -56,7 +48,7 @@ import {
 import { questRoomsOf } from './quest-room-requests.js';
 import { notFound, questNotFound } from './refusals.js';
 import { columnsInOrder } from './sub-quest-columns.js';
-import { ALONE_SELECT, aloneByCount, forgetLeaveBy, gatheringFrom } from './taken-alone.js';
+import { ALONE_SELECT, aloneByCount, aloneIf, forgetLeaveBy, gatheringFrom } from './taken-alone.js';
 import { inOrder } from './sub-quest-order.js';
 import { isListed, withPartyOn } from './listed-quest.js';
 
@@ -68,26 +60,7 @@ export type SubQuestColumns = Pick<
   title: string;
 };
 
-// The capacity of a Quest taken alone (`takenAlone`), so that no one else enters it.
-export const ALONE_CAPACITY = 1;
-
-// How a new Quest starts. Left out, its first Holder leads it, and it is Closed with capacity 4, no board and an empty
-// description.
-export interface QuestSettings {
-  leaderId?: string;
-  capacity?: number;
-  joinPolicy?: JoinPolicy;
-  board?: QuestBoard;
-  description?: string;
-  // A Quest taken alone: never a 파티, so it is in no list or count of parties.
-  takenAlone?: boolean;
-  // A seat's stay at 관정관, which is no busy time (`heldSubQuests`).
-  seatStay?: boolean;
-  // The meal of a Quest made from a meal's Plan (`heldMealOf`).
-  meal?: Meal;
-  // A Quest made from a meeting's Plan.
-  meet?: boolean;
-}
+export { ALONE_CAPACITY } from './taken-alone.js';
 
 @Injectable()
 export class QuestsService {
@@ -107,8 +80,9 @@ export class QuestsService {
   // The User's Quest for the Global Event, made the first time, with the title given or else the event's. The User's
   // row is locked first, so that two attempts at the same moment run one after the other and the later finds the Quest
   // of the earlier, whose title stays. A Quest the User took alone for it, which the party form reaches here, gathers
-  // others from now on: it is no longer taken alone, takes the usual capacity, and its leave-by goes.
-  async attend(userId: string, globalEventId: string, title?: string): Promise<QuestDto> {
+  // others from now on: it is no longer taken alone, takes the usual capacity, and its leave-by goes. Taken alone (P06
+  // ticket 190), a new Quest is for one and counts as no 파티 made, and one held alone stays alone.
+  async attend(userId: string, { globalEventId, title, takenAlone = false }: AttendDto): Promise<QuestDto> {
     const { questId, created } = await this.prisma.$transaction(async (tx) => {
       const globalEvent = await tx.globalEvent.findFirst({
         where: { id: globalEventId, state: GlobalEventState.published },
@@ -119,16 +93,18 @@ export class QuestsService {
       await this.users.lock(userId, tx);
       const held = await this.heldFor(userId, globalEventId, tx);
       if (held !== null) {
-        return { questId: held, created: await gatheringFrom(held, tx) };
+        return { questId: held, created: !takenAlone && (await gatheringFrom(held, tx)) };
       }
-      return { questId: await this.createForGlobalEvent(globalEvent, [userId], tx, { title }), created: true };
+      const settings = { title, ...aloneIf(takenAlone) };
+      return { questId: await this.createForGlobalEvent(globalEvent, [userId], tx, settings), created: true };
     });
     if (created) {
       await forgetLeaveBy(this.notifications, this.logger, { userId, questId });
       this.signals.send([userId], 'quests-changed');
     }
-    // A 파티 made: a new Quest, or one the User took alone that gathers others from now on.
-    return created ? partyMade(this.usage, userId, await this.read(userId, questId)) : this.read(userId, questId);
+    // A 파티 made: a new Quest not taken alone, or one the User took alone that gathers others from now on.
+    const read = await this.read(userId, questId);
+    return created && !takenAlone ? partyMade(this.usage, userId, read) : read;
   }
 
   // A Quest of the User's own, without a Global Event. Taken alone (P05 ticket 87), it is for one and no 파티, so it
@@ -136,7 +112,7 @@ export class QuestsService {
   // Its steps are all made in the one transaction, in the order given (P06 ticket 82), or the one step an app before it
   // sends.
   async make(userId: string, { title, subQuest, subQuests, takenAlone, ...rest }: MakeQuestDto): Promise<QuestDto> {
-    const settings = { ...rest, ...(takenAlone === true ? { capacity: ALONE_CAPACITY, takenAlone } : {}) };
+    const settings = { ...rest, ...aloneIf(takenAlone) };
     const questId = await this.prisma.$transaction(async (tx) =>
       this.createWithSubQuests(title, await columnsInOrder(subQuests ?? subQuest, tx), [userId], tx, settings),
     );

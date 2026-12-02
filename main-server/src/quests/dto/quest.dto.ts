@@ -52,6 +52,8 @@ export interface SubQuestDto {
   completion: 'by_time' | 'by_hand';
   // Only the attending Sub Quest is ever cancelled, with its Global Event.
   cancelled: boolean;
+  // Always false: kept only for apps from before P06 ticket 190, whose answer check requires it. Nothing sets it.
+  done: false;
   // For the User who reads it.
   ended: boolean;
 }
@@ -243,6 +245,7 @@ export function toSubQuestDto(subQuest: StoredSubQuest, globalEvent: GlobalEvent
     attending: subQuest.attending,
     ...content,
     completion: content.endsAt === null ? 'by_hand' : 'by_time',
+    done: false,
     ended: passed(content, now),
   };
 }

@@ -1138,12 +1138,14 @@ attending a published Global Event or by making one of their own, and enters ano
 join that the Leader accepts or by the Leader's invitation. A plan with a
 Friend is a Closed Quest the User makes and invites the Friend into. The routes, all a User's:
 
-- `POST /quests` with `{ "globalEventId": "...", "title"? }` attends the Global Event and answers 201 with the User's
+- `POST /quests` with `{ "globalEventId": "...", "title"?, "takenAlone"? }` attends the Global Event and answers 201 with the User's
   Quest for it. The first time it creates the Quest, with the `title` given (1 to 50 characters once trimmed) or else
   the event's, the User as its only Holder and the Sub Quest for attending. The title is the Quest's own: it does not
   follow later changes to the event's title, which the attending Sub Quest and `globalEvent` still read. Attending
   again, also twice at the same moment, answers the same Quest and changes nothing, its title included, so it takes no
-  `Idempotency-Key`.
+  `Idempotency-Key`. With `"takenAlone": true` (P06 ticket 190) a new Quest is taken alone, capacity 1 and no 파티, so
+  it counts as no 파티 made; a Quest the User took alone for the event stays alone, and one that is not taken alone is
+  answered as it is. Without it, a Quest the User took alone for the event gathers others from then on.
 - `POST /quests/own` makes a Quest of the User's own, without a Global Event, and answers 201 with it. It requires an
   `Idempotency-Key`, which is why it is a route apart from attending. The body:
   `{ "title": "저녁 같이 먹어요", "subQuests": [{ ... }, { ... }], "joinPolicy": "open", "board": "meal", "description": "…" }`:
@@ -1229,6 +1231,7 @@ A Quest reads:
       },
       "completion": "by_hand",
       "cancelled": false,
+      "done": false,
       "ended": false
     }
   ],
@@ -1247,8 +1250,10 @@ A Quest reads:
 - A Sub Quest's `place` is `null` when it has none. `placeId` is the Place's id for a Place from the list, whose name
   is then the `label`, and `null` for a point.
 - `done` is the reading User's: `true` once the Leader marked the Quest done for every Holder or the reader marked it
-  for themselves. `doneForAll` is `true` while the Leader's mark stands, which only the Leader undoes. A Sub Quest's `ended` is the same for every
-  Holder. Overlapping times, within a Quest or across a User's Quests, are accepted.
+  for themselves. `doneForAll` is `true` while the Leader's mark stands, which only the Leader undoes. A Sub Quest's
+  `ended` is the same for every Holder. A Sub Quest's `done` is always `false`: it is kept only for apps from before
+  P06 ticket 190, whose answer check requires it, and nothing sets it. Overlapping times, within a Quest or across a
+  User's Quests, are accepted.
 - `board` is `null` for a Closed Quest, `description` is `""` when there is none, and `createdAt` is when the Quest was
   made.
 - `classQuest` is `true` for a Class Quest and `false` for every stored Quest. `leader` and `createdAt` are `null` for
@@ -1330,7 +1335,7 @@ from `TimetableService.classesOf`:
   `null`, `description` is `""`, `capacity` is 1, `joinPolicy` is `closed` and the User is its only Holder.
 - It has one Sub Quest for each of the class's times today, in the order of their starts. The Sub Quest's `id` is the
   time's, `attending` is `false`, its `title` is the course name, `startsAt` and `endsAt` are today's start and end as
-  instants (the `HH:MM` at +09:00), `completion` is `by_time`, and `cancelled` is `false`. Its `done` and `doneForAll` are `false`. Its `place` is
+  instants (the `HH:MM` at +09:00), `completion` is `by_time`, and `cancelled` and `done` are `false`. The Quest's `done` and `doneForAll` are `false`. Its `place` is
   the time's Place, labelled `<Place name> <room>`, or the Place's name alone for a time without a room; a time without
   a Place gives `null`, and its room is not shown.
 - Its `classmates` are the accepted Friends with a time today on the same weekday, at the same `startTime` and

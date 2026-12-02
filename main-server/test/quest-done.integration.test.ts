@@ -100,7 +100,7 @@ describe('A Sub Quest with an end time', () => {
     expect(after.body).toMatchObject({ subQuests: [{ ended: false }, { ended: true }] });
   });
 
-  it('has no mark of done of its own', async () => {
+  it('has no mark of done of its own: its `done`, kept for apps from before P06 ticket 190, is always false', async () => {
     const user = await signInUser(app);
     const { questId } = await questFor(app, user, (await storeEvent(prisma)).id);
     await subQuestIn(app, user, questId, { title: '카페' });
@@ -111,7 +111,7 @@ describe('A Sub Quest with an end time', () => {
     const { subQuests } = z.object({ subQuests: z.array(z.looseObject({})) }).parse(response.body);
     expect(subQuests).toHaveLength(2);
     for (const subQuest of subQuests) {
-      expect(subQuest).not.toHaveProperty('done');
+      expect(subQuest).toHaveProperty('done', false);
     }
   });
 });

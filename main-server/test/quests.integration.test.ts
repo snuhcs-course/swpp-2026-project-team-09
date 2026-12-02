@@ -48,8 +48,8 @@ afterAll(async () => {
 });
 
 const KIM = { name: '김철수', department: '경영학과' };
-// A Sub Quest nobody cancelled, whose end has not passed.
-const UNTOUCHED = { cancelled: false, ended: false };
+// A Sub Quest nobody cancelled, whose end has not passed. Its `done` is always false (P06 ticket 190).
+const UNTOUCHED = { cancelled: false, done: false, ended: false };
 
 describe('Attending a Global Event', () => {
   it('gives a Quest with the Global Event, the User as its Holder and a Sub Quest for attending', async () => {
