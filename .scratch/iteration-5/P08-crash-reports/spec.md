@@ -4,7 +4,8 @@ Status: ready-for-agent
 
 This spec has two parts. The first, from Problem Statement to Out of Scope, is crash reporting with Sentry (tickets 01
 to 09). The second, [Usage data with PostHog](#usage-data-with-posthog), counts how the app is used (tickets 10 to
-16). The folder keeps its first name.
+17). The third, [Beta additions](#beta-additions), adds the events the beta test's plan needs (tickets 18 to 28,
+`needs-triage`). The folder keeps its first name.
 
 ## Problem Statement
 
@@ -264,7 +265,7 @@ choice is made, and nothing while it is off. Sentry and its switch "오류 보�
 
 #### Events
 
-Only these events exist. Every name is `object_verb` in snake case: the object is what the event is about, the verb
+Only these events exist, and those of [Beta additions](#beta-additions). Every name is `object_verb` in snake case: the object is what the event is about, the verb
 what happened to it. Each of the five actions has three stages, `<action>_requested`, `<action>_completed` and
 `<action>_failed`.
 
@@ -493,7 +494,8 @@ The code covers both platforms. The iOS build and its check are the owner's own,
 
 - Any event not in the table above, autocapture of any kind, session replay, feature flags, surveys, heatmaps.
 - Person properties, groups, and PostHog's data warehouse.
-- The kind of the Assistant's answer, and other server-side analyses (questions for the reviewer, below).
+- The kind of the Assistant's answer, and other server-side analyses (questions for the reviewer, below). Both are
+  taken up by [Beta additions](#beta-additions).
 - The Party (활성 파티) and the 관정도서관 group study rooms.
 - A page of the admin site for usage data.
 - A paid PostHog plan, and PostHog Cloud EU.
@@ -510,6 +512,143 @@ Each has the answer the work follows until a reviewer says otherwise.
    Current answer: an optional item on the consent screen and a switch in 내 정보 that writes the same account value,
    since 개인정보 보호법 제16조 3항 and 제22조 5항 bar refusing the service over information it does not need, and
    제37조 lets a User withdraw consent.
+
+## Beta additions
+
+The beta test (2026-12-07 to 12-11, recruiting from the evening of 12-06) is measured by the team's Beta Testing Plan
+(sections 1, 3.2, 3.3, 4 and 5). None of the plan's section 3.2 items exist on the main line yet (checked
+2026-12-01). This part adds what the plan's metrics need and no more. The product owner settled the list on
+2026-12-02; where the code showed that a row could not work as written, the intent is kept and the mechanism changed,
+and each such change is listed in [Changes to the owner's list](#changes-to-the-owners-list) for the reviewer.
+
+### What is measured, and why
+
+The plan's goals: O1, a new student finishes set-up with the app's own guidance and reaches the main tabs and core
+features; O2, students ask the AI in their own words and the answer leads to an action; O3, 파티 and invitations bring
+students who did not know each other together; section 4, the AI's quality, the timetable's reading among it; section 5,
+feedback and bugs.
+
+| #   | Event or property                                                | Side   | Values                                                                                                                         | Plan metric                                                  | Priority | Ticket |
+| --- | ---------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | -------- | ------ |
+| 1   | `party_join_completed`, new properties                           | server | `friends_in_party` and `strangers_in_party` (counts of the other Holders), `leader_was_friend` (yes/no)                        | O3 connected parties                                         | must     | 19     |
+| 2   | `party_creation_completed`, new properties                       | server | `invited_count` (every invitee is a Friend), `global_event` (yes/no); public or private is the existing `visibility`           | O3 parties among Friends only                                | must     | 19     |
+| 3   | `party_closed` (new)                                             | server | `members`, `pairs_not_friends`, `visibility`, `joined_directly`, `joined_by_request`, `joined_by_invitation` (counts), `ended` | O3 composition kept before the 파티 goes; share Friends-only | must     | 19     |
+| 4   | `friendship_creation_completed`, new property                    | server | `same_party` (yes/no)                                                                                                          | O3 new Friends through 파티                                  | must     | 20     |
+| 5   | `party_activated` and `party_entered` (new)                      | server | holders rung, strangers among them (yes/no); per entry, a stranger to the members (yes/no)                                     | O3 met on the day                                            | spare    | 26     |
+| 6   | `holder_note_saved` (new, 한마디)                                | server | `visibility`, `strangers_in_party` (yes/no)                                                                                    | O3 한마디 between strangers                                  | spare    | 26     |
+| 7   | `assistant_reply_completed`, new properties                      | app    | `answer_kind` (`plan`, `party`, `event`, `lookup`, `study`, `library`, `fresh_guide`, `text`), `has_action` (yes/no), `steps`  | O2 actionable answers; 4 answer time by kind                 | must     | 21     |
+| 8   | `assistant_reply_completed` and `_failed`, new property          | app    | `duration_ms`                                                                                                                  | O2 answer time p95 20 s                                      | must     | 21     |
+| 9   | `assistant_reply_cancelled` (new)                                | app    | `how` (`stopped`, `new_conversation`, `sent_again`)                                                                            | O2 delivery rate 95% (a cancel is no failure)                | must     | 21     |
+| 10  | `origin` on the 파티, join, seat and solo plan events            | app    | the `answer_kind` the action started from, or `none`                                                                           | O2 in-app action 25%                                         | must     | 22     |
+| 11  | `solo_plan_creation_requested`, `_completed`, `_failed` (new)    | app    | `reason`, `code` on failure, as the five actions                                                                               | O2 in-app action                                             | must     | 22     |
+| 12  | `assistant_action_pressed` (new)                                 | app    | `button` (`create`, `join`, `book`, `save`, `route`), `answer_kind`                                                            | O2 pressed but not finished, against never pressed           | good     | 21     |
+| 13  | `screen_viewed` for the 행사 and 파티 sheets                     | app    | the sheet as a route word                                                                                                      | O1 tab reach 60%                                             | must     | 23     |
+| 14  | `friend_panel_opened` (new)                                      | app    | none                                                                                                                           | O1 core feature reach: Friends                               | must     | 23     |
+| 15  | `assistant_opened` (new)                                         | app    | `how` (`input_focused`, `sheet_raised`)                                                                                        | O1 core feature reach: AI                                    | must     | 23     |
+| 16  | `onboarding_step` (new)                                          | app    | `step`, `skipped` (yes/no)                                                                                                     | O1 where set-up stops                                        | good     | 23     |
+| 17  | `location_sharing_changed` (new)                                 | server | `what` (`master`, `friend`, `party`), `on` (yes/no), `level` (`timetable`, `building`, `exact`) for a Friend                   | O1 core feature reach: Location Sharing                      | good     | 20     |
+| 18  | `timetable_import_requested`, `_completed`, `_failed` (new)      | app    | `read_by` (`server`, `phone`), `duration_ms`, `classes_added`, `left_out_unsure`, `left_out_rule`, `left_out_over_limit`       | 4 timetable reading                                          | must     | 24     |
+| 19  | `timetable_class_added`, `_changed`, `_deleted` (new)            | app    | `from_last_import` (yes/no)                                                                                                    | 4 misread and missed classes                                 | must     | 24     |
+| 20  | `survey_card_shown`, `_opened`, `_dismissed`, `_submitted` (new) | app    | none                                                                                                                           | 5.1 survey response rate                                     | must     | 25     |
+| 21  | `bug_report_opened` (new)                                        | app    | `route` of the screen it was pressed on                                                                                        | 5.2 report path used                                         | good     | 25     |
+| 22  | `push_opened` (new)                                              | app    | `kind` (`invitation`, `join_request`, `holder_note`, `party_news`, `other`)                                                    | notifications bring Users back                               | spare    | 25     |
+| 23  | `guide_viewed` (new, 새내기 가이드)                              | app    | `guide` (the list, or one of the 12 guides' keys)                                                                              | freshmen use the guide                                       | spare    | 25     |
+| 24  | The database snapshot                                            | server | ids and times of 파티, Holders, Friendships and Parties, several times a day; no PostHog event                                 | O3 public 파티 use and connected parties; a backup to 1–4    | good     | 27     |
+
+Priority: **must**, a plan metric cannot be computed without it; **good**, a metric is better with it; **spare**, built
+only if time is left. The dashboard's new sections are ticket 28.
+
+### What is sent, and what never is
+
+The rules of [Usage data with PostHog](#usage-data-with-posthog) hold for every row above: only for a User whose account
+holds the current version with usage chosen, read for each event; the app's events only through the registry
+(`mobile/src/telemetry/events.ts`), the main server's only through its registry (`main-server/src/usage/usage-events.ts`).
+
+- A property is a count, yes/no, a duration in milliseconds, or a word of a closed list in the registry. A route is the
+  layer's scrubbed route.
+- No event carries another User's id, a Quest's or a Party's id, a name, a title, a Place, a note's or a message's
+  text, an answer's text, a class's name or room, or the screenshot. "Friends with" and "strangers" are counts or
+  yes/no, never who.
+- The main server's properties are strings today (`UsageMessage` in `main-server/src/usage/usage.service.ts`); they
+  become strings, numbers and booleans, typed per event as now.
+- The database snapshot (row 24) is not a PostHog event: it stays in AWS, holds ids and times only, and is read by the
+  team (ticket 27).
+
+### The policy and the consent version
+
+- The privacy policy's part "사용 기록" (`mobile/src/screens/legal-documents.ts`) gains the new kinds: whether the
+  members of a 파티 were Friends (counts only), whether two new Friends were in one 파티, the Assistant's answer
+  kinds, its answer time and the buttons pressed under it, the timetable's reading results (counts only, never the
+  picture or a class), set-up steps, Location Sharing turned on or off (never a position), the survey card, the bug
+  report button, notifications opened and 새내기 가이드 views. A new paragraph says the database snapshot exists, what
+  it holds, that it covers every User of the beta and not only those who chose usage data (the plan's database metrics
+  count everyone, section 3.3), who reads it and that it is deleted at the course's end.
+- `CONSENT_VERSION` goes from 1 to 2 in `main-server/src/users/consent.ts` and `mobile/src/consent/kept-consent.ts`, in
+  the same pull request as the policy. Every User is asked again at their next start, by the existing rule (the
+  account's version is below the app's), on the consent screen with ticket 17's two answers.
+- The phone's old `consented` flag no longer stands for an agreement once the version is 2: the quiet carry-over
+  (ticket 11) applies to version 1 only.
+- This ships in one Release before recruiting on 12-06 evening, as ticket 18, and every other ticket of this part ships
+  after it.
+
+### The release order
+
+- An `all` Release: the main server first, then its app job publishes the over-the-air update (infra README, "The
+  app's bundle"). Between the two, the main server holds version 2 while phones still hold 1, so the main server sends
+  nothing for anyone until each User answers the new screen; the app's events of version 1 go on under the old policy.
+  The gap lasts the Release's run.
+- Then each server ticket in a main server Release and each app ticket in an over-the-air update, in any order: an app
+  event whose server counterpart is not out yet only lacks its comparison. No ticket changes a native file or the
+  fingerprint, and each app ticket checks that.
+- Ticket 25's `push_opened` needs one field added to the push's data on the main server (its ticket says so); an app
+  without it ignores the field.
+
+### The dashboard
+
+- The dashboard "Beta" (ticket 16) and its six insights stay exactly as they are: names, places and queries.
+- Below them, five sections, each a text card followed by its new insights: (1) 처음 설정과 기능 접근 (O1), (2) AI 답과
+  행동 (O2), (3) 파티와 만남 (O3), (4) AI 품질 신호 (the timetable's reading), (5) 피드백. No links section.
+- The new insights count only the cohort "집계 대상 테스터": Users who first used the app from 12-07 to 12-09, team and
+  test accounts out (their ids are kept in PostHog's cohort, never in the repository). A metric over each tester's
+  first three days is a HogQL insight. The project's time zone is checked to be Asia/Seoul first.
+- Korean insight names. Built through PostHog's API as ticket 16 was, each query kept as JSON under `references/`.
+
+### Changes to the owner's list
+
+Where the code shows a row cannot work as written; the intent is kept. Each is a question for the reviewer.
+
+1. **Row 2, invitations at creation.** Every invitation goes to a Friend by rule (`InvitationsService.create` refuses
+   `FRIEND_NOT_FOUND`), and the 파티 form invites nobody when it makes the Quest. So the property is `invited_count`,
+   the Friends a Plan invited in the same request (0 for the form and a Global Event's Quest), and "made among Friends
+   only" is read from `party_closed` (`pairs_not_friends` 0) and the snapshot.
+2. **Row 3, how each member joined, and when a 파티 closes.** A Holder row (`QuestHolder`) does not keep how it
+   entered, so ticket 19 adds a column for it, written by the three ways in; Holders from before it count as none of
+   the three. A Quest is deleted only when its Leader ends it or its last Holder leaves; most are marked done or simply
+   pass. So `party_closed` is sent once per 파티 at the first of: its last step's end passes (a minute check), the
+   Leader marks it done, or it is deleted; `ended` says which. A column on the Quest keeps that it was sent. When the
+   last Holder leaves, `members` counts that Holder alone.
+3. **Row 4, "were in the same Party".** Read when the friendship is stored: both hold one Quest, done or not. A 파티
+   deleted before the friendship is not seen; the snapshot covers it.
+4. **Row 5, members at activation.** A Party is opened with its opener alone (`PartiesService.open`), so
+   `party_activated` carries the Quest's Holders it rings and whether any two are not Friends, and a new event
+   `party_entered` is sent for each later member, with whether they are a stranger to the members.
+5. **Row 7, answer kinds.** Worked out on the phone from the reply's shape. A reply with none of the seven (plain
+   words, a refusal) is `text`, an eighth word. A reply of several requests (`steps`) takes its first answer's kind
+   and carries `steps`. "Fresh guide" is `fresh_guide`, the plan's "튜토리얼".
+6. **Row 9, cancel.** 그만, 새 대화 and a new message while waiting drop the reply but do not abort its request, whose
+   `_completed` still arrives. The delivery rate is therefore 1 − `_failed` ÷ (`_requested` − `_cancelled`).
+7. **Row 10, origin across screens.** An action often starts on another screen than the chat (a card opens the room,
+   then 참여). The layer keeps the `answer_kind` of the last `assistant_action_pressed` for 10 minutes, or until
+   another tab is opened, and the next `_requested` of a 파티, join, seat or solo plan takes it and clears it.
+8. **Row 11, which solo plans.** A Plan taken alone (`sendPlan`'s alone branch in
+   `mobile/src/features/assistant/tracked-requests.ts`) and the 파티 form's 혼자; `origin` tells them apart.
+9. **Row 22, the notification's kind.** A push carries only its `url` today (`main-server/src/push/push.service.ts`).
+   The main server adds the Notification's `kind` to the push's data, and the app maps it to the five words.
+10. **Row 24, the snapshot holds rows, not counts.** "Public 파티 use" is per tester, and a connected 파티 compares a
+    friendship's acceptance with a Holder's entry, so counts are not enough. It holds ids and times only, stays in
+    AWS, covers every User (as the plan's database metrics do), and is deleted at the course's end.
+11. **Consent.** Raising the version asks everyone again, including those carried over quietly in ticket 11, and the
+    main server sends nothing between the server Release and each User's new answer.
 
 ## Tickets
 
@@ -531,9 +670,25 @@ Each has the answer the work follows until a reviewer says otherwise.
 | 14  | The main server's events: the closing stage of four actions                         | Code                          | 10                                                |
 | 15  | The settings, the Release, and the check that events arrive                         | A person                      | 11 to 14                                          |
 | 16  | The dashboard "Beta" in PostHog                                                     | An agent, with a person's key | 15                                                |
+| 17  | The consent screen asks for an answer on usage data, with two buttons               | Code                          | 11                                                |
+| 18  | Beta: the policy's new kinds and `CONSENT_VERSION` 2 (must)                         | Code and a person's review    | None                                              |
+| 19  | Beta: a 파티's members on create and join, and `party_closed` (must)                | Code                          | 18 to ship                                        |
+| 20  | Beta: Friends through a 파티, and Location Sharing changed (must, good)             | Code                          | 18 to ship                                        |
+| 21  | Beta: the Assistant's answer kind, time, cancel and buttons (must)                  | Code                          | 18 to ship                                        |
+| 22  | Beta: where an action started, and solo plans (must)                                | Code                          | 21                                                |
+| 23  | Beta: sheets, the Friend panel, the Assistant opened, set-up steps (must, good)     | Code                          | 18 to ship                                        |
+| 24  | Beta: the timetable's import and its classes (must)                                 | Code                          | 18 to ship                                        |
+| 25  | Beta: survey card, bug report, push opened, guide viewed (must to spare)            | Code                          | 18 to ship; the survey card and bug button exist  |
+| 26  | Beta: `party_activated`, `party_entered` and 한마디 (spare)                         | Code                          | 19                                                |
+| 27  | Beta: the database snapshot (good)                                                  | Code, and a person's steps    | 18 to ship                                        |
+| 28  | Beta: the dashboard's five new sections (must)                                      | An agent, with a person's key | 18 to 24 on Production                            |
 
 02, 03 and 05 can be built before the account exists, since a build without the DSN is silent. Ticket 02 changes
 native files and raises `version`; 03 to 05 do not.
+
+Tickets 18 to 28 are the [Beta additions](#beta-additions), all `needs-triage`. Ticket 18 ships first, in an `all`
+Release before 12-06 evening; the others follow it in any order, server tickets by a main server Release and app
+tickets over the air, and none changes a native file.
 
 Tickets 10 to 16 change no native file and need no new APK: each app ticket is an over-the-air update, and ticket 12
 checks the fingerprint. Their order keeps the main line releasable. Ticket 10 is the main server alone, and changes
