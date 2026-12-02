@@ -20,10 +20,11 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import type { ReactElement, ReactNode } from 'react';
+import { Fragment, type ReactElement, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import type { CardFact } from '@/api/lookup-types';
 import { myPartyQuery, questsQuery } from '@/api/queries';
 import { ButtonRow, color, Icon, type IconName, radius, type RowAction, shadow, space, text } from '@/design-system';
 import { useFriendFacts } from '@/features/assistant/use-tap-answer';
@@ -68,6 +69,8 @@ export interface CardProps {
   onDetail?: (detail: CardDetail) => void;
   // 길찾기 for a card with a way there: "길찾기 ›" at the end of its place line, unless it is the card's one action.
   onRoute?: () => void;
+  // The way there as its building's card says it (P06-193): its lines under the place line, "길찾기 ›" at their end.
+  way?: readonly CardFact[];
 }
 
 // A card's ✕, at the end of its head.
@@ -137,7 +140,8 @@ function Lines({
   card,
   onSeen,
   onRoute,
-}: Pick<CardProps, 'card' | 'onSeen'> & { onRoute: (() => void) | undefined }): ReactElement | null {
+  way = [],
+}: Pick<CardProps, 'card' | 'onSeen' | 'way'> & { onRoute: (() => void) | undefined }): ReactElement | null {
   const userId = friendIdOf(card.id);
   const facts = useFriendProfile(userId)?.facts ?? null;
   const tapped = useFriendFacts(userId);
@@ -150,14 +154,25 @@ function Lines({
     <View style={styles.lines}>
       {facts === null ? null : <SeenRow onPress={onSeen} seen={facts.seen} />}
       {tapped === null ? (
-        card.lines.map(({ icon, text: words }, index) => (
-          <Line
-            icon={icon}
-            key={`${icon}:${words}`}
-            onRoute={index === placeLineOf(card) ? onRoute : undefined}
-            words={words}
-          />
-        ))
+        card.lines.map(({ icon, text: words }, index) => {
+          const place = index === placeLineOf(card);
+          const line = (
+            <Line
+              icon={icon}
+              key={`${icon}:${words}`}
+              onRoute={place && way.length === 0 ? onRoute : undefined}
+              words={words}
+            />
+          );
+          return place && way.length > 0 ? (
+            <Fragment key={`${icon}:${words}`}>
+              {line}
+              <CardFacts facts={way} {...(onRoute === undefined ? {} : { onRoute })} />
+            </Fragment>
+          ) : (
+            line
+          );
+        })
       ) : (
         <CardFacts facts={tapped} />
       )}
@@ -296,7 +311,7 @@ function Body(props: CardProps): ReactElement {
   return (
     <>
       <Note mark={card.mark} />
-      <Lines card={card} onRoute={onLine ? onRoute : undefined} onSeen={onSeen} />
+      <Lines card={card} onRoute={onLine ? onRoute : undefined} onSeen={onSeen} way={props.way} />
       {card.study === undefined ? null : <StudyRows key={`study:${card.id}`} study={card.study} />}
       <Choices card={card} key={card.id} onChoose={onChoose} />
       <Buttons card={card} extra={extra} onLine={onLine} onPrimary={onPrimary} openDetail={openDetail} />

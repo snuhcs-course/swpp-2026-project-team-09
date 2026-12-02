@@ -13,7 +13,9 @@ import type { CardView } from '@/features/map/adapter';
 import { useNotReadyToast } from '@/design-system';
 import type { PickedEvent } from '@/screens/events/event-sheets';
 import { useOpenPartyCreate } from '@/screens/events/use-party-create';
+import { targetOfGuide } from '@/features/map/route-target';
 import { withSceneAction } from './answer/quest-scene-frame';
+import { useCardWay } from './card-way';
 import type { ChatSheetControl } from './chat-sheet';
 import { ROUTE_PADDING } from './layout';
 import { openMenus } from './map-bottom';
@@ -118,6 +120,8 @@ function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin })
   const { selection, chat, onHeight, card, join, route } = props;
   const press = usePrimaryPress(props, join);
   const meet = useMeet(join.cardOf(card), chat);
+  const routed = ROUTED.has(card.kind);
+  const { way, guide } = useCardWay(routed ? card : null);
   return (
     <>
       <CardOrSeen
@@ -127,11 +131,12 @@ function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin })
         onPrimary={() => {
           press(card);
         }}
-        {...(ROUTED.has(card.kind)
+        {...(routed
           ? {
               onRoute: (): void => {
-                route.routeTo(card);
+                route.routeTo(guide === null ? card : targetOfGuide(guide));
               },
+              way,
             }
           : {})}
         selection={selection}
