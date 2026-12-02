@@ -45,6 +45,7 @@ export function isQuest(value: unknown): value is Quest {
     ['boolean', 'undefined'].includes(typeof field(value, 'takenAlone')) &&
     ['boolean', 'undefined'].includes(typeof field(value, 'seatStay')) &&
     ['boolean', 'undefined'].includes(typeof field(value, 'done')) &&
+    ['boolean', 'undefined'].includes(typeof field(value, 'doneForAll')) &&
     isNumber(field(value, 'waitingJoinRequests')) &&
     (field(value, 'members') === undefined || listOf(isQuestMember)(field(value, 'members'))) &&
     isRoomRequestOrNone(field(value, 'roomRequest')) &&

@@ -199,3 +199,62 @@ describe('a Quest marked done, on the map', () => {
     expect(screen.getByTestId('quest-count')).toHaveTextContent('2');
   });
 });
+
+// The user, 2026-12-02 (P06 ticket 190): a Quest whose time ended today is in 완료 too, with the same ✓, which does
+// nothing on a press; the Leader's mark is for every Holder and only the Leader takes it back.
+function questsWith(id: string, change: (quest: Quest) => Quest): void {
+  jest
+    .spyOn(mockClient, 'listQuests')
+    .mockResolvedValue(QUESTS.map((quest) => (quest.id === id ? change(quest) : quest)));
+}
+
+const CAREER_DONE = 'AI 커리어 설명회 완료';
+
+describe('a ✓ in 완료 nobody here may take back', () => {
+  it('is on a Quest that ended by time today, which counts no more and does nothing on a press', async () => {
+    questsWith('q-dinner', (quest) => ({
+      ...quest,
+      subQuests: quest.subQuests.map((step) => ({ ...step, ended: true })),
+    }));
+    const unmark = jest.spyOn(mockClient, 'unmarkQuestDone');
+    const user = await openQuests();
+    expect(screen.getByRole('header', { name: '퀘스트 2' })).toBeVisible();
+
+    await user.press(screen.getByRole('button', { name: '완료 · 1' }));
+    expect(circle()).toBeChecked();
+    await user.press(circle());
+    await pass(1000);
+
+    expect(unmark).not.toHaveBeenCalled();
+    expect(circle()).toBeChecked();
+    expect(screen.getByRole('header', { name: '퀘스트 2' })).toBeVisible();
+  });
+
+  it("is a member's ✓ of the Leader's mark for everyone, which does nothing on a press", async () => {
+    questsWith('q-ai', (quest) => ({ ...quest, done: true, doneForAll: true }));
+    const unmark = jest.spyOn(mockClient, 'unmarkQuestDone');
+    const user = await openQuests();
+
+    await user.press(screen.getByRole('button', { name: '완료 · 1' }));
+    await user.press(circle(CAREER_DONE));
+    await pass(1000);
+
+    expect(unmark).not.toHaveBeenCalled();
+    expect(circle(CAREER_DONE)).toBeChecked();
+    expect(screen.getByRole('header', { name: '퀘스트 2' })).toBeVisible();
+  });
+});
+
+describe("the Leader's ✓ of the mark for everyone", () => {
+  it('is taken back by the Leader, for everyone', async () => {
+    questsWith('q-dinner', (quest) => ({ ...quest, done: true, doneForAll: true }));
+    const unmark = jest.spyOn(mockClient, 'unmarkQuestDone');
+    const user = await openQuests();
+
+    await user.press(screen.getByRole('button', { name: '완료 · 1' }));
+    await user.press(circle());
+    await pass(700);
+
+    expect(unmark).toHaveBeenCalledWith('q-dinner');
+  });
+});

@@ -72,6 +72,20 @@ function Moving({ motion, children }: { motion: boolean; children: ReactNode }):
   );
 }
 
+// What a press on a row's circle does: a class has none; a ✓ only its own mark of done takes back (`undoable`), so one
+// ended by time, or marked by the Leader for everyone on a member's phone, does nothing (P06 ticket 190).
+function circleOf(row: QuestRowView, marks: DoneMarks): (() => void) | 'fixed' | null {
+  if (row.kind === 'class') {
+    return null;
+  }
+  if ((row.done || row.ended) && !row.undoable) {
+    return 'fixed';
+  }
+  return () => {
+    marks.press(row.id, row.done);
+  };
+}
+
 interface RowsProps {
   rows: readonly QuestRowView[];
   marks: DoneMarks;
@@ -84,14 +98,8 @@ function Rows({ rows, marks, motion }: RowsProps): ReactElement {
       {rows.map((row) => (
         <Moving key={row.id} motion={motion}>
           <QuestRow
-            done={marks.shown(row.id, row.done)}
-            onDone={
-              row.kind === 'class'
-                ? null
-                : () => {
-                    marks.press(row.id, row.done);
-                  }
-            }
+            done={marks.shown(row.id, row.done || row.ended)}
+            onDone={circleOf(row, marks)}
             onPress={() => {
               press(row);
             }}
@@ -149,23 +157,25 @@ function Groups({ rows, done, marks, motion }: { done: readonly QuestRowView[] }
 
 const MAKE_QUEST = {
   label: '퀘스트 만들기',
-  icon: 'plus',
+  // The 파티 tab's pencil: the same act, the same form (the user, 2026-12-02).
+  icon: 'pencil',
   onPress: (): void => {
     router.push('/party-form');
   },
 } as const;
 
-// The User's Quests on a whole white screen, the `MainQuests` frame (A04 ticket 08, P06 ticket 190): every Quest that
-// has not ended, by the day it starts, with chips that filter classes, Parties and Quests taken alone. A row's circle
-// marks the Quest done, which folds it into 완료 at the bottom; the counts leave it out. 퀘스트 만들기 at the bottom.
+// The User's Quests on a whole white screen, the `MainQuests` frame (A04 ticket 08, P06 ticket 190): every Quest still
+// ahead, by the day it starts, with chips that filter classes, Parties and Quests taken alone. A row's circle marks the
+// Quest done, which folds it into 완료 at the bottom with the Quests that ended by time today (the main server lists
+// those until the day ends); the counts leave them out. A class that ended leaves the list. 퀘스트 만들기 at the bottom.
 export function QuestsScreen(): ReactElement {
   const { data, isPending, refetch } = useQuestRows();
   const [filter, setFilter] = useState<Filter>('all');
   const marks = useDoneMarks();
   const motion = !useReduceMotion();
   useCoverMap(true);
-  const quests = data?.filter(({ ended }) => !ended);
-  const ahead = quests?.filter(({ done }) => !done) ?? [];
+  const quests = data?.filter(({ ended, kind }) => !ended || kind !== 'class');
+  const ahead = quests?.filter(({ done, ended }) => !done && !ended) ?? [];
   const count = (kind: Filter): number => ahead.filter((row) => FILTER_OF[row.kind] === kind).length;
   const shown = (quests ?? []).filter((row) => filter === 'all' || FILTER_OF[row.kind] === filter);
   return (
@@ -191,10 +201,10 @@ export function QuestsScreen(): ReactElement {
     >
       {quests === undefined ? null : (
         <Groups
-          done={shown.filter(({ done }) => done)}
+          done={shown.filter(({ done, ended }) => done || ended)}
           marks={marks}
           motion={motion}
-          rows={shown.filter(({ done }) => !done)}
+          rows={shown.filter(({ done, ended }) => !done && !ended)}
         />
       )}
       {quests === undefined && isPending ? <LoadingState /> : null}

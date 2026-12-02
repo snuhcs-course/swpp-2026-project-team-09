@@ -22,15 +22,22 @@ BDNK9epRJ4sttkeKGe3e1B, section 1). Decided:
 7. One filled "퀘스트 만들기" under the list, a "혼자" chip after 강의 and 파티, a flag for a Quest taken alone, and no
    "시간 미정" at a row's end.
 
-Built in their simple form and easy to change: done is each Holder's own (5), and a timed Quest whose time passed is
-left as it is (8).
+Decided later the same day:
+
+5. A member's circle marks the Quest done for that member alone. The Leader's circle marks it done for every Holder,
+   and only the Leader's ✓ takes that back; a member who marked their own stays done. A member's ✓ of the Leader's
+   mark does nothing on a press. A Quest taken alone: its Holder is the Leader.
+8. A timed Quest whose end passed goes to "완료" by itself, with nothing stored: `GET /quests` lists the Quests that
+   ended today in Korea, and they leave at midnight. Its ✓ looks the same and does nothing on a press.
+   The make button takes the 파티 tab's pencil.
 
 ## What changes
 
-- Main server: `QuestHolder.doneAt`, `POST`/`DELETE /quests/:questId/done` (204; 404 `QUEST_NOT_FOUND` for a
-  non-Holder, 409 `CLASS_QUEST` for a class; a change signals `quests-changed` to the User alone), `done` on the Quest
-  as the reader reads it. A done Quest is still listed. Migration `20261202120000_quest_done` adds `done_at` and drops
-  `sub_quest_progress`.
+- Main server: `QuestHolder.doneAt` (a member's own) and `Quest.doneAt` (the Leader's, for everyone),
+  `POST`/`DELETE /quests/:questId/done` (204; 404 `QUEST_NOT_FOUND` for a non-Holder, 409 `CLASS_QUEST` for a class;
+  the Leader's change signals `quests-changed` to every Holder, a member's to that member), `done` and `doneForAll` on
+  the Quest. A done Quest is still listed, and so is one whose last step ended today in Korea (`isListed`). Migration
+  `20261202120000_quest_done` adds both `done_at` columns and drops `sub_quest_progress`.
 - App: `src/screens/quests/quest-row.tsx` (the row and its circle), `quests-screen.tsx` (opaque, chips with 혼자, the
   완료 fold, Reanimated moves, the footer), `src/features/quests/use-quest-done.ts` (the 0.7 s hold, the optimistic
   move and its undo on a refusal), `ListRow`'s `faded`, `QuestRound`'s flag. On the map a done Quest has no mark,
@@ -41,6 +48,9 @@ left as it is (8).
 
 The motion (the 0.7 s hold, the row closing in 0.2 s, the rows below moving up, the fold title fading in), the
 circle's size and hit area, and the mark leaving the map were checked only by the tests.
+
+Open for the user: 내 파티 now also shows a 파티 that ended today until midnight, as `GET /quests` lists it; before,
+only one whose Party was still on stayed. An ended class still leaves the Quest list.
 
 ## Tests red on 5.0/Main too
 
@@ -54,7 +64,7 @@ The nine of ticket 180 are unchanged; of the files this ticket ran, these failed
 
 ### Agent usage (2026-12-02)
 
-- Agent time: about 1 hour 45 minutes, this session and one server subagent working at the same time. It is an
-  estimate.
-- Tokens: the server subagent used about 194,000 tokens in all, without a split of input and output or of cache reads
-  and writes. The session's own totals are not readable from here.
+- Agent time: about 3 hours 15 minutes, this session and one server subagent working at the same time, with the
+  P06-180 fixes of the same afternoon apart. It is an estimate.
+- Tokens: the server subagent used about 432,000 tokens in all over its two runs, without a split of input and output
+  or of cache reads and writes. The session's own totals are not readable from here.

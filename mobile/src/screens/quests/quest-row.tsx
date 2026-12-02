@@ -13,15 +13,30 @@ import { type QuestRowView, UNTIMED } from '@/features/quests/adapter';
 const CIRCLE = 28;
 const CIRCLE_SLOP = 10;
 
-// The circle at a row's end (P06 ticket 190): empty, and filled with ✓ once the Quest is done; a press turns it.
-function DoneCircle({ done, title, onPress }: { done: boolean; title: string; onPress: () => void }): ReactElement {
+function ignore(): void {
+  // A ✓ that nobody here may take back.
+}
+
+// The circle at a row's end (P06 ticket 190): empty, and filled with ✓ once the Quest is done; a press turns it. A ✓
+// nobody here may take back, one ended by time or the Leader's for everyone on a member's phone, looks the same and
+// does nothing.
+function DoneCircle({
+  done,
+  title,
+  onPress,
+}: {
+  done: boolean;
+  title: string;
+  onPress: (() => void) | null;
+}): ReactElement {
   return (
     <Pressable
       accessibilityLabel={`${title} 완료`}
       accessibilityRole="checkbox"
-      accessibilityState={{ checked: done }}
+      accessibilityState={{ checked: done, disabled: onPress === null }}
       hitSlop={CIRCLE_SLOP}
-      onPress={onPress}
+      // A fixed ✓ still takes the press, so that it does not open the row under it.
+      onPress={onPress ?? ignore}
       style={[styles.circle, done ? styles.circleDone : styles.circleEmpty]}
       testID="done-circle"
     >
@@ -35,8 +50,9 @@ interface QuestRowProps {
   // What the circle shows: the Quest's mark of done, or what was just pressed.
   done: boolean;
   onPress: () => void;
-  // A press on the circle. A class has none, and keeps the circle's room empty so that the times stand in one column.
-  onDone: (() => void) | null;
+  // A press on the circle, or `fixed` for a ✓ that does nothing on a press. A class has none (`null`), and keeps the
+  // circle's room empty so that the times stand in one column.
+  onDone: (() => void) | 'fixed' | null;
 }
 
 // A Quest's row of the Quest list: its round, kind, title and place, then its start and the circle of done (P06 ticket
@@ -63,7 +79,7 @@ export function QuestRow({ row, done, onPress, onDone }: QuestRowProps): ReactEl
           {onDone === null ? (
             <View style={styles.circle} testID="done-circle-room" />
           ) : (
-            <DoneCircle done={done} onPress={onDone} title={row.title} />
+            <DoneCircle done={done} onPress={onDone === 'fixed' ? null : onDone} title={row.title} />
           )}
         </View>
       }

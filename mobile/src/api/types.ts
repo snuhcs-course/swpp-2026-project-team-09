@@ -253,9 +253,11 @@ export interface Quest {
   classmates?: Person[];
   // True for a Quest taken alone ("여기로", a booked seat), which is never a 파티; absent from a server before it.
   takenAlone?: boolean;
-  // The User marked the whole Quest done, for themselves (P06 ticket 190): it folds into 완료 on the Quest list and
-  // leaves the map. Absent from a server before it.
+  // The Quest is done for the User (P06 ticket 190): marked by the User, or by its Leader for every Holder. It folds
+  // into 완료 on the Quest list and leaves the map. Absent from a server before it.
   done?: boolean;
+  // Its Leader marked it done for every Holder, which only the Leader undoes. Absent from a server before it.
+  doneForAll?: boolean;
   // True only for a booked 관정관 seat's stay, the one Quest taken alone that takes nobody later; absent from a server
   // before it (P05 ticket 89).
   seatStay?: boolean;

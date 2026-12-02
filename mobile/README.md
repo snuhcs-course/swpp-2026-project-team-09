@@ -1047,8 +1047,11 @@ Quest without one: its group says "시간 미정") and the circle of done (`ques
 has not. A press on the circle fills it with ✓ and dims the row at once; after 0.7 s (`useDoneMarks`, a second press
 in that time takes it back and sends nothing) `POST /quests/:id/done` is sent and the row folds into "완료 · N" at the
 bottom, folded until pressed, with the rows below moving up (Reanimated, none with the phone's reduce motion). Its ✓
-there undoes it the same way, by `DELETE`; a refusal opens the row again in place with a toast. Under the list, one
-filled "퀘스트 만들기" opens the form. A Quest marked done is off the map: its mark, its way, its row on the map's
+there undoes it the same way, by `DELETE`; a refusal opens the row again in place with a toast. The Leader's mark is
+for every Holder (`doneForAll`), which only the Leader takes back; a Quest that ended by time today, which the main
+server lists until the day ends, is in "완료" too. Their ✓ looks the same and does nothing on a press
+(`done-mark.ts`); a class that ended leaves the list. Under the list, one filled "퀘스트 만들기" with the 파티 tab's
+pencil opens the form. A Quest marked done is off the map: its mark, its way, its row on the map's
 Quest list and the next Quest's route; its own card on the map has "완료" outlined left of "퀘스트 보기", which closes
 the card and marks it. A class's row closes the screen and goes back to the map by `/main?quest=<id>`, which the
 Quest list on the map carries out as a press of its own row. A booking party's row whose room request is out goes back
