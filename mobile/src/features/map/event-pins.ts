@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ListedGlobalEvent } from '@/api/types';
@@ -21,12 +22,17 @@ export interface EventPin {
 // the 행사 tab and are found by asking the Assistant (`.scratch/iteration-4/agentic-map-design.md`, Watching
 // interests). While the interest marks choose the events (`forInterestMarks`, once the main server answered the
 // matches), every event is passed on and the marks keep those that match a watched interest, and every Favorite Event
-// (`interest-marks.ts`).
-export function eventPins(events: readonly ListedGlobalEvent[], forInterestMarks = false): EventPin[] {
+// (`interest-marks.ts`). An event the User went to see on the map from elsewhere stands for that visit
+// (`standingId`, its card's id; P06-206).
+export function eventPins(
+  events: readonly ListedGlobalEvent[],
+  forInterestMarks = false,
+  standingId: string | null = null,
+): EventPin[] {
   return events.flatMap((event): EventPin[] => {
     if (event.favorite) {
       return [{ event, look: 'favorite' }];
     }
-    return forInterestMarks ? [{ event, look: 'plain' }] : [];
+    return forInterestMarks || standingId === `event:${event.id}` ? [{ event, look: 'plain' }] : [];
   });
 }

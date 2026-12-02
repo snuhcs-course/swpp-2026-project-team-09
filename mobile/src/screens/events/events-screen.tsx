@@ -27,6 +27,8 @@ import {
 } from '@/features/events/adapter';
 import type { Quest } from '@/api/types';
 import { useEventSources } from '@/features/events/use-events';
+import { useVisitOrigin } from '@/navigation/map-visit';
+import { openCard } from '@/push/asked-card';
 import { showFind } from '../party/use-party-actions';
 import { TabScreen, type TabSearch } from '../shell/tab-screen';
 import { EventDetailSheet } from './event-detail-sheet';
@@ -106,12 +108,16 @@ interface SheetsProps {
 }
 
 // The detail sheet of the row pressed, whose party button opens 파티 찾기/모집 over it: closing that shows the detail
-// again (P06-201).
+// again (P06-201). Its "지도에서 보기 ›" visits the event's card on the map, the sheet kept for the way back (P06-206).
 function Sheets({ opened, onOpen, sheets, quests }: SheetsProps): ReactElement {
+  const origin = useVisitOrigin();
   return (
     <>
       <EventDetailSheet
         event={opened}
+        onMap={({ id }) => {
+          openCard({ kind: 'event', id }, origin());
+        }}
         onClose={() => {
           onOpen(null);
         }}

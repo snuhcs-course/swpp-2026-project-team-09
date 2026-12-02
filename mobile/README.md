@@ -590,8 +590,13 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   button; it has no "가까이 보기", and the User zooms by hand. A person's card shows, under the head and read only, the
   한마디 they left in the activated 파티, the Quest of the User's Party, in the room's bubble (`note-bubble.tsx`), wherever
   the card was opened from; it reads the list of Quests and the User's Party that the map holds and asks nothing
-  itself. Without one the card has none, and nor have "어디까지 보이나" and "지금 친구에게 보이는 나". On the card of a Party that others may join, "파티 열기" and "참여하기" open the Quest's room; on a Party
-  member's card, "파티 열기" does what "활성 파티" does. "같이 갈 사람 찾기" opens 파티 만들기 with the Global Event
+  itself. Without one the card has none, and nor have "어디까지 보이나" and "지금 친구에게 보이는 나". On the card of a Party that others may join, "퀘스트 보기" and "참여하기" open the Quest's room; "일정 보기"
+  always opens a scene and "퀘스트 보기" always the room, on a card and in a scene alike. On a Party member's card, "파티 열기"
+  does what "활성 파티" does. A screen that sends the User to a card or a scene on the map starts a visit
+  (`src/navigation/map-visit.ts`): one record of where they came from, which the pill "‹ 행사로 돌아가기" over the card
+  or the scene and Android's back button return to as it was. The card's ✕, another card opened on the map, or a tab
+  pressed ends it, and what the origin left open closes then. An event or a recruiting 파티 the map holds no card of
+  stands for the visit until its card closes. "같이 갈 사람 찾기" opens 파티 만들기 with the Global Event
   chosen, as `+ 파티 모집` of the 행사 tab does; "파티 만들기" says "준비 중이에요". The
   room's member list shows a member by the main screen's address, `/main?person=<userId>`: the map goes to the
   Friend's or the member's Avatar at the `close` level and opens its card. While a card is open the zoom

@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -32,7 +33,16 @@ import type { Chat } from '@/features/assistant/use-chat';
 import { useNow } from '@/hooks/use-now';
 import { keepOpenedMarks, readOpenedMarks } from '@/storage/opened-marks';
 import { type CardView, cardId } from './adapter';
-import { askOf, cardsWithMarks, type InterestMark, marksAlone, marksOf, sourcesOf, toldItems } from './interest-marks';
+import {
+  askOf,
+  cardsWithMarks,
+  type InterestMark,
+  marksAlone,
+  marksOf,
+  partyCards,
+  sourcesOf,
+  toldItems,
+} from './interest-marks';
 
 // The interest marks of the everyday map (P05 ticket 13), and what a press on one does.
 
@@ -126,17 +136,34 @@ export function useInterestMarks(): InterestMarks {
 }
 
 // The map's cards: those the marks keep, none yet while the marks are read, or all of them without marks.
+// A recruiting 파티 that stands for a visit to the map (`standing`, P06-206) gets its card, unless the map holds one.
 export function withInterestMarks(
   cards: ScreenData<CardView[]>,
   { marks, pending, recruiting }: InterestMarks,
   at: Date,
+  standing: string | null = null,
 ): ScreenData<CardView[]> {
   if (pending) {
     return { ...cards, data: undefined, isPending: true };
   }
-  return marks === null || cards.data === undefined
-    ? cards
-    : { ...cards, data: cardsWithMarks(cards.data, marks, recruiting, at) };
+  if (cards.data === undefined) {
+    return cards;
+  }
+  const kept = marks === null ? cards.data : cardsWithMarks(cards.data, marks, recruiting, at, standing);
+  return { ...cards, data: withStandingParty(kept, standing, recruiting, at) };
+}
+
+function withStandingParty(
+  cards: CardView[],
+  standing: string | null,
+  recruiting: readonly RecruitingQuest[],
+  at: Date,
+): CardView[] {
+  if (standing === null || cards.some(({ id }) => id === standing)) {
+    return cards;
+  }
+  const quest = recruiting.find(({ id }) => cardId.quest(id) === standing);
+  return quest === undefined ? cards : [...cards, ...partyCards(quest, at)];
 }
 
 function keepOpened(queryClient: QueryClient, items: readonly string[]): void {

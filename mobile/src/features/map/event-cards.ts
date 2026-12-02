@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { eventTime, recruitingCounts } from '@/features/events/adapter';
@@ -14,9 +15,9 @@ import { shortTitle } from './short-name';
 // The cards of the Global Events that stand on the map (`event-pins.ts`), a Favorite Event's with the star. Things at
 // one place are grouped on the main screen (`place-groups.ts`). The others are in the 행사 tab only.
 export function eventCards(sources: MapSources): CardView[] {
-  const { globalEvents, globalEventAnnouncers, recruiting: gathering, now, forInterestMarks } = sources;
+  const { globalEvents, globalEventAnnouncers, recruiting: gathering, now, forInterestMarks, standing } = sources;
   const counts = recruitingCounts(gathering);
-  return eventPins(globalEvents, forInterestMarks).map(({ event, look }): CardView => {
+  return eventPins(globalEvents, forInterestMarks, standing ?? null).map(({ event, look }): CardView => {
     const announcer = globalEventAnnouncers.find(({ eventId }) => eventId === event.id)?.announcer;
     const recruiting = counts.get(event.id) ?? 0;
     return {

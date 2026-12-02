@@ -5,6 +5,7 @@
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The short names under the markers of the map, from the "names" level of detail on.
@@ -93,6 +94,16 @@ function endsOpen(words: string): boolean {
 // "김민준과", "최유나와": the particle follows the last syllable's final consonant.
 export function withParticle(words: string): string {
   return `${words}${endsOpen(words) ? '와' : '과'}`;
+}
+
+// The final ㄹ, after which 로 follows as after an open syllable.
+const RIEUL = 8;
+
+// "행사로", "알림으로", "모집글로": 로 after an open syllable or ㄹ, else 으로.
+export function towardParticle(words: string): string {
+  const last = words.codePointAt(words.length - 1) ?? 0;
+  const rieul = last >= HANGUL_FIRST && last <= HANGUL_LAST && (last - HANGUL_FIRST) % FINALS === RIEUL;
+  return `${words}${endsOpen(words) || rieul ? '로' : '으로'}`;
 }
 
 // The object particle after a word, by the same rule: "약속" takes 을, "파티" 를.

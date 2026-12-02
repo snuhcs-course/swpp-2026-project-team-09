@@ -4,16 +4,18 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import type { LatLng } from '@/api/types';
-import type { CardView } from '@/features/map/adapter';
+import { recruitingQuestsQuery } from '@/api/queries';
+import { type CardView, cardId } from '@/features/map/adapter';
 import { useNotReadyToast } from '@/design-system';
 import type { PickedEvent } from '@/screens/events/event-sheets';
 import { useOpenPartyCreate } from '@/screens/events/use-party-create';
-import { useSetQuestDone } from '@/features/quests/use-quest-done';
 import { withSceneAction } from './answer/quest-scene-frame';
 import { useWayPress } from './card-way';
 import type { ChatSheetControl } from './chat-sheet';
@@ -47,7 +49,7 @@ export interface SelectedCardProps {
 // What the buttons of the selected thing's card do. "길찾기" draws the way above the card, which stays (P06-189).
 // "메뉴 보기" opens the menu panel at the restaurant. 관정관's "좌석 현황" closes the card and opens the chat on the app's
 // own turn with its first room's seats card, sending nothing to the Assistant. "노선 보기" brings the shuttle's whole line into view and closes
-// the card. "파티 열기" opens a Quest's room, a recruiting 파티's "참여하기" asks to join it in place (`useMapJoin`),
+// the card. "퀘스트 보기" opens a Quest's room, a recruiting 파티's "참여하기" asks to join it in place (`useMapJoin`),
 // "같이 갈 사람 찾기" the sheet of the 파티 gathering for the Global
 // Event, or 파티 만들기 for it when none does, and a
 // Friend's "파티 모집하기" opens the form as 비공개 with the Friend invited. Every other button belongs to another task and says that it is not ready. A
@@ -106,6 +108,24 @@ export function ThingCard(props: SelectedCardProps): ReactElement | null {
   return <ShownCard {...props} card={card} join={join} key={card.id} />;
 }
 
+// "일정 보기" on a recruiting 파티's card opens its scene, whose ✕ goes back up to the card (P06-206).
+function useRecruitingFromCard(
+  chat: ChatSheetControl,
+  selection: Pick<Selection, 'select'>,
+): (questId: string) => void {
+  const recruiting = useQuery(recruitingQuestsQuery).data;
+  const { open } = chat.recruiting;
+  const { select } = selection;
+  return (questId) => {
+    const quest = recruiting?.find(({ id }) => id === questId);
+    if (quest !== undefined) {
+      open(quest, () => {
+        select(cardId.quest(questId));
+      });
+    }
+  };
+}
+
 // The kinds whose card has a place and a way there, which "길찾기 ›" on its place line starts (P06 ticket 144).
 export const ROUTED: ReadonlySet<CardView['kind']> = new Set([
   'global-event',
@@ -129,16 +149,11 @@ function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin })
       };
   const press = usePrimaryPress(props, join, pressRoute);
   const meet = useMeet(join.cardOf(card), chat);
-  const setDone = useSetQuestDone();
-  // "완료" closes the card, and the Quest's mark and way leave the map (P06 ticket 190).
-  const markDone = (questId: string): void => {
-    selection.close();
-    setDone({ questId, done: true });
-  };
+  const openRecruiting = useRecruitingFromCard(chat, selection);
   return (
     <>
       <CardOrSeen
-        {...withSceneAction(meet, props.scene, markDone)}
+        {...withSceneAction(meet, props.scene, openRecruiting)}
         onChoose={selection.select}
         onHeight={onHeight}
         onPrimary={() => {

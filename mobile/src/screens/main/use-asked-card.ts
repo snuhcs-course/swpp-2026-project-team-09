@@ -9,6 +9,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -21,6 +22,7 @@ import { outRequestOf, requestFlagOf, requestWords } from '@/features/quests/roo
 import { useToast } from '@/design-system';
 import type { CardView } from '@/features/map/adapter';
 import { PARTY_GONE } from '@/features/notifications/address';
+import { endVisit } from '@/navigation/map-visit';
 import { forgetAskedCard, useAskedCardAddress } from '@/push/asked-card';
 import { fallbackFor, readCard } from '@/push/card-address';
 import { requestAnswer } from './answer/study-group-reopen';
@@ -55,6 +57,22 @@ function usePartyAddress(chat: ChatSheetControl): (questId: string) => boolean {
       });
     return true;
   });
+}
+
+// What a card's address that the map holds no card of opens: a toast for an invitation or a 파티 gone, else the
+// screen of its row in 알림.
+function sayNotShown(
+  address: ReturnType<typeof readCard>,
+  isError: boolean,
+  showToast: ReturnType<typeof useToast>,
+): void {
+  if (address?.kind === 'invitation' && !isError) {
+    showToast(INVITATION_GONE, { icon: 'failure' });
+  } else if (address?.kind === 'party-gone') {
+    showToast(PARTY_GONE, { icon: 'failure' });
+  } else if (address !== null) {
+    router.navigate(fallbackFor(address));
+  }
 }
 
 // The card asked of the main screen, and what forgets it once opened. A row of 알림 and a tapped push ask by
@@ -108,10 +126,8 @@ export function useAskedCard(
       }
     }
     forgetCard();
-    if (address?.kind === 'party' && party(address.id)) {
-      return;
-    }
-    if (shown !== undefined) {
+    const answered = address?.kind === 'party' && party(address.id);
+    if (!answered && shown !== undefined) {
       // An invitation's card fits the camera to the invitee's own way itself.
       if (shown.kind !== 'invitation') {
         map.goTo(shown.position, 'close');
@@ -119,12 +135,10 @@ export function useAskedCard(
       selection.selectOrWait(shown.id);
       return;
     }
-    if (address?.kind === 'invitation' && !isError) {
-      showToast(INVITATION_GONE, { icon: 'failure' });
-    } else if (address?.kind === 'party-gone') {
-      showToast(PARTY_GONE, { icon: 'failure' });
-    } else if (address !== null) {
-      router.navigate(fallbackFor(address));
+    // No card opens on the map: a visit has nothing to come back to (P06-206).
+    endVisit();
+    if (!answered) {
+      sayNotShown(address, isError, showToast);
     }
   }, [card, forgetCard, cards, map, selection, showToast, fetchStatus, isError, refetch]);
 }

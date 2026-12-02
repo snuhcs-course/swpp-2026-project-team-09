@@ -10,6 +10,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BackHandler } from 'react-native';
@@ -69,7 +70,7 @@ const CARDS = [
     'AI 커리어 설명회 같이 가요',
     '파티 · 4/6명',
     ['오늘 17:40–20:00', '301동 앞', '김민준, 오현우, 정하은 · 4/6명'],
-    '파티 열기',
+    '퀘스트 보기',
   ],
   [
     'the Shared Quest',
@@ -77,7 +78,7 @@ const CARDS = [
     '저녁 약속',
     '비공개 파티 · 김민준과',
     ['오늘 20:10', '학생회관 (63동)', '김민준 · 2/4명', '활성화에 참여하면 서로 위치가 공유돼요'],
-    '길찾기',
+    '퀘스트 보기',
   ],
 ] as const;
 
@@ -196,7 +197,7 @@ describe('a notice while a card is open', () => {
 describe("a card's button that opens a Quest's room", () => {
   it.each([
     [MEMBER, '파티 열기'],
-    [PARTY, '파티 열기'],
+    [PARTY, '퀘스트 보기'],
   ] as const)("opens the room of the Party's Quest: %s, %s", async (name, button) => {
     const user = await openMain();
     await press(user, name);
@@ -209,13 +210,13 @@ describe("a card's button that opens a Quest's room", () => {
 
   // The card button survey of 2026-12-01: the button read "참여하기" on a Party the User holds but does not lead,
   // while its press opened the room.
-  it('reads "파티 열기" and opens it, on the card of a Party the User holds but is not in', async () => {
+  it('reads "퀘스트 보기" and opens it, on the card of a Party the User holds but is not in', async () => {
     process.env.EXPO_PUBLIC_MOCK_EMPTY = 'getMyParty';
     const user = await openMain();
     await press(user, PARTY);
 
     expect(screen.queryByRole('button', { name: '참여하기' })).toBeNull();
-    await press(user, '파티 열기');
+    await press(user, '퀘스트 보기');
     await pass(500);
 
     expect(shownAddress()).toBe('/room/q-ai');

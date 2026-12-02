@@ -94,7 +94,7 @@ describe('toCards of Global Events at one point', () => {
 });
 
 describe("toCards of the User's Quests without a Party", () => {
-  it('a Quest held alone → worded and drawn as a Quest, with the way there', () => {
+  it('a Quest held alone → worded and drawn as a Quest, with 퀘스트 보기', () => {
     const [card] = toCards(sources({ quests: [quest('q1', { title: '혼자 공부' })] }));
     expect(card).toMatchObject({
       id: 'party:q1',
@@ -107,7 +107,7 @@ describe("toCards of the User's Quests without a Party", () => {
         { icon: 'pin', text: '301동 앞' },
         { icon: 'users', text: '1/4명' },
       ],
-      primary: { label: '길찾기', action: 'route' },
+      primary: { label: '퀘스트 보기', action: 'room' },
       position: HALL,
     });
   });
@@ -160,7 +160,7 @@ describe("toCards of the User's Quests with a Party", () => {
         { icon: 'pin', text: '301동 앞' },
         { icon: 'users', text: '김민준, 최유나 · 3/6명' },
       ],
-      primary: { label: '파티 열기', action: 'room', questId: 'q1' },
+      primary: { label: '퀘스트 보기', action: 'room', questId: 'q1' },
     });
   });
 
@@ -172,10 +172,10 @@ describe("toCards of the User's Quests with a Party", () => {
     expect(card?.lines[0]).toEqual({ icon: 'clock', text: '10/8(목) 17:40' });
   });
 
-  it('an Open Quest whose Party the User is in → the 파티’s size, not the Party’s, and 파티 열기', () => {
+  it('an Open Quest whose Party the User is in → the 파티’s size, not the Party’s, and 퀘스트 보기', () => {
     const mine = myParty('q1', [{ ...ME, leader: true, visible: true }]);
     const open = quest('q1', { joinPolicy: 'open', holders: [ME, MIN_JUN], capacity: 6 });
     const [card] = toCards(sources({ quests: [open], myParty: mine }));
-    expect(card).toMatchObject({ subLabel: '파티 · 2/6명', primary: { label: '파티 열기', action: 'room' } });
+    expect(card).toMatchObject({ subLabel: '파티 · 2/6명', primary: { label: '퀘스트 보기', action: 'room' } });
   });
 });

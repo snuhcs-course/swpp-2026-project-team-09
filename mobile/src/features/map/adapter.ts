@@ -231,6 +231,8 @@ export interface MapSources {
   now: Date;
   // The interest marks choose the events (`event-pins.ts`): every event's card is made, for the marks to keep some.
   forInterestMarks?: boolean;
+  // The card that stands for a visit to the map though nothing else puts it there (P06-206).
+  standing?: string | null;
 }
 
 // How old a person's last position is, in minutes, once it is old enough to dim: null while it is fresh, and

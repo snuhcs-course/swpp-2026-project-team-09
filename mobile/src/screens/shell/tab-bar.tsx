@@ -6,15 +6,17 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import type { ReactElement } from 'react';
+import { type ReactElement, useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomNav, type BottomNavItem, color, shadow } from '@/design-system';
 import { useBellCount } from '@/features/notifications/use-notices';
+import { endVisit, setCurrentTab } from '@/navigation/map-visit';
 import { useAiRaised } from './ai-raised';
 import { navPaddingBottom } from './layout';
 import { useTabBarHiddenOnMain } from './main-tab-bar';
@@ -57,6 +59,9 @@ export function TabBar({ state, navigation }: BottomTabBarProps): ReactElement |
   const { bottom } = useSafeAreaInsets();
   const hiddenOnMain = useTabBarHiddenOnMain();
   const current = state.routes[state.index]?.name;
+  useEffect(() => {
+    setCurrentTab(current);
+  }, [current]);
   // Raised on the map, the lines themselves show what the AI has ready.
   const counts = { today, ready: current === 'main' && raised ? 0 : ready };
   if (hiddenOnMain && current === 'main') {
@@ -79,6 +84,8 @@ export function TabBar({ state, navigation }: BottomTabBarProps): ReactElement |
             setRaised(current === 'main' ? !raised : true);
           }
           if (route !== current) {
+            // A tab pressed by hand ends a visit to the map (P06-206).
+            endVisit();
             navigation.navigate(route);
           }
         }}

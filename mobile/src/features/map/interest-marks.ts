@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { PlanInput } from '@/api/assistant-types';
@@ -270,7 +271,7 @@ export function askOf({ events, parties }: InterestMark, now: Date): MarkAsk {
 
 // A recruiting party's card, worded as an open Party's: its members, and 참여하기 (참여 신청 for an Approval Quest),
 // which joins in place.
-function partyCards(quest: RecruitingQuest, now: Date): CardView[] {
+export function partyCards(quest: RecruitingQuest, now: Date): CardView[] {
   const { id, title, holderCount, capacity, joinPolicy } = quest;
   const { startsAt, endsAt, place } = quest.nextSubQuest;
   if (place === null || place.latitude === null || place.longitude === null) {
@@ -294,12 +295,13 @@ function partyCards(quest: RecruitingQuest, now: Date): CardView[] {
 
 // The map's cards with the marks: the events no mark holds are left out, but a Favorite Event stays (P06 ticket 01),
 // and each recruiting party a mark holds gets a card after the others, unless the map holds one already. Every other
-// card stays.
+// card stays, and so does the event that stands for a visit to the map (`standing`, P06-206).
 export function cardsWithMarks(
   cards: readonly CardView[],
   marks: readonly InterestMark[],
   recruiting: readonly RecruitingQuest[],
   now: Date,
+  standing: string | null = null,
 ): CardView[] {
   const shown = new Set(marks.flatMap(({ items }) => items));
   const known = new Set(cards.map(({ id }) => id));
@@ -308,7 +310,7 @@ export function cardsWithMarks(
     return shown.has(id) && !known.has(id) ? partyCards(quest, now) : [];
   });
   const kept = cards.filter(
-    ({ id, kind, event }) => kind !== 'global-event' || shown.has(id) || event?.favorite === true,
+    ({ id, kind, event }) => kind !== 'global-event' || shown.has(id) || event?.favorite === true || id === standing,
   );
   return [...kept, ...parties];
 }

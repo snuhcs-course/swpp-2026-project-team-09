@@ -146,10 +146,10 @@ describe('a Quest card pressed', () => {
     expect(shownAddress()).toBe('/main');
   });
 
-  it('opens it from its title as well, the button a screen reader finds by "퀘스트 보기"', async () => {
+  it('opens it from its title as well, the button a screen reader finds by "일정 보기"', async () => {
     const user = await answered(questCards);
 
-    await user.press(frame().getByRole('button', { name: `${BADMINTON.title} 퀘스트 보기` }));
+    await user.press(frame().getByRole('button', { name: `${BADMINTON.title} 일정 보기` }));
     await pass(500);
 
     expect(screen.getByTestId('recruiting-scene-scene')).toBeOnTheScreen();
