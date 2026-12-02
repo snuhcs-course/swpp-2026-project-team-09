@@ -19,9 +19,10 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { space } from '@/design-system';
+import { font, radius, space } from '@/design-system';
 import { CREDIT_ROOM, type FitPadding } from '@/map';
 
 // Where the `Main` frame puts what floats over the map. The frame counts from its bottom edge, where its navigation
@@ -199,8 +200,13 @@ function madeLineTop(room: Room): number | null {
   return room.madeLine === true ? madeLineBottom(room) + MADE_LINE.height : interestsHintTop(room);
 }
 
-// The chip "이어서 · …" stands at the left as the made Quest's line does, above it, 34 high.
-export const PAST_CHATS = { left: space[4], height: 34 } as const;
+// The small chips at the map's left above the AI input, "이어서 · …" and "활성 파티 · …": one height, padding, round
+// and words, each in its own colours (P06-201).
+export const MAP_CHIP = { height: 34, paddingLeft: 12, paddingRight: 10, borderRadius: radius.full } as const;
+export const MAP_CHIP_WORDS = { fontFamily: font.semiBold, fontSize: 13, lineHeight: 18 } as const;
+
+// The chip "이어서 · …" stands at the left as the made Quest's line does, above it.
+export const PAST_CHATS = { left: space[4], height: MAP_CHIP.height } as const;
 
 export function pastChatsBottom(room: Room): number {
   return bottomOver(madeLineTop(room));

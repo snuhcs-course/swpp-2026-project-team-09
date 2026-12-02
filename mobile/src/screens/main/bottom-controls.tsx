@@ -14,10 +14,10 @@
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { color, mapText, onKey, radius, shadow } from '@/design-system';
+import { color, onKey, radius, shadow, size } from '@/design-system';
 import type { ActivePartyView } from '@/features/parties/adapter';
 import { useActiveParty } from '@/features/parties/use-active-party';
-import { BUTTON_ROW } from './layout';
+import { BUTTON_ROW, MAP_CHIP, MAP_CHIP_WORDS } from './layout';
 
 interface ButtonProps<Shown> {
   view: Shown;
@@ -31,14 +31,16 @@ interface BottomControlsProps {
 }
 
 // "활성 파티 · 응답 대기": the Party the User is in now, with the dot that says it is live and how many of its members
-// share their position, on one line as wide as its words (P06-201, the owner's point 25).
+// share their position, on one line as wide as its words, in the measures of the "이어서" chip over it (P06-201).
 function ActivePartyButton({ view, onPress }: ButtonProps<ActivePartyView>): ReactElement {
   return (
     <Pressable
       accessibilityLabel={`활성 파티 ${view.title} 열기`}
       accessibilityRole="button"
+      hitSlop={(size.touchMin - MAP_CHIP.height) / 2}
       onPress={onPress}
       style={({ pressed }) => [styles.party, pressed && styles.partyPressed]}
+      testID="active-party"
     >
       <View style={styles.live} />
       <Text numberOfLines={1} style={styles.partyTitle}>
@@ -63,7 +65,7 @@ export function BottomControls({ cardOpen, onActiveParty }: BottomControlsProps)
   );
 }
 
-const LIVE = 8;
+const LIVE = 6;
 const WORDS_GAP = 6;
 
 const styles = StyleSheet.create({
@@ -83,10 +85,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     alignItems: 'center',
     gap: WORDS_GAP,
-    height: BUTTON_ROW.height,
-    paddingRight: 14,
-    paddingLeft: 12,
-    borderRadius: radius.full,
+    ...MAP_CHIP,
     backgroundColor: color.snuBlue,
     boxShadow: shadow.floatKey,
   },
@@ -96,7 +95,7 @@ const styles = StyleSheet.create({
     height: LIVE,
     borderRadius: radius.full,
     backgroundColor: onKey.live,
-    boxShadow: `0 0 0 3px ${onKey.liveRing}`,
+    boxShadow: `0 0 0 2px ${onKey.liveRing}`,
   },
-  partyTitle: { ...mapText.buttonTitle, color: color.onPrimary },
+  partyTitle: { ...MAP_CHIP_WORDS, color: color.onPrimary },
 });
