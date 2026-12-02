@@ -6,23 +6,31 @@
 
 import type { SubQuestContent, SubQuestPlace } from '@/api/room-types';
 import type { Quest, SubQuest } from '@/api/types';
+import { now } from '@/clock';
 import { onDayOf } from '@/features/quests/plan-days';
+import { koreaDaysAfter } from '@/korea-time';
 import { type FormEvent, type PartyForm, type PlanChange, storedEnd } from './making';
 import { rangeWithEnd } from './time-range';
 
 // A Quest's one day (P06 ticket 180): an event's day for the form, the form moved to another 날짜, and the steps an
 // edit moves there.
 
+// The Quest's day for an event: its first day, or today for one already going on, as the events list keeps an event
+// until it ends (the review of PR 987): a Quest on a day that has passed would be over at once.
+function eventDay(event: FormEvent, today: Date): string {
+  return koreaDaysAfter(today, new Date(event.startsAt)) < 0 ? today.toISOString() : event.startsAt;
+}
+
 // A chosen event gives its start and its day, to which the steps added move, and leaves the title to the User.
 // Taking the event away clears the time, except in an edit, and keeps the day.
-export function withEvent(form: PartyForm, event: FormEvent | null, editing = false): PartyForm {
+export function withEvent(form: PartyForm, event: FormEvent | null, editing = false, today = now()): PartyForm {
   if (event === null) {
     return editing ? { ...form, event } : { ...form, event, startsAt: null, endsAt: null };
   }
   if (editing) {
     return { ...form, event, ...rangeWithEnd(event.startsAt, event.endsAt) };
   }
-  return { ...withDay(form, event.startsAt), event, ...rangeWithEnd(event.startsAt, event.endsAt) };
+  return { ...withDay(form, eventDay(event, today)), event, ...rangeWithEnd(event.startsAt, event.endsAt) };
 }
 
 function moved(instant: string | null, dayAt: string): string | null {

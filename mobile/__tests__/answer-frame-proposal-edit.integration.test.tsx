@@ -194,17 +194,22 @@ const MEETING = {
 
 describe('수정 on a Proposal of a 비공개 파티 for an event', () => {
   it('opens the form with the event chosen, its title and meeting time kept, and the Friends still Friends chosen', async () => {
-    await edited(CLOSED);
+    const user = await edited(CLOSED);
 
     expect(screen.getByRole('radio', { name: '비공개' })).toBeChecked();
     expect(screen.queryByRole('radio', { name: /게시판$/u })).toBeNull();
     expect(screen.getByRole('button', { name: `관련 행사 ${CAREER.title}` })).toBeVisible();
     expect(screen.getByLabelText('제목')).toHaveDisplayValue(CLOSED.title);
-    // The event gives the day and the 일정's first row (P06 ticket 180).
+    // The event gives the day; the meeting the form makes before it is the 일정's first row, which opens its sheet, and
+    // the event's step follows (P06 ticket 180, the review of PR 987).
     expect(screen.getByLabelText(/^날짜 오늘 · 10월 6일/u)).toBeVisible();
-    expect(within(screen.getByTestId('plan-steps')).getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
+    const [meeting, event] = screen.getAllByTestId('plan-step');
+    expect(within(meeting ?? screen.getByTestId('plan-steps')).getByText('모이기')).toBeVisible();
+    expect(within(event ?? screen.getByTestId('plan-steps')).getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
     expect(screen.getByText('4명')).toBeVisible();
     expect(screen.getByRole('button', { name: `친구 초대 ${SEO_YEON_HOLDER.name}, ${YU_NA.name}` })).toBeVisible();
+    await user.press(meeting ?? screen.getByTestId('plan-steps'));
+    expect(screen.getByTestId('first-sheet')).toBeVisible();
   });
 
   it('attends the event, sets the Quest, meets before it and invites the Friends still Friends', async () => {

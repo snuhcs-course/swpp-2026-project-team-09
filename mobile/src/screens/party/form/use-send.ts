@@ -83,8 +83,13 @@ function toastOf(done: string, editing: boolean, invited: number, refused: Invit
   return `${main} · ${refused.full ? FULL_TO_INVITE : `${String(refused.count)}명은 초대하지 못했어요`}`;
 }
 
-// An edit: the Quest's fields, then its steps, such as each moved to another 날짜.
-async function change(quest: ShownQuest, form: PartyForm, plan: readonly PlanChange[], alone: boolean): Promise<void> {
+// An edit: the Quest's fields, then its steps, such as each moved to another 날짜. Whether it sent anything.
+async function change(
+  quest: ShownQuest,
+  form: PartyForm,
+  plan: readonly PlanChange[],
+  alone: boolean,
+): Promise<boolean> {
   const fields = changeOf(quest, form, alone);
   if (Object.keys(fields).length > 0) {
     await apiClient.changeQuest(quest.id, fields);
@@ -95,6 +100,7 @@ async function change(quest: ShownQuest, form: PartyForm, plan: readonly PlanCha
       ? apiClient.addSubQuest(quest.id, step.content, newIdempotencyKey())
       : apiClient.editSubQuest(quest.id, step.subQuestId, step.content));
   }
+  return Object.keys(fields).length > 0 || plan.length > 0;
 }
 
 // With an event, the Quest is the one attending it gives, which the form then changes: the recruiting, and `모이기`
@@ -182,6 +188,19 @@ export function sendingIcon(sending: Sending): NoticeIcon {
   return sending.sent === 'taken' && sending.invitesRefused !== true ? 'success' : 'failure';
 }
 
+// The toast of a Quest made or changed; none for an edit that sent nothing and invited nobody (the review of PR 987).
+function takenWords(
+  form: PartyForm,
+  { editing, alone, sentNothing }: { editing: boolean; alone: boolean; sentNothing: boolean },
+  invited: number,
+  refused: InviteRefusals,
+): string {
+  if (sentNothing && invited === 0 && refused.count === 0) {
+    return '';
+  }
+  return toastOf(doneOf(form, editing, alone), editing, invited, refused);
+}
+
 // Sends the form: makes the Quest, for an event by attending it, or changes it, then invites the chosen Friends. It
 // shows nothing and goes nowhere.
 export function useSendParty(
@@ -197,9 +216,10 @@ export function useSendParty(
     const alone = staysAlone(form, friends.length, quest);
     let questId: string;
     let attended: Quest | null = null;
+    let sentNothing = false;
     try {
       if (quest !== null) {
-        await change(quest, form, plan, alone);
+        sentNothing = !(await change(quest, form, plan, alone));
         questId = quest.id;
       } else if (form.event === null) {
         const made = makingOf(form, alone);
@@ -227,7 +247,7 @@ export function useSendParty(
     if (invited > 0) {
       askForPush();
     }
-    const toast = toastOf(doneOf(form, quest !== null, alone), quest !== null, invited, refused);
+    const toast = takenWords(form, { editing: quest !== null, alone, sentNothing }, invited, refused);
     return { sent: 'taken', questId, toast, invitesRefused: refused.count > 0, alone };
   };
 }
@@ -240,7 +260,9 @@ export function useSend(
   const showToast = useToast();
   return async (form, friends, plan, elsewhere) => {
     const sending = await sendParty(form, friends, plan, elsewhere);
-    showToast(sending.toast, { icon: sendingIcon(sending) });
+    if (sending.toast !== '') {
+      showToast(sending.toast, { icon: sendingIcon(sending) });
+    }
     if (sending.sent === 'room') {
       router.replace(`/room/${sending.questId}`);
     }

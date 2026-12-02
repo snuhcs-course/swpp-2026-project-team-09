@@ -9,16 +9,28 @@ import { type ReactElement, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { SubQuest } from '@/api/types';
 import { now } from '@/clock';
-import { BottomSheet, Button, SheetScroll, SheetTitle, space } from '@/design-system';
+import {
+  BottomSheet,
+  Button,
+  FloorButtons,
+  FooterFloor,
+  SheetScroll,
+  SheetTitle,
+  space,
+  useMoreBelow,
+} from '@/design-system';
 import { canAddStep, formPlanOf, formStepOf, shownPlace, withoutStep, withStep } from '@/features/party/form-steps';
-import type { FormEvent, PartyForm } from '@/features/party/making';
+import { type FormEvent, meetingOf, type PartyForm } from '@/features/party/making';
 import type { PickedPlace } from '@/features/places/picked-place';
+import { sameSentPlace } from '@/features/places/typed-place';
 import { rangeWithEnd, type TimeRange } from '@/features/party/time-range';
 import { inPlanOrder } from '@/features/quests/plan-steps';
 import type { PlanStepView } from '@/features/quests/room-adapter';
 import { PlaceField, WhenField } from '../../room/plan-form';
 import { PlanSteps, type StepsHolder } from '../../room/plan-steps';
 import { SectionTitle } from '../../room/section-title';
+import { MarkLine } from './mark';
+import { eventWhere } from './proposal-start';
 
 // A title over a part of the form, 파티 설정, as the room and the `일정` draw theirs (P06 ticket 180).
 export function FormSectionTitle({ children }: { children: string }): ReactElement {
@@ -40,6 +52,8 @@ export interface FormWhere {
 interface FirstSheetProps {
   open: boolean;
   unset: boolean;
+  // `모이기` before the event, which the sheet may take away: the Quest then meets at the event.
+  onRemove: (() => void) | null;
   form: PartyForm;
   where: FormWhere;
   onTime: (range: TimeRange) => void;
@@ -48,58 +62,72 @@ interface FirstSheetProps {
 
 // The first step's sheet: its time on the Quest's day and its place, as a step's sheet asks them, without a name, the
 // Quest's title being it.
-function FirstSheet({ open, unset, form, where, onTime, onClose }: FirstSheetProps): ReactElement {
+function FirstSheet(props: FirstSheetProps): ReactElement {
+  const { open, unset, onClose } = props;
   const name = unset ? '일정 추가' : '일정 수정';
   return (
     <BottomSheet head={<SheetTitle>{name}</SheetTitle>} label={name} onClose={onClose} open={open} testID="first-sheet">
-      {open ? <FirstFields form={form} onClose={onClose} onTime={onTime} unset={unset} where={where} /> : null}
+      {open ? <FirstFields {...props} /> : null}
     </BottomSheet>
   );
 }
 
-function FirstFields({ form, where, unset, onTime, onClose }: Omit<FirstSheetProps, 'open'>): ReactElement {
+function RemoveMeeting({ onRemove, onClose }: { onRemove: () => void; onClose: () => void }): ReactElement {
+  return (
+    <Button
+      full
+      onPress={() => {
+        onRemove();
+        onClose();
+      }}
+      size="lg"
+      variant="danger"
+    >
+      모이기 빼기
+    </Button>
+  );
+}
+
+function FirstFields({ form, where, unset, onTime, onClose, onRemove }: FirstSheetProps): ReactElement {
   const [time, setTime] = useState<TimeRange | null>(() =>
     form.startsAt === null ? null : rangeWithEnd(form.startsAt, form.endsAt),
   );
   const [words, setWords] = useState(where.words);
   const [picked, setPicked] = useState(where.picked);
+  const floor = useMoreBelow();
   return (
-    <SheetScroll keyboardShouldPersistTaps="handled" style={styles.scroll}>
-      <View style={styles.sheet}>
-        <WhenField dayAt={form.day} onPick={setTime} time={time} />
-        <PlaceField
-          onSet={(set, place) => {
-            setWords(set);
-            setPicked(place);
-          }}
-          picked={picked}
-          words={words}
-        />
-        <View style={styles.buttons}>
-          <View style={styles.button}>
-            <Button full onPress={onClose} size="lg" variant="secondary">
-              취소
-            </Button>
-          </View>
-          <View style={styles.button}>
-            <Button
-              full
-              onPress={() => {
-                if (time !== null) {
-                  onTime(time);
-                }
-                where.setWords(words);
-                where.setPicked(picked);
-                onClose();
-              }}
-              size="lg"
-            >
-              {unset ? '추가' : '수정'}
-            </Button>
-          </View>
+    <>
+      <SheetScroll {...floor.scrollProps} keyboardShouldPersistTaps="handled" style={styles.scroll}>
+        <View style={styles.sheet}>
+          <WhenField dayAt={form.day} onPick={setTime} time={time} />
+          <PlaceField
+            onSet={(set, place) => {
+              setWords(set);
+              setPicked(place);
+            }}
+            picked={picked}
+            words={words}
+          />
         </View>
-      </View>
-    </SheetScroll>
+      </SheetScroll>
+      <FooterFloor more={floor.more}>
+        <FloorButtons
+          main={{
+            label: unset ? '추가' : '수정',
+            onPress: () => {
+              if (time !== null) {
+                onTime(time);
+              }
+              where.setWords(words);
+              where.setPicked(picked);
+              onClose();
+            },
+          }}
+          other={{ label: '취소', onPress: onClose }}
+        />
+        {onRemove === null ? null : <RemoveMeeting onClose={onClose} onRemove={onRemove} />}
+      </FooterFloor>
+    </>
   );
 }
 
@@ -143,10 +171,24 @@ function dayOf(held: PartyForm, startsAt: string | null): string | null {
   return held.day ?? startsAt;
 }
 
-// The rows, in time order: the event's step or the first, then the 일정 added.
+export const MEETING = '모이기';
+
+// Whether the form makes `모이기` before its event (`meetingOf`): its time moved from the event's, or a place of its own
+// (the review of PR 987: a step the form makes is a row of its 일정).
+function meets(form: PartyForm, where: FormWhere): boolean {
+  return form.event !== null && meetingOf(form, !sameSentPlace(where, eventWhere(form.event))) !== null;
+}
+
+// The rows, in time order: the first, or with an event `모이기` when the form makes one and the event's step, then the
+// 일정 added.
 function formRows(form: PartyForm, where: FormWhere): PlanStepView[] {
-  const lead = form.event === null ? firstStep(form, where) : eventStep(form.event);
-  const ordered = inPlanOrder([lead, ...form.steps.map(({ shown }) => shown)]);
+  const meeting = { ...firstStep(form, where), title: MEETING };
+  const leads = form.event === null ? [firstStep(form, where)] : [eventStep(form.event)];
+  const ordered = inPlanOrder([
+    ...(meets(form, where) ? [meeting] : []),
+    ...leads,
+    ...form.steps.map(({ shown }) => shown),
+  ]);
   return formPlanOf(
     ordered.map((step) => ({
       content: { title: step.title, startsAt: step.startsAt, endsAt: step.endsAt },
@@ -175,6 +217,9 @@ function formHolder(onChange: FormStepsProps['onChange']): StepsHolder {
 interface FormStepsProps {
   form: PartyForm;
   where: FormWhere;
+  // 날짜 without a time, marked once the button was pressed (the owner, 2026-12-02), and where the page scrolls to it.
+  marked: boolean;
+  frameRef: (node: View | null) => void;
   // Applied to the form as it is when a save lands, which may come after another 일정 was added.
   onChange: (update: (held: PartyForm) => Partial<PartyForm>) => void;
 }
@@ -182,11 +227,11 @@ interface FormStepsProps {
 // 퀘스트 만들기's `일정` (P06 ticket 180), the room's list: the event's step when one is chosen, else the first step with
 // the form's time and place, "시간과 장소를 정해 주세요" until they are set; then the 일정 added, kept in the form until
 // the Quest is made with them, in time order on the Quest's day. A step's time chosen before 날짜 gives the day.
-export function FormSteps({ form, where, onChange }: FormStepsProps): ReactElement {
+export function FormSteps({ form, where, onChange, marked, frameRef }: FormStepsProps): ReactElement {
   const [first, setFirst] = useState(false);
   const firstUnset = form.startsAt === null && where.words.trim() === '';
   return (
-    <View testID="form-steps">
+    <View ref={frameRef} testID="form-steps">
       <PlanSteps
         addable={canAddStep(form.steps)}
         dayAt={form.day}
@@ -207,6 +252,19 @@ export function FormSteps({ form, where, onChange }: FormStepsProps): ReactEleme
         onClose={() => {
           setFirst(false);
         }}
+        onRemove={
+          form.event === null || !meets(form, where)
+            ? null
+            : () => {
+                const event = form.event;
+                if (event !== null) {
+                  onChange(() => rangeWithEnd(event.startsAt, event.endsAt));
+                  const at = eventWhere(event);
+                  where.setWords(at.words);
+                  where.setPicked(at.picked);
+                }
+              }
+        }
         onTime={(range) => {
           onChange((held) => ({ ...range, day: dayOf(held, range.startsAt) }));
         }}
@@ -214,6 +272,7 @@ export function FormSteps({ form, where, onChange }: FormStepsProps): ReactEleme
         unset={firstUnset}
         where={where}
       />
+      {marked ? <MarkLine missing="time" /> : null}
     </View>
   );
 }
@@ -221,6 +280,4 @@ export function FormSteps({ form, where, onChange }: FormStepsProps): ReactEleme
 const styles = StyleSheet.create({
   sheet: { gap: 14, paddingHorizontal: space[5] },
   scroll: { flexShrink: 1 },
-  buttons: { flexDirection: 'row', gap: space[2], marginTop: space[1] },
-  button: { flex: 1 },
 });

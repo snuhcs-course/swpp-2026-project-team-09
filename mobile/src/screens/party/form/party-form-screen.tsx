@@ -30,7 +30,7 @@ import {
   placesQuery,
   questQuery,
 } from '@/api/queries';
-import { Button, ErrorState, FullScreenPanel, LoadingState, space, useToastAbove } from '@/design-system';
+import { ErrorState, FloorButtons, FullScreenPanel, LoadingState, space, useToastAbove } from '@/design-system';
 import { type HeldProposal, heldProposal } from '@/features/party/held-proposal';
 import type { Missing } from '@/features/party/making';
 import { withDay } from '@/features/party/quest-day';
@@ -115,8 +115,7 @@ interface PreviewProps {
   onChooseEvent: () => void;
 }
 
-// The page, from the top: the title, the poster, the text, `관련 행사` and `날짜`, a new Quest's `일정`, and '파티 설정'
-// (P06 ticket 180); an edit changes its 일정 in the room. A press outside a field drops the keyboard.
+// The page: the title, the poster, the text, 관련 행사 and 날짜, a new Quest's 일정, and 파티 설정 (P06 ticket 180).
 function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactElement {
   const { form, change, marked } = state;
   const poster = usePoster(props);
@@ -150,10 +149,13 @@ function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactEl
         onDay={(dayAt) => {
           change((held) => withDay(held, dayAt));
         }}
+        undated={props.quest?.subQuests.every(({ startsAt }) => startsAt === null) === true}
       />
       {state.editing ? null : (
         <FormSteps
           form={form}
+          frameRef={frameRef(frames, 'time')}
+          marked={marked.includes('time')}
           onChange={change}
           where={{ words: state.words, picked: state.picked, setWords: state.setWords, setPicked: state.setPicked }}
         />
@@ -201,13 +203,10 @@ function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
       scrollTo(scroll.current, body.current, frames.current[first]);
     }
   };
+  const main = { label: words.submit, onPress: submit, busy: state.saving, disabled: state.editing && !state.changed };
   return (
     <FullScreenPanel
-      footer={
-        <Button busy={state.saving} disabled={state.editing && !state.changed} full onPress={submit} size="lg">
-          {words.submit}
-        </Button>
-      }
+      footer={<FloorButtons main={main} />}
       footerHidesForKeyboard
       leave={{ kind: 'back', onPress: router.back }}
       scrollRef={scroll}

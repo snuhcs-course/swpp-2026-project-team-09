@@ -265,7 +265,7 @@ export function useFormState(props: FormProps): FormState {
   const pickEvent = useEventPick(setForm, where.setWords, where.setPicked, picking);
   const holderCount = Math.max(holders.length, 1);
   const { most, shownChosen, least, shown } = capacityOf(form, holderCount, chosen);
-  const missing = missingOf(shown);
+  const missing = missingOf(shown, editing);
   return {
     form: shown,
     change: (next) => {

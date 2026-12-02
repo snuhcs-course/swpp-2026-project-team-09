@@ -11,6 +11,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -27,6 +28,7 @@ import {
   color,
   EmptyState,
   ErrorState,
+  FloorButtons,
   FullScreenPanel,
   IconButton,
   ListRow,
@@ -64,11 +66,7 @@ export function FullScreenPanels(): ReactElement {
     <Section name="FullScreenPanel">
       <View style={styles.frame}>
         <FullScreenPanel
-          footer={
-            <Button full size="lg">
-              저장
-            </Button>
-          }
+          footer={<FloorButtons main={{ label: '저장', onPress: showNotReady }} />}
           leave={{ kind: 'back', onPress: showNotReady }}
           title="프로필 편집"
         >
