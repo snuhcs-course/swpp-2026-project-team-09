@@ -64,7 +64,8 @@ describe('toRoom summary line', () => {
     });
   });
 
-  it('several steps → the orange one, its number and its name unless it is the title', () => {
+  // A step is named by its title, also the Quest's own (P06 ticket 197).
+  it('several steps → the orange one, its number and its name, also when it is the title', () => {
     const subQuests = [
       step('모이기', '2026-10-06T08:00:00+09:00', { cancelled: true }),
       step('저녁 같이 먹어요', '2026-10-06T18:00:00+09:00'),
@@ -73,7 +74,7 @@ describe('toRoom summary line', () => {
     expect(room({ quest: quest({ subQuests }) }).summary).toEqual({
       line: '오늘 18:00 · 301동 앞',
       number: 2,
-      title: null,
+      title: '저녁 같이 먹어요',
     });
   });
 

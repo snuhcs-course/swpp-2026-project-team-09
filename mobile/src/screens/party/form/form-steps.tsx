@@ -20,13 +20,13 @@ import {
   useMoreBelow,
 } from '@/design-system';
 import { canAddStep, formPlanOf, formStepOf, shownPlace, withoutStep, withStep } from '@/features/party/form-steps';
-import { type FormEvent, meetingOf, type PartyForm } from '@/features/party/making';
+import { type FormEvent, MEETING_TITLE, meetingOf, type PartyForm } from '@/features/party/making';
 import type { PickedPlace } from '@/features/places/picked-place';
 import { sameSentPlace } from '@/features/places/typed-place';
 import { rangeWithEnd, type TimeRange } from '@/features/party/time-range';
 import { inPlanOrder } from '@/features/quests/plan-steps';
 import type { PlanStepView } from '@/features/quests/room-adapter';
-import { PlaceField, WhenField } from '../../room/plan-form';
+import { PlaceField, StepTitleField, titled, WhenField } from '../../room/plan-form';
 import { PlanSteps, type StepsHolder } from '../../room/plan-steps';
 import { SectionTitle } from '../../room/section-title';
 import { MarkLine } from './mark';
@@ -57,6 +57,8 @@ interface FirstSheetProps {
   form: PartyForm;
   where: FormWhere;
   onTime: (range: TimeRange) => void;
+  // The first 일정's title, which it needs (P06 ticket 197).
+  onTitle: (title: string) => void;
   onClose: () => void;
 }
 
@@ -88,7 +90,10 @@ function RemoveMeeting({ onRemove, onClose }: { onRemove: () => void; onClose: (
   );
 }
 
-function FirstFields({ form, where, unset, onTime, onClose, onRemove }: FirstSheetProps): ReactElement {
+function FirstFields(props: FirstSheetProps): ReactElement {
+  const { form, where, unset, onTime, onTitle, onClose, onRemove } = props;
+  const [title, setTitle] = useState(() => firstTitleOf(form, where));
+  const [marked, setMarked] = useState(false);
   const [time, setTime] = useState<TimeRange | null>(() =>
     form.startsAt === null ? null : rangeWithEnd(form.startsAt, form.endsAt),
   );
@@ -99,6 +104,7 @@ function FirstFields({ form, where, unset, onTime, onClose, onRemove }: FirstShe
     <>
       <SheetScroll {...floor.scrollProps} keyboardShouldPersistTaps="handled" style={styles.scroll}>
         <View style={styles.sheet}>
+          <StepTitleField marked={marked} onChange={setTitle} value={title} />
           <WhenField dayAt={form.day} onPick={setTime} time={time} />
           <PlaceField
             onSet={(set, place) => {
@@ -115,6 +121,10 @@ function FirstFields({ form, where, unset, onTime, onClose, onRemove }: FirstShe
           main={{
             label: unset ? '추가' : '수정',
             onPress: () => {
+              if (!titled(title, setMarked)) {
+                return;
+              }
+              onTitle(title.trim());
               if (time !== null) {
                 onTime(time);
               }
@@ -156,7 +166,7 @@ function firstStep(form: PartyForm, where: FormWhere): SubQuest {
   return {
     id: FIRST,
     attending: false,
-    title: form.title,
+    title: form.firstTitle ?? form.title,
     startsAt: form.startsAt,
     endsAt: form.endsAt,
     place: shownPlace(where.words.trim(), where.picked),
@@ -171,7 +181,12 @@ function dayOf(held: PartyForm, startsAt: string | null): string | null {
   return held.day ?? startsAt;
 }
 
-export const MEETING = '모이기';
+export const MEETING = MEETING_TITLE;
+
+// The first 일정's title: its own, else `모이기` before an event or the Quest's title (P06 ticket 197).
+function firstTitleOf(form: PartyForm, where: FormWhere): string {
+  return form.firstTitle ?? (meets(form, where) ? MEETING : form.title);
+}
 
 // Whether the form makes `모이기` before its event (`meetingOf`): its time moved from the event's, or a place of its own
 // (the review of PR 987: a step the form makes is a row of its 일정).
@@ -182,7 +197,7 @@ function meets(form: PartyForm, where: FormWhere): boolean {
 // The rows, in time order: the first, or with an event `모이기` when the form makes one and the event's step, then the
 // 일정 added.
 function formRows(form: PartyForm, where: FormWhere): PlanStepView[] {
-  const meeting = { ...firstStep(form, where), title: MEETING };
+  const meeting = { ...firstStep(form, where), title: form.firstTitle ?? MEETING };
   const leads = form.event === null ? [firstStep(form, where)] : [eventStep(form.event)];
   const ordered = inPlanOrder([
     ...(meets(form, where) ? [meeting] : []),
@@ -227,9 +242,23 @@ interface FormStepsProps {
 // 퀘스트 만들기's `일정` (P06 ticket 180), the room's list: the event's step when one is chosen, else the first step with
 // the form's time and place, "시간과 장소를 정해 주세요" until they are set; then the 일정 added, kept in the form until
 // the Quest is made with them, in time order on the Quest's day. A step's time chosen before 날짜 gives the day.
+// `모이기 빼기`, while the form makes one: the Quest then meets at the event's time and place.
+function removeMeetingOf(form: PartyForm, where: FormWhere, onChange: FormStepsProps['onChange']): (() => void) | null {
+  const event = form.event;
+  if (event === null || !meets(form, where)) {
+    return null;
+  }
+  return () => {
+    onChange(() => ({ ...rangeWithEnd(event.startsAt, event.endsAt), firstTitle: undefined }));
+    const at = eventWhere(event);
+    where.setWords(at.words);
+    where.setPicked(at.picked);
+  };
+}
+
 export function FormSteps({ form, where, onChange, marked, frameRef }: FormStepsProps): ReactElement {
   const [first, setFirst] = useState(false);
-  const firstUnset = form.startsAt === null && where.words.trim() === '';
+  const firstUnset = form.startsAt === null && where.words.trim() === '' && form.firstTitle === undefined;
   return (
     <View ref={frameRef} testID="form-steps">
       <PlanSteps
@@ -252,21 +281,12 @@ export function FormSteps({ form, where, onChange, marked, frameRef }: FormSteps
         onClose={() => {
           setFirst(false);
         }}
-        onRemove={
-          form.event === null || !meets(form, where)
-            ? null
-            : () => {
-                const event = form.event;
-                if (event !== null) {
-                  onChange(() => rangeWithEnd(event.startsAt, event.endsAt));
-                  const at = eventWhere(event);
-                  where.setWords(at.words);
-                  where.setPicked(at.picked);
-                }
-              }
-        }
+        onRemove={removeMeetingOf(form, where, onChange)}
         onTime={(range) => {
           onChange((held) => ({ ...range, day: dayOf(held, range.startsAt) }));
+        }}
+        onTitle={(title) => {
+          onChange(() => ({ firstTitle: title }));
         }}
         open={first}
         unset={firstUnset}
