@@ -19,6 +19,7 @@ import { LocationExplanation } from '../main/location-explanation';
 import { type SharingSwitch, useSharingSwitch } from '../me/use-sharing-switch';
 import { LevelTrack } from './level-track';
 import { type Levels, useLevels } from './use-levels';
+import { MomentFaces, RisingIn } from './moment-motion';
 import { becameFriends } from './words';
 
 // What the Friend sees of the User now, as the sheet's paragraph says it.
@@ -64,12 +65,28 @@ function Faces({ name }: { name: string }): ReactElement {
 }
 
 // The friend sheet's head at the moment two Users became Friends.
+// Scratch: which look of the moment the build shows, for the owner to choose (EXPO_PUBLIC_MOMENT_MOTION).
+const MOTION = process.env.EXPO_PUBLIC_MOMENT_MOTION;
+
 export function MomentHead({ name, masterOn }: { name: string; masterOn: boolean }): ReactElement {
+  const words = (
+    <>
+      <SheetTitle>{becameFriends(name)}</SheetTitle>
+      {masterOn ? <Text style={styles.sub}>이제 서로 지도에서 볼 수 있어요</Text> : null}
+    </>
+  );
+  if (MOTION === 'a' || MOTION === 'b') {
+    return (
+      <View style={styles.head}>
+        <MomentFaces motion={MOTION} name={name} />
+        <RisingIn>{words}</RisingIn>
+      </View>
+    );
+  }
   return (
     <View style={styles.head}>
       <Faces name={name} />
-      <SheetTitle>{becameFriends(name)}</SheetTitle>
-      {masterOn ? <Text style={styles.sub}>이제 서로 지도에서 볼 수 있어요</Text> : null}
+      {words}
     </View>
   );
 }
