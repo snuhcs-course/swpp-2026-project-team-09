@@ -42,6 +42,7 @@ import { useFollowsLowered } from './lowered-away';
 import { StudyRows } from './study-rows';
 import { openCardDetail } from './card-detail';
 import { RouteLink } from './route-link';
+import { placeLineOf, routeOnLine } from './place-line';
 
 // What the card draws of a thing, which a Friend's card has also for a Friend whom the map does not show.
 type CardContent = Pick<
@@ -145,7 +146,7 @@ function Lines({
   const userId = friendIdOf(card.id);
   const facts = useFriendProfile(userId)?.facts ?? null;
   const tapped = useFriendFacts(userId);
-  if (card.lines.length === 0 && facts === null && tapped === null) {
+  if (card.lines.length === 0 && way.length === 0 && facts === null && tapped === null) {
     return null;
   }
   const friendId = facts?.friendId ?? null;
@@ -153,6 +154,9 @@ function Lines({
   return (
     <View style={styles.lines}>
       {facts === null ? null : <SeenRow onPress={onSeen} seen={facts.seen} />}
+      {way.length > 0 && placeLineOf(card) < 0 ? (
+        <CardFacts facts={way} {...(onRoute === undefined ? {} : { onRoute })} />
+      ) : null}
       {tapped === null ? (
         card.lines.map(({ icon, text: words }, index) => {
           const place = index === placeLineOf(card);
@@ -242,18 +246,6 @@ function detailOf(card: CardContent, onDetail: CardProps['onDetail']): (() => vo
 // The card's row by the card button rules (2026-12-01): its own action is the main one, filled on the right; its
 // added action (a Friend's "만나기", a Quest's "일정 보기"), else 자세히 보기 where it has a detail, is the outlined
 // one on the left. 길찾기 is never the main one beside another action.
-// The card's place line, whose end holds "길찾기 ›": its first line with the pin; -1 for none.
-function placeLineOf(card: Pick<CardContent, 'lines'>): number {
-  return card.lines.findIndex(({ icon }) => icon === 'pin');
-}
-
-// Whether 길찾기 stands at the end of the place line (P06 ticket 144) rather than in the row: on every card that has a
-// place line and a way there, also where it is the card's one action (the owner, 2026-12-01). A card without a place
-// line keeps it as its button.
-export function routeOnLine(card: Pick<CardContent, 'lines'>, { routes }: { routes: boolean }): boolean {
-  return routes && placeLineOf(card) >= 0;
-}
-
 export function cardRow(
   card: Pick<CardContent, 'primary'>,
   {
@@ -307,7 +299,10 @@ function Buttons({
 function Body(props: CardProps): ReactElement {
   const { card, onChoose, onSeen, onDetail, onRoute, extra, onPrimary } = props;
   const openDetail = detailOf(card, onDetail);
-  const onLine = routeOnLine(card, { routes: onRoute !== undefined });
+  const onLine = routeOnLine(card, {
+    routes: onRoute !== undefined,
+    ...(props.way === undefined ? {} : { way: props.way }),
+  });
   return (
     <>
       <Note mark={card.mark} />
