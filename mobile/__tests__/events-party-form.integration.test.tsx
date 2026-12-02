@@ -113,6 +113,18 @@ describe('the event picker', () => {
 });
 
 describe('관련 행사', () => {
+  // The user's phone, 2026-12-02 (P06 ticket 180): an event without an end read "10:00–11:00" here and "10:00" in the
+  // 모집글 and the room. The step follows the event: its own time, with no end made up.
+  it('writes the step of an event without an end at its start alone, as the room and the 모집글 do', async () => {
+    const user = await openAt('/party-form');
+
+    await user.press(screen.getByRole('button', { name: '관련 행사 고르기' }));
+    await pickEvent(user, MAJOR);
+
+    const step = within(screen.getAllByTestId('plan-step')[0] ?? screen.getByTestId('plan-steps'));
+    expect(step.getByText(`17:00 · ${MAJOR.place ?? ''}`)).toBeVisible();
+  });
+
   it('chooses an event with its sheet’s 이 행사 추가, which gives the form its day and its step and leaves the title empty', async () => {
     const user = await openAt('/party-form');
 
