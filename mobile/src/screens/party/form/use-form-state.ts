@@ -61,6 +61,9 @@ export interface FormProps {
   friendId: string | null;
   // A new one filled from the chat's Proposal, whose 수정 opened the form.
   proposal: ProposalStart | null;
+  // A new one from the Quest list's 퀘스트 만들기 (P06 ticket 190): it starts as a Quest taken alone, 비공개 for one,
+  // and goes back to the list once made, whatever the User made of it.
+  alone?: boolean;
 }
 
 export interface FormState {
@@ -176,10 +179,11 @@ async function meetsElsewhere(
   return !(at?.relation === 'inside' && at.place.id === place.placeId);
 }
 
-// Sends the form with its place named: back to the room or the post after an edit, to 내 파티 after making one. A
+// Sends the form with its place named: back to the room or the post after an edit, to 내 파티 after making one, or back
+// to the Quest list when it opened the form (P06 ticket 190). A
 // Quest made from a Proposal is told to the chat, after which its card makes nothing more.
 function useSubmit(
-  { quest, proposal }: Pick<FormProps, 'quest' | 'proposal'>,
+  { quest, proposal, alone: fromList = false }: Pick<FormProps, 'quest' | 'proposal' | 'alone'>,
   where: Where,
   setSaving: (saving: boolean) => void,
 ): (form: PartyForm, friends: string[]) => void {
@@ -199,7 +203,9 @@ function useSubmit(
           proposal?.made(sending.questId);
         }
         if (sending.sent === 'taken') {
-          if (quest === null && sending.alone === true) {
+          if (quest === null && fromList) {
+            router.back();
+          } else if (quest === null && sending.alone === true) {
             // A Quest taken alone is no 파티, so it is not in 내 파티 (P06 ticket 180): its room opens.
             router.replace(`/room/${sending.questId}`);
           } else if (quest === null) {
@@ -213,12 +219,15 @@ function useSubmit(
 }
 
 // The form at the start: the edited Quest's, the Proposal's, or a new one's, 비공개 when opened from a Friend.
-function startForm({ quest, questEvent, friendId, proposal }: FormProps): PartyForm {
+function startForm({ quest, questEvent, friendId, proposal, alone = false }: FormProps): PartyForm {
   if (quest !== null) {
     return formOf(quest, questEvent);
   }
   if (proposal !== null) {
     return proposal.form;
+  }
+  if (alone) {
+    return { ...emptyForm(), visibility: 'private', capacity: 1 };
   }
   return friendId === null ? emptyForm() : { ...emptyForm(), visibility: 'private' };
 }

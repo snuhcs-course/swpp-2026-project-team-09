@@ -168,13 +168,21 @@ describe('a Quest taken alone on the Quest list', () => {
 });
 
 describe("the Quest list's footer", () => {
-  it('has one filled 퀘스트 만들기, which opens the form', async () => {
+  // The user, 2026-12-02 (P06 ticket 190): the 파티 tab's form, started as a Quest taken alone, and back to the list.
+  it('opens the form as a Quest taken alone, 비공개 for one, and comes back to the list with the new row', async () => {
     const user = await openQuests();
 
     await user.press(screen.getByRole('button', { name: '퀘스트 만들기' }));
     await pass(500);
+    expect(screen.getByRole('header', { name: '퀘스트 만들기' })).toBeVisible();
+    expect(screen.getByRole('radio', { name: '비공개' })).toBeChecked();
+    expect(screen.getByText('1명')).toBeVisible();
+    await user.type(screen.getByLabelText('제목'), '도서관 책 반납');
+    await user.press(screen.getByRole('button', { name: '퀘스트 만들기' }));
+    await pass(1000);
 
-    expect(shownAddress()).toBe('/party-form');
+    expect(shownAddress()).toBe('/quests');
+    expect(screen.getByRole('button', { name: /^혼자 · 도서관 책 반납/u })).toBeVisible();
   });
 });
 

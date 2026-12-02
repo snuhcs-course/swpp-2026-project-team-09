@@ -160,7 +160,8 @@ const MAKE_QUEST = {
   // The 파티 tab's pencil: the same act, the same form (the user, 2026-12-02).
   icon: 'pencil',
   onPress: (): void => {
-    router.push('/party-form');
+    // Starts as a Quest taken alone, and comes back here once made (P06 ticket 190).
+    router.push('/party-form?alone=1');
   },
 } as const;
 

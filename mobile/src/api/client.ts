@@ -217,7 +217,8 @@ export interface ApiClient extends KeptNotificationsClient {
   makeQuest: (making: QuestMaking, idempotencyKey: string) => Promise<Quest>;
   // The User's Quest for the Global Event, Closed, made the first time with the title given or else the event's. A
   // Quest the User already holds for it keeps its title.
-  attendGlobalEvent: (globalEventId: string, title?: string) => Promise<Quest>;
+  // `alone`: a Quest taken alone, for one, which no other joins (P06 ticket 190).
+  attendGlobalEvent: (globalEventId: string, title?: string, alone?: boolean) => Promise<Quest>;
   changeQuest: (questId: string, change: QuestChange) => Promise<Quest>;
   inviteToQuest: (questId: string, userId: string) => Promise<void>;
   acceptInvitation: (invitationId: string) => Promise<Quest>;
@@ -364,7 +365,7 @@ export const apiClient: ShownClient = {
   listQuestRemovals: () => chosen().listQuestRemovals(),
   withdrawJoinRequest: (requestId) => chosen().withdrawJoinRequest(requestId),
   makeQuest: (making, key) => chosen().makeQuest(making, key),
-  attendGlobalEvent: (globalEventId, title) => chosen().attendGlobalEvent(globalEventId, title),
+  attendGlobalEvent: (globalEventId, title, alone) => chosen().attendGlobalEvent(globalEventId, title, alone),
   changeQuest: (questId, change) => chosen().changeQuest(questId, change),
   inviteToQuest: (questId, userId) => chosen().inviteToQuest(questId, userId),
   acceptInvitation: (invitationId) => chosen().acceptInvitation(invitationId),

@@ -182,11 +182,15 @@ export const mockParty: MockParty = {
       keepMadeQuest(made);
       return made;
     }),
-  attendGlobalEvent: (globalEventId, title) =>
-    answer(
-      'attendGlobalEvent',
-      () => QUESTS.find(({ globalEvent }) => globalEvent?.id === globalEventId) ?? attendedOf(globalEventId, title),
-    ),
+  attendGlobalEvent: (globalEventId, title, alone = false) =>
+    answer('attendGlobalEvent', () => {
+      const held = QUESTS.find(({ globalEvent }) => globalEvent?.id === globalEventId);
+      if (held !== undefined) {
+        return held;
+      }
+      const made = attendedOf(globalEventId, title);
+      return alone ? { ...made, capacity: 1, joinPolicy: 'closed' as const, takenAlone: true } : made;
+    }),
   changeQuest: (questId, change) => answer('changeQuest', () => ({ ...held(questId), ...change })),
   inviteToQuest: () => nothing('inviteToQuest'),
   acceptInvitation: (invitationId) =>

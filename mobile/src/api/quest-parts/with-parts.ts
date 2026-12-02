@@ -75,8 +75,8 @@ export function withQuestParts(client: ApiClient, build: Build): ShownClient {
     getQuest: async (questId) => questWithParts(await client.getQuest(questId)),
     joinQuest: async (questId) => questWithParts(await client.joinQuest(questId)),
     makeQuest: async (making, idempotencyKey) => questWithParts(await client.makeQuest(making, idempotencyKey)),
-    attendGlobalEvent: async (globalEventId, title) =>
-      questWithParts(await client.attendGlobalEvent(globalEventId, title)),
+    attendGlobalEvent: async (globalEventId, title, alone) =>
+      questWithParts(await client.attendGlobalEvent(globalEventId, title, alone)),
     changeQuest: async (questId, change) => questWithParts(await client.changeQuest(questId, change)),
     acceptInvitation: async (invitationId) => questWithParts(await client.acceptInvitation(invitationId)),
     listRecruitingQuests: async (filter) =>
