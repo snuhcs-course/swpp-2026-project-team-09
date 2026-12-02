@@ -5,6 +5,8 @@ Status: ready-for-human (built; waits for the phone)
 
 Native files: none. Releases: an app OTA update only; no server change. Built on `5.0/P06-187-one-footer-floor` (the footer floor), which must merge first.
 
+It needs a merge of Main once P06-182 (`5.0/P06-182-friend-moment`) lands: both change `requests-screen.tsx`. The resolution, as in the preview branch `preview/friend-182-191`, keeps this ticket's `use-answer.ts` and moves 182's acceptance into it (`useBefriend`, no toast on 수락), so the friend panel's 수락 opens the friend sheet too.
+
 ## What happens now
 
 The friend panel shows no received Friend Requests: they are only in 내 정보 › 친구 요청 and in 오늘. Each row under "위치 꺼짐 · N" says "위치 꺼짐" again. The footer is a "공유 설정" link above a full-width glass "+ 친구 추가" under a faint line. Nothing on the map says a request waits.
@@ -15,7 +17,7 @@ The proposal "퀘스트 목록과 친구 패널", sections 1 and 2, approved ("�
 
 | Place                          | Was                                         | Now                                                                                                                                                             |
 | ------------------------------ | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Friend panel, under the search | nothing                                     | "받은 요청 N" on a pale navy block: each row face, name, department, "거절" (outlined) and "수락" (filled); the same place whichever chip is chosen             |
+| Friend panel, under the search | nothing                                     | "받은 요청 · N" on a pale navy block: each row face, name, department, "거절" (outlined) and "수락" (filled); the same place whichever chip is chosen           |
 | The block while searching      | —                                           | hidden                                                                                                                                                          |
 | The block with no request      | —                                           | absent                                                                                                                                                          |
 | More than three requests       | —                                           | two rows and "N개 더 보기", which closes the panel and opens 친구 요청                                                                                          |
@@ -31,16 +33,23 @@ Choices made where the proposal left it open:
 
 - "N개 더 보기" opens 친구 요청 rather than unfolding in the panel, so the chips and the Friends stay where they are.
 - The dot is the map marks' dot badge (12 across, a white rim of 2) in `color.danger`, the red of 오늘's count.
-- The block's ground is `color.blue50`, the board's pale navy; its count is a navy pill.
+- The block's ground is `color.blue50`, the board's pale navy. Its title is a `SectionHeader`, as the groups' titles are ("받은 요청 · 3", SemiBold 12 in `inkMuted`, about 6:1 on that ground), after the owner's word on the pictures: not a number in a navy circle.
 
 ## Acceptance
 
+- [x] The block's title is "받은 요청 · N" in the groups' title style (`friend-panel-requests.integration`, failing first).
 - [x] The block stands between the search and the chips, with 거절 and 수락 in words, under any chip; hidden while searching; absent with none (`friend-panel-requests.integration`).
 - [x] 수락 makes a Friend and the row goes; 거절 drops it without one (`friend-panel-requests.integration`).
 - [x] Up to three listed; more show two and the rest's count (`requests-shown.unit`).
 - [x] A row under "위치 꺼짐" shows name and department only (`friend-panel-requests.integration`).
 - [x] "공유 설정" and "친구 추가" are two buttons of one width on the footer floor (`friend-panel-requests.integration`); `friend-panel.integration` now finds "공유 설정" as a button, not a link.
 - [x] The dot shows while a request waits, goes with 오늘's count when the last is answered in the panel or in 친구 요청, and is absent with none (`friend-panel-requests.integration`).
+- [x] The sessions emulator on the mock (three requests): the block, the 위치 꺼짐 chip, two after a 거절, 수락 with its toast, none left, and the dot on and off. Pictures in the orchestrator's notes folder, `p06-191/`.
 - [ ] The owner's phone.
 
 ## Comments
+
+### Agent usage (2026-12-02)
+
+- Agent time: about 1 h 30 min in one session (an estimate), including the 182 + 191 preview merge and the emulator pictures; the wait for the emulator is not counted.
+- Tokens: not read out in this session; no subagents.
