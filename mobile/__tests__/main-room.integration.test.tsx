@@ -7,6 +7,7 @@
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent } from '@testing-library/react-native';
@@ -191,7 +192,7 @@ describe('the row of buttons on a narrow screen', () => {
 
     await layStage(width, 700);
 
-    expect(button(ACTIVE_PARTY)).toHaveTextContent('활성 파티3명 공유 중');
+    expect(button(ACTIVE_PARTY)).toHaveTextContent('활성 파티 · 3명 공유 중');
     expect(button(ACTIVE_PARTY)).toHaveStyle({ flexShrink: 0 });
     expect(button(LAYERS)).toBeVisible();
   });

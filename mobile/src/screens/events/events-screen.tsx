@@ -107,8 +107,8 @@ interface SheetsProps {
   quests: readonly Quest[];
 }
 
-// The detail sheet of the row pressed, whose party button leads on to 파티 찾기/모집, and whose "지도에서 보기 ›" visits
-// the event's card on the map, the sheet kept for the way back (P06-206).
+// The detail sheet of the row pressed, whose party button opens 파티 찾기/모집 over it: closing that shows the detail
+// again (P06-201). Its "지도에서 보기 ›" visits the event's card on the map, the sheet kept for the way back (P06-206).
 function Sheets({ opened, onOpen, sheets, quests }: SheetsProps): ReactElement {
   const origin = useVisitOrigin();
   return (
@@ -124,7 +124,6 @@ function Sheets({ opened, onOpen, sheets, quests }: SheetsProps): ReactElement {
         action={{
           kind: 'party',
           onPress: (event) => {
-            onOpen(null);
             sheets.setRecruitEvent(event);
           },
         }}

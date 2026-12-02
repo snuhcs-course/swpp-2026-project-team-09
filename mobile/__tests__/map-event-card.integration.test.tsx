@@ -4,6 +4,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -79,7 +80,8 @@ describe("the map's event card", () => {
     await user.press(screen.getByRole('button', { name: /^이서연/u }));
     await pass(500);
 
-    expect(shownAddress()).toBe(`/post/${SEO_YEON_GOING.id}`);
+    expect(shownAddress()).toMatch(/^\/main/u);
+    expect(within(screen.getByLabelText('파티 모집글')).getByText('이서연 · 모집자')).toBeVisible();
   });
 });
 

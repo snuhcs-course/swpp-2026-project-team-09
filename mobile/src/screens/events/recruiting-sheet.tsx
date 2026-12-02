@@ -38,6 +38,7 @@ import {
   useMoreBelow,
 } from '@/design-system';
 import { recruitingCounts, type RecruitRowView, toRecruitRows } from '@/features/events/adapter';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 
 interface RecruitingSheetProps {
   event: { id: string; title: string } | null;
@@ -153,7 +154,7 @@ function Body({
       <FooterFloor more={floor.more}>
         <FloorButtons
           main={{
-            label: '파티 모집하기',
+            label: ROOM_WORDS.recruit,
             icon: 'plus',
             onPress: () => {
               onRecruit(event.id);

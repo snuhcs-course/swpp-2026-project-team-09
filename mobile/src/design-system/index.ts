@@ -62,6 +62,16 @@ export {
   useMoreBelow,
 } from './footer-floor';
 export { Icon, ICON_NAMES, iconOrFlag, type IconName } from './icon';
+export {
+  MAP_CHIP,
+  MAP_CHIP_GAP,
+  MAP_CHIP_MARK,
+  MAP_CHIP_SLOP,
+  MAP_CHIP_WORDS,
+  MapChip,
+  type MapChipLead,
+  type MapChipLook,
+} from './map-chip';
 export { InfoBox, InfoLine, infoText } from './info-line';
 export { FADED, ListRow, RoundIcon, RowCard, SectionHeader } from './list-row';
 export { Trailing } from './trailing';

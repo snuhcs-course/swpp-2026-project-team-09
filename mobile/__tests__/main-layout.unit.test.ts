@@ -6,6 +6,7 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -44,7 +45,7 @@ describe('what stands at the left above the AI input in no Party', () => {
   });
 
   it.each([
-    ['the start button', START, tutorialStartBottom, 122],
+    ['the start button', START, tutorialStartBottom, 112],
     ['the line that asks for interests', HINT, interestsHintBottom, 112],
     ['the line of a made Quest', MADE, madeLineBottom, 112],
   ] as const)(
@@ -53,16 +54,16 @@ describe('what stands at the left above the AI input in no Party', () => {
       const room = { ...NO_PARTY, ...left };
 
       expect(bottom(room)).toBe(78);
-      // Its height (the start button's 44, a line's 34) and the map's own 8 put the credit 8 above it.
+      // Its height (a map chip's 34) and the map's own 8 put the credit 8 above it.
       expect(mapInset(room).bottom).toBe(top);
     },
   );
 
   it.each([
-    ['the start button and the line that asks for interests', { ...START, interestsHint: true }, [78, 130, null], 164],
-    ['the start button and the line of a made Quest', { ...START, madeLine: true }, [78, null, 130], 164],
+    ['the start button and the line that asks for interests', { ...START, interestsHint: true }, [78, 120, null], 154],
+    ['the start button and the line of a made Quest', { ...START, madeLine: true }, [78, null, 120], 154],
     ['both lines', { ...HINT, madeLine: true }, [null, 78, 120], 154],
-    ['all three', { tutorialStart: true, interestsHint: true, madeLine: true }, [78, 130, 172], 206],
+    ['all three', { tutorialStart: true, interestsHint: true, madeLine: true }, [78, 120, 162], 196],
   ] as const)('stacks %s in that order, 8 apart from the lowest up', (_shown, left, [start, hint, made], top) => {
     const room = { ...NO_PARTY, ...left };
 
@@ -85,14 +86,14 @@ describe('what stands at the left above the AI input in a Party', () => {
     const room = { ...IN_PARTY, ...START };
 
     expect(tutorialStartBottom(room)).toBe(134);
-    expect(mapInset(room).bottom).toBe(178);
+    expect(mapInset(room).bottom).toBe(168);
   });
 
   it('stacks all three over the row, 8 apart', () => {
     const room = { ...IN_PARTY, tutorialStart: true, interestsHint: true, madeLine: true };
 
-    expect([tutorialStartBottom(room), interestsHintBottom(room), madeLineBottom(room)]).toEqual([134, 186, 228]);
-    expect(mapInset(room).bottom).toBe(262);
+    expect([tutorialStartBottom(room), interestsHintBottom(room), madeLineBottom(room)]).toEqual([134, 176, 218]);
+    expect(mapInset(room).bottom).toBe(252);
   });
 });
 
@@ -100,7 +101,7 @@ describe('what stands at the left above the AI input in a Party', () => {
 describe('the credit and the logo over a taller AI input', () => {
   it.each([
     ['above nothing in no Party', NO_PARTY, 90, 102],
-    ['lower than the start button', { ...NO_PARTY, ...START }, 90, 122],
+    ['lower than the start button', { ...NO_PARTY, ...START }, 90, 112],
     ['higher than the start button', { ...NO_PARTY, ...START }, 130, 142],
     ['lower than the row of buttons', IN_PARTY, 90, 126],
     ['higher than the row of buttons', IN_PARTY, 130, 142],
@@ -141,8 +142,8 @@ describe('the credit and the logo while a card is shown', () => {
 describe("the friend list's window on a low screen", () => {
   it.each([
     ['in no Party with nothing at the left', NO_PARTY, 364],
-    ['in no Party with the start button', { ...NO_PARTY, ...START }, 424],
-    ['in no Party with all three', { ...NO_PARTY, tutorialStart: true, interestsHint: true, madeLine: true }, 508],
+    ['in no Party with the start button', { ...NO_PARTY, ...START }, 414],
+    ['in no Party with all three', { ...NO_PARTY, tutorialStart: true, interestsHint: true, madeLine: true }, 498],
     ['in a Party', IN_PARTY, 428],
     ['over a taller input', { ...NO_PARTY, inputHeight: 130 }, 444],
     ['over an open card', { ...NO_PARTY, cardHeight: 180 }, 554],

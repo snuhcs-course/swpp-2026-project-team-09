@@ -6,6 +6,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -173,19 +174,23 @@ describe("the event's step on the 모집글 sheet, for an event the 행사 list 
 });
 
 describe('joining from the sheet', () => {
-  it('closes the sheet, joins an Open Quest through the join sheet, and stays on 찾기', async () => {
+  // The owner's point 19 of 2026-12-03: after joining, the post stayed and said "이미 참여 중인 파티예요".
+  it('covers the post with the join sheet, joins an Open Quest, closes the post and opens the room', async () => {
     server.on(`POST /quests/${RUN.id}/join`, { status: 201, body: DINNER });
+    server.on(`GET /quests/${RUN.id}`, { status: 200, body: { ...DINNER, id: RUN.id, title: RUN.title } });
     const user = await openSheet(RUN.title);
 
     await user.press(sheet().getByRole('button', { name: '참여하기' }));
     expect(screen.queryByLabelText('파티 모집글')).toBeNull();
-    expect(screen.getByText(`‘${RUN.title}’에 참여할까요?`)).toBeVisible();
+    expect(screen.getByText('이 파티에 참여할까요?')).toBeVisible();
     expect(screen.getByText('최유나 외 2명 · 친구 1명 포함 (3/8명)')).toBeVisible();
     await answer(user, '참여하기');
 
     expect(server.received(`POST /quests/${RUN.id}/join`)).toHaveLength(1);
-    expect(toast()).toHaveTextContent(`${RUN.title} 참여 완료`);
-    expect(screen.getByRole('tab', { name: '찾기' })).toBeSelected();
+    expect(toast()).toHaveTextContent('파티에 참여했어요');
+    expect(shownAddress()).toBe(`/room/${RUN.id}`);
+    expect(screen.queryByLabelText('파티 모집글')).toBeNull();
+    expect(screen.queryByText('이미 참여 중인 파티예요')).toBeNull();
   });
 
   it('asks to join an Approval Quest', async () => {
@@ -193,10 +198,15 @@ describe('joining from the sheet', () => {
     const user = await openSheet(CODING.title);
 
     await user.press(sheet().getByRole('button', { name: '참여 신청' }));
+    expect(screen.getByText('이 파티에 참여를 신청할까요?')).toBeVisible();
+    expect(screen.getByText('파티장이 수락하면 들어가요.')).toBeVisible();
+    setAnswers({ requests: [requestFor(CODING)] });
     await answer(user, '참여 신청');
 
     expect(server.received('POST /quest-join-requests')[0]?.body).toEqual({ questId: CODING.id });
     expect(toast()).toHaveTextContent('참여를 신청했어요보낸 신청 보기');
+    expect(sheet().getByText('참여 신청을 기다리는 중이에요')).toBeVisible();
+    expect(screen.getByRole('tab', { name: '찾기' })).toBeSelected();
   });
 
   it.each([

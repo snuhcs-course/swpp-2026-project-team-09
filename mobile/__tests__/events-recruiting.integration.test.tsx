@@ -13,6 +13,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -177,12 +178,11 @@ describe('the sheet of an event that nothing gathers for, and its rows', () => {
 });
 
 describe('joining from the sheet', () => {
-  it("opens the recruiting post of another's Quest, without asking first", async () => {
+  it("opens the recruiting post of another's Quest over the sheet, without asking first", async () => {
     answerEvents(server);
-
     await openPostOf(/^이서연/u);
 
-    expect(shownAddress()).toBe(`/post/${SEO_YEON_GOING.id}`);
+    expect(shownAddress()).toMatch(/^\/events/u);
     expect(screen.queryByRole('header', { name: '모집 중인 파티 2' })).toBeNull();
     expect(screen.getByText('이서연 · 모집자')).toBeVisible();
     expect(screen.getByRole('header', { name: SEO_YEON_GOING.title })).toBeVisible();
@@ -198,7 +198,8 @@ describe('joining from the sheet', () => {
     await answer(user, '참여하기');
 
     expect(server.received(`POST /quests/${SEO_YEON_GOING.id}/join`)).toHaveLength(1);
-    expect(toast()).toHaveTextContent('AI 커리어 설명회 참여 완료');
+    expect(toast()).toHaveTextContent('파티에 참여했어요');
+    expect(shownAddress()).toBe(`/room/${SEO_YEON_GOING.id}`);
   });
 
   it("asks the Leader of an Approval Quest with the post's 참여 신청", async () => {
@@ -230,7 +231,7 @@ describe('joining another Quest of the event while holding one alone', () => {
 
     await user.press(screen.getByRole('button', { name: '참여하기' }));
 
-    expect(screen.getByRole('header', { name: `‘${SEO_YEON_GOING.title}’에 참여할까요?` })).toBeVisible();
+    expect(screen.getByRole('header', { name: '이 파티에 참여할까요?' })).toBeVisible();
     expect(screen.queryByText(/^이 행사로 올린 내 파티/u)).toBeNull();
   });
 
@@ -240,7 +241,7 @@ describe('joining another Quest of the event while holding one alone', () => {
 
     await user.press(screen.getByRole('button', { name: '참여하기' }));
 
-    expect(screen.getByRole('header', { name: `‘${SEO_YEON_GOING.title}’에 참여할까요?` })).toBeVisible();
+    expect(screen.getByRole('header', { name: '이 파티에 참여할까요?' })).toBeVisible();
     expect(screen.queryByText(/^이 행사로 올린 내 파티/u)).toBeNull();
   });
 });

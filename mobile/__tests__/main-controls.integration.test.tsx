@@ -78,7 +78,7 @@ describe('the controls above the navigation of the main screen', () => {
     await openMain();
 
     expect(findButton(/^오늘의 발자국/u)).toBeNull();
-    expect(button(ACTIVE_PARTY)).toHaveTextContent('활성 파티3명 공유 중');
+    expect(button(ACTIVE_PARTY)).toHaveTextContent('활성 파티 · 3명 공유 중');
     expect(button(LAYERS)).toBeVisible();
     expect(screen.getByLabelText(AI_INPUT)).toHaveProp('placeholder', '무엇이든 물어보세요');
   });
@@ -120,7 +120,7 @@ describe('the count of "활성 파티"', () => {
     await turned;
     await openMain();
 
-    expect(button(ACTIVE_PARTY)).toHaveTextContent('활성 파티4명 공유 중');
+    expect(button(ACTIVE_PARTY)).toHaveTextContent('활성 파티 · 4명 공유 중');
   });
 });
 

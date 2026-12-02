@@ -6,6 +6,7 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -13,7 +14,7 @@ import { color } from '@/design-system';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass, screen, shownAddress } from './support/app';
-import { answerEvents, CAREER, MAJOR, SEO_YEON_GOING } from './support/events';
+import { answerEvents, CAREER, MAJOR } from './support/events';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { AI_INPUT } from './support/lists';
@@ -157,6 +158,7 @@ describe("an event card's 파티 찾기/모집", () => {
     await user.press(screen.getByRole('button', { name: /^이서연/u }));
     await pass(500);
 
-    expect(shownAddress()).toBe(`/post/${SEO_YEON_GOING.id}`);
+    expect(shownAddress()).toMatch(/^\/main/u);
+    expect(within(screen.getByLabelText('파티 모집글')).getByText('이서연 · 모집자')).toBeVisible();
   });
 });

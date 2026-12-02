@@ -3,22 +3,26 @@
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
+import { within } from '@testing-library/react-native';
 import { pass, screen, shownAddress } from './support/app';
 import { holdBackButton } from './support/back';
-import { answerEvents, card, CAREER, MY_CAREER, openEvents, SEO_YEON_GOING } from './support/events';
+import { answerEvents, card, CAREER, MY_CAREER, openEvents } from './support/events';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { submit } from './support/party-form';
 import { askMainServer, DINNER, PHONE_NOW } from './support/server';
 
 // Back from a screen that a sheet opened returns to that sheet, as it was (P06 ticket 167), against the fake main
-// server: the 행사 tab's "모집 중인 파티" sheet, whose rows open a post or a room and whose 파티 모집 opens the form.
+// server: the 행사 tab's "모집 중인 파티" sheet, whose rows open a post or a room and whose 파티 모집 opens the form. A
+// sheet opened over another, the 모집글 over the sheet over the event's detail, closes alone and shows the one under it
+// (P06-201).
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -50,11 +54,12 @@ afterEach(() => {
 });
 
 const SHEET = /^모집 중인 파티 \d$/u;
+const PARTY_BUTTON = /^(?:모집 중인 파티 \d|함께 갈 파티 찾기)$/u;
 
 // The 행사 tab with the sheet of CAREER's 파티 open, and where the app stood then.
 async function openSheet(): Promise<{ user: Awaited<ReturnType<typeof openEvents>>; at: string }> {
   const user = await openEvents();
-  await user.press(card(CAREER).getByRole('button', { name: /^(?:모집 중인 파티 \d|함께 갈 파티 찾기)$/u }));
+  await user.press(card(CAREER).getByRole('button', { name: PARTY_BUTTON }));
   await pass(500);
   expect(screen.getByRole('header', { name: SHEET })).toBeVisible();
   return { user, at: shownAddress() };
@@ -62,7 +67,6 @@ async function openSheet(): Promise<{ user: Awaited<ReturnType<typeof openEvents
 
 describe('back from a screen the 모집 중인 파티 sheet opened', () => {
   it.each([
-    ["another's post", /^이서연/u, `/post/${SEO_YEON_GOING.id}`],
     ["the User's own room", /^내 파티/u, `/room/${MY_CAREER.id}`],
     ['the party form from 파티 모집하기, left without posting', /^파티 모집하기$/u, `/party-form?eventId=${CAREER.id}`],
   ])('returns to the sheet from %s, which the sheet does not cover', async (_case, name, address) => {
@@ -82,6 +86,58 @@ describe('back from a screen the 모집 중인 파티 sheet opened', () => {
     await pass(500);
 
     expect(shownAddress()).toBe(at);
+    expect(screen.getByRole('header', { name: SHEET })).toBeVisible();
+  });
+});
+
+// The owner's complaint of 2026-12-01: the sheet under was gone and had to be opened again.
+describe('the sheets stacked on the 행사 tab', () => {
+  it('closes one at a time with back, each showing the one under it again', async () => {
+    const back = holdBackButton();
+    answerEvents(server, { quests: [DINNER] });
+    server.on('GET /quest-join-requests', { status: 200, body: [] });
+    const user = await openEvents();
+    const at = shownAddress();
+    await user.press(card(CAREER).getByRole('button', { name: CAREER.title }));
+    await pass(500);
+    await user.press(within(screen.getByTestId('event-detail')).getByRole('button', { name: PARTY_BUTTON }));
+    await pass(500);
+    expect(screen.getByRole('header', { name: SHEET })).toBeVisible();
+    expect(screen.queryByTestId('event-detail')).toBeNull();
+
+    await user.press(screen.getByRole('button', { name: /^이서연/u }));
+    await pass(500);
+    expect(shownAddress()).toBe(at);
+    expect(within(screen.getByLabelText('파티 모집글')).getByText('이서연 · 모집자')).toBeVisible();
+    expect(screen.queryByRole('header', { name: SHEET })).toBeNull();
+
+    expect(await back()).toBe(true);
+    await pass(500);
+    expect(screen.queryByLabelText('파티 모집글')).toBeNull();
+    expect(screen.getByRole('header', { name: SHEET })).toBeVisible();
+    expect(screen.queryByTestId('event-detail')).toBeNull();
+
+    expect(await back()).toBe(true);
+    await pass(500);
+    expect(screen.queryByRole('header', { name: SHEET })).toBeNull();
+    expect(within(screen.getByTestId('event-detail')).getByRole('header', { name: CAREER.title })).toBeVisible();
+
+    expect(await back()).toBe(true);
+    await pass(500);
+    expect(screen.queryByTestId('event-detail')).toBeNull();
+  });
+
+  it('closes the 모집글 by its scrim, showing the sheet it was opened from', async () => {
+    answerEvents(server, { quests: [DINNER] });
+    const { user } = await openSheet();
+    server.on('GET /quest-join-requests', { status: 200, body: [] });
+
+    await user.press(screen.getByRole('button', { name: /^이서연/u }));
+    await pass(500);
+    await user.press(screen.getByRole('button', { name: '파티 모집글 닫기' }));
+    await pass(500);
+
+    expect(screen.queryByLabelText('파티 모집글')).toBeNull();
     expect(screen.getByRole('header', { name: SHEET })).toBeVisible();
   });
 });

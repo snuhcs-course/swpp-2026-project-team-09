@@ -3,6 +3,7 @@
  *
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-18  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -14,7 +15,7 @@ import { screen } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answer, toast } from './support/room';
-import { answerParty, openAt, requestFor, RUN } from './support/party';
+import { answerParty, openAt, openPostOn, requestFor, RUN } from './support/party';
 import { askMainServer, PHONE_NOW } from './support/server';
 
 // A User the Leader removed from 최유나's Open Quest, against the fake main server: they come back only by asking,
@@ -56,7 +57,7 @@ afterEach(() => {
 
 describe('파티 모집글 of an Open Quest the Leader removed the User from', () => {
   it('shows 참여 신청 with the caption, in place of 참여하기', async () => {
-    await openAt(`/post/${RUN.id}`);
+    await openPostOn(RUN.id);
 
     expect(screen.getByRole('button', { name: '참여 신청' })).toBeVisible();
     expect(screen.queryByRole('button', { name: '참여하기' })).toBeNull();
@@ -65,7 +66,7 @@ describe('파티 모집글 of an Open Quest the Leader removed the User from', (
 
   it('asks the Leader, and does not join', async () => {
     server.on('POST /quest-join-requests', { status: 201, body: requestFor(RUN) });
-    const user = await openAt(`/post/${RUN.id}`);
+    const user = await openPostOn(RUN.id);
 
     await user.press(screen.getByRole('button', { name: '참여 신청' }));
     await answer(user, '참여 신청');
@@ -80,7 +81,7 @@ describe('파티 모집글 of an Open Quest without a removal', () => {
   it('shows 참여하기 without the caption', async () => {
     setAnswers({ removals: [] });
 
-    await openAt(`/post/${RUN.id}`);
+    await openPostOn(RUN.id);
 
     expect(screen.getByRole('button', { name: '참여하기' })).toBeVisible();
     expect(screen.queryByText(CAPTION)).toBeNull();

@@ -4,6 +4,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
@@ -27,16 +28,15 @@ import { useCardActions } from '@/screens/main/chat-card-actions';
 import { ChatQuestCards } from '@/screens/main/chat-quest-cards';
 import { Card } from '@/screens/main/card';
 import { useMapJoin } from '@/screens/main/map-join';
-import { FindTab } from '@/screens/party/find-tab';
-import { PostScreen } from '@/screens/party/post-screen';
 import type { PartyActions } from '@/screens/party/use-party-actions';
 import { NO_ANSWER } from './support/no-answer';
 import { freshWrapper, settle } from './support/queries';
 
 // Joining a 파티 from each of its buttons (2026-11-30): a press opens the join confirmation at once, and confirming
-// joins in place with `join(post, true)`, the button then saying what was done; no screen opens. The main server and
-// the joining itself are stand-ins. Partitions: the answer's Plan, the party scene, 찾기's 모집글, the map's card of a
-// recruiting 파티, the 모집글 screen, and the chat's Quest card. Expected values: the decision's words.
+// joins in place with `join(post, true)`, the button then saying what was done; no screen opens. The 모집글, which
+// opens the room, has its own test (`post-sheet-join.unit.test.tsx`). The main server and the joining itself are
+// stand-ins. Partitions: the answer's Plan, the party scene, the map's card of a recruiting 파티, and the chat's Quest
+// card. Expected values: the decision's words.
 
 jest.mock('expo-router', () => ({
   router: {
@@ -116,7 +116,7 @@ async function joinsInPlace(press: () => ReturnType<typeof screen.getByRole>): P
   await fireEvent.press(press());
   await settle();
   const sheet = within(screen.getByLabelText('참여 확인'));
-  expect(sheet.getByText(`‘${PARTY.title}’에 참여할까요?`)).toBeVisible();
+  expect(sheet.getByText('이 파티에 참여할까요?')).toBeVisible();
   expect(mockJoin).not.toHaveBeenCalled();
 
   await fireEvent.press(sheet.getByRole('button', { name: '참여하기' }));
@@ -267,17 +267,7 @@ describe('joining a 파티 from the answer', () => {
   });
 });
 
-describe('joining a 파티 from 찾기, the map and the 모집글', () => {
-  it("from 찾기's 모집글 asks and joins in place, leaving the User on 찾기", async () => {
-    await shown(<FindTab search={null} />);
-    await fireEvent.press(screen.getByTestId(`post-${PARTY.id}`));
-    await settle();
-
-    await joinsInPlace(() => within(screen.getByLabelText('파티 모집글')).getByRole('button', { name: '참여하기' }));
-
-    expect(screen.getByTestId('find-list')).toBeVisible();
-  });
-
+describe('joining a 파티 from the map', () => {
   it("from the map's card of a recruiting 파티 asks and joins in place, not opening its post", async () => {
     await shown(<MapCard card={{ primary: { label: '참여하기', action: 'join', questId: PARTY.id } }} />);
 
@@ -301,13 +291,5 @@ describe('joining a 파티 from 찾기, the map and the 모집글', () => {
     await settle();
 
     expect(screen.getByRole('button', { busy: true })).toBeDisabled();
-  });
-
-  it('from the 모집글 screen asks and joins in place, staying on it', async () => {
-    await shown(<PostScreen questId={PARTY.id} />);
-
-    await joinsInPlace(joinButton);
-
-    expect(screen.getByRole('button', { name: '참여했어요' })).toBeDisabled();
   });
 });

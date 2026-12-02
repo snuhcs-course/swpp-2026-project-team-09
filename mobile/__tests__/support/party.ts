@@ -7,6 +7,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, type userEvent } from '@testing-library/react-native';
@@ -14,6 +15,7 @@ import { router } from 'expo-router';
 import type { RecruitingQuest } from '@/api/party-types';
 import type { Quest } from '@/api/types';
 import type { MyJoinRequest, QuestInvitation, QuestRemoval } from '@/api/waiting-types';
+import { openPost } from '@/screens/party/post-opening';
 import type { FakeServer } from './fake-server';
 import { pass } from './app';
 import { openMain } from './main';
@@ -158,6 +160,16 @@ export function answerParty(server: FakeServer, answers: Answers = {}): (next: A
 }
 
 type User = ReturnType<typeof userEvent.setup>;
+
+// The 모집글 of `questId`, opened over the 파티 tab as its cards open it (P06-201).
+export async function openPostOn(questId: string): Promise<User> {
+  const user = await openAt('/party');
+  await act(() => {
+    openPost(questId);
+  });
+  await pass(500);
+  return user;
+}
 
 // The main screen, then an address of the 파티 tab or above it.
 export async function openAt(address: string): Promise<User> {

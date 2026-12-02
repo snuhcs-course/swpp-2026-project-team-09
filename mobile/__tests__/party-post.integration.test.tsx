@@ -13,6 +13,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -27,11 +28,11 @@ import { CAREER } from './support/events';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answer, HIS_PICNIC, toast, toastIcon } from './support/room';
-import { answerParty, CODING, JAZZ, MY_HIKE, openAt, requestFor, RUN } from './support/party';
+import { answerParty, CODING, JAZZ, MY_HIKE, openPostOn, requestFor, RUN } from './support/party';
 import { askMainServer, PHONE_NOW } from './support/server';
 
-// The 모집글, the screen that a room, an invitation, the Assistant's cards and 행사 open, against the fake main server.
-// It shows what 찾기's sheet shows (P06 ticket 12), under the head 퀘스트, with the shared 일정 (P06 ticket 180).
+// The 모집글, the sheet that 찾기, an invitation, the Assistant's cards, the map and 행사 open over their screen
+// (P06-201), against the fake main server, with the shared 일정 (P06 ticket 180).
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -78,7 +79,7 @@ afterEach(() => {
 
 describe('파티 모집글', () => {
   it('shows the post with 참여하기 for an Open Quest', async () => {
-    await openAt(`/post/${RUN.id}`);
+    await openPostOn(RUN.id);
 
     expect(screen.getByText('취미 게시판')).toBeVisible();
     expect(screen.getByText('3/8명')).toBeVisible();
@@ -90,7 +91,7 @@ describe('파티 모집글', () => {
   });
 
   it('shows the Leader’s Avatar once, without the members’ faces', async () => {
-    await openAt(`/post/${RUN.id}`);
+    await openPostOn(RUN.id);
 
     expect(screen.getAllByRole('image', { name: /^[가-힣]{3}$/u })).toEqual([
       screen.getByRole('image', { name: '최유나' }),
@@ -98,9 +99,8 @@ describe('파티 모집글', () => {
   });
 
   it('shows the description, the 일정 under the day and the members, without 추천 이유', async () => {
-    await openAt(`/post/${RUN.id}`);
+    await openPostOn(RUN.id);
 
-    expect(screen.getByRole('header', { name: '퀘스트' })).toBeVisible();
     expect(screen.getByText(RUN.description)).toBeVisible();
     const steps = within(screen.getByTestId('plan-steps'));
     expect(steps.getByText('오늘 · 10월 6일 (화)')).toBeVisible();
@@ -115,7 +115,7 @@ describe('the event’s step on 파티 모집글', () => {
     const back = holdBackButton();
     setAnswers({ recruiting: [RUN, CODING, JAZZ_EVENT_STEP] });
     server.on('GET /global-events', { status: 200, body: [JAZZ_SHOW] });
-    const user = await openAt(`/post/${JAZZ.id}`);
+    const user = await openPostOn(JAZZ.id);
 
     const row = screen.getByRole('button', { name: EVENT_STEP });
     expect(within(row).getByText('시간 미정 · 장소 미정')).toHaveStyle({ color: color.blue600 });
@@ -130,12 +130,12 @@ describe('the event’s step on 파티 모집글', () => {
     await pass(500);
 
     expect(screen.queryByTestId('event-detail')).toBeNull();
-    expect(shownAddress()).toBe(`/post/${JAZZ.id}`);
+    expect(within(screen.getByLabelText('파티 모집글')).getByRole('header', { name: JAZZ.title })).toBeVisible();
   });
 
   it('draws the event’s step without a press when the 행사 list does not hold the event', async () => {
     setAnswers({ recruiting: [RUN, CODING, JAZZ_EVENT_STEP] });
-    await openAt(`/post/${JAZZ.id}`);
+    await openPostOn(JAZZ.id);
 
     expect(screen.queryByRole('button', { name: EVENT_STEP })).toBeNull();
     expect(within(screen.getByTestId('plan-step')).getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
@@ -146,7 +146,7 @@ describe('asking to join on 파티 모집글', () => {
   it('asks to join an Approval Quest, then waits with 신청 취소, which asks first as 찾기’s sheet does', async () => {
     server.on('POST /quest-join-requests', { status: 201, body: requestFor(CODING) });
     server.on('POST /quest-join-requests/qr1/withdraw', { status: 204 });
-    const user = await openAt(`/post/${CODING.id}`);
+    const user = await openPostOn(CODING.id);
 
     await user.press(screen.getByRole('button', { name: '참여 신청' }));
     setAnswers({ requests: [requestFor(CODING)] });
@@ -169,7 +169,7 @@ describe('asking to join on 파티 모집글', () => {
   it('says, as 보낸 신청 does, that the Leader declined when a withdrawal finds no request', async () => {
     setAnswers({ requests: [requestFor(CODING)] });
     server.on('POST /quest-join-requests/qr1/withdraw', refusal(404, 'QUEST_JOIN_REQUEST_NOT_FOUND'));
-    const user = await openAt(`/post/${CODING.id}`);
+    const user = await openPostOn(CODING.id);
 
     await user.press(screen.getByRole('button', { name: '신청 취소' }));
     await pass(500);
@@ -183,7 +183,7 @@ describe('asking to join on 파티 모집글', () => {
 describe('파티 모집글 of a full 파티', () => {
   it('shows 정원이 다 찼어요 in place of 참여하기, and it takes no press', async () => {
     setAnswers({ recruiting: [{ ...RUN, holderCount: 8 }, CODING, JAZZ] });
-    await openAt(`/post/${RUN.id}`);
+    await openPostOn(RUN.id);
 
     expect(screen.getByText('8/8명')).toBeVisible();
     expect(screen.getByRole('button', { name: '정원이 다 찼어요' })).toBeDisabled();
@@ -192,7 +192,7 @@ describe('파티 모집글 of a full 파티', () => {
 
   it('shows 정원이 다 찼어요 in place of 참여 신청 for an Approval Quest', async () => {
     setAnswers({ recruiting: [RUN, { ...CODING, holderCount: 4 }, JAZZ] });
-    await openAt(`/post/${CODING.id}`);
+    await openPostOn(CODING.id);
 
     expect(screen.getByRole('button', { name: '정원이 다 찼어요' })).toBeDisabled();
     expect(screen.queryByRole('button', { name: '참여 신청' })).toBeNull();
@@ -201,7 +201,7 @@ describe('파티 모집글 of a full 파티', () => {
   it('still waits with 신청 취소 when the User’s request waits', async () => {
     const full = { ...CODING, holderCount: 4 };
     setAnswers({ recruiting: [RUN, full, JAZZ], requests: [requestFor(full)] });
-    await openAt(`/post/${CODING.id}`);
+    await openPostOn(CODING.id);
 
     expect(screen.getByText('참여 신청을 기다리는 중이에요')).toBeVisible();
     // On the footer floor's column a note that flexes takes the height of its padding alone, and its words are cut
@@ -214,7 +214,7 @@ describe('파티 모집글 of a full 파티', () => {
 
 describe('관심 없음 on 파티 모집글', () => {
   it('is gone: 참여하기 stands alone', async () => {
-    await openAt(`/post/${RUN.id}`);
+    await openPostOn(RUN.id);
 
     expect(screen.queryByRole('button', { name: '관심 없음' })).toBeNull();
     expect(screen.getByRole('button', { name: '참여하기' })).toBeVisible();
@@ -222,17 +222,20 @@ describe('관심 없음 on 파티 모집글', () => {
 });
 
 describe('파티 모집글 of a Quest the User holds', () => {
-  it('notes that another Holder already holds it', async () => {
-    await openAt(`/post/${HIS_HOLD.id}`);
+  // The owner's point 19 of 2026-12-03: a 파티 he was in showed its post, "이미 참여 중인 파티예요".
+  it('opens the room in its place for another Holder', async () => {
+    server.on(`GET /quests/${HIS_HOLD.id}`, { status: 200, body: HIS_HOLD });
+    await openPostOn(HIS_HOLD.id);
+    await pass(500);
 
-    expect(screen.getByText('이미 참여 중인 파티예요')).toBeVisible();
-    expect(screen.getByText('이미 참여 중인 파티예요')).not.toHaveStyle({ flex: 1 });
-    expect(screen.queryByRole('button', { name: '참여하기' })).toBeNull();
+    expect(shownAddress()).toBe(`/room/${HIS_HOLD.id}`);
+    expect(screen.queryByLabelText('파티 모집글')).toBeNull();
+    expect(screen.queryByText('이미 참여 중인 파티예요')).toBeNull();
   });
 
   it('opens the room in its place for the Leader, without the 모집글’s footer', async () => {
     server.on(`GET /quests/${MY_HIKE.id}`, { status: 200, body: MY_HIKE });
-    await openAt(`/post/${MY_HIKE.id}`);
+    await openPostOn(MY_HIKE.id);
     await pass(500);
 
     expect(shownAddress()).toBe(`/room/${MY_HIKE.id}`);
@@ -243,7 +246,7 @@ describe('파티 모집글 of a Quest the User holds', () => {
 
 describe('the place of a 파티 picked on the map', () => {
   it('opens a small map with its pin from its words on the 모집글, which show the › of a line that opens', async () => {
-    const user = await openAt(`/post/${RUN.id}`);
+    const user = await openPostOn(RUN.id);
     expect(screen.getByTestId('place-chevron', { includeHiddenElements: true })).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: '버들골 (100동) 입구' }));
@@ -255,7 +258,7 @@ describe('the place of a 파티 picked on the map', () => {
   });
 
   it('leaves 장소 미정 as words', async () => {
-    await openAt(`/post/${CODING.id}`);
+    await openPostOn(CODING.id);
 
     expect(screen.getByText('20:00 · 장소 미정')).toBeVisible();
     expect(screen.queryByRole('button', { name: '장소 미정' })).toBeNull();
@@ -263,14 +266,12 @@ describe('the place of a 파티 picked on the map', () => {
   });
 });
 
-describe("파티 모집글's head", () => {
-  it('draws the rule under "‹ 퀘스트", as the post as a sheet and the other screens do', async () => {
-    await openAt(`/post/${RUN.id}`);
+describe('where 파티 모집글 opens', () => {
+  it('is a sheet over the screen it was opened from, with no screen of its own', async () => {
+    await openPostOn(RUN.id);
 
-    expect(screen.getByRole('header', { name: '퀘스트' })).toBeVisible();
-    expect(within(screen.getByTestId('full-screen-panel')).getByTestId('app-bar')).toHaveStyle({
-      borderBottomWidth: 1,
-      borderBottomColor: color.border,
-    });
+    expect(shownAddress()).toMatch(/^\/party/u);
+    expect(within(screen.getByLabelText('파티 모집글')).getByRole('header', { name: RUN.title })).toBeVisible();
+    expect(screen.queryByRole('header', { name: '퀘스트' })).toBeNull();
   });
 });

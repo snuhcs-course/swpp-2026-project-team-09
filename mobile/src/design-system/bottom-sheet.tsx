@@ -11,6 +11,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { createContext, type ReactElement, type ReactNode, use, useCallback, useMemo, useState } from 'react';
@@ -25,6 +26,7 @@ import { useInsets } from './insets';
 import { Overlay } from './overlay';
 import { type SheetPull, useBodyPan, useScrollTop, useSheetPan, useSheetPull } from './sheet-pull';
 import { type SheetBody, SheetBodyContext } from './sheet-scroll';
+import { SheetHolders, useSheetId, useSheetPlace } from './sheet-stack';
 import { color, radius, space, text } from './tokens';
 import { RISE, useSlide } from './use-slide';
 import { glassPanel } from './glass';
@@ -70,12 +72,18 @@ const InHiddenSheet = createContext(false);
 // A screen the sheet opened, such as a 파티's post from a row, is pushed over the sheet's screen. The sheet stays open
 // under it with its content and scroll, draws nothing, takes no touch and no back button, and shows again as it was
 // once back returns to its screen (P06 tickets 90 and 167). So a sheet opens a screen without closing first. Its screen
-// left for another tab, as after 파티 올리기, it closes: it stays only for a back.
-function useHidden(open: boolean, onClose: () => void, held: boolean): boolean {
+// left for another tab, as after 파티 올리기, it closes: it stays only for a back. A sheet opened over it hides it the
+// same way until that one closes (`sheet-stack.ts`, P06-201). Over another sheet, whose scrim was down already, its
+// scrim neither fades in nor stays while it slides out (`over`).
+function useHidden(open: boolean, onClose: () => void, held: boolean): { hidden: boolean; over: boolean; id: string } {
   const inFront = useScreenInFront();
   const inHidden = use(InHiddenSheet);
+  const holders = use(SheetHolders);
+  const id = useSheetId();
   useScreenLeft(open, onClose);
-  return held || inHidden || !inFront;
+  const shown = !(held || inHidden || !inFront);
+  const { covered, over } = useSheetPlace(id, holders, open, shown);
+  return { hidden: !shown || covered, over, id };
 }
 
 // How the sheet closes, by one call of `onClose`: Android's back while it is open, and the taps and the drag, which do
@@ -91,7 +99,7 @@ function useClose(open: boolean, onClose: () => void, hidden: boolean): () => vo
 
 interface ScrimProps {
   label: string;
-  progress: Animated.Value;
+  progress: Animated.Value | number;
   sheet: SheetPull;
   onPress: () => void;
 }
@@ -202,12 +210,20 @@ function Body({
 // What the sheet shows and its surface by what lies behind it (P06-183): the glass panel over the map, and over a list
 // or a screen opaque white. The overlay draws the content out of its caller's tree, so the content is told again
 // whether its sheet is hidden and what lies behind it, for a sheet it opens.
-function useContent(open: boolean, hidden: boolean, children: ReactNode): { content: ReactNode; ground: ViewStyle } {
+function useContent(
+  open: boolean,
+  { hidden, id }: { hidden: boolean; id: string },
+  children: ReactNode,
+): { content: ReactNode; ground: ViewStyle } {
   const behind = use(SurfaceBehind);
+  const holders = use(SheetHolders);
+  const own = useMemo(() => [...holders, id], [holders, id]);
   const last = useLastContent(open, children);
   const content = (
     <SurfaceBehind value={behind}>
-      <InHiddenSheet value={hidden}>{last}</InHiddenSheet>
+      <SheetHolders value={own}>
+        <InHiddenSheet value={hidden}>{last}</InHiddenSheet>
+      </SheetHolders>
     </SurfaceBehind>
   );
   return { content, ground: behind === 'map' ? glassPanel : styles.opaque };
@@ -230,11 +246,11 @@ export function BottomSheet({
   testID,
   children,
 }: BottomSheetProps): ReactElement | null {
-  const hidden = useHidden(open, onClose, held);
+  const place = useHidden(open, onClose, held);
   const { shown, progress } = useSlide(open);
   const { keyboard, bottom } = useStand();
-  const close = useClose(open, onClose, hidden);
-  const { content, ground } = useContent(open, hidden, children);
+  const close = useClose(open, onClose, place.hidden);
+  const { content, ground } = useContent(open, place, children);
   const top = useLastContent(open, head) ?? undefined;
   const { sheet, pan, body } = useDrags(open, shown, close);
   const { down, height } = sheet;
@@ -246,8 +262,8 @@ export function BottomSheet({
   return (
     <Overlay>
       {/* Sliding out, it lets touches through to the screen under it. */}
-      <View style={[styles.layer, { pointerEvents: open ? 'auto' : 'none' }, hidden && styles.hidden]}>
-        <Scrim label={label} onPress={close} progress={progress} sheet={sheet} />
+      <View style={[styles.layer, { pointerEvents: open ? 'auto' : 'none' }, place.hidden && styles.hidden]}>
+        <Scrim label={label} onPress={close} progress={place.over ? (open ? 1 : 0) : progress} sheet={sheet} />
         <View style={[styles.room, { bottom: keyboard }]} testID="sheet-room">
           <Animated.View style={[styles.room, styles.whole, { transform: [{ translateY: risen }] }]}>
             <Reanimated.View

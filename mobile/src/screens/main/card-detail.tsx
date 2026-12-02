@@ -11,6 +11,7 @@ import { useEventView } from '@/features/events/use-events';
 import type { CardDetail } from '@/features/map/adapter';
 import { openCard } from '@/push/asked-card';
 import { EventDetailSheet } from '../events/event-detail-sheet';
+import { openPost } from '../party/post-opening';
 import type { PickedEvent } from '../events/event-sheets';
 
 interface EventDetailProps {
@@ -21,7 +22,7 @@ interface EventDetailProps {
 }
 
 // The 행사 tab's detail sheet of the event, over the map, whose party button opens the sheet of the 파티 gathering for
-// it, as the card's own button does.
+// it over this one, as the card's own button does.
 function EventDetail({ eventId, open, onClose, onParty }: EventDetailProps): ReactElement {
   const view = useEventView(eventId);
   return (
@@ -29,7 +30,6 @@ function EventDetail({ eventId, open, onClose, onParty }: EventDetailProps): Rea
       action={{
         kind: 'party',
         onPress: ({ id, title }) => {
-          onClose();
           onParty({ id, title });
         },
       }}
@@ -73,8 +73,10 @@ function subscribe(listener: () => void): () => void {
 export function openCardDetail(detail: CardDetail): void {
   if (detail.action === 'event') {
     show({ eventId: detail.eventId, open: true });
+  } else if (detail.action === 'room') {
+    router.push(`/room/${detail.questId}`);
   } else {
-    router.push(detail.action === 'room' ? `/room/${detail.questId}` : `/post/${detail.questId}`);
+    openPost(detail.questId);
   }
 }
 
