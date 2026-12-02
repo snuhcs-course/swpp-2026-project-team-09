@@ -17,6 +17,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -96,11 +97,9 @@ export interface QuestDto {
   // In the order they entered.
   holders: HolderDto[];
   subQuests: SubQuestDto[];
-  // Done as the User who reads it reads it: marked done by the Leader for every Holder, or by the reader alone. It does
-  // not end the Quest, and a done Quest is still listed. False for a Class Quest.
+  // Marked done by the reader, a mark only they see and undo, Leader or member. It does not end the Quest, and a done
+  // Quest is still listed. False for a Class Quest.
   done: boolean;
-  // Marked done by the Leader for every Holder, which only the Leader undoes. False for a Class Quest.
-  doneForAll: boolean;
   // Computed from the timetable and never stored (class-quests.service.ts).
   classQuest: boolean;
   // For a Class Quest, the User's Friends with a time today at the same Place and room, from the same start to the same
@@ -287,8 +286,7 @@ export function toQuestDto(quest: StoredQuest, userId: string, now: Date, rooms:
     createdAt: quest.createdAt.toISOString(),
     holders: quest.holders.map(({ user }) => user),
     subQuests: quest.subQuests.map((subQuest) => toSubQuestDto(subQuest, globalEvent, now)),
-    done: quest.doneAt !== null || quest.holders.some((holder) => holder.userId === userId && holder.doneAt !== null),
-    doneForAll: quest.doneAt !== null,
+    done: quest.holders.some((holder) => holder.userId === userId && holder.doneAt !== null),
     classQuest: false,
     classmates: [],
     ...aloneOf(quest),

@@ -13,22 +13,23 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import { type ReactElement, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Text } from '@/design-system/scaled-text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Presence } from '@/api/types';
 import {
   AppBar,
   Avatar,
+  Button,
   ChipRow,
   color,
   EmptyState,
   ErrorState,
-  font,
+  FooterFloor,
   Glass,
   Icon,
   IconButton,
@@ -39,15 +40,16 @@ import {
   SearchField,
   SectionHeader,
   SidePanel,
-  size,
   space,
-  text,
+  useMoreBelow,
 } from '@/design-system';
 import { type FriendView, PRESENCE_LABEL, withAge } from '@/features/friends/adapter';
 import { FRIEND_SEARCH, matchesFriend } from '@/features/friends/matches-friend';
 import { profileLabel } from '@/features/friends/profile';
 import { useFriends } from '@/features/friends/use-friends';
 import { ROOM_WORDS } from '@/features/quests/room-words';
+import { FRIEND_PANEL_INSET } from './friend-panel-inset';
+import { ReceivedRequests } from './friend-panel-requests';
 import { useCoverMap } from './map-cover';
 
 type Filter = Presence | 'all';
@@ -61,10 +63,12 @@ interface FriendPanelProps {
   onShow: (friend: FriendView) => void;
 }
 
+// A row under "위치 꺼짐" says so no more: its name and department only (P06 ticket 191).
 function FriendRow({ friend, onMeet, onShow }: { friend: FriendView } & Omit<GroupsProps, 'friends'>): ReactElement {
+  const off = friend.presence === 'off';
   return (
     <ListRow
-      aside={friend.department}
+      {...(off ? {} : { aside: friend.department })}
       label={profileLabel(friend.name)}
       leading={
         <Avatar
@@ -73,7 +77,7 @@ function FriendRow({ friend, onMeet, onShow }: { friend: FriendView } & Omit<Gro
           status={friend.presence}
         />
       }
-      lines={[withAge(friend.line, friend.minutesOld)]}
+      lines={[off ? friend.department : withAge(friend.line, friend.minutesOld)]}
       onPress={() => {
         onShow(friend);
       }}
@@ -123,9 +127,9 @@ function Groups({ friends, onMeet, onShow }: GroupsProps): ReactElement {
   );
 }
 
-// "공유 설정" and "+ 친구 추가" close the panel and show their screen. The footer has no ground of its own: it is the
-// panel's glass, under a faint line, and "친구 추가" is a glass button.
-function Footer({ onLeave }: { onLeave: () => void }): ReactElement {
+// "공유 설정" and "＋ 친구 추가", two buttons of one width on the footer floor (P06 ticket 191): each closes the panel and
+// shows its screen.
+function Footer({ onLeave, more }: { onLeave: () => void; more: boolean }): ReactElement {
   const { bottom } = useSafeAreaInsets();
   const onShare = (): void => {
     onLeave();
@@ -136,21 +140,47 @@ function Footer({ onLeave }: { onLeave: () => void }): ReactElement {
     router.push('/me/friends/add');
   };
   return (
-    <View style={[styles.footer, { paddingBottom: space[6] + bottom }]}>
-      <Pressable accessibilityRole="link" hitSlop={space[2]} onPress={onShare} style={styles.sharing}>
-        <Text style={styles.link}>공유 설정</Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        onPress={onAdd}
-        style={({ pressed }) => [styles.add, pressed && styles.pressed]}
-      >
-        <Glass level="inner" style={[styles.fill, styles.addFill]}>
-          <Icon color={color.snuBlue} name="plus" size={20} />
-          <Text style={styles.addWords}>친구 추가</Text>
-        </Glass>
-      </Pressable>
-    </View>
+    <FooterFloor bottom={bottom + space[4]} more={more}>
+      <View style={styles.buttons}>
+        <View style={styles.half} testID="friend-panel-share">
+          <Button full onPress={onShare} size="lg" variant="secondary">
+            공유 설정
+          </Button>
+        </View>
+        <View style={styles.half} testID="friend-panel-add">
+          <Button full icon="plus" onPress={onAdd} size="lg">
+            친구 추가
+          </Button>
+        </View>
+      </View>
+    </FooterFloor>
+  );
+}
+
+// The chips over the Friends, which filter only them: 전체 and the location on or off, each with its count.
+function Chips({
+  friends,
+  filter,
+  onSelect,
+}: {
+  friends: readonly FriendView[];
+  filter: Filter;
+  onSelect: (filter: Filter) => void;
+}): ReactElement {
+  return (
+    <ChipRow
+      chips={[
+        { key: 'all', label: '전체', count: friends.length },
+        ...PRESENCES.map((presence) => ({
+          key: presence,
+          label: PRESENCE_LABEL[presence],
+          count: friends.filter((friend) => friend.presence === presence).length,
+        })),
+      ]}
+      hideEmpty
+      onSelect={onSelect}
+      selected={filter}
+    />
   );
 }
 
@@ -160,6 +190,7 @@ export function FriendPanel({ open, onClose, onShow }: FriendPanelProps): ReactE
   const { data: friends, isPending, refetch } = useFriends();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  const { more, scrollProps } = useMoreBelow(open);
   const onMeet = ({ id }: FriendView): void => {
     onClose();
     router.push({ pathname: '/party-form', params: { friendId: id } });
@@ -180,54 +211,36 @@ export function FriendPanel({ open, onClose, onShow }: FriendPanelProps): ReactE
       <View style={styles.search}>
         <SearchField label={FRIEND_SEARCH} onChangeText={setQuery} placeholder={FRIEND_SEARCH} value={query} />
       </View>
-      {friends === undefined ? null : (
-        <ChipRow
-          chips={[
-            { key: 'all', label: '전체', count: friends.length },
-            ...PRESENCES.map((presence) => ({
-              key: presence,
-              label: PRESENCE_LABEL[presence],
-              count: friends.filter((friend) => friend.presence === presence).length,
-            })),
-          ]}
-          hideEmpty
-          onSelect={setFilter}
-          selected={filter}
-        />
-      )}
-      <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" style={styles.scroll}>
+      {query === '' ? <ReceivedRequests onLeave={onClose} /> : null}
+      {friends === undefined ? null : <Chips filter={filter} friends={friends} onSelect={setFilter} />}
+      <ScrollView
+        contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
+        style={styles.scroll}
+        testID="friend-panel-list"
+        {...scrollProps}
+      >
         {shown === undefined && isPending ? <LoadingState /> : null}
         {shown === undefined && !isPending ? <ErrorState onRetry={refetch} /> : null}
         {shown === undefined ? null : <Groups friends={shown} onMeet={onMeet} onShow={onShow} />}
       </ScrollView>
-      <Footer onLeave={onClose} />
+      <Footer more={more} onLeave={onClose} />
     </SidePanel>
   );
 }
 
 const MEET = 44;
-// The board's faint line of the ink at 8%: the calendar button's rim and the line over the footer.
+// The board's faint line of the ink at 8%: the calendar button's rim.
 const FAINT_LINE = 'rgba(14, 19, 48, 0.08)';
 
 const styles = StyleSheet.create({
   search: { paddingTop: space[3], paddingHorizontal: space[5] },
   scroll: { flex: 1 },
-  list: { paddingRight: space[3], paddingBottom: space[3], paddingLeft: space[5] },
-  // The `MainFriends` board's glass buttons: a frame with a faint rim, or the key colour's for 친구 추가, around the
-  // glass that fills it.
+  list: { paddingRight: FRIEND_PANEL_INSET.right, paddingBottom: space[3], paddingLeft: FRIEND_PANEL_INSET.left },
+  // The `MainFriends` board's calendar button: a frame with a faint rim around the glass that fills it.
   meet: { width: MEET, height: MEET, borderWidth: 1, borderColor: FAINT_LINE, borderRadius: radius.full },
   fill: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full },
   pressed: { opacity: 0.6 },
-  footer: {
-    gap: space[3],
-    paddingTop: space[3],
-    paddingHorizontal: space[5],
-    borderTopWidth: 1,
-    borderTopColor: FAINT_LINE,
-  },
-  add: { height: size.button, borderWidth: 1, borderColor: 'rgba(0, 26, 114, 0.22)', borderRadius: radius.md },
-  addFill: { flexDirection: 'row', gap: space[2], borderRadius: radius.md },
-  addWords: { ...text.bodyLg, fontFamily: font.semiBold, color: color.snuBlue },
-  sharing: { alignSelf: 'flex-end' },
-  link: { ...text.label, paddingVertical: space[3], color: color.blue600 },
+  buttons: { flexDirection: 'row', gap: space[2] },
+  half: { flex: 1 },
 });

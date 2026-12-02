@@ -20,6 +20,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { freeFriendsCardFor, presentingFreeFriendsCard } from '../gathering/free-friends-card.js';
@@ -72,6 +73,7 @@ import { proposeQuest } from '../tools/propose-quest.js';
 import { proposeQuestChange } from '../tools/propose-quest-change.js';
 import { resolveFriend } from '../tools/resolve-friend.js';
 import { MENTION_RULES } from '../mentions.js';
+import { readGlobalEvent } from '../tools/read-global-event.js';
 import { resolveGlobalEvent } from '../tools/resolve-global-event.js';
 import { resolvePlace } from '../tools/resolve-place.js';
 import { searchGlobalEvents } from '../tools/search-global-events.js';
@@ -301,6 +303,7 @@ function searchTools(services: ChatAssistantServices, framed: boolean): Record<s
     resolveFriend: resolveFriend(friends),
     resolvePlace: resolvePlace(places),
     resolveGlobalEvent: resolveGlobalEvent(globalEvents),
+    readGlobalEvent: readGlobalEvent(globalEvents),
     proposeQuest: (framed ? proposeQuestChange : proposeQuest)({
       friends,
       places,
