@@ -35,6 +35,8 @@ Choices made where the proposal left it open:
 - The dot is the map marks' dot badge (12 across, a white rim of 2) in `color.danger`, the red of 오늘's count.
 - The block's ground is `color.blue50`, the board's pale navy. Its title is a `SectionHeader`, as the groups' titles are ("받은 요청 · 3", SemiBold 12 in `inkMuted`, about 6:1 on that ground), after the owner's word on the pictures: not a number in a navy circle.
 
+The sentence before accepting is one, the Invite Link screen's, from `ACCEPT_SAYS` (`screens/friends/words.ts`): 친구 요청 said "수락하면 서로의 위치를 지도에서 볼 수 있어요" and now says "수락하면 친구가 되고, 서로의 위치를 지도에서 볼 수 있어요. 위치 공유는 친구마다 끌 수 있어요.", as the owner decided ("어 맞추도록 해").
+
 ## Acceptance
 
 - [x] The block's title is "받은 요청 · N" in the groups' title style (`friend-panel-requests.integration`, failing first).
@@ -46,6 +48,8 @@ Choices made where the proposal left it open:
 - [x] The dot shows while a request waits, goes with 오늘's count when the last is answered in the panel or in 친구 요청, and is absent with none (`friend-panel-requests.integration`).
 - [x] The sessions emulator on the mock (three requests): the block, the 위치 꺼짐 chip, two after a 거절, 수락 with its toast, none left, and the dot on and off. Pictures in the orchestrator's notes folder, `p06-191/`.
 - [ ] The owner's phone.
+
+- [x] 친구 요청 says the Invite Link screen's sentence (`friend-requests.integration`, failing first).
 
 ## Comments
 

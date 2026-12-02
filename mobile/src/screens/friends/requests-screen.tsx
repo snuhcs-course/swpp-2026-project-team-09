@@ -27,6 +27,7 @@ import {
 import type { FriendRequestView, FriendRequestsView } from '@/features/friends/adapter';
 import { useFriendRequests } from '@/features/friends/use-friend-requests';
 import { useAnswer } from './use-answer';
+import { ACCEPT_SAYS } from './words';
 
 function RequestRow({ request, children }: { request: FriendRequestView; children: ReactNode }): ReactElement {
   return (
@@ -93,7 +94,7 @@ export function RequestsScreen(): ReactElement {
       title="친구 요청"
     >
       <View style={styles.list}>
-        <Text style={styles.note}>수락하면 서로의 위치를 지도에서 볼 수 있어요</Text>
+        <Text style={styles.note}>{ACCEPT_SAYS}</Text>
         {requests.data === undefined && requests.isPending ? <LoadingState /> : null}
         {requests.data === undefined && !requests.isPending ? <ErrorState onRetry={requests.refetch} /> : null}
         {requests.data === undefined ? null : <Requests requests={requests.data} />}
