@@ -100,13 +100,15 @@ function FirstFields({ form, where, unset, onTime, onClose }: Omit<FirstSheetPro
 }
 
 // The step of the chosen event: its own time and place, which the Quest follows.
+// The event's own time, as the room and the 모집글 read it: no end is made up for an event without one (the user's
+// phone, 2026-12-02).
 function eventStep(event: FormEvent): SubQuest {
-  const time = rangeWithEnd(event.startsAt, event.endsAt);
   return {
     id: EVENT,
     attending: true,
     title: event.title,
-    ...time,
+    startsAt: event.startsAt,
+    endsAt: event.endsAt,
     place:
       event.place === null
         ? null
