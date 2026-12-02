@@ -76,7 +76,7 @@ describe('인원', () => {
     expect(screen.getByText('2명')).toBeVisible();
     expect(screen.getByRole('button', { name: '인원 줄이기' })).toBeDisabled();
     await user.type(screen.getByLabelText('제목'), '저녁 같이');
-    await user.press(submit('파티 만들기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
 
     expect(server.received('POST /quests/own')[0]?.body).toMatchObject({ capacity: 2, joinPolicy: 'closed' });
@@ -192,7 +192,7 @@ describe('the toast after posting', () => {
     await user.press(submit('파티 모집하기'));
     await pass(500);
 
-    expect(toast()).toHaveTextContent('파티를 올렸어요 · 1명에게 초대 요청');
+    expect(toast()).toHaveTextContent('파티를 모집했어요 · 1명에게 초대 요청');
   });
 
   it('says only that a public 파티 was posted when nobody was invited', async () => {
@@ -202,6 +202,6 @@ describe('the toast after posting', () => {
     await user.press(submit('파티 모집하기'));
     await pass(500);
 
-    expect(toast()).toHaveTextContent(/^파티를 올렸어요$/u);
+    expect(toast()).toHaveTextContent(/^파티를 모집했어요$/u);
   });
 });

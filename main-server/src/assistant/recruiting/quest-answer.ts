@@ -6,6 +6,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type RecruitingQuestDto } from '../../quests/dto/quest.dto.js';
@@ -144,7 +145,7 @@ function noneWords(
   return activity === undefined ? '맞는 파티가 없어요' : `갈 수 있는 ${activity} 파티가 없어요`;
 }
 
-// What 새로 모집 would recruit for: an activity by its words, a Global Event with the new 파티's input.
+// What 파티 모집하기 would recruit for: an activity by its words, a Global Event with the new 파티's input.
 function recruitOf(input: QuestsInput, { args }: Naming): NonNullable<AnswerReply['noPlan']>['recruit'] {
   const { event, asker } = args;
   if (input.globalEventId !== null && event !== undefined) {
@@ -163,7 +164,7 @@ function recruitOf(input: QuestsInput, { args }: Naming): NonNullable<AnswerRepl
   return input.activity === undefined ? undefined : { title: input.activity };
 }
 
-// No plan: why, and what 새로 모집 would recruit for.
+// No plan: why, and what 파티 모집하기 would recruit for.
 function noPlanOf(input: QuestsInput, naming: Naming): NonNullable<AnswerReply['noPlan']> {
   if (naming.args.inEventParty === true && input.globalEventId !== null) {
     return { reason: 'no-fit', lines: [plain('이미 이 행사의 파티에 있어요')] };

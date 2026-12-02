@@ -8,6 +8,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -104,7 +105,7 @@ function card(): ReturnType<typeof within> {
 }
 
 function make(): ReturnType<typeof screen.getByRole> {
-  return card().getByRole('button', { name: '만들기' });
+  return card().getByRole('button', { name: '파티 모집하기' });
 }
 
 describe('the Proposal card of an answer', () => {
@@ -224,7 +225,7 @@ describe('만들기', () => {
       board: 'meal',
       subQuest: { title: LUNCH.title, startsAt: LUNCH.startsAt },
     });
-    expect(toast()).toHaveTextContent('파티를 올렸어요');
+    expect(toast()).toHaveTextContent('파티를 모집했어요');
     expect(toastIcon()).toBe('check');
     expect(screen.getByRole('tab', { name: /^내 파티/u })).toBeSelected();
   });
@@ -277,7 +278,7 @@ describe('시설 예약하기', () => {
 
     await made(user);
 
-    expect(card().getByRole('button', { name: '만들었어요' })).toBeDisabled();
+    expect(card().getByRole('button', { name: '모집했어요' })).toBeDisabled();
     expect(booking()).toBeNull();
   });
 

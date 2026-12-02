@@ -6,6 +6,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply } from '@/api/assistant-types';
@@ -99,7 +100,7 @@ describe("a recruiting parties' answer (board Join 1)", () => {
     await sayOnMap(server, ASKED, QUESTS_REPLY);
 
     expect(row().getByRole('button', { name: '참여하기' })).toBeEnabled();
-    expect(card().getByRole('button', { name: '새로 모집' })).toBeEnabled();
+    expect(card().getByRole('button', { name: '파티 모집하기' })).toBeEnabled();
     expect(card().queryByRole('button', { name: /친구 추가/u })).toBeNull();
     expect(card().getByText('17:00 파티는 17:02에야 도착해요')).toBeVisible();
     expect(mapThings()).toEqual(expect.arrayContaining(['나 · 17분', '배드민턴 한 게임 · 18:00 배드민턴 한 게임']));
@@ -150,11 +151,11 @@ describe("joining from a party's Plan (boards Join 3 and Together 6)", () => {
 });
 
 // Partitions: the parties of a search, and those of a Global Event.
-describe('"새로 모집" on a party\'s Plan', () => {
+describe('"파티 모집하기" on a party\'s Plan', () => {
   it('asks the Assistant in words for the parties of a search, whose activity it knows', async () => {
     const user = await sayOnMap(server, ASKED, QUESTS_REPLY);
 
-    await user.press(card().getByRole('button', { name: '새로 모집' }));
+    await user.press(card().getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(recalculations(server)).toEqual([]);
@@ -163,7 +164,7 @@ describe('"새로 모집" on a party\'s Plan', () => {
         { role: 'user', text: ASKED },
         // The reply as the User saw it (P05-03): its first Plan's lines.
         { role: 'assistant', text: '18:00 체육관 · 17:43에 나서요' },
-        { role: 'user', text: '새로 모집' },
+        { role: 'user', text: '파티 모집하기' },
       ],
       context: { conditions: QUESTS_ANSWER.input, planId: party.id },
     });
@@ -172,7 +173,7 @@ describe('"새로 모집" on a party\'s Plan', () => {
   it("recalculates a new party for the same event, on the party's day, for the parties of an event", async () => {
     const user = await sayOnMap(server, ASKED, { ...QUESTS_REPLY, answer: FAIR_PARTIES });
 
-    await user.press(card().getByRole('button', { name: '새로 모집' }));
+    await user.press(card().getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(recalculations(server)).toEqual([
@@ -190,6 +191,6 @@ describe('"새로 모집" on a party\'s Plan', () => {
         clientCapabilities: SENT_CAPABILITIES,
       },
     ]);
-    expect(row().getByRole('button', { name: '만들고 모집하기' })).toBeEnabled();
+    expect(row().getByRole('button', { name: '파티 모집하기' })).toBeEnabled();
   });
 });

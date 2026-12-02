@@ -176,7 +176,7 @@ describe('the required fields', () => {
     const user = await openAt('/party-form');
     await user.press(screen.getByRole('radio', { name: '비공개' }));
 
-    await user.press(submit('파티 만들기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
 
     expect(server.received('POST /quests/own')).toEqual([]);

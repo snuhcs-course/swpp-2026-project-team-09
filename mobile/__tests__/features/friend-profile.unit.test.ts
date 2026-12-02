@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { friendView, HALL, MIN_JUN } from '../support/map-sources';
@@ -54,7 +55,7 @@ describe('friendProfileCard', () => {
       subLabel: '경영학과',
       title: '김민준',
       lines: [{ icon: 'route', text: '도보 4분' }],
-      primary: { label: '파티 만들기', action: 'private-party', userId: 'min-jun' },
+      primary: { label: '파티 모집하기', action: 'private-party', userId: 'min-jun' },
     });
   });
 

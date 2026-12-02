@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -138,21 +139,24 @@ function shownOf(answer: AnswerReply): ShownAnswer {
 }
 
 // Partitions: an events Plan's actions, a 파티 Plan's. Expected values: the decision of 2026-12-01 ("AI 답변의 한 틀"
-// 1): the main one and the one at its left stand in the row over the input, and "새로 모집" asks a new question, so it
+// 1): the main one and the one at its left stand in the row over the input, and "파티 모집하기" asks a new question, so it
 // stands under the list as a row "… ›" (P05 ticket 116).
 describe('the actions of an events or a 파티 Plan', () => {
   it.each([
     ['events', EVENTS_ANSWER, '여기로', '같이 갈 파티'],
     ['파티', QUESTS_ANSWER, '참여하기', undefined],
-  ])('tell the row %s main and its other, and keep 새로 모집 under the list', async (_kind, answer, main, other) => {
-    const row = toldRow();
-    await render(<RowFourButtons act={row.act} busy={false} invitation={INVITATION} shown={shownOf(answer)} />, {
-      wrapper: Providers,
-    });
+  ])(
+    'tell the row %s main and its other, and keep 파티 모집하기 under the list',
+    async (_kind, answer, main, other) => {
+      const row = toldRow();
+      await render(<RowFourButtons act={row.act} busy={false} invitation={INVITATION} shown={shownOf(answer)} />, {
+        wrapper: Providers,
+      });
 
-    expect(row.told()?.words).toBe(main);
-    expect(row.told()?.secondary?.words).toBe(other);
-    expect(within(screen.getByTestId('action-row')).getByText('새로 모집')).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: main })).toBeNull();
-  });
+      expect(row.told()?.words).toBe(main);
+      expect(row.told()?.secondary?.words).toBe(other);
+      expect(within(screen.getByTestId('action-row')).getByText('파티 모집하기')).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: main })).toBeNull();
+    },
+  );
 });

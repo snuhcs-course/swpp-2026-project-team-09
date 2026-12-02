@@ -46,7 +46,7 @@ const EVENT_PLACE = '행사 1개 · 강의 1개 · 301동 대강당';
 
 // The card's title, its sub-label, its lines and its own button.
 const CARDS = [
-  ['a Friend', FRIEND, '김민준', '컴퓨터공학부', [], '파티 만들기'],
+  ['a Friend', FRIEND, '김민준', '컴퓨터공학부', [], '파티 모집하기'],
   [
     "a member of the User's Party",
     MEMBER,

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { createContext, type ReactElement, type ReactNode, use } from 'react';
@@ -26,7 +27,7 @@ export function useListEnd(own: number): number {
 
 interface FloatingActionProps {
   icon: IconName;
-  // What a screen reader says, such as "파티 만들기".
+  // What a screen reader says, such as "퀘스트 만들기".
   label: string;
   onPress: () => void;
 }
