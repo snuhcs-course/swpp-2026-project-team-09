@@ -7,6 +7,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -49,10 +50,19 @@ export interface MapTagProps {
   far?: boolean;
   // The red dot: something new, or an invitation waiting for the User's answer.
   dot?: boolean;
+  // An activated 파티: chosen without the chosen halo, as its green breathing halo lies around it (P06-209).
+  live?: boolean;
 }
 
 function spokenOf(label: string | undefined, name: string, count: number): string {
   return count > 0 ? `${label ?? name} ${count}` : (label ?? name);
+}
+
+function chosenShadow(fill: string, selected: boolean, live: boolean): string {
+  if (!selected) {
+    return mapMark.shadow;
+  }
+  return live ? mapMark.chosenShadow : `${markHalo(fill)}, ${mapMark.chosenShadow}`;
 }
 
 // A named mark (P06-129): the mark's capsule, its icon at the near end and its short name beside it, at the mark's
@@ -65,6 +75,7 @@ function NamedTag({
   icon,
   filled = false,
   dot = false,
+  live = false,
 }: MapTagProps): ReactElement {
   const { fill, icon: kindIcon, name } = placeKindLook(kind);
   const outline = kind === 'official';
@@ -88,7 +99,7 @@ function NamedTag({
             paddingLeft: (side - 2 * mapMark.ring - mapMark.glyph[step]) / 2,
             backgroundColor: outline ? color.surface : fill,
             borderColor: outline ? fill : color.surface,
-            boxShadow: selected ? `${markHalo(fill)}, ${mapMark.chosenShadow}` : mapMark.shadow,
+            boxShadow: chosenShadow(fill, selected, live),
           },
         ]}
       >
@@ -106,7 +117,7 @@ function NamedTag({
 // 파티 and a 퀘스트 filled with a white icon, a 행사 white in a ring of its colour. From the "names" level it grows into
 // a capsule with its name. A chosen one is 32 with the halo. It sits on its centre.
 function BoldTag(props: MapTagProps): ReactElement {
-  const { kind, label, count = 0, selected = false, icon, filled = false, far = false, dot = false } = props;
+  const { kind, label, count = 0, selected = false, icon, filled = false, far = false, dot = false, live } = props;
   if (label !== undefined && !far) {
     return <NamedTag {...props} />;
   }
@@ -115,6 +126,7 @@ function BoldTag(props: MapTagProps): ReactElement {
     <MapMark
       filled={filled}
       glyph={icon ?? kindIcon}
+      haloless={live}
       ink={fill}
       label={spokenOf(label, name, count)}
       outline={kind === 'official'}
@@ -132,8 +144,8 @@ export function MapTag(props: MapTagProps): ReactElement {
 
 // 내 일정 on the map, as the changelog of 11.24 (§ 4-4) and the `Main` board draw it: a light tag on glass with
 // the kind's line icon in the kind's colour, on that colour at 14%. 24 from far away and 32 closer, as every mark, and
-// with its name beside the icon from the "names" level. A chosen one has a navy border and the chosen halo. It sits on
-// its middle.
+// with its name beside the icon from the "names" level. A chosen one keeps its icon and round, with a border and the
+// chosen halo in its kind's colour (P06-207). It sits on its middle.
 function LightTag({
   kind,
   label,
@@ -160,7 +172,7 @@ function LightTag({
           styles.frame,
           { height: size.box, borderColor: seeThrough(fill, TAG.rim) },
           named ? styles.namedFrame : { width: size.box },
-          selected && styles.selectedFrame,
+          selected && [styles.selectedFrame, { borderColor: fill, boxShadow: `${markHalo(fill)}, ${TAG_SHADOW}` }],
         ]}
       >
         <Glass level="inner" style={[styles.fill, named && styles.namedTag]}>
@@ -169,6 +181,7 @@ function LightTag({
               styles.round,
               { width: size.round, height: size.round, backgroundColor: seeThrough(fill, TAG.tint) },
             ]}
+            testID="light-tag-round"
           >
             <Icon color={fill} filled={filled} name={icon ?? kindIcon} size={size.icon} />
           </View>
@@ -198,11 +211,7 @@ const styles = StyleSheet.create({
     borderWidth: mapMark.ring,
   },
   frame: { borderRadius: radius.full, borderWidth: 1, boxShadow: TAG_SHADOW },
-  selectedFrame: {
-    borderWidth: 1.5,
-    borderColor: color.snuBlue,
-    boxShadow: `${markHalo(color.snuBlue)}, ${TAG_SHADOW}`,
-  },
+  selectedFrame: { borderWidth: 1.5 },
   fill: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: radius.full },
   round: { alignItems: 'center', justifyContent: 'center', borderRadius: radius.full },
   name: { maxWidth: NAME_WIDTH, fontFamily: font.semiBold, fontSize: 11.5, lineHeight: 14, letterSpacing: -0.12 },

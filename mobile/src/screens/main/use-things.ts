@@ -16,9 +16,10 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { kindTone } from '@/design-system';
+import { kindTone, onKey } from '@/design-system';
 import { type CardView, type GroupFace, invitationIdOf, type PlaceKind } from '@/features/map/adapter';
 import { withGroupMarks } from '@/features/map/group-marks';
 import { type InterestMark, markedLook } from '@/features/map/interest-marks';
@@ -142,6 +143,7 @@ function lookOf(card: CardView, detail: ZoomDetail, selected: boolean, groupAsks
   const badge = {
     ...(mark.starred === true ? { starred: true } : {}),
     ...(mark.asks === true ? { asks: true } : {}),
+    ...(mark.live === true ? { live: true } : {}),
     ...(muted === true ? { muted } : {}),
   };
   const count = marker.count > 0 ? { count: marker.count } : {};
@@ -187,6 +189,14 @@ export function askingMarks(cards: readonly CardView[]): AskingMark[] {
     .map((card) => ({ id: card.id, position: card.position, ink: inkOf(card) }));
 }
 
+// The marks of activated 파티 (P06-209): the asking halo's breath in the 활성 파티 pill's green, chosen or not. A
+// 파티 merged into a group's pill has none: the pill is no one 파티's.
+export function liveMarks(cards: readonly CardView[]): AskingMark[] {
+  return cards
+    .filter(({ within, mark }) => within === undefined && mark.type === 'place' && mark.live === true)
+    .map((card) => ({ id: card.id, position: card.position, ink: onKey.live }));
+}
+
 // A group's pill sits on its centre as every place's mark (P06-129), so its halo lies around the pill. The pill's size
 // follows from its kinds, whether it is selected, and the level's form (P06-169): far, 24 high, with the whole campus
 // in view.
@@ -218,7 +228,7 @@ interface Drawn {
 // picture once it is made.
 function shownAsking(cards: readonly CardView[], drawn: Drawn): ShownAskingMark[] {
   const byId = new Map(cards.map((card) => [card.id, card]));
-  return askingMarks(cards).flatMap((mark) => {
+  return [...askingMarks(cards), ...liveMarks(cards)].flatMap((mark) => {
     const card = byId.get(mark.id);
     const pill = card === undefined ? null : pillHalo(card, drawn.isSelected(card), drawn.far);
     if (pill !== null) {

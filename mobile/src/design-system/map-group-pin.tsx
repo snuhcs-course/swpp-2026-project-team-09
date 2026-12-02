@@ -8,6 +8,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -116,10 +117,15 @@ function Part({
 // Several kinds of things at one place (P06-96, P06-129): a pill of the map mark's height split into the kinds' own
 // parts, each with its icon, in the app's order of kinds, parted by thin white seams, inside a white ring of 2. Four
 // kinds or more: three parts and a white end part with "+N". No name at any level, no tail: it sits on its centre. A
-// chosen one is 32 high with the navy halo. The red dot stands at its upper right. A screen reader says the kinds.
+// chosen one is 32 high with the halo in its first kind's colour (P06-207). The red dot stands at its upper right. A screen reader says the kinds.
 // A pill's "+N" in a mark's number size (P06-176).
 function moreSize(far: boolean): number {
   return mapMark.number[far ? 'small' : 'normal'];
+}
+
+// A chosen pill's halo is in its first kind's colour, as a single mark's is in its own (P06-207).
+function pillShadow(kinds: readonly MapPlaceKind[], selected: boolean): string {
+  return selected ? `${markHalo(placeKindLook(kinds[0] ?? 'party').fill)}, ${mapMark.chosenShadow}` : mapMark.shadow;
 }
 
 function GroupTag({
@@ -142,11 +148,7 @@ function GroupTag({
       style={styles.pin}
     >
       <View
-        style={[
-          styles.pill,
-          { height: side, borderRadius: side / 2 },
-          { boxShadow: selected ? `${markHalo(color.snuBlue)}, ${mapMark.chosenShadow}` : mapMark.shadow },
-        ]}
+        style={[styles.pill, { height: side, borderRadius: side / 2, boxShadow: pillShadow(kinds, selected) }]}
         testID="group-pill"
       >
         <View style={[styles.parts, { borderRadius: part / 2 }]}>

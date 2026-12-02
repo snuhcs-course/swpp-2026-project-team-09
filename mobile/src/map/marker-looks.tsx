@@ -23,6 +23,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -119,6 +120,8 @@ export type MarkerLook =
       muted?: boolean;
       starred?: boolean;
       asks?: boolean;
+      // An activated 파티's: no chosen halo in the picture, as its green breathing halo lies around it (P06-209).
+      live?: boolean;
       label?: string;
     } & InterestLook)
   // The Place of restaurants with menus today; with `count`, several merged (P06-132).
@@ -221,6 +224,7 @@ function placeName(look: Extract<MarkerLook, { kind: MapPlaceKind }>, selected: 
     look.muted === true && 'muted',
     look.starred === true && 'starred',
     look.asks === true && 'asks',
+    look.live === true && 'live',
     selected,
     ...interestParts(look),
     labelPart(look.label),
@@ -349,7 +353,7 @@ function GroupView({ look }: { look: Extract<MarkerLook, { kind: 'group' }> }): 
 
 // A place's mark, far or near, whose icon is the filled star for a Favorite Event.
 function PlacePin({ look }: { look: Extract<MarkerLook, { kind: MapPlaceKind }> }): ReactElement {
-  const { count, form, kind, label, muted, selected, starred } = look;
+  const { count, form, kind, label, live, muted, selected, starred } = look;
   const star = starred === true;
   return (
     <MapPin
@@ -360,6 +364,7 @@ function PlacePin({ look }: { look: Extract<MarkerLook, { kind: MapPlaceKind }> 
       icon={star ? 'star' : undefined}
       kind={kind}
       label={label}
+      live={live}
       muted={muted}
       selected={selected}
     />

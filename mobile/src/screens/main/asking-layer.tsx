@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -39,7 +40,7 @@ interface AskingLayerProps {
   size: Size;
 }
 
-// The breathing halos of the marks that ask for an answer (A04 ticket 22), over the map, placed from the camera at
+// The breathing halos of the marks that ask for an answer (A04 ticket 22) and of live 파티 (P06-209), over the map, placed from the camera at
 // rest: shown while the map rests, faded out while it moves, as they would stand at the old place. They take no touch.
 export function AskingLayer({ marks, camera, moving, size }: AskingLayerProps): ReactElement {
   const shown = useSharedValue(moving ? 0 : 1);
