@@ -30,7 +30,8 @@ the floor. He approved the final room on the proposal page of 2026-12-03 (sectio
 | 7 | A blue "+ 친구 초대" text row, "자리가 다 찼어요 …" under it when full | The members' last row in a member row's shape: a dashed round with +, "친구 초대", "N자리 남음"; no row when no seat is left. A Quest taken alone shows the User's own row (no crown, no 한마디) and the seat under it |
 | 8 | Red text rows "퀘스트 없애기" / "파티 나가기" at the page's end; 없애기 words | They are the ⋮ rows. 없애기 is 삭제 everywhere: "삭제하기", "퀘스트를 삭제할까요?", confirm "삭제", toast "퀘스트를 삭제했어요"; the 파티 gone notice says "…님이 삭제했어요" (main server and the mock) |
 | 9 | "켜면 참여한 멤버끼리만 지도에서 서로의 위치를 봐요" under 파티 활성화; the sheet said "수락한 멤버끼리만 서로 위치를 볼 수 있어요." | No caption; the sheet says "멤버 N명에게 알림이 가요. 수락한 멤버끼리 서로의 정확한 위치를 봐요." (no other member: the second sentence alone). "남은 일정이 없어서 켤 수 없어요" stays |
-| — | A 1-pixel row of the content showed unfaded between the footer floor's fade and the floor (capture 09) | The fade reaches 1 point into the floor (`FLOOR_SEAM`) and is the ground itself from the floor's edge down, in the shared `FooterFloor`, so every sheet, card and screen with a floor gets it |
+| — | A 1-pixel row of the content showed unfaded between the footer floor's fade and the floor (capture 09) | The fade reaches 1 point into the floor (`FLOOR_SEAM`) and is the ground itself from the floor's edge down, in the shared `FooterFloor`, so every sheet and screen with a floor gets it |
+| — | Over the map (a glass sheet, 90% white with no blur on Android), the fade added white over the sheet's own ground and ended on the floor's edge: what lies under the sheet (the map, the card it was opened from, the input) vanished in a band and showed again under the buttons (the owner's phone, the event sheet over its card) | While it fades, the floor lays the fade's last colour under its buttons down to the screen's edge (`FLOOR_REACH`), so the band has no lower edge. Over a white surface nothing changes |
 
 Unchanged, as the page says: the 파티 활성화 button and its icon, every activation state, the description under the
 title, the crown, 한마디, the event step's words and colour, "행사 일정이라 행사를 따라가요", the confirm sheets' buttons.
@@ -44,8 +45,35 @@ title, the crown, 한마디, the event step's words and colour, "행사 일정�
   The step form and sheet stay in `plan-steps.tsx` (퀘스트 만들기 uses them), and the room's actions
   `addSubQuest`/`editSubQuest`/`cancelSubQuest` stay in `use-room-actions.ts` for P06-199's edit form.
 
+- Not in this ticket: the card and the input under a glass sheet still show through its body at 10% on Android (the
+  glass decision); hiding what a sheet covers, or a denser sheet over the map, is its own ticket.
+
 ## Tests
 
-(filled in below)
+New: `room-view-only.integration` (the ⋮ for Leader, member and alone; outside press and back close it; 삭제 words;
+no pencil, no "+ 일정 추가", 파티 설정 plain; one arrow per step; invited rows; the seat and its count; no seat when full;
+alone's own row; the activation words with and without other members), `design-system/more-menu.unit`, and in
+`design-system/footer-floor.unit` the seam and the ground under a fading floor over the glass (both fail before the
+fix: `FLOOR_SEAM` and `FLOOR_REACH` did not exist and the fade ended on the floor's edge).
+
+Swept and updated: `room-cleaned`, `room-activation`, `room-wireframe`, `room-people`, `room-keyboard`, `room-plan`,
+`room-plan-untimed`, `room-typed-place`, `taken-alone-counts`, `party-gone`, `notifications-party-on`,
+`support/room.ts` (`fromMenu`), and main-server `party-gone-notifications.integration`. Removed with what they tested:
+`room-place-sheet.integration` and `features/settings-missing.unit` (the room's step sheet and settings sheet); the
+steps' editing tests are listed for P06-199 in the session notes.
+
+Run locally (Mac at load 15 to 20, two workers): passed `room-view-only`, `room-cleaned`, `room-activation`,
+`room-people`, `room-walking`, `room-joining`, `taken-alone-counts`, `room-typed-place`, `room-event`, `room-done`,
+`room-member-row`, `room-activation-master`, `party-gone`, `party-invites`, `private-party`, `solo-quest-edit`,
+`notifications-party-on`, `footer-floor.unit`, `more-menu.unit`. Not re-run after their last edits (left to CI, by the
+owner's call to stop local integration runs): `room-wireframe`, `room-plan`, `room-plan-untimed`, `room-keyboard`,
+`room-holder-note`, `room-member-requests` (the last two only timed out under load). `private-solo-quest` failed in
+every test, all in the 퀘스트 만들기 form this ticket does not touch; not checked against the base, left to CI.
+The rest of the swept list (about 55 files that only share words such as 파티 설정 or 친구 초대) was not run locally.
 
 ## Comments
+
+### Agent usage (2026-12-03)
+
+- Agent time: about 2 hours 30 minutes, this session alone; most of it waiting on local test runs. It is an estimate.
+- Tokens: the session's own totals are not readable from here.

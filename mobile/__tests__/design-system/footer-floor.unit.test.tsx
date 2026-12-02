@@ -9,7 +9,14 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { ScrollView, Text } from 'react-native';
 
-import { FLOOR_FADE, FLOOR_SEAM, FloorButtons, FooterFloor, useMoreBelow } from '@/design-system/footer-floor';
+import {
+  FLOOR_FADE,
+  FLOOR_REACH,
+  FLOOR_SEAM,
+  FloorButtons,
+  FooterFloor,
+  useMoreBelow,
+} from '@/design-system/footer-floor';
 import { glassPanel } from '@/design-system/glass';
 import { SurfaceBehind } from '@/design-system/surface-behind';
 import { color } from '@/design-system/tokens';
@@ -163,6 +170,30 @@ describe("the footer floor's seam", () => {
         }),
       ]),
     );
+  });
+});
+
+// The owner's phone (P06 ticket 198): the event's sheet over the map, glass, showed the selected card and the input
+// through it again under the fade's band.
+describe('the footer floor over the glass while it fades', () => {
+  it('lays the fade’s last colour under its buttons down to the screen’s edge, and nothing while all shows', async () => {
+    const shown = await render(
+      <SurfaceBehind value="map">
+        <FooterFloor more />
+      </SurfaceBehind>,
+    );
+
+    const ground = screen.getByTestId('footer-floor-ground');
+    expect(ground).toHaveStyle({ position: 'absolute', top: 0, backgroundColor: glassPanel.backgroundColor });
+    expect(FLOOR_REACH).toBeGreaterThanOrEqual(100);
+    expect(ground).toHaveStyle({ bottom: -FLOOR_REACH });
+
+    await shown.rerender(
+      <SurfaceBehind value="map">
+        <FooterFloor more={false} />
+      </SurfaceBehind>,
+    );
+    expect(screen.queryByTestId('footer-floor-ground')).toBeNull();
   });
 });
 

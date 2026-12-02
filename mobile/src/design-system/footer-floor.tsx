@@ -107,12 +107,25 @@ interface FooterFloorProps {
   children?: ReactNode;
 }
 
+// How far the ground laid under a fading floor's buttons reaches below the floor: past a sheet's own padding and the
+// phone's bar, to the screen's bottom edge.
+export const FLOOR_REACH = 200;
+
 // The ground under bottom buttons, one for every card, sheet and screen (P06-187): sides 16, 12 above the buttons, and
-// no colour of its own, so that the surface's ground shows. The content scrolls above it.
+// no colour of its own, so that the surface's ground shows. The content scrolls above it. While it fades, the fade's
+// last colour also lies under the buttons and down to the screen's edge: over the map's see-through glass, a fade
+// ending on the floor's edge whitened a band that what lies under the sheet showed through again below (P06 ticket
+// 198, the owner's phone).
 export function FooterFloor({ more, bottom = 0, children }: FooterFloorProps): ReactElement {
+  const ground = floorGround(use(SurfaceBehind));
   return (
     <View style={[styles.floor, { paddingBottom: bottom }]} testID="footer-floor">
-      {more ? <FloorFade into={FLOOR_SEAM} style={styles.overTop} testID="footer-floor-fade" /> : null}
+      {more ? (
+        <>
+          <View style={[styles.under, { backgroundColor: ground }]} testID="footer-floor-ground" />
+          <FloorFade into={FLOOR_SEAM} style={styles.overTop} testID="footer-floor-fade" />
+        </>
+      ) : null}
       {children}
     </View>
   );
@@ -170,6 +183,7 @@ const styles = StyleSheet.create({
   fade: { pointerEvents: 'none' },
   // Over the last of the content, right above the floor. Not `bottom: '100%'`, which Android lays inside the floor.
   overTop: { position: 'absolute', top: -FLOOR_FADE, right: 0, left: 0 },
+  under: { position: 'absolute', top: 0, right: 0, bottom: -FLOOR_REACH, left: 0, pointerEvents: 'none' },
   row: { flexDirection: 'row', gap: space[2] },
   main: { flex: 1 },
 });
