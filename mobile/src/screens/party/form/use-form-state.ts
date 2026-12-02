@@ -30,9 +30,7 @@ import type { Friend, GlobalEvent } from '@/api/types';
 import type { PickedPlace } from '@/features/places/picked-place';
 import { sameSentPlace, usePlaceToSend } from '@/features/places/typed-place';
 import {
-  emptyForm,
   type FormEvent,
-  formOf,
   invitable,
   leastCapacity,
   MAX_CAPACITY,
@@ -46,6 +44,7 @@ import { dayMovesOf, withEvent } from '@/features/party/quest-day';
 import { pickedOf } from '../../room/plan-form';
 import { showMine } from '../use-party-actions';
 import { eventWhere, type ProposalStart, type WhereStart } from './proposal-start';
+import { startChosen, startForm } from './form-start';
 import { useSend } from './use-send';
 
 // What 파티 만들기 holds while the User fills it in, and its sending.
@@ -216,31 +215,6 @@ function useSubmit(
         }
       });
   };
-}
-
-// The form at the start: the edited Quest's, the Proposal's, or a new one's, 비공개 when opened from a Friend.
-function startForm({ quest, questEvent, friendId, proposal, alone = false }: FormProps): PartyForm {
-  if (quest !== null) {
-    return formOf(quest, questEvent);
-  }
-  if (proposal !== null) {
-    return proposal.form;
-  }
-  if (alone) {
-    return { ...emptyForm(), visibility: 'private', capacity: 1 };
-  }
-  return friendId === null ? emptyForm() : { ...emptyForm(), visibility: 'private' };
-}
-
-// The Friends chosen at the start: the Proposal's, or the Friend a new one was opened from.
-function startChosen({ quest, friendId, proposal }: FormProps): string[] {
-  if (quest !== null) {
-    return [];
-  }
-  if (proposal !== null) {
-    return proposal.chosen;
-  }
-  return friendId === null ? [] : [friendId];
 }
 
 // Why `인원` goes no lower: the Friends invited, the members an edited Quest has, or 공개's two.

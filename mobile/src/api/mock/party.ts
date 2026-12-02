@@ -184,9 +184,9 @@ export const mockParty: MockParty = {
     }),
   attendGlobalEvent: (globalEventId, title, alone = false) =>
     answer('attendGlobalEvent', () => {
-      const held = QUESTS.find(({ globalEvent }) => globalEvent?.id === globalEventId);
-      if (held !== undefined) {
-        return held;
+      const own = QUESTS.find(({ globalEvent }) => globalEvent?.id === globalEventId);
+      if (own !== undefined) {
+        return own;
       }
       const made = attendedOf(globalEventId, title);
       return alone ? { ...made, capacity: 1, joinPolicy: 'closed' as const, takenAlone: true } : made;
