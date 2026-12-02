@@ -272,19 +272,20 @@ export function stepLine({ time, place }: Pick<PlanStepView, 'time' | 'place'>):
   return `${time === '' ? NO_TIME : time} · ${place === '' ? NO_PLACE : place}`;
 }
 
-// A step's name, unless it only says the Quest's title again (P06 ticket 90).
-export function ownTitle(step: PlanStepView, title: string): string | null {
+// A step's name: its title, also the Quest's own (the owner's phone, 2026-12-02, P06 ticket 197), unless it only
+// repeats the step's place words, which its line says.
+export function ownTitle(step: PlanStepView): string | null {
   const name = step.subQuest.title.trim();
-  return name === '' || name === title.trim() ? null : name;
+  return name === '' || name === step.place.trim() ? null : name;
 }
 
-function summaryOf(plan: readonly PlanStepView[], title: string): RoomSummary | null {
+function summaryOf(plan: readonly PlanStepView[]): RoomSummary | null {
   const index = plan.findIndex(({ next }) => next);
   const orange = plan[index];
   if (plan.length < 2 || orange === undefined) {
     return null;
   }
-  return { line: stepLine(orange), number: index + 1, title: ownTitle(orange, title) };
+  return { line: stepLine(orange), number: index + 1, title: ownTitle(orange) };
 }
 
 export function toRoom(sources: RoomSources): RoomView {
@@ -308,7 +309,7 @@ export function toRoom(sources: RoomSources): RoomView {
     text: quest.description,
     time: stepWhen(start, end, now),
     place: orange === undefined || orange.place === '' ? '장소 미정' : orange.place,
-    summary: summaryOf(plan, quest.title),
+    summary: summaryOf(plan),
     stepAhead: quest.subQuests.some(
       ({ cancelled, ended, endsAt }) => !cancelled && !ended && (endsAt === null || Date.parse(endsAt) > now.getTime()),
     ),

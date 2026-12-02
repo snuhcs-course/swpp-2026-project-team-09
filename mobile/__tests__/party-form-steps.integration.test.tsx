@@ -217,3 +217,30 @@ describe('일정 at 파티 만들기 for an event far ahead', () => {
     expect(JSON.stringify(added?.body)).toMatch(/"startsAt":"2026-11-05T/u);
   });
 });
+
+describe('the first 일정’s title at 파티 만들기', () => {
+  // The owner's phone, 2026-12-02 (P06 ticket 197): "일정 추가에서 제목을 못 쓰네? … 필수여야 하지 않나?" The first
+  // 일정 takes the Quest's title, which its sheet changes, and which it does not leave empty.
+  it('names the first 일정 by the Quest title, which its sheet changes and does not leave empty', async () => {
+    server.on('POST /quests/own', { status: 201, body: MY_HIKE });
+    const user = await openAt('/party-form');
+    await fillPublic(user);
+
+    await user.press(screen.getByRole('button', { name: /^1 /u }));
+    expect(screen.getByLabelText('내용')).toHaveDisplayValue('보드게임 카페 가실 분');
+    await user.clear(screen.getByLabelText('내용'));
+    await user.press(screen.getByRole('button', { name: '추가' }));
+    expect(screen.getByText('내용을 입력해 주세요')).toBeVisible();
+    expect(screen.getByTestId('first-sheet')).toBeVisible();
+    await user.type(screen.getByLabelText('내용'), '카페 앞에서 모이기');
+    await user.press(screen.getByRole('button', { name: '추가' }));
+    expectRows(['카페 앞에서 모이기']);
+
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
+    await pass(500);
+    expect(server.received('POST /quests/own')[0]?.body).toMatchObject({
+      title: '보드게임 카페 가실 분',
+      subQuest: { title: '카페 앞에서 모이기' },
+    });
+  });
+});

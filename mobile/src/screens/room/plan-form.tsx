@@ -164,6 +164,36 @@ export function PlaceField({ words, picked, onSet }: PlaceFieldProps): ReactElem
   );
 }
 
+export const STEP_TITLE_MISSING = '내용을 입력해 주세요';
+
+// The 일정's title field, marked when it was left empty (the owner's phone, 2026-12-02, P06 ticket 197).
+export function StepTitleField({
+  value,
+  marked,
+  onChange,
+}: {
+  value: string;
+  marked: boolean;
+  onChange: (title: string) => void;
+}): ReactElement {
+  return (
+    <TextField
+      error={marked && value.trim() === '' ? STEP_TITLE_MISSING : undefined}
+      label="내용"
+      maxLength={30}
+      onChangeText={onChange}
+      placeholder="301동 앞에서 만나기"
+      value={value}
+    />
+  );
+}
+
+// Whether an 일정's title is given; an empty one is marked (P06 ticket 197).
+export function titled(title: string, mark: (marked: boolean) => void): boolean {
+  mark(title.trim() === '');
+  return title.trim() !== '';
+}
+
 // The room's inline form for a Sub Quest, on a grey box: `내용`, `언제`, `어디서` with the place sheet, `취소` and `추가`
 // or `수정`, which waits for the content alone: 언제 and 어디서 may be left out (P06 ticket 83).
 export function PlanForm({ editing, dayAt = null, onCancel, onSave }: PlanFormProps): ReactElement {
@@ -173,8 +203,13 @@ export function PlanForm({ editing, dayAt = null, onCancel, onSave }: PlanFormPr
   const [words, setWords] = useState(editing?.place?.label ?? '');
   const [picked, setPicked] = useState(() => pickedOf(editing));
   const [saving, setSaving] = useState(false);
+  const [marked, setMarked] = useState(false);
   const placeToSend = usePlaceToSend();
   const save = (): void => {
+    // An 일정 needs its title (the owner's phone, 2026-12-02, P06 ticket 197): 추가 marks it and saves nothing.
+    if (!titled(title, setMarked)) {
+      return;
+    }
     setSaving(true);
     void placeToSend(words, picked)
       .then((place) =>
@@ -186,7 +221,7 @@ export function PlanForm({ editing, dayAt = null, onCancel, onSave }: PlanFormPr
   };
   return (
     <View style={styles.form}>
-      <TextField label="내용" maxLength={30} onChangeText={setTitle} placeholder="301동 앞에서 만나기" value={title} />
+      <StepTitleField marked={marked} onChange={setTitle} value={title} />
       <WhenField dayAt={dayAt} onPick={setTime} time={time} />
       <PlaceField
         onSet={(set, place) => {
@@ -198,7 +233,7 @@ export function PlanForm({ editing, dayAt = null, onCancel, onSave }: PlanFormPr
       />
       <View style={styles.buttons}>
         <FloorButtons
-          main={{ label: editing === null ? '추가' : '수정', onPress: save, disabled: title.trim() === '' || saving }}
+          main={{ label: editing === null ? '추가' : '수정', onPress: save, disabled: saving }}
           other={{ label: '취소', onPress: onCancel }}
         />
       </View>
