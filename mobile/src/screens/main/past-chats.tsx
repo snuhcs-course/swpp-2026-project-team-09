@@ -10,17 +10,16 @@
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { dismissKeyboard } from '@/hooks/use-keyboard-height';
-import { Text } from '@/design-system/scaled-text';
-import { color, Icon, shadow, size, space } from '@/design-system';
+import { color, MapChip as Chip, type MapChipLook, space } from '@/design-system';
 import { readAsked } from '@/features/assistant/card-context';
 import { questionsOf } from '@/features/assistant/turn-outcome';
 import { turnOf } from '@/features/assistant/turn';
 import { typingWordsOf } from '@/features/assistant/typing-words';
 import { markdownLabel } from './chat-markdown';
 import type { ChatSheetControl } from './chat-sheet';
-import { MAP_CHIP, MAP_CHIP_WORDS, PAST_CHATS } from './layout';
+import { PAST_CHATS } from './layout';
 
 // What the map screen's chip says while the answer is closed: the most recent conversation, the current one (board 17,
 // P04 ticket 11) with whether a reply came while it was closed, or else the kept one left last, by its id (P06 ticket
@@ -82,10 +81,10 @@ export function PastChats({ control, chip, bottom }: PastChatsProps): ReactEleme
   // A question asked about a card shows the User's own words (P06 ticket 85).
   const { words: asked } = readAsked(chip.asked);
   return (
-    <Pressable
+    <Chip
       accessibilityLabel={`이어서, ${asked}${chip.unseen ? ', 새 답 있음' : ''}`}
-      accessibilityRole="button"
-      hitSlop={(size.touchMin - PAST_CHATS.height) / 2}
+      look={LOOK}
+      more={{ color: color.ink }}
       onPress={() => {
         dismissKeyboard();
         if (chip.conversation === null) {
@@ -94,37 +93,28 @@ export function PastChats({ control, chip, bottom }: PastChatsProps): ReactEleme
           control.chat.resume(chip.conversation);
         }
       }}
-      style={({ pressed }) => [styles.chip, { bottom }, pressed && styles.pressed]}
+      place={[styles.place, { bottom }]}
       testID="past-chats"
+      words={`이어서 · ${asked}`}
     >
-      <Text ellipsizeMode="tail" numberOfLines={1} style={styles.words}>
-        {`이어서 · ${asked}`}
-      </Text>
-      <Icon color={color.ink} name="chevronRight" size={14} />
       {chip.unseen ? <View style={styles.unseen} testID="continue-unseen" /> : null}
-    </Pressable>
+    </Chip>
   );
 }
 
 // The dot of a reply not yet seen, at the chip's top right.
 const UNSEEN = 10;
 
+// White with a navy line and navy words, the map chips' standard (P06-208).
+const LOOK: MapChipLook = {
+  ground: color.surface,
+  line: color.snuBlue,
+  words: color.snuBlue,
+  pressed: color.surfaceSunken,
+};
+
 const styles = StyleSheet.create({
-  chip: {
-    position: 'absolute',
-    left: PAST_CHATS.left,
-    maxWidth: '70%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    ...MAP_CHIP,
-    borderWidth: 1,
-    borderColor: color.snuBlue,
-    backgroundColor: color.surface,
-    boxShadow: shadow.float,
-  },
-  pressed: { backgroundColor: color.surfaceSunken },
-  words: { flexShrink: 1, ...MAP_CHIP_WORDS, color: color.snuBlue },
+  place: { position: 'absolute', left: PAST_CHATS.left, maxWidth: '70%' },
   unseen: {
     position: 'absolute',
     top: -space[1],

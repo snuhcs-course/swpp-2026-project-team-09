@@ -10,12 +10,21 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { Text } from '@/design-system/scaled-text';
-import { color, font, Glass, Icon, radius, size, space, tutorialTone } from '@/design-system';
+import { Pressable, StyleSheet } from 'react-native';
+import {
+  color,
+  Icon,
+  MAP_CHIP_MARK,
+  MAP_CHIP_SLOP,
+  MapChip,
+  type MapChipLook,
+  size,
+  tutorialTone,
+} from '@/design-system';
 import { TUTORIAL_START } from '../layout';
 import type { TutorialFlow } from './use-tutorial-flow';
 import type { GuideSwitch } from '../layers';
@@ -29,15 +38,20 @@ export function guideSwitchOf(flow: TutorialFlow): GuideSwitch {
   return { on, busy: flow.hiding, onPress: on ? flow.hidePill : flow.showPill };
 }
 
-const ROUND = 32;
-const LINE = 20;
-const HIDE = 36;
-const SLOP = (size.touchMin - TUTORIAL_START.height) / 2;
+const HIDE = 32;
 
-// "새내기 가이드 ›" at the bottom left, above the row of buttons or in its place, while the guide's layer is on: a glass
-// pill over the map with the compass on its round, which opens the list, and after a line its ✕, which turns the
-// layer off on the account, as the 편의기능 stack's 가이드 tile does, saying in one line that the tile turns it on
-// again (P06 tickets 76, 94, 124 and 164).
+// Glass with the guide's rose line and compass, and its words in ink (P06-208).
+const LOOK: MapChipLook = {
+  ground: null,
+  line: tutorialTone.round,
+  words: tutorialTone.words,
+  pressed: tutorialTone.round,
+};
+
+// "새내기 가이드 ›" at the bottom left, above the row of buttons or in its place, while the guide's layer is on: a map
+// chip of glass with the compass, which opens the list, and after a line its ✕, which turns the layer off on the
+// account, as the 편의기능 stack's 가이드 tile does, saying in one line that the tile turns it on again (P06 tickets 76,
+// 94, 124 and 164, P06-208).
 // Whether it shows is the main screen's (`showsPill`, and no card, chat or guide open).
 export function TutorialPill({
   bottom,
@@ -47,59 +61,34 @@ export function TutorialPill({
   flow: Pick<TutorialFlow, 'openList' | 'hidePill' | 'hiding'>;
 }): ReactElement {
   return (
-    <View style={[styles.place, { bottom }]}>
-      <Glass level="panel" style={styles.pill}>
-        <Pressable
-          accessibilityLabel="새내기 가이드 열기"
-          accessibilityRole="button"
-          hitSlop={{ top: SLOP, bottom: SLOP }}
-          onPress={openList}
-          style={({ pressed }) => [styles.open, pressed && styles.pressed]}
-        >
-          <View style={styles.round}>
-            <Icon color={tutorialTone.ink} name="compass" size={16} />
-          </View>
-          <Text style={styles.words}>새내기 가이드</Text>
-          <Icon color={color.inkFaint} name="chevronRight" size={14} />
-        </Pressable>
-        <View style={styles.line} />
+    <MapChip
+      accessibilityLabel="새내기 가이드 열기"
+      end={
         <Pressable
           accessibilityLabel="새내기 가이드 숨기기"
           accessibilityRole="button"
           accessibilityState={{ disabled: hiding, busy: hiding }}
           disabled={hiding}
-          hitSlop={{ top: SLOP, right: size.touchMin - HIDE, bottom: SLOP }}
+          hitSlop={{ top: MAP_CHIP_SLOP, right: size.touchMin - HIDE, bottom: MAP_CHIP_SLOP }}
           onPress={hidePill}
           style={({ pressed }) => [styles.hide, pressed && styles.pressed]}
         >
-          <Icon color={color.inkFaint} name="x" size={16} />
+          <Icon color={color.inkFaint} name="x" size={MAP_CHIP_MARK} />
         </Pressable>
-      </Glass>
-    </View>
+      }
+      lead={{ icon: 'compass', color: tutorialTone.ink }}
+      look={LOOK}
+      more={{ color: color.inkFaint }}
+      onPress={openList}
+      place={[styles.place, { bottom }]}
+      testID="tutorial-pill"
+      words="새내기 가이드"
+    />
   );
 }
 
 const styles = StyleSheet.create({
   place: { position: 'absolute', left: TUTORIAL_START.left },
   pressed: { opacity: 0.6 },
-  pill: { flexDirection: 'row', alignItems: 'center', height: TUTORIAL_START.height, borderRadius: radius.full },
-  open: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
-    height: '100%',
-    paddingRight: 14,
-    paddingLeft: 6,
-  },
-  round: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: ROUND,
-    height: ROUND,
-    borderRadius: radius.full,
-    backgroundColor: tutorialTone.round,
-  },
-  words: { fontFamily: font.bold, fontSize: 14, lineHeight: 20, color: tutorialTone.words },
-  line: { width: 1, height: LINE, backgroundColor: color.border },
   hide: { alignItems: 'center', justifyContent: 'center', width: HIDE, height: '100%' },
 });

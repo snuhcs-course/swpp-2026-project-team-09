@@ -22,7 +22,7 @@
  * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { font, radius, space } from '@/design-system';
+import { MAP_CHIP, space } from '@/design-system';
 import { CREDIT_ROOM, type FitPadding } from '@/map';
 
 // Where the `Main` frame puts what floats over the map. The frame counts from its bottom edge, where its navigation
@@ -158,13 +158,12 @@ export function aiInputTop({ inputHeight = AI_INPUT.height }: Room): number {
 // stood above it comes down into it, so that nothing stands over an empty place.
 export const BUTTON_ROW = { left: space[4], right: 70, bottom: 78, height: 48, gap: 6 } as const;
 
-// The 새내기 가이드's pill, the first run's line that asks for interests, and the line of a Quest made from a
-// Plan stand at the left in that order, 16 from the left and 8 above the one under it: the pill of glass
-// 44 high (P06 ticket 60), the lines 34. The lowest stands 8 above the row of buttons while that is drawn, else in the
+// The 새내기 가이드's chip, the first run's line that asks for interests, and the line of a Quest made from a
+// Plan stand at the left in that order, 16 from the left and 8 above the one under it, each a map chip (P06-208). The lowest stands 8 above the row of buttons while that is drawn, else in the
 // row's place: 16 above the AI input's top, in line with the 편의기능 button.
-export const TUTORIAL_START = { left: space[4], height: 44 } as const;
-export const INTERESTS_HINT = { left: space[4], height: 34 } as const;
-export const MADE_LINE = { left: space[4], height: 34 } as const;
+export const TUTORIAL_START = { left: space[4], height: MAP_CHIP.height } as const;
+export const INTERESTS_HINT = { left: space[4], height: MAP_CHIP.height } as const;
+export const MADE_LINE = { left: space[4], height: MAP_CHIP.height } as const;
 
 // The bottom of the next one at the left: 8 over `top`, the top of what stands under it, or the row's place while
 // nothing does.
@@ -199,11 +198,6 @@ export function madeLineBottom(room: Room): number {
 function madeLineTop(room: Room): number | null {
   return room.madeLine === true ? madeLineBottom(room) + MADE_LINE.height : interestsHintTop(room);
 }
-
-// The small chips at the map's left above the AI input, "이어서 · …" and "활성 파티 · …": one height, padding, round
-// and words, each in its own colours (P06-201).
-export const MAP_CHIP = { height: 34, paddingLeft: 12, paddingRight: 10, borderRadius: radius.full } as const;
-export const MAP_CHIP_WORDS = { fontFamily: font.semiBold, fontSize: 13, lineHeight: 18 } as const;
 
 // The chip "이어서 · …" stands at the left as the made Quest's line does, above it.
 export const PAST_CHATS = { left: space[4], height: MAP_CHIP.height } as const;

@@ -12,12 +12,11 @@
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { Text } from '@/design-system/scaled-text';
-import { color, onKey, radius, shadow, size } from '@/design-system';
+import { StyleSheet, View } from 'react-native';
+import { color, MapChip, type MapChipLook, onKey, shadow } from '@/design-system';
 import type { ActivePartyView } from '@/features/parties/adapter';
 import { useActiveParty } from '@/features/parties/use-active-party';
-import { BUTTON_ROW, MAP_CHIP, MAP_CHIP_WORDS } from './layout';
+import { BUTTON_ROW } from './layout';
 
 interface ButtonProps<Shown> {
   view: Shown;
@@ -31,24 +30,28 @@ interface BottomControlsProps {
 }
 
 // "활성 파티 · 응답 대기": the Party the User is in now, with the dot that says it is live and how many of its members
-// share their position, on one line as wide as its words, in the measures of the "이어서" chip over it (P06-201).
+// share their position, on one line as wide as its words: a map chip of navy (P06-201, P06-208).
 function ActivePartyButton({ view, onPress }: ButtonProps<ActivePartyView>): ReactElement {
   return (
-    <Pressable
+    <MapChip
       accessibilityLabel={`활성 파티 ${view.title} 열기`}
-      accessibilityRole="button"
-      hitSlop={(size.touchMin - MAP_CHIP.height) / 2}
+      lead={{ dot: onKey.live, ring: onKey.liveRing }}
+      look={LOOK}
       onPress={onPress}
-      style={({ pressed }) => [styles.party, pressed && styles.partyPressed]}
+      place={styles.party}
       testID="active-party"
-    >
-      <View style={styles.live} />
-      <Text numberOfLines={1} style={styles.partyTitle}>
-        {`활성 파티 · ${view.line}`}
-      </Text>
-    </Pressable>
+      words={`활성 파티 · ${view.line}`}
+    />
   );
 }
+
+const LOOK: MapChipLook = {
+  ground: color.snuBlue,
+  line: null,
+  words: color.onPrimary,
+  pressed: color.snuBluePressed,
+  lift: shadow.floatKey,
+};
 
 // The row of buttons above the AI input (`MapBottom`): "활성 파티", shown only while the User is in a Party, which
 // opens its room. The 편의기능 button at the row's right is `LayerControls`. While a card is open the row is not shown,
@@ -65,9 +68,6 @@ export function BottomControls({ cardOpen, onActiveParty }: BottomControlsProps)
   );
 }
 
-const LIVE = 6;
-const WORDS_GAP = 6;
-
 const styles = StyleSheet.create({
   row: {
     position: 'absolute',
@@ -80,22 +80,5 @@ const styles = StyleSheet.create({
     height: BUTTON_ROW.height,
     pointerEvents: 'box-none',
   },
-  party: {
-    flexDirection: 'row',
-    flexShrink: 0,
-    alignItems: 'center',
-    gap: WORDS_GAP,
-    ...MAP_CHIP,
-    backgroundColor: color.snuBlue,
-    boxShadow: shadow.floatKey,
-  },
-  partyPressed: { backgroundColor: color.snuBluePressed },
-  live: {
-    width: LIVE,
-    height: LIVE,
-    borderRadius: radius.full,
-    backgroundColor: onKey.live,
-    boxShadow: `0 0 0 2px ${onKey.liveRing}`,
-  },
-  partyTitle: { ...MAP_CHIP_WORDS, color: color.onPrimary },
+  party: { flexShrink: 0 },
 });

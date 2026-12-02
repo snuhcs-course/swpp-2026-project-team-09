@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { CREDIT_ROOM } from '@/map';
@@ -44,8 +45,8 @@ describe('Where a notice stands, so that it covers nothing', () => {
   it('climbs with what stands at the left, the credit standing over it', () => {
     const guide = noticePlace({ kind: 'map', room: { ...MAP, tutorialStart: true } }, INSET);
 
-    // The guide's pill, 44 high in the row's place, 78 over the navigation.
-    expect(guide.bottom).toBe(NAV + 78 + 44 + CREDIT_ROOM + CLEAR);
+    // The guide's chip, a map chip of 34 in the row's place, 78 over the navigation.
+    expect(guide.bottom).toBe(NAV + 78 + 34 + CREDIT_ROOM + CLEAR);
   });
 
   it('stands above an open card and the credit on it', () => {
