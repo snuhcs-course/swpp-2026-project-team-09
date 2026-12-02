@@ -60,7 +60,7 @@ function Footer({ post, join, onJoin, onWithdraw }: FooterProps): ReactElement |
   if (role.kind === 'approval' && role.requestId !== null) {
     const { requestId } = role;
     return (
-      <View style={styles.joining}>
+      <>
         <Note>참여 신청을 기다리는 중이에요</Note>
         <FloorButtons
           main={{
@@ -70,11 +70,11 @@ function Footer({ post, join, onJoin, onWithdraw }: FooterProps): ReactElement |
             },
           }}
         />
-      </View>
+      </>
     );
   }
   return (
-    <View style={styles.joining}>
+    <>
       <FloorButtons main={{ label: join.label, onPress: onJoin, busy: join.busy, disabled: join.done }} />
       {role.kind === 'approval' && role.removed ? <Text style={styles.caption}>{REMOVED_CAPTION}</Text> : null}
     </>
