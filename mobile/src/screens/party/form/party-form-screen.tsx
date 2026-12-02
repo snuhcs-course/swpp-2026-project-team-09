@@ -98,6 +98,7 @@ function Settings({ state, frames }: SettingsProps): ReactElement {
         friends={state.friends}
         most={state.most}
         onChosen={state.setChosen}
+        placesLeft={state.form.visibility === 'public'}
         onClose={() => {
           setInviting(false);
         }}

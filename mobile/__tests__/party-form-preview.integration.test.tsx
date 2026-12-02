@@ -4,6 +4,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -133,6 +134,20 @@ describe('파티 설정', () => {
     await pressTimes(user, '인원 줄이기', 2);
     expect(screen.getByText('2명')).toBeVisible();
     expect(screen.getByText('나와 초대한 친구를 포함해요')).toBeVisible();
+  });
+});
+
+// The user's phone, 2026-12-02 (P06 ticket 180): under 비공개 the Friends invited raise 인원 (P06 ticket 74), so there are
+// no "남은 자리" to speak of; the line says the most there may be.
+describe("친구 초대's line under 비공개", () => {
+  it('says how many may be invited at most, not the places left', async () => {
+    const user = await openAt('/party-form');
+    await user.press(screen.getByRole('radio', { name: '비공개' }));
+
+    await user.press(screen.getByRole('button', { name: '친구 초대 고르기' }));
+
+    expect(screen.getByText('최대 7명까지 초대할 수 있어요')).toBeVisible();
+    expect(screen.queryByText(/^남은 자리/u)).toBeNull();
   });
 });
 
