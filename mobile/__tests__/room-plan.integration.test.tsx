@@ -157,7 +157,10 @@ describe("the Leader's 일정 form, adding", () => {
     const user = await openRoom();
 
     await user.press(screen.getByRole('button', { name: '일정 추가' }));
-    expect(screen.getByRole('button', { name: '추가' })).toBeDisabled();
+    // An 일정 needs its title (the owner's phone, 2026-12-02, P06 ticket 197): 추가 marks it and saves nothing.
+    await user.press(screen.getByRole('button', { name: '추가' }));
+    expect(screen.getByText('내용을 입력해 주세요')).toBeVisible();
+    expect(server.received(`POST ${STEPS}`)).toEqual([]);
     await user.type(screen.getByLabelText('내용'), '카페에서 쉬기');
     await user.press(screen.getByRole('button', { name: '언제 시간 선택' }));
     // It opens at the next whole hour, an hour long (P06 ticket 88), on the Quest's day, with no days to choose (P06
