@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -29,6 +30,17 @@ describe('A card of the map', () => {
       kind: context,
       name: '관정관',
       source: { card: 'c1' },
+    });
+  });
+
+  it('sends a Global Event card with the event’s id, for the Assistant to read that event whole', () => {
+    const event = { id: '3f1c2b9e-8d4a-4f6b-9c1e-2a7d5e8f0b13', favorite: false };
+
+    expect(contextOfCard({ id: 'c1', kind: 'global-event', title: '해외탐방 설명회', event })).toEqual({
+      kind: 'event',
+      name: '해외탐방 설명회',
+      source: { card: 'c1' },
+      sent: { kind: 'event', key: event.id },
     });
   });
 
