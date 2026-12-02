@@ -4,6 +4,7 @@
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-10-05  Opus 5.5   prompted by fyoon46
  * 2026-11-20  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -42,8 +43,8 @@ afterAll(async () => {
   await app.close();
 });
 
-// A Quest for a new Global Event held by both Users, as a match gives, with a Sub Quest the first added and marked
-// done.
+// A Quest for a new Global Event led by the first User and held by both, as a match gives, with a Sub Quest the first
+// added.
 async function sharedQuest(
   user: TestUser,
   other: TestUser,
@@ -52,7 +53,6 @@ async function sharedQuest(
   const { questId } = await questFor(app, user, event.id);
   await prisma.questHolder.create({ data: { questId, userId: other.id, globalEventId: event.id } });
   const subQuestId = await subQuestIn(app, user, questId);
-  await markDone(app, user, { questId, subQuestId });
   return { questId, subQuestId, globalEventId: event.id };
 }
 
@@ -61,8 +61,8 @@ describe('Dropping a Quest', () => {
     const user = await signInUser(app);
     const event = await storeEvent(prisma);
     const { questId } = await questFor(app, user, event.id);
-    const subQuestId = await subQuestIn(app, user, questId);
-    await markDone(app, user, { questId, subQuestId });
+    await subQuestIn(app, user, questId);
+    await markDone(app, user, questId);
 
     const response = await dropQuest(app, user, questId);
 
@@ -71,7 +71,7 @@ describe('Dropping a Quest', () => {
     expect((await getQuest(app, user, questId)).body).toMatchObject(refused(404, 'QUEST_NOT_FOUND'));
     expect(await prisma.quest.count({ where: { id: questId } })).toBe(0);
     expect(await prisma.subQuest.count({ where: { questId } })).toBe(0);
-    expect(await prisma.subQuestProgress.count({ where: { subQuestId } })).toBe(0);
+    expect(await prisma.questHolder.count({ where: { questId } })).toBe(0);
   });
 
   it('lets the User attend the Global Event again, which gives a new Quest', async () => {
@@ -86,18 +86,20 @@ describe('Dropping a Quest', () => {
     expect(again.body).not.toMatchObject({ id: questId });
   });
 
-  it('removes only the Holder and the Holder’s progress while others hold it', async () => {
+  it('removes only the Holder and the Holder’s mark of done while others hold it', async () => {
     const [user, other] = await Promise.all([signInUser(app), signInUser(app)]);
     const { questId, subQuestId } = await sharedQuest(user, other);
+    await markDone(app, other, questId);
 
-    await dropQuest(app, user, questId);
+    await dropQuest(app, other, questId);
 
-    expect((await getQuest(app, user, questId)).body).toMatchObject(refused(404, 'QUEST_NOT_FOUND'));
-    expect((await getQuest(app, other, questId)).body).toMatchObject({
-      holders: [{ id: other.id }],
-      subQuests: [{ attending: true }, { id: subQuestId, done: false }],
+    expect((await getQuest(app, other, questId)).body).toMatchObject(refused(404, 'QUEST_NOT_FOUND'));
+    expect((await getQuest(app, user, questId)).body).toMatchObject({
+      holders: [{ id: user.id }],
+      done: false,
+      subQuests: [{ attending: true }, { id: subQuestId }],
     });
-    expect(await prisma.subQuestProgress.count({ where: { subQuestId } })).toBe(0);
+    expect(await prisma.questHolder.count({ where: { questId, userId: other.id } })).toBe(0);
   });
 });
 

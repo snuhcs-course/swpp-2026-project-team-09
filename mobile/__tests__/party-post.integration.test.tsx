@@ -12,6 +12,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -187,6 +188,9 @@ describe('파티 모집글 of a full 파티', () => {
     await openAt(`/post/${CODING.id}`);
 
     expect(screen.getByText('참여 신청을 기다리는 중이에요')).toBeVisible();
+    // On the footer floor's column a note that flexes takes the height of its padding alone, and its words are cut
+    // away (the emulator, 2026-12-02).
+    expect(screen.getByText('참여 신청을 기다리는 중이에요')).not.toHaveStyle({ flex: 1 });
     expect(screen.getByRole('button', { name: '신청 취소' })).toBeEnabled();
     expect(screen.queryByRole('button', { name: '정원이 다 찼어요' })).toBeNull();
   });
@@ -224,6 +228,7 @@ describe('파티 모집글 of a Quest the User holds', () => {
     await openAt(`/post/${HIS_HOLD.id}`);
 
     expect(screen.getByText('이미 참여 중인 파티예요')).toBeVisible();
+    expect(screen.getByText('이미 참여 중인 파티예요')).not.toHaveStyle({ flex: 1 });
     expect(screen.queryByRole('button', { name: '참여하기' })).toBeNull();
   });
 

@@ -205,7 +205,7 @@ function ChoiceLine({ choice }: { choice: PlaceChoice }): ReactElement {
 export function PlaceSheet({ sheet }: { sheet: PlaceSheetState }): ReactElement {
   const typed = sheet.search.trim();
   const found = useFound(sheet.search);
-  const floor = useMoreBelow();
+  const floor = useMoreBelow(sheet.open);
   return (
     <BottomSheet
       head={

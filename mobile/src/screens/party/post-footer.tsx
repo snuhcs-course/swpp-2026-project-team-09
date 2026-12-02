@@ -199,7 +199,6 @@ export function PostFooter({ post, joinState, onJoin, onAsk, onGone }: PostFoote
 const styles = StyleSheet.create({
   caption: { ...text.caption, textAlign: 'center', color: color.inkMuted },
   note: {
-    flex: 1,
     paddingVertical: 14,
     textAlign: 'center',
     fontFamily: font.semiBold,

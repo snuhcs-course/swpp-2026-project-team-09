@@ -8,7 +8,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { ScrollView, Text } from 'react-native';
 
-import { FloorButtons, FooterFloor, useMoreBelow } from '@/design-system/footer-floor';
+import { FLOOR_FADE, FloorButtons, FooterFloor, useMoreBelow } from '@/design-system/footer-floor';
 import { glassPanel } from '@/design-system/glass';
 import { SurfaceBehind } from '@/design-system/surface-behind';
 import { color } from '@/design-system/tokens';
@@ -21,13 +21,16 @@ function noop(): void {
   // A stub's press does nothing.
 }
 
-function Surface(): ReactElement {
-  const floor = useMoreBelow();
+// `open` as a sheet's owner, which stays mounted while the sheet draws its content anew at each opening.
+function Surface({ open = true }: { open?: boolean }): ReactElement {
+  const floor = useMoreBelow(open);
   return (
     <>
-      <ScrollView {...floor.scrollProps} testID="content">
-        <Text>내용</Text>
-      </ScrollView>
+      {open ? (
+        <ScrollView {...floor.scrollProps} testID="content">
+          <Text>내용</Text>
+        </ScrollView>
+      ) : null}
       <FooterFloor more={floor.more}>
         <FloorButtons main={{ label: '저장', onPress: noop }} />
       </FooterFloor>
@@ -80,9 +83,32 @@ describe("the footer floor's fade", () => {
     await scrolledTo(100, 200, 600);
     expect(screen.getByTestId('footer-floor-fade')).toBeOnTheScreen();
   });
+
+  // #986's review: the place and friend sheets keep the hook in their owner, so a list scrolled to its end, closed and
+  // opened again at its top showed no fade until the first scroll.
+  it('fades again in a sheet opened anew after it was scrolled to its end', async () => {
+    const shown = await render(<Surface />);
+    await laidOut(200, 600);
+    await scrolledTo(400, 200, 600);
+
+    await shown.rerender(<Surface open={false} />);
+    await shown.rerender(<Surface />);
+    await laidOut(200, 600);
+
+    expect(screen.getByTestId('footer-floor-fade')).toBeOnTheScreen();
+  });
 });
 
 describe("the footer floor's ground and room", () => {
+  // Android laid a fade placed by `bottom: '100%'` inside the floor, under its buttons, where nobody saw it (P06-187).
+  it("stands the fade on the floor's top edge by a fixed offset, not by a percentage Android places inside the floor", async () => {
+    await render(<FooterFloor more />);
+
+    const fade = screen.getByTestId('footer-floor-fade');
+    expect(fade).toHaveStyle({ position: 'absolute', top: -FLOOR_FADE, height: FLOOR_FADE });
+    expect(fade).not.toHaveStyle({ bottom: '100%' });
+  });
+
   it('fades to the glass panel over the map and to the surface over a screen, chosen by no caller', async () => {
     const map = await render(
       <SurfaceBehind value="map">

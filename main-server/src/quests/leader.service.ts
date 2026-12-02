@@ -13,6 +13,7 @@
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
@@ -110,8 +111,8 @@ export class LeaderService {
     return this.quests.read(userId, questId);
   }
 
-  // Ends the Quest for every Holder at once, as when its last Holder drops it: it is deleted with its Sub Quests, the
-  // Holders' progress, its requests to join and its invitations. Tells the Holders and the Users who waited, and keeps
+  // Ends the Quest for every Holder at once, as when its last Holder drops it: it is deleted with its Sub Quests, its
+  // Holders, its requests to join and its invitations. Tells the Holders and the Users who waited, and keeps
   // each of them but the Leader a Notification that it is gone; the Leader's of the requests waiting goes with it. Its
   // Party, if one runs, is closed with it, and its members stop seeing each other by it.
   async end(userId: string, questId: string): Promise<void> {
@@ -181,7 +182,7 @@ export class LeaderService {
     }
   }
 
-  // The Holder goes as one who dropped the Quest, with their progress. The removal is kept, so that the User comes back
+  // The Holder goes as one who dropped the Quest, with their mark of done. The removal is kept, so that the User comes back
   // only by the Leader's approval (QuestRemoval). A Holder in the Quest's Party leaves it too, so that its members no
   // longer see them by it.
   async remove(userId: string, questId: string, holderId: string): Promise<void> {
