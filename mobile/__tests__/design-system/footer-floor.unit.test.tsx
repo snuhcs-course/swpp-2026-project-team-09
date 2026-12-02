@@ -8,7 +8,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { ScrollView, Text } from 'react-native';
 
-import { FloorButtons, FooterFloor, useMoreBelow } from '@/design-system/footer-floor';
+import { FLOOR_FADE, FloorButtons, FooterFloor, useMoreBelow } from '@/design-system/footer-floor';
 import { glassPanel } from '@/design-system/glass';
 import { SurfaceBehind } from '@/design-system/surface-behind';
 import { color } from '@/design-system/tokens';
@@ -83,6 +83,15 @@ describe("the footer floor's fade", () => {
 });
 
 describe("the footer floor's ground and room", () => {
+  // Android laid a fade placed by `bottom: '100%'` inside the floor, under its buttons, where nobody saw it (P06-187).
+  it("stands the fade on the floor's top edge by a fixed offset, not by a percentage Android places inside the floor", async () => {
+    await render(<FooterFloor more />);
+
+    const fade = screen.getByTestId('footer-floor-fade');
+    expect(fade).toHaveStyle({ position: 'absolute', top: -FLOOR_FADE, height: FLOOR_FADE });
+    expect(fade).not.toHaveStyle({ bottom: '100%' });
+  });
+
   it('fades to the glass panel over the map and to the surface over a screen, chosen by no caller', async () => {
     const map = await render(
       <SurfaceBehind value="map">
