@@ -10,6 +10,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useEffect, useRef } from 'react';
@@ -26,15 +27,15 @@ import { leaveAsk } from './party-asks';
 import { type PartyEntry, usePartyEntry } from './use-party-entry';
 import type { RoomActions } from './use-room-actions';
 
-// The room's one pinned action, 파티 활성화, at the bottom of the screen where the pinned 없애기 was (P06 ticket 90, the user's
+// The room's one pinned action, 파티 활성화, at the bottom of the screen where the pinned removal was (P06 ticket 90, the user's
 // 가안). One part for every place that turns a Quest's Party on: the Party scene takes it too. Its states, each in the
 // same place, changing with a short fade:
-// - none running: `파티 활성화` and what it does, or, with no step ahead, faint with why;
+// - none running: `파티 활성화`, whose question says what it does (P06 ticket 198), or, with no step ahead, faint with
+//   why;
 // - the User in it: "위치 공유 중" with 끄기, and who is in;
 // - the User in it but seen by nobody (a switch off): `위치 공유 켜고 참여` and why;
 // - running without the User: `나도 참여` and who is in.
 
-export const ACTIVATION_WHAT = '켜면 참여한 멤버끼리만 지도에서 서로의 위치를 봐요';
 export const NO_STEP_AHEAD = '남은 일정이 없어서 켤 수 없어요';
 export const NOT_SEEN = '전체 위치 공유가 꺼져 있어서 참여하지 않은 상태예요';
 
@@ -213,7 +214,7 @@ export function ActivationBar(props: ActivationBarProps & { onHeight: (height: n
             >
               파티 활성화
             </Button>
-            <Caption>{stepAhead ? ACTIVATION_WHAT : NO_STEP_AHEAD}</Caption>
+            {stepAhead ? null : <Caption>{NO_STEP_AHEAD}</Caption>}
           </View>
         ) : (
           runningState({ ...props, entry, activation })

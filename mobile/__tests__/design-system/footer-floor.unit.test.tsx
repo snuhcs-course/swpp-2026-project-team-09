@@ -2,13 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { ScrollView, Text } from 'react-native';
 
-import { FLOOR_FADE, FloorButtons, FooterFloor, useMoreBelow } from '@/design-system/footer-floor';
+import { FLOOR_FADE, FLOOR_SEAM, FloorButtons, FooterFloor, useMoreBelow } from '@/design-system/footer-floor';
 import { glassPanel } from '@/design-system/glass';
 import { SurfaceBehind } from '@/design-system/surface-behind';
 import { color } from '@/design-system/tokens';
@@ -105,7 +106,7 @@ describe("the footer floor's ground and room", () => {
     await render(<FooterFloor more />);
 
     const fade = screen.getByTestId('footer-floor-fade');
-    expect(fade).toHaveStyle({ position: 'absolute', top: -FLOOR_FADE, height: FLOOR_FADE });
+    expect(fade).toHaveStyle({ position: 'absolute', top: -FLOOR_FADE });
     expect(fade).not.toHaveStyle({ bottom: '100%' });
   });
 
@@ -145,6 +146,26 @@ describe("the footer floor's ground and room", () => {
   });
 });
 
+describe("the footer floor's seam", () => {
+  // The owner's capture of the room (P06 ticket 198): a fade ending right on the floor's top edge left a row of pixels
+  // of the content, unfaded, between them.
+  it("reaches into the floor and is the ground itself from the floor's top edge down, so no seam shows", async () => {
+    await render(<FooterFloor more />);
+
+    const fade = screen.getByTestId('footer-floor-fade');
+    expect(FLOOR_SEAM).toBeGreaterThan(0);
+    expect(fade).toHaveStyle({ top: -FLOOR_FADE, height: FLOOR_FADE + FLOOR_SEAM });
+    const solid = `${String(Math.round((FLOOR_FADE / (FLOOR_FADE + FLOOR_SEAM)) * 1000) / 10)}%`;
+    expect(fade.props.style).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          experimental_backgroundImage: `linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, ${color.surface} ${solid}, ${color.surface} 100%)`,
+        }),
+      ]),
+    );
+  });
+});
+
 describe("the floor's buttons", () => {
   it('stand the other on the left, outlined and as wide as its words, and the main on the right, filled, filling the rest', async () => {
     await render(
@@ -173,11 +194,11 @@ describe("the floor's buttons", () => {
     await render(
       <FloorButtons
         main={{ label: '나가기', onPress: noop, danger: true }}
-        other={{ label: '파티 없애기', onPress: noop, danger: true }}
+        other={{ label: '삭제하기', onPress: noop, danger: true }}
       />,
     );
 
-    for (const name of ['나가기', '파티 없애기']) {
+    for (const name of ['나가기', '삭제하기']) {
       expect(screen.getByRole('button', { name })).toHaveStyle({
         backgroundColor: color.surface,
         borderColor: color.danger,

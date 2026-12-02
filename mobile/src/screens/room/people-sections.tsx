@@ -12,6 +12,7 @@
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -22,12 +23,13 @@ import { Text } from '@/design-system/scaled-text';
 import { joinRequestsQuery, sentInvitationsQuery } from '@/api/queries';
 import type { JoinRequest } from '@/api/waiting-types';
 import { Button, color, Dialog, font, space } from '@/design-system';
+import { heldAlone } from '@/features/quests/adapter';
 import type { MemberView, RoomView } from '@/features/quests/room-adapter';
 import { MemberFriendButton, useFriendPresses } from './member-friend-button';
 import { NoteLine } from './note-bubble';
 import { OwnNote } from './own-note';
 import { PersonRow } from './person-row';
-import { InviteRow } from './room-invite';
+import { invites, InviteRow, placesLeft } from './room-invite';
 import { SectionTitle } from './section-title';
 import type { RoomActions } from './use-room-actions';
 
@@ -69,22 +71,29 @@ export function RequestsSection({ room, actions }: SectionProps): ReactElement |
   );
 }
 
-// `초대 중 {n}`: the invitations the Leader sent into the Quest, dimmed until the Friend answers.
-export function InvitationsSection({ room, actions }: SectionProps): ReactElement | null {
-  const { quest, leads } = room;
-  const invitations: JoinRequest[] = useQuery({ ...sentInvitationsQuery(quest.id), enabled: leads }).data ?? [];
-  if (!leads || invitations.length === 0) {
-    return null;
-  }
+// The invitations the Leader sent into the Quest, which only the Leader reads.
+function useInvitations({ quest, leads }: RoomView): readonly JoinRequest[] {
+  const invitations = useQuery({ ...sentInvitationsQuery(quest.id), enabled: leads }).data;
+  return leads ? (invitations ?? []) : [];
+}
+
+// The invitations the Leader sent into the Quest, each a dimmed row inside the members, "초대 중" where a member's
+// department stands, with 초대 취소 (P06 ticket 198).
+function InvitedRows({
+  room,
+  actions,
+  invitations,
+  last,
+}: SectionProps & { invitations: readonly JoinRequest[]; last: boolean }): ReactElement {
+  const { quest } = room;
   return (
-    <View accessibilityLabel="초대 중" style={styles.section}>
-      <SectionTitle>{`초대 중 ${invitations.length}`}</SectionTitle>
+    <>
       {invitations.map((invitation, index) => (
         <PersonRow
-          department={invitation.user.department}
+          department="초대 중"
           dimmed
           key={invitation.id}
-          last={index === invitations.length - 1}
+          last={last && index === invitations.length - 1}
           line={null}
           name={invitation.user.name}
         >
@@ -93,7 +102,7 @@ export function InvitationsSection({ room, actions }: SectionProps): ReactElemen
           </Button>
         </PersonRow>
       ))}
-    </View>
+    </>
   );
 }
 
@@ -177,7 +186,7 @@ function MemberRow({ room, member, last, walk, below, onAsk }: MemberRowProps): 
       below={below}
       department={member.department}
       last={last}
-      leader={member.leader}
+      leader={member.leader && !heldAlone(room.quest)}
       line={words.length === 0 ? null : words.join(' · ')}
       lineInk={member.late === null ? (member.state === null ? undefined : STATE_INK[member.state.tone]) : color.quest}
       name={member.name}
@@ -236,9 +245,21 @@ function AskDialog({
 // What the User types of their 한마디, null while its form is closed, as the screen's state.
 export type Typing = readonly [typed: string | null, onType: Dispatch<SetStateAction<string | null>>];
 
-// `멤버 {n}`: the Holders, the Leader marked, each with their 한마디 under the name, then "+ 친구 초대", with what the User sees of each while in the Party and how far each who
-// shares is on foot (`walks`, by id), and the rows' icons, each of which asks first. An Open or Approval Quest shows
-// its fill at the right, as 찾기's card does.
+// Another member's 한마디 stands under their name; the User's own is the pill, the bubble or the form under the row.
+// A Quest taken alone has nobody to read one.
+function ownNote({ me, note }: MemberView, { room, actions, typing }: SectionProps & { typing: Typing }): ReactNode {
+  if (!me || heldAlone(room.quest)) {
+    return null;
+  }
+  const [typed, onType] = typing;
+  const save = (words: string): Promise<boolean> => actions.writeNote(room.quest.id, words);
+  return <OwnNote note={note} onSave={save} onType={onType} typed={typed} />;
+}
+
+// `멤버 {n}`: the Holders, the Leader marked, each with their 한마디 under the name, then the Friends invited and the
+// empty seat, with what the User sees of each while in the Party and how far each who shares is on foot (`walks`, by
+// id), and the rows' icons, each of which asks first. An Open or Approval Quest shows its fill at the right, as 찾기's
+// card does. A Quest taken alone shows the User's own row and the seat, with no crown and no 한마디.
 export function MembersSection({
   room,
   actions,
@@ -248,14 +269,8 @@ export function MembersSection({
   const { members, fill } = room;
   const [ask, setAsk] = useState<Ask | null>(null);
   const [open, setOpen] = useState(false);
-  // Another member's 한마디 stands under their name; the User's own is the pill, the bubble or the form under the row.
-  const noteOf = ({ me, note }: MemberView): ReactNode => {
-    if (me) {
-      const save = (words: string): Promise<boolean> => actions.writeNote(room.quest.id, words);
-      return <OwnNote note={note} onSave={save} onType={onType} typed={typed} />;
-    }
-    return null;
-  };
+  const seat = invites(room) && placesLeft(room) > 0;
+  const shownInvitations = useInvitations(room);
   return (
     <View accessibilityLabel="멤버" style={styles.section}>
       <SectionTitle end={fill === null ? null : <Text style={styles.fill}>{fill}</Text>}>
@@ -263,9 +278,9 @@ export function MembersSection({
       </SectionTitle>
       {members.map((member, index) => (
         <MemberRow
-          below={noteOf(member)}
+          below={ownNote(member, { room, actions, typing: [typed, onType] })}
           key={member.id}
-          last={index === members.length - 1}
+          last={!seat && shownInvitations.length === 0 && index === members.length - 1}
           member={member}
           onAsk={(action) => {
             setAsk({ action, member });
@@ -275,6 +290,7 @@ export function MembersSection({
           walk={member.state?.tone === 'live' ? walks[member.id] : undefined}
         />
       ))}
+      <InvitedRows actions={actions} invitations={shownInvitations} last={!seat} room={room} />
       <InviteRow room={room} />
       <AskDialog
         actions={actions}

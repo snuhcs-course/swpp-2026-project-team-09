@@ -8,6 +8,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -19,7 +20,7 @@ import { pass, screen, shownAddress } from './support/app';
 import { socketServer } from './support/live';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
-import { answer, answerRoom, HIS_PICNIC, openRoom, PICNIC, toastIcon } from './support/room';
+import { answer, answerRoom, fromMenu, HIS_PICNIC, openRoom, PICNIC, toastIcon } from './support/room';
 import { askMainServer, DINNER, PHONE_NOW } from './support/server';
 
 // A 파티 the User held that leaves their list, told once on any screen of the signed-in app, against the fake main
@@ -176,7 +177,7 @@ describe("the User's own leave or end", () => {
     const user = await openRoom(HIS_PICNIC);
     await connect();
 
-    await user.press(screen.getByRole('button', { name: '파티 나가기' }));
+    await fromMenu(user, '파티 나가기');
     await answer(user, '파티 나가기');
     await questsChanged();
 
@@ -193,8 +194,8 @@ describe("the User's own leave or end", () => {
     const user = await openRoom();
     await connect();
 
-    await user.press(screen.getByRole('button', { name: '퀘스트 없애기' }));
-    await answer(user, '퀘스트 없애기');
+    await fromMenu(user, '삭제하기');
+    await answer(user, '삭제');
     await questsChanged();
 
     expect(server.received(`POST /quests/${PICNIC.id}/end`)).toHaveLength(1);
@@ -224,7 +225,7 @@ describe("a refused leave of the User's own", () => {
     server.on(`DELETE /quests/${PICNIC.id}`, refusal(500));
     const user = await openRoom(HIS_PICNIC);
     await connect();
-    await user.press(screen.getByRole('button', { name: '파티 나가기' }));
+    await fromMenu(user, '파티 나가기');
     await answer(user, '파티 나가기');
     await pass(TOAST_GONE_MS);
 
@@ -276,7 +277,7 @@ describe('a row of 알림 of a 파티 gone', () => {
           kind: 'party-ended',
           title: '파티가 없어졌어요',
           ahead: null,
-          line: `${PICNIC.title} · 김민준님이 없앴어요`,
+          line: `${PICNIC.title} · 김민준님이 삭제했어요`,
           at: '2026-10-06T12:58:00+09:00',
           url: `/main?card=party-gone:${PICNIC.id}`,
         },
@@ -290,7 +291,7 @@ describe('a row of 알림 of a 파티 gone', () => {
     await pass(500);
 
     await user.press(
-      screen.getByRole('button', { name: `파티가 없어졌어요 · ${PICNIC.title} · 김민준님이 없앴어요 · 12:58` }),
+      screen.getByRole('button', { name: `파티가 없어졌어요 · ${PICNIC.title} · 김민준님이 삭제했어요 · 12:58` }),
     );
     await pass(500);
 

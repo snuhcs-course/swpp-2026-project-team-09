@@ -14,6 +14,7 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -57,6 +58,8 @@ const ICONS = {
   clock: [{ circle: [12, 12, 9] }, { path: 'M12 7v5l3 2' }],
   lock: [{ rect: [5, 11, 14, 10, 2] }, { path: 'M8 11V8a4 4 0 0 1 8 0v3' }],
   x: [{ path: 'M6 6l12 12' }, { path: 'M18 6 6 18' }],
+  // Three dots in a column: a screen's ⋮ menu (P06 ticket 198).
+  more: [{ circle: [12, 5, 1] }, { circle: [12, 12, 1] }, { circle: [12, 19, 1] }],
   check: [{ path: 'M5 12l5 5 9-10' }],
   bus: [{ rect: [5, 4, 14, 13, 2] }, { path: 'M5 11h14' }, { path: 'M8 20v-3' }, { path: 'M16 20v-3' }],
   calendar: [{ rect: [4, 5, 16, 16, 2] }, { path: 'M4 10h16' }, { path: 'M9 3v4' }, { path: 'M15 3v4' }],

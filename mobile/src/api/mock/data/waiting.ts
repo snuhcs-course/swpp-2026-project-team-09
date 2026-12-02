@@ -6,6 +6,7 @@
  * 2026-10-17  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { KeptNotification, QuestInvitation } from '@/api/waiting-types';
@@ -86,7 +87,7 @@ export const KEPT_NOTIFICATIONS: KeptNotification[] = [
     kind: 'party-ended',
     title: '파티가 없어졌어요',
     ahead: null,
-    line: '버들골 저녁 러닝 크루 · 최유나님이 없앴어요',
+    line: '버들골 저녁 러닝 크루 · 최유나님이 삭제했어요',
     // The day before the frame's.
     at: new Date('2026-09-30T19:30:00+09:00').toISOString(),
     url: '/main?card=party-gone:post-0',

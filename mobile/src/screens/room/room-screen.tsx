@@ -18,12 +18,22 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useIsFocused } from 'expo-router';
 import { type ReactElement, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { ErrorState, FullScreenPanel, LoadingState, space, useToast, useToastAbove } from '@/design-system';
+import {
+  ErrorState,
+  FullScreenPanel,
+  LoadingState,
+  MoreMenu,
+  type MoreMenuItem,
+  space,
+  useToast,
+  useToastAbove,
+} from '@/design-system';
 import { PARTY_GONE } from '@/features/notifications/address';
 import { heldAlone } from '@/features/quests/adapter';
 import type { RoomView } from '@/features/quests/room-adapter';
@@ -32,11 +42,9 @@ import { useRoom } from '@/features/quests/use-room';
 import { useWalkingTimes } from '@/features/quests/use-walking-times';
 import { ActivationBar, showsActivation } from './activation-box';
 import { type Ask, ConfirmSheet } from './confirm-sheet';
-import { InvitationsSection, MembersSection, RequestsSection, type Typing } from './people-sections';
+import { MembersSection, RequestsSection, type Typing } from './people-sections';
 import { PlanSection } from './plan-section';
 import { Head, SettingsRow } from './room-head';
-import { InviteRow } from './room-invite';
-import { TextRow } from './text-row';
 import { type RoomActions, useRoomActions } from './use-room-actions';
 import { noticePlace } from '../notice-place';
 
@@ -56,7 +64,7 @@ function partyOf(room: RoomView): 'leads' | 'member' | 'none' {
   return room.activation.leadsParty ? 'leads' : 'member';
 }
 
-// The question before 파티 나가기 or 퀘스트 없애기 (`ROOM_WORDS`). The Leader's says what removing does, the same for every kind,
+// The question before 파티 나가기 or 삭제하기 (`ROOM_WORDS`). The Leader's says what removing does, the same for every kind,
 // and either adds that sharing stops while the Quest's Party is switched on.
 function goingAsk(room: RoomView, actions: RoomActions, onLeft: () => void): Ask {
   const party = partyOf(room);
@@ -71,7 +79,7 @@ function goingAsk(room: RoomView, actions: RoomActions, onLeft: () => void): Ask
     return {
       title: ROOM_WORDS.endAsk,
       body: `${endBody(room.quest.holders.length - 1, room.hasPost)}${live}`,
-      confirm: ROOM_WORDS.end,
+      confirm: ROOM_WORDS.endConfirm,
       danger: true,
       onConfirm: () => void actions.endQuest(room.quest.id, party).then(leave),
     };
@@ -106,15 +114,25 @@ function useCloseWhenGone(gone: boolean, room: RoomView | undefined, left: { cur
   }, [gone, left, showToast]);
 }
 
-// The page's last row, the shared danger row: 파티 나가기 for a member, 퀘스트 없애기 for the Leader of every kind
-// (`ROOM_WORDS`), in the scroll: the one pinned action is 파티 활성화 (P06 ticket 90).
-function EndRow({ room, onPress }: { room: RoomView; onPress: () => void }): ReactElement {
-  const leaves = !room.leads && !heldAlone(room.quest);
-  return (
-    <TextRow icon={leaves ? 'userMinus' : 'trash'} onPress={onPress} testID="room-end" tone="danger">
-      {leaves ? ROOM_WORDS.leave : ROOM_WORDS.end}
-    </TextRow>
-  );
+// The room's ⋮ (P06 ticket 198): 수정하기 and 삭제하기 for the Leader and the one Holder of a Quest taken alone, 파티
+// 나가기 for a member. A seat's stay is not changed (P06 ticket 67). The room itself is to read.
+function menuOf(room: RoomView, onGo: () => void): MoreMenuItem[] {
+  if (!room.leads && !heldAlone(room.quest)) {
+    return [{ label: ROOM_WORDS.leave, onPress: onGo, danger: true, testID: 'room-leave' }];
+  }
+  const edit: MoreMenuItem[] =
+    room.quest.seatStay === true
+      ? []
+      : [
+          {
+            label: ROOM_WORDS.editMenu,
+            onPress: () => {
+              router.push({ pathname: '/party-form', params: { questId: room.quest.id } });
+            },
+            testID: 'room-edit',
+          },
+        ];
+  return [...edit, { label: ROOM_WORDS.end, onPress: onGo, danger: true, testID: 'room-end' }];
 }
 
 interface BodyProps {
@@ -123,28 +141,19 @@ interface BodyProps {
   // The room is in front: only then are the members' walking routes asked.
   open: boolean;
   typing: Typing;
-  onEnd: () => void;
 }
 
-// The frame's order: the head, 일정, 파티 설정, 신청, 멤버 with "+ 친구 초대", 초대 중, and the quiet end. A Quest
-// taken alone has no Party to switch on, which would show it to Friends, and no 멤버, as the User is its one Holder:
-// its "+ 친구 초대" stands alone.
-function Body({ room, actions, open, typing, onEnd }: BodyProps): ReactElement {
+// The frame's order: the head, 일정, 파티 설정, 신청, and 멤버 with the Friends invited and the empty seat (P06 ticket
+// 198).
+function Body({ room, actions, open, typing }: BodyProps): ReactElement {
   const walks = useWalkingTimes(room, open);
-  const party = !heldAlone(room.quest);
   return (
     <View style={styles.body}>
       <Head room={room} />
-      <PlanSection actions={actions} room={room} />
+      <PlanSection room={room} />
       {room.quest.classQuest ? null : <SettingsRow room={room} />}
       <RequestsSection actions={actions} room={room} />
-      {party ? (
-        <MembersSection actions={actions} room={room} typing={typing} walks={walks} />
-      ) : (
-        <InviteRow room={room} />
-      )}
-      <InvitationsSection actions={actions} room={room} />
-      <EndRow onPress={onEnd} room={room} />
+      <MembersSection actions={actions} room={room} typing={typing} walks={walks} />
     </View>
   );
 }
@@ -173,8 +182,15 @@ export function RoomScreen({ questId }: { questId: string }): ReactElement {
     left.current = true;
     leaveRoom();
   };
+  const menu =
+    room === undefined
+      ? []
+      : menuOf(room, () => {
+          setAsk(goingAsk(room, actions, onLeft));
+        });
   return (
     <FullScreenPanel
+      actions={<MoreMenu items={menu} />}
       footer={
         pinned ? <ActivationBar actions={actions} onAsk={setAsk} onHeight={setBarHeight} room={room} /> : undefined
       }
@@ -182,17 +198,7 @@ export function RoomScreen({ questId }: { questId: string }): ReactElement {
       leave={{ kind: 'back', onPress: leaveRoom }}
       title={room === undefined ? '' : ROOM_WORDS.title}
     >
-      {room === undefined ? null : (
-        <Body
-          actions={actions}
-          onEnd={() => {
-            setAsk(goingAsk(room, actions, onLeft));
-          }}
-          open={open}
-          room={room}
-          typing={typing}
-        />
-      )}
+      {room === undefined ? null : <Body actions={actions} open={open} room={room} typing={typing} />}
       {room === undefined && isPending ? <LoadingState /> : null}
       {room === undefined && !isPending && !gone ? <ErrorState onRetry={refetch} /> : null}
       <ConfirmSheet

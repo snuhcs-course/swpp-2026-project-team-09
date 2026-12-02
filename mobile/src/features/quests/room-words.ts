@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The words of a Quest's room, its form and their toasts, in one place (P06 ticket 90), so that they can be changed at
@@ -19,10 +20,13 @@ export const ROOM_WORDS = {
   leaveAsk: '파티에서 나갈까요?',
   leaveBody: '내 파티 목록에서 사라져요.',
   left: '파티에서 나왔어요',
-  // The Leader removing it, of every kind.
-  end: '퀘스트 없애기',
-  endAsk: '퀘스트를 없앨까요?',
-  ended: '퀘스트를 없앴어요',
+  // The Leader removing it, of every kind, from the room's ⋮ (P06 ticket 198: 삭제, never 없애기).
+  end: '삭제하기',
+  endAsk: '퀘스트를 삭제할까요?',
+  endConfirm: '삭제',
+  ended: '퀘스트를 삭제했어요',
+  // The room's ⋮ row that opens 퀘스트 수정.
+  editMenu: '수정하기',
   // The form's head: making one, and changing one.
   make: '퀘스트 만들기',
   edit: '퀘스트 수정',

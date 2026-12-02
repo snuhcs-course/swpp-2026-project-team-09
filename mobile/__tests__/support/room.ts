@@ -9,6 +9,7 @@
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, type userEvent, within } from '@testing-library/react-native';
@@ -191,4 +192,10 @@ export async function answer(user: User, name: string): Promise<void> {
   }
   await user.press(button);
   await pass(500);
+}
+
+// Presses a row of the room's ⋮: 수정하기, 삭제하기 or 파티 나가기 (P06 ticket 198).
+export async function fromMenu(user: User, name: string): Promise<void> {
+  await user.press(screen.getByRole('button', { name: '더보기' }));
+  await user.press(screen.getByRole('menuitem', { name }));
 }

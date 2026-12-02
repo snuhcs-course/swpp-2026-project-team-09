@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, use, useEffect, useMemo, useRef, useState } from 'react';
@@ -28,11 +29,26 @@ export function floorGround(behind: Behind): string {
   return behind === 'map' ? glassPanel.backgroundColor : color.surface;
 }
 
-// A fade from nothing to the surface's ground, over which content passes out of sight.
-export function FloorFade({ style, testID }: { style?: StyleProp<ViewStyle>; testID?: string }): ReactElement {
+// How far the footer floor's fade reaches down into the floor, solid there: a fade that ended right on the floor's top
+// edge left a row of pixels of the content unfaded under it where the two edges round apart (P06 ticket 198).
+export const FLOOR_SEAM = 1;
+
+// A fade from nothing to the surface's ground, over which content passes out of sight. With `into`, its last points are
+// the ground itself, laid over the ground below it so that no edge shows between them.
+export function FloorFade({
+  style,
+  testID,
+  into = 0,
+}: {
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+  into?: number;
+}): ReactElement {
   const ground = floorGround(use(SurfaceBehind));
+  const solid = `${String(Math.round((FLOOR_FADE / (FLOOR_FADE + into)) * 1000) / 10)}%`;
   const faded: ViewStyle = {
-    experimental_backgroundImage: `linear-gradient(to bottom, rgba(255, 255, 255, 0), ${ground})`,
+    height: FLOOR_FADE + into,
+    experimental_backgroundImage: `linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, ${ground} ${solid}, ${ground} 100%)`,
   };
   return <View style={[styles.fade, faded, style]} testID={testID} />;
 }
@@ -96,7 +112,7 @@ interface FooterFloorProps {
 export function FooterFloor({ more, bottom = 0, children }: FooterFloorProps): ReactElement {
   return (
     <View style={[styles.floor, { paddingBottom: bottom }]} testID="footer-floor">
-      {more ? <FloorFade style={styles.overTop} testID="footer-floor-fade" /> : null}
+      {more ? <FloorFade into={FLOOR_SEAM} style={styles.overTop} testID="footer-floor-fade" /> : null}
       {children}
     </View>
   );
@@ -151,7 +167,7 @@ function FloorButton({ action, main }: { action: RowAction; main: boolean }): Re
 
 const styles = StyleSheet.create({
   floor: { gap: space[2], paddingTop: space[3], paddingHorizontal: space[4] },
-  fade: { height: FLOOR_FADE, pointerEvents: 'none' },
+  fade: { pointerEvents: 'none' },
   // Over the last of the content, right above the floor. Not `bottom: '100%'`, which Android lays inside the floor.
   overTop: { position: 'absolute', top: -FLOOR_FADE, right: 0, left: 0 },
   row: { flexDirection: 'row', gap: space[2] },
