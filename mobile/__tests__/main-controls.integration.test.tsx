@@ -16,6 +16,7 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent } from '@testing-library/react-native';
@@ -130,7 +131,7 @@ describe('a control of the main screen whose feature belongs to another task', (
     await pass(500);
 
     expect(shownAddress()).toBe('/room/q-ai');
-    expect(screen.getByRole('header', { name: '파티' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '퀘스트' })).toBeVisible();
   });
 });
 

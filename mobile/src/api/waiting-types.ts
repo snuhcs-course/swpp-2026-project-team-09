@@ -10,6 +10,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Board, JoinPolicy, Person, SubQuest, UserSummary } from './types';
@@ -53,7 +54,9 @@ export interface QuestInvitation {
 
 // The first Sub Quest ahead of a Quest, in the Quest's order, which tells one who does not hold it when and where it
 // meets: in an invitation and in the recruiting list.
-export type NextSubQuest = Pick<SubQuest, 'id' | 'title' | 'startsAt' | 'endsAt' | 'place'>;
+// `attending` marks the step a Global Event gives; absent from an older main server.
+export type NextSubQuest = Pick<SubQuest, 'id' | 'title' | 'startsAt' | 'endsAt' | 'place'> &
+  Partial<Pick<SubQuest, 'attending'>>;
 
 // GET /quest-join-requests, the newest first: the User's waiting requests to join an Approval Quest.
 export interface MyJoinRequest {

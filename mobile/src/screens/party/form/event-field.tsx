@@ -9,6 +9,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -35,7 +36,7 @@ import { EVENT_SEARCH_HINT, type EventView, ownMarkOf, toEventViews } from '@/fe
 import { type OwnParty, ownPartyFor } from '@/features/events/own-party';
 import { useEventSources } from '@/features/events/use-events';
 import type { FormEvent } from '@/features/party/making';
-import { EventDetailSheet } from '../../events/event-detail-sheet';
+import { EventDetailSheet, type SheetAction } from '../../events/event-detail-sheet';
 import { EventFact, PLACE_LINES, TITLE_LINES } from '../../events/event-row';
 import { OwnPartyMark } from '../../events/own-party-mark';
 import { useOpenOwnParty } from '../../events/use-party-create';
@@ -44,10 +45,11 @@ function eventOf(events: readonly GlobalEvent[], id: string): GlobalEvent | unde
   return events.find((event) => event.id === id);
 }
 
-// The event whose sheet is open: as the sheet shows it, and as the form takes it.
+// The event whose sheet is open: as the sheet shows it, as the form takes it, and the User's own 파티 of it.
 interface Opened {
   view: EventView;
   event: FormEvent;
+  own: OwnParty | null;
 }
 
 interface EventsProps {
@@ -62,7 +64,6 @@ interface EventsProps {
 function Events({ search, chosen, editing, onOpen }: EventsProps): ReactElement {
   const sources = useEventSources();
   const quests = useQuery(questsQuery).data ?? [];
-  const openOwnParty = useOpenOwnParty();
   if (sources.data === undefined) {
     return sources.isError ? <ErrorState onRetry={sources.refetch} /> : <LoadingState />;
   }
@@ -84,11 +85,7 @@ function Events({ search, chosen, editing, onOpen }: EventsProps): ReactElement 
             chosen={chosen?.id === view.id}
             key={view.id}
             onOpen={() => {
-              if (own === null) {
-                onOpen({ view, event: { ...event, source: view.source } });
-              } else {
-                openOwnParty(own);
-              }
+              onOpen({ view, event: { ...event, source: view.source }, own });
             }}
             own={own}
             view={view}
@@ -110,7 +107,8 @@ const OPEN_OWN = '· 열기';
 
 // An event's row, as the 행사 tab's (P06 ticket 15): the date column, a rule, the title on up to two lines, and the time
 // and the place on lines of their own. The chosen one is light blue with a navy check. The row of an event the User
-// already holds a 파티 for marks it as 파티 찾기/모집 does, with "· 열기" and a ›, and leads to it (P06 ticket 133).
+// already holds a 파티 for marks it as 파티 찾기/모집 does, with "· 열기" and a ›; it opens the sheet as every row does,
+// whose button leads to that 파티 (P06 tickets 133 and 180).
 function PickerRow({ view, chosen, own, onOpen }: RowProps): ReactElement {
   const mark = own === null ? null : ownMarkOf(own.quest, myUserId());
   const label = mark === null ? '' : ` · ${mark.badge.label} ${mark.fill} ${OPEN_OWN}`;
@@ -171,6 +169,8 @@ interface PickerProps {
 export function EventPicker({ chosen, onPick, onBack, editing }: PickerProps): ReactElement {
   const [search, setSearch] = useState('');
   const [opened, setOpened] = useState<Opened | null>(null);
+  const openOwnParty = useOpenOwnParty();
+  const own = opened?.own ?? null;
   return (
     <FullScreenPanel inner leave={{ kind: 'back', onPress: onBack }} title="관련 행사 고르기">
       <View style={styles.picker}>
@@ -178,18 +178,7 @@ export function EventPicker({ chosen, onPick, onBack, editing }: PickerProps): R
         <Events chosen={chosen} editing={editing} onOpen={setOpened} search={search} />
       </View>
       <EventDetailSheet
-        action={{
-          kind: 'add',
-          chosen: opened !== null && opened.event.id === chosen?.id,
-          onPress: () => {
-            if (opened !== null) {
-              onPick(opened.event);
-            }
-          },
-          onRemove: () => {
-            onPick(null);
-          },
-        }}
+        action={own === null ? addAction(opened, chosen, onPick) : ownAction(own, openOwnParty)}
         event={opened?.view ?? null}
         onClose={() => {
           setOpened(null);
@@ -197,6 +186,35 @@ export function EventPicker({ chosen, onPick, onBack, editing }: PickerProps): R
       />
     </FullScreenPanel>
   );
+}
+
+// "이 행사 추가", or "행사 빼기" for the event chosen already.
+function addAction(opened: Opened | null, chosen: FormEvent | null, onPick: PickerProps['onPick']): SheetAction {
+  return {
+    kind: 'add',
+    chosen: opened !== null && opened.event.id === chosen?.id,
+    onPress: () => {
+      if (opened !== null) {
+        onPick(opened.event);
+      }
+    },
+    onRemove: () => {
+      onPick(null);
+    },
+  };
+}
+
+// The button to the User's own 파티 of the event, in its row's words: "내 파티 열기" for one they lead, "참여 중 열기" for
+// one they joined. The sheet stays under the screen it opens, so back returns to it, then to the picker.
+function ownAction(own: OwnParty, open: (own: OwnParty) => void): SheetAction {
+  const { badge } = ownMarkOf(own.quest, myUserId());
+  return {
+    kind: 'own',
+    words: `${badge.label} 열기`,
+    onPress: () => {
+      open(own);
+    },
+  };
 }
 
 // The date column is as wide as the 행사 tab's. The check sits level with the title's first line.

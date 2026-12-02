@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -67,7 +68,7 @@ async function shown(card: CardView, onRoute?: () => void, extra = false): Promi
   await render(
     <Card
       card={card}
-      {...(extra ? { extra: { label: '일정 보기', onPress: noop } } : {})}
+      {...(extra ? { extra: { label: '퀘스트 보기', onPress: noop } } : {})}
       onClose={noop}
       onPrimary={noop}
       {...(onRoute === undefined ? {} : { onRoute })}
@@ -77,13 +78,13 @@ async function shown(card: CardView, onRoute?: () => void, extra = false): Promi
 }
 
 describe('길찾기 on a card over the map', () => {
-  it('stands at the end of the place line, and leaves a Quest’s row its 일정 보기 alone, filled', async () => {
+  it('stands at the end of the place line, and leaves a Quest’s row its 퀘스트 보기 alone, filled', async () => {
     const route = jest.fn<void, []>();
     await shown(QUEST, route, true);
 
     const link = screen.getByRole('button', { name: '길찾기' });
     expect(screen.getByTestId('route-link')).toHaveTextContent('길찾기 ›');
-    expect(rowWords()).toEqual([null, '일정 보기']);
+    expect(rowWords()).toEqual([null, '퀘스트 보기']);
     await userEvent.press(link);
     expect(route).toHaveBeenCalledTimes(1);
   });
