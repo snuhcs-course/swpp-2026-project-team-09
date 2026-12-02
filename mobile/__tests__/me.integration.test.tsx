@@ -10,6 +10,7 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import * as Location from 'expo-location';
@@ -205,7 +206,7 @@ describe('the 위치 공유 card', () => {
     await user.press(screen.getByRole('button', { name: FRIEND_PILL }));
     await pass(300);
 
-    await user.press(screen.getByRole('link', { name: '공유 설정' }));
+    await user.press(screen.getByRole('button', { name: '공유 설정' }));
     await pass(500);
 
     expect(screen.getByRole('tab', { name: '내 정보' })).toBeSelected();

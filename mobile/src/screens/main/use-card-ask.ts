@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useState } from 'react';
@@ -54,7 +55,7 @@ interface Held {
 
 // What the hook reads of the map's selection: the open card, a pressed building, and the ways to close and open them.
 export type CardSelection = Pick<Selection, 'place' | 'friend' | 'open' | 'close' | 'select' | 'selectPlace'> & {
-  selected: Pick<CardView, 'id' | 'kind' | 'title'> | null;
+  selected: Pick<CardView, 'id' | 'kind' | 'title' | 'event'> | null;
 };
 
 function openContextOf(selection: CardSelection): CardContext | null {

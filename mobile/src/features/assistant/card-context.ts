@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { OpenCard } from '@/api/request-context-types';
@@ -49,9 +50,21 @@ const KIND_OF_CARD: Partial<Record<CardView['kind'], ContextKind>> = {
   'place-group': 'building',
 };
 
-export function contextOfCard({ id, kind, title }: Pick<CardView, 'id' | 'kind' | 'title'>): CardContext | null {
+// A Global Event's card also sends the event's id, so that the Assistant reads that very event whole (P05 ticket 124).
+export function contextOfCard({
+  id,
+  kind,
+  title,
+  event,
+}: Pick<CardView, 'id' | 'kind' | 'title' | 'event'>): CardContext | null {
   const contextKind = KIND_OF_CARD[kind];
-  return contextKind === undefined ? null : { kind: contextKind, name: title, source: { card: id } };
+  if (contextKind === undefined) {
+    return null;
+  }
+  const context: CardContext = { kind: contextKind, name: title, source: { card: id } };
+  return kind === 'global-event' && event !== undefined
+    ? { ...context, sent: { kind: 'event', key: event.id } }
+    : context;
 }
 
 // A building pressed on the map, by the name its card heads with.
