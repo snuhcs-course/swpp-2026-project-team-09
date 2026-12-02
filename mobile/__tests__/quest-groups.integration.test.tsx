@@ -94,7 +94,7 @@ describe("the Quest list on the whole screen's groups", () => {
       '이번 주',
       '다음 주',
       '그 이후',
-      '시간 미정',
+      '시간 미정 · 1',
     ]);
     const rows = screen.getAllByRole('button', { name: /^비공개 파티 · 김민준 · /u });
     expect(rows.map((row) => String(row.props.accessibilityLabel))).toEqual([

@@ -5,14 +5,10 @@
  ******************************************************************************/
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback } from 'react';
 import { apiClient } from '@/api/client';
 import { QUESTS_KEY, questsQuery } from '@/api/queries';
 import { useToast } from '@/design-system';
-
-// How long a pressed circle shows its new state before the row moves, during which a second press takes it back
-// (P06 ticket 190).
-export const DONE_HOLD_MS = 700;
 
 export const DONE_FAILED = '요청하지 못했어요. 다시 시도해 주세요';
 
@@ -49,53 +45,22 @@ export function useSetQuestDone(): (marking: Marking) => void {
 }
 
 export interface DoneMarks {
-  // The state a row's circle shows: what was pressed while it waits, else the Quest's own.
+  // The state a row's circle shows: the Quest's own, which the press changes in the kept list at once.
   shown: (questId: string, done: boolean) => boolean;
-  // A press on a row's circle: the circle and the row change at once, and the row moves after `DONE_HOLD_MS`; a
-  // second press in that time takes it back, and nothing is sent.
+  // A press on a row's circle: the mark is sent and the row folds into 완료, or back out of it, at once (the user,
+  // 2026-12-02: "그냥 바로 사라지는 편이 좋을 듯"). Undoing is the ✓ in 완료.
   press: (questId: string, done: boolean) => void;
 }
 
 // The Quest list's circles (P06 ticket 190).
 export function useDoneMarks(): DoneMarks {
   const setDone = useSetQuestDone();
-  const [waiting, setWaiting] = useState<ReadonlyMap<string, boolean>>(new Map());
-  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
-  useEffect(() => {
-    const kept = timers.current;
-    return (): void => {
-      kept.forEach((timer) => {
-        clearTimeout(timer);
-      });
-    };
-  }, []);
-  const settle = useCallback((questId: string) => {
-    timers.current.delete(questId);
-    setWaiting((before) => {
-      const next = new Map(before);
-      next.delete(questId);
-      return next;
-    });
-  }, []);
   const press = useCallback(
     (questId: string, done: boolean) => {
-      const timer = timers.current.get(questId);
-      if (timer !== undefined) {
-        clearTimeout(timer);
-        settle(questId);
-        return;
-      }
-      setWaiting((before) => new Map(before).set(questId, !done));
-      timers.current.set(
-        questId,
-        setTimeout(() => {
-          settle(questId);
-          setDone({ questId, done: !done });
-        }, DONE_HOLD_MS),
-      );
+      setDone({ questId, done: !done });
     },
-    [setDone, settle],
+    [setDone],
   );
-  const shown = useCallback((questId: string, done: boolean) => waiting.get(questId) ?? done, [waiting]);
+  const shown = useCallback((_questId: string, done: boolean) => done, []);
   return { shown, press };
 }

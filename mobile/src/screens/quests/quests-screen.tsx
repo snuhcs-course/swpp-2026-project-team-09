@@ -33,7 +33,7 @@ import {
   space,
   font,
 } from '@/design-system';
-import type { QuestRowView } from '@/features/quests/adapter';
+import { type QuestRowView, UNTIMED } from '@/features/quests/adapter';
 import { toQuestGroups } from '@/features/quests/quest-groups';
 import { type DoneMarks, useDoneMarks } from '@/features/quests/use-quest-done';
 import { useQuestRows } from '@/features/quests/use-quest-rows';
@@ -146,7 +146,9 @@ function Groups({ rows, done, marks, motion }: { done: readonly QuestRowView[] }
     <View style={styles.groups}>
       {toQuestGroups(rows, now()).map((group) => (
         <Moving key={group.title} motion={motion}>
-          <SectionHeader>{group.title}</SectionHeader>
+          <SectionHeader>
+            {group.title === UNTIMED ? `${UNTIMED} · ${String(group.rows.length)}` : group.title}
+          </SectionHeader>
           <Rows marks={marks} motion={motion} rows={group.rows} />
         </Moving>
       ))}
