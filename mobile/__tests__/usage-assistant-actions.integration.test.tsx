@@ -3,6 +3,7 @@
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -25,8 +26,8 @@ import { openWithUsage } from './support/usage-app';
 
 // The Assistant's reply and a Plan sent, in the usage data over the fake main server with the PostHog stand-in (P08
 // ticket 13): a message sends `assistant_reply_requested` then `_completed`, or `_failed` when the main server could
-// not answer; "만들고 초대 보내기" on a meal's Plan with a Friend sends `party_creation_*` with `private`, and
-// "만들고 모집하기" on a new recruiting Quest with `public`. No event holds the message, a title, a name or a Place.
+// not answer; "파티 모집하기" on a meal's Plan with a Friend sends `party_creation_*` with `private`, and
+// "파티 모집하기" on a new recruiting Quest with `public`. No event holds the message, a title, a name or a Place.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -102,7 +103,7 @@ it("sends the stages of a meal's Plan sent with a Friend as private", async () =
   server.on('POST /plans', { status: 201, body: PLAN_QUEST });
   const { user, client } = await ask('배고파, 민수랑 같이', MEAL_ANSWER_REPLY);
 
-  await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '만들고 초대 보내기' }));
+  await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '파티 모집하기' }));
   await pass(500);
 
   expect(server.received('POST /plans')).toHaveLength(1);
@@ -116,9 +117,9 @@ it("sends the stages of a meal's Plan sent with a Friend as private", async () =
 
 it('sends the stages of a new recruiting Quest posted from a Plan as public', async () => {
   server.on('POST /plans', { status: 201, body: POSTED });
-  const { user, client } = await ask('새로 모집', NEW_QUEST_REPLY);
+  const { user, client } = await ask('파티 모집하기', NEW_QUEST_REPLY);
 
-  await user.press(row().getByRole('button', { name: '만들고 모집하기' }));
+  await user.press(row().getByRole('button', { name: '파티 모집하기' }));
   await pass(500);
 
   expect(server.received('POST /plans')).toHaveLength(1);

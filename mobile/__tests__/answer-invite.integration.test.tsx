@@ -9,6 +9,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -29,7 +30,7 @@ import { pickCancel } from './support/picking';
 import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 import { SENT_CAPABILITIES } from './support/capabilities';
 
-// "만들고 초대 보내기" (once "이대로 초대") beside the input, over the answer to "배고파, 민수랑 같이" (P02 ticket
+// "파티 모집하기" (once "이대로 초대") beside the input, over the answer to "배고파, 민수랑 같이" (P02 ticket
 // 05), whose first Plan is "12:15 302동식당", against the fake main server. POST /plans answers with the stored reply
 // for that Plan: the Quest "302동식당에서 점심" with one step, "302동식당에서 식사" at 12:15, and 민수 invited.
 
@@ -47,7 +48,7 @@ jest.mock('@/auth/google', () => ({
 jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>('./support/secure-store'));
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
 
-const INVITE = '만들고 초대 보내기';
+const INVITE = '파티 모집하기';
 const HELD_MS = 3000;
 const PICK = '302동식당 · 12:15 점심';
 const SECOND = '후보 2 · 301동식당 · 12:18';
@@ -94,7 +95,7 @@ describe('the main button', () => {
 });
 
 // Partitions: the press and its reply, and the card after it.
-describe('a press of "만들고 초대 보내기"', () => {
+describe('a press of "파티 모집하기"', () => {
   it('sends the Plan on screen with a key, and the card then says the Quest was made', async () => {
     server.on('POST /plans', { status: 201, body: PLAN_QUEST });
     const user = await askOnMap(server, MEAL_ANSWER_REPLY);
@@ -172,7 +173,7 @@ describe('the card after inviting', () => {
 
 // Partitions: people picked in the time card and the picking left before inviting; the input after inviting. The
 // rule: P04 ticket 64, the main button waits for 완료 while the input stays.
-describe('"만들고 초대 보내기" while people are picked', () => {
+describe('"파티 모집하기" while people are picked', () => {
   it('is hidden while the input stays, and comes back with 취소', async () => {
     const user = await askOnMap(server, MEAL_ANSWER_REPLY);
 
@@ -198,7 +199,7 @@ describe('"만들고 초대 보내기" while people are picked', () => {
 });
 
 // Partitions: a press on each kind of control while the reply is held back, and a second press.
-describe('"만들고 초대 보내기" on its way', () => {
+describe('"파티 모집하기" on its way', () => {
   it('waits while the reply is held back, the band and the marks take nothing, and a second press sends nothing', async () => {
     server.on('POST /plans', { status: 201, body: PLAN_QUEST, afterMs: HELD_MS });
     const user = await askOnMap(server, MEAL_ANSWER_REPLY, () => layStage(390, 760));

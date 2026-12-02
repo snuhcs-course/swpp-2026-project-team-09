@@ -63,8 +63,7 @@ async function ask(user: User, words: string): Promise<void> {
 // A meal's Plan docks with its main button above the input (P04 tickets 32 and 50) and its pick on the map.
 function showsPlan(): boolean {
   const beside = screen.queryByTestId('ai-input-beside');
-  const main =
-    beside === null ? null : within(beside).queryByRole('button', { name: /만들고 초대 보내기|퀘스트에 넣기/u });
+  const main = beside === null ? null : within(beside).queryByRole('button', { name: /파티 모집하기|퀘스트에 넣기/u });
   return main !== null && mapThings().includes(PLAN_PICK);
 }
 

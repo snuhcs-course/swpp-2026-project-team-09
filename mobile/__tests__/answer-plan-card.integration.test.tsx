@@ -8,6 +8,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -51,7 +52,7 @@ jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>(
 
 const NEXT = '다음 후보';
 const BEFORE = '이전 후보';
-const INVITE = '만들고 초대 보내기';
+const INVITE = '파티 모집하기';
 const PICK = '302동식당 · 12:15 점심';
 // The first Plan's basis, from the stored answer.
 const FIRST_BASIS = [

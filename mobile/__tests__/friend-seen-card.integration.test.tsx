@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -85,7 +86,7 @@ describe('어디까지 보이나 in the place of the Friend card', () => {
     expect(shownCard().getByText('내가 김민준에게: 정확한 위치')).toBeVisible();
     expect(shownCard().getByText('서로 정확한 위치까지 보여요')).toBeVisible();
     expect(shownCard().queryByText(/나에게:/u)).toBeNull();
-    expect(shownCard().queryByText('파티 만들기')).toBeNull();
+    expect(shownCard().queryByText('파티 모집하기')).toBeNull();
   });
 
   it('names a Friend whom the map does not show by name alone', async () => {

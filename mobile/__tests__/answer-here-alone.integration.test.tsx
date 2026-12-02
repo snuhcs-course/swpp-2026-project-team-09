@@ -202,13 +202,13 @@ describe('"퀘스트에 넣기" on a Plan the User walks to (s2 → s4)', () => 
   });
 });
 
-// Partitions: a Plan with a Friend, and a failure. Expected values: "만들고 초대 보내기", and the failure's toast.
+// Partitions: a Plan with a Friend, and a failure. Expected values: "파티 모집하기", and the failure's toast.
 describe('what "퀘스트에 넣기" leaves as it was', () => {
-  it('does not stand on a Plan with a Friend, which keeps "만들고 초대 보내기"', async () => {
+  it('does not stand on a Plan with a Friend, which keeps "파티 모집하기"', async () => {
     await askOnMap(server, MEAL_ANSWER_REPLY);
 
     expect(MEAL_ANSWER.input.kind).toBe('meal');
-    expect(beside().getByRole('button', { name: '만들고 초대 보내기' })).toBeVisible();
+    expect(beside().getByRole('button', { name: '파티 모집하기' })).toBeVisible();
     expect(screen.queryByRole('button', { name: TAKE })).toBeNull();
   });
 

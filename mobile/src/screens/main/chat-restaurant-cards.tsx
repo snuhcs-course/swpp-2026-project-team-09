@@ -4,6 +4,7 @@
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -15,6 +16,7 @@ import { now } from '@/clock';
 import { Button, cardStyles, color, font, Icon, kindTone, radius, space } from '@/design-system';
 import { MEAL_NAMES, won } from '@/features/dining/adapter';
 import { koreaDay } from '@/korea-time';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 
 const LINES_SHOWN = 2;
 
@@ -98,7 +100,7 @@ function Card({
         }}
         variant="primary"
       >
-        파티 만들기
+        {ROOM_WORDS.recruit}
       </Button>
     </View>
   );
@@ -106,7 +108,7 @@ function Card({
 
 interface ChatRestaurantCardsProps {
   cards: readonly RestaurantCard[];
-  // 파티 만들기: opens the party form filled with the card's Proposal.
+  // 파티 모집하기: opens the party form filled with the card's Proposal.
   onMakeParty: (proposal: QuestProposal) => void;
 }
 

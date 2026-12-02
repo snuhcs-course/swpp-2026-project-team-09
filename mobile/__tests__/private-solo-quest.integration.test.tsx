@@ -47,7 +47,7 @@ describe('파티 만들기 under 비공개 with nobody invited', () => {
     await user.press(screen.getByRole('radio', { name: '비공개' }));
     expect(screen.getByRole('button', { name: '인원 늘리기' })).toBeVisible();
     expect(screen.getByText('4명')).toBeVisible();
-    expect(screen.getByRole('button', { name: '파티 만들기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '파티 모집하기' })).toBeVisible();
 
     await pressTimes(user, '인원 줄이기', 3);
 
@@ -61,7 +61,7 @@ describe('파티 만들기 under 비공개 with nobody invited', () => {
     expect(screen.getByText('어떤 파티인지 소개해 주세요', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: '친구 초대 고르기' })).toBeVisible();
     expect(screen.getByRole('button', { name: '퀘스트 만들기' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: '파티 만들기' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '파티 모집하기' })).toBeNull();
     expect(screen.queryByText('퀘스트 설정')).toBeNull();
   });
 
@@ -130,7 +130,7 @@ describe('인원 under 비공개 as Friends are chosen', () => {
     await invite(user, ['김민준', '이서연']);
     expect(screen.getByText('3명')).toBeVisible();
     expect(screen.getByText('나와 초대한 친구를 포함해요')).toBeVisible();
-    expect(screen.getByRole('button', { name: '파티 만들기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '파티 모집하기' })).toBeVisible();
 
     await user.press(screen.getByRole('button', { name: /^친구 초대 /u }));
     await user.press(screen.getByRole('checkbox', { name: '김민준' }));
@@ -149,10 +149,10 @@ describe('파티 만들기 under 비공개 with a Friend chosen', () => {
 
     expect(screen.getByRole('button', { name: '인원 늘리기' })).toBeVisible();
     await user.type(screen.getByLabelText('제목'), '저녁 같이');
-    await answer(user, '파티 만들기');
+    await answer(user, '파티 모집하기');
     await pass(1000);
 
     expect(making).toHaveBeenCalledWith(expect.not.objectContaining({ takenAlone: true }), expect.any(String));
-    expect(toast()).toHaveTextContent('파티를 만들었어요 · 1명에게 초대 요청');
+    expect(toast()).toHaveTextContent('파티를 모집했어요 · 1명에게 초대 요청');
   });
 });

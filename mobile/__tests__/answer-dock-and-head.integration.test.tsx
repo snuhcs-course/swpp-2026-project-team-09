@@ -7,6 +7,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -70,7 +71,7 @@ describe('the main button above the input', () => {
   it('is the input’s height, fully rounded, on its own full-width row above the input', async () => {
     await askOnMap(server, MEAL_ANSWER_MENUS_REPLY);
 
-    const button = within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '만들고 초대 보내기' });
+    const button = within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '파티 모집하기' });
     // At least the input's height: a larger font grows it rather than cutting its words (P06 ticket 59).
     expect(StyleSheet.flatten(button.props.style)).toMatchObject({
       minHeight: AI_INPUT.height,

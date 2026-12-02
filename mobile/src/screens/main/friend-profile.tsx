@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -52,7 +53,7 @@ export function useProfileOver(replyId: number | null): ProfileOver {
 }
 
 // A Friend's profile card, over the answer frame's card and for a Friend whom the everyday map does not show, with
-// "파티 만들기" with the Friend.
+// "파티 모집하기" with the Friend.
 function profileCardProps(friend: FriendView, onHeight?: (height: number) => void): Omit<CardProps, 'onClose'> {
   return {
     card: friendProfileCard(friend),

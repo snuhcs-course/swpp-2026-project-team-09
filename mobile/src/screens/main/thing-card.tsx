@@ -49,7 +49,7 @@ export interface SelectedCardProps {
 // the card. "파티 열기" opens a Quest's room, a recruiting 파티's "참여하기" asks to join it in place (`useMapJoin`),
 // "같이 갈 사람 찾기" the sheet of the 파티 gathering for the Global
 // Event, or 파티 만들기 for it when none does, and a
-// Friend's "파티 만들기" 파티 만들기 as 비공개 with the Friend invited. Every other button belongs to another task and says that it is not ready. A
+// Friend's "파티 모집하기" opens the form as 비공개 with the Friend invited. Every other button belongs to another task and says that it is not ready. A
 // choice, such as an event at a place, opens its own card.
 function usePrimaryPress(props: SelectedCardProps, join: MapJoin): (card: CardView) => void {
   const { selection, map, route, shuttleLine, onActiveParty, onEventParties, chat } = props;
