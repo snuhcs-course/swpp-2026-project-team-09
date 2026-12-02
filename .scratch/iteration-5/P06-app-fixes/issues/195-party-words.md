@@ -53,5 +53,15 @@ way, not what is made.
 - The sweep: every test and mock was searched for 파티 만들기, 파티 모집 (alone), 새로 모집, 만들고 모집하기, 만들고
   초대 보내기, 만들기 (a Proposal's), 만들었어요 (a Proposal's), 파티를 만들었어요 and 파티를 올렸어요. The mock's row
   copies key on the words the app now sends. The recorded real answer's comment and the legal text's test stay.
+- Run: the 68 mobile test files touched pass but five tests that fail the same on `5.0/P06-190-quest-done` without
+  this change (screen-data's card list, answer-conversation-kept's camera fit, answer-quest-already-set's button row,
+  answer-here-alone's failure path, events-recruiting's row padding). main-server: assistant-frame-tools,
+  quests-none and three rule units pass; its integration tests were not run. Lint, format and types of `mobile` and
+  `main-server` pass.
 
 ## Comments
+
+### Agent usage (2026-12-03)
+
+- Agent time: about 1 h 30 min over one session (an estimate), most of it the test runs.
+- Tokens: not split out from the session's other work in this conversation; see the session's usage.
