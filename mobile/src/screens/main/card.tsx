@@ -163,22 +163,14 @@ function Lines({
       ) : null}
       {tapped === null ? (
         card.lines.map(({ icon, text: words }, index) => {
-          const place = index === placeLineOf(card);
-          const line = (
-            <Line
-              icon={icon}
-              key={`${icon}:${words}`}
-              onRoute={place && way.length === 0 ? onRoute : undefined}
-              words={words}
-            />
-          );
-          return place && way.length > 0 ? (
+          const under = index === placeLineOf(card) ? way : null;
+          return (
             <Fragment key={`${icon}:${words}`}>
-              {line}
-              <CardFacts facts={way} {...(onRoute === undefined ? {} : { onRoute })} />
+              <Line icon={icon} onRoute={under?.length === 0 ? onRoute : undefined} words={words} />
+              {under !== null && under.length > 0 ? (
+                <CardFacts facts={under} {...(onRoute ? { onRoute } : {})} />
+              ) : null}
             </Fragment>
-          ) : (
-            line
           );
         })
       ) : (
