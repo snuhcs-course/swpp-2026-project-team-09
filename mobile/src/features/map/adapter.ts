@@ -24,7 +24,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { LibrarySpace } from '@/api/assistant-types';
+import type { StudyDetail } from '@/features/study/study-detail';
 import type { RecruitingQuest } from '@/api/party-types';
 import type { LatLng, ListedGlobalEvent, MyParty, Party, Position, Presence, Quest } from '@/api/types';
 import { type FriendView, keptPositions, minutesOld } from '@/features/friends/adapter';
@@ -59,7 +59,7 @@ export type CardMark =
   | { type: 'faces'; faces: readonly GroupFace[] };
 
 // The kinds of a place in the design system.
-export type PlaceKind = 'official' | 'party' | 'quest' | 'class' | 'dining' | 'shuttle' | 'library';
+export type PlaceKind = 'official' | 'party' | 'quest' | 'class' | 'dining' | 'shuttle' | 'library' | 'guide';
 
 // The thing's marker on the map, beside its `mark` and its `position`.
 export interface CardMarker {
@@ -100,7 +100,8 @@ export interface CardView {
     | 'study'
     | 'invitation'
     | 'made-quest'
-    | 'class';
+    | 'class'
+    | 'guide';
   mark: CardMark;
   marker: CardMarker;
   // "공식 행사 · 컴퓨터공학부 공지"
@@ -121,6 +122,7 @@ export interface CardView {
     | { label: string; action: 'join'; questId: string; done?: boolean; busy?: boolean }
     | { label: string; action: 'recruit'; eventId: string; recruiting: number }
     | { label: string; action: 'private-party'; userId: string }
+    | { label: string; action: 'guide-add' | 'guide-open'; key: string }
     | null;
   secondary: { label: string; action: 'not-ready' } | null;
   position: LatLng;
@@ -150,28 +152,19 @@ export interface CardView {
   event?: { id: string; favorite: boolean };
   // For a Global Event or a 파티: what its card's 자세히 보기 and a press on its name open.
   detail?: CardDetail;
+  // For a 새내기 가이드 item's card (`guide`, at its first place while the layer is on, P06 ticket 172): its quest's
+  // key; `guide-add` is its 퀘스트에 넣기, `guide-open` its 일정 보기, and its detail its scene.
+  guide?: { key: string };
 }
 
 // An event's detail sheet, as the 행사 tab opens it; a 파티's 모집글 (`post`), or the room of one the User holds that has
 // none (`room`).
-export type CardDetail = { action: 'event'; eventId: string } | { action: 'post' | 'room'; questId: string };
+export type CardDetail =
+  | { action: 'event'; eventId: string }
+  | { action: 'post' | 'room'; questId: string }
+  | { action: 'guide'; key: string };
 
-// One Study Space as its building's card lists it. `refusal` is what a press on a space the User may not use says,
-// "경영대학 학생만 사용할 수 있어요"; null for one the User may use.
-export interface StudyRow {
-  key: string;
-  name: string;
-  // "07:00–23:00", or "운영 시간 확인 필요".
-  hours: string;
-  link: string | null;
-  refusal: string | null;
-}
-
-export interface StudyDetail {
-  rows: StudyRow[];
-  // 관정관's seat sectors the User may book, which the phone reads through the Library Session; null elsewhere.
-  sectors: readonly LibrarySpace[] | null;
-}
+export type { StudyDetail, StudyRow } from '@/features/study/study-detail';
 
 const FRIEND_CARD = 'friend:';
 const MEMBER_CARD = 'party-member:';
@@ -191,6 +184,7 @@ export const cardId = {
   invitation: (invitationId: string): string => `${INVITATION_CARD}${invitationId}`,
   madeQuest: (questId: string): string => `made-quest:${questId}`,
   class: (questId: string): string => `class:${questId}`,
+  guide: (questKey: string): string => `guide:${questKey}`,
 } as const;
 
 // The Friend's user id of a card's id, which a marker or an Avatar on the map carries, or null for anything else.

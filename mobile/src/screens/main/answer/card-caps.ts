@@ -137,7 +137,7 @@ export function useCaps(props: FrameCardProps, above: number, padTop: number): C
 }
 
 // The band over the footer at low (P04 ticket 63), one rule for every sheet. Where the content says where its first
-// whole row ends (`lowEnd`, P06 ticket 146): under that row or under the last whole line of words, whichever hides more.
+// whole row ends (`lowEnd`, P06 ticket 146): exactly under that row.
 // Else none over a content that ends above the fade, which shows whole (P05 ticket 122: a refusal's offer cells over a
 // footer without a main button), and under the last whole line of words over a longer one.
 export function lowBandOf(
@@ -150,7 +150,12 @@ export function lowBandOf(
   }
   if (heights !== null && lowEnd !== null) {
     const under = heights.low - padTop - lowEnd;
-    return under > 0 && under < heights.low ? Math.max(caps.band, under) : caps.band;
+    // Exactly under the told row: the line band could cover part of it (#964's review).
+    if (under <= 0) {
+      // The told row ends below low's room: none, so the line band covers nothing above it (#967's review).
+      return 0;
+    }
+    return under < heights.low ? under : caps.band;
   }
   return natural !== null && natural <= caps.low - FADE ? 0 : caps.band;
 }
@@ -163,22 +168,19 @@ export function underOf(props: Pick<FrameCardProps, 'raising'>): number {
 
 // The heights the card runs to. A stepped card stands at its caps whatever its content's height, so that low, middle,
 // and high are three clear steps for every answer, a short one included, the content at the top and room under it
-// (P04 ticket 63, boards k1 and k3); with `capHigh`, as the 새내기 가이드's sheet, high stops at a shorter content. A
-// card without steps, or while typing, runs as far as its content and the room
+// (P04 ticket 63, boards k1 and k3), the 새내기 가이드's too (the user, 2026-12-01: no exception). A card without steps, or while typing, runs as far as its content and the room
 // under it (`under`), up to each cap. A content that lays out nothing below its top padding takes no room: the card is
 // its header alone; so does a fitting card's content until it is measured.
 export function heightsOf(
   caps: Caps,
   natural: number | null,
-  { padTop, under, capHigh = false }: { padTop: number; under: number; capHigh?: boolean },
+  { padTop, under }: { padTop: number; under: number },
 ): LevelHeights {
   if (caps.fixedSteps) {
     if (natural !== null && natural <= padTop + 0.5) {
       return { low: 0, mid: 0, high: 0 };
     }
-    // `capHigh`: high stops at a shorter content, never under middle (P06 ticket 147).
-    const high = capHigh && natural !== null ? Math.max(caps.mid, Math.min(caps.high, natural + under)) : caps.high;
-    return { low: caps.low, mid: caps.mid, high };
+    return { low: caps.low, mid: caps.mid, high: caps.high };
   }
   // A content not measured yet takes no room either: the card would stand at its caps for a frame, then drop to the
   // content's height (P06 ticket 104, a 파티 scene on the user's phone).

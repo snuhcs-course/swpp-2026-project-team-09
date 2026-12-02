@@ -36,6 +36,34 @@ export function MapRestaurant({
   );
 }
 
+// A 새내기 가이드 item (P06 ticket 172): the guide's solid rose round with its compass and no words, as a 식당's round
+// is, its name for a screen reader (the user's phone, 2026-12-01).
+export function MapGuide({
+  selected = false,
+  dot = false,
+  count = 0,
+  name = '새내기 가이드',
+  far = false,
+}: {
+  selected?: boolean;
+  dot?: boolean;
+  count?: number;
+  name?: string;
+  // With the whole campus in view: the far look, as every mark (P06-169).
+  far?: boolean;
+}): ReactElement {
+  return (
+    <MapMark
+      glyph={kindTone.guide.icon}
+      ink={kindTone.guide.ink}
+      label={count > 0 ? `새내기 가이드 ${count}` : name}
+      signals={{ count, dot }}
+      size={far ? 'small' : 'normal'}
+      state={selected ? 'chosen' : 'resting'}
+    />
+  );
+}
+
 interface StudyPinProps {
   // What a screen reader says: "공부공간", or the building's name.
   name: string;

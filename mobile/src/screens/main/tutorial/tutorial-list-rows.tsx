@@ -5,6 +5,7 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -29,7 +30,8 @@ import type { TutorialFlow } from './use-tutorial-flow';
 
 const TILE = 44;
 
-// The Tutorial Categories' tabs, words as the 행사 tab's filters: the shown one bold in navy on light blue. They scroll
+// The Tutorial Categories' tabs, words as the 행사 tab's filters: the shown one bold in the guide's rose on its soft
+// ground, as the chosen step tab is (the user's phone, 2026-12-02). They scroll
 // sideways when they do not fit, so that none is squeezed.
 export function CategoryTabs({
   tutorial,
@@ -47,6 +49,7 @@ export function CategoryTabs({
         chips={tutorial.categories.map(({ key, label }) => ({ key, label }))}
         onSelect={flow.showCategory}
         selected={shown}
+        tone={tone}
       />
     </View>
   );

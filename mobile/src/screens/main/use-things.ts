@@ -145,7 +145,8 @@ function lookOf(card: CardView, detail: ZoomDetail, selected: boolean, groupAsks
     ...(muted === true ? { muted } : {}),
   };
   const count = marker.count > 0 ? { count: marker.count } : {};
-  const label = mark.place === 'library' || mark.place === 'shuttle' ? {} : named;
+  // A campus layer's mark, the 새내기 가이드's included, carries no words (P06 ticket 172).
+  const label = mark.place === 'library' || mark.place === 'shuttle' || mark.place === 'guide' ? {} : named;
   return { kind: mark.place, form, ...count, selected, ...badge, ...label };
 }
 
