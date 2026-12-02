@@ -10,6 +10,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useState } from 'react';
@@ -26,6 +27,8 @@ import {
 } from '@/features/events/adapter';
 import type { Quest } from '@/api/types';
 import { useEventSources } from '@/features/events/use-events';
+import { useVisitOrigin } from '@/navigation/map-visit';
+import { openCard } from '@/push/asked-card';
 import { showFind } from '../party/use-party-actions';
 import { TabScreen, type TabSearch } from '../shell/tab-screen';
 import { EventDetailSheet } from './event-detail-sheet';
@@ -104,12 +107,17 @@ interface SheetsProps {
   quests: readonly Quest[];
 }
 
-// The detail sheet of the row pressed, whose party button leads on to 파티 찾기/모집.
+// The detail sheet of the row pressed, whose party button leads on to 파티 찾기/모집, and whose "지도에서 보기 ›" visits
+// the event's card on the map, the sheet kept for the way back (P06-206).
 function Sheets({ opened, onOpen, sheets, quests }: SheetsProps): ReactElement {
+  const origin = useVisitOrigin();
   return (
     <>
       <EventDetailSheet
         event={opened}
+        onMap={({ id }) => {
+          openCard({ kind: 'event', id }, origin());
+        }}
         onClose={() => {
           onOpen(null);
         }}

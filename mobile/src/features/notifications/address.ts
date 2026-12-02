@@ -3,9 +3,11 @@
  *
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
+import type { VisitOrigin } from '@/navigation/map-visit';
 import { openCard } from '@/push/asked-card';
 import { fallbackFor, readCardAddress, roomAddress } from '@/push/card-address';
 
@@ -20,8 +22,9 @@ export const PARTY_GONE = '이미 없는 파티예요';
 // Opens an address as a tapped push does. Anything but a card's address opens nothing. A 파티's own news,
 // `room:<questId>`, opens its room over 알림, so that 뒤로 comes back to it. Any other card closes 알림 back down to
 // the map, which opens the card, in one move (P06 ticket 63). A declined request to join, `find-parties:<questId>`, is
-// no card on the map: 알림 goes down to 찾기 straight, not by the map.
-export function openAddress(address: string): void {
+// no card on the map: 알림 goes down to 찾기 straight, not by the map. `from`: where the row stands, which the map's
+// pill goes back to.
+export function openAddress(address: string, from: VisitOrigin | null = null): void {
   const card = readCardAddress(address);
   if (card === null) {
     return;
@@ -39,5 +42,5 @@ export function openAddress(address: string): void {
     }
     return;
   }
-  openCard(card);
+  openCard(card, from);
 }

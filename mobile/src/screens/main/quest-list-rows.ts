@@ -7,6 +7,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type QuestRoundTone, questTone } from '@/design-system';
@@ -27,7 +28,7 @@ export interface RowLook {
 
 // What a press on a row of the Quest list does, on the map and on the whole screen alike: a Class's brings the map to
 // it; a booking party's whose room request is out opens that answer again (P10 ticket 13); any other Quest's opens its
-// party scene on the map (the user, 2026-11-30), whose 관리 is the way into its room.
+// party scene on the map (the user, 2026-11-30), whose 퀘스트 보기 is the way into its room.
 export function rowPressOf({ kind, reopens }: Pick<QuestRowView, 'kind' | 'reopens'>): 'class' | 'reopen' | 'scene' {
   if (kind === 'class') {
     return 'class';

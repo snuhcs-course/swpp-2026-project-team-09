@@ -2,12 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import { type ReactElement, useEffect, useSyncExternalStore } from 'react';
 import { useEventView } from '@/features/events/use-events';
 import type { CardDetail } from '@/features/map/adapter';
+import { openCard } from '@/push/asked-card';
 import { EventDetailSheet } from '../events/event-detail-sheet';
 import type { PickedEvent } from '../events/event-sheets';
 
@@ -33,6 +35,10 @@ function EventDetail({ eventId, open, onClose, onParty }: EventDetailProps): Rea
       }}
       event={open ? view : null}
       onClose={onClose}
+      onMap={({ id }) => {
+        onClose();
+        openCard({ kind: 'event', id });
+      }}
     />
   );
 }

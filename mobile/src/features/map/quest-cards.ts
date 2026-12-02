@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Quest } from '@/api/types';
@@ -10,7 +11,7 @@ import { shownWhileOn } from '@/features/quests/kept-step';
 import { requestFlagOf, requestWords } from '@/features/quests/room-request-flag';
 import { type CardView, cardId, line, type MapSources } from './adapter';
 import { namedWords, type Shown, whenWhereWho } from './card-lines';
-import { ROUTE_BUTTON } from './route-words';
+import { QUEST_BUTTON, ROUTE_BUTTON } from './route-words';
 import { shortTitle, withParticle } from './short-name';
 
 // The map's cards of the User's Quests: a Party's, a Quest's and a class's (split from `adapter.ts`).
@@ -34,7 +35,7 @@ function openPartyCard(
     subLabel: `파티 · ${String(quest.holders.length)}/${String(quest.capacity)}명`,
     title: party.title,
     lines: whenWhereWho(quest, shown),
-    primary: { label: '파티 열기', action: 'room', questId: quest.id },
+    primary: { label: QUEST_BUTTON, action: 'room', questId: quest.id },
     secondary: null,
     detail: { action: 'post', questId: quest.id },
   };

@@ -9,6 +9,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -145,10 +146,10 @@ describe('a Quest card pressed', () => {
     expect(shownAddress()).toBe('/main');
   });
 
-  it('opens it from its title as well, the button a screen reader finds by "퀘스트 보기"', async () => {
+  it('opens it from its title as well, the button a screen reader finds by "일정 보기"', async () => {
     const user = await answered(questCards);
 
-    await user.press(frame().getByRole('button', { name: `${BADMINTON.title} 퀘스트 보기` }));
+    await user.press(frame().getByRole('button', { name: `${BADMINTON.title} 일정 보기` }));
     await pass(500);
 
     expect(screen.getByTestId('recruiting-scene-scene')).toBeOnTheScreen();

@@ -12,6 +12,7 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -38,6 +39,7 @@ import {
   useNotReadyToast,
 } from '@/design-system';
 import { openAddress } from '@/features/notifications/address';
+import { useVisitOrigin } from '@/navigation/map-visit';
 import { now } from '@/clock';
 import { type NoticeKind, type NoticeView, noticeDays, waitingNotices } from '@/features/notifications/adapter';
 import {
@@ -78,12 +80,13 @@ const TONE: Record<NoticeKind, keyof typeof noticeTone> = {
   notice: 'invitation',
 };
 
-// Where a row leads.
+// Where a row leads. A card on the map is a visit, which its pill brings back to 알림 or 오늘 (P06-206).
 function usePress(): (notice: NoticeView) => void {
   const showNotReady = useNotReadyToast();
+  const origin = useVisitOrigin();
   return ({ kind, questId, address }) => {
     if (address !== null) {
-      openAddress(address);
+      openAddress(address, origin());
     } else if (kind === 'friend-request') {
       router.push('/me/friends/requests');
     } else if (questId === null) {

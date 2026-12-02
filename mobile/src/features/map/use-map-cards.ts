@@ -9,6 +9,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type UseQueryResult, useQueries } from '@tanstack/react-query';
@@ -30,6 +31,7 @@ import { myUserId } from '@/auth/sign-in';
 import { now } from '@/clock';
 import { toFriendViews } from '@/features/friends/adapter';
 import { useNow } from '@/hooks/use-now';
+import { useStandingCard } from '@/navigation/map-visit';
 import { POSITION_AGE_EVERY_MS } from '@/position';
 import { type CardView, toCards } from './adapter';
 import { useInterestMarks, withInterestMarks } from './use-interest-marks';
@@ -50,7 +52,7 @@ type Results = [
 // - a Friend's card needs the Friends and the positions;
 // - a card of a member of the User's Party also needs the Friends, to know that the member is not one.
 // A Global Event's card without the recruiting Quests only lacks its line of them.
-function cardsOf(results: Results, at: Date, forInterestMarks: boolean): CardView[] {
+function cardsOf(results: Results, at: Date, forInterestMarks: boolean, standing: string | null): CardView[] {
   const [globalEvents, announcers, quests, parties, myParty, friends, positions, recruiting] = results;
   const cards = toCards({
     globalEvents: globalEvents.data ?? [],
@@ -65,6 +67,7 @@ function cardsOf(results: Results, at: Date, forInterestMarks: boolean): CardVie
     meId: myUserId(),
     now: at,
     forInterestMarks,
+    standing,
   });
   return friends.isError ? cards.filter(({ kind }) => kind !== 'party-member') : cards;
 }
@@ -75,11 +78,16 @@ function agedAt(at: number): Date {
 }
 
 // The announcers are the app's own, and the recruiting Quests only count, so neither fails the map. It runs again when an answer changes and when `at` does, which ages the positions.
-function combine(results: Results, at: number, forInterestMarks: boolean): ScreenData<CardView[]> {
+function combine(
+  results: Results,
+  at: number,
+  forInterestMarks: boolean,
+  standing: string | null,
+): ScreenData<CardView[]> {
   const [globalEvents, , quests, parties, myParty, friends, positions] = results;
   const isPending = somePending(results);
   return {
-    data: isPending ? undefined : cardsOf(results, agedAt(at), forInterestMarks),
+    data: isPending ? undefined : cardsOf(results, agedAt(at), forInterestMarks, standing),
     isPending,
     isError: someFailed([globalEvents, quests, parties, myParty, friends, positions]),
     refetch: askAgain(results),
@@ -94,9 +102,11 @@ function combine(results: Results, at: number, forInterestMarks: boolean): Scree
 export function useMapCards(): ScreenData<CardView[]> {
   const at = useNow(POSITION_AGE_EVERY_MS);
   const marks = useInterestMarks();
+  const standing = useStandingCard();
   const combineAt = useCallback(
-    (results: Results) => withInterestMarks(combine(results, at, marks.marks !== null), marks, agedAt(at)),
-    [at, marks],
+    (results: Results) =>
+      withInterestMarks(combine(results, at, marks.marks !== null, standing), marks, agedAt(at), standing),
+    [at, marks, standing],
   );
   return useQueries({
     queries: [

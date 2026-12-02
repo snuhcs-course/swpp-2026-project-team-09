@@ -17,6 +17,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent } from '@testing-library/react-native';
@@ -135,7 +136,7 @@ describe('a control of the main screen whose feature belongs to another task', (
   });
 });
 
-// The user, 2026-11-30: a row of the Quest list opens the Quest's scene on the map, not its room; its 관리 opens the room.
+// The user, 2026-11-30: a row of the Quest list opens the Quest's scene on the map, not its room; its 퀘스트 보기 opens the room.
 describe('a row of the Quest list', () => {
   it.each([
     ["a Party's row", PARTY_ROW],
@@ -149,7 +150,7 @@ describe('a row of the Quest list', () => {
     // The test router still prints the cleared parameter's name, as `scene=undefined`.
     expect(shownAddress()).toMatch(/^\/main(?:\?scene=undefined)?$/u);
     expect(screen.getByTestId('quest-scene-scene')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: '관리' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '퀘스트 보기' })).toBeEnabled();
   });
 });
 

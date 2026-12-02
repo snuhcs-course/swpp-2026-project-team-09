@@ -16,6 +16,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { renderHook } from '@testing-library/react-native';
@@ -224,7 +225,7 @@ describe('the cards of Parties', () => {
         { icon: 'pin', text: '301동 앞' },
         { icon: 'users', text: '김민준, 오현우, 정하은 · 4/6명' },
       ],
-      primary: { label: '파티 열기', action: 'room', questId: 'q-ai' },
+      primary: { label: '퀘스트 보기', action: 'room', questId: 'q-ai' },
     });
     expect(cards.find(({ id }) => id === 'party:q-dinner')).toMatchObject({
       kind: 'shared-quest',

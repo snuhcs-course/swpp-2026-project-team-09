@@ -39,6 +39,7 @@ import { toQuestGroups } from '@/features/quests/quest-groups';
 import { type DoneMarks, useDoneMarks } from '@/features/quests/use-quest-done';
 import { useQuestRows } from '@/features/quests/use-quest-rows';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
+import { startVisit, useVisitOrigin, type VisitOrigin } from '@/navigation/map-visit';
 import { useCoverMap } from '@/screens/main/map-cover';
 import { rowPressOf } from '@/screens/main/quest-list-rows';
 import { now } from '@/clock';
@@ -51,10 +52,15 @@ const FILTER_OF = { class: 'class', party: 'party', quest: 'alone' } as const;
 // What a press on a row does (`rowPressOf`), each by the main screen's address, closing this screen: a class's row
 // brings the map to the class's place (`/main?quest=…`), as its row on the map does; a booking party's row whose room
 // request is out opens that answer again (`/main?card=party:…`, P10 ticket 13); any other row opens the Quest's scene
-// on the map (`/main?scene=…`), as its row on the map does.
-function press(row: QuestRowView): void {
+// on the map (`/main?scene=…`), as its row on the map does. A class and a scene are a visit, whose pill brings this
+// list back (P06-206).
+function press(row: QuestRowView, origin: VisitOrigin | null): void {
   const params = { class: { quest: row.id }, reopen: { card: `party:${row.id}` }, scene: { scene: row.id } };
-  router.dismissTo({ pathname: '/main', params: params[rowPressOf(row)] });
+  const pressed = rowPressOf(row);
+  if (pressed !== 'reopen' && origin !== null) {
+    startVisit(origin);
+  }
+  router.dismissTo({ pathname: '/main', params: params[pressed] });
 }
 
 // A row's height closes and the rows below move up, in about 0.2 s, unless the phone asks for less motion (P06
@@ -94,6 +100,7 @@ interface RowsProps {
 }
 
 function Rows({ rows, marks, motion }: RowsProps): ReactElement {
+  const origin = useVisitOrigin();
   return (
     <>
       {rows.map((row) => (
@@ -103,7 +110,7 @@ function Rows({ rows, marks, motion }: RowsProps): ReactElement {
             done={row.done || row.ended}
             onDone={circleOf(row, marks)}
             onPress={() => {
-              press(row);
+              press(row, origin());
             }}
             row={row}
           />

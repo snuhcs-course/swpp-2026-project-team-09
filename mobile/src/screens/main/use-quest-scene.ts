@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -11,6 +12,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { MapScene } from '@/api/assistant-types';
 import { questsQuery } from '@/api/queries';
 import type { Quest, SubQuest } from '@/api/types';
+import { cardId } from '@/features/map/adapter';
 import { placedSceneOf } from '@/features/party/party-scene';
 import { heldAlone } from '@/features/quests/adapter';
 import { inPlanOrder } from '@/features/quests/plan-steps';
@@ -31,13 +33,17 @@ export interface QuestScene {
   // The step whose mark on the map was pressed, numbered from 1; null for none.
   step: number | null;
   showStep: (step: number) => void;
-  // The one way into it: its map card's "일정 보기", a press on its row of the Quest list on the map, and the same on
-  // the whole screen, by the main screen's address `/main?scene=<questId>`. An open card gives way to it.
-  open: (questId: string) => void;
+  // The one way into it: its map card's "일정 보기" (`fromCard`), a press on its row of the Quest list on the map, and
+  // the same on the whole screen, by the main screen's address `/main?scene=<questId>`. An open card gives way to it.
+  open: (questId: string, fromCard?: boolean) => void;
+  // Opened by its card's "일정 보기": closing goes back up to that card (P06-206).
+  fromCard: boolean;
   // Whether the Quest is one the User holds, whose scene `open` can show: a recruiting 파티 of others has none.
   owns: (questId: string) => boolean;
-  // ✕, Android's back button, and a drag down close it to the map.
+  // ✕, Android's back button, and a drag down close it: to its card when its card opened it, else to the map.
   close: () => void;
+  // Closes it to the map, for what takes the map from it.
+  dismiss: () => void;
 }
 
 // The party scene of a Quest the User holds (the 파티 decisions of 2026-11-29; the user, 2026-11-30: a row of the Quest
@@ -46,19 +52,27 @@ export interface QuestScene {
 export function useQuestScene(selection: Selection, framed: boolean): QuestScene {
   const [questId, setQuestId] = useState<string | null>(null);
   const [step, setStep] = useState<number | null>(null);
+  const [fromCard, setFromCard] = useState(false);
   const quests = useQuery(questsQuery).data;
-  const { close: closeCard } = selection;
+  const { close: closeCard, select } = selection;
   const open = useCallback(
-    (id: string): void => {
+    (id: string, byCard = false): void => {
       closeCard();
       setStep(null);
+      setFromCard(byCard);
       setQuestId(id);
     },
     [closeCard],
   );
-  const close = useCallback((): void => {
+  const dismiss = useCallback((): void => {
     setQuestId(null);
   }, []);
+  const close = useCallback((): void => {
+    setQuestId(null);
+    if (fromCard && questId !== null) {
+      select(cardId.quest(questId));
+    }
+  }, [fromCard, questId, select]);
   const givesWay = framed || cardOpen(selection);
   const gone = questId !== null && quests !== undefined && !quests.some(({ id }) => id === questId);
   useEffect(() => {
@@ -68,13 +82,13 @@ export function useQuestScene(selection: Selection, framed: boolean): QuestScene
   }, [givesWay, gone]);
   useAskedScene(open);
   const quest = questId === null || givesWay ? null : (quests?.find(({ id }) => id === questId) ?? null);
-  // Back is the scene's only while the main screen is in front: in the room opened by 관리 it is the room's.
+  // Back is the scene's only while the main screen is in front: in the room opened by 퀘스트 보기 it is the room's.
   const focused = useIsFocused();
   useBackToClose(quest !== null && focused, close, { edge: false });
   const steps = useMemo(() => (quest === null ? NO_STEPS : inPlanOrder(quest.subQuests)), [quest]);
   const scene = useMemo(() => (quest === null ? null : placedSceneOf(steps)), [quest, steps]);
   const owns = useCallback((id: string): boolean => quests?.some((held) => held.id === id) ?? false, [quests]);
-  return { shown: quest !== null, quest, steps, scene, step, showStep: setStep, open, owns, close };
+  return { shown: quest !== null, quest, steps, scene, step, showStep: setStep, open, fromCard, owns, close, dismiss };
 }
 
 interface OpenCards {

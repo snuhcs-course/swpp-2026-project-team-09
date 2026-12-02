@@ -8,6 +8,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -15,7 +16,7 @@ import { router } from 'expo-router';
 import { mockClient } from '@/api/mock/client';
 import { QUESTS } from '@/api/mock/data/quests';
 import type { Quest } from '@/api/types';
-import { pass, screen } from './support/app';
+import { pass, screen, shownAddress } from './support/app';
 import { holdBackButton } from './support/back';
 import { FULL_SCREEN } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
@@ -161,7 +162,7 @@ describe('a press of a row of the Quest list on the whole screen', () => {
     expect(screen.getByTestId('map-card')).toBeOnTheScreen();
   });
 
-  // The user, 2026-11-30: not the room; the scene's 관리 opens it.
+  // The user, 2026-11-30: not the room; the scene's 퀘스트 보기 opens it.
   it("closes it and opens the Quest's scene on the map for any other row", async () => {
     const user = await openQuests();
 
@@ -170,6 +171,26 @@ describe('a press of a row of the Quest list on the whole screen', () => {
 
     expect(screen.getByRole('tab', { name: '지도' })).toBeSelected();
     expect(screen.getByTestId('quest-scene-scene')).toBeOnTheScreen();
+  });
+});
+
+// P06-206: a row's card is a visit to the map, whose pill opens the list again.
+describe('the pill back from a row of the whole-screen Quest list', () => {
+  it('opens the list again over the card, the tab it was over under it', async () => {
+    const user = await openMain();
+    await user.press(screen.getByRole('tab', { name: '내 정보' }));
+    await act(() => {
+      router.push('/quests');
+    });
+    await user.press(screen.getByRole('button', { name: CLASS }));
+    await pass(500);
+
+    await user.press(screen.getByRole('button', { name: '목록으로 돌아가기' }));
+    await pass(500);
+
+    expect(shownAddress()).toBe('/quests');
+    expect(screen.getByRole('button', { name: CLASS })).toBeVisible();
+    expect(screen.queryByTestId('map-card')).toBeNull();
   });
 });
 

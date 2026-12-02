@@ -13,6 +13,7 @@
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -25,6 +26,7 @@ import { resetMockPrivateZones } from '@/api/mock/private-zones';
 import { resetMockTimetable } from '@/api/mock/timetable';
 import { forgetMockFavorites } from '@/api/mock/global-events';
 import { resetMockTutorial } from '@/api/mock/tutorial';
+import { forgetVisit } from '@/navigation/map-visit';
 import { forgetAskedCard } from '@/push/asked-card';
 import { forgetKeptCounts } from '@/screens/main/library/room-counting';
 
@@ -58,6 +60,8 @@ export async function startFresh(): Promise<void> {
   forgetKeptCounts();
   // A card asked of the main screen and not opened, by a test that ended first.
   forgetAskedCard();
+  // A visit to the map that a test left on (P06-206).
+  forgetVisit();
 }
 
 // The everyday map without interest marks (P05 ticket 13), as a main server without the matches draws it: the map's

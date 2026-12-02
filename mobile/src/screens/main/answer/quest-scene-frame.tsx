@@ -4,6 +4,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -12,6 +13,7 @@ import { StyleSheet, View } from 'react-native';
 import type { Quest } from '@/api/types';
 import { ButtonRow, color, font, type RowAction, space, text } from '@/design-system';
 import { Text } from '@/design-system/scaled-text';
+import { QUEST_BUTTON } from '@/features/map/route-words';
 import { heldAlone } from '@/features/quests/adapter';
 import { usePartyOn } from '../../me/party-on-button';
 import type { Room } from '../layout';
@@ -22,16 +24,15 @@ import { JoinInPlace } from './join-in-place';
 import { PartySteps, Together } from './party-steps';
 import { SceneFrame } from './scene-frame';
 
-// The one word that opens the room of the User's own 파티 or Quest from its scene (the user, 2026-11-30: "방 열기" read
-// awkwardly), kept here so that it can be changed in one place.
-export const MANAGE_WORDS = '관리';
+// The word that opens the room of the User's own 파티 or Quest from its scene, as from its map card.
+export const MANAGE_WORDS = QUEST_BUTTON;
 
 // What a screen reader says for the sheet's ✕.
 const CLOSE_SCENE = '일정 닫기';
 
 // The scene's actions for the User's own: 파티 활성화 as the room's, the main one at the right (none for a Quest taken
-// alone, or a Party already on), and 관리, which opens the room, at its left; 관리 alone is the main one (P05 ticket
-// 116).
+// alone, or a Party already on), and 퀘스트 보기, which opens the room, at its left; alone it is the main one (P05
+// ticket 116).
 function MineActions({ quest }: { quest: Quest }): ReactElement {
   const { action, sheets } = usePartyOn(quest.id, '파티 활성화');
   const manage = {
@@ -48,10 +49,12 @@ function MineActions({ quest }: { quest: Quest }): ReactElement {
   );
 }
 
-// "퀘스트 보기" on the map card of a Quest of the User's own opens its scene: the card's main action beside its own
-// 길찾기, or its outlined one beside "파티 열기". A recruiting 파티 of others has no scene of the User's to open. Beside
-// it as the main, "완료" outlined on the left marks the Quest done (P06 ticket 190), which closes the card.
-export const SCHEDULE_WORDS = '퀘스트 보기';
+// "일정 보기" on the map card of a Quest of the User's own opens its scene: the card's main action beside its own
+// 길찾기, or its outlined one beside "퀘스트 보기". Beside it as the main, "완료" outlined on the left marks the Quest
+// done (P06 ticket 190), which closes the card. On a recruiting 파티's card it opens that 파티's scene (`openRecruiting`)
+// in place of 자세히 보기, the 모집글 still opening from the card's title (P06-206). The same words open a recruiting
+// scene from the Assistant's answer.
+export const SCHEDULE_WORDS = '일정 보기';
 
 export const DONE_WORDS = '완료';
 
@@ -61,6 +64,7 @@ export function withSceneAction<Props extends { card: { id: string }; extra: Row
   props: Props,
   scene: Pick<QuestScene, 'open' | 'owns'>,
   markDone?: (questId: string) => void,
+  openRecruiting?: (questId: string) => void,
 ): Props & { side?: RowAction } {
   const { card, extra } = props;
   if (extra !== undefined || !card.id.startsWith(QUEST_CARD)) {
@@ -68,12 +72,22 @@ export function withSceneAction<Props extends { card: { id: string }; extra: Row
   }
   const questId = card.id.slice(QUEST_CARD.length);
   if (!scene.owns(questId)) {
-    return props;
+    return openRecruiting === undefined
+      ? props
+      : {
+          ...props,
+          extra: {
+            label: SCHEDULE_WORDS,
+            onPress: (): void => {
+              openRecruiting(questId);
+            },
+          },
+        };
   }
   const schedule = {
     label: SCHEDULE_WORDS,
     onPress: (): void => {
-      scene.open(questId);
+      scene.open(questId, true);
     },
   };
   if (markDone === undefined) {

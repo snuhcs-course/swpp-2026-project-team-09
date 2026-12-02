@@ -8,6 +8,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -29,6 +30,7 @@ import {
   useMoreBelow,
 } from '@/design-system';
 import type { EventView } from '@/features/events/adapter';
+import { OnMapRow } from '../place-map/on-map-row';
 import { PlaceWords, usePlaceOnMap } from '../place-map/place-on-map-sheet';
 import { type DescriptionLine, descriptionLines } from './description-lines';
 import { FavoriteToggle } from './favorite-toggle';
@@ -68,8 +70,17 @@ function Head({ event }: { event: EventView }): ReactElement {
   );
 }
 
-// The time, the place, whose words open it on a small map as a 파티's place does, and the description.
-function Details({ event, scrollProps }: { event: EventView; scrollProps: MoreBelowProps }): ReactElement {
+// The time, the place, whose words open it on a small map as a 파티's place does, "지도에서 보기 ›" to the event's card
+// on the map for an event with a place (P06-206), and the description.
+function Details({
+  event,
+  scrollProps,
+  onMap,
+}: {
+  event: EventView;
+  scrollProps: MoreBelowProps;
+  onMap: ((event: EventView) => void) | undefined;
+}): ReactElement {
   const lines = descriptionLines(event.description);
   const placeOnMap = usePlaceOnMap();
   return (
@@ -88,6 +99,13 @@ function Details({ event, scrollProps }: { event: EventView; scrollProps: MoreBe
           </PlaceWords>
         )}
       </InfoBox>
+      {onMap === undefined || event.place === null ? null : (
+        <OnMapRow
+          onPress={() => {
+            onMap(event);
+          }}
+        />
+      )}
       {lines.length === 0 ? null : <Description lines={lines} />}
       {placeOnMap.sheet}
     </SheetScroll>
@@ -152,13 +170,23 @@ interface EventDetailSheetProps {
   onClose: () => void;
   // Left out in a Quest's room, whose User is in a 파티 for the event already: the sheet then has only "원문 보기".
   action?: SheetAction;
+  // "지도에서 보기 ›", where the screen that opened the sheet can show the event on the map.
+  onMap?: (event: EventView) => void;
 }
 
-function Body({ event, action }: { event: EventView; action?: SheetAction }): ReactElement {
+function Body({
+  event,
+  action,
+  onMap,
+}: {
+  event: EventView;
+  action?: SheetAction;
+  onMap?: (event: EventView) => void;
+}): ReactElement {
   const floor = useMoreBelow();
   return (
     <View style={styles.body}>
-      <Details event={event} scrollProps={floor.scrollProps} />
+      <Details event={event} onMap={onMap} scrollProps={floor.scrollProps} />
       <Actions action={action} event={event} more={floor.more} />
     </View>
   );
@@ -167,7 +195,7 @@ function Body({ event, action }: { event: EventView; action?: SheetAction }): Re
 // The `EventsDetail` frame: an event in a sheet, with its time and place, its description, "원문 보기" and the button
 // of the screen that opened it. The title stays on top; the time, the place and the description scroll when the
 // description is long, the buttons staying under them.
-export function EventDetailSheet({ event, onClose, action }: EventDetailSheetProps): ReactElement {
+export function EventDetailSheet({ event, onClose, action, onMap }: EventDetailSheetProps): ReactElement {
   return (
     <BottomSheet
       head={event === null ? undefined : <Head event={event} />}
@@ -176,7 +204,7 @@ export function EventDetailSheet({ event, onClose, action }: EventDetailSheetPro
       open={event !== null}
       testID="event-detail"
     >
-      {event === null ? null : <Body action={action} event={event} />}
+      {event === null ? null : <Body action={action} event={event} onMap={onMap} />}
     </BottomSheet>
   );
 }

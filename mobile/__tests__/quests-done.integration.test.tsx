@@ -182,7 +182,7 @@ describe("the Quest list's footer", () => {
 
 // "완료" on the map card of a Quest of the User's own (P06 ticket 190): the card closes and the Quest leaves the map.
 describe('a Quest marked done, on the map', () => {
-  it("is marked by its card's 완료, left of 퀘스트 보기, which closes the card and takes it off the map's list", async () => {
+  it("is marked by its card's 완료, left of 일정 보기, which closes the card and takes it off the map's list", async () => {
     const mark = jest.spyOn(mockClient, 'markQuestDone');
     const user = await openMain();
     await act(() => {
@@ -190,7 +190,7 @@ describe('a Quest marked done, on the map', () => {
     });
     await pass(500);
     const card = within(screen.getByTestId('map-card'));
-    expect(card.getByRole('button', { name: '퀘스트 보기' })).toBeVisible();
+    expect(card.getByRole('button', { name: '일정 보기' })).toBeVisible();
 
     await user.press(card.getByRole('button', { name: '완료' }));
     await pass(500);

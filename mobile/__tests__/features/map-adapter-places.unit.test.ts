@@ -9,6 +9,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: a Global Event alone and at a shared point; a Quest alone, with a Friend, with others' Party, with the
@@ -158,7 +159,7 @@ describe("toCards of the User's Quests with a Party", () => {
         { icon: 'pin', text: '301동 앞' },
         { icon: 'users', text: '김민준, 최유나 · 3/6명' },
       ],
-      primary: { label: '파티 열기', action: 'room', questId: 'q1' },
+      primary: { label: '퀘스트 보기', action: 'room', questId: 'q1' },
     });
   });
 
@@ -170,10 +171,10 @@ describe("toCards of the User's Quests with a Party", () => {
     expect(card?.lines[0]).toEqual({ icon: 'clock', text: '10/8(목) 17:40' });
   });
 
-  it('an Open Quest whose Party the User is in → the 파티’s size, not the Party’s, and 파티 열기', () => {
+  it('an Open Quest whose Party the User is in → the 파티’s size, not the Party’s, and 퀘스트 보기', () => {
     const mine = myParty('q1', [{ ...ME, leader: true, visible: true }]);
     const open = quest('q1', { joinPolicy: 'open', holders: [ME, MIN_JUN], capacity: 6 });
     const [card] = toCards(sources({ quests: [open], myParty: mine }));
-    expect(card).toMatchObject({ subLabel: '파티 · 2/6명', primary: { label: '파티 열기', action: 'room' } });
+    expect(card).toMatchObject({ subLabel: '파티 · 2/6명', primary: { label: '퀘스트 보기', action: 'room' } });
   });
 });

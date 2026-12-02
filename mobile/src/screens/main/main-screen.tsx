@@ -28,6 +28,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
@@ -66,6 +67,7 @@ import { useMainTutorial } from './tutorial/use-main-tutorial';
 import { useGuideGivesWay } from './tutorial/use-guide-flow';
 import { guideRoutePadding, useGuideMap } from './tutorial/use-guide-map';
 import { type SelectedCardProps, ThingCard } from './thing-card';
+import { type MapVisit, useMapVisit, VisitPill } from './visit-pill';
 import { ZoomControl } from './zoom-control';
 
 interface ListProps {
@@ -194,11 +196,13 @@ type MainParts = {
   guided: boolean;
   // What the bottom of the map shares with the card at the bottom: the AI's input sliding away while the bar's middle
   // lowers it, which an open card's or the first run's comes down with (P06 ticket 81), and the open card and the one
-  // attached as the chat's context (P06 ticket 85).
-  atBottom: { away: Away; cardAsk: CardAsk };
+  // attached as the chat's context (P06 ticket 85); and the way a 새내기 가이드 quest's guide draws (`onRoute`).
+  atBottom: { away: Away; cardAsk: CardAsk; onRoute: ReturnType<typeof useGuideRoute> };
   view: MapView;
   // The route as the open card asks for it: kept with the card and fitted above it (P06-189).
   cardRoute: MainRoute;
+  // A visit to the map from another screen, and its pill back (P06-206).
+  visit: MapVisit;
 } & ReturnType<typeof useFramedRoom>;
 
 // Everything the main screen holds, and what its map draws: the everyday map, an answer, or a 새내기 가이드 quest's
@@ -229,6 +233,8 @@ function useMainParts(): MainParts {
   const away = useLoweredAway(framedRoom.room);
   const cardAsk = useCardAsk(selection, layers.chat.said, layers.chat.framed);
   const cardRoute = useCardRoute(layers.route, selection, room);
+  const visit = useMapVisit(selection, unasked.scene, layers.chat.recruiting);
+  const onRoute = useGuideRoute(tutorial.guide !== null, route, guideRoutePadding(useSafeAreaInsets().bottom));
   return {
     map,
     me,
@@ -238,20 +244,20 @@ function useMainParts(): MainParts {
     tutorial,
     guided,
     view,
-    atBottom: { away, cardAsk },
+    atBottom: { away, cardAsk, onRoute },
     cardRoute,
+    visit,
     ...framedRoom,
   };
 }
 
 // `eventSheets`: the sheet of the 파티 gathering for an event, which its card's "같이 갈 사람 찾기" opens over the map.
 function MainStage(): ReactElement {
-  const { map, me, layers, selection, party, tutorial, guided, view, atBottom, cardRoute, ...framedRoom } =
+  const { map, me, layers, selection, party, tutorial, guided, view, atBottom, cardRoute, visit, ...framedRoom } =
     useMainParts();
-  const { stack, shuttle, chat, route } = layers;
+  const { stack, shuttle, chat } = layers;
   const { unasked, framed, taken, firstRun, room, ...bottom } = framedRoom;
   const eventSheets = useEventSheetsOver();
-  const guideRoute = useGuideRoute(tutorial.guide !== null, route, guideRoutePadding(useSafeAreaInsets().bottom));
   return (
     <View style={styles.screen}>
       <View style={styles.stage}>
@@ -278,13 +284,13 @@ function MainStage(): ReactElement {
               chat={chat}
               firstRun={firstRun}
               onParty={party.open}
-              onRoute={guideRoute}
               room={room}
               stack={stack}
               taken={taken}
               tutorial={tutorial}
               unasked={unasked}
             />
+            <VisitPill room={room} visit={visit} />
           </LoweredSlide>
         </OverMap>
       </View>
