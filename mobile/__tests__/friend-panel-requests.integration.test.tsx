@@ -190,15 +190,16 @@ describe("the friend panel's rows and footer", () => {
   });
 });
 
+// The list's own events as a phone gives them: 500 of its 900 show.
+async function fill(): Promise<void> {
+  const list = screen.getByTestId('friend-panel-list');
+  await fireEvent(list, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 500 } } });
+  await fireEvent(list, 'contentSizeChange', 300, 900);
+}
+
 // The panel stays mounted while its list is drawn anew at each opening, so each opening starts at the top (#992's
 // review).
 describe("the friend panel's list over the footer floor", () => {
-  async function fill(): Promise<void> {
-    const list = screen.getByTestId('friend-panel-list');
-    await fireEvent(list, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 500 } } });
-    await fireEvent(list, 'contentSizeChange', 300, 900);
-  }
-
   it('fades again when the panel is opened anew after its list was scrolled to the end', async () => {
     const user = await openPanel();
     await fill();
