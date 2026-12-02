@@ -14,6 +14,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -28,7 +29,7 @@ import { ANY_STRING, refused, SignalWatcher } from './signals.js';
 import { startApp } from './start-app.js';
 
 // A stored Quest the reader has not marked done, which has no classmates.
-const STORED = { done: false, doneForAll: false, classQuest: false, classmates: [] };
+const STORED = { done: false, classQuest: false, classmates: [] };
 
 // Neither taken alone nor a seat's stay (P05 ticket 89).
 const NOT_ALONE = { takenAlone: false, seatStay: false };
