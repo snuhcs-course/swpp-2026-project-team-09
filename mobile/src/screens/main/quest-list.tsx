@@ -14,6 +14,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useLocalSearchParams } from 'expo-router';
@@ -128,8 +129,8 @@ function QuestRow({ row, first, last }: QuestRowProps): ReactElement {
 // What a press on a row does (`rowPressOf`). A class's row brings the map to its place at the "names" level and opens
 // its card, the one a press on its mark opens, also where it is one of a place's things (P06-177). A class without a
 // place closes an open card as the frame does, and says the class. A booking party's row whose room request is out
-// opens that answer again by the party's address (P10 ticket 13). Any other row opens the Quest's scene on the map by
-// its address, `?scene=<questId>`, as the list on the whole screen does (`useQuestScene`).
+// opens that answer again by the party's address (P10 ticket 13). Any other row brings the map to the Quest and opens
+// its card, or opens its room where it has no place on the map (P06-206).
 function usePress({ map, selection }: Pick<QuestListProps, 'map' | 'selection'>): (row: QuestRowView) => void {
   const showToast = useToast();
   return (row) => {
@@ -138,8 +139,8 @@ function usePress({ map, selection }: Pick<QuestListProps, 'map' | 'selection'>)
       router.setParams({ card: `party:${row.id}` });
       return;
     }
-    if (does === 'scene') {
-      router.setParams({ scene: row.id });
+    if (does === 'room') {
+      router.push(`/room/${row.id}`);
       return;
     }
     if (row.position === null) {
@@ -148,11 +149,11 @@ function usePress({ map, selection }: Pick<QuestListProps, 'map' | 'selection'>)
       return;
     }
     map.goTo(row.position, 'names');
-    selection.selectOrWait(cardId.class(row.id));
+    selection.selectOrWait(does === 'class' ? cardId.class(row.id) : cardId.quest(row.id));
   };
 }
 
-// A class pressed on the Quest list on the whole screen comes back by the main screen's address, `/main?quest=…`:
+// A class or a Quest pressed on the Quest list on the whole screen comes back by the main screen's address, `/main?quest=…`:
 // it does what a press of its row here does, once the rows are known.
 function useAskedQuest(rows: readonly QuestRowView[] | undefined, press: (row: QuestRowView) => void): void {
   const { quest } = useLocalSearchParams<{ quest?: string }>();

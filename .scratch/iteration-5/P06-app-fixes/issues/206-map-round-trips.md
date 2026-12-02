@@ -28,7 +28,8 @@ the tab is left, and an event that is neither a Favorite nor an interest match c
 | ✕ on a scene opened by its card's button leaves the everyday map with no card | It shows that card again (✕, the drag down, and back) |
 | An event with no mark cannot stand on the map | On a visit it stands with the event's plain mark (the 행사 tab's icon, no star) until its card closes; starred meanwhile, it stays as a Favorite |
 | A recruiting 파티 the map holds no card of opens nothing | On a visit it stands with the recruiting mark and its card until the card closes |
-| Held 파티's card: "퀘스트 보기 \| 파티 열기" | "일정 보기 \| 퀘스트 보기" |
+| Held 파티's card: "퀘스트 보기 \| 파티 열기"; a closed or not activated one: "완료 \| 퀘스트 보기" with 길찾기 as its button | One card for every Quest the User holds, activated or not: "일정 보기 \| 퀘스트 보기", 길찾기 at the place line's end, no 완료 (a Quest is marked done on the Quest list alone) |
+| A row of the Quest list (on the map and the whole screen) opens the Quest's scene | It brings the map to the Quest and opens its card; a Quest with no place on the map opens its room; a reopened request still opens its answer |
 | Recruiting 파티's card: "자세히 보기 \| 참여하기" | "일정 보기 \| 참여하기"; the 모집글 still opens from the card's title |
 | The own scene's "관리" | "퀘스트 보기" |
 | The AI answer's recruiting card "퀘스트 보기" | "일정 보기" (the same words as everywhere: "일정 보기" opens a scene) |

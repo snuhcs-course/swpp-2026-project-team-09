@@ -239,7 +239,7 @@ describe('the cards of Parties', () => {
         { icon: 'users', text: '김민준 · 2/4명' },
         { icon: 'info', text: '활성화에 참여하면 서로 위치가 공유돼요' },
       ],
-      primary: { label: '길찾기', action: 'route' },
+      primary: { label: '퀘스트 보기', action: 'room' },
     });
   });
 });
@@ -291,7 +291,7 @@ describe('the Quest list and the cards for Quests that no Party names', () => {
     // Its card on the map words it as its row does.
     expect(cards.result.current.data?.find(({ id }) => id === 'party:q-ai')).toMatchObject({
       subLabel: '공개 파티 · 4명',
-      primary: { label: '길찾기', action: 'route' },
+      primary: { label: '퀘스트 보기', action: 'room' },
     });
   });
 });

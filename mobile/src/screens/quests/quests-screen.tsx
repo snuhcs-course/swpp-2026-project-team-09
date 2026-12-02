@@ -51,12 +51,16 @@ const FILTER_OF = { class: 'class', party: 'party', quest: 'alone' } as const;
 
 // What a press on a row does (`rowPressOf`), each by the main screen's address, closing this screen: a class's row
 // brings the map to the class's place (`/main?quest=…`), as its row on the map does; a booking party's row whose room
-// request is out opens that answer again (`/main?card=party:…`, P10 ticket 13); any other row opens the Quest's scene
-// on the map (`/main?scene=…`), as its row on the map does. A class and a scene are a visit, whose pill brings this
-// list back (P06-206).
+// request is out opens that answer again (`/main?card=party:…`, P10 ticket 13); any other row opens the Quest's card
+// on the map (`/main?quest=…`), as its row on the map does, or its room over this list where it has no place. A class
+// and a card are a visit, whose pill brings this list back (P06-206).
 function press(row: QuestRowView, origin: VisitOrigin | null): void {
-  const params = { class: { quest: row.id }, reopen: { card: `party:${row.id}` }, scene: { scene: row.id } };
   const pressed = rowPressOf(row);
+  if (pressed === 'room') {
+    router.push(`/room/${row.id}`);
+    return;
+  }
+  const params = { class: { quest: row.id }, card: { quest: row.id }, reopen: { card: `party:${row.id}` } };
   if (pressed !== 'reopen' && origin !== null) {
     startVisit(origin);
   }

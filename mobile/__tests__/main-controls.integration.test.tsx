@@ -20,7 +20,7 @@
  * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, within } from '@testing-library/react-native';
 import { apiClient } from '@/api/client';
 import { pass, screen, shownAddress } from './support/app';
 import { holdBackButton } from './support/back';
@@ -136,21 +136,24 @@ describe('a control of the main screen whose feature belongs to another task', (
   });
 });
 
-// The user, 2026-11-30: a row of the Quest list opens the Quest's scene on the map, not its room; its 퀘스트 보기 opens the room.
+// The owner, 2026-12-03 (P06-206): a row of the Quest list opens the Quest's card on the map, as a Class's does; the
+// card's 일정 보기 opens the scene and 퀘스트 보기 the room, activated or not.
 describe('a row of the Quest list', () => {
   it.each([
-    ["a Party's row", PARTY_ROW],
-    ["a Shared Quest's row", DINNER_ROW],
-  ] as const)("opens the Quest's scene on the map: %s", async (_control, name) => {
+    ["a Party's row", PARTY_ROW, 'AI 커리어 설명회 같이 가요'],
+    ["a Shared Quest's row", DINNER_ROW, '저녁 약속'],
+  ] as const)("opens the Quest's card on the map: %s", async (_control, name, title) => {
     const user = await openMain();
 
     await press(user, name);
     await pass(500);
 
-    // The test router still prints the cleared parameter's name, as `scene=undefined`.
-    expect(shownAddress()).toMatch(/^\/main(?:\?scene=undefined)?$/u);
-    expect(screen.getByTestId('quest-scene-scene')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: '퀘스트 보기' })).toBeEnabled();
+    const card = within(screen.getByTestId('map-card'));
+    expect(card.getByRole('header', { name: title })).toBeVisible();
+    expect(screen.getByTestId('button-row-other')).toHaveTextContent('일정 보기');
+    expect(screen.getByTestId('button-row-main')).toHaveTextContent('퀘스트 보기');
+    expect(card.queryByRole('button', { name: '완료' })).toBeNull();
+    expect(screen.queryByTestId('quest-scene-scene')).toBeNull();
   });
 });
 

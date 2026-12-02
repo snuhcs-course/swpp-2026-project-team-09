@@ -40,10 +40,17 @@ describe('"일정 보기" on a card of the map', () => {
     expect(open).toHaveBeenCalledWith('q1', true);
   });
 
+  // The owner, 2026-12-03: a Quest is marked done on the Quest list alone.
+  it('stands with no 완료 beside it', () => {
+    const shown = withSceneAction(cardOf('party:q1'), sceneOpening(jest.fn<undefined, [string]>()));
+
+    expect(Object.keys(shown)).toEqual(['card', 'extra']);
+  });
+
   it('opens the scene of a recruiting 파티 the User does not hold, where the card can', () => {
     const scene = sceneOpening(jest.fn<undefined, [string]>(), []);
     const openRecruiting = jest.fn<undefined, [string]>();
-    const { extra } = withSceneAction(cardOf('party:others'), scene, undefined, openRecruiting);
+    const { extra } = withSceneAction(cardOf('party:others'), scene, openRecruiting);
 
     expect(extra?.label).toBe('일정 보기');
     extra?.onPress();

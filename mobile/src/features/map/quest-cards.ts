@@ -42,7 +42,8 @@ function openPartyCard(
 }
 
 // A Party that others may join shows its members and how to join. A closed Party and a Shared Quest that is no
-// Party's show when and where, and the way there; the frames word both as a "비공개 파티" and draw both as a Party. A
+// Party's show when and where, and the way there at the place line's end. Every Quest the User holds has the same two
+// buttons, 일정 보기 and 퀘스트 보기, activated or not (the owner, 2026-12-03); the frames word both as a "비공개 파티" and draw both as a Party. A
 // Quest the User holds alone is worded and drawn as a Quest, and one taken alone with "여기로" is never called a 파티.
 function partyCard(
   quest: Quest,
@@ -79,7 +80,7 @@ function partyCard(
       ...whenWhereWho(quest, shown),
       ...(party === null && !alone ? [line('info', '활성화에 참여하면 서로 위치가 공유돼요')] : []),
     ],
-    primary: { label: ROUTE_BUTTON, action: 'route' },
+    primary: { label: QUEST_BUTTON, action: 'room', questId: quest.id },
     secondary: null,
     ...(alone ? {} : { detail: { action: 'room', questId: quest.id } as const }),
   };

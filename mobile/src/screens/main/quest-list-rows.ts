@@ -27,13 +27,21 @@ export interface RowLook {
 }
 
 // What a press on a row of the Quest list does, on the map and on the whole screen alike: a Class's brings the map to
-// it; a booking party's whose room request is out opens that answer again (P10 ticket 13); any other Quest's opens its
-// party scene on the map (the user, 2026-11-30), whose 퀘스트 보기 is the way into its room.
-export function rowPressOf({ kind, reopens }: Pick<QuestRowView, 'kind' | 'reopens'>): 'class' | 'reopen' | 'scene' {
+// it; a booking party's whose room request is out opens that answer again (P10 ticket 13); any other Quest's brings the
+// map to it and opens its card, whose 일정 보기 opens the scene and 퀘스트 보기 the room (the owner, 2026-12-03); one
+// with no place on the map opens its room.
+export function rowPressOf({
+  kind,
+  reopens,
+  position,
+}: Pick<QuestRowView, 'kind' | 'reopens' | 'position'>): 'class' | 'reopen' | 'card' | 'room' {
   if (kind === 'class') {
     return 'class';
   }
-  return reopens === true ? 'reopen' : 'scene';
+  if (reopens === true) {
+    return 'reopen';
+  }
+  return position === null ? 'room' : 'card';
 }
 
 export function questRows(rows: readonly QuestRowView[], press: (row: QuestRowView) => void): RowLook[] {

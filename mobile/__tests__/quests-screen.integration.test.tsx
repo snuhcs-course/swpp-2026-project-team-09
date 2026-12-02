@@ -162,15 +162,15 @@ describe('a press of a row of the Quest list on the whole screen', () => {
     expect(screen.getByTestId('map-card')).toBeOnTheScreen();
   });
 
-  // The user, 2026-11-30: not the room; the scene's 퀘스트 보기 opens it.
-  it("closes it and opens the Quest's scene on the map for any other row", async () => {
+  // The owner, 2026-12-03 (P06-206): the Quest's card, whose 일정 보기 opens the scene and 퀘스트 보기 the room.
+  it("closes it and opens the Quest's card on the map for any other row", async () => {
     const user = await openQuests();
 
     await user.press(screen.getByRole('button', { name: DINNER }));
     await pass(500);
 
-    expect(screen.getByRole('tab', { name: '지도' })).toBeSelected();
-    expect(screen.getByTestId('quest-scene-scene')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('map-card')).getByRole('header', { name: '저녁 약속' })).toBeVisible();
+    expect(screen.queryByTestId('quest-scene-scene')).toBeNull();
   });
 });
 

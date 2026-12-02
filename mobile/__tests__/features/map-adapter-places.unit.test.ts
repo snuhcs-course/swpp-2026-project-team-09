@@ -94,7 +94,7 @@ describe('toCards of Global Events at one point', () => {
 });
 
 describe("toCards of the User's Quests without a Party", () => {
-  it('a Quest held alone → worded and drawn as a Quest, with the way there', () => {
+  it('a Quest held alone → worded and drawn as a Quest, with 퀘스트 보기', () => {
     const [card] = toCards(sources({ quests: [quest('q1', { title: '혼자 공부' })] }));
     expect(card).toMatchObject({
       id: 'party:q1',
@@ -107,7 +107,7 @@ describe("toCards of the User's Quests without a Party", () => {
         { icon: 'pin', text: '301동 앞' },
         { icon: 'users', text: '1/4명' },
       ],
-      primary: { label: '길찾기', action: 'route' },
+      primary: { label: '퀘스트 보기', action: 'room' },
       position: HALL,
     });
   });
