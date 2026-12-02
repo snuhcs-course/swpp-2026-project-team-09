@@ -21,10 +21,21 @@ function dayTop(day: number, date: Date): string {
   return day === 1 ? '내일' : koreaWeekdayName(date);
 }
 
-// The 21 days from today, in a row that scrolls, as 메뉴's day strip draws them.
+// A tile and the gap after it.
+const TILE_STEP = 52 + space[2];
+
+// The 21 days from today, in a row that scrolls, as 메뉴's day strip draws them. It opens with the chosen day in
+// sight, the day before it at the left (the user's phone, 2026-12-02); a sheet draws it anew at each opening.
 export function Days({ today, day, onDay }: { today: Date; day: number; onDay: (day: number) => void }): ReactElement {
+  const [opened] = useState(day);
   return (
-    <ScrollView contentContainerStyle={styles.days} horizontal showsHorizontalScrollIndicator={false}>
+    <ScrollView
+      contentContainerStyle={styles.days}
+      contentOffset={{ x: Math.max(opened - 1, 0) * TILE_STEP, y: 0 }}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      testID="day-strip"
+    >
       {Array.from({ length: DAYS }, (_, each) => {
         const date = koreaInstant(today, each, 12, 0);
         const top = dayTop(each, date);
@@ -61,16 +72,18 @@ export function DaySheet({ open, value, onClose, onPick }: DaySheetProps): React
   const opened = value === null ? 0 : dayIndex(value, today);
   const [day, setDay] = useState(opened);
   const [wasOpen, setWasOpen] = useState(open);
+  const [openings, setOpenings] = useState(0);
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
       setDay(opened);
+      setOpenings((count) => count + 1);
     }
   }
   return (
     <BottomSheet head={<SheetTitle>날짜</SheetTitle>} label="날짜" onClose={onClose} open={open} pullBody={false}>
       <View style={styles.body}>
-        <Days day={day} onDay={setDay} today={today} />
+        <Days day={day} key={openings} onDay={setDay} today={today} />
         <Button
           full
           onPress={() => {

@@ -4,6 +4,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -25,13 +26,17 @@ import {
 } from '@/design-system';
 import { FRIEND_SEARCH, matchesFriend } from '@/features/friends/matches-friend';
 import { FriendRow } from './friend-picker';
+import { inviteLimitWords } from './form-words';
 
 interface FriendSheetProps {
   open: boolean;
   friends: readonly Friend[];
   chosen: readonly string[];
-  // How many may be chosen: the free places.
+  // How many may be chosen: the free places under 공개, the most under 비공개.
   most: number;
+  // `most` is the places left, as under 공개 and in a room; otherwise the most that may be invited, as under 비공개,
+  // where the Friends invited raise 인원.
+  placesLeft: boolean;
   onClose: () => void;
   onChosen: (ids: string[]) => void;
 }
@@ -73,7 +78,8 @@ function FriendList({ friends, search, checked, most, onChecked }: ListProps): R
 
 // 친구 초대, the 파티 form's sheet: the search, the list of Friends with a check, how many places are left, and 'n명
 // 초대', which keeps the Friends checked. Closed another way, it keeps the ones chosen before.
-export function FriendSheet({ open, friends, chosen, most, onClose, onChosen }: FriendSheetProps): ReactElement {
+export function FriendSheet(props: FriendSheetProps): ReactElement {
+  const { open, friends, chosen, most, placesLeft, onClose, onChosen } = props;
   const [search, setSearch] = useState('');
   const [checked, setChecked] = useState<readonly string[]>(chosen);
   // Each opening starts from the Friends chosen so far.
@@ -99,7 +105,7 @@ export function FriendSheet({ open, friends, chosen, most, onClose, onChosen }: 
     >
       <View style={styles.body}>
         <FriendList checked={checked} friends={friends} most={most} onChecked={setChecked} search={search} />
-        <Text style={styles.left}>{`남은 자리 ${String(most)}명까지 초대할 수 있어요`}</Text>
+        <Text style={styles.left}>{inviteLimitWords(placesLeft, most)}</Text>
         <Button
           full
           onPress={() => {
