@@ -29,7 +29,7 @@ For every kind, 길찾기 now draws the way the line states: the server's guide 
 
 ## What changes
 
-- `useCardWay` (`card-way.ts`): the Place at the card's point (`usePlaceNear`), then the same tap the building card asks (`useTapAnswer`, whose cache both share). Its `route` facts are the line; its guide action is what 길찾기 draws.
+- `useCardWay` (`card-way.ts`): the Place at the card's own point (`usePlaceOf`), then the same tap the building card asks (`useTapAnswer`, whose cache both share). Its `route` facts are the line; its guide action is what 길찾기 draws.
 - `Card` takes `way` and shows it with `CardFacts`, the building card's part, under the place line. "…" while asked keeps the card's height (P06-185). No line for a point at no building or a failed ask.
 - The owner chose A on the proposal "카드마다 걸어서 몇 분": the line shows from the card's opening, right under the place line, with "길찾기 ›" at its end. A card without a place line (an event with no place words) shows the line first, with "길찾기 ›" on it.
 - 길찾기 draws the building's way (from 정문 off campus, by the shuttle where the answer takes it) to the thing's own mark. A press before the answer came is held until it comes, as on the building card, so a second press asks nothing new.
