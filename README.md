@@ -378,8 +378,6 @@ What the demo cannot show, and what is known not to work yet:
 - **Timetable reading.** The AI reading needs the User's agreement and a connection, and a User gets 10 a day;
   otherwise the phone reads the picture, and that reader misses photos of a screen, a professor's name printed inside
   a block and two overlapping classes drawn side by side.
-- **The Dev Server is behind.** It follows `development`, which is at `871886a7` of 2026-11-01 and holds none of
-  Iteration 4 ([Deployment](#deployment)).
 - **Left in the code.** The `quests.match_id` column of AI 매칭, which was removed in Iteration 4 (A04), stays,
   written by nothing. The active party's own join request and invitation routes and the `meetups` table remain, unused.
   Redis runs without a password.
@@ -870,10 +868,12 @@ servers, PostgreSQL, Redis and the [Demo Data](#demo-data) under Docker Compose,
 
 It follows the `development` branch by itself: every minute it fetches the branch and, once a new commit's server
 checks have passed in CI, rebuilds and restarts what changed. Nothing pushes to it
-([ADR 0003](docs/adr/0003-the-dev-server-pulls-its-deployments.md)). No pull request targets `development`: a team
-member fast-forwards it to the iteration branch, now `4.0/Main`, from a checkout. **`development` is at `871886a7` of
-2026-11-01**, before Iteration 4 and before Iteration 3's 관정도서관, tutorial and 공부공간 layer: run the demo flows
-against Production or your own servers.
+([ADR 0003](docs/adr/0003-the-dev-server-pulls-its-deployments.md)). No pull request targets `development`: the
+`development` workflow fast-forwards it to the iteration branch, now `5.0/Main`, on every push there.
+
+A second Dev Server runs the same stack from `development` at `https://dev.snunow.com`, an EC2 instance in a team
+member's AWS account, where the team tries new features while Production stays on its last Release for the testers
+([infra/deploy/README.md](infra/deploy/README.md#the-aws-dev-server)).
 
 - `/deploy-status` shows the deployed commit and the last run's result, and `/apk/` lists the dev APKs for a
   phone's browser.
