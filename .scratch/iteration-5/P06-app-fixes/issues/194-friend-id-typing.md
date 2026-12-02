@@ -50,7 +50,12 @@ No other field rewrites what was typed, so only the 친구 ID changes.
 - [x] The field keeps "yj7a-4y6z" as typed, and 찾기 finds YJ7A4Y6Z by it (`friends-add.integration`, failing first).
 - [x] A pasted " yj7a 4y6z " is found; a link or nine letters leave 찾기 off (`friends-add.integration`, failing first).
 - [x] On Android the field asks for capitals and the visible-password keyboard (`friends-add.integration`, failing first).
-- [ ] The emulator: Gboard with suggestions on, and its Korean layout switched to.
+- [x] The emulator (Gboard): the field gets the Latin keyboard with a number row and no suggestion strip; "wuwuzw3k" tapped key by key stays exactly that, with no repeats, and turns 찾기 on; three deletes leave "wuwuz" and turn it off. Gboard ignores the capitals with this keyboard, so letters show as typed (lowercase) and are found as capitals. The emulator's Gboard has no Korean layout installed; its globe key switches between English layouts only. Pictures in the orchestrator's notes folder, `p06-194/`.
 - [ ] The tester's phone (Samsung Keyboard): typing lowercase gives no repeats; the owner's phone: no flicker, no lowercase that turns into a capital.
 
 ## Comments
+
+### Agent usage (2026-12-02)
+
+- Agent time: about 1 h (an estimate), with the emulator check.
+- Tokens: not read out in this session; no subagents.
