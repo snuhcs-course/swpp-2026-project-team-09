@@ -30,7 +30,9 @@ export interface StepRowProps {
   questTitle: string;
   // Set when the row takes a press: the step's sheet, or the event's detail for the step that follows it.
   onPress: (() => void) | null;
-  // A place picked on the map opens it on a small map (P06 ticket 27); null leaves it plain words.
+  // A place picked on the map opens it on a small map (P06 ticket 27); null leaves it plain words. The event's step,
+  // whose press opens the event with its place, keeps its place as words: one row, one chevron (the user's phone,
+  // 2026-12-02).
   onPlace: ((point: PointOnMap) => void) | null;
   // The grey words of a step not set yet, "시간과 장소를 정해 주세요", in place of its line.
   hint?: string;
@@ -63,7 +65,7 @@ export function StepRow({ step, number, questTitle, onPress, onPlace, hint }: St
         {hint === undefined ? (
           <>
             {name === null ? null : <Text style={styles.name}>{name}</Text>}
-            <StepLine onPlace={onPlace} step={step} />
+            <StepLine onPlace={event && onPress !== null ? null : onPlace} step={step} />
           </>
         ) : (
           <Text style={styles.hint}>{hint}</Text>
