@@ -6,6 +6,7 @@
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type UseQueryResult, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -25,7 +26,15 @@ import { type ScreenData, askAgain, somePending } from '@/api/screen-data';
 import type { JoinRequest } from '@/api/waiting-types';
 import { myUserId } from '@/auth/sign-in';
 import { now } from '@/clock';
-import { keptKey, type NoticeView, takesJoinRequests, toNotices, unreadKept, waitingNotices } from './adapter';
+import {
+  countedKept,
+  keptKey,
+  type NoticeView,
+  takesJoinRequests,
+  toNotices,
+  unreadKept,
+  waitingNotices,
+} from './adapter';
 
 function answerOf<Answer>(result: UseQueryResult<Answer>): Answer | null {
   return result.data ?? null;
@@ -73,7 +82,7 @@ export function useNotices(): ScreenData<NoticeView[]> {
 export function useBellCount(): number {
   const notices = useNotices().data;
   const kept = useQuery(notificationsQuery).data ?? [];
-  return notices === undefined ? 0 : waitingNotices(notices).length + unreadKept(kept, now()).length;
+  return notices === undefined ? 0 : waitingNotices(notices).length + countedKept(kept, now()).length;
 }
 
 // Marks read, on the main server, the kept Notifications 알림 shows once they are shown: again for each new unread one
