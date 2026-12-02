@@ -80,7 +80,7 @@ describe('a second press after a lost answer', () => {
     const sent = server.received('POST /quests/own');
     expect(sent).toHaveLength(2);
     expect(sent[1]?.idempotencyKey).toBe(sent[0]?.idempotencyKey);
-    expect(toast()).toHaveTextContent('파티를 올렸어요');
+    expect(toast()).toHaveTextContent('파티를 모집했어요');
   });
 
   it('attends the event again and fills in the 파티 attending made, not opening it over the form', async () => {
@@ -99,7 +99,7 @@ describe('a second press after a lost answer', () => {
 
     expect(server.received('POST /quests')).toHaveLength(2);
     expect(server.received(`PATCH /quests/${MY_CAREER.id}`)).toHaveLength(1);
-    expect(toast()).toHaveTextContent('파티를 올렸어요');
+    expect(toast()).toHaveTextContent('파티를 모집했어요');
     expect(screen.getByRole('tab', { name: /^내 파티/u })).toBeSelected();
   });
 });

@@ -320,7 +320,7 @@ describe('a second meeting refused', () => {
     server.on('POST /plans', refusal(409, code, { questId: MEETING.questId }));
     const user = await askOnMap(server, { ...MEAL_ANSWER_REPLY, answer: MEET_ANSWER });
 
-    await user.press(beside().getByRole('button', { name: '만들고 초대 보내기' }));
+    await user.press(beside().getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(screen.getByText(words)).toBeVisible();

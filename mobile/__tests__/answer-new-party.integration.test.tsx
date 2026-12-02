@@ -6,6 +6,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -38,8 +39,8 @@ import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 import { SENT_CAPABILITIES } from './support/capabilities';
 
 // A new party's answer in the answer frame (P02 ticket 30, boards Together 8 to 11 and Recruit 4 and 5), over the fake
-// main server, which answers "새로 모집" with the stored real answer of row 5: badminton at the gymnasium at 17:10
-// with 서준. Its Friends added and removed, and "만들고 모집하기" down to POST /plans. Expected values: the ticket's inputs
+// main server, which answers "파티 모집하기" with the stored real answer of row 5: badminton at the gymnasium at 17:10
+// with 서준. Its Friends added and removed, and "파티 모집하기" down to POST /plans. Expected values: the ticket's inputs
 // and words, and the stored answer's.
 
 jest.mock('expo-location');
@@ -56,8 +57,8 @@ jest.mock('@/auth/google', () => ({
 jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>('./support/secure-store'));
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
 
-const ASKED = '새로 모집';
-const POST = '만들고 모집하기';
+const ASKED = '파티 모집하기';
+const POST = '파티 모집하기';
 const plan = firstPlan(NEW_QUEST_ANSWER);
 const ALONE = [{ userId: ASKER, constraints: [] }];
 
@@ -112,7 +113,7 @@ async function pressOnMap(user: User, name: string | RegExp): Promise<ReturnType
 
 // Partitions: what the bottom, the flag, and the faces of a party with a Friend in it offer.
 describe("a new party's answer (board Recruit 4)", () => {
-  it('draws the time, "＋ 같이" to invite, and "만들고 모집하기", and its flag the Place, the count, and 서준', async () => {
+  it('draws the time, "＋ 같이" to invite, and "파티 모집하기", and its flag the Place, the count, and 서준', async () => {
     const user = await sayWithMarks(NEW_QUEST_REPLY);
 
     expect(timeBar().getByText('17:10–17:40 · 30분')).toBeVisible();
@@ -179,7 +180,7 @@ describe("a new party's Friends (board Recruit 4)", () => {
 });
 
 // Partitions: a party with 서준 invited; one with nobody invited.
-describe('"만들고 모집하기" (boards Together 11 and Recruit 5)', () => {
+describe('"파티 모집하기" (boards Together 11 and Recruit 5)', () => {
   it('posts the party through POST /plans with a key, and the card says what was posted', async () => {
     server.on('POST /plans', { status: 201, body: POSTED });
     const user = await sayOnMap(server, ASKED, NEW_QUEST_REPLY);

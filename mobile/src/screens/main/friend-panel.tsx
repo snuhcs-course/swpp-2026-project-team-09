@@ -12,6 +12,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -46,6 +47,7 @@ import { type FriendView, PRESENCE_LABEL, withAge } from '@/features/friends/ada
 import { FRIEND_SEARCH, matchesFriend } from '@/features/friends/matches-friend';
 import { profileLabel } from '@/features/friends/profile';
 import { useFriends } from '@/features/friends/use-friends';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 import { useCoverMap } from './map-cover';
 
 type Filter = Presence | 'all';
@@ -78,7 +80,7 @@ function FriendRow({ friend, onMeet, onShow }: { friend: FriendView } & Omit<Gro
       title={friend.name}
       trailing={
         <Pressable
-          accessibilityLabel={`${friend.name}님과 파티 만들기`}
+          accessibilityLabel={`${friend.name}님과 ${ROOM_WORDS.recruit}`}
           accessibilityRole="button"
           onPress={() => {
             onMeet(friend);

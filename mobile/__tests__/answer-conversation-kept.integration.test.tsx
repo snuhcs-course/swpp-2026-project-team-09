@@ -7,6 +7,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -126,9 +127,7 @@ function sentWith(messages: object[]): unknown {
 // The Plan's turn on screen: its mark on the map and its main button beside the input (P04 ticket 04).
 function expectPlanShown(): void {
   expect(screen.getByLabelText(PLAN_MARK)).toBeOnTheScreen();
-  expect(
-    within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '만들고 초대 보내기' }),
-  ).toBeVisible();
+  expect(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '파티 모집하기' })).toBeVisible();
 }
 
 function expectHidden(): void {

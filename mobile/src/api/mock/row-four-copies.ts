@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply, AssistantReply, PlanInput } from '@/api/assistant-types';
@@ -18,7 +19,7 @@ function replyWith(text: string, answer: AnswerReply): AssistantReply {
 
 // By the words of boards Alone 1, Recruit 4, and Join 1, the first found first.
 const REPLIES: [string, AssistantReply][] = [
-  ['새로 모집', replyWith('17:10 체육관에서 서준과 모여요.', NEW_QUEST_ANSWER)],
+  ['파티 모집하기', replyWith('17:10 체육관에서 서준과 모여요.', NEW_QUEST_ANSWER)],
   ['볼 만한', replyWith('채용박람회에 13:54에 도착해서 78분 볼 수 있어요.', EVENTS_ANSWER)],
   ['칠 사람', replyWith('18:00 체육관 파티에 17:43에 나서면 돼요.', QUESTS_ANSWER)],
 ];

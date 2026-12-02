@@ -6,9 +6,10 @@
  ******************************************************************************/
 
 // The words of a Quest's room, its form and their toasts, in one place (P06 ticket 90), so that they can be changed at
-// once. The rule (the user, 2026-12-02, P06 ticket 180): the thing is a 퀘스트, its heads and its removal say so; a
-// 파티 is the people in it, so its settings, its Party and a member's leaving keep the word. The kind is said by the
-// chip over the title (`KIND_WORDS`).
+// once. The rule (the user, 2026-12-02, P06 tickets 180 and 195): the thing is a 퀘스트, its heads and its removal say
+// so; a 파티 is the people in it, so its settings, its Party and a member's leaving keep the word. 만들기 goes only
+// with 퀘스트, a Quest taken alone, and 모집 only with 파티, whenever others are in it, 공개 or 비공개. The kind is said
+// by the chip over the title (`KIND_WORDS`).
 export const ROOM_WORDS = {
   // The room's app bar.
   title: '퀘스트',
@@ -26,10 +27,19 @@ export const ROOM_WORDS = {
   make: '퀘스트 만들기',
   edit: '퀘스트 수정',
   edited: '퀘스트를 수정했어요',
-  made: '파티를 만들었어요',
   madeAlone: '퀘스트를 만들었어요',
-  posted: '파티를 올렸어요',
+  // Making one others are in, from the form, a Friend's card, an answer or a Restaurant card.
+  recruit: '파티 모집하기',
+  recruited: '파티를 모집했어요',
 } as const;
+
+// A button that makes a Quest from what is ready, and the words it shows while the request is on its way and once it
+// is done: 파티 모집하기 when others are in it, 퀘스트 만들기 for one taken alone.
+export function makingWordsOf(alone: boolean): { ready: string; making: string; made: string } {
+  return alone
+    ? { ready: ROOM_WORDS.make, making: '만드는 중', made: '만들었어요' }
+    : { ready: ROOM_WORDS.recruit, making: '모집하는 중', made: '모집했어요' };
+}
 
 // What removing it does: gone from the members' Quests too, and a posted one's post taken down.
 export function endBody(others: number, posted: boolean): string {

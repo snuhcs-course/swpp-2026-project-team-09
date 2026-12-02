@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, type userEvent, within } from '@testing-library/react-native';
@@ -152,7 +153,7 @@ describe('A reply to a seat and then dinner', () => {
     await pressMarker(user, mark('63동 ›') ?? '');
     await pass(100);
 
-    expect(beside('만들고 초대 보내기')).toBeVisible();
+    expect(beside('파티 모집하기')).toBeVisible();
     expect(beside('예약하기')).toBeNull();
     // The meal's own bar, with its handles, stands under the steps' bar while ② is shown, and its card in the frame:
     // its list, which switches the Plan, and no pager, as a meal alone shows (P03 ticket 25).
@@ -167,7 +168,7 @@ describe('A reply to a seat and then dinner', () => {
 
     expect(within(inFrame().getByTestId('steps-not-done')).getByText('열람실은 당일만 예약할 수 있어요')).toBeVisible();
     expect(mark('7층 7A 열람실 2 구역')).toBe('7층 7A 열람실 2 구역 › · 못 했어요');
-    expect(beside('만들고 초대 보내기')).toBeVisible();
+    expect(beside('파티 모집하기')).toBeVisible();
   });
 });
 
@@ -197,6 +198,6 @@ describe('A reply to one request', () => {
 
     expect(mapThings().filter((name) => /^\d+ /u.test(name))).toEqual([]);
     expect(screen.queryByTestId('step-span-1')).toBeNull();
-    expect(beside('만들고 초대 보내기')).toBeVisible();
+    expect(beside('파티 모집하기')).toBeVisible();
   });
 });

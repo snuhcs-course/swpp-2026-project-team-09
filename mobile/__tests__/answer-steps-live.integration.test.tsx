@@ -4,6 +4,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, type userEvent, within } from '@testing-library/react-native';
@@ -148,7 +149,7 @@ describe('The seat booked from the steps of a seat and a meal', () => {
     // The seat's step shows its own answer, the ticket, and the meal's card waits for its step (P03 ticket 23).
     expect(inFrame().queryByTestId('plan-stepper')).toBeNull();
     expect(beside('길찾기')).toBeVisible();
-    expect(beside('만들고 초대 보내기')).toBeNull();
+    expect(beside('파티 모집하기')).toBeNull();
   });
 
   // The card's one sentence slot (P01 ticket 20): the seat's step shows as a seat alone, its ticket's line in place of the
@@ -176,7 +177,7 @@ describe('The seat booked from the steps of a seat and a meal', () => {
 
     await pressMarker(user, mark(MEAL_FLAG) ?? '');
     await pass(100);
-    expect(beside('만들고 초대 보내기')).toBeVisible();
+    expect(beside('파티 모집하기')).toBeVisible();
 
     await pressMarker(user, mark(SEAT_FLAG) ?? '');
     await pass(100);

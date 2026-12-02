@@ -135,7 +135,7 @@ function bodies(route: string): unknown[] {
 }
 
 async function openForm(user: User): Promise<void> {
-  await user.press(card().getByRole('button', { name: '파티 만들기' }));
+  await user.press(card().getByRole('button', { name: '파티 모집하기' }));
   await pass(500);
 }
 
@@ -150,7 +150,7 @@ describe('the Restaurant card', () => {
     expect(card().getByText('뼈없는감자탕')).toBeVisible();
     expect(card().getByText('외 2개')).toBeVisible();
     expect(card().queryByText('수제탕수육 6,000원')).toBeNull();
-    expect(card().getByRole('button', { name: '파티 만들기' })).toBeVisible();
+    expect(card().getByRole('button', { name: '파티 모집하기' })).toBeVisible();
   });
 
   it('shows a chip per person, the longest highlighted, and "—" for an unknown way', async () => {
@@ -208,7 +208,7 @@ describe('파티 만들기 on the Restaurant card', () => {
     const user = await answered([CARD]);
     await openForm(user);
 
-    await user.press(screen.getByRole('button', { name: '파티 만들기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(bodies('POST /quests/own')).toEqual([
@@ -230,7 +230,7 @@ describe('파티 만들기 on the Restaurant card', () => {
       { userId: MIN_JUN_HOLDER.id },
       { userId: SEO_YEON_HOLDER.id },
     ]);
-    expect(toast()).toHaveTextContent('파티를 만들었어요 · 2명에게 초대 요청');
+    expect(toast()).toHaveTextContent('파티를 모집했어요 · 2명에게 초대 요청');
   });
 });
 

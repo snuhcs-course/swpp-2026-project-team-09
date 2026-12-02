@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -98,8 +99,8 @@ function card(): ReturnType<typeof within> {
   return within(within(screen.getByTestId('answer-card')).getByTestId('proposal-card'));
 }
 
-function make(): ReturnType<typeof screen.getByRole> {
-  return card().getByRole('button', { name: '만들기' });
+function make(name = '파티 모집하기'): ReturnType<typeof screen.getByRole> {
+  return card().getByRole('button', { name });
 }
 
 // A click on the button as an accessibility service sends it, which calls its onPress without a render between two.
@@ -166,7 +167,7 @@ describe('만들기 of a 비공개 파티', () => {
       { userId: SEO_YEON_HOLDER.id },
       { userId: YU_NA.id },
     ]);
-    expect(toast()).toHaveTextContent('파티를 만들었어요 · 2명에게 초대 요청');
+    expect(toast()).toHaveTextContent('파티를 모집했어요 · 2명에게 초대 요청');
     expect(screen.getByRole('tab', { name: /^내 파티/u })).toBeSelected();
   });
 
@@ -239,7 +240,7 @@ describe('만들기 checking the Proposal before it sends', () => {
   it('makes a Quest taken alone for one with no Friend to invite, as the form does', async () => {
     const user = await proposed({ ...AT_301, capacity: 1, invitees: [] });
 
-    await user.press(make());
+    await user.press(make('퀘스트 만들기'));
     await pass(500);
 
     expect(bodies('POST /quests/own')).toEqual([expect.objectContaining({ takenAlone: true, capacity: 1 })]);

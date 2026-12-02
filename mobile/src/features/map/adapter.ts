@@ -22,6 +22,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LibrarySpace } from '@/api/assistant-types';
@@ -29,6 +30,7 @@ import type { RecruitingQuest } from '@/api/party-types';
 import type { LatLng, ListedGlobalEvent, MyParty, Party, Position, Presence, Quest } from '@/api/types';
 import { type FriendView, keptPositions, minutesOld } from '@/features/friends/adapter';
 import type { RequestFlag } from '@/features/quests/room-request-flag';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 import { classCards, questCards } from './quest-cards';
 import { eventCards } from './event-cards';
 import { placeGroupId } from './place-groups';
@@ -265,7 +267,7 @@ function friendCards(sources: MapSources): CardView[] {
         subLabel: department,
         title: name,
         lines: [...info, ...(walk === '' ? [] : [line('route', walk)])],
-        primary: { label: '파티 만들기', action: 'private-party', userId: id },
+        primary: { label: ROOM_WORDS.recruit, action: 'private-party', userId: id },
         secondary: null,
         position,
       },

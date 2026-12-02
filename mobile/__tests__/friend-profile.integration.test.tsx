@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -71,7 +72,7 @@ describe("a Friend's face pressed on the everyday map", () => {
     expect(profileCard().getByRole('button', { name: '어디까지 보이나' })).toHaveTextContent('정확한 위치까지 보여요');
     expect(profileCard().getByText('친구 ID KM4J8QZA')).toBeVisible();
     expect(profileCard().getByText('10월 3일부터 친구')).toBeVisible();
-    expect(profileCard().getByRole('button', { name: '파티 만들기' })).toBeVisible();
+    expect(profileCard().getByRole('button', { name: '파티 모집하기' })).toBeVisible();
   });
 
   it('leaves out the Friend ID and the date while the main server does not send them', async () => {

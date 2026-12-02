@@ -64,7 +64,7 @@ describe('back from a screen the 모집 중인 파티 sheet opened', () => {
   it.each([
     ["another's post", /^이서연/u, `/post/${SEO_YEON_GOING.id}`],
     ["the User's own room", /^내 파티/u, `/room/${MY_CAREER.id}`],
-    ['파티 만들기 from 파티 모집, left without posting', /^파티 모집$/u, `/party-form?eventId=${CAREER.id}`],
+    ['the party form from 파티 모집하기, left without posting', /^파티 모집하기$/u, `/party-form?eventId=${CAREER.id}`],
   ])('returns to the sheet from %s, which the sheet does not cover', async (_case, name, address) => {
     const back = holdBackButton();
     answerEvents(server, { quests: [DINNER, ...(address.startsWith('/room') ? [MY_CAREER] : [])] });
@@ -95,7 +95,7 @@ describe('the 모집 중인 파티 sheet once its 파티 is posted', () => {
     server.on('POST /quests', { status: 201, body: MY_CAREER });
     server.on(`PATCH /quests/${MY_CAREER.id}`, { status: 200, body: MY_CAREER });
     const { user } = await openSheet();
-    await user.press(screen.getByRole('button', { name: /^파티 모집$/u }));
+    await user.press(screen.getByRole('button', { name: /^파티 모집하기$/u }));
     await pass(500);
     await user.type(screen.getByLabelText('제목'), '설명회 같이 가요');
     await user.type(screen.getByLabelText('본문'), '끝나고 저녁도 먹어요');

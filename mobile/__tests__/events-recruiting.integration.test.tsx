@@ -264,13 +264,13 @@ describe('a refusal on the post', () => {
   });
 });
 
-describe('+ 파티 모집', () => {
+describe('+ 파티 모집하기', () => {
   it('opens 파티 만들기 with the event chosen, without a Quest of the event', async () => {
     answerEvents(server, { quests: [DINNER] });
     const user = await openEvents();
     await openSheet(user);
 
-    await user.press(screen.getByRole('button', { name: '파티 모집' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(shownAddress()).toBe(`/party-form?eventId=${CAREER.id}`);
@@ -286,7 +286,7 @@ describe('+ 파티 모집', () => {
     const user = await openEvents();
     await openSheet(user);
 
-    await user.press(screen.getByRole('button', { name: '파티 모집' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(shownAddress()).toBe(`/room/${shared.id}`);
@@ -301,7 +301,7 @@ describe('+ 파티 모집 with a Quest the User holds alone for the event', () =
     const user = await openEvents();
     await openSheet(user);
 
-    await user.press(screen.getByRole('button', { name: '파티 모집' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(shownAddress()).toBe(`/party-form?questId=${MY_CAREER.id}`);
@@ -316,7 +316,7 @@ describe('+ 파티 모집 with a Quest the User holds alone for the event', () =
     const user = await openEvents();
     await openSheet(user);
 
-    await user.press(screen.getByRole('button', { name: '파티 모집' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(shownAddress()).toBe(`/party-form?eventId=${CAREER.id}`);

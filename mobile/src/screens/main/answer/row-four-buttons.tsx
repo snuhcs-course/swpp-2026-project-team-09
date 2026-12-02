@@ -6,6 +6,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -18,6 +19,7 @@ import { droppedLine } from '@/features/assistant/dropped-line';
 import { newPartyOf, partiesOf } from '@/features/assistant/row-four-inputs';
 import type { PlanInvitation } from '@/features/assistant/use-plan-invitation';
 import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 import { type JoinFlow, useJoinFlow } from '../../party/use-join-flow';
 import { type ActTold, type TellAct, useTellAct } from '../library/act-stage';
 import { type RowFourActions, useRowFourActions } from './row-four-actions';
@@ -39,14 +41,14 @@ interface Pressed {
   busy?: boolean;
 }
 
-// "새로 모집": a recalculation for an event, or words to the Assistant, which knows the activity a search was for.
+// "파티 모집하기" (P06 ticket 195; "새로 모집" until then): a recalculation for an event, or words to the Assistant, which knows the activity a search was for.
 function recruit(input: PlanInput, plan: Plan, { change }: ShownAnswer, { ask }: RowFourActions): Pressed {
   const party = newPartyOf(input, plan);
   return {
-    label: '새로 모집',
+    label: ROOM_WORDS.recruit,
     onPress: () => {
       if (party === null) {
-        ask('새로 모집');
+        ask(ROOM_WORDS.recruit);
       } else {
         change(() => party);
       }
@@ -54,14 +56,14 @@ function recruit(input: PlanInput, plan: Plan, { change }: ShownAnswer, { ask }:
   };
 }
 
-// "새로 모집" with no Plan, as the main server offers it: a Global Event's new 파티 recalculated as it gave it, or the
+// "파티 모집하기" with no Plan, as the main server offers it: a Global Event's new 파티 recalculated as it gave it, or the
 // activity's words to the Assistant.
 function recruitOffered({ title, input }: RecruitOffer, { change }: ShownAnswer, { ask }: RowFourActions): Pressed {
   return {
-    label: '새로 모집',
+    label: ROOM_WORDS.recruit,
     onPress: () => {
       if (input === undefined) {
-        ask(`${title} 새로 모집`);
+        ask(`${title} ${ROOM_WORDS.recruit}`);
       } else {
         change(() => input);
       }
@@ -144,7 +146,7 @@ function toldFor(props: RowFourButtonsProps, { actions, flow }: { actions: RowFo
   }
   const { input } = answer;
   if (input.kind === 'new-quest') {
-    const words = invitation.sending ? '올리는 중이에요' : '만들고 모집하기';
+    const words = invitation.sending ? '올리는 중이에요' : ROOM_WORDS.recruit;
     return { row: toldOf({ label: words, onPress: invitation.invite }, busy), more: null };
   }
   if (input.kind !== 'events' && input.kind !== 'quests') {

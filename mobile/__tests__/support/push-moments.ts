@@ -51,7 +51,7 @@ export async function sendParty(user: User, friends: readonly string[]): Promise
     router.navigate('/party');
   });
   await pass(500);
-  await user.press(screen.getByRole('button', { name: '파티 만들기' }));
+  await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
   await pass(500);
   await fillPublic(user);
   if (friends.length > 0) {

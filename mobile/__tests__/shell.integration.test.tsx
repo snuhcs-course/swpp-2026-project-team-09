@@ -170,7 +170,7 @@ describe('파티', () => {
     const user = await openMain();
     await user.press(screen.getByRole('tab', { name: /^파티/u }));
 
-    await user.press(screen.getByRole('button', { name: '파티 만들기' }));
+    await user.press(screen.getByRole('button', { name: '퀘스트 만들기' }));
 
     expect(screen.getByRole('header', { name: '퀘스트 만들기' })).toBeVisible();
   });

@@ -6,6 +6,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: a Friend and a Party member, recent, old (2 minutes) and too old (10 minutes); a member who is a
@@ -40,7 +41,7 @@ describe('toCards of Friends', () => {
       subLabel: '경영학과',
       title: '김민준',
       lines: [{ icon: 'route', text: '도보 4분' }],
-      primary: { label: '파티 만들기', action: 'private-party', userId: 'min-jun' },
+      primary: { label: '파티 모집하기', action: 'private-party', userId: 'min-jun' },
       secondary: null,
       position: HALL,
     });

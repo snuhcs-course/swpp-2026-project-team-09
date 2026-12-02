@@ -56,7 +56,7 @@ function submit(name: string): ReturnType<typeof screen.getByRole> {
 
 async function openForm(): Promise<User> {
   const user = await openAt('/party');
-  await user.press(screen.getByRole('button', { name: '파티 만들기' }));
+  await user.press(screen.getByRole('button', { name: '퀘스트 만들기' }));
   await pass(500);
   return user;
 }
@@ -144,7 +144,7 @@ describe('a public 파티', () => {
       { userId: MIN_JUN_HOLDER.id },
       { userId: SEO_YEON_HOLDER.id },
     ]);
-    expect(toast()).toHaveTextContent('파티를 올렸어요 · 1명에게 초대 요청 · 1명은 초대하지 못했어요');
+    expect(toast()).toHaveTextContent('파티를 모집했어요 · 1명에게 초대 요청 · 1명은 초대하지 못했어요');
     expect(toastIcon()).toBe('alert');
     expect(screen.getByRole('tab', { name: /^내 파티/u })).toBeSelected();
   });
@@ -182,7 +182,7 @@ describe('inviting into a 파티 full at that moment', () => {
     await user.press(submit('파티 모집하기'));
     await pass(500);
 
-    expect(toast()).toHaveTextContent('파티를 올렸어요 · 자리가 다 차서 초대할 수 없어요');
+    expect(toast()).toHaveTextContent('파티를 모집했어요 · 자리가 다 차서 초대할 수 없어요');
     expect(toastIcon()).toBe('alert');
   });
 });
@@ -250,7 +250,7 @@ describe('a private 파티', () => {
     await invite(user, [MIN_JUN_HOLDER.name]);
     await user.press(screen.getByRole('button', { name: '인원 늘리기' }));
 
-    await user.press(submit('파티 만들기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
 
     expect(server.received('POST /quests/own')[0]?.body).toEqual({
@@ -260,7 +260,7 @@ describe('a private 파티', () => {
       joinPolicy: 'closed',
       subQuest: { title: '저녁 같이' },
     });
-    expect(toast()).toHaveTextContent('파티를 만들었어요 · 1명에게 초대 요청');
+    expect(toast()).toHaveTextContent('파티를 모집했어요 · 1명에게 초대 요청');
   });
 
   it('opens from a Friend as 비공개 with the Friend chosen, and invites the Friend once made', async () => {
@@ -269,14 +269,14 @@ describe('a private 파티', () => {
     expect(screen.getByRole('button', { name: `친구 초대 ${MIN_JUN_HOLDER.name}` })).toBeVisible();
     await user.type(screen.getByLabelText('제목'), '저녁 같이');
 
-    await user.press(submit('파티 만들기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
 
     expect(server.received('POST /quests/own')[0]?.body).toMatchObject({ joinPolicy: 'closed' });
     expect(server.received(`POST /quests/${MY_HIKE.id}/invitations`).map(({ body }) => body)).toEqual([
       { userId: MIN_JUN_HOLDER.id },
     ]);
-    expect(toast()).toHaveTextContent('파티를 만들었어요 · 1명에게 초대 요청');
+    expect(toast()).toHaveTextContent('파티를 모집했어요 · 1명에게 초대 요청');
   });
 });
 
