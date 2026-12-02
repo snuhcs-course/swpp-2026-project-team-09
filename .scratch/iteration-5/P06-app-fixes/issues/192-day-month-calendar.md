@@ -40,6 +40,9 @@ months on would have been saved on day 21. `dayIndex` now keeps any day from tod
   its handle and head (`pullBody={false}`), so the two never meet. The new month slides in from its side, unless the
   phone's reduce-motion setting is on.
 - The calendar moved to `screens/month-calendar.tsx`.
+- `지우기` beside `오늘` in the head (the owner's "넣어야지"): while a new Quest's form holds a day, it takes the day away
+  with the times on it (`withoutDay`) and closes the sheet. A new Quest with a day needs a time, so a day picked by
+  mistake had no way out. An edit has no `지우기`: a day taken away there would move no stored step.
 
 ## What else reads a Quest's day
 

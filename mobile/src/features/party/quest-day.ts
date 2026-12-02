@@ -43,6 +43,21 @@ export function withDay(form: PartyForm, dayAt: string): PartyForm {
   };
 }
 
+// 날짜 taken away (P06 ticket 192): the day goes, and with it the times on it, of the form and of every step added. A
+// new Quest with a day needs a time, so a day picked by mistake needs a way out.
+export function withoutDay(form: PartyForm): PartyForm {
+  return {
+    ...form,
+    day: null,
+    startsAt: null,
+    endsAt: null,
+    steps: form.steps.map(({ content, shown }) => ({
+      content: { ...content, startsAt: null, endsAt: null },
+      shown: { ...shown, startsAt: null, endsAt: null },
+    })),
+  };
+}
+
 function endOn(instant: string | null, dayAt: string): string | null {
   return instant === null ? null : onDayOf(instant, dayAt);
 }
