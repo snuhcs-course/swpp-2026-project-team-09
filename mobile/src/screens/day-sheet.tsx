@@ -67,6 +67,17 @@ interface DaySheetProps {
   onClose: () => void;
   // Noon of the day chosen.
   onPick: (dayAt: string) => void;
+  // Takes the day away: `지우기`, while one is held. Left out where a day cannot be taken away.
+  onClear?: () => void;
+}
+
+// A word in the head that does something, as a link: `오늘`, `지우기`.
+function HeadWord({ words, onPress }: { words: string; onPress: () => void }): ReactElement {
+  return (
+    <Pressable accessibilityRole="button" hitSlop={space[3]} onPress={onPress}>
+      <Text style={styles.quick}>{words}</Text>
+    </Pressable>
+  );
 }
 
 // The day and the month in sight, both set anew at each opening: the month of the day chosen before.
@@ -91,9 +102,9 @@ function useChoice(open: boolean, opened: number, today: Date): Choice {
   return { day, setDay, month, setMonth };
 }
 
-// 퀘스트 만들기's `날짜` (P06 tickets 180 and 192): a month calendar from today on, `오늘` at the head's right, and
-// `확인`. A Quest is on one day.
-export function DaySheet({ open, value, onClose, onPick }: DaySheetProps): ReactElement {
+// 퀘스트 만들기's `날짜` (P06 tickets 180 and 192): a month calendar from today on, `오늘` at the head's right and
+// `지우기` beside it while a day is held, and `확인`. A Quest is on one day.
+export function DaySheet({ open, value, onClose, onPick, onClear }: DaySheetProps): ReactElement {
   const today = now();
   const { day, setDay, month, setMonth } = useChoice(open, value === null ? 0 : dayIndex(value, today), today);
   return (
@@ -101,16 +112,24 @@ export function DaySheet({ open, value, onClose, onPick }: DaySheetProps): React
       head={
         <View style={styles.head}>
           <SheetTitle>날짜</SheetTitle>
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={space[3]}
-            onPress={() => {
-              setDay(0);
-              setMonth(monthOf(today, 0));
-            }}
-          >
-            <Text style={styles.quick}>오늘</Text>
-          </Pressable>
+          <View style={styles.headWords}>
+            {value === null || onClear === undefined ? null : (
+              <HeadWord
+                onPress={() => {
+                  onClear();
+                  onClose();
+                }}
+                words="지우기"
+              />
+            )}
+            <HeadWord
+              onPress={() => {
+                setDay(0);
+                setMonth(monthOf(today, 0));
+              }}
+              words="오늘"
+            />
+          </View>
         </View>
       }
       label="날짜"
@@ -140,5 +159,6 @@ const styles = StyleSheet.create({
   body: { gap: 14, paddingHorizontal: space[5] },
   days: { gap: space[2] },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  headWords: { flexDirection: 'row', gap: space[4] },
   quick: { fontFamily: font.bold, fontSize: 15, lineHeight: 22, color: color.snuBlue },
 });

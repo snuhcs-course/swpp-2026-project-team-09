@@ -192,3 +192,42 @@ describe("날짜's swipe", () => {
     expect(title()).toHaveTextContent('2026년 12월');
   });
 });
+
+// 지우기 (P06 ticket 192, the owner's word "넣어야지"): a chosen 날짜 can be taken away, from the head beside 오늘, while the
+// form holds one. Partitions: a day held, none held, a sheet given no way to clear.
+describe("날짜's 지우기", () => {
+  it('clears the day and closes the sheet while the form holds one', async () => {
+    const user = userEvent.setup();
+    const onClear = jest.fn<undefined, []>();
+    const onClose = jest.fn<undefined, []>();
+    await render(
+      <OverlayHost>
+        <DaySheet
+          onClear={onClear}
+          onClose={onClose}
+          onPick={noop}
+          open
+          value={new Date('2026-12-09T12:00:00+09:00').toISOString()}
+        />
+      </OverlayHost>,
+    );
+
+    await user.press(day('지우기'));
+
+    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('is not there while no day is held, or for a sheet that cannot clear', async () => {
+    const view = await render(
+      <OverlayHost>
+        <DaySheet onClear={noop} onClose={noop} onPick={noop} open value={null} />
+      </OverlayHost>,
+    );
+    expect(screen.queryByRole('button', { name: '지우기' })).toBeNull();
+    await view.unmount();
+
+    await openSheet(new Date('2026-12-09T12:00:00+09:00').toISOString());
+    expect(screen.queryByRole('button', { name: '지우기' })).toBeNull();
+  });
+});
