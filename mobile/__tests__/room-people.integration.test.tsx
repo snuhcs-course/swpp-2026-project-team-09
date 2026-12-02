@@ -8,6 +8,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -23,6 +24,7 @@ import {
   answer,
   answerMyParty,
   answerRoom,
+  fromMenu,
   HIS_PICNIC,
   ME_HOLDER,
   MIN_JUN_HOLDER,
@@ -35,7 +37,7 @@ import {
 } from './support/room';
 import { askMainServer, JI_WOO, JOIN_REQUESTS, ME_ID, MIN_JUN, PHONE_NOW } from './support/server';
 
-// The room's 신청, 초대 중 and 멤버, and leaving it, against the fake main server.
+// The room's 신청 and 멤버 with the Friends invited, and leaving it, against the fake main server.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -83,7 +85,7 @@ function titleIcons(name: string): unknown[] {
 
 // Every row but the last has a line under it.
 function expectLinesBetween(name: string): void {
-  const rows = section(name).getAllByTestId('person-row');
+  const rows = section(name).getAllByTestId(/^(?:person|seat)-row$/u);
   rows.forEach((row, index) => {
     expect(row).toHaveStyle({ borderBottomWidth: index === rows.length - 1 ? 0 : 1 });
   });
@@ -133,17 +135,18 @@ describe('신청', () => {
   });
 });
 
+// Inside 멤버, dimmed, since P06 ticket 198: no section of their own.
 describe('초대 중', () => {
-  it("lists the Leader's invitations dimmed, without 응답 대기, and cancels one", async () => {
+  it("lists the Leader's invitations dimmed inside 멤버, without 응답 대기, and cancels one", async () => {
     server.on(`GET ${QUEST}/invitations`, { status: 200, body: [INVITATION] });
     server.on(`DELETE ${QUEST}/invitations/qi9`, { status: 204 });
     const user = await openRoom();
 
-    expect(section('초대 중').getByRole('header', { name: '초대 중 1' })).toBeVisible();
-    expect(titleIcons('초대 중')).toEqual([]);
-    expect(section('초대 중').queryByText('응답 대기')).toBeNull();
-    expectLinesBetween('초대 중');
-    await user.press(section('초대 중').getByRole('button', { name: '초대 취소' }));
+    expect(screen.queryByLabelText('초대 중')).toBeNull();
+    expect(section('멤버').getByText('초대 중')).toBeVisible();
+    expect(section('멤버').queryByText('응답 대기')).toBeNull();
+    expectLinesBetween('멤버');
+    await user.press(section('멤버').getByRole('button', { name: '초대 취소' }));
     await pass(500);
 
     expect(server.received(`DELETE ${QUEST}/invitations/qi9`)).toHaveLength(1);
@@ -170,7 +173,7 @@ describe('초대 중', () => {
 
     await openRoom(HIS_PICNIC);
 
-    expect(screen.queryByLabelText('초대 중')).toBeNull();
+    expect(screen.queryByText('초대 중')).toBeNull();
     expect(server.received(`GET ${QUEST}/invitations`)).toEqual([]);
   });
 });
@@ -198,7 +201,9 @@ describe('멤버', () => {
     expect(section('멤버').getByRole('header', { name: '멤버 4' })).toBeVisible();
     expect(titleIcons('멤버')).toEqual([]);
     expect(section('멤버').getByText('4/6명')).toHaveStyle({ color: color.party });
-    expect(section('멤버').queryByText('2자리 남음')).toBeNull();
+    // The seats left are said once, by the empty seat at the list's end (P06 ticket 198).
+    expect(section('멤버').getAllByText('2자리 남음')).toHaveLength(1);
+    expect(section('멤버').getByRole('button', { name: '친구 초대 · 2자리 남음' })).toBeVisible();
     // The crown alone marks the Leader: no pill of words, and a screen reader still says 파티장.
     expect(section('멤버').getByLabelText('파티장')).toBeVisible();
     expect(section('멤버').queryByText('파티장')).toBeNull();
@@ -253,7 +258,7 @@ describe('leaving the room', () => {
     server.on(`DELETE ${QUEST}`, { status: 204 });
     const user = await openRoom(HIS_PICNIC);
 
-    await user.press(screen.getByRole('button', { name: '파티 나가기' }));
+    await fromMenu(user, '파티 나가기');
     expect(screen.getByRole('header', { name: '파티에서 나갈까요?' })).toBeVisible();
     expect(
       screen.getByText(
@@ -287,9 +292,9 @@ describe('ending the Quest from the room', () => {
     server.on(`POST ${QUEST}/end`, { status: 204 });
     const user = await openRoom();
 
-    await user.press(screen.getByRole('button', { name: '퀘스트 없애기' }));
-    expect(screen.getByRole('header', { name: '퀘스트를 없앨까요?' })).toBeVisible();
-    await answer(user, '퀘스트 없애기');
+    await fromMenu(user, '삭제하기');
+    expect(screen.getByRole('header', { name: '퀘스트를 삭제할까요?' })).toBeVisible();
+    await answer(user, '삭제');
 
     const asked = server.received().map(({ method, path }) => `${method} ${path}`);
     // Less the position the phone sends while the Master Switch is on.
@@ -297,7 +302,7 @@ describe('ending the Quest from the room', () => {
       'POST /lobby',
       ...requests,
     ]);
-    expect(toast()).toHaveTextContent(/^퀘스트를 없앴어요$/u);
+    expect(toast()).toHaveTextContent(/^퀘스트를 삭제했어요$/u);
     expect(shownAddress()).toBe('/main');
   });
 });

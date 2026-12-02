@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { OtherParty } from '@/features/quests/room-adapter';
@@ -57,7 +58,7 @@ export function openAsk(others: number, otherParty: OtherParty | null, onConfirm
   const notice = others > 0 ? `멤버 ${String(others)}명에게 알림이 가요. ` : '';
   return {
     title: '파티를 활성화할까요?',
-    body: `${notice}수락한 멤버끼리만 서로 위치를 볼 수 있어요.${switchLine(otherParty)}`,
+    body: `${notice}수락한 멤버끼리 서로의 정확한 위치를 봐요.${switchLine(otherParty)}`,
     confirm: '활성화',
     danger: false,
     onConfirm,

@@ -10,6 +10,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { clockOf } from '../assistant/free-time/free-time.js';
@@ -193,7 +194,7 @@ function joinWords(told: Of<'join-accepted'> | Of<'join-declined'> | Of<'join-as
 // what happened and its line names the 파티, as a request to join's do. A member's ring, with the push's body; a request
 // or an invitation that waited is only in 알림.
 const GONE: Record<GoneKind, { title: string; line: string; body: string | null }> = {
-  'party-ended': { title: '파티가 없어졌어요', line: '님이 없앴어요', body: '님이 파티를 없앴어요.' },
+  'party-ended': { title: '파티가 없어졌어요', line: '님이 삭제했어요', body: '님이 파티를 삭제했어요.' },
   'party-removed': { title: '파티에서 내보내졌어요', line: '님의 파티', body: '님이 파티에서 내보냈어요.' },
   'join-cancelled': { title: '파티가 없어져 신청이 취소됐어요', line: '님의 파티', body: null },
   'invitation-cancelled': { title: '파티가 없어져 초대가 취소됐어요', line: '님의 파티', body: null },

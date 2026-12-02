@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -92,7 +93,7 @@ describe('The Leader ending a 파티', () => {
           kind: 'party-ended',
           title: '파티가 없어졌어요',
           ahead: null,
-          line: '점심 같이 · 홍길동님이 없앴어요',
+          line: '점심 같이 · 홍길동님이 삭제했어요',
           at: AT,
           url: `/main?card=party-gone:${questId}`,
           read: false,

@@ -11,6 +11,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -26,6 +27,7 @@ import {
   answerMyParty,
   answerRoom,
   DINNER_PARTY_MINE,
+  fromMenu,
   ME_HOLDER,
   myPicnicParty,
   openRoom,
@@ -187,9 +189,9 @@ describe("the Leader's ending sheet", () => {
     answerMyParty(server, mine);
     const user = await openRoom(quest);
 
-    await user.press(screen.getByRole('button', { name: '퀘스트 없애기' }));
+    await fromMenu(user, '삭제하기');
 
-    expect(screen.getByRole('header', { name: '퀘스트를 없앨까요?' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '퀘스트를 삭제할까요?' })).toBeVisible();
     expect(screen.getByText(words)).toBeVisible();
   });
 
@@ -198,7 +200,7 @@ describe("the Leader's ending sheet", () => {
     server.on('GET /parties', { status: 200, body: [PICNIC_PARTY] });
     const user = await openRoom(PRIVATE);
 
-    await user.press(screen.getByRole('button', { name: '퀘스트 없애기' }));
+    await fromMenu(user, '삭제하기');
 
     expect(screen.getByText('멤버 2명의 퀘스트에서도 사라져요. 활성화 중이라 위치 공유도 바로 멈춰요.')).toBeVisible();
   });
@@ -215,7 +217,7 @@ describe('switching from another Party', () => {
 
     expect(
       screen.getByText(
-        '멤버 2명에게 알림이 가요. 수락한 멤버끼리만 서로 위치를 볼 수 있어요.\n한 번에 한 파티에만 참여할 수 있어요. 내가 켠 ‘저녁 먹으러 가요’ 활성화는 꺼져요.',
+        '멤버 2명에게 알림이 가요. 수락한 멤버끼리 서로의 정확한 위치를 봐요.\n한 번에 한 파티에만 참여할 수 있어요. 내가 켠 ‘저녁 먹으러 가요’ 활성화는 꺼져요.',
       ),
     ).toBeVisible();
     await answer(user, '활성화');
@@ -298,12 +300,14 @@ describe('파티 채팅', () => {
 });
 
 describe('what the frame does not draw, which the room keeps', () => {
-  it('keeps the edit (the title pencil), handing over the role and a member who opens the map', async () => {
+  it('keeps the edit (the ⋮’s 수정하기 since P06 ticket 198), handing over the role and a member who opens the map', async () => {
     answerMyParty(server, myPicnicParty(ME_ID));
 
-    await openRoom();
+    const user = await openRoom();
 
-    expect(screen.getByRole('button', { name: '퀘스트 수정' })).toBeVisible();
+    await user.press(screen.getByRole('button', { name: '더보기' }));
+    expect(screen.getByRole('menuitem', { name: '수정하기' })).toBeVisible();
+    await user.press(screen.getByTestId('more-menu-outside'));
     expect(screen.getByRole('button', { name: '김민준님에게 파티장 넘기기' })).toBeVisible();
     // The row itself, read as the name and its line, not its buttons ("김민준님 …").
     expect(within(screen.getByLabelText('멤버')).getByRole('button', { name: /^김민준(?: · |$)/u })).toBeVisible();

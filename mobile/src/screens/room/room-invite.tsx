@@ -4,24 +4,22 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactElement, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from '@/design-system/scaled-text';
 import type { Friend } from '@/api/types';
 import { friendsQuery, QUESTS_KEY, SENT_INVITATIONS_KEY, sentInvitationsQuery } from '@/api/queries';
-import { color, font, useToast } from '@/design-system';
+import { color, Icon, radius, size, useToast } from '@/design-system';
 import { MAX_CAPACITY } from '@/features/party/making';
 import type { RoomView } from '@/features/quests/room-adapter';
 import { useAskForPush } from '@/push/push-ask-host';
 import { FriendSheet } from '../party/form/friend-sheet';
 import { FULL_TO_INVITE, invite, type InviteRefusals } from '../party/form/use-send';
-import { TextRow } from './text-row';
+import { PersonRow } from './person-row';
 import { useQuestChange } from './use-quest-change';
-
-export const ROOM_FULL = '자리가 다 찼어요 · 파티 설정에서 인원을 늘릴 수 있어요';
 
 // Whoever may invite: the Leader, also of a Quest taken alone, which an invitation gathers, but not of a seat's stay,
 // which takes nobody (P06 ticket 67).
@@ -91,27 +89,35 @@ function useInvite(
   return { friends, most: placesLeft(room), send };
 }
 
-// "+ 친구 초대", a row of its own at the end of the members (P06 ticket 90): the 파티 form's sheet of Friends, and the
-// invitations sent at once. Full, it says so instead of opening.
+// The members' last row, an empty seat in a member row's shape (P06 ticket 198): a dashed round with + where a face
+// stands, "친구 초대" and the seats left. Its press opens the 파티 form's sheet of Friends, the invitations sent at
+// once. With no seat left there is no row.
 export function InviteRow({ room }: { room: RoomView }): ReactElement | null {
   const [open, setOpen] = useState(false);
   const allowed = invites(room);
   const { friends, most, send } = useInvite(room, allowed);
-  if (!allowed) {
+  if (!allowed || most === 0) {
     return null;
   }
+  const seats = `${String(most)}자리 남음`;
   return (
-    <View>
-      <TextRow
-        disabled={most === 0}
+    <>
+      <PersonRow
+        department={seats}
+        face={
+          <View style={styles.seat}>
+            <Icon color={color.inkMuted} name="plus" size={18} />
+          </View>
+        }
+        label={`친구 초대 · ${seats}`}
+        last
+        line={null}
+        name="친구 초대"
         onPress={() => {
           setOpen(true);
         }}
-        testID="invite-row"
-      >
-        + 친구 초대
-      </TextRow>
-      {most === 0 ? <Text style={styles.caption}>{ROOM_FULL}</Text> : null}
+        testID="seat-row"
+      />
       <FriendSheet
         chosen={[]}
         friends={friends}
@@ -123,10 +129,19 @@ export function InviteRow({ room }: { room: RoomView }): ReactElement | null {
         }}
         open={open}
       />
-    </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  caption: { fontFamily: font.regular, fontSize: 12, lineHeight: 16, color: color.inkFaint },
+  seat: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: size.avatar,
+    height: size.avatar,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: color.borderStrong,
+    borderRadius: radius.full,
+  },
 });
