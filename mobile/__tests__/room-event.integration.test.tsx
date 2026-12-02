@@ -76,7 +76,8 @@ describe("a press on the event's step in a Quest's room", () => {
     answerRoom(server, MY_CAREER);
     answerEvents(server, { quests: [DINNER, MY_CAREER] });
     const user = await openRoom(MY_CAREER);
-    expect(eventStep()).toHaveAccessibleName('1 18:00–20:00 · 301동 대강당');
+    // The row is named by its step's title, the event's, also when the Quest has the same title (P06 ticket 197).
+    expect(eventStep()).toHaveAccessibleName(`1 ${CAREER.title} 18:00–20:00 · 301동 대강당`);
     expect(eventStep().props.accessibilityHint).toBe('행사 자세히 보기');
     expect(within(eventStep()).getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
     // The event is the 일정's row: the head has no line of its own for it (P06 ticket 180).
