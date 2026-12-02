@@ -282,7 +282,8 @@ describe('leaving the room', () => {
 
 describe('ending the Quest from the room', () => {
   it.each([
-    ['leading the Party', myPicnicParty(ME_ID), ['POST /parties/mine/end', `POST ${QUEST}/end`]],
+    // The Party's Leader leaves it too: the main server closes the Party with the Quest (P06 ticket 202).
+    ['leading the Party', myPicnicParty(ME_ID), ['POST /parties/mine/leave', `POST ${QUEST}/end`]],
     ['only in the Party', myPicnicParty(MIN_JUN.id), ['POST /parties/mine/leave', `POST ${QUEST}/end`]],
     ['in no Party', null, [`POST ${QUEST}/end`]],
   ])('ends the Quest for every Holder, the Leader %s', async (_where, mine, requests) => {

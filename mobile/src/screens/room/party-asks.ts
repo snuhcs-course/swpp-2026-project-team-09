@@ -12,34 +12,29 @@ import type { Ask } from './confirm-sheet';
 // The questions before entering, opening or leaving an activation, wherever it is entered: the room, 알림's 파티 켜기,
 // 내 파티's strip and the map's 활성 파티 (P06 ticket 19 moved them here from the room's activation box).
 
-// The question before leaving the 활성화, also asked from the map for a Party tied to no Quest.
-export function leaveAsk(onConfirm: () => void): Ask {
+// The question before 활성화 끄기, the same for every member, the Party's Leader too, also asked from the map: only the
+// User's own sharing stops (P06 ticket 202).
+export function offAsk(onConfirm: () => void): Ask {
   return {
-    title: '활성화에서 나갈까요?',
-    body: '내 위치 공유가 멈추고 멤버 위치도 볼 수 없어요.\n파티에는 그대로 남아요.',
-    confirm: '나가기',
+    title: '활성화를 끌까요?',
+    body: '내 위치 공유만 멈춰요. 다른 멤버는 그대로예요.',
+    confirm: '끄기',
     danger: true,
     onConfirm,
   };
 }
 
-// The frame's words for the other Party: the User leaves it, or ends the one the User switched on (leads).
+// The frame's words for the other Party, which the User turns off for themselves alone (P06 ticket 202).
 function switchLine(otherParty: OtherParty | null): string {
   if (otherParty === null) {
     return '';
   }
-  const { title, leads } = otherParty;
-  return `\n한 번에 한 파티에만 참여할 수 있어요. ${
-    leads ? `내가 켠 ‘${title}’ 활성화는 꺼져요.` : `지금 참여 중인 ‘${title}’ 활성화에서는 나가게 돼요.`
-  }`;
+  return `\n한 번에 한 파티에만 참여할 수 있어요. 지금 참여 중인 ‘${otherParty.title}’ 활성화는 꺼져요.`;
 }
 
-// How the User gets out of the other Party first: `end` for one the User leads, as the sheet says.
-export function leavingOf(otherParty: OtherParty | null): boolean | 'end' {
-  if (otherParty === null) {
-    return false;
-  }
-  return otherParty.leads ? 'end' : true;
+// Whether the User first turns the other Party off for themselves.
+export function leavingOf(otherParty: OtherParty | null): boolean {
+  return otherParty !== null;
 }
 
 // The question before entering a Party while the User is in another.

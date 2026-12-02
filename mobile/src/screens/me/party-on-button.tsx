@@ -6,12 +6,12 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
 import { type ReactElement, useState } from 'react';
 import { myPartyQuery, questsQuery } from '@/api/queries';
-import { myUserId } from '@/auth/sign-in';
 import { Button, type RowAction } from '@/design-system';
 import { heldAlone } from '@/features/quests/adapter';
 import { otherPartyOf } from '@/features/quests/room-adapter';
@@ -34,7 +34,7 @@ export function usePartyOn(questId: string, label: string): { action: RowAction 
       : {
           label,
           onPress: (): void => {
-            entry.open(quest, otherPartyOf(myParty, false, myUserId()), false);
+            entry.open(quest, otherPartyOf(myParty, false), false);
           },
         };
   const sheets = (

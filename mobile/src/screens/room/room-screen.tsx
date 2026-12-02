@@ -57,18 +57,15 @@ function leaveRoom(): void {
   }
 }
 
-function partyOf(room: RoomView): 'leads' | 'member' | 'none' {
-  if (room.activation.state !== 'in') {
-    return 'none';
-  }
-  return room.activation.leadsParty ? 'leads' : 'member';
+function inParty(room: RoomView): boolean {
+  return room.activation.state === 'in';
 }
 
 // The question before 파티 나가기 or 삭제하기 (`ROOM_WORDS`). The Leader's says what removing does, the same for every kind,
 // and either adds that sharing stops while the Quest's Party is switched on.
 function goingAsk(room: RoomView, actions: RoomActions, onLeft: () => void): Ask {
-  const party = partyOf(room);
-  const switchedOn = room.leads ? room.activation.state !== 'none' : party !== 'none';
+  const party = inParty(room);
+  const switchedOn = room.leads ? room.activation.state !== 'none' : party;
   const live = switchedOn ? ' 활성화 중이라 위치 공유도 바로 멈춰요.' : '';
   const leave = (left: boolean): void => {
     if (left) {

@@ -4,6 +4,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -63,8 +64,10 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
+// P06 ticket 202: 활성화 끄기 is one button for every member, the Party's Leader too, and stops only the presser's own
+// sharing: the app no longer ends a Party for everyone.
 describe('활성화 while the User is in it', () => {
-  it('names those in, the User as 나; the Leader ends it for everyone in one request', async () => {
+  it('names those in, the User as 나; the Leader’s 활성화 끄기 leaves it, as a member’s does', async () => {
     answerMyParty(
       server,
       myPicnicParty(ME_ID, [
@@ -73,52 +76,32 @@ describe('활성화 while the User is in it', () => {
         { id: MIN_JUN.id, name: '김민준', department: '컴퓨터공학부' },
       ]),
     );
-    server.on('POST /parties/mine/end', { status: 204 });
+    server.on('POST /parties/mine/leave', { status: 204 });
     const user = await openRoom();
 
     expect(activationBox().getByLabelText('나, 이서연, 김민준 참여 중')).toBeVisible();
     await user.press(screen.getByRole('button', { name: '활성화 끄기' }));
-    expect(screen.getByText('모든 멤버의 위치 공유가 멈춰요.\n파티는 그대로 남아요.')).toBeVisible();
+    expect(screen.getByRole('header', { name: '활성화를 끌까요?' })).toBeVisible();
+    expect(screen.getByText('내 위치 공유만 멈춰요. 다른 멤버는 그대로예요.')).toBeVisible();
     await answer(user, '끄기');
 
-    expect(server.received('POST /parties/mine/end')).toHaveLength(1);
-    expect(server.received('DELETE /parties/mine/members/' + MIN_JUN.id)).toHaveLength(0);
-    expect(toast()).toHaveTextContent('활성화를 껐어요');
+    expect(server.received('POST /parties/mine/leave')).toHaveLength(1);
+    expect(server.received('POST /parties/mine/end')).toHaveLength(0);
+    expect(toast()).toHaveTextContent('활성화를 껐어요 · 내 위치 공유 멈춤');
   });
 
-  it('lets a member leave it', async () => {
+  it('gives a member the same 활성화 끄기, which leaves it', async () => {
     answerMyParty(server, myPicnicParty(MIN_JUN.id));
     server.on('POST /parties/mine/leave', { status: 204 });
     const user = await openRoom(HIS_PICNIC);
 
-    await user.press(screen.getByRole('button', { name: '활성화에서 나가기' }));
-    expect(screen.getByText('내 위치 공유가 멈추고 멤버 위치도 볼 수 없어요.\n파티에는 그대로 남아요.')).toBeVisible();
-    await answer(user, '나가기');
+    expect(screen.queryByRole('button', { name: '활성화에서 나가기' })).toBeNull();
+    await user.press(screen.getByRole('button', { name: '활성화 끄기' }));
+    expect(screen.getByText('내 위치 공유만 멈춰요. 다른 멤버는 그대로예요.')).toBeVisible();
+    await answer(user, '끄기');
 
     expect(server.received('POST /parties/mine/leave')).toHaveLength(1);
-    expect(toast()).toHaveTextContent('활성화에서 나왔어요 · 위치 공유 멈춤');
-  });
-});
-
-describe('a refused end of 활성화', () => {
-  it.each([
-    [
-      '활성화 끄기',
-      '끄기',
-      'POST /parties/mine/end',
-      refusal(403, 'NOT_PARTY_LEADER'),
-      '활성화를 켠 사람만 끌 수 있어요',
-    ],
-    ['활성화 끄기', '끄기', 'POST /parties/mine/end', refusal(404, 'NOT_IN_PARTY'), '활성화가 끝났어요'],
-  ])('says why "%s" was refused: %j', async (control, confirm, route, reply, words) => {
-    answerMyParty(server, myPicnicParty());
-    server.on(route, reply);
-    const user = await openRoom();
-
-    await user.press(screen.getByRole('button', { name: control }));
-    await answer(user, confirm);
-
-    expect(toast()).toHaveTextContent(words);
+    expect(toast()).toHaveTextContent('활성화를 껐어요 · 내 위치 공유 멈춤');
   });
 });
 
@@ -200,8 +183,8 @@ describe('a refused entry to 활성화', () => {
     server.on('POST /parties/mine/leave', refusal(404, 'NOT_IN_PARTY'));
     const user = await openRoom(HIS_PICNIC);
 
-    await user.press(screen.getByRole('button', { name: '활성화에서 나가기' }));
-    await answer(user, '나가기');
+    await user.press(screen.getByRole('button', { name: '활성화 끄기' }));
+    await answer(user, '끄기');
 
     expect(toast()).toHaveTextContent('활성화가 끝났어요');
   });
