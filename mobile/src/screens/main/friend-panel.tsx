@@ -46,6 +46,7 @@ import { type FriendView, PRESENCE_LABEL, withAge } from '@/features/friends/ada
 import { FRIEND_SEARCH, matchesFriend } from '@/features/friends/matches-friend';
 import { profileLabel } from '@/features/friends/profile';
 import { useFriends } from '@/features/friends/use-friends';
+import { FRIEND_PANEL_INSET } from './friend-panel-inset';
 import { ReceivedRequests } from './friend-panel-requests';
 import { useCoverMap } from './map-cover';
 
@@ -233,7 +234,7 @@ const FAINT_LINE = 'rgba(14, 19, 48, 0.08)';
 const styles = StyleSheet.create({
   search: { paddingTop: space[3], paddingHorizontal: space[5] },
   scroll: { flex: 1 },
-  list: { paddingRight: space[3], paddingBottom: space[3], paddingLeft: space[5] },
+  list: { paddingRight: FRIEND_PANEL_INSET.right, paddingBottom: space[3], paddingLeft: FRIEND_PANEL_INSET.left },
   // The `MainFriends` board's calendar button: a frame with a faint rim around the glass that fills it.
   meet: { width: MEET, height: MEET, borderWidth: 1, borderColor: FAINT_LINE, borderRadius: radius.full },
   fill: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full },
