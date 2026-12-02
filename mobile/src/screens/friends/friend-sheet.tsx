@@ -2,22 +2,23 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
-import { type ReactElement, type ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { type ReactElement, type ReactNode, useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { friendsQuery } from '@/api/queries';
 import type { Friend, FriendLevel } from '@/api/types';
-import { Avatar, BottomSheet, Button, color, font, SheetTitle, space, text } from '@/design-system';
+import { BottomSheet, Button, color, font, SheetTitle, space, text } from '@/design-system';
 import { closeFriendSheet, useAskedFriendSheet } from '@/features/friends/friend-sheet-asked';
 import { seenLevels } from '@/features/friends/seen-of-me';
 import { useMasterSwitch } from '@/features/sharing/use-master-switch';
-import { useReduceMotionSetting } from '@/hooks/use-reduce-motion';
 import { LocationExplanation } from '../main/location-explanation';
 import { type SharingSwitch, useSharingSwitch } from '../me/use-sharing-switch';
 import { LevelTrack } from './level-track';
+import { MomentFaces, RisingIn } from './moment-motion';
 import { type Levels, useLevels } from './use-levels';
 import { becameFriends } from './words';
 
@@ -28,49 +29,15 @@ const SEEN_NOW: Readonly<Record<FriendLevel, string>> = {
   exact: '내 정확한 위치까지',
 };
 
-const MEET_MS = 600;
-// How far apart each face starts from where they touch.
-const APART = 28;
-
-// The two faces coming together once, the Friend's from the left and the User's from the right; still where the phone
-// asks for less motion. The phone answers that only after the first render, so the faces start apart until it says
-// it asks for less: started together, they had nowhere to come from (P06 ticket 182).
-function Faces({ name }: { name: string }): ReactElement {
-  const reduce = useReduceMotionSetting();
-  const apart = useRef(new Animated.Value(reduce === true ? 0 : 1)).current;
-  useEffect(() => {
-    const meeting = Animated.timing(apart, { toValue: 0, duration: MEET_MS, useNativeDriver: true });
-    if (reduce === false) {
-      meeting.start();
-    } else if (reduce === true) {
-      apart.setValue(0);
-    }
-    return (): void => {
-      meeting.stop();
-    };
-  }, [apart, reduce]);
-  const shift = (side: -1 | 1): object => ({
-    transform: [{ translateX: apart.interpolate({ inputRange: [0, 1], outputRange: [0, side * APART] }) }],
-  });
-  return (
-    <View style={styles.faces}>
-      <Animated.View style={shift(-1)} testID="moment-face">
-        <Avatar name={name} ring="friend" size="lg" />
-      </Animated.View>
-      <Animated.View style={[styles.me, shift(1)]} testID="moment-face">
-        <Avatar name="나" size="lg" />
-      </Animated.View>
-    </View>
-  );
-}
-
 // The friend sheet's head at the moment two Users became Friends.
 export function MomentHead({ name, masterOn }: { name: string; masterOn: boolean }): ReactElement {
   return (
     <View style={styles.head}>
-      <Faces name={name} />
-      <SheetTitle>{becameFriends(name)}</SheetTitle>
-      {masterOn ? <Text style={styles.sub}>이제 서로 지도에서 볼 수 있어요</Text> : null}
+      <MomentFaces name={name} />
+      <RisingIn>
+        <SheetTitle>{becameFriends(name)}</SheetTitle>
+        {masterOn ? <Text style={styles.sub}>이제 서로 지도에서 볼 수 있어요</Text> : null}
+      </RisingIn>
     </View>
   );
 }
@@ -200,8 +167,6 @@ export function FriendSheetHost(): ReactElement | null {
 
 const styles = StyleSheet.create({
   head: { alignItems: 'center', gap: space[2] },
-  faces: { flexDirection: 'row', justifyContent: 'center', paddingVertical: space[2] },
-  me: { marginLeft: -space[3] },
   sub: { ...text.body, color: color.inkMuted, textAlign: 'center' },
   body: { gap: space[3], paddingHorizontal: space[5] },
   label: { ...text.label, color: color.inkMuted },

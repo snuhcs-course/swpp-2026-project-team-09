@@ -2,10 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useState } from 'react';
-import { type StyleProp, StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
+import { Platform, type StyleProp, StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
+import { Text } from './scaled-text';
 import { TextEntry, type TextEntryProps } from './text-entry';
 import { color, radius, size, space, text } from './tokens';
 
@@ -28,7 +30,46 @@ export type InputBoxProps = Omit<TextEntryProps, 'style' | 'placeholderTextColor
   inset?: { left: number; right: number };
   // Styles the box, not the words.
   boxStyle?: StyleProp<ViewStyle>;
+  // Latin letters drawn as capitals, while the field keeps what was typed. Not with `leading`.
+  capitals?: boolean;
 };
+
+// A font whose letters are all one width, so that a capital stands where its small letter would.
+const EVEN = Platform.select({ ios: 'Menlo', default: 'monospace' });
+
+// What was typed with its Latin letters in capitals, letter for letter.
+export function capitalsOf(typed: string): string {
+  return typed.replaceAll(/[a-z]/gu, (letter) => letter.toUpperCase());
+}
+
+// A field that only looks capital: rewriting its value to capitals while a keyboard composes typed each letter twice
+// (P06 ticket 194), and so does `textTransform` on Android. Its own letters are hidden and the capitals drawn over them
+// in a font of even widths, so that the caret, the selection and its handles stand where they would (P06 ticket 205).
+function Capitals({
+  typed,
+  inset,
+  disabled,
+}: {
+  typed: string;
+  inset: InputBoxProps['inset'];
+  disabled: boolean;
+}): ReactElement {
+  return (
+    <View style={styles.over} testID="input-capitals">
+      <Text
+        numberOfLines={1}
+        style={[
+          styles.words,
+          styles.even,
+          disabled && styles.disabledWords,
+          inset && { paddingLeft: inset.left, paddingRight: inset.right },
+        ]}
+      >
+        {capitalsOf(typed)}
+      </Text>
+    </View>
+  );
+}
 
 const MULTILINE_HEIGHT = 96;
 
@@ -78,6 +119,7 @@ export function InputBox({
   trailing,
   inset,
   boxStyle,
+  capitals = false,
   multiline = false,
   onFocus,
   onBlur,
@@ -87,6 +129,7 @@ export function InputBox({
   const entry = look === 'entry';
   const looks = { entry, fixed: entry ? size.touchMin : height, multiline, disabled };
   const beside = leading !== undefined || trailing !== undefined;
+  const typed = capitals ? (field.value ?? '') : '';
   return (
     <View style={[boxLook(looks, { invalid, focused, beside }), boxStyle]}>
       {leading}
@@ -104,8 +147,10 @@ export function InputBox({
           onFocus?.(event);
         }}
         placeholderTextColor={entry ? color.inkSubtle : color.inkMuted}
-        style={wordsLook(looks, inset)}
+        {...(capitals ? { cursorColor: color.ink } : {})}
+        style={[wordsLook(looks, inset), typed !== '' && styles.hidden]}
       />
+      {typed === '' ? null : <Capitals disabled={disabled} inset={inset} typed={typed} />}
       {trailing}
     </View>
   );
@@ -151,4 +196,7 @@ const styles = StyleSheet.create({
   level: { height: '100%', paddingVertical: 0 },
   multiline: { textAlignVertical: 'top' },
   disabledWords: { color: color.inkMuted },
+  over: { ...StyleSheet.absoluteFill, justifyContent: 'center', pointerEvents: 'none' },
+  even: { fontFamily: EVEN },
+  hidden: { fontFamily: EVEN, color: 'transparent' },
 });

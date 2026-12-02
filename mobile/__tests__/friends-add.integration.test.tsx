@@ -7,6 +7,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Fable 5.2  prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import * as Clipboard from 'expo-clipboard';
@@ -111,6 +112,50 @@ describe('the 친구 ID field and what is typed in it', () => {
     await openFriendScreen('/me/friends/add');
 
     expect(screen.getByLabelText('친구 ID')).toHaveProp('keyboardType', 'visible-password');
+  });
+});
+
+describe('the 친구 ID field as it looks', () => {
+  // P06-205: the typed letters stayed small while the User's own ID above is in capitals.
+  it('shows what is typed in capitals over the field, which keeps the small letters as typed', async () => {
+    const user = await openFriendScreen('/me/friends/add');
+
+    await user.type(screen.getByLabelText('친구 ID'), 'yj7a-4y6');
+
+    expect(screen.getByLabelText('친구 ID')).toHaveDisplayValue('yj7a-4y6');
+    expect(screen.getByLabelText('친구 ID')).toHaveStyle({ color: 'transparent' });
+    expect(within(screen.getByTestId('input-capitals')).getByText('YJ7A-4Y6')).toBeVisible();
+  });
+});
+
+// P06-205, the owner: Hangul and a ninth letter must feel natural. The field takes neither, and keeps what it had.
+describe("the 친구 ID field's limits", () => {
+  it('stops at eight letters and digits, and takes a pasted ID with its separators', async () => {
+    const user = await openFriendScreen('/me/friends/add');
+    const field = screen.getByLabelText('친구 ID');
+
+    await user.type(field, 'yj7a4y6zq');
+    expect(field).toHaveDisplayValue('yj7a4y6z');
+    await user.clear(field);
+    await user.paste(field, 'YJ7A-4Y6Z');
+    expect(field).toHaveDisplayValue('YJ7A-4Y6Z');
+    await user.clear(field);
+    await user.paste(field, ' yj7a 4y6z ');
+
+    expect(field).toHaveDisplayValue(' yj7a 4y6z ');
+    expect(screen.getByRole('button', { name: '찾기' })).toBeEnabled();
+  });
+
+  it('never shows Hangul, typed or pasted, alone or among letters', async () => {
+    const user = await openFriendScreen('/me/friends/add');
+    const field = screen.getByLabelText('친구 ID');
+
+    await user.type(field, 'yj7');
+    await user.paste(field, 'ㅛㅓ7ㅁ4ㅛ6ㅋ');
+    expect(field).toHaveDisplayValue('yj7');
+    await user.type(field, 'ㅁ');
+
+    expect(field).toHaveDisplayValue('yj7');
   });
 });
 

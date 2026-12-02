@@ -10,6 +10,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Fable 5.2  prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import * as Clipboard from 'expo-clipboard';
@@ -62,10 +63,17 @@ function friendIdIn(typed: string): string {
 }
 
 // No suggestions and no composing: on Android a visible password's keyboard, which is Latin, so no Hangul either;
-// elsewhere the ASCII keyboard. Capitals are asked of iOS only: Android drops `autoCapitalize` for a visible password,
-// and `friendIdIn` puts the letters in capitals whatever was typed.
+// elsewhere the ASCII keyboard. Capitals are asked of iOS only: Android drops `autoCapitalize` for a visible password.
+// The field draws the letters as capitals whatever was typed, and `friendIdIn` reads them so.
 function friendIdKeyboard(): TextInputProps['keyboardType'] {
   return Platform.OS === 'android' ? 'visible-password' : 'ascii-capable';
+}
+
+// What the field takes: no Hangul, which a Friend ID never has, and no more than a Friend ID's letters and digits. A
+// change it does not take leaves the words it had, so a ninth letter or a pasted 'ㅛㅓ7ㅁ' never shows; separators,
+// as in a pasted 'YJ7A-4Y6Z', are taken and read past (P06 ticket 205).
+function takesFriendId(typed: string): boolean {
+  return !/[\u1100-\u11FF\u3131-\u318E\uAC00-\uD7A3]/u.test(typed) && friendIdIn(typed).length <= FRIEND_ID_LENGTH;
 }
 
 // The words for a refusal of the lookup or of the request, by its code. `name` is the owner's, where the lookup
@@ -202,9 +210,11 @@ function FriendIdField({
       height={size.button}
       invalid={error !== undefined}
       autoCapitalize="characters"
+      capitals
       keyboardType={friendIdKeyboard()}
       onChangeText={type}
       placeholder="친구 ID 8자리"
+      takes={takesFriendId}
       value={typed}
     />
   );

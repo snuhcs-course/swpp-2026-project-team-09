@@ -2,13 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { Avatar, Button, color, ListRow, SectionHeader, space, text } from '@/design-system';
+import { Avatar, Button, color, Glass, ListRow, SectionHeader, space, text } from '@/design-system';
 import type { FriendRequestView } from '@/features/friends/adapter';
 import { requestsShown } from '@/features/friends/requests-shown';
 import { useFriendRequests } from '@/features/friends/use-friend-requests';
@@ -60,7 +61,7 @@ export function ReceivedRequests({ onLeave }: { onLeave: () => void }): ReactEle
   }
   const { rows, more } = requestsShown(received);
   return (
-    <View style={styles.block} testID="received-requests">
+    <Glass level="field" style={styles.block} testID="received-requests">
       <SectionHeader>{`받은 요청 · ${received.length}`}</SectionHeader>
       {rows.map((request, index) => (
         <RequestRow key={request.id} last={more === 0 && index === rows.length - 1} request={request} />
@@ -78,19 +79,19 @@ export function ReceivedRequests({ onLeave }: { onLeave: () => void }): ReactEle
           <Text style={styles.moreWords}>{`${more}개 더 보기`}</Text>
         </Pressable>
       )}
-    </View>
+    </Glass>
   );
 }
 
 const styles = StyleSheet.create({
-  // A tinted band across the panel, its rows inside the Friends' insets.
+  // A band across the panel, its rows inside the Friends' insets, tinted as the glass layer tints inside a panel: the
+  // map still shows through it as through the panel (P06 ticket 205).
   block: {
     marginTop: space[3],
     marginLeft: 0,
     marginRight: 0,
     paddingLeft: FRIEND_PANEL_INSET.left,
     paddingRight: FRIEND_PANEL_INSET.right,
-    backgroundColor: color.blue50,
   },
   buttons: { flexDirection: 'row', gap: space[2] },
   more: { alignItems: 'center', paddingVertical: space[3] },

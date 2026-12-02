@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Injectable, Logger } from '@nestjs/common';
@@ -30,8 +31,8 @@ export class FriendsMadeNotices {
     await this.tell(accepterId, otherId);
   }
 
-  // Keeps it for both, with what the two see of each other now, and rings the phone of the one who did not accept,
-  // who was not there. The friendship stands whether or not this is kept.
+  // Keeps it for both, with what the two see of each other now. The one who accepted saw the friend sheet then: theirs
+  // is kept read. The other, who was not there, finds it unread and their phone rings. The friendship stands whether or not this is kept.
   private async tell(accepterId: string, otherId: string): Promise<void> {
     try {
       const [userAId, userBId] = accepterId < otherId ? [accepterId, otherId] : [otherId, accepterId];
@@ -48,15 +49,16 @@ export class FriendsMadeNotices {
         friendship: [row.userALevel, row.userBLevel],
       });
       const at = new Date();
-      const told = (userId: string, rings: boolean): Promise<void> => {
+      const told = (userId: string, there: boolean): Promise<void> => {
         const friend = row.userAId === userId ? row.userB : row.userA;
         return this.notifications.schedule(
           userId,
-          { kind: 'friends-made', friendId: friend.id, friendName: friend.name, seen, rings },
+          { kind: 'friends-made', friendId: friend.id, friendName: friend.name, seen, rings: !there },
           at,
+          { read: there },
         );
       };
-      await Promise.all([told(accepterId, false), told(otherId, true)]);
+      await Promise.all([told(accepterId, true), told(otherId, false)]);
     } catch (error) {
       this.logger.warn(`A new friendship was not told: ${error instanceof Error ? error.name : typeof error}`);
     }

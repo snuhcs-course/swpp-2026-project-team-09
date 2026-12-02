@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -31,6 +32,10 @@ afterAll(async () => {
 
 async function madeOf(user: TestUser): Promise<unknown[]> {
   return (await keptNotifications(app, user.id)).filter(({ kind }) => kind === 'friends-made');
+}
+
+async function readOf(user: TestUser): Promise<boolean[]> {
+  return (await keptNotifications(app, user.id)).filter(({ kind }) => kind === 'friends-made').map(({ read }) => read);
 }
 
 async function ringsOf(user: TestUser): Promise<boolean[]> {
@@ -103,5 +108,25 @@ describe('Two Users becoming Friends by a link or crossed requests', () => {
 
     expect(await madeOf(sender)).toEqual([]);
     expect(await madeOf(receiver)).toEqual([]);
+  });
+});
+
+describe("Whether a new friendship's record is read", () => {
+  // P06-205: the one who accepted saw the friend sheet at that moment, yet found the record unread in 오늘.
+  it('keeps it read for the one who accepted and unread for the other, by a request, a link and crossed requests', async () => {
+    const [sender, receiver] = await Promise.all([signInUser(app), signInUser(app)]);
+    await befriend(app, sender, receiver);
+    const [linker, joiner] = await Promise.all([signInUser(app), signInUser(app)]);
+    await acceptInviteLink(app, joiner, await createInviteLink(app, linker));
+    const [first, second] = await Promise.all([signInUser(app), signInUser(app)]);
+    await requestFriendship(app, first, second);
+    await sendFriendRequest(app, second, first.friendId);
+
+    expect(await readOf(receiver)).toEqual([true]);
+    expect(await readOf(sender)).toEqual([false]);
+    expect(await readOf(joiner)).toEqual([true]);
+    expect(await readOf(linker)).toEqual([false]);
+    expect(await readOf(second)).toEqual([true]);
+    expect(await readOf(first)).toEqual([false]);
   });
 });

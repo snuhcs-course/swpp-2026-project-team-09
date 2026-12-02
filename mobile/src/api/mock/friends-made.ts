@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Friend } from '@/api/types';
@@ -18,7 +19,8 @@ export function forgetFriendsMade(): void {
 }
 
 // The records of the Friends who were not among the mock's Friends at the start. What the two see is said by the
-// Master Switch the mock holds when they are listed.
+// Master Switch the mock holds when they are listed. The User accepted every one of them and saw the friend sheet, so
+// each is kept read, as the main server keeps the accepter's (P06 ticket 205).
 export function friendsMadeRecords(friends: readonly Friend[], masterOn: boolean): KeptNotification[] {
   const line = masterOn ? '지금 있는 건물까지 서로 보여요' : '시간표만 서로 보여요';
   const made = friends.filter(({ id }) => !FRIENDS.some((first) => first.id === id));
@@ -32,7 +34,7 @@ export function friendsMadeRecords(friends: readonly Friend[], masterOn: boolean
       line,
       at,
       url: `/main?card=friend:${id}`,
-      read: false,
+      read: true,
     };
   });
 }

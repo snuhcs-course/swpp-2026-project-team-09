@@ -2,10 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { mockClient } from '@/api/mock/client';
 import { pass, screen } from './support/app';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
@@ -55,5 +57,24 @@ describe("the mock's record of a new friendship", () => {
     await pass(1000);
 
     expect(screen.getByRole('header', { name: '한도경님과 친구가 됐어요' })).toBeVisible();
+  });
+
+  // P06-205: the User accepted and saw the friend sheet, as every new friendship of the mock is made, so the record
+  // is kept read, as the main server keeps the accepter's.
+  it('keeps the record read for the User, who accepted', async () => {
+    const user = await openMain();
+    await act(() => {
+      router.push('/me/friends/requests');
+    });
+    await pass(500);
+    const [first] = screen.getAllByRole('button', { name: '수락' });
+    if (first === undefined) {
+      throw new Error('no request to accept');
+    }
+    await user.press(first);
+    await pass(1500);
+
+    const made = (await mockClient.listNotifications()).filter(({ kind }) => kind === 'friends-made');
+    expect(made.map(({ read }) => read)).toEqual([true]);
   });
 });

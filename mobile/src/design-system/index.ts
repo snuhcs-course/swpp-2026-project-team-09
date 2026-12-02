@@ -26,6 +26,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The team's design system "SNU Now", ported to React Native. A screen takes its colours, text styles and shared
@@ -35,7 +36,7 @@ export { NOT_AUTOFILLED } from './autofill';
 export { Avatar, initials, type PresenceStatus } from './avatar';
 export { Badge, type BadgeTone } from './badge';
 export { BottomNav, type BottomNavItem } from './bottom-nav';
-export { BottomSheet, SheetTitle } from './bottom-sheet';
+export { BottomSheet, SHEET_HEAD_INSET, SheetTitle } from './bottom-sheet';
 export { SheetScroll } from './sheet-scroll';
 export { Button } from './button';
 export { ActionRow, ButtonRow, type RowAction, type RowSize, rowFits } from './button-row';

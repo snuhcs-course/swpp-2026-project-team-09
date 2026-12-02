@@ -9,6 +9,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -75,8 +76,9 @@ export class NotificationsService {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  async schedule(userId: string, told: Told, at: Date): Promise<void> {
-    await this.store.keep(userId, kept(told, at));
+  // `read` keeps it read already, for a User who saw at that moment what it says.
+  async schedule(userId: string, told: Told, at: Date, { read = false }: { read?: boolean } = {}): Promise<void> {
+    await this.store.keep(userId, kept(told, at), read);
     this.signals.send([userId], 'notice');
   }
 

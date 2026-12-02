@@ -3,12 +3,14 @@
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Fable 5.2  prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, fireEvent, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { FRIEND_PANEL_INSET } from '@/screens/main/friend-panel-inset';
 import { color, font } from '@/design-system';
+import { glass } from '@/design-system/tokens';
 import { pass, screen } from './support/app';
 import { FRIEND_PILL } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
@@ -112,6 +114,16 @@ describe("the friend panel's received requests on the friend rows' column", () =
     expect(screen.getByTestId('friend-panel-list').props.contentContainerStyle).toMatchObject(inset);
     expect(screen.getByTestId('received-requests')).toHaveStyle({ ...inset, marginLeft: 0, marginRight: 0 });
     expect(block().getAllByTestId('list-row')).toHaveLength(3);
+  });
+});
+
+// P06-205: the owner saw the band as a blue block inside the glass panel.
+describe("the friend panel's received requests' band", () => {
+  it('is a see-through tint, so that the map shows through it as through the panel', async () => {
+    await openPanel();
+
+    // The glass layer's tint inside a panel: the key colour at 5%.
+    expect(screen.getByTestId('received-requests')).toHaveStyle({ backgroundColor: glass.field.ground });
   });
 });
 
@@ -222,6 +234,14 @@ describe("the friend panel's list over the footer floor", () => {
 });
 
 describe("the dot on the map's 친구 button", () => {
+  // P06-205: the owner found the dot unclear at the pill's outer corner beside "›".
+  it("sits on the people icon's shoulder inside the pill, rimmed in the pill's colour", async () => {
+    await openMain();
+
+    const dot = within(screen.getByTestId('friend-pill-icon')).getByTestId(DOT);
+    expect(dot).toHaveStyle({ position: 'absolute', borderColor: color.snuBlue, backgroundColor: color.danger });
+  });
+
   it('shows while a received request waits, with 오늘 counting the same requests', async () => {
     await openMain();
 
