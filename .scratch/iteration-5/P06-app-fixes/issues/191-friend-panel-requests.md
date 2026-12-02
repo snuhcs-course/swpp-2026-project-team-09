@@ -5,6 +5,8 @@ Status: ready-for-human (built; waits for the phone)
 
 Native files: none. Releases: an app OTA update only; no server change. Built on `5.0/P06-187-one-footer-floor` (the footer floor), which must merge first.
 
+It needs a merge of Main once P06-182 (`5.0/P06-182-friend-moment`) lands: both change `requests-screen.tsx`. The resolution, as in the preview branch `preview/friend-182-191`, keeps this ticket's `use-answer.ts` and moves 182's acceptance into it (`useBefriend`, no toast on 수락), so the friend panel's 수락 opens the friend sheet too.
+
 ## What happens now
 
 The friend panel shows no received Friend Requests: they are only in 내 정보 › 친구 요청 and in 오늘. Each row under "위치 꺼짐 · N" says "위치 꺼짐" again. The footer is a "공유 설정" link above a full-width glass "+ 친구 추가" under a faint line. Nothing on the map says a request waits.
