@@ -7,6 +7,7 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -131,9 +132,20 @@ describe('opening an Invite Link', () => {
   });
 });
 
+// The link's acceptance, after which the Friends hold 유지안.
+function answerAccepting(): void {
+  let accepted = false;
+  server.on(`POST /invite-links/${TOKEN}/accept`, () => {
+    accepted = true;
+    return { status: 204 };
+  });
+  const jiAn = { ...MIN_JUN, id: '6d1c3f5e-4444-4a5b-8c9d-000000000004', name: '유지안', level: 'building' };
+  server.on('GET /friends', () => ({ status: 200, body: accepted ? [MIN_JUN, JI_WOO, jiAn] : [MIN_JUN, JI_WOO] }));
+}
+
 describe('the accept screen', () => {
-  it('accepts, closes on 지도 and says so', async () => {
-    server.on(`POST /invite-links/${TOKEN}/accept`, { status: 204 });
+  it("accepts, closes on 지도 and opens the new Friend's sheet", async () => {
+    answerAccepting();
     const user = await openMain();
     await openLink();
 
@@ -143,7 +155,8 @@ describe('the accept screen', () => {
     expect(server.received(`POST /invite-links/${TOKEN}/accept`)).toHaveLength(1);
     expect(screen.queryByRole('header', { name: INVITE })).toBeNull();
     expect(screen.getByRole('tab', { name: '지도' })).toBeSelected();
-    expect(screen.getByText('유지안님과 친구가 됐어요')).toBeVisible();
+    expect(screen.getByRole('header', { name: '유지안님과 친구가 됐어요' })).toBeVisible();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('declines without sending anything', async () => {

@@ -24,6 +24,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -44,6 +45,7 @@ import type { KeptNotification } from '../waiting-types';
 import { isWaitingCopy } from '../kept-notifications-client';
 import { KEPT_NOTIFICATIONS, questInvitationsAt } from './data/waiting';
 import { mockGlobalEvents } from './global-events';
+import { forgetFriendsMade, friendsMadeRecords } from './friends-made';
 import { mockFriendships as friendships } from './friendships';
 import { mockInvitationCard } from './invitation-card';
 import { mockInterests } from './interests';
@@ -77,7 +79,7 @@ const deletedNotifications = new Set<string>();
 // The kept Notifications as the main server lists them: those deleted left out, those read marked.
 function keptListed(): KeptNotification[] {
   const listed: KeptNotification[] = [];
-  for (const kept of KEPT_NOTIFICATIONS) {
+  for (const kept of [...KEPT_NOTIFICATIONS, ...friendsMadeRecords(friendships.listFriends(), masterSwitchOn)]) {
     if (!deletedNotifications.has(kept.id)) {
       listed.push(readNotifications.has(kept.id) ? Object.assign({}, kept, { read: true }) : kept);
     }
@@ -92,6 +94,7 @@ export function forgetMockSwitch(): void {
   libraryDetails = NO_LIBRARY_DETAILS;
   readNotifications.clear();
   deletedNotifications.clear();
+  forgetFriendsMade();
 }
 
 // As the main server: a 학번 such as 2026-12345, with the hyphen or not, is kept as its nine digits, and an empty
@@ -258,7 +261,7 @@ export const mockClient: ApiClient = {
   },
   deleteNotifications: async () => {
     await answer('deleteNotifications', () => {
-      for (const kept of KEPT_NOTIFICATIONS) {
+      for (const kept of [...KEPT_NOTIFICATIONS, ...friendsMadeRecords(friendships.listFriends(), masterSwitchOn)]) {
         if (Date.parse(kept.at) <= now().getTime() && !isWaitingCopy(kept)) {
           deletedNotifications.add(kept.id);
         }

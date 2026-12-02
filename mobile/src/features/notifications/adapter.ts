@@ -10,6 +10,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Party, Quest } from '@/api/types';
@@ -42,6 +43,7 @@ const KEPT_KINDS = [
   'arrived',
   'late',
   'holder-note',
+  'friends-made',
 ] as const;
 type KeptKind = (typeof KEPT_KINDS)[number] | 'notice';
 
@@ -106,6 +108,7 @@ const KEPT_ICONS: Partial<Record<KeptKind, NoticeView['icon']>> = {
   'join-cancelled': 'users',
   'invitation-cancelled': 'calendar',
   'became-leader': 'user',
+  'friends-made': 'users',
 };
 
 // A new match of a watched interest has the look of what it opens: a recruiting party's people, or an event's calendar.

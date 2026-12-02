@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import * as Clipboard from 'expo-clipboard';
@@ -34,10 +35,11 @@ import {
   type ToastAction,
   useToast,
 } from '@/design-system';
+import { useBefriend } from '@/features/friends/friend-sheet-asked';
 import { useFriendChanges } from '@/features/friends/use-friend-changes';
 import { useMyFriendId } from '@/features/friends/use-my-friend-id';
 import { useSendInviteLink } from '@/features/friends/use-send-invite-link';
-import { alreadyFriends, becameFriends, NO_ANSWER } from './words';
+import { alreadyFriends, NO_ANSWER } from './words';
 
 // The toast after a Friend Request links to the list where the Friend shows once they accept (HE H11): 친구 관리.
 // When this screen was opened from there, it closes back to it; opened from the map, 친구 관리 takes its place.
@@ -128,6 +130,7 @@ function useLookup(): [Lookup, (typed: string) => void, () => void, () => void] 
   const myFriendId = useMyFriendId();
   const changes = useFriendChanges();
   const showToast = useToast();
+  const befriend = useBefriend();
   const [lookup, setLookup] = useState<Lookup>(NOTHING_YET);
   const type = (typed: string): void => {
     setLookup({ ...NOTHING_YET, typed: asFriendId(typed) });
@@ -152,11 +155,14 @@ function useLookup(): [Lookup, (typed: string) => void, () => void, () => void] 
     if (owner === null) {
       return;
     }
-    changes.sendFriendRequest(typed).then(
+    befriend(
+      owner.name,
+      () => changes.sendFriendRequest(typed),
+      ({ status }) => status === 'friends',
+    ).then(
       ({ status }) => {
         if (status === 'friends') {
           setLookup(NOTHING_YET);
-          showToast(becameFriends(owner.name), { icon: 'success' });
           return;
         }
         setLookup((now) => (now.typed === typed ? { ...now, sent: true } : now));

@@ -4,6 +4,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -26,29 +27,31 @@ import {
   useToast,
 } from '@/design-system';
 import type { FriendRequestView, FriendRequestsView } from '@/features/friends/adapter';
+import { useBefriend } from '@/features/friends/friend-sheet-asked';
 import { useFriendChanges } from '@/features/friends/use-friend-changes';
 import { useFriendRequests } from '@/features/friends/use-friend-requests';
-import { becameFriends, NO_ANSWER } from './words';
+import { NO_ANSWER } from './words';
 
 type Answer = 'accept' | 'decline' | 'cancel';
 
-// What an answer does, and what it says once done. A request that waits no more was answered or cancelled
-// meanwhile: the requests are fetched again with the change, and the toast says so.
+// What an answer does, and what it says once done: an acceptance opens the new Friend's sheet. A request that waits
+// no more was answered or cancelled meanwhile: the requests are fetched again with the change, and the toast says so.
 function useAnswer(): (request: FriendRequestView, answer: Answer) => void {
   const changes = useFriendChanges();
   const showToast = useToast();
-  const sends = {
-    accept: changes.acceptFriendRequest,
-    decline: changes.declineFriendRequest,
-    cancel: changes.cancelFriendRequest,
+  const befriend = useBefriend();
+  const sends: Record<Answer, (request: FriendRequestView) => Promise<void>> = {
+    accept: ({ id, name }) => befriend(name, () => changes.acceptFriendRequest(id)),
+    decline: ({ id }) => changes.declineFriendRequest(id),
+    cancel: ({ id }) => changes.cancelFriendRequest(id),
   };
   const says: Record<Answer, (name: string) => string | null> = {
-    accept: becameFriends,
+    accept: () => null,
     decline: () => null,
     cancel: () => '친구 요청을 취소했어요',
   };
   return (request, answer) => {
-    sends[answer](request.id).then(
+    sends[answer](request).then(
       () => {
         const words = says[answer](request.name);
         if (words !== null) {
