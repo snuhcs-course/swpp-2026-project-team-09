@@ -7,6 +7,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -138,7 +139,7 @@ describe('editing', () => {
     expect(screen.queryByRole('button', { name: /^언제 /u })).toBeNull();
     expect(screen.queryByRole('button', { name: /^어디서 /u })).toBeNull();
     await user.press(screen.getByRole('button', { name: /^날짜 /u }));
-    await user.press(screen.getByRole('button', { name: '내일 7' }));
+    await user.press(screen.getByRole('button', { name: '10월 7일 (수)' }));
     await user.press(screen.getByRole('button', { name: '확인' }));
     expect(screen.getByRole('button', { name: /^날짜 내일 · 10월 7일/u })).toBeVisible();
     await answer(user, '수정 완료');

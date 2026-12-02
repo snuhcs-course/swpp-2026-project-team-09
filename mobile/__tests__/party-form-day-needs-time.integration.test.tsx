@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -57,7 +58,7 @@ describe('a new Quest with 날짜 and no time', () => {
     await user.type(screen.getByLabelText('제목'), '산책');
     await user.press(screen.getByRole('radio', { name: '비공개' }));
     await user.press(screen.getByRole('button', { name: '날짜 고르기' }));
-    await user.press(screen.getByRole('button', { name: '내일 7' }));
+    await user.press(screen.getByRole('button', { name: '10월 7일 (수)' }));
     await user.press(screen.getByRole('button', { name: '확인' }));
 
     await user.press(submit('파티 만들기'));
@@ -87,7 +88,7 @@ describe('an edit that sends nothing', () => {
     server.on(`GET /quests/${MY_HIKE.id}`, { status: 200, body: MY_HIKE });
     const user = await openAt(`/party-form?questId=${MY_HIKE.id}`);
     await user.press(screen.getByRole('button', { name: /^날짜 /u }));
-    await user.press(screen.getByRole('button', { name: '오늘 6' }));
+    await user.press(screen.getByRole('button', { name: '10월 6일 (화)' }));
     await user.press(screen.getByRole('button', { name: '확인' }));
 
     await answer(user, '수정 완료');
