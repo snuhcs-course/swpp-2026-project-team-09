@@ -253,6 +253,12 @@ export function unreadKept(kept: readonly KeptNotification[], now: Date): KeptNo
   return shownKept(kept).filter(({ read, at }) => read === false && Date.parse(at) <= now.getTime());
 }
 
+// The kept Notifications 오늘's number counts: the unread ones, but not the record of a new friendship, which tells what
+// happened and asks nothing (P06 ticket 182).
+export function countedKept(kept: readonly KeptNotification[], now: Date): KeptNotification[] {
+  return unreadKept(kept, now).filter(({ kind }) => kind !== 'friends-made');
+}
+
 // 알림's groups, by the Korea day of each row's time against `now`.
 export type NoticeDayTitle = '오늘' | '어제' | '이전';
 
