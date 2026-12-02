@@ -7,6 +7,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: each filter of the 행사 tab at the edges of today and of the week, the search's fields, the row's hours,
@@ -65,7 +66,6 @@ function questFor(eventId: string, holders: Person[], leader: Person = ME): Ques
         place: { placeId: null, label: '301동 대강당', latitude: 37.45, longitude: 126.95 },
         completion: 'by_hand',
         cancelled: false,
-        done: false,
         ended: false,
       },
     ],

@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The sources of a Quest's room for the room adapter's unit tests, in Korea's time.
@@ -26,7 +27,6 @@ export function step(id: string, startsAt: string | null, more: Partial<SubQuest
     place: GATE,
     completion: 'by_hand',
     cancelled: false,
-    done: false,
     ended: false,
     ...more,
   };

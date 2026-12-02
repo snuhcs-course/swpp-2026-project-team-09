@@ -35,6 +35,7 @@
 // 2026-11-28  Opus 5.5   prompted by Jaehyun0320
 // 2026-11-29  Opus 5.5   prompted by TaeHyun79
 // 2026-11-30  Opus 5.5   prompted by fyoon46
+// 2026-12-02  Opus 5.5   prompted by fyoon46
 // *****************************************************************************
 
 // The main database's schema. Change it, then record the change as a migration (see README.md).
@@ -614,6 +615,9 @@ model Quest {
   // code writes or reads it; dropping the column is a separate change.
   matchId       String?            @unique @map("match_id") @db.Uuid
   createdAt     DateTime           @default(now()) @map("created_at")
+  // When the Leader marked the Quest done for every Holder; empty while not. The Leader's undoing clears it, and a
+  // Holder's own mark (QuestHolder.doneAt) stays apart from it.
+  doneAt        DateTime?          @map("done_at")
   holders       QuestHolder[]
   subQuests     SubQuest[]
   joinRequests  QuestJoinRequest[]
@@ -673,6 +677,8 @@ model QuestHolder {
   // are set or both empty.
   note          String?
   notedAt       DateTime?          @map("noted_at")
+  // When this Holder marked the Quest done; empty while not done. Done is each Holder's own.
+  doneAt        DateTime?          @map("done_at")
   progress      SubQuestProgress[]
 
   @@unique([questId, userId])
@@ -706,7 +712,7 @@ model SubQuest {
   @@map("sub_quests")
 }
 
-// A Sub Quest one Holder marked as done. Progress is each Holder's own.
+// Kept only until the old server (before P06 ticket 190) is gone from every pod; nothing reads or writes it.
 model SubQuestProgress {
   id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   subQuestId String      @map("sub_quest_id") @db.Uuid

@@ -13,6 +13,7 @@ import type { CardView } from '@/features/map/adapter';
 import { useNotReadyToast } from '@/design-system';
 import type { PickedEvent } from '@/screens/events/event-sheets';
 import { useOpenPartyCreate } from '@/screens/events/use-party-create';
+import { useSetQuestDone } from '@/features/quests/use-quest-done';
 import { withSceneAction } from './answer/quest-scene-frame';
 import type { ChatSheetControl } from './chat-sheet';
 import { ROUTE_PADDING } from './layout';
@@ -118,10 +119,16 @@ function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin })
   const { selection, chat, onHeight, card, join, route } = props;
   const press = usePrimaryPress(props, join);
   const meet = useMeet(join.cardOf(card), chat);
+  const setDone = useSetQuestDone();
+  // "완료" closes the card, and the Quest's mark and way leave the map (P06 ticket 190).
+  const markDone = (questId: string): void => {
+    selection.close();
+    setDone({ questId, done: true });
+  };
   return (
     <>
       <CardOrSeen
-        {...withSceneAction(meet, props.scene)}
+        {...withSceneAction(meet, props.scene, markDone)}
         onChoose={selection.select}
         onHeight={onHeight}
         onPrimary={() => {

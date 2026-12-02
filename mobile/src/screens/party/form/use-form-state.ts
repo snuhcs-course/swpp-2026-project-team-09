@@ -30,9 +30,7 @@ import type { Friend, GlobalEvent } from '@/api/types';
 import type { PickedPlace } from '@/features/places/picked-place';
 import { sameSentPlace, usePlaceToSend } from '@/features/places/typed-place';
 import {
-  emptyForm,
   type FormEvent,
-  formOf,
   invitable,
   leastCapacity,
   MAX_CAPACITY,
@@ -46,6 +44,7 @@ import { dayMovesOf, withEvent } from '@/features/party/quest-day';
 import { pickedOf } from '../../room/plan-form';
 import { showMine } from '../use-party-actions';
 import { eventWhere, type ProposalStart, type WhereStart } from './proposal-start';
+import { startChosen, startForm } from './form-start';
 import { useSend } from './use-send';
 
 // What 파티 만들기 holds while the User fills it in, and its sending.
@@ -61,6 +60,9 @@ export interface FormProps {
   friendId: string | null;
   // A new one filled from the chat's Proposal, whose 수정 opened the form.
   proposal: ProposalStart | null;
+  // A new one from the Quest list's 퀘스트 만들기 (P06 ticket 190): it starts as a Quest taken alone, 비공개 for one,
+  // and goes back to the list once made, whatever the User made of it.
+  alone?: boolean;
 }
 
 export interface FormState {
@@ -176,10 +178,11 @@ async function meetsElsewhere(
   return !(at?.relation === 'inside' && at.place.id === place.placeId);
 }
 
-// Sends the form with its place named: back to the room or the post after an edit, to 내 파티 after making one. A
+// Sends the form with its place named: back to the room or the post after an edit, to 내 파티 after making one, or back
+// to the Quest list when it opened the form (P06 ticket 190). A
 // Quest made from a Proposal is told to the chat, after which its card makes nothing more.
 function useSubmit(
-  { quest, proposal }: Pick<FormProps, 'quest' | 'proposal'>,
+  { quest, proposal, alone: fromList = false }: Pick<FormProps, 'quest' | 'proposal' | 'alone'>,
   where: Where,
   setSaving: (saving: boolean) => void,
 ): (form: PartyForm, friends: string[]) => void {
@@ -199,7 +202,9 @@ function useSubmit(
           proposal?.made(sending.questId);
         }
         if (sending.sent === 'taken') {
-          if (quest === null && sending.alone === true) {
+          if (quest === null && fromList) {
+            router.back();
+          } else if (quest === null && sending.alone === true) {
             // A Quest taken alone is no 파티, so it is not in 내 파티 (P06 ticket 180): its room opens.
             router.replace(`/room/${sending.questId}`);
           } else if (quest === null) {
@@ -210,28 +215,6 @@ function useSubmit(
         }
       });
   };
-}
-
-// The form at the start: the edited Quest's, the Proposal's, or a new one's, 비공개 when opened from a Friend.
-function startForm({ quest, questEvent, friendId, proposal }: FormProps): PartyForm {
-  if (quest !== null) {
-    return formOf(quest, questEvent);
-  }
-  if (proposal !== null) {
-    return proposal.form;
-  }
-  return friendId === null ? emptyForm() : { ...emptyForm(), visibility: 'private' };
-}
-
-// The Friends chosen at the start: the Proposal's, or the Friend a new one was opened from.
-function startChosen({ quest, friendId, proposal }: FormProps): string[] {
-  if (quest !== null) {
-    return [];
-  }
-  if (proposal !== null) {
-    return proposal.chosen;
-  }
-  return friendId === null ? [] : [friendId];
 }
 
 // Why `인원` goes no lower: the Friends invited, the members an edited Quest has, or 공개's two.

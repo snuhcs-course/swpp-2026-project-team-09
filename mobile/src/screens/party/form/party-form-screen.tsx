@@ -264,11 +264,13 @@ export function PartyFormScreen({
   eventId,
   friendId,
   fromProposal,
+  alone = false,
 }: {
   questId: string | null;
   eventId: string | null;
   friendId: string | null;
   fromProposal: boolean;
+  alone?: boolean;
 }): ReactElement {
   if (questId !== null) {
     return <EditedForm questId={questId} />;
@@ -277,7 +279,7 @@ export function PartyFormScreen({
   if (held !== null) {
     return <ProposalForm held={held} />;
   }
-  return <Form eventId={eventId} friendId={friendId} proposal={null} quest={null} questEvent={null} />;
+  return <Form alone={alone} eventId={eventId} friendId={friendId} proposal={null} quest={null} questEvent={null} />;
 }
 
 // The form filled with a Proposal, once who announced its event, the Places and the Friends are there to fill it.

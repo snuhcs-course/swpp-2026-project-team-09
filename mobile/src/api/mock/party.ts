@@ -37,9 +37,7 @@ function questOf(summary: QuestSummary, next: RecruitingQuest['nextSubQuest'] | 
     joinPolicy,
     holders: [leader, ME],
     subQuests:
-      next === null
-        ? []
-        : [{ ...next, attending: false, completion: 'by_hand', cancelled: false, done: false, ended: false }],
+      next === null ? [] : [{ ...next, attending: false, completion: 'by_hand', cancelled: false, ended: false }],
     classQuest: false,
     waitingJoinRequests: 0,
     board,
@@ -110,7 +108,6 @@ function attendedOf(globalEventId: string, given?: string): Quest {
         place: place === null ? null : { placeId: null, label: place, latitude, longitude },
         completion: 'by_time',
         cancelled: false,
-        done: false,
         ended: false,
       },
     ],
@@ -185,11 +182,15 @@ export const mockParty: MockParty = {
       keepMadeQuest(made);
       return made;
     }),
-  attendGlobalEvent: (globalEventId, title) =>
-    answer(
-      'attendGlobalEvent',
-      () => QUESTS.find(({ globalEvent }) => globalEvent?.id === globalEventId) ?? attendedOf(globalEventId, title),
-    ),
+  attendGlobalEvent: (globalEventId, title, alone = false) =>
+    answer('attendGlobalEvent', () => {
+      const own = QUESTS.find(({ globalEvent }) => globalEvent?.id === globalEventId);
+      if (own !== undefined) {
+        return own;
+      }
+      const made = attendedOf(globalEventId, title);
+      return alone ? { ...made, capacity: 1, joinPolicy: 'closed' as const, takenAlone: true } : made;
+    }),
   changeQuest: (questId, change) => answer('changeQuest', () => ({ ...held(questId), ...change })),
   inviteToQuest: () => nothing('inviteToQuest'),
   acceptInvitation: (invitationId) =>
