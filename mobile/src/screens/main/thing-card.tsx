@@ -25,6 +25,9 @@ import type { MainMap } from './use-main-map';
 import type { QuestScene } from './use-quest-scene';
 import type { MainRoute } from './use-route';
 import type { Selection } from './use-selection';
+import { type GuideCard, useGuideCard } from './tutorial/use-guide-card';
+import type { TutorialFlow } from './tutorial/use-tutorial-flow';
+import { openCardDetail } from './card-detail';
 
 export interface SelectedCardProps {
   selection: Selection;
@@ -40,6 +43,8 @@ export interface SelectedCardProps {
   onHeight: (height: number) => void;
   // The scene of a Quest of the User's own, which its card's "일정 보기" opens in the card's place.
   scene: QuestScene;
+  // The 새내기 가이드, whose items' cards add their quests and open their scenes (P06 ticket 172).
+  tutorial: TutorialFlow;
 }
 
 // What the buttons of the selected thing's card do. "길찾기" draws the way above the card, which stays (P06-189).
@@ -50,7 +55,7 @@ export interface SelectedCardProps {
 // Event, or 파티 만들기 for it when none does, and a
 // Friend's "파티 만들기" 파티 만들기 as 비공개 with the Friend invited. Every other button belongs to another task and says that it is not ready. A
 // choice, such as an event at a place, opens its own card.
-function usePrimaryPress(props: SelectedCardProps, join: MapJoin): (card: CardView) => void {
+function usePrimaryPress(props: SelectedCardProps, join: MapJoin, guide: GuideCard): (card: CardView) => void {
   const { selection, map, route, shuttleLine, onActiveParty, onEventParties, chat } = props;
   const showNotReady = useNotReadyToast();
   const openPartyCreate = useOpenPartyCreate();
@@ -60,7 +65,11 @@ function usePrimaryPress(props: SelectedCardProps, join: MapJoin): (card: CardVi
     if (primary === null) {
       return;
     }
-    if (primary.action === 'menu') {
+    if (primary.action === 'guide-add') {
+      guide.add(primary.key);
+    } else if (primary.action === 'guide-open') {
+      guide.open(primary.key);
+    } else if (primary.action === 'menu') {
       openMenus(primary.restaurant);
     } else if (primary.action === 'library-seats') {
       const turn = seatStatusTurn(card.title, card.study?.sectors ?? []);
@@ -111,17 +120,25 @@ export const ROUTED: ReadonlySet<CardView['kind']> = new Set([
   'shared-quest',
   'dining',
   'study',
+  'guide',
   'class',
 ]);
 
 function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin }): ReactElement {
-  const { selection, chat, onHeight, card, join, route } = props;
-  const press = usePrimaryPress(props, join);
+  const { selection, chat, onHeight, join, route } = props;
+  const guide = useGuideCard(props.tutorial, selection);
+  const card = guide.cardOf(props.card);
+  const press = usePrimaryPress(props, join, guide);
   const meet = useMeet(join.cardOf(card), chat);
   return (
     <>
       <CardOrSeen
         {...withSceneAction(meet, props.scene)}
+        onDetail={(detail) => {
+          if (!guide.onDetail(detail)) {
+            openCardDetail(detail);
+          }
+        }}
         onChoose={selection.select}
         onHeight={onHeight}
         onPrimary={() => {

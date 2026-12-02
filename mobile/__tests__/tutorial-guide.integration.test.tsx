@@ -15,7 +15,7 @@ import { AI_INPUT, button, findButton } from './support/lists';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { FRIEND } from './support/markers';
 import { startFresh } from './support/mocks';
-import { LIST, openGuide, pressAndWait, rowName, TO_LIST } from './support/tutorial';
+import { LIST, openGuide, openRow, TO_LIST } from './support/tutorial';
 import { apiClient } from '@/api/client';
 import { TUTORIAL_CATEGORIES, TUTORIAL_CONTENT } from '@/api/mock/data/tutorial';
 
@@ -76,7 +76,7 @@ describe('the 학생증 guide', () => {
     expect(screen.getAllByText('학생지원센터').length).toBeGreaterThan(0);
     expect(screen.queryByLabelText('단계')).toBeNull();
     expect(screen.queryByText('종류를 골라 주세요')).toBeNull();
-    expect(screen.queryAllByTestId(STEP_PIN)).toHaveLength(2);
+    expect(screen.queryAllByTestId('guide:pin')).toHaveLength(2);
     // The words are in the frame's card, which scrolls them on a low screen or with a large font (P06 ticket 94).
     expect(within(screen.getByTestId('guide-card')).getByTestId('guide-body')).toBeVisible();
   });
@@ -200,7 +200,7 @@ describe('a guide on the map', () => {
     await user.press(button(TO_LIST));
     expect(within(screen.getByLabelText(LIST)).getByRole('button', { name: '이동' })).toBeSelected();
 
-    await pressAndWait(user, rowName('admin-shuttle'));
+    await openRow(user, 'admin-shuttle');
     await user.press(button('닫기'));
     expect(findButton(TO_LIST)).toBeNull();
     expect(screen.getByLabelText(AI_INPUT)).toBeVisible();

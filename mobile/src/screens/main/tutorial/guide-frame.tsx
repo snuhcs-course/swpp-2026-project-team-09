@@ -19,7 +19,6 @@ import { ACTION_HEIGHT } from './guide-actions';
 import type { GuideShown } from './guide-panel';
 import { GuideItemActions, GuideItemBody, GuideItemHead, type GuideActions, useShownGuide } from './tutorial-guide';
 import { ListBody, ListHead } from './tutorial-list';
-import { useGuideQuest } from './use-guide-quest';
 import type { TutorialFlow } from './use-tutorial-flow';
 
 interface GuideFrameProps extends GuideActions {
@@ -153,7 +152,7 @@ function levelKeysOf(
 export function GuideFrame({ flow, room, onRoute, onAsk }: GuideFrameProps): ReactElement | null {
   const open = openOf(flow);
   const shown = useShownGuide(flow);
-  const toQuests = useGuideQuest();
+  const { toQuests } = flow;
   const { bottom } = useSafeAreaInsets();
   const { level, setLevel, byHand } = useLevel(...levelKeysOf(flow, open, shown));
   useGuideBack(flow, open, shown !== null);

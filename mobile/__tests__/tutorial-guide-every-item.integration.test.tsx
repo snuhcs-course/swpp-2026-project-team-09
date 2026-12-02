@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, within } from '@testing-library/react-native';
@@ -9,7 +10,7 @@ import { pass, screen } from './support/app';
 import { button } from './support/lists';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
-import { openGuide } from './support/tutorial';
+import { openGuide, openRow } from './support/tutorial';
 
 // One rule for every 새내기 가이드 item (the audit of 2026-11-30, P06 ticket 94): the head is ‹, the title and ✕; a
 // quest's sites are link rows at the end of the sheet, each link once; the footer is at most two equal cells, the
@@ -131,8 +132,7 @@ describe('the content', () => {
     await pass(500);
 
     await user.press(screen.getByRole('button', { name: '문화·여가' }));
-    await user.press(screen.getByRole('button', { name: '두레문예관 연습실 예약하기' }));
-    await pass(500);
+    await openRow(user, 'dure-practice-room');
     await user.press(screen.getByRole('tab', { name: '연습' }));
     expect(sheet().getByText(/재학생 개인도 예약할 수 있어요/u)).toBeVisible();
   });

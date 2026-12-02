@@ -15,7 +15,7 @@ import { characters } from '@/features/map/short-name';
 // attached file. The question goes to the Assistant as plain words with the card named in front, which the Assistant
 // reads as if the User had typed the name; the screen shows the kind's square and the User's own words.
 
-export type ContextKind = 'study' | 'dining' | 'event' | 'party' | 'stop' | 'building';
+export type ContextKind = 'study' | 'dining' | 'event' | 'party' | 'stop' | 'building' | 'guide';
 
 // What is attached: the kind, the name, and the card to open again from the chip.
 export interface CardContext {
@@ -35,6 +35,8 @@ export const CONTEXT_KINDS: Record<ContextKind, { word: string; examples: readon
   party: { word: '파티', examples: ['일정 알려줘'] },
   stop: { word: '정류장', examples: ['다음 셔틀 언제 와?'] },
   building: { word: '건물', examples: ['여기 가는 길', '이 건물 식당 있어?'] },
+  // A 새내기 가이드 item (P06 ticket 172): no examples.
+  guide: { word: '가이드', examples: [] },
 };
 
 // The map's cards that attach, by their kind. A Friend's and a 파티 member's card do not: their names and places going
@@ -47,11 +49,22 @@ const KIND_OF_CARD: Partial<Record<CardView['kind'], ContextKind>> = {
   'shared-quest': 'party',
   'shuttle-stop': 'stop',
   'place-group': 'building',
+  guide: 'guide',
 };
 
-export function contextOfCard({ id, kind, title }: Pick<CardView, 'id' | 'kind' | 'title'>): CardContext | null {
+export function contextOfCard({
+  id,
+  kind,
+  title,
+  guide,
+}: Pick<CardView, 'id' | 'kind' | 'title' | 'guide'>): CardContext | null {
   const contextKind = KIND_OF_CARD[kind];
-  return contextKind === undefined ? null : { kind: contextKind, name: title, source: { card: id } };
+  if (contextKind === undefined) {
+    return null;
+  }
+  const context: CardContext = { kind: contextKind, name: title, source: { card: id } };
+  // A 새내기 가이드 item goes with its key, which the main server reads its content by (#941).
+  return guide === undefined ? context : { ...context, sent: { kind: 'guide', key: guide.key } };
 }
 
 // A building pressed on the map, by the name its card heads with.
@@ -84,7 +97,7 @@ export function askedWith(context: Pick<CardContext, 'kind' | 'name'> | null, wo
   return context === null ? words : `「${context.name}」(${CONTEXT_KINDS[context.kind].word})에 대해: ${words}`;
 }
 
-const KINDS: readonly ContextKind[] = ['study', 'dining', 'event', 'party', 'stop', 'building'];
+const KINDS: readonly ContextKind[] = ['study', 'dining', 'event', 'party', 'stop', 'building', 'guide'];
 const KIND_OF_WORD = new Map(KINDS.map((kind) => [CONTEXT_KINDS[kind].word, kind] as const));
 const ASKED = /^「(.+)」\(([^()]+)\)에 대해: ([\s\S]*)$/u;
 

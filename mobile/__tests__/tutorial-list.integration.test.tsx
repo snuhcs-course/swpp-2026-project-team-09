@@ -17,7 +17,7 @@ import { AI_INPUT, button, findButton, FULL_SCREEN } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { FRIEND } from './support/markers';
 import { answered, startFresh } from './support/mocks';
-import { HIDE_PILL, LIST, openAsFreshman, PILL, pressAndWait, rowName, TO_LIST } from './support/tutorial';
+import { HIDE_PILL, LIST, openAsFreshman, PILL, pressAndWait, rowName } from './support/tutorial';
 import { apiClient } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { TUTORIAL_CATEGORIES, TUTORIAL_CONTENT } from '@/api/mock/data/tutorial';
@@ -128,14 +128,16 @@ describe('the list over the map', () => {
 });
 
 describe("a quest's row", () => {
-  it('opens its guide, sends nothing, and the quest is on no Quest list', async () => {
+  // Was: the row opened the item's scene. Now (P06 ticket 171): the list closes and the item's card opens on the map,
+  // its mark chosen; its 자세히 보기 opens the scene.
+  it('opens its card on the map, sends nothing, and the quest is on no Quest list', async () => {
     const user = await openAsFreshman();
     await pressAndWait(user, PILL);
 
     await pressAndWait(user, rowName('lost-and-found'));
 
     expect(screen.queryByLabelText(LIST)).toBeNull();
-    expect(button(TO_LIST)).toBeVisible();
+    expect(button('자세히 보기')).toBeVisible();
     expect(screen.getByText('분실물센터 위치 알아두기')).toBeVisible();
     expect((await answered(apiClient.getTutorial())).state).toBe('available');
 

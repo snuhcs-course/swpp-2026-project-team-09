@@ -11,7 +11,7 @@ import { grip } from './support/card-grip';
 import { button } from './support/lists';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
-import { openAsFreshman, openGuide, PILL, pressAndWait, rowName, TO_LIST } from './support/tutorial';
+import { openAsFreshman, openGuide, openRow, PILL, pressAndWait, TO_LIST } from './support/tutorial';
 
 // The height a guide's step opens at: low, at a place or not (the user's rule of 2026-12-01, P06 ticket 145; ticket 120
 // opened a step without a place at the middle); the list at the middle; a height set by hand stays across the steps of
@@ -93,7 +93,7 @@ describe('a height set by hand', () => {
     expect(height()).toBe('중간');
 
     await user.press(button(TO_LIST));
-    await pressAndWait(user, rowName('lost-and-found'));
+    await openRow(user, 'lost-and-found');
 
     expect(height()).toBe('작게');
   });
