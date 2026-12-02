@@ -14,7 +14,7 @@ import { Avatar, BottomSheet, Button, color, font, SheetTitle, space, text } fro
 import { closeFriendSheet, useAskedFriendSheet } from '@/features/friends/friend-sheet-asked';
 import { seenLevels } from '@/features/friends/seen-of-me';
 import { useMasterSwitch } from '@/features/sharing/use-master-switch';
-import { useMotionAllowed } from '@/hooks/use-reduce-motion';
+import { useReduceMotionSetting } from '@/hooks/use-reduce-motion';
 import { LocationExplanation } from '../main/location-explanation';
 import { type SharingSwitch, useSharingSwitch } from '../me/use-sharing-switch';
 import { LevelTrack } from './level-track';
@@ -34,30 +34,31 @@ const MEET_MS = 600;
 const APART = 28;
 
 // The two faces coming together once, the Friend's from the left and the User's from the right; still where the phone
-// asks for less motion.
+// asks for less motion. The phone answers that only after the first render, so the faces start apart until it says
+// it asks for less: started together, they had nowhere to come from (P06 ticket 182).
 function Faces({ name }: { name: string }): ReactElement {
-  const moving = useMotionAllowed();
-  const apart = useRef(new Animated.Value(moving ? 1 : 0)).current;
+  const reduce = useReduceMotionSetting();
+  const apart = useRef(new Animated.Value(reduce === true ? 0 : 1)).current;
   useEffect(() => {
     const meeting = Animated.timing(apart, { toValue: 0, duration: MEET_MS, useNativeDriver: true });
-    if (moving) {
+    if (reduce === false) {
       meeting.start();
-    } else {
+    } else if (reduce === true) {
       apart.setValue(0);
     }
     return (): void => {
       meeting.stop();
     };
-  }, [apart, moving]);
+  }, [apart, reduce]);
   const shift = (side: -1 | 1): object => ({
     transform: [{ translateX: apart.interpolate({ inputRange: [0, 1], outputRange: [0, side * APART] }) }],
   });
   return (
     <View style={styles.faces}>
-      <Animated.View style={shift(-1)}>
+      <Animated.View style={shift(-1)} testID="moment-face">
         <Avatar name={name} ring="friend" size="lg" />
       </Animated.View>
-      <Animated.View style={[styles.me, shift(1)]}>
+      <Animated.View style={[styles.me, shift(1)]} testID="moment-face">
         <Avatar name="나" size="lg" />
       </Animated.View>
     </View>
