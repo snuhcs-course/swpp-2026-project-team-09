@@ -2,9 +2,10 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import { act, within } from '@testing-library/react-native';
+import { act, fireEvent, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { FRIEND_PANEL_INSET } from '@/screens/main/friend-panel-inset';
 import { color, font } from '@/design-system';
@@ -186,6 +187,36 @@ describe("the friend panel's rows and footer", () => {
     expect(screen.getByTestId('friend-panel-add')).toHaveStyle({ flex: 1 });
     expect(share).toBeVisible();
     expect(add).toBeVisible();
+  });
+});
+
+// The panel stays mounted while its list is drawn anew at each opening, so each opening starts at the top (#992's
+// review).
+describe("the friend panel's list over the footer floor", () => {
+  async function fill(): Promise<void> {
+    const list = screen.getByTestId('friend-panel-list');
+    await fireEvent(list, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 500 } } });
+    await fireEvent(list, 'contentSizeChange', 300, 900);
+  }
+
+  it('fades again when the panel is opened anew after its list was scrolled to the end', async () => {
+    const user = await openPanel();
+    await fill();
+    await fireEvent.scroll(screen.getByTestId('friend-panel-list'), {
+      nativeEvent: {
+        contentOffset: { x: 0, y: 400 },
+        contentSize: { width: 300, height: 900 },
+        layoutMeasurement: { width: 300, height: 500 },
+      },
+    });
+    expect(screen.queryByTestId('footer-floor-fade')).toBeNull();
+
+    await user.press(screen.getByRole('button', { name: '친구 패널 닫기' }));
+    await pass(300);
+    await user.press(screen.getByRole('button', { name: FRIEND_PILL }));
+    await fill();
+
+    expect(screen.getByTestId('footer-floor-fade')).toBeOnTheScreen();
   });
 });
 

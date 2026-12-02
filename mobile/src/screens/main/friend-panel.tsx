@@ -13,6 +13,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -188,7 +189,7 @@ export function FriendPanel({ open, onClose, onShow }: FriendPanelProps): ReactE
   const { data: friends, isPending, refetch } = useFriends();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
-  const { more, scrollProps } = useMoreBelow();
+  const { more, scrollProps } = useMoreBelow(open);
   const onMeet = ({ id }: FriendView): void => {
     onClose();
     router.push({ pathname: '/party-form', params: { friendId: id } });
