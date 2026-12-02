@@ -10,6 +10,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useState } from 'react';
@@ -104,7 +105,8 @@ interface SheetsProps {
   quests: readonly Quest[];
 }
 
-// The detail sheet of the row pressed, whose party button leads on to 파티 찾기/모집.
+// The detail sheet of the row pressed, whose party button opens 파티 찾기/모집 over it: closing that shows the detail
+// again (P06-201).
 function Sheets({ opened, onOpen, sheets, quests }: SheetsProps): ReactElement {
   return (
     <>
@@ -116,7 +118,6 @@ function Sheets({ opened, onOpen, sheets, quests }: SheetsProps): ReactElement {
         action={{
           kind: 'party',
           onPress: (event) => {
-            onOpen(null);
             sheets.setRecruitEvent(event);
           },
         }}

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -14,7 +15,7 @@ import { usePartyActions } from './use-party-actions';
 
 // Joining a 파티, from every button that does it (2026-11-30): a press opens the confirmation (`JoinSheet`) at once,
 // and confirming joins in place. The button then says what was done, and the User stays where they were: nothing
-// opens the 모집글, 내 파티 or the room.
+// opens the 모집글, 내 파티 or the room. The 모집글 is the exception: it gives `onJoined`, and opens the room (P06-201).
 
 export interface JoinState {
   label: string;
@@ -67,7 +68,12 @@ function useEntryPost(): (quest: PostEntry) => PostView {
 
 const NONE_JOINED: ReadonlySet<string> = new Set();
 
-export function useJoinFlow(): JoinFlow {
+export interface JoinFlowOptions {
+  // After joining an Open 파티; asking to join an Approval one is not a join yet.
+  onJoined?: (post: PostView) => void;
+}
+
+export function useJoinFlow({ onJoined }: JoinFlowOptions = {}): JoinFlow {
   const actions = usePartyActions();
   const postOf = useEntryPost();
   const quests = useQuery(questsQuery).data;
@@ -87,6 +93,9 @@ export function useJoinFlow(): JoinFlow {
     setBusy(null);
     if (went) {
       setJoined((before) => new Set([...before, chosen.questId]));
+      if (chosen.joinPolicy === 'open') {
+        onJoined?.(chosen);
+      }
     }
   };
   const stateOf = useCallback(

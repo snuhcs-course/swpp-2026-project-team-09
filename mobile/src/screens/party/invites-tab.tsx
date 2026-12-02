@@ -12,6 +12,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -43,7 +44,8 @@ import { agoWords } from '@/features/quests/room-adapter';
 import { REMOVED_CAPTION } from '@/features/quests/refusals';
 import { PlaceWords, usePlaceOnMap } from '../place-map/place-on-map-sheet';
 import { type Ask, ConfirmSheet } from '../room/confirm-sheet';
-import { Line, openPost } from './post-card';
+import { Line } from './post-card';
+import { openPost } from './post-opening';
 import { type PartyActions, showFind, usePartyActions, withdrawAsk } from './use-party-actions';
 
 // `{names} 함께` of the members' faces, which only the mock build adds; otherwise the card counts the Holders.

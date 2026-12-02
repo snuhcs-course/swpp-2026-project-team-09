@@ -17,6 +17,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type NativeStackNavigationOptions, router, Stack, useGlobalSearchParams, useSegments } from 'expo-router';
@@ -61,7 +62,6 @@ const ABOVE_TABS: readonly (readonly [name: string, edge: Edge])[] = [
   ['map-sources', 'right'],
   ['room/[questId]', 'right'],
   ['place-map', 'right'],
-  ['post/[questId]', 'right'],
   ['party-form', 'right'],
 ];
 

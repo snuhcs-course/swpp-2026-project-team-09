@@ -9,6 +9,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -163,13 +164,13 @@ describe("a Quest card's join button", () => {
     await user.press(cardInFrame(FUTSAL.title).getByRole('button', { name: '참여하기' }));
     await pass(500);
 
-    expect(screen.getByText(`‘${FUTSAL.title}’에 참여할까요?`)).toBeVisible();
+    expect(screen.getByText('이 파티에 참여할까요?')).toBeVisible();
     expect(screen.getByTestId('answer-card')).toBeVisible();
 
     await answer(user, '참여하기');
 
     expect(server.received(`POST /quests/${FUTSAL.id}/join`)).toHaveLength(1);
-    expect(toast()).toHaveTextContent(`${FUTSAL.title} 참여 완료`);
+    expect(toast()).toHaveTextContent('파티에 참여했어요');
   });
 
   it('asks to join an Approval Quest through the same confirmation', async () => {
@@ -178,7 +179,7 @@ describe("a Quest card's join button", () => {
 
     await user.press(cardInFrame(BADMINTON.title).getByRole('button', { name: '참여 신청' }));
     await pass(500);
-    expect(screen.getByText(`‘${BADMINTON.title}’에 참여할까요?`)).toBeVisible();
+    expect(screen.getByText('이 파티에 참여를 신청할까요?')).toBeVisible();
     await answer(user, '참여 신청');
 
     expect(server.received('POST /quest-join-requests')[0]?.body).toEqual({ questId: BADMINTON.id });

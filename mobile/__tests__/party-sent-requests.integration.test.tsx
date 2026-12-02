@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -82,8 +83,8 @@ describe('보낸 신청', () => {
     await user.press(row('qr1').getByRole('button', { name: CODING.title }));
     await pass(500);
 
-    expect(shownAddress()).toBe(`/post/${CODING.id}`);
-    expect(screen.getByText('참여 신청을 기다리는 중이에요')).toBeVisible();
+    expect(shownAddress()).toMatch(/^\/party/u);
+    expect(within(screen.getByLabelText('파티 모집글')).getByText('참여 신청을 기다리는 중이에요')).toBeVisible();
   });
 
   it('withdraws once the User confirms, says so, and drops the row', async () => {

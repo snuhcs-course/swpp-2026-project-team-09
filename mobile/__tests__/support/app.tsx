@@ -13,6 +13,7 @@
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
@@ -30,7 +31,6 @@ import TodayScreen from '@/app/(signed-in)/(tabs)/today';
 import NotificationsScreen from '@/app/(signed-in)/notifications';
 import PartyFormScreen from '@/app/(signed-in)/party-form';
 import PlaceMapScreen from '@/app/(signed-in)/place-map';
-import PostScreen from '@/app/(signed-in)/post/[questId]';
 import ProfileEditScreen from '@/app/(signed-in)/profile-edit';
 import InviteScreen from '@/app/(signed-in)/invite/[token]';
 import AddFriendScreen from '@/app/(signed-in)/me/friends/add';
@@ -102,7 +102,6 @@ export async function startApp(
       '(signed-in)/map-sources': MapSourcesScreen,
       '(signed-in)/room/[questId]': RoomScreen,
       '(signed-in)/place-map': PlaceMapScreen,
-      '(signed-in)/post/[questId]': PostScreen,
       '(signed-in)/party-form': PartyFormScreen,
       ...more,
     },

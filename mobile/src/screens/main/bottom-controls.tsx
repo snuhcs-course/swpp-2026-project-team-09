@@ -8,6 +8,7 @@
  * 2026-10-18  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -29,8 +30,8 @@ interface BottomControlsProps {
   onActiveParty: () => void;
 }
 
-// "활성 파티": the Party the User is in now, with the dot that says it is live and how many of its members share
-// their position. Its two lines stay whole on a narrow phone.
+// "활성 파티 · 응답 대기": the Party the User is in now, with the dot that says it is live and how many of its members
+// share their position, on one line as wide as its words (P06-201, the owner's point 25).
 function ActivePartyButton({ view, onPress }: ButtonProps<ActivePartyView>): ReactElement {
   return (
     <Pressable
@@ -40,14 +41,9 @@ function ActivePartyButton({ view, onPress }: ButtonProps<ActivePartyView>): Rea
       style={({ pressed }) => [styles.party, pressed && styles.partyPressed]}
     >
       <View style={styles.live} />
-      <View>
-        <Text numberOfLines={1} style={styles.partyTitle}>
-          활성 파티
-        </Text>
-        <Text numberOfLines={1} style={styles.partyLine}>
-          {view.line}
-        </Text>
-      </View>
+      <Text numberOfLines={1} style={styles.partyTitle}>
+        {`활성 파티 · ${view.line}`}
+      </Text>
     </Pressable>
   );
 }
@@ -88,8 +84,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: WORDS_GAP,
     height: BUTTON_ROW.height,
-    paddingRight: 10,
-    paddingLeft: 9,
+    paddingRight: 14,
+    paddingLeft: 12,
     borderRadius: radius.full,
     backgroundColor: color.snuBlue,
     boxShadow: shadow.floatKey,
@@ -102,6 +98,5 @@ const styles = StyleSheet.create({
     backgroundColor: onKey.live,
     boxShadow: `0 0 0 3px ${onKey.liveRing}`,
   },
-  partyTitle: { ...mapText.smallTitle, color: color.onPrimary },
-  partyLine: { ...mapText.smallLine, color: onKey.textMuted },
+  partyTitle: { ...mapText.buttonTitle, color: color.onPrimary },
 });

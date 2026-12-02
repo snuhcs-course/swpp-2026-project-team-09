@@ -6,6 +6,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -14,7 +15,7 @@ import { type ReactElement, useState } from 'react';
 import { questsQuery } from '@/api/queries';
 import type { Quest } from '@/api/types';
 import type { RecruitRowView } from '@/features/events/adapter';
-import { openPost } from '../party/post-card';
+import { openPost } from '../party/post-opening';
 import { RecruitingSheet } from './recruiting-sheet';
 import { useOpenPartyCreate } from './use-party-create';
 import { CardDetailHost } from '../main/card-detail';
@@ -41,8 +42,8 @@ export function useEventSheets(): EventSheetsState {
   return {
     recruitEvent,
     setRecruitEvent,
-    // A Quest the User holds opens its room; another's opens its recruiting post, where the User joins or asks to. The
-    // sheet stays under it, so back returns to it.
+    // A Quest the User holds opens its room; another's opens its 모집글 over the sheet, where the User joins or asks
+    // to. The sheet stays under either, so closing the post or going back shows it as it was (P06-201).
     onRow: (row) => {
       if (row.held) {
         router.push(`/room/${row.questId}`);

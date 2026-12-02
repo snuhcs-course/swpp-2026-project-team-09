@@ -11,19 +11,16 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { router } from 'expo-router';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { Badge, Button, cardStyles, color, font, Icon, type IconName, space } from '@/design-system';
 import type { PostView } from '@/features/party/posts';
+import { openPost } from './post-opening';
 import { Faces } from './quest-photo';
-
-export function openPost(questId: string): void {
-  router.push(`/post/${questId}`);
-}
 
 // "참여하기", or "참여 신청" for an Approval Quest.
 export function joinLabel(post: Pick<PostView, 'joinPolicy'>): string {

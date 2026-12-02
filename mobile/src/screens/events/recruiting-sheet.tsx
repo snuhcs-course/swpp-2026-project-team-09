@@ -8,6 +8,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -153,7 +154,7 @@ function Body({
       <FooterFloor more={floor.more}>
         <FloorButtons
           main={{
-            label: '파티 모집하기',
+            label: ROOM_WORDS.recruit,
             icon: 'plus',
             onPress: () => {
               onRecruit(event.id);
