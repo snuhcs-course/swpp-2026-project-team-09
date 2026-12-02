@@ -10,6 +10,8 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, fireEvent } from '@testing-library/react-native';
@@ -32,7 +34,9 @@ import { startFresh } from './support/mocks';
 // bar, and lowers again, by a drag anywhere on it or a screen reader's step, and Android's back button lowers a raised
 // card first. The mocks answer. Expected values (P04 ticket 63): low's top edge is the meal answer's with its main
 // button, the content's top padding of 12, two lines of 24, and the fade of 12 at the usual font size; this answer has
-// no main button, so its words take that row's room, the button's 50 and its gap of 8. Middle covers 60% of the stage.
+// no main button, so its words take that row's room, the button's 50 and its gap of 8. The sheet keeps the side margin
+// of 16 over the footer (P06 tickets 116 and 187), and low counts the same 16, so its words show as before and its edge
+// stands 4 higher. Middle covers 60% of the stage.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({

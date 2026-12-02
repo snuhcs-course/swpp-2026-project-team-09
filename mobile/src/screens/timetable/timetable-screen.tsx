@@ -3,6 +3,7 @@
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -12,7 +13,7 @@ import { Text } from '@/design-system/scaled-text';
 import type { Place, TimetableClass } from '@/api/types';
 import {
   Badge,
-  Button,
+  FloorButtons,
   cardStyles,
   classColors,
   color,
@@ -109,16 +110,15 @@ export function TimetableScreen(): ReactElement {
   return (
     <FullScreenPanel
       footer={
-        <Button
-          full
-          icon="plus"
-          onPress={() => {
-            openForm();
+        <FloorButtons
+          main={{
+            label: '수업 추가',
+            icon: 'plus',
+            onPress: () => {
+              openForm();
+            },
           }}
-          size="lg"
-        >
-          수업 추가
-        </Button>
+        />
       }
       leave={{ kind: 'back', onPress: router.back }}
       subtle

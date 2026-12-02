@@ -4,12 +4,13 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { BottomSheet, Button, color, SheetTitle, space, text } from '@/design-system';
+import { BottomSheet, color, FloorButtons, FooterFloor, SheetTitle, space, text } from '@/design-system';
 
 // A question the room asks before a step: its words, "취소", and the step's button, red for one that stops something.
 export interface Ask {
@@ -37,37 +38,30 @@ export function ConfirmSheet({ ask, label, onClose }: ConfirmSheetProps): ReactE
       open={ask !== null}
     >
       {ask === null ? null : (
-        <View style={styles.body}>
-          <Text style={styles.words}>{ask.body}</Text>
-          <View style={styles.buttons}>
-            <View style={styles.button}>
-              <Button full onPress={onClose} size="lg" variant="secondary">
-                취소
-              </Button>
-            </View>
-            <View style={styles.button}>
-              <Button
-                full
-                onPress={() => {
+        <>
+          <View style={styles.body}>
+            <Text style={styles.words}>{ask.body}</Text>
+          </View>
+          <FooterFloor more={false}>
+            <FloorButtons
+              main={{
+                label: ask.confirm,
+                danger: ask.danger,
+                onPress: () => {
                   onClose();
                   ask.onConfirm();
-                }}
-                size="lg"
-                variant={ask.danger ? 'destructive' : 'primary'}
-              >
-                {ask.confirm}
-              </Button>
-            </View>
-          </View>
-        </View>
+                },
+              }}
+              other={{ label: '취소', onPress: onClose }}
+            />
+          </FooterFloor>
+        </>
       )}
     </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { gap: space[3], paddingHorizontal: space[5] },
+  body: { paddingHorizontal: space[5] },
   words: { ...text.body, color: color.inkMuted },
-  buttons: { flexDirection: 'row', gap: space[2], marginTop: space[1] },
-  button: { flex: 1 },
 });

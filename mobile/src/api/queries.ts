@@ -21,6 +21,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { queryOptions, type UseQueryOptions } from '@tanstack/react-query';
@@ -58,7 +59,6 @@ export const RECRUITING_KEY = ['recruiting'] as const;
 export const MY_JOIN_REQUESTS_KEY = ['my-join-requests'] as const;
 export const PAST_QUESTS_KEY = ['past-quests'] as const;
 export const OFFICIAL_RECRUITING_KEY = ['official-recruiting'] as const;
-export const HIDDEN_POSTS_KEY = ['hidden-posts'] as const;
 export const COMPANION_SEEKERS_KEY = ['companion-seekers'] as const;
 export const TUTORIAL_KEY = ['tutorial'] as const;
 export const INTERESTS_KEY = ['interests'] as const;
@@ -191,10 +191,6 @@ export function pastQuestsQuery(me: Person): UseQueryOptions<ShownQuest[], Error
 export const officialRecruitingQuery = queryOptions({
   queryKey: OFFICIAL_RECRUITING_KEY,
   queryFn: () => apiClient.listOfficialRecruiting(),
-});
-export const hiddenPostsQuery = queryOptions({
-  queryKey: HIDDEN_POSTS_KEY,
-  queryFn: () => apiClient.listHiddenPosts(),
 });
 export const companionSeekersQuery = queryOptions({
   queryKey: COMPANION_SEEKERS_KEY,

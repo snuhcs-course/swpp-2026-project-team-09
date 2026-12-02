@@ -4,6 +4,7 @@
  * 2026-11-14  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, type userEvent, within } from '@testing-library/react-native';
@@ -56,7 +57,7 @@ export async function sendParty(user: User, friends: readonly string[]): Promise
   if (friends.length > 0) {
     await invite(user, friends);
   }
-  await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+  await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
   await pass(500);
 }
 

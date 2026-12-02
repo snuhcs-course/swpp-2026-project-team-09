@@ -10,6 +10,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -87,7 +88,7 @@ afterEach(() => {
 });
 
 describe("the room's head", () => {
-  it('draws the head: the kind word, the title, the maker without a time, the text, and one summary line', async () => {
+  it('draws the head: the kind word, the title, the maker without a time, the text, and no summary line', async () => {
     answerRoom(server, PUBLIC);
 
     await openRoom(PUBLIC);
@@ -103,9 +104,9 @@ describe("the room's head", () => {
     expect(screen.getByText('공개 파티')).toBeVisible();
     expect(screen.getByText('자하연에서 피크닉 해요')).toBeVisible();
     expect(screen.queryByLabelText('태그')).toBeNull();
-    // The summary line says the next step once; 일정 says each step's.
-    expect(screen.getByTestId('room-summary')).toHaveTextContent(/다음 · 오늘 17:40 · 301동 앞$/u);
-    expect(screen.getByText('오늘 17:40 · 301동 앞')).toBeVisible();
+    // 일정 alone says each step, its clock under the Quest's day (P06 ticket 180).
+    expect(screen.queryByTestId('room-summary')).toBeNull();
+    expect(screen.getByText('17:40 · 301동 앞')).toBeVisible();
   });
 
   it('shows a private Quest its text the same way, without 비공개', async () => {
@@ -118,7 +119,7 @@ describe("the room's head", () => {
     expect(screen.queryByText('파티 · 3명')).toBeNull();
   });
 
-  it('puts the event in the head, with the activation pinned under the page, no card of its own and no tags', async () => {
+  it('gives the event no line in the head, puts 파티 설정 under 일정 and pins the activation, with no tags', async () => {
     answerRoom(server, FOR_EVENT);
 
     await openRoom(FOR_EVENT);
@@ -127,11 +128,12 @@ describe("the room's head", () => {
     expect(screen.queryByText(/^#/u)).toBeNull();
     // The queries give what they find in the order the screen draws it.
     const order = screen
-      .getAllByLabelText(/^(?:파티 활성화|행사 · AI 커리어 설명회|일정)$/u)
+      .getAllByLabelText(/^(?:파티 활성화|행사 · AI 커리어 설명회|일정|파티 설정 공개 · 4명)$/u)
       .map((node) => String(node.props.accessibilityLabel));
+    // The event is a step of the 일정, not a line of the head; 파티 설정 stands under the 일정 (P06 ticket 180), and
     // 파티 활성화 is pinned under the page (P06 ticket 90).
-    expect(order).toEqual(['행사 · AI 커리어 설명회', '일정', '파티 활성화']);
-    expect(screen.getByTestId('event-line')).toHaveTextContent('AI 커리어 설명회');
+    expect(order).toEqual(['일정', '파티 설정 공개 · 4명', '파티 활성화']);
+    expect(screen.queryByTestId('event-line')).toBeNull();
     expect(screen.queryByText('공식 행사')).toBeNull();
   });
 });
@@ -166,28 +168,28 @@ describe('a request to join', () => {
 
 describe("the Leader's ending sheet", () => {
   it.each([
-    ['a private Quest', PRIVATE, null, '멤버 2명의 일정에서도 사라져요.'],
-    ['a public Quest', PUBLIC, null, '멤버 2명의 일정에서도 사라져요. 모집글도 내려가요.'],
+    ['a private Quest', PRIVATE, null, '멤버 2명의 퀘스트에서도 사라져요.'],
+    ['a public Quest', PUBLIC, null, '멤버 2명의 퀘스트에서도 사라져요. 모집글도 내려가요.'],
     [
       'a private Quest switched on',
       PRIVATE,
       myPicnicParty(ME_ID),
-      '멤버 2명의 일정에서도 사라져요. 활성화 중이라 위치 공유도 바로 멈춰요.',
+      '멤버 2명의 퀘스트에서도 사라져요. 활성화 중이라 위치 공유도 바로 멈춰요.',
     ],
     [
       'a public Quest switched on',
       PUBLIC,
       myPicnicParty(ME_ID),
-      '멤버 2명의 일정에서도 사라져요. 모집글도 내려가요. 활성화 중이라 위치 공유도 바로 멈춰요.',
+      '멤버 2명의 퀘스트에서도 사라져요. 모집글도 내려가요. 활성화 중이라 위치 공유도 바로 멈춰요.',
     ],
   ])('says what ending %s does', async (_what, quest, mine, words) => {
     answerRoom(server, quest);
     answerMyParty(server, mine);
     const user = await openRoom(quest);
 
-    await user.press(screen.getByRole('button', { name: '파티 없애기' }));
+    await user.press(screen.getByRole('button', { name: '퀘스트 없애기' }));
 
-    expect(screen.getByRole('header', { name: '파티를 없앨까요?' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '퀘스트를 없앨까요?' })).toBeVisible();
     expect(screen.getByText(words)).toBeVisible();
   });
 
@@ -196,9 +198,9 @@ describe("the Leader's ending sheet", () => {
     server.on('GET /parties', { status: 200, body: [PICNIC_PARTY] });
     const user = await openRoom(PRIVATE);
 
-    await user.press(screen.getByRole('button', { name: '파티 없애기' }));
+    await user.press(screen.getByRole('button', { name: '퀘스트 없애기' }));
 
-    expect(screen.getByText('멤버 2명의 일정에서도 사라져요. 활성화 중이라 위치 공유도 바로 멈춰요.')).toBeVisible();
+    expect(screen.getByText('멤버 2명의 퀘스트에서도 사라져요. 활성화 중이라 위치 공유도 바로 멈춰요.')).toBeVisible();
   });
 });
 
@@ -301,7 +303,7 @@ describe('what the frame does not draw, which the room keeps', () => {
 
     await openRoom();
 
-    expect(screen.getByRole('button', { name: '파티 수정' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트 수정' })).toBeVisible();
     expect(screen.getByRole('button', { name: '김민준님에게 파티장 넘기기' })).toBeVisible();
     // The row itself, read as the name and its line, not its buttons ("김민준님 …").
     expect(within(screen.getByLabelText('멤버')).getByRole('button', { name: /^김민준(?: · |$)/u })).toBeVisible();

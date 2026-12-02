@@ -10,16 +10,18 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { RecruitingQuest } from '@/api/party-types';
 import type { MemberFace, QuestParts, ShownQuest } from '@/api/quest-parts-types';
 import type { Board, JoinPolicy, Person, SubQuest } from '@/api/types';
-import type { MyJoinRequest } from '@/api/waiting-types';
+import type { MyJoinRequest, NextSubQuest } from '@/api/waiting-types';
 import { now } from '@/clock';
 import { dayAndClock, stepWhen } from '@/korea-time';
 import { type PointOnMap, pointOnMap } from '@/features/places/point-on-map';
 import { shownSubQuest } from '@/features/quests/adapter';
+import { stepsAhead } from '@/features/quests/plan-steps';
 
 // A recruiting post, as 찾기's cards and 파티 모집글 show it: another's recruiting Quest, or one of the User's own
 // Quests.
@@ -67,6 +69,8 @@ export interface PostView {
   faces: MemberFace[];
   // The names of the User's Friends among the members, the Leader first.
   friends: string[];
+  // The steps ahead, in their order, for the 모집글's `일정` (P06 ticket 180).
+  steps: SubQuest[];
 }
 
 type Next = Pick<SubQuest, 'startsAt' | 'endsAt' | 'place'> | null;
@@ -106,6 +110,7 @@ interface Head {
   role: PostRole;
   faces: MemberFace[];
   friends: string[];
+  steps: SubQuest[];
 }
 
 function postOf({ next, ...head }: Head): PostView {
@@ -116,6 +121,18 @@ function postOf({ next, ...head }: Head): PostView {
     ...planWords(next),
     point: pointOnMap(next?.place),
     members: membersOf(head.leader.name, head.holders, head.friends.length),
+  };
+}
+
+// A step of the recruiting list, as the room's list draws a Sub Quest: the attending one follows the event.
+function stepOf(step: NextSubQuest): SubQuest {
+  return {
+    ...step,
+    attending: step.attending ?? false,
+    completion: 'by_time',
+    cancelled: false,
+    done: false,
+    ended: false,
   };
 }
 
@@ -157,6 +174,7 @@ export function entryPost(
     role: asks ? { kind: 'approval', requestId: waiting?.id ?? null, removed } : { kind: 'open' },
     faces: entry.faces ?? [],
     friends: friendsOfSummary(entry, friends),
+    steps: (entry.steps ?? [entry.nextSubQuest]).map((step) => stepOf(step)),
   });
 }
 
@@ -184,6 +202,7 @@ export function questPost(quest: ShownQuest, meId: string, friends: readonly Kno
     role: leader.id === meId ? { kind: 'leader' } : { kind: 'holder' },
     faces: quest.faces,
     friends: holders.filter(({ id }) => ids.has(id)).map(({ name }) => name),
+    steps: stepsAhead(quest.subQuests, now()),
   });
 }
 
