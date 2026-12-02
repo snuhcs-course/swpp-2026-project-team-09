@@ -11,6 +11,7 @@
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -100,7 +101,6 @@ type MockRoom = Pick<
   | 'leaveParty'
   | 'setPartySharing'
   | 'removePartyMember'
-  | 'endParty'
   | 'findPlaceAt'
 >;
 
@@ -160,6 +160,5 @@ export const mockRoom: MockRoom = {
   leaveParty: () => nothing('leaveParty'),
   setPartySharing: () => nothing('setPartySharing'),
   removePartyMember: () => nothing('removePartyMember'),
-  endParty: () => nothing('endParty'),
   findPlaceAt: (position) => answer('findPlaceAt', () => placeAt(position)),
 };

@@ -24,6 +24,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { IconName } from './icon';
@@ -45,6 +46,8 @@ export const color = {
   surface: '#FFFFFF',
   surfaceSubtle: '#F5F6F9',
   surfaceSunken: '#ECEEF3',
+  // The grey fill of a confirm sheet's 취소, as the owner's final sheets draw it (P06 ticket 203).
+  fillMuted: '#EEF0F4',
   scrim: 'rgba(14, 19, 48, 0.40)',
   // Lighter, behind a panel that floats over the map, which stays in sight under it.
   scrimLight: 'rgba(14, 19, 48, 0.12)',

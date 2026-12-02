@@ -263,11 +263,11 @@ describe('leaving the room', () => {
     expect(
       screen.getByText(
         mine === null
-          ? '내 파티 목록에서 사라져요.'
-          : '내 파티 목록에서 사라져요. 활성화 중이라 위치 공유도 바로 멈춰요.',
+          ? '내 퀘스트에서 빠져요. 파티는 그대로 남아요.'
+          : '내 퀘스트에서 빠져요. 파티는 그대로 남아요. 활성화 중이라 위치 공유도 바로 멈춰요.',
       ),
     ).toBeVisible();
-    await answer(user, '파티 나가기');
+    await answer(user, '나가기');
 
     expect(
       server
@@ -282,7 +282,8 @@ describe('leaving the room', () => {
 
 describe('ending the Quest from the room', () => {
   it.each([
-    ['leading the Party', myPicnicParty(ME_ID), ['POST /parties/mine/end', `POST ${QUEST}/end`]],
+    // The Party's Leader leaves it too: the main server closes the Party with the Quest (P06 ticket 202).
+    ['leading the Party', myPicnicParty(ME_ID), ['POST /parties/mine/leave', `POST ${QUEST}/end`]],
     ['only in the Party', myPicnicParty(MIN_JUN.id), ['POST /parties/mine/leave', `POST ${QUEST}/end`]],
     ['in no Party', null, [`POST ${QUEST}/end`]],
   ])('ends the Quest for every Holder, the Leader %s', async (_where, mine, requests) => {

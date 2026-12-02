@@ -171,7 +171,7 @@ describe('a request to join', () => {
 describe("the Leader's ending sheet", () => {
   it.each([
     ['a private Quest', PRIVATE, null, '멤버 2명의 퀘스트에서도 사라져요.'],
-    ['a public Quest', PUBLIC, null, '멤버 2명의 퀘스트에서도 사라져요. 모집글도 내려가요.'],
+    ['a public Quest', PUBLIC, null, '멤버 2명의 퀘스트에서도 사라지고, 모집글도 내려가요.'],
     [
       'a private Quest switched on',
       PRIVATE,
@@ -182,7 +182,7 @@ describe("the Leader's ending sheet", () => {
       'a public Quest switched on',
       PUBLIC,
       myPicnicParty(ME_ID),
-      '멤버 2명의 퀘스트에서도 사라져요. 모집글도 내려가요. 활성화 중이라 위치 공유도 바로 멈춰요.',
+      '멤버 2명의 퀘스트에서도 사라지고, 모집글도 내려가요. 활성화 중이라 위치 공유도 바로 멈춰요.',
     ],
   ])('says what ending %s does', async (_what, quest, mine, words) => {
     answerRoom(server, quest);
@@ -207,9 +207,9 @@ describe("the Leader's ending sheet", () => {
 });
 
 describe('switching from another Party', () => {
-  it("says that the Party the User switched on ends, as the frame's sheet does, and ends it first", async () => {
+  it("says that the User's own Party is turned off, and leaves it first, never ending it for its members (P06 ticket 202)", async () => {
     answerMyParty(server, MINE_TO_END);
-    server.on('POST /parties/mine/end', { status: 204 });
+    server.on('POST /parties/mine/leave', { status: 204 });
     server.on('POST /parties', { status: 201, body: myPicnicParty() });
     const user = await openRoom();
 
@@ -217,21 +217,21 @@ describe('switching from another Party', () => {
 
     expect(
       screen.getByText(
-        '멤버 2명에게 알림이 가요. 수락한 멤버끼리 서로의 정확한 위치를 봐요.\n한 번에 한 파티에만 참여할 수 있어요. 내가 켠 ‘저녁 먹으러 가요’ 활성화는 꺼져요.',
+        '멤버 2명에게 알림이 가요. 수락한 멤버끼리 서로의 정확한 위치를 봐요.\n한 번에 한 파티에만 참여할 수 있어요. 지금 참여 중인 ‘저녁 먹으러 가요’ 활성화는 꺼져요.',
       ),
     ).toBeVisible();
     await answer(user, '활성화');
 
     const asked = server.received().map(({ method, path }) => `${method} ${path}`);
-    expect(asked).not.toContain('POST /parties/mine/leave');
-    expect(asked.indexOf('POST /parties/mine/end')).toBeGreaterThan(-1);
-    expect(asked.indexOf('POST /parties/mine/end')).toBeLessThan(asked.indexOf('POST /parties'));
+    expect(asked).not.toContain('POST /parties/mine/end');
+    expect(asked.indexOf('POST /parties/mine/leave')).toBeGreaterThan(-1);
+    expect(asked.indexOf('POST /parties/mine/leave')).toBeLessThan(asked.indexOf('POST /parties'));
   });
 
   it("joins another Holder's Party with the same words", async () => {
     answerMyParty(server, MINE_TO_END);
     server.on('GET /parties', { status: 200, body: [PICNIC_PARTY] });
-    server.on('POST /parties/mine/end', { status: 204 });
+    server.on('POST /parties/mine/leave', { status: 204 });
     server.on(`POST /parties/${PICNIC_PARTY.id}/join`, { status: 201, body: myPicnicParty() });
     const user = await openRoom();
 
@@ -239,13 +239,13 @@ describe('switching from another Party', () => {
 
     expect(
       screen.getByText(
-        '참여한 멤버끼리 서로 위치를 볼 수 있어요.\n한 번에 한 파티에만 참여할 수 있어요. 내가 켠 ‘저녁 먹으러 가요’ 활성화는 꺼져요.',
+        '참여한 멤버끼리 서로 위치를 볼 수 있어요.\n한 번에 한 파티에만 참여할 수 있어요. 지금 참여 중인 ‘저녁 먹으러 가요’ 활성화는 꺼져요.',
       ),
     ).toBeVisible();
     await answer(user, '나가고 참여');
 
     const asked = server.received().map(({ method, path }) => `${method} ${path}`);
-    expect(asked.indexOf('POST /parties/mine/end')).toBeLessThan(
+    expect(asked.indexOf('POST /parties/mine/leave')).toBeLessThan(
       asked.indexOf(`POST /parties/${PICNIC_PARTY.id}/join`),
     );
   });
@@ -255,7 +255,7 @@ describe('switching from another Party that ended, into one that refuses', () =>
   it('says that the ended Party is off, and shows the User in no Party at once', async () => {
     answerMyParty(server, MINE_TO_END);
     server.on('GET /parties', { status: 200, body: [PICNIC_PARTY] });
-    server.on('POST /parties/mine/end', () => {
+    server.on('POST /parties/mine/leave', () => {
       answerMyParty(server, null);
       return { status: 204 };
     });
@@ -268,7 +268,7 @@ describe('switching from another Party that ended, into one that refuses', () =>
     await user.press(screen.getByRole('button', { name: '나도 참여' }));
     await answer(user, '나가고 참여');
 
-    expect(toast()).toHaveTextContent('‘저녁 먹으러 가요’ 활성화는 꺼졌지만 새 파티에 들어가지 못했어요');
+    expect(toast()).toHaveTextContent('‘저녁 먹으러 가요’ 활성화는 껐지만 새 파티에 들어가지 못했어요');
     expect(toastIcon()).toBe('alert');
     expect(asked()).toEqual([mine + 1, parties + 1, quests + 1]);
     // The room no longer names the ended Party as the one the User is in.
@@ -278,14 +278,14 @@ describe('switching from another Party that ended, into one that refuses', () =>
 
   it('says so too when opening the Quest’s own Party is refused after the end', async () => {
     answerMyParty(server, MINE_TO_END);
-    server.on('POST /parties/mine/end', { status: 204 });
+    server.on('POST /parties/mine/leave', { status: 204 });
     server.on('POST /parties', refusal(409, 'QUEST_ENDED'));
     const user = await openRoom();
 
     await user.press(screen.getByRole('button', { name: '파티 활성화' }));
     await answer(user, '활성화');
 
-    expect(toast()).toHaveTextContent('‘저녁 먹으러 가요’ 활성화는 꺼졌지만 새 파티에 들어가지 못했어요');
+    expect(toast()).toHaveTextContent('‘저녁 먹으러 가요’ 활성화는 껐지만 새 파티에 들어가지 못했어요');
     expect(toastIcon()).toBe('alert');
   });
 });

@@ -23,7 +23,7 @@ import { myUserId } from '@/auth/sign-in';
 import { useMotionAllowed } from '@/hooks/use-reduce-motion';
 import { LiveDot } from '../party/live-dot';
 import type { Ask } from './confirm-sheet';
-import { leaveAsk } from './party-asks';
+import { offAsk } from './party-asks';
 import { type PartyEntry, usePartyEntry } from './use-party-entry';
 import type { RoomActions } from './use-room-actions';
 
@@ -36,6 +36,7 @@ import type { RoomActions } from './use-room-actions';
 // - the User in it but seen by nobody (a switch off): `위치 공유 켜고 참여` and why;
 // - running without the User: `나도 참여` and who is in.
 
+export const OFF = '활성화 끄기';
 export const NO_STEP_AHEAD = '남은 일정이 없어서 켤 수 없어요';
 export const NOT_SEEN = '전체 위치 공유가 꺼져 있어서 참여하지 않은 상태예요';
 
@@ -47,17 +48,20 @@ interface ActivationBarProps {
 
 type Running = Exclude<ActivationView, { state: 'none' }>;
 
-// The Leader of the Party ends it for everyone; a member leaves it. Either asks first.
-function offAsk({ actions }: ActivationBarProps, leadsParty: boolean): Ask {
-  return leadsParty
-    ? {
-        title: '활성화를 끌까요?',
-        body: '모든 멤버의 위치 공유가 멈춰요.\n파티는 그대로 남아요.',
-        confirm: '끄기',
-        danger: true,
-        onConfirm: () => void actions.endParty(),
-      }
-    : leaveAsk(() => void actions.leaveParty());
+// 활성화 끄기, one button for every member, the Party's Leader too: it asks first, then stops the User's own sharing
+// alone (P06 ticket 202).
+function OffButton({ actions, onAsk }: ActivationBarProps): ReactElement {
+  return (
+    <Button
+      label={OFF}
+      onPress={() => {
+        onAsk(offAsk(() => void actions.leaveParty()));
+      }}
+      variant="secondary"
+    >
+      끄기
+    </Button>
+  );
 }
 
 // "이서연, 나, 박지호 참여 중" after their faces, overlapping.
@@ -92,22 +96,14 @@ function Caption({ children, warn = false }: { children: string; warn?: boolean 
 }
 
 // The User in the running Party and seen: "위치 공유 중", 끄기 at its end, and who is in under it.
-function Sharing(props: ActivationBarProps & { leadsParty: boolean; people: readonly PartyPerson[] }): ReactElement {
-  const { onAsk, leadsParty, people } = props;
+function Sharing(props: ActivationBarProps & { people: readonly PartyPerson[] }): ReactElement {
+  const { people } = props;
   return (
     <View style={styles.state} testID="activation-on">
       <View style={styles.onRow}>
         <LiveDot />
         <Text style={styles.onWords}>위치 공유 중</Text>
-        <Button
-          label={leadsParty ? '활성화 끄기' : '활성화에서 나가기'}
-          onPress={() => {
-            onAsk(offAsk(props, leadsParty));
-          }}
-          variant="secondary"
-        >
-          끄기
-        </Button>
+        <OffButton {...props} />
       </View>
       <People people={people} />
     </View>
@@ -115,12 +111,12 @@ function Sharing(props: ActivationBarProps & { leadsParty: boolean; people: read
 }
 
 function runningState(props: ActivationBarProps & { entry: PartyEntry; activation: Running }): ReactElement {
-  const { activation, entry, room, onAsk } = props;
+  const { activation, entry, room } = props;
   if (activation.state === 'in' && activation.joined) {
-    return <Sharing {...props} leadsParty={activation.leadsParty} people={activation.people} />;
+    return <Sharing {...props} people={activation.people} />;
   }
   if (activation.state === 'in') {
-    const { switchOn, leadsParty } = activation;
+    const { switchOn } = activation;
     return (
       <View style={styles.state} testID="activation-unseen">
         <View style={styles.onRow}>
@@ -134,15 +130,7 @@ function runningState(props: ActivationBarProps & { entry: PartyEntry; activatio
               위치 공유 켜고 참여
             </Button>
           </View>
-          <Button
-            label={leadsParty ? '활성화 끄기' : '활성화에서 나가기'}
-            onPress={() => {
-              onAsk(offAsk(props, leadsParty));
-            }}
-            variant="secondary"
-          >
-            끄기
-          </Button>
+          <OffButton {...props} />
         </View>
         <Caption warn>{NOT_SEEN}</Caption>
         <People people={activation.people} />

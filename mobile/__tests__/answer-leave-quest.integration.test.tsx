@@ -6,6 +6,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -183,16 +184,18 @@ function partyOf(leads: boolean): object {
 // From PR 454's review: as the room does, the User first gets out of the Quest's live 파티, so that sharing stops.
 // Partitions: the Leader cancelling, a member leaving.
 describe("the Quest's live 파티", () => {
-  it('is ended before the DELETE when its Leader cancels the Quest', async () => {
+  // P06 ticket 202: never ended for everyone by the app; the main server closes it with the Quest.
+  it('is left before the DELETE when its Leader cancels the Quest', async () => {
     server.on('GET /parties/mine', { status: 200, body: partyOf(true) });
-    server.on('POST /parties/mine/end', { status: 204 });
+    server.on('POST /parties/mine/leave', { status: 204 });
     server.on('DELETE /quests/q-dinner', { status: 204 });
     const user = await askOnMap(server, replyWith(DINNER));
 
     await user.press(screen.getByRole('button', { name: /^취소하기/u }));
     await pass(500);
 
-    expect(server.received('POST /parties/mine/end')).toHaveLength(1);
+    expect(server.received('POST /parties/mine/leave')).toHaveLength(1);
+    expect(server.received('POST /parties/mine/end')).toHaveLength(0);
     expect(server.received('DELETE /quests/q-dinner')).toHaveLength(1);
   });
 

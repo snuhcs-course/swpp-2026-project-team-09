@@ -6,6 +6,7 @@
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -57,7 +58,6 @@ type RoomClient = Pick<
   | 'leaveParty'
   | 'setPartySharing'
   | 'removePartyMember'
-  | 'endParty'
   | 'findPlaceAt'
 >;
 
@@ -90,6 +90,5 @@ export const roomClient: RoomClient = {
   leaveParty: () => send('POST', '/parties/mine/leave'),
   setPartySharing: (on) => send('PUT', '/parties/mine/sharing', { on }),
   removePartyMember: (userId) => send('DELETE', `/parties/mine/members/${encodeURIComponent(userId)}`),
-  endParty: () => send('POST', '/parties/mine/end'),
   findPlaceAt: ({ latitude, longitude }) => call('GET', '/places/at', isPlaceAt, { query: { latitude, longitude } }),
 };

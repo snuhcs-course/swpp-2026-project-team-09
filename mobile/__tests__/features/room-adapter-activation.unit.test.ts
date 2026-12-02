@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: 활성화's four states; in the Party with both switches on, the Master Switch off or the Party switch off;
@@ -21,7 +22,6 @@ describe('toRoom 활성화 of the User', () => {
     const party = myParty('q1', [member(MIN_JUN, false, true), member(ME, true, true), member(SEO_YEON, false, false)]);
     expect(room({ myParty: party }).activation).toEqual({
       state: 'in',
-      leadsParty: true,
       switchOn: true,
       joined: true,
       // 이서연, whom nobody sees, is left out.
@@ -77,9 +77,9 @@ describe('toRoom 활성화 without the User, and the other Party', () => {
     });
   });
 
-  it("the User in another Quest's Party → that Party as the other one, which the User leads", () => {
+  it("the User in another Quest's Party → that Party as the other one, led or not (P06 ticket 202)", () => {
     const view = room({ myParty: myParty('q9', [member(ME, true, true)]) });
-    expect(view.otherParty).toEqual({ title: '저녁 파티', leads: true });
+    expect(view.otherParty).toEqual({ title: '저녁 파티' });
   });
 
   it("the User in the Quest's own Party → no other one", () => {

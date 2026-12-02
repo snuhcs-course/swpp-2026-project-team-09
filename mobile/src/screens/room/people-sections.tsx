@@ -22,9 +22,10 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { joinRequestsQuery, sentInvitationsQuery } from '@/api/queries';
 import type { JoinRequest } from '@/api/waiting-types';
-import { Button, color, Dialog, font, space } from '@/design-system';
+import { Button, color, font, space } from '@/design-system';
 import { heldAlone } from '@/features/quests/adapter';
 import type { MemberView, RoomView } from '@/features/quests/room-adapter';
+import { type Ask as SheetAsk, ConfirmSheet } from './confirm-sheet';
 import { MemberFriendButton, useFriendPresses } from './member-friend-button';
 import { NoteLine } from './note-bubble';
 import { OwnNote } from './own-note';
@@ -204,42 +205,36 @@ function MemberRow({ room, member, last, walk, below, onAsk }: MemberRowProps): 
   );
 }
 
-// The one dialog of the rows' icons. What was asked stays while it fades out, so that its words do not change as it
-// goes, and acts only on its confirming answer.
-function AskDialog({
+// The one question of the rows' icons, in the app's shared confirm sheet (P06 ticket 203): 내보내기 in red, the others
+// navy. It acts only on its confirming answer.
+function AskSheet({
   room,
   actions,
   ask,
-  open,
   onClose,
-}: SectionProps & { ask: Ask | null; open: boolean; onClose: () => void }): ReactElement {
+}: SectionProps & { ask: Ask | null; onClose: () => void }): ReactElement {
   const presses = useFriendPresses();
   const words = ask === null ? null : ASKS[ask.action];
-  const confirm = (): void => {
-    onClose();
-    if (!open || ask === null) {
-      return;
-    }
-    const { action, member } = ask;
-    if (action === 'friend') {
-      presses.send(member);
-    } else if (action === 'handOver') {
-      void actions.handOver(room.quest.id, member);
-    } else {
-      void actions.removeHolder(room.quest.id, member);
-    }
-  };
-  return (
-    <Dialog
-      cancelLabel="취소"
-      confirmLabel={words?.confirm}
-      onCancel={onClose}
-      onConfirm={confirm}
-      title={ask === null || words === null ? '' : words.title(ask.member.name)}
-      tone={words?.tone}
-      visible={open}
-    />
-  );
+  const sheetAsk: SheetAsk | null =
+    ask === null || words === null
+      ? null
+      : {
+          title: words.title(ask.member.name),
+          body: '',
+          confirm: words.confirm,
+          danger: words.tone === 'danger',
+          onConfirm: () => {
+            const { action, member } = ask;
+            if (action === 'friend') {
+              presses.send(member);
+            } else if (action === 'handOver') {
+              void actions.handOver(room.quest.id, member);
+            } else {
+              void actions.removeHolder(room.quest.id, member);
+            }
+          },
+        };
+  return <ConfirmSheet ask={sheetAsk} label="확인" onClose={onClose} />;
 }
 
 // What the User types of their 한마디, null while its form is closed, as the screen's state.
@@ -268,7 +263,6 @@ export function MembersSection({
 }: SectionProps & { walks: Partial<Record<string, string>>; typing: Typing }): ReactElement {
   const { members, fill } = room;
   const [ask, setAsk] = useState<Ask | null>(null);
-  const [open, setOpen] = useState(false);
   const seat = invites(room) && placesLeft(room) > 0;
   const shownInvitations = useInvitations(room);
   return (
@@ -284,7 +278,6 @@ export function MembersSection({
           member={member}
           onAsk={(action) => {
             setAsk({ action, member });
-            setOpen(true);
           }}
           room={room}
           walk={member.state?.tone === 'live' ? walks[member.id] : undefined}
@@ -292,13 +285,12 @@ export function MembersSection({
       ))}
       <InvitedRows actions={actions} invitations={shownInvitations} last={!seat} room={room} />
       <InviteRow room={room} />
-      <AskDialog
+      <AskSheet
         actions={actions}
         ask={ask}
         onClose={() => {
-          setOpen(false);
+          setAsk(null);
         }}
-        open={open}
         room={room}
       />
     </View>

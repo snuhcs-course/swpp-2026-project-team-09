@@ -123,7 +123,7 @@ describe('the room of a Quest taken alone', () => {
     await fromMenu(user, '삭제하기');
 
     expect(screen.getByText('퀘스트를 삭제할까요?')).toBeVisible();
-    expect(screen.getByText('사라져요.')).toBeVisible();
+    expect(screen.getByText('내 퀘스트 목록에서 사라져요.')).toBeVisible();
   });
 });
 

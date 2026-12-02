@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -156,7 +157,7 @@ describe('a member of the running Party whom nobody sees', () => {
     expect(server.received(PARTY_SWITCH)).toHaveLength(0);
     expect(activationBox().queryByText(NOT_IN)).toBeNull();
     expect(activationBox().getByLabelText('나, 김민준 참여 중')).toBeVisible();
-    expect(activationBox().getByRole('button', { name: '활성화에서 나가기' })).toBeVisible();
+    expect(activationBox().getByRole('button', { name: '활성화 끄기' })).toBeVisible();
   });
 
   it('reads as not in with its Party switch off, and 위치 공유 켜고 참여 turns that on', async () => {
@@ -166,7 +167,7 @@ describe('a member of the running Party whom nobody sees', () => {
     const user = await openRoom(HIS_PICNIC);
 
     expect(activationBox().getByText(NOT_IN)).toBeVisible();
-    // The way out of the Party's Leader ends it, as the in card's does.
+    // The way out is 활성화 끄기, the same for every member (P06 ticket 202).
     expect(activationBox().getByRole('button', { name: '활성화 끄기' })).toBeVisible();
     await user.press(activationBox().getByRole('button', { name: '위치 공유 켜고 참여' }));
     await pass(500);
@@ -183,9 +184,9 @@ describe('the way out of the not-in card', () => {
     const user = await openRoom(HIS_PICNIC);
     expect(activationBox().getByRole('button', { name: '위치 공유 켜고 참여' })).toBeVisible();
 
-    await user.press(activationBox().getByRole('button', { name: '활성화에서 나가기' }));
-    expect(screen.getByRole('header', { name: '활성화에서 나갈까요?' })).toBeVisible();
-    await answer(user, '나가기');
+    await user.press(activationBox().getByRole('button', { name: '활성화 끄기' }));
+    expect(screen.getByRole('header', { name: '활성화를 끌까요?' })).toBeVisible();
+    await answer(user, '끄기');
 
     expect(server.received('POST /parties/mine/leave')).toHaveLength(1);
     expect(server.received(SWITCH)).toHaveLength(0);

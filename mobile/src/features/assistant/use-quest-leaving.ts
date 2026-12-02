@@ -12,7 +12,6 @@ import type { ReplyOffer } from '@/api/assistant-types';
 import type { LeaveQuestOffer } from '@/api/leave-quest-types';
 import { apiClient } from '@/api/client';
 import { isRefusal } from '@/api/errors';
-import { myUserId } from '@/auth/sign-in';
 import { MY_PARTY_KEY, PARTIES_KEY, QUESTS_KEY, SENT_INVITATIONS_KEY } from '@/api/queries';
 import { leavingOnPurpose } from '@/features/quests/leaving';
 import { outOfParty } from '@/features/quests/out-of-party';
@@ -75,21 +74,16 @@ export function leaveWordsOf(offer: LeaveQuestOffer, state: LeaveState | null): 
 }
 
 // As the room's 파티 나가기 and 삭제하기 do, with their `outOfParty`, the User first gets out of the Quest's live 파티, so that
-// sharing a position with its members stops (PR 454's review): its Leader ends it when the Quest is cancelled for
-// all, and anyone else leaves it.
-async function outOfItsParty(questId: string, forAll: boolean): Promise<void> {
+// sharing a position with its members stops (PR 454's review).
+async function outOfItsParty(questId: string): Promise<void> {
   const party = await apiClient.getMyParty();
-  if (party?.quest?.id !== questId) {
-    return;
-  }
-  const leads = party.members.some(({ id, leader }) => id === myUserId() && leader);
-  await outOfParty(leads ? 'leads' : 'member', forAll);
+  await outOfParty(party?.quest?.id === questId);
 }
 
 // Whether the Quest is gone: a Quest already gone (404) is as good as left.
-async function dropped({ questId, label }: LeaveQuestOffer): Promise<boolean> {
+async function dropped({ questId }: LeaveQuestOffer): Promise<boolean> {
   try {
-    await outOfItsParty(questId, label !== '나가기');
+    await outOfItsParty(questId);
     await apiClient.dropQuest(questId);
     return true;
   } catch (error) {
