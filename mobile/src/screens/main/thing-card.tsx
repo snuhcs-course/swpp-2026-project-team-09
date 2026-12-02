@@ -15,6 +15,7 @@ import type { PickedEvent } from '@/screens/events/event-sheets';
 import { useOpenPartyCreate } from '@/screens/events/use-party-create';
 import { useSetQuestDone } from '@/features/quests/use-quest-done';
 import { withSceneAction } from './answer/quest-scene-frame';
+import { useWayPress } from './card-way';
 import type { ChatSheetControl } from './chat-sheet';
 import { ROUTE_PADDING } from './layout';
 import { openMenus } from './map-bottom';
@@ -56,8 +57,12 @@ export interface SelectedCardProps {
 // Event, or 파티 만들기 for it when none does, and a
 // Friend's "파티 만들기" 파티 만들기 as 비공개 with the Friend invited. Every other button belongs to another task and says that it is not ready. A
 // choice, such as an event at a place, opens its own card.
-function usePrimaryPress(props: SelectedCardProps, join: MapJoin, guide: GuideCard): (card: CardView) => void {
-  const { selection, map, route, shuttleLine, onActiveParty, onEventParties, chat } = props;
+function usePrimaryPress(
+  props: SelectedCardProps,
+  join: MapJoin,
+  { guide, pressRoute }: { guide: GuideCard; pressRoute: () => void },
+): (card: CardView) => void {
+  const { selection, map, shuttleLine, onActiveParty, onEventParties, chat } = props;
   const showNotReady = useNotReadyToast();
   const openPartyCreate = useOpenPartyCreate();
   const onClose = selection.close;
@@ -95,7 +100,7 @@ function usePrimaryPress(props: SelectedCardProps, join: MapJoin, guide: GuideCa
       router.push({ pathname: '/party-form', params: { friendId: primary.userId } });
     } else if (primary.action === 'route') {
       // The card stays: the way is drawn above it, and goes with it (P06-189).
-      route.routeTo(card);
+      pressRoute();
     } else {
       showNotReady();
     }
@@ -129,7 +134,16 @@ function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin })
   const { selection, chat, onHeight, join, route } = props;
   const guide = useGuideCard(props.tutorial, selection);
   const card = guide.cardOf(props.card);
-  const press = usePrimaryPress(props, join, guide);
+  const routed = ROUTED.has(card.kind);
+  const { way, press: pressWay } = useWayPress(routed ? card : null, (target) => {
+    route.routeTo(target);
+  });
+  const pressRoute = routed
+    ? pressWay
+    : (): void => {
+        route.routeTo(card);
+      };
+  const press = usePrimaryPress(props, join, { guide, pressRoute });
   const meet = useMeet(join.cardOf(card), chat);
   const setDone = useSetQuestDone();
   // "완료" closes the card, and the Quest's mark and way leave the map (P06 ticket 190).
@@ -151,11 +165,10 @@ function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin })
         onPrimary={() => {
           press(card);
         }}
-        {...(ROUTED.has(card.kind)
+        {...(routed
           ? {
-              onRoute: (): void => {
-                route.routeTo(card);
-              },
+              onRoute: pressRoute,
+              way,
             }
           : {})}
         selection={selection}

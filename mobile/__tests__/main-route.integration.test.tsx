@@ -138,6 +138,7 @@ describe('"길찾기"', () => {
     await press(user, DINNER);
 
     await press(user, '길찾기');
+    await pass(500);
 
     expect(screen.getByTestId('map-card')).toBeVisible();
     expect(findWalkingRoute).toHaveBeenLastCalledWith(ON_CAMPUS, DINNER_PLACE);
@@ -166,6 +167,7 @@ describe('"길찾기", with its card', () => {
     const user = await openMain();
     await press(user, DINNER);
     await press(user, '길찾기');
+    await pass(500);
     await pass(500);
     const asked = findWalkingRoute.mock.calls.length;
 
@@ -206,6 +208,7 @@ describe('"길찾기" without a position to start from', () => {
     await press(user, DINNER);
 
     await press(user, '길찾기');
+    await pass(500);
 
     expect(findWalkingRoute.mock.calls.map(([from]) => from)).toEqual([MAIN_GATE]);
     expect(screen.queryByText(/길 안내/u)).toBeNull();
@@ -218,6 +221,7 @@ describe('"길찾기" without a position to start from', () => {
     expect(screen.queryByText(EXPLANATION)).toBeNull();
 
     await press(user, '길찾기');
+    await pass(500);
 
     expect(screen.getByRole('header', { name: EXPLANATION })).toBeVisible();
     expect(findWalkingRoute).not.toHaveBeenCalled();
@@ -230,6 +234,7 @@ describe('"길찾기" without a position to start from', () => {
     await press(user, DINNER);
 
     await press(user, '길찾기');
+    await pass(500);
 
     expect(screen.getByText('위치를 찾는 중이에요')).toBeOnTheScreen();
     expect(findWalkingRoute).not.toHaveBeenCalled();
