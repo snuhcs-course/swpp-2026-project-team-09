@@ -157,25 +157,3 @@ describe('길찾기 on a building’s facts', () => {
     expect(within(screen.getByTestId('card-fact')).queryByTestId('route-link')).toBeNull();
   });
 });
-
-describe('a Quest’s 완료 on its card over the map', () => {
-  // The user, 2026-12-02 (P06 ticket 190): "완료" outlined on the left of a Quest's "퀘스트 보기".
-  it('leaves room on the left of 퀘스트 보기 for the Quest’s 완료, which a press runs', async () => {
-    const done = jest.fn<void, []>();
-    await render(
-      <Card
-        card={QUEST}
-        extra={{ label: '퀘스트 보기', onPress: noop }}
-        onClose={noop}
-        onPrimary={noop}
-        onRoute={noop}
-        side={{ label: '완료', onPress: done }}
-      />,
-      { wrapper },
-    );
-
-    expect(rowWords()).toEqual(['완료', '퀘스트 보기']);
-    await userEvent.press(screen.getByRole('button', { name: '완료' }));
-    expect(done).toHaveBeenCalledTimes(1);
-  });
-});

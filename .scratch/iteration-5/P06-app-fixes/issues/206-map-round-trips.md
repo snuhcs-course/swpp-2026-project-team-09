@@ -1,7 +1,7 @@
 # 206: Going to the map and coming back
 
 Parent: [P06 spec](../spec.md)
-Status: in-progress (part 1 built on `5.0/P06-206-map-round-trips`, from `5.0/P06-190-quest-done` with
+Status: ready-for-human (parts 1 and 2 built on `5.0/P06-206-map-round-trips`, from `5.0/P06-190-quest-done` with
 `5.0/P06-197-step-title` and `5.0/P06-195-party-words` merged in; a preview branch, no PR yet). Part 2 waits for 198
 (room view only) and 201 (모집글 as a sheet everywhere).
 Blocked by: 190, 195, 197 (built on them); part 2 by 198 and 201.
@@ -53,8 +53,16 @@ recruiting scene, which still returns to its answer.
 | A recruiting 파티's card | 일정 보기 | its scene | kept | back to the card | back to the card |
 | A scene | 퀘스트 보기 | the room | — | — | — |
 
-Left to part 2 (they are in files that 198 and 201 change): the row under the 일정 list of the 모집글 sheet and of the
-room, the room's member row as a visit, and 파티 › 초대's card body opening the invitation scene as a visit.
+Part 2 (built after 198, 201, 202, 203 and 208 were merged in):
+
+| Was | Now |
+| --- | --- |
+| The room's 일정 has no way to the map | "지도에서 보기 ›" under the 일정 list opens the Quest's card as a visit, "‹ 퀘스트로 돌아가기" opens the room again; no row for a Quest whose shown step has no place on the map, or one marked done |
+| The 모집글 sheet has no way to the map | The same row under its 일정 opens the 파티's card at its next step's place; the sheet gives way to the map during the visit and shows again as it was by "‹ 모집글로 돌아가기"; it closes if the visit ends otherwise. No row when that step has no place on the map |
+| The room's member row dismisses the room | A visit: "‹ 퀘스트로 돌아가기" opens the room again |
+| 파티 › 초대's card body takes no press | It opens the invitation's scene on the map, as 알림's row does, with "‹ 초대로 돌아가기" back to 초대 |
+
+The way back to a tab gives the tab its address parameters again, so 파티 comes back on 초대.
 
 ## Comments
 

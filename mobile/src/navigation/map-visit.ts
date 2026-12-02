@@ -4,7 +4,7 @@
  * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type Href, router, usePathname } from 'expo-router';
+import { type Href, router, useGlobalSearchParams, usePathname } from 'expo-router';
 import { useCallback, useSyncExternalStore } from 'react';
 import { towardParticle } from '@/features/map/short-name';
 
@@ -21,6 +21,8 @@ export interface VisitOrigin {
   tab: TabName;
   // The screen above the tabs that was left, opened again on the way back; null for a tab itself.
   reopen: Href | null;
+  // The tab's own address parameters, such as 파티's `tab=invites`, given back on the way back.
+  params?: Record<string, string>;
 }
 
 interface Visit {
@@ -101,7 +103,7 @@ export function returnFromVisit(): void {
   visit = null;
   standing = null;
   tell();
-  router.navigate(`/${origin.tab}`);
+  router.navigate({ pathname: `/${origin.tab}`, params: origin.params ?? {} });
   if (origin.reopen !== null) {
     router.push(origin.reopen);
   }
@@ -140,6 +142,11 @@ export function useVisitPill(): string | null {
   );
 }
 
+// Whether a visit is on: what floats over every tab, as the 모집글's sheet, gives way to the map meanwhile.
+export function useVisitOn(): boolean {
+  return useSyncExternalStore(subscribe, () => visit !== null);
+}
+
 export function useStandingCard(): string | null {
   return useSyncExternalStore(subscribe, () => standing);
 }
@@ -156,12 +163,16 @@ const SCREEN_WORDS: readonly [string, string][] = [
 // screen with no word of its own is no origin. `word` names it where its address does not, as 파티's 초대.
 export function useVisitOrigin(word?: string): () => VisitOrigin | null {
   const path = usePathname();
+  const given = useGlobalSearchParams();
   return useCallback((): VisitOrigin | null => {
     const tab = path.slice(1);
     if (isTabName(tab)) {
-      return tab === 'main' ? null : { word: word ?? TAB_WORDS[tab], tab, reopen: null };
+      const params = Object.fromEntries(
+        Object.entries(given).flatMap(([key, value]) => (typeof value === 'string' ? [[key, value]] : [])),
+      );
+      return tab === 'main' ? null : { word: word ?? TAB_WORDS[tab], tab, reopen: null, params };
     }
     const named = SCREEN_WORDS.find(([start]) => path.startsWith(start));
     return named === undefined ? null : { word: word ?? named[1], tab: currentTab, reopen: path as Href };
-  }, [path, word]);
+  }, [path, word, given]);
 }

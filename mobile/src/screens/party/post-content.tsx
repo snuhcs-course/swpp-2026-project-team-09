@@ -8,6 +8,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -22,6 +23,7 @@ import type { PostDetailView } from '@/features/party/use-party';
 import { agoWords, stepViewsOf } from '@/features/quests/room-adapter';
 import { EventDetailSheet } from '../events/event-detail-sheet';
 import { Fill } from './post-card';
+import { OnMapRow } from '../place-map/on-map-row';
 import { PlanSteps } from '../room/plan-steps';
 
 // What 찾기's cards, 찾기's 모집글 sheet and the 모집글 screen show of a post. The stand-in photo and tags stay off
@@ -133,8 +135,14 @@ export function PostHead({ post }: { post: PostView }): ReactElement {
 
 // The 모집글 (P06 ticket 180): its head unless `headed` is false (the sheet draws it as its head), the Leader, the
 // description, the room's `일정` under the Quest's day, whose event step opens the event, the line when a step falls in
-// one of the User's Classes, and the members in a grey box.
-export function PostContent({ post, overlap, headed = true }: PostDetailView & { headed?: boolean }): ReactElement {
+// one of the User's Classes, and the members in a grey box. `onMap`: "지도에서 보기 ›" under the `일정`, given where the
+// 파티's card can stand on the map (P06-206).
+export function PostContent({
+  post,
+  overlap,
+  headed = true,
+  onMap,
+}: PostDetailView & { headed?: boolean; onMap?: (() => void) | undefined }): ReactElement {
   return (
     <View style={styles.content}>
       {headed ? <PostHead post={post} /> : null}
@@ -150,6 +158,7 @@ export function PostContent({ post, overlap, headed = true }: PostDetailView & {
         questTitle={post.title}
         steps={stepViewsOf(post.steps, now())}
       />
+      {onMap === undefined ? null : <OnMapRow onPress={onMap} />}
       {overlap === null ? null : <Text style={styles.overlap}>{overlap}</Text>}
       <InfoBox>
         <InfoLine icon="users">{post.members}</InfoLine>

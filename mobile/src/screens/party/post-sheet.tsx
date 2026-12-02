@@ -25,6 +25,8 @@ import {
 import type { PostView } from '@/features/party/posts';
 import { usePost } from '@/features/party/use-party';
 import { FrontSurface } from '@/navigation/front-surface';
+import { holdForVisit, useVisitOn, useVisitOrigin } from '@/navigation/map-visit';
+import { openCard } from '@/push/asked-card';
 import { type Ask, ConfirmSheet } from '../room/confirm-sheet';
 import { PostContent, PostHead } from './post-content';
 import { PostFooter } from './post-footer';
@@ -57,6 +59,7 @@ function SheetBody({
 }: Omit<PostSheetProps, 'onClose'> & { questId: string }): ReactElement {
   const { data: detail, isPending, refetch } = usePost(questId);
   const floor = useMoreBelow();
+  const origin = useVisitOrigin('모집글');
   if (detail === undefined) {
     return isPending ? <LoadingState /> : <ErrorState onRetry={refetch} />;
   }
@@ -64,10 +67,24 @@ function SheetBody({
     return <EmptyState words="파티를 찾을 수 없어요" />;
   }
   const { post } = detail;
+  const next = post.steps[0]?.place ?? null;
+  const placed = next !== null && next.latitude !== null && next.longitude !== null;
   return (
     <View style={styles.body}>
       <SheetScroll {...floor.scrollProps} contentContainerStyle={styles.content} style={styles.scroll}>
-        <PostContent headed={false} post={post} overlap={detail.overlap} />
+        <PostContent
+          headed={false}
+          onMap={
+            placed
+              ? (): void => {
+                  openCard({ kind: 'party', id: post.questId }, origin());
+                  holdForVisit(closePost);
+                }
+              : undefined
+          }
+          overlap={detail.overlap}
+          post={post}
+        />
       </SheetScroll>
       <FooterFloor more={floor.more}>
         <PostFooter
@@ -84,10 +101,12 @@ function SheetBody({
 }
 
 // The 모집글: a post slides up over the screen it was opened from, its top scrolling when it is long and the buttons
-// staying under it.
+// staying under it. It gives way to the map while a visit is on, and shows again as it was on the way back (P06-206).
 function PostSheet({ questId, onClose, onJoin, onAsk, joinState }: PostSheetProps): ReactElement {
+  const visiting = useVisitOn();
   return (
     <BottomSheet
+      hidden={visiting}
       head={questId === null ? undefined : <SheetHead questId={questId} />}
       label="파티 모집글"
       onClose={onClose}

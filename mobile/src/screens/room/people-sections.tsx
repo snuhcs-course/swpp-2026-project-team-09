@@ -25,6 +25,7 @@ import type { JoinRequest } from '@/api/waiting-types';
 import { Button, color, font, space } from '@/design-system';
 import { heldAlone } from '@/features/quests/adapter';
 import type { MemberView, RoomView } from '@/features/quests/room-adapter';
+import { startVisit, useVisitOrigin, type VisitOrigin } from '@/navigation/map-visit';
 import { type Ask as SheetAsk, ConfirmSheet } from './confirm-sheet';
 import { MemberFriendButton, useFriendPresses } from './member-friend-button';
 import { NoteLine } from './note-bubble';
@@ -107,8 +108,12 @@ function InvitedRows({
   );
 }
 
-// A press on a member the User sees shows them on the map with their card, as the friend list does.
-function showMember(member: MemberView): void {
+// A press on a member the User sees shows them on the map with their card, as the friend list does, as a visit whose
+// pill opens the room again (P06-206).
+function showMember(member: MemberView, origin: VisitOrigin | null): void {
+  if (origin !== null) {
+    startVisit(origin);
+  }
   router.dismissTo({ pathname: '/main', params: { person: member.id } });
 }
 
@@ -181,6 +186,7 @@ interface MemberRowProps {
 
 // A Holder, with the icons on every other row. Only one the User sees takes a press.
 function MemberRow({ room, member, last, walk, below, onAsk }: MemberRowProps): ReactElement {
+  const origin = useVisitOrigin();
   const words = [member.late, member.state?.words, walk].filter((part) => part !== null && part !== undefined);
   return (
     <PersonRow
@@ -196,7 +202,7 @@ function MemberRow({ room, member, last, walk, below, onAsk }: MemberRowProps): 
         member.me || !member.seen
           ? undefined
           : () => {
-              showMember(member);
+              showMember(member, origin());
             }
       }
     >
