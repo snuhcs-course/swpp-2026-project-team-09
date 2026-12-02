@@ -9,6 +9,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import * as Clipboard from 'expo-clipboard';
@@ -59,8 +60,9 @@ function friendIdIn(typed: string): string {
   return typed.toUpperCase().replaceAll(/[^A-Z0-9]/gu, '');
 }
 
-// Capitals with no suggestions and no composing: on Android a visible password's keyboard, which is Latin, so no Hangul
-// either; elsewhere the ASCII keyboard.
+// No suggestions and no composing: on Android a visible password's keyboard, which is Latin, so no Hangul either;
+// elsewhere the ASCII keyboard. Capitals are asked of iOS only: Android drops `autoCapitalize` for a visible password,
+// and `friendIdIn` puts the letters in capitals whatever was typed.
 function friendIdKeyboard(): TextInputProps['keyboardType'] {
   return Platform.OS === 'android' ? 'visible-password' : 'ascii-capable';
 }

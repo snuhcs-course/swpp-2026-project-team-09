@@ -6,6 +6,7 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import * as Clipboard from 'expo-clipboard';
@@ -105,11 +106,10 @@ describe('the 친구 ID field and what is typed in it', () => {
     expect(screen.getByText('유지안')).toBeVisible();
   });
 
-  it("asks Android's keyboard for capitals with no suggestions, which also keeps Hangul out", async () => {
+  it("asks Android for a visible password's keyboard: no suggestions, no composing, no Hangul", async () => {
     jest.replaceProperty(Platform, 'OS', 'android');
     await openFriendScreen('/me/friends/add');
 
-    expect(screen.getByLabelText('친구 ID')).toHaveProp('autoCapitalize', 'characters');
     expect(screen.getByLabelText('친구 ID')).toHaveProp('keyboardType', 'visible-password');
   });
 });
