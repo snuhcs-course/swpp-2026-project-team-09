@@ -115,8 +115,7 @@ interface PreviewProps {
   onChooseEvent: () => void;
 }
 
-// The page, from the top: the title, the poster, the text, `관련 행사` and `날짜`, a new Quest's `일정`, and '파티 설정'
-// (P06 ticket 180); an edit changes its 일정 in the room. A press outside a field drops the keyboard.
+// The page: the title, the poster, the text, 관련 행사 and 날짜, a new Quest's 일정, and 파티 설정 (P06 ticket 180).
 function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactElement {
   const { form, change, marked } = state;
   const poster = usePoster(props);
@@ -150,10 +149,13 @@ function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactEl
         onDay={(dayAt) => {
           change((held) => withDay(held, dayAt));
         }}
+        undated={props.quest?.subQuests.every(({ startsAt }) => startsAt === null) === true}
       />
       {state.editing ? null : (
         <FormSteps
           form={form}
+          frameRef={frameRef(frames, 'time')}
+          marked={marked.includes('time')}
           onChange={change}
           where={{ words: state.words, picked: state.picked, setWords: state.setWords, setPicked: state.setPicked }}
         />
