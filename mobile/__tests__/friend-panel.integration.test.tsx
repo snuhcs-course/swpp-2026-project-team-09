@@ -51,8 +51,8 @@ async function openPanel(): Promise<Awaited<ReturnType<typeof openMain>>> {
 // The Friends in the panel, by the names on their buttons, in the panel's order.
 function shownFriends(): string[] {
   return screen
-    .getAllByRole('button', { name: /님과 파티 만들기$/u })
-    .map((button) => String(button.props.accessibilityLabel).replace('님과 파티 만들기', ''));
+    .getAllByRole('button', { name: /님과 파티 모집하기$/u })
+    .map((button) => String(button.props.accessibilityLabel).replace('님과 파티 모집하기', ''));
 }
 
 // The groups' heads over the Friends, not the received requests' above the chips.

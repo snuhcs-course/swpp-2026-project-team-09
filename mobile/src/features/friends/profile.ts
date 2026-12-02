@@ -3,11 +3,13 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { FriendLevel } from '@/api/types';
 import { type CardView, cardId, line, staleLine } from '@/features/map/adapter';
 import { koreaCalendar } from '@/korea-time';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 import type { FriendView } from './adapter';
 import { levelWords, type MySwitches, type SeenLevels, seenLevels } from './seen-of-me';
 
@@ -106,6 +108,6 @@ export function friendProfileCard(friend: FriendView): FriendCard {
     subLabel: department,
     title: name,
     lines: position === null ? [] : [...status, ...(walk === '' ? [] : [line('route', walk)])],
-    primary: { label: '파티 만들기', action: 'private-party', userId: id },
+    primary: { label: ROOM_WORDS.recruit, action: 'private-party', userId: id },
   };
 }

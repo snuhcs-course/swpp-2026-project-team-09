@@ -61,7 +61,7 @@ describe('the 파티 header and 파티 만들기', () => {
     expect(screen.getByRole('header', { name: '파티' })).toBeVisible();
     expect(screen.getByRole('button', { name: '파티 검색' })).toBeVisible();
     expect(screen.queryByRole('button', { name: '만들기' })).toBeNull();
-    expect(screen.getByRole('button', { name: '파티 만들기' })).toHaveStyle({
+    expect(screen.getByRole('button', { name: '퀘스트 만들기' })).toHaveStyle({
       position: 'absolute',
       right: 16,
       bottom: 12,
@@ -72,9 +72,9 @@ describe('the 파티 header and 파티 만들기', () => {
     });
 
     await user.press(screen.getByRole('tab', { name: /^내 파티/u }));
-    expect(screen.getByRole('button', { name: '파티 만들기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트 만들기' })).toBeVisible();
     await user.press(screen.getByRole('tab', { name: /^초대/u }));
-    expect(screen.getByRole('button', { name: '파티 만들기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트 만들기' })).toBeVisible();
   });
 });
 
@@ -98,15 +98,15 @@ describe('the room under 파티 만들기', () => {
     await user.press(screen.getByRole('button', { name: '파티 검색' }));
 
     await showKeyboard(KEYBOARD);
-    expect(screen.queryByRole('button', { name: '파티 만들기' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '퀘스트 만들기' })).toBeNull();
     await hideKeyboard();
-    expect(screen.getByRole('button', { name: '파티 만들기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트 만들기' })).toBeVisible();
   });
 
   it('opens the 파티 form from 파티 만들기', async () => {
     const user = await openAt('/party');
 
-    await user.press(screen.getByRole('button', { name: '파티 만들기' }));
+    await user.press(screen.getByRole('button', { name: '퀘스트 만들기' }));
     await pass(500);
 
     expect(screen.getByRole('header', { name: '퀘스트 만들기' })).toBeVisible();

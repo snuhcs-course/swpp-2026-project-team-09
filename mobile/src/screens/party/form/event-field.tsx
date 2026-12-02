@@ -10,6 +10,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -165,7 +166,8 @@ interface PickerProps {
 }
 
 // 관련 행사 고르기, the event picker of 파티 만들기: the search and every event in one list. A row opens the 행사 tab's
-// sheet over it, whose "이 행사 추가" picks the event, and whose "행사 빼기" takes the chosen one out.
+// sheet over it, whose "이 행사 선택" or "이 행사로 바꾸기" picks the event, and whose "행사 빼기" takes the chosen one
+// out.
 export function EventPicker({ chosen, onPick, onBack, editing }: PickerProps): ReactElement {
   const [search, setSearch] = useState('');
   const [opened, setOpened] = useState<Opened | null>(null);
@@ -188,11 +190,11 @@ export function EventPicker({ chosen, onPick, onBack, editing }: PickerProps): R
   );
 }
 
-// "이 행사 추가", or "행사 빼기" for the event chosen already.
+// "이 행사 선택", "이 행사로 바꾸기" over another event chosen, or "행사 빼기" for the event chosen already.
 function addAction(opened: Opened | null, chosen: FormEvent | null, onPick: PickerProps['onPick']): SheetAction {
   return {
     kind: 'add',
-    chosen: opened !== null && opened.event.id === chosen?.id,
+    chosen: chosen === null ? 'none' : opened?.event.id === chosen.id ? 'this' : 'other',
     onPress: () => {
       if (opened !== null) {
         onPick(opened.event);

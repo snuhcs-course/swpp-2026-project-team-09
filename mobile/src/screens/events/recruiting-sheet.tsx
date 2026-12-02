@@ -8,6 +8,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -37,6 +38,7 @@ import {
   useMoreBelow,
 } from '@/design-system';
 import { recruitingCounts, type RecruitRowView, toRecruitRows } from '@/features/events/adapter';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 
 interface RecruitingSheetProps {
   event: { id: string; title: string } | null;
@@ -152,7 +154,7 @@ function Body({
       <FooterFloor more={floor.more}>
         <FloorButtons
           main={{
-            label: '파티 모집',
+            label: ROOM_WORDS.recruit,
             icon: 'plus',
             onPress: () => {
               onRecruit(event.id);
@@ -165,7 +167,7 @@ function Body({
 }
 
 // The `Events` frame's 파티 찾기/모집: the User's own Quest for the event and the Quests gathering for it, and
-// `+ 파티 모집`.
+// `+ 파티 모집하기`.
 export function RecruitingSheet({ event, quests, onClose, onRow, onRecruit }: RecruitingSheetProps): ReactElement {
   return (
     <BottomSheet

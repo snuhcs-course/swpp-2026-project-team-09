@@ -4,6 +4,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -107,13 +108,13 @@ describe('the picker’s row of an event with the User’s own 파티', () => {
   });
 });
 
-// The sheet of the event with the User's own 파티: its title, and no 이 행사 추가.
+// The sheet of the event with the User's own 파티: its title, and no 이 행사 선택.
 async function openOwnSheet(user: User): Promise<void> {
   await user.press(screen.getByRole('button', { name: /^행사 · AI 커리어 설명회 · /u }));
   await pass(500);
   expect(screen.getByTestId('event-detail')).toBeVisible();
   expect(within(screen.getByTestId('event-detail')).getByRole('header', { name: CAREER.title })).toBeVisible();
-  expect(screen.queryByRole('button', { name: '이 행사 추가' })).toBeNull();
+  expect(screen.queryByRole('button', { name: '이 행사 선택' })).toBeNull();
 }
 
 // Back from the 파티 to the sheet, then from the sheet to the picker, which chose nothing.

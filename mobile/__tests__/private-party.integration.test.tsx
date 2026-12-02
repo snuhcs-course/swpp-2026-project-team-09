@@ -46,7 +46,7 @@ afterEach(() => {
 async function openFromPanel(): Promise<User> {
   const user = await openMain();
   await user.press(screen.getByRole('button', { name: FRIEND_PILL }));
-  await user.press(screen.getByRole('button', { name: '김민준님과 파티 만들기' }));
+  await user.press(screen.getByRole('button', { name: '김민준님과 파티 모집하기' }));
   await pass(500);
   return user;
 }
@@ -64,7 +64,7 @@ describe('파티 만들기 from a Friend', () => {
     const user = await openMain();
     await press(user, FRIEND);
 
-    await press(user, '파티 만들기');
+    await press(user, '파티 모집하기');
     await pass(500);
 
     expectPresetToMinJun();
@@ -79,15 +79,15 @@ describe('파티 만들기 from a Friend', () => {
 
   it('makes the 비공개 파티 once it has a title, and invites the Friend', async () => {
     const user = await openFromPanel();
-    await answer(user, '파티 만들기');
+    await answer(user, '파티 모집하기');
     expect(screen.getByText('제목을 입력해 주세요')).toBeVisible();
 
     await user.type(screen.getByLabelText('제목'), '저녁 같이');
-    await answer(user, '파티 만들기');
+    await answer(user, '파티 모집하기');
     // The mock answers the making, then the invitation.
     await pass(1000);
 
-    expect(toast()).toHaveTextContent('파티를 만들었어요 · 1명에게 초대 요청');
+    expect(toast()).toHaveTextContent('파티를 모집했어요 · 1명에게 초대 요청');
   });
 });
 

@@ -19,7 +19,8 @@ import { askMainServer, PHONE_NOW } from './support/server';
 
 // The review of PR 987 and the owner's answer of 2026-12-02 ("그건 허용하지 않아야 하지 않을까"): a Quest has no day
 // without a time, as the main server keeps none. A new Quest's 날짜 without a time asks for the time and sends nothing;
-// an edited Quest with no timed step has 날짜 미정, not pressable; an edit that changes nothing says nothing.
+// an edited Quest with no timed step chooses 날짜 as a new one does (P06 ticket 199); an edit that changes nothing
+// says nothing.
 // Partitions: a new Quest, 날짜 without a time; an edit of an untimed Quest; an edit with no change.
 
 jest.mock('expo-location');
@@ -61,7 +62,7 @@ describe('a new Quest with 날짜 and no time', () => {
     await user.press(screen.getByRole('button', { name: '10월 7일 (수)' }));
     await user.press(screen.getByRole('button', { name: '확인' }));
 
-    await user.press(submit('파티 만들기'));
+    await user.press(submit('파티 모집하기'));
     await pass(500);
 
     expect(screen.getByText('시간을 정해 주세요')).toBeVisible();
@@ -69,17 +70,24 @@ describe('a new Quest with 날짜 and no time', () => {
   });
 });
 
+// P06 ticket 199: an edit is the same form as a new Quest, so 날짜 is chosen as there, and asks for an 일정's time.
 describe('an edit of a Quest with no timed step', () => {
-  it('shows 날짜 미정, which takes no press', async () => {
+  it('chooses 날짜 as a new Quest does, which then asks for a time and sends nothing without one', async () => {
     const untimed = {
       ...MY_HIKE,
       subQuests: MY_HIKE.subQuests.map((step) => ({ ...step, startsAt: null, endsAt: null })),
     };
     server.on(`GET /quests/${untimed.id}`, { status: 200, body: untimed });
-    await openAt(`/party-form?questId=${untimed.id}`);
+    const user = await openAt(`/party-form?questId=${untimed.id}`);
 
-    expect(screen.getByLabelText('날짜 미정')).toBeVisible();
-    expect(screen.queryByRole('button', { name: /^날짜/u })).toBeNull();
+    await user.press(screen.getByRole('button', { name: '날짜 고르기' }));
+    await user.press(screen.getByRole('button', { name: '10월 7일 (수)' }));
+    await user.press(screen.getByRole('button', { name: '확인' }));
+    await answer(user, '수정 완료');
+    await pass(500);
+
+    expect(screen.getByText('시간을 정해 주세요')).toBeVisible();
+    expect(server.received(`PATCH /quests/${untimed.id}`)).toEqual([]);
   });
 });
 

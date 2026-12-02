@@ -22,12 +22,13 @@ import { addingWordsOf } from '@/features/assistant/adding-words';
 import { peopleOf, schedulesAlone } from '@/features/assistant/plan-input';
 import { type SetQuest, setQuestOf } from '@/features/assistant/set-quest';
 import type { ChatSheetControl } from '../chat-sheet';
-import { CHANGE_WORDS, type ProposalMaking } from '../chat-proposal-card';
+import { CHANGE_WORDS, makeWordsOf } from '../chat-proposal-card';
 import { leaveActionOf } from './leave-button';
 import { lookupMainOf, lookupSecondaryOf, useLookupMain } from './lookup-card';
 import { pressOffer } from './refusal-reply';
 import { RoomOfferButton, roomOfferOn } from './room-offer';
 import { lookupTakesTheMap } from '@/features/assistant/step-choice';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 import { lookupReplyOf, onScreenOf, planShown } from './reply-words';
 import type { StepBack } from '../library/act-stage';
 import { toldActionOf, type Which } from './told-action';
@@ -95,7 +96,7 @@ export function planActionOf(control: ChatSheetControl): PlanAction | null {
   }
   if (people > 1) {
     return {
-      words: invitation.sending ? '보내는 중이에요' : '만들고 초대 보내기',
+      words: invitation.sending ? '보내는 중이에요' : ROOM_WORDS.recruit,
       onPress: invitation.invite,
       disabled,
     };
@@ -171,15 +172,8 @@ export type AnswerAction =
   | { kind: 'lookup'; lookup: Lookup; refusal: Refusal | null }
   | { kind: 'room'; offer: QuestOffer };
 
-const PROPOSAL_MAKING_WORDS: Record<ProposalMaking, string> = {
-  ready: '만들기',
-  making: '만드는 중',
-  made: '만들었어요',
-  stale: '만들기',
-};
-
-// The button of the Proposal on the map (P04 ticket 06): "만들고 초대 보내기" when it invites someone, else "만들기", which
-// makes the Quest as the Proposal card's 만들기 does; for a change of a made 파티 (ticket 25), the card's 바꾸기. None while
+// The button of the Proposal on the map (P04 ticket 06): "파티 모집하기", or "퀘스트 만들기" for one taken alone (P06
+// ticket 195), which makes the Quest as the Proposal card's button does; for a change of a made 파티 (ticket 25), the card's 바꾸기. None while
 // no Proposal is drawn.
 export function proposalActionOf(control: ChatSheetControl): PlanAction | null {
   const { proposal: shown, framed, leaving, chat } = control;
@@ -207,9 +201,8 @@ export function proposalActionOf(control: ChatSheetControl): PlanAction | null {
       secondary,
     };
   }
-  const ready = proposal.invitees.length > 0 ? '만들고 초대 보내기' : '만들기';
   return {
-    words: making === 'ready' ? ready : PROPOSAL_MAKING_WORDS[making],
+    words: makeWordsOf(proposal)[making],
     onPress: () => {
       leaving.proposals.make(bubbleId, proposal);
     },

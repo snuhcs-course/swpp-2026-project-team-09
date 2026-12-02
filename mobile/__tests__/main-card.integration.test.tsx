@@ -46,7 +46,7 @@ const EVENT_PLACE = '행사 1개 · 강의 1개 · 301동 대강당';
 
 // The card's title, its sub-label, its lines and its own button.
 const CARDS = [
-  ['a Friend', FRIEND, '김민준', '컴퓨터공학부', [], '파티 만들기'],
+  ['a Friend', FRIEND, '김민준', '컴퓨터공학부', [], '파티 모집하기'],
   [
     "a member of the User's Party",
     MEMBER,
@@ -180,6 +180,8 @@ describe('a notice while a card is open', () => {
     });
 
     await press(user, '길찾기');
+    // A press is held until the card knows the way to its building (P06-193).
+    await pass(500);
 
     expect(screen.getByText('위치를 찾는 중이에요')).toBeOnTheScreen();
     // The navigation's 80, the card's bottom 72 above it, its height, the credit's 22 on it, and 8 of clear room.

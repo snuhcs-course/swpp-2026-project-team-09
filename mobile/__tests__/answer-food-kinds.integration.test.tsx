@@ -5,6 +5,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -191,13 +192,13 @@ describe('lunch and dinner on the bar', () => {
   });
 });
 
-// Partitions: the kind chips while "만들고 초대 보내기" is on its way (review of PR 440).
+// Partitions: the kind chips while "파티 모집하기" is on its way (review of PR 440).
 describe('the kinds while the Plan is sent', () => {
   it('take no press, and change nothing on screen', async () => {
     server.on('POST /plans', { status: 201, body: PLAN_QUEST, afterMs: 3000 });
     const user = await askOnMap(server, MEAL_ANSWER_MENUS_REPLY);
 
-    await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '만들고 초대 보내기' }));
+    await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '파티 모집하기' }));
     // No kind chip takes a press: the docked row gives way to the card while the Plan is sent.
     expect(screen.queryByRole('button', { name: JAPANESE, disabled: false })).toBeNull();
     await pass(3000);

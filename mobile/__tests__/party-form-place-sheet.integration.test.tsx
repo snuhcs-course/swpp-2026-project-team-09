@@ -5,6 +5,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -22,9 +23,10 @@ import { openAt } from './support/party';
 import { answerForm, closeFirst, fillPublic, openFirst, submit } from './support/party-form';
 import { askMainServer, PHONE_NOW } from './support/server';
 
-// 파티 만들기's place sheet as the user reviewed it on 2026-11-28 (P06 ticket 34): a row picked gets ✓ and the
-// '선택' line, and only 이 장소로 정하기 sets the place and drops the keyboard; the rows end with 지도에서 직접 고르기
-// and 이름만 쓰기; the kind of each place is one grey tag, 학교 건물, 지도 위치 or 이름만, which the ? explains.
+// The place sheet as the owner approved it on 2026-12-03 (P06 ticket 199): the search of the buildings or 지도에서
+// 고르기; once chosen, a small map with the pin and where it is, with 다시 고르기; then 장소 이름, a building's own
+// name, which the User may change, or the User's words; one grey line of the two ways; 이 장소로 정하기, which waits
+// for a name. No ? help and no 이름만 쓰기 row.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -44,7 +46,7 @@ const ENGINEERING_1 = { id: 'p301', number: '301', name: '제1공학관', latitu
 const ENGINEERING_2 = { id: 'p302', number: '302', name: '제2공학관', latitude: 37.44885, longitude: 126.95252 };
 const PLACES = [ENGINEERING_1, ENGINEERING_2];
 const CONFIRM = '이 장소로 정하기';
-const TYPED_LINE = '지도에 없거나 더 구체적인 곳(카페, 301동 203호 등)';
+const WAYS = '학교 건물은 검색으로, 그 밖의 곳은 지도에서 골라요.';
 
 let server: FakeServer;
 
@@ -69,8 +71,21 @@ function placeRow(): ReturnType<typeof within> {
   return within(screen.getByTestId('place-row'));
 }
 
-function choice(): ReturnType<typeof screen.getByTestId> {
-  return screen.getByTestId('place-choice');
+function chosen(): ReturnType<typeof within> {
+  return within(screen.getByTestId('place-chosen'));
+}
+
+function nameField(): ReturnType<typeof screen.getByLabelText> {
+  return screen.getByLabelText('장소 이름');
+}
+
+async function sentPlace(user: User): Promise<unknown> {
+  await closeFirst(user);
+  await user.press(submit('파티 모집하기'));
+  await pass(500);
+  const body: unknown = server.received('POST /quests/own')[0]?.body;
+  const step: unknown = typeof body === 'object' && body !== null ? Reflect.get(body, 'subQuest') : undefined;
+  return typeof step === 'object' && step !== null ? Reflect.get(step, 'place') : undefined;
 }
 
 // The place sheet over the 일정's first row's sheet (P06 ticket 180), with the words typed into its search, once the
@@ -84,7 +99,7 @@ async function searchPlace(user: User, words: string): Promise<void> {
 }
 
 describe('a building of the list', () => {
-  it('is marked and named on the 선택 line when pressed, and set, with the keyboard down, only by 이 장소로 정하기', async () => {
+  it('is chosen by its row, shown on the small map as 학교 건물 and named, and set only by 이 장소로 정하기', async () => {
     const dismissed = jest.spyOn(Keyboard, 'dismiss');
     const user = await openAt('/party-form');
     await fillPublic(user);
@@ -92,82 +107,111 @@ describe('a building of the list', () => {
     await searchPlace(user, '공학');
     expect(screen.getByRole('header', { name: '장소' })).toBeVisible();
     expect(screen.getByRole('button', { name: '제1공학관 301동' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '지도에서 직접 고르기' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '‘공학’ 이름만 쓰기' })).toBeVisible();
-    expect(screen.getByText(TYPED_LINE)).toBeVisible();
-    expect(screen.queryByTestId('place-choice')).toBeNull();
+    expect(screen.getByText(WAYS)).toBeVisible();
     expect(screen.getByRole('button', { name: CONFIRM })).toBeDisabled();
 
     await user.press(screen.getByRole('button', { name: '제2공학관 302동' }));
-    expect(screen.getByLabelText('장소 검색')).toBeVisible();
-    expect(screen.getByRole('button', { name: '제2공학관 302동' })).toBeSelected();
-    expect(screen.getByRole('button', { name: '제1공학관 301동' })).not.toBeSelected();
-    expect(choice()).toHaveTextContent('선택제2공학관 302동학교 건물');
+    expect(screen.getByLabelText('장소 검색')).toHaveDisplayValue('');
+    expect(chosen().getByText('학교 건물')).toBeVisible();
+    expect(chosen().getByTestId('pin-map')).toBeVisible();
+    expect(nameField()).toHaveDisplayValue('제2공학관 302동');
     dismissed.mockClear();
     await user.press(screen.getByRole('button', { name: CONFIRM }));
 
     expect(dismissed).toHaveBeenCalled();
     expect(screen.queryByLabelText('장소 검색')).toBeNull();
-    expect(screen.getByRole('button', { name: '어디서 제2공학관 302동' })).toBeVisible();
-    expect(placeRow().getByText('학교 건물')).toBeVisible();
-    await closeFirst(user);
-    await user.press(submit('파티 모집하기'));
-    await pass(500);
-    expect(server.received('POST /quests/own')[0]?.body).toMatchObject({ subQuest: { place: { placeId: 'p302' } } });
+    expect(screen.getByRole('button', { name: '어디서 제2공학관 302동 학교 건물' })).toBeVisible();
+    expect(placeRow().getByTestId('pin-map')).toBeVisible();
+    expect(await sentPlace(user)).toEqual({ placeId: 'p302' });
   });
 });
 
-describe('words not of the list', () => {
-  it.each([
-    ['공학관 앞 벤치', '이름만', { label: '공학관 앞 벤치' }],
-    ['301동', '학교 건물', { placeId: 'p301' }],
-  ])('keeps %j with 이름만 쓰기, tagged %j, and sends it as before', async (words, tag, place) => {
+describe('a building of the list, changed', () => {
+  it('renamed in 장소 이름, is its point with the name typed', async () => {
     const user = await openAt('/party-form');
     await fillPublic(user);
+    await searchPlace(user, '공학');
+    await user.press(screen.getByRole('button', { name: '제1공학관 301동' }));
+    await user.clear(nameField());
+    await user.type(nameField(), '301동 2층 라운지');
+    await user.press(screen.getByRole('button', { name: CONFIRM }));
 
-    await searchPlace(user, words);
-    await user.press(screen.getByRole('button', { name: `‘${words}’ 이름만 쓰기` }));
-    await pass(500);
-    expect(screen.getByRole('button', { name: `‘${words}’ 이름만 쓰기` })).toBeSelected();
-    expect(choice()).toHaveTextContent(`선택${words}${tag}`);
+    expect(await sentPlace(user)).toEqual({
+      latitude: ENGINEERING_1.latitude,
+      longitude: ENGINEERING_1.longitude,
+      label: '301동 2층 라운지',
+    });
+  });
+
+  it('goes with 다시 고르기, and its name with it', async () => {
+    const user = await openAt('/party-form');
+    await searchPlace(user, '공학');
+    await user.press(screen.getByRole('button', { name: '제1공학관 301동' }));
+
+    await user.press(chosen().getByRole('button', { name: '다시 고르기' }));
+
+    expect(screen.queryByTestId('place-chosen')).toBeNull();
+    expect(screen.getByRole('button', { name: '지도에서 고르기' })).toBeVisible();
+    expect(nameField()).toHaveDisplayValue('');
+  });
+});
+
+describe('a name alone', () => {
+  it.each([
+    ['공학관 앞 벤치', { label: '공학관 앞 벤치' }],
+    ['301동', { placeId: 'p301' }],
+  ])('typed in 장소 이름 with nothing chosen, %j is sent as before', async (words, place) => {
+    const user = await openAt('/party-form');
+    await fillPublic(user);
+    await openFirst(user);
+    await user.press(screen.getByRole('button', { name: '어디서 장소 고르기' }));
+    await user.type(nameField(), words);
     await user.press(screen.getByRole('button', { name: CONFIRM }));
 
     expect(screen.getByRole('button', { name: `어디서 ${words}` })).toBeVisible();
-    expect(placeRow().getByText(tag)).toBeVisible();
-    expect(screen.queryByText('지도·도보 시간·도착 알림에 쓰이지 않아요')).toBeNull();
-    await closeFirst(user);
-    await user.press(submit('파티 모집하기'));
-    await pass(500);
-    expect(server.received('POST /quests/own')[0]?.body).toMatchObject({ subQuest: { place } });
+    expect(placeRow().queryByTestId('pin-map')).toBeNull();
+    expect(await sentPlace(user)).toEqual(place);
   });
 });
 
 describe('a place picked on the map', () => {
-  it.each([
-    ['near', '제1공학관 근처', '지도 위치'],
-    ['inside', '제1공학관 301동', '학교 건물'],
-  ] as const)('comes back to the sheet chosen, %s a building: %j, tagged %j', async (relation, words, tag) => {
-    server.on('GET /places/at', { status: 200, body: { place: ENGINEERING_1, relation } });
+  it('near a building, comes back on the small map, "지도에서 고른 곳 · 301동 근처", and waits for its name', async () => {
+    server.on('GET /places/at', { status: 200, body: { place: ENGINEERING_1, relation: 'near' } });
     const user = await openAt('/party-form');
     await fillPublic(user);
-
     await openFirst(user);
-    await user.press(screen.getByRole('button', { name: '어디서 장소 검색' }));
-    await user.press(screen.getByRole('button', { name: '지도에서 직접 고르기' }));
+    await user.press(screen.getByRole('button', { name: '어디서 장소 고르기' }));
+    await user.press(screen.getByRole('button', { name: '지도에서 고르기' }));
     await pass(500);
     expect(shownAddress()).toBe('/place-map');
     await answer(user, '이 위치로 정하기');
-
-    expect(screen.getByRole('button', { name: `${words} · 지도에서 고른 위치 · 다시 고르기` })).toBeSelected();
-    expect(choice()).toHaveTextContent(`선택${words}${tag}`);
-    await user.press(screen.getByRole('button', { name: CONFIRM }));
-    expect(screen.getByRole('button', { name: `어디서 ${words}` })).toBeVisible();
-    expect(placeRow().getByText(tag)).toBeVisible();
-    await closeFirst(user);
-    await user.press(submit('파티 모집하기'));
     await pass(500);
-    const sent = relation === 'inside' ? { placeId: 'p301' } : { label: words };
-    expect(server.received('POST /quests/own')[0]?.body).toMatchObject({ subQuest: { place: sent } });
+
+    expect(chosen().getByText('지도에서 고른 곳 · 301동 근처')).toBeVisible();
+    expect(nameField()).toHaveDisplayValue('');
+    expect(screen.getByRole('button', { name: CONFIRM })).toBeDisabled();
+    await user.type(nameField(), '정문 앞 벤치');
+    await user.press(screen.getByRole('button', { name: CONFIRM }));
+
+    expect(screen.getByRole('button', { name: '어디서 정문 앞 벤치 지도에서 고른 곳 · 301동 근처' })).toBeVisible();
+    expect(await sentPlace(user)).toMatchObject({ label: '정문 앞 벤치' });
+  });
+
+  it('inside a building, is that building, named by it', async () => {
+    server.on('GET /places/at', { status: 200, body: { place: ENGINEERING_1, relation: 'inside' } });
+    const user = await openAt('/party-form');
+    await fillPublic(user);
+    await openFirst(user);
+    await user.press(screen.getByRole('button', { name: '어디서 장소 고르기' }));
+    await user.press(screen.getByRole('button', { name: '지도에서 고르기' }));
+    await pass(500);
+    await answer(user, '이 위치로 정하기');
+    await pass(500);
+
+    expect(chosen().getByText('학교 건물')).toBeVisible();
+    expect(nameField()).toHaveDisplayValue('제1공학관 301동');
+    await user.press(screen.getByRole('button', { name: CONFIRM }));
+    expect(await sentPlace(user)).toEqual({ placeId: 'p301' });
   });
 });
 
@@ -192,36 +236,26 @@ describe('a building searched while a Hangul syllable is being typed', () => {
   });
 });
 
-describe('the ? beside 장소', () => {
-  it('opens the dark bubble of the three kinds, and a press anywhere closes it', async () => {
+describe('the sheet without the kinds', () => {
+  it('has no ? of 장소 종류 and no 이름만 쓰기 row, whatever is searched', async () => {
     const user = await openAt('/party-form');
-    await openFirst(user);
-    await user.press(screen.getByRole('button', { name: '어디서 장소 검색' }));
+    await searchPlace(user, '카페');
 
-    await user.press(screen.getByRole('button', { name: '장소 종류 도움말' }));
-
-    const bubble = within(screen.getByTestId('help-bubble'));
-    expect(bubble.getByText('장소 종류')).toBeVisible();
-    expect(bubble.getByText('학교 건물에서 만날 때. 지도에서 찍어도 돼요')).toBeVisible();
-    expect(bubble.getByText('건물이 아닌 곳에서 만날 때 (정문, 잔디밭 등)')).toBeVisible();
-    expect(bubble.getByText('지도에 없거나 더 구체적인 곳\n(카페, 301동 203호 등)')).toBeVisible();
-    expect(bubble.getByText('이름만은 지도·도보 시간·도착 알림에 쓰이지 않아요')).toBeVisible();
-    for (const tag of ['학교 건물', '지도 위치', '이름만']) {
-      expect(bubble.getByText(tag)).toBeVisible();
-    }
-    await user.press(screen.getByLabelText('장소 종류 도움말 닫기'));
-    expect(screen.queryByTestId('help-bubble')).toBeNull();
+    expect(screen.queryByRole('button', { name: '장소 종류 도움말' })).toBeNull();
+    expect(screen.queryByText(/이름만 쓰기/u)).toBeNull();
   });
 });
 
 describe('back from the map without a place', () => {
-  it('returns to the place sheet as it was, its search kept, which the map did not show', async () => {
+  it('returns to the place sheet as it was, its name kept, which the map did not show', async () => {
     const back = holdBackButton();
     const user = await openAt('/party-form');
     await fillPublic(user);
-    await searchPlace(user, '공학관');
+    await openFirst(user);
+    await user.press(screen.getByRole('button', { name: '어디서 장소 고르기' }));
+    await user.type(nameField(), '잔디밭');
 
-    await user.press(screen.getByRole('button', { name: '지도에서 직접 고르기' }));
+    await user.press(screen.getByRole('button', { name: '지도에서 고르기' }));
     await pass(500);
     expect(shownAddress()).toBe('/place-map');
     expect(screen.queryByLabelText('장소 검색')).toBeNull();
@@ -230,6 +264,6 @@ describe('back from the map without a place', () => {
     await pass(500);
 
     expect(shownAddress()).toBe('/party-form');
-    expect(screen.getByLabelText('장소 검색')).toHaveDisplayValue('공학관');
+    expect(nameField()).toHaveDisplayValue('잔디밭');
   });
 });

@@ -17,6 +17,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -38,10 +39,9 @@ import {
   type Missing,
   missingOf,
   type PartyForm,
-  shownSubQuest,
 } from '@/features/party/making';
-import { dayMovesOf, withEvent } from '@/features/party/quest-day';
-import { pickedOf } from '../../room/plan-form';
+import { withEvent } from '@/features/party/quest-day';
+import { stepChangesOf } from '@/features/party/form-steps';
 import { showMine } from '../use-party-actions';
 import { eventWhere, type ProposalStart, type WhereStart } from './proposal-start';
 import { startChosen, startForm } from './form-start';
@@ -86,7 +86,7 @@ export interface FormState {
   // Sends the form, or marks the required fields left empty and gives them back, in the page's order.
   submit: () => readonly Missing[];
   pickEvent: (event: FormEvent | null) => void;
-  // The edited Quest is made for an event, which the main server cannot change.
+  // An edited Quest keeps its event, or its having none: the main server cannot change it.
   eventLocked: boolean;
   editing: boolean;
   // The form makes, or keeps, a Quest taken alone: 인원 1 under 비공개 with nobody invited, and 퀘스트 in the words
@@ -135,24 +135,18 @@ function useEventPick(
   return pickEvent;
 }
 
-// Where the edited Quest or the Proposal is, as `어디서` shows it at the start.
-function useWhere(
-  quest: ShownQuest | null,
-  proposal: WhereStart | null,
-): {
+// Where the Proposal is, as the first 일정's `어디서` shows it at the start.
+function useWhere(proposal: WhereStart | null): {
   words: string;
   setWords: (words: string) => void;
   picked: PickedPlace | null;
   setPicked: (place: PickedPlace | null) => void;
   changed: boolean;
 } {
-  const [start] = useState((): WhereStart => {
-    if (proposal !== null) {
-      return { words: proposal.words, picked: proposal.picked };
-    }
-    const subQuest = quest === null ? null : shownSubQuest(quest);
-    return { words: subQuest?.place?.label ?? '', picked: pickedOf(subQuest) };
-  });
+  // An edit has no first step of the form's own: its places are its 일정's (P06 ticket 199).
+  const [start] = useState((): WhereStart =>
+    proposal === null ? { words: '', picked: null } : { words: proposal.words, picked: proposal.picked },
+  );
   const [words, setWords] = useState(start.words);
   const [picked, setPicked] = useState(start.picked);
   return { words, setWords, picked, setPicked, changed: !sameSentPlace({ words, picked }, start) };
@@ -194,7 +188,7 @@ function useSubmit(
       .then(async (place) => {
         const sent = { ...form, place };
         const elsewhere = quest === null && (await meetsElsewhere(where, form.event, place));
-        return send(sent, friends, quest === null ? [] : dayMovesOf(quest, sent.day), elsewhere);
+        return send(sent, friends, quest === null ? [] : stepChangesOf(quest, sent.steps), elsewhere);
       })
       .then((sending) => {
         setSaving(false);
@@ -257,7 +251,7 @@ export function useFormState(props: FormProps): FormState {
   const [form, setForm] = useState<PartyForm>(() => startForm(props));
   const [opened] = useState(form);
   const [chosen, setChosen] = useState<string[]>(() => startChosen(props));
-  const where = useWhere(quest, props.proposal);
+  const where = useWhere(props.proposal);
   const [saving, setSaving] = useState(false);
   const [pressed, setPressed] = useState<readonly Missing[]>([]);
   const submit = useSubmit(props, where, setSaving);
@@ -265,7 +259,7 @@ export function useFormState(props: FormProps): FormState {
   const pickEvent = useEventPick(setForm, where.setWords, where.setPicked, picking);
   const holderCount = Math.max(holders.length, 1);
   const { most, shownChosen, least, shown } = capacityOf(form, holderCount, chosen);
-  const missing = missingOf(shown, editing);
+  const missing = missingOf(shown);
   return {
     form: shown,
     change: (next) => {
@@ -291,7 +285,7 @@ export function useFormState(props: FormProps): FormState {
       return missing;
     },
     pickEvent,
-    eventLocked: (quest?.globalEvent ?? null) !== null,
+    eventLocked: editing,
     editing,
     alone: staysAlone(shown, shownChosen.length, quest),
     changed:

@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -100,7 +101,7 @@ describe('a row of the friend panel', () => {
   it('keeps its calendar button, which opens 파티 만들기 with the Friend', async () => {
     const { user } = await openPanel();
 
-    await press(user, `${JI_WOO.name}님과 파티 만들기`);
+    await press(user, `${JI_WOO.name}님과 파티 모집하기`);
     await pass(500);
 
     expect(shownAddress()).toBe(`/party-form?friendId=${JI_WOO.id}`);

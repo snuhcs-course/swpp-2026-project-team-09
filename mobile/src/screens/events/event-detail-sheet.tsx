@@ -8,6 +8,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -94,13 +95,17 @@ function Details({ event, scrollProps }: { event: EventView; scrollProps: MoreBe
   );
 }
 
-// The foot's button beside "원문 보기": the 행사 tab's party button, or 파티 만들기's "이 행사 추가", and "행사 빼기" for
-// the event chosen already.
+// The foot's button beside "원문 보기": the 행사 tab's party button, or the Quest form's "이 행사 선택", "이 행사로 바꾸기"
+// when another event is chosen, and "행사 빼기" for the event chosen already (P06 ticket 199).
 export type SheetAction =
   | { kind: 'party'; onPress: (event: EventView) => void }
-  | { kind: 'add'; chosen: boolean; onPress: (event: EventView) => void; onRemove: () => void }
+  // `chosen`: this event is the form's (행사 빼기), another one is (이 행사로 바꾸기), or none is (이 행사 선택).
+  | { kind: 'add'; chosen: 'this' | 'other' | 'none'; onPress: (event: EventView) => void; onRemove: () => void }
   // The event's 파티 the User already holds, which the button opens: "내 파티 열기", "참여 중 열기" (P06 ticket 180).
   | { kind: 'own'; words: string; onPress: (event: EventView) => void };
+
+export const CHOOSE_EVENT = '이 행사 선택';
+export const CHANGE_EVENT = '이 행사로 바꾸기';
 
 function actionOf(event: EventView, action: SheetAction): RowAction {
   const press = (): void => {
@@ -112,9 +117,10 @@ function actionOf(event: EventView, action: SheetAction): RowAction {
   if (action.kind === 'own') {
     return { label: action.words, icon: 'users', onPress: press };
   }
-  return action.chosen
-    ? { label: '행사 빼기', icon: 'x', onPress: action.onRemove }
-    : { label: '이 행사 추가', icon: 'plus', onPress: press };
+  if (action.chosen === 'this') {
+    return { label: '행사 빼기', icon: 'x', onPress: action.onRemove };
+  }
+  return { label: action.chosen === 'other' ? CHANGE_EVENT : CHOOSE_EVENT, onPress: press };
 }
 
 interface ActionsProps {

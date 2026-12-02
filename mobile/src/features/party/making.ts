@@ -14,6 +14,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { QuestProposal } from '@/api/assistant-types';
@@ -24,6 +25,8 @@ import type { Board, GlobalEvent, Quest, SubQuest } from '@/api/types';
 import { now as clockNow } from '@/clock';
 import { heldAlone } from '@/features/quests/adapter';
 import { stepsAhead } from '@/features/quests/plan-steps';
+import { storedStepsOf } from './form-steps';
+import { storedEnd } from './stored-end';
 import { rangeWithEnd } from './time-range';
 
 // What 파티 만들기 sends: a new Quest, or the change to one, from what the form holds.
@@ -51,6 +54,9 @@ export interface PartyForm {
   day: string | null;
   // The 일정 after the first, which the time and place above are (P06 ticket 161).
   steps: FormStep[];
+  // The first 일정's own title, set in its sheet (P06 ticket 197); left out, the Quest's title, or `모이기` before an
+  // event.
+  firstTitle?: string;
 }
 
 // An 일정 added below the time and place: what is sent, and the step as its row shows it until then.
@@ -150,11 +156,7 @@ function timeOf(step: SubQuest | null): Pick<PartyForm, 'startsAt' | 'endsAt'> {
   return startsAt === null ? { startsAt: null, endsAt: null } : rangeWithEnd(startsAt, step?.endsAt ?? null);
 }
 
-// A stored end sent back as it is, or none, cut at 23:55 of the start's day when an older step ran past midnight,
-// which the main server refuses (PR 841's review). No end is made up.
-export function storedEnd(startsAt: string | null, endsAt: string | null): string | null {
-  return startsAt === null || endsAt === null ? null : rangeWithEnd(startsAt, endsAt).endsAt;
-}
+export { storedEnd } from './stored-end';
 
 // The time a step is sent with: both, or neither for 시간 미정.
 function timeToSend(form: PartyForm): Pick<SubQuestContent, 'startsAt' | 'endsAt'> {
@@ -162,7 +164,8 @@ function timeToSend(form: PartyForm): Pick<SubQuestContent, 'startsAt' | 'endsAt
 }
 
 // The form of a Quest the Leader edits, with its event as the picker knows it when it does. A 공개 파티 stored for one,
-// before 공개 was for two or more, shows 2.
+// before 공개 was for two or more, shows 2. Its steps are all in `steps` (P06 ticket 199): an edit has no first step
+// of the form's own.
 export function formOf(quest: ShownQuest, event: FormEvent | null): PartyForm {
   const closed = quest.joinPolicy === 'closed';
   const visibility = closed ? 'private' : 'public';
@@ -174,9 +177,9 @@ export function formOf(quest: ShownQuest, event: FormEvent | null): PartyForm {
     visibility,
     policy: quest.joinPolicy === 'approval' ? 'approval' : 'open',
     board: quest.board,
-    ...timeOf(shownSubQuest(quest)),
     event,
     day: quest.subQuests.find(({ startsAt }) => startsAt !== null)?.startsAt ?? null,
+    steps: storedStepsOf(quest),
   };
 }
 
@@ -189,14 +192,18 @@ export function leastCapacity(holders: number, invited: number, visibility: Visi
 // A required field left empty, which the form marks when its button is pressed.
 export type Missing = 'title' | 'description' | 'board' | 'time';
 
+// Whether any 일정 of the form has a time: its first or one added.
+function timed(form: PartyForm): boolean {
+  return form.startsAt !== null || form.steps.some(({ content }) => content.startsAt !== null);
+}
+
 // What the form still waits for, in the page's order: 파티 올리기 and a public Quest's 수정 완료 for a title, a
 // description and a board; under 비공개 a title alone, with or without a Friend (P06 ticket 67; spec story 16).
-export function missingOf(form: PartyForm, editing = false): Missing[] {
+export function missingOf(form: PartyForm): Missing[] {
   const title: Missing[] = form.title.trim() === '' ? ['title'] : [];
-  // A Quest has no day without a time (the owner, 2026-12-02): a new one's 날짜 alone asks for the first step's time.
-  // Not an edit's, whose form has no 일정 and whose time the room sets (the review of PR 987).
-  const time: Missing[] =
-    !editing && form.event === null && form.day !== null && form.startsAt === null ? ['time'] : [];
+  // A Quest has no day without a time (the owner, 2026-12-02): 날짜 alone asks for an 일정's time, in a new Quest and
+  // in an edit alike (P06 ticket 199).
+  const time: Missing[] = form.event === null && form.day !== null && !timed(form) ? ['time'] : [];
   if (form.visibility === 'private') {
     return [...title, ...time];
   }
@@ -226,7 +233,7 @@ export function staysAlone(form: PartyForm, friends: number, quest: Quest | null
 export function makingOf(form: PartyForm, alone = false): QuestMaking {
   const title = form.title.trim();
   const subQuest = {
-    title,
+    title: (form.firstTitle ?? title).trim(),
     ...(form.startsAt === null ? {} : timeToSend(form)),
     ...(form.place === undefined ? {} : { place: form.place }),
   };
@@ -294,6 +301,8 @@ export function recruitingOf(attended: Quest, form: PartyForm): QuestChange {
 // The Sub Quest `모이기`, when `언제` moved from the event's time, its start or its end (PR 841's review), or when the User
 // set a place of their own (`elsewhere`), which the attended Quest would otherwise lose: the event's own step keeps the
 // event's. At the event's own time it goes without an end, as the one made up may have passed.
+export const MEETING_TITLE = '모이기';
+
 export function meetingOf(form: PartyForm, elsewhere = false): SubQuestContent | null {
   if (form.event === null || form.startsAt === null) {
     return null;
@@ -304,7 +313,11 @@ export function meetingOf(form: PartyForm, elsewhere = false): SubQuestContent |
     return null;
   }
   const time = timeSet ? timeToSend(form) : { startsAt: form.startsAt, endsAt: null };
-  return { title: '모이기', ...time, ...(form.place === undefined ? {} : { place: form.place }) };
+  return {
+    title: (form.firstTitle ?? MEETING_TITLE).trim(),
+    ...time,
+    ...(form.place === undefined ? {} : { place: form.place }),
+  };
 }
 
 // The change to the plan an edit makes: the time and place of the Sub Quest still to come, or a first one with them.

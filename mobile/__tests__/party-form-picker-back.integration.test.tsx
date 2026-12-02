@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -60,7 +61,7 @@ describe('an event the User already holds a Quest for, in 관련 행사 고르�
 
     expect(shownAddress()).toBe('/party-form');
     expect(screen.getByRole('header', { name: CAREER.title })).toBeVisible();
-    expect(screen.queryByRole('button', { name: '이 행사 추가' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '이 행사 선택' })).toBeNull();
     await user.press(screen.getByRole('button', { name: '내 파티 열기' }));
     await pass(500);
     expect(screen.getByRole('header', { name: '퀘스트 수정' })).toBeVisible();

@@ -6,6 +6,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -20,7 +21,7 @@ import { type ProposalFriend, type QuestProposal } from '../proposal.js';
 import { type HandledMeal, type MealFit, type TravelShown } from './meal-fit.js';
 import { buildingLabelOf } from '../gathering/place-naming.js';
 
-// A Restaurant card: what findMealRestaurants judged, and the 파티 its 파티 만들기 opens the form with, which the server
+// A Restaurant card: what findMealRestaurants judged, and the 파티 its 파티 모집하기 opens the form with, which the server
 // fills so that no model call is needed. Older apps refuse a reply with one, as they refuse any card they do not know.
 
 const MEAL_WORDS: Record<HandledMeal, string> = { lunch: '점심', dinner: '저녁' };
@@ -107,7 +108,7 @@ const showInput = z.object({
 export function showRestaurants(): Tool {
   return defineTool({
     description:
-      "Shows Restaurants under your reply as cards with their menu, each person's Travel Time and 파티 만들기. Give only keys that findMealRestaurants returned in this message. Do not repeat the cards' details in your text.",
+      "Shows Restaurants under your reply as cards with their menu, each person's Travel Time and 파티 모집하기. Give only keys that findMealRestaurants returned in this message. Do not repeat the cards' details in your text.",
     input: showInput,
     run: ({ keys }, { found, presented, restaurants }) => {
       found.refuseUnfound('restaurant', keys);

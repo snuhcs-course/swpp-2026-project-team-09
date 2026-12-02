@@ -3,14 +3,16 @@
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { SubQuestContent } from '@/api/room-types';
-import type { SubQuest } from '@/api/types';
+import type { SubQuestContent, SubQuestPlace } from '@/api/room-types';
+import type { Quest, SubQuest } from '@/api/types';
 import type { PickedPlace } from '@/features/places/picked-place';
 import type { PlanStepView } from '@/features/quests/room-adapter';
 import { stepWhen } from '@/korea-time';
-import type { FormStep } from './making';
+import type { FormStep, PlanChange } from './making';
+import { storedEnd } from './stored-end';
 
 // The 일정 that 파티 만들기 holds below its time and place until the 파티 is posted (P06 ticket 161).
 
@@ -69,4 +71,72 @@ export function formPlanOf(steps: readonly FormStep[], now: Date): PlanStepView[
     next: false,
     over: false,
   }));
+}
+
+// A stored step's place sent back as it is, as replacing the step keeps only what is sent.
+export function keptPlaceOf(place: SubQuest['place']): SubQuestPlace | undefined {
+  if (place === null) {
+    return undefined;
+  }
+  if (place.placeId !== null) {
+    return { placeId: place.placeId };
+  }
+  if (place.latitude !== null && place.longitude !== null) {
+    return { latitude: place.latitude, longitude: place.longitude, label: place.label };
+  }
+  return { label: place.label };
+}
+
+// A stored step as the form sends it back unchanged: its own end, none made up (PR 841's review).
+export function storedContentOf(subQuest: SubQuest): SubQuestContent {
+  const place = keptPlaceOf(subQuest.place);
+  return {
+    title: subQuest.title,
+    startsAt: subQuest.startsAt,
+    endsAt: storedEnd(subQuest.startsAt, subQuest.endsAt),
+    ...(place === undefined ? {} : { place }),
+  };
+}
+
+// The steps of an edited Quest the form changes (P06 ticket 199): every one not the event's, which follows the event,
+// nor cancelled.
+function ownSteps(quest: Pick<Quest, 'subQuests'>): SubQuest[] {
+  return quest.subQuests.filter(({ attending, cancelled }) => !attending && !cancelled);
+}
+
+export function storedStepsOf(quest: Pick<Quest, 'subQuests'>): FormStep[] {
+  return ownSteps(quest).map((subQuest) => ({ content: storedContentOf(subQuest), shown: subQuest }));
+}
+
+function instant(at: string | null): number | null {
+  return at === null ? null : Date.parse(at);
+}
+
+// Whether a step sends as it is stored: its times as instants, whatever their spelling.
+function sameContent(one: SubQuestContent, other: SubQuestContent): boolean {
+  return (
+    one.title === other.title &&
+    instant(one.startsAt) === instant(other.startsAt) &&
+    instant(one.endsAt) === instant(other.endsAt) &&
+    JSON.stringify(one.place) === JSON.stringify(other.place)
+  );
+}
+
+// A step added, changed, or cancelled by an edit.
+export type StepChange = PlanChange | { cancel: string };
+
+// What an edit's 일정 send (P06 ticket 199): the steps added, then those changed, such as moved to another 날짜, then
+// those taken away, last, so that a Quest never stands without a step (the main server's LAST_SUB_QUEST).
+export function stepChangesOf(quest: Pick<Quest, 'subQuests'>, steps: readonly FormStep[]): StepChange[] {
+  const stored = ownSteps(quest);
+  const ids = new Set(stored.map(({ id }) => id));
+  const added = steps.filter(({ shown }) => !ids.has(shown.id)).map(({ content }) => ({ subQuestId: null, content }));
+  const changed = steps.flatMap(({ shown, content }) => {
+    const was = stored.find(({ id }) => id === shown.id);
+    return was === undefined || sameContent(storedContentOf(was), content) ? [] : [{ subQuestId: was.id, content }];
+  });
+  const cancelled = stored
+    .filter(({ id }) => !steps.some(({ shown }) => shown.id === id))
+    .map(({ id }) => ({ cancel: id }));
+  return [...added, ...changed, ...cancelled];
 }

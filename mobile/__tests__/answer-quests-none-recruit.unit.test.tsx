@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -22,8 +23,8 @@ import { ignoreMark } from '@/screens/main/answer-presses';
 import { NO_ANSWER } from './support/no-answer';
 
 // "내일 저녁 배드민턴 파티 있어?" with none that fits answered "갈 수 있는 배드민턴 파티가 없어요" and nothing to press (alpha
-// S4, 2026-11-30): the main server sends what 새로 모집 would recruit for as `noPlan.recruit`, which the app dropped,
-// and the buttons drew nothing without a Plan. A 파티 answer with no Plan now offers the one 새로 모집 cell.
+// S4, 2026-11-30): the main server sends what 파티 모집하기 would recruit for as `noPlan.recruit`, which the app dropped,
+// and the buttons drew nothing without a Plan. A 파티 answer with no Plan now offers the one 파티 모집하기 cell.
 
 const mockAsk = jest.fn<undefined, [string]>();
 
@@ -99,7 +100,7 @@ describe('The check of a 파티 answer with no Plan', () => {
 // Partitions: an activity's offer, a Global Event's, none. Expected values: the one cell's word, and what its press
 // asks: the activity's words to the Assistant, or the new 파티's input recalculated as the main server gave it.
 describe('The actions of a 파티 answer with no Plan', () => {
-  it("tell the row its one 새로 모집, the main one, whose press asks the Assistant for the activity's new 파티", async () => {
+  it("tell the row its one 파티 모집하기, the main one, whose press asks the Assistant for the activity's new 파티", async () => {
     const row = toldRow();
     await render(
       <RowFourButtons
@@ -111,11 +112,11 @@ describe('The actions of a 파티 answer with no Plan', () => {
       { wrapper: Providers },
     );
 
-    expect(row.told()).toMatchObject({ words: '새로 모집', disabled: false });
+    expect(row.told()).toMatchObject({ words: '파티 모집하기', disabled: false });
     expect(row.told()?.secondary).toBeUndefined();
     row.told()?.onPress();
 
-    expect(mockAsk).toHaveBeenCalledWith('배드민턴 새로 모집');
+    expect(mockAsk).toHaveBeenCalledWith('배드민턴 파티 모집하기');
   });
 
   it("recalculates a Global Event's new 파티 from the input the main server gave", async () => {

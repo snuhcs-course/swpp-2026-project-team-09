@@ -3,6 +3,7 @@
  *
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -83,10 +84,10 @@ describe("a face of the Plan's people", () => {
     expect(mapThings()).not.toContain('민수');
   });
 
-  it('takes no press once "만들고 초대 보내기" sent the Plan', async () => {
+  it('takes no press once "파티 모집하기" sent the Plan', async () => {
     server.on('POST /plans', { status: 201, body: PLAN_QUEST });
     const user = await askOnMap(server, MEAL_ANSWER_REPLY, () => layStage(390, 760));
-    await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '만들고 초대 보내기' }));
+    await user.press(within(screen.getByTestId('ai-input-beside')).getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     const map = within(screen.getByTestId('main-map-touches'));

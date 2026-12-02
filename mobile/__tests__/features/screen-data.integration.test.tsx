@@ -15,6 +15,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { renderHook } from '@testing-library/react-native';
@@ -255,7 +256,7 @@ describe('the cards of people', () => {
       subLabel: '컴퓨터공학부',
       title: '김민준',
       lines: [],
-      primary: { label: '파티 만들기', action: 'private-party', userId: 'f1' },
+      primary: { label: '파티 모집하기', action: 'private-party', userId: 'f1' },
     });
     expect(cards.find(({ id }) => id === 'party-member:pm1')).toMatchObject({
       mark: { type: 'person', id: 'pm1', name: '오현우', photo: null, presence: null },

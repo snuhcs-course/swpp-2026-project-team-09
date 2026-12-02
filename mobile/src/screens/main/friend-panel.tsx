@@ -47,6 +47,7 @@ import { type FriendView, PRESENCE_LABEL, withAge } from '@/features/friends/ada
 import { FRIEND_SEARCH, matchesFriend } from '@/features/friends/matches-friend';
 import { profileLabel } from '@/features/friends/profile';
 import { useFriends } from '@/features/friends/use-friends';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 import { FRIEND_PANEL_INSET } from './friend-panel-inset';
 import { ReceivedRequests } from './friend-panel-requests';
 import { useCoverMap } from './map-cover';
@@ -83,7 +84,7 @@ function FriendRow({ friend, onMeet, onShow }: { friend: FriendView } & Omit<Gro
       title={friend.name}
       trailing={
         <Pressable
-          accessibilityLabel={`${friend.name}님과 파티 만들기`}
+          accessibilityLabel={`${friend.name}님과 ${ROOM_WORDS.recruit}`}
           accessibilityRole="button"
           onPress={() => {
             onMeet(friend);
