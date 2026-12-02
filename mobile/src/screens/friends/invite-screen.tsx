@@ -29,7 +29,7 @@ import { useBefriend } from '@/features/friends/friend-sheet-asked';
 import { useFriendChanges } from '@/features/friends/use-friend-changes';
 import { type InviteLinkView, useInviteLink } from '@/features/friends/use-invite-link';
 import { keep } from '@/storage/kept';
-import { alreadyFriends, NO_ANSWER } from './words';
+import { ACCEPT_SAYS, alreadyFriends, NO_ANSWER } from './words';
 
 type Unusable = Exclude<InviteLinkView['status'], 'usable'>;
 
@@ -97,9 +97,7 @@ function Shown({ link, token }: { link: InviteLinkView; token: string }): ReactE
     return (
       <View style={styles.body}>
         <Sender sender={sender} title={`${sender.name}님의 친구 초대`} />
-        <Text style={styles.note}>
-          수락하면 친구가 되고, 서로의 위치를 지도에서 볼 수 있어요. 위치 공유는 친구마다 끌 수 있어요.
-        </Text>
+        <Text style={styles.note}>{ACCEPT_SAYS}</Text>
         <View style={styles.buttons}>
           <View style={styles.button}>
             <Button full onPress={router.back} size="lg" variant="secondary">
