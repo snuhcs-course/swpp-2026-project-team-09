@@ -146,8 +146,8 @@ function FloorButton({ action, main }: { action: RowAction; main: boolean }): Re
 const styles = StyleSheet.create({
   floor: { gap: space[2], paddingTop: space[3], paddingHorizontal: space[4] },
   fade: { height: FLOOR_FADE, pointerEvents: 'none' },
-  // Over the last of the content, right above the floor.
-  overTop: { position: 'absolute', right: 0, bottom: '100%', left: 0 },
+  // Over the last of the content, right above the floor. Not `bottom: '100%'`, which Android lays inside the floor.
+  overTop: { position: 'absolute', top: -FLOOR_FADE, right: 0, left: 0 },
   row: { flexDirection: 'row', gap: space[2] },
   main: { flex: 1 },
 });
