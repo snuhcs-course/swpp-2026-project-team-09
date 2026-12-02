@@ -69,3 +69,23 @@ describe('the everyday map', () => {
     ]);
   });
 });
+
+// P06 ticket 190. Partitions: a Quest taken alone and marked done; a 비공개 파티; a class marked done.
+describe('a row of the Quest list, its tone and its mark of done', () => {
+  it('has a tone of its own for a Quest taken alone, a flag, and carries the mark of done of any but a class', () => {
+    const lecture = quest('class', { classQuest: true, joinPolicy: 'closed', done: true });
+    const rows = toQuestRows({
+      quests: [{ ...TAKEN, done: true }, PARTY, lecture],
+      myParty: null,
+      parties: [],
+      meId: ME.id,
+      now: NOW,
+    });
+
+    expect(rows.map(({ id, tone, done }) => [id, tone, done])).toEqual([
+      ['taken', 'alone', true],
+      ['party', 'closed', false],
+      ['class', 'class', false],
+    ]);
+  });
+});

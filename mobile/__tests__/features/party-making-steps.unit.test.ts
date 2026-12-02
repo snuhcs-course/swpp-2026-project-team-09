@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: a step without an end before and after a later start; a Holder's mark of done; the event's own step
@@ -20,7 +21,6 @@ function step(id: string, startsAt: string | null, more: Partial<SubQuest> = {})
     place: null,
     completion: 'by_hand',
     cancelled: false,
-    done: false,
     ended: false,
     ...more,
   };
@@ -58,10 +58,6 @@ describe('editedSubQuest', () => {
 
   it('a meeting without an end, once the event started → the step after the event', () => {
     expect(editedSubQuest(quest([MEET, EVENT, LUNCH]), DURING_EVENT)?.id).toBe('점심');
-  });
-
-  it('a meeting the User marked done → still the meeting', () => {
-    expect(editedSubQuest(quest([{ ...MEET, done: true }, EVENT]), BEFORE)?.id).toBe('모이기');
   });
 
   it('only the event ahead → none', () => {

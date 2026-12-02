@@ -140,7 +140,7 @@ async function finishAttended(attended: Quest, form: PartyForm, elsewhere: boole
 async function attend(
   queryClient: QueryClient,
   form: PartyForm,
-  eventId: string,
+  { eventId, alone }: { eventId: string; alone: boolean },
   lost: Map<string, LostAttend>,
 ): Promise<{ attended: Quest } | { held: Sending }> {
   const own = ownPartyFor(await queryClient.query({ ...questsQuery, staleTime: 0 }), eventId);
@@ -149,7 +149,7 @@ async function attend(
   }
   const from = Date.now();
   try {
-    return { attended: await making(form, () => apiClient.attendGlobalEvent(eventId, attendingTitleOf(form))) };
+    return { attended: await making(form, () => apiClient.attendGlobalEvent(eventId, attendingTitleOf(form), alone)) };
   } catch (error) {
     if (answerLost(error)) {
       lost.set(eventId, { from: lost.get(eventId)?.from ?? from, to: Date.now() });
@@ -225,7 +225,7 @@ export function useSendParty(
         const made = makingOf(form, alone);
         questId = (await making(form, () => apiClient.makeQuest(made, retry.keyFor(made)))).id;
       } else {
-        const answer = await attend(queryClient, form, form.event.id, retry.lost);
+        const answer = await attend(queryClient, form, { eventId: form.event.id, alone }, retry.lost);
         if ('held' in answer) {
           return answer.held;
         }

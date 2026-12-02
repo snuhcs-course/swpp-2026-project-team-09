@@ -213,13 +213,13 @@ export function isReady(form: PartyForm): boolean {
 }
 
 // Whether the form makes, or keeps, a Quest taken alone (P06 ticket 67, the user on 2026-11-28): 비공개 with 인원 1 and
-// nobody invited (ticket 74), for a new one with no event, which attending would make a 파티, or an edited one already
-// taken alone, its event too ("여기로" on an events Plan), until a Friend is invited, 인원 raised or 공개 chosen.
+// nobody invited (ticket 74), for a new one with or without an event (P06 ticket 190: attending takes `takenAlone`),
+// or an edited one already taken alone, until a Friend is invited, 인원 raised or 공개 chosen.
 export function staysAlone(form: PartyForm, friends: number, quest: Quest | null): boolean {
   if (form.visibility !== 'private' || friends > 0 || form.capacity > 1) {
     return false;
   }
-  return quest === null ? form.event === null : heldAlone(quest);
+  return quest === null || heldAlone(quest);
 }
 
 // The Quest the form asks for; `alone`, a Quest taken alone, Closed and for one (`staysAlone`).

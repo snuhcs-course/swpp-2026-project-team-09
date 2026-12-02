@@ -20,6 +20,8 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The answers of the main server, as the app reads them; `src/api/server/answers.ts` checks them. A shape marked "the
@@ -220,7 +222,6 @@ export interface SubQuest {
   place: { placeId: string | null; label: string; latitude: number | null; longitude: number | null } | null;
   completion: 'by_time' | 'by_hand';
   cancelled: boolean;
-  done: boolean;
   ended: boolean;
 }
 
@@ -253,6 +254,9 @@ export interface Quest {
   classmates?: Person[];
   // True for a Quest taken alone ("여기로", a booked seat), which is never a 파티; absent from a server before it.
   takenAlone?: boolean;
+  // The User marked the Quest done (P06 ticket 190), a mark only they see and undo, Leader or member. It folds into
+  // 완료 on the Quest list and leaves the map. Absent from a server before it.
+  done?: boolean;
   // True only for a booked 관정관 seat's stay, the one Quest taken alone that takes nobody later; absent from a server
   // before it (P05 ticket 89).
   seatStay?: boolean;

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Quest, SubQuest } from '@/api/types';
@@ -29,7 +30,6 @@ function sub(id: string, title: string, startsAt: string, endsAt: string): SubQu
     place: { placeId: 'eng2', label: '제2공학관', latitude: 37.4502, longitude: 126.9526 },
     completion: 'by_time',
     cancelled: false,
-    done: false,
     ended: false,
   };
 }
