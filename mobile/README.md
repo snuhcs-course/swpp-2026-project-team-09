@@ -1044,8 +1044,9 @@ A Quest whose Sub Quests all ended (past their end time) or were cancelled is no
 A row is 72 high: the round of 40 (`QuestRound`, solid, one navy for every Party, a flag for a Quest taken alone), the
 kind ("강의", "공개 파티", "비공개 파티 · 김민준", "혼자"), the title, the place, then at its end the start (none for a
 Quest without one: its group says "시간 미정 · N") and the circle of done (`quest-row.tsx`, P06 ticket 190), which a
-class has not. A press on the circle sends `POST /quests/:id/done` and folds the row into "완료 · N" at the bottom at
-once (`useDoneMarks`), folded until pressed, with the rows below moving up (Reanimated, none with the phone's reduce motion). Its ✓
+class has not. A press on the circle sends `POST /quests/:id/done` and fills the circle with ✓ at once; after a beat
+of 0.28 s (`DONE_BEAT_MS`, in which a second press does nothing) the row folds into "완료 · N" at the bottom, folded
+until pressed, with the rows below moving up (Reanimated, none with the phone's reduce motion). Its ✓
 there undoes it the same way, by `DELETE`; a refusal opens the row again in place with a toast. The Leader's mark is
 for every Holder (`doneForAll`), which only the Leader takes back; a Quest that ended by time today, which the main
 server lists until the day ends, is in "완료" too. Their ✓ looks the same and does nothing on a press

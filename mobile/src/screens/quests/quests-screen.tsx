@@ -98,7 +98,8 @@ function Rows({ rows, marks, motion }: RowsProps): ReactElement {
       {rows.map((row) => (
         <Moving key={row.id} motion={motion}>
           <QuestRow
-            done={marks.shown(row.id, row.done || row.ended)}
+            checked={marks.shown(row.id, row.done || row.ended)}
+            done={row.done || row.ended}
             onDone={circleOf(row, marks)}
             onPress={() => {
               press(row);

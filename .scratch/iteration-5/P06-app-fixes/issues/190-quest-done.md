@@ -54,7 +54,8 @@ The server part is released first from `5.0/P06-190-quest-done-server` (adds the
 
 On the owner's phone (2026-12-02, "잘 되네") two changes followed: the row folds into 완료 at once, with no 0.7 s
 hold (so a second press no longer takes it back; undo is the ✓ in 완료), and the untimed group's title counts its rows,
-"시간 미정 · N", as 완료's does.
+"시간 미정 · N", as 완료's does. After the next check ("체크되는 표시까지는 보고 접혔으면 하네") the ✓ shows for a beat of 0.28 s
+before the fold, the request going at once and a second press in the beat doing nothing; the undo mirrors it.
 
 ## Not checked on a phone
 
