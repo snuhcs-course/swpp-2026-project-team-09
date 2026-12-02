@@ -9,7 +9,7 @@
  ******************************************************************************/
 
 import * as Clipboard from 'expo-clipboard';
-import { Share } from 'react-native';
+import { Platform, Share } from 'react-native';
 import { within } from '@testing-library/react-native';
 import { pass, screen, shownAddress } from './support/app';
 import { openFriendScreen } from './support/friends';
@@ -69,16 +69,48 @@ describe('내 친구 ID and the field', () => {
     expect(screen.queryByText('친구 ID를 알려 주면 친구 요청을 받을 수 있어요')).toBeNull();
     expect(screen.queryByRole('button', { name: '복사' })).toBeNull();
   });
+});
 
-  it('takes letters and digits in capitals, at most 8, and finds at 8', async () => {
+describe('the 친구 ID field and what is typed in it', () => {
+  // A keyboard composing a word (suggestions on, or Hangul) typed every letter again when the field set capitals back
+  // under it: "WUWUWUZW" (P06 ticket 194). The field keeps what was typed; the Friend ID is read from it.
+  it('keeps what is typed as it is, and finds by its letters and digits in capitals', async () => {
     const user = await openFriendScreen('/me/friends/add');
 
     await user.type(screen.getByLabelText('친구 ID'), 'yj7a-4y6');
-    expect(screen.getByLabelText('친구 ID').props.value).toBe('YJ7A4Y6');
+    expect(screen.getByLabelText('친구 ID')).toHaveDisplayValue('yj7a-4y6');
     expect(screen.getByRole('button', { name: '찾기' })).toBeDisabled();
-    await user.type(screen.getByLabelText('친구 ID'), 'zq');
-    expect(screen.getByLabelText('친구 ID').props.value).toBe('YJ7A4Y6Z');
-    expect(screen.getByRole('button', { name: '찾기' })).toBeEnabled();
+    await user.type(screen.getByLabelText('친구 ID'), 'z');
+    expect(screen.getByLabelText('친구 ID')).toHaveDisplayValue('yj7a-4y6z');
+    await user.press(screen.getByRole('button', { name: '찾기' }));
+    await pass(500);
+
+    expect(screen.getByText('유지안')).toBeVisible();
+  });
+
+  it('finds a pasted Friend ID with a space, and leaves 찾기 off for more than 8 or a link', async () => {
+    const user = await openFriendScreen('/me/friends/add');
+    const field = screen.getByLabelText('친구 ID');
+
+    await user.paste(field, 'https://snunow.example/invite/abc');
+    expect(screen.getByRole('button', { name: '찾기' })).toBeDisabled();
+    await user.clear(field);
+    await user.paste(field, 'YJ7A4Y6ZQ');
+    expect(screen.getByRole('button', { name: '찾기' })).toBeDisabled();
+    await user.clear(field);
+    await user.paste(field, ' yj7a 4y6z ');
+    await user.press(screen.getByRole('button', { name: '찾기' }));
+    await pass(500);
+
+    expect(screen.getByText('유지안')).toBeVisible();
+  });
+
+  it("asks Android's keyboard for capitals with no suggestions, which also keeps Hangul out", async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    await openFriendScreen('/me/friends/add');
+
+    expect(screen.getByLabelText('친구 ID')).toHaveProp('autoCapitalize', 'characters');
+    expect(screen.getByLabelText('친구 ID')).toHaveProp('keyboardType', 'visible-password');
   });
 });
 

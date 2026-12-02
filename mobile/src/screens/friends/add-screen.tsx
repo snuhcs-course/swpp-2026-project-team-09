@@ -14,7 +14,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { type ReactElement, type ReactNode, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, type TextInputProps, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { ApiError } from '@/api/errors';
 import type { UserSummary } from '@/api/types';
@@ -53,12 +53,17 @@ const TO_FRIENDS: ToastAction = {
 const FRIEND_ID_LENGTH = 8;
 const OWN_ID = '내 친구 ID예요';
 
-// Letters and digits only, in capitals, at most 8.
-function asFriendId(typed: string): string {
-  return typed
-    .toUpperCase()
-    .replaceAll(/[^A-Z0-9]/gu, '')
-    .slice(0, FRIEND_ID_LENGTH);
+// The Friend ID in what was typed or pasted: its letters and digits, in capitals. The field itself keeps what was
+// typed: setting other words back under a keyboard that is composing a word (suggestions on, or Hangul) makes it type
+// them again, "WUWUWUZW" (P06 ticket 194; react-native#29070).
+function friendIdIn(typed: string): string {
+  return typed.toUpperCase().replaceAll(/[^A-Z0-9]/gu, '');
+}
+
+// Capitals with no suggestions and no composing: on Android a visible password's keyboard, which is Latin, so no Hangul
+// either; elsewhere the ASCII keyboard.
+function friendIdKeyboard(): TextInputProps['keyboardType'] {
+  return Platform.OS === 'android' ? 'visible-password' : 'ascii-capable';
 }
 
 // The words for a refusal of the lookup or of the request, by its code. `name` is the owner's, where the lookup
@@ -133,20 +138,21 @@ function useLookup(): [Lookup, (typed: string) => void, () => void, () => void] 
   const befriend = useBefriend();
   const [lookup, setLookup] = useState<Lookup>(NOTHING_YET);
   const type = (typed: string): void => {
-    setLookup({ ...NOTHING_YET, typed: asFriendId(typed) });
+    setLookup({ ...NOTHING_YET, typed });
   };
   const find = (): void => {
-    const { typed } = lookup;
+    const typed = friendIdIn(lookup.typed);
     if (typed === myFriendId) {
       setLookup({ ...lookup, error: OWN_ID });
       return;
     }
+    const { typed: asked } = lookup;
     changes.findFriendId(typed).then(
       (owner) => {
-        setLookup((now) => (now.typed === typed ? { ...now, owner } : now));
+        setLookup((now) => (now.typed === asked ? { ...now, owner } : now));
       },
       (error: unknown) => {
-        setLookup((now) => (now.typed === typed ? { ...now, error: refusalWords(error, null) } : now));
+        setLookup((now) => (now.typed === asked ? { ...now, error: refusalWords(error, null) } : now));
       },
     );
   };
@@ -157,7 +163,7 @@ function useLookup(): [Lookup, (typed: string) => void, () => void, () => void] 
     }
     befriend(
       owner.name,
-      () => changes.sendFriendRequest(typed),
+      () => changes.sendFriendRequest(friendIdIn(typed)),
       ({ status }) => status === 'friends',
     ).then(
       ({ status }) => {
@@ -193,10 +199,10 @@ function FriendIdField({
       accessibilityLabel="친구 ID"
       height={size.button}
       invalid={error !== undefined}
+      autoCapitalize="characters"
+      keyboardType={friendIdKeyboard()}
       onChangeText={type}
       placeholder="친구 ID 8자리"
-      // What would leave the Friend ID as it is, a ninth letter or a dash, is refused, so the field keeps showing it.
-      takes={(words) => asFriendId(words) !== typed}
       value={typed}
     />
   );
@@ -211,7 +217,7 @@ function ByFriendId(): ReactElement {
         <View style={styles.grow}>
           <FriendIdField error={error} type={type} typed={typed} />
         </View>
-        <Button disabled={typed.length < FRIEND_ID_LENGTH} onPress={find} size="lg">
+        <Button disabled={friendIdIn(typed).length !== FRIEND_ID_LENGTH} onPress={find} size="lg">
           찾기
         </Button>
       </View>
