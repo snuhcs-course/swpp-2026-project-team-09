@@ -61,6 +61,7 @@ function toClassSubQuestDto(
           },
     completion: 'by_time',
     cancelled: false,
+    done: false,
     ended: endsAt <= now,
   };
 }

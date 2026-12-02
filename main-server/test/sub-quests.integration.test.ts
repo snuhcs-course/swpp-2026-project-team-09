@@ -75,6 +75,7 @@ const cafeAdded = {
   place: { placeId: null, label: '자하연 앞 카페', latitude: 37.4601, longitude: 126.9512 },
   completion: 'by_time',
   cancelled: false,
+  done: false,
   ended: false,
 };
 

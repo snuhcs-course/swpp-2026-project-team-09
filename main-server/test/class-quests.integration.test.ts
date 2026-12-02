@@ -114,6 +114,7 @@ describe('The Quest list on a day with a class', () => {
           },
           completion: 'by_time',
           cancelled: false,
+          done: false,
           ended: false,
         },
       ],
