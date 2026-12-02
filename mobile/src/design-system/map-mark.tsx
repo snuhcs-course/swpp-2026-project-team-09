@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
@@ -24,6 +25,8 @@ export type MarkState = 'resting' | 'chosen' | 'dimmed' | 'candidate';
 
 export interface MapMarkProps {
   size: MarkSize;
+  // Chosen without the halo: an activated 파티's, around which its green breathing halo lies (P06-209).
+  haloless?: boolean;
   // The kind's colour: the fill, or the rim of a face, of an outlined mark and of a candidate; the halo's tone.
   ink: string;
   shape?: MarkShape;
@@ -63,7 +66,7 @@ export function markHalo(ink: string): string {
 }
 
 function frameOf(
-  { shape = 'round', state = 'resting', ink, soft, outline = false }: MapMarkProps,
+  { shape = 'round', state = 'resting', ink, soft, outline = false, haloless = false }: MapMarkProps,
   side: number,
 ): ViewStyle {
   const rounding = shape === 'square' ? side * mapMark.squareRound : side / 2;
@@ -71,7 +74,8 @@ function frameOf(
   if (state === 'candidate') {
     return { ...base, borderWidth: mapMark.candidateRim, borderColor: ink, backgroundColor: soft ?? color.surface };
   }
-  const shadowed = state === 'chosen' ? `${markHalo(ink)}, ${mapMark.chosenShadow}` : mapMark.shadow;
+  const chosen = haloless ? mapMark.chosenShadow : `${markHalo(ink)}, ${mapMark.chosenShadow}`;
+  const shadowed = state === 'chosen' ? chosen : mapMark.shadow;
   const face = shape === 'face';
   return {
     ...base,

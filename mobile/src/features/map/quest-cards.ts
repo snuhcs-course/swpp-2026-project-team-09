@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Quest } from '@/api/types';
@@ -24,13 +25,8 @@ function openPartyCard(
 ): Omit<CardView, 'id' | 'position'> {
   return {
     kind: 'party',
-    mark: { type: 'place', place: 'party' },
-    marker: {
-      name: `파티 · ${party.title}`,
-      short: shortTitle(party.title),
-      count: party.memberCount,
-      minutesOld: null,
-    },
+    mark: { type: 'place', place: 'party', live: true },
+    marker: { name: `파티 · ${party.title}`, short: shortTitle(party.title), count: 0, minutesOld: null },
     subLabel: `파티 · ${String(quest.holders.length)}/${String(quest.capacity)}명`,
     title: party.title,
     lines: whenWhereWho(quest, shown),
@@ -70,7 +66,7 @@ function partyCard(
   const title = party?.title ?? quest.title;
   return {
     kind: party === null ? 'shared-quest' : 'party',
-    mark: { type: 'place', place: alone ? 'quest' : 'party' },
+    mark: { type: 'place', place: alone ? 'quest' : 'party', ...(party === null ? {} : { live: true }) },
     marker: { name: `${alone ? '퀘스트' : '파티'} · ${title}`, short: shortTitle(title), count: 0, minutesOld: null },
     subLabel: heldAlone(quest) ? '퀘스트' : kindWords,
     title,

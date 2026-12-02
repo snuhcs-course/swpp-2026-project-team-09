@@ -11,6 +11,7 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -59,6 +60,8 @@ interface CategoryPinProps {
   dot?: boolean;
   // With the whole campus in view: the far look, 24, as every mark; closer, 32 (P06-169).
   far?: boolean;
+  // An activated 파티: chosen without the chosen halo, as its green breathing halo lies around it (P06-209).
+  live?: boolean;
 }
 
 type MapPinProps = MePinProps | FriendPinProps | CategoryPinProps;

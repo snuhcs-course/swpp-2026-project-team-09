@@ -9,6 +9,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: a Global Event alone and at a shared point; a Quest alone, with a Friend, with others' Party, with the
@@ -151,7 +152,8 @@ describe("toCards of the User's Quests with a Party", () => {
     const [card] = toCards(sources({ quests, parties: [party] }));
     expect(card).toMatchObject({
       kind: 'party',
-      marker: { name: '파티 · AI 커리어 설명회 같이 가요', short: 'AI 커리어', count: 2 },
+      // P06-209: a live 파티's mark carries no count; its card says the size.
+      marker: { name: '파티 · AI 커리어 설명회 같이 가요', short: 'AI 커리어', count: 0 },
       subLabel: '파티 · 3/6명',
       lines: [
         { icon: 'clock', text: '오늘 17:40' },

@@ -22,6 +22,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LibrarySpace } from '@/api/assistant-types';
@@ -52,8 +53,9 @@ type PersonSeen = { stale: boolean };
 // `starred` is a Favorite Event's star on a place's or a group's pin: the event, or one of the events in the group.
 export type CardMark =
   | ({ type: 'person'; id: string; name: string; photo: string | null; presence: Presence | null } & PersonSeen)
-  // `asks`: a received invitation's mark, which carries a red dot and a halo (A04 ticket 22).
-  | { type: 'place'; place: PlaceKind; starred?: boolean; asks?: boolean }
+  // `asks`: a received invitation's mark, which carries a red dot and a halo (A04 ticket 22). `live`: an activated
+  // 파티's, which breathes with a green halo in place of a count (P06-209).
+  | { type: 'place'; place: PlaceKind; starred?: boolean; asks?: boolean; live?: boolean }
   | { type: 'group'; kinds: readonly PlaceKind[]; starred?: boolean }
   // Friends at exactly one point, as at one building they share only (P06-176): their faces, in the map's order.
   | { type: 'faces'; faces: readonly GroupFace[] };

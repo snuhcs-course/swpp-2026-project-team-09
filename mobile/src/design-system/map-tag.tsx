@@ -50,10 +50,19 @@ export interface MapTagProps {
   far?: boolean;
   // The red dot: something new, or an invitation waiting for the User's answer.
   dot?: boolean;
+  // An activated 파티: chosen without the chosen halo, as its green breathing halo lies around it (P06-209).
+  live?: boolean;
 }
 
 function spokenOf(label: string | undefined, name: string, count: number): string {
   return count > 0 ? `${label ?? name} ${count}` : (label ?? name);
+}
+
+function chosenShadow(fill: string, selected: boolean, live: boolean): string {
+  if (!selected) {
+    return mapMark.shadow;
+  }
+  return live ? mapMark.chosenShadow : `${markHalo(fill)}, ${mapMark.chosenShadow}`;
 }
 
 // A named mark (P06-129): the mark's capsule, its icon at the near end and its short name beside it, at the mark's
@@ -66,6 +75,7 @@ function NamedTag({
   icon,
   filled = false,
   dot = false,
+  live = false,
 }: MapTagProps): ReactElement {
   const { fill, icon: kindIcon, name } = placeKindLook(kind);
   const outline = kind === 'official';
@@ -89,7 +99,7 @@ function NamedTag({
             paddingLeft: (side - 2 * mapMark.ring - mapMark.glyph[step]) / 2,
             backgroundColor: outline ? color.surface : fill,
             borderColor: outline ? fill : color.surface,
-            boxShadow: selected ? `${markHalo(fill)}, ${mapMark.chosenShadow}` : mapMark.shadow,
+            boxShadow: chosenShadow(fill, selected, live),
           },
         ]}
       >
@@ -107,7 +117,7 @@ function NamedTag({
 // 파티 and a 퀘스트 filled with a white icon, a 행사 white in a ring of its colour. From the "names" level it grows into
 // a capsule with its name. A chosen one is 32 with the halo. It sits on its centre.
 function BoldTag(props: MapTagProps): ReactElement {
-  const { kind, label, count = 0, selected = false, icon, filled = false, far = false, dot = false } = props;
+  const { kind, label, count = 0, selected = false, icon, filled = false, far = false, dot = false, live } = props;
   if (label !== undefined && !far) {
     return <NamedTag {...props} />;
   }
@@ -116,6 +126,7 @@ function BoldTag(props: MapTagProps): ReactElement {
     <MapMark
       filled={filled}
       glyph={icon ?? kindIcon}
+      haloless={live}
       ink={fill}
       label={spokenOf(label, name, count)}
       outline={kind === 'official'}

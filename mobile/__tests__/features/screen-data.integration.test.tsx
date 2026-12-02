@@ -15,6 +15,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { renderHook } from '@testing-library/react-native';
@@ -214,8 +215,8 @@ describe('the cards of Parties', () => {
     const cards = result.current.data ?? [];
     expect(cards.find(({ id }) => id === 'party:q-ai')).toMatchObject({
       kind: 'party',
-      mark: { type: 'place', place: 'party' },
-      marker: { name: '파티 · AI 커리어 설명회 같이 가요', short: 'AI 커리어', count: 4 },
+      mark: { type: 'place', place: 'party', live: true },
+      marker: { name: '파티 · AI 커리어 설명회 같이 가요', short: 'AI 커리어', count: 0 },
       subLabel: '파티 · 4/6명',
       title: 'AI 커리어 설명회 같이 가요',
       lines: [
