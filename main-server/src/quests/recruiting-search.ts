@@ -4,6 +4,7 @@
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { METRES_PER_DEGREE } from '../common/geometry.js';
@@ -33,7 +34,7 @@ export interface RecruitingSearch {
   words?: readonly string[];
   // Only the Quests with a position within these metres of the Place, both ends included.
   near?: { placeId: string; metres: number };
-  // The most Quests answered.
+  // The most Quests answered, cut after the board's rule (`onBoard`) has left out those it does not list.
   take: number;
 }
 
@@ -59,7 +60,7 @@ function asItsEvent(now: Date, window: RecruitingSearch['window']): Prisma.Sql {
 }
 
 // Any other Quest is in a window when it starts in it, and is gone once its start has passed. One without a start falls
-// in no window, and stays: a step with no start has no end (P06 ticket 86).
+// in no window and is kept here; the board's rule (`onBoard`) decides it.
 function asItsStart(now: Date, window: RecruitingSearch['window']): Prisma.Sql {
   return window === undefined
     ? Prisma.sql`(first_sub.starts_at >= ${timestamp(now)} OR first_sub.starts_at IS NULL)`
@@ -93,8 +94,17 @@ const QUEST_START = Prisma.sql`COALESCE(e.starts_at, first_sub.starts_at)`;
 
 // The rows of the Quests found, from FROM to WHERE. The first Sub Quest is in the order that QUEST_INCLUDE reads them,
 // and the attending one takes its time and position from the Global Event as it is now.
-function foundFrom(readerId: string, search: Omit<RecruitingSearch, 'take'>, now: Date): Prisma.Sql {
+function foundFrom(
+  readerId: string,
+  search: Omit<RecruitingSearch, 'take'>,
+  now: Date,
+  among?: readonly string[],
+): Prisma.Sql {
   const { near } = search;
+  const conditions = conditionsOf(readerId, search, now);
+  if (among !== undefined) {
+    conditions.push(Prisma.sql`q.id = ANY(${[...among]}::uuid[])`);
+  }
   return Prisma.sql`FROM quests q
     JOIN LATERAL (
       SELECT s.attending, s.starts_at, s.ends_at, s.place_id, s.latitude, s.longitude FROM sub_quests s
@@ -105,16 +115,16 @@ function foundFrom(readerId: string, search: Omit<RecruitingSearch, 'take'>, now
     LEFT JOIN global_events e ON first_sub.attending AND e.id = q.global_event_id
     LEFT JOIN places p ON p.id = first_sub.place_id
     ${near === undefined ? Prisma.empty : Prisma.sql`JOIN places near ON near.id = ${near.placeId}::uuid`}
-    WHERE ${Prisma.join(conditionsOf(readerId, search, now), ' AND ')}`;
+    WHERE ${Prisma.join(conditions, ' AND ')}`;
 }
 
-// The Quests found, with why: those holding more of the words first, then in start order, those without a start last.
-// Every filter is here, before the list is cut, so that a search stays quick however many Quests there are. Ties go by
-// title in code points, which keeps Hangul in 가나다 order, so that every database gives the same list.
+// The Quests found, uncut, with why: those holding more of the words first, then in start order, those without a start
+// last. The caller leaves out those the board does not list and then cuts the list (P06 ticket 200). Ties go by title in
+// code points, which keeps Hangul in 가나다 order, so that every database gives the same list.
 export function recruitingSearchHits(
   prisma: Pick<Prisma.TransactionClient, '$queryRaw'>,
   readerId: string,
-  search: RecruitingSearch,
+  search: Omit<RecruitingSearch, 'take'>,
   now: Date,
 ): Promise<Hit[]> {
   const { words = [], window } = search;
@@ -123,23 +133,23 @@ export function recruitingSearchHits(
       ${windowOfStart(QUEST_START, window)} AS "window"
     ${foundFrom(readerId, search, now)}
     ORDER BY ${moreWordsFirst(words, Prisma.sql`q.title`, Prisma.sql`q.description`)}
-      ${QUEST_START} ASC NULLS LAST, q.title COLLATE "C" ASC, q.id ASC
-    LIMIT ${search.take}`;
+      ${QUEST_START} ASC NULLS LAST, q.title COLLATE "C" ASC, q.id ASC`;
 }
 
-// The counts of every Quest the search finds, uncut.
+// The counts of every Quest the search finds among `listed`, the Quests the board lists, uncut.
 export function recruitingSearchCounts(
   prisma: Pick<Prisma.TransactionClient, '$queryRaw'>,
   readerId: string,
   search: Omit<RecruitingSearch, 'take'>,
   now: Date,
+  listed: readonly string[],
 ): Promise<SearchCounts> {
   const { words = [] } = search;
   return countsOf(
     prisma,
     Prisma.sql`SELECT q.board AS board, ${QUEST_START} AS start,
       ${wordsMatched(words, Prisma.sql`q.title`, Prisma.sql`q.description`)} AS matched
-    ${foundFrom(readerId, search, now)}`,
+    ${foundFrom(readerId, search, now, listed)}`,
     words,
   );
 }

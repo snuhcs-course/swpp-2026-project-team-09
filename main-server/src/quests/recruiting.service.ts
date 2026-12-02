@@ -13,6 +13,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -75,12 +76,34 @@ export class RecruitingService {
     return ids.flatMap((id) => listed.find((quest) => quest.id === id) ?? []);
   }
 
-  // The Quests of the search, as the list gives them, in the search's order, each with why it was found.
+  // The Quests of the search, as the list gives them, in the search's order, each with why it was found. The list's rule
+  // (`onBoard`) leaves Quests out before the search is cut, so that none it leaves out takes a candidate's place.
   async search(
     readerId: string,
-    search: RecruitingSearch,
+    { take, ...search }: RecruitingSearch,
   ): Promise<(Omit<Hit, 'id'> & { quest: RecruitingQuestDto })[]> {
-    const hits = await recruitingSearchHits(this.prisma, readerId, search, this.clock.now());
+    return (await this.listedHits(readerId, search, this.clock.now())).slice(0, take);
+  }
+
+  // How many Quests the search finds before it is cut, by Board, day and word, of those the list gives.
+  async searchCounts(readerId: string, search: Omit<RecruitingSearch, 'take'>): Promise<SearchCounts> {
+    const now = this.clock.now();
+    const listed = await this.listedHits(readerId, search, now);
+    return recruitingSearchCounts(
+      this.prisma,
+      readerId,
+      search,
+      now,
+      listed.map(({ quest }) => quest.id),
+    );
+  }
+
+  private async listedHits(
+    readerId: string,
+    search: Omit<RecruitingSearch, 'take'>,
+    now: Date,
+  ): Promise<(Omit<Hit, 'id'> & { quest: RecruitingQuestDto })[]> {
+    const hits = await recruitingSearchHits(this.prisma, readerId, search, now);
     const listed = await this.listedAmong(
       readerId,
       hits.map(({ id }) => id),
@@ -89,11 +112,6 @@ export class RecruitingService {
       const quest = listed.find((each) => each.id === id);
       return quest === undefined ? [] : [{ quest, matched, window }];
     });
-  }
-
-  // How many Quests the search finds before it is cut, by Board, day and word.
-  searchCounts(readerId: string, search: Omit<RecruitingSearch, 'take'>): Promise<SearchCounts> {
-    return recruitingSearchCounts(this.prisma, readerId, search, this.clock.now());
   }
 
   // The Quests the list gives the reader, of that Board, that they have not asked for and entering would not refuse.

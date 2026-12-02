@@ -35,7 +35,7 @@ Follows the board (through `toRecruitingQuestDto`):
 
 - `GET /quests/recruiting`: the board, and the event's recruiting list with `globalEventId`. The app counts that list for an event's "모집 중인 파티 N" and the 파티 모집 중 filter, so the count agrees with the board.
 - `RecruitingService.listedAmong`: the AI's `showQuests`, `planQuests` (`quests-plan.service.ts`) and the interest matches (`interests.service.ts`).
-- `RecruitingService.search`: the AI's `searchRecruitingQuests`. Its SQL picks the candidates and `listedAmong` filters them.
+- `RecruitingService.search` and `searchCounts`: the AI's `searchRecruitingQuests`. Its SQL picks and ranks the candidates uncut, `listedAmong` leaves out those the board does not list, and only then is the list cut to the candidates given. The counts are of the Quests left, so a post the board leaves out takes no candidate's place and is not counted.
 - `RecruitingService.enterable`: the free-time candidates the AI offers.
 - The interest-new notice (`topics-step.service.ts`). Its query's `subQuestsAheadWhere` only narrows what is loaded, and `toRecruitingQuestDto` decides.
 
@@ -44,13 +44,17 @@ Keep their own rule ("a Sub Quest ahead", `passed` / `subQuestsAheadWhere`):
 - Joining, asking to join and every way into a Quest (`RecruitingService.enter`, `parties.service.ts`).
 - Invitations, their card and the invitee's next step (`invitations.service.ts`, `invitation-card.service.ts`, `waiting.dto.ts`), and join requests (`join-requests.service.ts`).
 - The room, the Quest itself and the list of the Quests a User holds.
-- `searchCounts`, the counts the AI's search gives before it cuts its list. They stay in SQL with the search's own window rule and are not filtered by `onBoard`. A post with only untimed steps made more than 7 days ago is still counted there, but no longer shown.
+
+## Open
+
+- The 7 days count from when the Quest was made. A Closed untimed Quest made more than 7 days ago and then made Open or Approval never reaches the board. Nothing records when a Quest became recruiting, so counting from that needs a new column (an additive migration); it waits for a decision.
 
 ## Acceptance criteria
 
 - [x] `board-passed-posts.unit` (new): every row of the table. Seven of its eleven cases failed before the change.
 - [x] `recruiting-quests.integration`: the board leaves out a Quest whose timed step passed while an untimed one remains, and keeps one made 6 days ago and leaves out one made 8 days ago. Both failed before the change. "Shows the first Sub Quest ahead" now adds a timed step ahead, since an untimed one beside a passed step leaves the board.
 - [x] `assistant-search-window.integration`: a Quest with no start, found with the clock in 2093, is made the day before so that the board's 7 days hold.
+- [x] `recruiting-search-board.integration` (new): the AI's search leaves out a post the board leaves out before it cuts its list, and does not count it. It failed before the change (the stale post took the only row).
 - [x] Swept: the server tests that read the board, the AI's search, the interest notices and the eval worlds. None other relies on an untimed post older than 7 days or a start with no end on a past day.
 - [ ] Checked on the phone after the server is released.
 
@@ -60,3 +64,4 @@ Keep their own rule ("a Sub Quest ahead", `passed` / `subQuestsAheadWhere`):
 
 - Agent time: about 15 minutes in one session (an estimate).
 - Tokens (to the PR's opening): input 0.1 k plus 7.8 M cache reads and 0.14 M cache writes; output 36 k. No subagents.
+- Review round (the AI's search, the 7 days' start): about 15 minutes more (an estimate); about 3 M cache reads, 0.1 M cache writes and 15 k output (an estimate). No subagents.
