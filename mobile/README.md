@@ -1047,10 +1047,10 @@ Quest without one: its group says "시간 미정 · N") and the circle of done (
 class has not. A press on the circle sends `POST /quests/:id/done` and fills the circle with ✓ at once; after a beat
 of 0.28 s (`DONE_BEAT_MS`, in which a second press does nothing) the row folds into "완료 · N" at the bottom, folded
 until pressed, with the rows below moving up (Reanimated, none with the phone's reduce motion). Its ✓
-there undoes it the same way, by `DELETE`; a refusal opens the row again in place with a toast. The Leader's mark is
-for every Holder (`doneForAll`), which only the Leader takes back; a Quest that ended by time today, which the main
-server lists until the day ends, is in "완료" too. Their ✓ looks the same and does nothing on a press
-(`done-mark.ts`); a class that ended leaves the list. Under the list, one filled "퀘스트 만들기" with the 파티 tab's
+there undoes it the same way, by `DELETE`; a refusal opens the row again in place with a toast. A mark is the User's
+own, Leader or member, and changes no other Holder's list. A Quest that ended by time today, which the main server
+lists until the day ends, is in "완료" too; its ✓ looks the same and does nothing on a press. A class that ended
+leaves the list. Under the list, one filled "퀘스트 만들기" with the 파티 tab's
 pencil opens the form. A Quest marked done is off the map: its mark, its way, its row on the map's
 Quest list and the next Quest's route; its own card on the map has "완료" outlined left of "퀘스트 보기", which closes
 the card and marks it. A class's row closes the screen and goes back to the map by `/main?quest=<id>`, which the
@@ -1282,8 +1282,9 @@ again.
 **The 파티 tab** (`src/screens/party/`, the frames `Party`, `PartyPost`, `PartyJoin`, `PartyMine`, `PartyInvites`,
 `PartyCreate` and `PartyAppt`) reads its lists through `src/features/party/`: `posts.ts` makes a post of another's
 recruiting Quest (`GET /quests/recruiting`) or of the User's own, `mine.ts` the cards of 내 파티, `use-party.ts` the
-hooks. The tabs count the User's Quests but the Class Quests (`내 파티 {n}`) and what waits under 초대, the Quest
-invitations (`초대 {n}`, red).
+hooks. The tabs count the 파티 that 내 파티 shows now (`내 파티 {n}`, `heldParties`: no Class Quest, no Quest taken
+alone, and none that ended today unless its Party is on) and what waits under 초대, the Quest invitations (`초대 {n}`,
+red).
 
 - **찾기**: the recruiting Quests with a place left that the User did not hide, those sharing more tags with the User
   first, then the newest. Under the tabs, outside the list that scrolls, the board filters 전체 · 식사 · 진로 · 취미 ·

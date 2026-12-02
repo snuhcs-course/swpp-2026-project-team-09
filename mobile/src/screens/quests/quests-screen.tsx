@@ -13,6 +13,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -72,13 +73,13 @@ function Moving({ motion, children }: { motion: boolean; children: ReactNode }):
   );
 }
 
-// What a press on a row's circle does: a class has none; a ✓ only its own mark of done takes back (`undoable`), so one
-// ended by time, or marked by the Leader for everyone on a member's phone, does nothing (P06 ticket 190).
+// What a press on a row's circle does: a class has none; a ✓ marked by hand is the User's own and a press takes it back,
+// while one ended by time does nothing (P06 ticket 190).
 function circleOf(row: QuestRowView, marks: DoneMarks): (() => void) | 'fixed' | null {
   if (row.kind === 'class') {
     return null;
   }
-  if ((row.done || row.ended) && !row.undoable) {
+  if (row.ended) {
     return 'fixed';
   }
   return () => {

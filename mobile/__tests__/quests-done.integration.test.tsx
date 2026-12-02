@@ -2,11 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { mockClient } from '@/api/mock/client';
+import { markMockDone } from '@/api/mock/plan-quest';
 import { QUESTS } from '@/api/mock/data/quests';
 import type { Quest } from '@/api/types';
 import { pass, screen, shownAddress } from './support/app';
@@ -95,10 +97,8 @@ describe('the circle of done on the Quest list', () => {
 });
 
 describe('the ✓ of a Quest in 완료, and a refused mark', () => {
-  it('is undone by a press on the ✓ in 완료, which brings the row back', async () => {
-    jest
-      .spyOn(mockClient, 'listQuests')
-      .mockResolvedValue(QUESTS.map((quest) => (quest.id === 'q-dinner' ? { ...quest, done: true } : quest)));
+  it('is undone by a press on the ✓ in 완료, which brings the row back to stay', async () => {
+    markMockDone('q-dinner', true);
     const unmark = jest.spyOn(mockClient, 'unmarkQuestDone');
     const user = await openQuests();
     expect(screen.getByRole('header', { name: '퀘스트 2' })).toBeVisible();
@@ -109,9 +109,12 @@ describe('the ✓ of a Quest in 완료, and a refused mark', () => {
     expect(circle()).not.toBeChecked();
     expect(screen.getByRole('button', { name: '완료 · 1' })).toBeVisible();
     await pass(300);
+    // Past the mock's unmark and the refetch it starts: the main server's answer keeps the row out of 완료.
+    await pass(1000);
 
     expect(screen.queryByRole('button', { name: /^완료 · /u })).toBeNull();
     expect(screen.getByRole('header', { name: '퀘스트 3' })).toBeVisible();
+    expect(circle()).not.toBeChecked();
   });
 
   it('opens the row again in place when the main server refuses, and says so', async () => {
@@ -200,7 +203,8 @@ describe('a Quest marked done, on the map', () => {
 });
 
 // The user, 2026-12-02 (P06 ticket 190): a Quest whose time ended today is in 완료 too, with the same ✓, which does
-// nothing on a press; the Leader's mark is for every Holder and only the Leader takes it back.
+// nothing on a press. 2026-12-03: "a ✓ only ever changes the list of the person who pressed it", so every ✓ marked by
+// hand is the User's own and a press takes it back, whoever leads the Quest.
 function questsWith(id: string, change: (quest: Quest) => Quest): void {
   jest
     .spyOn(mockClient, 'listQuests')
@@ -209,7 +213,7 @@ function questsWith(id: string, change: (quest: Quest) => Quest): void {
 
 const CAREER_DONE = 'AI 커리어 설명회 완료';
 
-describe('a ✓ in 완료 nobody here may take back', () => {
+describe('a ✓ in 완료 of a Quest ended by time', () => {
   it('is on a Quest that ended by time today, which counts no more and does nothing on a press', async () => {
     questsWith('q-dinner', (quest) => ({
       ...quest,
@@ -228,32 +232,37 @@ describe('a ✓ in 완료 nobody here may take back', () => {
     expect(circle()).toBeChecked();
     expect(screen.getByRole('header', { name: '퀘스트 2' })).toBeVisible();
   });
+});
 
-  it("is a member's ✓ of the Leader's mark for everyone, which does nothing on a press", async () => {
-    questsWith('q-ai', (quest) => ({ ...quest, done: true, doneForAll: true }));
+describe('a ✓ marked by hand', () => {
+  it.each([
+    ['a member', 'q-ai', CAREER_DONE],
+    ['the Leader', 'q-dinner', DINNER_DONE],
+  ])('is taken back by a press when the User is %s, and stays taken back', async (_who, id, name) => {
+    markMockDone(id, true);
+    const unmark = jest.spyOn(mockClient, 'unmarkQuestDone');
+    const user = await openQuests();
+
+    await user.press(screen.getByRole('button', { name: '완료 · 1' }));
+    await user.press(circle(name));
+    await pass(300);
+    await pass(1000);
+
+    expect(unmark).toHaveBeenCalledWith(id);
+    expect(screen.queryByRole('button', { name: /^완료 · /u })).toBeNull();
+    expect(circle(name)).not.toBeChecked();
+  });
+
+  // A main server of 26.12.02-14 still sends `doneForAll` while the new one rolls out; the app no longer reads it.
+  it("is taken back by a member even where the main server still calls it the Leader's mark for everyone", async () => {
+    questsWith('q-ai', (quest) => Object.assign({}, quest, { done: true, doneForAll: true }));
     const unmark = jest.spyOn(mockClient, 'unmarkQuestDone');
     const user = await openQuests();
 
     await user.press(screen.getByRole('button', { name: '완료 · 1' }));
     await user.press(circle(CAREER_DONE));
-    await pass(1000);
+    await pass(300);
 
-    expect(unmark).not.toHaveBeenCalled();
-    expect(circle(CAREER_DONE)).toBeChecked();
-    expect(screen.getByRole('header', { name: '퀘스트 2' })).toBeVisible();
-  });
-});
-
-describe("the Leader's ✓ of the mark for everyone", () => {
-  it('is taken back by the Leader, for everyone', async () => {
-    questsWith('q-dinner', (quest) => ({ ...quest, done: true, doneForAll: true }));
-    const unmark = jest.spyOn(mockClient, 'unmarkQuestDone');
-    const user = await openQuests();
-
-    await user.press(screen.getByRole('button', { name: '완료 · 1' }));
-    await user.press(circle());
-    await pass(500);
-
-    expect(unmark).toHaveBeenCalledWith('q-dinner');
+    expect(unmark).toHaveBeenCalledWith('q-ai');
   });
 });
