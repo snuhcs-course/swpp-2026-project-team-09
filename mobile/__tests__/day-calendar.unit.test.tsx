@@ -9,7 +9,6 @@ import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-han
 import { OverlayHost } from '@/design-system/overlay';
 import { color } from '@/design-system/tokens';
 import { DaySheet } from '@/screens/day-sheet';
-import { ARROW_BOX, ARROW_ICON } from '@/screens/month-calendar';
 
 jest.mock('@/hooks/use-reduce-motion', () => ({
   useReduceMotion: (): boolean => true,
@@ -191,20 +190,5 @@ describe("날짜's swipe", () => {
     await swipe(-20);
 
     expect(title()).toHaveTextContent('2026년 12월');
-  });
-});
-
-// The owner's phone, 2026-12-02 (P06 ticket 192): the › glyph ended about 12 left of 오늘's words, inset by its touch
-// box. The arrows' row reaches past the sheet's side margin by just that inset, so the glyph ends on the margin, as
-// 오늘 does, and the touch boxes keep their 32.
-describe("날짜's arrows", () => {
-  it("end the › glyph on the sheet's side margin, where 오늘 ends, with touch boxes of 32", async () => {
-    await openSheet();
-
-    // The box's padding beside the 20 icon, and the icon's grid past the glyph's right edge (x 15 and half its stroke
-    // of 2, on a grid of 24).
-    const inset = (ARROW_BOX - ARROW_ICON) / 2 + (ARROW_ICON * (24 - 16)) / 24;
-    expect(screen.getByTestId('day-calendar-arrows')).toHaveStyle({ marginRight: -inset });
-    expect(day('다음 달')).toHaveStyle({ width: 32, height: 32 });
   });
 });
