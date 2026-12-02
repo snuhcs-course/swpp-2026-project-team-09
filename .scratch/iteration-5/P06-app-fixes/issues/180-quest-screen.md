@@ -1,7 +1,7 @@
 # 180: One Quest screen: the form, the room and the 모집글 share one 일정 list, a Quest is on one day
 
 Parent: [P06 spec](../spec.md)
-Status: ready-for-human (built on `5.0/P06-180-quest-screen`; waits for the user's phone check, no PR yet)
+Status: ready-for-human (passed on the owner's phone in the preview build on 2026-12-02; in review)
 Blocked by: None.
 
 Native files: none. Releases: an app OTA update only. No main server change, no migration.
