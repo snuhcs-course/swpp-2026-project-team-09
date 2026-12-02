@@ -21,10 +21,11 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import type { ReactElement, ReactNode } from 'react';
+import { Fragment, type ReactElement, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import type { CardFact } from '@/api/lookup-types';
 import { myPartyQuery, questsQuery } from '@/api/queries';
 import { ButtonRow, color, Icon, type IconName, radius, type RowAction, shadow, space, text } from '@/design-system';
 import { useFriendFacts } from '@/features/assistant/use-tap-answer';
@@ -42,6 +43,7 @@ import { useFollowsLowered } from './lowered-away';
 import { StudyRows } from './study-rows';
 import { openCardDetail } from './card-detail';
 import { RouteLink } from './route-link';
+import { placeLineOf, routeOnLine } from './place-line';
 
 // What the card draws of a thing, which a Friend's card has also for a Friend whom the map does not show.
 type CardContent = Pick<
@@ -72,6 +74,8 @@ export interface CardProps {
   onDetail?: (detail: CardDetail) => void;
   // 길찾기 for a card with a way there: "길찾기 ›" at the end of its place line, unless it is the card's one action.
   onRoute?: () => void;
+  // The way there as its building's card says it (P06-193): its lines under the place line, "길찾기 ›" at their end.
+  way?: readonly CardFact[];
 }
 
 // A card's ✕, at the end of its head.
@@ -141,11 +145,12 @@ function Lines({
   card,
   onSeen,
   onRoute,
-}: Pick<CardProps, 'card' | 'onSeen'> & { onRoute: (() => void) | undefined }): ReactElement | null {
+  way = [],
+}: Pick<CardProps, 'card' | 'onSeen' | 'way'> & { onRoute: (() => void) | undefined }): ReactElement | null {
   const userId = friendIdOf(card.id);
   const facts = useFriendProfile(userId)?.facts ?? null;
   const tapped = useFriendFacts(userId);
-  if (card.lines.length === 0 && facts === null && tapped === null) {
+  if (card.lines.length === 0 && way.length === 0 && facts === null && tapped === null) {
     return null;
   }
   const friendId = facts?.friendId ?? null;
@@ -153,15 +158,21 @@ function Lines({
   return (
     <View style={styles.lines}>
       {facts === null ? null : <SeenRow onPress={onSeen} seen={facts.seen} />}
+      {way.length > 0 && placeLineOf(card) < 0 ? (
+        <CardFacts facts={way} {...(onRoute === undefined ? {} : { onRoute })} />
+      ) : null}
       {tapped === null ? (
-        card.lines.map(({ icon, text: words }, index) => (
-          <Line
-            icon={icon}
-            key={`${icon}:${words}`}
-            onRoute={index === placeLineOf(card) ? onRoute : undefined}
-            words={words}
-          />
-        ))
+        card.lines.map(({ icon, text: words }, index) => {
+          const under = index === placeLineOf(card) ? way : null;
+          return (
+            <Fragment key={`${icon}:${words}`}>
+              <Line icon={icon} onRoute={under?.length === 0 ? onRoute : undefined} words={words} />
+              {under !== null && under.length > 0 ? (
+                <CardFacts facts={under} {...(onRoute ? { onRoute } : {})} />
+              ) : null}
+            </Fragment>
+          );
+        })
       ) : (
         <CardFacts facts={tapped} />
       )}
@@ -231,18 +242,6 @@ function detailOf(card: CardContent, onDetail: CardProps['onDetail']): (() => vo
 // The card's row by the card button rules (2026-12-01): its own action is the main one, filled on the right; its
 // added action (a Friend's "만나기", a Quest's "일정 보기"), else 자세히 보기 where it has a detail, is the outlined
 // one on the left. 길찾기 is never the main one beside another action.
-// The card's place line, whose end holds "길찾기 ›": its first line with the pin; -1 for none.
-function placeLineOf(card: Pick<CardContent, 'lines'>): number {
-  return card.lines.findIndex(({ icon }) => icon === 'pin');
-}
-
-// Whether 길찾기 stands at the end of the place line (P06 ticket 144) rather than in the row: on every card that has a
-// place line and a way there, also where it is the card's one action (the owner, 2026-12-01). A card without a place
-// line keeps it as its button.
-export function routeOnLine(card: Pick<CardContent, 'lines'>, { routes }: { routes: boolean }): boolean {
-  return routes && placeLineOf(card) >= 0;
-}
-
 export function cardRow(
   card: Pick<CardContent, 'primary'>,
   {
@@ -299,11 +298,14 @@ function Buttons({
 function Body(props: CardProps): ReactElement {
   const { card, onChoose, onSeen, onDetail, onRoute, extra, side, onPrimary } = props;
   const openDetail = detailOf(card, onDetail);
-  const onLine = routeOnLine(card, { routes: onRoute !== undefined });
+  const onLine = routeOnLine(card, {
+    routes: onRoute !== undefined,
+    ...(props.way === undefined ? {} : { way: props.way }),
+  });
   return (
     <>
       <Note mark={card.mark} />
-      <Lines card={card} onRoute={onLine ? onRoute : undefined} onSeen={onSeen} />
+      <Lines card={card} onRoute={onLine ? onRoute : undefined} onSeen={onSeen} way={props.way} />
       {card.study === undefined ? null : <StudyRows key={`study:${card.id}`} study={card.study} />}
       <Choices card={card} key={card.id} onChoose={onChoose} />
       <Buttons

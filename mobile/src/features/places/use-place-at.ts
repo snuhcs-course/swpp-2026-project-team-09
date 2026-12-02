@@ -4,6 +4,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
@@ -93,6 +94,18 @@ export function usePlaceNear(point: LatLng | null): Place | null | undefined {
     select: placeOf,
     placeholderData: keepPreviousData,
   }).data;
+}
+
+// The Place at a thing's own point, for its card (P06-193): null for none, for no point and after a failure, and
+// undefined while it is asked. No other point's answer stands in while it is asked.
+export function usePlaceOf(point: LatLng | null): Place | null | undefined {
+  const { data, isError } = useQuery({
+    queryKey: placeAtKey(point),
+    queryFn: () => askPlaceAt(point),
+    enabled: point !== null,
+    select: placeOf,
+  });
+  return point === null || isError ? null : data;
 }
 
 // "301동 근처": the building a point picked on the map is in or near, by its number where it has one (P06 ticket 199).

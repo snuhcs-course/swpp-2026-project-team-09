@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { apiClient } from '@/api/client';
@@ -26,6 +27,8 @@ jest.mock('@/hooks/use-reduce-motion', () => ({
 const LINE = 'walking-route';
 
 let findWalkingRoute = jest.spyOn(apiClient, 'findWalkingRoute');
+// Where the dinner's card stands, whose building its way line asks about.
+const DINNER_POINT = { latitude: 37.45907, longitude: 126.95023 };
 let findPlaceAt = jest.spyOn(apiClient, 'findPlaceAt');
 
 beforeEach(async () => {
@@ -127,7 +130,8 @@ describe('a tap that is not on empty map', () => {
     await press(user, DINNER);
     await pass(500);
 
-    expect(findPlaceAt).not.toHaveBeenCalled();
+    // The touch asked no Place; the card asks its own building's way (P06-193).
+    expect(findPlaceAt.mock.calls.map(([at]) => at)).toEqual([DINNER_POINT]);
     expect(screen.getByTestId('map-card')).toBeVisible();
     expect(mapLines()).toContain(LINE);
   });

@@ -235,6 +235,8 @@ describe('a toast while the frame is shown', () => {
       nativeEvent: { layout: { x: 16, y: 300, width: 358, height: 180 } },
     });
     await press(user, '길찾기');
+    // A press is held until the card knows the way to its building (P06-193).
+    await pass(500);
 
     expect(screen.getByText('위치를 찾는 중이에요')).toBeOnTheScreen();
     // The navigation's 80, the card's bottom 72 above it, its 180, the credit's 22 on it, and 8 of clear room.
