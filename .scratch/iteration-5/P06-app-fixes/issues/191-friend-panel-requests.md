@@ -17,7 +17,7 @@ The proposal "퀘스트 목록과 친구 패널", sections 1 and 2, approved ("�
 
 | Place                          | Was                                         | Now                                                                                                                                                             |
 | ------------------------------ | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Friend panel, under the search | nothing                                     | "받은 요청 N" on a pale navy block: each row face, name, department, "거절" (outlined) and "수락" (filled); the same place whichever chip is chosen             |
+| Friend panel, under the search | nothing                                     | "받은 요청 · N" on a pale navy block: each row face, name, department, "거절" (outlined) and "수락" (filled); the same place whichever chip is chosen           |
 | The block while searching      | —                                           | hidden                                                                                                                                                          |
 | The block with no request      | —                                           | absent                                                                                                                                                          |
 | More than three requests       | —                                           | two rows and "N개 더 보기", which closes the panel and opens 친구 요청                                                                                          |
@@ -33,10 +33,11 @@ Choices made where the proposal left it open:
 
 - "N개 더 보기" opens 친구 요청 rather than unfolding in the panel, so the chips and the Friends stay where they are.
 - The dot is the map marks' dot badge (12 across, a white rim of 2) in `color.danger`, the red of 오늘's count.
-- The block's ground is `color.blue50`, the board's pale navy; its count is a navy pill.
+- The block's ground is `color.blue50`, the board's pale navy. Its title is a `SectionHeader`, as the groups' titles are ("받은 요청 · 3", SemiBold 12 in `inkMuted`, about 6:1 on that ground), after the owner's word on the pictures: not a number in a navy circle.
 
 ## Acceptance
 
+- [x] The block's title is "받은 요청 · N" in the groups' title style (`friend-panel-requests.integration`, failing first).
 - [x] The block stands between the search and the chips, with 거절 and 수락 in words, under any chip; hidden while searching; absent with none (`friend-panel-requests.integration`).
 - [x] 수락 makes a Friend and the row goes; 거절 drops it without one (`friend-panel-requests.integration`).
 - [x] Up to three listed; more show two and the rest's count (`requests-shown.unit`).

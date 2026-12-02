@@ -6,6 +6,7 @@
 
 import { act, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { color, font } from '@/design-system';
 import { pass, screen } from './support/app';
 import { FRIEND_PILL } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
@@ -22,7 +23,7 @@ jest.mock('@/hooks/use-reduce-motion', () => ({
 }));
 
 const SEARCH = '친구 검색';
-const REQUESTS = '받은 요청 3';
+const REQUESTS = '받은 요청 · 3';
 const DOT = 'friend-request-dot';
 
 beforeEach(async () => {
@@ -84,7 +85,23 @@ describe("the friend panel's received requests", () => {
     expect(block().getAllByText('수락')).toHaveLength(3);
     expect(block().getAllByText('거절')).toHaveLength(3);
   });
+});
 
+describe("the friend panel's received requests' title", () => {
+  // The owner's change to the pictures (2026-12-02): the title as the groups' titles are, not a number in a circle.
+  it('are titled as the groups are, "받은 요청 · 3" in their words and style', async () => {
+    await openPanel();
+
+    const title = screen.getByRole('header', { name: REQUESTS });
+    const group = screen.getByRole('header', { name: '위치 켜짐 · 10' });
+    expect(title).toHaveTextContent(REQUESTS, { exact: true });
+    const look = { fontFamily: font.semiBold, fontSize: 12, lineHeight: 16, color: color.inkMuted };
+    expect(group).toHaveStyle(look);
+    expect(title).toHaveStyle(look);
+  });
+});
+
+describe("the friend panel's received requests, under the chips and the search", () => {
   it('stay where they are whichever chip is chosen, as the chips filter only the Friends', async () => {
     const user = await openPanel();
 
@@ -120,7 +137,7 @@ describe('answering a received request in the friend panel', () => {
     await user.press(screen.getByRole('button', { name: '한도경님의 요청 수락' }));
     await pass(1000);
 
-    expect(screen.getByRole('header', { name: '받은 요청 2' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '받은 요청 · 2' })).toBeVisible();
     expect(requestNames()).toEqual(['김하늘', '박서준']);
     expect(screen.getByRole('header', { name: '친구 13' })).toBeVisible();
   });
