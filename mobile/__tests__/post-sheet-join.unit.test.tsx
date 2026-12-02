@@ -34,6 +34,9 @@ jest.mock('expo-router', () => ({
   },
   useIsFocused: (): boolean => true,
   useSegments: (): string[] => ['(signed-in)', '(tabs)', 'party'],
+  // Where the 모집글's "지도에서 보기" would start a visit from (P06-206).
+  usePathname: (): string => '/party',
+  useGlobalSearchParams: (): Record<string, string> => ({}),
 }));
 
 const mockJoin = jest.fn<Promise<boolean>, [PostView, boolean?]>();
