@@ -6,6 +6,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, within } from '@testing-library/react-native';
@@ -75,18 +76,20 @@ describe("the room's app bar and title", () => {
   it('shows the Leader of an Open Quest the title with its pencil and 파티 설정, with no 모집글 보기 or badges', async () => {
     await openRoom();
 
-    // 파티 in the head for every kind; the kind is the chip over the title (P06 ticket 90).
-    expect(screen.getByRole('header', { name: '파티' })).toBeVisible();
+    // 퀘스트 in the head for every kind; the kind is the chip over the title (P06 tickets 90 and 180).
+    expect(screen.getByRole('header', { name: '퀘스트' })).toBeVisible();
     expect(screen.getByTestId('room-kind')).toHaveTextContent('공개 파티');
     expect(screen.getByRole('button', { name: '뒤로' })).toBeVisible();
     // The pencil after the title opens the 파티 form, and 파티 설정 its sheet (P06 ticket 90).
     expect(screen.getByRole('header', { name: '자하연 피크닉' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '파티 수정' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트 수정' })).toBeVisible();
     expect(screen.getByRole('button', { name: '파티 설정 공개 · 4명' })).toBeVisible();
     expect(screen.queryByRole('button', { name: '모집글 보기' })).toBeNull();
-    for (const badge of ['파티 · 3/4명', '내가 만든 파티', '비공개', '퀘스트']) {
+    for (const badge of ['파티 · 3/4명', '내가 만든 파티', '비공개']) {
       expect(screen.queryByText(badge)).toBeNull();
     }
+    // 퀘스트 is the app bar's title alone, never a badge.
+    expect(screen.getAllByText('퀘스트')).toHaveLength(1);
   });
 });
 

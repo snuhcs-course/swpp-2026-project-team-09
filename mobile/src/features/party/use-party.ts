@@ -12,6 +12,7 @@
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQueries, useQuery } from '@tanstack/react-query';
@@ -20,7 +21,6 @@ import {
   classesQuery,
   companionSeekersQuery,
   friendsQuery,
-  hiddenPostsQuery,
   myJoinRequestsQuery,
   myPartyQuery,
   officialRecruitingQuery,
@@ -31,16 +31,17 @@ import {
   questsQuery,
   recruitingQuery,
 } from '@/api/queries';
-import type { CompanionSeeker, OfficialRecruiting, ShownQuestInvitation } from '@/api/quest-parts-types';
+import type { CompanionSeeker, OfficialRecruiting, ShownQuest, ShownQuestInvitation } from '@/api/quest-parts-types';
 import { type ScreenData, askAgain, someFailed, somePending } from '@/api/screen-data';
 import type { Quest } from '@/api/types';
 import type { MyJoinRequest } from '@/api/waiting-types';
 import { myUserId } from '@/auth/sign-in';
 import { now } from '@/clock';
 import { declinedPartiesQuery } from '@/features/parties/declined';
-import { findPosts, type Reasons, reasonsFor } from './finding';
-import { type MineCardView, toMineCards } from './mine';
-import { entryPost, hasRoom, type PostView, questPost } from './posts';
+import { findPosts, overlapOf } from './finding';
+import { isParty, type MineCardView, toMineCards } from './mine';
+import { stepsAhead } from '@/features/quests/plan-steps';
+import { entryPost, hasRoom, type KnownFriend, type PostView, questPost } from './posts';
 
 interface Asked<Data> {
   data: Data | undefined;
@@ -66,21 +67,33 @@ function combined<View>(
   };
 }
 
-// 찾기's posts: the recruiting Quests with a place left that match the search and that the User did not hide, the
-// newest first as the list holds them.
+// The User's own recruiting 파티, as another reads them in 찾기: an Open or Approval Quest they lead with a step ahead.
+function ownPosts(quests: readonly ShownQuest[], meId: string, friends: readonly KnownFriend[]): PostView[] {
+  return quests.flatMap((quest) => {
+    const recruits = quest.joinPolicy !== 'closed' && !quest.classQuest && quest.leader?.id === meId;
+    const post = recruits && stepsAhead(quest.subQuests, now()).length > 0 ? questPost(quest, meId, friends) : null;
+    return post === null ? [] : [post];
+  });
+}
+
+// 찾기's posts: the recruiting Quests with a place left that match the search, the User's own among them with 내 파티
+// (P06 ticket 180), the newest first.
 export function useFindPosts(search: string): ScreenData<PostView[]> {
-  const [entries, requests, friends, hidden, removals] = useQueries({
-    queries: [recruitingQuery('all'), myJoinRequestsQuery, friendsQuery, hiddenPostsQuery, questRemovalsQuery],
+  const [entries, requests, friends, removals, quests] = useQueries({
+    queries: [recruitingQuery('all'), myJoinRequestsQuery, friendsQuery, questRemovalsQuery, questsQuery],
   });
   return combined(
     [entries, requests],
     () => {
-      const posts = (entries.data ?? [])
-        .map((entry) => entryPost(entry, requests.data ?? [], friends.data ?? [], removals.data ?? []))
-        .filter((post) => hasRoom(post));
-      return findPosts(posts, { search, hidden: hidden.data ?? [] });
+      const others = (entries.data ?? []).map((entry) =>
+        entryPost(entry, requests.data ?? [], friends.data ?? [], removals.data ?? []),
+      );
+      const posts = [...ownPosts(quests.data ?? [], myUserId(), friends.data ?? []), ...others]
+        .filter((post) => hasRoom(post))
+        .toSorted((one, other) => Date.parse(other.createdAt) - Date.parse(one.createdAt));
+      return findPosts(posts, search);
     },
-    [friends, hidden, removals],
+    [friends, removals, quests],
   );
 }
 
@@ -98,8 +111,8 @@ export function useCompanionSeekers(): ScreenData<CompanionSeeker[]> {
 
 export interface PostDetailView {
   post: PostView;
-  // 추천 이유, for a post the User may join; null for one they hold.
-  reasons: Reasons | null;
+  // The line when a step falls in one of the User's Classes, for a post the User may join (`overlapOf`).
+  overlap: string | null;
 }
 
 // 파티 모집글: a Quest the User holds, or a recruiting one, with the reasons it is recommended. Null when neither list
@@ -123,8 +136,8 @@ export function usePost(questId: string): ScreenData<PostDetailView | null> {
         return null;
       }
       const mayJoin = post.role.kind === 'open' || post.role.kind === 'approval';
-      const reasons = mayJoin ? reasonsFor(post, { classes: classes.data ?? null, today: now() }) : null;
-      return { post, reasons };
+      const overlap = mayJoin ? overlapOf(post.steps, classes.data ?? null) : null;
+      return { post, overlap };
     },
     [friends, classes, removals],
   );
@@ -168,13 +181,13 @@ export function useSentRequests(): ScreenData<MyJoinRequest[]> {
   return combined([requests], () => requests.data ?? []);
 }
 
-// The tabs' counts: the User's Quests but the Class Quests, as many as 내 파티 shows (one taken alone among them, A04
-// ticket 20), and what waits under 초대, the Quest invitations. 0 while they load.
+// The tabs' counts: the User's 파티, as many as 내 파티 shows (`isParty`: no Class Quest and, since P06 ticket 180, no
+// Quest taken alone), and what waits under 초대, the Quest invitations. 0 while they load.
 export function usePartyCounts(): { mine: number; invites: number } {
   const quests = useQuery(questsQuery);
   const invitations = useQuery(questInvitationsQuery);
   return {
-    mine: (quests.data ?? []).filter((quest) => !quest.classQuest).length,
+    mine: (quests.data ?? []).filter((quest) => isParty(quest)).length,
     invites: invitations.data?.length ?? 0,
   };
 }

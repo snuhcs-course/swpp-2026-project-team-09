@@ -7,6 +7,7 @@
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -19,8 +20,8 @@ import { startFresh } from './support/mocks';
 import { cardName, openAt } from './support/party';
 import { answer, toast } from './support/room';
 
-// 찾기 and 파티 모집글 against the mocks, which show every mocked part: official recruiting, hiding a post and the
-// people looking for company (P06 ticket 03). The stand-in faces stay off the cards and the 모집글 (ticket 12), and a
+// 찾기 and 파티 모집글 against the mocks, which show every mocked part: official recruiting and the people looking for
+// company (P06 ticket 03). The stand-in faces stay off the cards and the 모집글 (ticket 12), and a
 // 파티 has no photo or tags at all (ticket 34). The mock's clock stands at the frame's Thursday, 1 October 2026, 13:37.
 
 jest.mock('expo-location');
@@ -175,17 +176,16 @@ describe('찾기’s search', () => {
 });
 
 describe('관심 없음', () => {
-  it('hides a post with 관심 없음 once asked, and keeps it on the phone', async () => {
+  it('is gone from the 모집글 sheet, which offers 참여하기 alone', async () => {
     const user = await openAt('/party');
 
     await user.press(screen.getByLabelText(cardName(RUN)));
     await pass(500);
-    await user.press(within(screen.getByLabelText('파티 모집글')).getByRole('button', { name: '관심 없음' }));
-    await answer(user, '숨기기');
 
-    expect(screen.queryByText(RUN)).toBeNull();
-    expect(screen.queryByText(/^숨긴 파티/u)).toBeNull();
-    expect(await AsyncStorage.getItem('snunow.hidden-posts:me')).toBe('["post-0"]');
+    const sheet = within(screen.getByLabelText('파티 모집글'));
+    expect(sheet.queryByRole('button', { name: '관심 없음' })).toBeNull();
+    expect(sheet.getByRole('button', { name: '참여하기' })).toBeVisible();
+    expect(await AsyncStorage.getItem('snunow.hidden-posts:me')).toBeNull();
   });
 });
 
@@ -210,48 +210,28 @@ describe('같이 할 사람을 찾는 중', () => {
 });
 
 describe('파티 모집글', () => {
-  it('shows 추천 이유 without 관심사, and no photo, tag badges or faces', async () => {
+  it('shows no 추천 이유, and no photo, tag badges or faces', async () => {
     await openAt('/post/post-0');
 
     expect(screen.queryByLabelText(/^사진/u)).toBeNull();
     expect(screen.queryByText('지난주 버들골 러닝')).toBeNull();
     expect(screen.queryByText('#운동')).toBeNull();
     expect(screen.queryAllByRole('image', { name: /^(서하린|강민재)$/u })).toEqual([]);
-    const reasons = within(screen.getByLabelText('추천 이유'));
-    expect(reasons.queryByText('관심사')).toBeNull();
-    expect(reasons.queryByText(/내 관심사와 겹쳐요$/u)).toBeNull();
-    expect(reasons.getByText('오늘 수업이 11:00에 끝나서 19:30에 비어 있어요.')).toBeVisible();
-    expect(reasons.getByText('친구 최유나님이 모집했어요.')).toBeVisible();
+    expect(screen.queryByLabelText('추천 이유')).toBeNull();
+    expect(screen.queryByText('친구 최유나님이 모집했어요.')).toBeNull();
+    expect(screen.queryByText(/수업과 겹쳐요$/u)).toBeNull();
+    expect(screen.getByTestId('plan-steps')).toBeVisible();
   });
 
-  it('says nothing of interests, and leaves out 친구 without a Friend', async () => {
-    await openAt('/post/post-3');
-
-    const reasons = within(screen.getByLabelText('추천 이유'));
-    expect(reasons.queryByText('겹치는 관심사 없음')).toBeNull();
-    expect(reasons.getByText('오늘 수업이 11:00에 끝나서 18:30에 비어 있어요.')).toBeVisible();
-    expect(reasons.queryByText('친구')).toBeNull();
-  });
-
-  it('names the day when it is neither today nor tomorrow', async () => {
-    // 관악산 아침 등산 is on Sunday at 07:30, a day without classes: free all day, not "until" 07:30.
-    await openAt('/post/post-24');
-
-    expect(screen.getByText('일요일은 수업이 없는 날이에요.')).toBeVisible();
-  });
-
-  it('hides another’s post with 관심 없음 beside 참여하기 once asked, and goes back', async () => {
-    const user = await openAt('/party');
+  it('shows 참여하기 alone on another’s post, without 관심 없음', async () => {
+    await openAt('/party');
     await act(() => {
       router.push('/post/post-0');
     });
     await pass(500);
 
     expect(screen.getByRole('button', { name: '참여하기' })).toBeVisible();
-    await user.press(screen.getByRole('button', { name: '관심 없음' }));
-    await answer(user, '숨기기');
-
-    expect(shownAddress()).toBe('/party');
-    expect(screen.queryByText(RUN)).toBeNull();
+    expect(screen.queryByRole('button', { name: '관심 없음' })).toBeNull();
+    expect(shownAddress()).toBe('/post/post-0');
   });
 });

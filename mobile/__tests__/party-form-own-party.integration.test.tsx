@@ -3,15 +3,17 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { act } from '@testing-library/react-native';
+import { act, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { pass, screen, shownAddress } from './support/app';
+import { holdBackButton } from './support/back';
 import { answerEvents, CAREER, MAJOR, MY_CAREER, pickEvent } from './support/events';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
@@ -19,7 +21,7 @@ import { MY_HIKE, openAt } from './support/party';
 import { MIN_JUN_HOLDER, toast } from './support/room';
 import { askMainServer, DINNER, PHONE_NOW } from './support/server';
 
-// 관련 행사 고르기 with an event the User already holds a 파티 for (P06 ticket 133): its row says so and leads to that
+// 관련 행사 고르기 with an event the User already holds a 파티 for (P06 ticket 133): its row says so, and its sheet leads to that
 // 파티, as the 행사 tab's "+ 파티 모집" does, and sending never changes that 파티.
 
 jest.mock('expo-location');
@@ -105,37 +107,72 @@ describe('the picker’s row of an event with the User’s own 파티', () => {
   });
 });
 
+// The sheet of the event with the User's own 파티: its title, and no 이 행사 추가.
+async function openOwnSheet(user: User): Promise<void> {
+  await user.press(screen.getByRole('button', { name: /^행사 · AI 커리어 설명회 · /u }));
+  await pass(500);
+  expect(screen.getByTestId('event-detail')).toBeVisible();
+  expect(within(screen.getByTestId('event-detail')).getByRole('header', { name: CAREER.title })).toBeVisible();
+  expect(screen.queryByRole('button', { name: '이 행사 추가' })).toBeNull();
+}
+
+// Back from the 파티 to the sheet, then from the sheet to the picker, which chose nothing.
+async function backToPicker(pressBack: () => Promise<boolean>, words: string): Promise<void> {
+  await act(() => {
+    router.back();
+  });
+  await pass(500);
+  expect(screen.getByRole('button', { name: words })).toBeVisible();
+  await pressBack();
+  await pass(500);
+  expect(screen.queryByTestId('event-detail')).toBeNull();
+  expect(screen.getByRole('header', { name: '관련 행사 고르기' })).toBeVisible();
+  expect(screen.getByRole('button', { name: /^행사 · AI 커리어 설명회 · /u })).not.toBeSelected();
+}
+
+// P06 ticket 180: the row opens the event's sheet as every row does; the sheet's button opens the 파티, over the
+// sheet, which back comes back to.
 describe('a press on the row of an event with the User’s own 파티', () => {
-  it('opens the edit form of a 파티 held alone and chooses nothing', async () => {
+  it('opens the sheet, whose 내 파티 열기 opens the edit form of a 파티 held alone; back returns to the sheet', async () => {
+    const pressBack = holdBackButton();
     answerEvents(server, { quests: [DINNER, ALONE] });
     answerQuest(ALONE);
     const user = await openPicker();
 
-    await user.press(screen.getByRole('button', { name: /^행사 · AI 커리어 설명회 · 내 파티/u }));
+    await openOwnSheet(user);
+    await user.press(screen.getByRole('button', { name: '내 파티 열기' }));
     await pass(500);
 
     expect(shownAddress()).toBe(`/party-form?questId=${ALONE.id}`);
-    expect(screen.queryByTestId('event-detail')).toBeNull();
-    await act(() => {
-      router.back();
-    });
-    await pass(500);
-    // Back on the picker, which the form kept with what it holds.
-    expect(screen.getByRole('header', { name: '관련 행사 고르기' })).toBeVisible();
-    expect(screen.getByRole('button', { name: /^행사 · AI 커리어 설명회 · 내 파티/u })).not.toBeSelected();
+    await backToPicker(pressBack, '내 파티 열기');
   });
 
-  it('opens the room of a 파티 held with others, with the 행사 tab’s toast, and chooses nothing', async () => {
+  it('opens the room of a 파티 held with others from 내 파티 열기, with the 행사 tab’s toast', async () => {
+    const pressBack = holdBackButton();
     answerEvents(server, { quests: [DINNER, SHARED] });
     answerQuest(SHARED);
     const user = await openPicker();
 
-    await user.press(screen.getByRole('button', { name: /^행사 · AI 커리어 설명회 · 내 파티/u }));
+    await openOwnSheet(user);
+    await user.press(screen.getByRole('button', { name: '내 파티 열기' }));
     await pass(500);
 
     expect(shownAddress()).toBe(`/room/${SHARED.id}`);
     expect(toast()).toHaveTextContent('이 행사에 함께 가는 파티가 이미 있어요');
-    expect(screen.queryByTestId('event-detail')).toBeNull();
+    await backToPicker(pressBack, '내 파티 열기');
+  });
+
+  it('says 참여 중 열기 on the sheet of a 파티 another leads, which opens its room', async () => {
+    answerEvents(server, { quests: [DINNER, LED_BY_MIN_JUN] });
+    answerQuest(LED_BY_MIN_JUN);
+    const user = await openPicker();
+
+    await openOwnSheet(user);
+    expect(screen.queryByRole('button', { name: '내 파티 열기' })).toBeNull();
+    await user.press(screen.getByRole('button', { name: '참여 중 열기' }));
+    await pass(500);
+
+    expect(shownAddress()).toBe(`/room/${LED_BY_MIN_JUN.id}`);
   });
 });
 
@@ -152,7 +189,7 @@ async function sendFor(held: typeof MY_CAREER): Promise<void> {
   // Made meanwhile on another device: the list the form opened with did not have it.
   server.on('GET /quests', { status: 200, body: [DINNER, held] });
 
-  await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+  await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
   await pass(500);
 }
 
@@ -178,7 +215,7 @@ describe('sending for an event the User turns out to hold a 파티 for', () => {
 });
 
 describe('the edit form’s picker', () => {
-  it('lets a 파티 without an event take the time and place of one the User holds another 파티 for', async () => {
+  it('lets a 파티 without an event take one the User holds another 파티 for', async () => {
     answerEvents(server, { quests: [DINNER, ALONE, MY_HIKE] });
     server.on(`GET /quests/${MY_HIKE.id}`, { status: 200, body: MY_HIKE });
     const user = await openAt(`/party-form?questId=${MY_HIKE.id}`);
@@ -188,6 +225,8 @@ describe('the edit form’s picker', () => {
     await pickEvent(user, CAREER);
 
     expect(shownAddress()).toBe(`/party-form?questId=${MY_HIKE.id}`);
-    expect(screen.getByRole('button', { name: '언제 오늘 18:00–20:00' })).toBeVisible();
+    // An edit shows the event's row and day; its 일정 is the room's (P06 ticket 180).
+    expect(screen.getByRole('button', { name: `관련 행사 ${CAREER.title}` })).toBeVisible();
+    expect(screen.getByLabelText(/^날짜 오늘 · 10월 6일/u)).toBeVisible();
   });
 });

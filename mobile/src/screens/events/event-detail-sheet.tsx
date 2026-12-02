@@ -98,7 +98,9 @@ function Details({ event, scrollProps }: { event: EventView; scrollProps: MoreBe
 // the event chosen already.
 export type SheetAction =
   | { kind: 'party'; onPress: (event: EventView) => void }
-  | { kind: 'add'; chosen: boolean; onPress: (event: EventView) => void; onRemove: () => void };
+  | { kind: 'add'; chosen: boolean; onPress: (event: EventView) => void; onRemove: () => void }
+  // The event's 파티 the User already holds, which the button opens: "내 파티 열기", "참여 중 열기" (P06 ticket 180).
+  | { kind: 'own'; words: string; onPress: (event: EventView) => void };
 
 function actionOf(event: EventView, action: SheetAction): RowAction {
   const press = (): void => {
@@ -106,6 +108,9 @@ function actionOf(event: EventView, action: SheetAction): RowAction {
   };
   if (action.kind === 'party') {
     return { label: detailPartyWords(event.recruiting), icon: 'users', onPress: press };
+  }
+  if (action.kind === 'own') {
+    return { label: action.words, icon: 'users', onPress: press };
   }
   return action.chosen
     ? { label: '행사 빼기', icon: 'x', onPress: action.onRemove }
