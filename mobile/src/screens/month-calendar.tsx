@@ -67,6 +67,12 @@ function DayCell({ cell, month, chosen, onDay }: DayCellProps): ReactElement {
   );
 }
 
+// An arrow's touch box and its icon. The › glyph ends at x 16 of the icon's grid of 24 (x 15 and half the 2 stroke),
+// so the box's right edge lies this far past it.
+export const ARROW_BOX = 32;
+export const ARROW_ICON = 20;
+const GLYPH_INSET = (ARROW_BOX - ARROW_ICON) / 2 + (ARROW_ICON * (24 - 16)) / 24;
+
 interface ArrowProps {
   label: string;
   icon: IconName;
@@ -85,7 +91,7 @@ function Arrow({ label, icon, off, onPress }: ArrowProps): ReactElement {
       onPress={onPress}
       style={[styles.arrow, off && styles.past]}
     >
-      <Icon color={color.ink} name={icon} size={20} />
+      <Icon color={color.ink} name={icon} size={ARROW_ICON} />
     </Pressable>
   );
 }
@@ -117,7 +123,7 @@ export function Calendar({ today, month, day, onMonth, onDay }: CalendarProps): 
         <Text style={styles.month} testID="day-calendar-month">
           {monthWords(month)}
         </Text>
-        <View style={styles.arrows}>
+        <View style={styles.arrows} testID="day-calendar-arrows">
           <Arrow
             icon="chevronLeft"
             label="이전 달"
@@ -204,8 +210,9 @@ const CIRCLE = 36;
 const styles = StyleSheet.create({
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: space[2] },
   month: { fontFamily: font.bold, fontSize: 17, lineHeight: 24, color: color.ink },
-  arrows: { flexDirection: 'row', gap: space[4] },
-  arrow: { alignItems: 'center', justifyContent: 'center', width: 32, height: 32 },
+  // Past the side margin by the glyph's inset, so that the › glyph ends on the margin as 오늘's words do.
+  arrows: { flexDirection: 'row', gap: space[4], marginRight: -GLYPH_INSET },
+  arrow: { alignItems: 'center', justifyContent: 'center', width: ARROW_BOX, height: ARROW_BOX },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   window: { overflow: 'hidden' },
   cell: { width: CELL, height: 44, alignItems: 'center', justifyContent: 'center' },
