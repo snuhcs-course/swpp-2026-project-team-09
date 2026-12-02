@@ -4,7 +4,8 @@
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { render, screen, userEvent, within } from '@testing-library/react-native';
+import { act, render, screen, userEvent, within } from '@testing-library/react-native';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 import { OverlayHost } from '@/design-system/overlay';
 import { color } from '@/design-system/tokens';
 import { DaySheet } from '@/screens/day-sheet';
@@ -132,5 +133,62 @@ describe("날짜's days", () => {
     expect(screen.queryByRole('button', { name: '내일' })).toBeNull();
     await user.press(day('확인'));
     expect(onPick).toHaveBeenCalledWith(new Date('2026-12-02T12:00:00+09:00').toISOString());
+  });
+});
+
+// The owner's phone, 2026-12-02 (P06 ticket 192): a month of six week rows made the sheet taller than one of five, so
+// the arrows moved under a finger pressing › again and again. The grid keeps six rows, whatever the month.
+// Partitions: a month of five rows (2026년 12월), one of six (2027년 1월).
+describe("날짜's grid", () => {
+  it('keeps six week rows of cells in a month of five rows and in one of six', async () => {
+    const user = userEvent.setup();
+    await openSheet();
+    expect(screen.getAllByTestId('day-calendar-cell')).toHaveLength(42);
+
+    await user.press(day('다음 달'));
+
+    expect(title()).toHaveTextContent('2027년 1월');
+    expect(screen.getAllByTestId('day-calendar-cell')).toHaveLength(42);
+  });
+});
+
+// A horizontal drag across the grid turns the month as the arrows do (the owner's phone, 2026-12-02); a drag that is
+// more down than across is the sheet's and turns nothing.
+// Partitions: left, right, right in the current month, down, too short.
+async function swipe(translationX: number, translationY = 0): Promise<void> {
+  await act(() => {
+    fireGestureHandler(getByGestureTestId('day-calendar-swipe'), [
+      { translationX: 0, translationY: 0 },
+      { translationX, translationY },
+    ]);
+  });
+}
+
+describe("날짜's swipe", () => {
+  it('turns to the next month on a swipe left and back on a swipe right', async () => {
+    await openSheet();
+
+    await swipe(-80);
+    expect(title()).toHaveTextContent('2027년 1월');
+
+    await swipe(80);
+    expect(title()).toHaveTextContent('2026년 12월');
+  });
+
+  it('goes no further back than the current month', async () => {
+    await openSheet();
+
+    await swipe(80);
+
+    expect(title()).toHaveTextContent('2026년 12월');
+  });
+
+  it('turns nothing on a drag more down than across, or one too short', async () => {
+    await openSheet();
+
+    await swipe(-40, 120);
+    await swipe(-20);
+
+    expect(title()).toHaveTextContent('2026년 12월');
   });
 });

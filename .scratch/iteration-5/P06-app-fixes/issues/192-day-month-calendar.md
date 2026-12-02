@@ -31,6 +31,16 @@ The month's days come from `features/quests/month-days.ts`, on Korea's calendar.
 A step's time on a Quest's day kept its day through `dayIndex`, which stopped at the 21st day. A step on a Quest two
 months on would have been saved on day 21. `dayIndex` now keeps any day from today on.
 
+## After the owner's phone check (2026-12-02)
+
+- The grid always has six week rows, so the sheet's height, the arrows and `확인` stay put as the months turn. A month
+  of six rows had made the sheet taller than one of five, and a quick run of › presses could miss.
+- A horizontal swipe on the grid turns the month: left for the next, right for the previous, never before the current
+  month. The arrows stay. The pan starts only after 16 across and fails after 12 up or down. The sheet drags only by
+  its handle and head (`pullBody={false}`), so the two never meet. The new month slides in from its side, unless the
+  phone's reduce-motion setting is on.
+- The calendar moved to `screens/month-calendar.tsx`.
+
 ## What else reads a Quest's day
 
 - `features/party/time-range.ts` `dayIndex` and `choiceOn`: the step sheet's day on the Quest's day. Fixed here.
