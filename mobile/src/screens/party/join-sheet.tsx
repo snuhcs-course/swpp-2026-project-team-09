@@ -6,6 +6,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -15,7 +16,18 @@ import { Text } from '@/design-system/scaled-text';
 import { questsQuery } from '@/api/queries';
 import type { OfficialRecruiting } from '@/api/quest-parts-types';
 import type { JoinPolicy } from '@/api/types';
-import { BottomSheet, Button, color, font, Icon, RoundIcon, SheetTitle, space, text } from '@/design-system';
+import {
+  BottomSheet,
+  color,
+  FloorButtons,
+  FooterFloor,
+  font,
+  Icon,
+  RoundIcon,
+  SheetTitle,
+  space,
+  text,
+} from '@/design-system';
 import { partyHeldAloneFor } from '@/features/events/adapter';
 import { topicParticle } from '@/features/map/short-name';
 import { joinLabel } from './post-card';
@@ -106,37 +118,32 @@ export function JoinSheet<Subject extends JoinSubject>({
       open={post !== null}
     >
       {post === null ? null : (
-        <View style={styles.body}>
-          <View style={styles.rows}>
-            <Row label="일정" words={post.time} />
-            <Row label="장소" words={post.place} />
-            <Row label="멤버" words={`${post.members} (${post.fill})`} />
-          </View>
-          <GoneNote eventId={post.eventId} />
-          <View style={styles.note}>
-            <Icon color={color.inkMuted} name="info" size={16} />
-            <Text style={styles.noteWords}>멤버가 파티를 활성화하면, 수락한 멤버끼리 위치를 공유해요.</Text>
-          </View>
-          <View style={styles.buttons}>
-            <View style={styles.button}>
-              <Button full onPress={onClose} size="lg" variant="secondary">
-                취소
-              </Button>
+        <>
+          <View style={styles.body}>
+            <View style={styles.rows}>
+              <Row label="일정" words={post.time} />
+              <Row label="장소" words={post.place} />
+              <Row label="멤버" words={`${post.members} (${post.fill})`} />
             </View>
-            <View style={styles.button}>
-              <Button
-                full
-                onPress={() => {
+            <GoneNote eventId={post.eventId} />
+            <View style={styles.note}>
+              <Icon color={color.inkMuted} name="info" size={16} />
+              <Text style={styles.noteWords}>멤버가 파티를 활성화하면, 수락한 멤버끼리 위치를 공유해요.</Text>
+            </View>
+          </View>
+          <FooterFloor more={false}>
+            <FloorButtons
+              main={{
+                label: joinLabel(post),
+                onPress: () => {
                   onClose();
                   onJoin(post);
-                }}
-                size="lg"
-              >
-                {joinLabel(post)}
-              </Button>
-            </View>
-          </View>
-        </View>
+                },
+              }}
+              other={{ label: '취소', onPress: onClose }}
+            />
+          </FooterFloor>
+        </>
       )}
     </BottomSheet>
   );
@@ -152,6 +159,4 @@ const styles = StyleSheet.create({
   note: { flexDirection: 'row', gap: 6 },
   noteWords: { flex: 1, ...text.caption, color: color.inkMuted },
   goneWords: { flex: 1, ...text.caption, fontFamily: font.semiBold, color: color.danger },
-  buttons: { flexDirection: 'row', gap: space[2], marginTop: space[1] },
-  button: { flex: 1 },
 });

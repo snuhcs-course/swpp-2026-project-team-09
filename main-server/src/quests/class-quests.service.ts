@@ -11,6 +11,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Injectable } from '@nestjs/common';
@@ -87,6 +88,8 @@ function toClassQuestDto(
     createdAt: null,
     holders: [holder],
     subQuests,
+    done: false,
+    doneForAll: false,
     classQuest: true,
     classmates: classmatesOf(times, friendTimes),
     ...NOT_ALONE,

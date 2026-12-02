@@ -51,6 +51,15 @@ export { FullScreenPanel } from './full-screen-panel';
 export { FLOATING_ACTION_ROOM, FloatingActionArea, useListEnd } from './floating-action';
 export { Glass, GLASS_LEVELS, type GlassLevel, glassPanel } from './glass';
 export { type Behind, SurfaceBehind } from './surface-behind';
+export {
+  FLOOR_FADE,
+  FloorButtons,
+  FloorFade,
+  FooterFloor,
+  floorGround,
+  type MoreBelowProps,
+  useMoreBelow,
+} from './footer-floor';
 export { Icon, ICON_NAMES, iconOrFlag, type IconName } from './icon';
 export { InfoBox, InfoLine, infoText } from './info-line';
 export { ListRow, RoundIcon, RowCard, SectionHeader } from './list-row';

@@ -4,6 +4,7 @@
  * 2026-10-05  Opus 5.5   prompted by fyoon46
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -122,8 +123,7 @@ describe('What the list of recruiting Quests leaves out and shows', () => {
     const ended = new Date(Date.now() - HOUR).toISOString();
     const passed = await ownQuest(app, user, { joinPolicy: 'open', subQuest: stepEndingAt('점심', ended) });
     const done = await ownQuest(app, user, { joinPolicy: 'open', subQuest: { title: '산책' } });
-    const [only] = await prisma.subQuest.findMany({ where: { questId: done } });
-    await markDone(app, user, { questId: done, subQuestId: only?.id ?? '' });
+    await markDone(app, user, done);
 
     expect(await recruitingAmong(reader, [passed, done])).toMatchObject([{ id: done }]);
   });

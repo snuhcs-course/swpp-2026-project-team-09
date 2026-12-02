@@ -9,7 +9,7 @@
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { within } from '@testing-library/react-native';
+import { fireEvent, within } from '@testing-library/react-native';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { type FakeServer, refusal } from './support/fake-server';
@@ -97,6 +97,28 @@ describe("the room's app bar and title", () => {
 // questions a press asks (전체 위치 공유, another Party), and the last is the reason shown while no step is ahead (P06
 // ticket 90).
 const CAPTION = '켜면 참여한 멤버끼리만 지도에서 서로의 위치를 봐요';
+
+// The room's body fades out over the activation bar while more of it lies below, as every full screen's does over
+// its footer floor (P06-187).
+describe("the room's body over the activation bar", () => {
+  it('fades out over the bar while more lies below, and not once all of it shows', async () => {
+    await openRoom(HIS_PICNIC);
+    const body = screen.getByTestId('full-screen-panel-body');
+
+    await fireEvent(body, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 500 } } });
+    await fireEvent(body, 'contentSizeChange', 360, 900);
+    expect(screen.getByTestId('footer-floor-fade')).toBeOnTheScreen();
+
+    await fireEvent.scroll(body, {
+      nativeEvent: {
+        contentOffset: { x: 0, y: 400 },
+        contentSize: { width: 360, height: 900 },
+        layoutMeasurement: { width: 360, height: 500 },
+      },
+    });
+    expect(screen.queryByTestId('footer-floor-fade')).toBeNull();
+  });
+});
 
 describe('활성화 while none runs', () => {
   it('shows 파티 활성화 with one line of what it does, and no ?', async () => {

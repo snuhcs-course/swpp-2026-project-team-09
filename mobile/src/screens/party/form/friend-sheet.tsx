@@ -13,16 +13,19 @@ import { Text } from '@/design-system/scaled-text';
 import type { Friend } from '@/api/types';
 import {
   BottomSheet,
-  Button,
   color,
   EmptyState,
+  FloorButtons,
+  FooterFloor,
   font,
   NO_RESULTS,
+  type MoreBelowProps,
   radius,
   SearchField,
   SheetScroll,
   SheetTitle,
   space,
+  useMoreBelow,
 } from '@/design-system';
 import { FRIEND_SEARCH, matchesFriend } from '@/features/friends/matches-friend';
 import { FriendRow } from './friend-picker';
@@ -47,14 +50,20 @@ interface ListProps {
   checked: readonly string[];
   most: number;
   onChecked: (ids: readonly string[]) => void;
+  scrollProps: MoreBelowProps;
 }
 
 // The Friends the search finds, each with its check; none more once the free places are taken.
-function FriendList({ friends, search, checked, most, onChecked }: ListProps): ReactElement {
+function FriendList({ friends, search, checked, most, onChecked, scrollProps }: ListProps): ReactElement {
   const full = checked.length >= most;
   const found = friends.filter((friend) => matchesFriend(friend, search));
   return (
-    <SheetScroll keyboardShouldPersistTaps="handled" style={styles.scroll}>
+    <SheetScroll
+      {...scrollProps}
+      contentContainerStyle={styles.side}
+      keyboardShouldPersistTaps="handled"
+      style={styles.scroll}
+    >
       <View style={styles.list}>
         {found.length === 0 && friends.length > 0 ? <EmptyState words={NO_RESULTS} /> : null}
         {found.map((friend) => {
@@ -76,6 +85,17 @@ function FriendList({ friends, search, checked, most, onChecked }: ListProps): R
   );
 }
 
+// How many places are left, over '완료' or 'n명 초대', on the footer floor.
+function InviteFloor(props: { count: number; limit: string; more: boolean; onInvite: () => void }): ReactElement {
+  const { count, limit, more, onInvite } = props;
+  return (
+    <FooterFloor more={more}>
+      <Text style={styles.left}>{limit}</Text>
+      <FloorButtons main={{ label: count === 0 ? '완료' : `${String(count)}명 초대`, onPress: onInvite }} />
+    </FooterFloor>
+  );
+}
+
 // 친구 초대, the 파티 form's sheet: the search, the list of Friends with a check, how many places are left, and 'n명
 // 초대', which keeps the Friends checked. Closed another way, it keeps the ones chosen before.
 export function FriendSheet(props: FriendSheetProps): ReactElement {
@@ -84,6 +104,7 @@ export function FriendSheet(props: FriendSheetProps): ReactElement {
   const [checked, setChecked] = useState<readonly string[]>(chosen);
   // Each opening starts from the Friends chosen so far.
   const [wasOpen, setWasOpen] = useState(open);
+  const floor = useMoreBelow(open);
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
@@ -104,18 +125,23 @@ export function FriendSheet(props: FriendSheetProps): ReactElement {
       open={open}
     >
       <View style={styles.body}>
-        <FriendList checked={checked} friends={friends} most={most} onChecked={setChecked} search={search} />
-        <Text style={styles.left}>{inviteLimitWords(placesLeft, most)}</Text>
-        <Button
-          full
-          onPress={() => {
+        <FriendList
+          checked={checked}
+          friends={friends}
+          most={most}
+          onChecked={setChecked}
+          scrollProps={floor.scrollProps}
+          search={search}
+        />
+        <InviteFloor
+          count={checked.length}
+          limit={inviteLimitWords(placesLeft, most)}
+          more={floor.more}
+          onInvite={() => {
             onChosen([...checked]);
             onClose();
           }}
-          size="lg"
-        >
-          {checked.length === 0 ? '완료' : `${String(checked.length)}명 초대`}
-        </Button>
+        />
       </View>
     </BottomSheet>
   );
@@ -123,7 +149,8 @@ export function FriendSheet(props: FriendSheetProps): ReactElement {
 
 const styles = StyleSheet.create({
   head: { gap: space[3] },
-  body: { flexShrink: 1, gap: space[3], paddingHorizontal: space[5] },
+  body: { flexShrink: 1 },
+  side: { paddingHorizontal: space[5] },
   scroll: { flexShrink: 1 },
   list: { overflow: 'hidden', borderWidth: 1, borderColor: color.border, borderRadius: radius.md },
   left: { fontFamily: font.regular, fontSize: 12, lineHeight: 16, color: color.inkMuted },

@@ -4,12 +4,23 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { Avatar, BottomSheet, Button, color, Dialog, SheetTitle, space, text } from '@/design-system';
+import {
+  Avatar,
+  BottomSheet,
+  color,
+  Dialog,
+  FloorButtons,
+  FooterFloor,
+  SheetTitle,
+  space,
+  text,
+} from '@/design-system';
 import type { FriendView } from '@/features/friends/adapter';
 
 // The sheet's head: the Friend, as its title.
@@ -27,11 +38,9 @@ function FriendHead({ friend }: { friend: FriendView }): ReactElement {
 
 function Sheet({ onEnd }: { onEnd: () => void }): ReactElement {
   return (
-    <View style={styles.sheet}>
-      <Button full onPress={onEnd} size="lg" variant="danger">
-        친구 끊기
-      </Button>
-    </View>
+    <FooterFloor more={false}>
+      <FloorButtons main={{ label: '친구 끊기', onPress: onEnd, danger: true }} />
+    </FooterFloor>
   );
 }
 
@@ -89,7 +98,6 @@ export function EndFriendship({ friend, onClose, onEnd }: EndFriendshipProps): R
 }
 
 const styles = StyleSheet.create({
-  sheet: { gap: space[4], paddingHorizontal: space[5] },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   words: { flex: 1, gap: 2 },
   department: { ...text.body, color: color.inkMuted },

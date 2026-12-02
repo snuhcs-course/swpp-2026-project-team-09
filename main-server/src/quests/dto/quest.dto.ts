@@ -16,6 +16,7 @@
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -47,12 +48,12 @@ export interface SubQuestDto {
   startsAt: string | null;
   endsAt: string | null;
   place: SubQuestPlaceDto | null;
-  // How it ends: by its end time passing, or by the Holder marking it done.
+  // How it ends: by its end time passing, or, without an end time, never by itself.
   completion: 'by_time' | 'by_hand';
   // Only the attending Sub Quest is ever cancelled, with its Global Event.
   cancelled: boolean;
-  // Marked done by the User who reads it.
-  done: boolean;
+  // Always false: kept only for apps from before P06 ticket 190, whose answer check requires it. Nothing sets it.
+  done: false;
   // For the User who reads it.
   ended: boolean;
 }
@@ -95,6 +96,11 @@ export interface QuestDto {
   // In the order they entered.
   holders: HolderDto[];
   subQuests: SubQuestDto[];
+  // Done as the User who reads it reads it: marked done by the Leader for every Holder, or by the reader alone. It does
+  // not end the Quest, and a done Quest is still listed. False for a Class Quest.
+  done: boolean;
+  // Marked done by the Leader for every Holder, which only the Leader undoes. False for a Class Quest.
+  doneForAll: boolean;
   // Computed from the timetable and never stored (class-quests.service.ts).
   classQuest: boolean;
   // For a Class Quest, the User's Friends with a time today at the same Place and room, from the same start to the same
@@ -152,10 +158,8 @@ export type SubQuestContent = Pick<SubQuestDto, 'id' | 'startsAt' | 'endsAt' | '
   globalEventId?: string;
 };
 
-// Every Holder's progress, from which the reader's own is picked.
 export const SUB_QUEST_INCLUDE = {
   place: true,
-  progress: { select: { holder: { select: { userId: true } } } },
 } satisfies Prisma.SubQuestInclude;
 
 export const HOLDER_SELECT = { id: true, name: true, department: true } satisfies Prisma.UserSelect;
@@ -233,27 +237,20 @@ function passed({ cancelled, endsAt }: Pick<SubQuestDto, 'cancelled' | 'endsAt'>
   return cancelled || (endsAt !== null && new Date(endsAt) <= now);
 }
 
-// As `userId` reads it. Ended is computed at `now` and never stored; the User's mark of done does not end it.
-export function toSubQuestDto(
-  subQuest: StoredSubQuest,
-  globalEvent: GlobalEvent | null,
-  userId: string,
-  now: Date,
-): SubQuestDto {
+// Ended is computed at `now` and never stored, the same for every Holder.
+export function toSubQuestDto(subQuest: StoredSubQuest, globalEvent: GlobalEvent | null, now: Date): SubQuestDto {
   const content = contentOf(subQuest, globalEvent);
-  const done = subQuest.progress.some(({ holder }) => holder.userId === userId);
   return {
     id: subQuest.id,
     attending: subQuest.attending,
     ...content,
     completion: content.endsAt === null ? 'by_hand' : 'by_time',
-    done,
+    done: false,
     ended: passed(content, now),
   };
 }
 
-// Whether a Sub Quest of the Quest has not passed for every Holder. A mark of done is one Holder's own and does not
-// count.
+// Whether a Sub Quest of the Quest has not passed for every Holder. A Holder's mark of done on the Quest does not count.
 export function hasSubQuestsAhead(quest: StoredQuest, now: Date): boolean {
   return quest.subQuests.some((subQuest) => !passed(contentOf(subQuest, quest.globalEvent), now));
 }
@@ -289,7 +286,9 @@ export function toQuestDto(quest: StoredQuest, userId: string, now: Date, rooms:
     description: quest.description,
     createdAt: quest.createdAt.toISOString(),
     holders: quest.holders.map(({ user }) => user),
-    subQuests: quest.subQuests.map((subQuest) => toSubQuestDto(subQuest, globalEvent, userId, now)),
+    subQuests: quest.subQuests.map((subQuest) => toSubQuestDto(subQuest, globalEvent, now)),
+    done: quest.doneAt !== null || quest.holders.some((holder) => holder.userId === userId && holder.doneAt !== null),
+    doneForAll: quest.doneAt !== null,
     classQuest: false,
     classmates: [],
     ...aloneOf(quest),

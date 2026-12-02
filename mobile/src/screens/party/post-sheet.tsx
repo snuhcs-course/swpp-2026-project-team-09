@@ -9,7 +9,16 @@
 
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { BottomSheet, EmptyState, ErrorState, LoadingState, SheetScroll, space } from '@/design-system';
+import {
+  BottomSheet,
+  EmptyState,
+  ErrorState,
+  FooterFloor,
+  LoadingState,
+  SheetScroll,
+  space,
+  useMoreBelow,
+} from '@/design-system';
 import type { PostView } from '@/features/party/posts';
 import { usePost } from '@/features/party/use-party';
 import type { Ask } from '../room/confirm-sheet';
@@ -34,6 +43,7 @@ function SheetHead({ questId }: { questId: string }): ReactElement | null {
 
 function SheetBody({ questId, onJoin, onAsk }: Omit<PostSheetProps, 'onClose'> & { questId: string }): ReactElement {
   const { data: detail, isPending, refetch } = usePost(questId);
+  const floor = useMoreBelow();
   if (detail === undefined) {
     return isPending ? <LoadingState /> : <ErrorState onRetry={refetch} />;
   }
@@ -43,16 +53,18 @@ function SheetBody({ questId, onJoin, onAsk }: Omit<PostSheetProps, 'onClose'> &
   const { post } = detail;
   return (
     <View style={styles.body}>
-      <SheetScroll contentContainerStyle={styles.content} style={styles.scroll}>
+      <SheetScroll {...floor.scrollProps} contentContainerStyle={styles.content} style={styles.scroll}>
         <PostContent headed={false} post={post} overlap={detail.overlap} />
       </SheetScroll>
-      <PostFooter
-        onAsk={onAsk}
-        onJoin={() => {
-          onJoin(post);
-        }}
-        post={post}
-      />
+      <FooterFloor more={floor.more}>
+        <PostFooter
+          onAsk={onAsk}
+          onJoin={() => {
+            onJoin(post);
+          }}
+          post={post}
+        />
+      </FooterFloor>
     </View>
   );
 }
@@ -73,7 +85,7 @@ export function PostSheet({ questId, onClose, onJoin, onAsk }: PostSheetProps): 
 }
 
 const styles = StyleSheet.create({
-  body: { flexShrink: 1, gap: space[4], paddingHorizontal: space[5], paddingBottom: space[1] },
+  body: { flexShrink: 1 },
   scroll: { flexGrow: 0, flexShrink: 1 },
-  content: { paddingBottom: space[1] },
+  content: { paddingHorizontal: space[5], paddingBottom: space[1] },
 });

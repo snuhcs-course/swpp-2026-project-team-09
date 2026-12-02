@@ -166,6 +166,37 @@ describe('withEvent', () => {
   });
 });
 
+// The review of PR 987: the events list keeps an event until it ends, so one that started days ago, such as an
+// exhibition, can be chosen. Its Quest is today, not on the event's first day, which has passed.
+describe('withEvent for an event already going on', () => {
+  it('gives the form today, and the steps added move to today', () => {
+    const running: FormEvent = {
+      id: 'e',
+      title: '전시',
+      description: '',
+      startsAt: '2026-11-28T10:00:00+09:00',
+      endsAt: '2026-12-10T18:00:00+09:00',
+      place: null,
+      latitude: 0,
+      longitude: 0,
+      sourceUrl: null,
+      source: null,
+    };
+    const form = {
+      ...emptyForm(),
+      steps: [
+        {
+          content: { title: '점심', startsAt: '2026-12-03T12:00:00+09:00', endsAt: null },
+          shown: step('s', '2026-12-03T12:00:00+09:00'),
+        },
+      ],
+    };
+    const chosen = withEvent(form, running, false, NOW);
+    expect(questDayWords(chosen.day ?? '', NOW)).toBe('오늘 · 12월 1일 (화)');
+    expect(chosen.steps[0]?.content.startsAt).toBe(new Date('2026-12-01T12:00:00+09:00').toISOString());
+  });
+});
+
 describe('dayMovesOf', () => {
   const quest: Pick<Quest, 'subQuests'> = {
     subQuests: [

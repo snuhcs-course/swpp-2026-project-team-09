@@ -187,18 +187,23 @@ export function leastCapacity(holders: number, invited: number, visibility: Visi
 }
 
 // A required field left empty, which the form marks when its button is pressed.
-export type Missing = 'title' | 'description' | 'board';
+export type Missing = 'title' | 'description' | 'board' | 'time';
 
 // What the form still waits for, in the page's order: 파티 올리기 and a public Quest's 수정 완료 for a title, a
 // description and a board; under 비공개 a title alone, with or without a Friend (P06 ticket 67; spec story 16).
-export function missingOf(form: PartyForm): Missing[] {
-  const missing: Missing[] = form.title.trim() === '' ? ['title'] : [];
+export function missingOf(form: PartyForm, editing = false): Missing[] {
+  const title: Missing[] = form.title.trim() === '' ? ['title'] : [];
+  // A Quest has no day without a time (the owner, 2026-12-02): a new one's 날짜 alone asks for the first step's time.
+  // Not an edit's, whose form has no 일정 and whose time the room sets (the review of PR 987).
+  const time: Missing[] =
+    !editing && form.event === null && form.day !== null && form.startsAt === null ? ['time'] : [];
   if (form.visibility === 'private') {
-    return missing;
+    return [...title, ...time];
   }
   return [
-    ...missing,
+    ...title,
     ...(form.description.trim() === '' ? (['description'] as const) : []),
+    ...time,
     ...(form.board === null ? (['board'] as const) : []),
   ];
 }

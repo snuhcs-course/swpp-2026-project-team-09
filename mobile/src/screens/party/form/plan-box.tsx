@@ -83,13 +83,16 @@ interface EventDayRowsProps {
   onChooseEvent: () => void;
   day: string | null;
   onDay: (dayAt: string) => void;
+  // An edited Quest with no timed step: a Quest has no day without a time (the owner, 2026-12-02), so 날짜 미정 takes
+  // no press, and the room's 일정 sets a time.
+  undated?: boolean;
   // 날짜's 지우기, for a new Quest; null where the day stays.
   onClearDay: (() => void) | null;
 }
 
 // `관련 행사`, which opens the picker, and `날짜`, which opens the day sheet; with an event the day is the event's.
 export function EventDayRows(props: EventDayRowsProps): ReactElement {
-  const { event, eventLocked, onChooseEvent, day, onDay, onClearDay } = props;
+  const { event, eventLocked, onChooseEvent, day, onDay, undated = false, onClearDay } = props;
   const [picking, setPicking] = useState(false);
   return (
     <View style={styles.rows} testID="plan-box">
@@ -104,14 +107,14 @@ export function EventDayRows(props: EventDayRowsProps): ReactElement {
         icon="clock"
         label="날짜"
         onPress={
-          event === null
+          event === null && !undated
             ? () => {
                 setPicking(true);
               }
             : null
         }
         testID="day-row"
-        words={day === null ? null : questDayWords(day, now())}
+        words={undated ? '미정' : day === null ? null : questDayWords(day, now())}
       />
       <DaySheet
         {...(onClearDay === null ? {} : { onClear: onClearDay })}
