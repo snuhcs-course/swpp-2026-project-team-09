@@ -4,6 +4,7 @@
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -184,6 +185,8 @@ describe('searchRecruitingQuests, for a Quest with no start', () => {
   it('gives it after those with a start, and never in a window', async () => {
     const dated = await questAt('2093-06-20T10:00:00', own);
     const noEnd = await questAt('2093-06-20T10:00:00', { ...own, title: '언제든', subQuest: { title: '모임' } });
+    // The board keeps a Quest with no timed Sub Quest for 7 days after it was made (P06 ticket 200).
+    await prisma.quest.update({ where: { id: noEnd }, data: { createdAt: korea('2093-06-19T09:00:00') } });
     clockAt('2093-06-20T09:00:00');
 
     expect(await questsFound(own)).toEqual([dated, noEnd]);
