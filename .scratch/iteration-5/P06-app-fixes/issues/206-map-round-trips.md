@@ -56,3 +56,22 @@ Left to part 2 (they are in files that 198 and 201 change): the row under the �
 room, the room's member row as a visit, and 파티 › 초대's card body opening the invitation scene as a visit.
 
 ## Comments
+
+### Part 1 checks (2026-12-03)
+
+- `pnpm lint`, `pnpm format:check` and `pnpm typecheck` of `mobile` pass.
+- Passing: `map-round-trips.integration` (12 new), `features/visit-pill-words.unit` (new), `quest-scene-action.unit`,
+  `card-two-cells.unit`, `card-route-line.unit`, `features/map-adapter-places.unit`, `features/quest-card-lines.unit`,
+  `features/interest-mark-cards.unit`, `recruiting-gives-way.unit`, `main-card.integration`,
+  `main-controls.integration`, `quests-done.integration`, `answer-frame-quest-cards.integration`,
+  `map-event-card.integration`, `events-sheet-back.integration`, and the new test in `quests-screen.integration`.
+- Failing on the base commit before this change too, so not from it: `features/screen-data.integration` "has a card for
+  the Global Event, …" (a `class` card is there now) and `quests-screen.integration` "closes it and opens the Quest's
+  scene on the map for any other row" (it looks for the 지도 tab, which a scene hides).
+- Not run against the base: the new tests. They look for a row and a pill that did not exist before.
+
+### Agent usage (2026-12-03)
+
+- Agent time: about 2 hours for part 1, this session alone, much of it waiting on tests under a loaded Mac. It is an
+  estimate.
+- Tokens: the session's own totals are not readable from here.
