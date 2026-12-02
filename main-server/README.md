@@ -1524,7 +1524,8 @@ for each Holder, unique for the Quest and the User, with the time the Holder ent
 marked the Quest done for themselves, empty while not done; `quests.done_at` when the Leader marked it done for every
 Holder; `sub_quests` the Sub Quests, `attending` marking the one for the Global Event, of which a Quest has at most
 one; `quest_join_requests` and `quest_invitations` one row for each waiting request and invitation, unique for the
-Quest and the User, deleted with the Quest. Checks in the migration keep the
+Quest and the User, deleted with the Quest; `sub_quest_progress`, the marks of done on a step from before P06 ticket
+190, is kept unread until the old server is gone from every pod, and then dropped. Checks in the migration keep the
 attending Sub Quest without title, time and place, the end after the start, and the place a Place, a point with its
 label, or neither.
 

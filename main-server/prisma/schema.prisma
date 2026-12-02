@@ -679,6 +679,7 @@ model QuestHolder {
   notedAt       DateTime?          @map("noted_at")
   // When this Holder marked the Quest done; empty while not done. Done is each Holder's own.
   doneAt        DateTime?          @map("done_at")
+  progress      SubQuestProgress[]
 
   @@unique([questId, userId])
   @@unique([userId, globalEventId])
@@ -704,10 +705,25 @@ model SubQuest {
   longitude  Float?
   placeLabel String?            @map("place_label")
   createdAt  DateTime           @default(now()) @map("created_at")
+  progress   SubQuestProgress[]
 
   @@unique([questId], where: { attending: true })
   @@index([questId])
   @@map("sub_quests")
+}
+
+// Kept only until the old server (before P06 ticket 190) is gone from every pod; nothing reads or writes it.
+model SubQuestProgress {
+  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subQuestId String      @map("sub_quest_id") @db.Uuid
+  subQuest   SubQuest    @relation(fields: [subQuestId], references: [id], onDelete: Cascade)
+  holderId   String      @map("holder_id") @db.Uuid
+  holder     QuestHolder @relation(fields: [holderId], references: [id], onDelete: Cascade)
+  doneAt     DateTime    @default(now()) @map("done_at")
+
+  @@unique([subQuestId, holderId])
+  @@index([holderId])
+  @@map("sub_quest_progress")
 }
 
 // A User's request to join an Approval Quest, which waits for the Leader's answer (README.md: Quests).

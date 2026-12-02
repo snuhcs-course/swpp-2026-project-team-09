@@ -11,7 +11,7 @@ Native files: none. Releases: the main server, with one migration. The app's hal
 
 - **Done for a whole Quest.** `POST /quests/:questId/done` and `DELETE /quests/:questId/done` answer 204. The Leader's mark is for every Holder (`quests.done_at`): a Quest taken alone goes this way too, since its one Holder leads it. A member's mark is their own (`quest_holders.done_at`). The Leader's undoing leaves a member's own mark. A member's undoing never removes the Leader's. A repeat changes nothing. The Leader's mark stays when the role is handed over. A non-Holder gets 404 `QUEST_NOT_FOUND`, and a Class Quest gets 409 `CLASS_QUEST`. A change of the Leader's mark sends `quests-changed` to every Holder, and a member's change sends it to that member alone. No push and no Notification are sent.
 - **The Quest DTO.** `done` is true when the reader's mark or the Leader's mark is set. `doneForAll` is true when the Leader's mark is set. Both are false for a Class Quest. Done does not end a Quest and changes nothing of listing, recruiting, ending or Parties.
-- **The per-step done is removed:** the routes `POST` and `DELETE /quests/:questId/sub-quests/:subQuestId/done`, and the `sub_quest_progress` table with its rows. A Sub Quest's `done` stays in the answer, always `false` (below).
+- **The per-step done is removed:** the routes `POST` and `DELETE /quests/:questId/sub-quests/:subQuestId/done`. A Sub Quest's `done` stays in the answer, always `false` (below). The `sub_quest_progress` table and its model stay, unread and unwritten, because the server running now reads the table on every `GET /quests`: old pods would answer 500 during the rollout, or after a rollback, if it were gone. The drop comes later, in `5.0/P06-190-drop-step-progress` ([190-drop-step-progress](190-drop-step-progress.md)), released only once this server is out on every pod.
 - **Ended today stays listed.** `GET /quests` also lists a stored Quest whose last end, of its steps not cancelled, is on today's date in Korea. Nothing is stored. A step moved later makes the Quest not ended again. Class Quests, recruiting, Party opening and the Assistant's lookups are unchanged.
 - **Attending taken alone.** `POST /quests` takes an optional `takenAlone`. With `true`, a new Quest for the Global Event is taken alone: capacity 1, `takenAlone`, and no 파티 made, so `party_creation_completed` is not sent. A Quest the User took alone for the event stays alone. One that is not taken alone is answered as it is. Without the field, nothing changes. This needs no migration.
 
@@ -26,26 +26,18 @@ The app on phones now is `5.0/Main`'s `mobile/`.
 
 ## Migration
 
-`20261202120000_quest_done`, Prisma's own output from `5.0/Main`'s schema. The rows of `sub_quest_progress` are deleted.
+`20261202120000_quest_done`, Prisma's own output from `5.0/Main`'s schema. It only adds columns, so the old server keeps working beside the new one.
 
 ```sql
 -- A Quest is marked done as a whole (P06 ticket 190): by a Holder for themselves, or by the Leader for every Holder.
--- It replaces the marks of done on a step, which are deleted.
-
--- DropForeignKey
-ALTER TABLE "sub_quest_progress" DROP CONSTRAINT "sub_quest_progress_sub_quest_id_fkey";
-
--- DropForeignKey
-ALTER TABLE "sub_quest_progress" DROP CONSTRAINT "sub_quest_progress_holder_id_fkey";
+-- The marks of done on a step stay in sub_quest_progress until the old server is gone from every pod; a later
+-- migration drops it.
 
 -- AlterTable
 ALTER TABLE "quests" ADD COLUMN     "done_at" TIMESTAMP(3);
 
 -- AlterTable
 ALTER TABLE "quest_holders" ADD COLUMN     "done_at" TIMESTAMP(3);
-
--- DropTable
-DROP TABLE "sub_quest_progress";
 ```
 
 ## Acceptance
