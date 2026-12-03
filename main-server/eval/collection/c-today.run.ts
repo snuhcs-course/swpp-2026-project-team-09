@@ -10,7 +10,8 @@ import { type GoldItemC, POLICIES } from './c-sittings.ts';
 import { stepTables } from './c-tables.ts';
 import { labelledPlaces, savedPage, savedPosts } from './gold.ts';
 import { DAY_ONLY, readPost, workerParsers } from './read-post.ts';
-import { isJudged, readingOf } from './reading.ts';
+import { isJudged, type OutputSession, readingOf } from './reading.ts';
+import { missedRows } from './c-missed.ts';
 import { scoreSteps, type SystemPost } from './score-c.ts';
 import { LABEL_FILES, readCollectionFile } from './sets.ts';
 import { goldCSchema, setCSchema } from './sets-c.ts';
@@ -34,12 +35,17 @@ function seoul(at: Date | null): string {
 }
 
 // What the development part's posts publish, and each item's Source.
-async function postsOf(): Promise<{ posts: SystemPost[]; sources: Map<string, string> }> {
+async function postsOf(): Promise<{
+  posts: SystemPost[];
+  sources: Map<string, string>;
+  outputs: Map<string, OutputSession[]>;
+}> {
   const parsers = await workerParsers();
   const places = labelledPlaces();
   const saved = savedPosts();
   const sources = new Map<string, string>();
   const posts: SystemPost[] = [];
+  const outputs = new Map<string, OutputSession[]>();
   const development = readCollectionFile('set-c.yaml', setCSchema).filter(({ part }) => part === 'development');
   for (const { id, post } of development) {
     const record = saved.get(post);
@@ -50,24 +56,24 @@ async function postsOf(): Promise<{ posts: SystemPost[]; sources: Map<string, st
     const read = readPost(record, savedPage(post), parsers, places);
     // oxlint-disable-next-line no-await-in-loop -- one call at a time, so that the budget stops the run in time
     const asked = isJudged(read) ? (await ANSWERS.of(read)).judgement : null;
-    const sittings = readingOf(read, asked, places).outputs.map(
-      ({ start, end, placeId, overPeriod, passed, title }) => ({
-        start,
-        end,
-        placeId,
-        overPeriod,
-        published: passed,
-        title,
-      }),
-    );
+    const reading = readingOf(read, asked, places).outputs;
+    outputs.set(id, reading);
+    const sittings = reading.map(({ start, end, placeId, overPeriod, passed, title }) => ({
+      start,
+      end,
+      placeId,
+      overPeriod,
+      published: passed,
+      title,
+    }));
     const takenByRules = sittings.some(({ published }) => published);
     posts.push({ id, title: read.title, takenAsEvent: asked?.answer?.announcesEvent ?? takenByRules, sittings });
   }
-  return { posts, sources };
+  return { posts, sources, outputs };
 }
 
 it("scores set C's development part with the rules and the saved Judgements", async () => {
-  const { posts, sources } = await postsOf();
+  const { posts, sources, outputs } = await postsOf();
   const placeIds = new Map(labelledPlaces().map(({ label, id }) => [label, id]));
   const gold = readCollectionFile(LABEL_FILES.cGold, goldCSchema).items.filter(({ id }) => sources.has(id));
   const groups: [string, GoldItemC[]][] = [
@@ -93,6 +99,12 @@ it("scores set C's development part with the rules and the saved Judgements", as
       ({ policy, groups: rows }) =>
         `## ${policy}\n\n${stepTables(rows.map(({ group, steps }) => ({ label: group, steps })))}\n`,
     ),
+    '## Missed under time-and-place',
+    '',
+    '| Item | Gold start | Gold place | What was read that day |',
+    '| --- | --- | --- | --- |',
+    ...missedRows(gold, posts, outputs, placeIds),
+    '',
     '## Published',
     '',
     '| Item | Start (Seoul) | Place | Title |',
