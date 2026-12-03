@@ -66,24 +66,25 @@ function isLeftOut(day: string, except: string[]): boolean {
   });
 }
 
-// One sitting is the post's title, named or not. Several: "title · name" for a sitting with a name of its own, "title
-// (n일차)" for the open days of a period, counted within it, and "title (n회차)" by start order for the unnamed rest.
+// The user's rule (2026-12-03), on both sides alike: one sitting from a post is the post's title, named or not. Among
+// several, a sitting with its own name is "title · name"; one without a name, and every day a period expands to, is
+// "title (n회차)", numbered by date within the post. The days of a named period are "title · name (n회차)", numbered
+// within that period.
 export function titlesOf(title: string, rows: Titled[]): string[] {
   if (rows.length === 1) {
     return [title];
   }
   const order = rows.map((row, index) => ({ row, index })).toSorted((x, y) => x.row.start.localeCompare(y.row.start));
   const titles: string[] = [];
-  const rounds = new Map<number | null, number>();
+  const rounds = new Map<string, number>();
   for (const { row, index } of order) {
-    const named = row.name === null ? title : `${title} · ${row.name}`;
-    if (row.period === null && row.name !== null) {
-      titles[index] = named;
+    if (row.name !== null && row.period === null) {
+      titles[index] = `${title} · ${row.name}`;
     } else {
-      // The open days of a period count within it; the unnamed sessions among themselves.
-      const count = (rounds.get(row.period) ?? 0) + 1;
-      rounds.set(row.period, count);
-      titles[index] = row.period === null ? `${title} (${count}회차)` : `${named} (${count}일차)`;
+      const key = row.name === null ? '' : `${row.period ?? ''} ${row.name}`;
+      const count = (rounds.get(key) ?? 0) + 1;
+      rounds.set(key, count);
+      titles[index] = row.name === null ? `${title} (${count}회차)` : `${title} · ${row.name} (${count}회차)`;
     }
   }
   return titles;

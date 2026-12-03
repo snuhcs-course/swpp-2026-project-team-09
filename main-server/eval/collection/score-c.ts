@@ -72,7 +72,7 @@ function daysOf(sitting: SystemSitting): Omit<Expanded, 'title'>[] {
   }));
 }
 
-// The system has no names: one sitting is the post's title, the days of a period "(n일차)", the rest "(n회차)".
+// The system has no names: one sitting is the post's title; several, and the days of a period, "(n회차)" by date.
 export function expandedSittings(post: SystemPost): Expanded[] {
   const rows = post.sittings.flatMap((sitting, index) => {
     const days = daysOf(sitting);

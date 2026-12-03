@@ -46,7 +46,7 @@ function post(id: string, sittings: SystemSitting[], takenAsEvent = true): Syste
 }
 
 describe('The sittings of a gold post', () => {
-  it('a weekly period is one sitting per open day, less the days left out, each "(n일차)"', () => {
+  it('a weekly period is one sitting per open day, less the days left out, each "(n회차)"', () => {
     const weekly = item({
       periods: [
         {
@@ -62,7 +62,7 @@ describe('The sittings of a gold post', () => {
     });
     const units = goldUnits(weekly);
     expect(units.map(({ day }) => day)).toEqual(['2026-10-01', '2026-10-08', '2026-10-22', '2026-10-29']);
-    expect(units.map(({ title }) => title)).toEqual(['Talk (1일차)', 'Talk (2일차)', 'Talk (3일차)', 'Talk (4일차)']);
+    expect(units.map(({ title }) => title)).toEqual(['Talk (1회차)', 'Talk (2회차)', 'Talk (3회차)', 'Talk (4회차)']);
     expect(units[0]).toEqual(expect.objectContaining({ start: '2026-10-01T19:00', end: '2026-10-01T22:00' }));
   });
 
@@ -75,6 +75,20 @@ describe('The sittings of a gold post', () => {
       { name: '토크콘서트', period: null, start: '2026-11-03T10:00' },
     ];
     expect(titlesOf('Talk', rows)).toEqual(['Talk (2회차)', 'Talk (1회차)', 'Talk · 토크콘서트']);
+    const withPeriods = [
+      { name: null, period: null, start: '2026-11-01T10:00' },
+      { name: null, period: 1, start: '2026-11-02' },
+      { name: '전시', period: 2, start: '2026-11-03' },
+      { name: '전시', period: 2, start: '2026-11-04' },
+      { name: null, period: 1, start: '2026-11-05' },
+    ];
+    expect(titlesOf('Talk', withPeriods)).toEqual([
+      'Talk (1회차)',
+      'Talk (2회차)',
+      'Talk · 전시 (1회차)',
+      'Talk · 전시 (2회차)',
+      'Talk (3회차)',
+    ]);
   });
 });
 
