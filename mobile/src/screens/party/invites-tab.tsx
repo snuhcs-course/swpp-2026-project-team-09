@@ -45,6 +45,8 @@ import { REMOVED_CAPTION } from '@/features/quests/refusals';
 import { PlaceWords, usePlaceOnMap } from '../place-map/place-on-map-sheet';
 import { type Ask, ConfirmSheet } from '../room/confirm-sheet';
 import { Line } from './post-card';
+import { useVisitOrigin } from '@/navigation/map-visit';
+import { openCard } from '@/push/asked-card';
 import { openPost } from './post-opening';
 import { type PartyActions, showFind, usePartyActions, withdrawAsk } from './use-party-actions';
 
@@ -84,21 +86,32 @@ function InvitationCard({
 }): ReactElement {
   const { quest, sentAt, invitedBy } = invitation;
   const kind = quest.joinPolicy === 'closed' ? '비공개 파티에' : '파티에';
+  const origin = useVisitOrigin('초대');
   return (
     <View accessibilityLabel={quest.title} style={[cardStyles.card, styles.card]}>
-      <View style={styles.from}>
-        <Avatar name={invitedBy.name} size="sm" />
-        <Text numberOfLines={1} style={styles.fromWords}>{`${invitedBy.name}님이 ${kind} 초대했어요`}</Text>
-        <Text style={styles.ago}>{agoWords(sentAt, now())}</Text>
-      </View>
-      <Text style={styles.title}>{quest.title}</Text>
-      <InvitationPlan next={invitation.nextSubQuest} />
-      {quest.description === '' ? null : (
-        <Text numberOfLines={2} style={styles.description}>
-          {quest.description}
-        </Text>
-      )}
-      <Text style={styles.meta}>{membersOf(invitation)}</Text>
+      <Pressable
+        accessibilityLabel={`${quest.title} 일정 보기`}
+        accessibilityRole="button"
+        onPress={() => {
+          openCard({ kind: 'invitation', id: invitation.id }, origin());
+        }}
+        style={({ pressed }) => [styles.cardBody, pressed && styles.pressed]}
+        testID={`invitation-body-${invitation.id}`}
+      >
+        <View style={styles.from}>
+          <Avatar name={invitedBy.name} size="sm" />
+          <Text numberOfLines={1} style={styles.fromWords}>{`${invitedBy.name}님이 ${kind} 초대했어요`}</Text>
+          <Text style={styles.ago}>{agoWords(sentAt, now())}</Text>
+        </View>
+        <Text style={styles.title}>{quest.title}</Text>
+        <InvitationPlan next={invitation.nextSubQuest} />
+        {quest.description === '' ? null : (
+          <Text numberOfLines={2} style={styles.description}>
+            {quest.description}
+          </Text>
+        )}
+        <Text style={styles.meta}>{membersOf(invitation)}</Text>
+      </Pressable>
       <View style={styles.buttons}>
         <View style={styles.button}>
           <Button full onPress={() => void actions.decline(invitation)} variant="secondary">
@@ -228,6 +241,9 @@ const styles = StyleSheet.create({
   section: { gap: space[3] },
   sectionTitle: { fontFamily: font.semiBold, fontSize: 12, lineHeight: 16, color: color.inkMuted },
   card: { gap: space[2] },
+  // The card above its buttons, whose press opens the invitation's scene on the map, as 알림's row does (P06-206).
+  cardBody: { gap: space[2] },
+  pressed: { opacity: 0.6 },
   from: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   fromWords: { flex: 1, fontFamily: font.semiBold, fontSize: 13, lineHeight: 18, color: color.ink },
   ago: { fontFamily: font.medium, fontSize: 12, lineHeight: 16, color: color.inkMuted },
