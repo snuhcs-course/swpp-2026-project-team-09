@@ -1,10 +1,10 @@
 # Walking: our table, the straight line and Kakao against the stopwatch
 
-Run 2026-12-03T13:40:03.167Z at commit 84ea049d2, on seed/walking-table.json. Kakao's answers: kakao/2026-12-03.json, 129 calls on 2026-12-03.
+Run 2026-12-03T13:40:24.206Z at commit 006f34b38, on seed/walking-table.json. Kakao's answers: kakao/2026-12-03.json, 129 calls on 2026-12-03.
 
 Error = estimate − walked. The threshold, declared on 2026-11-01, is the bold ±2-minute column (at least 70%) with the MAE below the straight-line baseline's. The other columns are diagnostics; the tolerance revised on 2026-11-05, min(25%, 2 minutes), is not a pass/fail line. Intervals: 95% percentile bootstrap, 10,000 resamples of the walks.
 
-![Cumulative share of walks within x minutes](walking-compare-2026-12-03-84ea049d2.svg)
+![Cumulative share of walks within x minutes](walking-compare-2026-12-03-006f34b38.svg)
 
 ## The 30 stopwatch walks
 
