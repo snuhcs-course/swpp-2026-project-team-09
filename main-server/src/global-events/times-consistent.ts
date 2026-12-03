@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { isApplicationLabelled } from './application-lines.js';
@@ -18,6 +19,15 @@ import {
 // whichever line the model quoted. Only a line that writes a day with a time is read, so that a programme's running
 // order is not, nor is an application period. A day and its time may be written on two lines, "일시: 11월 3일" above
 // "시간: 19:00 ~ 21:00", and are then read as one; times listed under a day are a running order, and are not.
+
+// A time written only roughly, "오후 1시경", "1시쯤", "13:00 무렵": an end the post guesses, never another start
+// (P05-132). The checks read the line without it, and the session publishes no end read from it.
+export const APPROXIMATE_TIME =
+  /(?:오전|오후|낮|밤|저녁)?\s*\d{1,2}(?:\s*시(?:\s*\d{1,2}\s*분)?|:\d{2})\s*(?:경|쯤|무렵)/gu;
+
+export function withoutApproximateTimes(line: string): string {
+  return line.replaceAll(APPROXIMATE_TIME, ' ');
+}
 
 // The worker's line for one session of an extra.snu programme: "[2회차] 기간: …".
 const SESSION_LINE = /^\[(\d+)회차\]/u;
@@ -37,7 +47,7 @@ export function sessionNumber(pieces: string[], position: number, lines: string[
 const TIME_FIELD = /^[\s\-*·•※■□●○▶>]*(?:(?:진행|행사|강의|교육|수업|활동|운영)\s*)?(?:시간|time)\s*[:：]/iu;
 
 // The line as read, and the index of its first line: a time field under a line of a day alone is read after that day.
-function readLine(lines: string[], index: number): { line: string; from: number } {
+export function readLine(lines: string[], index: number): { line: string; from: number } {
   const line = lines[index] ?? '';
   const above = lines[index - 1];
   const dayAlone = above !== undefined && writtenDays(above).length > 0 && writtenTimes(above).length === 0;
@@ -80,7 +90,7 @@ export function timesConsistent(
       return true;
     }
     return lineAgrees(
-      writtenTimes(line).filter(({ day }) => isWrittenDay(day, start, now)),
+      writtenTimes(withoutApproximateTimes(line)).filter(({ day }) => isWrittenDay(day, start, now)),
       start,
       end,
     );

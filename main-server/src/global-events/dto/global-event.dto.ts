@@ -151,7 +151,7 @@ export interface JudgementDto {
   outcome: JudgementOutcome | null;
   failure: string | null;
   attempts: number;
-  announcesEvent: boolean | null;
+  isEvent: boolean | null;
   sessions: JudgedSession[];
   modelId: string | null;
   judgedAt: string | null;
@@ -162,7 +162,7 @@ function toJudgementDto(judgement: Judgement): JudgementDto {
     outcome: judgement.outcome,
     failure: judgement.failure,
     attempts: judgement.attempts,
-    announcesEvent: judgement.announcesEvent,
+    isEvent: judgement.isEvent,
     sessions: storedSessions(judgement.sessions),
     modelId: judgement.modelId,
     judgedAt: judgement.judgedAt?.toISOString() ?? null,

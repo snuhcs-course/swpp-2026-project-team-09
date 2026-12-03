@@ -19,7 +19,7 @@ const TITLE = '장애인식개선주간';
 function judged(postLines: string[], session: Partial<AnsweredSession>): JudgedSession {
   const [result] = checkedSessions(
     {
-      announcesEvent: true,
+      isEvent: true,
       sessions: [
         {
           start: '2026-11-03T11:00',

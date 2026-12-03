@@ -344,7 +344,9 @@ page's session tables (`[1] 회차`):
   `교육(활동)장소`. A place of `-` is no place.
 - Its `readFrom` is `body`, so that the main server's rules read the field as they read a post's own time line. Three kinds
   of field would then be published wrongly, and are kept from the rules. The site fills in 00:00 where it has no time of
-  day, so a start at 00:00 is sent as a day, and its end takes the same form. A session of more than 24 hours is often a period to apply or to take part
+  day, so a start at 00:00 is sent as a day, and its end takes the same form. A field at 00:00 at both ends over several
+  days, "2026.09.16. 00:00 ~ 2026.10.28. 00:00", is a placeholder that names no day people gather, and is sent with no
+  time at all; its line stays in the description. A session of more than 24 hours is often a period to apply or to take part
   in, and one with no end may not be one sitting, so both are sent with `readFrom` null: the time stays for an
   Administrator and the Judgement.
 - Each session's 강좌명 is sent as its `name`, unless it is the programme's title or `-`. The main server makes the

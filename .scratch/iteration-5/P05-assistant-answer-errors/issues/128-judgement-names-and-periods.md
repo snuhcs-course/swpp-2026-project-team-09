@@ -66,6 +66,34 @@ The admin site is unchanged: it still shows "Over a period". Showing the name an
 - [x] The answer builders of the unit and integration tests take `name`, `period` and the two new line lists. The eight integration files that build answers were run once: 71 passed (the admin API's Judgement still lists only the start, end and place lines).
 - [x] `main-server/README.md` says what the model answers and the two checks.
 
+## Second revision (2026-12-03, the user's rulings through the orchestrator)
+
+Measured once, together:
+
+- `announcesEvent` is `isEvent`: the answer's schema, the prompt, the first check's name, `JudgementDto` for the admin site (`admin/src/main-server.ts`), and the Prisma field `Judgement.isEvent`, which stays mapped to the column `announces_event` (no migration). What still holds the old key, and is read without rewriting it: a stored Judgement's `sessions` JSON, whose checks named `announcesEvent` are read as `isEvent` (`storedSessions`); the evaluation's saved answers under `main-server/eval/results/` (`base.json`, `up*.json`, `period-and-names.json`, and the set A/B runs), read through `savedAnswerRead` (`eval/collection/old-answers.ts`), which also gives an answer before this ticket its `name: null` and `period` from `overPeriod`. Set C's and set A/B's gold labels keep their own key; collection-set-2 renames set C's.
+- What an event is, in the prompt: "a set time and place on campus that people could go to together". An open recruiting talk, a job fair and a contest's or recruitment's open briefing are events. The contest, the recruitment, interviews, a scholarship, sittings only for those already chosen, and a notice that names no day people gather are not. A span alone, such as "2026.09.16. 00:00 ~ 2026.10.28. 00:00", is not an event.
+- The worker sends an extra.snu row at 00:00 at both ends over several days with no time at all; its line stays in the description (`worker-server/test/extra-snu-page-parser.unit.test.ts`, failed before).
+- `dateAgrees` reads a quoted time field with the day line above it, as `timesConsistent` does: the second revision quoted only "시간: 오전 11시 50분 발제 시작 / …" for c-091 and c-096 (`approximate-times.unit.test.ts`, failed before).
+
+```diff
+20c20,21
+< // hours and days left out, in place of the flag `overPeriod`.
+---
+> // hours and days left out, in place of the flag `overPeriod`; `isEvent` in place of `announcesEvent`, with the user's
+> // rulings of 2026-12-03 on what an event is.
+23c24
+< Decide first whether the notice announces an event people attend at a set time: a talk, a class, a performance, an exhibition. A contest, a call for applicants or members, a scholarship, or a notice with no gathering does not; then set announcesEvent to false and give no sessions.
+---
+> Decide first whether the notice gives an event: a set time and place on campus that people could go to together. A talk, a class, a performance, an exhibition, an open recruiting talk or a job fair is one, and so is the open briefing of a contest or of a recruitment. The contest itself, the recruitment, interviews, a scholarship, sittings only for those already chosen, and a notice that names no day people gather are not: a notice that gives only a span, such as an application or activity period "2026.09.16. 00:00 ~ 2026.10.28. 00:00", with no day of it on which people meet, is not an event. When it is not, set isEvent to false and give no sessions.
+```
+
+Answers in `eval/results/collection-c-experiments/period-and-names-2.json`: 43 calls, 0 failed, **USD 0.029**.
+
+| Policy time-and-place, both Sources, this commit's checks | ① wrongly taken | ① precision | ② start right | ② end right | ② title right | ② invented | ③ published right | ③ found | ③ wrong |
+| --------------------------------------------------------- | --------------- | ----------- | ------------- | ----------- | ------------- | ---------- | ----------------- | ------- | ------- |
+| First revision's answers                                  | 5               | 49/54       | 82/90         | 78/90       | 59/90         | 11         | 50/54             | 50/62   | 4       |
+| Second revision's answers                                 | 1               | 48/49       | 87/89         | 83/89       | 62/89         | 6          | 50/54             | 50/62   | 4       |
+
 ## Comments
 
 ### Agent usage (2026-12-03)

@@ -27,6 +27,7 @@ import { type JudgedSession } from './judgement-answer.js';
 import { checkedSessions, placedSessions } from './judgement-checks.js';
 import { askForJudgement, type JudgementLimits } from './judgement-model.js';
 import { maskedPost } from './judgement-post.js';
+import { namesOtherDays } from './other-days.js';
 import { POST_SOURCE_NAMES, POST_SOURCES } from './post-sources.js';
 
 // A Judgement is tried at most this many times, whatever happens to each try: a try counts when it is claimed.
@@ -72,9 +73,16 @@ export function isChangedByAdministrator({ sessions }: Pick<PostWithOwnSessions,
   return sessions.some(({ globalEvent }) => globalEvent.version !== 1);
 }
 
-// Whether the post has a Draft a Judgement may read.
+// Whether the post has a Draft a Judgement may read, or the rules read all its sessions and its text names another day.
 function isJudgeable(post: Pick<PostWithOwnSessions, 'sessions'>): boolean {
-  return !isChangedByAdministrator(post) && judgedDrafts(post).length > 0;
+  if (isChangedByAdministrator(post)) {
+    return false;
+  }
+  const readStarts = post.sessions.flatMap(({ readByRules, globalEvent: { startsAt } }) =>
+    readByRules && startsAt !== null ? [startsAt] : [],
+  );
+  const text = post.sessions[0]?.globalEvent.description ?? '';
+  return judgedDrafts(post).length > 0 || namesOtherDays(text, readStarts);
 }
 
 // Whether the step should come back to a post for its Judgement: a try is running or was left by a server that stopped,
@@ -224,8 +232,8 @@ export class JudgementsService {
         readStarts: readStartsOf(post, attached),
       });
       answered = {
-        outcome: answer.announcesEvent ? JudgementOutcome.judged : JudgementOutcome.no_event,
-        announcesEvent: answer.announcesEvent,
+        outcome: answer.isEvent ? JudgementOutcome.judged : JudgementOutcome.no_event,
+        isEvent: answer.isEvent,
         sessions,
         modelId,
         judgedAt: now,

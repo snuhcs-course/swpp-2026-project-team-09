@@ -256,3 +256,34 @@ describe('namedPlace, on a Source without a campus', () => {
     expect(named(text)).toBeNull();
   });
 });
+
+// Set C's development part (P05-131): place wordings of real posts the rules and the Judgement refused.
+describe('namedPlace, on a Source whose campus is Gwanak, of wordings that name a Place', () => {
+  it.each([
+    ['in person, then a building number', '대면 · 61동 320호', '61'],
+    ['a generic name, a floor, then an office in it', '학생회관 5층 대학생활문화원', '63'],
+    ["the university's own SNU Commons before a generic name", 'SNU Commons 학생회관 2층 라운지', '63'],
+    ["SNU Commons before a Place's name", 'SNU Commons 중앙도서관 본관 1층', '62'],
+  ])('%s → that Place', (_as, text, number) => {
+    expect(named(text, 'gwanak')?.number).toBe(number);
+  });
+});
+
+// The user's question of 2026-12-03, "장소는 학교 안이어야하는데 그것을 ai가 잘 판단할 수 있으려나?": code decides, and a
+// place marked elsewhere names no Place, whatever Gwanak building its words share.
+describe('namedPlace, on a Source whose campus is Gwanak, of real places off the campus', () => {
+  it.each([
+    ['a room of 연건 whose building Gwanak also has', '의과대학 행정관 208호'],
+    ['연건 by its institute', '의학연구원'],
+    ['연건 by its institute, with a room', '의학연구원 2층 회의실'],
+    ['a hotel in another city', '인천 네스트호텔'],
+    ['a city of another province', '충남 서산시'],
+    ['a province by its short name', '경북 경주시 컨벤션센터'],
+    ['a hotel in Seoul', '서울 신라호텔 다이너스티홀'],
+    ['a district office', '관악구청 대강당'],
+    ['the dental school of 연건', '치의학대학원 3층 강의실'],
+    ['online only', '온라인'],
+  ])('%s, %s → no Place', (_as, text) => {
+    expect(named(text, 'gwanak')).toBeNull();
+  });
+});

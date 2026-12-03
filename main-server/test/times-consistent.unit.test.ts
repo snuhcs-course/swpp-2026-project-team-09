@@ -30,7 +30,7 @@ function session(quoted: string, start: string, end: string | null): AnsweredSes
 // The checks each session fails, on a post of `lines` and the place line.
 function failing(lines: string[], sessions: AnsweredSession[]): JudgementCheck[][] {
   return checkedSessions(
-    { announcesEvent: true, sessions },
+    { isEvent: true, sessions },
     {
       post: { title: '공개 강연', text: [...lines, PLACE_LINE].join('\n') },
       source: POST_SOURCES.snu_events,

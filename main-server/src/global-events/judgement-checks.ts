@@ -31,9 +31,10 @@ import { isElsewhere, namedPlace } from './named-place.js';
 import { nameInLines, periodInLines, periodQuoted } from './names-and-periods.js';
 import { openDays } from './period-days.js';
 import { hasTimeOfDay } from './time-of-day.js';
-import { enclosingLines, normalised, quotedPieces } from './quoted-lines.js';
+import { enclosingLines, normalised, quotedPieces, withDayAbove } from './quoted-lines.js';
 import { type PostSourceSettings } from './post-sources.js';
 import { verdictOf } from './session-verdict.js';
+import { roughEndDropped } from './rough-ends.js';
 import { sessionNumber, timesConsistent } from './times-consistent.js';
 
 // The server's checks of a Judgement (ADR 0008). The model decides nothing: a session is published only when every
@@ -78,18 +79,23 @@ function daysAmong(quotes: string[]): WrittenDay[] {
 }
 
 // The start's day is in its lines, and the end's in its own, or in the start's when it ends on the day it starts.
-function dateAgrees(session: AnsweredSession, start: JudgedTime | null, end: JudgedTime | null, now: Date): boolean {
+function dateAgrees(
+  session: AnsweredSession,
+  [start, end]: [JudgedTime | null, JudgedTime | null],
+  lines: string[],
+  now: Date,
+): boolean {
   if (start === null || (session.end !== null && end === null)) {
     return false;
   }
-  const startDays = daysAmong(session.lines.start);
+  const startDays = daysAmong(withDayAbove(session.lines.start, lines));
   if (!startDays.some((day) => isWrittenDay(day, start, now))) {
     return false;
   }
   if (end === null) {
     return true;
   }
-  const endDays = daysAmong(session.lines.end);
+  const endDays = daysAmong(withDayAbove(session.lines.end, lines));
   return isSameDay(end, start) || endDays.some((day) => isWrittenDay(day, end, now));
 }
 
@@ -181,16 +187,16 @@ export function matchedPlace(
 function checksOf(
   session: AnsweredSession,
   position: number,
-  { announcesEvent, isNew, named }: { announcesEvent: boolean; isNew: boolean; named: PlaceDto | null },
+  { isEvent, isNew, named }: { isEvent: boolean; isNew: boolean; named: PlaceDto | null },
   { post, now, dayOnly }: CheckContext,
 ): Record<JudgementCheck, boolean> {
   const lines = postLines(post);
   const start = session.start === null ? null : readJudgedTime(session.start);
   const end = session.end === null ? null : readJudgedTime(session.end);
   return {
-    announcesEvent,
+    isEvent,
     linesInPost: linesInPost(session, lines),
-    dateAgrees: dateAgrees(session, start, end, now),
+    dateAgrees: dateAgrees(session, [start, end], lines, now),
     weekdayAgrees: weekdayIn(session.lines.start, start) && weekdayIn(session.lines.end, end),
     timeAgrees: clockIn(session.lines.start, start) && clockIn(session.lines.end, end),
     notApplicationPeriod: notApplicationPeriod(session, lines),
@@ -220,7 +226,7 @@ function checksOf(
 // The sessions of an answer with each check. A session is not new when the rules read its start, or when the answer
 // already gave its start and place.
 // A passing session over a period becomes one session for each day it is held (`period-days.ts`).
-export function checkedSessions({ announcesEvent, sessions }: JudgementAnswer, context: CheckContext): JudgedSession[] {
+export function checkedSessions({ isEvent, sessions }: JudgementAnswer, context: CheckContext): JudgedSession[] {
   const seen = new Set<string>();
   const checked = sessions.map((session, position): JudgedSession => {
     const at = session.start === null ? null : (readJudgedTime(session.start)?.at ?? null);
@@ -228,7 +234,7 @@ export function checkedSessions({ announcesEvent, sessions }: JudgementAnswer, c
     const isNew = !seen.has(key) && !context.readStarts.some((read) => read.getTime() === at?.getTime());
     seen.add(key);
     const named = matchedPlace(session.place, context.source, context.places);
-    const passes = checksOf(session, position, { announcesEvent, isNew, named }, context);
+    const passes = checksOf(session, position, { isEvent, isNew, named }, context);
     const results = JUDGEMENT_CHECKS.map((name) => ({ name, passed: passes[name] }));
     return {
       ...session,
@@ -241,7 +247,7 @@ export function checkedSessions({ announcesEvent, sessions }: JudgementAnswer, c
   });
   const isNew = (start: string): boolean =>
     !context.readStarts.some((read) => read.getTime() === readJudgedTime(start)?.at.getTime());
-  return checked.flatMap((session) => openDays(session, isNew));
+  return checked.flatMap((session) => openDays(roughEndDropped(session, context.post), isNew));
 }
 
 // Whether a Draft is the one the worker read this session into: it has the session's start, or its day alone.

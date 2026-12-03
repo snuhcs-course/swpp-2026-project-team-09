@@ -60,15 +60,15 @@ export function answeredSession(changes: Partial<AnsweredSession> = {}): Answere
   };
 }
 
-export function answer(sessions: AnsweredSession[] = [answeredSession()], announcesEvent = true): Step {
-  return { text: JSON.stringify({ announcesEvent, sessions }) };
+export function answer(sessions: AnsweredSession[] = [answeredSession()], isEvent = true): Step {
+  return { text: JSON.stringify({ isEvent, sessions }) };
 }
 
 const judgementSchema = z.object({
   outcome: z.string().nullable(),
   failure: z.string().nullable(),
   attempts: z.number(),
-  announcesEvent: z.boolean().nullable(),
+  isEvent: z.boolean().nullable(),
   modelId: z.string().nullable(),
   judgedAt: z.string().nullable(),
   sessions: z.array(

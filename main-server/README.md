@@ -911,10 +911,13 @@ message, so at the latest at that Source's next scheduled Collection.
 A Global Event's `timeOfDayKnown` is false when only its day is known: its start is that day's 00:00 in Korea, and the
 app says "시간 미정" instead of the hours. A session the worker read as a day alone is stored so; a Judgement's session
 with a day alone, or at the 00:00 extra.snu writes, is false, one with a time true. Every event stored before is true.
-Such a sitting fails `hasTimeOfDay` and stays a Draft unless `DAY_ONLY_PUBLICATION=on` (default `off`), which lets a
-Judgement publish a day alone and the days of a period without hours. The rules never publish a day alone, since the
-post may give its time elsewhere, which a Judgement reads. It stays off until the app that lets a 파티 set the time of
-such an event (P06 ticket 214) is released (P05-130).
+Such a sitting fails `hasTimeOfDay` and stays a Draft unless `DAY_ONLY_PUBLICATION=on` (default `off`), which
+publishes it as "시간 미정" with no Administrator step, as long as its place names a Place: a Judgement then publishes a
+day alone and the days of a period without hours; and a day alone the worker read from the post's own time line is
+published as the rules' own session once no Judgement will settle the post (Judgements off, or none could be made;
+`day-only-sittings.ts`). The rules do not take such a session before a Judgement, since the post may give its time
+elsewhere, which a Judgement reads. The setting is to be turned on when the app that lets a 파티 set the time of such an
+event (P06 ticket 214) is released (P05-130).
 
 With the setting `AUTOMATIC_PUBLICATION=off` (default `on`) the step publishes nothing: it still stores Judgements and
 attachments, every other session stays a Draft for an Administrator, and turning it on again does not publish those. [infra/production/README.md](../infra/production/README.md)
@@ -1088,7 +1091,7 @@ DTO the app receives carries any of it. An entry of that list:
 ```
 
 The `judgement` of an event's page holds `outcome` (`judged`, `no_event` for a post called no event, `failed` for one that
-could not be made, `null` while a try runs), `failure`, `attempts`, `announcesEvent`, `modelId`, `judgedAt` and `sessions`,
+could not be made, `null` while a try runs), `failure`, `attempts`, `isEvent` (stored in the column `announces_event`), `modelId`, `judgedAt` and `sessions`,
 each with `start`, `end`, `place`, `name`, `period`, `overPeriod` (whether it has a period), `lines`, `placeId`, `checks` (each `name` and `passed`), `passed` and
 `globalEventId`, the event it was published as or attached to, or the Draft it fills or waits in.
 

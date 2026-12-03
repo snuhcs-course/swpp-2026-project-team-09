@@ -56,7 +56,7 @@ describe('draftValues', () => {
   });
 
   it('fills the time when only the event check and the place fail', () => {
-    expect(valuesOf(failing('announcesEvent', 'placeMatches'))).toMatchObject({
+    expect(valuesOf(failing('isEvent', 'placeMatches'))).toMatchObject({
       startsAt: new Date('2085-11-05T14:00:00+09:00'),
       place: KEPT.place,
     });

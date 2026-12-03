@@ -6,11 +6,11 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { modelThrough } from '../../src/assistant/model-port.js';
-import { type AnsweredSession, type JudgementAnswer } from '../../src/global-events/judgement-answer.js';
 import { pricesOf } from '../cost.ts';
 import { dotEnv, EVAL_KEYS } from '../options.ts';
 import { type Asked, LIMITS } from './c-posters-call.ts';
 import { ModelCalls } from './model-calls.ts';
+import { inNewShape } from './old-answers.ts';
 import { type ReadPost } from './read-post.ts';
 
 // The saved Judgements a set C run reads, one file per prompt variant in collection-c-experiments: `base` (Haiku 5.5,
@@ -19,41 +19,6 @@ import { type ReadPost } from './read-post.ts';
 
 const RUN = new URL('../results/collection-c-experiments/', import.meta.url);
 const MODEL = 'anthropic/claude-haiku-5.5';
-
-// An answer of the shape before P05-128: a flag `overPeriod`, no names, no period.
-interface OldSession extends Omit<AnsweredSession, 'name' | 'period' | 'lines'> {
-  overPeriod: boolean;
-  lines: Pick<AnsweredSession['lines'], 'start' | 'end' | 'place'>;
-}
-
-function isOld(session: AnsweredSession | OldSession): session is OldSession {
-  return 'overPeriod' in session;
-}
-
-// The old flag read as a period held every day at no stated hours, which is all it said.
-export function inNewShape(answer: JudgementAnswer | null): JudgementAnswer | null {
-  if (answer === null) {
-    return null;
-  }
-  const sessions: (AnsweredSession | OldSession)[] = answer.sessions;
-  return {
-    announcesEvent: answer.announcesEvent,
-    sessions: sessions.map((session) => {
-      if (!isOld(session)) {
-        return session;
-      }
-      const { start, end, place, overPeriod, lines } = session;
-      return {
-        start,
-        end,
-        place,
-        name: null,
-        period: overPeriod ? { weekdays: null, hours: { start: null, end: null }, except: [] } : null,
-        lines: { start: lines.start, end: lines.end, place: lines.place, name: [], period: [] },
-      };
-    }),
-  };
-}
 
 export class SavedAnswers {
   private readonly answers: Record<string, Asked>;
