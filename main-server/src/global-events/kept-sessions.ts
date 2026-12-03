@@ -2,13 +2,15 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Prisma, SessionAttachment } from '../generated/prisma/client.js';
 import { type PlaceDto } from '../places/dto/place.dto.js';
 import { type JudgedSession } from './judgement-answer.js';
 import { type PostWithOwnSessions } from './judgements.service.js';
-import { createDraft, publishedValues } from './session-settling.js';
+import { publishedValues } from './draft-values.js';
+import { createDraft } from './session-settling.js';
 
 // With automatic publication off, a passing session stays in a Draft of the post. Should attaching the others have
 // taken every Draft, the session gets one, or nothing would be left of it.

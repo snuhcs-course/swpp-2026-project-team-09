@@ -6,6 +6,7 @@
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Injectable, Logger } from '@nestjs/common';
@@ -36,13 +37,8 @@ import { attachLinked } from './same-event.js';
 import { SameEventChoicesService } from './same-event-choices.service.js';
 import { settleDaysAlone } from './day-only-sittings.js';
 import { keepLeftSessions } from './kept-sessions.js';
-import {
-  draftValues,
-  publishedValues,
-  settleJudgedSession,
-  settleReadByRules,
-  settleUnpublishedSession,
-} from './session-settling.js';
+import { draftValues, publishedValues } from './draft-values.js';
+import { settleJudgedSession, settleReadByRules, settleUnpublishedSession } from './session-settling.js';
 import { type StepSwitches } from './session-comparison.js';
 import { verdictOf } from './session-verdict.js';
 import { StepSwitchesService } from './step-switches.service.js';

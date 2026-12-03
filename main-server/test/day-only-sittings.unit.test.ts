@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions of a sitting whose day is known and not its time (P05-130), with DAY_ONLY_PUBLICATION off and on: a day
@@ -12,7 +13,7 @@ import { type CollectedSession } from '../src/global-events/dto/events-collected
 import { type AnsweredSession, type JudgedSession } from '../src/global-events/judgement-answer.js';
 import { checkedSessions } from '../src/global-events/judgement-checks.js';
 import { POST_SOURCES } from '../src/global-events/post-sources.js';
-import { publishedValues } from '../src/global-events/session-settling.js';
+import { publishedValues } from '../src/global-events/draft-values.js';
 
 const PLACE = { id: 'b', name: '제1공학관', number: '301', latitude: 37.45, longitude: 126.95 };
 const PLACE_LINE = '- 장소: 301동 117호';

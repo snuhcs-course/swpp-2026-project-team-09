@@ -3,10 +3,11 @@
  *
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { JUDGEMENT_CHECKS, type JudgedSession } from '../src/global-events/judgement-answer.js';
-import { draftValues } from '../src/global-events/session-settling.js';
+import { draftValues } from '../src/global-events/draft-values.js';
 import { verdictOf } from '../src/global-events/session-verdict.js';
 import { type PlaceDto } from '../src/places/dto/place.dto.js';
 
