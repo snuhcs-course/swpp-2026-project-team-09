@@ -11,9 +11,11 @@ import { type GoldItemC, POLICIES, type Rate, scoreC, type SystemSession, wilson
 import { goldCSchema, LABEL_FILES, readCollectionFile, setCSchema } from './sets.ts';
 
 // Set C's run with the rules alone, `r0`, which `pnpm eval:collection:c` starts: no model is asked. A session the rules
-// read is published as it is. The record goes to eval/results/collection-c-r0.{json,md}.
+// read is published as it is. The record goes to eval/results/collection-c-r0.{json,md}; with SET_C_PART=development it
+// reads that part alone and goes to collection-c-r0-development.{json,md}.
 
 const RESULTS = new URL('../results/', import.meta.url);
+const PART = process.env.SET_C_PART ?? null;
 
 function rate(value: Rate): string {
   const [low, high] = wilson(value);
@@ -28,7 +30,8 @@ it('scores set C with the rules alone', async () => {
   const saved = savedPosts();
   const sources = new Map<string, string>();
   const published: SystemSession[] = [];
-  for (const { id, post } of readCollectionFile('set-c.yaml', setCSchema)) {
+  const drawn = readCollectionFile('set-c.yaml', setCSchema).filter(({ part }) => PART === null || part === PART);
+  for (const { id, post } of drawn) {
     const record = saved.get(post);
     if (record === undefined) {
       throw new Error(`${post} is not in posts.yaml`);
@@ -40,7 +43,7 @@ it('scores set C with the rules alone', async () => {
       }
     }
   }
-  const gold = readCollectionFile(LABEL_FILES.cGold, goldCSchema).items;
+  const gold = readCollectionFile(LABEL_FILES.cGold, goldCSchema).items.filter(({ id }) => sources.has(id));
   const groups: [string, GoldItemC[]][] = [
     ['SNU Now', gold.filter(({ id }) => sources.get(id) === 'snu_events')],
     ['extra.snu', gold.filter(({ id }) => sources.get(id) === 'extra_snu')],
@@ -51,7 +54,7 @@ it('scores set C with the rules alone', async () => {
     groups: groups.map(([name, items]) => ({ name, score: scoreC(items, published, policy, placeIds) })),
   }));
   const lines = [
-    '# Set C, r0: the rules alone',
+    `# Set C, r0: the rules alone${PART === null ? '' : `, ${PART} part`}`,
     '',
     'Rates with Wilson 95% intervals. No model was asked.',
     '',
@@ -65,7 +68,8 @@ it('scores set C with the rules alone', async () => {
     ),
   ];
   mkdirSync(RESULTS, { recursive: true });
-  writeFileSync(new URL('collection-c-r0.json', RESULTS), JSON.stringify({ published, scores }, null, 1));
-  writeFileSync(new URL('collection-c-r0.md', RESULTS), `${lines.join('\n')}\n`);
+  const name = PART === null ? 'collection-c-r0' : `collection-c-r0-${PART}`;
+  writeFileSync(new URL(`${name}.json`, RESULTS), JSON.stringify({ published, scores }, null, 1));
+  writeFileSync(new URL(`${name}.md`, RESULTS), `${lines.join('\n')}\n`);
   expect(scores).toHaveLength(POLICIES.length);
 });
