@@ -5,6 +5,7 @@
  * 2026-10-02  Opus 5.5   prompted by fyoon46
  * 2026-10-03  Opus 5.5   prompted by fyoon46
  * 2026-10-22  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -84,7 +85,7 @@ describe('Loading the seed', () => {
     const places = await prisma.place.findMany({ omit: { id: true, outlines: true } });
     // 215 Places with a number and 8 without of the campus map inside the outline, by
     // .scratch/research/external-sources.md §6.2, and the gatehouse within the Boundary's 10 m.
-    expect(places).toHaveLength(230);
+    expect(places).toHaveLength(231);
     expect(places).toEqual(expect.arrayContaining(loadedEntries));
     expect(places.map(({ name }) => name)).not.toContain('Test');
   });

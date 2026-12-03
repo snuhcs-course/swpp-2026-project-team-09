@@ -1,7 +1,7 @@
 {
   "type": "FeatureCollection",
   "exportedFrom": "https://overpass-api.de/api/interpreter",
-  "query": "[out:json][timeout:25];(way(id:193893586);way(id:1485386282);way(id:1469808348);way(id:185936754);way(id:386891065);way(id:320671088);way(id:320671915);way(id:320671917);way(id:320671919);way(id:320671921);way(id:320667500);way(id:347802748);way(id:482220677);way(id:383390147););out geom;",
+  "query": "[out:json][timeout:25];(way(id:193893586);way(id:1485386282);way(id:1469808348);way(id:185936754);way(id:386891065);way(id:320671088);way(id:320671915);way(id:320671917);way(id:320671919);way(id:320671921);way(id:320667500);way(id:347802748);way(id:482220677);way(id:383390147);way(id:251647187););out geom;",
   "exportedOn": "2026-10-03",
   "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
   "features": [
@@ -360,6 +360,26 @@
             [126.9513463, 37.4569646],
             [126.9513076, 37.4572977],
             [126.9510902, 37.4572783]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/251647187",
+      "properties": {
+        "name": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [126.9498795, 37.4605465],
+            [126.9506711, 37.4611574],
+            [126.9512386, 37.460694],
+            [126.950447, 37.4600832],
+            [126.9502261, 37.4602635],
+            [126.9498795, 37.4605465]
           ]
         ]
       }

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -53,7 +54,7 @@ describe("An Administrator's list of Places", () => {
     const places = await adminPlaces();
     const listed = await request(app.getHttpServer()).get('/places').auth(user.accessToken, { type: 'bearer' });
 
-    expect(places).toHaveLength(230);
+    expect(places).toHaveLength(231);
     expect(places.map(({ origin: _origin, outlines: _outlines, ...place }) => place)).toEqual(listed.body);
     expect(
       z

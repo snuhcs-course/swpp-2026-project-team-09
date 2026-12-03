@@ -3,6 +3,7 @@
  *
  * 2026-10-02  Opus 5.5   prompted by TaeHyun79
  * 2026-10-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { readFile, writeFile } from 'node:fs/promises';
@@ -33,11 +34,15 @@ const MISSING_PLACES = new Map([
   ['체육문화교육연구동(71-1동)', '71-1'],
   ['901', '901'],
 ]);
+// The Places the campus map does not list whose element in OpenStreetMap has no name, by the element and the name
+// the campus uses. 잔디광장 is the lawn in front of 행정관, drawn as a park.
+const UNNAMED_PLACES = new Map([['way/251647187', '잔디광장']]);
 // In the order of an Overpass bounding box.
 const CAMPUS_EXTENT = { south: 37.4470628, west: 126.9474475, north: 37.4692598, east: 126.9612239 };
 const MISSING_PLACES_QUERY =
   `[out:json][timeout:25][bbox:${Object.values(CAMPUS_EXTENT).join(',')}];(` +
   [...MISSING_PLACES.keys()].map((name) => `nwr["building"]["name"="${name}"];`).join('') +
+  [...UNNAMED_PLACES.keys()].map((id) => id.replace(/^(\w+)\/(\d+)$/u, '$1(id:$2);')).join('') +
   ');out tags center;';
 
 const pointSchema = z.object({ lat: z.number(), lon: z.number() });
@@ -53,7 +58,12 @@ const boundaryAnswerSchema = z.object({
 const placesAnswerSchema = z.object({
   osm3s: copyrightSchema,
   elements: z.array(
-    z.object({ type: z.string(), id: z.number(), tags: z.object({ name: z.string() }), center: pointSchema }),
+    z.object({
+      type: z.string(),
+      id: z.number(),
+      tags: z.object({ name: z.string().optional() }),
+      center: pointSchema,
+    }),
   ),
 });
 
@@ -173,16 +183,21 @@ async function exportCampusMapShuttleStops(): Promise<void> {
 
 async function exportOpenStreetMapPlaces(): Promise<void> {
   const { osm3s, elements } = placesAnswerSchema.parse(await overpass(MISSING_PLACES_QUERY));
-  const places = elements.map(({ type, id, tags, center }) => ({
-    id: `${type}/${id}`,
-    number: MISSING_PLACES.get(tags.name),
-    name: tags.name,
-    // The centre of the element's bounding box, as Overpass computes it.
-    latitude: center.lat,
-    longitude: center.lon,
-  }));
-  if (places.length !== MISSING_PLACES.size || new Set(places.map(({ name }) => name)).size !== places.length) {
-    throw new Error(`Expected one element of each of: ${[...MISSING_PLACES.keys()].join(', ')}`);
+  const places = elements.map(({ type, id, tags, center }) => {
+    const unnamed = UNNAMED_PLACES.get(`${type}/${id}`);
+    const name = unnamed ?? tags.name ?? '';
+    return {
+      id: `${type}/${id}`,
+      number: unnamed === undefined ? (MISSING_PLACES.get(name) ?? null) : null,
+      name,
+      // The centre of the element's bounding box, as Overpass computes it.
+      latitude: center.lat,
+      longitude: center.lon,
+    };
+  });
+  const expected = [...MISSING_PLACES.keys(), ...UNNAMED_PLACES.values()];
+  if (places.length !== expected.length || !expected.every((name) => places.some((place) => place.name === name))) {
+    throw new Error(`Expected one element of each of: ${expected.join(', ')}`);
   }
   await write('openstreetmap-places.json', {
     exportedFrom: OVERPASS,

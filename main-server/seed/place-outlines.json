@@ -59,6 +59,11 @@
       "name": "자하연",
       "outlines": ["way/383390147"],
       "why": "A pond, which the national map's building layer does not draw. OpenStreetMap does."
+    },
+    {
+      "name": "잔디광장",
+      "outlines": ["way/251647187"],
+      "why": "The national map's building layer draws no lawn. OpenStreetMap draws the lawn in front of 행정관 as a park."
     }
   ]
 }

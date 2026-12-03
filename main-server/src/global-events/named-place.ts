@@ -6,6 +6,7 @@
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { PlaceDto } from '../places/dto/place.dto.js';
@@ -66,8 +67,11 @@ const GENERIC_PLACE_NAMES = new Set([
 // Words that place the campus, not another facility: "서울대학교 관악캠퍼스 내 체육관".
 const AROUND = /캠퍼스|내|안/gu;
 
-// A room as a place writes it beside a building's name.
-const ROOM_NAME = /(?:대|소)?강당|강의실|세미나실|회의실|로비/gu;
+// A room as a place writes it beside a building's name, or a stage beside a square's.
+const ROOM_NAME = /(?:대|소)?강당|강의실|세미나실|회의실|로비|(?:야외)?무대/gu;
+
+// What lies between a Place written as a landmark and the Place it shows the way to: "행정관 앞 잔디광장".
+const BESIDE = /^\s*(?:앞|옆|뒤|맞은편|건너편)\s*$/u;
 
 // A street address. The campus's own is 관악로 1.
 const STREET = /([가-힣\d]+)(?:로|길)\s*\d+/gu;
@@ -156,6 +160,20 @@ function nameMentions(text: string, places: PlaceDto[]): NameMention[] {
   return [...bySpan.values()];
 }
 
+// A Place's name written only to show the way to the Place named right after it, as 행정관 in "행정관 앞 잔디광장", is
+// blanked out, so that the text names the second alone.
+function withoutLandmarks(text: string, names: NameMention[]): { text: string; names: NameMention[] } {
+  const landmarks = names.filter((landmark) =>
+    names.some((other) => other.start > landmark.end && BESIDE.test(text.slice(landmark.end, other.start))),
+  );
+  let blanked = text;
+  for (const { start, end } of landmarks) {
+    const through = names.find((other) => other.start > end && BESIDE.test(text.slice(end, other.start)))?.start ?? end;
+    blanked = blanked.slice(0, start) + ' '.repeat(through - start) + blanked.slice(through);
+  }
+  return { text: blanked, names: names.filter((name) => !landmarks.includes(name)) };
+}
+
 // The text cut where it lists several, but not inside a name: 데이터사이언스대학원 및 공과대학 강의동 1 is one Place.
 function parts(text: string, names: Span[]): Span[] {
   const cuts = [...text.matchAll(SEPARATOR)].filter(
@@ -225,11 +243,11 @@ export function namedPlace(
   if (placeText === null) {
     return null;
   }
-  const text = placeText.replaceAll('\u00A0', ' ').replaceAll(LINK, ' ').replaceAll(GLUED_CAMPUS, '$1 ');
-  if (isElsewhere(text)) {
+  const written = placeText.replaceAll('\u00A0', ' ').replaceAll(LINK, ' ').replaceAll(GLUED_CAMPUS, '$1 ');
+  if (isElsewhere(written)) {
     return null;
   }
-  const names = nameMentions(text, places);
+  const { text, names } = withoutLandmarks(written, nameMentions(written, places));
   const numbers = [...text.matchAll(NUMBER)].map(({ index, 1: number }) => ({ start: index, number }));
   const namesCampus = ON_CAMPUS.test(text);
   const assumed = !namesCampus && campusDefault === 'gwanak';

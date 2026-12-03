@@ -3,6 +3,7 @@
  *
  * 2026-10-02  Opus 5.5   prompted by TaeHyun79
  * 2026-10-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -54,7 +55,7 @@ describe("A User's list of Places", () => {
   it('lists each Place with its number, name and coordinates, in the order of the numbers', async () => {
     const places = await served('/places');
 
-    expect(places).toHaveLength(230);
+    expect(places).toHaveLength(231);
     expect(places.slice(0, 3)).toMatchObject([
       { number: '1', name: '인문관1', latitude: 37.46027, longitude: 126.95234 },
       { number: '2', name: '인문관2', latitude: 37.46038, longitude: 126.95295 },
@@ -67,7 +68,7 @@ describe("A User's list of Places", () => {
   it('ends with the Places that have no number, in the Korean order of their names', async () => {
     const places = await served('/places');
 
-    expect(places.slice(-9)).toMatchObject(
+    expect(places.slice(-10)).toMatchObject(
       [
         '공대테니스장',
         '관악사운동장',
@@ -76,6 +77,7 @@ describe("A User's list of Places", () => {
         '서울대 정문',
         '야구장',
         '자하연',
+        '잔디광장',
         '종합운동장',
         '테니스장',
       ].map((name) => ({ number: null, name })),
@@ -113,6 +115,12 @@ describe("A User's search of the Places", () => {
 
     expect(places).toMatchObject([{ number: '302', name: '제2공학관', latitude: 37.44887, longitude: 126.95265 }]);
     expect(await served('/places/search', { q: '302동' })).toEqual(places);
+  });
+
+  it.each(['잔디광장', '잔디'])('finds 잔디광장, the lawn in front of 행정관, by %s', async (q) => {
+    const places = await served('/places/search', { q });
+
+    expect(places).toMatchObject([{ number: null, name: '잔디광장', latitude: 37.4606203, longitude: 126.950559 }]);
   });
 
   it('ignores the case of Latin letters', async () => {

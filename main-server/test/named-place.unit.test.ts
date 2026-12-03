@@ -3,6 +3,7 @@
  *
  * 2026-10-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: a place naming one Place, several, none or somewhere else, by README.md's rules for Global Events, on the
@@ -27,7 +28,13 @@ const campusMapFile = z.object({
 });
 const openStreetMapFile = z.object({
   places: z.array(
-    z.object({ id: z.string(), number: z.string(), name: z.string(), latitude: z.number(), longitude: z.number() }),
+    z.object({
+      id: z.string(),
+      number: z.string().nullable(),
+      name: z.string(),
+      latitude: z.number(),
+      longitude: z.number(),
+    }),
   ),
 });
 const nationalMapFile = z.object({
@@ -43,7 +50,7 @@ const outlinesFile = z.object({
 });
 
 // The Places the seed loads (README.md: Seed data): the campus map's inside the Campus Boundary, without its test row
-// and with `관악 223동[우석경제관]` read as 우석경제관, OpenStreetMap's two, and the national map's four.
+// and with `관악 223동[우석경제관]` read as 우석경제관, OpenStreetMap's three, and the national map's four.
 async function seedPlaces(): Promise<PlaceDto[]> {
   const boundary = await readCampusBoundary(SEED_DIRECTORY);
   const { rows } = await readSeedFile(SEED_DIRECTORY, 'campus-map-places.json', campusMapFile);
@@ -95,8 +102,8 @@ function named(text: string | null, campusDefault: CampusDefault = null): Pick<P
 }
 
 describe('The Places seed, as these tests read it', () => {
-  it('its files → the 230 Places that test/seed.integration.test.ts finds loaded', () => {
-    expect(places).toHaveLength(230);
+  it('its files → the 231 Places that test/seed.integration.test.ts finds loaded', () => {
+    expect(places).toHaveLength(231);
   });
 });
 
@@ -217,6 +224,22 @@ describe('namedPlace, on a Source whose campus is Gwanak', () => {
     ['another institution', '한빛복지재단 문화관 강당'],
   ])('a name with more than a floor or a room, after %s → no Place', (_as, text) => {
     expect(named(text, 'gwanak')).toBeNull();
+  });
+});
+
+// The place lines of the posts of 2026's 건강주간 on extra.snu and snu.ac.kr, which hold 잔디광장 in front of 행정관.
+describe('namedPlace, on the places of 잔디광장', () => {
+  it.each([
+    ['alone', '잔디광장'],
+    ['with its stage', '잔디광장 야외무대'],
+    ['after the Place it is in front of', '행정관 앞 잔디광장'],
+    ['after the Place it is in front of, with its stage', '행정관 앞 잔디광장 야외무대'],
+  ])('잔디광장 %s → 잔디광장', (_as, text) => {
+    expect(named(text, 'gwanak')).toEqual({ number: null, name: '잔디광장' });
+  });
+
+  it("a Place in front of another, with the university's name → the second", () => {
+    expect(named('서울대학교 행정관 앞 잔디광장')).toEqual({ number: null, name: '잔디광장' });
   });
 });
 

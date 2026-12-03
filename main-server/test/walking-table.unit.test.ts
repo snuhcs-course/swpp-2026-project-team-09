@@ -3,6 +3,7 @@
  *
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { readCampusBoundary } from '../src/common/campus-boundary.js';
@@ -25,16 +26,27 @@ describe('the committed walking table', () => {
   });
 });
 
-// The committed table's seconds between two Places by their numbers, in that direction.
-async function secondsBetween(fromNumber: string, toNumber: string): Promise<number> {
+// The committed table's seconds between two Places by their numbers, or by the name of a Place without one, in that
+// direction.
+async function secondsBetween(from: string, to: string): Promise<number> {
   const table = await readSeedFile(SEED_DIRECTORY, WALKING_TABLE_FILE, walkingTableSchema);
   const places = await readSeedPlaces(SEED_DIRECTORY, await readCampusBoundary(SEED_DIRECTORY));
-  const row = (number: string): number => {
-    const id = places.find((place) => place.number === number)?.id;
+  const row = (numberOrName: string): number => {
+    const id = places.find(({ number, name }) => (number ?? name) === numberOrName)?.id;
     return table.places.findIndex((place) => place.id === id);
   };
-  return table.placeToPlace[row(fromNumber)]?.[row(toNumber)] ?? Number.NaN;
+  return table.placeToPlace[row(from)]?.[row(to)] ?? Number.NaN;
 }
+
+// 잔디광장 lies in front of 행정관 (60), about 50 m from its door: the table walks it both ways in under 3 minutes.
+describe('the committed walking table, for 잔디광장', () => {
+  it('walks from 잔디광장 to 행정관 (60) and back', async () => {
+    expect(await secondsBetween('잔디광장', '60')).toBeGreaterThan(0);
+    expect(await secondsBetween('잔디광장', '60')).toBeLessThan(180);
+    expect(await secondsBetween('60', '잔디광장')).toBeGreaterThan(0);
+    expect(await secondsBetween('60', '잔디광장')).toBeLessThan(180);
+  });
+});
 
 // P04 ticket 77: the table counts the climb by Tobler's hiking function between the two ends, so a way up and the way
 // down differ (the user's phone on 2026-11-26 showed (관악사)학부 생활관 (919) to 제2공학관 (302), 114 m up, as long as

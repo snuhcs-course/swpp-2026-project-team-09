@@ -3,6 +3,7 @@
  *
  * 2026-10-03  Opus 5.5   prompted by fyoon46
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { v5 as uuidv5 } from 'uuid';
@@ -28,7 +29,13 @@ const campusMapFileSchema = z.object({
 
 const openStreetMapFileSchema = z.object({
   places: z.array(
-    z.object({ id: z.string(), number: z.string(), name: z.string(), latitude: z.number(), longitude: z.number() }),
+    z.object({
+      id: z.string(),
+      number: z.string().nullable(),
+      name: z.string(),
+      latitude: z.number(),
+      longitude: z.number(),
+    }),
   ),
 });
 

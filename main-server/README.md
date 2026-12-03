@@ -991,8 +991,9 @@ its start ([Assistant](#assistant)); the AI's choice reads it for each call.
   time (`timesConsistent`, `times-consistent.ts`). On a Source whose `campusDefault` is `gwanak` (both are,
   `post-sources.ts`), a place that does not write 서울대 is read on Gwanak when it holds none of `ELSEWHERE`'s markers
   (another campus, a hospital, a station, a `…대학교`, a district of Seoul, a province, a flat, another street) and writes
-  nothing beside a Place's name or number but a floor or a room: `301동 2층 세미나실` is 301동 and `문화관 로비` 문화관, but `고려대 문화관`
-  and `OO구민체육센터 2층 체육관` are no Place. A name that other institutions use too (`GENERIC_PLACE_NAMES` in `named-place.ts`,
+  nothing beside a Place's name or number but a floor, a room or a stage: `301동 2층 세미나실` is 301동 and `문화관 로비` 문화관, but `고려대 문화관`
+  and `OO구민체육센터 2층 체육관` are no Place. A Place written only to show the way to the next, with 앞, 옆, 뒤, 맞은편 or
+  건너편 between them, is a landmark and not read: `행정관 앞 잔디광장 야외무대` is 잔디광장. A name that other institutions use too (`GENERIC_PLACE_NAMES` in `named-place.ts`,
   such as 체육관 or 미술관) is not matched after another facility's name, 서울대 or not. `timesConsistent` reads every line that
   writes a day with a time, its start and any end, and a time field under a line of a day alone (`일시: 11월 3일` above `시간:
 19:00 ~ 21:00`) as one line. It does not read any other line with a time and no day, such as a running order, nor one
@@ -3699,7 +3700,7 @@ into the database.
 | -------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | `campus-boundary.geojson`        | The Campus Boundary, read by the server and not loaded                                                  | OpenStreetMap, through Overpass                      |
 | `campus-map-places.json`         | The campus map's Places, as it serves them                                                              | The campus map, `map.snu.ac.kr`                      |
-| `openstreetmap-places.json`      | Two Places that the campus map does not list                                                            | OpenStreetMap, through Overpass                      |
+| `openstreetmap-places.json`      | Three Places that the campus map does not list; 잔디광장 by its element, which has no name              | OpenStreetMap, through Overpass                      |
 | `national-map-places.json`       | More Places that the campus map does not list, each by its polygon                                      | Written by hand                                      |
 | `national-map-outlines.geojson`  | The polygons of the campus's buildings, each with its label                                             | A file that a person downloads from VWorld           |
 | `openstreetmap-outlines.geojson` | The outlines that `place-outlines.json` takes from OpenStreetMap                                        | OpenStreetMap, through Overpass                      |
