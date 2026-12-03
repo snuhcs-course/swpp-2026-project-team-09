@@ -3,17 +3,17 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { endIsUncertain, findBlocks, startIsUncertain } from './blocks';
-import { columnsFromGridLines } from './grid';
-import type { OcrPixels } from './native-ocr';
-import { decodePixels } from './pixels';
+import { endIsUncertain, findBlocks, startIsUncertain } from './blocks.js';
+import { columnsFromGridLines } from './grid.js';
+import { decodePixels, type SmallCopy } from './pixels.js';
 
-// P15-52: the class blocks of a timetable screenshot from its pixels alone, for the main server's reader: each block's
+// P15-52: the class blocks of a timetable screenshot from its pixels alone, for the reader: each block's
 // day column (counted from the left), its top and bottom in the picture's pixels, its colour, and whether its bottom
 // fades out. No text is used, so no OCR'd label can misplace anything: the server's AI reads the labels and each
-// block's rough times and text, and the server fits the pixels to those times (`grid-mapping.ts` there).
+// block's rough times and text, and the server fits the pixels to those times (`grid-mapping.ts`).
 
 export interface GridBlock {
   // The day column, from 0 at the left.
@@ -33,7 +33,7 @@ export interface GridGeometry {
   blocks: GridBlock[];
 }
 
-// A block the pixels found and do not send: a block cut at its top, whose start is not on the picture, or two side by
+// A block the pixels found and do not pass on: a block cut at its top, whose start is not on the picture, or two side by
 // side that cannot be read as two whole classes. The import counts it among what it could not add. Two classes side by
 // side that start and end together are sent, each with its side (P05 ticket 92).
 export interface SkippedBlock {
@@ -41,18 +41,18 @@ export interface SkippedBlock {
   reason: 'too-narrow' | 'start-uncertain';
 }
 
-// The blocks of the small copy the native module gives, or null when no evenly spaced day columns are found: the AI
-// then reads the whole picture. A block cut at its top (a scrolled timetable) is not among them but in `skipped`, which
-// stays on the phone and is counted with what the server left out.
-export function gridGeometry(pixels: OcrPixels): (GridGeometry & { skipped: SkippedBlock[] }) | null {
-  const image = decodePixels(pixels);
+// The blocks of the picture's small copy (`small-copy.ts`), or null when no evenly spaced day columns are found: the AI
+// then reads the whole picture. A block cut at its top (a scrolled timetable) is not among them but in `skipped`, counted
+// with what the reading left out.
+export function gridGeometry(copy: SmallCopy): (GridGeometry & { skipped: SkippedBlock[] }) | null {
+  const image = decodePixels(copy);
   const columns = columnsFromGridLines(image, image.height * 0.1, image.height * 0.9);
   if (columns === null || columns.length === 0) {
     return null;
   }
   // An hour is at least a fortieth of a phone screenshot's height; a quarter of it is the smallest block kept.
   const found = findBlocks(image, columns, image.height / 40, 0);
-  const { scale } = pixels;
+  const { scale } = copy;
   const skipped: SkippedBlock[] = [];
   const blocks = found.flatMap((block): GridBlock[] => {
     const column = columns.findIndex((one) => one.weekday === block.column.weekday);

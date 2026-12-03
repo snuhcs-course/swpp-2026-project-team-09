@@ -4,9 +4,10 @@
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-22  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type PixelImage, pixelImage } from '@/features/timetable-ocr/pixels';
+import { type PixelImage, pixelImage } from '../src/timetable-reading/grid-finding/pixels.js';
 
 // A drawn timetable for the pixel steps' unit tests: a picture 330 wide (717 high unless asked) with grid lines. White
 // with grey lines by default; a theme draws it dark.
@@ -68,25 +69,8 @@ export class Canvas {
   }
 
   base64(): string {
-    return encodeBase64(this.rgba);
+    return Buffer.from(this.rgba).toString('base64');
   }
-}
-
-const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-
-function encodeBase64(bytes: Uint8Array): string {
-  const out: string[] = [];
-  for (let index = 0; index < bytes.length; index += 3) {
-    const triple = ((bytes[index] ?? 0) << 16) | ((bytes[index + 1] ?? 0) << 8) | (bytes[index + 2] ?? 0);
-    const left = bytes.length - index;
-    out.push(
-      ALPHABET[(triple >> 18) & 63] ?? '',
-      ALPHABET[(triple >> 12) & 63] ?? '',
-      left > 1 ? (ALPHABET[(triple >> 6) & 63] ?? '') : '=',
-      left > 2 ? (ALPHABET[triple & 63] ?? '') : '=',
-    );
-  }
-  return out.join('');
 }
 
 // The grid: a vertical line at each column edge and a horizontal one at each hour from 9 to `last`.

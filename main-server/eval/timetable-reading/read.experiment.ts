@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -9,6 +10,8 @@ import { wrapLanguageModel } from 'ai';
 import { modelThrough } from '../../src/assistant/model-port.js';
 import { checkedReading } from '../../src/timetable-reading/reading-checks.js';
 import { type GridOptions } from '../../src/timetable-reading/grid-reading.js';
+import { pictureGrid } from '../../src/timetable-reading/picture-grid.js';
+import { MOST_BLOCKS } from '../../src/timetable-reading/reading-checks.js';
 import { readAnswer } from '../../src/timetable-reading/timetable-reading.service.js';
 import { blocksOf, gridOf } from './boxes.ts';
 import { imageOf, namesOf, scoreReading, truthOf } from './score.ts';
@@ -19,7 +22,8 @@ import { imageOf, namesOf, scoreReading, truthOf } from './score.ts';
 // its tokens, calls and time; prints each reading's score and the cost, and the reasoning tokens the provider reports,
 // which show whether the model thought first.
 //
-//   READ_MODE=grid    the phone's label-free grid is sent (grids/), the model reads labels, text and rough times
+//   READ_MODE=picture the server finds the label-free grid on the picture alone (P06 ticket 213), as the route does
+//   READ_MODE=grid    the phone's saved label-free grid is sent (grids/), the model reads labels, text and rough times
 //   READ_MODE=blocks  the earlier design: blocks placed with ML Kit's labels (blocks/), the model reads their text
 //   READ_MODE=whole   the picture alone
 //   ONLY=snutt-1,snutt-4   some screenshots; SYNTHETIC=1 the synthetic ones too
@@ -101,6 +105,18 @@ interface Run {
   prices: { input: number; output: number };
 }
 
+// What is sent with the picture in each mode: the grid the server finds on it, the phone's saved grid or blocks, or
+// nothing.
+async function foundFor(mode: string, name: string, picture: Uint8Array): Promise<Parameters<typeof readAnswer>[2]> {
+  if (mode === 'picture') {
+    return { grid: (await pictureGrid(picture, MOST_BLOCKS))?.grid ?? null };
+  }
+  if (mode === 'grid') {
+    return { grid: gridOf(name) };
+  }
+  return mode === 'blocks' ? { blocks: blocksOf(name) } : {};
+}
+
 // One reading of one screenshot: saved, scored and logged; its cost in USD.
 async function readOnce(
   run: Run,
@@ -109,11 +125,22 @@ async function readOnce(
   image: { data: Uint8Array; mediaType: string },
 ): Promise<number> {
   const { model, modelId, mode, usage, prices } = run;
-  const found = mode === 'grid' ? { grid: gridOf(name) } : mode === 'blocks' ? { blocks: blocksOf(name) } : {};
   const before = { ...usage };
   const started = performance.now();
+  const found = await foundFor(mode, name, image.data);
+  const finding = performance.now();
   const { answer, mapped, raw } = await readAnswer(model, image, found, LIMITS, OPTIONS);
-  const ms = Math.round(performance.now() - started);
+  const modelled = performance.now();
+  const reading = checkedReading(answer);
+  const checked = performance.now();
+  const ms = Math.round(checked - started);
+  // Where the time went: the server's decoding and finding of the blocks (0 for a saved grid), the model's calls, and
+  // the checks.
+  const times = {
+    findingMs: Math.round(finding - started),
+    modelMs: Math.round(modelled - finding),
+    checksMs: Math.round(checked - modelled),
+  };
   const [input, output, calls] = [usage.input - before.input, usage.output - before.output, usage.calls - before.calls];
   const [reasoning, thought] = [usage.reasoning - before.reasoning, usage.thought - before.thought];
   const spent = input * prices.input + output * prices.output;
@@ -124,6 +151,7 @@ async function readOnce(
     mode,
     mapped,
     ms,
+    times,
     inputTokens: input,
     outputTokens: output,
     reasoningTokens: reasoning,
@@ -133,10 +161,10 @@ async function readOnce(
     raw,
   };
   writeFileSync(new URL(`${name}.${n}.json`, ANSWERS), `${JSON.stringify(saved, null, 2)}\n`);
-  const { wrong, ...counts } = scoreReading(checkedReading(answer), truthOf(name));
+  const { wrong, ...counts } = scoreReading(reading, truthOf(name));
   const faults = wrong.length === 0 ? '' : `\n  ${wrong.join('\n  ')}`;
   say(
-    `${name}.${n} ${ms} ms, ${calls} calls (${thought} thought, ${reasoning} reasoning tokens), mapped ${String(mapped)}, ${input}/${output} tokens, USD ${spent.toFixed(5)}: ${JSON.stringify(counts)}${faults}`,
+    `${name}.${n} ${ms} ms (finding ${times.findingMs}, model ${times.modelMs}, checks ${times.checksMs}), ${calls} calls (${thought} thought, ${reasoning} reasoning tokens), mapped ${String(mapped)}, ${input}/${output} tokens, USD ${spent.toFixed(5)}: ${JSON.stringify(counts)}${faults}`,
   );
   return spent;
 }

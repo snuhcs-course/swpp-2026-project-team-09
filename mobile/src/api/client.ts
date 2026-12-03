@@ -31,6 +31,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type {
@@ -44,7 +45,7 @@ import type {
 import type { InvitationCard, OwnWay } from './invitation-card-types';
 import type { Lookup, Tapped } from './lookup-types';
 import type { LocationMissing } from './refusal-types';
-import type { SentGrid, ServerTimetableReading } from './timetable-reading-types';
+import type { ServerTimetableReading } from './timetable-reading-types';
 import { mockClient } from './mock/client';
 import { tellAskLevels } from './plan-asks';
 import { serverClient } from './server/client';
@@ -153,7 +154,7 @@ export interface ApiClient extends KeptNotificationsClient {
   // A screenshot of a timetable, in base64, read by the main server's AI (P15-52), with the grid the phone found on it
   // from its pixels, or null. Refused with 422 UNREADABLE_IMAGE, 429 for the day's readings used up, 503 when it cannot read now,
   // and 404 by a main server without the route.
-  readTimetableImage: (image: string, grid: SentGrid | null) => Promise<ServerTimetableReading>;
+  readTimetableImage: (image: string) => Promise<ServerTimetableReading>;
   listPlaces: () => Promise<Place[]>;
   // The Places whose name holds the words, or whose number they are, with or without 동.
   listGlobalEvents: () => Promise<ListedGlobalEvent[]>;
@@ -324,7 +325,7 @@ export const apiClient: ShownClient = {
   replaceClass: (classId, save) => chosen().replaceClass(classId, save),
   deleteClass: (classId) => chosen().deleteClass(classId),
   resetTimetable: () => chosen().resetTimetable(),
-  readTimetableImage: (image, grid) => chosen().readTimetableImage(image, grid),
+  readTimetableImage: (image) => chosen().readTimetableImage(image),
   listPlaces: () => chosen().listPlaces(),
   listGlobalEvents: () => chosen().listGlobalEvents(),
   setFavoriteEvent: (globalEventId, favorite) => chosen().setFavoriteEvent(globalEventId, favorite),

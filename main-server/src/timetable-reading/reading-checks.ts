@@ -4,6 +4,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -69,7 +70,11 @@ export type LeftOutReason =
   | 'too-long'
   // One more time than a class may have, or a time crossing another meeting of the same name (one meeting read
   // twice is merged instead).
-  | 'too-many-times';
+  | 'too-many-times'
+  // Found on the picture by the server and not read (P06 ticket 213): cut at its top, or one of two side by side that
+  // cannot be read as two classes.
+  | 'start-uncertain'
+  | 'too-narrow';
 
 export interface LeftOut {
   weekday: Weekday | null;

@@ -3,6 +3,7 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
@@ -18,9 +19,11 @@ export const MOST_BLOCKS = CHECKED_BLOCKS;
 
 // The picture in base64, as the app's image picker gives it: at most 5 MB once decoded (the body limit is
 // READING_BODY_LIMIT, json-body-limit.ts).
-// With it, what the phone found on the picture from its pixels alone (`gridGeometry` in the app): how many day columns,
-// and each class block's column, top and bottom in the picture's pixels, fill colour and whether its bottom fades out.
-// The model then reads the labels and each block's text and rough times, and the code places the blocks.
+// With it, from an app before P06 ticket 213, what the phone found on the picture from its pixels alone: how many day
+// columns, and each class block's column, top and bottom in the picture's pixels, fill colour and whether its bottom
+// fades out. Without it the server finds the same on the picture (`picture-grid.ts`); `findOnServer` has the server
+// find them even when they are sent, for the evaluation. The model then reads the labels and each block's text and
+// rough times, and the code places the blocks.
 const colour = z.number().min(0).max(255);
 const readingSchema = z.strictObject({
   image: z
@@ -46,6 +49,7 @@ const readingSchema = z.strictObject({
     })
     .nullable()
     .default(null),
+  findOnServer: z.boolean().default(false),
 });
 
 // P15-52: a signed-in User's screenshot of a weekly timetable read into classes. Nothing is stored, so a repeat
@@ -60,6 +64,6 @@ export class TimetableReadingController {
     @CurrentUser() user: SignedInUser,
     @Body({ schema: readingSchema }) body: z.infer<typeof readingSchema>,
   ): Promise<ServedReading> {
-    return this.readings.read(user.id, body.image, body.grid);
+    return this.readings.read(user.id, body.image, body.grid, body.findOnServer);
   }
 }

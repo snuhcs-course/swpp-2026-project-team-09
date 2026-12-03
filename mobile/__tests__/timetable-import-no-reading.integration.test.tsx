@@ -2,17 +2,17 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { launchImageLibraryAsync } from 'expo-image-picker';
 import { pass, screen } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { answered, startFresh } from './support/mocks';
-import { OCR, openMe, read, tile, toast, twoClasses, untilToast } from './support/timetable-import';
+import { openMe, read, tile, toast, twoClasses, untilToast } from './support/timetable-import';
 import { ApiError } from '@/api/errors';
 import { mockClient } from '@/api/mock/client';
 import type { Place } from '@/api/types';
-import type { OcrReading } from '@/features/timetable-ocr/native-ocr';
 import type { Reading } from '@/features/timetable-ocr/server-reading';
 import { readVersions } from '@/features/timetable/versions';
 import { agreeToReading, readingAgreed } from '@/storage/reading-notice';
@@ -40,11 +40,6 @@ jest.mock('expo-file-system', () => ({
   })),
 }));
 
-let mockReading: () => Promise<OcrReading> = () => Promise.resolve({ kind: 'read', result: OCR });
-jest.mock('@/features/timetable-ocr/native-ocr', () => ({
-  readImageText: (): Promise<OcrReading> => mockReading(),
-}));
-
 // The main server's answer, as the app makes it a reading.
 let mockRead: (places: readonly Place[]) => Reading = () => read(null, []);
 jest.mock('@/features/timetable-ocr/server-reading', () => ({
@@ -59,7 +54,6 @@ beforeEach(async () => {
   await startFresh();
   givePhone({ permission: 'granted', position: ON_CAMPUS });
   await agreeToReading();
-  mockReading = (): Promise<OcrReading> => Promise.resolve({ kind: 'read', result: OCR });
   mockRead = (): Reading => read(null, []);
   mockDeleted.length = 0;
   sent = jest.spyOn(mockClient, 'readTimetableImage').mockResolvedValue({ kind: 'none' });

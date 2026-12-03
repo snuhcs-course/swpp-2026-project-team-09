@@ -4,6 +4,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { HttpException, HttpStatus, Inject, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
@@ -16,7 +17,8 @@ import { REDIS } from '../common/redis.module.js';
 import { type Settings } from '../common/settings.js';
 import { CLOCK, type Clock } from '../quests/clock.js';
 import { LETTERS, type Weekday } from './labels.js';
-import { checkedReading, servedLeftOut, type TimetableReading } from './reading-checks.js';
+import { pictureGrid, type PictureGrid } from './picture-grid.js';
+import { checkedReading, type LeftOut, MOST_BLOCKS, servedLeftOut, type TimetableReading } from './reading-checks.js';
 import { leftOutLine, readingLogger } from './reading-log.js';
 import { blocksAnswer, listedBlocks, nearMissGroups, withSecondLook } from './second-look.js';
 import { UnreadableImageException } from './unreadable-image.exception.js';
@@ -52,7 +54,7 @@ const COUNT_LIFETIME_SECONDS = 2 * 24 * 60 * 60;
 export const MOST_IMAGE_BYTES = 5 * 1024 * 1024;
 
 // The picture's kind by its first bytes: what Claude reads (PNG, JPEG, WebP, GIF). Null for anything else, such as
-// HEIC, which the phone then reads itself.
+// HEIC, which is refused as unreadable.
 export function imageTypeOf(bytes: Uint8Array): string | null {
   const starts = (...values: number[]): boolean => values.every((value, index) => bytes[index] === value);
   if (starts(0x89, 0x50, 0x4e, 0x47)) {
@@ -86,8 +88,8 @@ export class TimetableReadingService {
     settings: ConfigService<Settings, true>,
   ) {
     this.daily = settings.get('TIMETABLE_READING_DAILY', { infer: true });
-    // One deadline over the whole reading, under the phone's own (25 s, `timetable-reading-client.ts`), so that no model
-    // call starts after the phone has given up and read the picture itself.
+    // One deadline over the whole reading, the server's finding of the blocks included, under the phone's own (25 s,
+    // `timetable-reading-client.ts`), so that no model call starts after the phone has given up.
     this.limits = {
       timeoutMs: settings.get('TIMETABLE_READING_TIMEOUT_MS', { infer: true }),
       maxOutputTokens: settings.get('TIMETABLE_READING_MAX_OUTPUT_TOKENS', { infer: true }),
@@ -95,8 +97,10 @@ export class TimetableReadingService {
   }
 
   // The classes on the picture, or why not: 422 for a picture the model cannot take, 429 once the User's readings of
-  // the day are used up, 503 when the model cannot read now. On each, the app reads the picture on the phone.
-  async read(userId: string, base64: string, grid: GridFound | null): Promise<ServedReading> {
+  // the day are used up, 503 when the model cannot read now. The blocks are the phone's when it sent them (an app
+  // before P06 ticket 213), else the server finds them on the picture; `findOnServer` has the server find them even
+  // when the phone sent its own, for the evaluation's paired comparison.
+  async read(userId: string, base64: string, sent: GridFound | null, findOnServer = false): Promise<ServedReading> {
     const bytes = Buffer.from(base64, 'base64');
     const mediaType = imageTypeOf(bytes);
     if (mediaType === null || bytes.length > MOST_IMAGE_BYTES) {
@@ -116,28 +120,27 @@ export class TimetableReadingService {
     }
     try {
       const limits = { ...this.limits, signal: AbortSignal.timeout(this.limits.timeoutMs) };
+      const started = performance.now();
+      const found = sent === null || findOnServer ? await this.foundOnServer(bytes) : null;
+      const grid = found === null ? (findOnServer ? null : sent) : found.grid;
+      const finding = performance.now();
       const { answer, mapped } = await readAnswer(chosen.model, { data: bytes, mediaType }, { grid }, limits);
-      // On the grid the answer's blocks are the phone's, in its order: its times placed from the pixels, its sides
+      const modelled = performance.now();
+      // On the grid the answer's blocks are the grid's, in its order: its times placed from the pixels, its sides
       // its own (PR 811's review).
       const placed = mapped === true;
       const sides = placed ? (grid?.blocks ?? []).map(({ side }) => side) : [];
-      const reading = checkedReading(answer, { placed, sides });
-      const counts =
-        reading.kind === 'read'
-          ? `${reading.classes.length} classes, ${reading.leftOut.length} blocks left out`
-          : 'no timetable';
-      const how = grid === null ? 'the whole picture' : mapped === true ? 'the grid' : 'the grid, its mapping refused';
-      const leftOut = reading.kind === 'read' ? reading.leftOut : [];
-      for (const one of leftOut) {
-        this.logger.warn(leftOutLine(one));
-      }
-      // Anything left out makes the summary a warning too (P05 ticket 90).
-      const summary = `A timetable was read from ${how}: ${counts}`;
-      if (leftOut.length > 0) {
-        this.logger.warn(summary);
-      } else {
-        this.logger.log(summary);
-      }
+      const checked = checkedReading(answer, { placed, sides });
+      // The blocks the server found and did not send are counted with what was left out, on the grid alone: on the
+      // whole picture's reading the model saw them itself.
+      const reading =
+        checked.kind === 'read' && placed && found !== null
+          ? { ...checked, leftOut: [...checked.leftOut, ...skippedLeftOut(found)] }
+          : checked;
+      const times = `finding ${ms(finding - started)}, model ${ms(modelled - finding)}, checks ${ms(performance.now() - modelled)}`;
+      const whose = found === null ? "the phone's grid" : "the server's grid";
+      const how = grid === null ? 'the whole picture' : mapped === true ? whose : `${whose}, its mapping refused`;
+      this.logReading(reading, how, times);
       return reading.kind === 'read'
         ? { ...reading, leftOut: servedLeftOut(reading.leftOut), usedGrid: mapped === true }
         : reading;
@@ -146,6 +149,44 @@ export class TimetableReadingService {
       throw unavailable();
     }
   }
+
+  // Each block left out as a WARN line, and the reading's summary: what it was read from, its counts and where the time
+  // went. Anything left out makes the summary a warning too (P05 ticket 90).
+  private logReading(reading: TimetableReading, how: string, times: string): void {
+    const counts =
+      reading.kind === 'read'
+        ? `${reading.classes.length} classes, ${reading.leftOut.length} blocks left out`
+        : 'no timetable';
+    const leftOut = reading.kind === 'read' ? reading.leftOut : [];
+    for (const one of leftOut) {
+      this.logger.warn(leftOutLine(one));
+    }
+    const summary = `A timetable was read from ${how}: ${counts}; ${times}`;
+    if (leftOut.length > 0) {
+      this.logger.warn(summary);
+    } else {
+      this.logger.log(summary);
+    }
+  }
+
+  // The blocks the server finds on the picture, or null: none found, or a picture that cannot be decoded, which the
+  // model may still read whole.
+  private async foundOnServer(bytes: Uint8Array): Promise<PictureGrid | null> {
+    try {
+      return await pictureGrid(bytes, MOST_BLOCKS);
+    } catch (error) {
+      this.logger.warn(`A timetable's blocks were not found: the picture was not decoded. ${causeOf(error)}`);
+      return null;
+    }
+  }
+}
+
+function ms(value: number): string {
+  return `${Math.round(value)} ms`;
+}
+
+function skippedLeftOut({ skipped }: PictureGrid): LeftOut[] {
+  return skipped.map(({ reason }) => ({ weekday: null, name: '', start: null, end: null, reason }));
 }
 
 function unavailable(): ServiceUnavailableException {

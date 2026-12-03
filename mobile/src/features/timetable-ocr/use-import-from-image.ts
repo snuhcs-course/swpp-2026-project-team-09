@@ -6,6 +6,7 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -14,7 +15,6 @@ import { launchImageLibraryAsync } from 'expo-image-picker';
 import { useCallback, useRef, useState } from 'react';
 import { apiClient } from '@/api/client';
 import { ApiError } from '@/api/errors';
-import type { SentGrid } from '@/api/timetable-reading-types';
 import { placesQuery } from '@/api/queries';
 import type { Place } from '@/api/types';
 import { type NoticeOptions, useToast } from '@/design-system';
@@ -22,8 +22,6 @@ import type { TimetableVersions } from '@/features/timetable/use-versions';
 import { MOST_VERSIONS, readVersions } from '@/features/timetable/versions';
 import { agreeToReading, readingAgreed } from '@/storage/reading-notice';
 import { type ImportPlan, importPlan, MOST_IMPORTED } from './import-plan';
-import { type OcrReading, readImageText } from './native-ocr';
-import { gridGeometry, type SkippedBlock } from './grid-geometry';
 import { type Reading, readingFromServer } from './server-reading';
 
 // `이미지로 불러오기` (P13 spec, "Importing"; P15-52): a screenshot of a timetable picked from the album is read and
@@ -117,27 +115,18 @@ function failureWords(error: unknown): string {
 
 type Outcome = { kind: 'read'; reading: Reading } | { kind: 'failed'; words: string };
 
-// The grid the phone's pixels give, to send with the picture, and the blocks it found and does not send; null without
-// the native module (it gives the pixels) or when no grid is found, and the AI then reads the whole picture.
-function phoneGrid(ocr: OcrReading): { grid: SentGrid; skipped: SkippedBlock[] } | null {
-  const found = ocr.kind === 'read' ? gridGeometry(ocr.result.pixels) : null;
-  return found === null ? null : { grid: { columns: found.columns, blocks: found.blocks }, skipped: found.skipped };
-}
-
-// The picked picture read by the main server, with the grid the phone found on its pixels.
+// The picked picture read by the main server, which finds the class blocks on it (P06 ticket 213).
 async function readPicked(
   asset: { uri: string; base64?: string | null },
   places: () => Promise<Place[]>,
 ): Promise<Outcome> {
-  const ocr = await readImageText(asset.uri);
   forgetImage(asset.uri);
   if (asset.base64 === undefined || asset.base64 === null) {
     return { kind: 'failed', words: CANNOT_READ };
   }
-  const found = phoneGrid(ocr);
   try {
-    const answer = await apiClient.readTimetableImage(asset.base64, found?.grid ?? null);
-    return { kind: 'read', reading: readingFromServer(answer, await places(), found?.skipped ?? []) };
+    const answer = await apiClient.readTimetableImage(asset.base64);
+    return { kind: 'read', reading: readingFromServer(answer, await places()) };
   } catch (error) {
     return { kind: 'failed', words: failureWords(error) };
   }

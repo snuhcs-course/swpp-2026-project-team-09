@@ -3,9 +3,10 @@
  *
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-22  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { BLOCK, type PixelImage } from './pixels';
+import { BLOCK, type PixelImage } from './pixels.js';
 
 // ② The mask of the coloured blocks' pixels, closed, and its connected components.
 

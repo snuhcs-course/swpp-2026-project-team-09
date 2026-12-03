@@ -2,9 +2,10 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { DARK_LAYOUT, DrawnTimetable, type Found, LIGHT_LAYOUT } from './support/timetable-ocr-drawn';
+import { DARK_LAYOUT, DrawnTimetable, type Found, LIGHT_LAYOUT } from './timetable-grid-drawn.js';
 
 // P05 ticket 92: the grid finder on drawn timetables of every kind a real one can be. Every class block is sent, but a
 // block cut at the picture's top, whose start is not on the picture, and two side by side whose rows or colours are not

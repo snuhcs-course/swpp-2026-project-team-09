@@ -3,10 +3,11 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { isTimetableReading } from '@/api/server/timetable-reading-client';
-import type { ServerTimetableReading } from '@/api/timetable-reading-types';
+import type { ServerLeftOut, ServerTimetableReading } from '@/api/timetable-reading-types';
 import type { Place } from '@/api/types';
 import { buildingOf } from '@/features/timetable-ocr/building';
 import { readingFromServer } from '@/features/timetable-ocr/server-reading';
@@ -80,31 +81,27 @@ describe('the main server’s reading', () => {
   });
 });
 
-describe('the main server’s reading with what the phone kept back', () => {
-  it('counts the blocks the phone kept back once when the server placed blocks on its grid', () => {
-    const reading = readingFromServer({ ...READ, usedGrid: true }, PLACES, [
-      { column: 3, reason: 'too-narrow' },
-      { column: 3, reason: 'too-narrow' },
-      { column: 0, reason: 'start-uncertain' },
-    ]);
-    expect(reading.kind === 'read' ? reading.leftOut.map(({ reason }) => reason) : []).toEqual([
-      'end-uncertain',
-      'too-narrow',
-      'too-narrow',
-      'start-uncertain',
-    ]);
-  });
+const left = (reason: string): ServerLeftOut => ({
+  weekday: null,
+  name: '',
+  start: null,
+  end: null,
+  reason,
+});
 
-  it('does not add them when the server read the whole picture, or does not say, so that none is counted twice', () => {
-    // The whole picture's reading reported the block cut at its top itself, as `cut`.
-    const whole = {
-      ...READ,
-      leftOut: [{ weekday: 'monday', name: '논리설계', start: '09:00', end: null, reason: 'cut' }],
-    } satisfies ServerTimetableReading;
-    for (const server of [{ ...whole, usedGrid: false }, whole]) {
-      const reading = readingFromServer(server, PLACES, [{ column: 0, reason: 'start-uncertain' }]);
-      expect(reading.kind === 'read' ? reading.leftOut.map(({ reason }) => reason) : []).toEqual(['end-uncertain']);
-    }
+describe('what the main server left out', () => {
+  // P06 ticket 213: the server finds the blocks and counts those it did not read with its own reasons.
+  it('keeps the reasons of blocks the server found and did not read, and reads its others as checks or cut ends', () => {
+    const reading = readingFromServer(
+      { ...READ, usedGrid: true, leftOut: [left('start-uncertain'), left('too-narrow'), left('cut'), left('no-day')] },
+      PLACES,
+    );
+    expect(reading.kind === 'read' ? reading.leftOut.map(({ reason }) => reason) : []).toEqual([
+      'start-uncertain',
+      'too-narrow',
+      'end-uncertain',
+      'unchecked',
+    ]);
   });
 
   it('takes `usedGrid` as a boolean or absent', () => {

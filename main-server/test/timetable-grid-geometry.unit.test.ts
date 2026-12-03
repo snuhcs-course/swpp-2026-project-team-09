@@ -5,54 +5,31 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { gridGeometry } from '@/features/timetable-ocr/grid-geometry';
-import type { OcrPixels } from '@/features/timetable-ocr/native-ocr';
+import { gridGeometry } from '../src/timetable-reading/grid-finding/grid-geometry.js';
+import type { SmallCopy } from '../src/timetable-reading/grid-finding/pixels.js';
+import { NEW_SCREENSHOTS, savedCopy, savedGrid, SCREENSHOTS, truthCount } from './timetable-grid-screenshots.js';
+import { BLUE, COLUMN, DARK, GREEN, gridCanvas, LEFT, ORANGE, rowOf } from './timetable-grid-synthetic.js';
 
-import everytime1 from '../../main-server/eval/timetable-reading/grids/everytime-1.json';
-import snutt1 from '../../main-server/eval/timetable-reading/grids/snutt-1.json';
-import snutt2 from '../../main-server/eval/timetable-reading/grids/snutt-2.json';
-import snutt3 from '../../main-server/eval/timetable-reading/grids/snutt-3.json';
-import everytime2 from '../../main-server/eval/timetable-reading/grids/everytime-2.json';
-import everytimeDark1 from '../../main-server/eval/timetable-reading/grids/everytime-dark-1.json';
-import snutt4 from '../../main-server/eval/timetable-reading/grids/snutt-4.json';
-import snuttDark1 from '../../main-server/eval/timetable-reading/grids/snutt-dark-1.json';
-import snuttGrey1 from '../../main-server/eval/timetable-reading/grids/snutt-grey-1.json';
-import { ocrOutput, SCREENSHOTS, truth } from './support/timetable-ocr';
-import { BLUE, COLUMN, DARK, GREEN, gridCanvas, LEFT, ORANGE, rowOf } from './support/timetable-ocr-synthetic';
-import { NEW_SCREENSHOTS, newPixels, newTruth } from './support/timetable-ocr-new';
-
-// P15-52: the grid the phone sends with a screenshot (`gridGeometry`), from the picture's small copy alone: no ML Kit
+// P15-52: the grid found on a screenshot (`gridGeometry`), from the picture's small copy alone: no ML Kit
 // text and no hand-placed label is used. On the nine screenshots it finds every class block, and marks the three that
 // fade out behind SNUTT's tab bar; what it gives is what the server's experiment and tests read
 // (`main-server/eval/timetable-reading/grids/<name>.json`).
 
-const SAVED: Record<string, unknown> = {
-  'everytime-1': everytime1,
-  'snutt-1': snutt1,
-  'snutt-2': snutt2,
-  'snutt-3': snutt3,
-  'everytime-2': everytime2,
-  'everytime-dark-1': everytimeDark1,
-  'snutt-4': snutt4,
-  'snutt-dark-1': snuttDark1,
-  'snutt-grey-1': snuttGrey1,
-};
-
 const FADING: Record<string, number> = { 'snutt-2': 1, 'snutt-3': 1, 'snutt-grey-1': 1 };
 
-const CASES: [string, OcrPixels, number][] = [
-  ...SCREENSHOTS.map((name): [string, OcrPixels, number] => [name, ocrOutput(name).pixels, truth(name).times.length]),
-  ...NEW_SCREENSHOTS.map((name): [string, OcrPixels, number] => [name, newPixels(name), newTruth(name).times.length]),
-];
+const CASES: [string, SmallCopy, number][] = [...SCREENSHOTS, ...NEW_SCREENSHOTS].map(
+  (name): [string, SmallCopy, number] => [name, savedCopy(name), truthCount(name)],
+);
 
 describe.each(CASES)('the grid of %s', (name, pixels, count) => {
   it('holds every class block, the fading ones marked, as saved for the server', () => {
     const grid = gridGeometry(pixels);
     expect(grid?.blocks).toHaveLength(count);
     expect(grid?.blocks.filter(({ fades }) => fades)).toHaveLength(FADING[name] ?? 0);
-    expect({ columns: grid?.columns, blocks: grid?.blocks }).toEqual(SAVED[name]);
+    expect({ columns: grid?.columns, blocks: grid?.blocks }).toEqual(savedGrid(name));
     expect(grid?.skipped).toEqual([]);
   });
 });
