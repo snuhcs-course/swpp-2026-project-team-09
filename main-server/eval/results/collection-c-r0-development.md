@@ -1,12 +1,55 @@
-# Set C, r0: the rules alone, development part
+# Set C, r0: the rules alone, the development part
 
-Rates with Wilson 95% intervals. No model was asked.
+No model was asked. Rates with Wilson 95% intervals.
 
-| Policy | Source | Published right | Found | Missed | Wrongly published | Events: precision | Events: recall |
+## time-and-place
+
+① Is it an event (per post)
+
+| | Found | Missed | Wrongly taken | Rightly left | Recall | Precision |
+| --- | --- | --- | --- | --- | --- | --- |
+| SNU Now | 12 | 17 | 0 | 1 | 12/29 [0.26, 0.59] | 12/12 [0.76, 1.00] |
+| extra.snu | 6 | 19 | 0 | 5 | 6/25 [0.11, 0.43] | 6/6 [0.61, 1.00] |
+| Both | 18 | 36 | 0 | 6 | 18/54 [0.22, 0.47] | 18/18 [0.82, 1.00] |
+
+② The sittings (of the posts that announce an event; start, end, place and title among those found)
+
+| | Found | Start right | End right | Place right | Title right | Invented | Posts with every sitting right |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| time-and-place | SNU Now | 10/12 = 0.833 [0.55, 0.95] | 10/27 = 0.370 [0.22, 0.56] | 17 | 2 | 12/12 = 1.000 [0.76, 1.00] | 12/29 = 0.414 [0.26, 0.59] |
-| time-and-place | extra.snu | 13/13 = 1.000 [0.77, 1.00] | 13/35 = 0.371 [0.23, 0.54] | 22 | 0 | 6/6 = 1.000 [0.61, 1.00] | 6/25 = 0.240 [0.11, 0.43] |
-| time-and-place | Both | 23/25 = 0.920 [0.75, 0.98] | 23/62 = 0.371 [0.26, 0.50] | 39 | 2 | 18/18 = 1.000 [0.82, 1.00] | 18/54 = 0.333 [0.22, 0.47] |
-| day-alone | SNU Now | 10/12 = 0.833 [0.55, 0.95] | 10/27 = 0.370 [0.22, 0.56] | 17 | 2 | 12/12 = 1.000 [0.76, 1.00] | 12/29 = 0.414 [0.26, 0.59] |
-| day-alone | extra.snu | 13/13 = 1.000 [0.77, 1.00] | 13/40 = 0.325 [0.20, 0.48] | 27 | 0 | 6/6 = 1.000 [0.61, 1.00] | 6/25 = 0.240 [0.11, 0.43] |
-| day-alone | Both | 23/25 = 0.920 [0.75, 0.98] | 23/67 = 0.343 [0.24, 0.46] | 44 | 2 | 18/18 = 1.000 [0.82, 1.00] | 18/54 = 0.333 [0.22, 0.47] |
+| SNU Now | 12/40 [0.18, 0.45] | 11/12 [0.65, 0.99] | 12/12 [0.76, 1.00] | 11/12 [0.65, 0.99] | 7/12 [0.32, 0.81] | 0 | 5/29 [0.08, 0.35] |
+| extra.snu | 13/64 [0.12, 0.32] | 13/13 [0.77, 1.00] | 13/13 [0.77, 1.00] | 13/13 [0.77, 1.00] | 13/13 [0.77, 1.00] | 0 | 6/25 [0.11, 0.43] |
+| Both | 25/104 [0.17, 0.33] | 24/25 [0.80, 0.99] | 25/25 [0.87, 1.00] | 24/25 [0.80, 0.99] | 20/25 [0.61, 0.91] | 0 | 11/54 [0.12, 0.33] |
+
+③ What the app publishes
+
+| | Published right | Found | Missed | Wrongly published |
+| --- | --- | --- | --- | --- |
+| SNU Now | 10/12 [0.55, 0.95] | 10/27 [0.22, 0.56] | 17 | 2 |
+| extra.snu | 13/13 [0.77, 1.00] | 13/35 [0.23, 0.54] | 22 | 0 |
+| Both | 23/25 [0.75, 0.98] | 23/62 [0.26, 0.50] | 39 | 2 |
+
+## day-alone
+
+① Is it an event (per post)
+
+| | Found | Missed | Wrongly taken | Rightly left | Recall | Precision |
+| --- | --- | --- | --- | --- | --- | --- |
+| SNU Now | 12 | 17 | 0 | 1 | 12/29 [0.26, 0.59] | 12/12 [0.76, 1.00] |
+| extra.snu | 6 | 19 | 0 | 5 | 6/25 [0.11, 0.43] | 6/6 [0.61, 1.00] |
+| Both | 18 | 36 | 0 | 6 | 18/54 [0.22, 0.47] | 18/18 [0.82, 1.00] |
+
+② The sittings (of the posts that announce an event; start, end, place and title among those found)
+
+| | Found | Start right | End right | Place right | Title right | Invented | Posts with every sitting right |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SNU Now | 12/40 [0.18, 0.45] | 11/12 [0.65, 0.99] | 12/12 [0.76, 1.00] | 11/12 [0.65, 0.99] | 7/12 [0.32, 0.81] | 0 | 5/29 [0.08, 0.35] |
+| extra.snu | 13/64 [0.12, 0.32] | 13/13 [0.77, 1.00] | 13/13 [0.77, 1.00] | 13/13 [0.77, 1.00] | 13/13 [0.77, 1.00] | 0 | 6/25 [0.11, 0.43] |
+| Both | 25/104 [0.17, 0.33] | 24/25 [0.80, 0.99] | 25/25 [0.87, 1.00] | 24/25 [0.80, 0.99] | 20/25 [0.61, 0.91] | 0 | 11/54 [0.12, 0.33] |
+
+③ What the app publishes
+
+| | Published right | Found | Missed | Wrongly published |
+| --- | --- | --- | --- | --- |
+| SNU Now | 10/12 [0.55, 0.95] | 10/27 [0.22, 0.56] | 17 | 2 |
+| extra.snu | 13/13 [0.77, 1.00] | 13/40 [0.20, 0.48] | 27 | 0 |
+| Both | 23/25 [0.75, 0.98] | 23/67 [0.24, 0.46] | 44 | 2 |

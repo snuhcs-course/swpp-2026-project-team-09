@@ -7,7 +7,8 @@
 // Checks a batch of set D labels against set-d.yaml: `node check-d.ts <batch.yaml> <first id> <last id>`.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { labelsDSchema, readCollectionFile, setDSchema } from '../../../../../main-server/eval/collection/sets.ts';
+import { readCollectionFile } from '../../../../../main-server/eval/collection/sets.ts';
+import { labelsDSchema, setDSchema } from '../../../../../main-server/eval/collection/sets-c.ts';
 
 const require = createRequire(new URL('../../../../../main-server/package.json', import.meta.url));
 const { parse } = require('yaml') as typeof import('yaml');

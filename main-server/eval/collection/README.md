@@ -38,7 +38,7 @@
 | --------------------------------------------- | --------------------------------------------------- |
 | `posts.yaml`, `posts/`                        | 글마다 Source, 키, 주소, 받은 시각과 저장한 HTML    |
 | `set-a.yaml`, `set-b.yaml`                    | 항목마다 개발/보류, 고른 이유. 정답이 아닙니다      |
-| `set-c.yaml`                                  | Set C: 200 posts drawn at random (see below)        |
+| `set-c.yaml`                                  | Set C: 200 posts drawn at random, `SET-C.md`        |
 | `labels/*.owner.yaml`, `labels/*.second.yaml` | 두 라벨러의 원본. 합의 뒤에도 고치지 않습니다       |
 | `labels/*.gold.yaml`                          | 합의된 정답. 평가는 이 파일로 채점합니다            |
 | `labels/places.tsv`                           | 라벨에 쓰는 Place 230개와 그 id                     |
@@ -54,115 +54,7 @@
 
 ## Set C (2026-12-03)
 
-A second set for the whole collection step, the rules and the AI together, reported per Source and combined. Unlike set A it is drawn at random, whatever the rules read of a post. It has no labels yet and has never been run with a model. The scripts are in `.scratch/iteration-3/P05-join-or-recruit/collection-set-tools/set-c/`.
-
-- **Listed:** SNU Now: every post the site's default list (`/snunow/events?page=N`, newest first, no filter) showed above the old sets' newest post, `bbsidx` 178455–180512: 243 posts, pages 1–22. extra.snu: the default list (pages 1–3, 28 programmes) and the closed list (`applyChkCdSh=0003`, pages 1–30, 360 programmes), 388 in all, of which 110 were already in `posts.yaml`. Only 48 programmes are newer than the old sets' newest (`PGM012002415`), so the closed list is taken as a fixed page range.
-- **Drawn:** seed 20261203 (mulberry32, Fisher–Yates over the keys sorted; SNU Now first, then extra.snu from the same stream). SNU Now takes the first 100 of its order; extra.snu was fetched in its order until 100 programmes were saved. None redirected to a sign-in, so the first 100 were saved and none skipped (0%).
-- **Fetched:** 2026-12-03 17:58–18:17 (KST), one request at a time, two seconds apart; SNU Now by plain requests, extra.snu in a browser as its collector opens pages. The firewall and the waiting room held nothing. Saved as the earlier posts are: the anonymous `OWASP_CSRFTOKEN` is `REMOVED`, the rest as received. The records follow the earlier ones in `posts.yaml`, which are unchanged.
-- **The rules alone** (labelled Places as the place list, no model), when drawn:
-
-  | Source    | Posts | Every session published | At least one not | Unreadable | Sessions (published) |
-  | --------- | ----- | ----------------------- | ---------------- | ---------- | -------------------- |
-  | SNU Now   | 100   | 40                      | 60               | 0          | 100 (40)             |
-  | extra.snu | 100   | 5                       | 95               | 0          | 159 (26)             |
-  | Both      | 200   | 45                      | 155              | 0          | 259 (66)             |
-
-- **Why the rules leave a session unpublished**, by the first check it fails (`isReadByRules`: a time read from the body, with a time of day, and a place that names a Place). The kinds of place were set by hand from the place lines (`set-c/reasons.py`):
-
-  | First failing check                              | SNU Now | extra.snu |
-  | ------------------------------------------------ | ------- | --------- |
-  | No time read at all                              | 0       | 4         |
-  | Time read from the header only                   | 27      | —         |
-  | A day without a time of day                      | 11      | 0         |
-  | Over a day, or no end                            | —       | 60        |
-  | Time fine, place names no Place                  | 22      | 69        |
-  | — online                                         | 2       | 8         |
-  | — off campus                                     | 2       | 4         |
-  | — a campus place the list lacks                  | 0       | 3         |
-  | — a Place written oddly: a building number alone | 1       | 40        |
-  | — a Place written oddly: otherwise               | 11      | 12        |
-  | — no place given (or "추후 공지")                | 6       | 2         |
-  | Other                                            | 0       | 0         |
-  | Unpublished sessions                             | 60      | 133       |
-
-  "A building number alone" is a Place's number with no 서울대 (`906동 3층 세미나실`), which the rule refuses on purpose. "Otherwise" is a Place with other words around it (`SNU Commons 학생회관 2층 라운지`, `국제처 1층 라운지(152동, CJ International Center)`, `서울대학교 콘서트홀`). The off-campus ones include `의학연구원` on the Yeongeon campus. `—`: extra.snu reads no time from a header, and an SNU Now post gets no over-a-day check.
-
-- **SNU Now posts with several sittings and one session:** one post has more than one line labelled with 일시, 일정, 일자 or 날짜 (not an application period): 178760, three programmes on three `교육일자` lines. Three more name several sittings on one line: 178496 (two dates), 178556 and 179330 (weekly). A `시간:` line under an `일시:` line, as in the 「정책&지식」 forum posts, is one sitting and is not counted.
-- **The scorer** (`score-c.ts`, run by `pnpm eval:collection:c` from main-server, no model). A period with known weekdays becomes one sitting per day, less the days it leaves out; one whose weekdays are unknown stays one span. Whether a gold sitting may be published is computed under two policies side by side: `time-and-place` (today's: a time of day and one Place; a span needs its first and last day) and `day-alone` (a day alone also). A published session is right for a sitting that may be published when it is on that day (within a span), at the same Place and the same minute, or with no time of day of its own when the sitting has none; each sitting is right for one session at most. Wilson 95% intervals. The run with a Judgement is not written yet; it will add the AI's sessions to the rules' as the collection does. Unit tests: `test/eval-collection-score-c.unit.test.ts`.
-- **r0, the rules alone, on all 200** (2026-12-03, gold with the posters):
-
-  | Policy         | Source    | Published right            | Found                       | Missed | Wrongly published | Events found (recall)       |
-  | -------------- | --------- | -------------------------- | --------------------------- | ------ | ----------------- | --------------------------- |
-  | time-and-place | SNU Now   | 34/40 = 0.850 [0.71, 0.93] | 34/93 = 0.366 [0.27, 0.47]  | 59     | 6                 | 39/94 = 0.415 [0.32, 0.52]  |
-  | time-and-place | extra.snu | 9/26 = 0.346 [0.19, 0.54]  | 9/115 = 0.078 [0.04, 0.14]  | 106    | 17                | 4/88 = 0.045 [0.02, 0.11]   |
-  | time-and-place | Both      | 43/66 = 0.652 [0.53, 0.76] | 43/208 = 0.207 [0.16, 0.27] | 165    | 23                | 43/182 = 0.236 [0.18, 0.30] |
-  | day-alone      | Both      | 43/66 = 0.652 [0.53, 0.76] | 43/213 = 0.202 [0.15, 0.26] | 170    | 23                | 43/182 = 0.236 [0.18, 0.30] |
-
-  Of the 23 wrongly published, 16 are one programme, c-167, whose meetings are only for a selected volunteer team (no event by the rules of the labels); the rest are a time or a Place the rules read differently from the gold. Events precision is 43/46 = 0.935 [0.82, 0.98].
-
-- **Thresholds:** `thresholds-c.yaml` is a draft. Every value is `proposed`, with its reasoning, for the user to rule on before any model runs on the held-out part.
-- **Set D, same-event pairs from set C** (`set-d.yaml`, 2026-12-03): 115 pairs of posts that announce an event, drawn from fixed pools with the seed 20261203 (`set-c/pairs.mjs`): every pair linked by a body link (2), every pair with a sitting on the same day at the same Place (35), every same-day pair with similar titles (title-bigram Dice ≥ 0.3; 3 more), then series rounds that look alike on other days (35), same-day pairs across Sources (25) and within one Source (15). Labelled as set C is, by agents: `labels/d.first.yaml`, `labels/d.second.yaml` (each pass three agents over about 38 pairs, quoting the evidence), and `labels/d.gold.yaml`. The passes agree on all 115 (κ 1.000), so no third reading was needed. **Only 6 pairs are the same event** (5%): the two body links (178760 → `PGM012002417`, 178520 → `PGM012002409`), two LnL student-only ↔ OpenLnL classes at the same time and room, the 9/18 corner within the Major Universe week, and an OpenLnL 9/14 talk posted twice. Set C, a random draw of 200 posts from two Sources over three months, holds too few true pairs to measure the same-event step on its own. More can come from production's stored `snu_events` posts against the extra.snu programmes of the same weeks (the body links and the shared titles of a week), and set B's 43 true pairs remain; nothing was fetched for this yet.
-- **Experiments on how to use the AI** (2026-12-03, development part only, 60 posts; `c-experiments.run.ts`, `pnpm eval:collection:c-experiments`). Every answer is in `eval/results/collection-c-experiments/` (`base.json` Haiku 5.5, `up.json` and `up-posters.json` Sonnet 5.5, `results.json` the published sessions and scores), and a rerun reads them back with no call. Through OpenRouter, the production path. **Spent: USD 0.58 of the USD 10 cap.** No production code was changed: each variant is played in the run. Set A was not used: its labels have the old shape, which this scorer does not read. Today's publish policy; 62 sittings may be published (67 when a day alone may be):
-
-  | Variant                                      | Published right    | Found              | Wrong | Events found | Found SNU Now · extra.snu | Found, day-alone | Cost (60 posts) | Median per call |
-  | -------------------------------------------- | ------------------ | ------------------ | ----- | ------------ | ------------------------- | ---------------- | --------------- | --------------- |
-  | r0 rules alone                               | 9/11 [0.52, 0.95]  | 9/62 [0.08, 0.25]  | 2     | 11/54        | 9/27 · 0/35               | 9/67             | USD 0.000       | —               |
-  | (a) today: rules, Judgement where rules miss | 32/37 [0.72, 0.94] | 32/62 [0.39, 0.64] | 5     | 27/54        | 18/27 · 14/35             | 33/67            | USD 0.029       | 4.2 s           |
-  | (b) Judgement on every post                  | 32/36 [0.75, 0.96] | 32/62 [0.39, 0.64] | 4     | 26/54        | 18/27 · 14/35             | 33/67            | USD 0.034       | 3.8 s           |
-  | (c) (b), the rules kept where it misses      | 32/37 [0.72, 0.94] | 32/62 [0.39, 0.64] | 5     | 27/54        | 18/27 · 14/35             | 33/67            | USD 0.034       | 3.8 s           |
-  | (d) bare building number on Gwanak, no AI    | 23/25 [0.75, 0.98] | 23/62 [0.26, 0.50] | 2     | 18/54        | 10/27 · 13/35             | 23/67            | USD 0.000       | —               |
-  | (e) (c) on Sonnet 5.5, posters given         | 37/42 [0.75, 0.95] | 37/62 [0.47, 0.71] | 5     | 29/54        | 18/27 · 19/35             | 37/67            | USD 0.541       | 3.8 s           |
-  | (f) (d), then the Judgement where it misses  | 32/37 [0.72, 0.94] | 32/62 [0.39, 0.64] | 5     | 27/54        | 18/27 · 14/35             | 33/67            | USD 0.025       | 4.1 s           |
-
-  **Every wrongly published session**, and why the checks let it by:
-  - c-024, 11-20 14:00 at 500동 (r0, a, c, d, e, f): the 일시 line says 14:00; the gold takes registration, 13:30, as the start (guide rule 5). A labelling convention more than a fault.
-  - c-068, 12-09 16:00 at `6 인문관5` (all): "인문관 6동" is read by its number; the gold was ruled by name, `7 인문관6`. Ambiguous in the post itself.
-  - c-111, 09-16 over a period at 906동 (a, b, c): the Judgement took extra.snu's placeholder row "2026.09.16. 00:00 ~ 2026.10.28. 00:00" as `overPeriod: true`, and the checks let a period by without a time of day, so a weekly class of six dates would be published as one long period. **A real fault** of the checks for extra.snu.
-  - c-180, 09-15 and 09-16 18:30 at 종합운동장 (a, b, c, e): 스누런 recruits selected runners; the Judgement reads their practice as events, and no check can tell a sitting only for selected members. The two labelling passes disagreed on this post too.
-  - c-196, 06-22 at `71 체육관` (e only): a summer badminton programme whose table gives only a span and the generic "체육관"; Sonnet gave its first day as a sitting.
-
-- **What the experiments say** (60 posts: the intervals are wide, and a difference of a few sessions is within them; the labels are agents', unchecked):
-  - The Judgement more than triples what is found over the rules (9 → 32 of 62) for USD 0.03 per 60 posts. Asking it on every post (b, c) finds nothing more than asking only where the rules miss (a): the posts whose first 일시 line the rules read hold no further sittings in this part.
-  - The model one tier up (e) finds 5 more sittings, all of extra.snu, with the same wrong ones, for 16 times the cost (USD 0.009 a post). Only 5 development posts have posters, and one of those calls failed (the provider refused an image of 5.6 MB), so the posters' share cannot be told here.
-  - The bare-number place rule (d) is right 23 of 25 times with no call, and its two wrong ones are the two disputable labels above. Put before the Judgement (f), it changes no score and saves 15% of the calls: the Judgement already reads those places on Gwanak.
-  - The day-alone policy adds one sitting found (c-111's days), not worth publishing 00:00 cards for.
-- **Why (a) missed 30 of the 62 sittings**, by first cause, from the saved answers (`set-c/missed.run.ts`; no call). The model never left a sitting out: every miss is a sitting it reported, or one it was not asked about.
-
-  | First cause                                                                               | Sittings | Examples     | A code change could remove it                                                      |
-  | ----------------------------------------------------------------------------------------- | -------- | ------------ | ---------------------------------------------------------------------------------- |
-  | Place wording not matched to a Place (`placeMatches`)                                     | 9        | c-160, c-104 | Yes: "학생회관 5층 …" without 서울대, "대면 · 61동 320호", "서울대학교 중앙도서관" |
-  | Check refused: a weekly date the post does not write (`dateAgrees`, then `length`)        | 6        | c-113        | Yes: accept the days a "매주 목" line with its span gives                          |
-  | Period expansion mismatch: one period reported, the gold has a sitting a day              | 5        | c-137        | In the scorer: match a period to the gold days it covers                           |
-  | Check refused: an end written "1시경" (`timesConsistent`; c-091 also `dateAgrees`)        | 3        | c-048, c-096 | Yes: keep the start and drop an approximate end                                    |
-  | Time or place only in the poster                                                          | 2        | c-004, c-011 | Only with the posters given to the model, which the checks then refuse to quote    |
-  | Not asked: the rules read one sitting of several (`readByRules` on the post's only Draft) | 2        | c-075        | Yes: ask when the text names more days than the rules read                         |
-  | Check refused: the application-period guard (`notApplicationPeriod`)                      | 1        | c-116        | Worth a look: the guard tripped on a sitting                                       |
-  | Label doubt                                                                               | 2        | c-024, c-068 | No: 13:30 registration vs 14:00 start; "인문관 6동" by number or name              |
-  | The model did not report the sitting                                                      | 0        |              |                                                                                    |
-
-  So 21 of the 30 (place matching, weekly dates, approximate ends, unasked posts, the guard) are for the checks and the rules, not the model; 5 are the scorer's; 2 are posters; 2 are labels.
-
-- **Recommendation, a note for the user** (nothing changed): keep today's shape, (a), on Haiku 5.5, and (1) fix the checks so that an extra.snu row whose times are both 00:00 and that spans several days is not accepted as `overPeriod` (the c-111 fault: in `src/global-events/judgement-checks.ts`, treat such a period like a day alone unless the post calls it an exhibition or an open period); (2) give the rules the Source's campus default (`namedPlace(session.place, places, POST_SOURCES[source].campusDefault)` where `isReadByRules` is decided in `collected-posts.service.ts`), which publishes the same sessions without a call; (3) try Sonnet 5.5 for extra.snu only, as a setting, on the held-out part once the thresholds are ruled. A prompt variant for members-only recruiting (c-180) is the next experiment worth running.
-- **Across Sources:** two SNU Now posts link to a programme in the set: 178760 → `PGM012002417` and 178520 → `PGM012002409`. Several programmes are rounds of one series (힐링요가, OpenLnL, Field Connection, SNU AI.MED Talks), each its own programme.
-- **Parts** (2026-12-03, before any model call on set C): 60 posts for development, 30 of each Source, and 140 held out, drawn with the seed 20261203 (`set-c/split.mjs`) and written as `part` in `set-c.yaml`. Experiments run on the development part only, with set A as more development data. **No evaluated model reads the held-out part until the user has ruled on `thresholds-c.yaml` and says to run it.**
-- **Labels, made by agents, not by people** (2026-12-03). No person has checked them yet. Two passes of Claude agents (Opus 5.5), eight agents each over 25 posts, read the same plain-text packet of each post without seeing the other pass: `labels/c.first.yaml` (`claude-agent-1`) and `labels/c.second.yaml` (`claude-agent-2`), never edited afterwards. A third agent re-read the 9 items where they differ. The rules are in `labels/GUIDE.md`, "Set C". The shape is `labelsCSchema`: sessions within one day, periods over many days, `online`, `irregular`, and the quoted `evidence` of every time and place; it has no `mayPublish` and no `overPeriod`, which the scoring computes.
-- **Posters.** The text passes read no images, and 18 items said `poster: unread` (c-105's days were also only in an image). Their 25 poster images, only those the saved pages reference, were fetched on 2026-12-03 one at a time, two seconds apart (SNU Now's attachments need the post as referer; extra.snu's in the browser after its page), into `posters/` (18 MB) with `posters.yaml`. Two agents read them separately, each completing its own pass's items: `labels/c.first.posters.yaml` and `labels/c.second.posters.yaml`. They agree on every time, place and sitting, so no third reading was needed. The posters filled times or places in 12 items; 6 add nothing the text lacks.
-- **The gold file**, `labels/c.gold.yaml`: an item both passes agree on is the first pass's (`settledBy: agreement`, 189), the third reading's where they differ (`third-reading`, 9), the poster reading where there is one, and two items `ruled` by a rule given for them: c-068's "인문관 6동" takes the row whose name matches, `7 인문관6` (by its number it would be `6 인문관5`); c-137 is the exhibition week 9/14–9/18 09:00–18:00 its body describes, though its title and poster name only that page's 9/18 corner. 2 items are `needsHuman`: c-191 (the body says 10/21, the title and table 10/28) and c-199 (a sitting only for selected people on a page that is not a recruiting notice). 8 items are `irregular`.
-- **Agreement of the two passes** (sessions and periods compared by position where both passes have as many). Both passes are the same model with the same brief, so this agreement says less than two people's would:
-
-  | Field              | Compared | Agreement       |
-  | ------------------ | -------- | --------------- |
-  | announcesEvent     | 200      | 0.985 (κ 0.906) |
-  | number of sessions | 200      | 0.970           |
-  | number of periods  | 200      | 0.980           |
-  | session start      | 216      | 0.986           |
-  | session end        | 216      | 0.995           |
-  | session place      | 216      | 0.991           |
-  | session online     | 216      | 0.995           |
-  | period weekdays    | 23       | 1.000           |
-  | irregular          | 200      | 0.985           |
-
-- **What the gold file holds:** 182 posts announce an event (SNU Now 94, extra.snu 88), 18 do not. 241 sessions (107 and 134), 13 of them hybrid and 44 online, 5 without a time of day. 23 periods (5 and 18): weekdays `unknown` 12, `all` 5, a list 6.
+A second set, 100 posts of each Source drawn at random and scored on the rules and the AI together, with agent-made labels, a scorer in three steps and the experiments on how to use the AI: `SET-C.md`.
 
 ## 평가 A
 

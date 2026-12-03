@@ -9,7 +9,8 @@
 import { writeFileSync } from 'node:fs';
 import { labelledPlaces, savedPage, savedPosts } from '../../../../../main-server/eval/collection/gold.ts';
 import { readPost, workerParsers } from '../../../../../main-server/eval/collection/read-post.ts';
-import { readCollectionFile, setCSchema } from '../../../../../main-server/eval/collection/sets.ts';
+import { readCollectionFile } from '../../../../../main-server/eval/collection/sets.ts';
+import { setCSchema } from '../../../../../main-server/eval/collection/sets-c.ts';
 
 it('reads set C with the rules', async () => {
   const parsers = await workerParsers();

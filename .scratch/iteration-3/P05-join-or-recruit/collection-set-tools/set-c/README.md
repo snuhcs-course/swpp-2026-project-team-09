@@ -16,5 +16,11 @@ One-off scripts, run on 2026-12-03 in this order with a pool folder outside the 
 | 10   | `agreement.mjs`       | joins the batches into `c.first.yaml`, `c.second.yaml`; agreement; differences   |
 | 11   | `third-reading.yaml`  | the third agent's settled items, with `needsHuman` and `reason`                 |
 | 12   | `gold.mjs`            | `c.gold.yaml`                                                                    |
+| 13   | `posters.mjs`         | the poster images of the items that said `poster: unread`                        |
+| 14   | `posters-gold.mjs`    | the two poster readings (`poster-reading-*.yaml`) into labels and the gold file  |
+| 15   | `pairs.mjs`, `d-labels.mjs`, `check-d.ts` | set D's pairs and labels                             |
+| 16   | `split.mjs`           | set C's development and held-out parts                                           |
+| 17   | `missed.run.ts`       | why variant (a) missed its sittings; reads the experiments' results as they were at commit 2047b7b97 |
+| 18   | `names.mjs`, `names/` | the sittings' names: both passes' batches, the third reading, the brief          |
 
 `snu-list.json`, `extra-list.json`, `draw.json` and `manifest.jsonl` are what steps 1–4 wrote: `draw.mjs` over the two lists gives the same draw again.

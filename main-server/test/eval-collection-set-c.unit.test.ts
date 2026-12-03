@@ -5,19 +5,22 @@
  ******************************************************************************/
 
 import {
-  goldCSchema,
-  goldDSchema,
   LABEL_FILES,
-  labelsCSchema,
-  labelsDSchema,
   placeLabels,
   postsSchema,
   readCollectionFile,
   setASchema,
   setBSchema,
+} from '../eval/collection/sets.ts';
+import {
+  goldCSchema,
+  goldDSchema,
+  labelsCSchema,
+  namesCSchema,
+  labelsDSchema,
   setCSchema,
   setDSchema,
-} from '../eval/collection/sets.ts';
+} from '../eval/collection/sets-c.ts';
 
 // Sets C and D as committed (README, Set C): their make-up and the form of their label files. It reads the files only.
 
@@ -27,6 +30,11 @@ const setB = readCollectionFile('set-b.yaml', setBSchema);
 const setC = readCollectionFile('set-c.yaml', setCSchema);
 const isExtra = (post: string): boolean => post.startsWith('extra-');
 const ids = (items: { id: string }[]): string[] => items.map(({ id }) => id);
+const rowsOf = (items: { id: string; sessions: { n: number }[]; periods: { n: number }[] }[]): string[] =>
+  items.flatMap(({ id, sessions, periods }) => [
+    ...sessions.map(({ n }) => `${id} s${n}`),
+    ...periods.map(({ n }) => `${id} p${n}`),
+  ]);
 
 describe('The parts of set C', () => {
   it('develops on 30 posts of each Source and holds out the other 140', () => {
@@ -122,5 +130,21 @@ describe('Set D', () => {
     ]) {
       expect(file.items.map(({ id, a, b }) => [id, a.id, b.id])).toEqual(setD.map(({ id, a, b }) => [id, a, b]));
     }
+  });
+});
+
+describe("The names of set C's sittings", () => {
+  const gold = readCollectionFile(LABEL_FILES.cGold, goldCSchema);
+
+  it("cover every row of the gold file's posts with a sitting, in both passes", () => {
+    const expected = rowsOf(gold.items);
+    for (const file of [LABEL_FILES.cFirstNames, LABEL_FILES.cSecondNames]) {
+      expect(rowsOf(readCollectionFile(file, namesCSchema).items)).toEqual(expected);
+    }
+  });
+
+  it('give every row of the gold file a name or null', () => {
+    const rows = gold.items.flatMap(({ sessions, periods }) => [sessions, periods]).flat();
+    expect(rows.filter(({ name }) => name === undefined)).toEqual([]);
   });
 });
