@@ -122,3 +122,55 @@ export function agreementOf(pairs: readonly [Verdict, Verdict][]): {
   const expected = verdicts.reduce((sum, verdict) => sum + share(0, verdict) * share(1, verdict), 0);
   return { n, observed, kappa: expected === 1 ? null : (observed - expected) / (1 - expected) };
 }
+
+// The Wilson score interval of a share, 95%: null when n is 0.
+export function wilson(successes: number, n: number): [number, number] | null {
+  if (n === 0) {
+    return null;
+  }
+  const z = 1.96;
+  const share = successes / n;
+  const centre = share + (z * z) / (2 * n);
+  const spread = z * Math.sqrt((share * (1 - share)) / n + (z * z) / (4 * n * n));
+  const scale = 1 + (z * z) / n;
+  return [(centre - spread) / scale, (centre + spread) / scale];
+}
+
+export interface Consistency {
+  cells: number;
+  // The mean share of runs in which a cell is right, and the shares of cells right in at least one run and in all.
+  p: number | null;
+  passAtK: number | null;
+  passHatK: number | null;
+}
+
+// Over the cells the gold calls fits or does not fit: a cell passes a run when it is shown exactly if it fits.
+export function consistencyOf(
+  cells: Cells,
+  items: readonly string[],
+  interests: readonly string[],
+  runs: readonly ((interest: string) => ReadonlySet<string>)[],
+  only: Verdict | null,
+): Consistency {
+  const shownByRun = runs.map((shown) => new Map(interests.map((interest) => [interest, shown(interest)])));
+  let count = 0;
+  let p = 0;
+  let any = 0;
+  let all = 0;
+  for (const id of items) {
+    for (const interest of interests) {
+      const verdict = cells.get(id)?.get(interest);
+      if (verdict === undefined || verdict === 'unclear' || (only !== null && verdict !== only)) {
+        continue;
+      }
+      const passes = shownByRun.filter((run) => (run.get(interest)?.has(id) ?? false) === (verdict === 'fits')).length;
+      count += 1;
+      p += passes / runs.length;
+      any += passes > 0 ? 1 : 0;
+      all += passes === runs.length ? 1 : 0;
+    }
+  }
+  return count === 0
+    ? { cells: 0, p: null, passAtK: null, passHatK: null }
+    : { cells: count, p: p / count, passAtK: any / count, passHatK: all / count };
+}

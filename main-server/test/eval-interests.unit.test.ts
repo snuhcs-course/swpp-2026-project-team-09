@@ -125,10 +125,7 @@ describe('The interest-fit score', () => {
       ['c-003', []],
       ['c-004', []],
     ]);
-    const shown = shownOf(
-      { method: 'list', itemTopics, interestTopics: new Map([['축구', ['운동']]]), judged: null },
-      '축구',
-    );
+    const shown = shownOf({ itemTopics, interestTopics: new Map([['축구', ['운동']]]), judged: null }, '축구');
     expect(shown).toEqual(shownBy(itemTopics, ['운동']));
     const counts = countsOf(cells, scoreIds, '축구', shown);
     expect(precisionOf(counts)).toBe(0.5);
