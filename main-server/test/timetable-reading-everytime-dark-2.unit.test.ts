@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
@@ -19,7 +20,7 @@ const ANSWER = answerSchema.parse(
 );
 
 describe('the user’s 에브리타임 timetable', () => {
-  it('reads all six classes, Friday’s cut to 30 characters, and leaves nothing out', () => {
+  it('reads all six classes, Friday’s whole as far as it is printed, and leaves nothing out', () => {
     const reading = checkedReading(ANSWER);
 
     expect(reading.kind === 'read' ? reading.leftOut : null).toEqual([]);
@@ -39,7 +40,7 @@ describe('the user’s 에브리타임 timetable', () => {
       ['공학수학 2', ['tuesday 11:00–12:15 301-118', 'thursday 11:00–12:15 301-118']],
       ['한국정치의 분석과 이해', ['tuesday 12:30–13:45 83-404', 'thursday 12:30–13:45 83-404']],
       ['체력단련', ['wednesday 13:00–14:50 -']],
-      ['인공지능특강 (멀티모달 인공지능을 위한 파운데이션 모델', ['friday 13:00–15:50 302-106']],
+      ['인공지능특강 (멀티모달 인공지능을 위한 파운데이션 모델과 피지컬 월', ['friday 13:00–15:50 302-106']],
     ]);
   });
 });

@@ -47,7 +47,8 @@ export const SEND = '보내기';
 export const CANNOT_READ = '지금은 시간표를 읽을 수 없어요. 잠시 후 다시 시도하거나 직접 입력해 주세요';
 // The User's readings of the day are used up (429).
 export const DAILY_USED = '오늘은 사진으로 더 읽을 수 없어요. 내일 다시 시도하거나 직접 입력해 주세요';
-// The model could not take the picture (422).
+// The picture cannot be taken: the model cannot read it (422), or it is too large for the route (400, 413), as an
+// album's camera photo can be.
 export const UNREADABLE = '이 사진은 읽을 수 없어요. 다른 사진으로 시도하거나 직접 입력해 주세요';
 
 export interface ImportFromImage {
@@ -107,7 +108,7 @@ function failureWords(error: unknown): string {
   if (error instanceof ApiError && error.status === 429) {
     return DAILY_USED;
   }
-  if (error instanceof ApiError && error.status === 422) {
+  if (error instanceof ApiError && [400, 413, 422].includes(error.status)) {
     return UNREADABLE;
   }
   return CANNOT_READ;

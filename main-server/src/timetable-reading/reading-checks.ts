@@ -4,6 +4,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
@@ -19,6 +20,7 @@ import {
   WEEKDAYS,
 } from './labels.js';
 import { type ModelAnswer } from './reading-model.js';
+import { CLASS_NAME_LENGTH } from '../timetable/dto/save-class.dto.js';
 
 // P15-52: the code's half of reading a timetable screenshot. The model reports what is printed (reading-model.ts);
 // this turns it into classes the way the phone's reader does, and leaves out, with the reason, every block that fails
@@ -27,9 +29,6 @@ import { type ModelAnswer } from './reading-model.js';
 // A room as SNUTT and 에브리타임 print it: a building number and up to three more parts (`302-311-1`, `43-2-B101`,
 // `500-L308`, `43-1`, `26-404`). The phone's reader uses the same (`block-text.ts`).
 export const ROOM_PATTERN = /^\d{1,3}(?:-[A-Z]?\d{1,4}){0,3}$/u;
-// The main server's limits on a class: its name's length and its times. A longer name is cut to it, as the phone's
-// reader cuts it (`block-text.ts`): a timetable prints a long name cut with `…` anyway (P05 ticket 90).
-export const NAME_LENGTH = 30;
 // The most a block's text may be before it is left out unread: name lines, characters in one line or in the room. A
 // block of an hour or so holds two or three short lines, one of three hours a long name over seven or eight (에브리타임,
 // P05 ticket 90); the bounds keep a crafted answer from costing the server time.
@@ -254,11 +253,13 @@ function bare(text: string): string {
   return text.replaceAll(/\s+/gu, '');
 }
 
-// A name as a class may have it: past NAME_LENGTH characters, its first ones without the `…` it was printed cut with.
+// A name as a class may have it: past CLASS_NAME_LENGTH characters, its first ones without the `…` it was printed cut
+// with, as the phone's reader cuts it (`block-text.ts`); a timetable prints a long name cut with `…` anyway (P05 ticket
+// 90).
 export function fittedName(name: string): string {
-  return Array.from(name).length <= NAME_LENGTH
+  return Array.from(name).length <= CLASS_NAME_LENGTH
     ? name
-    : Array.from(name.replace(CUT_MARK, '')).slice(0, NAME_LENGTH).join('').trim();
+    : Array.from(name.replace(CUT_MARK, '')).slice(0, CLASS_NAME_LENGTH).join('').trim();
 }
 
 export function completedNames(names: readonly string[]): string[] {
