@@ -183,7 +183,8 @@ export const goldCSchema = z.strictObject({
   labelledOn: z.iso.date(),
   items: z.array(
     labelCItem.extend({
-      settledBy: z.enum(['agreement', 'third-reading']),
+      // `ruled`: settled by a rule given for that item, which its note quotes.
+      settledBy: z.enum(['agreement', 'third-reading', 'ruled']),
       needsHuman: z.boolean(),
       // Why a person has to decide, when needsHuman is true.
       reason: z.string().nullable(),
@@ -239,6 +240,8 @@ export const LABEL_FILES = {
   cFirst: 'labels/c.first.yaml',
   cSecond: 'labels/c.second.yaml',
   cGold: 'labels/c.gold.yaml',
+  cFirstPosters: 'labels/c.first.posters.yaml',
+  cSecondPosters: 'labels/c.second.posters.yaml',
 } as const;
 
 // The Places a label can name, one a line after the header: label, number, name, id.

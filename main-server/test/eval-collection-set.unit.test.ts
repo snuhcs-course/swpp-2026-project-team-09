@@ -187,6 +187,14 @@ describe('The labels of set C', () => {
     }
   });
 
+  it('the poster readings each cover the same posts of set C', () => {
+    const first = readCollectionFile(LABEL_FILES.cFirstPosters, labelsCSchema);
+    const second = readCollectionFile(LABEL_FILES.cSecondPosters, labelsCSchema);
+    expect(ids(second.items)).toEqual(ids(first.items));
+    const known = new Set(ids(setC));
+    expect(ids(first.items).filter((id) => !known.has(id))).toEqual([]);
+  });
+
   it('the gold file says why a person must decide an item', () => {
     expect(gold.items.filter(({ needsHuman, reason }) => needsHuman !== (reason !== null))).toEqual([]);
   });

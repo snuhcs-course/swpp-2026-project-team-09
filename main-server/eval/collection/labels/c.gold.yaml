@@ -9,16 +9,20 @@ items:
     announcesEvent: true
     sessions:
       - n: 1
-        start: 2026-11-23
-        end: none
-        place: none
-        online: false
+        start: 2026-11-23T14:30
+        end: 2026-11-23T17:30
+        place: 101 아시아연구소
+        online: true
         placeText: null
     periods: []
     irregular: false
     evidence:
       - 서울대학교 제도혁신위원회에서는 11월23일 오후에 2026년도 가을학기 공청회를 개최합니다.
-    note: 'poster: unread. The text gives only "11월23일 오후" with no clock time and no place; both are likely in the attached image.'
+      - 'poster: 일시 : 2026. 11. 23.(월) 14:30 ~ 17:30'
+      - 'poster: 개최방식 : 온/오프라인 하이브리드 진행'
+      - 'poster: · 오프라인 : 아시아연구소 영원홀(210호)'
+      - 'poster: · 온라인 : 스트리밍 중계 (링크 주소 및 큐알코드 추후 입력)'
+    note: 'poster: read. The poster gives the time 14:30-17:30 and a hybrid format: offline in the 아시아연구소 영원홀 (210호), which is building 101, and online by streaming.'
     settledBy: agreement
     needsHuman: false
     reason: null
@@ -74,7 +78,7 @@ items:
       - n: 1
         start: 2026-11-24T12:30
         end: 2026-11-24T14:30
-        place: none
+        place: 17 법학관2
         online: true
         placeText: null
     periods: []
@@ -82,7 +86,9 @@ items:
     evidence:
       - '◎ 일시: 2026년 11월 24일(화) 12:30 - 14:30'
       - '◎ 줌 링크: [줌 링크 바로가기]'
-    note: 'poster: unread. The title says 온오프라인 but the text gives only a Zoom link; the offline place is likely in the attached image.'
+      - 'poster: 2026년 11월 24일(화) 12:30 - 14:30'
+      - 'poster: 서울대학교 17동 6층 서암홀, 온라인 병행'
+    note: 'poster: read. The poster adds the offline place, 17동 6층 서암홀 (building 17), alongside the Zoom stream.'
     settledBy: agreement
     needsHuman: false
     reason: null
@@ -179,22 +185,72 @@ items:
     url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178514
     file: posts/snu-178514.html
     announcesEvent: true
-    sessions: []
-    periods:
+    sessions:
       - n: 1
-        from: 2026-11-09
-        to: 2026-11-13
-        weekdays: unknown
-        hours: none
-        except: []
+        start: 2026-11-09T10:00
+        end: 2026-11-09T11:00
         place: none
         online: true
         placeText: null
-    irregular: true
+      - n: 2
+        start: 2026-11-09T15:00
+        end: 2026-11-09T16:00
+        place: none
+        online: true
+        placeText: null
+      - n: 3
+        start: 2026-11-09T16:00
+        end: 2026-11-09T17:00
+        place: none
+        online: true
+        placeText: null
+      - n: 4
+        start: 2026-11-10T10:00
+        end: 2026-11-10T11:00
+        place: none
+        online: true
+        placeText: null
+      - n: 5
+        start: 2026-11-10T14:00
+        end: 2026-11-10T15:30
+        place: none
+        online: true
+        placeText: null
+      - n: 6
+        start: 2026-11-11T10:00
+        end: 2026-11-11T11:00
+        place: none
+        online: true
+        placeText: null
+      - n: 7
+        start: 2026-11-11T14:00
+        end: 2026-11-11T15:30
+        place: none
+        online: true
+        placeText: null
+      - n: 8
+        start: 2026-11-12T15:00
+        end: 2026-11-12T16:30
+        place: none
+        online: true
+        placeText: null
+      - n: 9
+        start: 2026-11-13T10:30
+        end: 2026-11-13T12:00
+        place: none
+        online: true
+        placeText: null
+    periods: []
+    irregular: false
     evidence:
       - '- 교육 기간: 2026. 11. 9.(월)~11. 13.(금) ※ 교육별 세부 일정은 아래 이미지 참고'
       - '- 참여 방법: 사전 신청(필수) > 참여 안내 메일 수신 > 교육별 안내에 따라 대면 또는 온라인 참석'
-    note: 'poster: unread. The individual courses each have their own time and place ("교육별 세부 일정은 아래 이미지 참고", "교육 장소: 교육별 신청 페이지 및 참여 안내 메일 참고"), so only the week is labelled; some courses can be joined online.'
+      - 'poster: 11/09 (월) 10:00~11:00 논문 첫걸음 / 15:00~16:00 국내외 선행연구 검색 / 16:00~17:00 논문 작성법'
+      - 'poster: 11/10 (화) 10:00~11:00 논문검색(DBpia) / 14:00~15:30 논문 투고를 위한 저널 선택과 평가'
+      - 'poster: 11/11 (수) 10:00~11:00 논문유사도 검사 서비스 안내 / 14:00~15:30 제6회 연구자 커리어 멘토링 특강'
+      - 'poster: 11/12 (목) 15:00~16:30 제7회 연구자 커리어 멘토링 특강'
+      - 'poster: 11/13 (금) 10:30~12:00 제8회 연구자 커리어 멘토링 특강'
+    note: 'poster: read. The poster''s timetable gives the nine courses of the week with their own day and time, so the week is split into nine sessions. No place is on the poster ("교육 장소: 교육별 신청 페이지 및 참여 안내 메일 참고"), and which courses are online is not said; online is kept true as in the text ("대면 또는 온라인 참석").'
     settledBy: agreement
     needsHuman: false
     reason: null
@@ -226,8 +282,8 @@ items:
     announcesEvent: true
     sessions:
       - n: 1
-        start: 2027-01-07
-        end: none
+        start: 2027-01-07T10:00
+        end: 2027-01-07T18:00
         place: 62 중앙도서관 본관
         online: false
         placeText: null
@@ -236,7 +292,11 @@ items:
     evidence:
       - '* 본 심포지엄: 2027년 1월 7일(목)'
       - '* 장소: 서울대학교 중앙도서관(62동)'
-    note: 'poster: unread. No time of day in the text; the programme is in the attached poster and the homepage.'
+      - 'poster: JANUARY 7 Main Symposium'
+      - 'poster: 10:00-11:50 ROUNDTABLE'
+      - 'poster: 16:30-18:00 Where Generations Meet'
+      - 'poster: Seoul National University Central Library'
+    note: 'poster: read. The poster gives the main symposium''s programme on January 7 from 10:00 to 18:00. It also names the whole span "JANUARY 6 - 8, 2027", but no open programme on the 6th or 8th is shown, so only the 7th is labelled.'
     settledBy: agreement
     needsHuman: false
     reason: null
@@ -716,16 +776,18 @@ items:
     announcesEvent: true
     sessions:
       - n: 1
-        start: 2026-11-17
-        end: none
-        place: none
+        start: 2026-11-17T13:30
+        end: 2026-11-17T17:30
+        place: 310 엔지니어하우스
         online: false
         placeText: null
     periods: []
     irregular: false
     evidence:
       - 서울대학교 공과대학·공학연구원은 서울공대 80주년을 맞이하여 오는 11월 17일 「이슈&보이스 포럼」을 아래와 같이 개최합니다.
-    note: 'poster: unread. The text gives only the day (11월 17일); time and place are presumably in the attached poster. The year comes from the header date 2026.11.17.'
+      - 'poster: 2026. 11. 17. (화) 13:30~17:30'
+      - 'poster: 서울대학교 엔지니어하우스'
+    note: 'poster: read. The poster gives the time 13:30-17:30 and the place 서울대학교 엔지니어하우스 (310).'
     settledBy: agreement
     needsHuman: false
     reason: null
@@ -946,8 +1008,8 @@ items:
     announcesEvent: true
     sessions:
       - n: 1
-        start: 2026-11-13
-        end: none
+        start: 2026-11-13T17:00
+        end: 2026-11-13T18:30
         place: 101 아시아연구소
         online: false
         placeText: null
@@ -956,7 +1018,10 @@ items:
     evidence:
       - '날짜: 2026년 11월 13일(금)'
       - '장소: 서울대학교 아시아연구소 101동 304호'
-    note: 'poster: unread. The text gives no time of day; it may be in the attached poster.'
+      - 'poster: November 13th, 2026'
+      - 'poster: 17:00 ~ 18:30'
+      - 'poster: Offline (Room 304, Building 101 SNUAC)'
+    note: 'poster: read. The poster adds the time 17:00-18:30 and says the colloquium is offline only.'
     settledBy: agreement
     needsHuman: false
     reason: null
@@ -1470,7 +1535,7 @@ items:
       - n: 1
         start: 2026-12-09T16:00
         end: 2026-12-09T18:00
-        place: 6 인문관5
+        place: 7 인문관6
         online: false
         placeText: null
     periods: []
@@ -1478,8 +1543,8 @@ items:
     evidence:
       - '일   시: 2026년 12월 9일(수) 오후 4:00-6:00'
       - '장   소: 서울대학교 인문관 6동 403호(철학사상연구소)'
-    note: '"인문관 6동" read as building 6 (row 6 인문관5), not the row named 인문관6 (building 7).'
-    settledBy: agreement
+    note: 'Ruled: "인문관 6동" takes the row whose name matches, 7 인문관6; by its number it would be 6 인문관5. "인문관 6동" read as building 6 (row 6 인문관5), not the row named 인문관6 (building 7).'
+    settledBy: ruled
     needsHuman: false
     reason: null
   - id: c-069
@@ -1855,7 +1920,8 @@ items:
     evidence:
       - '* 일시: SNU건강주간(2026.11.4~5)'
       - '* 장소: 본부 앞 잔디 광장 인권센터 부스'
-    note: 'poster: unread. A booth during SNU 건강주간 on two days; no hours in the text (maybe in the attached poster). Labelled as one period 11-04..11-05; the lawn has no places.tsv row.'
+      - 'poster: 2026.11.04-05'
+    note: 'poster: read. The poster repeats the dates 2026.11.04-05 and gives no hours or place, so it adds nothing. A booth during SNU 건강주간 on two days, labelled as one period; the lawn has no places.tsv row.'
     settledBy: agreement
     needsHuman: false
     reason: null
@@ -2146,7 +2212,9 @@ items:
     evidence:
       - '● 기   간: 2026. 12. 4.(금) ~ 12. 19.(토)'
       - '● 장   소: 중앙도서관 관정관 1층 관정 갤러리'
-    note: 'poster: unread. Exhibition; open days and hours are not in the text (maybe in the attached poster), so weekdays unknown.'
+      - 'poster: 2026.12.04.FRI - 12.19.SAT'
+      - 'poster: 중앙도서관 관정관 1층 관정 갤러리'
+    note: 'poster: read. The poster repeats the span and the gallery and gives no open days or hours, so it adds nothing; weekdays stay unknown.'
     settledBy: agreement
     needsHuman: false
     reason: null
@@ -2179,15 +2247,17 @@ items:
     announcesEvent: true
     sessions:
       - n: 1
-        start: none
-        end: none
+        start: 2026-11-17T13:30
+        end: 2026-11-17T15:00
         place: none
-        online: false
+        online: true
         placeText: null
     periods: []
     irregular: false
-    evidence: []
-    note: "poster: unread. The text has only the application period; the seminar's day, time and place are evidently in the one image."
+    evidence:
+      - 'poster: 2026. 11. 17. (화) 13:30–15:00'
+      - 'poster: Zoom을 통한 온라인 진행(한국어)'
+    note: 'poster: read. The poster gives the seminar''s day and time, 11/17 13:30-15:00, held online over Zoom. Its "NEXT 제11회 정기세미나 12.15.(화) 14:00" is another seminar of the series and is not labelled here.'
     settledBy: agreement
     needsHuman: false
     reason: null
@@ -2311,36 +2381,44 @@ items:
     announcesEvent: true
     sessions:
       - n: 1
-        start: none
-        end: none
-        place: none
+        start: 2026-11-09T11:00
+        end: 2026-11-09T12:30
+        place: 152-1 롯데국제교육관
         online: false
         placeText: null
       - n: 2
-        start: none
-        end: none
-        place: none
+        start: 2026-11-09T13:30
+        end: 2026-11-09T18:00
+        place: 152-1 롯데국제교육관
         online: false
         placeText: null
       - n: 3
-        start: none
-        end: none
-        place: none
+        start: 2026-11-11T11:00
+        end: 2026-11-11T12:30
+        place: 152-1 롯데국제교육관
         online: false
         placeText: null
       - n: 4
-        start: none
-        end: none
-        place: none
+        start: 2026-11-11T13:30
+        end: 2026-11-11T16:30
+        place: 152-1 롯데국제교육관
         online: false
         placeText: null
     periods: []
-    irregular: true
-    evidence: []
-    note: 'poster: unread. Reading B. "The camp consists of four sessions" announces four sittings, but no day, time or place for any of them is in the text, so they are four sessions with start none (the brief''s rule for an announced sitting with no day), not a programme span. The table row "2026.11.09. 00:00 ~ 2026.11.13. 00:00" is a placeholder (rule 2); "11. 10. is a break day" only says the sittings fall on 11-09, 11-11..11-13.'
+    irregular: false
+    evidence:
+      - '[1회차] 기간: 2026.11.09. 00:00 ~ 2026.11.13. 00:00'
+      - 'Break day: 11. 10. is a break day to prepare for Session 4.'
+      - 'poster: Rooms 207 & 208, Lotte International Education Hall (Building 152-1)'
+      - 'poster: DAY 1 11. 9.(MON) 11:00~12:30 [LECTURE] Employment Trends in Korea and Major Visa Categories Session I'
+      - 'poster: 13:30~16:30 [LECTURE] Korean Resume Writing ... Session II / 16:30~18:00 [PRACTICE] Application Document Review and Feedback Session II'
+      - 'poster: DAY 3 11. 11.(WED) 11:00~12:30 [LECTURE] Career Talk with a DYD Executive Session III'
+      - 'poster: 13:30~16:30 [PRACTICE] Mock Interview Practice Session V (Korean)'
+      - 'poster: DAY 4 - 5 11. 12 -11. 13 ONE-ON-ONE ONLINE CAREER COUNSELING (30 MINUTES PER PERSON)'
+    note: 'poster: read. The poster''s timetable places the four sessions, each applied for separately, on 11/9 and 11/11 in building 152-1, replacing the span with four sessions (Session II covers 13:30-18:00; the poster labels the mock-interview session "Session V", the text''s Session 4). 11/10 is a break, and 11/12-13 are one-on-one online consultations only for students who attended all four sessions, so they are not sessions.'
     settledBy: third-reading
-    needsHuman: true
-    reason: The four sessions' days, times and place are evidently only in the body image, which a person must read to fill them.
+    needsHuman: false
+    reason: null
   - id: c-106
     title: 함께 만드는 디저트 베이킹
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002289
@@ -2422,16 +2500,19 @@ items:
       - n: 1
         from: 2026-10-14
         to: 2026-11-11
-        weekdays: unknown
+        weekdays:
+          - 수
         hours: 19:00-20:30
         except: []
-        place: none
+        place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.10.14. 19:00 ~ 2026.11.11. 20:30'
-    note: "poster: unread. Only the table's span 10/14 19:00 ~ 11/11 20:30 is in the text; the meeting days (likely weekly, both ends are Wednesdays) and place are presumably in the image. Hours taken from the table row."
+      - 'poster: 일정 2026.10.14.(수) ~ 2026.11.11.(수) 매주 수요일 19:00~20:30 · 총 5회차'
+      - 'poster: 장소 906동 8층 2호 세미나실'
+    note: 'poster: read. The poster gives the schedule, every Wednesday 19:00-20:30 (5 sittings), and the place, 906동 8층 2호 세미나실.'
     settledBy: agreement
     needsHuman: false
     reason: null
@@ -2553,7 +2634,7 @@ items:
     evidence:
       - '[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치'
       - '[1회차] 기간: 2026.09.16. 00:00 ~ 2026.10.28. 00:00 / 장소: 906동 3층 세미나실'
-    note: 'poster: unread. The body text is empty (two images); the five dates come from the title, the place from the table, and no time of day is readable (00:00 means none).'
+    note: 'poster: read. The two images are the weekly curriculum (1주차 to 5주차 topics) with no days, times or places, so they add nothing. The five dates come from the title, the place from the table, and no time of day is given (00:00 means none).'
     settledBy: agreement
     needsHuman: false
     reason: null
@@ -2947,7 +3028,7 @@ items:
     sessions:
       - n: 1
         start: 2026-10-20T14:00
-        end: none
+        end: 2026-10-20T15:30
         place: 102 정보화본부
         online: false
         placeText: null
@@ -2955,7 +3036,9 @@ items:
     irregular: false
     evidence:
       - '[1회차] 기간: ~ 2026.10.20. 14:00 / 장소: 정보화본부 2층 전산강의실(202호)'
-    note: 'poster: unread. The body has only the table row and one image; the row gives no start, only "~ 2026.10.20. 14:00", read as the start of the seminar with no end.'
+      - 'poster: 2026. 10. 20. (화) 14:00–15:30'
+      - 'poster: 정보화본부 202호 전산교육실'
+    note: 'poster: read. The poster gives the end time, 14:00-15:30, and confirms the room. Its "NEXT 제10회 정기세미나 11.17.(화) 14:00" is another seminar of the series with its own page and is not labelled here.'
     settledBy: agreement
     needsHuman: false
     reason: null
@@ -3113,21 +3196,27 @@ items:
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002210
     file: posts/extra-PGM012002210.html
     announcesEvent: true
-    sessions:
+    sessions: []
+    periods:
       - n: 1
-        start: 2026-09-18T09:00
-        end: 2026-09-18T18:00
+        from: 2026-09-14
+        to: 2026-09-18
+        weekdays: all
+        hours: 09:00-18:00
+        except: []
         place: 62 중앙도서관 본관
         online: false
         placeText: null
-    periods: []
     irregular: true
     evidence:
       - '* 9월 18일 (금) 전공소개코너 시간표'
       - '* 전시 기간: 2026년 9월 14일(화) ~ 18일(금) 09:00~ 18:00'
       - '* 장소: SNU Commons 중앙도서관 본관 1층'
-    note: 'poster: unread (the 9/18 timetable is in images). The title names one day, "(9월 18일/ 금요일)", while the table row and body give the whole week "9월 14일(화) ~ 18일(금) 09:00~ 18:00"; read as this page''s 9/18 day of a week whose days have their own pages. If the whole exhibition is meant, it is a period 2026-09-14..2026-09-18 09:00-18:00. The body also miswrites 9/14 as (화) once and (월) once.'
-    settledBy: agreement
+      - 'poster: 전공 소개 코너 시간표 9. 18. 금'
+      - 'poster: 오전 10:00-12:30 연계전공 고전문헌학 / 연계전공 금융수학 / 연계전공 영화영상학'
+      - 'poster: 금 9.18. 오후 —'
+    note: 'Ruled: the body describes an exhibition open all week, "전시 기간: 2026년 9월 14일(화) ~ 18일(금) 09:00~ 18:00", so a period 9/14–9/18. The title and the poster name only this page''s 9/18 corner, "오전 10:00-12:30". poster: read. The 9/18 timetable image shows the major-introduction corner runs only in the morning that day, "오전 10:00-12:30" (afternoon "—"), so this page''s sitting is 10:00-12:30; a second image is the whole week''s timetable, a third a photo. The title names one day while the table row and body give the whole week "9월 14일(화) ~ 18일(금) 09:00~ 18:00"; if the whole exhibition is meant, it is a period 2026-09-14..2026-09-18 09:00-18:00. The body also miswrites 9/14 as (화) once and (월) once.'
+    settledBy: ruled
     needsHuman: false
     reason: null
   - id: c-138
@@ -4002,7 +4091,9 @@ items:
     evidence:
       - '- 운영 기간: 2026년 10월 30일(금) ~ 12월 4일(금), 총 6회'
       - '- 진행 일정: 매주 금요일 10시, 13시, 15시, 17시 중 선택 (회기당 2시간)'
-    note: 'poster: unread. Weekly Friday small-group coaching 10/30-12/4 (6 sittings), but each group picks one of four start times: "매주 금요일 10시, 13시, 15시, 17시 중 선택 (회기당 2시간)", so hours are left none and irregular is true. No place in the text; it may be on the poster.'
+      - 'poster: 진행 일정: 매주 금요일 10시, 13시, 15시, 17시 중 선택 (총 6회, 회당 2시간)'
+      - 'poster: 운영 기간 2026. 10. 30 (금) ~ 12. 04 (금)'
+    note: 'poster: read. The poster repeats the schedule and gives no place, so it adds nothing. Weekly Friday small-group coaching 10/30-12/4 (6 sittings), but each group picks one of four start times: "매주 금요일 10시, 13시, 15시, 17시 중 선택 (회기당 2시간)", so hours are left none and irregular is true.'
     settledBy: agreement
     needsHuman: false
     reason: null
@@ -4105,7 +4196,8 @@ items:
     evidence:
       - '[LnL 학생만 신청가능] 9/17, 10/1, 10/8, 10/15 어반드로잉'
       - '[1회차] 기간: 2026.09.17. 19:00 ~ 2026.10.15. 21:00 / 장소: 906동 4층 세미나실'
-    note: 'poster: unread (4 images, no body text). Dates from the title; the hours 19:00-21:00 are taken from the table row spanning 9/17-10/15 and assumed for each sitting.'
+      - 'poster: 9/17 (목) / 10/1 (목) / 10/8 (목) / 10/15 (목)'
+    note: 'poster: read. The four images are one lesson sheet per date (9/17, 10/1, 10/8, 10/15) with content and materials but no times or places, so they only confirm the dates. The hours 19:00-21:00 are taken from the table row spanning 9/17-10/15 and assumed for each sitting.'
     settledBy: agreement
     needsHuman: false
     reason: null
@@ -4345,7 +4437,7 @@ items:
     periods: []
     irregular: false
     evidence: []
-    note: 'poster: unread (2 images). Career coaching for 30 participants chosen from applications (직접선발), online over 9/14-10/30; no open sitting is written, reads as coaching for selected members.'
+    note: 'poster: read. The poster confirms it is one-to-one coaching for 30 selected graduate students ("1:1 커리어 코칭", "운영방식: 비대면 1:1 코칭", "총 2회기, 회당 60분", "희망 코치 TOP 3 선택 → 매칭") over 9/14-10/30, with no open sitting, so announcesEvent stays false.'
     settledBy: agreement
     needsHuman: false
     reason: null
@@ -4444,16 +4536,19 @@ items:
       - n: 1
         from: 2026-10-19
         to: 2026-11-16
-        weekdays: unknown
+        weekdays:
+          - 월
         hours: 18:00-20:00
         except: []
-        place: none
+        place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.10.19. 18:00 ~ 2026.11.16. 20:00'
-    note: 'poster: unread (1 image). Only the table row spanning 10/19-11/16 (both Mondays) is given; schedule not written, so a period with weekdays unknown.'
+      - 'poster: 2026.10.19.(월) ~ 2026.11.16.(월) 매주 월요일 18:00 ~ 20:00'
+      - 'poster: LnL 906동 6층 세미나실'
+    note: 'poster: read. The poster gives the schedule, every Monday 18:00-20:00 (a 5-week curriculum), and the place, 906동 6층 세미나실.'
     settledBy: agreement
     needsHuman: false
     reason: null

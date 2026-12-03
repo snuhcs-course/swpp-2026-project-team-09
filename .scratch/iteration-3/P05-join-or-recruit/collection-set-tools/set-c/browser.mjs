@@ -30,6 +30,13 @@ export async function openBrowser() {
       if (/wait\.jsp/.test(final)) throw new Error(`waiting room still holds ${url}`);
       return { url: final, status: response?.status() ?? null, html: await page.content() };
     },
+    // A file the page references, asked for with the page's cookies.
+    request: async (url) => {
+      const response = await context.request.get(url, { timeout: 60000 });
+      const type = response.headers()['content-type'] ?? '';
+      if (!response.ok() || !type.startsWith('image/')) throw new Error(`${url} answered ${response.status()} ${type}`);
+      return { type, body: await response.body() };
+    },
     close: () => browser.close(),
   };
 }
