@@ -1,0 +1,314 @@
+{
+ "snu-179822": {
+  "judgement": {
+   "answer": null,
+   "failure": "[Azure] messages.0.content.1.image.source.base64.data: At least one of the image dimensions exceed max allowed size: 8000 pixels",
+   "modelId": null
+  },
+  "costUsd": 0,
+  "ms": 14851
+ },
+ "snu-178514": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-09T10:00",
+      "end": "2026-11-09T11:00",
+      "place": null,
+      "overPeriod": false,
+      "lines": {
+       "start": [
+        "11/09",
+        "10:00~11:00"
+       ],
+       "end": [
+        "10:00~11:00"
+       ],
+       "place": []
+      }
+     },
+     {
+      "start": "2026-11-09T15:00",
+      "end": "2026-11-09T16:00",
+      "place": null,
+      "overPeriod": false,
+      "lines": {
+       "start": [
+        "11/09",
+        "15:00~16:00"
+       ],
+       "end": [
+        "15:00~16:00"
+       ],
+       "place": []
+      }
+     },
+     {
+      "start": "2026-11-09T16:00",
+      "end": "2026-11-09T17:00",
+      "place": null,
+      "overPeriod": false,
+      "lines": {
+       "start": [
+        "11/09",
+        "16:00~17:00"
+       ],
+       "end": [
+        "16:00~17:00"
+       ],
+       "place": []
+      }
+     },
+     {
+      "start": "2026-11-10T10:00",
+      "end": "2026-11-10T11:00",
+      "place": null,
+      "overPeriod": false,
+      "lines": {
+       "start": [
+        "11/10",
+        "10:00~11:00"
+       ],
+       "end": [
+        "10:00~11:00"
+       ],
+       "place": []
+      }
+     },
+     {
+      "start": "2026-11-10T14:00",
+      "end": "2026-11-10T15:30",
+      "place": null,
+      "overPeriod": false,
+      "lines": {
+       "start": [
+        "11/10",
+        "14:00~15:30"
+       ],
+       "end": [
+        "14:00~15:30"
+       ],
+       "place": []
+      }
+     },
+     {
+      "start": "2026-11-11T10:00",
+      "end": "2026-11-11T11:00",
+      "place": null,
+      "overPeriod": false,
+      "lines": {
+       "start": [
+        "11/11",
+        "10:00~11:00"
+       ],
+       "end": [
+        "10:00~11:00"
+       ],
+       "place": []
+      }
+     },
+     {
+      "start": "2026-11-11T14:00",
+      "end": "2026-11-11T15:30",
+      "place": null,
+      "overPeriod": false,
+      "lines": {
+       "start": [
+        "11/11",
+        "14:00~15:30"
+       ],
+       "end": [
+        "14:00~15:30"
+       ],
+       "place": []
+      }
+     },
+     {
+      "start": "2026-11-12T15:00",
+      "end": "2026-11-12T16:30",
+      "place": null,
+      "overPeriod": false,
+      "lines": {
+       "start": [
+        "11/12",
+        "15:00~16:30"
+       ],
+       "end": [
+        "15:00~16:30"
+       ],
+       "place": []
+      }
+     },
+     {
+      "start": "2026-11-13T10:30",
+      "end": "2026-11-13T12:00",
+      "place": null,
+      "overPeriod": false,
+      "lines": {
+       "start": [
+        "11/13",
+        "10:30~12:00"
+       ],
+       "end": [
+        "10:30~12:00"
+       ],
+       "place": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-sonnet-5.5"
+  },
+  "costUsd": 0.021584,
+  "ms": 13475
+ },
+ "snu-180209": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2027-01-07",
+      "end": null,
+      "place": "서울대학교 중앙도서관(62동)",
+      "overPeriod": false,
+      "lines": {
+       "start": [
+        "* 본 심포지엄: 2027년 1월 7일(목)"
+       ],
+       "end": [],
+       "place": [
+        "* 장소: 서울대학교 중앙도서관(62동)"
+       ]
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-sonnet-5.5"
+  },
+  "costUsd": 0.011982,
+  "ms": 6305
+ },
+ "extra-PGM012002064": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-09-16",
+      "end": null,
+      "place": "906동 3층 세미나실",
+      "overPeriod": false,
+      "lines": {
+       "start": [
+        "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+       ],
+       "end": [],
+       "place": [
+        "[1회차] 기간: 2026.09.16. 00:00 ~ 2026.10.28. 00:00 / 장소: 906동 3층 세미나실"
+       ]
+      }
+     },
+     {
+      "start": "2026-09-23",
+      "end": null,
+      "place": "906동 3층 세미나실",
+      "overPeriod": false,
+      "lines": {
+       "start": [
+        "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+       ],
+       "end": [],
+       "place": [
+        "[1회차] 기간: 2026.09.16. 00:00 ~ 2026.10.28. 00:00 / 장소: 906동 3층 세미나실"
+       ]
+      }
+     },
+     {
+      "start": "2026-09-30",
+      "end": null,
+      "place": "906동 3층 세미나실",
+      "overPeriod": false,
+      "lines": {
+       "start": [
+        "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+       ],
+       "end": [],
+       "place": [
+        "[1회차] 기간: 2026.09.16. 00:00 ~ 2026.10.28. 00:00 / 장소: 906동 3층 세미나실"
+       ]
+      }
+     },
+     {
+      "start": "2026-10-14",
+      "end": null,
+      "place": "906동 3층 세미나실",
+      "overPeriod": false,
+      "lines": {
+       "start": [
+        "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+       ],
+       "end": [],
+       "place": [
+        "[1회차] 기간: 2026.09.16. 00:00 ~ 2026.10.28. 00:00 / 장소: 906동 3층 세미나실"
+       ]
+      }
+     },
+     {
+      "start": "2026-10-28",
+      "end": null,
+      "place": "906동 3층 세미나실",
+      "overPeriod": false,
+      "lines": {
+       "start": [
+        "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+       ],
+       "end": [],
+       "place": [
+        "[1회차] 기간: 2026.09.16. 00:00 ~ 2026.10.28. 00:00 / 장소: 906동 3층 세미나실"
+       ]
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-sonnet-5.5"
+  },
+  "costUsd": 0.021131999999999998,
+  "ms": 10200
+ },
+ "extra-PGM012002210": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-09-14T09:00",
+      "end": "2026-09-18T18:00",
+      "place": "SNU Commons 중앙도서관 본관 1층",
+      "overPeriod": true,
+      "lines": {
+       "start": [
+        "[1회차] 기간: 2026.09.14. 09:00 ~ 2026.09.18. 18:00 / 장소: SNU Commons 중앙도서관 본관 1층"
+       ],
+       "end": [
+        "[1회차] 기간: 2026.09.14. 09:00 ~ 2026.09.18. 18:00 / 장소: SNU Commons 중앙도서관 본관 1층"
+       ],
+       "place": [
+        "[1회차] 기간: 2026.09.14. 09:00 ~ 2026.09.18. 18:00 / 장소: SNU Commons 중앙도서관 본관 1층"
+       ]
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-sonnet-5.5"
+  },
+  "costUsd": 0.024568,
+  "ms": 6871
+ }
+}

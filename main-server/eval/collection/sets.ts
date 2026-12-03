@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { readFileSync } from 'node:fs';
@@ -14,9 +15,9 @@ import { z } from 'zod';
 
 export const COLLECTION_DIRECTORY = new URL('./', import.meta.url);
 
-const partSchema = z.enum(['development', 'held-out']);
+export const partSchema = z.enum(['development', 'held-out']);
 
-const postId = z.string().regex(/^(?:snu-\d+|extra-PGM\d+)$/u);
+export const postId = z.string().regex(/^(?:snu-\d+|extra-PGM\d+)$/u);
 
 export const postsSchema = z.array(
   z.strictObject({
@@ -167,6 +168,16 @@ export const LABEL_FILES = {
   bSecond: 'labels/b.second.yaml',
   aGold: 'labels/a.gold.yaml',
   bGold: 'labels/b.gold.yaml',
+  cFirst: 'labels/c.first.yaml',
+  cSecond: 'labels/c.second.yaml',
+  cGold: 'labels/c.gold.yaml',
+  cFirstPosters: 'labels/c.first.posters.yaml',
+  cSecondPosters: 'labels/c.second.posters.yaml',
+  cFirstNames: 'labels/c.first.names.yaml',
+  cSecondNames: 'labels/c.second.names.yaml',
+  dFirst: 'labels/d.first.yaml',
+  dSecond: 'labels/d.second.yaml',
+  dGold: 'labels/d.gold.yaml',
 } as const;
 
 // The Places a label can name, one a line after the header: label, number, name, id.

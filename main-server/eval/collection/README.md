@@ -38,6 +38,7 @@
 | --------------------------------------------- | --------------------------------------------------- |
 | `posts.yaml`, `posts/`                        | 글마다 Source, 키, 주소, 받은 시각과 저장한 HTML    |
 | `set-a.yaml`, `set-b.yaml`                    | 항목마다 개발/보류, 고른 이유. 정답이 아닙니다      |
+| `set-c.yaml`                                  | Set C: 200 posts drawn at random, `SET-C.md`        |
 | `labels/*.owner.yaml`, `labels/*.second.yaml` | 두 라벨러의 원본. 합의 뒤에도 고치지 않습니다       |
 | `labels/*.gold.yaml`                          | 합의된 정답. 평가는 이 파일로 채점합니다            |
 | `labels/places.tsv`                           | 라벨에 쓰는 Place 230개와 그 id                     |
@@ -50,6 +51,10 @@
 - 2026-10-31 13:44–14:25(KST)에 2초 간격으로 받았습니다. 비교과 상세는 대기열(`wait.jsp`)을 거치므로 Playwright로 열었습니다. 정확한 시각은 `posts.yaml`에 있습니다. 예외로 개발 세트의 파서 픽스처 6건은 `worker-server/test/pages`의 2026-10-02 저장본입니다.
 - 비교과 저장본에서는 익명 세션의 `OWASP_CSRFTOKEN` 값만 `REMOVED`로 지웠습니다. 나머지는 받은 그대로입니다. 공개된 글에 적힌 담당자 이메일과 전화번호도 남아 있습니다(기존 파서 픽스처와 같습니다). 모델로 보낼 때의 가림은 Judgement 단계의 일이고, 이 저장본을 입력으로 합니다.
 - 받은 범위: SNU Now 177건(`bbsidx` 176900 이후), 비교과 303건(기본 목록의 80건 전부, 모집 마감 목록 212쪽 중 앞 25쪽에서 `PGM012002050` 이후, 스펙의 `PGM012002381`과 본문 링크의 `PGM012002266`). 건너뛴 글(로그인 필요)과 오류는 없었습니다.
+
+## Set C (2026-12-03)
+
+A second set, 100 posts of each Source drawn at random and scored on the rules and the AI together, with agent-made labels, a scorer in three steps and the experiments on how to use the AI: `SET-C.md`.
 
 ## 평가 A
 
