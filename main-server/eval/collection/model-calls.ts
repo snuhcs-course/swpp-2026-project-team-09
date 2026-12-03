@@ -67,6 +67,8 @@ export interface CallSettings {
   limits: JudgementLimits;
   prices: Prices;
   budgetUsd: number;
+  // The same-event choice's instructions, when a run compares another wording.
+  sameEventInstructions?: string;
 }
 
 function savedCopy<Value>(saved: Record<string, Value>): Map<string, Value> {
@@ -124,7 +126,9 @@ export class ModelCalls {
       return saved.choices;
     }
     const model = this.available(post);
-    const stored = await this.counted(() => chooseSameEvent(model, question, this.settings.limits));
+    const stored = await this.counted(() =>
+      chooseSameEvent(model, question, this.settings.limits, this.settings.sameEventInstructions),
+    );
     this.choices.set(post, stored);
     return stored.choices;
   }

@@ -933,18 +933,28 @@ posts of one event on two pods the second sees the first.
   itself) with as many sessions, the sessions are attached in the order of their numbers, whatever their times, with the
   reason `link`. A session whose time the post states, more than a header's date, and that differs from its event's leaves the event as it is and
   sets its `needsAdministrator`, without raising its version. Several posts, or another number of sessions, leave the
-  post's sessions Drafts with `heldFor` `link_not_one_to_one`: they are neither judged nor published. A linked event that
+  post's sessions Drafts with `heldFor` `link_not_one_to_one`: they are neither judged nor published, with one exception: a post
+  with one session that no rule read, often only its header's date, that links one programme of several sessions announces
+  that programme, and its session goes to the programme's first with the reason `link`. A linked event that
   is a Draft no one read a time for, neither an Administrator nor the rules, takes nothing: it may never be published, so
-  the post goes on through the step and may publish itself. Should that Draft be published later, the event can show
+  the post goes on through the step and may publish itself. A Draft only a Judgement read is such a one: the comparison
+  then takes it into the post's published event. Should that Draft be published later, the event can show
   twice unless the title rule catches it. A flag on a Draft moves with it when it is attached in its turn. Only a new post that
   links a stored one is looked at, so a post stored first and linked by nothing later comes to the title rule alone.
 - **The candidates**, once a session's time is known, are the events of any Source starting within one day, other than the
-  post's own, in any state, so that a cancelled or discarded event does not come back through another post. A Draft is a
-  candidate only if an Administrator made it, or the rules read it and its post has been through the step: the start of
-  any other may be only an application period, and attaching to it could hide the post for good. A session whose
+  post's own, in any state, so that a cancelled or discarded event does not come back through another post. A session
+  read over a period of days ("11. 4.~11. 5.") meets the events from a day before its start to a day after its end, the
+  period counted up to a week. A Draft is a candidate only if its post has been through the step and an Administrator made
+  it, the rules read it, or a Judgement read it, not held, with its stored session passing the checks a comparison needs
+  (`isReadByJudgement`, ADR 0014's bar): the start of any other may be only an application period, and attaching to it
+  could hide the post for good. When a session that is published is the same event as such a Judgement-read Draft, the
+  Draft's session moves to the published event (`adoptDraft`), and the event is flagged if the starts differ; a Draft an
+  Administrator has changed, or that is no longer a Draft, stays as it is. A session whose
   Judgement could not be made is compared at its retry, and stays a Draft until then.
 - **The refusing rules** read the titles as written (only with their width folded), never the body, which often speaks of the other kind. They refuse two
-  times of day on one day, and titles that say different rounds (`1차`, `2회차`), modes (대면 against 비대면) or roles (헬퍼, 디자이너, 멘토, 멘티, 튜터, 튜티, 스태프: what a participant does, not who it is for). A
+  times of day on one day, a title naming one day (`11월 4일`, `10/19`, `2026.10.28`, but not a range's first day nor a
+  deadline such as `~11/1` or `11월 20일까지`) against a session on another day (`different_days`), and titles that say
+  different rounds (`1차`, `2회차`, also the composed `title (n회차)`), modes (대면 against 비대면) or roles (헬퍼, 디자이너, 멘토, 멘티, 튜터, 튜티, 스태프: what a participant does, not who it is for). A
   title saying nothing of it is not refused. Candidates on the day before or after are kept.
 - **The attaching rule** runs only while the global setting `sameEvent.titleRule` is on (its default `SAME_EVENT_TITLE_RULE`,
   `off` unless set, also in Production): a wrong attachment
@@ -973,7 +983,7 @@ posts of one event on two pods the second sees the first.
   event), `ai_unsure`, `ai_failed` (a failed call, a timeout, a malformed answer, a candidate not offered, or a server
   that stopped during the call), `candidates_changed` (the chosen event is no longer a candidate, or one the AI was not
   asked about has appeared, as when another server published it meanwhile), `place_unchecked` (a Judgement's session
-  whose place failed the checks, which no candidate takes on ADR 0014's terms). It stays a Draft, is neither judged nor
+  whose place failed the checks, and for which the AI did not answer `same`, so that it may not become its own event). It stays a Draft, is neither judged nor
   published, and its post finishes the step. A post another server is asking about is left to it.
 - **What an Administrator does** (`admin/global-events`, each under the step's lock, so that of two one acts and the
   other gets 409): `GET queue` lists the sessions with their candidates, worked out when asked, so a removed event goes,
@@ -1046,10 +1056,10 @@ its start ([Assistant](#assistant)); the AI's choice reads it for each call.
   [ADR 0014](../docs/adr/0014-a-session-whose-place-fails-is-still-compared-as-the-same-event.md)):
   - one that fails only `length`, `placeInLines`, `placeMatches` or `timesConsistent` is compared with the events that
     exist, its place given to the AI as written. The checks it needs are a named list, which `timesConsistent` is
-    outside of, so that a check added later only stops publication. It is attached only when
+    outside of, so that a check added later only stops publication. It is attached when
     its normalised title and start equal the event's (`attachedBy` `rule`, reason `equal_title_and_start_without_place`),
-    or when the AI answers `same`, the starts are equal to the minute and one normalised title holds the other
-    (`attachedBy` `ai`, reason `same_minute_and_contained_title`; the AI's sentence stays in `same_event_answers`).
+    or when the AI answers `same` (`attachedBy` `ai`, reason `same_by_ai_without_place`; the AI's sentence stays in
+    `same_event_answers`; rows attached before keep `same_minute_and_contained_title`).
     Otherwise it is held with `heldFor` `place_unchecked`, or as the AI's answer says. With no candidate, or with
     `SAME_EVENT_AI_CHOICE=off` and no title match, it stays its own Draft with its time filled;
   - one whose lines are in the post and whose time checks, or place checks, all pass fills its Draft with that time, or
@@ -2174,7 +2184,12 @@ without an offset, stops the command. Stops are named by `loop_order`, their pla
 
 `seed/shuttle-timing.json` has the shape in `src/shuttle/shuttle-timing.ts`, in seconds: per stop and band the average
 wait, Σh² / (2Σh) over the observed headways h, and per pair of stops and band the median ride. What the file lacks,
-the fallback in that module covers. The 75% of R11 decides only what the score counts.
+the fallback in that module covers. The 75% of R11 decides only what the score counts. Beside the median rides it holds
+`arrivalRides`, each pair and band's ride at the 25th percentile under the same two-day rule, which the arrival
+estimate counts from the stop a car is at, so that a car seldom comes before the time said (P04 ticket 100).
+
+`pnpm eval:shuttle-arrival` scores the arrival estimate itself, "when does the next car reach this stop", by
+replaying one logged day through `shuttleTrip`; `eval/shuttle-arrival/README.md` says how.
 
 The file holds less than is derived, as the PM decided on 2026-11-05. It holds no wait, so the fallback answers every
 wait; waits come back only by a later change, once a third logged day agrees. It holds a ride only for a pair and band
@@ -3772,6 +3787,9 @@ Each exported file keeps, at its top, where it came from and the day of the expo
   (ADR 0010, P04 ticket 77). A way up takes longer than the way down. The server's tests about plans and ways bind a
   frozen copy of the table from before the slope (`test/fixtures/walking/walking-table-before-climb.json`), so that
   their numbers stay when the walking model changes.
+- **Drawing the second walking set**: `pnpm walking:draw` draws the pairs of a new walking test set from the seed's
+  Places by a seeded draw and writes `eval/walking/second-set.json`. How it chooses and how the walks are recorded is in
+  `eval/walking/README.md`; the score of the committed table on the first set is in `eval/walking/results/`.
 - **Exporting**: `pnpm seed:export <name>…` repeats the export of the files it names and overwrites them; run without
   a name, it lists the names. An export over the network is one request, sent with a User-Agent that names the
   project, as OpenStreetMap asks. When Overpass answers 504 it is busy: wait some minutes before trying again.

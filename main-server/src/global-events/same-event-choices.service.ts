@@ -5,6 +5,7 @@
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -16,14 +17,15 @@ import { type Judgement, JudgementOutcome, type Prisma, SameEventOutcome } from 
 import { CLOCK, type Clock } from '../quests/clock.js';
 import { storedSessions } from './judgement-answer.js';
 import { type JudgementLimits } from './judgement-model.js';
-import { readJudgedTime } from './judgement-time.js';
+import { periodEndAt, readJudgedTime } from './judgement-time.js';
 import {
   isChangedByAdministrator,
   placedOfPost,
   type PostWithOwnSessions,
   WITH_OWN_SESSIONS,
 } from './judgements.service.js';
-import { matchAmong, candidatesLeft, sameEventCandidates, type ComparedSession } from './same-event.js';
+import { matchAmong, candidatesLeft, type ComparedSession } from './same-event.js';
+import { sameEventCandidates } from './same-event-candidates.js';
 import { chooseSameEvent, failedChoice, type SameEventChoices, type SessionToCompare } from './same-event-choice.js';
 import { awaitsComparison } from './session-settling.js';
 import { verdictOf } from './session-verdict.js';
@@ -34,8 +36,8 @@ type PostToAsk = PostWithOwnSessions & { judgement: Judgement | null };
 // Judgement's session is given with its place as written.
 function sessionsOf(post: PostToAsk, judgedOnly: boolean): (ComparedSession & { place: string | null })[] {
   const byRules = post.sessions.flatMap((session) => {
-    const { title, startsAt, place } = session.globalEvent;
-    return !judgedOnly && awaitsComparison(session) && startsAt !== null ? [{ title, startsAt, place }] : [];
+    const { title, startsAt, endsAt, place } = session.globalEvent;
+    return !judgedOnly && awaitsComparison(session) && startsAt !== null ? [{ title, startsAt, endsAt, place }] : [];
   });
   const { judgement } = post;
   if (
@@ -47,9 +49,11 @@ function sessionsOf(post: PostToAsk, judgedOnly: boolean): (ComparedSession & { 
   }
   const title = post.sessions[0]?.globalEvent.title ?? '';
   const byJudgement = [...placedOfPost(post, storedSessions(judgement.sessions)).keys()].flatMap(
-    ({ start, place, checks }) => {
+    ({ start, end, overPeriod, place, checks }) => {
       const startsAt = readJudgedTime(start ?? '')?.at;
-      return startsAt === undefined || !verdictOf(checks).comparable ? [] : [{ title, startsAt, place }];
+      const judgedEnd = readJudgedTime(end ?? '');
+      const endsAt = judgedEnd === null ? null : overPeriod ? periodEndAt(judgedEnd) : judgedEnd.at;
+      return startsAt === undefined || !verdictOf(checks).comparable ? [] : [{ title, startsAt, endsAt, place }];
     },
   );
   return [...byRules, ...byJudgement];
@@ -140,7 +144,7 @@ export class SameEventChoicesService {
         same.sharedStart = true;
       } else if (!asked.has(at)) {
         // oxlint-disable-next-line no-await-in-loop -- few sessions, and no transaction is held
-        const events = await sameEventCandidates(this.prisma, session.startsAt, sourcePostId);
+        const events = await sameEventCandidates(this.prisma, session.startsAt, sourcePostId, session.endsAt ?? null);
         const candidates = candidatesLeft(session, events);
         const decided = comparesTitles && matchAmong(session, events).kind !== 'none';
         if (!decided && candidates.length > 0) {

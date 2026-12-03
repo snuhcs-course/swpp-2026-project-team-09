@@ -1,0 +1,29 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-03  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# The thresholds of the shuttle arrival estimate (eval/shuttle-arrival/README.md), declared on 2026-12-03 before the
+# held-out day 2026-11-03 was read by any arrival scorer. The scorers refuse that day unless `status` is `declared`.
+status: declared
+declared: '2026-12-03'
+
+# What the thresholds judge.
+method: the adopted estimate of P04 ticket 100 # shuttleTrip, the 25th-percentile ride from the stop a car is at
+rides: derived from 2026-11-02 alone # so that nothing of the held-out day leaks into the estimate
+samples: estimates made 5 minutes before a car's arrival, while at least one car is reported # 08:00-19:00
+excluded: the average wait when no car is reported (P04 ticket 99, backlog), and 19:00-21:00
+
+thresholds:
+  withinTwoMinutesAtLeast: 0.75 # the car comes within ±2 minutes of the time said
+  earlyAtMostShare: 0.12 # the car comes more than a minute before the time said, so a User who comes then misses it
+
+reasoning: >-
+  On the development day the adopted method gives 75.3% within ±2 minutes and 10.2% early for the estimate made 5
+  minutes ahead. Those figures are in-sample: the rides were derived from that day and the method was chosen on it, so
+  the held-out day is expected to do somewhat worse. The bars keep the development day's ±2-minute share and allow two
+  more points of early arrivals, since missing the car costs the User more than waiting for it. The 5-minute lead is
+  the one a User acts on when deciding to set out for the stop. Everything else (the other leads, MAE, the late share,
+  the bands, the reference methods) is reported without a threshold. The margins were set before the held-out day was
+  read.

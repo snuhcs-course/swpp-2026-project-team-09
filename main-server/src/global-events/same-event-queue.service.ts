@@ -3,6 +3,7 @@
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Injectable } from '@nestjs/common';
@@ -18,7 +19,8 @@ import {
   type QueuedSessionDto,
 } from './dto/same-event-queue.dto.js';
 import { GlobalEventsService } from './global-events.service.js';
-import { attachSession, candidatesLeft, DraftChangedError, namedPosts, sameEventCandidates } from './same-event.js';
+import { attachSession, candidatesLeft, DraftChangedError, namedPosts } from './same-event.js';
+import { sameEventCandidates } from './same-event-candidates.js';
 import { withStepLock } from './step-lock.js';
 
 const WITH_POST_AND_EVENT = {
@@ -236,12 +238,12 @@ export class SameEventQueueService {
   // their times: that was the reason for a link that did not match one to one.
   private async candidatesOf(
     tx: Prisma.TransactionClient,
-    { sourcePost, sourcePostId, globalEvent: { title, description, startsAt } }: QueuedSession,
+    { sourcePost, sourcePostId, globalEvent: { title, description, startsAt, endsAt } }: QueuedSession,
   ): Promise<QueueCandidateDto[]> {
     const near =
       startsAt === null
         ? []
-        : candidatesLeft({ title, startsAt }, await sameEventCandidates(tx, startsAt, sourcePostId));
+        : candidatesLeft({ title, startsAt }, await sameEventCandidates(tx, startsAt, sourcePostId, endsAt));
     const named = namedPosts(sourcePost, description);
     const linked =
       named.length === 0
