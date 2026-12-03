@@ -192,6 +192,57 @@ export const goldCSchema = z.strictObject({
   ),
 });
 
+// Set D: pairs of set C's posts for the same-event step, with why each was drawn.
+export const PAIR_KINDS_D = [
+  'body-link',
+  'same-day-same-place',
+  'same-day-similar-title',
+  'series-round',
+  'same-day-across',
+  'same-day-within',
+] as const;
+
+const setCId = z.string().regex(/^c-\d{3}$/u);
+
+export const setDSchema = z.array(
+  z.strictObject({
+    id: z.string().regex(/^d-\d{3}$/u),
+    a: setCId,
+    b: setCId,
+    chosenAs: z.enum(PAIR_KINDS_D),
+  }),
+);
+
+const labelDSide = z.strictObject({ id: setCId, title: z.string(), url: z.url(), file: z.string() });
+
+const labelDItem = z.strictObject({
+  id: z.string().regex(/^d-\d{3}$/u),
+  a: labelDSide,
+  b: labelDSide,
+  sameEvent: z.boolean(),
+  // The lines of both posts the answer was read from, quoted.
+  evidence: z.array(z.string()),
+  note: z.string().nullable(),
+});
+
+export const labelsDSchema = z.strictObject({
+  labeller: z.string(),
+  labelledOn: z.iso.date(),
+  items: z.array(labelDItem),
+});
+
+export const goldDSchema = z.strictObject({
+  labeller: z.string(),
+  labelledOn: z.iso.date(),
+  items: z.array(
+    labelDItem.extend({
+      settledBy: z.enum(['agreement', 'third-reading']),
+      needsHuman: z.boolean(),
+      reason: z.string().nullable(),
+    }),
+  ),
+});
+
 const comparatorSchema = z.enum(['>=', '<=', '=']);
 
 export const thresholdsSchema = z.strictObject({
@@ -242,6 +293,9 @@ export const LABEL_FILES = {
   cGold: 'labels/c.gold.yaml',
   cFirstPosters: 'labels/c.first.posters.yaml',
   cSecondPosters: 'labels/c.second.posters.yaml',
+  dFirst: 'labels/d.first.yaml',
+  dSecond: 'labels/d.second.yaml',
+  dGold: 'labels/d.gold.yaml',
 } as const;
 
 // The Places a label can name, one a line after the header: label, number, name, id.

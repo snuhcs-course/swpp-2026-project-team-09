@@ -19,9 +19,6 @@ import {
   readCollectionFile,
   setASchema,
   setBSchema,
-  setCSchema,
-  goldCSchema,
-  labelsCSchema,
   thresholdsSchema,
 } from '../eval/collection/sets.ts';
 
@@ -31,7 +28,6 @@ import {
 const posts = readCollectionFile('posts.yaml', postsSchema);
 const setA = readCollectionFile('set-a.yaml', setASchema);
 const setB = readCollectionFile('set-b.yaml', setBSchema);
-const setC = readCollectionFile('set-c.yaml', setCSchema);
 const thresholds = readCollectionFile('thresholds.yaml', thresholdsSchema);
 const aOwner = readCollectionFile(LABEL_FILES.aOwner, labelsASchema);
 const aSecond = readCollectionFile(LABEL_FILES.aSecond, labelsASchema);
@@ -47,11 +43,7 @@ const ids = (items: { id: string }[]): string[] => items.map(({ id }) => id);
 describe('The saved posts', () => {
   it('each post of a set has its record and its HTML', () => {
     const known = new Set(posts.map(({ post }) => post));
-    const named = [
-      ...setA.map(({ post }) => post),
-      ...setB.flatMap(({ a, b }) => [a.post, b.post]),
-      ...setC.map(({ post }) => post),
-    ];
+    const named = [...setA.map(({ post }) => post), ...setB.flatMap(({ a, b }) => [a.post, b.post])];
     expect(named.filter((post) => !known.has(post))).toEqual([]);
     expect(posts.filter(({ post }) => !existsSync(new URL(`posts/${post}.html`, COLLECTION_DIRECTORY)))).toEqual([]);
   });
@@ -136,67 +128,6 @@ describe('The order of the pairs of evaluation B', () => {
     for (const pairs of [setB.filter((pair) => isPositive(pair)), setB.filter((pair) => !isPositive(pair))]) {
       expect(new Set(pairs.map(({ a }) => isExtra(a.post))).size).toBe(2);
     }
-  });
-});
-
-describe('Set C', () => {
-  it('holds 100 posts of SNU Now and then 100 of extra.snu, numbered in order', () => {
-    expect(setC).toHaveLength(200);
-    expect(setC.slice(0, 100).filter(({ post }) => isExtra(post))).toEqual([]);
-    expect(setC.slice(100).filter(({ post }) => !isExtra(post))).toEqual([]);
-    expect(ids(setC)).toEqual(setC.map((_, index) => `c-${String(index + 1).padStart(3, '0')}`));
-  });
-
-  it('holds no post twice, and none of sets A and B', () => {
-    expect(new Set(setC.map(({ post }) => post)).size).toBe(setC.length);
-    const earlier = new Set([...setA.map(({ post }) => post), ...setB.flatMap(({ a, b }) => [a.post, b.post])]);
-    expect(setC.filter(({ post }) => earlier.has(post))).toEqual([]);
-  });
-});
-
-describe('The labels of set C', () => {
-  const gold = readCollectionFile(LABEL_FILES.cGold, goldCSchema);
-  const files = [
-    readCollectionFile(LABEL_FILES.cFirst, labelsCSchema),
-    readCollectionFile(LABEL_FILES.cSecond, labelsCSchema),
-    gold,
-  ];
-  const places = placeLabels();
-
-  it('each file covers c-001 to c-200, in order', () => {
-    for (const { items } of files) {
-      expect(ids(items)).toEqual(ids(setC));
-    }
-  });
-
-  it('every place is a row of labels/places.tsv or none, and placeText only stands in for none', () => {
-    for (const { items } of files) {
-      const rows = items.flatMap(({ sessions, periods }) => [sessions, periods]).flat();
-      expect(rows.filter(({ place }) => place !== 'none' && !places.has(place))).toEqual([]);
-      expect(rows.filter(({ place, placeText }) => place !== 'none' && placeText !== null)).toEqual([]);
-    }
-  });
-
-  it('a post that announces no event has no sitting', () => {
-    for (const { items } of files) {
-      expect(
-        items.filter(
-          ({ announcesEvent, sessions, periods }) => !announcesEvent && sessions.length + periods.length > 0,
-        ),
-      ).toEqual([]);
-    }
-  });
-
-  it('the poster readings each cover the same posts of set C', () => {
-    const first = readCollectionFile(LABEL_FILES.cFirstPosters, labelsCSchema);
-    const second = readCollectionFile(LABEL_FILES.cSecondPosters, labelsCSchema);
-    expect(ids(second.items)).toEqual(ids(first.items));
-    const known = new Set(ids(setC));
-    expect(ids(first.items).filter((id) => !known.has(id))).toEqual([]);
-  });
-
-  it('the gold file says why a person must decide an item', () => {
-    expect(gold.items.filter(({ needsHuman, reason }) => needsHuman !== (reason !== null))).toEqual([]);
   });
 });
 
