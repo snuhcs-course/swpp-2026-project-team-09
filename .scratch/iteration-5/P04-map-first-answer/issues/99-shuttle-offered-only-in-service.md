@@ -1,7 +1,7 @@
 # 99: The shuttle is offered only when it is in service
 
 Parent: [P04 spec](../spec.md)
-Status: needs-triage
+Status: backlog
 Blocked by: none. Related: [98](98-shuttle-estimate-trusts-standing-cars.md).
 
 Native files: none. Releases: the main server and its seed.
@@ -32,7 +32,7 @@ third logged day agrees.
 
 ## Tests that fail first
 
-`test/shuttle-in-service.unit.test.ts` (3 of 4 fail on the code of 2026-12-03):
+`test/shuttle-in-service.unit.test.ts`, kept out of any PR on branch `claude/p04-99-shuttle-in-service-backlog` (3 of 4 fail on the code of 2026-12-03):
 
 - a way that sets out now on a weekday at 10:00 with no car reported walks;
 - a later Plan on 2026-12-25 (성탄절, a Friday) walks;

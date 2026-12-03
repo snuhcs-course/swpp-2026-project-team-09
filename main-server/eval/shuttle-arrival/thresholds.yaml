@@ -1,3 +1,9 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-03  Opus 5.5   prompted by fyoon46
+################################################################################
+
 # The thresholds of the shuttle arrival estimate (eval/shuttle-arrival/README.md), declared on 2026-12-03 before the
 # held-out day 2026-11-03 was read by any arrival scorer. The scorers refuse that day unless `status` is `declared`.
 status: declared
