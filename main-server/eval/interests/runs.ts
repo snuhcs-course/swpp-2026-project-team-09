@@ -57,9 +57,11 @@ export interface Threshold {
   interests: 'topics' | 'words';
   floor: number;
   target: number;
+  exempt?: string[];
 }
 
 export interface ReportInput {
+  part: 'development' | 'held-out';
   methods: Method[];
   scored: ScoredMethod[];
   cells: Cells;

@@ -2,15 +2,26 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { askForTopics, normalisedTopics } from '../../src/interests/topics.js';
-import { labelledPlaces, savedPage, savedPosts } from '../collection/gold.ts';
-import { readPost, workerParsers } from '../collection/read-post.ts';
 import { dotEnv, EVAL_KEYS } from '../options.ts';
-import { Asking, efficiencyOf, IN_USE_MAX, K, keyOf, LIMITS, MODEL, PROVIDER, RUN, SEED } from './asking.ts';
+import {
+  Asking,
+  efficiencyOf,
+  HELD_OUT_RUN,
+  IN_USE_MAX,
+  K,
+  keyOf,
+  LIMITS,
+  MODEL,
+  PROVIDER,
+  RUN,
+  SEED,
+} from './asking.ts';
 import {
   cosine,
   EMBEDDING_MODEL,
@@ -22,66 +33,15 @@ import {
   scoredFits,
 } from './methods.ts';
 import { report, type Method, type ScoredMethod } from './report.ts';
-import { type Cells, cellsOf } from './score.ts';
-import {
-  eventsSchema,
-  FILES,
-  goldSchema,
-  partiesSchema,
-  readInterestsFile,
-  thresholdsSchema,
-  topicsSchema,
-  wordsSchema,
-} from './sets.ts';
+import { atThreshold } from './runs.ts';
+import { goldCells, type Item, itemsOf, type Part, shuffled } from './items.ts';
+import { FILES, readInterestsFile, thresholdsSchema, topicsSchema, wordsSchema } from './sets.ts';
 
-// The interest-fit run (README.md, Running), which `pnpm eval:interests` starts. It reads the DEVELOPMENT parts only.
-// Each model method runs K times. Every answer is saved under the run folder with what the model answered, its tokens
+// The interest-fit run (README.md, Running), which `pnpm eval:interests` starts. It reads the DEVELOPMENT parts, or
+// with INTERESTS_PART=held-out the held-out parts, once the user has ruled the thresholds and the methods that read
+// them (thresholds.yaml). Each model method runs K times. Every answer is saved under the run folder with what the model answered, its tokens
 // and its time, and a saved answer is read back instead of asked again, so a rerun costs nothing.
 // INTERESTS_BUDGET_USD caps the spend of all runs together, USD 5 unless it says otherwise.
-
-interface Item {
-  id: string;
-  text: string;
-}
-
-// A fixed shuffle of the items, so that today's topics in use grow as events and 파티 come in mixed.
-function shuffled<Value>(values: readonly Value[], seed: number): Value[] {
-  let state = seed;
-  const next = (): number => {
-    state = Math.imul(state + 0x6d_2b_79_f5, 1);
-    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
-    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4_294_967_296;
-  };
-  const out = [...values];
-  for (let index = out.length - 1; index > 0; index -= 1) {
-    const other = Math.floor(next() * (index + 1));
-    [out[index], out[other]] = [out[other], out[index]];
-  }
-  return out;
-}
-
-async function developmentItems(): Promise<{ events: Item[]; parties: Item[] }> {
-  const parsers = await workerParsers();
-  const places = labelledPlaces();
-  const saved = savedPosts();
-  const events = readInterestsFile(FILES.events, eventsSchema)
-    .events.filter(({ part }) => part === 'development')
-    .map(({ id, post }) => {
-      const record = saved.get(post);
-      if (record === undefined) {
-        throw new Error(`No saved post ${post}`);
-      }
-      const read = readPost(record, savedPage(post), parsers, places);
-      // As the topics step reads a published event: its title and description.
-      return { id, text: `${read.title}\n${read.description}` };
-    });
-  const parties = readInterestsFile(FILES.parties, partiesSchema)
-    .parties.filter(({ part }) => part === 'development')
-    // As the topics step reads a recruiting Quest: its title and description.
-    .map(({ id, title, description }) => ({ id, text: `${title}\n${description}` }));
-  return { events, parties };
-}
 
 interface TopicRun {
   itemTopics: Map<string, string[]>;
@@ -216,17 +176,15 @@ function git(...args: string[]): string {
   return execFileSync('git', args, { encoding: 'utf8' }).trim();
 }
 
-function goldCells(interests: string[]): Cells {
-  const items = [
-    ...readInterestsFile(FILES.eventsGold, goldSchema).items,
-    ...readInterestsFile(FILES.partiesGold, goldSchema).items,
-  ];
-  return cellsOf({ labeller: 'claude-agents', labelledOn: '2026-12-03', items }, interests);
-}
-
 const RUNS = Array.from({ length: K }, (_, index) => index + 1);
 
-async function methodsOf(asking: Asking, items: Item[], topics: ListTopic[], words: string[]): Promise<Method[]> {
+async function methodsOf(
+  asking: Asking,
+  items: Item[],
+  topics: ListTopic[],
+  words: string[],
+  withJudge: boolean,
+): Promise<Method[]> {
   const names = topics.map(({ name }) => name);
   const interests = interestsOf(topics, words);
   const today: TopicRun[] = [];
@@ -237,8 +195,10 @@ async function methodsOf(asking: Asking, items: Item[], topics: ListTopic[], wor
     today.push(await todayRun(asking, items, [...names, ...words], run));
     // oxlint-disable-next-line no-await-in-loop -- as above
     list.push(await listRun(asking, items, topics, words, run));
-    // oxlint-disable-next-line no-await-in-loop -- as above
-    judge.push(await judgeRun(asking, items, interests, run));
+    if (withJudge) {
+      // oxlint-disable-next-line no-await-in-loop -- as above
+      judge.push(await judgeRun(asking, items, interests, run));
+    }
   }
   const ids = new Set(items.map(({ id }) => id));
   return [
@@ -252,24 +212,33 @@ async function methodsOf(asking: Asking, items: Item[], topics: ListTopic[], wor
       runs: list.map(({ itemTopics, interestTopics }) => ({ itemTopics, interestTopics, judged: null })),
       efficiency: efficiencyOf(asking, 'list', ids),
     },
-    {
-      method: 'judge',
-      runs: judge.map((judged) => ({ itemTopics: null, interestTopics: null, judged })),
-      efficiency: efficiencyOf(asking, 'judge', ids),
-    },
+    ...(withJudge
+      ? [
+          {
+            method: 'judge',
+            runs: judge.map((judged) => ({ itemTopics: null, interestTopics: null, judged })),
+            efficiency: efficiencyOf(asking, 'judge', ids),
+          },
+        ]
+      : []),
   ];
 }
 
-async function scoredOf(asking: Asking, items: Item[], topics: ListTopic[], words: string[]): Promise<ScoredMethod[]> {
-  const interests = interestsOf(topics, words);
+async function scoreOf(asking: Asking, items: Item[], interests: Interest[]): Promise<ScoredMethod> {
   const score: Map<string, Map<string, number>>[] = [];
   for (const run of RUNS) {
     // oxlint-disable-next-line no-await-in-loop -- runs one after another
     score.push(await scoreRun(asking, items, interests, run));
   }
   const ids = new Set(items.map(({ id }) => id));
+  return { method: 'score', unit: 'score 0–100', runs: score, efficiency: efficiencyOf(asking, 'score', ids) };
+}
+
+async function scoredOf(asking: Asking, items: Item[], topics: ListTopic[], words: string[]): Promise<ScoredMethod[]> {
+  const interests = interestsOf(topics, words);
+  const ids = new Set(items.map(({ id }) => id));
   return [
-    { method: 'score', unit: 'score 0–100', runs: score, efficiency: efficiencyOf(asking, 'score', ids) },
+    await scoreOf(asking, items, interests),
     {
       method: 'embed',
       unit: `cosine, ${EMBEDDING_MODEL}`,
@@ -279,18 +248,50 @@ async function scoredOf(asking: Asking, items: Item[], topics: ListTopic[], word
   ];
 }
 
-test('the interest-fit run on the development parts', async () => {
-  mkdirSync(RUN, { recursive: true });
+// The held-out read covers only the methods the user ruled, the score at the threshold the development parts chose.
+async function heldOutMethods(asking: Asking, items: Item[], topics: ListTopic[], words: string[]): Promise<Method[]> {
+  const { status, heldOut } = readInterestsFile(FILES.thresholds, thresholdsSchema);
+  if (status !== 'ruled' || heldOut === undefined || heldOut.runs !== K) {
+    throw new Error('The held-out parts are read only as thresholds.yaml rules');
+  }
+  const unsupported = heldOut.methods.filter((method) => !['today', 'list', 'score'].includes(method));
+  if (unsupported.length > 0) {
+    throw new Error(`The held-out read does not run ${unsupported.join(', ')}`);
+  }
+  const listed = await methodsOf(asking, items, topics, words, false);
+  const score = heldOut.methods.includes('score') ? await scoreOf(asking, items, interestsOf(topics, words)) : null;
+  return [
+    ...listed.filter(({ method }) => heldOut.methods.some((name) => name === method)),
+    ...(score === null
+      ? []
+      : [
+          {
+            method: `score ≥ ${heldOut.scoreThreshold}`,
+            runs: score.runs.map((scores) => atThreshold(scores, heldOut.scoreThreshold)),
+            efficiency: score.efficiency,
+          },
+        ]),
+  ];
+}
+
+test('the interest-fit run', async () => {
+  const part: Part = process.env.INTERESTS_PART === 'held-out' ? 'held-out' : 'development';
+  const folder = part === 'held-out' ? HELD_OUT_RUN : RUN;
+  mkdirSync(folder, { recursive: true });
   const budget = Number(process.env.INTERESTS_BUDGET_USD ?? '5');
-  const asking = new Asking(dotEnv()[EVAL_KEYS[PROVIDER]] ?? '', budget);
+  const asking = new Asking(dotEnv()[EVAL_KEYS[PROVIDER]] ?? '', budget, folder);
   const topics = readInterestsFile(FILES.topics, topicsSchema).topics;
   const words = readInterestsFile(FILES.words, wordsSchema).words;
-  const { events, parties } = await developmentItems();
+  const { events, parties } = await itemsOf(part);
   const items = [...events, ...parties];
-  const methods = await methodsOf(asking, items, topics, words);
-  const scored = await scoredOf(asking, items, topics, words);
+  const methods =
+    part === 'held-out'
+      ? await heldOutMethods(asking, items, topics, words)
+      : await methodsOf(asking, items, topics, words, true);
+  const scored = part === 'held-out' ? [] : await scoredOf(asking, items, topics, words);
   const names = topics.map(({ name }) => name);
   const { markdown, json } = report({
+    part,
     methods,
     scored,
     cells: goldCells([...names, ...words]),
@@ -302,7 +303,7 @@ test('the interest-fit run on the development parts', async () => {
     meta: {
       date: new Date().toISOString(),
       commit: git('rev-parse', 'HEAD'),
-      command: 'pnpm eval:interests (in main-server, with OPENROUTER_API_KEY)',
+      command: `${part === 'held-out' ? 'INTERESTS_PART=held-out ' : ''}pnpm eval:interests (in main-server, with OPENROUTER_API_KEY)`,
       model: `${PROVIDER} ${MODEL}; provider defaults for temperature and top-p, no seed; at most ${LIMITS.maxOutputTokens} output tokens, ${LIMITS.timeoutMs} ms`,
       prompts: `src/interests/topics.ts ${git('rev-parse', '--short', 'HEAD:main-server/src/interests/topics.ts')}, eval/interests/methods.ts ${git('rev-parse', '--short', 'HEAD:main-server/eval/interests/methods.ts')}`,
       embeddings: EMBEDDING_MODEL,
@@ -310,6 +311,6 @@ test('the interest-fit run on the development parts', async () => {
       spentUsd: Number(asking.spent().toFixed(4)),
     },
   });
-  writeFileSync(new URL('report.md', RUN), markdown);
-  writeFileSync(new URL('report.json', RUN), `${JSON.stringify(json, null, 1)}\n`);
+  writeFileSync(new URL('report.md', folder), markdown);
+  writeFileSync(new URL('report.json', folder), `${JSON.stringify(json, null, 1)}\n`);
 });

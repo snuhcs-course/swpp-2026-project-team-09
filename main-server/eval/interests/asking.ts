@@ -19,6 +19,8 @@ import { type Efficiency } from './runs.ts';
 // again, so a rerun costs nothing.
 
 export const RUN = new URL('../results/interests/', import.meta.url);
+// The held-out read's answers, kept apart so that its spend is counted on its own.
+export const HELD_OUT_RUN = new URL('../results/interests-held-out/', import.meta.url);
 export const PROVIDER = 'openrouter';
 // The server's own model for OpenRouter (src/common/llm-keys.ts), and its limits (src/common/settings.ts). No
 // temperature or seed is passed, as the server passes none: the provider's defaults.
@@ -50,13 +52,14 @@ interface Saved {
 
 type SavedFile = Record<string, Saved>;
 
-function fileOf(name: string): URL {
-  return new URL(`${name}.json`, RUN);
+function fileOf(folder: URL, name: string): URL {
+  return new URL(`${name}.json`, folder);
 }
 
-function readSaved(name: string): SavedFile {
+function readSaved(folder: URL, name: string): SavedFile {
+  const file = fileOf(folder, name);
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the run's own file, written below
-  return existsSync(fileOf(name)) ? (JSON.parse(readFileSync(fileOf(name), 'utf8')) as SavedFile) : {};
+  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as SavedFile) : {};
 }
 
 // Run 1 keeps the plain key the first run saved under; later runs add their number.
@@ -73,6 +76,7 @@ export class Asking {
   constructor(
     private readonly key: string,
     private readonly budget: number,
+    private readonly folder: URL = RUN,
   ) {
     this.model = key === '' ? null : this.recorder.wrap(modelThrough(PROVIDER, key, MODEL, 'off'));
   }
@@ -157,7 +161,7 @@ export class Asking {
           outputTokens: 0,
         };
       }
-      writeFileSync(fileOf('embed'), `${JSON.stringify(file)}\n`);
+      writeFileSync(fileOf(this.folder, 'embed'), `${JSON.stringify(file)}\n`);
     }
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- saved by this method
     return new Map([...texts.keys()].map((key) => [key, (file[key]?.value ?? []) as number[]]));
@@ -166,11 +170,11 @@ export class Asking {
   private record(name: string, key: string, saved: Saved): void {
     const file = this.saved(name);
     file[key] = saved;
-    writeFileSync(fileOf(name), `${JSON.stringify(file, null, 1)}\n`);
+    writeFileSync(fileOf(this.folder, name), `${JSON.stringify(file, null, 1)}\n`);
   }
 
   private saved(name: string): SavedFile {
-    const file = this.files.get(name) ?? readSaved(name);
+    const file = this.files.get(name) ?? readSaved(this.folder, name);
     this.files.set(name, file);
     return file;
   }

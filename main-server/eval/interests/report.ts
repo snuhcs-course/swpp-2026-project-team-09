@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Consistency, consistencyOf } from './score.ts';
@@ -68,7 +69,7 @@ function overallLines(rows: Row[]): string[] {
 
 function thresholdLines(rows: Row[], thresholds: Threshold[]): string[] {
   return [
-    '## Against the proposed thresholds (all items, pooled)',
+    '## Against the thresholds (all items, pooled)',
     '',
     '| Method | Metric | Interests | Value | Floor | Target |',
     '| --- | --- | --- | --- | --- | --- |',
@@ -77,11 +78,12 @@ function thresholdLines(rows: Row[], thresholds: Threshold[]): string[] {
       .flatMap(({ method, kind, pooled: score }) =>
         thresholds
           .filter(({ interests }) => interests === kind)
-          .map(({ metric, floor, target }) => {
+          .map(({ metric, floor, target, exempt }) => {
             const value = score.score[metric];
+            const held = !(exempt ?? []).includes(method.split(' ')[0] ?? method);
             const mark =
               value === null ? '' : value >= target ? ' (target)' : value >= floor ? ' (floor)' : ' (below floor)';
-            return `| ${method} | ${metric} | ${kind} | ${shown(value)}${mark} | ${floor} | ${target} |`;
+            return `| ${method} | ${metric} | ${kind} | ${shown(value)}${mark}${held ? '' : ' (not held to it)'} | ${floor} | ${target} |`;
           }),
       ),
   ];
@@ -203,7 +205,7 @@ function wordTopicsLines(methods: Method[], words: string[]): string[] {
 }
 
 export function report(input: ReportInput): { markdown: string; json: unknown } {
-  const { cells, events, parties, topics, thresholds, meta } = input;
+  const { cells, events, parties, topics, thresholds, meta, part } = input;
   const sweeps = input.scored.map((scored) => ({ scored, rows: sweepOf(input, scored) }));
   const methods = [...input.methods, ...chosenMethods(sweeps)];
   const rows = rowsOf(input, methods);
@@ -211,7 +213,7 @@ export function report(input: ReportInput): { markdown: string; json: unknown } 
   const noTopicFits = (items: string[]): number =>
     items.filter((id) => topics.every((topic) => cells.get(id)?.get(topic) !== 'fits')).length;
   const lines = [
-    '# Interest fit: development parts',
+    `# Interest fit: ${part} parts`,
     '',
     ...Object.entries(meta).map(
       ([key, value]) => `- ${key}: ${typeof value === 'string' ? value : JSON.stringify(value)}`,
