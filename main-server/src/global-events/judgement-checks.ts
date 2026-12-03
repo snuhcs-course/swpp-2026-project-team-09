@@ -30,7 +30,7 @@ import {
 import { isElsewhere, namedPlace } from './named-place.js';
 import { nameInLines, periodInLines, periodQuoted } from './names-and-periods.js';
 import { openDays } from './period-days.js';
-import { periodHasTime } from './placeholder-span.js';
+import { hasTimeOfDay } from './time-of-day.js';
 import { enclosingLines, normalised, quotedPieces } from './quoted-lines.js';
 import { type PostSourceSettings } from './post-sources.js';
 import { verdictOf } from './session-verdict.js';
@@ -49,6 +49,8 @@ export interface CheckContext {
   now: Date;
   // The starts of the post's sessions the rules read. An answer covers the whole post, those included.
   readStarts: Date[];
+  // DAY_ONLY_PUBLICATION: whether a day alone passes hasTimeOfDay (P05-130). Off unless given.
+  dayOnly?: boolean;
 }
 
 function postLines({ title, text }: JudgedPost): string[] {
@@ -123,22 +125,6 @@ function startBeforeEnd(session: AnsweredSession, start: JudgedTime | null, end:
   return end === null || start.at < end.at;
 }
 
-// A day alone is stored at 00:00 and would show as 00:00 on its card, and the site writes 00:00 where it has no time.
-// An end given as a day alone would be stored at 00:00 of that day too. A period goes without a time of day, unless it
-// is a placeholder span.
-function hasTimeOfDay(
-  session: AnsweredSession,
-  start: JudgedTime | null,
-  end: JudgedTime | null,
-  lines: string[],
-): boolean {
-  if (session.period !== null) {
-    return periodHasTime(session, start, end, lines);
-  }
-  const startClock = start?.clock ?? null;
-  return startClock !== null && (startClock.hour !== 0 || startClock.minute !== 0) && end?.clock !== null;
-}
-
 // One quoted line holds both days of a session over a period, and they are two: read over one day, a day alone would show
 // as 00:00 on its card, which hasTimeOfDay lets by only for a period.
 function holdsBothDays({ lines }: AnsweredSession, start: JudgedTime, end: JudgedTime | null, now: Date): boolean {
@@ -196,7 +182,7 @@ function checksOf(
   session: AnsweredSession,
   position: number,
   { announcesEvent, isNew, named }: { announcesEvent: boolean; isNew: boolean; named: PlaceDto | null },
-  { post, now }: CheckContext,
+  { post, now, dayOnly }: CheckContext,
 ): Record<JudgementCheck, boolean> {
   const lines = postLines(post);
   const start = session.start === null ? null : readJudgedTime(session.start);
@@ -209,7 +195,7 @@ function checksOf(
     timeAgrees: clockIn(session.lines.start, start) && clockIn(session.lines.end, end),
     notApplicationPeriod: notApplicationPeriod(session, lines),
     startBeforeEnd: startBeforeEnd(session, start, end),
-    hasTimeOfDay: hasTimeOfDay(session, start, end, lines),
+    hasTimeOfDay: hasTimeOfDay(session, [start, end], lines, dayOnly === true),
     length: length(session, start, end, lines, now),
     placeInLines: placeInLines(session),
     // The model may quote only "301동 117호" from "장소: 연건캠퍼스 301동 117호".

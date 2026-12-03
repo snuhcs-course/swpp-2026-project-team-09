@@ -6,7 +6,7 @@
 
 import { isApplicationAt } from './application-lines.js';
 import { type AnsweredSession } from './judgement-answer.js';
-import { type JudgedTime } from './judgement-time.js';
+import { isSameDay, type JudgedTime } from './judgement-time.js';
 import { enclosingLines } from './quoted-lines.js';
 
 // extra.snu's row of a session, as the worker writes it into the description: "[1회차] 기간: … / 장소: …".
@@ -44,14 +44,33 @@ export function isPlaceholderSpan(
   );
 }
 
-// Each day a period is held becomes a sitting of its own, which needs the period's hours, and a placeholder span is no
-// period at all.
+// Each day a period is held becomes a sitting of its own, which needs the period's hours unless a day alone may be
+// published, and a placeholder span is no period at all.
 export function periodHasTime(
   { period, lines: quoted }: AnsweredSession,
   start: JudgedTime | null,
   end: JudgedTime | null,
   lines: string[],
+  dayOnly: boolean,
 ): boolean {
   const spanLines = enclosingLines([...quoted.start, ...quoted.end], lines);
-  return period !== null && period.hours.start !== null && !isPlaceholderSpan(start, end, spanLines, lines);
+  const hours = period !== null && (period.hours.start !== null || dayOnly);
+  return hours && !isPlaceholderSpan(start, end, spanLines, lines);
+}
+
+// A day alone is stored at 00:00 and would show as 00:00 on its card, and the site writes 00:00 where it has no time.
+// An end given as a day alone would be stored at 00:00 of that day too. With DAY_ONLY_PUBLICATION a day alone passes, which the app shows as "시간 미정", and a period without hours, whose
+// days are days alone.
+export function hasTimeOfDay(
+  session: AnsweredSession,
+  [start, end]: [JudgedTime | null, JudgedTime | null],
+  lines: string[],
+  dayOnly: boolean,
+): boolean {
+  if (session.period !== null) {
+    return periodHasTime(session, start, end, lines, dayOnly);
+  }
+  const startClock = start?.clock ?? null;
+  const timed = startClock !== null && (startClock.hour !== 0 || startClock.minute !== 0);
+  return timed ? end?.clock !== null : dayOnly && start !== null && (end === null || isSameDay(end, start));
 }

@@ -14,6 +14,9 @@ import { type SavedPost } from './gold.ts';
 // A saved page as the main server would store it: what the worker's parser reads of it, through the message's own schema,
 // and which of its sessions the rules read.
 
+// DAY_ONLY_PUBLICATION=on reads as a server with that setting would (P05-130).
+export const DAY_ONLY = process.env.DAY_ONLY_PUBLICATION === 'on';
+
 export interface ReadSession {
   number: number;
   // Its name on the Source, as extra.snu's 강좌명.

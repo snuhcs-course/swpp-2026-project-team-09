@@ -27,7 +27,10 @@ import { type SessionVerdict } from './session-verdict.js';
 const EMPTY_POST = { title: '', description: '' };
 
 // What a Draft holds of a session's time and place.
-export type DraftValues = Pick<GlobalEvent, 'startsAt' | 'endsAt' | 'place' | 'latitude' | 'longitude'>;
+export type DraftValues = Pick<
+  GlobalEvent,
+  'startsAt' | 'endsAt' | 'timeOfDayKnown' | 'place' | 'latitude' | 'longitude'
+>;
 
 // What a Judgement read of a session, as it would publish it.
 export type JudgedValues = DraftValues & {
@@ -35,11 +38,17 @@ export type JudgedValues = DraftValues & {
   publicationRoute: typeof PublicationRoute.judgement;
 };
 
-function judgedTimes({ start, end, overPeriod }: JudgedSession): Pick<DraftValues, 'startsAt' | 'endsAt'> {
+type Times = Pick<DraftValues, 'startsAt' | 'endsAt' | 'timeOfDayKnown'>;
+
+// A start of a day alone, or at the 00:00 extra.snu writes where it has no time, has no time of day (P05-130).
+function judgedTimes({ start, end, overPeriod }: JudgedSession): Times {
+  const judgedStart = readJudgedTime(start ?? '');
   const judgedEnd = readJudgedTime(end ?? '');
+  const clock = judgedStart?.clock ?? null;
   return {
-    startsAt: readJudgedTime(start ?? '')?.at ?? null,
+    startsAt: judgedStart?.at ?? null,
     endsAt: judgedEnd !== null && overPeriod ? periodEndAt(judgedEnd) : (judgedEnd?.at ?? null),
+    timeOfDayKnown: judgedStart === null || (clock !== null && clock.hour * 60 + clock.minute > 0),
   };
 }
 
@@ -62,9 +71,16 @@ export function draftValues(
   place: PlaceDto | undefined,
   draft: DraftValues | undefined,
 ): DraftValues {
-  const { startsAt, endsAt } = judgedTimes(session);
-  const kept = draft ?? { startsAt: null, endsAt: null, place: null, latitude: null, longitude: null };
-  const time = comparable || timeRead ? { startsAt, endsAt } : { startsAt: kept.startsAt, endsAt: kept.endsAt };
+  const kept = draft ?? {
+    startsAt: null,
+    endsAt: null,
+    timeOfDayKnown: true,
+    place: null,
+    latitude: null,
+    longitude: null,
+  };
+  const { startsAt, endsAt, timeOfDayKnown } = kept;
+  const time = comparable || timeRead ? judgedTimes(session) : { startsAt, endsAt, timeOfDayKnown };
   const placed =
     !comparable && placeRead && place !== undefined
       ? { place: session.place, latitude: place.latitude, longitude: place.longitude }
@@ -173,14 +189,16 @@ export async function createDraft(
   tx: Prisma.TransactionClient,
   post: PostWithOwnSessions,
   number: number,
-  { startsAt, endsAt, place, latitude, longitude }: DraftValues,
+  values: DraftValues,
   heldFor: SessionHold | null = null,
 ): Promise<string> {
   const { title, description } = post.sessions[0]?.globalEvent ?? EMPTY_POST;
+  const { startsAt, endsAt, timeOfDayKnown, place, latitude, longitude } = values;
   const { id } = await tx.globalEvent.create({
     data: {
       startsAt,
       endsAt,
+      timeOfDayKnown,
       place,
       latitude,
       longitude,
@@ -204,11 +222,11 @@ async function holdJudged(
   if (draft === undefined) {
     return createDraft(tx, post, number, values, heldFor);
   }
-  const { startsAt, endsAt, place, latitude, longitude } = values;
+  const { startsAt, endsAt, timeOfDayKnown, place, latitude, longitude } = values;
   await tx.sourcePostSession.update({ where: { id: draft.id }, data: { heldFor } });
   await tx.globalEvent.update({
     where: { id: draft.globalEventId },
-    data: { startsAt, endsAt, place, latitude, longitude },
+    data: { startsAt, endsAt, timeOfDayKnown, place, latitude, longitude },
   });
   return draft.globalEventId;
 }
@@ -310,26 +328,4 @@ export async function settleUnpublishedSession(
     return holdJudged(tx, post, draft, number, values, decision.heldFor);
   }
   return fillDraft(tx, post, draft, number, values);
-}
-
-// With automatic publication off, a passing session stays in a Draft of the post. Should attaching the others have
-// taken every Draft, the session gets one, or nothing would be left of it.
-export async function keepLeftSessions(
-  tx: Prisma.TransactionClient,
-  post: PostWithOwnSessions,
-  written: JudgedSession[],
-  places: Map<string, PlaceDto>,
-  first: number,
-): Promise<void> {
-  const own = await tx.sourcePostSession.count({ where: { sourcePostId: post.id, attachedBy: SessionAttachment.own } });
-  let number = first;
-  for (const [index, session] of written.entries()) {
-    const place = places.get(session.placeId ?? '');
-    if (own === 0 && session.passed && session.globalEventId === null && place !== undefined) {
-      // oxlint-disable-next-line no-await-in-loop -- one transaction runs one statement at a time
-      const globalEventId = await createDraft(tx, post, number, publishedValues(session, place));
-      written[index] = { ...session, globalEventId };
-      number += 1;
-    }
-  }
 }

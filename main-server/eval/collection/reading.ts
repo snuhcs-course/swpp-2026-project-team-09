@@ -16,7 +16,7 @@ import { sittingTitles } from '../../src/global-events/sitting-titles.js';
 import { verdictOf } from '../../src/global-events/session-verdict.js';
 import { type PlaceDto } from '../../src/places/dto/place.dto.js';
 import { type StoredJudgement } from './model-calls.ts';
-import { type ReadPost, type ReadSession } from './read-post.ts';
+import { DAY_ONLY, type ReadPost, type ReadSession } from './read-post.ts';
 
 // What the rules and a Judgement read of one post, as the step would take it: the sessions each passed, which would be
 // published with no comparison, those the step would compare though it would not publish them, and every value given,
@@ -107,6 +107,7 @@ function ofJudgement(judgement: StoredJudgement, post: ReadPost, places: PlaceDt
     source: POST_SOURCES[post.source],
     places,
     now: post.now,
+    dayOnly: DAY_ONLY,
     readStarts: post.sessions.flatMap(({ readByRules, startsAt }) =>
       readByRules && startsAt !== null ? [startsAt] : [],
     ),

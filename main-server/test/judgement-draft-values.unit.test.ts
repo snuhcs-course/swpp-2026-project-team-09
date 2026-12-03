@@ -15,6 +15,7 @@ const PLACE: PlaceDto = { id: 'p', name: '목공실', number: '1', latitude: 37.
 const KEPT = {
   startsAt: new Date('2085-11-05T00:00:00+09:00'),
   endsAt: null,
+  timeOfDayKnown: false,
   place: '워커가 읽은 곳',
   latitude: null,
   longitude: null,
@@ -41,11 +42,12 @@ function valuesOf(session: JudgedSession): ReturnType<typeof draftValues> {
 }
 
 describe('draftValues', () => {
-  it('fills only the time of a session it compares, even when its place passes', () => {
+  it('fills only the time of a session it compares, its time of day now known, even when its place passes', () => {
     expect(valuesOf(failing('length'))).toEqual({
       ...KEPT,
       startsAt: new Date('2085-11-05T14:00:00+09:00'),
       endsAt: new Date('2085-11-05T16:00:00+09:00'),
+      timeOfDayKnown: true,
     });
   });
 

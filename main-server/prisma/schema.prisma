@@ -363,6 +363,8 @@ model GlobalEvent {
   // A Draft may have neither. A day read without a time of day is stored at 00:00 Asia/Seoul.
   startsAt           DateTime?           @map("starts_at")
   endsAt             DateTime?           @map("ends_at")
+  // False when only its day is known: its start is that day's 00:00 Asia/Seoul, and the app says "시간 미정".
+  timeOfDayKnown     Boolean             @default(true) @map("time_of_day_known")
   place              String?
   // A published event has both.
   latitude           Float?

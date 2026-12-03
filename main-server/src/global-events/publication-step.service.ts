@@ -34,9 +34,9 @@ import {
 import { retitleOwnEvents } from './post-titles.js';
 import { attachLinked } from './same-event.js';
 import { SameEventChoicesService } from './same-event-choices.service.js';
+import { keepLeftSessions } from './kept-sessions.js';
 import {
   draftValues,
-  keepLeftSessions,
   publishedValues,
   settleJudgedSession,
   settleReadByRules,

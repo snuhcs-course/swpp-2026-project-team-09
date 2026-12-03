@@ -716,6 +716,7 @@ start, then by title. The app fetches it again on `global-events-changed`.
     "description": "안녕하세요.\n…",
     "startsAt": "2026-10-13T08:00:00.000Z",
     "endsAt": null,
+    "timeOfDayKnown": true,
     "place": "뉴미디어통신공동연구소 이충웅홀(132동 103호)",
     "latitude": 37.45487,
     "longitude": 126.95407,
@@ -727,6 +728,8 @@ start, then by title. The app fetches it again on `global-events-changed`.
 ```
 
 - A Draft, a cancelled, a discarded and an ended event are never in it.
+- `timeOfDayKnown` is `false` when only the event's day is known, its `startsAt` that day's 00:00 in Korea: the app
+  says "시간 미정" (P05-130). An app before it ignores the field.
 - `sourceUrl` is `null` for an event an Administrator created.
 - `publishedAt` is when the event was published, `null` for an event published before it was recorded. It is recorded
   by each of the four writes that publish: the rules and a Judgement, when the step after a Collection settles a post,
@@ -754,6 +757,7 @@ needs beside them through a controller of their own feature. Each route needs an
     "title": "[연합전공 지능형통신] 2027학년도 1학기 선발 및 설명회 안내",
     "startsAt": null,
     "endsAt": null,
+    "timeOfDayKnown": true,
     "place": "뉴미디어통신공동연구소 이충웅홀(132동 103호)",
     "latitude": 37.45487,
     "longitude": 126.95407,
@@ -903,6 +907,14 @@ Administrator edited or discarded before the step ran is left as it is. A worker
 stored does not stop the step. When the step fails on a post, or the server restarts before it ran, the post stays as it
 is, and the next Collection of its Source takes it up; a Collection whose list holds nothing new still sends its
 message, so at the latest at that Source's next scheduled Collection.
+
+A Global Event's `timeOfDayKnown` is false when only its day is known: its start is that day's 00:00 in Korea, and the
+app says "시간 미정" instead of the hours. A session the worker read as a day alone is stored so; a Judgement's session
+with a day alone, or at the 00:00 extra.snu writes, is false, one with a time true. Every event stored before is true.
+Such a sitting fails `hasTimeOfDay` and stays a Draft unless `DAY_ONLY_PUBLICATION=on` (default `off`), which lets a
+Judgement publish a day alone and the days of a period without hours. The rules never publish a day alone, since the
+post may give its time elsewhere, which a Judgement reads. It stays off until the app that lets a 파티 set the time of
+such an event (P06 ticket 214) is released (P05-130).
 
 With the setting `AUTOMATIC_PUBLICATION=off` (default `on`) the step publishes nothing: it still stores Judgements and
 attachments, every other session stays a Draft for an Administrator, and turning it on again does not publish those. [infra/production/README.md](../infra/production/README.md)

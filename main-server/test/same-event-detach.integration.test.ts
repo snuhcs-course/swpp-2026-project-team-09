@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { eventsMessage } from './global-events.js';
@@ -177,7 +178,18 @@ describe('What the apps read', () => {
     const event = (await world.judging.get(events).publishedAmong([eventId]))[0];
 
     expect(Object.keys(event).toSorted()).toEqual(
-      ['description', 'endsAt', 'id', 'latitude', 'longitude', 'place', 'sourceUrl', 'startsAt', 'title'].toSorted(),
+      [
+        'description',
+        'endsAt',
+        'id',
+        'latitude',
+        'longitude',
+        'place',
+        'sourceUrl',
+        'startsAt',
+        'timeOfDayKnown',
+        'title',
+      ].toSorted(),
     );
   });
 });

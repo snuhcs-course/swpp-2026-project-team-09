@@ -23,6 +23,7 @@ const A_DAY_MS = 24 * 60 * 60 * 1000;
 
 // The body's time line gave a time of day and the place names one Place. The header's date is often the application
 // period. A session over more than 24 hours is no sitting within one day: the Judgement reads on which days it is held.
+// A day alone is left to the Judgement too, even with DAY_ONLY_PUBLICATION, since the post may give its time elsewhere.
 export function isReadByRules(session: CollectedSession, named: PlaceDto | null): boolean {
   const { start, end } = session;
   const withinADay = end === null || start === null || end.at.getTime() - start.at.getTime() <= A_DAY_MS;
@@ -54,6 +55,7 @@ function toDraft(
     description,
     startsAt: start?.at ?? null,
     endsAt: end?.at ?? null,
+    timeOfDayKnown: start?.hasTimeOfDay ?? true,
     place,
     latitude: named?.latitude ?? null,
     longitude: named?.longitude ?? null,
@@ -124,7 +126,8 @@ export class CollectedPostsService {
         skipDuplicates: true,
         select: { id: true, key: true },
       });
-      const sessions = toStore(source, posts, new Map(created.map(({ id, key }) => [key, id])), places);
+      const stored = new Map(created.map(({ id, key }) => [key, id]));
+      const sessions = toStore(source, posts, stored, places);
       await tx.globalEvent.createMany({
         data: sessions.map(({ globalEventId, title, post, session, named }) =>
           toDraft(globalEventId, title, post, session, named),

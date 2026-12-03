@@ -4,6 +4,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -48,6 +49,7 @@ describe("A User's list of Global Events", () => {
         description: '설명회를 엽니다.',
         startsAt: '2099-10-13T08:00:00.000Z',
         endsAt: '2099-10-13T10:00:00.000Z',
+        timeOfDayKnown: true,
         place: '뉴미디어통신공동연구소 이충웅홀(132동 103호)',
         ...place132,
         sourceUrl: postAddress(1),

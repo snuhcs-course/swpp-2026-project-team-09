@@ -92,11 +92,25 @@ function ownDraftStart(ownDraft: Prisma.JsonValue): Date | null {
   return startsAt === null ? null : new Date(startsAt);
 }
 
+// The starts the rules read of the post's sessions, those attached elsewhere included, by what their own Draft held.
+function readStartsOf(post: PostWithOwnSessions, attached: { ownDraft: Prisma.JsonValue }[]): Date[] {
+  return [
+    ...post.sessions.flatMap(({ readByRules, globalEvent: { startsAt } }) =>
+      readByRules && startsAt !== null ? [startsAt] : [],
+    ),
+    ...attached.flatMap(({ ownDraft }) => {
+      const startsAt = ownDraftStart(ownDraft);
+      return startsAt === null ? [] : [startsAt];
+    }),
+  ];
+}
+
 // Reads Drafts with the model and stores what it read. It publishes nothing and calls the model outside any transaction.
 @Injectable()
 export class JudgementsService {
   private readonly logger = new Logger(JudgementsService.name);
   private readonly limits: JudgementLimits;
+  private readonly dayOnly: boolean;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -109,6 +123,7 @@ export class JudgementsService {
       timeoutMs: settings.get('JUDGEMENT_TIMEOUT_MS', { infer: true }),
       maxOutputTokens: settings.get('JUDGEMENT_MAX_OUTPUT_TOKENS', { infer: true }),
     };
+    this.dayOnly = settings.get('DAY_ONLY_PUBLICATION', { infer: true });
   }
 
   // Judges the post of a Draft, whatever AUTOMATIC_JUDGEMENT says: the step for a later script and for the evaluation.
@@ -205,15 +220,8 @@ export class JudgementsService {
         source: POST_SOURCES[source],
         places: await this.places.list(),
         now,
-        readStarts: [
-          ...post.sessions.flatMap(({ readByRules, globalEvent: { startsAt } }) =>
-            readByRules && startsAt !== null ? [startsAt] : [],
-          ),
-          ...attached.flatMap(({ ownDraft }) => {
-            const startsAt = ownDraftStart(ownDraft);
-            return startsAt === null ? [] : [startsAt];
-          }),
-        ],
+        dayOnly: this.dayOnly,
+        readStarts: readStartsOf(post, attached),
       });
       answered = {
         outcome: answer.announcesEvent ? JudgementOutcome.judged : JudgementOutcome.no_event,

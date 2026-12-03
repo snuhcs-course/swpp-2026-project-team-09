@@ -9,7 +9,7 @@ import { SavedAnswers } from './c-answers.ts';
 import { type GoldItemC, POLICIES } from './c-sittings.ts';
 import { stepTables } from './c-tables.ts';
 import { labelledPlaces, savedPage, savedPosts } from './gold.ts';
-import { readPost, workerParsers } from './read-post.ts';
+import { DAY_ONLY, readPost, workerParsers } from './read-post.ts';
 import { isJudged, readingOf } from './reading.ts';
 import { scoreSteps, type SystemPost } from './score-c.ts';
 import { LABEL_FILES, readCollectionFile } from './sets.ts';
@@ -100,7 +100,8 @@ it("scores set C's development part with the rules and the saved Judgements", as
     ...published,
   ];
   mkdirSync(RESULTS, { recursive: true });
-  writeFileSync(new URL(`collection-c-today-${VARIANT}.json`, RESULTS), JSON.stringify({ posts, scores }, null, 1));
-  writeFileSync(new URL(`collection-c-today-${VARIANT}.md`, RESULTS), `${markdown.join('\n')}\n`);
+  const name = `collection-c-today-${VARIANT}${DAY_ONLY ? '-day-only' : ''}`;
+  writeFileSync(new URL(`${name}.json`, RESULTS), JSON.stringify({ posts, scores }, null, 1));
+  writeFileSync(new URL(`${name}.md`, RESULTS), `${markdown.join('\n')}\n`);
   expect(scores).toHaveLength(POLICIES.length);
 });

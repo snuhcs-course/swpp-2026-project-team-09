@@ -25,6 +25,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { createPrivateKey, createPublicKey } from 'node:crypto';
@@ -162,6 +163,13 @@ export const settingsSchema = z
     // Whether that step asks the model about the candidates the rules leave. "off" calls no model and sends no post out,
     // until evaluation B has measured it and the posts may be sent (infra/production/README.md).
     SAME_EVENT_AI_CHOICE: z
+      .enum(['on', 'off'])
+      .default('off')
+      .transform((value) => value === 'on'),
+    // Whether the step after a Collection publishes a sitting whose day is known but not its time of day, which the app
+    // shows as "시간 미정" and a 파티 gives a time of its own (P06 ticket 214). "off" keeps such sittings Drafts until
+    // the app that sets the time is released (P05-130).
+    DAY_ONLY_PUBLICATION: z
       .enum(['on', 'off'])
       .default('off')
       .transform((value) => value === 'on'),

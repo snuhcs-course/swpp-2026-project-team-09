@@ -33,6 +33,7 @@ const EVENT: PublishedGlobalEventDto = {
   description: BODY,
   startsAt: '2026-12-10T06:00:00.000Z',
   endsAt: '2026-12-10T08:00:00.000Z',
+  timeOfDayKnown: true,
   place: '83동 301호',
   latitude: null,
   longitude: null,
