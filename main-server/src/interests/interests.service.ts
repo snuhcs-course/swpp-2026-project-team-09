@@ -96,15 +96,16 @@ export class InterestsService {
     }
   }
 
-  // Removes each interest whose words hold the words said, or one of whose topics is them, all compared normalised, and
-  // answers the words of those removed: "배드민턴" removes 배드민턴 모임, kept under 운동, and "ai·코딩" removes what is
-  // kept under AI·코딩.
+  // Removes each interest whose words, or one of whose words, start with the words said, or one of whose topics is them,
+  // all compared normalised, and answers the words of those removed: "배드민턴" removes 배드민턴 모임, kept under 운동,
+  // and "ai·코딩" what is kept under AI·코딩, while "술" leaves 미술 전시.
   async unwatch(userId: string, said: string): Promise<string[]> {
     const topic = normalisedTopic(said);
+    const startsWithSaid = (words: string): boolean =>
+      [words, ...words.split(/\s+/u)].some((part) => normalisedTopic(part).startsWith(topic));
     const removed = (await this.prisma.watchedInterest.findMany({ where: { userId } })).filter(
       ({ words, topics }) =>
-        topic !== '' &&
-        (normalisedTopic(words).includes(topic) || topics.some((kept) => normalisedTopic(kept) === topic)),
+        topic !== '' && (startsWithSaid(words) || topics.some((kept) => normalisedTopic(kept) === topic)),
     );
     await this.prisma.watchedInterest.deleteMany({ where: { id: { in: removed.map(({ id }) => id) }, userId } });
     return removed.map(({ words }) => words);

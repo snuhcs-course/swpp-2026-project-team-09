@@ -61,13 +61,16 @@ describe('watchInterest', () => {
   });
 });
 
+// Keeps the words as an interest, the topics call answering this list topic.
+async function watchAs(user: TestUser, words: string, topic: string): Promise<void> {
+  model.script(topics(topic));
+  await withAccessToken(request(app.getHttpServer()).post('/interests'), user.accessToken).send({ words });
+}
+
 describe('unwatchInterest', () => {
   it('removes the interest whose words hold the kind said', async () => {
     const user = await signInUser(app);
-    model.script(topics('운동'));
-    await withAccessToken(request(app.getHttpServer()).post('/interests'), user.accessToken).send({
-      words: '배드민턴 모임',
-    });
+    await watchAs(user, '배드민턴 모임', '운동');
 
     const response = await send(user, '배드민턴 이제 그만 알려 줘', [
       { tool: 'unwatchInterest', input: { words: '배드민턴' } },
@@ -83,10 +86,7 @@ describe('unwatchInterest', () => {
     'removes the interest whose list topic is %s, written as the list writes it',
     async (name) => {
       const user = await signInUser(app);
-      model.script(topics(name));
-      await withAccessToken(request(app.getHttpServer()).post('/interests'), user.accessToken).send({
-        words: '관심 있는 것',
-      });
+      await watchAs(user, '관심 있는 것', name);
 
       await send(user, `${name} 이제 그만 알려 줘`, [
         { tool: 'unwatchInterest', input: { words: name } },
@@ -97,6 +97,21 @@ describe('unwatchInterest', () => {
       expect((await interestsOf(user)).body).toEqual([]);
     },
   );
+});
+
+describe('unwatchInterest finding nothing', () => {
+  it('leaves an interest whose words hold the words said only inside a word', async () => {
+    const user = await signInUser(app);
+    await watchAs(user, '미술 전시', '미술·사진');
+
+    await send(user, '술 그만 알려 줘', [
+      { tool: 'unwatchInterest', input: { words: '술' } },
+      { text: '지켜보던 게 없어요.' },
+    ]);
+
+    expect(model.toolResults()).toMatchObject([{ result: 'none' }]);
+    expect((await interestsOf(user)).body).toMatchObject([{ words: '미술 전시' }]);
+  });
 
   it('answers none when nothing is watched by the words', async () => {
     const user = await signInUser(app);
