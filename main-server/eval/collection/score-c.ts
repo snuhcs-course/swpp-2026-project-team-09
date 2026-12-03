@@ -217,15 +217,15 @@ export function scoreSteps(
   for (const item of items) {
     const post = byId.get(item.id);
     const taken = post?.takenAsEvent === true;
-    counts.events[item.announcesEvent ? Number(!taken) : 2 + Number(!taken)] += 1;
+    counts.events[item.isEvent ? Number(!taken) : 2 + Number(!taken)] += 1;
     const sittings = post === undefined ? [] : expandedSittings(post);
     const units = goldUnits(item);
-    if (item.announcesEvent) {
+    if (item.isEvent) {
       counts.sittings(units, sittings, placeIds);
     } else {
       counts.invented += sittings.length;
     }
-    const publishable = units.filter((unit) => mayPublish(unit, item.announcesEvent, policy));
+    const publishable = units.filter((unit) => mayPublish(unit, item.isEvent, policy));
     counts.publication(publishable, sittings, placeIds);
   }
   return counts.steps();

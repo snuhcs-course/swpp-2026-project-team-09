@@ -138,8 +138,8 @@ export function goldUnits(item: GoldItemC): GoldUnit[] {
   return units;
 }
 
-export function mayPublish(unit: GoldUnit, announcesEvent: boolean, policy: Policy): boolean {
-  if (!announcesEvent || unit.place === 'none' || unit.day === null) {
+export function mayPublish(unit: GoldUnit, isEvent: boolean, policy: Policy): boolean {
+  if (!isEvent || unit.place === 'none' || unit.day === null) {
     return false;
   }
   return unit.kind === 'span' || policy === 'day-alone' || unit.startMinute !== null;

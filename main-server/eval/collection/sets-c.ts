@@ -43,7 +43,7 @@ const labelCItem = z.strictObject({
   title: z.string(),
   url: z.url(),
   file: z.string(),
-  announcesEvent: z.boolean(),
+  isEvent: z.boolean(),
   sessions: z.array(
     z.strictObject({ n: z.int().positive(), start: dayOrTime, end: dayOrTime, ...whereC, name: sittingName }),
   ),

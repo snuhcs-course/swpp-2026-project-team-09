@@ -22,7 +22,7 @@ function item(fields: Partial<GoldItemC>): GoldItemC {
     title: 'Talk',
     url: 'https://example.com/1',
     file: 'posts/snu-1.html',
-    announcesEvent: true,
+    isEvent: true,
     sessions: [],
     periods: [],
     irregular: false,
@@ -120,8 +120,8 @@ describe('The three steps', () => {
   const gold = [
     item({ id: 'c-001', sessions: [{ n: 1, start: '2026-11-23T14:00', end: '2026-11-23T16:00', ...where }] }),
     item({ id: 'c-002', sessions: [{ n: 1, start: '2026-11-24T10:00', end: 'none', ...where }] }),
-    item({ id: 'c-003', announcesEvent: false }),
-    item({ id: 'c-004', announcesEvent: false }),
+    item({ id: 'c-003', isEvent: false }),
+    item({ id: 'c-004', isEvent: false }),
   ];
   const posts = [
     post('c-001', [sitting('2026-11-23T05:00:00Z', { end: new Date('2026-11-23T07:00:00Z') })]),
