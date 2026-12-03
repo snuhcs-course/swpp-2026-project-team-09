@@ -10,6 +10,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen } from './support/app';
@@ -78,7 +79,7 @@ describe('the map of the main screen, with the whole campus in view', () => {
     await openMain();
 
     expect(lookOf(EVENT_PLACE)).toBe('group:official+class:dot:starred');
-    expect(lookOf(PARTY)).toBe('party:dot:4');
+    expect(lookOf(PARTY)).toBe('party:dot:live');
     expect(lookOf(DINNER)).toBe('party:dot');
     expect(wordsUnder(FRIEND, '김민준')).toBeNull();
     expect(wordsUnder(DINNER, '저녁 약속')).toBeNull();
@@ -86,7 +87,7 @@ describe('the map of the main screen, with the whole campus in view', () => {
 });
 
 describe('the map of the main screen, closer', () => {
-  it('shows people at their full size and places as pins, a Party with its members, still without names', async () => {
+  it('shows people at their full size and places as pins, the activated Party live with no count, still without names', async () => {
     const user = await openMain();
 
     await zoomIn(user, 2);
@@ -95,7 +96,7 @@ describe('the map of the main screen, closer', () => {
     expect(lookOf(MEMBER)).toBe('person:full:member:pm1');
     // The pill of the Global Event and the class has no count: its two things are of two kinds.
     expect(lookOf(EVENT_PLACE)).toBe('group:official+class:pin:starred');
-    expect(lookOf(PARTY)).toBe('party:pin:4');
+    expect(lookOf(PARTY)).toBe('party:pin:live');
     expect(lookOf(DINNER)).toBe('party:pin');
     expect(wordsUnder(FRIEND, '김민준')).toBeNull();
   });
@@ -149,7 +150,7 @@ describe('the map of the main screen, closest', () => {
     // The pill of the Global Event "AI 커리어 설명회" and the class, with no tag this close, and the Party "AI 커리어
     // 설명회 같이 가요", which stand side by side.
     expect(lookOf(EVENT_PLACE)).toBe('group:official+class:pin:starred:selected');
-    expect(lookOf(PARTY)).toBe('party:pin:4:label="AI 커리어"');
+    expect(lookOf(PARTY)).toBe('party:pin:live:label="AI 커리어"');
     expect(wordsUnder(EVENT_PLACE, '301동 대강당')).toBeNull();
     expect(wordsUnder(PARTY, 'AI 커리어')).toBeNull();
   });

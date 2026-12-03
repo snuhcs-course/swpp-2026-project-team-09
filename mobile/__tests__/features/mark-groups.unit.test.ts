@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // One rule merges every mark of the everyday map (P06-132): marks whose rounds overlap on the screen at the camera's
@@ -200,5 +201,27 @@ describe('a press on a group', () => {
 
     expect(markGroups(cards, FAR_OUT)[0]?.opens).toBe('card');
     expect(mergedMarks(cards, FAR_OUT)[0]?.cluster).toBeUndefined();
+  });
+});
+
+const live = (id: string, position = HALL): CardView => ({
+  ...card(id, 'party', position),
+  mark: { type: 'place', place: 'party', live: true },
+});
+
+// P06-209, the owner's phone (2026-12-03): zoomed out, the activated 파티 merged with its neighbours and its green halo
+// was lost. A User is in one activated 파티 at a time, so it is at most one mark.
+describe('the mark of an activated 파티', () => {
+  it('stays its own mark beside two others far out, which still merge', () => {
+    const cards = [card('party:a', 'party', NORTH), live('party:live'), card('dining:a', 'dining', EAST)];
+
+    const shown = mergedMarks(cards, FAR_OUT);
+
+    expect(shown.find(({ id }) => id === 'party:live')).not.toHaveProperty('within');
+    expect(ids(markGroups(cards, FAR_OUT))).toEqual([['party:a', 'dining:a']]);
+  });
+
+  it('stays its own mark at the same coordinates as another', () => {
+    expect(markGroups([live('party:live'), card('dining:a', 'dining')], null)).toEqual([]);
   });
 });

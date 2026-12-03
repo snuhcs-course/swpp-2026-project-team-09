@@ -9,7 +9,7 @@ import { getAnimatedStyle } from 'react-native-reanimated';
 import { AskingHalo, MapPin, markHalo } from '@/design-system';
 import { color, mapMark, onKey } from '@/design-system/tokens';
 import { toCards } from '@/features/map/adapter';
-import { liveMarks, type Things, useThings } from '@/screens/main/use-things';
+import { liveMarks, SELECTED_ORDER, type Things, useThings } from '@/screens/main/use-things';
 import { HALL, ME, MIN_JUN, myParty, quest, sources } from './support/map-sources';
 
 // P06-209, the owner on 2026-12-03: an activated 파티's mark carries no member count ("1"); it breathes with a green
@@ -72,6 +72,20 @@ describe('the green halo of a live 파티', () => {
     expect(looks(resting.result.current)).toEqual([expect.stringContaining('live')]);
     expect(looks(chosen.result.current)).toEqual([expect.stringContaining('live')]);
     expect(looks(chosen.result.current)[0]).toContain('selected');
+  });
+});
+
+describe('the order of a live 파티', () => {
+  it('lies over the other marks, under a chosen one', async () => {
+    const cards = [
+      ...activated('open'),
+      ...toCards(sources({ quests: [quest('q2', { joinPolicy: 'open', holders })] })),
+    ];
+    const { result } = await renderHook(() => useThings(cards, 'pins', null));
+
+    const [live, other] = result.current.markers.map(({ order }) => order);
+    expect(live).toBeGreaterThan(other ?? 0);
+    expect(live).toBeLessThan(SELECTED_ORDER);
   });
 });
 
