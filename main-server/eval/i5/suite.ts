@@ -89,7 +89,11 @@ export function suiteCases(suite: SuiteName, world: WorldName, frozen: I5Suite =
   const pool = suite === 'i5' ? loadCases() : holdoutCases();
   return casesIn(pool, world)
     .filter(({ id }) => id in cells)
-    .map((evalCase) => ({ ...evalCase, repeat: frozen.k }));
+    .map((evalCase) => repeated(evalCase, frozen.k));
+}
+
+function repeated(evalCase: EvalCase, k: number): EvalCase {
+  return { ...evalCase, repeat: k };
 }
 
 // The cell of a case run, or null for one outside the suite.

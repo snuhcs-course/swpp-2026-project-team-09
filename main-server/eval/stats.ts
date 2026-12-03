@@ -112,3 +112,23 @@ export function kRates(repeated: readonly RepeatedCase[], k: number): KRates {
 export function estimateText(estimate: number, n: number): string {
   return rateText(Math.round(estimate * n), n);
 }
+
+// The scorecard's line of pass@k and pass^k, k the fewest runs of a repeated case.
+export function passKLine(cases: readonly RepeatedCase[]): string {
+  const k = Math.min(...cases.map(({ runs }) => runs));
+  const rates = kRates(cases, k);
+  return (
+    `Over the ${rates.cases} cases run at least ${k} times, the unbiased estimates are pass@${k} ` +
+    `${estimateText(rates.passAtK, rates.cases)} and pass^${k} ${estimateText(rates.passHatK, rates.cases)}, ` +
+    'each a Wilson 95% interval over the cases (N).'
+  );
+}
+
+function seconds(milliseconds: number | null): string {
+  return milliseconds === null ? '—' : `${(milliseconds / 1000).toFixed(1)} s`;
+}
+
+// The median and the 95th percentile of latencies in milliseconds, as seconds.
+export function latencyPercentiles(latenciesMs: readonly number[]): [string, string] {
+  return [seconds(percentile(latenciesMs, 50)), seconds(percentile(latenciesMs, 95))];
+}

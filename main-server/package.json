@@ -40,6 +40,7 @@
     "eval:timetable": "vitest run --config eval/timetable-reading/vitest.config.ts",
     "eval:score": "node eval/score-cli.ts",
     "eval:compare": "node eval/compare-cli.ts",
+    "eval:i5": "node eval/i5/report-cli.ts",
     "eval:collection:status": "node eval/collection/status-cli.ts",
     "eval:collection": "node eval/collection/run-cli.ts",
     "eval:collection:c": "vitest run --config eval/collection/vitest.c.config.ts eval/collection/c.run.ts",

@@ -172,6 +172,12 @@ export function parseFlags(argv: string[], env: Record<string, string | undefine
     ...(values.holdout ? { holdout: true } : {}),
     ...(values.suite === undefined ? {} : { suite: values.suite }),
   });
+  refuseConflicts(options);
+  return { options, yes: values.yes };
+}
+
+// Throws on flags that cannot go together.
+function refuseConflicts(options: Flags['options']): void {
   if (options.suite !== undefined && options.holdout === true) {
     throw new Error('--suite and --holdout each choose the cases: give one');
   }
@@ -181,7 +187,6 @@ export function parseFlags(argv: string[], env: Record<string, string | undefine
   if (options.holdout === true && options.world !== 'p4') {
     throw new Error(`--holdout runs the P4 suite's, and ${options.world} has none`);
   }
-  return { options, yes: values.yes };
 }
 
 // The options `pnpm eval` handed over.

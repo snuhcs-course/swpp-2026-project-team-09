@@ -14,7 +14,7 @@ import { p5Section } from './p5/report-section.ts';
 import { p4Report } from './p4/report.ts';
 import { holdoutScorecard, p4Section } from './p4/report-section.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { outcomeOf } from './normalise.ts';
+import { failedCase, quoted, titleOf } from './failed-case.ts';
 import {
   allCategories,
   averagesOf,
@@ -25,8 +25,8 @@ import {
   totalFailures,
 } from './run-score.ts';
 import { type CaseScore } from './score.ts';
-import { estimateText, kRates, percentile, rateText } from './stats.ts';
-import { type FailureKind, type TurnTrace } from './trace.ts';
+import { latencyPercentiles, passKLine, rateText } from './stats.ts';
+import { type FailureKind } from './trace.ts';
 
 // The scorecard (spec P19, "The scorecard"): a scored run as Markdown, its headline the action recall per kind.
 // eval/compare.ts puts two side by side with the same helpers.
@@ -38,9 +38,6 @@ export const FAILURE_KINDS: FailureKind[] = ['STEP_LIMIT', 'TIMEOUT', 'ERROR'];
 const REVIEWED_ACTIONS = new Set(['REFUSE', 'CHAT']);
 const REVIEWED_CATEGORIES = new Set(['ambiguous-intent']);
 
-// The characters of a tool's input or result shown in a failed case's trace; the raw JSON keeps them whole.
-const SHOWN_MAX = 300;
-
 export function percent(part: number, whole: number): string {
   return whole === 0 ? '—' : `${((part / whole) * 100).toFixed(1)}%`;
 }
@@ -51,10 +48,6 @@ export function ratio(part: number, whole: number): string {
 
 export function count(value: number): string {
   return value.toLocaleString('en-US');
-}
-
-function cut(text: string): string {
-  return text.length > SHOWN_MAX ? `${text.slice(0, SHOWN_MAX)}…` : text;
 }
 
 export function table(header: string[], rows: string[][]): string {
@@ -74,53 +67,6 @@ export function averages(score: RunScore): { steps: string; latency: string } {
 export function cost(score: RunScore): string {
   const { costUsd } = score.usage;
   return costUsd === null ? '—' : `USD ${costUsd.toFixed(4)}`;
-}
-
-function stepsOf(trace: TurnTrace): string[] {
-  return trace.steps.flatMap((step, index) => [
-    `  ${index + 1}. finish ${step.finishReason ?? step.error ?? 'none'}, ${step.latencyMs} ms`,
-    ...step.toolCalls.map((call) => {
-      const answered = call.error ?? (call.result === undefined ? 'unfinished' : cut(JSON.stringify(call.result)));
-      return `     - ${call.name} \`${cut(JSON.stringify(call.input))}\` → ${outcomeOf(call)}: \`${answered}\``;
-    }),
-  ]);
-}
-
-function quoted(text: string): string {
-  return text
-    .split('\n')
-    .map((line) => `> ${line}`)
-    .join('\n');
-}
-
-function titleOf({ run }: CaseScore): string {
-  const repetition = run.repetition > 1 ? `, run ${run.repetition}` : '';
-  const known = run.knownFailure === null ? '' : `, known failure: ${run.knownFailure}`;
-  return `### ${run.id} (${run.category}${repetition}${known})`;
-}
-
-function failedCase(scored: CaseScore): string {
-  const lines = [titleOf(scored), ''];
-  for (const { index, trace, score } of scored.turns) {
-    if (trace === null || score === null) {
-      lines.push(`- Turn ${index + 1}: not run, the live case stopped before it.`);
-      continue;
-    }
-    const failure = trace.failure === null ? '' : `; failed with ${trace.failure} (HTTP ${trace.status})`;
-    lines.push(
-      `- Turn ${index + 1}, "${trace.user}": took ${score.action ?? 'none'}, accepted ${score.accepted.join(' or ')}${failure}`,
-      ...score.checks.filter(({ passed }) => !passed).map(({ name, detail }) => `  - ${name}: ${detail}`),
-      '  - Steps:',
-      ...stepsOf(trace),
-    );
-    if (trace.reply !== null) {
-      lines.push(`  - Reply (${trace.reply.textLength} characters):`, '', quoted(trace.reply.text), '');
-    }
-  }
-  if (scored.turns.length === 0) {
-    lines.push('- The case has no expectation to score.');
-  }
-  return lines.join('\n');
 }
 
 function isReviewed({ run }: CaseScore, accepted: readonly string[]): boolean {
@@ -239,14 +185,10 @@ function passKSection({ passK }: RunScore): string[] {
   if (passK.cases.length === 0) {
     return ['## pass^k', 'No case ran more than once.'];
   }
-  const k = Math.min(...passK.cases.map(({ runs }) => runs));
-  const rates = kRates(passK.cases, k);
   return [
     `## pass^${passK.k}`,
     `${ratio(passK.passedAll, passK.cases.length)} of the repeated cases passed every run.`,
-    `Over the ${rates.cases} cases run at least ${k} times, the unbiased estimates are pass@${k} ` +
-      `${estimateText(rates.passAtK, rates.cases)} and pass^${k} ${estimateText(rates.passHatK, rates.cases)}, ` +
-      'each a Wilson 95% interval over the cases (N).',
+    passKLine(passK.cases),
     table(
       ['Case', 'Runs passed'],
       passK.cases.map(({ id, runs, passed }) => [id, `${passed}/${runs}`]),
@@ -257,8 +199,9 @@ function passKSection({ passK }: RunScore): string[] {
 function usageSection(score: RunScore): string[] {
   const { steps, latency } = averages(score);
   const { turns, tokens } = score.usage;
-  const latencies = score.saved.cases.flatMap((run) => run.turns.map(({ latencyMs }) => latencyMs));
-  const seconds = (value: number | null): string => (value === null ? '—' : `${(value / 1000).toFixed(1)} s`);
+  const [p50, p95] = latencyPercentiles(
+    score.saved.cases.flatMap((run) => run.turns.map(({ latencyMs }) => latencyMs)),
+  );
   return [
     '## Steps, latency and cost',
     table(
@@ -284,8 +227,8 @@ function usageSection(score: RunScore): string[] {
           count(tokens.cacheWriteTokens),
           count(tokens.outputTokens),
           cost(score),
-          seconds(percentile(latencies, 50)),
-          seconds(percentile(latencies, 95)),
+          p50,
+          p95,
         ],
       ],
     ),
