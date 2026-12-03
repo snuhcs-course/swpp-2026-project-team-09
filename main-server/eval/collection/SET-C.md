@@ -2,7 +2,7 @@
 
 Set C measures the collection step as a whole, the rules and the AI together, on posts drawn at random from both Sources, whatever the rules read of them. It is reported per Source and combined. Set A, the hand-picked set of posts the rules could not publish, and set B stay as they are; their record is `README.md`.
 
-Labelled under the team's written rules (the definition of an event, selected programmes, periods and sittings, places: `labels/GUIDE.md`), with AI assistance: two independent passes that did not see each other, a third reading of every disagreement, and a full audit by a different model. A human check of a seeded sample of 30 is prepared (`labels/calibration/c-human-check.csv`, `.html`) and not yet done. The thresholds in `thresholds-c.yaml` are a draft: the user rules on them before any model runs on the held-out part.
+Labelled under the team's written rules (the definition of an event, selected programmes, periods and sittings, places: `labels/GUIDE.md`), with AI assistance: two independent passes that did not see each other, a third reading of every disagreement, and a full audit by a different model. A human check of a seeded sample of 30 is prepared (`labels/calibration/c-human-check.csv`, `.html`) and not yet done. The thresholds in `thresholds-c.yaml` were ruled by the user on 2026-12-04, before any model read the held-out part.
 
 ## The posts
 
@@ -111,7 +111,17 @@ Off Gwanak among the wrongly published, Both: 0
 
 ## Thresholds
 
-`thresholds-c.yaml` is a draft. Every value is `proposed`, with its reasoning, for the user to rule on before any model runs on the held-out part.
+`thresholds-c.yaml` was proposed on 2026-12-03, before any result, and **ruled by the user on 2026-12-04**, after the development runs and before any held-out call. Every value was ruled as proposed except found (③, sittings published right ÷ sittings that may be published): first proposed at 0.40 (floor) and 0.60 (target), ruled at **0.70 and 0.85**. That raise was made knowing the development figure (found 0.74–0.80 over the k = 3 runs of A, 0.80 for B1), not the held-out one. Ruled values:
+
+| Threshold                                                  | Kind       | Value                |
+| ---------------------------------------------------------- | ---------- | -------------------- |
+| Published right (③ right ÷ published)                      | floor      | 0.95                 |
+| Published right                                            | target     | 0.98                 |
+| Found (③ right ÷ may be published)                         | floor      | 0.70 (proposed 0.40) |
+| Found                                                      | target     | 0.85 (proposed 0.60) |
+| Events recall (posts with a sitting published ÷ events)    | target     | 0.60                 |
+| Events precision (events ÷ posts with a sitting published) | floor      | 0.95                 |
+| Per Source                                                 | diagnostic | reported, not judged |
 
 ## Experiments on how to use the AI
 
