@@ -17,9 +17,9 @@ Set C measures the collection step as a whole, the rules and the AI together, on
 - **Labels, made by agents, not by people** (2026-12-03). No person has checked them yet. Two passes of Claude agents (Opus 5.5), eight agents each over 25 posts, read the same plain-text packet of each post without seeing the other pass: `labels/c.first.yaml` (`claude-agent-1`) and `labels/c.second.yaml` (`claude-agent-2`), never edited afterwards. A third agent re-read the 9 items where they differ. The rules are in `labels/GUIDE.md`, "Set C". The shape is `labelsCSchema`: sessions within one day, periods over many days, `online`, `irregular`, and the quoted `evidence` of every time and place; it has no `mayPublish` and no `overPeriod`, which the scoring computes.
 - **Posters.** The text passes read no images, and 18 items said `poster: unread` (c-105's days were also only in an image). Their 25 poster images, only those the saved pages reference, were fetched on 2026-12-03 one at a time, two seconds apart (SNU Now's attachments need the post as referer; extra.snu's in the browser after its page), into `posters/` (18 MB) with `posters.yaml`. Two agents read them separately, each completing its own pass's items: `labels/c.first.posters.yaml` and `labels/c.second.posters.yaml`. They agree on every time, place and sitting, so no third reading was needed. The posters filled times or places in 12 items; 6 add nothing the text lacks.
 - **Names** (2026-12-03). Each session and period has `name`: the sitting's own name as the post writes it (a talk title, a programme, a class), or null. The app computes each sitting's title from it, by the rule the user confirmed on 2026-12-03: one event from a post is the post's title; a sitting with its own name "title · name"; a sitting without a name, and every day a period expands to, "title (n회차)", numbered by date within the post; the days of a named period "title · name (n회차)". Labelled by the same process: two agents each over the 182 posts that had a sitting before the ruling below, in four batches (`labels/c.first.names.yaml`, `labels/c.second.names.yaml`); they agree on 237 of 264 rows (0.898), mostly differing on whether one talk of a numbered series has a name; a third agent settled the 26 posts that differ. 78 rows have a name.
-- **The gold file**, `labels/c.gold.yaml`: an item both passes agree on is the first pass's (`settledBy: agreement`, 177), the third reading's where they differ (`third-reading`, 9), the poster reading where there is one, 13 changed by the user's rulings below (`ruling-2026-12-03`), and two items `ruled` by a rule given for them: c-068's "인문관 6동" takes the row whose name matches, `7 인문관6` (by its number it would be `6 인문관5`); c-137 is the exhibition week 9/14–9/18 09:00–18:00 its body describes, though its title and poster name only that page's 9/18 corner. 1 item is `needsHuman`: c-191 (the body says 10/21, the title and table 10/28); c-199 was settled by the ruling below. 8 items are `irregular`.
+- **The gold file**, `labels/c.gold.yaml`: an item both passes agree on is the first pass's (`settledBy: agreement`, 153 left), the third reading's where they differ (`third-reading`, 4 left), 30 corrected by the audit below (`audit-2026-12-03`), the poster reading where there is one, 12 changed by the user's rulings below (`ruling-2026-12-03`; c-100, one of the span items, was changed again by the audit), and one item `ruled` by a rule given for it: c-137 is the exhibition week 9/14–9/18 09:00–18:00 its body describes, though its title and poster name only that page's 9/18 corner. No item is `needsHuman` since the audit. 9 items are `irregular`.
 - **The user's rulings of 2026-12-03.** (1) A post announces an event only when it (text or poster) gives at least one day people gather; a span alone is no evidence of an event ("동아리 활동이지 행사라는 근거는 없잖아"). Applied mechanically to the gold file: the 12 items whose only content was a period with unknown open days became `announcesEvent: false`, their span kept in the note (`settledBy: ruling-2026-12-03`); no item had such a period beside real sittings. They are summer LnL clubs and classes (c-125, c-126, c-128, c-134, c-140, c-141, c-169, c-182, c-195, c-196, c-198) and **c-100, the library's small exhibition (12/4–12/19), whose open days the post does not give**: the rule as written takes it too. The first files are unchanged. (2) A time or place found only in a poster is publishable truth, as the gold already has it; the product is to get a path that reads posters.
-- **`isEvent`** (2026-12-03). The field was first labelled as `announcesEvent`, the Judgement's name. It was renamed `isEvent` in every set C label file by one mechanical commit that changes the key and nothing else, the frozen pass files included; sets A and B keep their name. The system's answer still says `announcesEvent`, which the scorer reads as `isEvent`. The criterion agreed with the user is in `labels/GUIDE.md`: no sign-up needed, or a sign-up anyone may make (first come included), is an event; chosen after an interview or review, a gathering only for those already chosen, or no day people gather is not. Nine gold items labelled events before it may fall under "chosen" (c-107, c-110, c-124, c-157, c-159, c-160, c-172, c-190, c-197): not changed, for the user to rule on. `weekdays: unknown` is gone from the gold shape: the pass files still hold it, as they were labelled.
+- **`isEvent`** (2026-12-03). The field was first labelled as `announcesEvent`, the Judgement's name. It was renamed `isEvent` in every set C label file by one mechanical commit that changes the key and nothing else, the frozen pass files included; sets A and B keep their name. The system's answer still says `announcesEvent`, which the scorer reads as `isEvent`. The criterion agreed with the user is in `labels/GUIDE.md`: no sign-up needed, or a sign-up anyone may make (first come included), is an event; chosen after an interview or review, a gathering only for those already chosen, or no day people gather is not. Of the nine gold events that looked "chosen", the audit below found five chosen by the body's own words and made them no events (c-110, c-157, c-159, c-160, c-172); c-107, c-124 and c-190 ("대상자 선정 후 ZOOM 링크 발송") and c-197 (a recruiting talk) stay events. `weekdays: unknown` is gone from the gold shape: the pass files still hold it, as they were labelled.
 - **What is an event, by the app's purpose** (the user's rulings of 2026-12-03): a set time and place on campus that people could go to together. An open recruiting talk or job fair (채용설명회, 런치설명회) is an event; a contest's open briefing is, the contest is not; an open briefing inside a recruiting notice is, and only that sitting counts; a sitting only for participants already chosen is not; a volunteering day anyone may sign up for is, and its off-campus place keeps it unpublished (`place: none` with `placeText`). The gold already followed these except c-199, the Field Trip's pre-session for the chosen: now no event, no longer `needsHuman` (`settledBy: ruling-2026-12-03`).
 - **Agreement of the two passes** (sessions and periods compared by position where both passes have as many). Both passes are the same model with the same brief, so this agreement says less than two people's would:
 
@@ -35,7 +35,7 @@ Set C measures the collection step as a whole, the rules and the AI together, on
   | period weekdays    | 23       | 1.000           |
   | irregular          | 200      | 0.985           |
 
-- **What the gold file holds:** 169 posts are events (SNU Now 93, extra.snu 76), 31 are not. 240 sessions (107 and 133), 13 of them hybrid and 44 online, 5 without a time of day. 11 periods (4 and 7): weekdays `all` 5, a list 6; none `unknown` since the ruling.
+- **What the gold file holds:** 164 posts are events (SNU Now 94, extra.snu 70), 36 are not. 220 sessions (107 and 113), 13 of them hybrid and 44 online, 5 without a time of day. 11 periods (5 and 6): weekdays `all` 6, a list 5. 73 sittings have a name.
 
 ## The scorer
 
@@ -55,25 +55,25 @@ Set C measures the collection step as a whole, the rules and the AI together, on
 
 |           | Found | Missed | Wrongly taken | Rightly left | Recall              | Precision          |
 | --------- | ----- | ------ | ------------- | ------------ | ------------------- | ------------------ |
-| SNU Now   | 39    | 54     | 1             | 6            | 39/93 [0.32, 0.52]  | 39/40 [0.87, 1.00] |
-| extra.snu | 4     | 72     | 2             | 22           | 4/76 [0.02, 0.13]   | 4/6 [0.30, 0.90]   |
-| Both      | 43    | 126    | 3             | 28           | 43/169 [0.19, 0.33] | 43/46 [0.82, 0.98] |
+| SNU Now   | 39    | 55     | 1             | 5            | 39/94 [0.32, 0.52]  | 39/40 [0.87, 1.00] |
+| extra.snu | 1     | 69     | 5             | 25           | 1/70 [0.00, 0.08]   | 1/6 [0.03, 0.56]   |
+| Both      | 40    | 124    | 6             | 30           | 40/164 [0.18, 0.31] | 40/46 [0.74, 0.94] |
 
 **② The sittings (of the posts that announce an event; start, end, place and title among those found)**
 
 |           | Found               | Start right        | End right          | Place right        | Title right        | Invented | Posts with every sitting right |
 | --------- | ------------------- | ------------------ | ------------------ | ------------------ | ------------------ | -------- | ------------------------------ |
-| SNU Now   | 38/120 [0.24, 0.40] | 35/38 [0.79, 0.97] | 38/38 [0.91, 1.00] | 36/38 [0.83, 0.99] | 37/38 [0.87, 1.00] | 2        | 33/93 [0.27, 0.46]             |
-| extra.snu | 9/175 [0.03, 0.09]  | 9/9 [0.70, 1.00]   | 9/9 [0.70, 1.00]   | 9/9 [0.70, 1.00]   | 9/9 [0.70, 1.00]   | 17       | 4/76 [0.02, 0.13]              |
-| Both      | 47/295 [0.12, 0.21] | 44/47 [0.83, 0.98] | 47/47 [0.92, 1.00] | 45/47 [0.86, 0.99] | 46/47 [0.89, 1.00] | 19       | 37/169 [0.16, 0.29]            |
+| SNU Now   | 38/136 [0.21, 0.36] | 38/38 [0.91, 1.00] | 38/38 [0.91, 1.00] | 37/38 [0.87, 1.00] | 37/38 [0.87, 1.00] | 2        | 36/94 [0.29, 0.48]             |
+| extra.snu | 1/146 [0.00, 0.04]  | 1/1 [0.21, 1.00]   | 1/1 [0.21, 1.00]   | 1/1 [0.21, 1.00]   | 1/1 [0.21, 1.00]   | 25       | 1/70 [0.00, 0.08]              |
+| Both      | 39/282 [0.10, 0.18] | 39/39 [0.91, 1.00] | 39/39 [0.91, 1.00] | 38/39 [0.87, 1.00] | 38/39 [0.87, 1.00] | 27       | 37/164 [0.17, 0.30]            |
 
 **③ What the app publishes**
 
 |           | Published right    | Found               | Missed | Wrongly published |
 | --------- | ------------------ | ------------------- | ------ | ----------------- |
-| SNU Now   | 34/40 [0.71, 0.93] | 34/92 [0.28, 0.47]  | 58     | 6                 |
-| extra.snu | 9/26 [0.19, 0.54]  | 9/114 [0.04, 0.14]  | 105    | 17                |
-| Both      | 43/66 [0.53, 0.76] | 43/206 [0.16, 0.27] | 163    | 23                |
+| SNU Now   | 37/40 [0.80, 0.97] | 37/92 [0.31, 0.50]  | 55     | 3                 |
+| extra.snu | 1/26 [0.01, 0.19]  | 1/94 [0.00, 0.06]   | 93     | 25                |
+| Both      | 38/66 [0.46, 0.69] | 38/186 [0.15, 0.27] | 148    | 28                |
 
 Off Gwanak among the wrongly published, SNU Now: 0
 Off Gwanak among the wrongly published, extra.snu: 0
@@ -125,37 +125,37 @@ Variants: r0 the rules alone; (a) today: the rules, the Judgement only for a pos
 
 |     | Found | Missed | Wrongly taken | Rightly left | Recall             | Precision          |
 | --- | ----- | ------ | ------------- | ------------ | ------------------ | ------------------ |
-| r0  | 11    | 38     | 0             | 11           | 11/49 [0.13, 0.36] | 11/11 [0.74, 1.00] |
-| a   | 49    | 0      | 5             | 6            | 49/49 [0.93, 1.00] | 49/54 [0.80, 0.96] |
-| b   | 49    | 0      | 5             | 6            | 49/49 [0.93, 1.00] | 49/54 [0.80, 0.96] |
-| c   | 49    | 0      | 5             | 6            | 49/49 [0.93, 1.00] | 49/54 [0.80, 0.96] |
-| d   | 18    | 31     | 0             | 11           | 18/49 [0.25, 0.51] | 18/18 [0.82, 1.00] |
-| e   | 48    | 1      | 7             | 4            | 48/49 [0.89, 1.00] | 48/55 [0.76, 0.94] |
-| f   | 49    | 0      | 5             | 6            | 49/49 [0.93, 1.00] | 49/54 [0.80, 0.96] |
+| r0  | 11    | 36     | 0             | 13           | 11/47 [0.14, 0.37] | 11/11 [0.74, 1.00] |
+| a   | 47    | 0      | 7             | 6            | 47/47 [0.92, 1.00] | 47/54 [0.76, 0.94] |
+| b   | 47    | 0      | 7             | 6            | 47/47 [0.92, 1.00] | 47/54 [0.76, 0.94] |
+| c   | 47    | 0      | 7             | 6            | 47/47 [0.92, 1.00] | 47/54 [0.76, 0.94] |
+| d   | 17    | 30     | 1             | 12           | 17/47 [0.24, 0.50] | 17/18 [0.74, 0.99] |
+| e   | 46    | 1      | 9             | 4            | 46/47 [0.89, 1.00] | 46/55 [0.72, 0.91] |
+| f   | 47    | 0      | 7             | 6            | 47/47 [0.92, 1.00] | 47/54 [0.76, 0.94] |
 
 **② The sittings (of the posts that announce an event; start, end, place and title among those found)**
 
 |     | Found              | Start right        | End right          | Place right        | Title right        | Invented | Posts with every sitting right |
 | --- | ------------------ | ------------------ | ------------------ | ------------------ | ------------------ | -------- | ------------------------------ |
-| r0  | 11/99 [0.06, 0.19] | 10/11 [0.62, 0.98] | 11/11 [0.74, 1.00] | 10/11 [0.62, 0.98] | 10/11 [0.62, 0.98] | 0        | 8/49 [0.09, 0.29]              |
-| a   | 90/99 [0.84, 0.95] | 83/90 [0.85, 0.96] | 77/90 [0.77, 0.91] | 78/90 [0.78, 0.92] | 69/90 [0.67, 0.84] | 223      | 34/49 [0.55, 0.80]             |
-| b   | 92/99 [0.86, 0.97] | 85/92 [0.85, 0.96] | 77/92 [0.75, 0.90] | 79/92 [0.77, 0.92] | 69/92 [0.65, 0.83] | 223      | 34/49 [0.55, 0.80]             |
-| c   | 92/99 [0.86, 0.97] | 85/92 [0.85, 0.96] | 77/92 [0.75, 0.90] | 79/92 [0.77, 0.92] | 68/92 [0.64, 0.82] | 224      | 34/49 [0.55, 0.80]             |
-| d   | 25/99 [0.18, 0.35] | 24/25 [0.80, 0.99] | 25/25 [0.87, 1.00] | 24/25 [0.80, 0.99] | 24/25 [0.80, 0.99] | 0        | 15/49 [0.20, 0.45]             |
-| e   | 97/99 [0.93, 0.99] | 95/97 [0.93, 0.99] | 94/97 [0.91, 0.99] | 90/97 [0.86, 0.96] | 75/97 [0.68, 0.85] | 348      | 37/49 [0.62, 0.85]             |
-| f   | 90/99 [0.84, 0.95] | 83/90 [0.85, 0.96] | 77/90 [0.77, 0.91] | 78/90 [0.78, 0.92] | 69/90 [0.67, 0.84] | 223      | 34/49 [0.55, 0.80]             |
+| r0  | 11/87 [0.07, 0.21] | 11/11 [0.74, 1.00] | 11/11 [0.74, 1.00] | 11/11 [0.74, 1.00] | 10/11 [0.62, 0.98] | 0        | 10/47 [0.12, 0.35]             |
+| a   | 78/87 [0.81, 0.94] | 72/78 [0.84, 0.96] | 65/78 [0.74, 0.90] | 71/78 [0.83, 0.96] | 53/78 [0.57, 0.77] | 235      | 35/47 [0.60, 0.85]             |
+| b   | 80/87 [0.84, 0.96] | 74/80 [0.85, 0.97] | 65/80 [0.71, 0.88] | 72/80 [0.81, 0.95] | 53/80 [0.55, 0.76] | 235      | 35/47 [0.60, 0.85]             |
+| c   | 80/87 [0.84, 0.96] | 74/80 [0.85, 0.97] | 65/80 [0.71, 0.88] | 72/80 [0.81, 0.95] | 52/80 [0.54, 0.75] | 236      | 34/47 [0.58, 0.83]             |
+| d   | 17/87 [0.13, 0.29] | 17/17 [0.82, 1.00] | 17/17 [0.82, 1.00] | 17/17 [0.82, 1.00] | 16/17 [0.73, 0.99] | 8        | 16/47 [0.22, 0.48]             |
+| e   | 85/87 [0.92, 0.99] | 84/85 [0.94, 1.00] | 82/85 [0.90, 0.99] | 83/85 [0.92, 0.99] | 59/85 [0.59, 0.78] | 360      | 36/47 [0.63, 0.86]             |
+| f   | 78/87 [0.81, 0.94] | 72/78 [0.84, 0.96] | 65/78 [0.74, 0.90] | 71/78 [0.83, 0.96] | 53/78 [0.57, 0.77] | 235      | 35/47 [0.60, 0.85]             |
 
 **③ What the app publishes**
 
 |     | Published right     | Found              | Missed | Wrongly published |
 | --- | ------------------- | ------------------ | ------ | ----------------- |
-| r0  | 9/11 [0.52, 0.95]   | 9/62 [0.08, 0.25]  | 53     | 2                 |
-| a   | 32/79 [0.30, 0.52]  | 32/62 [0.39, 0.64] | 30     | 47                |
-| b   | 33/79 [0.32, 0.53]  | 33/62 [0.41, 0.65] | 29     | 46                |
-| c   | 33/80 [0.31, 0.52]  | 33/62 [0.41, 0.65] | 29     | 47                |
-| d   | 23/25 [0.75, 0.98]  | 23/62 [0.26, 0.50] | 39     | 2                 |
-| e   | 42/107 [0.31, 0.49] | 42/62 [0.55, 0.78] | 20     | 65                |
-| f   | 32/79 [0.30, 0.52]  | 32/62 [0.39, 0.64] | 30     | 47                |
+| r0  | 11/11 [0.74, 1.00]  | 11/50 [0.13, 0.35] | 39     | 0                 |
+| a   | 26/79 [0.24, 0.44]  | 26/50 [0.39, 0.65] | 24     | 53                |
+| b   | 26/79 [0.24, 0.44]  | 26/50 [0.39, 0.65] | 24     | 53                |
+| c   | 27/80 [0.24, 0.45]  | 27/50 [0.40, 0.67] | 23     | 53                |
+| d   | 17/25 [0.48, 0.83]  | 17/50 [0.22, 0.48] | 33     | 8                 |
+| e   | 36/107 [0.25, 0.43] | 36/50 [0.58, 0.83] | 14     | 71                |
+| f   | 26/79 [0.24, 0.44]  | 26/50 [0.39, 0.65] | 24     | 53                |
 
 Off Gwanak among the wrongly published, r0: 0
 Off Gwanak among the wrongly published, a: 0
@@ -171,13 +171,13 @@ With a day alone also published:
 
 |     | Published right     | Found              | Missed | Wrongly published |
 | --- | ------------------- | ------------------ | ------ | ----------------- |
-| r0  | 9/11 [0.52, 0.95]   | 9/67 [0.07, 0.24]  | 58     | 2                 |
-| a   | 37/79 [0.36, 0.58]  | 37/67 [0.43, 0.67] | 30     | 42                |
-| b   | 38/79 [0.37, 0.59]  | 38/67 [0.45, 0.68] | 29     | 41                |
-| c   | 38/80 [0.37, 0.58]  | 38/67 [0.45, 0.68] | 29     | 42                |
-| d   | 23/25 [0.75, 0.98]  | 23/67 [0.24, 0.46] | 44     | 2                 |
-| e   | 42/107 [0.31, 0.49] | 42/67 [0.51, 0.73] | 25     | 65                |
-| f   | 37/79 [0.36, 0.58]  | 37/67 [0.43, 0.67] | 30     | 42                |
+| r0  | 11/11 [0.74, 1.00]  | 11/55 [0.12, 0.32] | 44     | 0                 |
+| a   | 31/79 [0.29, 0.50]  | 31/55 [0.43, 0.69] | 24     | 48                |
+| b   | 31/79 [0.29, 0.50]  | 31/55 [0.43, 0.69] | 24     | 48                |
+| c   | 32/80 [0.30, 0.51]  | 32/55 [0.45, 0.70] | 23     | 48                |
+| d   | 17/25 [0.48, 0.83]  | 17/55 [0.20, 0.44] | 38     | 8                 |
+| e   | 36/107 [0.25, 0.43] | 36/55 [0.52, 0.77] | 19     | 71                |
+| f   | 31/79 [0.29, 0.50]  | 31/55 [0.43, 0.69] | 24     | 48                |
 
 Off Gwanak among the wrongly published, r0: 0
 Off Gwanak among the wrongly published, a: 0
@@ -194,24 +194,24 @@ Off Gwanak among the wrongly published, f: 0
 |           | Found | Missed | Wrongly taken | Rightly left | Recall             | Precision          |
 | --------- | ----- | ------ | ------------- | ------------ | ------------------ | ------------------ |
 | SNU Now   | 29    | 0      | 0             | 1            | 29/29 [0.88, 1.00] | 29/29 [0.88, 1.00] |
-| extra.snu | 20    | 0      | 5             | 5            | 20/20 [0.84, 1.00] | 20/25 [0.61, 0.91] |
-| Both      | 49    | 0      | 5             | 6            | 49/49 [0.93, 1.00] | 49/54 [0.80, 0.96] |
+| extra.snu | 18    | 0      | 7             | 5            | 18/18 [0.82, 1.00] | 18/25 [0.52, 0.86] |
+| Both      | 47    | 0      | 7             | 6            | 47/47 [0.92, 1.00] | 47/54 [0.76, 0.94] |
 
 **② The sittings (of the posts that announce an event; start, end, place and title among those found)**
 
 |           | Found              | Start right        | End right          | Place right        | Title right        | Invented | Posts with every sitting right |
 | --------- | ------------------ | ------------------ | ------------------ | ------------------ | ------------------ | -------- | ------------------------------ |
-| SNU Now   | 34/40 [0.71, 0.93] | 27/34 [0.63, 0.90] | 28/34 [0.66, 0.92] | 32/34 [0.81, 0.98] | 26/34 [0.60, 0.88] | 0        | 22/29 [0.58, 0.88]             |
-| extra.snu | 56/59 [0.86, 0.98] | 56/56 [0.94, 1.00] | 49/56 [0.76, 0.94] | 46/56 [0.70, 0.90] | 43/56 [0.64, 0.86] | 223      | 12/20 [0.39, 0.78]             |
-| Both      | 90/99 [0.84, 0.95] | 83/90 [0.85, 0.96] | 77/90 [0.77, 0.91] | 78/90 [0.78, 0.92] | 69/90 [0.67, 0.84] | 223      | 34/49 [0.55, 0.80]             |
+| SNU Now   | 34/40 [0.71, 0.93] | 28/34 [0.66, 0.92] | 28/34 [0.66, 0.92] | 33/34 [0.85, 0.99] | 26/34 [0.60, 0.88] | 0        | 24/29 [0.65, 0.92]             |
+| extra.snu | 44/47 [0.83, 0.98] | 44/44 [0.92, 1.00] | 37/44 [0.71, 0.92] | 38/44 [0.73, 0.94] | 27/44 [0.47, 0.74] | 235      | 11/18 [0.39, 0.80]             |
+| Both      | 78/87 [0.81, 0.94] | 72/78 [0.84, 0.96] | 65/78 [0.74, 0.90] | 71/78 [0.83, 0.96] | 53/78 [0.57, 0.77] | 235      | 35/47 [0.60, 0.85]             |
 
 **③ What the app publishes**
 
 |           | Published right    | Found              | Missed | Wrongly published |
 | --------- | ------------------ | ------------------ | ------ | ----------------- |
-| SNU Now   | 18/20 [0.70, 0.97] | 18/27 [0.48, 0.81] | 9      | 2                 |
-| extra.snu | 14/59 [0.15, 0.36] | 14/35 [0.26, 0.56] | 21     | 45                |
-| Both      | 32/79 [0.30, 0.52] | 32/62 [0.39, 0.64] | 30     | 47                |
+| SNU Now   | 20/20 [0.84, 1.00] | 20/27 [0.55, 0.87] | 7      | 0                 |
+| extra.snu | 6/59 [0.05, 0.20]  | 6/23 [0.13, 0.46]  | 17     | 53                |
+| Both      | 26/79 [0.24, 0.44] | 26/50 [0.39, 0.65] | 24     | 53                |
 
 Off Gwanak among the wrongly published, SNU Now: 0
 Off Gwanak among the wrongly published, extra.snu: 0
@@ -219,22 +219,24 @@ Off Gwanak among the wrongly published, Both: 0
 
 ### Every wrongly published sitting, and why the checks let it by
 
+Against the gold after the audit; the rules alone publish none wrong on the development part.
+
 - c-111 (a, b, c, f): **43 sittings.** The Judgement took extra.snu's placeholder row "2026.09.16. 00:00 ~ 2026.10.28. 00:00" as `overPeriod: true`, and the checks let a period by without a time of day. As one event per open day, a weekly class of six dates becomes 43 published days. **A real fault** of the checks, and the largest cost in these results.
 - c-196 (e): **61 sittings.** Sonnet read a summer badminton club's span (06-22 to 08-21) as a period at `71 체육관`; the same fault, and since the ruling the post is no event at all.
-- c-180, 09-15 and 09-16 18:30 at 종합운동장 (a, b, c, e, f): 스누런 recruits selected runners; the Judgement reads their practice as events, and no check can tell a sitting only for selected members. The labelling passes disagreed on this post too.
-- c-024, 11-20 14:00 at 500동 (r0, a, c, d, e, f): the 일시 line says 14:00; the gold takes registration, 13:30, as the start (guide rule 5). A labelling convention more than a fault.
-- c-068, 12-09 16:00 at `6 인문관5` (all): "인문관 6동" is read by its number; the gold was ruled by name, `7 인문관6`.
+- c-157 (all but r0): **8 sittings.** A group-counselling programme whose participants are chosen after a pre-screening ("Participation depends on the program's fit"), no event since the audit. Its eight weekly sittings are read right, and no check can tell a sitting only for those chosen; the rules with the campus default (d) read them too.
+- c-180, 09-15 and 09-16 18:30 at 종합운동장 (a, b, c, e, f): 스누런 recruits selected runners; the Judgement reads their practice as events, for the same reason.
+- c-024 and c-068, wrong before the audit, are now published as the gold says: the 일시 line's 14:00, and `6 인문관5` for "인문관 6동".
 
 ### What the experiments say
 
 60 posts: the intervals are wide, and a difference of a few sittings is within them; the labels are agents', unchecked.
 
-- **① Events.** The Judgement takes all 49 announcing posts against the rules' 11, and wrongly takes 5: four summer clubs that give only a span (c-125, c-126, c-128, c-140; no events since the ruling) and c-180. Sonnet (e) wrongly takes 7.
-- **② Sittings.** It finds 90 of 99 gold sittings (a) and 97 on Sonnet (e). Start and place are right for about nine in ten found; end for eight or nine in ten. Title right is about three in four; the rest are named sittings among several, which the system cannot title without names. Invented sittings are mostly the clubs' long placeholder periods, reported but not published (c-125, c-126, c-128, c-140).
-- **③ Publication.** Found 32 of 62 (a), 42 on Sonnet (e), against the rules' 9; asking the Judgement on every post (b, c) adds one. Published right is low only because of the period fault: without c-111, (a) would publish 32 right of 36. The bare-number rule (d) is right 23 of 25 with no call, and before the Judgement (f) it changes no score and saves 15% of the calls.
+- **① Events.** The Judgement takes all 47 posts that are events against the rules' 11, and wrongly takes 7: four summer clubs that give only a span (c-125, c-126, c-128, c-140), two group-counselling programmes for those chosen (c-157, c-160) and c-180. Sonnet (e) wrongly takes 9.
+- **② Sittings.** It finds 78 of 87 gold sittings (a) and 85 on Sonnet (e). Start and place are right for about nine in ten found; end for eight in ten. Title right is about two in three; the rest are named sittings among several, which the system cannot title without names. Invented sittings are mostly the clubs' long placeholder periods, reported but not published (c-125, c-126, c-128, c-140).
+- **③ Publication.** Found 26 of 50 (a), 36 on Sonnet (e), against the rules' 11; asking the Judgement on every post and keeping the rules (c) adds one. Published right is low because of the period fault and the chosen-only programmes: without c-111 and c-157, (a) would publish 26 right of 28. The bare-number rule (d) is right 17 of 25 with no call, its 8 wrong all c-157's.
 - **The day-alone policy** adds five sittings found, all days of LnL series with no hour.
 
-- **Why (a) missed 30 of the 62 sittings**, by first cause, from the saved answers (`set-c/missed.run.ts`; no call). The model never left a sitting out: every miss is a sitting it reported, or one it was not asked about.
+- **Why (a) missed 30 of the 62 sittings** (against the gold of commit 2047b7b97, before the rulings and the audit; c-024 and c-068, its two label doubts, have since been corrected), by first cause, from the saved answers (`set-c/missed.run.ts`; no call). The model never left a sitting out: every miss is a sitting it reported, or one it was not asked about.
 
   | First cause                                                                               | Sittings | Examples     | A code change could remove it                                                      |
   | ----------------------------------------------------------------------------------------- | -------- | ------------ | ---------------------------------------------------------------------------------- |
@@ -258,6 +260,20 @@ Nothing in the product was changed. Keep today's shape, (a), on Haiku 5.5, and:
 2. Give the rules the Source's campus default (`namedPlace(session.place, places, POST_SOURCES[source].campusDefault)` where `isReadByRules` is decided in `collected-posts.service.ts`): the same sessions, without a call.
 3. Make the checks accept the place wordings, weekly dates and approximate ends listed above.
 4. Try Sonnet 5.5 for extra.snu only, as a setting, on the held-out part once the thresholds are ruled. A prompt variant for members-only recruiting (c-180) is the next experiment worth running.
+
+## Audit (2026-12-03)
+
+The user asked for the gold to be checked again by other agents under the same criteria. **Method:** four agents on a different model (Fable 5.2) each read 50 posts blind, wrote their own labels, and only then compared them with `c.gold.yaml`. **Result:** their blind answer equalled the gold in every field for 168 of 200 posts. Their confident errors were in `isEvent` (5), place (1), name (16) and `irregular` (1); none in a date, a time, the number of sittings, a period or `online`. Every correction was checked against the saved page before it was made (`set-c/audit.mjs`), and each changed item says `settledBy: audit-2026-12-03` with the reason in its note. The first files are unchanged. **No person has checked the set.**
+
+- **Not events** (the body says participants are chosen): c-110 ("전화 사전면담 … 선정합니다"), c-157 ("pre-screening … Participation depends on the program's fit"), c-159 and c-172 ("선착순 선발이 아닌 … 직접선발 방식으로 최종 참여자 … 선정"), c-160 ("phone screening … will be selected"); and c-170, which gives only a span and the weekday of its title, like its siblings.
+- **An event:** c-100, an exhibition open every day of the dates it writes (12-04..12-19, `62-1 중앙도서관 관정관`). The span ruling is for programmes whose gathering days are unknown.
+- **Place:** c-068, "인문관 6동" is building number 6, `6 인문관5` (c-094 has the same room and that row).
+- **Date:** c-191, 10/28: the title, the table row and the 활동기간 agree; the body's 10/21 is the day sign-up closes. Still `irregular`, no longer `needsHuman`.
+- **Start:** c-024 (14:00), c-041 (15:00) and, found in the review, c-070 (10:00, "9:30등록 시작"): a sitting starts at its 일시 line's time, not at registration. A sweep of every gold sitting whose quoted lines mention registration found no other.
+- **Names:** null for 13 single sittings whose title already says the name (c-007, c-023, c-029, c-035, c-042, c-045, c-102, c-114, c-122, c-124, c-156, c-162, c-193); added from the table's 강좌명 for c-104 and from the poster for c-105. **Kept against the audit**, because the page's title does not say the name: c-053 ("〈AI와 젠더〉 집중짐담회 3강 개최 안내"), c-054, c-056 and c-087; and c-003, whose title is cut.
+- **Other:** c-006 is `irregular` (two classes to choose from at the same time); c-177 and c-190 keep the place as written in `placeText` ("온라인(via Zoom)", "ZOOM을 활용한 비대면").
+- **The guide** says the sharper event rule (not an event only when the body says participants are chosen; the table's 선정방법 alone decides nothing, as `직접선발` appears on 36 open classes; a quota, first come, priority or a lottery is still an event), that a dated exhibition is an event, that "N동" is the building number, that the title and table win when they agree against the body, and that a sitting starts at its 일시 line.
+- **Left open**, for a person: c-103, c-106 and c-147 (sign-up dated after the sittings), c-108 and c-113 (for residents only), c-002 and c-084 (the 콘서트홀: which 예술관 row), c-070 (베리타스홀: 125 or 125-1), c-009 (which courses are online).
 
 ## Set D: same-event pairs from set C
 
