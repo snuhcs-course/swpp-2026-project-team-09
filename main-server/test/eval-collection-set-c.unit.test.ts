@@ -28,6 +28,15 @@ const setC = readCollectionFile('set-c.yaml', setCSchema);
 const isExtra = (post: string): boolean => post.startsWith('extra-');
 const ids = (items: { id: string }[]): string[] => items.map(({ id }) => id);
 
+describe('The parts of set C', () => {
+  it('develops on 30 posts of each Source and holds out the other 140', () => {
+    const development = setC.filter(({ part }) => part === 'development');
+    expect(development.filter(({ post }) => isExtra(post))).toHaveLength(30);
+    expect(development.filter(({ post }) => !isExtra(post))).toHaveLength(30);
+    expect(setC.filter(({ part }) => part === 'held-out')).toHaveLength(140);
+  });
+});
+
 describe('The saved posts of set C', () => {
   it('each has its record', () => {
     const known = new Set(posts.map(({ post }) => post));

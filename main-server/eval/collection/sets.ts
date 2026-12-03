@@ -56,6 +56,7 @@ export const setCSchema = z.array(
   z.strictObject({
     id: z.string().regex(/^c-\d{3}$/u),
     post: postId,
+    part: partSchema,
   }),
 );
 
