@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { bootstrapInterval, passFigures, percentile, postIsRight } from '../eval/collection/c-course.ts';
