@@ -34,7 +34,7 @@ A post whose time or place is only on its poster stays a Draft: the text-only Ju
 | With posters, first try (the agenda as sittings; an incomplete text session blocking the poster's) | 61/89 | 51/58 | 51/62 | 7 | USD 0.0078, 3 posts |
 | With posters | 62/89 | 52/56 | 52/62 | 4 | USD 0.0068 for 3 posts (USD 0.0023 a post, two calls each) |
 
-Both c-004 and c-011 are found. Of the development posts, 3 needed their posters (c-004, c-011, and c-111, whose placeholder row the posters read as weekly days alone: refused, no time of day). Total model spend of this branch: USD 0.072 of USD 5.
+Both c-004 and c-011 are found. Of the development posts, 3 needed their posters (c-004, c-011, and c-111, whose placeholder row the posters read as weekly days alone: refused, no time of day). Total model spend of this branch: USD 0.077 of USD 5 (128: 0.031 + 0.029, 133: 0.003, posters: 0.008 + 0.007).
 
 Not run: the service's own call (`JudgementsService.fromPosters`) against a scripted model and a served image; the evaluation runs the same functions with the saved posters.
 
@@ -44,3 +44,11 @@ Not run: the service's own call (`JudgementsService.fromPosters`) against a scri
 - [x] `main-server/test/poster-images.unit.test.ts`: the referer, a JPEG of 1568 px from a 3000 px PNG; no HTML page, failed request or image over 8 MB; at most 3.
 - [x] `main-server/test/poster-reading.unit.test.ts`: agreement passes with `fromPoster` and the Place; another start, end or place fails `postersAgree` and the quoted-line checks; a place off the campus and a day alone fail though both agree; a start the rules read is not new; `needsPosters` by the text's answer; a poster session replaces the text's failing one of its day.
 - [x] `main-server/README.md`, `worker-server/README.md`.
+
+## Comments
+
+### Agent usage (2026-12-03)
+
+- Agent time: tickets 131 to 134, the second revision of 128 and the amendment of 130 were done together in one session, about 1 h 40 min of agent work in all (22:00–23:40 KST, an estimate that includes waiting on test runs), no subagents.
+- Tokens: the app does not report the input/output split or the cache reads and writes for this session. Estimate for this group: about 35M input, nearly all cache reads, about 1.5M cache writes, and about 200,000 output.
+- Model calls of the evaluation for this group: USD 0.046 (128's second revision 0.029, 133 0.003, posters 0.015).

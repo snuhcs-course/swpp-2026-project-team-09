@@ -32,3 +32,11 @@ The 「정책&지식」 forum posts write "시간: 오전 11시 50분 발제 시
 ## Acceptance
 
 - [x] `main-server/test/approximate-times.unit.test.ts`: c-048's line passes with its start and no end, with 경, 쯤 and 무렵 (failed before); an exact end is kept; another start still fails `timesConsistent`.
+
+## Comments
+
+### Agent usage (2026-12-03)
+
+- Agent time: tickets 131 to 134, the second revision of 128 and the amendment of 130 were done together in one session, about 1 h 40 min of agent work in all (22:00–23:40 KST, an estimate that includes waiting on test runs), no subagents.
+- Tokens: the app does not report the input/output split or the cache reads and writes for this session. Estimate for this group: about 35M input, nearly all cache reads, about 1.5M cache writes, and about 200,000 output.
+- Model calls of the evaluation for this group: USD 0.046 (128's second revision 0.029, 133 0.003, posters 0.015).
