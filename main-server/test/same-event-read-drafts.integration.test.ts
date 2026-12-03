@@ -29,8 +29,9 @@ function session(place: string): AnsweredSession {
     start: '2085-11-05T14:00',
     end: '2085-11-05T16:00',
     place,
-    overPeriod: false,
-    lines: { start: [TIME_LINE], end: [TIME_LINE], place: [placeLine(place)] },
+    name: null,
+    period: null,
+    lines: { start: [TIME_LINE], end: [TIME_LINE], place: [placeLine(place)], name: [], period: [] },
   };
 }
 

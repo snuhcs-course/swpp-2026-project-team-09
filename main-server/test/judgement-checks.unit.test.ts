@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -34,23 +35,29 @@ const POST = { title: '설명회', text: TEXT };
 const TIME_LINE = '- 일시: 2026. 11. 5.(목) 14:00~16:00';
 const PLACE_LINE = '- 장소: 301동 117호';
 
+// A session's quoted lines, with no name and no period.
+function quotes(start: string[], end: string[], place: string[]): AnsweredSession['lines'] {
+  return { start, end, place, name: [], period: [] };
+}
+
 function session(changes: Partial<AnsweredSession> = {}): AnsweredSession {
   return {
     start: '2026-11-05T14:00',
     end: '2026-11-05T16:00',
     place: '301동 117호',
-    overPeriod: false,
-    lines: { start: [TIME_LINE], end: [TIME_LINE], place: [PLACE_LINE] },
+    name: null,
+    period: null,
+    lines: quotes([TIME_LINE], [TIME_LINE], [PLACE_LINE]),
     ...changes,
   };
 }
 
 function checked(
   answered: AnsweredSession,
-  { announcesEvent = true, readStarts = [] as Date[], source = POST_SOURCES.snu_events } = {},
+  { isEvent = true, readStarts = [] as Date[], source = POST_SOURCES.snu_events } = {},
 ): JudgedSession {
   const [result] = checkedSessions(
-    { announcesEvent, sessions: [answered] },
+    { isEvent, sessions: [answered] },
     { post: POST, source, places: PLACES, now: new Date('2026-11-01T12:00:00+09:00'), readStarts },
   );
   if (result === undefined) {
@@ -61,13 +68,11 @@ function checked(
 
 // Against a post of its time line, quoted for the start and any end, and the place line.
 function checkedOn(line: string, changes: Partial<AnsweredSession>, placeLine = PLACE_LINE): JudgedSession {
-  const lines = {
-    start: [line],
-    end: changes.end === null ? [] : [line],
-    place: [placeLine.includes('301동 117호') ? '301동 117호' : placeLine],
-  };
+  const lines = quotes([line], changes.end === null ? [] : [line], [
+    placeLine.includes('301동 117호') ? '301동 117호' : placeLine,
+  ]);
   const [result] = checkedSessions(
-    { announcesEvent: true, sessions: [session({ ...changes, lines })] },
+    { isEvent: true, sessions: [session({ ...changes, lines })] },
     {
       post: { title: '설명회', text: `${line}\n${placeLine}` },
       source: POST_SOURCES.snu_events,
@@ -90,14 +95,12 @@ function failing({ checks }: JudgedSession): JudgementCheck[] {
 const ONE_CHECK_FAILS: [string, Partial<AnsweredSession>, JudgementCheck[]][] = [
   [
     'a quoted line that is not in the post',
-    { lines: { start: ['- 일시: 2026. 11. 5.(목) 14:00~17:00'], end: [TIME_LINE], place: [PLACE_LINE] } },
+    {
+      lines: quotes(['- 일시: 2026. 11. 5.(목) 14:00~17:00'], [TIME_LINE], [PLACE_LINE]),
+    },
     ['linesInPost'],
   ],
-  [
-    'a value without a line',
-    { lines: { start: [TIME_LINE], end: [], place: [PLACE_LINE] } },
-    ['linesInPost', 'timeAgrees'],
-  ],
+  ['a value without a line', { lines: quotes([TIME_LINE], [], [PLACE_LINE]) }, ['linesInPost', 'timeAgrees']],
   ['a date the line does not write', { start: '2026-11-06T14:00', end: '2026-11-06T16:00' }, ['dateAgrees']],
   // A time the line does not write is another time than the line's for that day.
   ['an end time the line does not write', { end: '2026-11-05T17:00' }, ['timeAgrees', 'timesConsistent']],
@@ -107,11 +110,7 @@ const ONE_CHECK_FAILS: [string, Partial<AnsweredSession>, JudgementCheck[]][] = 
     {
       start: '2026-10-20T09:00',
       end: '2026-10-30T18:00',
-      lines: {
-        start: ['2026. 10. 20.(화) 09:00'],
-        end: ['2026. 10. 30.(금) 18:00'],
-        place: [PLACE_LINE],
-      },
+      lines: quotes(['2026. 10. 20.(화) 09:00'], ['2026. 10. 30.(금) 18:00'], [PLACE_LINE]),
     },
     ['notApplicationPeriod', 'length'],
   ],
@@ -122,13 +121,17 @@ const ONE_CHECK_FAILS: [string, Partial<AnsweredSession>, JudgementCheck[]][] = 
   ],
   [
     'a day with no time of day',
-    { start: '2026-11-05', end: null, lines: { start: [TIME_LINE], end: [], place: [PLACE_LINE] } },
+    {
+      start: '2026-11-05',
+      end: null,
+      lines: quotes([TIME_LINE], [], [PLACE_LINE]),
+    },
     ['hasTimeOfDay'],
   ],
   ['a place off its line', { place: '132동 103호' }, ['placeInLines']],
   [
     'a place that names no Place',
-    { place: '일시', lines: { start: [TIME_LINE], end: [TIME_LINE], place: [TIME_LINE] } },
+    { place: '일시', lines: quotes([TIME_LINE], [TIME_LINE], [TIME_LINE]) },
     ['placeMatches'],
   ],
 ];
@@ -159,11 +162,11 @@ describe('checkedSessions: the day and time of a session', () => {
 
 describe('checkedSessions: what a post says beyond the session', () => {
   it('fails every session of a post called no event', () => {
-    expect(failing(checked(session(), { announcesEvent: false }))).toEqual(['announcesEvent']);
+    expect(failing(checked(session(), { isEvent: false }))).toEqual(['isEvent']);
   });
 
   it('sees through a quote of only the dates of an application line', () => {
-    const lines = { start: ['2026. 10. 20.(화) 09:00'], end: [], place: [PLACE_LINE] };
+    const lines = quotes(['2026. 10. 20.(화) 09:00'], [], [PLACE_LINE]);
 
     expect(failing(checked(session({ start: '2026-10-20T09:00', end: null, lines })))).toEqual([
       'notApplicationPeriod',
@@ -172,7 +175,7 @@ describe('checkedSessions: what a post says beyond the session', () => {
   });
 
   it('sees a short label above the quoted line', () => {
-    const lines = { start: ['2026. 11. 3.(화) 10:00'], end: [], place: [PLACE_LINE] };
+    const lines = quotes(['2026. 11. 3.(화) 10:00'], [], [PLACE_LINE]);
 
     expect(failing(checked(session({ start: '2026-11-03T10:00', end: null, lines })))).toEqual([
       'notApplicationPeriod',
@@ -202,7 +205,7 @@ describe('checkedSessions: a long session', () => {
 
 describe('checkedSessions: missing values', () => {
   it('fails a null start and a null place without throwing', () => {
-    const lines = { start: [], end: [], place: [] };
+    const lines = quotes([], [], []);
 
     expect(failing(checked(session({ start: null, end: null, place: null, lines })))).toEqual([
       'dateAgrees',
@@ -228,7 +231,7 @@ describe('checkedSessions: whether a session is new', () => {
 
   it('fails a session the answer repeats', () => {
     const results = checkedSessions(
-      { announcesEvent: true, sessions: [session(), session()] },
+      { isEvent: true, sessions: [session(), session()] },
       { post: POST, source: POST_SOURCES.snu_events, places: PLACES, now: new Date(), readStarts: [] },
     );
 

@@ -6,6 +6,7 @@
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { PlaceDto } from '../places/dto/place.dto.js';
@@ -86,8 +87,13 @@ const SEPARATOR = /[,，、/&·ㆍ;→⇒]|->|및|또는/gu;
 
 // A part that names nowhere to go: online, or only a room or a floor once the campus is taken out.
 const ONLINE = /zoom|줌|온라인|비대면|화상|webex|웨벡스|유튜브|youtube|teams|google meet|생중계|하이브리드/iu;
-const CAMPUS = /서울대학교|서울대|관악캠퍼스|SNU/giu;
+// SNU Commons is the name the university gives its own shared spaces, such as 학생회관's lounge.
+const CAMPUS = /SNU\s*Commons|서울대학교|서울대|관악캠퍼스|SNU/giu;
 const ROOM_ONLY = /^(?:[\s\d().:~※[\]-]|호|층|지하|[fb])*$/iu;
+// A part that says only that the event is held in person: "대면 · 61동 320호".
+const IN_PERSON = /^\s*(?:대면|현장|오프라인|offline)\s*$/iu;
+// A floor or a room right after a Place's name, which may then name what is in it: "학생회관 5층 대학생활문화원".
+const INSIDE = /^\s*(?:지하\s*)?(?:\d+\s*층|[bf]\d+|\d+\s*호)/iu;
 
 interface Span {
   start: number;
@@ -184,7 +190,9 @@ function restOf(part: Span, name: Span, text: string): string {
 function standsAlone(part: Span, names: NameMention[], text: string, assumed: boolean): boolean {
   return names.every((name) => {
     if (assumed) {
-      return ROOM_ONLY.test(restOf(part, name, text));
+      const before = text.slice(part.start, name.start).replaceAll(CAMPUS, '').replaceAll(AROUND, '');
+      const inside = !/\p{L}/u.test(before) && INSIDE.test(text.slice(name.end, part.end));
+      return inside || ROOM_ONLY.test(restOf(part, name, text));
     }
     const before = text.slice(part.start, name.start).replaceAll(CAMPUS, '');
     return !name.generic || !/\p{L}/u.test(before.replaceAll(AROUND, ''));
@@ -213,7 +221,7 @@ function partPlaces(
     return onCampus ? names.flatMap((name) => name.places) : null;
   }
   const rest = part.replaceAll(CAMPUS, '');
-  return ONLINE.test(rest) || ROOM_ONLY.test(rest) ? [] : null;
+  return ONLINE.test(rest) || IN_PERSON.test(rest) || ROOM_ONLY.test(rest) ? [] : null;
 }
 
 // The one Place a place names. With a campus default, a place that names nowhere else is read as on that campus.

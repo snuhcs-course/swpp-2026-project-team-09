@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type CollectedPost } from '../src/event/dto/events-collected.dto.js';
@@ -51,8 +52,11 @@ describe('A programme with one session', () => {
     });
   });
 
-  it('has no title of its own: the programme has only the one session', () => {
-    expect(parsed('PGM012002414').sessions[0]).not.toHaveProperty('title');
+  it("has no title of its own, and no name when its 강좌명 is the programme's title", () => {
+    const [session] = parsed('PGM012002414').sessions;
+
+    expect(session).not.toHaveProperty('title');
+    expect(session).not.toHaveProperty('name');
   });
 
   it('gives the summary, the session, the application period and the main text as its description, line by line', () => {
@@ -89,13 +93,16 @@ describe('A programme with several sessions', () => {
     ]);
   });
 
-  it('gives each session with its number, its time and a title of the programme and that number', () => {
-    const { title, sessions } = parsed('PGM012002329');
+  it("gives each session with its number and its time, and no title, which the main server makes, nor a name, the 강좌명 being the programme's title", () => {
+    const { sessions } = parsed('PGM012002329');
 
+    expect(sessions.map((session) => [Object.hasOwn(session, 'title'), Object.hasOwn(session, 'name')])).toEqual([
+      [false, false],
+      [false, false],
+    ]);
     expect(sessions).toMatchObject([
       {
         number: 1,
-        title: `${title} (1회차)`,
         start: '2026-12-01T10:00:00+09:00',
         end: '2026-12-01T12:00:00+09:00',
         readFrom: 'body',
@@ -103,7 +110,6 @@ describe('A programme with several sessions', () => {
       },
       {
         number: 2,
-        title: `${title} (2회차)`,
         start: '2026-12-02T10:00:00+09:00',
         end: '2026-12-02T12:00:00+09:00',
         readFrom: 'body',
@@ -113,11 +119,44 @@ describe('A programme with several sessions', () => {
   });
 });
 
+describe('A programme whose sessions have 강좌명s that differ', () => {
+  // The saved programme with its second session renamed.
+  const page = programme('PGM012002329').replace(/(\[2\][\s\S]*?<th>강좌명<\/th><td[^>]*>)[^<]*/u, '$12부: 발표 실습');
+
+  it("gives each its name, but for one that is the programme's title", () => {
+    expect(parseExtraSnuPage(page, 'PGM012002329').sessions.map(({ name }) => name)).toEqual([
+      undefined,
+      '2부: 발표 실습',
+    ]);
+  });
+
+  it("writes each name at the end of its session's line, which a Judgement may quote", () => {
+    const lines = parseExtraSnuPage(page, 'PGM012002329').description.split('\n');
+
+    expect(lines).toContain('[1회차] 기간: 2026.12.01. 10:00 ~ 2026.12.01. 12:00 / 장소: 비대면(온라인)');
+    expect(lines).toContain(
+      '[2회차] 기간: 2026.12.02. 10:00 ~ 2026.12.02. 12:00 / 장소: 비대면(온라인) / 강좌명: 2부: 발표 실습',
+    );
+  });
+});
+
 describe('A session whose fields the rules should not publish as they stand', () => {
   it('over more than a day keeps its time for a person, but not as a time the rules read', () => {
     expect(parsed('PGM012002170').sessions).toMatchObject([
       { start: '2026-09-03T09:00:00+09:00', end: '2026-12-31T23:59:00+09:00', readFrom: null },
     ]);
+  });
+
+  // The user's ruling of 2026-12-03: a span with no day people gather is no event (set C's c-111).
+  it('over several days at 00:00 at both ends, a placeholder, gives no time at all, and keeps its line for the Judgement', () => {
+    const page = programme('PGM012002414').replace(
+      '2026.11.02. 10:00 ~ 2026.11.02. 11:00</td>',
+      '2026.09.16. 00:00 ~ 2026.10.28. 00:00</td>',
+    );
+    const { sessions, description } = parseExtraSnuPage(page, 'PGM012002414');
+
+    expect(sessions).toMatchObject([{ start: null, end: null, readFrom: null }]);
+    expect(description).toContain('[1회차] 기간: 2026.09.16. 00:00 ~ 2026.10.28. 00:00');
   });
 
   it('starting at 00:00, which stands for no time of day, gives its start as a day', () => {

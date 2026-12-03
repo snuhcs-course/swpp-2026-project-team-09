@@ -7,6 +7,7 @@
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Prisma, type PrismaClient, type Source } from '../src/generated/prisma/client.js';
@@ -152,7 +153,7 @@ export const invalidEventsMessages: [string, (valid: number, other: number) => o
   ],
 ];
 
-// Each place and the position of the Place it names. A name alone needs the university's name beside it.
+// Each place and the position of the Place it names, on Gwanak unless the place names another campus.
 export const placesNamingAPlace: [string, string, { latitude: number; longitude: number }][] = [
   // 종합운동장 has no number.
   ['by name', '서울대학교 종합운동장', { latitude: 37.464779176159, longitude: 126.95009153903 }],
@@ -188,6 +189,8 @@ export const placesNamingAPlace: [string, string, { latitude: number; longitude:
   ],
   // 제2공학관, 302동.
   ["by its number, with the university's name", '서울대학교 302동 105호', { latitude: 37.44887, longitude: 126.95265 }],
+  // A Source's posts are on Gwanak unless they name another campus.
+  ['by its number alone', '302동 105호', { latitude: 37.44887, longitude: 126.95265 }],
   // Seven Places are named (관악사)학부 생활관, 919동 among them.
   [
     'by its number, beside a name it agrees with',
@@ -218,10 +221,8 @@ export const placesNamingNoPlace: [string, string][] = [
   // Not 행정관, 60동, nor 1동.
   ['a building of another campus by name', '서울대학교 연건캠퍼스 의과대학 행정관'],
   ['a building of another campus by number', '서울대학교 연건캠퍼스 1동 강의실'],
-  // Not 체육관, 71동: another university has one too.
-  ["a name without the university's", '체육관 2층'],
-  // Not 75동: a government complex numbers its buildings too.
-  ["a number without the university's or its Place's name", '75동 1층 역사기록관'],
+  // Not 체육관, 71동: a school has one too.
+  ["a generic name after another facility's", '한빛고등학교 체육관 2층'],
   ['another university', '연세대학교 학생회관(63동)'],
   ['an address in another district', '서울 은평구 학생회관(63동)'],
   ['a station named after the university', '서울대입구역 3번 출구 OO빌딩 2동'],

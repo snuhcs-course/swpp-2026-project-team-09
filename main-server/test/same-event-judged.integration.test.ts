@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -219,8 +220,8 @@ describe('A post of one Draft with automatic publication off', () => {
     const line = '- 일시: 2076. 11. 5.(목) 14:00~16:00, 17:00~18:00';
     world.scripted.script(
       answer([
-        answeredSession({ lines: { start: [line], end: [line], place: [PLACE_LINE] } }),
-        { ...other, lines: { start: [line], end: [line], place: [PLACE_LINE] } },
+        answeredSession({ lines: { start: [line], end: [line], place: [PLACE_LINE], name: [], period: [] } }),
+        { ...other, lines: { start: [line], end: [line], place: [PLACE_LINE], name: [], period: [] } },
       ]),
     );
     const post = draftPost(world.postNumber(), { title, description: `${line}\n${PLACE_LINE}` });

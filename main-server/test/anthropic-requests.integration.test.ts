@@ -4,6 +4,7 @@
  * 2026-11-05  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-15  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -85,7 +86,7 @@ const toolCall = (): Response =>
   message([{ type: 'tool_use', id: 'toolu_1', name: 'echo', input: { text: '안녕' } }], 'tool_use');
 const text = (): Response => message([{ type: 'text', text: '안녕하세요' }], 'end_turn');
 const judgementAnswer = (): Response =>
-  message([{ type: 'text', text: JSON.stringify({ announcesEvent: false, sessions: [] }) }], 'end_turn');
+  message([{ type: 'text', text: JSON.stringify({ isEvent: false, sessions: [] }) }], 'end_turn');
 
 const fake = new FakeAnthropic();
 

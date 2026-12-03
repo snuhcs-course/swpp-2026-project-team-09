@@ -5,6 +5,7 @@
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -17,6 +18,7 @@ import {
   type PrismaClient,
   type SourcePost,
 } from '../src/generated/prisma/client.js';
+import { type AnsweredSession } from '../src/global-events/judgement-answer.js';
 import { type JudgementsService } from '../src/global-events/judgements.service.js';
 import { type PublicationStepService } from '../src/global-events/publication-step.service.js';
 import { collectedPost, eventsMessage } from './global-events.js';
@@ -40,13 +42,10 @@ export function draftPost(postNumber: number, changes: Record<string, unknown> =
   });
 }
 
-export interface AnsweredSession {
-  start: string | null;
-  end: string | null;
-  place: string | null;
-  overPeriod: boolean;
-  lines: { start: string[]; end: string[]; place: string[] };
-}
+export type { AnsweredSession };
+
+// A session held every day of its span, at no hours the post gives.
+export const EVERY_DAY = { weekdays: null, hours: { start: null, end: null }, except: [] };
 
 // A session that agrees with draftPost.
 export function answeredSession(changes: Partial<AnsweredSession> = {}): AnsweredSession {
@@ -54,21 +53,22 @@ export function answeredSession(changes: Partial<AnsweredSession> = {}): Answere
     start: '2076-11-05T14:00',
     end: '2076-11-05T16:00',
     place: PLACE,
-    overPeriod: false,
-    lines: { start: [TIME_LINE], end: [TIME_LINE], place: [PLACE_LINE] },
+    name: null,
+    period: null,
+    lines: { start: [TIME_LINE], end: [TIME_LINE], place: [PLACE_LINE], name: [], period: [] },
     ...changes,
   };
 }
 
-export function answer(sessions: AnsweredSession[] = [answeredSession()], announcesEvent = true): Step {
-  return { text: JSON.stringify({ announcesEvent, sessions }) };
+export function answer(sessions: AnsweredSession[] = [answeredSession()], isEvent = true): Step {
+  return { text: JSON.stringify({ isEvent, sessions }) };
 }
 
 const judgementSchema = z.object({
   outcome: z.string().nullable(),
   failure: z.string().nullable(),
   attempts: z.number(),
-  announcesEvent: z.boolean().nullable(),
+  isEvent: z.boolean().nullable(),
   modelId: z.string().nullable(),
   judgedAt: z.string().nullable(),
   sessions: z.array(

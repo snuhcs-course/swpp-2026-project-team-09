@@ -27,15 +27,15 @@ A meal had a check of its own on the server (P01 ticket 23): a meal asked for af
   - Each case builds its own `PastAsk`: the time named, the rest of the question, and at most two `ask` offers, the next day's and today's. Today's is left out when nothing is left of today.
   - The cases:
 
-    | The User asks, at | Question | Buttons: label → words sent |
-    |---|---|---|
-    | "아침 7시에 도서관 갔다가 점심", 11:13 (a clock time) | 오늘 아침 7시는 지났어요. 내일로 볼까요? | 내일로 → 내일 아침 7시로 해 줘; 오늘 지금부터 → 오늘 지금부터 해 줘 |
-    | "아침에 공부할래", 11:13 (a part of the day) | 오늘 아침은 지났어요. 내일로 볼까요? | 내일로 → 내일 아침으로 해 줘; 오늘 지금부터 → 오늘 지금부터 해 줘 |
-    | "민수랑 점심", 15:00 (a meal, dinner still to come) | 오늘 점심 시간은 지났어요. 오늘 저녁이나 내일 점심으로 볼까요? | 오늘 저녁으로 → 민수와 오늘 저녁으로 해 줘; 내일 점심으로 → 민수와 내일 점심으로 해 줘 |
-    | "저녁 먹자", 20:00 (a meal, nothing left today) | 오늘 저녁 시간은 지났어요. 내일 저녁으로 볼까요? | 내일 저녁으로 → 내일 저녁으로 해 줘 |
-    | "배고파", 21:20 (no meal named: a request for now) | the model's sentence, given as 오늘 식사 시간은 지났어요. 내일 점심으로 볼까요? | 내일 점심으로 → 내일 점심으로 해 줘, beside the reply; the rest of the message is answered |
-    | "7시에 공부할거야", "저녁 7시에 공부할거야", 11:13 | no question: 19:00 today | none |
-    | "내일 아침 7시에", or no time | no question | none |
+    | The User asks, at                                     | Question                                                                        | Buttons: label → words sent                                                                |
+    | ----------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+    | "아침 7시에 도서관 갔다가 점심", 11:13 (a clock time) | 오늘 아침 7시는 지났어요. 내일로 볼까요?                                        | 내일로 → 내일 아침 7시로 해 줘; 오늘 지금부터 → 오늘 지금부터 해 줘                        |
+    | "아침에 공부할래", 11:13 (a part of the day)          | 오늘 아침은 지났어요. 내일로 볼까요?                                            | 내일로 → 내일 아침으로 해 줘; 오늘 지금부터 → 오늘 지금부터 해 줘                          |
+    | "민수랑 점심", 15:00 (a meal, dinner still to come)   | 오늘 점심 시간은 지났어요. 오늘 저녁이나 내일 점심으로 볼까요?                  | 오늘 저녁으로 → 민수와 오늘 저녁으로 해 줘; 내일 점심으로 → 민수와 내일 점심으로 해 줘     |
+    | "저녁 먹자", 20:00 (a meal, nothing left today)       | 오늘 저녁 시간은 지났어요. 내일 저녁으로 볼까요?                                | 내일 저녁으로 → 내일 저녁으로 해 줘                                                        |
+    | "배고파", 21:20 (no meal named: a request for now)    | the model's sentence, given as 오늘 식사 시간은 지났어요. 내일 점심으로 볼까요? | 내일 점심으로 → 내일 점심으로 해 줘, beside the reply; the rest of the message is answered |
+    | "7시에 공부할거야", "저녁 7시에 공부할거야", 11:13    | no question: 19:00 today                                                        | none                                                                                       |
+    | "내일 아침 7시에", or no time                         | no question                                                                     | none                                                                                       |
 - **One question per message, and nothing drawn before the choice.**
   - Once a run asked, its reply is the question and its buttons alone (`askedReply`, called first in `replyOf`, which moved to `run-reply.ts` to keep `adapter.ts` under its line limit).
   - Answers, the answers list, steps, a Lookup, cards, a Proposal and map buttons are dropped, and the feature's steps never run. A second ask in the same message keeps the first question.
