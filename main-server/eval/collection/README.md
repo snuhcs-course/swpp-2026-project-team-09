@@ -38,6 +38,7 @@
 | --------------------------------------------- | --------------------------------------------------- |
 | `posts.yaml`, `posts/`                        | 글마다 Source, 키, 주소, 받은 시각과 저장한 HTML    |
 | `set-a.yaml`, `set-b.yaml`                    | 항목마다 개발/보류, 고른 이유. 정답이 아닙니다      |
+| `set-c.yaml`                                  | Set C: 200 posts drawn at random (see below)        |
 | `labels/*.owner.yaml`, `labels/*.second.yaml` | 두 라벨러의 원본. 합의 뒤에도 고치지 않습니다       |
 | `labels/*.gold.yaml`                          | 합의된 정답. 평가는 이 파일로 채점합니다            |
 | `labels/places.tsv`                           | 라벨에 쓰는 Place 230개와 그 id                     |
@@ -50,6 +51,24 @@
 - 2026-10-31 13:44–14:25(KST)에 2초 간격으로 받았습니다. 비교과 상세는 대기열(`wait.jsp`)을 거치므로 Playwright로 열었습니다. 정확한 시각은 `posts.yaml`에 있습니다. 예외로 개발 세트의 파서 픽스처 6건은 `worker-server/test/pages`의 2026-10-02 저장본입니다.
 - 비교과 저장본에서는 익명 세션의 `OWASP_CSRFTOKEN` 값만 `REMOVED`로 지웠습니다. 나머지는 받은 그대로입니다. 공개된 글에 적힌 담당자 이메일과 전화번호도 남아 있습니다(기존 파서 픽스처와 같습니다). 모델로 보낼 때의 가림은 Judgement 단계의 일이고, 이 저장본을 입력으로 합니다.
 - 받은 범위: SNU Now 177건(`bbsidx` 176900 이후), 비교과 303건(기본 목록의 80건 전부, 모집 마감 목록 212쪽 중 앞 25쪽에서 `PGM012002050` 이후, 스펙의 `PGM012002381`과 본문 링크의 `PGM012002266`). 건너뛴 글(로그인 필요)과 오류는 없었습니다.
+
+## Set C (2026-12-03)
+
+A second set for the whole collection step, the rules and the AI together, reported per Source and combined. Unlike set A it is drawn at random, whatever the rules read of a post. It has no labels yet and has never been run with a model. The scripts are in `.scratch/iteration-3/P05-join-or-recruit/collection-set-tools/set-c/`.
+
+- **Listed:** SNU Now: every post the site's default list (`/snunow/events?page=N`, newest first, no filter) showed above the old sets' newest post, `bbsidx` 178455–180512: 243 posts, pages 1–22. extra.snu: the default list (pages 1–3, 28 programmes) and the closed list (`applyChkCdSh=0003`, pages 1–30, 360 programmes), 388 in all, of which 110 were already in `posts.yaml`. Only 48 programmes are newer than the old sets' newest (`PGM012002415`), so the closed list is taken as a fixed page range.
+- **Drawn:** seed 20261203 (mulberry32, Fisher–Yates over the keys sorted; SNU Now first, then extra.snu from the same stream). SNU Now takes the first 100 of its order; extra.snu was fetched in its order until 100 programmes were saved. None redirected to a sign-in, so the first 100 were saved and none skipped (0%).
+- **Fetched:** 2026-12-03 17:58–18:17 (KST), one request at a time, two seconds apart; SNU Now by plain requests, extra.snu in a browser as its collector opens pages. The firewall and the waiting room held nothing. Saved as the earlier posts are: the anonymous `OWASP_CSRFTOKEN` is `REMOVED`, the rest as received. The records follow the earlier ones in `posts.yaml`, which are unchanged.
+- **The rules alone** (labelled Places as the place list, no model), when drawn:
+
+  | Source    | Posts | Every session published | At least one not | Unreadable | Sessions (published) |
+  | --------- | ----- | ----------------------- | ---------------- | ---------- | -------------------- |
+  | SNU Now   | 100   | 40                      | 60               | 0          | 100 (40)             |
+  | extra.snu | 100   | 5                       | 95               | 0          | 159 (26)             |
+  | Both      | 200   | 45                      | 155              | 0          | 259 (66)             |
+
+- **Across Sources:** two SNU Now posts link to a programme in the set: 178760 → `PGM012002417` and 178520 → `PGM012002409`. Several programmes are rounds of one series (힐링요가, OpenLnL, Field Connection, SNU AI.MED Talks), each its own programme.
+- **Labels** take the shape of `labels/a.owner.yaml` (`labelsASchema`), with `c-` ids.
 
 ## 평가 A
 

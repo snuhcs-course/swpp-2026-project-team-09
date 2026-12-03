@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { existsSync } from 'node:fs';
@@ -18,6 +19,7 @@ import {
   readCollectionFile,
   setASchema,
   setBSchema,
+  setCSchema,
   thresholdsSchema,
 } from '../eval/collection/sets.ts';
 
@@ -27,6 +29,7 @@ import {
 const posts = readCollectionFile('posts.yaml', postsSchema);
 const setA = readCollectionFile('set-a.yaml', setASchema);
 const setB = readCollectionFile('set-b.yaml', setBSchema);
+const setC = readCollectionFile('set-c.yaml', setCSchema);
 const thresholds = readCollectionFile('thresholds.yaml', thresholdsSchema);
 const aOwner = readCollectionFile(LABEL_FILES.aOwner, labelsASchema);
 const aSecond = readCollectionFile(LABEL_FILES.aSecond, labelsASchema);
@@ -42,7 +45,11 @@ const ids = (items: { id: string }[]): string[] => items.map(({ id }) => id);
 describe('The saved posts', () => {
   it('each post of a set has its record and its HTML', () => {
     const known = new Set(posts.map(({ post }) => post));
-    const named = [...setA.map(({ post }) => post), ...setB.flatMap(({ a, b }) => [a.post, b.post])];
+    const named = [
+      ...setA.map(({ post }) => post),
+      ...setB.flatMap(({ a, b }) => [a.post, b.post]),
+      ...setC.map(({ post }) => post),
+    ];
     expect(named.filter((post) => !known.has(post))).toEqual([]);
     expect(posts.filter(({ post }) => !existsSync(new URL(`posts/${post}.html`, COLLECTION_DIRECTORY)))).toEqual([]);
   });
@@ -127,6 +134,21 @@ describe('The order of the pairs of evaluation B', () => {
     for (const pairs of [setB.filter((pair) => isPositive(pair)), setB.filter((pair) => !isPositive(pair))]) {
       expect(new Set(pairs.map(({ a }) => isExtra(a.post))).size).toBe(2);
     }
+  });
+});
+
+describe('Set C', () => {
+  it('holds 100 posts of SNU Now and then 100 of extra.snu, numbered in order', () => {
+    expect(setC).toHaveLength(200);
+    expect(setC.slice(0, 100).filter(({ post }) => isExtra(post))).toEqual([]);
+    expect(setC.slice(100).filter(({ post }) => !isExtra(post))).toEqual([]);
+    expect(ids(setC)).toEqual(setC.map((_, index) => `c-${String(index + 1).padStart(3, '0')}`));
+  });
+
+  it('holds no post twice, and none of sets A and B', () => {
+    expect(new Set(setC.map(({ post }) => post)).size).toBe(setC.length);
+    const earlier = new Set([...setA.map(({ post }) => post), ...setB.flatMap(({ a, b }) => [a.post, b.post])]);
+    expect(setC.filter(({ post }) => earlier.has(post))).toEqual([]);
   });
 });
 

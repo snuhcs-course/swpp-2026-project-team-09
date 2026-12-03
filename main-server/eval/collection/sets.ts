@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { readFileSync } from 'node:fs';
@@ -46,6 +47,15 @@ export const setASchema = z.array(
     post: postId,
     part: partSchema,
     tags: z.array(z.enum(POST_TAGS)),
+  }),
+);
+
+// Set C: posts drawn at random from each Source, whatever the rules read of them, 100 of SNU Now and then 100 of
+// extra.snu. Scored on the rules and the AI together, once labels exist.
+export const setCSchema = z.array(
+  z.strictObject({
+    id: z.string().regex(/^c-\d{3}$/u),
+    post: postId,
   }),
 );
 
