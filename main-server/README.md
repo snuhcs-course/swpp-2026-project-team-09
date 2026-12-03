@@ -4695,7 +4695,7 @@ normalised form equals an interest the User already has keep nothing new and ans
 진로·취업, 운동, 밥·맛집 and so on, each with a meaning the model reads. `TopicsReader` asks the model of the key
 `llm.key` names, read for each read ([Assistant](#assistant)), with the Assistant's time and output limits:
 
-- a post's title and description get zero to three list topics, none when no topic fits (karaoke, films, shared taxis);
+- a post's title and description get zero to three list topics, or none when no topic fits;
 - a User's words, or a hashtag, get one or two list topics, or none: 채용 관련 행사 is 진로·취업, 축구 is 운동.
 
 An answer with a name outside the list or too many is none. Without the key `llm.key` names, or on a failed call, it

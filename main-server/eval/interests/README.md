@@ -12,7 +12,8 @@ by the methods the ruling named (commit `0e988bb00`).**
 
 ## The list
 
-One list of 22 interest topics shared by events and 파티 (`topics.yaml`), approved by the user on 2026-12-03 ("22개로
+One list of 22 interest topics shared by events and 파티 (`src/interests/list.ts`; first written in `topics.yaml`,
+which moved there with the same names and meanings), approved by the user on 2026-12-03 ("22개로
 정하고"). An agent proposed it after two labelling agents read all 200 posts of set C (`../collection/SET-C.md`) and
 the app's 파티 kinds (the party form, the mock boards in `mobile/src/api/mock/data/boards.ts`, the demo data). The
 meanings of 운동 and 밥·맛집 were widened on writing to name the gym, watching a match and drinking, which the 파티
@@ -59,7 +60,8 @@ kinds showed. Twenty free words a User might type instead (`words.yaml`) are sco
 
 - **The gold holds:** events 200 fits and 50 unclear cells; 파티 80 fits and 7 unclear. **No list topic fits 25 of
   the 170 events** (welcomes, some symposia and ceremonies) **and 13 of the 60 파티**: karaoke, films, shared taxis,
-  travel and some drinks. Those 파티 fit only free words such as 노래방 or 영화. The list leaves them out by design.
+  travel and some drinks. Those 파티 fit only free words such as 노래방 or 영화. The gold gives them no list topic;
+  the model often gives them a broad one, such as 공연·음악 or 친목·축제 (`results/2026-12-04-held-out.md`).
 
 ### Calibrating the agents' labels
 
@@ -84,10 +86,12 @@ All methods run on the development parts: 49 events and 20 파티. Today, the li
 held-out parts. They use the server's model,
 `anthropic/claude-haiku-5.5` through OpenRouter, with the server's limits. Each model method runs **k = 3** times.
 
-- **today:** the product's own `askForTopics` (`src/interests/topics.ts`), unchanged. Items are read one at a time
+- **today:** the product's free-topic reading as it was before the list, `askForTopics`, kept unchanged in
+  `today.ts`. Items are read one at a time
   in a fixed shuffled order, each given the topics in use so far, most used first. The interests are read after all
   items, and a match is an equal topic.
-- **list** (the fixed list; "(a)" in the request): one call per item chooses zero to three list topics. A list topic
+- **list** (the fixed list; "(a)" in the request): the product's own `listTopicsOfItem` and `listTopicsOfWords`
+  (`src/interests/topics.ts`). One call per item chooses zero to three list topics. A list topic
   matches itself. A free word is mapped by one call to one or two list topics, and a match is a shared topic.
 - **judge** ("(b)"): one call per item answers which of the 42 interests fit.
 - **score ≥ T** ("(c)"): one call per item scores each of the 42 interests from 0 to 100. An interest is shown when its
@@ -96,7 +100,9 @@ held-out parts. They use the server's model,
   interest (a list topic as its name and meaning, a word as typed). The project's OpenRouter key reaches it, at USD
   0.02 per million tokens. One run, since it does not vary.
 
-The prompts of list, judge and score are in `methods.ts`.
+The prompts of judge and score are in `methods.ts`; those of the list are the product's. They moved from `methods.ts`
+to `src/interests/topics.ts` after the held-out read, unchanged: every request of the list method over the 60 파티, the
+20 words and two extra texts, recorded with a stand-in model, was the same from both, prompts and options.
 
 ## Results: held-out parts, 2026-12-04, commit `0e988bb00`
 
@@ -279,17 +285,16 @@ floors but not the words' precision floor, and today and embed fell below floors
 - `pnpm eval:interests:calibration`: scores the calibration sheet.
 - `test/eval-interests.unit.test.ts` checks the sets, the label files and the scorer in CI.
 
-## Adopting the list in the product (not done)
+## The list in the product
 
-- `src/interests/topics.ts`: the prompt names the list instead of the topics in use, and the answer is checked against
-  the list. `TopicsReader.inUse` and its query go away.
-- `InterestsService.watch`: a typed word is mapped to list topics. Today's fallback (the word itself) would match
-  nothing, so a failed reading must refuse or retry instead.
-- Hashtags are free words and must be mapped to the list too, on save or by a stored column. The onboarding
-  suggestions and the first-run chips become list topics.
-- Stored data: `global_events.topics`, `quests.topics` and `watched_interests.topics` hold free words. No schema change
-  is needed, but a data migration must clear the topics, `topics_read_at` and `topics_tries` of live events and
-  recruiting Quests so they are read again, and must read the watched interests' words again. It rewrites data, so it
-  needs the user's word before a Release.
-- For the score rule: one call per post that scores every interest in use, and a call per new interest against the
-  live posts. The scores are stored, and the threshold is applied on reading.
+The list method is the product's matching (`src/interests/`, main-server `README.md`: Interests):
+
+- A published event or a recruiting Quest gets zero to three list topics; one no topic fits is kept as read with none.
+- A watched interest's words and a profile's hashtags get one or two list topics; a match is a shared topic.
+- Topics stored before the list stay as they are: the topics step reads a post once, so old free topics stay on a post
+  until it ends or stops recruiting, and on a watched interest until it is read again. `TopicsRelist` reads them again
+  only while `TOPICS_RELIST` is `on`, which is `off` by default.
+
+Not done: the onboarding suggestions and the first-run chips of the app still offer free words, which are mapped to
+the list when kept. The score rule would need one call per post that scores every interest in use, and a call per new
+interest against the live posts, with the scores stored and the threshold applied on reading.

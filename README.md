@@ -526,7 +526,7 @@ file's.
 | `TIMETABLE_READING_MAX_OUTPUT_TOKENS` | Optional: the tokens the model may write in each call of a timetable reading; 16000 unless set.                                            |
 | `NOTIFICATIONS_TICK_SECONDS`          | Optional: the seconds between two rounds of sending the Notifications that are due; 15 unless set.                                         |
 | `TOPICS_TICK_SECONDS`                 | Optional: the seconds between two rounds of reading the topics of new events and recruiting parties, for watched interests; 60 unless set. |
-| `TOPICS_RELIST`                       | Optional: `on` reads again, a few a round and telling nobody, the interests and live posts given free topics before the fixed list; `off` unless set. |
+| `TOPICS_RELIST`                       | Optional: `on` reads again, telling nobody, the interests and live posts given free topics before the fixed list; `off` unless set.        |
 | `AUTOMATIC_PUBLICATION`               | Optional: `off` keeps every collected session a Draft, to stop publication; `on` unless set.                                               |
 | `AUTOMATIC_JUDGEMENT`                 | Optional: `on` lets the step after a Collection ask the model about Drafts; `off` unless set. The default of `judgement.automatic`.        |
 | `SAME_EVENT_TITLE_RULE`               | Optional: `on` lets that step attach a session by an equal title and start; `off` unless set. The default of `sameEvent.titleRule`.        |
