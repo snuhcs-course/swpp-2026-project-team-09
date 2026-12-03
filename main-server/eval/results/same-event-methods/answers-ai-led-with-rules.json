@@ -422,6 +422,25 @@
      }
     ],
     "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177707": {
+    "choices": [
+     {
+      "startsAt": "2026-11-03T12:00:00.000Z",
+      "reason": "1회차 일정(2026년 11월 3일 21:00~22:00, Zoom)이 후보와 시간과 장소가 같다.",
+      "failure": null,
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002381#1"
+     },
+     {
+      "startsAt": "2026-12-08T12:00:00.000Z",
+      "reason": "6회차 일정(2026년 12월 8일 21:00~22:00, Zoom)이 후보와 시간과 장소가 같다.",
+      "failure": null,
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002381#6"
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
    }
   }
  },
@@ -519,19 +538,25 @@
   ],
   "snu-178427": [
    "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"같은 시간이지만 장소가 다르고(소우재홀 대 목련홀) 다른 학과의 행사이므로 동일한 행사가 아닙니다.\"}]}"
+  ],
+  "snu-177707": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"1회차 일정(2026년 11월 3일 21:00~22:00, Zoom)이 후보와 시간과 장소가 같다.\"},{\"session\":2,\"answer\":\"same\",\"candidate\":2,\"reason\":\"6회차 일정(2026년 12월 8일 21:00~22:00, Zoom)이 후보와 시간과 장소가 같다.\"}]}"
   ]
  },
  "usage": {
-  "calls": 31,
+  "calls": 32,
   "tokens": {
-   "inputTokens": 92369,
-   "outputTokens": 9137,
+   "inputTokens": 107241,
+   "outputTokens": 10228,
    "cacheReadTokens": 0,
    "cacheWriteTokens": 0
   },
-  "costUsd": 0.013805399999999999
+  "costUsd": 0.0158381
  },
  "modelIds": [
   "anthropic/claude-haiku-5.5"
+ ],
+ "ms": [
+  5755
  ]
 }

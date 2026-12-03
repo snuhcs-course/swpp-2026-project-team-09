@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -14,7 +15,6 @@ import {
   SessionHold,
   type Source,
 } from '../generated/prisma/client.js';
-import { isReadByJudgement } from './judged-drafts.js';
 import { isChangedByAdministrator, type PostWithOwnSessions } from './judgements.service.js';
 import { POST_SOURCE_NAMES, POST_SOURCES } from './post-sources.js';
 import { titleDayDiffers } from './title-days.js';
@@ -225,14 +225,7 @@ const WITH_LINKED_EVENTS = {
   sessions: {
     orderBy: { number: 'asc' },
     include: {
-      globalEvent: {
-        include: {
-          sessions: {
-            where: { attachedBy: SessionAttachment.own },
-            include: { sourcePost: { select: { judgement: { select: { sessions: true } } } } },
-          },
-        },
-      },
+      globalEvent: { include: { sessions: { where: { attachedBy: SessionAttachment.own } } } },
     },
   },
 } satisfies Prisma.SourcePostInclude;
@@ -250,17 +243,11 @@ export function namedPosts(
   );
 }
 
-// A Draft takes a linked post only with a time someone read: one an Administrator made, one the rules read, or one a
-// Judgement read that the checks let it compare (P05-142). Another may never be published, and the post would be hidden
-// with it, though it could be published itself.
-function takesLinkedPost(event: LinkedSession['globalEvent']): boolean {
-  const { state, sessions } = event;
-  return (
-    state !== GlobalEventState.draft ||
-    sessions.length === 0 ||
-    sessions.some(({ readByRules }) => readByRules) ||
-    isReadByJudgement(event)
-  );
+// A Draft takes a linked post only with a time someone read: one an Administrator made or one the rules read. Another
+// may never be published, and the post would be hidden with it, though it could be published itself. A Draft a Judgement
+// read is such a one: the post goes on to the comparison, which publishes it and moves the Draft's session to it.
+function takesLinkedPost({ state, sessions }: LinkedSession['globalEvent']): boolean {
+  return state !== GlobalEventState.draft || sessions.length === 0 || sessions.some(({ readByRules }) => readByRules);
 }
 
 // A post whose own time no rule read, often only its header's date, that links one programme of several sessions

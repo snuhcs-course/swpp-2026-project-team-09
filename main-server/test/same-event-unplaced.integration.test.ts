@@ -4,6 +4,7 @@
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -124,10 +125,11 @@ describe('A session whose place names no Place, attached', () => {
 
 describe('A session whose place names no Place, held', () => {
   // Since P05-144 the AI's same is enough (ADR 0014): another minute and titles apart no longer hold it.
+  // Another time flags the event, as for a session that may be published (review of #1009).
   it.each([
-    ['another minute', NEXT_DAY, (title: string): string => `${title} 참가 안내`],
-    ['titles that do not hold one another', START, (): string => world.uniqueTitle()],
-  ])('is attached, not held, when the AI answers same with %s', async (_, start, titleOf) => {
+    ['another minute', NEXT_DAY, (title: string): string => `${title} 참가 안내`, true],
+    ['titles that do not hold one another', START, (): string => world.uniqueTitle(), false],
+  ])('is attached, not held, when the AI answers same with %s', async (_, start, titleOf, flagged) => {
     const title = world.uniqueTitle();
     const eventId = await eventAt(title, start);
     const post = judgedPost(titleOf(title));
@@ -139,6 +141,9 @@ describe('A session whose place names no Place, held', () => {
       globalEventId: eventId,
       attachedBy: 'ai',
       reason: 'same_by_ai_without_place',
+    });
+    expect(await world.prisma.globalEvent.findUniqueOrThrow({ where: { id: eventId } })).toMatchObject({
+      needsAdministrator: flagged,
     });
   });
 

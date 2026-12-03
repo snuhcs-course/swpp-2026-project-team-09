@@ -31,3 +31,7 @@ ADR 0014 attaches a session whose place failed the checks on the AI's same only 
 
 - Agent time: about 1.5 h for P05-144 to P05-146 together (an estimate), one session (same-event-misses), no subagents.
 - Tokens: the app does not report the split for this session. Estimate for the three tickets together: about 8M input, nearly all of it cache reads, about 0.3M cache writes, and about 80,000 output. Model calls for set B: USD 0.317 through OpenRouter (Sonnet's row USD 0.29 of it).
+
+### Review of #1009 (2026-12-04)
+
+With the equal-minute condition gone, an unplaced session attached on the AI's same at another time left the event unflagged. `settleUnpublishedSession` now flags the event when the starts differ, as for a session that may be published (`test/same-event-unplaced.integration.test.ts`, "another minute", which failed before).

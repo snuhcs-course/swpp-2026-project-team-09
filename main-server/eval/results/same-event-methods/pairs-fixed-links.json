@@ -50,9 +50,9 @@
    "sameEvent": true,
    "newPost": "snu-177707",
    "stored": "extra-PGM012002381",
-   "result": "attached",
+   "result": "none",
    "reached": true,
-   "by": "link"
+   "by": null
   },
   {
    "id": "b-009",
@@ -882,6 +882,11 @@
    "cause": "금지 규칙"
   },
   {
+   "id": "b-008",
+   "failed": "못 붙음 (none)",
+   "cause": "금지 규칙"
+  },
+  {
    "id": "b-013",
    "failed": "못 붙음 (none)",
    "cause": "금지 규칙"
@@ -1023,7 +1028,7 @@
  },
  "d4": {
   "k": 6,
-  "n": 83,
+  "n": 84,
   "byHold": {
    "link_not_one_to_one": 6
   }

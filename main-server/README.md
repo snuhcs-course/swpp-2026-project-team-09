@@ -916,8 +916,9 @@ posts of one event on two pods the second sees the first.
   post's sessions Drafts with `heldFor` `link_not_one_to_one`: they are neither judged nor published, with one exception: a post
   with one session that no rule read, often only its header's date, that links one programme of several sessions announces
   that programme, and its session goes to the programme's first with the reason `link`. A linked event that
-  is a Draft no one read a time for, neither an Administrator, the rules nor a Judgement the checks let it compare, takes nothing: it may never be published, so
-  the post goes on through the step and may publish itself. Should that Draft be published later, the event can show
+  is a Draft no one read a time for, neither an Administrator nor the rules, takes nothing: it may never be published, so
+  the post goes on through the step and may publish itself. A Draft only a Judgement read is such a one: the comparison
+  then takes it into the post's published event. Should that Draft be published later, the event can show
   twice unless the title rule catches it. A flag on a Draft moves with it when it is attached in its turn. Only a new post that
   links a stored one is looked at, so a post stored first and linked by nothing later comes to the title rule alone.
 - **The candidates**, once a session's time is known, are the events of any Source starting within one day, other than the

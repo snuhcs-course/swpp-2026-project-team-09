@@ -422,6 +422,25 @@
      }
     ],
     "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177707": {
+    "choices": [
+     {
+      "startsAt": "2026-11-03T12:00:00.000Z",
+      "reason": "공지 1회차(11월 3일 21:00, 온라인 ZOOM)와 후보 1의 1회차 시작 시각 및 장소가 일치합니다.",
+      "failure": null,
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002381#1"
+     },
+     {
+      "startsAt": "2026-12-08T12:00:00.000Z",
+      "reason": "공지 2회차(12월 8일 21:00, 온라인 ZOOM)와 후보 2의 6회차 시작 시각 및 장소가 일치합니다.",
+      "failure": null,
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002381#6"
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
    }
   }
  },
@@ -519,19 +538,25 @@
   ],
   "snu-178427": [
    "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"같은 시간이지만 장소와 주제가 달라 다른 행사이다.\"}]}"
+  ],
+  "snu-177707": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"공지 1회차(11월 3일 21:00, 온라인 ZOOM)와 후보 1의 1회차 시작 시각 및 장소가 일치합니다.\"},{\"session\":2,\"answer\":\"same\",\"candidate\":2,\"reason\":\"공지 2회차(12월 8일 21:00, 온라인 ZOOM)와 후보 2의 6회차 시작 시각 및 장소가 일치합니다.\"}]}"
   ]
  },
  "usage": {
-  "calls": 31,
+  "calls": 32,
   "tokens": {
-   "inputTokens": 87657,
-   "outputTokens": 9119,
+   "inputTokens": 102377,
+   "outputTokens": 9934,
    "cacheReadTokens": 0,
    "cacheWriteTokens": 0
   },
-  "costUsd": 0.013325199999999999
+  "costUsd": 0.015204699999999998
  },
  "modelIds": [
   "anthropic/claude-haiku-5.5"
+ ],
+ "ms": [
+  4695
  ]
 }

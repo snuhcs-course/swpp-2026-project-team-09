@@ -489,6 +489,25 @@
      }
     ],
     "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177707": {
+    "choices": [
+     {
+      "startsAt": "2026-11-03T12:00:00.000Z",
+      "reason": "2026년 11월 3일 21시 Zoom 1회차로, 후보 1이 같은 시간과 장소의 1회차를 같은 시리즈 글로 올린 것입니다.",
+      "failure": null,
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002381#1"
+     },
+     {
+      "startsAt": "2026-12-08T12:00:00.000Z",
+      "reason": "2026년 12월 8일 21시 Zoom 6회차로, 후보 2가 같은 시간과 장소의 6회차를 같은 시리즈 글로 올린 것입니다.",
+      "failure": null,
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002381#6"
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
    }
   }
  },
@@ -601,19 +620,25 @@
   ],
   "snu-178427": [
    "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"같은 시각이지만 장소가 다른 별개의 행사(의류학과 리더십 특강, 목련홀)라서 같은 행사가 아닙니다.\"}]}"
+  ],
+  "snu-177707": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"2026년 11월 3일 21시 Zoom 1회차로, 후보 1이 같은 시간과 장소의 1회차를 같은 시리즈 글로 올린 것입니다.\"},{\"session\":2,\"answer\":\"same\",\"candidate\":2,\"reason\":\"2026년 12월 8일 21시 Zoom 6회차로, 후보 2가 같은 시간과 장소의 6회차를 같은 시리즈 글로 올린 것입니다.\"}]}"
   ]
  },
  "usage": {
-  "calls": 36,
+  "calls": 37,
   "tokens": {
-   "inputTokens": 106474,
-   "outputTokens": 12068,
+   "inputTokens": 121346,
+   "outputTokens": 13169,
    "cacheReadTokens": 0,
    "cacheWriteTokens": 0
   },
-  "costUsd": 0.0166814
+  "costUsd": 0.0187191
  },
  "modelIds": [
   "anthropic/claude-haiku-5.5"
+ ],
+ "ms": [
+  5971
  ]
 }

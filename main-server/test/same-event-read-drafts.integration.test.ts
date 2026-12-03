@@ -2,11 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { collectedPost } from './global-events.js';
 import { answer, type AnsweredSession } from './judgements.js';
-import { PLACE, type Post } from './same-event.js';
+import { linkTo, PLACE, type Post } from './same-event.js';
 import { QueueWorld } from './same-event-queue.js';
 
 // A Draft whose time a Judgement read and its checks let it compare, though its place named no Place, is a candidate of
@@ -97,6 +98,23 @@ describe('A Draft whose time a Judgement read', () => {
       reason: 'equal_title_and_start',
       ownDraft: { title, place: null },
     });
+    expect(await world.prisma.globalEvent.count({ where: { id: draftId } })).toBe(0);
+  });
+});
+
+describe('A post the rules read that links a Draft a Judgement read', () => {
+  // The link rule attached it to the Draft, which is never published, and the post was hidden with it (review of #1009).
+  it('is published, and takes the Draft, as the comparison would have it', async () => {
+    const title = world.uniqueTitle();
+    const programme = await unplacedProgramme(title);
+    const { globalEventId: draftId } = await world.onlySession('extra_snu', programme);
+    const post = world.snuPost(title, { start: START, readFrom: 'body', place: PLACE, description: linkTo(programme) });
+
+    await world.collectedOf('snu_events', post);
+
+    const own = await world.onlySession('snu_events', post);
+    expect(own).toMatchObject({ attachedBy: 'own', globalEvent: { state: 'published' } });
+    expect(await world.onlySession('extra_snu', programme)).toMatchObject({ globalEventId: own.globalEventId });
     expect(await world.prisma.globalEvent.count({ where: { id: draftId } })).toBe(0);
   });
 });

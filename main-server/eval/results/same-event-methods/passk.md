@@ -12,7 +12,7 @@ Wrong merges per run (D1, strays included): 0, 0, 0.
 | Per run | Value |
 | --- | --- |
 | New posts | 71 |
-| Calls | 31.0 (0.44 per new post) |
-| Tokens in / out | 95836 / 8833 |
-| USD | 0.0140 (0.00020 per new post) |
-| Latency per call, p50 / p95 (N = 93 calls over 3 runs) | 1679 ms / 5700 ms |
+| Calls | 32.0 (0.45 per new post) |
+| Tokens in / out | 110782 / 9970 |
+| USD | 0.0161 (0.00023 per new post) |
+| Latency per call, p50 / p95 (N = 96 calls over 3 runs) | 1690 ms / 5791 ms |

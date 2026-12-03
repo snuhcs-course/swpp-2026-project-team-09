@@ -5,6 +5,7 @@
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -169,8 +170,9 @@ function linkFates({ reading: { post }, partners }: NewPost, options: StepOption
       candidates: allSessions,
     }));
   }
-  // A linked event no one read a time for takes nothing.
-  const read = new Set(storedSessions(only.reading, options).map(({ number }) => number));
+  // A linked event no one read a time for takes nothing, nor a Draft a Judgement read, which is never published: the post
+  // goes on to the comparison, which takes that Draft into it.
+  const read = new Set(publishedSessions(only.reading).map(({ number }) => number));
   if (!(takesWhole ? numbers.slice(0, 1) : numbers).every((number) => read.has(number))) {
     return null;
   }

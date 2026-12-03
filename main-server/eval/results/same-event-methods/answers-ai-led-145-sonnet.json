@@ -489,6 +489,25 @@
      }
     ],
     "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-177707": {
+    "choices": [
+     {
+      "startsAt": "2026-11-03T12:00:00.000Z",
+      "reason": "같은 비대면 알렉산더테크닉 프로그램의 1회차로 시작 시각(11월 3일 21:00)과 장소(Zoom)가 일치함.",
+      "failure": null,
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002381#1"
+     },
+     {
+      "startsAt": "2026-12-08T12:00:00.000Z",
+      "reason": "같은 프로그램의 6회차로 시작 시각(12월 8일 21:00)과 장소(Zoom)가 일치함.",
+      "failure": null,
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002381#6"
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
    }
   }
  },
@@ -601,19 +620,25 @@
   ],
   "snu-178427": [
    "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"시작 시각은 같지만 건축학과 한옥 강연(39동 소우재홀)과 의류학과 동문 리더십 특강(222동 목련홀)은 주제와 장소가 다른 별개 행사임.\"}]}"
+  ],
+  "snu-177707": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"같은 비대면 알렉산더테크닉 프로그램의 1회차로 시작 시각(11월 3일 21:00)과 장소(Zoom)가 일치함.\"},{\"session\":2,\"answer\":\"same\",\"candidate\":2,\"reason\":\"같은 프로그램의 6회차로 시작 시각(12월 8일 21:00)과 장소(Zoom)가 일치함.\"}]}"
   ]
  },
  "usage": {
-  "calls": 36,
+  "calls": 37,
   "tokens": {
-   "inputTokens": 110905,
-   "outputTokens": 6545,
+   "inputTokens": 125851,
+   "outputTokens": 6712,
    "cacheReadTokens": 0,
    "cacheWriteTokens": 0
   },
-  "costUsd": 0.28725999999999996
+  "costUsd": 0.318822
  },
  "modelIds": [
   "anthropic/claude-sonnet-5.5"
+ ],
+ "ms": [
+  3032
  ]
 }

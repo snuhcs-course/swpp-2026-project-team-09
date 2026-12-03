@@ -6,6 +6,7 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -314,6 +315,9 @@ export async function settleUnpublishedSession(
       ? OWN
       : await compared(tx, { title, startsAt, endsAt: values.endsAt }, post.id, switches, false);
   if (decision.kind === 'attach') {
+    if (startsAt !== null) {
+      await flagIfTimesDiffer(tx, decision, startsAt);
+    }
     await attachJudged(tx, post.id, draft, number, decision, ownDraftOf({ ...values, title, description }));
     return decision.globalEventId;
   }

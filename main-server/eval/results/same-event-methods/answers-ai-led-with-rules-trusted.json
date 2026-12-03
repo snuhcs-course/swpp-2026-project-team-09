@@ -422,6 +422,25 @@
      }
     ],
     "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177707": {
+    "choices": [
+     {
+      "startsAt": "2026-11-03T12:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002381#1",
+      "reason": "1회차 일정(2026년 11월 3일 21:00~22:00, Zoom)이 후보와 시간과 장소가 같다.",
+      "failure": null
+     },
+     {
+      "startsAt": "2026-12-08T12:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002381#6",
+      "reason": "6회차 일정(2026년 12월 8일 21:00~22:00, Zoom)이 후보와 시간과 장소가 같다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
    }
   }
  },

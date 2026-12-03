@@ -489,6 +489,25 @@
      }
     ],
     "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177707": {
+    "choices": [
+     {
+      "startsAt": "2026-11-03T12:00:00.000Z",
+      "reason": "후보 1의 1회차가 2026-11-03 21:00 Zoom으로 같은 시각과 장소이므로 같은 회차입니다.",
+      "failure": null,
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002381#1"
+     },
+     {
+      "startsAt": "2026-12-08T12:00:00.000Z",
+      "reason": "후보 2의 6회차가 2026-12-08 21:00 Zoom으로 같은 시각과 장소이므로 같은 회차입니다.",
+      "failure": null,
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002381#6"
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
    }
   }
  },
@@ -601,19 +620,25 @@
   ],
   "snu-178427": [
    "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"같은 시각이지만 장소가 소우재홀과 목련홀로 다르고 강연 주제와 주관 프로그램도 다른 별개 행사입니다.\"}]}"
+  ],
+  "snu-177707": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"후보 1의 1회차가 2026-11-03 21:00 Zoom으로 같은 시각과 장소이므로 같은 회차입니다.\"},{\"session\":2,\"answer\":\"same\",\"candidate\":2,\"reason\":\"후보 2의 6회차가 2026-12-08 21:00 Zoom으로 같은 시각과 장소이므로 같은 회차입니다.\"}]}"
   ]
  },
  "usage": {
-  "calls": 36,
+  "calls": 37,
   "tokens": {
-   "inputTokens": 110905,
-   "outputTokens": 10594,
+   "inputTokens": 125851,
+   "outputTokens": 12216,
    "cacheReadTokens": 0,
    "cacheWriteTokens": 0
   },
-  "costUsd": 0.0163875
+  "costUsd": 0.0186931
  },
  "modelIds": [
   "anthropic/claude-haiku-5.5"
+ ],
+ "ms": [
+  8362
  ]
 }

@@ -422,6 +422,25 @@
      }
     ],
     "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177707": {
+    "choices": [
+     {
+      "startsAt": "2026-11-03T12:00:00.000Z",
+      "reason": "같은 프로그램의 1회차로 2026-11-03 21:00 줌(Zoom) 강의이며 시작 시각과 장소가 일치합니다.",
+      "failure": null,
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002381#1"
+     },
+     {
+      "startsAt": "2026-12-08T12:00:00.000Z",
+      "reason": "같은 프로그램의 6회차로 2026-12-08 21:00 줌(Zoom) 강의이며 시작 시각과 장소가 일치합니다.",
+      "failure": null,
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002381#6"
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
    }
   }
  },
@@ -519,19 +538,25 @@
   ],
   "snu-178427": [
    "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"같은 시각이지만 장소와 강연 내용이 달라 다른 행사이다.\"}]}"
+  ],
+  "snu-177707": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"같은 프로그램의 1회차로 2026-11-03 21:00 줌(Zoom) 강의이며 시작 시각과 장소가 일치합니다.\"},{\"session\":2,\"answer\":\"same\",\"candidate\":2,\"reason\":\"같은 프로그램의 6회차로 2026-12-08 21:00 줌(Zoom) 강의이며 시작 시각과 장소가 일치합니다.\"}]}"
   ]
  },
  "usage": {
-  "calls": 31,
+  "calls": 32,
   "tokens": {
-   "inputTokens": 95836,
-   "outputTokens": 7745,
+   "inputTokens": 110782,
+   "outputTokens": 8790,
    "cacheReadTokens": 0,
    "cacheWriteTokens": 0
   },
-  "costUsd": 0.013456099999999999
+  "costUsd": 0.0154732
  },
  "modelIds": [
   "anthropic/claude-haiku-5.5"
+ ],
+ "ms": [
+  5980
  ]
 }

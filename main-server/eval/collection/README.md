@@ -77,7 +77,7 @@ The 2 "times apart" and 4 "no time" pairs are readings (the Judgement's), not th
 
 - **P05-140**, a title's day refuses another day: "(11월 4일 수요일)", "[2시간, 10/19]", "2026.10.28(수)"; not a range's first day nor a deadline. Without it P05-141 made 2 wrong merges (b-086, b-111: a Judgement read one health-week programme on 11-04 and 11-05, and the 11-05 reading met the next day's post of the same title).
 - **P05-141**, Drafts a Judgement read are candidates, when the stored Judgement's checks let the session be compared (ADR 0014's bar): reached pairs 10/32 → 26/32. A later session that would be published is published and takes the Draft, so a publishable post is never hidden behind a Draft.
-- **P05-142**, a post whose own time no rule read (one session, the header's date) and that links one programme of several sessions goes to the programme's first session; the linked Draft may be one a Judgement read.
+- **P05-142**, a post whose own time no rule read (one session, the header's date) and that links one programme of several sessions goes to the programme's first session. A linked Draft that only a Judgement read takes no post by link: it is never published, so the post goes on to the comparison, which takes that Draft into it.
 - **P05-143**, the AI's instructions say what one sitting posted twice is (once on each website, once for one group of applicants and once for all, once as a series and once as its session) and what is no duplicate (another round, date or time; another cohort; a separate event the same day, even in the same room; in person against online; another role). The wording before is kept in `same-event-prompts.ts` for the rows asked with it.
 - **P05-144**, ADR 0014 amended: a session whose place named no Place is attached when the AI answers same, not only when the starts are equal to the minute and one title holds the other. 15 hard negatives set B lacks are unit tests of what the rules keep apart before the AI is asked (`test/same-event-hard-negatives.unit.test.ts`).
 - **P05-145**, the instructions add that two notices of one sitting may differ in title, wording, application period, who may apply and even the end they give: what decides is the same programme at the same start and place.
@@ -86,7 +86,7 @@ The 2 "times apart" and 4 "no time" pairs are readings (the Judgement's), not th
 
 ### Methods on set B (held-out, 32 true pairs, 64 others; OpenRouter, Haiku 5.5)
 
-"Merged" counts a pair whose new post's session went to the stored one, or the reverse (P05-141's adoption). "Fixed" is P05-140 to P05-142. Calls and cost are this comparison's own; `today` and `ai-every` read A02's saved Anthropic answers. 71 new posts.
+"Merged" counts a pair whose new post's session went to the stored one, or the reverse (P05-141's adoption). "Fixed" is P05-140 to P05-142. Calls and cost are this comparison's own; `today` and `ai-every` read A02's saved Anthropic answers. 71 new posts. Measured again on 2026-12-04 after the link rule stopped attaching to a Draft a Judgement read, which is never published (b-008 had been counted merged though its post would have been hidden; now it reaches the AI); answers kept from before were reused, and only new questions were asked.
 
 | Method                                                                                       | Merged       | Merged or queued | Wrong merges           | Reached (D3) | Queue (D4) | Calls            | USD per new post |
 | -------------------------------------------------------------------------------------------- | ------------ | ---------------- | ---------------------- | ------------ | ---------- | ---------------- | ---------------- |
@@ -96,19 +96,19 @@ The 2 "times apart" and 4 "no time" pairs are readings (the Judgement's), not th
 | Today (links, title rule, AI on what is left)                                                | 1/32         | 10/32            | 0                      | 10/32        | 16/83      | (saved)          | 0.0001           |
 | AI on every candidate pair                                                                   | 1/32         | 10/32            | 0                      | 10/32        | 16/83      | (saved)          | 0.0001           |
 | hangsha-server's way                                                                         | 21/32 caught | 21/32            | **11** (posts dropped) | 4/32         | 0/4        | 2                | 0.00002          |
-| Fixed + links                                                                                | 2/32         | 3/32             | 0                      | 26/32        | 6/83       | 0                | 0                |
-| Fixed + links + title rule                                                                   | 2/32         | 3/32             | 0                      | 26/32        | 6/83       | 0                | 0                |
-| Fixed + links + Dice ≥ 0.3                                                                   | 17/32        | 18/32            | 0                      | 26/32        | 6/83       | 0                | 0                |
-| Fixed + title rule + AI, wording before 143                                                  | 7/32         | 25/32            | 0                      | 26/32        | 27/83      | 31               | 0.00019          |
-| Fixed + AI on every pair, wording before 143                                                 | 6/32         | 25/32            | 0                      | 26/32        | 28/83      | 31               | 0.00019          |
-| **AI-led**: fixed candidates, links, no title rule, no refusing rule, wording 143            | 11/32        | 26/32            | 0                      | 26/32        | 29/83      | 36               | 0.00023          |
-| AI-led with the refusing rules and the title rule                                            | 12/32        | 25/32            | 0                      | 26/32        | 22/83      | 31               | 0.00019          |
-| **AI-led, the AI's "same" trusted for a session whose place failed**                         | **19/32**    | 26/32            | 0                      | 26/32        | 21/83      | (as AI-led)      | 0.00023          |
-| The same with the rules                                                                      | 21/32        | 25/32            | 0                      | 26/32        | 13/83      | (as with rules)  | 0.00019          |
-| AI-led, trusted, a period's days as candidates (P05-146)                                     | 19/32        | 28/32            | 0                      | 28/32        | 21/83      | 0 (answers kept) | 0.00023          |
-| AI-led, trusted, P05-146, wording 145                                                        | 17/32        | 28/32            | 0                      | 28/32        | 23/83      | 36               | 0.00023          |
-| The same, one tier up (Sonnet 5.5)                                                           | 17/32        | 28/32            | 0                      | 28/32        | 23/83      | 36               | 0.00405          |
-| **As production runs: fixed, refusing rules, title rule off, P05-144, P05-146, wording 145** | **21/32**    | **28/32**        | 0                      | 28/32        | 13/83      | 31               | 0.00019          |
+| Fixed + links                                                                                | 1/32         | 2/32             | 0                      | 26/32        | 6/84       | 0                | 0                |
+| Fixed + links + title rule                                                                   | 1/32         | 2/32             | 0                      | 26/32        | 6/84       | 0                | 0                |
+| Fixed + links + Dice ≥ 0.3                                                                   | 17/32        | 18/32            | 0                      | 26/32        | 6/84       | 0                | 0                |
+| Fixed + title rule + AI, wording before 143                                                  | 6/32         | 25/32            | 0                      | 26/32        | 29/84      | 32               | 0.00022          |
+| Fixed + AI on every pair, wording before 143                                                 | 5/32         | 25/32            | 0                      | 26/32        | 30/84      | 32               | 0.00021          |
+| **AI-led**: fixed candidates, links, no title rule, no refusing rule, wording 143            | 10/32        | 26/32            | 0                      | 26/32        | 31/84      | 37               | 0.00026          |
+| AI-led with the refusing rules and the title rule                                            | 11/32        | 25/32            | 0                      | 26/32        | 24/84      | 32               | 0.00022          |
+| **AI-led, the AI's "same" trusted for a session whose place failed**                         | **19/32**    | 26/32            | 0                      | 26/32        | 21/84      | (as AI-led)      | 0.00026          |
+| The same with the rules                                                                      | 21/32        | 25/32            | 0                      | 26/32        | 13/84      | (as with rules)  | 0.00022          |
+| AI-led, trusted, a period's days as candidates (P05-146)                                     | 19/32        | 28/32            | 0                      | 28/32        | 21/84      | 0 (answers kept) | 0.00026          |
+| AI-led, trusted, P05-146, wording 145                                                        | 17/32        | 28/32            | 0                      | 28/32        | 23/84      | 37               | 0.00026          |
+| The same, one tier up (Sonnet 5.5)                                                           | 17/32        | 28/32            | 0                      | 28/32        | 23/84      | 37               | 0.00449          |
+| **As production runs: fixed, refusing rules, title rule off, P05-144, P05-146, wording 145** | **21/32**    | **28/32**        | 0                      | 28/32        | 13/84      | 32               | 0.00022          |
 
 Spent on this comparison: USD 0.3756 in all (OpenRouter's listed prices; the Sonnet row USD 0.29 of it).
 
@@ -166,16 +166,16 @@ Wrong merges per run (D1, strays included): 0, 0, 0.
 | Per run                                                | Value                         |
 | ------------------------------------------------------ | ----------------------------- |
 | New posts                                              | 71                            |
-| Calls                                                  | 31.0 (0.44 per new post)      |
-| Tokens in / out                                        | 95836 / 8833                  |
-| USD                                                    | 0.0140 (0.00020 per new post) |
-| Latency per call, p50 / p95 (N = 93 calls over 3 runs) | 1679 ms / 5700 ms             |
+| Calls                                                  | 32.0 (0.45 per new post)      |
+| Tokens in / out                                        | 110782 / 9970                 |
+| USD                                                    | 0.0161 (0.00023 per new post) |
+| Latency per call, p50 / p95 (N = 96 calls over 3 runs) | 1690 ms / 5791 ms             |
 
-| Run       | Date       | Commit                       | Wrong merges = 0 (proposed) | Merged or queued ≥ 26/32 (proposed) | Merged |
-| --------- | ---------- | ---------------------------- | --------------------------- | ----------------------------------- | ------ |
-| chosen-r1 | 2026-12-04 | `47fdfb51b` + the k-run code | PASS (0)                    | PASS (28/32)                        | 21/32  |
-| chosen-r2 | 2026-12-04 | the same                     | PASS (0)                    | PASS (28/32)                        | 21/32  |
-| chosen-r3 | 2026-12-04 | the same                     | PASS (0)                    | PASS (28/32)                        | 20/32  |
+| Run       | Date       | Commit                                                                       | Wrong merges = 0 (proposed) | Merged or queued ≥ 26/32 (proposed) | Merged |
+| --------- | ---------- | ---------------------------------------------------------------------------- | --------------------------- | ----------------------------------- | ------ |
+| chosen-r1 | 2026-12-04 | `47fdfb51b` + the k-run code, again with the link fix of the review of #1009 | PASS (0)                    | PASS (28/32)                        | 21/32  |
+| chosen-r2 | 2026-12-04 | the same                                                                     | PASS (0)                    | PASS (28/32)                        | 21/32  |
+| chosen-r3 | 2026-12-04 | the same                                                                     | PASS (0)                    | PASS (28/32)                        | 20/32  |
 
 Failure analysis: b-029 (LnL residents only ↔ OpenLnL, 10/19) was merged in 2 runs of 3 and queued in the third, where the AI said unsure, which pass^3 counts as not merged; the 4 never merged or queued are those of "The choice" above (no event, or no time, on a side). What changed since today's step is P05-140 to P05-146.
 
