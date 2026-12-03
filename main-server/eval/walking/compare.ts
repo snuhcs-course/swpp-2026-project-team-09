@@ -116,7 +116,11 @@ export function bootstrap(
 }
 
 // The share of walks whose |error| is at most x minutes, from 0 to `upTo`, for each estimate: an SVG of plain lines.
-export function cumulativeSvg(series: { name: string; colour: string; errors: readonly number[] }[], upTo = 6): string {
+export function cumulativeSvg(
+  series: { name: string; colour: string; errors: readonly number[] }[],
+  upTo = 6,
+  axis = '|estimate − walked|, minutes',
+): string {
   const width = 640;
   const height = 300;
   const left = 50;
@@ -138,12 +142,11 @@ export function cumulativeSvg(series: { name: string; colour: string; errors: re
       `<text x="${width - right + 10}" y="${top + 16 + index * 18}" fill="${colour}" font-size="12">${name}</text>`
     );
   });
-  const ticks = Array.from({ length: upTo + 1 }, (_, minutes) => minutes)
-    .map(
-      (minutes) =>
-        `<text x="${x(minutes)}" y="${height - bottom + 16}" font-size="11" text-anchor="middle">${minutes}</text>`,
-    )
-    .join('');
+  const ticks = Array.from(
+    { length: upTo + 1 },
+    (_, minutes) =>
+      `<text x="${x(minutes)}" y="${height - bottom + 16}" font-size="11" text-anchor="middle">${minutes}</text>`,
+  ).join('');
   const shares = [0, 0.25, 0.5, 0.7, 1]
     .map(
       (share) =>
@@ -159,7 +162,7 @@ export function cumulativeSvg(series: { name: string; colour: string; errors: re
     `<text x="${x(2) + 4}" y="${top + 12}" font-size="11" fill="#666">±2 min (threshold)</text>`,
     ...lines,
     ticks,
-    `<text x="${(left + width - right) / 2}" y="${height - 6}" font-size="12" text-anchor="middle">|estimate − walked|, minutes</text>`,
+    `<text x="${(left + width - right) / 2}" y="${height - 6}" font-size="12" text-anchor="middle">${axis}</text>`,
     '</svg>',
   ].join('\n');
 }

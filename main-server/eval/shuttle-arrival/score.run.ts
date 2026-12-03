@@ -30,7 +30,7 @@ import {
 
 // `pnpm eval:shuttle-arrival`: the shuttle's arrival estimate replayed over one logged day (see README.md here). The
 // day is SHUTTLE_ARRIVAL_DAY, 2026-11-02 unless set. Only that day's two files are read. The held-out day is refused
-// until thresholds.yaml is ruled.
+// until thresholds.yaml is declared.
 
 const DEVELOPMENT_DAY = '2026-11-02';
 const DAYS = new URL('../shuttle-days/', import.meta.url);

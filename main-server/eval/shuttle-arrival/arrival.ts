@@ -139,6 +139,11 @@ function ride(timing: ShuttleTiming, from: number, to: number, band: ShuttleBand
   return timing.rides[from]?.[to]?.[band] ?? fallbackRideSeconds(from, to);
 }
 
+// The ride the arrival estimate counts, as SeedTravel's: the 25th percentile where the timing has it (P04 ticket 100).
+function arrivalRide(timing: ShuttleTiming, from: number, to: number, band: ShuttleBand): number {
+  return timing.arrivalRides?.[from]?.[to]?.[band] ?? ride(timing, from, to, band);
+}
+
 // The legs the product builds for a boarding stop S, as SeedTravel.shuttleWay does, with no walk to the stop: the User
 // is at S. Only `stops[0]`, `ridesToBoarding`, `lapSeconds`, `waitSeconds` and the walks reach the estimate.
 export function waysAt(timing: ShuttleTiming, stop: number, band: ShuttleBand): ShuttleWay {
@@ -148,8 +153,8 @@ export function waysAt(timing: ShuttleTiming, stop: number, band: ShuttleBand): 
     walkToStopSeconds: 0,
     waitSeconds: timing.waits[stop]?.[band] ?? fallbackWaitSeconds(band),
     walkFromStopSeconds: 0,
-    ridesToBoarding: Array.from({ length: SHUTTLE_STOP_COUNT }, (_, order) => ride(timing, order, stop, band)),
-    lapSeconds: ride(timing, stop, before, band) + ride(timing, before, stop, band),
+    ridesToBoarding: Array.from({ length: SHUTTLE_STOP_COUNT }, (_, order) => arrivalRide(timing, order, stop, band)),
+    lapSeconds: arrivalRide(timing, stop, before, band) + arrivalRide(timing, before, stop, band),
   };
 }
 
