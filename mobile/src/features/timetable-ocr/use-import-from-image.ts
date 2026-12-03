@@ -25,6 +25,7 @@ import { agreeToReading, readingAgreed } from '@/storage/reading-notice';
 import { type ImportPlan, importPlan, MOST_IMPORTED } from './import-plan';
 import { type OcrReading, readImageText } from './native-ocr';
 import { gridGeometry, type SkippedBlock } from './grid-geometry';
+import { printReading, type ReadingTiming, serverTimes } from './reading-timing';
 import { type Reading, readingFromServer } from './server-reading';
 
 // `이미지로 불러오기` (P13 spec, "Importing"; P15-52): a screenshot of a timetable picked from the album is read and
@@ -117,7 +118,8 @@ function failureWords(error: unknown): string {
   return CANNOT_READ;
 }
 
-type Outcome = { kind: 'read'; reading: Reading } | { kind: 'failed'; words: string };
+type Outcome = ({ kind: 'read'; reading: Reading } | { kind: 'failed'; words: string }) &
+  Pick<ReadingTiming, 'phoneFindingMs' | 'usedGrid' | 'server'>;
 
 // The grid the phone's pixels give, to send with the picture, and the blocks it found and does not send; null without
 // the native module (it gives the pixels) or when no grid is found, and the AI then reads the whole picture.
@@ -131,17 +133,23 @@ async function readPicked(
   asset: { uri: string; base64?: string | null },
   places: () => Promise<Place[]>,
 ): Promise<Outcome> {
+  const before = Date.now();
   const ocr = await readImageText(asset.uri);
   forgetImage(asset.uri);
+  const none = { phoneFindingMs: null, usedGrid: null, server: null };
   if (asset.base64 === undefined || asset.base64 === null) {
-    return { kind: 'failed', words: CANNOT_READ };
+    return { kind: 'failed', words: CANNOT_READ, ...none };
   }
   const found = phoneGrid(ocr);
+  const phoneFindingMs = Date.now() - before;
   try {
     const answer = await apiClient.readTimetableImage(asset.base64, found?.grid ?? null);
-    return { kind: 'read', reading: readingFromServer(answer, await places(), found?.skipped ?? []) };
+    const server = serverTimes(answer);
+    const usedGrid = answer.kind === 'read' ? answer.usedGrid === true : null;
+    const reading = readingFromServer(answer, await places(), found?.skipped ?? []);
+    return { kind: 'read', reading, phoneFindingMs, usedGrid, server };
   } catch (error) {
-    return { kind: 'failed', words: failureWords(error) };
+    return { kind: 'failed', words: failureWords(error), ...none, phoneFindingMs };
   }
 }
 
@@ -164,14 +172,20 @@ async function importImage({ versions, places, show, picked, agreesToSend }: Ste
     return;
   }
   picked();
+  const pickedAt = Date.now();
   const outcome = await readPicked(asset, places);
+  const note = (ended: string): void => {
+    printReading({ shownMs: Date.now() - pickedAt, ended, ...outcome });
+  };
   if (outcome.kind === 'failed') {
     show(outcome.words, { icon: 'failure' });
+    note('failed');
     return;
   }
   const plan = importPlan(outcome.reading, await versionNames(versions));
   if (plan === null) {
     show(NOTHING_READ, { icon: 'failure' });
+    note('no class');
     return;
   }
   const made = await versions.make(plan.name, plan.classes);
@@ -179,6 +193,7 @@ async function importImage({ versions, places, show, picked, agreesToSend }: Ste
   if (made !== null) {
     show(madeWords(plan, plan.leftOut + made.dropped.classes + made.dropped.times + made.refused));
   }
+  note(made === null ? 'not made' : 'made');
 }
 
 // The notice before the first send: `agreesToSend` shows it and settles with the User's answer.
