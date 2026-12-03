@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { checkedNames } from '../eval/interests/methods.ts';
@@ -89,9 +90,14 @@ describe('The interest-fit sets', () => {
     expectLabels(FILES.partiesFirst, FILES.partiesSecond, FILES.partiesGold, ids(parties));
   });
 
-  it('proposes its thresholds, which the user has not ruled on', () => {
-    const { status, thresholds } = readInterestsFile(FILES.thresholds, thresholdsSchema);
-    expect(status).toBe('proposed');
+  it('keeps the thresholds the user ruled before the held-out read', () => {
+    const { status, ruledOn, heldOut, thresholds } = readInterestsFile(FILES.thresholds, thresholdsSchema);
+    expect(status).toBe('ruled');
+    expect(ruledOn).toBe('2026-12-04');
+    expect(heldOut).toEqual({ methods: ['today', 'list', 'score'], scoreThreshold: 60, runs: 3 });
+    expect(thresholds.filter(({ exempt }) => exempt !== undefined)).toEqual([
+      { metric: 'precision', interests: 'words', floor: 0.6, target: 0.8, exempt: ['list'] },
+    ]);
     expect(thresholds.every(({ floor, target }) => floor <= target)).toBe(true);
     expect(readInterestsFile(FILES.topics, topicsSchema).topics).toHaveLength(22);
   });

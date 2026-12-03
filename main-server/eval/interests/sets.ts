@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { readFileSync } from 'node:fs';
@@ -75,14 +76,24 @@ export const goldSchema = labelsSchema.extend({
 });
 
 export const thresholdsSchema = z.strictObject({
-  status: z.enum(['proposed', 'confirmed']),
+  status: z.enum(['proposed', 'ruled']),
   writtenOn: z.iso.date(),
+  ruledOn: z.iso.date().optional(),
+  heldOut: z
+    .strictObject({
+      methods: z.array(z.enum(['today', 'list', 'judge', 'score', 'embed'])),
+      scoreThreshold: z.number(),
+      runs: z.number().int().positive(),
+    })
+    .optional(),
   thresholds: z.array(
     z.strictObject({
       metric: z.enum(['precision', 'recall']),
       interests: z.enum(['topics', 'words']),
       floor: z.number().min(0).max(1),
       target: z.number().min(0).max(1),
+      // Methods the user ruled are not held to this threshold; their value is still reported.
+      exempt: z.array(z.string()).optional(),
     }),
   ),
 });
