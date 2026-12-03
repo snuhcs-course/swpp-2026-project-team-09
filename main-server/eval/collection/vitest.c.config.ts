@@ -18,6 +18,7 @@ export default defineConfig({
       'eval/collection/c-today.run.ts',
       'eval/collection/c-experiments.run.ts',
       'eval/collection/c-lab.run.ts',
+      'eval/collection/c-course.run.ts',
     ],
     testTimeout: 60 * 60 * 1000,
     globals: true,

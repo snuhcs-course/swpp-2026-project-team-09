@@ -4,6 +4,7 @@
  * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { generateText, Output, stepCountIs, tool } from 'ai';
 import { z } from 'zod';
@@ -47,6 +48,10 @@ export interface LabAnswer {
   failure: string | null;
   costUsd: number;
   ms: number;
+  // Kept from the runs for the course's figures on (SET-C.md, "How this follows the course"); earlier answers lack them.
+  tokens?: { input: number; output: number; calls: number };
+  // The first 12 hex digits of SHA-256 over the variant's instructions, so that a prompt is versioned with its answers.
+  promptHash?: string;
 }
 
 export interface LabContext {
@@ -75,6 +80,11 @@ export function findPlace(text: string, labels: string[]): string[] {
     return name.length >= 2 && compact.includes(name);
   });
   return [...new Set([...byNumber, ...byName])].slice(0, 6);
+}
+
+export function promptHashOf(variant: Variant): string {
+  const instructions = instructionsOf(variant, { labels: [], posters: null, rules: [] });
+  return createHash('sha256').update(instructions).digest('hex').slice(0, 12);
 }
 
 function instructionsOf(variant: Variant, context: LabContext): string {
@@ -195,6 +205,10 @@ export class Lab {
     }
     const entry = await this.asked(variant, post, context);
     this.spent += entry.costUsd;
+    // A call the network dropped is no answer of the model: it is not saved, so that a rerun asks again.
+    if (entry.failure !== null && /Cannot connect|fetch failed|ECONNRESET|ETIMEDOUT/u.test(entry.failure)) {
+      throw new Error(`${variant.name} could not reach the model for ${post.post}: ${entry.failure}`);
+    }
     saved[post.post] = entry;
     writeFileSync(file, JSON.stringify(saved, null, 1));
     return entry;
@@ -203,25 +217,47 @@ export class Lab {
   private async asked(variant: Variant, post: ReadPost, context: LabContext): Promise<LabAnswer> {
     const model = modelThrough('openrouter', this.key, variant.model, 'off');
     const prices = this.prices.get(variant.model) ?? (await pricesOf('openrouter', variant.model));
+    // The fallback prices are for a model no list has; for these it means the list could not be read.
+    if (prices.source === 'fallback') {
+      throw new Error(`No listed prices for ${variant.model}: the price list could not be read`);
+    }
     this.prices.set(variant.model, prices);
     const startedAt = Date.now();
     let costUsd = 0;
+    const tokens = { input: 0, output: 0, calls: 0 };
+    const count = (usage: { inputTokens?: number; outputTokens?: number }): void => {
+      tokens.input += usage.inputTokens ?? 0;
+      tokens.output += usage.outputTokens ?? 0;
+      tokens.calls += 1;
+    };
+    const promptHash = promptHashOf(variant);
     try {
       let text = maskedPost({ title: post.title, text: post.description }).text;
       if (variant.twoCalls === true) {
         const first = await linesOf(model, post);
         costUsd += costFrom(first.usage, prices);
+        count(first.usage);
         if (!first.output.isEvent || first.output.lines.length === 0) {
           const none = { isEvent: first.output.isEvent, sessions: [] };
-          return { answer: none, placeLabels: [], failure: null, costUsd, ms: Date.now() - startedAt };
+          return {
+            answer: none,
+            placeLabels: [],
+            failure: null,
+            costUsd,
+            ms: Date.now() - startedAt,
+            tokens,
+            promptHash,
+          };
         }
         text = first.output.lines.join('\n');
       }
       const { output, usage } = await call(variant, model, post, text, context);
       costUsd += costFrom(usage, prices);
-      return { ...asAnswer(output), failure: null, costUsd, ms: Date.now() - startedAt };
+      count(usage);
+      return { ...asAnswer(output), failure: null, costUsd, ms: Date.now() - startedAt, tokens, promptHash };
     } catch (error) {
-      return { answer: null, placeLabels: [], failure: failureOf(error), costUsd, ms: Date.now() - startedAt };
+      const failure = failureOf(error);
+      return { answer: null, placeLabels: [], failure, costUsd, ms: Date.now() - startedAt, tokens, promptHash };
     }
   }
 }

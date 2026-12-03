@@ -33,6 +33,13 @@ export const VARIANTS: Variant[] = [
   // E2: a second, independent call of B2's prompt, for the self-check `B2-examples+E2-second`.
   { name: 'E2-second', model: HAIKU, prompt: 'examples' },
   { name: 'G-rules-hints', model: HAIKU, prompt: 'criterion', hints: true },
+  // k = 3 independent runs of the baseline and of the chosen variant, with tokens and the prompt's hash recorded.
+  { name: 'A-k1', model: HAIKU, prompt: 'base' },
+  { name: 'A-k2', model: HAIKU, prompt: 'base' },
+  { name: 'A-k3', model: HAIKU, prompt: 'base' },
+  { name: 'B1-k1', model: HAIKU, prompt: 'criterion' },
+  { name: 'B1-k2', model: HAIKU, prompt: 'criterion' },
+  { name: 'B1-k3', model: HAIKU, prompt: 'criterion' },
   // Repeats, to see how much one run of the same prompt differs from another.
   { name: 'A-today-r2', model: HAIKU, prompt: 'base' },
   { name: 'A-today-r3', model: HAIKU, prompt: 'base' },
