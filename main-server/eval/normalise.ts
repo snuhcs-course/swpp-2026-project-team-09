@@ -82,6 +82,8 @@ const TOOLS: Record<string, ToolRule> = {
   resolveGlobalEvent: { role: 'resolver', fields: { words, from: day, to: day } },
   // Reads one event whole, such as one asked from its card (P05 ticket 124): its answer is in words.
   readGlobalEvent: { role: 'lookup', fields: { id: ID } },
+  // Chooses a plan of the answer on screen by its number or name (P05 ticket 51): its answer is the plan chosen.
+  choosePlan: { role: 'lookup', fields: { number: value, restaurant: value } },
   proposeQuest: {
     role: 'proposer',
     fields: {
@@ -196,6 +198,12 @@ export function callKey(tool: string, args: Readonly<Record<string, unknown>>): 
 
 const OUTCOME_SET = new Set<unknown>(OUTCOMES);
 
+// A tool's own results read as the scorer's outcomes: choosePlan (P05 ticket 51) choosing a plan on screen found it,
+// and a plan not listed there is none.
+const OWN_OUTCOMES: Readonly<Record<string, Readonly<Record<string, Outcome>>>> = {
+  choosePlan: { chosen: 'found', notListed: 'none' },
+};
+
 function isOutcome(answered: unknown): answered is Outcome {
   return OUTCOME_SET.has(answered);
 }
@@ -211,10 +219,11 @@ export function outcomeOf(call: ToolCallTrace): Outcome {
   if (isRecord(call.result) && 'needs' in call.result) {
     return 'needs';
   }
-  const answered = isRecord(call.result) ? call.result.result : undefined;
-  if (answered === undefined && isRecord(call.result)) {
+  const given = isRecord(call.result) ? call.result.result : undefined;
+  if (given === undefined && isRecord(call.result)) {
     return RESULTLESS[call.name] ?? 'error';
   }
+  const answered = typeof given === 'string' ? (OWN_OUTCOMES[call.name]?.[given] ?? given) : given;
   return isOutcome(answered) ? answered : 'error';
 }
 
