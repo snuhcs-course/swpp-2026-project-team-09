@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-15  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { generateText, Output } from 'ai';
@@ -54,6 +55,9 @@ export interface CandidateEvent {
   startsAt: Date;
   place: string | null;
   state: GlobalEventState;
+  // A Draft that is a candidate only by the time a Judgement read for it: a later session that would be published takes
+  // it, rather than going to it.
+  readByJudgement?: boolean;
 }
 
 export interface SessionToCompare {

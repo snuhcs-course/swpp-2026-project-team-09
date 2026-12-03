@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -14,23 +15,19 @@ import {
   type SessionToCompare,
   type StoredChoice,
 } from '../../src/global-events/same-event-choice.js';
-import {
-  candidatesLeft,
-  type ComparedSession,
-  matchAmong,
-  namedPosts,
-  normalisedTitle,
-  refusalOf,
-} from '../../src/global-events/same-event.js';
+import { candidatesLeft, type ComparedSession, namedPosts, refusalOf } from '../../src/global-events/same-event.js';
 import { attachesWithoutPlace } from '../../src/global-events/session-comparison.js';
 import { GlobalEventState, SessionHold } from '../../src/generated/prisma/client.js';
 import { type PostReading } from './reading.ts';
+import { type StepOptions, titleMatch, titleSimilarity } from './step-titles.ts';
 
 // The same-event step over one new post with no database (metrics document, 2 B), in the order of the step and from the
 // functions it uses: the link rule, the refusing rules, the title rule, then the AI's choice. Nothing it decides stays:
 // each post starts from the world as the set gives it.
 
 export type StepMode = 'naive' | 'rules' | 'ai';
+
+export { type StepOptions, titleSimilarity } from './step-titles.ts';
 
 export const NAIVE_SIMILARITY = 0.5;
 
@@ -97,11 +94,20 @@ function isIn(scope: number[] | null, number: number): boolean {
   return scope === null || scope.includes(number);
 }
 
+// The sessions of a stored post a later one may meet, as the method takes them.
+function storedSessions(reading: PostReading, { candidates = 'published' }: StepOptions): ComparableSession[] {
+  return candidates === 'read' ? comparableSessions(reading) : publishedSessions(reading);
+}
+
 // The sessions of the partners within a day of the session's start, each once.
-function candidatesOf({ partners }: NewPost, { startsAt }: ComparableSession): CandidateEvent[] {
+function candidatesOf(
+  { partners }: NewPost,
+  { startsAt }: ComparableSession,
+  options: StepOptions = {},
+): CandidateEvent[] {
   const events = new Map<string, CandidateEvent>();
   for (const { reading, sessions } of partners) {
-    for (const session of publishedSessions(reading)) {
+    for (const session of storedSessions(reading, options)) {
       if (isIn(sessions, session.number) && Math.abs(session.startsAt.getTime() - startsAt.getTime()) <= A_DAY) {
         const event = candidateOf(reading, session);
         events.set(event.id, event);
@@ -109,29 +115,6 @@ function candidatesOf({ partners }: NewPost, { startsAt }: ComparableSession): C
     }
   }
   return [...events.values()];
-}
-
-function pairsOfLetters(title: string): string[] {
-  const letters = Array.from(normalisedTitle(title));
-  return letters.slice(0, -1).map((letter, index) => `${letter}${letters[index + 1] ?? ''}`);
-}
-
-// The Dice coefficient of the pairs of letters of two normalised titles, each pair counted as often as it comes.
-export function titleSimilarity(first: string, second: string): number {
-  const [left, right] = [pairsOfLetters(first), pairsOfLetters(second)];
-  if (left.length === 0 || right.length === 0) {
-    return normalisedTitle(first) === normalisedTitle(second) ? 1 : 0;
-  }
-  const rest = [...right];
-  let shared = 0;
-  for (const pair of left) {
-    const at = rest.indexOf(pair);
-    if (at !== -1) {
-      rest.splice(at, 1);
-      shared += 1;
-    }
-  }
-  return (2 * shared) / (left.length + right.length);
 }
 
 // The first official run of evaluation B: equal starts with title similarity, and nothing else. Of several, the closest.
@@ -157,7 +140,7 @@ function storedNumbers(reading: PostReading): number[] {
 // The link rule, as attachLinked decides: empty when it leaves the post to the rest of the step. It reads the whole store,
 // not the set, so every post the body names counts as stored: a Source's posts come in together. One named post outside
 // the set has no sessions here to compare with, and is left to the rest of the step.
-function linkFates({ reading: { post }, partners }: NewPost): SessionFate[] | null {
+function linkFates({ reading: { post }, partners }: NewPost, options: StepOptions = {}): SessionFate[] | null {
   const named = namedPosts(post, post.description);
   const linked = partners.filter(({ reading: { post: other } }) =>
     named.some(({ source, key }) => source === other.source && key === other.key),
@@ -174,7 +157,12 @@ function linkFates({ reading: { post }, partners }: NewPost): SessionFate[] | nu
     }) => sessions.map(({ number }) => sessionId(name, number)),
   );
   const numbers = only === undefined ? [] : storedNumbers(only.reading);
-  if (only === undefined || named.length > 1 || numbers.length !== post.sessions.length) {
+  const takesWhole =
+    options.linkUnread === true &&
+    post.sessions.length === 1 &&
+    post.sessions.every(({ readByRules }) => !readByRules) &&
+    numbers.length > 1;
+  if (only === undefined || named.length > 1 || (numbers.length !== post.sessions.length && !takesWhole)) {
     return post.sessions.map(({ number }) => ({
       number,
       kind: 'held',
@@ -183,8 +171,8 @@ function linkFates({ reading: { post }, partners }: NewPost): SessionFate[] | nu
     }));
   }
   // A linked event no one read a time for takes nothing.
-  const read = new Set(publishedSessions(only.reading).map(({ number }) => number));
-  if (!numbers.every((number) => read.has(number))) {
+  const read = new Set(storedSessions(only.reading, options).map(({ number }) => number));
+  if (!(takesWhole ? numbers.slice(0, 1) : numbers).every((number) => read.has(number))) {
     return null;
   }
   return post.sessions.map(({ number }, index) => ({
@@ -196,15 +184,20 @@ function linkFates({ reading: { post }, partners }: NewPost): SessionFate[] | nu
   }));
 }
 
-function questionOf(newPost: NewPost, sessions: ComparableSession[]): SameEventQuestion | null {
+function questionOf(
+  newPost: NewPost,
+  sessions: ComparableSession[],
+  options: StepOptions = {},
+): SameEventQuestion | null {
   const asked = new Map<number, SessionToCompare>();
   for (const session of sessions) {
     const at = session.startsAt.getTime();
     const same = asked.get(at);
-    const events = candidatesOf(newPost, session);
+    const events = candidatesOf(newPost, session, options);
     if (same === undefined) {
       const left = candidatesLeft(session, events);
-      if (matchAmong(session, events).kind === 'none' && left.length > 0) {
+      const ruled = options.asks === 'every' ? false : titleMatch(session, events, options).kind !== 'none';
+      if (!ruled && left.length > 0) {
         asked.set(at, { ...session, candidates: left });
       }
     } else {
@@ -249,6 +242,7 @@ function comparedFate(
   events: CandidateEvent[],
   mode: StepMode,
   settled: Settled,
+  options: StepOptions = {},
 ): SessionFate {
   const { number, publishable } = session;
   const candidates = events.map(({ id }) => id);
@@ -258,7 +252,7 @@ function comparedFate(
     return { number, kind: 'attached', to, by, candidates };
   };
   const isAi = mode === 'ai';
-  const match = matchAmong(session, events);
+  const match = isAi && options.asks === 'every' ? ({ kind: 'none' } as const) : titleMatch(session, events, options);
   if (match.kind === 'one') {
     return isAi && settled.taken.has(match.globalEventId)
       ? held(SessionHold.several_matches)
@@ -293,8 +287,13 @@ function comparedFate(
 
 // What becomes of the sessions of a new post: those the link rule decided, and those with a time it can compare. A session
 // with neither never reaches the step.
-export async function stepOfPost(newPost: NewPost, mode: StepMode, ask: AskAboutPost): Promise<SessionFate[]> {
-  const links = mode === 'naive' ? null : linkFates(newPost);
+export async function stepOfPost(
+  newPost: NewPost,
+  mode: StepMode,
+  ask: AskAboutPost,
+  options: StepOptions = {},
+): Promise<SessionFate[]> {
+  const links = mode === 'naive' ? null : linkFates(newPost, options);
   if (links !== null) {
     return links;
   }
@@ -302,13 +301,15 @@ export async function stepOfPost(newPost: NewPost, mode: StepMode, ask: AskAbout
   if (mode === 'naive') {
     return sessions.map((session) => naiveFate(session, candidatesOf(newPost, session)));
   }
-  const question = mode === 'ai' ? questionOf(newPost, sessions) : null;
+  const question = mode === 'ai' ? questionOf(newPost, sessions, options) : null;
   const settled: Settled = {
     taken: new Set(),
     question,
     choices: question === null ? [] : await ask(newPost.reading.post.post, question),
   };
-  return sessions.map((session) => comparedFate(session, candidatesOf(newPost, session), mode, settled));
+  return sessions.map((session) =>
+    comparedFate(session, candidatesOf(newPost, session, options), mode, settled, options),
+  );
 }
 
 // Whether a rule refuses a pair, for the failure analysis.

@@ -3,9 +3,9 @@
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type CandidateEvent } from './same-event-choice.js';
 import {
   type GlobalEvent,
   GlobalEventState,
@@ -14,8 +14,10 @@ import {
   SessionHold,
   type Source,
 } from '../generated/prisma/client.js';
+import { isReadByJudgement } from './judged-drafts.js';
 import { isChangedByAdministrator, type PostWithOwnSessions } from './judgements.service.js';
 import { POST_SOURCE_NAMES, POST_SOURCES } from './post-sources.js';
+import { titleDayDiffers } from './title-days.js';
 
 const A_DAY = 24 * 60 * 60 * 1000;
 export const KOREA_OFFSET = 9 * 60 * 60 * 1000;
@@ -88,7 +90,7 @@ export interface ComparedSession {
   startsAt: Date;
 }
 
-export type Refusal = 'different_times' | 'different_rounds' | 'different_modes' | 'different_roles';
+export type Refusal = 'different_times' | 'different_days' | 'different_rounds' | 'different_modes' | 'different_roles';
 
 // Why two sessions cannot be one event, if a rule can tell. Another day is not such a reason, for the AI to look at.
 export function refusalOf(first: ComparedSession, second: ComparedSession): Refusal | null {
@@ -101,6 +103,9 @@ export function refusalOf(first: ComparedSession, second: ComparedSession): Refu
     return 'different_times';
   }
   const [title, other] = [first.title.normalize('NFKC'), second.title.normalize('NFKC')];
+  if (titleDayDiffers(title, second) || titleDayDiffers(other, first)) {
+    return 'different_days';
+  }
   if (sayApart(roundsOf(title), roundsOf(other))) {
     return 'different_rounds';
   }
@@ -213,7 +218,14 @@ const WITH_LINKED_EVENTS = {
   sessions: {
     orderBy: { number: 'asc' },
     include: {
-      globalEvent: { include: { sessions: { where: { attachedBy: SessionAttachment.own } } } },
+      globalEvent: {
+        include: {
+          sessions: {
+            where: { attachedBy: SessionAttachment.own },
+            include: { sourcePost: { select: { judgement: { select: { sessions: true } } } } },
+          },
+        },
+      },
     },
   },
 } satisfies Prisma.SourcePostInclude;
@@ -231,10 +243,23 @@ export function namedPosts(
   );
 }
 
-// A Draft takes a linked post only with a time someone read: one an Administrator made, or one the rules read. Another
-// may never be published, and the post would be hidden with it, though it could be published itself.
-function takesLinkedPost({ state, sessions }: LinkedSession['globalEvent']): boolean {
-  return state !== GlobalEventState.draft || sessions.length === 0 || sessions.some(({ readByRules }) => readByRules);
+// A Draft takes a linked post only with a time someone read: one an Administrator made, one the rules read, or one a
+// Judgement read that the checks let it compare (P05-142). Another may never be published, and the post would be hidden
+// with it, though it could be published itself.
+function takesLinkedPost(event: LinkedSession['globalEvent']): boolean {
+  const { state, sessions } = event;
+  return (
+    state !== GlobalEventState.draft ||
+    sessions.length === 0 ||
+    sessions.some(({ readByRules }) => readByRules) ||
+    isReadByJudgement(event)
+  );
+}
+
+// A post whose own time no rule read, often only its header's date, that links one programme of several sessions
+// announces that programme: its one session goes to the programme's first (P05-142).
+function announcesLinked(sessions: PostSession[], linked: LinkedSession[]): boolean {
+  return sessions.length === 1 && linked.length > 1 && sessions.every(({ readByRules }) => !readByRules);
 }
 
 // Pairs the sessions by number. An event with another time stays as it is and is flagged, without raising its version.
@@ -286,52 +311,18 @@ export async function attachLinked(
     return false;
   }
   const [only, other] = linked;
-  if (other !== undefined || only.sessions.length !== sessions.length) {
+  const announces = other === undefined && announcesLinked(sessions, only.sessions);
+  if (other !== undefined || (only.sessions.length !== sessions.length && !announces)) {
     await tx.sourcePostSession.updateMany({
       where: { id: { in: sessions.map(({ id }) => id) } },
       data: { heldFor: SessionHold.link_not_one_to_one },
     });
     return true;
   }
-  if (!only.sessions.every(({ globalEvent }) => takesLinkedPost(globalEvent))) {
+  const targets = announces ? only.sessions.slice(0, 1) : only.sessions;
+  if (!targets.every(({ globalEvent }) => takesLinkedPost(globalEvent))) {
     return false;
   }
-  await attachInOrder(tx, sessions, only.sessions);
+  await attachInOrder(tx, sessions, targets);
   return true;
-}
-
-// The events a session may be the same as: those of any Source starting within one day, but for its post's own, in any
-// state since a cancelled or discarded event must not come back through another post. A Draft must have a time someone
-// read, or its start may be only an application period and attaching to it could hide the post for good: one an
-// Administrator made, or one the rules read whose post has been through the step, so that of two new posts the first
-// stays and the second comes to it.
-export async function sameEventCandidates(
-  tx: Prisma.TransactionClient,
-  startsAt: Date,
-  sourcePostId: string,
-): Promise<CandidateEvent[]> {
-  const candidates = await tx.globalEvent.findMany({
-    where: {
-      startsAt: { gte: new Date(startsAt.getTime() - A_DAY), lte: new Date(startsAt.getTime() + A_DAY) },
-      sessions: { none: { sourcePostId, attachedBy: SessionAttachment.own } },
-      OR: [
-        { state: { not: GlobalEventState.draft } },
-        { sessions: { none: {} } },
-        {
-          sessions: {
-            some: {
-              attachedBy: SessionAttachment.own,
-              readByRules: true,
-              sourcePost: { stepFinishedAt: { not: null } },
-            },
-          },
-        },
-      ],
-    },
-    orderBy: { id: 'asc' },
-    select: { id: true, title: true, description: true, startsAt: true, place: true, state: true },
-  });
-  return candidates.flatMap(({ startsAt: start, ...candidate }) =>
-    start === null ? [] : [{ ...candidate, startsAt: start }],
-  );
 }

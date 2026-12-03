@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Prisma, SessionAttachment, SessionHold } from '../generated/prisma/client.js';
@@ -11,10 +12,10 @@ import {
   type ComparedSession,
   matchAmong,
   normalisedTitle,
-  sameEventCandidates,
   TITLE_RULE,
   TITLE_RULE_WITHOUT_PLACE,
 } from './same-event.js';
+import { sameEventCandidates } from './same-event-candidates.js';
 import { appliedChoice, type CandidateEvent } from './same-event-choice.js';
 
 // What the step makes of a session against the events that exist: the title rule, then the answer the AI gave.
@@ -28,7 +29,8 @@ export interface StepSwitches {
   choosesByAi: boolean;
 }
 
-// What the comparison says of a session. To attach, also how, and the start of the event it goes to.
+// What the comparison says of a session. To attach, also how, and the start of the event it goes to. A session that is
+// published takes a Draft a Judgement read instead of going to it (`adopts`, P05-141).
 export type Compared =
   | { kind: 'own' }
   | { kind: 'hold'; heldFor: SessionHold }
@@ -38,6 +40,7 @@ export type Compared =
       reason: string | null;
       attachedBy: SessionAttachment;
       target: Date;
+      adopts: boolean;
     };
 
 export const OWN: Compared = { kind: 'own' };
@@ -64,12 +67,18 @@ interface Comparison {
   sourcePostId: string;
   events: CandidateEvent[];
   publishable: boolean;
+  publishes: boolean;
+}
+
+// Whether a session that will be published takes the event, a Draft a Judgement read, rather than going to it.
+function adopts(event: CandidateEvent | undefined, publishable: boolean, publishes: boolean): boolean {
+  return publishable && publishes && event?.readByJudgement === true;
 }
 
 // The answer the AI gave for the candidates the rules left.
 async function chosenByAi(
   tx: Prisma.TransactionClient,
-  { session, sourcePostId, events, publishable }: Comparison,
+  { session, sourcePostId, events, publishable, publishes }: Comparison,
 ): Promise<Compared> {
   const left = candidatesLeft(session, events);
   const stored = await tx.sameEventAnswer.findUnique({
@@ -98,7 +107,13 @@ async function chosenByAi(
   const target = chosen?.startsAt ?? session.startsAt;
   return (await holdsOneOf(tx, sourcePostId, applied.globalEventId))
     ? SEVERAL
-    : { ...applied, reason, attachedBy: SessionAttachment.ai, target };
+    : {
+        ...applied,
+        reason,
+        attachedBy: SessionAttachment.ai,
+        target,
+        adopts: adopts(chosen, publishable, publishes),
+      };
 }
 
 // The rules, then the answer the AI gave for the candidates they left. With both switches off nothing is looked at. A
@@ -108,7 +123,7 @@ export async function compared(
   tx: Prisma.TransactionClient,
   session: ComparedSession,
   sourcePostId: string,
-  { comparesTitles, choosesByAi }: StepSwitches,
+  { comparesTitles, choosesByAi, publishes }: StepSwitches,
   publishable = true,
 ): Promise<Compared> {
   if (!comparesTitles && !choosesByAi) {
@@ -122,12 +137,19 @@ export async function compared(
     if (choosesByAi && (await holdsOneOf(tx, sourcePostId, globalEventId))) {
       return SEVERAL;
     }
-    const target = events.find((event) => event.id === globalEventId)?.startsAt ?? session.startsAt;
+    const event = events.find(({ id }) => id === globalEventId);
     const reason = publishable ? TITLE_RULE : TITLE_RULE_WITHOUT_PLACE;
-    return { kind: 'attach', globalEventId, reason, attachedBy: SessionAttachment.rule, target };
+    return {
+      kind: 'attach',
+      globalEventId,
+      reason,
+      attachedBy: SessionAttachment.rule,
+      target: event?.startsAt ?? session.startsAt,
+      adopts: adopts(event, publishable, publishes),
+    };
   }
   if (match.kind === 'several') {
     return SEVERAL;
   }
-  return choosesByAi ? chosenByAi(tx, { session, sourcePostId, events, publishable }) : OWN;
+  return choosesByAi ? chosenByAi(tx, { session, sourcePostId, events, publishable, publishes }) : OWN;
 }

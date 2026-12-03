@@ -5,6 +5,7 @@
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -23,7 +24,8 @@ import {
   type PostWithOwnSessions,
   WITH_OWN_SESSIONS,
 } from './judgements.service.js';
-import { matchAmong, candidatesLeft, sameEventCandidates, type ComparedSession } from './same-event.js';
+import { matchAmong, candidatesLeft, type ComparedSession } from './same-event.js';
+import { sameEventCandidates } from './same-event-candidates.js';
 import { chooseSameEvent, failedChoice, type SameEventChoices, type SessionToCompare } from './same-event-choice.js';
 import { awaitsComparison } from './session-settling.js';
 import { verdictOf } from './session-verdict.js';

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -73,6 +74,52 @@ describe('The refusing rules', () => {
   it('keep a day alone against a time of that day, and the day after', () => {
     expect(refusalOf({ title: '특강', startsAt: AT_TWO }, { title: '특강', startsAt: THE_DAY })).toBeNull();
     expect(refusalOf({ title: '특강', startsAt: AT_TWO }, { title: '특강', startsAt: THE_NEXT_DAY })).toBeNull();
+  });
+});
+
+function at(iso: string): Date {
+  return new Date(`${iso}+09:00`);
+}
+
+describe('The day a title names', () => {
+  it.each<[string, string, string, string]>([
+    [
+      '2026년 건강주간 행사 <잔디 위 태극권> 프로그램 (11월 4일 수요일)',
+      '2026-11-05T15:30:00',
+      '2026년 건강주간 행사 <잔디 위 태극권> 프로그램 (11월 5일 목요일)',
+      '2026-11-05T15:30:00',
+    ],
+    ['[2시간, 10/19] 선배와의 대화', '2026-10-19T19:00:00', '특강', '2026-10-20T19:00:00'],
+    ['2026.10.28(수) SNU AI.MED Talks', '2026-10-29T17:00:00', 'SNU AI.MED Talks', '2026-10-29T17:00:00'],
+  ])('refuses %s at %s against %s at %s', (title, start, other, otherStart) => {
+    expect(refusalOf({ title, startsAt: at(start) }, { title: other, startsAt: at(otherStart) })).toBe(
+      'different_days',
+    );
+  });
+
+  it.each<[string, string, string, string]>([
+    [
+      '[2시간, 10/19] 선배와의 대화: 언론&방송 취업 활동 특강 OpenLnL',
+      '2026-10-19T19:00:00',
+      '[LnL 학생만 신청가능-특강] 10/19 기자는 어떻게 일할까',
+      '2026-10-19T19:00:00',
+    ],
+    [
+      '취업역량강화특강 참여자 모집(~11/1)',
+      '2026-11-04T16:00:00',
+      '2026학년도 취업역량강화특강',
+      '2026-11-04T16:00:00',
+    ],
+    [
+      '2026년 서울대학교 건강주간 행사 알림(11.4.~11.6.)',
+      '2026-11-05T11:40:00',
+      '건강주간 필라테스',
+      '2026-11-05T11:40:00',
+    ],
+    ['특강 11/3 또는 11/4', '2026-11-04T10:00:00', '특강', '2026-11-04T10:00:00'],
+    ['면접 전략 특강 11월 20일까지 신청', '2026-11-25T10:00:00', '면접 전략 특강', '2026-11-25T10:00:00'],
+  ])('says nothing of %s at %s against %s at %s', (title, start, other, otherStart) => {
+    expect(refusalOf({ title, startsAt: at(start) }, { title: other, startsAt: at(otherStart) })).toBeNull();
   });
 });
 
