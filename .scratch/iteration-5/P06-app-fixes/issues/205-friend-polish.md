@@ -1,7 +1,7 @@
 # 205: Friend polish after the owner's look at the friend pictures
 
 Parent: [P06 spec](../spec.md)
-Status: ready-for-human (built; waits for the owner's look at the emulator pictures)
+Status: done (merged in #998 on 2026-12-03, with P06-182)
 
 Native files: none. Releases: an app OTA update and a main-server deploy (no migration).
 
@@ -20,14 +20,14 @@ The owner's words on the friend pictures of 2026-12-03, in order:
 
 ## What changes
 
-| #   | Place                                   | Was                                                                     | Now                                                                                                                                                                                                                   |
-| --- | --------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Friend panel, "받은 요청 · N" band      | opaque `color.blue50`                                                   | the glass layer's tint inside a panel, `Glass level="field"` (the key colour at 5%): the map shows through it as through the rest of the panel                                                                        |
-| 2   | The map's 친구 button, red dot          | at the pill's outer top-right corner, half outside, white rim, by "›"   | on the people icon's upper right inside the pill (the map marks' dot badge inset, −3), its rim in the pill's navy                                                                                                     |
-| 3   | Friend sheet's moment, the two faces    | the Friend's face in the Friend ring, "나" without                      | both in the Friend ring (`Avatar ring="friend"`), the pair they now are                                                                                                                                               |
-| 4   | `friends-made` record of the accepter   | unread: a red dot in 오늘 › 지난 알림                                   | kept read at its time (`NotificationsService.schedule(…, { read: true })`, `readAt = at`); the other's stays unread and rings. The mock keeps its records read, since the User accepted every one the mock makes      |
-| 5   | Friend sheet's moment, the motion       | the faces slide together (RN Animated); A and B on a scratch branch     | A only (`moment-motion.tsx`): the faces meet with a small overshoot, a ring spreads once and fades, the words rise in; the ring is drawn in a box whose top is the sheet's rounded top, so it never reaches the map  |
-| 6   | 친구 ID field                           | small letters as typed                                                  | the letters drawn as capitals over the field (`InputBox capitals`), which keeps what was typed; the field's own letters are hidden and both are in a font of even widths, so the caret and the selection line up      |
+| #   | Place                                 | Was                                                                   | Now                                                                                                                                                                                                                 |
+| --- | ------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Friend panel, "받은 요청 · N" band    | opaque `color.blue50`                                                 | the glass layer's tint inside a panel, `Glass level="field"` (the key colour at 5%): the map shows through it as through the rest of the panel                                                                      |
+| 2   | The map's 친구 button, red dot        | at the pill's outer top-right corner, half outside, white rim, by "›" | on the people icon's upper right inside the pill (the map marks' dot badge inset, −3), its rim in the pill's navy                                                                                                   |
+| 3   | Friend sheet's moment, the two faces  | the Friend's face in the Friend ring, "나" without                    | both in the Friend ring (`Avatar ring="friend"`), the pair they now are                                                                                                                                             |
+| 4   | `friends-made` record of the accepter | unread: a red dot in 오늘 › 지난 알림                                 | kept read at its time (`NotificationsService.schedule(…, { read: true })`, `readAt = at`); the other's stays unread and rings. The mock keeps its records read, since the User accepted every one the mock makes    |
+| 5   | Friend sheet's moment, the motion     | the faces slide together (RN Animated); A and B on a scratch branch   | A only (`moment-motion.tsx`): the faces meet with a small overshoot, a ring spreads once and fades, the words rise in; the ring is drawn in a box whose top is the sheet's rounded top, so it never reaches the map |
+| 6   | 친구 ID field                         | small letters as typed                                                | the letters drawn as capitals over the field (`InputBox capitals`), which keeps what was typed; the field's own letters are hidden and both are in a font of even widths, so the caret and the selection line up    |
 
 Choices made here:
 
@@ -66,4 +66,11 @@ Not verified:
 ### Agent usage (2026-12-03)
 
 - Agent time: about 2 h 30 min in one session (an estimate), of which about 1 h on the emulator under heavy load; no subagents.
-- Tokens: not read out in this session.
+- Tokens, read afterwards from the session's transcript (02:27–05:42 KST): input 514, output 113,257; cache reads 60,700,290, cache writes 348,179.
+
+### Agent usage, later rounds (2026-12-03)
+
+The owner's and reviewers' rounds from 11:40 to 14:33 KST, up to the merge of #998: the dot on the shared part, the caret (fixed font from the start, no 9th key, then the field's own drawn caret), the panel's requests on its own ground, the group heads, the own ID's font and copy button, the label kept "공유 설정", the review fixes in tests and the Maestro flow, and the pictures.
+
+- Agent time: about 2 h 30 min in one session (an estimate), with one Explore subagent of about 1 min.
+- Tokens, from the session's transcript with the subagent's: input 496, output 142,136; cache reads 56,807,349, cache writes 406,411.
