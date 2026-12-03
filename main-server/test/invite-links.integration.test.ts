@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -119,7 +120,7 @@ describe('Accepting an Invite Link', () => {
     await acceptInviteLink(app, receiver, token);
 
     await vi.waitFor(() => {
-      expect(watcher.for(sender)).toEqual([
+      expect(watcher.for(sender).filter(({ name }) => name === 'friends-changed')).toEqual([
         { userIds: expect.arrayContaining([sender.id, receiver.id]) as unknown, name: 'friends-changed' },
       ]);
     });

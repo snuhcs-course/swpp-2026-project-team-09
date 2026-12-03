@@ -12,6 +12,7 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
@@ -77,6 +78,7 @@ const TONE: Record<NoticeKind, keyof typeof noticeTone> = {
   arrived: 'navy',
   late: 'request',
   'holder-note': 'navy',
+  'friends-made': 'navy',
   notice: 'invitation',
 };
 

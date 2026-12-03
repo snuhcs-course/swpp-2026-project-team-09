@@ -286,6 +286,9 @@ export function BottomSheet({
   );
 }
 
+// Where a head stands in its sheet: under the handle bar's touch area, inside the sheets' side padding.
+export const SHEET_HEAD_INSET = { top: space[6], side: space[5] } as const;
+
 const styles = StyleSheet.create({
   layer: { ...StyleSheet.absoluteFill },
   hidden: { display: 'none' },
@@ -304,10 +307,10 @@ const styles = StyleSheet.create({
   },
   opaque: { backgroundColor: color.surface, boxShadow: '0 -4px 24px rgba(14, 19, 48, 0.12)' },
   // The handle's touch area spans the sheet's top.
-  grip: { alignItems: 'center', justifyContent: 'center', height: space[6] },
+  grip: { alignItems: 'center', justifyContent: 'center', height: SHEET_HEAD_INSET.top },
   handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: color.border },
   // Every head has the same left edge, the sheets' 20; a body keeps the same side padding.
-  head: { paddingHorizontal: space[5], paddingBottom: space[3] },
+  head: { paddingHorizontal: SHEET_HEAD_INSET.side, paddingBottom: space[3] },
   title: { ...text.title, color: color.ink },
   // The Assistant's answer card closes its head with the same line (`card-header.tsx`).
   rule: { height: StyleSheet.hairlineWidth, backgroundColor: color.border },

@@ -58,13 +58,14 @@ describe('친구 요청', () => {
 });
 
 describe('the answers of 친구 요청', () => {
-  it('accepts a request with a toast', async () => {
+  it("accepts a request with the new Friend's sheet", async () => {
     const user = await openFriendScreen('/me/friends/requests');
 
     await user.press(screen.getAllByRole('button', { name: '수락' })[0]);
     await pass(1000);
 
-    expect(screen.getByText('한도경님과 친구가 됐어요')).toBeVisible();
+    expect(screen.getByRole('header', { name: '한도경님과 친구가 됐어요' })).toBeVisible();
+    expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByRole('header', { name: '받은 요청 · 2' })).toBeVisible();
   });
 

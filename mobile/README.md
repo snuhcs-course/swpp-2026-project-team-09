@@ -1010,7 +1010,13 @@ slide in from the right, each a `FullScreenPanel` whose "뒤로" goes back to wh
   its height, which looks the owner up before "추가" sends the Friend Request; each refusal under the field; and
   "초대 링크 보내기", which makes an Invite Link and opens the phone's share sheet (React Native's `Share`).
 - **The accept screen** of an Invite Link (`/invite/[token]`), which slides up: who sent it, "수락" and "거절", or why it
-  cannot be accepted, with "확인". "수락" closes it on 지도 with "{name}님과 친구가 됐어요"; "거절" only closes it.
+  cannot be accepted, with "확인". "수락" closes it on 지도 under the new Friend's sheet; "거절" only closes it.
+- **The friend sheet** (`screens/friends/friend-sheet.tsx`), over every screen, in place of a toast wherever two Users
+  become Friends on this phone (an Invite Link, a request accepted, two requests crossed, a 파티 member's request):
+  the two faces coming together once (0.6 s, still where the phone asks for less motion), "{name}님과 친구가 됐어요",
+  "{name}님에게 보이는 나" as the three levels of 위치 공유 changed in place, what shows now, and "확인". While the Master
+  Switch is off it says only the Timetable shows, with "켜기 ›" through the explanation before the location prompt.
+  오늘's record of the new friendship (`friends-made`, `/main?card=friend:<userId>`) and its push open it again.
 
 Only the friend panel's "+ 친구 추가" opens one of them in the app so far: 내 정보 and its 알림 lead to the others when
 they are built.

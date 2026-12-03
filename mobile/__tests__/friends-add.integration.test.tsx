@@ -7,16 +7,18 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Fable 5.2  prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import * as Clipboard from 'expo-clipboard';
 import { Platform, Share } from 'react-native';
-import { within } from '@testing-library/react-native';
+import { fireEvent, within } from '@testing-library/react-native';
 import { pass, screen, shownAddress } from './support/app';
 import { openFriendScreen } from './support/friends';
 import { FRIEND_PILL } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
+import { EVEN_FONT } from '@/design-system';
 
 // 친구 추가 against the mocks: the User's Friend ID, the lookup of another's and the Invite Link. 유지안 is no Friend,
 // 한도경 sent the User a Friend Request, 김민준 is a Friend and the User sent one to 백승호.
@@ -58,6 +60,15 @@ describe('내 친구 ID and the field', () => {
 
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith('7KX2M9QD');
     expect(screen.getByText('친구 ID를 복사했어요')).toBeOnTheScreen();
+  });
+
+  // P06-205: the owner's ID stood in another font than the one typed, its copy button right beside it.
+  it("is drawn in the field's even font, its copy button at the row's right end", async () => {
+    await openFriendScreen('/me/friends/add');
+
+    const id = screen.getByText('7KX2M9QD');
+    expect(id).toHaveStyle({ fontFamily: EVEN_FONT });
+    expect(screen.getByTestId('my-friend-id')).toHaveStyle({ justifyContent: 'space-between' });
   });
 
   // The section heads say what each part is: the field has no label of its own and no hint repeats them.
@@ -114,6 +125,62 @@ describe('the 친구 ID field and what is typed in it', () => {
   });
 });
 
+describe('the 친구 ID field as it looks', () => {
+  // P06-205: the typed letters stayed small while the User's own ID above is in capitals.
+  it('shows what is typed in capitals over the field, which keeps the small letters as typed', async () => {
+    const user = await openFriendScreen('/me/friends/add');
+
+    await user.type(screen.getByLabelText('친구 ID'), 'yj7a-4y6');
+
+    expect(screen.getByLabelText('친구 ID')).toHaveDisplayValue('yj7a-4y6');
+    expect(screen.getByLabelText('친구 ID')).toHaveStyle({ color: 'rgba(255, 255, 255, 0)' });
+    expect(within(screen.getByTestId('input-capitals')).getByText('YJ7A-4Y6')).toBeVisible();
+  });
+});
+
+// P06-205, the owner: Hangul and a ninth letter must feel natural. The field takes neither, and keeps what it had.
+describe("the 친구 ID field's limits", () => {
+  it('stops at eight letters and digits, and takes a pasted ID with its separators', async () => {
+    const user = await openFriendScreen('/me/friends/add');
+    const field = screen.getByLabelText('친구 ID');
+
+    await user.type(field, 'yj7a4y6zq');
+    expect(field).toHaveDisplayValue('yj7a4y6z');
+    await user.clear(field);
+    await user.paste(field, 'YJ7A-4Y6Z');
+    expect(field).toHaveDisplayValue('YJ7A-4Y6Z');
+    await user.clear(field);
+    await user.paste(field, ' yj7a 4y6z ');
+
+    expect(field).toHaveDisplayValue(' yj7a 4y6z ');
+    expect(screen.getByRole('button', { name: '찾기' })).toBeEnabled();
+  });
+
+  // P06-205: past eight the field took the key and gave it back a round trip later, and the caret stepped out and back.
+  it('takes no further key once the ID is whole, and lets a selection be replaced', async () => {
+    const user = await openFriendScreen('/me/friends/add');
+    const field = screen.getByLabelText('친구 ID');
+
+    await user.type(field, 'yj7a4y6z');
+    expect(field).toHaveProp('maxLength', 8);
+    await fireEvent(field, 'selectionChange', { nativeEvent: { selection: { start: 0, end: 8 } } });
+
+    expect(field).not.toHaveProp('maxLength', 8);
+  });
+
+  it('never shows Hangul, typed or pasted, alone or among letters', async () => {
+    const user = await openFriendScreen('/me/friends/add');
+    const field = screen.getByLabelText('친구 ID');
+
+    await user.type(field, 'yj7');
+    await user.paste(field, 'ㅛㅓ7ㅁ4ㅛ6ㅋ');
+    expect(field).toHaveDisplayValue('yj7');
+    await user.type(field, 'ㅁ');
+
+    expect(field).toHaveDisplayValue('yj7');
+  });
+});
+
 describe('친구 ID로 추가', () => {
   it('looks the owner up and sends a Friend Request, which waits', async () => {
     const user = await openFriendScreen('/me/friends/add');
@@ -147,7 +214,8 @@ describe('친구 ID로 추가', () => {
     await user.press(screen.getByRole('button', { name: '추가' }));
     await pass(1000);
 
-    expect(screen.getByText('한도경님과 친구가 됐어요')).toBeVisible();
+    expect(screen.getByRole('header', { name: '한도경님과 친구가 됐어요' })).toBeVisible();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });
 

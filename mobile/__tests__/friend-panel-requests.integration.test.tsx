@@ -3,12 +3,16 @@
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Fable 5.2  prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, fireEvent, within } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { FRIEND_PANEL_INSET } from '@/screens/main/friend-panel-inset';
-import { color, font } from '@/design-system';
+import { LISTS } from '@/screens/main/layout';
+import { color, font, mapMark } from '@/design-system';
+import { glass } from '@/design-system/tokens';
 import { pass, screen } from './support/app';
 import { FRIEND_PILL } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
@@ -26,7 +30,7 @@ jest.mock('@/hooks/use-reduce-motion', () => ({
 
 const SEARCH = '친구 검색';
 const REQUESTS = '받은 요청 · 3';
-const DOT = 'friend-request-dot';
+const DOT = 'friend-request:dot';
 
 beforeEach(async () => {
   jest.useFakeTimers();
@@ -110,8 +114,19 @@ describe("the friend panel's received requests on the friend rows' column", () =
 
     const inset = { paddingLeft: FRIEND_PANEL_INSET.left, paddingRight: FRIEND_PANEL_INSET.right };
     expect(screen.getByTestId('friend-panel-list').props.contentContainerStyle).toMatchObject(inset);
-    expect(screen.getByTestId('received-requests')).toHaveStyle({ ...inset, marginLeft: 0, marginRight: 0 });
+    expect(screen.getByTestId('received-requests')).toHaveStyle(inset);
     expect(block().getAllByTestId('list-row')).toHaveLength(3);
+  });
+});
+
+// P06-205: the owner saw the band as a block of its own colour inside the glass panel.
+describe("the friend panel's received requests' part", () => {
+  it("stands on the panel's own ground, a hairline under it", async () => {
+    await openPanel();
+
+    const part = screen.getByTestId('received-requests');
+    expect(part).not.toHaveStyle({ backgroundColor: glass.field.ground });
+    expect(part).toHaveStyle({ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border });
   });
 });
 
@@ -177,11 +192,11 @@ describe("the friend panel's rows and footer", () => {
     expect(list.getByText('심리학과')).toBeVisible();
   });
 
-  it('has "공유 설정" and "친구 추가" as two buttons of one width on the footer floor', async () => {
+  it('has "위치 공유 설정" and "친구 추가" as two buttons of one width on the footer floor', async () => {
     await openPanel();
 
     const floor = within(screen.getByTestId('footer-floor'));
-    const share = floor.getByRole('button', { name: '공유 설정' });
+    const share = floor.getByRole('button', { name: '위치 공유 설정' });
     const add = floor.getByRole('button', { name: '친구 추가' });
     expect(screen.getByTestId('friend-panel-share')).toHaveStyle({ flex: 1 });
     expect(screen.getByTestId('friend-panel-add')).toHaveStyle({ flex: 1 });
@@ -222,6 +237,22 @@ describe("the friend panel's list over the footer floor", () => {
 });
 
 describe("the dot on the map's 친구 button", () => {
+  // P06-205: the pill drew its own dot, further onto the pill than any other red dot; the owner wants the map marks' one.
+  it("is the map marks' red dot at the pill's upper right, half over its edge", async () => {
+    await openMain();
+
+    const pill = screen.getByRole('button', { name: FRIEND_PILL });
+    const onEdge = (1 - Math.SQRT1_2) * (LISTS.header / 2) - mapMark.badge.dot.side / 2;
+    expect(within(pill).getByTestId(DOT)).toHaveStyle({
+      position: 'absolute',
+      top: onEdge,
+      right: onEdge,
+      width: mapMark.badge.dot.side,
+      borderColor: color.surface,
+      backgroundColor: color.danger,
+    });
+  });
+
   it('shows while a received request waits, with 오늘 counting the same requests', async () => {
     await openMain();
 

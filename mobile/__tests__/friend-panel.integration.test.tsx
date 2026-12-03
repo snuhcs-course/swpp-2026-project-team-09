@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -58,7 +59,7 @@ function shownFriends(): string[] {
 // The groups' heads over the Friends, not the received requests' above the chips.
 function sectionHeaders(): unknown[] {
   return within(screen.getByTestId('friend-panel-list'))
-    .getAllByRole('header')
+    .queryAllByRole('header')
     .map((header) => header.props.children as unknown)
     .filter((words) => typeof words === 'string' && words.includes(' · '));
 }
@@ -138,7 +139,7 @@ describe("the friend panel's search and chips", () => {
     await user.press(screen.getByRole('button', { name: '지우기' }));
     await user.type(screen.getByLabelText(SEARCH), '김민');
     expect(shownFriends()).toEqual(['김민준']);
-    expect(sectionHeaders()).toEqual(['위치 켜짐 · 1']);
+    expect(sectionHeaders()).toEqual([]);
 
     await user.press(screen.getByRole('button', { name: '지우기' }));
     await user.type(screen.getByLabelText(SEARCH), '서지');
@@ -188,21 +189,21 @@ describe("the friend panel's footer and buttons", () => {
   it.each([
     ["the frame's twelve Friends", undefined],
     ['no Friends', 'listFriends'],
-  ])('has "공유 설정" and "친구 추가" but no banner of how many share, with %s', async (_, empty) => {
+  ])('has "위치 공유 설정" and "친구 추가" but no banner of how many share, with %s', async (_, empty) => {
     if (empty !== undefined) {
       process.env.EXPO_PUBLIC_MOCK_EMPTY = empty;
     }
     await openPanel();
 
     expect(screen.queryByText(/명과 위치 공유 중$/u)).toBeNull();
-    expect(screen.getByRole('button', { name: '공유 설정' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '위치 공유 설정' })).toBeVisible();
     expect(screen.getByRole('button', { name: '친구 추가' })).toBeVisible();
   });
 
-  it('closes and shows 내 정보 at its 위치 공유 card from "공유 설정"', async () => {
+  it('closes and shows 내 정보 at its 위치 공유 card from "위치 공유 설정"', async () => {
     const user = await openPanel();
 
-    await user.press(screen.getByRole('button', { name: '공유 설정' }));
+    await user.press(screen.getByRole('button', { name: '위치 공유 설정' }));
 
     expect(screen.queryByRole('header', { name: '친구 12' })).toBeNull();
     expect(screen.getByRole('tab', { name: '내 정보' })).toBeSelected();
@@ -216,5 +217,16 @@ describe("the friend panel's footer and buttons", () => {
 
     expect(screen.queryByRole('header', { name: '친구 12' })).toBeNull();
     expect(shownAddress()).toBe('/me/friends/add');
+  });
+});
+
+// P06-205: the owner found "위치 꺼짐 · 2" under the chip 위치 꺼짐 saying it again.
+describe("the friend panel's group heads", () => {
+  it('show in no chip of one group', async () => {
+    const user = await openPanel();
+
+    await user.press(screen.getByRole('button', { name: '위치 꺼짐 2' }));
+
+    expect(sectionHeaders()).toEqual([]);
   });
 });

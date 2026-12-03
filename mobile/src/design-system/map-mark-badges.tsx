@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -38,9 +39,22 @@ function partOf(testID: string | undefined, part: string): string {
   return testID === undefined ? `mark-${part}` : `${testID}:${part}`;
 }
 
+// Where the red dot stands on a shape whose upper right corner is rounded by `round`: its centre on the outline, half
+// over the edge (P06-205). A mark's own corner keeps `badge.dot.inset`.
+function dotOn(round: number): { top: number; right: number } {
+  const inset = (1 - Math.SQRT1_2) * round - badge.dot.side / 2;
+  return { top: inset, right: inset };
+}
+
 // The signals on a mark or a pill (P06-128), one part at fixed corners of its inside: the red dot or a glyph badge at
 // the upper right, the count, a dark pill, at the lower right. A glyph badge takes the upper right before the dot.
-export function MarkBadges({ dot = false, glyph, count = 0, testID }: MarkSignals & { testID?: string }): ReactElement {
+export function MarkBadges({
+  dot = false,
+  glyph,
+  count = 0,
+  round,
+  testID,
+}: MarkSignals & { round?: number; testID?: string }): ReactElement {
   return (
     <>
       {glyph === undefined ? null : (
@@ -50,7 +64,9 @@ export function MarkBadges({ dot = false, glyph, count = 0, testID }: MarkSignal
           </RoundGlyph>
         </View>
       )}
-      {dot && glyph === undefined ? <View style={styles.dot} testID={partOf(testID, 'dot')} /> : null}
+      {dot && glyph === undefined ? (
+        <View style={[styles.dot, round !== undefined && dotOn(round)]} testID={partOf(testID, 'dot')} />
+      ) : null}
       {count > 0 ? (
         <View style={styles.count} testID={partOf(testID, 'count')}>
           <RoundGlyph height={badge.count.height - 2 * badge.count.edge} style={styles.countText}>

@@ -3,10 +3,12 @@
  *
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
+import { showFriendSheet } from '@/features/friends/friend-sheet-asked';
 import type { VisitOrigin } from '@/navigation/map-visit';
 import { openCard } from '@/push/asked-card';
 import { fallbackFor, readCardAddress, roomAddress } from '@/push/card-address';
@@ -31,6 +33,11 @@ export function openAddress(address: string, from: VisitOrigin | null = null): v
   }
   if (card.kind === 'room') {
     router.push(roomAddress(card.id));
+    return;
+  }
+  // A new friendship, `friend:<userId>`, opens the Friend's sheet over where the User is.
+  if (card.kind === 'friend') {
+    showFriendSheet(card.id);
     return;
   }
   if (card.kind === 'find-parties') {

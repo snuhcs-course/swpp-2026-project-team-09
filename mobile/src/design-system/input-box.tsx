@@ -2,10 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useState } from 'react';
-import { type StyleProp, StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
+import { Platform, type StyleProp, StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
+import { Text } from './scaled-text';
 import { TextEntry, type TextEntryProps } from './text-entry';
 import { color, radius, size, space, text } from './tokens';
 
@@ -28,9 +30,89 @@ export type InputBoxProps = Omit<TextEntryProps, 'style' | 'placeholderTextColor
   inset?: { left: number; right: number };
   // Styles the box, not the words.
   boxStyle?: StyleProp<ViewStyle>;
+  // Latin letters drawn as capitals, while the field keeps what was typed. Not with `leading`.
+  capitals?: boolean;
 };
 
+// A font whose letters are all one width, so that a capital stands where its small letter would. A 친구 ID is shown in
+// it wherever it stands, as it is typed (P06 ticket 205).
+export const EVEN_FONT = Platform.select({ ios: 'Menlo', default: 'monospace' });
+
+// What was typed with its Latin letters in capitals, letter for letter.
+export function capitalsOf(typed: string): string {
+  return typed.replaceAll(/[a-z]/gu, (letter) => letter.toUpperCase());
+}
+
+// A field that only looks capital: rewriting its value to capitals while a keyboard composes typed each letter twice
+// (P06 ticket 194), and so does `textTransform` on Android. Its own letters are hidden and the capitals drawn over them
+// in a font of even widths, so that the caret, the selection and its handles stand where they would (P06 ticket 205).
+// The field keeps that font while empty too, as a change of font moved the caret; its placeholder is drawn here in the
+// app's own font instead.
+function Capitals({
+  typed,
+  placeholder,
+  inset,
+  disabled,
+}: {
+  typed: string;
+  placeholder: string | undefined;
+  inset: InputBoxProps['inset'];
+  disabled: boolean;
+}): ReactElement | null {
+  const empty = typed === '';
+  if (empty && placeholder === undefined) {
+    return null;
+  }
+  return (
+    <View style={styles.over} testID={empty ? 'input-placeholder' : 'input-capitals'}>
+      <Text
+        numberOfLines={1}
+        style={[
+          styles.words,
+          empty ? styles.placeholder : styles.even,
+          disabled && styles.disabledWords,
+          inset && { paddingLeft: inset.left, paddingRight: inset.right },
+        ]}
+      >
+        {empty ? placeholder : capitalsOf(typed)}
+      </Text>
+    </View>
+  );
+}
+
+// The words the field holds as each key lands, until its owner gives others: the owner's value comes a commit or more
+// behind the keys, and capitals drawn from it stood short of the caret (P06 ticket 205). A value the field itself sent
+// is an echo, never a step back.
+function useShown(
+  value: string | undefined,
+  onChangeText: ((text: string) => void) | undefined,
+): { words: string; onChangeText: (text: string) => void } {
+  const [words, setWords] = useState(value ?? '');
+  const [given, setGiven] = useState(value);
+  const [sent, setSent] = useState<readonly string[]>([]);
+  if (value !== given) {
+    setGiven(value);
+    const echo = sent.indexOf(value ?? '');
+    if (echo === -1) {
+      setWords(value ?? '');
+      setSent([]);
+    } else {
+      setSent(sent.slice(echo + 1));
+    }
+  }
+  return {
+    words,
+    onChangeText: (next) => {
+      setWords(next);
+      setSent((before) => [...before, next]);
+      onChangeText?.(next);
+    },
+  };
+}
+
 const MULTILINE_HEIGHT = 96;
+// Android draws a field whose colour is 'transparent' in its default ink: white at no alpha hides the words.
+const HIDDEN = 'rgba(255, 255, 255, 0)';
 
 interface Looks {
   entry: boolean;
@@ -78,6 +160,7 @@ export function InputBox({
   trailing,
   inset,
   boxStyle,
+  capitals = false,
   multiline = false,
   onFocus,
   onBlur,
@@ -87,11 +170,14 @@ export function InputBox({
   const entry = look === 'entry';
   const looks = { entry, fixed: entry ? size.touchMin : height, multiline, disabled };
   const beside = leading !== undefined || trailing !== undefined;
+  const shown = useShown(field.value, field.onChangeText);
+  const typed = capitals ? shown.words : '';
   return (
     <View style={[boxLook(looks, { invalid, focused, beside }), boxStyle]}>
       {leading}
       <TextEntry
         {...field}
+        {...(capitals ? { onChangeText: shown.onChangeText } : {})}
         accessibilityState={{ disabled }}
         editable={!disabled}
         multiline={multiline}
@@ -103,9 +189,11 @@ export function InputBox({
           setFocused(true);
           onFocus?.(event);
         }}
-        placeholderTextColor={entry ? color.inkSubtle : color.inkMuted}
-        style={wordsLook(looks, inset)}
+        placeholderTextColor={capitals ? HIDDEN : entry ? color.inkSubtle : color.inkMuted}
+        {...(capitals ? { cursorColor: color.ink } : {})}
+        style={[wordsLook(looks, inset), capitals && styles.hidden]}
       />
+      {capitals ? <Capitals disabled={disabled} inset={inset} placeholder={field.placeholder} typed={typed} /> : null}
       {trailing}
     </View>
   );
@@ -151,4 +239,10 @@ const styles = StyleSheet.create({
   level: { height: '100%', paddingVertical: 0 },
   multiline: { textAlignVertical: 'top' },
   disabledWords: { color: color.inkMuted },
+  over: { ...StyleSheet.absoluteFill, justifyContent: 'center', pointerEvents: 'none' },
+  // As tall as its line, centred in the box as the field's own words are.
+  even: { flexGrow: 0, fontFamily: EVEN_FONT },
+  // From the start, so that the caret never moves with a change of font.
+  hidden: { fontFamily: EVEN_FONT, color: HIDDEN },
+  placeholder: { flexGrow: 0, color: color.inkMuted },
 });
