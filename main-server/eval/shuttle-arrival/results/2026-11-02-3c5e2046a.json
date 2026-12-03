@@ -1,0 +1,515 @@
+{
+  "date": "2026-11-02",
+  "commit": "3c5e2046a",
+  "at": "2026-12-03T13:33:12.274Z",
+  "summaries": [
+    {
+      "name": "product, development-day rides",
+      "leads": {
+        "n": 2246,
+        "maeSeconds": 86.07479964381122,
+        "medianAbsSeconds": 45,
+        "p90AbsSeconds": 210,
+        "biasSeconds": -18.690115761353518,
+        "withinOneMinute": 0.6282279608192342,
+        "withinTwoMinutes": 0.7849510240427426,
+        "missed": 0.1714158504007124,
+        "waitedLonger": 0.20035618878005343,
+        "gone": 0.18833481745325023
+      },
+      "grid": {
+        "n": 9182,
+        "maeSeconds": 129.78588542801134,
+        "medianAbsSeconds": 60,
+        "p90AbsSeconds": 375,
+        "biasSeconds": -68.09932476584622,
+        "withinOneMinute": 0.5369200609888913,
+        "withinTwoMinutes": 0.7147680243955565,
+        "missed": 0.16782835983445873,
+        "waitedLonger": 0.29525157917664996,
+        "gone": 0.17033326072751034
+      },
+      "byLead": {
+        "2": {
+          "n": 1029,
+          "maeSeconds": 49.29640427599611,
+          "medianAbsSeconds": 30,
+          "p90AbsSeconds": 105,
+          "biasSeconds": 30.655004859086493,
+          "withinOneMinute": 0.7803692905733722,
+          "withinTwoMinutes": 0.924198250728863,
+          "missed": 0.2031098153547133,
+          "waitedLonger": 0.01652089407191448,
+          "gone": 0.2099125364431487
+        },
+        "5": {
+          "n": 871,
+          "maeSeconds": 77.74052812858783,
+          "medianAbsSeconds": 60,
+          "p90AbsSeconds": 180,
+          "biasSeconds": -13.588978185993112,
+          "withinOneMinute": 0.5924225028702641,
+          "withinTwoMinutes": 0.7692307692307693,
+          "missed": 0.16073478760045926,
+          "waitedLonger": 0.2468427095292767,
+          "gone": 0.18714121699196326
+        },
+        "10": {
+          "n": 346,
+          "maeSeconds": 216.4335260115607,
+          "medianAbsSeconds": 180,
+          "p90AbsSeconds": 465,
+          "biasSeconds": -178.28323699421966,
+          "withinOneMinute": 0.2658959537572254,
+          "withinTwoMinutes": 0.41040462427745666,
+          "missed": 0.10404624277456648,
+          "waitedLonger": 0.630057803468208,
+          "gone": 0.12716763005780346
+        }
+      },
+      "byBand": {
+        "08-11": {
+          "n": 614,
+          "maeSeconds": 84.86970684039088,
+          "medianAbsSeconds": 45,
+          "p90AbsSeconds": 225,
+          "biasSeconds": -22.91530944625407,
+          "withinOneMinute": 0.6156351791530945,
+          "withinTwoMinutes": 0.7915309446254072,
+          "missed": 0.1742671009771987,
+          "waitedLonger": 0.21009771986970685,
+          "gone": 0.1986970684039088
+        },
+        "11-14": {
+          "n": 635,
+          "maeSeconds": 88.48031496062993,
+          "medianAbsSeconds": 45,
+          "p90AbsSeconds": 225,
+          "biasSeconds": -20.16220472440945,
+          "withinOneMinute": 0.6283464566929133,
+          "withinTwoMinutes": 0.7811023622047244,
+          "missed": 0.1700787401574803,
+          "waitedLonger": 0.2015748031496063,
+          "gone": 0.1858267716535433
+        },
+        "14-17": {
+          "n": 606,
+          "maeSeconds": 76.47524752475248,
+          "medianAbsSeconds": 45,
+          "p90AbsSeconds": 180,
+          "biasSeconds": -2.8217821782178216,
+          "withinOneMinute": 0.66996699669967,
+          "withinTwoMinutes": 0.8267326732673267,
+          "missed": 0.16996699669966997,
+          "waitedLonger": 0.16006600660066006,
+          "gone": 0.19801980198019803
+        },
+        "17-19": {
+          "n": 391,
+          "maeSeconds": 98.93861892583121,
+          "medianAbsSeconds": 45,
+          "p90AbsSeconds": 225,
+          "biasSeconds": -34.25831202046036,
+          "withinOneMinute": 0.5831202046035806,
+          "withinTwoMinutes": 0.7161125319693095,
+          "missed": 0.17135549872122763,
+          "waitedLonger": 0.24552429667519182,
+          "gone": 0.16112531969309463
+        },
+        "19-21": {
+          "n": 0,
+          "maeSeconds": null,
+          "medianAbsSeconds": null,
+          "p90AbsSeconds": null,
+          "biasSeconds": null,
+          "withinOneMinute": null,
+          "withinTwoMinutes": null,
+          "missed": null,
+          "waitedLonger": null,
+          "gone": null
+        }
+      }
+    },
+    {
+      "name": "product, shipped seed",
+      "leads": {
+        "n": 2246,
+        "maeSeconds": 86.48886910062333,
+        "medianAbsSeconds": 45,
+        "p90AbsSeconds": 210,
+        "biasSeconds": -17.46126447016919,
+        "withinOneMinute": 0.6242208370436332,
+        "withinTwoMinutes": 0.782279608192342,
+        "missed": 0.17809439002671415,
+        "waitedLonger": 0.19768477292965272,
+        "gone": 0.19367764915405164
+      },
+      "grid": {
+        "n": 9182,
+        "maeSeconds": 130.45632759747332,
+        "medianAbsSeconds": 60,
+        "p90AbsSeconds": 375,
+        "biasSeconds": -68.02744500108909,
+        "withinOneMinute": 0.5346329775648007,
+        "withinTwoMinutes": 0.7116096710956219,
+        "missed": 0.17000653452406883,
+        "waitedLonger": 0.29536048791113045,
+        "gone": 0.17174907427575692
+      },
+      "byLead": {
+        "2": {
+          "n": 1029,
+          "maeSeconds": 49.99611273080661,
+          "medianAbsSeconds": 30,
+          "p90AbsSeconds": 105,
+          "biasSeconds": 31.121477162293488,
+          "withinOneMinute": 0.7755102040816326,
+          "withinTwoMinutes": 0.9144800777453839,
+          "missed": 0.20796890184645286,
+          "waitedLonger": 0.01652089407191448,
+          "gone": 0.21865889212827988
+        },
+        "5": {
+          "n": 871,
+          "maeSeconds": 77.91274397244547,
+          "medianAbsSeconds": 60,
+          "p90AbsSeconds": 180,
+          "biasSeconds": -12.00459242250287,
+          "withinOneMinute": 0.5901262916188289,
+          "withinTwoMinutes": 0.7703788748564868,
+          "missed": 0.1687715269804822,
+          "waitedLonger": 0.24110218140068887,
+          "gone": 0.18714121699196326
+        },
+        "10": {
+          "n": 346,
+          "maeSeconds": 216.60693641618496,
+          "medianAbsSeconds": 183,
+          "p90AbsSeconds": 465,
+          "biasSeconds": -175.68208092485548,
+          "withinOneMinute": 0.26011560693641617,
+          "withinTwoMinutes": 0.4190751445086705,
+          "missed": 0.11271676300578035,
+          "waitedLonger": 0.6271676300578035,
+          "gone": 0.13583815028901733
+        }
+      },
+      "byBand": {
+        "08-11": {
+          "n": 614,
+          "maeSeconds": 87.41042345276873,
+          "medianAbsSeconds": 45,
+          "p90AbsSeconds": 225,
+          "biasSeconds": -21.254071661237784,
+          "withinOneMinute": 0.6123778501628665,
+          "withinTwoMinutes": 0.7752442996742671,
+          "missed": 0.1775244299674267,
+          "waitedLonger": 0.21009771986970685,
+          "gone": 0.21172638436482086
+        },
+        "11-14": {
+          "n": 635,
+          "maeSeconds": 87.34645669291339,
+          "medianAbsSeconds": 45,
+          "p90AbsSeconds": 225,
+          "biasSeconds": -21.296062992125986,
+          "withinOneMinute": 0.6409448818897637,
+          "withinTwoMinutes": 0.7748031496062993,
+          "missed": 0.16062992125984252,
+          "waitedLonger": 0.1984251968503937,
+          "gone": 0.1826771653543307
+        },
+        "14-17": {
+          "n": 606,
+          "maeSeconds": 76.42574257425743,
+          "medianAbsSeconds": 45,
+          "p90AbsSeconds": 180,
+          "biasSeconds": 0.7425742574257426,
+          "withinOneMinute": 0.6485148514851485,
+          "withinTwoMinutes": 0.8382838283828383,
+          "missed": 0.19636963696369636,
+          "waitedLonger": 0.1551155115511551,
+          "gone": 0.20297029702970298
+        },
+        "17-19": {
+          "n": 391,
+          "maeSeconds": 99.24552429667519,
+          "medianAbsSeconds": 45,
+          "p90AbsSeconds": 225,
+          "biasSeconds": -33.491048593350385,
+          "withinOneMinute": 0.578005115089514,
+          "withinTwoMinutes": 0.7186700767263428,
+          "missed": 0.17902813299232737,
+          "waitedLonger": 0.24296675191815856,
+          "gone": 0.16879795396419436
+        },
+        "19-21": {
+          "n": 0,
+          "maeSeconds": null,
+          "medianAbsSeconds": null,
+          "p90AbsSeconds": null,
+          "biasSeconds": null,
+          "withinOneMinute": null,
+          "withinTwoMinutes": null,
+          "missed": null,
+          "waitedLonger": null,
+          "gone": null
+        }
+      }
+    },
+    {
+      "name": "baseline: positions + distance",
+      "leads": {
+        "n": 2246,
+        "maeSeconds": 98.72662511130899,
+        "medianAbsSeconds": 60,
+        "p90AbsSeconds": 240,
+        "biasSeconds": -10.809439002671416,
+        "withinOneMinute": 0.51246660730187,
+        "withinTwoMinutes": 0.7506678539626002,
+        "missed": 0.2591273374888691,
+        "waitedLonger": 0.2284060552092609,
+        "gone": 0.24577025823686555
+      },
+      "grid": {
+        "n": 9182,
+        "maeSeconds": 137.2016989762579,
+        "medianAbsSeconds": 75,
+        "p90AbsSeconds": 375,
+        "biasSeconds": -58.14724460901764,
+        "withinOneMinute": 0.47723807449357436,
+        "withinTwoMinutes": 0.6762143323894576,
+        "missed": 0.22206490960575037,
+        "waitedLonger": 0.3006970159006752,
+        "gone": 0.20028316270964933
+      },
+      "byLead": {
+        "2": {
+          "n": 1029,
+          "maeSeconds": 62.392614188532555,
+          "medianAbsSeconds": 45,
+          "p90AbsSeconds": 135,
+          "biasSeconds": 29.430515063168123,
+          "withinOneMinute": 0.6501457725947521,
+          "withinTwoMinutes": 0.8950437317784257,
+          "missed": 0.26239067055393583,
+          "waitedLonger": 0.08746355685131195,
+          "gone": 0.20796890184645286
+        },
+        "5": {
+          "n": 871,
+          "maeSeconds": 91.69001148105626,
+          "medianAbsSeconds": 75,
+          "p90AbsSeconds": 195,
+          "biasSeconds": -2.2227324913892077,
+          "withinOneMinute": 0.4580941446613088,
+          "withinTwoMinutes": 0.7451205510907003,
+          "missed": 0.27324913892078073,
+          "waitedLonger": 0.26865671641791045,
+          "gone": 0.3030998851894374
+        },
+        "10": {
+          "n": 346,
+          "maeSeconds": 224.4971098265896,
+          "medianAbsSeconds": 195,
+          "p90AbsSeconds": 465,
+          "biasSeconds": -152.09826589595374,
+          "withinOneMinute": 0.2398843930635838,
+          "withinTwoMinutes": 0.3352601156069364,
+          "missed": 0.2138728323699422,
+          "waitedLonger": 0.546242774566474,
+          "gone": 0.2138728323699422
+        }
+      },
+      "byBand": {
+        "08-11": {
+          "n": 614,
+          "maeSeconds": 97.28013029315962,
+          "medianAbsSeconds": 60,
+          "p90AbsSeconds": 240,
+          "biasSeconds": -19.104234527687296,
+          "withinOneMinute": 0.511400651465798,
+          "withinTwoMinutes": 0.742671009771987,
+          "missed": 0.23615635179153094,
+          "waitedLonger": 0.252442996742671,
+          "gone": 0.22149837133550487
+        },
+        "11-14": {
+          "n": 635,
+          "maeSeconds": 105.26141732283465,
+          "medianAbsSeconds": 75,
+          "p90AbsSeconds": 255,
+          "biasSeconds": -11.941732283464567,
+          "withinOneMinute": 0.49133858267716535,
+          "withinTwoMinutes": 0.7417322834645669,
+          "missed": 0.26614173228346455,
+          "waitedLonger": 0.24251968503937008,
+          "gone": 0.25354330708661416
+        },
+        "14-17": {
+          "n": 606,
+          "maeSeconds": 87.36633663366337,
+          "medianAbsSeconds": 60,
+          "p90AbsSeconds": 210,
+          "biasSeconds": 7.574257425742574,
+          "withinOneMinute": 0.566006600660066,
+          "withinTwoMinutes": 0.7904290429042904,
+          "missed": 0.2706270627062706,
+          "waitedLonger": 0.16336633663366337,
+          "gone": 0.2706270627062706
+        },
+        "17-19": {
+          "n": 391,
+          "maeSeconds": 107.9923273657289,
+          "medianAbsSeconds": 75,
+          "p90AbsSeconds": 240,
+          "biasSeconds": -24.437340153452684,
+          "withinOneMinute": 0.46547314578005117,
+          "withinTwoMinutes": 0.7161125319693095,
+          "missed": 0.2659846547314578,
+          "waitedLonger": 0.26854219948849106,
+          "gone": 0.23273657289002558
+        },
+        "19-21": {
+          "n": 0,
+          "maeSeconds": null,
+          "medianAbsSeconds": null,
+          "p90AbsSeconds": null,
+          "biasSeconds": null,
+          "withinOneMinute": null,
+          "withinTwoMinutes": null,
+          "missed": null,
+          "waitedLonger": null,
+          "gone": null
+        }
+      }
+    },
+    {
+      "name": "baseline: average wait",
+      "leads": {
+        "n": 2246,
+        "maeSeconds": 136.22484416740872,
+        "medianAbsSeconds": 90,
+        "p90AbsSeconds": 390,
+        "biasSeconds": -53.79919857524488,
+        "withinOneMinute": 0,
+        "withinTwoMinutes": 0.8459483526268923,
+        "missed": 0.45814781834372215,
+        "waitedLonger": 0.5418521816562778,
+        "gone": 0.3134461264470169
+      },
+      "grid": {
+        "n": 9182,
+        "maeSeconds": 206.93116967980833,
+        "medianAbsSeconds": 135,
+        "p90AbsSeconds": 510,
+        "biasSeconds": -127.76606403833587,
+        "withinOneMinute": 0.24362883903289043,
+        "withinTwoMinutes": 0.4529514267044217,
+        "missed": 0.2590938793291222,
+        "waitedLonger": 0.49727728163798735,
+        "gone": 0.2305597908952298
+      },
+      "byLead": {
+        "2": {
+          "n": 1029,
+          "maeSeconds": 89.955296404276,
+          "medianAbsSeconds": 90,
+          "p90AbsSeconds": 90,
+          "biasSeconds": 89.955296404276,
+          "withinOneMinute": 0,
+          "withinTwoMinutes": 1,
+          "missed": 1,
+          "waitedLonger": 0,
+          "gone": 0.6841593780369291
+        },
+        "5": {
+          "n": 871,
+          "maeSeconds": 90.03559127439725,
+          "medianAbsSeconds": 90,
+          "p90AbsSeconds": 90,
+          "biasSeconds": -90.03559127439725,
+          "withinOneMinute": 0,
+          "withinTwoMinutes": 1,
+          "missed": 0,
+          "waitedLonger": 1,
+          "gone": 0
+        },
+        "10": {
+          "n": 346,
+          "maeSeconds": 390.1040462427746,
+          "medianAbsSeconds": 390,
+          "p90AbsSeconds": 390,
+          "biasSeconds": -390.1040462427746,
+          "withinOneMinute": 0,
+          "withinTwoMinutes": 0,
+          "missed": 0,
+          "waitedLonger": 1,
+          "gone": 0
+        }
+      },
+      "byBand": {
+        "08-11": {
+          "n": 614,
+          "maeSeconds": 129.08794788273616,
+          "medianAbsSeconds": 90,
+          "p90AbsSeconds": 390,
+          "biasSeconds": -37.328990228013026,
+          "withinOneMinute": 0,
+          "withinTwoMinutes": 0.8697068403908795,
+          "missed": 0.509771986970684,
+          "waitedLonger": 0.49022801302931596,
+          "gone": 0.3469055374592834
+        },
+        "11-14": {
+          "n": 635,
+          "maeSeconds": 126.85511811023622,
+          "medianAbsSeconds": 90,
+          "p90AbsSeconds": 390,
+          "biasSeconds": -42.17795275590551,
+          "withinOneMinute": 0,
+          "withinTwoMinutes": 0.8771653543307086,
+          "missed": 0.47086614173228347,
+          "waitedLonger": 0.5291338582677165,
+          "gone": 0.3165354330708661
+        },
+        "14-17": {
+          "n": 606,
+          "maeSeconds": 151.9108910891089,
+          "medianAbsSeconds": 90,
+          "p90AbsSeconds": 390,
+          "biasSeconds": -78.61386138613861,
+          "withinOneMinute": 0,
+          "withinTwoMinutes": 0.7937293729372937,
+          "missed": 0.4075907590759076,
+          "waitedLonger": 0.5924092409240924,
+          "gone": 0.28217821782178215
+        },
+        "17-19": {
+          "n": 391,
+          "maeSeconds": 138.33759590792837,
+          "medianAbsSeconds": 90,
+          "p90AbsSeconds": 390,
+          "biasSeconds": -60.076726342711,
+          "withinOneMinute": 0,
+          "withinTwoMinutes": 0.8388746803069054,
+          "missed": 0.43478260869565216,
+          "waitedLonger": 0.5652173913043478,
+          "gone": 0.30434782608695654
+        },
+        "19-21": {
+          "n": 0,
+          "maeSeconds": null,
+          "medianAbsSeconds": null,
+          "p90AbsSeconds": null,
+          "biasSeconds": null,
+          "withinOneMinute": null,
+          "withinTwoMinutes": null,
+          "missed": null,
+          "waitedLonger": null,
+          "gone": null
+        }
+      }
+    }
+  ]
+}

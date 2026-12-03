@@ -3,6 +3,7 @@
  *
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-05  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -147,7 +148,7 @@ function median(values: number[]): number {
   return ((sorted[middle] ?? 0) + (sorted[sorted.length - 1 - middle] ?? 0)) / 2;
 }
 
-function medianRides(rides: Ride[]): ShuttleTiming['rides'] {
+function ridesBy(rides: Ride[], pick: (samples: number[]) => number): ShuttleTiming['rides'] {
   const pairs = new Map<string, { from: number; to: number; band: ShuttleBand; samples: number[] }>();
   for (const { from, to, band, seconds } of rides) {
     const key = `${from} ${to} ${band}`;
@@ -157,9 +158,24 @@ function medianRides(rides: Ride[]): ShuttleTiming['rides'] {
   }
   const timing: ShuttleTiming['rides'] = {};
   for (const { from, to, band, samples } of pairs.values()) {
-    (timing[from] ??= {})[to] = { ...timing[from]?.[to], [band]: Math.round(median(samples)) };
+    (timing[from] ??= {})[to] = { ...timing[from]?.[to], [band]: Math.round(pick(samples)) };
   }
   return timing;
+}
+
+function medianRides(rides: Ride[]): ShuttleTiming['rides'] {
+  return ridesBy(rides, median);
+}
+
+// The arrival estimate's share (P04 ticket 100).
+export const ARRIVAL_RIDE_SHARE = 0.25;
+
+// Each pair and band's ride at a percentile: the sample at rank ⌈share × n⌉, rounded.
+export function ridesAt(rides: Ride[], share: number): ShuttleTiming['rides'] {
+  return ridesBy(rides, (samples) => {
+    const sorted = samples.toSorted((a, b) => a - b);
+    return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(share * sorted.length) - 1))] ?? 0;
+  });
 }
 
 // All the times derived from these days, which the score reads. R11's 75% decides what is scored: a wait here takes any
@@ -171,7 +187,13 @@ export function deriveTiming(days: CleanedDay[]): ShuttleTiming {
       waits[stop] = { ...waits[stop], [band]: Math.round(waitSeconds) };
     }
   }
-  return { days: days.map(({ date }) => date), waits, rides: medianRides(days.flatMap((day) => ridesOf(day))) };
+  const rides = days.flatMap((day) => ridesOf(day));
+  return {
+    days: days.map(({ date }) => date),
+    waits,
+    rides: medianRides(rides),
+    arrivalRides: ridesAt(rides, ARRIVAL_RIDE_SHARE),
+  };
 }
 
 // What seed/shuttle-timing.json gives the app, as the PM decided on #201 on 2026-11-05: no wait, so the fallback
@@ -185,16 +207,24 @@ export function shippedTiming(days: CleanedDay[]): ShuttleTiming {
     }
   }
   const timing = deriveTiming(days);
-  const rides: ShuttleTiming['rides'] = {};
-  for (const [from, ends] of Object.entries(timing.rides)) {
-    for (const [to, bands] of Object.entries(ends)) {
-      for (const band of SHUTTLE_BANDS) {
-        const seconds = bands[band];
-        if (seconds !== undefined && (daysLogged.get(`${from} ${to} ${band}`) ?? 0) >= 2) {
-          (rides[from] ??= {})[to] = { ...rides[from]?.[to], [band]: seconds };
+  const twoDays = (all: ShuttleTiming['rides']): ShuttleTiming['rides'] => {
+    const rides: ShuttleTiming['rides'] = {};
+    for (const [from, ends] of Object.entries(all)) {
+      for (const [to, bands] of Object.entries(ends)) {
+        for (const band of SHUTTLE_BANDS) {
+          const seconds = bands[band];
+          if (seconds !== undefined && (daysLogged.get(`${from} ${to} ${band}`) ?? 0) >= 2) {
+            (rides[from] ??= {})[to] = { ...rides[from]?.[to], [band]: seconds };
+          }
         }
       }
     }
-  }
-  return { days: timing.days, waits: {}, rides };
+    return rides;
+  };
+  return {
+    days: timing.days,
+    waits: {},
+    rides: twoDays(timing.rides),
+    arrivalRides: twoDays(timing.arrivalRides ?? {}),
+  };
 }
