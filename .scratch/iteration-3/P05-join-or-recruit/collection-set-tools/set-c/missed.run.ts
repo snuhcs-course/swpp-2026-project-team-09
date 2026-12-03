@@ -18,7 +18,8 @@ import {
   mayPublish,
   type SystemSession,
 } from '../../../../../main-server/eval/collection/score-c.ts';
-import { goldCSchema, LABEL_FILES, readCollectionFile, setCSchema } from '../../../../../main-server/eval/collection/sets.ts';
+import { LABEL_FILES, readCollectionFile } from '../../../../../main-server/eval/collection/sets.ts';
+import { goldCSchema, setCSchema } from '../../../../../main-server/eval/collection/sets-c.ts';
 
 const RUN = new URL('../../../../../main-server/eval/results/collection-c-experiments/', import.meta.url);
 const seoul = (at: Date): { day: string; minute: number } => {

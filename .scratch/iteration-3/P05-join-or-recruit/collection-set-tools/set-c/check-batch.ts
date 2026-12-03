@@ -7,7 +7,8 @@
 // Checks a batch of set C labels: `node check-batch.ts <batch.yaml> <first id> <last id>`. The batch is `items:` alone.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { labelsCSchema, placeLabels } from '../../../../../main-server/eval/collection/sets.ts';
+import { placeLabels } from '../../../../../main-server/eval/collection/sets.ts';
+import { labelsCSchema } from '../../../../../main-server/eval/collection/sets-c.ts';
 
 const require = createRequire(new URL('../../../../../main-server/package.json', import.meta.url));
 const { parse } = require('yaml') as typeof import('yaml');

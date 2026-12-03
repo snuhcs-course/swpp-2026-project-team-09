@@ -14,6 +14,7 @@ items:
         place: 101 아시아연구소
         online: true
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -38,6 +39,7 @@ items:
         place: none
         online: false
         placeText: 서울대학교 콘서트홀
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -59,6 +61,7 @@ items:
         place: 82 환경대학원
         online: true
         placeText: null
+        name: 'Seeing Walkable Cities Through Street View Images and AI: Why, What, How, and For Whom?'
     periods: []
     irregular: false
     evidence:
@@ -81,6 +84,7 @@ items:
         place: 17 법학관2
         online: true
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -104,6 +108,7 @@ items:
         place: 103 규장각한국학연구원
         online: true
         placeText: null
+        name: 'The Great Victims’ Club: Korea, Japan, and the Pursuit of Status in the Indo-Pacific'
     periods: []
     irregular: false
     evidence:
@@ -130,6 +135,7 @@ items:
         place: 1 인문관1
         online: false
         placeText: null
+        name: null
     irregular: false
     evidence:
       - '○일시: 2026년 12월 26일 ~ 2027년 1월 30일 (매주 토요일 오후 3시~5시)'
@@ -150,6 +156,7 @@ items:
         place: 10-1 사범대교육정보관
         online: false
         placeText: null
+        name: '교직, 그리고 젠더: 직업으로서 교직과 젠더화된 노동'
     periods: []
     irregular: false
     evidence:
@@ -171,6 +178,7 @@ items:
         place: 223 우석경제관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -192,54 +200,63 @@ items:
         place: none
         online: true
         placeText: null
+        name: 논문 첫걸음
       - n: 2
         start: 2026-11-09T15:00
         end: 2026-11-09T16:00
         place: none
         online: true
         placeText: null
+        name: 국내외 선행연구 검색
       - n: 3
         start: 2026-11-09T16:00
         end: 2026-11-09T17:00
         place: none
         online: true
         placeText: null
+        name: 논문 작성법
       - n: 4
         start: 2026-11-10T10:00
         end: 2026-11-10T11:00
         place: none
         online: true
         placeText: null
+        name: 논문검색(DBpia)
       - n: 5
         start: 2026-11-10T14:00
         end: 2026-11-10T15:30
         place: none
         online: true
         placeText: null
+        name: 논문 투고를 위한 저널 선택과 평가
       - n: 6
         start: 2026-11-11T10:00
         end: 2026-11-11T11:00
         place: none
         online: true
         placeText: null
+        name: 논문유사도 검사 서비스 안내
       - n: 7
         start: 2026-11-11T14:00
         end: 2026-11-11T15:30
         place: none
         online: true
         placeText: null
+        name: '횡단의 비교사회학: 경계를 조망하는 사회과학하기'
       - n: 8
         start: 2026-11-12T15:00
         end: 2026-11-12T16:30
         place: none
         online: true
         placeText: null
+        name: 저널 편집자의 관심을 끄는 논문 구조화 방법
       - n: 9
         start: 2026-11-13T10:30
         end: 2026-11-13T12:00
         place: none
         online: true
         placeText: null
+        name: '디자인 개발 연구, 어떻게 논문이 되는가: 논문 설계와 해외 학술대회 발표 경험'
     periods: []
     irregular: false
     evidence:
@@ -266,6 +283,7 @@ items:
         place: none
         online: true
         placeText: null
+        name: 'Digital healthcare for older adults: Evidence and applications in a super-aged society'
     periods: []
     irregular: false
     evidence:
@@ -287,6 +305,7 @@ items:
         place: 62 중앙도서관 본관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -312,6 +331,7 @@ items:
         place: 60 행정관
         online: false
         placeText: null
+        name: 압축적 근대성 - 문화한류와 학문한류
     periods: []
     irregular: false
     evidence:
@@ -333,6 +353,7 @@ items:
         place: 25-1 자연대강의및실험연구동
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -354,12 +375,14 @@ items:
         place: none
         online: true
         placeText: null
+        name: 이론편
       - n: 2
         start: 2026-11-25T13:50
         end: 2026-11-25T15:30
         place: none
         online: true
         placeText: null
+        name: 실습편
     periods: []
     irregular: false
     evidence:
@@ -381,6 +404,7 @@ items:
         place: none
         online: true
         placeText: null
+        name: Harnessing Foundation Models for Trustworthy Opportunistic AI in Medicine
     periods: []
     irregular: false
     evidence:
@@ -402,6 +426,7 @@ items:
         place: 4 신양인문학술정보관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -423,6 +448,7 @@ items:
         place: 43 데이터사이언스대학원 및 공과대학 강의동 1
         online: false
         placeText: null
+        name: From 3D Vision to Embodied Intelligence
     periods: []
     irregular: false
     evidence:
@@ -444,6 +470,7 @@ items:
         place: none
         online: false
         placeText: 학내 공간(추후 공지 예정)
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -465,6 +492,7 @@ items:
         place: 900 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -486,6 +514,7 @@ items:
         place: 38 글로벌공학교육센터
         online: false
         placeText: null
+        name: '통신에서 센싱으로: 분포형 광섬유 통신망을 활용한 안전망 구축'
     periods: []
     irregular: false
     evidence:
@@ -507,6 +536,7 @@ items:
         place: 57 행정대학원
         online: true
         placeText: null
+        name: 재정환경 변화와 정부의 재정관리과제
     periods: []
     irregular: true
     evidence:
@@ -529,6 +559,7 @@ items:
         place: 140 국제대학원
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -550,6 +581,7 @@ items:
         place: 4 신양인문학술정보관
         online: false
         placeText: null
+        name: 'AI라는 호랑이 등에 올라타기: 소프트웨어를 매개로 한 역사연구의 심화·확대·산학화'
     periods: []
     irregular: false
     evidence:
@@ -571,6 +603,7 @@ items:
         place: 500 대학원연구동(2단계)
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -605,6 +638,7 @@ items:
         place: none
         online: false
         placeText: 서울대학교 의학연구원 디스커버리 라운지(의학도서관 7층)
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -626,6 +660,7 @@ items:
         place: 220 종합교육연구동
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -647,6 +682,7 @@ items:
         place: 82 환경대학원
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -668,6 +704,7 @@ items:
         place: 8 두산인문관
         online: false
         placeText: null
+        name: 고전의 탄생, 삼국유사
     periods: []
     irregular: false
     evidence:
@@ -689,6 +726,7 @@ items:
         place: 140-2 국제회의동
         online: false
         placeText: null
+        name: '전후와 탈전후 일본의 아시아태평양 전쟁사 다시 쓰기와 미디어: 탈진실 시대에 다시 보기'
     periods: []
     irregular: false
     evidence:
@@ -710,12 +748,14 @@ items:
         place: 301 제1공학관
         online: false
         placeText: null
+        name: 런치설명회
       - n: 2
         start: 2026-12-10T10:00
         end: 2026-12-10T17:00
         place: 301 제1공학관
         online: false
         placeText: null
+        name: 채용상담회
     periods: []
     irregular: false
     evidence:
@@ -738,6 +778,7 @@ items:
         place: 140-2 국제회의동
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -759,6 +800,7 @@ items:
         place: 84 근대법학교육100주년기념관
         online: true
         placeText: null
+        name: 공정한 인공지능 관련 최근 연구들 (Recent Studies for Fair AI)
     periods: []
     irregular: false
     evidence:
@@ -781,6 +823,7 @@ items:
         place: 310 엔지니어하우스
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -803,6 +846,7 @@ items:
         place: 103 규장각한국학연구원
         online: false
         placeText: null
+        name: '불교와 ‘힙’ 사이: 동시대 한국불교의 새로운 감각'
     periods: []
     irregular: false
     evidence:
@@ -824,6 +868,7 @@ items:
         place: 301 제1공학관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -844,6 +889,7 @@ items:
         place: 6 인문관5
         online: false
         placeText: null
+        name: Principle of Optimism for Optimal Reinforcement Learning
     periods: []
     irregular: false
     evidence:
@@ -865,6 +911,7 @@ items:
         place: 152 CJ인터내셔널센터
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -886,6 +933,7 @@ items:
         place: 10-1 사범대교육정보관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -907,6 +955,7 @@ items:
         place: none
         online: true
         placeText: null
+        name: Proteomic profiling of the cervical mineralized diaphragm in molar root-incisor malformation
     periods: []
     irregular: false
     evidence:
@@ -928,6 +977,7 @@ items:
         place: 943 SK텔레콤
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -950,6 +1000,7 @@ items:
         place: 74 예술복합연구동
         online: false
         placeText: null
+        name: 탈모증의 진단과 치료
     periods: []
     irregular: false
     evidence:
@@ -971,6 +1022,7 @@ items:
         place: 140 국제대학원
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -992,6 +1044,7 @@ items:
         place: 38 글로벌공학교육센터
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1013,6 +1066,7 @@ items:
         place: 101 아시아연구소
         online: false
         placeText: null
+        name: 자동차 산업의 피지컬 AI 전환 실태와 쟁점
     periods: []
     irregular: false
     evidence:
@@ -1037,6 +1091,7 @@ items:
         place: none
         online: false
         placeText: 국회의원회관 제3세미나실
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1058,6 +1113,7 @@ items:
         place: 223 우석경제관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1079,6 +1135,7 @@ items:
         place: 57 행정대학원
         online: true
         placeText: null
+        name: 한국사회의 메타문제, 정치와 행정 관계
     periods: []
     irregular: true
     evidence:
@@ -1115,6 +1172,7 @@ items:
         place: 62-1 중앙도서관 관정관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1136,6 +1194,7 @@ items:
         place: 12 사범교육협력센터
         online: true
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1157,6 +1216,7 @@ items:
         place: 103 규장각한국학연구원
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1178,6 +1238,7 @@ items:
         place: none
         online: true
         placeText: null
+        name: AI 신약 개발과 페미니스트 과학철학
     periods: []
     irregular: false
     evidence:
@@ -1199,6 +1260,7 @@ items:
         place: 223 우석경제관
         online: false
         placeText: null
+        name: 동서독과 남북한 비교, 그 차이가 주는 함의
     periods: []
     irregular: false
     evidence:
@@ -1220,6 +1282,7 @@ items:
         place: 101 아시아연구소
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1241,6 +1304,7 @@ items:
         place: 10 사범관2
         online: false
         placeText: null
+        name: 학령인구 감소 시대의 학교 체제 변화와 정책 대응 과제
     periods: []
     irregular: false
     evidence:
@@ -1262,6 +1326,7 @@ items:
         place: 152 CJ인터내셔널센터
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1283,6 +1348,7 @@ items:
         place: 32-1 해동학술문화관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1304,18 +1370,21 @@ items:
         place: 18 자연과학관1
         online: false
         placeText: null
+        name: 전공을 고르지 마세요, 질문을 고르세요
       - n: 2
         start: 2026-11-23T19:00
         end: none
         place: 38 글로벌공학교육센터
         online: false
         placeText: null
+        name: '늦게 피어도 꽃은 핀다: 정체기를 지나 성장하는 법'
       - n: 3
         start: 2026-11-24T19:00
         end: none
         place: 18 자연과학관1
         online: false
         placeText: null
+        name: Beyond Your Major, What Problems Can You Solve?
     periods: []
     irregular: false
     evidence:
@@ -1340,30 +1409,35 @@ items:
         place: 68 파워플랜트
         online: false
         placeText: null
+        name: null
       - n: 2
         start: 2026-11-21T15:00
         end: none
         place: 68 파워플랜트
         online: false
         placeText: null
+        name: null
       - n: 3
         start: 2026-11-21T19:00
         end: none
         place: 68 파워플랜트
         online: false
         placeText: null
+        name: null
       - n: 4
         start: 2026-11-22T15:00
         end: none
         place: 68 파워플랜트
         online: false
         placeText: null
+        name: null
       - n: 5
         start: 2026-11-22T19:00
         end: none
         place: 68 파워플랜트
         online: false
         placeText: null
+        name: null
     periods:
       - n: 1
         from: 2026-11-20
@@ -1374,6 +1448,7 @@ items:
         place: 68 파워플랜트
         online: false
         placeText: null
+        name: null
     irregular: false
     evidence:
       - • 날짜 | 2026.11.20(금) - 22(일)
@@ -1411,6 +1486,7 @@ items:
         place: 14 인문관7
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1432,6 +1508,7 @@ items:
         place: none
         online: true
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1453,6 +1530,7 @@ items:
         place: 303 해동첨단공학관
         online: true
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1475,6 +1553,7 @@ items:
         place: 38 글로벌공학교육센터
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1496,6 +1575,7 @@ items:
         place: none
         online: false
         placeText: 영등포공원
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1517,6 +1597,7 @@ items:
         place: 301 제1공학관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1538,6 +1619,7 @@ items:
         place: 7 인문관6
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1572,6 +1654,7 @@ items:
         place: 125-1 컨벤션센타
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1593,6 +1676,7 @@ items:
         place: 10 사범관2
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1614,6 +1698,7 @@ items:
         place: none
         online: true
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1635,6 +1720,7 @@ items:
         place: none
         online: false
         placeText: 504동 105호
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1656,6 +1742,7 @@ items:
         place: 152 CJ인터내셔널센터
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1677,6 +1764,7 @@ items:
         place: 68 파워플랜트
         online: false
         placeText: null
+        name: 오프닝 및 강연
     periods:
       - n: 1
         from: 2026-12-02
@@ -1687,6 +1775,7 @@ items:
         place: 68 파워플랜트
         online: false
         placeText: null
+        name: null
     irregular: false
     evidence:
       - '- 전시 기간: 2026년 12월 2일(수) – 12월 3일(목)'
@@ -1709,6 +1798,7 @@ items:
         place: 152 CJ인터내셔널센터
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1730,6 +1820,7 @@ items:
         place: 75 복지관
         online: false
         placeText: null
+        name: 유전자변형 작물 상업화 30년과 유전자교정 작물의 새로운 미래
     periods: []
     irregular: false
     evidence:
@@ -1751,6 +1842,7 @@ items:
         place: 62 중앙도서관 본관
         online: false
         placeText: null
+        name: 공모전 설명회
     periods: []
     irregular: false
     evidence:
@@ -1772,6 +1864,7 @@ items:
         place: none
         online: true
         placeText: null
+        name: 시선, 매개, 픽션 – 보들레르의 「창문들」과 이창동의 《버닝》
     periods: []
     irregular: false
     evidence:
@@ -1806,6 +1899,7 @@ items:
         place: 64 IBK커뮤니케이션센터
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1827,6 +1921,7 @@ items:
         place: 43-2 데이터사이언스대학원 및 공과대학 강의동 2
         online: false
         placeText: null
+        name: Understanding consumer demand with a microeconomic model
     periods: []
     irregular: true
     evidence:
@@ -1849,6 +1944,7 @@ items:
         place: 140-2 국제회의동
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1870,6 +1966,7 @@ items:
         place: none
         online: false
         placeText: 서울대학교 예술관 콘서트홀
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1891,6 +1988,7 @@ items:
         place: 60 행정관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1916,6 +2014,7 @@ items:
         place: none
         online: false
         placeText: 본부 앞 잔디 광장 인권센터 부스
+        name: null
     irregular: false
     evidence:
       - '* 일시: SNU건강주간(2026.11.4~5)'
@@ -1937,6 +2036,7 @@ items:
         place: 12 사범교육협력센터
         online: true
         placeText: null
+        name: '기억은 어떻게 고쳐지는가: 해마와 언어모델 사이에서'
     periods: []
     irregular: false
     evidence:
@@ -1958,6 +2058,7 @@ items:
         place: 4 신양인문학술정보관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -1992,6 +2093,7 @@ items:
         place: 15-1 법학강의동
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2013,6 +2115,7 @@ items:
         place: 57 행정대학원
         online: true
         placeText: null
+        name: 도서관 정책의 현황과 전망
     periods: []
     irregular: true
     evidence:
@@ -2035,6 +2138,7 @@ items:
         place: 222 생활과학대학
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2056,6 +2160,7 @@ items:
         place: 101 아시아연구소
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2077,6 +2182,7 @@ items:
         place: 6 인문관5
         online: false
         placeText: null
+        name: 왕부지의 유학 체계(The Outline of Wang Fuzhi’s Confucian System)
     periods: []
     irregular: false
     evidence:
@@ -2098,6 +2204,7 @@ items:
         place: 43 데이터사이언스대학원 및 공과대학 강의동 1
         online: false
         placeText: null
+        name: 'Simple Ideas in Visual AI: Beyond Scaling and Complexity'
     periods: []
     irregular: false
     evidence:
@@ -2119,6 +2226,7 @@ items:
         place: 57 행정대학원
         online: true
         placeText: null
+        name: 한중 관계의 구조적 전환과 불안정한 균형
     periods: []
     irregular: true
     evidence:
@@ -2141,6 +2249,7 @@ items:
         place: 101 아시아연구소
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2162,6 +2271,7 @@ items:
         place: none
         online: true
         placeText: null
+        name: 생성형 AI의 환각과 이용자의 신뢰 판단
     periods: []
     irregular: false
     evidence:
@@ -2183,6 +2293,7 @@ items:
         place: 64 IBK커뮤니케이션센터
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2208,6 +2319,7 @@ items:
         place: 62-1 중앙도서관 관정관
         online: false
         placeText: null
+        name: null
     irregular: false
     evidence:
       - '● 기   간: 2026. 12. 4.(금) ~ 12. 19.(토)'
@@ -2230,6 +2342,7 @@ items:
         place: 63 학생회관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2252,6 +2365,7 @@ items:
         place: none
         online: true
         placeText: null
+        name: ChatGPT Edu 고급활용법
     periods: []
     irregular: false
     evidence:
@@ -2273,48 +2387,56 @@ items:
         place: none
         online: false
         placeText: null
+        name: null
       - n: 2
         start: 2026-06-25T09:00
         end: 2026-06-25T12:00
         place: none
         online: false
         placeText: null
+        name: null
       - n: 3
         start: 2026-07-01T18:00
         end: 2026-07-01T21:00
         place: none
         online: false
         placeText: null
+        name: null
       - n: 4
         start: 2026-07-02T09:00
         end: 2026-07-02T12:00
         place: none
         online: false
         placeText: null
+        name: null
       - n: 5
         start: 2026-08-05T18:00
         end: 2026-08-05T21:00
         place: none
         online: false
         placeText: null
+        name: null
       - n: 6
         start: 2026-08-06T09:00
         end: 2026-08-06T12:00
         place: none
         online: false
         placeText: null
+        name: null
       - n: 7
         start: 2026-08-12T18:00
         end: 2026-08-12T21:00
         place: none
         online: false
         placeText: null
+        name: null
       - n: 8
         start: 2026-08-13T09:00
         end: 2026-08-13T12:00
         place: none
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2343,24 +2465,28 @@ items:
         place: 61 기초교육원
         online: false
         placeText: null
+        name: null
       - n: 2
         start: 2026-12-23T14:00
         end: 2026-12-23T16:00
         place: 61 기초교육원
         online: false
         placeText: null
+        name: null
       - n: 3
         start: 2026-12-29T14:00
         end: 2026-12-29T16:00
         place: 61 기초교육원
         online: false
         placeText: null
+        name: null
       - n: 4
         start: 2026-12-30T14:00
         end: 2026-12-30T16:00
         place: 61 기초교육원
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2386,24 +2512,28 @@ items:
         place: 152-1 롯데국제교육관
         online: false
         placeText: null
+        name: null
       - n: 2
         start: 2026-11-09T13:30
         end: 2026-11-09T18:00
         place: 152-1 롯데국제교육관
         online: false
         placeText: null
+        name: null
       - n: 3
         start: 2026-11-11T11:00
         end: 2026-11-11T12:30
         place: 152-1 롯데국제교육관
         online: false
         placeText: null
+        name: null
       - n: 4
         start: 2026-11-11T13:30
         end: 2026-11-11T16:30
         place: 152-1 롯데국제교육관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2431,30 +2561,35 @@ items:
         place: none
         online: false
         placeText: null
+        name: null
       - n: 2
         start: 2026-07-13T19:00
         end: 2026-07-13T22:00
         place: none
         online: false
         placeText: null
+        name: null
       - n: 3
         start: 2026-07-20T19:00
         end: 2026-07-20T22:00
         place: none
         online: false
         placeText: null
+        name: null
       - n: 4
         start: 2026-07-27T19:00
         end: 2026-07-27T22:00
         place: none
         online: false
         placeText: null
+        name: null
       - n: 5
         start: 2026-08-03T19:00
         end: 2026-08-03T22:00
         place: none
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2480,6 +2615,7 @@ items:
         place: none
         online: true
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2507,6 +2643,7 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.10.14. 19:00 ~ 2026.11.11. 20:30'
@@ -2528,6 +2665,7 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2550,36 +2688,42 @@ items:
         place: 63 학생회관
         online: false
         placeText: null
+        name: null
       - n: 2
         start: 2026-09-30T18:30
         end: 2026-09-30T21:30
         place: 63 학생회관
         online: false
         placeText: null
+        name: null
       - n: 3
         start: 2026-10-07T18:30
         end: 2026-10-07T21:30
         place: 63 학생회관
         online: false
         placeText: null
+        name: null
       - n: 4
         start: 2026-10-14T18:30
         end: 2026-10-14T21:30
         place: 63 학생회관
         online: false
         placeText: null
+        name: null
       - n: 5
         start: 2026-10-21T18:30
         end: 2026-10-21T21:30
         place: 63 학생회관
         online: false
         placeText: null
+        name: null
       - n: 6
         start: 2026-10-28T18:30
         end: 2026-10-28T21:30
         place: 63 학생회관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2605,30 +2749,35 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
       - n: 2
         start: 2026-09-23
         end: none
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
       - n: 3
         start: 2026-09-30
         end: none
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
       - n: 4
         start: 2026-10-14
         end: none
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
       - n: 5
         start: 2026-10-28
         end: none
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2650,6 +2799,7 @@ items:
         place: 관악사운동장
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2677,6 +2827,7 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     irregular: false
     evidence:
       - '□ 운영 기간: 2026. 10. 8.(목) ~ 2026. 11. 19.(목)'
@@ -2698,6 +2849,7 @@ items:
         place: 57 행정대학원
         online: false
         placeText: null
+        name: 사회과학데이터 활용법
     periods: []
     irregular: false
     evidence:
@@ -2719,6 +2871,7 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2741,6 +2894,7 @@ items:
         place: 63 학생회관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2762,6 +2916,7 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2797,12 +2952,14 @@ items:
         place: 67 NH농협두레문예관
         online: false
         placeText: null
+        name: null
       - n: 2
         start: 2026-09-03T22:00
         end: none
         place: none
         online: true
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -2836,6 +2993,7 @@ items:
         place: 222 생활과학대학
         online: false
         placeText: null
+        name: 가족상담학자의 디지털 기술 활용 융합연구 수행
     periods: []
     irregular: false
     evidence:
@@ -2857,6 +3015,7 @@ items:
         place: 57 행정대학원
         online: false
         placeText: null
+        name: 정보공개청구방법
     periods: []
     irregular: false
     evidence:
@@ -2891,6 +3050,7 @@ items:
         place: none
         online: true
         placeText: null
+        name: 사례연구와 (자)문화기술지
     periods: []
     irregular: false
     evidence:
@@ -2916,6 +3076,7 @@ items:
         place: none
         online: false
         placeText: 관악산
+        name: null
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.08.01. 00:00 ~ 2026.08.22. 00:00'
@@ -2940,6 +3101,7 @@ items:
         place: none
         online: false
         placeText: null
+        name: null
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.07.15. 00:00 ~ 2026.08.16. 00:00'
@@ -2959,12 +3121,14 @@ items:
         place: none
         online: true
         placeText: null
+        name: 기초
       - n: 2
         start: 2026-10-27T10:00
         end: 2026-10-27T12:00
         place: none
         online: true
         placeText: null
+        name: 심화
     periods: []
     irregular: false
     evidence:
@@ -2991,6 +3155,7 @@ items:
         place: none
         online: false
         placeText: null
+        name: null
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.06.22. 00:00 ~ 2026.08.21. 00:00'
@@ -3010,6 +3175,7 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3032,6 +3198,7 @@ items:
         place: 102 정보화본부
         online: false
         placeText: null
+        name: Gemini Enterprise 활용법
     periods: []
     irregular: false
     evidence:
@@ -3054,24 +3221,28 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
       - n: 2
         start: 2026-09-15T08:30
         end: 2026-09-15T09:30
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
       - n: 3
         start: 2026-09-22T08:30
         end: 2026-09-22T09:30
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
       - n: 4
         start: 2026-09-29T08:30
         end: 2026-09-29T09:30
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3094,6 +3265,7 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3115,6 +3287,7 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3140,6 +3313,7 @@ items:
         place: none
         online: false
         placeText: null
+        name: null
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.07.02. 00:00 ~ 2026.07.30. 00:00'
@@ -3159,6 +3333,7 @@ items:
         place: 63 학생회관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3181,6 +3356,7 @@ items:
         place: 920 관악사후생관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3207,6 +3383,7 @@ items:
         place: 62 중앙도서관 본관
         online: false
         placeText: null
+        name: null
     irregular: true
     evidence:
       - '* 9월 18일 (금) 전공소개코너 시간표'
@@ -3231,18 +3408,21 @@ items:
         place: none
         online: false
         placeText: 서울대학교 빅데이터 하이플렉스 학습센터(관악로 203 엔젤빌딩 7층)
+        name: null
       - n: 2
         start: 2026-11-27T14:00
         end: none
         place: none
         online: false
         placeText: 서울대학교 빅데이터 하이플렉스 학습센터(관악로 203 엔젤빌딩 7층)
+        name: null
       - n: 3
         start: 2026-11-27T17:00
         end: none
         place: none
         online: false
         placeText: 서울대학교 빅데이터 하이플렉스 학습센터(관악로 203 엔젤빌딩 7층)
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3264,6 +3444,7 @@ items:
         place: 63 학생회관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3290,6 +3471,7 @@ items:
         place: none
         online: false
         placeText: null
+        name: null
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.06.22. 00:00 ~ 2026.08.21. 00:00'
@@ -3313,6 +3495,7 @@ items:
         place: none
         online: false
         placeText: null
+        name: null
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.06.22. 00:00 ~ 2026.08.21. 00:00'
@@ -3345,6 +3528,7 @@ items:
         place: none
         online: false
         placeText: 행정관 앞 잔디광장
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3367,6 +3551,7 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3388,6 +3573,7 @@ items:
         place: 222 생활과학대학
         online: false
         placeText: null
+        name: Where to Next? What Might Be the Next Generation of Dementia Caregiver Interventions?
     periods: []
     irregular: false
     evidence:
@@ -3423,24 +3609,28 @@ items:
         place: none
         online: false
         placeText: null
+        name: null
       - n: 2
         start: 2026-05-18T18:00
         end: 2026-05-18T21:00
         place: none
         online: false
         placeText: null
+        name: null
       - n: 3
         start: 2026-06-01T18:00
         end: 2026-06-01T21:00
         place: none
         online: false
         placeText: null
+        name: null
       - n: 4
         start: 2026-06-15T18:00
         end: 2026-06-15T21:00
         place: none
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3478,6 +3668,7 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3513,6 +3704,7 @@ items:
         place: none
         online: false
         placeText: 영등포공원
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3534,6 +3726,7 @@ items:
         place: 62 중앙도서관 본관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3556,6 +3749,7 @@ items:
         place: 222 생활과학대학
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3578,6 +3772,7 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3600,6 +3795,7 @@ items:
         place: none
         online: true
         placeText: 의과대학 행정관 208호
+        name: 의료 AI 개발과 임상 현장 적용
     periods: []
     irregular: false
     evidence:
@@ -3622,6 +3818,7 @@ items:
         place: 57 행정대학원
         online: false
         placeText: null
+        name: IRB 심의의뢰서 작성법
     periods: []
     irregular: false
     evidence:
@@ -3643,48 +3840,56 @@ items:
         place: 21 약학관1
         online: false
         placeText: null
+        name: null
       - n: 2
         start: 2026-09-22T18:30
         end: 2026-09-22T21:00
         place: 21 약학관1
         online: false
         placeText: null
+        name: null
       - n: 3
         start: 2026-09-29T18:30
         end: 2026-09-29T21:00
         place: 21 약학관1
         online: false
         placeText: null
+        name: null
       - n: 4
         start: 2026-10-06T18:30
         end: 2026-10-06T21:00
         place: 21 약학관1
         online: false
         placeText: null
+        name: null
       - n: 5
         start: 2026-10-13T18:30
         end: 2026-10-13T21:00
         place: 21 약학관1
         online: false
         placeText: null
+        name: null
       - n: 6
         start: 2026-10-20T18:30
         end: 2026-10-20T21:00
         place: 21 약학관1
         online: false
         placeText: null
+        name: null
       - n: 7
         start: 2026-10-27T18:30
         end: 2026-10-27T21:00
         place: 21 약학관1
         online: false
         placeText: null
+        name: null
       - n: 8
         start: 2026-11-03T18:30
         end: 2026-11-03T21:00
         place: 21 약학관1
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3712,6 +3917,7 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3734,6 +3940,7 @@ items:
         place: 152-1 롯데국제교육관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3754,24 +3961,28 @@ items:
         place: 63 학생회관
         online: false
         placeText: null
+        name: null
       - n: 2
         start: 2026-11-09T18:30
         end: 2026-11-09T21:00
         place: 63 학생회관
         online: false
         placeText: null
+        name: null
       - n: 3
         start: 2026-11-16T18:30
         end: 2026-11-16T21:00
         place: 63 학생회관
         online: false
         placeText: null
+        name: null
       - n: 4
         start: 2026-11-23T18:30
         end: 2026-11-23T21:00
         place: 63 학생회관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3796,6 +4007,7 @@ items:
         place: 222 생활과학대학
         online: false
         placeText: null
+        name: '학문의 경계를 넘어: 융복합연구에서 가족학자의 역할'
     periods: []
     irregular: false
     evidence:
@@ -3817,6 +4029,7 @@ items:
         place: 102 정보화본부
         online: false
         placeText: null
+        name: AI시대, 기업의 AI-Native 전환 전략
     periods: []
     irregular: false
     evidence:
@@ -3837,12 +4050,14 @@ items:
         place: none
         online: true
         placeText: 비대면 ZOOM
+        name: 기초
       - n: 2
         start: 2026-12-17T13:30
         end: 2026-12-17T18:00
         place: none
         online: true
         placeText: 비대면 ZOOM
+        name: 심화
     periods: []
     irregular: false
     evidence:
@@ -3869,6 +4084,7 @@ items:
         place: 62 중앙도서관 본관
         online: false
         placeText: null
+        name: null
     irregular: false
     evidence:
       - '* 전시 기간: 2026년 9월 14일(화) ~ 18일(금) 09:00~ 18:00 (9월 14일 월 09:00 개막식/ 10:00 조용민 대표 특강 )'
@@ -3928,6 +4144,7 @@ items:
         place: 63 학생회관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -3953,6 +4170,7 @@ items:
         place: none
         online: false
         placeText: null
+        name: null
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.06.22. 00:00 ~ 2026.08.21. 00:00'
@@ -3977,6 +4195,7 @@ items:
         place: none
         online: false
         placeText: null
+        name: null
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.06.22. 00:00 ~ 2026.08.21. 00:00'
@@ -3997,6 +4216,7 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -4017,6 +4237,7 @@ items:
         place: 152-1 롯데국제교육관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -4037,6 +4258,7 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -4059,6 +4281,7 @@ items:
         place: 61 기초교육원
         online: true
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -4087,6 +4310,7 @@ items:
         place: none
         online: false
         placeText: null
+        name: null
     irregular: true
     evidence:
       - '- 운영 기간: 2026년 10월 30일(금) ~ 12월 4일(금), 총 6회'
@@ -4109,6 +4333,7 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -4131,6 +4356,7 @@ items:
         place: none
         online: true
         placeText: null
+        name: 의료 인공지능 최신 동향 및 국내 시장에 대한 시사점
     periods: []
     irregular: false
     evidence:
@@ -4152,6 +4378,7 @@ items:
         place: none
         online: false
         placeText: 서울시청 3층 대회의실
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -4173,24 +4400,28 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
       - n: 2
         start: 2026-10-01T19:00
         end: 2026-10-01T21:00
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
       - n: 3
         start: 2026-10-08T19:00
         end: 2026-10-08T21:00
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
       - n: 4
         start: 2026-10-15T19:00
         end: 2026-10-15T21:00
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -4226,6 +4457,7 @@ items:
         place: 920 관악사후생관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -4252,6 +4484,7 @@ items:
         place: none
         online: false
         placeText: null
+        name: null
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.07.01. 07:30 ~ 2026.07.29. 09:20'
@@ -4272,48 +4505,56 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
       - n: 2
         start: 2026-10-22T18:00
         end: 2026-10-22T21:00
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
       - n: 3
         start: 2026-10-26T19:00
         end: 2026-10-26T22:00
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
       - n: 4
         start: 2026-10-29T18:00
         end: 2026-10-29T21:00
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
       - n: 5
         start: 2026-11-02T19:00
         end: 2026-11-02T22:00
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
       - n: 6
         start: 2026-11-05T18:00
         end: 2026-11-05T21:00
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
       - n: 7
         start: 2026-11-09T19:00
         end: 2026-11-09T22:00
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
       - n: 8
         start: 2026-11-12T18:00
         end: 2026-11-12T21:00
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -4337,36 +4578,42 @@ items:
         place: none
         online: false
         placeText: null
+        name: 소리의 기본 원리와 성대구조 이해
       - n: 2
         start: 2026-07-01T19:00
         end: 2026-07-01T21:00
         place: none
         online: false
         placeText: null
+        name: 호흡의 중요성과 실전 적용
       - n: 3
         start: 2026-07-08T19:00
         end: 2026-07-08T21:00
         place: none
         online: false
         placeText: null
+        name: 성대 접촉과 발성 균형 잡기
       - n: 4
         start: 2026-07-15T19:00
         end: 2026-07-15T21:00
         place: none
         online: false
         placeText: null
+        name: 공명과 소리의 울림
       - n: 5
         start: 2026-07-22T19:00
         end: 2026-07-22T21:00
         place: none
         online: false
         placeText: null
+        name: 감정표현과 보컬 퍼포먼스
       - n: 6
         start: 2026-07-29T19:00
         end: 2026-07-29T21:00
         place: none
         online: false
         placeText: null
+        name: 고음발성의 원리와 확장 방법
     periods: []
     irregular: false
     evidence:
@@ -4392,12 +4639,14 @@ items:
         place: 153 우정원 글로벌사회공헌센터
         online: false
         placeText: null
+        name: null
       - n: 2
         start: 2026-10-30T14:00
         end: 2026-10-30T18:00
         place: 153 우정원 글로벌사회공헌센터
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -4419,6 +4668,7 @@ items:
         place: 222 생활과학대학
         online: false
         placeText: null
+        name: 'Made for Later Life: Designing a Program for Older Adults'
     periods: []
     irregular: false
     evidence:
@@ -4453,6 +4703,7 @@ items:
         place: none
         online: true
         placeText: 서울대학교병원 융합의학기술원 15층 스마트교육센터
+        name: 디지털 헬스케어는 어떻게 비즈니스가 되는가
     periods: []
     irregular: false
     evidence:
@@ -4475,6 +4726,7 @@ items:
         place: 18 자연과학관1
         online: false
         placeText: null
+        name: Beyond Your Major, What Problems Can You Solve?
     periods: []
     irregular: false
     evidence:
@@ -4495,6 +4747,7 @@ items:
         place: none
         online: true
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -4516,6 +4769,7 @@ items:
         place: 920 관악사후생관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: true
     evidence:
@@ -4543,6 +4797,7 @@ items:
         place: 906 (관악사)대학원 생활관
         online: false
         placeText: null
+        name: null
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.10.19. 18:00 ~ 2026.11.16. 20:00'
@@ -4564,6 +4819,7 @@ items:
         place: 62 중앙도서관 본관
         online: false
         placeText: null
+        name: AI를 활용한 미디어아트 만들기
     periods: []
     irregular: false
     evidence:
@@ -4585,6 +4841,7 @@ items:
         place: 222 생활과학대학
         online: false
         placeText: null
+        name: 인크레틴 비만 치료제 시대의 영양
     periods: []
     irregular: false
     evidence:
@@ -4610,6 +4867,7 @@ items:
         place: none
         online: false
         placeText: 서울 곳곳의 러닝 코스
+        name: null
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.06.22. 18:00 ~ 2026.07.27. 20:00'
@@ -4634,6 +4892,7 @@ items:
         place: none
         online: false
         placeText: 체육관
+        name: null
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.06.22. 00:00 ~ 2026.08.21. 00:00'
@@ -4654,6 +4913,7 @@ items:
         place: 152-1 롯데국제교육관
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -4679,6 +4939,7 @@ items:
         place: none
         online: false
         placeText: null
+        name: null
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.06.24. 00:00 ~ 2026.07.29. 00:00'
@@ -4698,6 +4959,7 @@ items:
         place: 18 자연과학관1
         online: false
         placeText: null
+        name: null
     periods: []
     irregular: false
     evidence:
@@ -4719,12 +4981,14 @@ items:
         place: 153 우정원 글로벌사회공헌센터
         online: false
         placeText: null
+        name: 좋은 어른이 되고싶은 엘리트들에게
       - n: 2
         start: 2026-12-23T16:00
         end: 2026-12-23T18:00
         place: 153 우정원 글로벌사회공헌센터
         online: false
         placeText: null
+        name: 감사의 시각에서 본 사회공헌 관련 리스크
     periods: []
     irregular: false
     evidence:
