@@ -156,9 +156,13 @@ describe('Reading free topics again (TOPICS_RELIST)', () => {
       (await stage.event(event.id)).topics[0] === '진로·취업' &&
       (await stage.prisma.watchedInterest.findUniqueOrThrow({ where: { id: interest.id } })).topics[0] === '운동';
 
-    for (let step = 0; step < 30 && !(await done()); step += 1) {
+    for (let step = 0; step < 30; step += 1) {
       // oxlint-disable-next-line no-await-in-loop -- one step after another, since other files' rows may come first
       await relist.run();
+      // oxlint-disable-next-line no-await-in-loop -- looked at after each step
+      if (await done()) {
+        break;
+      }
     }
 
     expect(await stage.event(event.id)).toMatchObject({ topics: ['진로·취업'], topicsTries: 1 });

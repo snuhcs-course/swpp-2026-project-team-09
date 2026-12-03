@@ -7,11 +7,11 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { causeOf, type Model } from '../../src/assistant/adapter.js';
 import { modelThrough } from '../../src/assistant/model-port.js';
-import { type TopicsLimits } from '../../src/interests/topics.js';
+import { type Answer, type TopicsLimits } from '../../src/interests/topics.js';
 import { addTokens, costOf, NO_TOKENS, type Prices } from '../cost.ts';
 import { EVAL_KEYS } from '../options.ts';
 import { Recorder } from '../recorder.ts';
-import { type Answer, embedded } from './methods.ts';
+import { embedded } from './methods.ts';
 import { type Efficiency } from './runs.ts';
 
 // The calls of the interest-fit run and their saved answers (README.md, Running): every answer is saved under the run

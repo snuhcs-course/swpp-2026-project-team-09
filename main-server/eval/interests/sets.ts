@@ -8,6 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { z } from 'zod';
+import { LIST_NAMES } from '../../src/interests/list.ts';
 
 // The interest-fit sets (README.md here): the list, the free words, the events of set C, the written 파티, and their
 // labels. Each label file lists for every item the interests that fit and those that are unclear, each with its
@@ -17,10 +18,6 @@ export const INTERESTS_DIRECTORY = new URL('./', import.meta.url);
 
 const partSchema = z.enum(['development', 'held-out']);
 export type Part = z.infer<typeof partSchema>;
-
-export const topicsSchema = z.strictObject({
-  topics: z.array(z.strictObject({ name: z.string().min(1), meaning: z.string().min(1) })).length(22),
-});
 
 export const wordsSchema = z.strictObject({ words: z.array(z.string().min(1)).length(20) });
 
@@ -106,7 +103,6 @@ export function readInterestsFile<Schema extends z.ZodType>(name: string, schema
 }
 
 export const FILES = {
-  topics: 'topics.yaml',
   words: 'words.yaml',
   events: 'events.yaml',
   parties: 'parties.yaml',
@@ -119,8 +115,9 @@ export const FILES = {
   thresholds: 'thresholds.yaml',
 } as const;
 
+// The list is the product's own (src/interests/list.ts).
 export function topicNames(): string[] {
-  return readInterestsFile(FILES.topics, topicsSchema).topics.map(({ name }) => name);
+  return [...LIST_NAMES];
 }
 
 export function freeWords(): string[] {

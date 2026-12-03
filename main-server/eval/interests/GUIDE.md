@@ -1,6 +1,6 @@
 # How an item is labelled against the interests
 
-Each item is an event of set C or a written 파티 post. Each interest is one of the 22 list topics in `topics.yaml`
+Each item is an event of set C or a written 파티 post. Each interest is one of the 22 list topics in `src/interests/list.ts` (written first in `topics.yaml`, which moved there unchanged)
 or one of the 20 free words in `words.yaml`. Every item gets a verdict for all 42 interests.
 
 ## The question
@@ -33,4 +33,4 @@ after the quote `|` and one short English sentence on why it is split.
   unclear: {}
 ```
 
-Write the 42 names exactly as `topics.yaml` and `words.yaml` spell them.
+Write the 42 names exactly as `src/interests/list.ts` and `words.yaml` spell them.

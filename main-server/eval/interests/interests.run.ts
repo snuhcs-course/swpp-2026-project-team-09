@@ -7,7 +7,8 @@
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { askForTopics, normalisedTopics } from '../../src/interests/topics.js';
+import { LIST_TOPICS, type ListTopic } from '../../src/interests/list.js';
+import { listTopicsOfItem, listTopicsOfWords, normalisedTopics } from '../../src/interests/topics.js';
 import { dotEnv, EVAL_KEYS } from '../options.ts';
 import {
   Asking,
@@ -22,20 +23,12 @@ import {
   RUN,
   SEED,
 } from './asking.ts';
-import {
-  cosine,
-  EMBEDDING_MODEL,
-  type Interest,
-  judgedFits,
-  listTopicsOfItem,
-  listTopicsOfWords,
-  type ListTopic,
-  scoredFits,
-} from './methods.ts';
+import { cosine, EMBEDDING_MODEL, type Interest, judgedFits, scoredFits } from './methods.ts';
 import { report, type Method, type ScoredMethod } from './report.ts';
 import { atThreshold } from './runs.ts';
 import { goldCells, type Item, itemsOf, type Part, shuffled } from './items.ts';
-import { FILES, readInterestsFile, thresholdsSchema, topicsSchema, wordsSchema } from './sets.ts';
+import { FILES, readInterestsFile, thresholdsSchema, wordsSchema } from './sets.ts';
+import { askForTopics } from './today.ts';
 
 // The interest-fit run (README.md, Running), which `pnpm eval:interests` starts. It reads the DEVELOPMENT parts, or
 // with INTERESTS_PART=held-out the held-out parts, once the user has ruled the thresholds and the methods that read
@@ -280,7 +273,7 @@ test('the interest-fit run', async () => {
   mkdirSync(folder, { recursive: true });
   const budget = Number(process.env.INTERESTS_BUDGET_USD ?? '5');
   const asking = new Asking(dotEnv()[EVAL_KEYS[PROVIDER]] ?? '', budget, folder);
-  const topics = readInterestsFile(FILES.topics, topicsSchema).topics;
+  const topics = [...LIST_TOPICS];
   const words = readInterestsFile(FILES.words, wordsSchema).words;
   const { events, parties } = await itemsOf(part);
   const items = [...events, ...parties];

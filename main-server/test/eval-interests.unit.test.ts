@@ -5,7 +5,7 @@
  * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { checkedNames } from '../eval/interests/methods.ts';
+import { checkedNames } from '../src/interests/topics.js';
 import { shownOf } from '../eval/interests/report.ts';
 import {
   agreementOf,
@@ -29,7 +29,6 @@ import {
   readInterestsFile,
   thresholdsSchema,
   topicNames,
-  topicsSchema,
 } from '../eval/interests/sets.ts';
 
 // The interest-fit sets as committed (eval/interests/README.md) and the scorer. It reads the files only.
@@ -99,7 +98,7 @@ describe('The interest-fit sets', () => {
       { metric: 'precision', interests: 'words', floor: 0.6, target: 0.8, exempt: ['list'] },
     ]);
     expect(thresholds.every(({ floor, target }) => floor <= target)).toBe(true);
-    expect(readInterestsFile(FILES.topics, topicsSchema).topics).toHaveLength(22);
+    expect(topicNames()).toHaveLength(22);
   });
 });
 
