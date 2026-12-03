@@ -93,9 +93,7 @@ describe('The labels of set C', () => {
   it('a post that announces no event has no sitting', () => {
     for (const { items } of files) {
       expect(
-        items.filter(
-          ({ announcesEvent, sessions, periods }) => !announcesEvent && sessions.length + periods.length > 0,
-        ),
+        items.filter(({ isEvent, sessions, periods }) => !isEvent && sessions.length + periods.length > 0),
       ).toEqual([]);
     }
   });
@@ -153,13 +151,10 @@ describe("The names of set C's sittings", () => {
 describe('The ruling of 2026-12-03 on the gold file', () => {
   const gold = readCollectionFile(LABEL_FILES.cGold, goldCSchema);
 
-  it('an event gives at least one day people gather, and no span without open days remains', () => {
-    expect(
-      gold.items.flatMap(({ id, periods }) => periods.filter(({ weekdays }) => weekdays === 'unknown').map(() => id)),
-    ).toEqual([]);
+  it('an event gives at least one day people gather (goldCSchema allows no span without open days)', () => {
     const withoutDay = gold.items.filter(
-      ({ announcesEvent, sessions, periods }) =>
-        announcesEvent && periods.length === 0 && sessions.every(({ start }) => start === 'none'),
+      ({ isEvent, sessions, periods }) =>
+        isEvent && periods.length === 0 && sessions.every(({ start }) => start === 'none'),
     );
     expect(withoutDay.map(({ id }) => id)).toEqual([]);
   });
