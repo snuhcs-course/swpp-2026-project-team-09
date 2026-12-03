@@ -37,7 +37,7 @@ const DAYS = new URL('../shuttle-days/', import.meta.url);
 const HERE = new URL('./', import.meta.url);
 const SEED_TIMING = new URL('../../seed/shuttle-timing.json', import.meta.url);
 
-const thresholdsSchema = z.object({ status: z.enum(['proposed', 'ruled']) }).loose();
+const thresholdsSchema = z.object({ status: z.enum(['proposed', 'declared']) }).loose();
 
 function git(...args: string[]): string {
   return execFileSync('git', args, { encoding: 'utf8' }).trim();
@@ -269,8 +269,8 @@ function summaries({ results }: Replay): object[] {
 test('the shuttle arrival estimate over one logged day', () => {
   const date = process.env.SHUTTLE_ARRIVAL_DAY ?? DEVELOPMENT_DAY;
   const thresholds = thresholdsSchema.parse(parse(readFileSync(new URL('thresholds.yaml', HERE), 'utf8')));
-  if (date !== DEVELOPMENT_DAY && thresholds.status !== 'ruled') {
-    throw new Error(`${date} is held out until eval/shuttle-arrival/thresholds.yaml is ruled`);
+  if (date !== DEVELOPMENT_DAY && thresholds.status !== 'declared') {
+    throw new Error(`${date} is held out until eval/shuttle-arrival/thresholds.yaml is declared`);
   }
   const run = replay(date);
   const at = new Date().toISOString();

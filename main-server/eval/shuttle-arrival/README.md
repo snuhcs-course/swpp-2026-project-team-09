@@ -7,7 +7,8 @@ minute.
 
 ```sh
 pnpm eval:shuttle-arrival                                # the development day, 2026-11-02
-SHUTTLE_ARRIVAL_DAY=2026-11-03 pnpm eval:shuttle-arrival # the held-out day, refused until thresholds.yaml is ruled
+SHUTTLE_ARRIVAL_DAY=2026-11-03 pnpm eval:shuttle-arrival # the held-out day, refused until thresholds.yaml is declared
+pnpm eval:shuttle-held-out                               # the declared measure on 2026-11-03, three methods
 ```
 
 It calls nothing and reads only the named day's two files in `../shuttle-days/`. Each run writes
