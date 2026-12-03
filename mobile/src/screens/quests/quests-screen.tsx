@@ -43,6 +43,7 @@ import { useCoverMap } from '@/screens/main/map-cover';
 import { rowPressOf } from '@/screens/main/quest-list-rows';
 import { now } from '@/clock';
 import { QuestRow } from './quest-row';
+import { usePressShown } from '@/telemetry/press-timing';
 
 type Filter = 'all' | 'class' | 'party' | 'alone';
 
@@ -180,6 +181,7 @@ export function QuestsScreen(): ReactElement {
   const motion = !useReduceMotion();
   useCoverMap(true);
   const quests = data?.filter(({ ended, kind }) => !ended || kind !== 'class');
+  usePressShown('quests', quests !== undefined);
   const ahead = quests?.filter(({ done, ended }) => !done && !ended) ?? [];
   const count = (kind: Filter): number => ahead.filter((row) => FILTER_OF[row.kind] === kind).length;
   const shown = (quests ?? []).filter((row) => filter === 'all' || FILTER_OF[row.kind] === filter);

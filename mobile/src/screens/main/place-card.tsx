@@ -10,6 +10,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useEffect, useEffectEvent, useState } from 'react';
@@ -30,6 +31,7 @@ import type { Selection } from './use-selection';
 import { FAILURE } from './answer/line-types';
 import { ROUTE_BUTTON } from '@/features/map/route-words';
 import { targetOfGuide } from '@/features/map/route-target';
+import { usePressShown } from '@/telemetry/press-timing';
 
 type GuideAction = Extract<LookupAction, { kind: 'guide' }>;
 
@@ -204,6 +206,7 @@ function useHeldRoute(
 export function PlaceCard({ place, selection, chat, route, onHeight }: PlaceCardProps): ReactElement {
   const tap = useTapAnswer({ kind: 'place', placeId: place.id });
   const card = tap.answer?.card ?? null;
+  usePressShown('map-tap', tap.answer !== null, 'place-card');
   const title = card?.title ?? placeWords(place);
   const plan = usePlanAsk(chat.chat.addRecalculated, title);
   // The card stays: the way is drawn above it, and goes with it (P06-189).

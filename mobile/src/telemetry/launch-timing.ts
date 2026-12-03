@@ -88,17 +88,18 @@ export function launchClock({ now, afterFrame, print }: ClockParts): LaunchClock
   };
 }
 
-const ON = __DEV__ || process.env.EXPO_PUBLIC_LAUNCH_TIMING === '1';
+// Whether this build prints the timing lines, these and `press-timing.ts`'s.
+export const TIMING_ON = __DEV__ || process.env.EXPO_PUBLIC_LAUNCH_TIMING === '1';
 
 // Two frames: the first callback comes before the frame that holds the last commit is drawn, the second after it.
-function twoFrames(callback: () => void): void {
+export function twoFrames(callback: () => void): void {
   requestAnimationFrame(() => {
     requestAnimationFrame(callback);
   });
 }
 
 const clock: LaunchClock | null =
-  ON && process.env.NODE_ENV !== 'test'
+  TIMING_ON && process.env.NODE_ENV !== 'test'
     ? launchClock({
         now: Date.now,
         afterFrame: twoFrames,

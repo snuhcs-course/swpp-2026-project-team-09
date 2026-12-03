@@ -51,6 +51,7 @@ import { useFriends } from '@/features/friends/use-friends';
 import { FRIEND_PANEL_INSET } from './friend-panel-inset';
 import { ReceivedRequests } from './friend-panel-requests';
 import { useCoverMap } from './map-cover';
+import { usePressShown } from '@/telemetry/press-timing';
 
 type Filter = Presence | 'all';
 
@@ -201,6 +202,7 @@ export function FriendPanel({ open, onClose, onShow }: FriendPanelProps): ReactE
     (friend) => (filter === 'all' || friend.presence === filter) && matchesFriend(friend, query),
   );
   useCoverMap(open);
+  usePressShown('friends', open && friends !== undefined);
   return (
     <SidePanel glass label="친구" onClose={onClose} open={open}>
       <AppBar

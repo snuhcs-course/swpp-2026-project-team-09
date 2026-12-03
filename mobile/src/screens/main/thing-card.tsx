@@ -4,6 +4,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -26,6 +27,7 @@ import type { MainMap } from './use-main-map';
 import type { QuestScene } from './use-quest-scene';
 import type { MainRoute } from './use-route';
 import type { Selection } from './use-selection';
+import { usePressShown } from '@/telemetry/press-timing';
 
 export interface SelectedCardProps {
   selection: Selection;
@@ -118,6 +120,7 @@ export const ROUTED: ReadonlySet<CardView['kind']> = new Set([
 function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin }): ReactElement {
   const { selection, chat, onHeight, card, join, route } = props;
   const press = usePrimaryPress(props, join);
+  usePressShown('map-mark', card.kind === 'global-event', 'event-card');
   const meet = useMeet(join.cardOf(card), chat);
   const setDone = useSetQuestDone();
   // "완료" closes the card, and the Quest's mark and way leave the map (P06 ticket 190).

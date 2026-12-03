@@ -19,6 +19,7 @@ import { mapInset, type Room } from './layout';
 import type { MapContents } from './use-answer-map';
 import type { MainMap } from './use-main-map';
 import type { MapTouches } from './use-pressed-place';
+import { notePress } from '@/telemetry/press-timing';
 
 export interface MainMapViewProps {
   map: MainMap;
@@ -56,6 +57,7 @@ export function MainMapView({ map, contents, room, around, onPress, ...limits }:
     ...around,
     onTouchMove: moved,
     onTouchEnd: (event: Parameters<MapTouches['onTouchEnd']>[0]): void => {
+      notePress('map-tap');
       released();
       around.onTouchEnd(event);
     },
@@ -77,13 +79,21 @@ export function MainMapView({ map, contents, room, around, onPress, ...limits }:
           router.push('/map-sources');
         }}
         onFitZoom={map.onFitZoom}
-        onPress={onPress}
+        onPress={notedPress(onPress)}
         lines={contents.lines}
         ref={handle}
       />
       <AskingLayer camera={map.camera} marks={contents.asking ?? []} moving={rest.moving} size={{ width, height }} />
     </View>
   );
+}
+
+// A press on a marker, noted for its timing (`press-timing.ts`) before it is handled.
+function notedPress(onPress: (id: string) => void): (id: string) => void {
+  return (id) => {
+    notePress('map-mark');
+    onPress(id);
+  };
 }
 
 // The map's handle as the screen's moves reach it, each telling the halos that the map moves before it is sent.

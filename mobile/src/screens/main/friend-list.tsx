@@ -37,6 +37,7 @@ import { friendsWidth, listRows, LISTS, listsTop, type Room } from './layout';
 import { CollapseButton, RowWindow } from './list-parts';
 import type { MainMap } from './use-main-map';
 import type { Selection } from './use-selection';
+import { notePress } from '@/telemetry/press-timing';
 
 interface FriendListProps {
   map: MainMap;
@@ -160,6 +161,7 @@ export function FriendList({ map, selection, room }: FriendListProps): ReactElem
         <FriendPill
           count={friends?.length ?? null}
           onPress={() => {
+            notePress('friends');
             setPanelOpen(true);
           }}
         />

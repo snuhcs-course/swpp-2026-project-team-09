@@ -6,6 +6,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { BottomTabBarProps } from 'expo-router/tabs';
@@ -18,6 +19,7 @@ import { useBellCount } from '@/features/notifications/use-notices';
 import { useAiRaised } from './ai-raised';
 import { navPaddingBottom } from './layout';
 import { useTabBarHiddenOnMain } from './main-tab-bar';
+import { notePress, usePressShown } from '@/telemetry/press-timing';
 
 // The bar's five slots and the tab each opens (A04 ticket 09): 파티, 행사, the map and the AI in the middle, 오늘 (A04
 // ticket 10) and 내 정보. The middle is the map's tab, round, and its name stays "지도".
@@ -57,6 +59,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps): ReactElement |
   const { bottom } = useSafeAreaInsets();
   const hiddenOnMain = useTabBarHiddenOnMain();
   const current = state.routes[state.index]?.name;
+  usePressShown(`tab-${current ?? ''}`, current !== undefined);
   // Raised on the map, the lines themselves show what the AI has ready.
   const counts = { today, ready: current === 'main' && raised ? 0 : ready };
   if (hiddenOnMain && current === 'main') {
@@ -79,6 +82,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps): ReactElement |
             setRaised(current === 'main' ? !raised : true);
           }
           if (route !== current) {
+            notePress(`tab-${route}`);
             navigation.navigate(route);
           }
         }}
