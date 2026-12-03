@@ -43,3 +43,10 @@ The price is more estimates where the car comes more than a minute late: 25.3% a
       the arrival rides out, as it freezes the walking table.
 
 ## Comments
+
+### Agent usage (2026-12-04)
+
+One session (route-metrics) with two subagents, over 2026-12-03 and 2026-12-04, for this ticket and the measurement work around it: the shuttle replay scorer, the declared thresholds and the held-out day, the walking comparison with Kakao in both route modes, and P04 tickets 98, 99 and 101.
+
+- Agent time: about 1.3 hours, an estimate from the gaps under 5 minutes between transcript rows, counting the longer tool runs.
+- Tokens: input 64,884,286, of which 64,015,975 cache reads, 867,743 cache writes and 568 uncached; output 225,150. Without cache reads: about 1,090,000.
