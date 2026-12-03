@@ -5,6 +5,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import {
@@ -26,8 +27,11 @@ import { CLASS_NAME_LENGTH } from '../timetable/dto/save-class.dto.js';
 // a check, rather than repairing it by a guess. Pure, so that it is tested on saved answers.
 
 // A room as SNUTT and 에브리타임 print it: a building number and up to three more parts (`302-311-1`, `43-2-B101`,
-// `500-L308`, `43-1`, `26-404`). The phone's reader uses the same (`block-text.ts`).
-export const ROOM_PATTERN = /^\d{1,3}(?:-[A-Z]?\d{1,4}){0,3}$/u;
+// `500-L308`, `43-1`, `26-404`), the last of which may end in a letter (`36-106A`, P06 ticket 216).
+export const ROOM_PATTERN = /^\d{1,3}(?:-[A-Z]?\d{1,4}[A-Z]?){0,3}$/u;
+// What 에브리타임 prints after a room, `(무선랜제공)`, and the same cut short at the block's right edge (`(무선`): a
+// bracket at the end, closed or not (P06 ticket 216).
+const ROOM_NOTE = /\s*\([^()]*\)?$/u;
 // The most a block's text may be before it is left out unread: name lines, characters in one line or in the room. A
 // block of an hour or so holds two or three short lines, one of three hours a long name over seven or eight (에브리타임,
 // P05 ticket 90); the bounds keep a crafted answer from costing the server time.
@@ -117,13 +121,15 @@ export function checkedName(name: string, lines: readonly string[]): string | nu
   return isJoining(tidied, printed) || bare(tidied) === bare(printed.join('')) ? tidied : printed.join(' ');
 }
 
-// The room as printed with spaces around its hyphens removed, when it is one; null for no room or text that is none.
+// The room as printed with spaces around its hyphens removed and a note in brackets after it (`(무선랜제공)`, whole or
+// cut) taken off, when it is one; null for no room or text that is none.
 export function checkedRoom(room: string | null): string | null {
   const tidied =
     room
       ?.normalize('NFC')
       .replaceAll(/\s*-\s*/gu, '-')
-      .trim() ?? '';
+      .trim()
+      .replace(ROOM_NOTE, '') ?? '';
   return ROOM_PATTERN.test(tidied) ? tidied : null;
 }
 

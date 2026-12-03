@@ -5,6 +5,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { axisHours, dayOf, minutesOf } from '../src/timetable-reading/labels.js';
@@ -97,6 +98,18 @@ describe('the name and the room', () => {
     expect(checkedRoom('43-1-403')).toBe('43-1-403');
     expect(checkedRoom('온라인')).toBeNull();
     expect(checkedRoom(null)).toBeNull();
+  });
+
+  // P06 ticket 216: 에브리타임 prints "(무선랜제공)" after a room, cut at the block's edge when the block is narrow.
+  it('takes off a note in brackets after the room, whole or cut, and keeps a room ending in a letter', () => {
+    expect(checkedRoom('11-215(무선랜제공)')).toBe('11-215');
+    expect(checkedRoom('43-1-201 (무선랜제공)')).toBe('43-1-201');
+    expect(checkedRoom('36-106A(무선')).toBe('36-106A');
+    expect(checkedRoom('302-311-1(무')).toBe('302-311-1');
+    expect(checkedRoom('302-311-1(')).toBe('302-311-1');
+    expect(checkedRoom('36-106A')).toBe('36-106A');
+    expect(checkedRoom('(무선랜제공)')).toBeNull();
+    expect(checkedRoom('온라인(비대면)')).toBeNull();
   });
 
   it('completes a name printed cut with … only when one whole name starts with it', () => {
