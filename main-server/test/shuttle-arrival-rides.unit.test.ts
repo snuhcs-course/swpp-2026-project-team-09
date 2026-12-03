@@ -51,41 +51,26 @@ describe('The rides at a percentile', () => {
   });
 });
 
-describe('The shuttle way', () => {
-  const from = placeId('제1공학관');
-  const to = placeId('SK경영관');
-  const at = onDay('2026-11-17', '10:00');
-  const empty: ShuttleTiming = { days: [], waits: {}, rides: {} };
-  const boarding = new SeedTravel(table, empty).shuttleWay(from, to, at)?.stops[0]?.order ?? -1;
-  const before = (boarding + 13) % 14;
-  const timing: ShuttleTiming = {
-    days: [],
-    waits: {},
-    rides: { [before]: { [boarding]: { '08-11': 45 } }, [boarding]: { [before]: { '08-11': 700 } } },
-    arrivalRides: { [before]: { [boarding]: { '08-11': 30 } }, [boarding]: { [before]: { '08-11': 500 } } },
-  };
+const from = placeId('제1공학관');
+const to = placeId('SK경영관');
+const at = onDay('2026-11-17', '10:00');
+const empty: ShuttleTiming = { days: [], waits: {}, rides: {} };
+const boarding = new SeedTravel(table, empty).shuttleWay(from, to, at)?.stops[0]?.order ?? -1;
+const before = (boarding + 13) % 14;
+const timing: ShuttleTiming = {
+  days: [],
+  waits: {},
+  rides: { [before]: { [boarding]: { '08-11': 45 } }, [boarding]: { [before]: { '08-11': 700 } } },
+  arrivalRides: { [before]: { [boarding]: { '08-11': 30 } }, [boarding]: { [before]: { '08-11': 500 } } },
+};
 
+describe('The shuttle way', () => {
   it('counts the arrival rides to the boarding stop and round the lap beside the median ones', () => {
     const way = new SeedTravel(table, timing).shuttleWay(from, to, at);
     expect(way?.arrivalRidesToBoarding?.[before]).toBe(30);
     expect(way?.arrivalLapSeconds).toBe(530);
     expect(way?.ridesToBoarding[before]).toBe(45);
     expect(way?.lapSeconds).toBe(745);
-  });
-
-  it('says when the car reaches the stop by the arrival ride, and the arrival at the destination by the median', () => {
-    const slow: ShuttleTiming = {
-      ...timing,
-      rides: { [before]: { [boarding]: { '08-11': 200 } }, [boarding]: { [before]: { '08-11': 700 } } },
-    };
-    const way = new SeedTravel(table, slow).shuttleWay(from, to, at);
-    if (way === null) {
-      throw new Error('No shuttle way');
-    }
-    const trip = shuttleTrip({ ...way, walkToStopSeconds: 0 }, [{ stop: 'x', order: before, at }], at);
-    expect(trip.comes).toEqual(onDay('2026-11-17', '10:00'));
-    const reaches = onDay('2026-11-17', '10:03').getTime();
-    expect(trip.arrival).toEqual(new Date(reaches + (trip.rideMinutes + trip.fromStopMinutes) * 60_000));
   });
 
   it('keeps the median ride where no arrival ride is known, and for the ride itself', () => {
@@ -109,5 +94,22 @@ describe('The shuttle way', () => {
       at,
     );
     expect(later.comes).toEqual(onDay('2026-11-17', '10:01'));
+  });
+});
+
+describe('The shuttle trip', () => {
+  it('says when the car reaches the stop by the arrival ride, and the arrival at the destination by the median', () => {
+    const slow: ShuttleTiming = {
+      ...timing,
+      rides: { [before]: { [boarding]: { '08-11': 200 } }, [boarding]: { [before]: { '08-11': 700 } } },
+    };
+    const way = new SeedTravel(table, slow).shuttleWay(from, to, at);
+    if (way === null) {
+      throw new Error('No shuttle way');
+    }
+    const trip = shuttleTrip({ ...way, walkToStopSeconds: 0 }, [{ stop: 'x', order: before, at }], at);
+    expect(trip.comes).toEqual(onDay('2026-11-17', '10:00'));
+    const reaches = onDay('2026-11-17', '10:03').getTime();
+    expect(trip.arrival).toEqual(new Date(reaches + (trip.rideMinutes + trip.fromStopMinutes) * 60_000));
   });
 });

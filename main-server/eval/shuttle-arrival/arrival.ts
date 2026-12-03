@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReportedShuttle, shuttleTrip } from '../../src/assistant/lookup/shuttle-trip.js';
@@ -145,7 +146,7 @@ function arrivalRide(timing: ShuttleTiming, from: number, to: number, band: Shut
 }
 
 // The legs the product builds for a boarding stop S, as SeedTravel.shuttleWay does, with no walk to the stop: the User
-// is at S. Only `stops[0]`, `ridesToBoarding`, `lapSeconds`, `waitSeconds` and the walks reach the estimate.
+// is at S. Only `stops[0]`, the rides to S and round the lap, `waitSeconds` and the walks reach the estimate.
 export function waysAt(timing: ShuttleTiming, stop: number, band: ShuttleBand): ShuttleWay {
   const before = (stop - 1 + SHUTTLE_STOP_COUNT) % SHUTTLE_STOP_COUNT;
   return {
@@ -153,8 +154,12 @@ export function waysAt(timing: ShuttleTiming, stop: number, band: ShuttleBand): 
     walkToStopSeconds: 0,
     waitSeconds: timing.waits[stop]?.[band] ?? fallbackWaitSeconds(band),
     walkFromStopSeconds: 0,
-    ridesToBoarding: Array.from({ length: SHUTTLE_STOP_COUNT }, (_, order) => arrivalRide(timing, order, stop, band)),
-    lapSeconds: arrivalRide(timing, stop, before, band) + arrivalRide(timing, before, stop, band),
+    ridesToBoarding: Array.from({ length: SHUTTLE_STOP_COUNT }, (_, order) => ride(timing, order, stop, band)),
+    lapSeconds: ride(timing, stop, before, band) + ride(timing, before, stop, band),
+    arrivalRidesToBoarding: Array.from({ length: SHUTTLE_STOP_COUNT }, (_, order) =>
+      arrivalRide(timing, order, stop, band),
+    ),
+    arrivalLapSeconds: arrivalRide(timing, stop, before, band) + arrivalRide(timing, before, stop, band),
   };
 }
 
