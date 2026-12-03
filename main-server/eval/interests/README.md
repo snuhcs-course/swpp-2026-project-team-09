@@ -7,8 +7,8 @@ five free topic words, a User's hashtags and watched interests are read the same
 ways a fixed list of topics would allow.
 
 **The labels are made by agents, not by people, and no person has checked them yet. The 파티 posts are written for
-this set, not collected. The thresholds are `proposed`: the user has not ruled on them. No evaluated model has read
-the held-out parts.**
+this set, not collected. The thresholds were ruled on 2026-12-04, before the held-out parts were read once, that day,
+by the methods the ruling named (commit `0e988bb00`).**
 
 ## The list
 
@@ -80,7 +80,8 @@ one run (`score.ts`, `report.ts`).
 
 ## Methods
 
-All methods run on the development parts only: 49 events and 20 파티. They use the server's model,
+All methods run on the development parts: 49 events and 20 파티. Today, the list and score ≥ 60 also ran once on the
+held-out parts. They use the server's model,
 `anthropic/claude-haiku-5.5` through OpenRouter, with the server's limits. Each model method runs **k = 3** times.
 
 - **today:** the product's own `askForTopics` (`src/interests/topics.ts`), unchanged. Items are read one at a time
@@ -96,6 +97,43 @@ All methods run on the development parts only: 49 events and 20 파티. They use
   0.02 per million tokens. One run, since it does not vary.
 
 The prompts of list, judge and score are in `methods.ts`.
+
+## Results: held-out parts, 2026-12-04, commit `0e988bb00`
+
+Read once, k = 3, with the development run's model, settings and prompts, by the three methods `thresholds.yaml` names:
+today, the list and score ≥ 60, with 60 fixed from the development parts. 121 events and 40 파티. Full report and
+failure analysis: `results/2026-12-04-held-out.md`. Raw answers: `results/held-out/*.json`.
+
+| Method     | Items  | Topics: precision       | Topics: recall          | Words: precision        | Words: recall          |
+| ---------- | ------ | ----------------------- | ----------------------- | ----------------------- | ---------------------- |
+| today      | events | 0.47 [0.40, 0.55] N=166 | 0.66 [0.57, 0.74] N=120 | 0.15 [0.10, 0.23] N=106 | 0.78 [0.58, 0.92] N=20 |
+| today      | 파티   | 0.45 [0.34, 0.57] N=66  | 0.80 [0.66, 0.91] N=37  | 0.29 [0.18, 0.43] N=48  | 0.93 [0.70, 0.99] N=15 |
+| today      | both   | 0.47 [0.40, 0.53] N=232 | 0.69 [0.61, 0.76] N=157 | 0.19 [0.14, 0.26] N=154 | 0.85 [0.71, 0.94] N=35 |
+| list       | events | 0.75 [0.67, 0.81] N=155 | 0.97 [0.92, 0.99] N=120 | 0.10 [0.06, 0.15] N=203 | 1.00 [0.84, 1.00] N=20 |
+| list       | 파티   | 0.76 [0.63, 0.87] N=48  | 0.99 [0.91, 1.00] N=37  | 0.21 [0.13, 0.33] N=62  | 0.87 [0.62, 0.96] N=15 |
+| list       | both   | 0.75 [0.69, 0.81] N=203 | 0.97 [0.94, 0.99] N=157 | 0.12 [0.09, 0.17] N=265 | 0.94 [0.81, 0.98] N=35 |
+| score ≥ 60 | events | 0.97 [0.92, 0.99] N=103 | 0.83 [0.76, 0.89] N=120 | 0.83 [0.60, 0.92] N=21  | 0.87 [0.64, 0.95] N=20 |
+| score ≥ 60 | 파티   | 0.96 [0.81, 0.98] N=35  | 0.90 [0.75, 0.96] N=37  | 0.89 [0.70, 0.99] N=15  | 0.91 [0.70, 0.99] N=15 |
+| score ≥ 60 | both   | 0.97 [0.93, 0.99] N=137 | 0.85 [0.78, 0.90] N=157 | 0.85 [0.71, 0.94] N=36  | 0.89 [0.74, 0.95] N=35 |
+
+| Method     | pass^3, all cells | pass^3, cells that fit | Posts shown alike in 3 runs |
+| ---------- | ----------------- | ---------------------- | --------------------------- |
+| today      | 0.91              | 0.57                   | 0.10                        |
+| list       | 0.95              | 0.95                   | 0.73                        |
+| score ≥ 60 | 0.99              | 0.79                   | 0.75                        |
+
+**Against the ruled thresholds** (both kinds of item):
+
+- **score ≥ 60** reaches every target.
+- **list** reaches the topic floors (precision 0.75, floor 0.70; recall 0.97, target 0.80) and the words' recall
+  target (0.94). Its words' precision, 0.12, is below the floor; the ruling does not hold the list to that floor.
+- **today** is below the topics' and the words' precision floors.
+
+The held-out figures are within the development intervals for the list and the score; the list's word precision is
+lower (0.12 against 0.20), since more held-out 파티 fall under broad topics such as 친목·축제 and 공연·음악.
+
+**Spend:** USD 0.56 by the run's own count (today 0.10, list 0.12, score 0.34), 1,635 calls, none failed. The budget
+was USD 3.
 
 ## Results: development parts, 2026-12-04, commit `00378b482`
 
@@ -163,12 +201,14 @@ USD 0.64, and other sessions share that key. The budget was USD 5.
    here. It costs about twice as many tokens per post and five seconds per call. It must score every interest in
    use: one call per post against all of them, plus each new interest against every live post.
 
-**My recommendation:** ship the list for the map and the notifications now. Put the score behind it for typed words
-once the held-out parts confirm 60. If only one rule is to be stated, state score ≥ 60.
+**Recommendation on the development parts:** the list for the map and the notifications, and the score behind it for
+typed words once the held-out parts confirm 60. If only one rule is to be stated, it is score ≥ 60. The held-out read
+above confirms 60.
 
 The score's prompt shares the guide's wording ("the venue, the organiser, the audience or a free extra"), and the
 labels come from the same model family. Its lead may partly be agreement between Claude agents rather than fit to
-students. The calibration sheet and the held-out parts are what test this.
+students. The held-out read does not test this, since its labels come from the same agents; the calibration sheet
+does.
 
 ### Failure analysis
 
@@ -188,16 +228,14 @@ students. The calibration sheet and the held-out parts are what test this.
 
 ## Thresholds
 
-`thresholds.yaml` was committed before any result (commit `a9ebb9c2b`) and is `proposed`. Topics: precision floor 0.70
-(target 0.85), recall 0.60 (0.80). Words: precision 0.60 (0.80), recall 0.60 (0.80). On the development parts:
+`thresholds.yaml` was committed before any result (commit `a9ebb9c2b`) and ruled on 2026-12-04 before any held-out
+call (commit `89739c472`): as proposed, with one exception, written before the read. Topics: precision floor 0.70
+(target 0.85), recall 0.60 (0.80). Words: precision 0.60 (0.80), recall 0.60 (0.80). The list is not held to the
+words' precision floor: a word mapped to a list topic is shown everything of that topic, and broad matches are
+accepted for typed words. Its value is still reported. The held-out read covers today, the list and score ≥ 60.
 
-- **score ≥ 60** reaches every target.
-- **judge** reaches every floor and three targets.
-- **list** reaches the topic floors but not the word precision floor. The user's acceptance of broad matches would
-  lower that floor.
-- **today** and **embed** fall below floors.
-
-A held-out run is to be made only after the user rules on the thresholds and on which methods it covers.
+On the development parts, score ≥ 60 reached every target, judge every floor and three targets, the list the topic
+floors but not the words' precision floor, and today and embed fell below floors. The held-out results are above.
 
 ## How this follows the course
 
@@ -225,8 +263,9 @@ A held-out run is to be made only after the user rules on the thresholds and on 
 - **Provenance and its limit** (W8-1 p30): the labels are by agents and the 파티 are written, both said above. A
   seeded calibration sheet and its scorer are ready for a person.
 - **Freeze** (TDG p3): commit `a9ebb9c2b`. Cases are only added after it.
-- **Thresholds, results, failures:** the thresholds are `proposed`, written before results. The results above carry
-  date and commit. The failure analysis says what changed.
+- **Thresholds, results, failures:** the thresholds were written before results and ruled before the held-out read.
+  The results above carry date and commit. The failure analyses say what changed and what misses; nothing was changed
+  after the held-out read.
 - **What this metric cannot show** (W11-2 p43): whether better matching makes Users join more events or 파티 would
   need an A/B test, which a student beta of a few dozen Users cannot power. This metric measures the matching only.
 
@@ -235,6 +274,8 @@ A held-out run is to be made only after the user rules on the thresholds and on 
 - `pnpm eval:interests`: the run on the development parts. It needs the worker's parsers (`pnpm install` in
   `worker-server`) and `OPENROUTER_API_KEY`. Answers are saved in `../results/interests/` (ignored by git). Copy what
   you keep into `results/` here.
+- `INTERESTS_PART=held-out pnpm eval:interests`: the held-out read, only as `thresholds.yaml` rules it. Its answers
+  are saved in `../results/interests-held-out/`, apart from the development ones.
 - `pnpm eval:interests:calibration`: scores the calibration sheet.
 - `test/eval-interests.unit.test.ts` checks the sets, the label files and the scorer in CI.
 
