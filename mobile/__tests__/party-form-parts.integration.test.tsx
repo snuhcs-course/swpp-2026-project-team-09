@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -98,7 +99,7 @@ describe('the event picker', () => {
     // P06 ticket 180: the event gives the day and is the 일정's first row, with its time and place.
     expect(box.getByLabelText(/^날짜 10월 9일/u)).toBeVisible();
     const steps = within(screen.getByTestId('plan-steps'));
-    expect(steps.getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
+    expect(steps.getByText('행사는 18:00 시작 · 끝은 바꿀 수 있어요')).toBeVisible();
     expect(steps.getByText(/버들골 풍산마당$/u)).toBeVisible();
   });
 });

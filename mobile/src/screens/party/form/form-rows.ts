@@ -7,7 +7,8 @@
 import type { SubQuest } from '@/api/types';
 import { now } from '@/clock';
 import { formPlanOf, shownPlace } from '@/features/party/form-steps';
-import { type FormEvent, MEETING_TITLE, meetingOf, type PartyForm } from '@/features/party/making';
+import { type EventStepTime, type FormEvent, MEETING_TITLE, meetingOf, type PartyForm } from '@/features/party/making';
+import { eventTimeOf } from '@/features/quests/event-step';
 import type { PickedPlace } from '@/features/places/picked-place';
 import { sameSentPlace } from '@/features/places/typed-place';
 import { inPlanOrder } from '@/features/quests/plan-steps';
@@ -18,7 +19,7 @@ import { eventWhere } from './proposal-start';
 
 // The first step's id in the form, its time and place being the form's own.
 export const FIRST = 'first';
-const EVENT = 'event';
+export const EVENT = 'event';
 export const FIRST_HINT = '시간과 장소를 정해 주세요';
 
 export interface FormWhere {
@@ -28,16 +29,16 @@ export interface FormWhere {
   setPicked: (place: PickedPlace | null) => void;
 }
 
-// The step of the chosen event: its own time and place, which the Quest follows.
-// The event's own time, as the room and the 모집글 read it: no end is made up for an event without one (the user's
-// phone, 2026-12-02).
-export function eventStep(event: FormEvent): SubQuest {
+// The step of the chosen event: its place, and the time the form holds for it (P06 ticket 214), with the event's own
+// beside it for its line.
+export function eventStep(event: FormEvent, time: EventStepTime | null): SubQuest {
   return {
     id: EVENT,
     attending: true,
     title: event.title,
-    startsAt: event.startsAt,
-    endsAt: event.endsAt,
+    startsAt: time?.startsAt ?? null,
+    endsAt: time?.endsAt ?? null,
+    eventTime: eventTimeOf(event),
     place:
       event.place === null
         ? null
@@ -86,7 +87,7 @@ export function meets(form: PartyForm, where: FormWhere): boolean {
 export function formRows(form: PartyForm, where: FormWhere, first: boolean): PlanStepView[] {
   const meeting = { ...firstStep(form, where), title: form.firstTitle ?? MEETING };
   const own = first ? [firstStep(form, where)] : [];
-  const leads = form.event === null ? own : [eventStep(form.event)];
+  const leads = form.event === null ? own : [eventStep(form.event, form.eventTime)];
   const ordered = inPlanOrder([
     ...(first && meets(form, where) ? [meeting] : []),
     ...leads,

@@ -258,7 +258,7 @@ describe('editing a Quest without an event', () => {
 });
 
 describe('editing a Quest for an event', () => {
-  it('shows the event and its day, which stay, and the event’s step, which takes no press', async () => {
+  it('shows the event and its day, which stay, and the event’s step at the event’s time', async () => {
     server.on(`GET /quests/${MY_CAREER.id}`, { status: 200, body: MY_CAREER });
     await openAt(`/party-form?questId=${MY_CAREER.id}`);
 
@@ -267,8 +267,27 @@ describe('editing a Quest for an event', () => {
     expect(screen.getByLabelText(/^날짜 오늘 · 10월 6일/u)).toBeVisible();
     expect(screen.queryByRole('button', { name: /^날짜/u })).toBeNull();
     const plan = within(screen.getByTestId('plan-steps'));
-    expect(plan.getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
+    expect(plan.getByText('행사 시간 그대로예요')).toBeVisible();
     expect(plan.getByRole('button', { name: '일정 추가' })).toBeVisible();
+  });
+
+  // P06 ticket 214: the event's step's time is changed in the edit as in a new Quest, and sent by 수정 완료.
+  it('changes the event’s step’s time and sends it by 수정 완료', async () => {
+    const attending = MY_CAREER.subQuests.find((step) => step.attending);
+    const path = `PUT /quests/${MY_CAREER.id}/sub-quests/${attending?.id ?? ''}`;
+    server.on(`GET /quests/${MY_CAREER.id}`, { status: 200, body: MY_CAREER });
+    server.on(path, { status: 200, body: attending });
+    const user = await openAt(`/party-form?questId=${MY_CAREER.id}`);
+
+    await user.press(screen.getAllByTestId('plan-step')[0] ?? screen.getByTestId('plan-steps'));
+    await user.press(screen.getByRole('button', { name: '19시' }));
+    await user.press(screen.getByRole('button', { name: '확인' }));
+    await answer(user, '수정 완료');
+    await pass(500);
+
+    expect(server.received(path).map(({ body }) => body)).toEqual([
+      { title: attending?.title, startsAt: '2026-10-06T10:00:00.000Z', endsAt: '2026-10-06T12:00:00.000Z' },
+    ]);
   });
 });
 

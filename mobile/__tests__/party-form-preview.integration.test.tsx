@@ -5,6 +5,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -199,7 +200,7 @@ describe('관련 행사', () => {
     expect(screen.getByLabelText(/^날짜 10월 9일/u)).toBeVisible();
     expect(screen.queryByRole('button', { name: /^날짜 /u })).toBeNull();
     const steps = within(screen.getByTestId('plan-steps'));
-    expect(steps.getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
+    expect(steps.getByText('행사는 18:00 시작 · 끝은 바꿀 수 있어요')).toBeVisible();
     expect(steps.getByText(/버들골 풍산마당$/u)).toBeVisible();
 
     await user.press(screen.getByRole('button', { name: `관련 행사 ${FESTIVAL.title}` }));
@@ -209,7 +210,7 @@ describe('관련 행사', () => {
 
     expect(screen.getByRole('button', { name: '관련 행사 고르기' })).toBeVisible();
     expect(screen.getByText('시간과 장소를 정해 주세요')).toBeVisible();
-    expect(screen.queryByText('행사 일정이라 행사를 따라가요')).toBeNull();
+    expect(screen.queryByText('행사는 18:00 시작 · 끝은 바꿀 수 있어요')).toBeNull();
   });
 
   it('locks the event row of an edit, with no way to the picker', async () => {

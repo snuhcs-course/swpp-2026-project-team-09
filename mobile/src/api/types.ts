@@ -223,6 +223,16 @@ export interface SubQuest {
   completion: 'by_time' | 'by_hand';
   cancelled: boolean;
   ended: boolean;
+  // The attending step's Global Event's own time, given where the step's time is not that, the 파티 having set one of
+  // its own (P06 ticket 214), or where the event's time of day is not known.
+  eventTime?: EventTime;
+}
+
+// A Global Event's own time. `timeOfDayKnown` false: only its day is known, its start at 00:00; left out, true.
+export interface EventTime {
+  startsAt: string;
+  endsAt: string | null;
+  timeOfDayKnown?: boolean;
 }
 
 export interface Person {
@@ -314,6 +324,8 @@ export interface GlobalEvent {
   description: string;
   startsAt: string;
   endsAt: string | null;
+  // False when only its day is known, its start at 00:00 (P06 ticket 214); left out, true.
+  timeOfDayKnown?: boolean;
   // "301동 대강당"
   place: string | null;
   latitude: number;

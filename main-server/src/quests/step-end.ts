@@ -2,13 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { startOfSeoulDay } from '../common/seoul-day.js';
 
 // A Sub Quest with a start always has an end, on the start's day in Korea (P06 ticket 86). The app before it sends a
 // start alone, and the step then ends an hour later, stopped at 23:55 of that day, or keeps the end it had when edited.
-// The attending Sub Quest is the Global Event's, whose end it follows, and keeps none of its own.
+// The attending Sub Quest follows the Global Event's times, but those a Holder set on its day (P06 ticket 214).
 
 export const STEP_LENGTH_SECONDS = 60 * 60;
 

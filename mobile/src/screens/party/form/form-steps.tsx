@@ -23,7 +23,8 @@ import { SectionTitle } from '../../room/section-title';
 import { TextRow } from '../../room/text-row';
 import { MarkLine } from './mark';
 import { eventWhere } from './proposal-start';
-import { dayOf, FIRST, FIRST_HINT, firstTitleOf, type FormWhere, formRows, linked, meets } from './form-rows';
+import { DateTimeSheet } from '../../date-time-sheet';
+import { dayOf, EVENT, FIRST, FIRST_HINT, firstTitleOf, type FormWhere, formRows, linked, meets } from './form-rows';
 import { type StepFields, StepSheet } from './step-sheet';
 
 // A title over a part of the form, 파티 설정, as the room and the `일정` draw theirs (P06 ticket 180).
@@ -31,8 +32,10 @@ export function FormSectionTitle({ children }: { children: string }): ReactEleme
   return <SectionTitle>{children}</SectionTitle>;
 }
 
-// The step's sheet that is open: the form's own first, a new one with the key of its id, or one held.
-type Opened = { kind: 'first' } | { kind: 'add'; key: string } | { kind: 'edit'; step: FormStep } | null;
+// The step's sheet that is open: the form's own first, a new one with the key of its id, or one held. The event's
+// step opens the time sheet alone (P06 ticket 214).
+type Opened =
+  { kind: 'first' } | { kind: 'add'; key: string } | { kind: 'edit'; step: FormStep } | { kind: 'event' } | null;
 
 interface FormStepsProps {
   // A new Quest's: its first 일정 is the form's own time and place. An edit's are all held in `form.steps`.
@@ -66,7 +69,7 @@ function fieldsOf(step: SubQuest): StepFields {
 }
 
 function startOf(opened: Opened, form: PartyForm, where: FormWhere): StepFields | null {
-  if (opened === null) {
+  if (opened === null || opened.kind === 'event') {
     return null;
   }
   if (opened.kind === 'add') {
@@ -89,7 +92,7 @@ function startOf(opened: Opened, form: PartyForm, where: FormWhere): StepFields 
 function useSaveStep(onChange: FormStepsProps['onChange']): (opened: Opened, fields: StepFields) => void {
   const placeToSend = usePlaceToSend();
   return (opened, { title, time, words, picked }) => {
-    if (opened === null || opened.kind === 'first') {
+    if (opened === null || opened.kind === 'first' || opened.kind === 'event') {
       return;
     }
     const was = opened.kind === 'edit' ? opened.step : null;
@@ -120,7 +123,7 @@ function useSaveStep(onChange: FormStepsProps['onChange']): (opened: Opened, fie
 // edit keeps its last step while it has no event, as a Quest is never without one (LAST_SUB_QUEST).
 function removalOf(opened: Opened, props: FormStepsProps): (() => void) | null {
   const { form, where, onChange, first } = props;
-  if (opened === null || opened.kind === 'add') {
+  if (opened === null || opened.kind === 'add' || opened.kind === 'event') {
     return null;
   }
   if (opened.kind === 'first') {
@@ -143,18 +146,13 @@ interface FormPlanProps {
   onOpen: (opened: Opened) => void;
 }
 
-// The rows and "+ 일정 추가": each row opens its sheet but the event's, whose place, as any place with a position,
-// opens on the small map.
-function FormPlan({ form, where, first, firstUnset, onOpen }: FormPlanProps): ReactElement {
-  const placeOnMap = usePlaceOnMap();
-  const days = planDays(
-    formRows(form, where, first).map((row) => linked(row)),
-    now(),
-  );
-  const pressOf = (step: SubQuest): (() => void) | null => {
-    if (step.id === FIRST) {
+// What a row's press opens: the first's sheet, the event's time sheet, or a held step's sheet.
+function pressesOf(form: PartyForm, onOpen: (opened: Opened) => void): (step: SubQuest) => (() => void) | null {
+  return (step) => {
+    if (step.id === FIRST || step.id === EVENT) {
+      const kind = step.id === FIRST ? 'first' : 'event';
       return () => {
-        onOpen({ kind: 'first' });
+        onOpen({ kind });
       };
     }
     const held = form.steps.find(({ shown }) => shown.id === step.id);
@@ -164,6 +162,17 @@ function FormPlan({ form, where, first, firstUnset, onOpen }: FormPlanProps): Re
           onOpen({ kind: 'edit', step: held });
         };
   };
+}
+
+// The rows and "+ 일정 추가": each row opens its sheet, the event's its time sheet; a place with a position opens on
+// the small map.
+function FormPlan({ form, where, first, firstUnset, onOpen }: FormPlanProps): ReactElement {
+  const placeOnMap = usePlaceOnMap();
+  const days = planDays(
+    formRows(form, where, first).map((row) => linked(row)),
+    now(),
+  );
+  const pressOf = pressesOf(form, onOpen);
   return (
     <View accessibilityLabel="일정" testID="plan-steps">
       <SectionTitle>일정</SectionTitle>
@@ -172,6 +181,7 @@ function FormPlan({ form, where, first, firstUnset, onOpen }: FormPlanProps): Re
           <DayLine key={`day-${row.words}`} words={row.words} />
         ) : (
           <StepRow
+            editsTime={row.step.subQuest.id === EVENT}
             hint={row.step.subQuest.id === FIRST && firstUnset ? FIRST_HINT : undefined}
             key={row.step.subQuest.id}
             number={row.number}
@@ -234,6 +244,17 @@ export function FormSteps(props: FormStepsProps): ReactElement {
         onRemove={removalOf(opened, props)}
         onSave={save}
         start={startOf(opened, form, where)}
+      />
+      <DateTimeSheet
+        dayAt={form.event?.startsAt ?? null}
+        onClose={() => {
+          setOpened(null);
+        }}
+        onPick={(eventTime) => {
+          props.onChange(() => ({ eventTime }));
+        }}
+        open={opened?.kind === 'event'}
+        value={form.eventTime}
       />
       {marked ? <MarkLine missing="time" /> : null}
     </View>

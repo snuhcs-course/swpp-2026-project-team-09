@@ -13,6 +13,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -138,7 +139,7 @@ describe('the event’s step on 파티 모집글', () => {
     await openAt(`/post/${JAZZ.id}`);
 
     expect(screen.queryByRole('button', { name: EVENT_STEP })).toBeNull();
-    expect(within(screen.getByTestId('plan-step')).getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
+    expect(within(screen.getByTestId('plan-step')).getByText('행사 시간 그대로예요')).toBeVisible();
   });
 });
 

@@ -29,7 +29,7 @@ import { QUESTS_KEY, questsQuery, RECRUITING_KEY, SENT_INVITATIONS_KEY } from '@
 import type { ShownQuest } from '@/api/quest-parts-types';
 import type { Quest } from '@/api/types';
 import { type NoticeIcon, useToast } from '@/design-system';
-import type { StepChange } from '@/features/party/form-steps';
+import { ownEventTimeOf, type StepChange } from '@/features/party/form-steps';
 import { OWN_PARTY_WORDS, type OwnParty, ownPartyFor, ownPartyHref } from '@/features/events/own-party';
 import {
   attendingTitleOf,
@@ -111,10 +111,15 @@ async function change(
   return Object.keys(fields).length > 0 || plan.length > 0;
 }
 
-// With an event, the Quest is the one attending it gives, which the form then changes: the recruiting, and `모이기`
-// when the User meets before the event.
+// With an event, the Quest is the one attending it gives, which the form then changes: the recruiting, the event's
+// step's own time where the User set one (P06 ticket 214), and `모이기` when the User meets before the event.
 async function recruitFor(attended: Quest, form: PartyForm, elsewhere: boolean): Promise<void> {
   await apiClient.changeQuest(attended.id, recruitingOf(attended, form));
+  const time = ownEventTimeOf(form);
+  const step = attended.subQuests.find(({ attending }) => attending);
+  if (time !== null && step !== undefined) {
+    await apiClient.editSubQuest(attended.id, step.id, { title: step.title, ...time });
+  }
   const meeting = meetingOf(form, elsewhere);
   if (meeting !== null) {
     await apiClient.addSubQuest(attended.id, meeting, newIdempotencyKey());

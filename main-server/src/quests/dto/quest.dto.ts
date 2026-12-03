@@ -30,6 +30,7 @@ import {
   SubQuest,
 } from '../../generated/prisma/client.js';
 import { aloneOf } from '../taken-alone.js';
+import { attendingTimeOf, type EventTimeDto } from './attending-time.js';
 import { type QuestRoomRequestDto, type QuestRooms } from './quest-rooms.dto.js';
 
 // A Place from the list, with its id, a point with the label the app showed, or the label alone without a position.
@@ -57,6 +58,9 @@ export interface SubQuestDto {
   done: false;
   // For the User who reads it.
   ended: boolean;
+  // The attending Sub Quest's Global Event's own time, given where the step's time is not that (P06 ticket 214): the
+  // 파티 set a time of its own on the event's day.
+  eventTime?: EventTimeDto;
 }
 
 export interface HolderDto {
@@ -138,7 +142,10 @@ export interface QuestSummaryDto {
 }
 
 // The first Sub Quest ahead of a Quest, which tells one who does not hold it when and where it meets.
-export type NextSubQuestDto = Pick<SubQuestDto, 'id' | 'attending' | 'title' | 'startsAt' | 'endsAt' | 'place'>;
+export type NextSubQuestDto = Pick<
+  SubQuestDto,
+  'id' | 'attending' | 'title' | 'startsAt' | 'endsAt' | 'place' | 'eventTime'
+>;
 
 // A Quest in the list of recruiting Quests.
 export interface RecruitingQuestDto extends QuestSummaryDto {
@@ -149,7 +156,10 @@ export interface RecruitingQuestDto extends QuestSummaryDto {
 }
 
 // A Sub Quest's content, the attending one's read from its Global Event, with its Quest's title.
-export type SubQuestContent = Pick<SubQuestDto, 'id' | 'startsAt' | 'endsAt' | 'place' | 'cancelled' | 'attending'> & {
+export type SubQuestContent = Pick<
+  SubQuestDto,
+  'id' | 'startsAt' | 'endsAt' | 'place' | 'cancelled' | 'attending' | 'eventTime'
+> & {
   questTitle: string;
   // Its Quest has other Holders: a 파티, which the User's day calls 파티, else 일정 (P01 ticket 52).
   withOthers?: boolean;
@@ -179,21 +189,20 @@ export const QUEST_INCLUDE = {
   _count: { select: { joinRequests: true } },
 } satisfies Prisma.QuestInclude;
 
-type StoredSubQuest = Prisma.SubQuestGetPayload<{ include: typeof SUB_QUEST_INCLUDE }>;
+export type StoredSubQuest = Prisma.SubQuestGetPayload<{ include: typeof SUB_QUEST_INCLUDE }>;
 
 export type StoredQuest = Prisma.QuestGetPayload<{ include: typeof QUEST_INCLUDE }>;
 
-// The content of the attending Sub Quest is the Global Event's as it is now.
+// The content of the attending Sub Quest is the Global Event's as it is now, but a time the 파티 set.
 function contentOf(
   subQuest: StoredSubQuest,
   globalEvent: GlobalEvent | null,
-): Pick<SubQuestDto, 'title' | 'startsAt' | 'endsAt' | 'place' | 'cancelled'> {
+): Pick<SubQuestDto, 'title' | 'startsAt' | 'endsAt' | 'place' | 'cancelled' | 'eventTime'> {
   if (subQuest.attending && globalEvent !== null) {
     const { latitude, longitude } = globalEvent;
     return {
       title: globalEvent.title,
-      startsAt: globalEvent.startsAt?.toISOString() ?? null,
-      endsAt: globalEvent.endsAt?.toISOString() ?? null,
+      ...attendingTimeOf(subQuest, globalEvent),
       place:
         latitude === null || longitude === null
           ? null

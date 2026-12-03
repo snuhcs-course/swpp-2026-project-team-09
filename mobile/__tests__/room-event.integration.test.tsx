@@ -4,6 +4,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -79,7 +80,7 @@ describe("a press on the event's step in a Quest's room", () => {
     // The row is named by its step's title, the event's, also when the Quest has the same title (P06 ticket 197).
     expect(eventStep()).toHaveAccessibleName(`1 ${CAREER.title} 18:00–20:00 · 301동 대강당`);
     expect(eventStep().props.accessibilityHint).toBe('행사 자세히 보기');
-    expect(within(eventStep()).getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
+    expect(within(eventStep()).getByText('행사 시간 그대로예요')).toBeVisible();
     // The event is the 일정's row: the head has no line of its own for it (P06 ticket 180).
     expect(screen.queryByRole('button', { name: `행사 · ${CAREER.title}` })).toBeNull();
     expect(screen.queryByText('공식 행사')).toBeNull();
@@ -144,7 +145,7 @@ describe("the event's step in a Quest's room, for an event the app's list does n
       throw new Error('the 일정 has the event step');
     }
     expect(within(step).getByText('18:00–20:00 · 301동 대강당')).toBeVisible();
-    expect(within(step).getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
+    expect(within(step).getByText('행사 시간 그대로예요')).toBeVisible();
     await user.press(step);
     await pass(500);
 

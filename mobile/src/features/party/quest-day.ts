@@ -7,6 +7,7 @@
 
 import { now } from '@/clock';
 import { onDayOf } from '@/features/quests/plan-days';
+import { startingTimeOf } from '@/features/quests/event-step';
 import { koreaDaysAfter } from '@/korea-time';
 import type { FormEvent, PartyForm } from './making';
 import { rangeWithEnd } from './time-range';
@@ -19,16 +20,18 @@ function eventDay(event: FormEvent, today: Date): string {
   return koreaDaysAfter(today, new Date(event.startsAt)) < 0 ? today.toISOString() : event.startsAt;
 }
 
-// A chosen event gives its start and its day, to which the steps added move, and leaves the title to the User.
+// A chosen event gives its start and its day, to which the steps added move, and its step's time (P06 ticket 214), and
+// leaves the title to the User.
 // Taking the event away clears the time, except in an edit, and keeps the day.
 export function withEvent(form: PartyForm, event: FormEvent | null, editing = false, today = now()): PartyForm {
   if (event === null) {
-    return editing ? { ...form, event } : { ...form, event, startsAt: null, endsAt: null };
+    return editing ? { ...form, event } : { ...form, event, startsAt: null, endsAt: null, eventTime: null };
   }
   if (editing) {
     return { ...form, event, ...rangeWithEnd(event.startsAt, event.endsAt) };
   }
-  return { ...withDay(form, eventDay(event, today)), event, ...rangeWithEnd(event.startsAt, event.endsAt) };
+  const eventTime = startingTimeOf(event);
+  return { ...withDay(form, eventDay(event, today)), event, ...rangeWithEnd(event.startsAt, event.endsAt), eventTime };
 }
 
 function moved(instant: string | null, dayAt: string): string | null {

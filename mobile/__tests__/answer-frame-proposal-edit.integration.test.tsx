@@ -206,7 +206,7 @@ describe('수정 on a Proposal of a 비공개 파티 for an event', () => {
     expect(screen.getByLabelText(/^날짜 오늘 · 10월 6일/u)).toBeVisible();
     const [meeting, event] = screen.getAllByTestId('plan-step');
     expect(within(meeting ?? screen.getByTestId('plan-steps')).getByText('모이기')).toBeVisible();
-    expect(within(event ?? screen.getByTestId('plan-steps')).getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
+    expect(within(event ?? screen.getByTestId('plan-steps')).getByText('행사 시간 그대로예요')).toBeVisible();
     expect(screen.getByText('4명')).toBeVisible();
     expect(screen.getByRole('button', { name: `친구 초대 ${SEO_YEON_HOLDER.name}, ${YU_NA.name}` })).toBeVisible();
     await user.press(meeting ?? screen.getByTestId('plan-steps'));

@@ -41,7 +41,7 @@ import {
   type PartyForm,
 } from '@/features/party/making';
 import { withEvent } from '@/features/party/quest-day';
-import { stepChangesOf } from '@/features/party/form-steps';
+import { eventTimeChangeOf, stepChangesOf } from '@/features/party/form-steps';
 import { showMine } from '../use-party-actions';
 import { eventWhere, type ProposalStart, type WhereStart } from './proposal-start';
 import { startChosen, startForm } from './form-start';
@@ -188,7 +188,8 @@ function useSubmit(
       .then(async (place) => {
         const sent = { ...form, place };
         const elsewhere = quest === null && (await meetsElsewhere(where, form.event, place));
-        return send(sent, friends, quest === null ? [] : stepChangesOf(quest, sent.steps), elsewhere);
+        const plan = quest === null ? [] : [...eventTimeChangeOf(quest, sent), ...stepChangesOf(quest, sent.steps)];
+        return send(sent, friends, plan, elsewhere);
       })
       .then((sending) => {
         setSaving(false);

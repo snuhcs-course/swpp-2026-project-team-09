@@ -25,7 +25,8 @@ import type { Board, GlobalEvent, Quest, SubQuest } from '@/api/types';
 import { now as clockNow } from '@/clock';
 import { heldAlone } from '@/features/quests/adapter';
 import { stepsAhead } from '@/features/quests/plan-steps';
-import { storedStepsOf } from './form-steps';
+import { startingTimeOf } from '@/features/quests/event-step';
+import { storedEventTimeOf, storedStepsOf } from './form-steps';
 import { storedEnd } from './stored-end';
 import { rangeWithEnd } from './time-range';
 
@@ -57,6 +58,14 @@ export interface PartyForm {
   // The first 일정's own title, set in its sheet (P06 ticket 197); left out, the Quest's title, or `모이기` before an
   // event.
   firstTitle?: string;
+  // The time of the event's own step (P06 ticket 214): the event's at first, an end an hour after a start without one;
+  // null while the event gives only its day and the User has not set one.
+  eventTime: EventStepTime | null;
+}
+
+export interface EventStepTime {
+  startsAt: string;
+  endsAt: string | null;
 }
 
 // An 일정 added below the time and place: what is sent, and the step as its row shows it until then.
@@ -94,6 +103,7 @@ export function emptyForm(): PartyForm {
     event: null,
     day: null,
     steps: [],
+    eventTime: null,
   };
 }
 
@@ -128,6 +138,7 @@ export function proposalForm(proposal: QuestProposal, announcers: readonly Annou
     visibility: joinPolicy === 'closed' ? 'private' : 'public',
     policy: joinPolicy === 'approval' ? 'approval' : 'open',
     board,
+    eventTime: event === null ? null : startingTimeOf(event),
     // At the event's start, the event's own time, which makes no 모이기.
     ...(event !== null && startsAt === event.startsAt
       ? rangeWithEnd(event.startsAt, event.endsAt)
@@ -180,6 +191,7 @@ export function formOf(quest: ShownQuest, event: FormEvent | null): PartyForm {
     event,
     day: quest.subQuests.find(({ startsAt }) => startsAt !== null)?.startsAt ?? null,
     steps: storedStepsOf(quest),
+    eventTime: storedEventTimeOf(quest),
   };
 }
 
@@ -203,7 +215,8 @@ export function missingOf(form: PartyForm): Missing[] {
   const title: Missing[] = form.title.trim() === '' ? ['title'] : [];
   // A Quest has no day without a time (the owner, 2026-12-02): 날짜 alone asks for an 일정's time, in a new Quest and
   // in an edit alike (P06 ticket 199).
-  const time: Missing[] = form.event === null && form.day !== null && !timed(form) ? ['time'] : [];
+  const dayAlone = form.event === null ? form.day !== null && !timed(form) : form.eventTime === null;
+  const time: Missing[] = dayAlone ? ['time'] : [];
   if (form.visibility === 'private') {
     return [...title, ...time];
   }
