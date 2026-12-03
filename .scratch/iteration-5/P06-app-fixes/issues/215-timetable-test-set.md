@@ -19,17 +19,16 @@ It gathers a test set by the collection guide of 2026-12-03 and freezes it in `m
 
 Changed from the guide, by the collector's decision:
 
-| Guide | This set |
-| ----- | -------- |
+| Guide                                                                  | This set                                                                                                                                                                                               |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | r timetables: a college, its n-th department and a year, seed 20261203 | A department drawn among all 91 undergraduate departments, positions within its whole course list, seed 20261204. A department and a year together left lists of 1 to 16 courses, short of 15 credits. |
-| s timetables built to each shape of section 5 | The collector's own timetables, past and present, assigned to the s cells by app, capture, mode and device; together they show the shapes of section 5. |
-| — | r09 and r10 were entered without three of the drawn courses; the pictures and truth hold what was entered. |
+| s timetables built to each shape of section 5                          | The collector's own timetables, past and present, assigned to the s cells by app, capture, mode and device; together they show the shapes of section 5.                                                |
+| —                                                                      | r09 and r10 were entered without three of the drawn courses; the pictures and truth hold what was entered.                                                                                             |
 
 ## Not in this ticket
 
 - Scoring the new set. `score.ts` reads `<name>.png` from the old fixtures' folder and the synthetic folder only; the new set has JPEG pictures and its own folder. Pointing the evaluation at the new set, and retiring the old set as the metric, is the next ticket, after PR 1005 (which changes `read.experiment.ts` and `pixels.ts`) is merged.
-- The pass mark, which the owner of the reading sets before the first run.
-- Running anything on these pictures. The first run on the frozen set is the metric.
+- The metric run. The scoring ticket runs it on `5.0/Main` once PR 1005 and P06-216 are merged; the pass mark, 90% of blocks all right, was fixed before the first run (the set's README).
 
 ## Acceptance
 

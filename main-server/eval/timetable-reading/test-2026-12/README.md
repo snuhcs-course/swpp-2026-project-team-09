@@ -1,6 +1,6 @@
 # The 2026-12 timetable test set
 
-40 pictures of weekly timetables from SNUTT and 에브리타임, with a hand-checked truth for each, gathered by the collection guide of 2026-12-03 (ticket P06-215). None of them was used to choose any rule, prompt or check of the timetable reading, and none has been read by the app or the evaluation: the first run on the frozen set is the metric.
+40 pictures of weekly timetables from SNUTT and 에브리타임, with a hand-checked truth for each, gathered by the collection guide of 2026-12-03 (ticket P06-215). None of them was used to choose any rule, prompt or check of the timetable reading before the set was frozen.
 
 ## What is in it
 
@@ -24,6 +24,22 @@ The truth is the text printed in that picture, not the course list's name or ano
 A first draft of every file was written by an agent looking at the pictures, and the collector checked it against the pictures, picture by picture, on 2026-12-03. A second person checks it in the pull request.
 
 Visible, and left as it is: the credits total in SNUTT's header, 에브리타임's grade calculator (0 / 4.3) on two pictures, and the titles the collector gave the timetables. No name or student number is in any picture. The collector agreed that the pictures be committed to this public repository.
+
+## Pass mark, runs and changes
+
+**Pass mark:** 90% of truth blocks all right (time, name and room), over every reading of every picture. The collector fixed it before the first run.
+
+**Runs:**
+
+| Date       | Code                                                    | Model                             | Readings           | Answers                     |
+| ---------- | ------------------------------------------------------- | --------------------------------- | ------------------ | --------------------------- |
+| 2026-12-03 | PR 1005's head `d6a08202` (the server finds the blocks) | `claude-haiku-5-5`, Anthropic API | 3 per picture, 120 | Kept locally, not committed |
+
+That run checked the set and the scorer. The metric is the run of the scoring ticket, on `5.0/Main` once PR 1005 and P06-216 are merged.
+
+**Frozen:** a picture is never changed, replaced or removed, and new pictures go into a new set. A truth file changes only to follow the picture or the app's stored form, and each change is listed here with its date and reason:
+
+- 2026-12-04: 65 rooms in 에브리타임 pictures lost the note printed after them, "(무선랜제공)", whole or cut. The app now stores a room without it (P06-216), so the truth follows the stored form.
 
 ## Record
 
