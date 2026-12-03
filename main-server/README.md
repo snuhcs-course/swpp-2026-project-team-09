@@ -2293,8 +2293,9 @@ columns' days running on by one, so a hidden label is filled in); and takes ever
 on that line (`grid-mapping.ts`). A block whose text was read at a start more than 20 minutes from its placed start is
 read again on its placed day and time. When the fit or the days do not hold, or no grid was sent, the model reads the whole
 picture instead, hour axis included. Code checks the answer (`reading-checks.ts`): a name is the model's when it is
-its printed lines joined or differs from them only in spaces, else its lines joined with spaces; a room must match the
-room pattern; a 12-hour axis becomes 24-hour; a time off the hour labels is kept where its block is checked, never
+its printed lines joined or differs from them only in spaces, else its lines joined with spaces; a room loses a note
+in brackets at its end, whole or cut at the block's edge (`11-215(무선랜제공)`, `36-106A(무선`), and must then match the
+room pattern, whose last part may end in a letter (`36-106A`, P06 ticket 216); a 12-hour axis becomes 24-hour; a time off the hour labels is kept where its block is checked, never
 among the layout's points: any time placed from the pixels, and on the whole picture one that is a single clock time
 (0:00, from 13:00, or zero-padded on a 24-hour axis); times snap to five minutes; and blocks whose names are equal after
 NFC and space normalisation are one class, each time with its own room. Two crossing times of one class are merged

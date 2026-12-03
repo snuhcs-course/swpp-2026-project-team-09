@@ -40,6 +40,8 @@ function ofOutputs(outputs: OutputSession[]): SystemSitting[] {
   }));
 }
 
+// The system's answer still says `announcesEvent` (the Judgement's schema); the scorer reads it as the label's `isEvent`.
+
 // The post's own title: the worker gives each session of a post with several "title (n회차)", and the read post the
 // first session's.
 export function ownTitle({ title, sessions }: ReadPost): string {
