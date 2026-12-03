@@ -37,3 +37,11 @@ c-111 is the one left out. The scorer counts its event as found before, because 
 - [x] `main-server/test/judgement-period.unit.test.ts`: 00:00 at both ends fails on an extra.snu row and on a body line; a `[n회차]` row over several days with no weekday or hour elsewhere fails; the same row with "화~일 10:00~18:00" passes; a period at 10:00 and 18:00 passes. The three new failing cases failed before the change.
 - [x] `main-server/test/judgement-period.integration.test.ts`: the 00:00 period stays a Draft with `hasTimeOfDay` failing (was: published). Updated by reading, not run.
 - [x] `main-server/README.md` says what a placeholder span is.
+
+## Comments
+
+### Agent usage (2026-12-03)
+
+- Agent time: tickets 125 to 130 were done together in one session, about 1 h 20 min of agent work in all (20:35–21:55 KST, an estimate that includes waiting on test runs), no subagents. Split evenly, about 13 min a ticket.
+- Tokens: the app does not report the input/output split or the cache reads and writes for this session. Estimate for the six together: about 25M input, nearly all cache reads, about 1M cache writes, and about 150,000 output.
+- Model calls of the evaluation (ticket 128 only): USD 0.031, Haiku 5.5 through OpenRouter, 42 calls.

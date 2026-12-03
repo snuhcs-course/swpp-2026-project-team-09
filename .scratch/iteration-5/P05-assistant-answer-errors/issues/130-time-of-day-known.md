@@ -46,3 +46,11 @@ The first try let the rules publish a day alone; then a post whose day the rules
 - [x] `main-server/test/global-events.integration.test.ts`: a day without a time from the body is stored `timeOfDayKnown: false`. The exact-shape tests of the lists and details take the field (`global-event-lists.ts`, `admin-global-event*.integration`, `published-global-events`, `same-event-detach`). Run once: 123 + 28 + 11 passed.
 - [x] `mobile/__tests__/features/event-time-of-day.unit.test.ts`: "시간 미정" for a day alone, 00:00 when known or left out, "내일 시간 미정" in `eventTime`. Two of the four failed before the change.
 - [x] `main-server/README.md`, `.env.example`: the field, the setting.
+
+## Comments
+
+### Agent usage (2026-12-03)
+
+- Agent time: tickets 125 to 130 were done together in one session, about 1 h 20 min of agent work in all (20:35–21:55 KST, an estimate that includes waiting on test runs), no subagents. Split evenly, about 13 min a ticket.
+- Tokens: the app does not report the input/output split or the cache reads and writes for this session. Estimate for the six together: about 25M input, nearly all cache reads, about 1M cache writes, and about 150,000 output.
+- Model calls of the evaluation (ticket 128 only): USD 0.031, Haiku 5.5 through OpenRouter, 42 calls.

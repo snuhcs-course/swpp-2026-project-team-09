@@ -65,3 +65,11 @@ The admin site is unchanged: it still shows "Over a period". Showing the name an
 - [x] `main-server/test/judgement-names-and-periods.unit.test.ts`: a name quoted, not quoted, the title, a round alone, unquoted; a period whose weekday, hour or day left out its lines do not write; held every day though a line leaves Monday out; `writtenWeekdays` on "매주 목요일", "화~일", "(월요일 휴관)", "월·수", "평일", "(목)", and none for date ranges and "(11월 20일 휴관)". New checks, so the file failed before the change.
 - [x] The answer builders of the unit and integration tests take `name`, `period` and the two new line lists. The eight integration files that build answers were run once: 71 passed (the admin API's Judgement still lists only the start, end and place lines).
 - [x] `main-server/README.md` says what the model answers and the two checks.
+
+## Comments
+
+### Agent usage (2026-12-03)
+
+- Agent time: tickets 125 to 130 were done together in one session, about 1 h 20 min of agent work in all (20:35–21:55 KST, an estimate that includes waiting on test runs), no subagents. Split evenly, about 13 min a ticket.
+- Tokens: the app does not report the input/output split or the cache reads and writes for this session. Estimate for the six together: about 25M input, nearly all cache reads, about 1M cache writes, and about 150,000 output.
+- Model calls of the evaluation (ticket 128 only): USD 0.031, Haiku 5.5 through OpenRouter, 42 calls.

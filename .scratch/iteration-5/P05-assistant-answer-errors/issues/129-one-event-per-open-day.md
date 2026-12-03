@@ -49,3 +49,11 @@ The decisions page (event-model, as of 21:04 on 2026-12-03) titles the days "(n�
 - [x] `main-server/test/judgement-period.unit.test.ts`, `judgement-names-and-periods.unit.test.ts`: periods carry their hours; a period with none fails `hasTimeOfDay`.
 - [x] `main-server/test/judgement-period.integration.test.ts`: an exhibition 11/5–11/11 closed on Monday is published as six events at 10:00–18:00 titled (1회차)…(6회차); without hours it stays one Draft. Run once with `global-events`, `judgement-sessions`, `judgement-publication`, `same-event-judged`, `judgement-time-reading`, `judgement-campus-and-times`, `source-posts`: 122 passed.
 - [x] `main-server/README.md`: the rules' 24 hours, a period's hours, one event per day.
+
+## Comments
+
+### Agent usage (2026-12-03)
+
+- Agent time: tickets 125 to 130 were done together in one session, about 1 h 20 min of agent work in all (20:35–21:55 KST, an estimate that includes waiting on test runs), no subagents. Split evenly, about 13 min a ticket.
+- Tokens: the app does not report the input/output split or the cache reads and writes for this session. Estimate for the six together: about 25M input, nearly all cache reads, about 1M cache writes, and about 150,000 output.
+- Model calls of the evaluation (ticket 128 only): USD 0.031, Haiku 5.5 through OpenRouter, 42 calls.

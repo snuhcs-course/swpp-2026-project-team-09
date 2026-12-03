@@ -38,3 +38,11 @@ The two wrong ones are the same before and after: c-024 (the gold takes registra
 - [x] `main-server/test/rule-reading.unit.test.ts`: a bare building number on each Source → the Gwanak building, read by the rules; with a floor and a room; on another campus → none; with no time of day → its Place, not read by the rules; a generic name with a floor → its building; after another facility → none. Five of the seven failed before the change.
 - [x] `main-server/test/global-events.ts` (used by `global-events.integration.test.ts`): `302동 105호` names 302동; `체육관 2층` and `75동 1층 역사기록관` left the no-Place list (they name 71동 and 75동 now), `한빛고등학교 체육관 2층` took their place. Updated by reading, not run.
 - [x] `main-server/README.md`'s place rules say the Source's campus.
+
+## Comments
+
+### Agent usage (2026-12-03)
+
+- Agent time: tickets 125 to 130 were done together in one session, about 1 h 20 min of agent work in all (20:35–21:55 KST, an estimate that includes waiting on test runs), no subagents. Split evenly, about 13 min a ticket.
+- Tokens: the app does not report the input/output split or the cache reads and writes for this session. Estimate for the six together: about 25M input, nearly all cache reads, about 1M cache writes, and about 150,000 output.
+- Model calls of the evaluation (ticket 128 only): USD 0.031, Haiku 5.5 through OpenRouter, 42 calls.
