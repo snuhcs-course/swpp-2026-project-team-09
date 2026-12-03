@@ -13,12 +13,12 @@ The friend panel shows the received Friend Requests under "받은 요청 · n", 
 
 The owner chose option 가 of the friend-manage page on 2026-12-03.
 
-| Place                                              | Was                       | Now                                                                                     |
-| -------------------------------------------------- | ------------------------- | --------------------------------------------------------------------------------------- |
-| Received and sent requests                         | "받은 요청 · n" alone     | "받은 요청 · n" with "보낸 요청 n ›" at the right end of the same line                  |
-| Sent requests only                                 | nothing                   | "보낸 요청 n ›" as one line under the search, above the chips                           |
-| No sent requests                                   | —                         | nothing: the panel is as before                                                         |
-| A press on "보낸 요청 n ›"                         | —                         | closes the panel and opens 친구 요청 (`/me/friends/requests`), where 요청 취소 is       |
+| Place                      | Was                   | Now                                                                               |
+| -------------------------- | --------------------- | --------------------------------------------------------------------------------- |
+| Received and sent requests | "받은 요청 · n" alone | "받은 요청 · n" with "보낸 요청 n ›" at the right end of the same line            |
+| Sent requests only         | nothing               | "보낸 요청 n ›" as one line under the search, above the chips                     |
+| No sent requests           | —                     | nothing: the panel is as before                                                   |
+| A press on "보낸 요청 n ›" | —                     | closes the panel and opens 친구 요청 (`/me/friends/requests`), where 요청 취소 is |
 
 n counts the sent requests only. The words are navy, as tall as the heading's, with a touch area of at least 44 points; the line never wraps and never pushes the heading.
 
