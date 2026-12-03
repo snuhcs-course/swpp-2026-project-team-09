@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LatLng } from '@/api/types';
@@ -46,9 +47,11 @@ interface Pile {
 
 // A thing that stands still at a place. People and vehicles move; a flag, whose words are what it says, and the
 // numbered marks of an answer or a guide, which are drawn by their own layers, stand alone. So does a shuttle stop,
-// its square at its own point (the owner, 2026-12-01), so that the bus on the map is only ever a vehicle.
+// its square at its own point (the owner, 2026-12-01), so that the bus on the map is only ever a vehicle. So does an
+// activated 파티's, at every zoom, so that its green halo is never lost in a group (P06-209); there is one at most.
 function memberOf(card: CardView): Member | null {
-  const alone = card.kind === 'made-quest' || card.kind === 'shuttle-stop';
+  const live = card.mark.type === 'place' && card.mark.live === true;
+  const alone = card.kind === 'made-quest' || card.kind === 'shuttle-stop' || live;
   const still = card.glideMs === undefined && card.request === undefined && !alone;
   return card.mark.type === 'place' && still && card.within === undefined ? { card, kind: card.mark.place } : null;
 }

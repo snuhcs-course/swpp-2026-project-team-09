@@ -52,6 +52,8 @@ export interface Things {
 export const SELECTED_ORDER = 2;
 // Among markers a mark stands over a dot (P06-169): a shuttle stop's square lies under a pill or a round that covers it.
 const MARK_ORDER = 1;
+// An activated 파티's mark, which stands apart from every group, lies over the marks and groups near it (P06-209).
+const LIVE_ORDER = 1.5;
 const DOT_ORDER = 0;
 // A flag, a Quest made from a Plan's or a booking party's with its room request out (P10 ticket 13): its two lines are
 // what it says, so it is drawn among the Avatars, which the map draws above every marker, and above them.
@@ -180,6 +182,16 @@ function inkOf({ mark }: CardView): string {
   return (mark.type === 'place' ? INK[mark.place] : undefined) ?? kindTone.party.ink;
 }
 
+function orderOf(card: CardView, selected: boolean): number {
+  if (selected) {
+    return SELECTED_ORDER;
+  }
+  if (card.kind === 'shuttle-stop') {
+    return DOT_ORDER;
+  }
+  return card.mark.type === 'place' && card.mark.live === true ? LIVE_ORDER : MARK_ORDER;
+}
+
 // The marks with a halo (A04 ticket 22): those that wait for the User's answer, the received invitations marked at a
 // place or among a pill's things, in their kind's colour. A mark newly posted for the User keeps its red dot without a
 // halo (2026-11-30). An answered invitation is no longer such, so the halo goes with the dot.
@@ -194,7 +206,7 @@ export function askingMarks(cards: readonly CardView[]): AskingMark[] {
 export function liveMarks(cards: readonly CardView[]): AskingMark[] {
   return cards
     .filter(({ within, mark }) => within === undefined && mark.type === 'place' && mark.live === true)
-    .map((card) => ({ id: card.id, position: card.position, ink: onKey.live }));
+    .map((card) => ({ id: card.id, position: card.position, ink: onKey.live, live: true }));
 }
 
 // A group's pill sits on its centre as every place's mark (P06-129), so its halo lies around the pill. The pill's size
@@ -271,7 +283,7 @@ export function useThings(
         name: marks.get(card.id)?.name ?? card.marker.name,
         position: card.position,
         image,
-        order: isSelected(card) ? SELECTED_ORDER : card.kind === 'shuttle-stop' ? DOT_ORDER : MARK_ORDER,
+        order: orderOf(card, isSelected(card)),
       };
       if (card.mark.type === 'person' || card.mark.type === 'faces' || card.glideMs !== undefined) {
         avatars.push({ ...thing, glideMs: card.glideMs ?? POSITION_EVERY_MS });
