@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { publishedAmong, type PublishedEvent } from './global-event-lists.js';
@@ -67,19 +68,6 @@ describe('A session over a period that passes', () => {
     });
   });
 
-  it('takes the 00:00 extra.snu writes at the end for no time', async () => {
-    const line = '기간: 2099.11.02. 00:00 ~ 2099.11.30. 00:00';
-    const lines = { start: [line], end: [line], place: [PLACE_LINE] };
-
-    const event = await judged(period({ start: '2099-11-02T00:00', end: '2099-11-30T00:00', lines }), line);
-
-    expect(event).toMatchObject({
-      state: 'published',
-      startsAt: new Date('2099-11-02T00:00:00+09:00'),
-      endsAt: new Date('2099-11-30T23:59:00+09:00'),
-    });
-  });
-
   it('keeps an end the line gives a time', async () => {
     const line = '- 전시 기간: 2099.11.05 10:00 - 2099.11.30 18:00';
     const lines = { start: [line], end: [line], place: [PLACE_LINE] };
@@ -91,6 +79,17 @@ describe('A session over a period that passes', () => {
 });
 
 describe('A session over a period that is refused', () => {
+  it('stays a Draft when both its ends are the 00:00 extra.snu writes for no time', async () => {
+    const line = '기간: 2099.11.02. 00:00 ~ 2099.11.30. 00:00';
+    const lines = { start: [line], end: [line], place: [PLACE_LINE] };
+
+    const event = await judged(period({ start: '2099-11-02T00:00', end: '2099-11-30T00:00', lines }), line);
+
+    expect(event).toMatchObject({ state: 'draft', publicationRoute: null });
+    const { sessions } = await world.judgementRead(event.id);
+    expect(sessions[0]?.checks.filter(({ passed }) => !passed).map(({ name }) => name)).toEqual(['hasTimeOfDay']);
+  });
+
   it('stays a Draft out of the list when no line holds both its days, with the check stored', async () => {
     const first = '- 전시 시작: 2099.11.05';
     const last = '- 전시 종료: 2099.11.30';

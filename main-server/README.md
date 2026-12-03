@@ -1003,7 +1003,9 @@ its start ([Assistant](#assistant)); the AI's choice reads it for each call.
   one that has it, and `오후 2시` is `14:00`. A session failing only this check still fills its Draft with the time it was
   read at. A session read as running over a period needs no time of day and may last longer than 24 hours, but it must
   end on two different days, with one quoted line holding both of them. The lines' ranges may be written with `~`, `부터`
-  or a hyphen.
+  or a hyphen. A placeholder span is no period and fails `hasTimeOfDay`: both its ends at 00:00, which extra.snu writes
+  where it has no time, or extra.snu's `[n회차]` row over several days when no other line of the body (the title and the
+  application period apart) writes a weekday or an hour, since such a row often stands for a series of sittings.
 - **What it publishes:** each passing session becomes its own Global Event with the route `judgement`, at version 1,
   taking the post's Draft with its start, or else a free one, or else a new event linked as another own session of the
   post. A post called no event stays as it is, with the outcome `no_event`. A session over a period whose end is a day

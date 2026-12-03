@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { PlaceDto } from '../places/dto/place.dto.js';
@@ -27,6 +28,7 @@ import {
   writtenDays,
 } from './judgement-time.js';
 import { isElsewhere, namedPlace } from './named-place.js';
+import { isPlaceholderSpan } from './placeholder-span.js';
 import { type PostSourceSettings } from './post-sources.js';
 import { verdictOf } from './session-verdict.js';
 import { sessionNumber, timesConsistent } from './times-consistent.js';
@@ -136,10 +138,16 @@ function startBeforeEnd(session: AnsweredSession, start: JudgedTime | null, end:
 }
 
 // A day alone is stored at 00:00 and would show as 00:00 on its card, and the site writes 00:00 where it has no time.
-// An end given as a day alone would be stored at 00:00 of that day too.
-function hasTimeOfDay(session: AnsweredSession, start: JudgedTime | null, end: JudgedTime | null): boolean {
+// An end given as a day alone would be stored at 00:00 of that day too. A period goes without a time of day, unless it
+// is a placeholder span.
+function hasTimeOfDay(
+  session: AnsweredSession,
+  start: JudgedTime | null,
+  end: JudgedTime | null,
+  lines: string[],
+): boolean {
   if (session.overPeriod) {
-    return true;
+    return !isPlaceholderSpan(start, end, enclosingLines([...session.lines.start, ...session.lines.end], lines), lines);
   }
   const startClock = start?.clock ?? null;
   return startClock !== null && (startClock.hour !== 0 || startClock.minute !== 0) && end?.clock !== null;
@@ -215,7 +223,7 @@ function checksOf(
     timeAgrees: clockIn(session.lines.start, start) && clockIn(session.lines.end, end),
     notApplicationPeriod: notApplicationPeriod(session, lines),
     startBeforeEnd: startBeforeEnd(session, start, end),
-    hasTimeOfDay: hasTimeOfDay(session, start, end),
+    hasTimeOfDay: hasTimeOfDay(session, start, end, lines),
     length: length(session, start, end, lines, now),
     placeInLines: placeInLines(session),
     // The model may quote only "301동 117호" from "장소: 연건캠퍼스 301동 117호".

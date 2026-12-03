@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnsweredSession, type JudgedSession } from '../src/global-events/judgement-answer.js';
@@ -55,9 +56,16 @@ describe('checkedSessions: a session over a period that passes', () => {
   });
 
   it('may have the times the line writes', () => {
-    const line = '기간: 2026.11.02. 00:00 ~ 2026.11.30. 00:00';
+    const line = '기간: 2026.11.02. 10:00 ~ 2026.11.30. 18:00';
 
-    expect(failingOn([line], { start: '2026-11-02T00:00', end: '2026-11-30T00:00' })).toEqual([]);
+    expect(failingOn([line], { start: '2026-11-02T10:00', end: '2026-11-30T18:00' })).toEqual([]);
+  });
+
+  it("may be an extra.snu session's row when another line writes its weekdays or hours", () => {
+    const row = '[1회차] 기간: 2026.11.05. 10:00 ~ 2026.11.30. 18:00 / 장소: 301동 117호';
+    const times = { start: '2026-11-05T10:00', end: '2026-11-30T18:00' };
+
+    expect(failingOn([row, '관람 시간: 화~일 10:00~18:00'], times)).toEqual([]);
   });
 
   it('may run into the next year', () => {
@@ -91,6 +99,29 @@ describe('checkedSessions: a session over a period that fails the length', () =>
     ['00:00', '2026.11.05. 00:00 ~ 2026.11.05. 16:00', '2026-11-05T00:00', '2026-11-05T16:00'],
   ])('reads %s over one day', (_, line, start, end) => {
     expect(failingOn([line], { start, end })).toEqual(['length']);
+  });
+});
+
+// extra.snu writes 00:00 where it has no time, and often one row for a series of sittings: c-111 of set C, five weekly
+// classes in one row "2026.09.16. 00:00 ~ 2026.10.28. 00:00", was published as one long period.
+describe('checkedSessions: a placeholder span, which is no period', () => {
+  it.each([
+    ['an extra.snu row', '[1회차] 기간: 2026.09.16. 00:00 ~ 2026.10.28. 00:00 / 장소: 906동 3층 세미나실'],
+    ['a line of the body', '기간: 2026.09.16. 00:00 ~ 2026.10.28. 00:00'],
+  ])('fails hasTimeOfDay at 00:00 on both ends, on %s', (_on, line) => {
+    expect(failingOn([line], { start: '2026-09-16T00:00', end: '2026-10-28T00:00' })).toEqual(['hasTimeOfDay']);
+  });
+
+  it("fails hasTimeOfDay as an extra.snu session's row over several days, when no other line writes a weekday or an hour", () => {
+    const row = '[1회차] 기간: 2026.11.05. 10:00 ~ 2026.11.30. 18:00 / 장소: 301동 117호';
+    const application = '신청기간: 2026.10.20. 09:00 ~ 2026.10.30. 18:00';
+
+    expect(
+      failingOn([row, application, '스피치 실습 프로그램입니다.'], {
+        start: '2026-11-05T10:00',
+        end: '2026-11-30T18:00',
+      }),
+    ).toEqual(['hasTimeOfDay']);
   });
 });
 
