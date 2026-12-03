@@ -260,20 +260,20 @@ describe('a refused save', () => {
 
 describe('the 과목명 field', () => {
   // P06 ticket 211: a course name with its bracketed subtitle runs past the 30 characters the field took.
-  it('takes a course name of 60 characters and no more', async () => {
+  it('takes a course name of 100 characters and no more', async () => {
     const user = await openTimetable();
 
     await user.press(screen.getByRole('button', { name: '수업 추가' }));
     await pass(500);
-    await user.type(screen.getByLabelText('과목명'), '가'.repeat(61));
+    await user.type(screen.getByLabelText('과목명'), '가'.repeat(101));
 
-    expect(screen.getByLabelText('과목명')).toHaveDisplayValue('가'.repeat(60));
+    expect(screen.getByLabelText('과목명')).toHaveDisplayValue('가'.repeat(100));
   });
 });
 
 describe('a save refused for its course name', () => {
   it('says how long a course name may be, and stays open', async () => {
-    const refusal = { statusCode: 400, message: ['courseName: Too big: expected string to have <=60 characters'] };
+    const refusal = { statusCode: 400, message: ['courseName: Too big: expected string to have <=100 characters'] };
     jest.spyOn(mockClient, 'addClass').mockRejectedValue(new ApiError(400, null, refusal));
     const user = await openTimetable();
 
@@ -281,7 +281,7 @@ describe('a save refused for its course name', () => {
     await user.press(screen.getByRole('button', { name: '저장' }));
     await pass(500);
 
-    expect(screen.getByTestId('toast-layer')).toHaveTextContent('과목명은 60자까지 쓸 수 있어요');
+    expect(screen.getByTestId('toast-layer')).toHaveTextContent('과목명은 100자까지 쓸 수 있어요');
     expect(screen.getByRole('header', { name: '수업 추가' })).toBeVisible();
   });
 });

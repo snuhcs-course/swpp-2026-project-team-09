@@ -109,7 +109,7 @@ const JOINS_WITH_SPACE = /[A-Za-z0-9]/u;
 
 // The name lines joined: Korean lines without a space, a join where either side is a Latin letter or a digit with one
 // (`공학수학` + `2` → `공학수학 2`). A name cut with `…` keeps the part read; a stray `|` (a block's edge read as a
-// letter) is dropped. At most 60 characters.
+// letter) is dropped. At most 100 characters.
 export function joinName(lines: readonly string[]): string {
   let name = '';
   for (const line of lines) {

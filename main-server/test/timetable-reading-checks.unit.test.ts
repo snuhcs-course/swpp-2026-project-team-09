@@ -247,7 +247,7 @@ describe('an answer past the bounds', () => {
 });
 
 // P05 ticket 90: a long name printed cut over seven lines (에브리타임, a block of 13:00–15:50) is a class, not left out,
-// its name read without the mark it was printed cut with, and cut to the 60 characters a class may have (P06 ticket
+// its name read without the mark it was printed cut with, and cut to the 100 characters a class may have (P06 ticket
 // 211), as the phone's reader cuts it (`block-text.ts`).
 describe('a long name over many lines', () => {
   const LINES = ['인공지능특강', '(멀티모달', '인공지능을', '위한', '파운데이션', '모델과', '피지컬 월…'];
@@ -276,13 +276,13 @@ describe('a long name over many lines', () => {
     });
   });
 
-  it('is cut to 60 characters past them', () => {
-    const nameLines = [...LINES.slice(0, -1), '피지컬 월드', `${'가'.repeat(30)}…`];
+  it('is cut to 100 characters past them', () => {
+    const nameLines = [...LINES.slice(0, -1), '피지컬 월드', '가'.repeat(40), `${'나'.repeat(40)}…`];
     const name = nameLines.join(' ');
     const reading = checkedReading({ title: null, axis: TO_21, blocks: [{ ...LONG, nameLines, name }] });
 
     expect(reading.kind === 'read' ? reading.classes.map(({ name: read }) => read) : []).toEqual([
-      Array.from(name.replace('…', '')).slice(0, 60).join('').trim(),
+      Array.from(name.replace('…', '')).slice(0, 100).join('').trim(),
     ]);
   });
 

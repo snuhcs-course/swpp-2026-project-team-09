@@ -49,7 +49,7 @@ describe('A class with an invalid field', () => {
   it.each([
     ['courseName', 'an empty course name', aClass(null, { courseName: '' })],
     ['courseName', 'a blank course name', aClass(null, { courseName: '   ' })],
-    ['courseName', 'a course name longer than 60 characters', aClass(null, { courseName: 'a'.repeat(61) })],
+    ['courseName', 'a course name longer than 100 characters', aClass(null, { courseName: 'a'.repeat(101) })],
     ['times', 'no times', aClass(null, { times: [] })],
     [
       'times',
@@ -113,7 +113,7 @@ describe('A class at a limit', () => {
     const { accessToken } = await signIn(app);
     // Ten times, in the order they are answered.
     const sent = {
-      courseName: 'a'.repeat(60),
+      courseName: 'a'.repeat(100),
       times: [
         early('monday'),
         late('monday'),
@@ -134,7 +134,7 @@ describe('A class at a limit', () => {
   });
 
   // P06 ticket 211: a real SNU course name with its bracketed subtitle, past the 30 characters a class had.
-  it('is accepted with a course name of 31 to 60 characters', async () => {
+  it('is accepted with a course name of 31 to 100 characters', async () => {
     const { accessToken } = await signIn(app);
     const courseName = '인공지능특강 (멀티모달 인공지능을 위한 파운데이션 모델과 피지컬 월드)';
     expect(courseName.length).toBeGreaterThan(30);

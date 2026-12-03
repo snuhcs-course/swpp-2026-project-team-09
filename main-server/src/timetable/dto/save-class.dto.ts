@@ -45,9 +45,9 @@ export function cross(one: Hours, other: Hours): boolean {
   return one.weekday === other.weekday && one.startTime < other.endTime && other.startTime < one.endTime;
 }
 
-// The most characters of a class's name: a real SNU course name with a bracketed subtitle runs past 30 (P06 ticket
-// 211). The timetable reading cuts a name it reads to it.
-export const CLASS_NAME_LENGTH = 60;
+// The most characters of a class's name: a real SNU course name with a bracketed subtitle runs past 30, and an English
+// title with a subtitle past 60 (P06 ticket 211). The timetable reading cuts a name it reads to it.
+export const CLASS_NAME_LENGTH = 100;
 
 // A class as the app adds it and as it replaces it, whole.
 export const saveClassSchema = z.object({

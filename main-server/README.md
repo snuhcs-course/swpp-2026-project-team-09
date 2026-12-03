@@ -2219,7 +2219,7 @@ reach another User's classes:
 A class's fields and their limits, set in `src/timetable/dto/save-class.dto.ts`. A value outside them gets 400 with a
 message that starts with the field, such as `times.1.endTime: `, as the [profile's](#profile) do, and nothing changes:
 
-- `courseName`: 1 to 60 characters, with the spaces around dropped.
+- `courseName`: 1 to 100 characters, with the spaces around dropped.
 - `times`: 1 to 10 times. Two times that share a weekday and cross each other are refused, and the message names the
   later one, `times.2: Invalid time: crosses times.1 on the same weekday`. Times that touch do not cross.
 - `weekday` of a time: one of `monday` to `sunday`.
@@ -2295,7 +2295,7 @@ among the layout's points: any time placed from the pixels, and on the whole pic
 NFC and space normalisation are one class, each time with its own room. Two crossing times of one class are merged
 when they are one meeting read twice, in no two rooms and not a left and right pair; otherwise the later one is left
 out (P05 ticket 92). A block may have
-up to 12 name lines, and a name past 60 characters is cut to 60 without its `…`, as the phone's reader cuts it (P05
+up to 12 name lines, and a name past 100 characters is cut to 100 without its `…`, as the phone's reader cuts it (P05
 ticket 90). Blocks whose names
 are one or two characters apart (and of one colour) are read once more on their own before they are grouped
 (`second-look.ts`). A fading block keeps the end where its colour is last seen only when the end the model read agrees

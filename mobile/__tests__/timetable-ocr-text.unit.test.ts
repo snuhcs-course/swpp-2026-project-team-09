@@ -101,10 +101,10 @@ describe('a block’s text', () => {
     expect(joinName(['|인공지능 이론', '|및 응용 세미나'])).toBe('인공지능 이론및 응용 세미나');
   });
 
-  it('keeps a name cut with … as read, without the …, and cuts a name at 60 characters', () => {
+  it('keeps a name cut with … as read, without the …, and cuts a name at 100 characters', () => {
     expect(joinName(['컴퓨팅 살펴…'])).toBe('컴퓨팅 살펴');
     expect(joinName(['컴퓨팅 살펴...'])).toBe('컴퓨팅 살펴');
-    expect(Array.from(joinName(['가'.repeat(70)]))).toHaveLength(60);
+    expect(Array.from(joinName(['가'.repeat(110)]))).toHaveLength(100);
   });
 });
 

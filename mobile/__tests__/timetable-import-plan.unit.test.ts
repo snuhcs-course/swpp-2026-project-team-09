@@ -75,9 +75,9 @@ describe('a class the main server would refuse as read', () => {
     expect(plan?.classes[0]?.times[0]?.room).toBeNull();
   });
 
-  it('keeps a name of up to 60 characters whole and cuts a longer one to 60 (P06 ticket 211)', () => {
+  it('keeps a name of up to 100 characters whole and cuts a longer one to 100 (P06 ticket 211)', () => {
     const name = '인공지능특강 (멀티모달 인공지능을 위한 파운데이션 모델과 피지컬 월';
-    const longer = `${name} ${'가'.repeat(30)}`;
+    const longer = `${name} ${'가'.repeat(70)}`;
     const plan = importPlan(
       read(null, [lesson(name, 'friday', '13:00', '15:50'), lesson(longer, 'monday', '13:00', '15:50')]),
       [],
@@ -85,7 +85,7 @@ describe('a class the main server would refuse as read', () => {
 
     expect(plan?.leftOut).toBe(0);
     expect(plan?.classes.map(({ courseName }) => courseName)).toEqual([
-      Array.from(longer).slice(0, 60).join('').trim(),
+      Array.from(longer).slice(0, 100).join('').trim(),
       name,
     ]);
   });
