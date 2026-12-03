@@ -11,6 +11,7 @@ import { type JudgedSession } from '../../src/global-events/judgement-answer.js'
 import { checkedSessions, placedSessions } from '../../src/global-events/judgement-checks.js';
 import { maskedPost } from '../../src/global-events/judgement-post.js';
 import { periodEndAt, readJudgedTime } from '../../src/global-events/judgement-time.js';
+import { namesOtherDays } from '../../src/global-events/other-days.js';
 import { POST_SOURCES } from '../../src/global-events/post-sources.js';
 import { sittingTitles } from '../../src/global-events/sitting-titles.js';
 import { verdictOf } from '../../src/global-events/session-verdict.js';
@@ -47,8 +48,12 @@ export interface PostReading {
   outputs: OutputSession[];
 }
 
-export function isJudged({ sessions }: ReadPost): boolean {
-  return sessions.some(({ readByRules }) => !readByRules);
+// As the step decides it (`isJudgeable`): a session the rules did not read, or a text that names another day.
+export function isJudged({ sessions, description }: ReadPost): boolean {
+  const readStarts = sessions.flatMap(({ readByRules, startsAt }) =>
+    readByRules && startsAt !== null ? [startsAt] : [],
+  );
+  return sessions.some(({ readByRules }) => !readByRules) || namesOtherDays(description, readStarts);
 }
 
 function ofRules({ number, title, startsAt, endsAt, place, placeId }: ReadSession): OutputSession {
