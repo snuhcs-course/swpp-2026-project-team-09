@@ -1718,12 +1718,12 @@
      "steps": {
       "events": {
        "found": 39,
-       "missed": 55,
+       "missed": 54,
        "wronglyTaken": 1,
-       "rightlyLeft": 5,
+       "rightlyLeft": 6,
        "recall": {
         "k": 39,
-        "n": 94
+        "n": 93
        },
        "precision": {
         "k": 39,
@@ -1733,7 +1733,7 @@
       "sittings": {
        "found": {
         "k": 38,
-        "n": 121
+        "n": 120
        },
        "start": {
         "k": 35,
@@ -1754,7 +1754,7 @@
        "invented": 2,
        "everyRight": {
         "k": 20,
-        "n": 94
+        "n": 93
        }
       },
       "published": {
@@ -1764,9 +1764,9 @@
        },
        "found": {
         "k": 34,
-        "n": 93
+        "n": 92
        },
-       "missed": 59,
+       "missed": 58,
        "wronglyPublished": 6
       }
      }
@@ -1776,12 +1776,12 @@
      "steps": {
       "events": {
        "found": 4,
-       "missed": 84,
+       "missed": 73,
        "wronglyTaken": 2,
-       "rightlyLeft": 10,
+       "rightlyLeft": 21,
        "recall": {
         "k": 4,
-        "n": 88
+        "n": 77
        },
        "precision": {
         "k": 4,
@@ -1791,7 +1791,7 @@
       "sittings": {
        "found": {
         "k": 9,
-        "n": 187
+        "n": 176
        },
        "start": {
         "k": 9,
@@ -1812,7 +1812,7 @@
        "invented": 17,
        "everyRight": {
         "k": 3,
-        "n": 88
+        "n": 77
        }
       },
       "published": {
@@ -1834,12 +1834,12 @@
      "steps": {
       "events": {
        "found": 43,
-       "missed": 139,
+       "missed": 127,
        "wronglyTaken": 3,
-       "rightlyLeft": 15,
+       "rightlyLeft": 27,
        "recall": {
         "k": 43,
-        "n": 182
+        "n": 170
        },
        "precision": {
         "k": 43,
@@ -1849,7 +1849,7 @@
       "sittings": {
        "found": {
         "k": 47,
-        "n": 308
+        "n": 296
        },
        "start": {
         "k": 44,
@@ -1870,7 +1870,7 @@
        "invented": 19,
        "everyRight": {
         "k": 23,
-        "n": 182
+        "n": 170
        }
       },
       "published": {
@@ -1880,9 +1880,9 @@
        },
        "found": {
         "k": 43,
-        "n": 208
+        "n": 207
        },
-       "missed": 165,
+       "missed": 164,
        "wronglyPublished": 23
       }
      }
@@ -1897,12 +1897,12 @@
      "steps": {
       "events": {
        "found": 39,
-       "missed": 55,
+       "missed": 54,
        "wronglyTaken": 1,
-       "rightlyLeft": 5,
+       "rightlyLeft": 6,
        "recall": {
         "k": 39,
-        "n": 94
+        "n": 93
        },
        "precision": {
         "k": 39,
@@ -1912,7 +1912,7 @@
       "sittings": {
        "found": {
         "k": 38,
-        "n": 121
+        "n": 120
        },
        "start": {
         "k": 35,
@@ -1933,7 +1933,7 @@
        "invented": 2,
        "everyRight": {
         "k": 20,
-        "n": 94
+        "n": 93
        }
       },
       "published": {
@@ -1943,9 +1943,9 @@
        },
        "found": {
         "k": 34,
-        "n": 93
+        "n": 92
        },
-       "missed": 59,
+       "missed": 58,
        "wronglyPublished": 6
       }
      }
@@ -1955,12 +1955,12 @@
      "steps": {
       "events": {
        "found": 4,
-       "missed": 84,
+       "missed": 73,
        "wronglyTaken": 2,
-       "rightlyLeft": 10,
+       "rightlyLeft": 21,
        "recall": {
         "k": 4,
-        "n": 88
+        "n": 77
        },
        "precision": {
         "k": 4,
@@ -1970,7 +1970,7 @@
       "sittings": {
        "found": {
         "k": 9,
-        "n": 187
+        "n": 176
        },
        "start": {
         "k": 9,
@@ -1991,7 +1991,7 @@
        "invented": 17,
        "everyRight": {
         "k": 3,
-        "n": 88
+        "n": 77
        }
       },
       "published": {
@@ -2013,12 +2013,12 @@
      "steps": {
       "events": {
        "found": 43,
-       "missed": 139,
+       "missed": 127,
        "wronglyTaken": 3,
-       "rightlyLeft": 15,
+       "rightlyLeft": 27,
        "recall": {
         "k": 43,
-        "n": 182
+        "n": 170
        },
        "precision": {
         "k": 43,
@@ -2028,7 +2028,7 @@
       "sittings": {
        "found": {
         "k": 47,
-        "n": 308
+        "n": 296
        },
        "start": {
         "k": 44,
@@ -2049,7 +2049,7 @@
        "invented": 19,
        "everyRight": {
         "k": 23,
-        "n": 182
+        "n": 170
        }
       },
       "published": {
@@ -2059,9 +2059,9 @@
        },
        "found": {
         "k": 43,
-        "n": 213
+        "n": 212
        },
-       "missed": 170,
+       "missed": 169,
        "wronglyPublished": 23
       }
      }

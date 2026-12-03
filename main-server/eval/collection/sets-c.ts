@@ -92,8 +92,9 @@ export const goldCSchema = z.strictObject({
   labelledOn: z.iso.date(),
   items: z.array(
     labelCItem.extend({
-      // `ruled`: settled by a rule given for that item, which its note quotes.
-      settledBy: z.enum(['agreement', 'third-reading', 'ruled']),
+      // `ruled`: settled by a rule given for that item, which its note quotes. `ruling-2026-12-03`: changed by the user's
+      // ruling that a post with no day people gather announces no event (README, Set C).
+      settledBy: z.enum(['agreement', 'third-reading', 'ruled', 'ruling-2026-12-03']),
       needsHuman: z.boolean(),
       // Why a person has to decide, when needsHuman is true.
       reason: z.string().nullable(),

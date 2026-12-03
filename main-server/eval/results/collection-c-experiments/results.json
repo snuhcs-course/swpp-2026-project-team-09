@@ -72,12 +72,12 @@
        "steps": {
         "events": {
          "found": 0,
-         "missed": 25,
+         "missed": 20,
          "wronglyTaken": 0,
-         "rightlyLeft": 5,
+         "rightlyLeft": 10,
          "recall": {
           "k": 0,
-          "n": 25
+          "n": 20
          },
          "precision": {
           "k": 0,
@@ -87,7 +87,7 @@
         "sittings": {
          "found": {
           "k": 0,
-          "n": 64
+          "n": 59
          },
          "start": {
           "k": 0,
@@ -108,7 +108,7 @@
          "invented": 0,
          "everyRight": {
           "k": 0,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -130,12 +130,12 @@
        "steps": {
         "events": {
          "found": 11,
-         "missed": 43,
+         "missed": 38,
          "wronglyTaken": 0,
-         "rightlyLeft": 6,
+         "rightlyLeft": 11,
          "recall": {
           "k": 11,
-          "n": 54
+          "n": 49
          },
          "precision": {
           "k": 11,
@@ -145,7 +145,7 @@
         "sittings": {
          "found": {
           "k": 11,
-          "n": 104
+          "n": 99
          },
          "start": {
           "k": 10,
@@ -166,7 +166,7 @@
          "invented": 0,
          "everyRight": {
           "k": 5,
-          "n": 54
+          "n": 49
          }
         },
         "published": {
@@ -251,12 +251,12 @@
        "steps": {
         "events": {
          "found": 0,
-         "missed": 25,
+         "missed": 20,
          "wronglyTaken": 0,
-         "rightlyLeft": 5,
+         "rightlyLeft": 10,
          "recall": {
           "k": 0,
-          "n": 25
+          "n": 20
          },
          "precision": {
           "k": 0,
@@ -266,7 +266,7 @@
         "sittings": {
          "found": {
           "k": 0,
-          "n": 64
+          "n": 59
          },
          "start": {
           "k": 0,
@@ -287,7 +287,7 @@
          "invented": 0,
          "everyRight": {
           "k": 0,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -309,12 +309,12 @@
        "steps": {
         "events": {
          "found": 11,
-         "missed": 43,
+         "missed": 38,
          "wronglyTaken": 0,
-         "rightlyLeft": 6,
+         "rightlyLeft": 11,
          "recall": {
           "k": 11,
-          "n": 54
+          "n": 49
          },
          "precision": {
           "k": 11,
@@ -324,7 +324,7 @@
         "sittings": {
          "found": {
           "k": 11,
-          "n": 104
+          "n": 99
          },
          "start": {
           "k": 10,
@@ -345,7 +345,7 @@
          "invented": 0,
          "everyRight": {
           "k": 5,
-          "n": 54
+          "n": 49
          }
         },
         "published": {
@@ -886,44 +886,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 24,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 4,
+         "found": 20,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 5,
          "recall": {
-          "k": 24,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 24,
+          "k": 20,
           "n": 25
          }
         },
         "sittings": {
          "found": {
-          "k": 60,
-          "n": 64
+          "k": 56,
+          "n": 59
          },
          "start": {
-          "k": 60,
-          "n": 60
+          "k": 56,
+          "n": 56
          },
          "end": {
           "k": 49,
-          "n": 60
+          "n": 56
          },
          "place": {
-          "k": 50,
-          "n": 60
+          "k": 46,
+          "n": 56
          },
          "title": {
           "k": 33,
-          "n": 60
+          "n": 56
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
           "k": 9,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -944,44 +944,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 5,
+         "found": 49,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 6,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 49,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 49,
           "n": 54
          }
         },
         "sittings": {
          "found": {
-          "k": 94,
-          "n": 104
+          "k": 90,
+          "n": 99
          },
          "start": {
-          "k": 87,
-          "n": 94
+          "k": 83,
+          "n": 90
          },
          "end": {
           "k": 77,
-          "n": 94
+          "n": 90
          },
          "place": {
-          "k": 82,
-          "n": 94
+          "k": 78,
+          "n": 90
          },
          "title": {
           "k": 49,
-          "n": 94
+          "n": 90
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
           "k": 21,
-          "n": 54
+          "n": 49
          }
         },
         "published": {
@@ -1065,44 +1065,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 24,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 4,
+         "found": 20,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 5,
          "recall": {
-          "k": 24,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 24,
+          "k": 20,
           "n": 25
          }
         },
         "sittings": {
          "found": {
-          "k": 60,
-          "n": 64
+          "k": 56,
+          "n": 59
          },
          "start": {
-          "k": 60,
-          "n": 60
+          "k": 56,
+          "n": 56
          },
          "end": {
           "k": 49,
-          "n": 60
+          "n": 56
          },
          "place": {
-          "k": 50,
-          "n": 60
+          "k": 46,
+          "n": 56
          },
          "title": {
           "k": 33,
-          "n": 60
+          "n": 56
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
           "k": 9,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -1123,44 +1123,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 5,
+         "found": 49,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 6,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 49,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 49,
           "n": 54
          }
         },
         "sittings": {
          "found": {
-          "k": 94,
-          "n": 104
+          "k": 90,
+          "n": 99
          },
          "start": {
-          "k": 87,
-          "n": 94
+          "k": 83,
+          "n": 90
          },
          "end": {
           "k": 77,
-          "n": 94
+          "n": 90
          },
          "place": {
-          "k": 82,
-          "n": 94
+          "k": 78,
+          "n": 90
          },
          "title": {
           "k": 49,
-          "n": 94
+          "n": 90
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
           "k": 21,
-          "n": 54
+          "n": 49
          }
         },
         "published": {
@@ -2297,44 +2297,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 24,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 4,
+         "found": 20,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 5,
          "recall": {
-          "k": 24,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 24,
+          "k": 20,
           "n": 25
          }
         },
         "sittings": {
          "found": {
-          "k": 60,
-          "n": 64
+          "k": 56,
+          "n": 59
          },
          "start": {
-          "k": 60,
-          "n": 60
+          "k": 56,
+          "n": 56
          },
          "end": {
           "k": 49,
-          "n": 60
+          "n": 56
          },
          "place": {
-          "k": 50,
-          "n": 60
+          "k": 46,
+          "n": 56
          },
          "title": {
           "k": 33,
-          "n": 60
+          "n": 56
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
           "k": 9,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -2355,44 +2355,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 5,
+         "found": 49,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 6,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 49,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 49,
           "n": 54
          }
         },
         "sittings": {
          "found": {
-          "k": 96,
-          "n": 104
+          "k": 92,
+          "n": 99
          },
          "start": {
-          "k": 89,
-          "n": 96
+          "k": 85,
+          "n": 92
          },
          "end": {
           "k": 77,
-          "n": 96
+          "n": 92
          },
          "place": {
-          "k": 83,
-          "n": 96
+          "k": 79,
+          "n": 92
          },
          "title": {
           "k": 50,
-          "n": 96
+          "n": 92
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
           "k": 21,
-          "n": 54
+          "n": 49
          }
         },
         "published": {
@@ -2476,44 +2476,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 24,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 4,
+         "found": 20,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 5,
          "recall": {
-          "k": 24,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 24,
+          "k": 20,
           "n": 25
          }
         },
         "sittings": {
          "found": {
-          "k": 60,
-          "n": 64
+          "k": 56,
+          "n": 59
          },
          "start": {
-          "k": 60,
-          "n": 60
+          "k": 56,
+          "n": 56
          },
          "end": {
           "k": 49,
-          "n": 60
+          "n": 56
          },
          "place": {
-          "k": 50,
-          "n": 60
+          "k": 46,
+          "n": 56
          },
          "title": {
           "k": 33,
-          "n": 60
+          "n": 56
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
           "k": 9,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -2534,44 +2534,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 5,
+         "found": 49,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 6,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 49,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 49,
           "n": 54
          }
         },
         "sittings": {
          "found": {
-          "k": 96,
-          "n": 104
+          "k": 92,
+          "n": 99
          },
          "start": {
-          "k": 89,
-          "n": 96
+          "k": 85,
+          "n": 92
          },
          "end": {
           "k": 77,
-          "n": 96
+          "n": 92
          },
          "place": {
-          "k": 83,
-          "n": 96
+          "k": 79,
+          "n": 92
          },
          "title": {
           "k": 50,
-          "n": 96
+          "n": 92
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
           "k": 21,
-          "n": 54
+          "n": 49
          }
         },
         "published": {
@@ -3715,44 +3715,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 24,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 4,
+         "found": 20,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 5,
          "recall": {
-          "k": 24,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 24,
+          "k": 20,
           "n": 25
          }
         },
         "sittings": {
          "found": {
-          "k": 60,
-          "n": 64
+          "k": 56,
+          "n": 59
          },
          "start": {
-          "k": 60,
-          "n": 60
+          "k": 56,
+          "n": 56
          },
          "end": {
           "k": 49,
-          "n": 60
+          "n": 56
          },
          "place": {
-          "k": 50,
-          "n": 60
+          "k": 46,
+          "n": 56
          },
          "title": {
           "k": 33,
-          "n": 60
+          "n": 56
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
           "k": 9,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -3773,44 +3773,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 5,
+         "found": 49,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 6,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 49,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 49,
           "n": 54
          }
         },
         "sittings": {
          "found": {
-          "k": 96,
-          "n": 104
+          "k": 92,
+          "n": 99
          },
          "start": {
-          "k": 89,
-          "n": 96
+          "k": 85,
+          "n": 92
          },
          "end": {
           "k": 77,
-          "n": 96
+          "n": 92
          },
          "place": {
-          "k": 83,
-          "n": 96
+          "k": 79,
+          "n": 92
          },
          "title": {
           "k": 49,
-          "n": 96
+          "n": 92
          },
-         "invented": 220,
+         "invented": 224,
          "everyRight": {
           "k": 21,
-          "n": 54
+          "n": 49
          }
         },
         "published": {
@@ -3894,44 +3894,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 24,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 4,
+         "found": 20,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 5,
          "recall": {
-          "k": 24,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 24,
+          "k": 20,
           "n": 25
          }
         },
         "sittings": {
          "found": {
-          "k": 60,
-          "n": 64
+          "k": 56,
+          "n": 59
          },
          "start": {
-          "k": 60,
-          "n": 60
+          "k": 56,
+          "n": 56
          },
          "end": {
           "k": 49,
-          "n": 60
+          "n": 56
          },
          "place": {
-          "k": 50,
-          "n": 60
+          "k": 46,
+          "n": 56
          },
          "title": {
           "k": 33,
-          "n": 60
+          "n": 56
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
           "k": 9,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -3952,44 +3952,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 5,
+         "found": 49,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 6,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 49,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 49,
           "n": 54
          }
         },
         "sittings": {
          "found": {
-          "k": 96,
-          "n": 104
+          "k": 92,
+          "n": 99
          },
          "start": {
-          "k": 89,
-          "n": 96
+          "k": 85,
+          "n": 92
          },
          "end": {
           "k": 77,
-          "n": 96
+          "n": 92
          },
          "place": {
-          "k": 83,
-          "n": 96
+          "k": 79,
+          "n": 92
          },
          "title": {
           "k": 49,
-          "n": 96
+          "n": 92
          },
-         "invented": 220,
+         "invented": 224,
          "everyRight": {
           "k": 21,
-          "n": 54
+          "n": 49
          }
         },
         "published": {
@@ -5141,12 +5141,12 @@
        "steps": {
         "events": {
          "found": 6,
-         "missed": 19,
+         "missed": 14,
          "wronglyTaken": 0,
-         "rightlyLeft": 5,
+         "rightlyLeft": 10,
          "recall": {
           "k": 6,
-          "n": 25
+          "n": 20
          },
          "precision": {
           "k": 6,
@@ -5156,7 +5156,7 @@
         "sittings": {
          "found": {
           "k": 13,
-          "n": 64
+          "n": 59
          },
          "start": {
           "k": 13,
@@ -5177,7 +5177,7 @@
          "invented": 0,
          "everyRight": {
           "k": 6,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -5199,12 +5199,12 @@
        "steps": {
         "events": {
          "found": 18,
-         "missed": 36,
+         "missed": 31,
          "wronglyTaken": 0,
-         "rightlyLeft": 6,
+         "rightlyLeft": 11,
          "recall": {
           "k": 18,
-          "n": 54
+          "n": 49
          },
          "precision": {
           "k": 18,
@@ -5214,7 +5214,7 @@
         "sittings": {
          "found": {
           "k": 25,
-          "n": 104
+          "n": 99
          },
          "start": {
           "k": 24,
@@ -5235,7 +5235,7 @@
          "invented": 0,
          "everyRight": {
           "k": 11,
-          "n": 54
+          "n": 49
          }
         },
         "published": {
@@ -5320,12 +5320,12 @@
        "steps": {
         "events": {
          "found": 6,
-         "missed": 19,
+         "missed": 14,
          "wronglyTaken": 0,
-         "rightlyLeft": 5,
+         "rightlyLeft": 10,
          "recall": {
           "k": 6,
-          "n": 25
+          "n": 20
          },
          "precision": {
           "k": 6,
@@ -5335,7 +5335,7 @@
         "sittings": {
          "found": {
           "k": 13,
-          "n": 64
+          "n": 59
          },
          "start": {
           "k": 13,
@@ -5356,7 +5356,7 @@
          "invented": 0,
          "everyRight": {
           "k": 6,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -5378,12 +5378,12 @@
        "steps": {
         "events": {
          "found": 18,
-         "missed": 36,
+         "missed": 31,
          "wronglyTaken": 0,
-         "rightlyLeft": 6,
+         "rightlyLeft": 11,
          "recall": {
           "k": 18,
-          "n": 54
+          "n": 49
          },
          "precision": {
           "k": 18,
@@ -5393,7 +5393,7 @@
         "sittings": {
          "found": {
           "k": 25,
-          "n": 104
+          "n": 99
          },
          "start": {
           "k": 24,
@@ -5414,7 +5414,7 @@
          "invented": 0,
          "everyRight": {
           "k": 11,
-          "n": 54
+          "n": 49
          }
         },
         "published": {
@@ -6060,44 +6060,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 25,
+         "found": 20,
          "missed": 0,
-         "wronglyTaken": 2,
+         "wronglyTaken": 7,
          "rightlyLeft": 3,
          "recall": {
-          "k": 25,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 25,
+          "k": 20,
           "n": 27
          }
         },
         "sittings": {
          "found": {
-          "k": 64,
-          "n": 64
+          "k": 59,
+          "n": 59
          },
          "start": {
-          "k": 64,
-          "n": 64
+          "k": 59,
+          "n": 59
          },
          "end": {
           "k": 58,
-          "n": 64
+          "n": 59
          },
          "place": {
-          "k": 57,
-          "n": 64
+          "k": 53,
+          "n": 59
          },
          "title": {
           "k": 41,
-          "n": 64
+          "n": 59
          },
-         "invented": 342,
+         "invented": 347,
          "everyRight": {
           "k": 12,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -6118,44 +6118,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
+         "found": 48,
          "missed": 1,
-         "wronglyTaken": 2,
+         "wronglyTaken": 7,
          "rightlyLeft": 4,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 48,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 48,
           "n": 55
          }
         },
         "sittings": {
          "found": {
-          "k": 102,
-          "n": 104
+          "k": 97,
+          "n": 99
          },
          "start": {
-          "k": 100,
-          "n": 102
+          "k": 95,
+          "n": 97
          },
          "end": {
           "k": 94,
-          "n": 102
+          "n": 97
          },
          "place": {
-          "k": 94,
-          "n": 102
+          "k": 90,
+          "n": 97
          },
          "title": {
           "k": 56,
-          "n": 102
+          "n": 97
          },
-         "invented": 343,
+         "invented": 348,
          "everyRight": {
           "k": 24,
-          "n": 54
+          "n": 49
          }
         },
         "published": {
@@ -6239,44 +6239,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 25,
+         "found": 20,
          "missed": 0,
-         "wronglyTaken": 2,
+         "wronglyTaken": 7,
          "rightlyLeft": 3,
          "recall": {
-          "k": 25,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 25,
+          "k": 20,
           "n": 27
          }
         },
         "sittings": {
          "found": {
-          "k": 64,
-          "n": 64
+          "k": 59,
+          "n": 59
          },
          "start": {
-          "k": 64,
-          "n": 64
+          "k": 59,
+          "n": 59
          },
          "end": {
           "k": 58,
-          "n": 64
+          "n": 59
          },
          "place": {
-          "k": 57,
-          "n": 64
+          "k": 53,
+          "n": 59
          },
          "title": {
           "k": 41,
-          "n": 64
+          "n": 59
          },
-         "invented": 342,
+         "invented": 347,
          "everyRight": {
           "k": 12,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -6297,44 +6297,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
+         "found": 48,
          "missed": 1,
-         "wronglyTaken": 2,
+         "wronglyTaken": 7,
          "rightlyLeft": 4,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 48,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 48,
           "n": 55
          }
         },
         "sittings": {
          "found": {
-          "k": 102,
-          "n": 104
+          "k": 97,
+          "n": 99
          },
          "start": {
-          "k": 100,
-          "n": 102
+          "k": 95,
+          "n": 97
          },
          "end": {
           "k": 94,
-          "n": 102
+          "n": 97
          },
          "place": {
-          "k": 94,
-          "n": 102
+          "k": 90,
+          "n": 97
          },
          "title": {
           "k": 56,
-          "n": 102
+          "n": 97
          },
-         "invented": 343,
+         "invented": 348,
          "everyRight": {
           "k": 24,
-          "n": 54
+          "n": 49
          }
         },
         "published": {
@@ -7612,44 +7612,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 24,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 4,
+         "found": 20,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 5,
          "recall": {
-          "k": 24,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 24,
+          "k": 20,
           "n": 25
          }
         },
         "sittings": {
          "found": {
-          "k": 60,
-          "n": 64
+          "k": 56,
+          "n": 59
          },
          "start": {
-          "k": 60,
-          "n": 60
+          "k": 56,
+          "n": 56
          },
          "end": {
           "k": 49,
-          "n": 60
+          "n": 56
          },
          "place": {
-          "k": 50,
-          "n": 60
+          "k": 46,
+          "n": 56
          },
          "title": {
           "k": 33,
-          "n": 60
+          "n": 56
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
           "k": 9,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -7670,44 +7670,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 5,
+         "found": 49,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 6,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 49,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 49,
           "n": 54
          }
         },
         "sittings": {
          "found": {
-          "k": 94,
-          "n": 104
+          "k": 90,
+          "n": 99
          },
          "start": {
-          "k": 87,
-          "n": 94
+          "k": 83,
+          "n": 90
          },
          "end": {
           "k": 77,
-          "n": 94
+          "n": 90
          },
          "place": {
-          "k": 82,
-          "n": 94
+          "k": 78,
+          "n": 90
          },
          "title": {
           "k": 49,
-          "n": 94
+          "n": 90
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
           "k": 21,
-          "n": 54
+          "n": 49
          }
         },
         "published": {
@@ -7791,44 +7791,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 24,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 4,
+         "found": 20,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 5,
          "recall": {
-          "k": 24,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 24,
+          "k": 20,
           "n": 25
          }
         },
         "sittings": {
          "found": {
-          "k": 60,
-          "n": 64
+          "k": 56,
+          "n": 59
          },
          "start": {
-          "k": 60,
-          "n": 60
+          "k": 56,
+          "n": 56
          },
          "end": {
           "k": 49,
-          "n": 60
+          "n": 56
          },
          "place": {
-          "k": 50,
-          "n": 60
+          "k": 46,
+          "n": 56
          },
          "title": {
           "k": 33,
-          "n": 60
+          "n": 56
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
           "k": 9,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -7849,44 +7849,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 5,
+         "found": 49,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 6,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 49,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 49,
           "n": 54
          }
         },
         "sittings": {
          "found": {
-          "k": 94,
-          "n": 104
+          "k": 90,
+          "n": 99
          },
          "start": {
-          "k": 87,
-          "n": 94
+          "k": 83,
+          "n": 90
          },
          "end": {
           "k": 77,
-          "n": 94
+          "n": 90
          },
          "place": {
-          "k": 82,
-          "n": 94
+          "k": 78,
+          "n": 90
          },
          "title": {
           "k": 49,
-          "n": 94
+          "n": 90
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
           "k": 21,
-          "n": 54
+          "n": 49
          }
         },
         "published": {

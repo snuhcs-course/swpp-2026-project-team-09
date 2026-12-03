@@ -136,15 +136,31 @@ describe('Set D', () => {
 describe("The names of set C's sittings", () => {
   const gold = readCollectionFile(LABEL_FILES.cGold, goldCSchema);
 
+  // The names were labelled before the ruling of 2026-12-03 dropped some rows, so they may name rows the gold has no more.
   it("cover every row of the gold file's posts with a sitting, in both passes", () => {
-    const expected = rowsOf(gold.items);
     for (const file of [LABEL_FILES.cFirstNames, LABEL_FILES.cSecondNames]) {
-      expect(rowsOf(readCollectionFile(file, namesCSchema).items)).toEqual(expected);
+      const named = new Set(rowsOf(readCollectionFile(file, namesCSchema).items));
+      expect(rowsOf(gold.items).filter((row) => !named.has(row))).toEqual([]);
     }
   });
 
   it('give every row of the gold file a name or null', () => {
     const rows = gold.items.flatMap(({ sessions, periods }) => [sessions, periods]).flat();
     expect(rows.filter(({ name }) => name === undefined)).toEqual([]);
+  });
+});
+
+describe('The ruling of 2026-12-03 on the gold file', () => {
+  const gold = readCollectionFile(LABEL_FILES.cGold, goldCSchema);
+
+  it('an event gives at least one day people gather, and no span without open days remains', () => {
+    expect(
+      gold.items.flatMap(({ id, periods }) => periods.filter(({ weekdays }) => weekdays === 'unknown').map(() => id)),
+    ).toEqual([]);
+    const withoutDay = gold.items.filter(
+      ({ announcesEvent, sessions, periods }) =>
+        announcesEvent && periods.length === 0 && sessions.every(({ start }) => start === 'none'),
+    );
+    expect(withoutDay.map(({ id }) => id)).toEqual([]);
   });
 });

@@ -2307,27 +2307,17 @@ items:
     title: 제31회 중앙도서관 작은 전시회 「ALTER AIM」 개최
     url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=180224
     file: posts/snu-180224.html
-    announcesEvent: true
+    announcesEvent: false
     sessions: []
-    periods:
-      - n: 1
-        from: 2026-12-04
-        to: 2026-12-19
-        weekdays: unknown
-        hours: none
-        except: []
-        place: 62-1 중앙도서관 관정관
-        online: false
-        placeText: null
-        name: null
+    periods: []
     irregular: false
     evidence:
       - '● 기   간: 2026. 12. 4.(금) ~ 12. 19.(토)'
       - '● 장   소: 중앙도서관 관정관 1층 관정 갤러리'
       - 'poster: 2026.12.04.FRI - 12.19.SAT'
       - 'poster: 중앙도서관 관정관 1층 관정 갤러리'
-    note: 'poster: read. The poster repeats the span and the gallery and gives no open days or hours, so it adds nothing; weekdays stay unknown.'
-    settledBy: agreement
+    note: 'Ruling 2026-12-03: the post gives only the span 2026-12-04..2026-12-19 and no day people gather, so no event. poster: read. The poster repeats the span and the gallery and gives no open days or hours, so it adds nothing; weekdays stay unknown.'
+    settledBy: ruling-2026-12-03
     needsHuman: false
     reason: null
   - id: c-101
@@ -3064,49 +3054,29 @@ items:
     title: 서울대 왔는데, 관악산은 한 번 가봐야지
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002350
     file: posts/extra-PGM012002350.html
-    announcesEvent: true
+    announcesEvent: false
     sessions: []
-    periods:
-      - n: 1
-        from: 2026-08-01
-        to: 2026-08-22
-        weekdays: unknown
-        hours: none
-        except: []
-        place: none
-        online: false
-        placeText: 관악산
-        name: null
+    periods: []
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.08.01. 00:00 ~ 2026.08.22. 00:00'
       - 관악산 등반을 통해 회복하고
-    note: Only the programme span is given, no sitting schedule; 관악산 is off the places list.
-    settledBy: agreement
+    note: 'Ruling 2026-12-03: the post gives only the span 2026-08-01..2026-08-22 and no day people gather, so no event. Only the programme span is given, no sitting schedule; 관악산 is off the places list.'
+    settledBy: ruling-2026-12-03
     needsHuman: false
     reason: null
   - id: c-126
     title: K-POP 댄스
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002352
     file: posts/extra-PGM012002352.html
-    announcesEvent: true
+    announcesEvent: false
     sessions: []
-    periods:
-      - n: 1
-        from: 2026-07-15
-        to: 2026-08-16
-        weekdays: unknown
-        hours: none
-        except: []
-        place: none
-        online: false
-        placeText: null
-        name: null
+    periods: []
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.07.15. 00:00 ~ 2026.08.16. 00:00'
-    note: Programme span only (00:00 = no time); no schedule or place anywhere, so a period with weekdays unknown.
-    settledBy: agreement
+    note: 'Ruling 2026-12-03: the post gives only the span 2026-07-15..2026-08-16 and no day people gather, so no event. Programme span only (00:00 = no time); no schedule or place anywhere, so a period with weekdays unknown.'
+    settledBy: ruling-2026-12-03
     needsHuman: false
     reason: null
   - id: c-127
@@ -3143,24 +3113,14 @@ items:
     title: 테니스 강습
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002343
     file: posts/extra-PGM012002343.html
-    announcesEvent: true
+    announcesEvent: false
     sessions: []
-    periods:
-      - n: 1
-        from: 2026-06-22
-        to: 2026-08-21
-        weekdays: unknown
-        hours: none
-        except: []
-        place: none
-        online: false
-        placeText: null
-        name: null
+    periods: []
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.06.22. 00:00 ~ 2026.08.21. 00:00'
-    note: Programme span only (00:00 = no time); no schedule or place anywhere, so a period with weekdays unknown.
-    settledBy: agreement
+    note: 'Ruling 2026-12-03: the post gives only the span 2026-06-22..2026-08-21 and no day people gather, so no event. Programme span only (00:00 = no time); no schedule or place anywhere, so a period with weekdays unknown.'
+    settledBy: ruling-2026-12-03
     needsHuman: false
     reason: null
   - id: c-129
@@ -3301,24 +3261,14 @@ items:
     title: LnL 밴드 (26-여름)
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002353
     file: posts/extra-PGM012002353.html
-    announcesEvent: true
+    announcesEvent: false
     sessions: []
-    periods:
-      - n: 1
-        from: 2026-07-02
-        to: 2026-07-30
-        weekdays: unknown
-        hours: none
-        except: []
-        place: none
-        online: false
-        placeText: null
-        name: null
+    periods: []
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.07.02. 00:00 ~ 2026.07.30. 00:00'
-    note: Programme span only (00:00 = no time); no schedule or place anywhere, so a period with weekdays unknown.
-    settledBy: agreement
+    note: 'Ruling 2026-12-03: the post gives only the span 2026-07-02..2026-07-30 and no day people gather, so no event. Programme span only (00:00 = no time); no schedule or place anywhere, so a period with weekdays unknown.'
+    settledBy: ruling-2026-12-03
     needsHuman: false
     reason: null
   - id: c-135
@@ -3459,48 +3409,28 @@ items:
     title: 향기로움, 마음 블렌드 (3차)
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002340
     file: posts/extra-PGM012002340.html
-    announcesEvent: true
+    announcesEvent: false
     sessions: []
-    periods:
-      - n: 1
-        from: 2026-06-22
-        to: 2026-08-21
-        weekdays: unknown
-        hours: none
-        except: []
-        place: none
-        online: false
-        placeText: null
-        name: null
+    periods: []
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.06.22. 00:00 ~ 2026.08.21. 00:00'
-    note: Programme span only (00:00 = no time); no schedule or place anywhere, so a period with weekdays unknown.
-    settledBy: agreement
+    note: 'Ruling 2026-12-03: the post gives only the span 2026-06-22..2026-08-21 and no day people gather, so no event. Programme span only (00:00 = no time); no schedule or place anywhere, so a period with weekdays unknown.'
+    settledBy: ruling-2026-12-03
     needsHuman: false
     reason: null
   - id: c-141
     title: 범인은 바로 너
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002339
     file: posts/extra-PGM012002339.html
-    announcesEvent: true
+    announcesEvent: false
     sessions: []
-    periods:
-      - n: 1
-        from: 2026-06-22
-        to: 2026-08-21
-        weekdays: unknown
-        hours: none
-        except: []
-        place: none
-        online: false
-        placeText: null
-        name: null
+    periods: []
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.06.22. 00:00 ~ 2026.08.21. 00:00'
-    note: Programme span only (00:00 = no time); no schedule or place anywhere, so a period with weekdays unknown.
-    settledBy: agreement
+    note: 'Ruling 2026-12-03: the post gives only the span 2026-06-22..2026-08-21 and no day people gather, so no event. Programme span only (00:00 = no time); no schedule or place anywhere, so a period with weekdays unknown.'
+    settledBy: ruling-2026-12-03
     needsHuman: false
     reason: null
   - id: c-142
@@ -4158,24 +4088,14 @@ items:
     title: 길고양이 같이가치
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002342
     file: posts/extra-PGM012002342.html
-    announcesEvent: true
+    announcesEvent: false
     sessions: []
-    periods:
-      - n: 1
-        from: 2026-06-22
-        to: 2026-08-21
-        weekdays: unknown
-        hours: none
-        except: []
-        place: none
-        online: false
-        placeText: null
-        name: null
+    periods: []
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.06.22. 00:00 ~ 2026.08.21. 00:00'
-    note: A volunteer activity with only the programme span (00:00 = no time) and no schedule or place anywhere; labelled as a period with weekdays unknown.
-    settledBy: agreement
+    note: 'Ruling 2026-12-03: the post gives only the span 2026-06-22..2026-08-21 and no day people gather, so no event. A volunteer activity with only the programme span (00:00 = no time) and no schedule or place anywhere; labelled as a period with weekdays unknown.'
+    settledBy: ruling-2026-12-03
     needsHuman: false
     reason: null
   - id: c-170
@@ -4472,25 +4392,15 @@ items:
     title: Flow 필라테스
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002293
     file: posts/extra-PGM012002293.html
-    announcesEvent: true
+    announcesEvent: false
     sessions: []
-    periods:
-      - n: 1
-        from: 2026-07-01
-        to: 2026-07-29
-        weekdays: unknown
-        hours: 07:30-09:20
-        except: []
-        place: none
-        online: false
-        placeText: null
-        name: null
+    periods: []
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.07.01. 07:30 ~ 2026.07.29. 09:20'
       - 5회차 강습을 통해 필라테스 강습 진행
-    note: Only the table row and "5회차 강습" are given. 7/1 and 7/29 are Wednesdays, so likely five weekly Wednesday classes, but the weekday is not written; labelled as a period with weekdays unknown and the row's hours.
-    settledBy: agreement
+    note: 'Ruling 2026-12-03: the post gives only the span 2026-07-01..2026-07-29 and no day people gather, so no event. Only the table row and "5회차 강습" are given. 7/1 and 7/29 are Wednesdays, so likely five weekly Wednesday classes, but the weekday is not written; labelled as a period with weekdays unknown and the row''s hours.'
+    settledBy: ruling-2026-12-03
     needsHuman: false
     reason: null
   - id: c-183
@@ -4855,50 +4765,30 @@ items:
     title: LnR (Living & Running)
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002286
     file: posts/extra-PGM012002286.html
-    announcesEvent: true
+    announcesEvent: false
     sessions: []
-    periods:
-      - n: 1
-        from: 2026-06-22
-        to: 2026-07-27
-        weekdays: unknown
-        hours: 18:00-20:00
-        except: []
-        place: none
-        online: false
-        placeText: 서울 곳곳의 러닝 코스
-        name: null
+    periods: []
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.06.22. 18:00 ~ 2026.07.27. 20:00'
       - 서울 곳곳의 러닝 코스를 함께 달리며 GPS 기록으로 지도 위에 그림을 완성하는 아트 러닝 프로그램
-    note: Only the table row is given (6/22 and 7/27 are Mondays); schedule not written, so a period with weekdays unknown.
-    settledBy: agreement
+    note: 'Ruling 2026-12-03: the post gives only the span 2026-06-22..2026-07-27 and no day people gather, so no event. Only the table row is given (6/22 and 7/27 are Mondays); schedule not written, so a period with weekdays unknown.'
+    settledBy: ruling-2026-12-03
     needsHuman: false
     reason: null
   - id: c-196
     title: 배드민턴
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002344
     file: posts/extra-PGM012002344.html
-    announcesEvent: true
+    announcesEvent: false
     sessions: []
-    periods:
-      - n: 1
-        from: 2026-06-22
-        to: 2026-08-21
-        weekdays: unknown
-        hours: none
-        except: []
-        place: none
-        online: false
-        placeText: 체육관
-        name: null
+    periods: []
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.06.22. 00:00 ~ 2026.08.21. 00:00'
       - 주 1회 체육관에서 배드민턴 경기를 수행하며
-    note: Weekly (주 1회) class; the weekday and hours are not written. "체육관" does not say which gym, so place none.
-    settledBy: agreement
+    note: 'Ruling 2026-12-03: the post gives only the span 2026-06-22..2026-08-21 and no day people gather, so no event. Weekly (주 1회) class; the weekday and hours are not written. "체육관" does not say which gym, so place none.'
+    settledBy: ruling-2026-12-03
     needsHuman: false
     reason: null
   - id: c-197
@@ -4927,24 +4817,14 @@ items:
     title: 지구를 담는 용기
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002351
     file: posts/extra-PGM012002351.html
-    announcesEvent: true
+    announcesEvent: false
     sessions: []
-    periods:
-      - n: 1
-        from: 2026-06-24
-        to: 2026-07-29
-        weekdays: unknown
-        hours: none
-        except: []
-        place: none
-        online: false
-        placeText: null
-        name: null
+    periods: []
     irregular: false
     evidence:
       - '[1회차] 기간: 2026.06.24. 00:00 ~ 2026.07.29. 00:00'
-    note: A dormitory student programme with only its span given; no schedule anywhere, so a period with weekdays unknown. Could also be read as not an attendable event.
-    settledBy: agreement
+    note: 'Ruling 2026-12-03: the post gives only the span 2026-06-24..2026-07-29 and no day people gather, so no event. A dormitory student programme with only its span given; no schedule anywhere, so a period with weekdays unknown. Could also be read as not an attendable event.'
+    settledBy: ruling-2026-12-03
     needsHuman: false
     reason: null
   - id: c-199
