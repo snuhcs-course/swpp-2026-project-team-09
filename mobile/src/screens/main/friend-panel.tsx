@@ -14,6 +14,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Fable 5.2  prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -109,13 +110,15 @@ function Groups({ friends, onMeet, onShow }: GroupsProps): ReactElement {
   if (friends.length === 0) {
     return <EmptyState words={NO_RESULTS} />;
   }
+  // A group's head only where the list holds both groups: a chip of one already says which it is (P06 ticket 205).
+  const split = PRESENCES.every((presence) => friends.some((friend) => friend.presence === presence));
   return (
     <>
       {PRESENCES.map((presence) => {
         const group = friends.filter((friend) => friend.presence === presence);
         return group.length === 0 ? null : (
           <View key={presence}>
-            <SectionHeader>{`${PRESENCE_LABEL[presence]} · ${group.length}`}</SectionHeader>
+            {split ? <SectionHeader>{`${PRESENCE_LABEL[presence]} · ${group.length}`}</SectionHeader> : null}
             {group.map((friend) => (
               <FriendRow friend={friend} key={friend.id} onMeet={onMeet} onShow={onShow} />
             ))}
@@ -126,7 +129,7 @@ function Groups({ friends, onMeet, onShow }: GroupsProps): ReactElement {
   );
 }
 
-// "공유 설정" and "＋ 친구 추가", two buttons of one width on the footer floor (P06 ticket 191): each closes the panel and
+// "위치 공유 설정" and "＋ 친구 추가", two buttons of one width on the footer floor (P06 ticket 191): each closes the panel and
 // shows its screen.
 function Footer({ onLeave, more }: { onLeave: () => void; more: boolean }): ReactElement {
   const { bottom } = useSafeAreaInsets();
@@ -143,7 +146,7 @@ function Footer({ onLeave, more }: { onLeave: () => void; more: boolean }): Reac
       <View style={styles.buttons}>
         <View style={styles.half} testID="friend-panel-share">
           <Button full onPress={onShare} size="lg" variant="secondary">
-            공유 설정
+            위치 공유 설정
           </Button>
         </View>
         <View style={styles.half} testID="friend-panel-add">

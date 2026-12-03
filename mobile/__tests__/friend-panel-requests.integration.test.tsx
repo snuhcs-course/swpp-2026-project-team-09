@@ -7,6 +7,7 @@
  ******************************************************************************/
 
 import { act, fireEvent, within } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { FRIEND_PANEL_INSET } from '@/screens/main/friend-panel-inset';
 import { LISTS } from '@/screens/main/layout';
@@ -113,18 +114,19 @@ describe("the friend panel's received requests on the friend rows' column", () =
 
     const inset = { paddingLeft: FRIEND_PANEL_INSET.left, paddingRight: FRIEND_PANEL_INSET.right };
     expect(screen.getByTestId('friend-panel-list').props.contentContainerStyle).toMatchObject(inset);
-    expect(screen.getByTestId('received-requests')).toHaveStyle({ ...inset, marginLeft: 0, marginRight: 0 });
+    expect(screen.getByTestId('received-requests')).toHaveStyle(inset);
     expect(block().getAllByTestId('list-row')).toHaveLength(3);
   });
 });
 
-// P06-205: the owner saw the band as a blue block inside the glass panel.
-describe("the friend panel's received requests' band", () => {
-  it('is a see-through tint, so that the map shows through it as through the panel', async () => {
+// P06-205: the owner saw the band as a block of its own colour inside the glass panel.
+describe("the friend panel's received requests' part", () => {
+  it("stands on the panel's own ground, a hairline under it", async () => {
     await openPanel();
 
-    // The glass layer's tint inside a panel: the key colour at 5%.
-    expect(screen.getByTestId('received-requests')).toHaveStyle({ backgroundColor: glass.field.ground });
+    const part = screen.getByTestId('received-requests');
+    expect(part).not.toHaveStyle({ backgroundColor: glass.field.ground });
+    expect(part).toHaveStyle({ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border });
   });
 });
 
@@ -190,11 +192,11 @@ describe("the friend panel's rows and footer", () => {
     expect(list.getByText('심리학과')).toBeVisible();
   });
 
-  it('has "공유 설정" and "친구 추가" as two buttons of one width on the footer floor', async () => {
+  it('has "위치 공유 설정" and "친구 추가" as two buttons of one width on the footer floor', async () => {
     await openPanel();
 
     const floor = within(screen.getByTestId('footer-floor'));
-    const share = floor.getByRole('button', { name: '공유 설정' });
+    const share = floor.getByRole('button', { name: '위치 공유 설정' });
     const add = floor.getByRole('button', { name: '친구 추가' });
     expect(screen.getByTestId('friend-panel-share')).toHaveStyle({ flex: 1 });
     expect(screen.getByTestId('friend-panel-add')).toHaveStyle({ flex: 1 });

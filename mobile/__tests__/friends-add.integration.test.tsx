@@ -18,6 +18,7 @@ import { openFriendScreen } from './support/friends';
 import { FRIEND_PILL } from './support/lists';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
+import { EVEN_FONT } from '@/design-system';
 
 // 친구 추가 against the mocks: the User's Friend ID, the lookup of another's and the Invite Link. 유지안 is no Friend,
 // 한도경 sent the User a Friend Request, 김민준 is a Friend and the User sent one to 백승호.
@@ -59,6 +60,15 @@ describe('내 친구 ID and the field', () => {
 
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith('7KX2M9QD');
     expect(screen.getByText('친구 ID를 복사했어요')).toBeOnTheScreen();
+  });
+
+  // P06-205: the owner's ID stood in another font than the one typed, its copy button right beside it.
+  it("is drawn in the field's even font, its copy button at the row's right end", async () => {
+    await openFriendScreen('/me/friends/add');
+
+    const id = screen.getByText('7KX2M9QD');
+    expect(id).toHaveStyle({ fontFamily: EVEN_FONT });
+    expect(screen.getByTestId('my-friend-id')).toHaveStyle({ justifyContent: 'space-between' });
   });
 
   // The section heads say what each part is: the field has no label of its own and no hint repeats them.

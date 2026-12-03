@@ -34,8 +34,9 @@ export type InputBoxProps = Omit<TextEntryProps, 'style' | 'placeholderTextColor
   capitals?: boolean;
 };
 
-// A font whose letters are all one width, so that a capital stands where its small letter would.
-const EVEN = Platform.select({ ios: 'Menlo', default: 'monospace' });
+// A font whose letters are all one width, so that a capital stands where its small letter would. A 친구 ID is shown in
+// it wherever it stands, as it is typed (P06 ticket 205).
+export const EVEN_FONT = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
 // What was typed with its Latin letters in capitals, letter for letter.
 export function capitalsOf(typed: string): string {
@@ -230,8 +231,8 @@ const styles = StyleSheet.create({
   disabledWords: { color: color.inkMuted },
   over: { ...StyleSheet.absoluteFill, justifyContent: 'center', pointerEvents: 'none' },
   // As tall as its line, centred in the box as the field's own words are.
-  even: { flexGrow: 0, fontFamily: EVEN },
+  even: { flexGrow: 0, fontFamily: EVEN_FONT },
   // From the start, so that the caret never moves with a change of font. Android draws a field whose colour is
   // 'transparent' in its default ink: white at no alpha hides the words.
-  hidden: { fontFamily: EVEN, color: 'rgba(255, 255, 255, 0)' },
+  hidden: { fontFamily: EVEN_FONT, color: 'rgba(255, 255, 255, 0)' },
 });

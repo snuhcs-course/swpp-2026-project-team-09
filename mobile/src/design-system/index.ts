@@ -104,7 +104,7 @@ export { type Segment, SegmentedTabs } from './segmented-tabs';
 export { SidePanel } from './side-panel';
 export { Switch, SwitchRow } from './switch';
 export { EmptyState, ErrorState, LoadingState } from './states';
-export { InputBox, type InputBoxProps, type InputLook } from './input-box';
+export { EVEN_FONT, InputBox, type InputBoxProps, type InputLook } from './input-box';
 export { TextEntry, type TextEntryProps } from './text-entry';
 export { TextField } from './text-field';
 export { RISE, useRise, useSlide } from './use-slide';

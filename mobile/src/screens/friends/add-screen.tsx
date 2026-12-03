@@ -24,7 +24,7 @@ import {
   Avatar,
   Button,
   color,
-  font,
+  EVEN_FONT,
   FullScreenPanel,
   Icon,
   InputBox,
@@ -105,7 +105,7 @@ function MyFriendId(): ReactElement {
   const showToast = useToast();
   return (
     <Part title="내 친구 ID">
-      <View style={styles.mine}>
+      <View style={styles.mine} testID="my-friend-id">
         <Text selectable style={styles.friendId}>
           {friendId ?? ''}
         </Text>
@@ -302,8 +302,9 @@ const styles = StyleSheet.create({
   parts: { gap: space[6], paddingHorizontal: space[4], paddingBottom: space[8] },
   part: { gap: space[2] },
   box: { gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: color.surfaceSubtle },
-  mine: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
-  friendId: { ...text.display, fontFamily: font.bold, letterSpacing: FRIEND_ID_SPACING, color: color.ink },
+  // The ID at the left, its copy button at the row's right end.
+  mine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[3] },
+  friendId: { ...text.display, fontFamily: EVEN_FONT, letterSpacing: FRIEND_ID_SPACING, color: color.ink },
   pressed: { opacity: 0.5 },
   hint: { ...text.caption, color: color.inkMuted },
   field: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
