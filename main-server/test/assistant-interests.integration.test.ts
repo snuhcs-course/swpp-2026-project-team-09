@@ -62,22 +62,41 @@ describe('watchInterest', () => {
 });
 
 describe('unwatchInterest', () => {
-  it('removes the interest whose topic is the words', async () => {
+  it('removes the interest whose words hold the kind said', async () => {
     const user = await signInUser(app);
     model.script(topics('운동'));
     await withAccessToken(request(app.getHttpServer()).post('/interests'), user.accessToken).send({
       words: '배드민턴 모임',
     });
 
-    const response = await send(user, '운동 이제 그만 알려 줘', [
-      { tool: 'unwatchInterest', input: { words: '운동' } },
-      { text: '이제 운동은 알려 드리지 않아요.' },
+    const response = await send(user, '배드민턴 이제 그만 알려 줘', [
+      { tool: 'unwatchInterest', input: { words: '배드민턴' } },
+      { text: '이제 배드민턴은 알려 드리지 않아요.' },
     ]);
 
     expect(response.status).toBe(200);
     expect(model.toolResults()).toEqual([{ result: 'removed', words: '배드민턴 모임' }]);
     expect((await interestsOf(user)).body).toEqual([]);
   });
+
+  it.each(['운동', 'AI·코딩'])(
+    'removes the interest whose list topic is %s, written as the list writes it',
+    async (name) => {
+      const user = await signInUser(app);
+      model.script(topics(name));
+      await withAccessToken(request(app.getHttpServer()).post('/interests'), user.accessToken).send({
+        words: '관심 있는 것',
+      });
+
+      await send(user, `${name} 이제 그만 알려 줘`, [
+        { tool: 'unwatchInterest', input: { words: name } },
+        { text: '이제 알려 드리지 않아요.' },
+      ]);
+
+      expect(model.toolResults()).toEqual([{ result: 'removed', words: '관심 있는 것' }]);
+      expect((await interestsOf(user)).body).toEqual([]);
+    },
+  );
 
   it('answers none when nothing is watched by the words', async () => {
     const user = await signInUser(app);
