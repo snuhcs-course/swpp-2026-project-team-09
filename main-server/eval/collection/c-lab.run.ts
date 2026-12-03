@@ -2,12 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { isElsewhere } from '../../src/global-events/named-place.js';
 import { type GoldItemC, POLICIES } from './c-sittings.ts';
-import { HAIKU, Lab, LAB, type LabAnswer, type LabContext, OPUS, SONNET, type Variant } from './c-lab.ts';
+import { folderOf, HAIKU, Lab, LAB, type LabAnswer, type LabContext, OPUS, SONNET, type Variant } from './c-lab.ts';
 import { summaryOf, type VariantResult, wrongOf } from './c-lab-report.ts';
 import { labelledPlaces, savedPage, savedPosts } from './gold.ts';
 import { type ReadPost, readPost, workerParsers } from './read-post.ts';
@@ -16,7 +17,8 @@ import { scoreSteps, type SystemPost } from './score-c.ts';
 import { LABEL_FILES, readCollectionFile } from './sets.ts';
 import { goldCSchema, setCSchema } from './sets-c.ts';
 
-// Set C's lab on the DEVELOPMENT part only (SET-C.md, "The lab"): `pnpm eval:collection:c-lab` with LAB_VARIANTS, a
+// Set C's lab on the DEVELOPMENT part (SET-C.md, "The lab"), and the one held-out read (`held-out-A-k*`, refused until
+// thresholds-c.yaml is ruled): `pnpm eval:collection:c-lab` with LAB_VARIANTS, a
 // comma-separated list of the names below, and LAB_BUDGET_USD. Each variant reads the post as today's code does, the
 // rules first and the Judgement where they miss, with the production checks; it changes only what the model is asked.
 // A name `x+y` is the self-check of two variants: a sitting is published only when both publish it.
@@ -50,7 +52,16 @@ export const VARIANTS: Variant[] = [
   { name: 'F-sonnet-posters', model: SONNET, prompt: 'examples', posters: true },
   { name: 'F-opus', model: OPUS, prompt: 'examples' },
   { name: 'F-opus-posters', model: OPUS, prompt: 'examples', posters: true },
+  // The one read of the held-out part (2026-12-04, after the user ruled the thresholds): the product's Judgement, as A,
+  // k = 3 as on the development part. Kept in eval/results/collection-c-held-out/.
+  { name: 'held-out-A-k1', model: HAIKU, prompt: 'base', part: 'held-out' },
+  { name: 'held-out-A-k2', model: HAIKU, prompt: 'base', part: 'held-out' },
+  { name: 'held-out-A-k3', model: HAIKU, prompt: 'base', part: 'held-out' },
 ];
+
+function thresholdsRuled(): boolean {
+  return /^status: ruled$/mu.test(readFileSync(new URL('thresholds-c.yaml', import.meta.url), 'utf8'));
+}
 
 const labels = labelledPlaces();
 const ids = new Map(labels.map(({ label, id }) => [label, id]));
@@ -99,9 +110,11 @@ async function runVariant(variant: Variant, lab: Lab): Promise<VariantResult> {
   const costs: number[] = [];
   const times: number[] = [];
   let failures = 0;
-  for (const { id, post } of readCollectionFile('set-c.yaml', setCSchema).filter(
-    ({ part }) => part === 'development',
-  )) {
+  const wanted = variant.part ?? 'development';
+  if (wanted === 'held-out' && !thresholdsRuled()) {
+    throw new Error('The held-out part is read only once the user has ruled thresholds-c.yaml');
+  }
+  for (const { id, post } of readCollectionFile('set-c.yaml', setCSchema).filter(({ part }) => part === wanted)) {
     const record = saved.get(post);
     if (record === undefined) throw new Error(`${post} has no saved page`);
     const read = readPost(record, savedPage(post), parsers, labels);
@@ -165,11 +178,12 @@ function agreed(first: VariantResult, second: VariantResult): VariantResult {
   };
 }
 
-it("runs set C's lab on the development part", async () => {
+it("runs set C's lab on the development part, or the one held-out read", async () => {
   const lab = new Lab(Number(process.env.LAB_BUDGET_USD ?? '1'));
   const byName = new Map(VARIANTS.map((variant) => [variant.name, variant]));
   const gold = readCollectionFile(LABEL_FILES.cGold, goldCSchema).items;
-  for (const name of (process.env.LAB_VARIANTS ?? 'A-today').split(',')) {
+  const names = (process.env.LAB_VARIANTS ?? 'A-today').split(',');
+  for (const name of names) {
     const parts = name.split('+').map((part) => {
       const variant = byName.get(part);
       if (variant === undefined) throw new Error(`no variant ${part}`);
@@ -190,8 +204,10 @@ it("runs set C's lab on the development part", async () => {
       groups: groups.map(([group, members]) => ({ group, steps: scoreSteps(members, result.posts, policy, ids) })),
     }));
     const record = { ...result, scores, wrong: wrongOf(items, result.posts, ids) };
-    writeFileSync(new URL(`${result.name}.result.json`, LAB), JSON.stringify(record, null, 1));
+    writeFileSync(new URL(`${result.name}.result.json`, folderOf(parts[0])), JSON.stringify(record, null, 1));
   }
-  writeFileSync(new URL('summary.md', LAB), summaryOf(lab.spentUsd()));
+  if (!names.every((name) => name.startsWith('held-out-'))) {
+    writeFileSync(new URL('summary.md', LAB), summaryOf(lab.spentUsd()));
+  }
   expect(lab.spentUsd()).toBeLessThanOrEqual(Number(process.env.LAB_BUDGET_USD ?? '1') + 1);
 });

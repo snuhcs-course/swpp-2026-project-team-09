@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { createHash } from 'node:crypto';
@@ -23,6 +24,12 @@ import { type ReadPost } from './read-post.ts';
 // a run. The production checks judge every answer; a variant changes only what the model is asked.
 
 export const LAB = new URL('../results/collection-c-lab/', import.meta.url);
+export const HELD_OUT = new URL('../results/collection-c-held-out/', import.meta.url);
+
+// Where a variant's answers and results are kept: the held-out read apart from the lab's development runs.
+export function folderOf(variant: Pick<Variant, 'part'>): URL {
+  return variant.part === 'held-out' ? HELD_OUT : LAB;
+}
 export const HAIKU = 'anthropic/claude-haiku-5.5';
 export const SONNET = 'anthropic/claude-sonnet-5.5';
 export const OPUS = 'anthropic/claude-opus-5.5';
@@ -39,6 +46,8 @@ export interface Variant {
   twoCalls?: boolean;
   // G: the rules' reading as hints.
   hints?: boolean;
+  // The part of set C it reads; the held-out part only once the thresholds are ruled (SET-C.md, "The held-out read").
+  part?: 'development' | 'held-out';
 }
 
 export interface LabAnswer {
@@ -186,6 +195,7 @@ export class Lab {
 
   constructor(private readonly budgetUsd: number) {
     mkdirSync(LAB, { recursive: true });
+    mkdirSync(HELD_OUT, { recursive: true });
   }
 
   spentUsd(): number {
@@ -193,7 +203,7 @@ export class Lab {
   }
 
   async ask(variant: Variant, post: ReadPost, context: LabContext): Promise<LabAnswer> {
-    const file = new URL(`${variant.name}.json`, LAB);
+    const file = new URL(`${variant.name}.json`, folderOf(variant));
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the lab's own file, written below
     const saved = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Record<string, LabAnswer>) : {};
     const before = saved[post.post];

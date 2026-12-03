@@ -2,12 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { type GoldItemC, goldUnits, mayPublish } from './c-sittings.ts';
-import { LAB, type LabAnswer } from './c-lab.ts';
+import { folderOf, type LabAnswer } from './c-lab.ts';
 import { wilson } from './c-tables.ts';
 import { bootstrapInterval, passFigures, percentile, postIsRight } from './c-course.ts';
 import { labelledPlaces } from './gold.ts';
@@ -17,8 +18,11 @@ import { goldCSchema, setCSchema } from './sets-c.ts';
 
 // The course's figures for set C's development part (SET-C.md, "How this follows the course"), from runs already saved
 // by the lab: no model is called. `pnpm eval:collection:c-course` prints them into eval/results/collection-c-course.md.
-// COURSE_SETS names each variant's k runs: `A=A-k1,A-k2,A-k3;B1=B1-k1,B1-k2,B1-k3`.
+// COURSE_SETS names each variant's k runs: `A=A-k1,A-k2,A-k3;B1=B1-k1,B1-k2,B1-k3`. COURSE_PART=held-out prints the
+// one held-out read instead, into eval/results/collection-c-held-out-course.md.
 
+const PART = process.env.COURSE_PART === 'held-out' ? 'held-out' : 'development';
+const FOLDER = folderOf({ part: PART });
 const placeIds = new Map(labelledPlaces().map(({ label, id }) => [label, id]));
 
 interface Run {
@@ -33,13 +37,13 @@ function date(value: Date | string | null): Date | null {
 
 function readRun(name: string): { run: Run; answers: Record<string, LabAnswer> } {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the lab's own files
-  const saved = JSON.parse(readFileSync(new URL(`${name}.result.json`, LAB), 'utf8')) as Run;
+  const saved = JSON.parse(readFileSync(new URL(`${name}.result.json`, FOLDER), 'utf8')) as Run;
   const posts = saved.posts.map((post) => ({
     ...post,
     sittings: post.sittings.map((sitting) => ({ ...sitting, start: date(sitting.start), end: date(sitting.end) })),
   }));
   const run = { ...saved, posts };
-  const file = new URL(`${name}.json`, LAB);
+  const file = new URL(`${name}.json`, FOLDER);
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the lab's own files
   const answers = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Record<string, LabAnswer>) : {};
   return { run, answers };
@@ -57,12 +61,19 @@ interface Threshold {
   value: number;
 }
 
+interface ThresholdFile {
+  status?: string;
+  ruledOn?: string;
+  thresholds: Threshold[];
+}
+
+function thresholdFile(): ThresholdFile {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the file's own shape
+  return parse(readFileSync(new URL('thresholds-c.yaml', import.meta.url), 'utf8')) as ThresholdFile;
+}
+
 function thresholds(): Threshold[] {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the draft's own shape
-  const draft = parse(readFileSync(new URL('thresholds-c.yaml', import.meta.url), 'utf8')) as {
-    thresholds: Threshold[];
-  };
-  return draft.thresholds.filter(({ value }) => typeof value === 'number');
+  return thresholdFile().thresholds.filter(({ value }) => typeof value === 'number');
 }
 
 function measured(id: string, steps: Steps): { k: number; n: number } | null {
@@ -86,6 +97,29 @@ function runRows(runs: Run[]): string[] {
     });
     return `| ${name} | ${rate(steps.published.found.k, steps.published.found.n)} | ${rate(steps.published.right.k, steps.published.right.n)} | ${verdicts.join('; ')} |`;
   });
+}
+
+// Each Source apart: reported, not judged (c.per-source.diagnostic).
+function sourceRows(runs: Run[]): string[] {
+  return runs.flatMap(({ name, scores }) =>
+    (scores[0]?.groups ?? [])
+      .filter(({ group }) => group !== 'Both')
+      .map(
+        ({ group, steps }) =>
+          `| ${name} | ${group} | ${rate(steps.published.found.k, steps.published.found.n)} | ${rate(steps.published.right.k, steps.published.right.n)} | ${rate(steps.events.recall.k, steps.events.recall.n)} | ${rate(steps.events.precision.k, steps.events.precision.n)} |`,
+      ),
+  );
+}
+
+function sourceTable(runs: Run[]): string[] {
+  return [
+    '## Each Source (diagnostic, not judged)',
+    '',
+    '| Run | Source | ③ Found | ③ Published right | ① Events recall | ① Events precision |',
+    '| --- | --- | --- | --- | --- | --- |',
+    ...sourceRows(runs),
+    '',
+  ];
 }
 
 function balanceOf(items: GoldItemC[]): string {
@@ -128,20 +162,26 @@ function passRow(label: string, runs: { run: Run }[], items: GoldItemC[]): strin
   return `| ${label} | ${f.posts} | ${f.runs} | ${f.p.toFixed(3)} | ${f.passAtK.toFixed(3)} (${f.passAtKFromP.toFixed(3)}) | ${f.passHatK.toFixed(3)} ${interval} (${f.passHatKFromP.toFixed(3)}) |`;
 }
 
-it("prints the course's figures for set C's development part", () => {
-  const sets = (process.env.COURSE_SETS ?? 'A=A-k1,A-k2,A-k3;B1=B1-k1,B1-k2,B1-k3').split(';').map((entry) => {
+const DEFAULT_SETS =
+  PART === 'held-out' ? 'A=held-out-A-k1,held-out-A-k2,held-out-A-k3' : 'A=A-k1,A-k2,A-k3;B1=B1-k1,B1-k2,B1-k3';
+
+it("prints the course's figures for set C's development part or its held-out read", () => {
+  const sets = (process.env.COURSE_SETS ?? DEFAULT_SETS).split(';').map((entry) => {
     const [label, names] = entry.split('=');
     return { label, runs: names.split(',').map((name) => readRun(name)) };
   });
-  const development = new Set(
+  const inPart = new Set(
     readCollectionFile('set-c.yaml', setCSchema)
-      .filter(({ part }) => part === 'development')
+      .filter(({ part }) => part === PART)
       .map(({ id }) => id),
   );
-  const items = readCollectionFile(LABEL_FILES.cGold, goldCSchema).items.filter(({ id }) => development.has(id));
+  const items = readCollectionFile(LABEL_FILES.cGold, goldCSchema).items.filter(({ id }) => inPart.has(id));
+  const file = thresholdFile();
+  const ruled = file.status === 'ruled' ? `ruled on ${file.ruledOn ?? '?'}` : 'the draft, all `proposed`';
+  const judged = sets[0]?.runs[0]?.answers === undefined ? 0 : Object.keys(sets[0].runs[0].answers).length;
   const pass = sets.map(({ label, runs }) => passRow(label, runs, items));
   const markdown = [
-    "# Set C, development part: the course's figures",
+    `# Set C, ${PART} part: the course's figures`,
     '',
     `Balance: ${balanceOf(items)}`,
     '',
@@ -151,13 +191,14 @@ it("prints the course's figures for set C's development part", () => {
     '| --- | --- | --- | --- | --- | --- |',
     ...pass,
     '',
-    '## Each run against the draft thresholds (thresholds-c.yaml, all `proposed`)',
+    `## Each run against the thresholds (thresholds-c.yaml, ${ruled})`,
     '',
     '| Run | ③ Found | ③ Published right | Thresholds |',
     '| --- | --- | --- | --- |',
     ...sets.flatMap(({ runs }) => runRows(runs.map(({ run }) => run))),
     '',
-    '## Efficiency per call (calls of the Judgement: the 43 posts the rules do not fully read, per run)',
+    ...sourceTable(sets.flatMap(({ runs }) => runs.map(({ run }) => run))),
+    `## Efficiency per call (calls of the Judgement: the ${judged} posts the rules do not fully read, per run)`,
     '',
     '| Variant | Calls | API calls | Input tokens (mean) | Output tokens (mean) | Latency p50 [95% CI] | p95 [95% CI] | Cost | Prompt hash |',
     '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
@@ -169,6 +210,7 @@ it("prints the course's figures for set C's development part", () => {
     ),
     '',
   ];
-  writeFileSync(new URL('../results/collection-c-course.md', import.meta.url), markdown.join('\n'));
+  const out = PART === 'held-out' ? 'collection-c-held-out-course.md' : 'collection-c-course.md';
+  writeFileSync(new URL(`../results/${out}`, import.meta.url), markdown.join('\n'));
   expect(pass).toHaveLength(sets.length);
 });
