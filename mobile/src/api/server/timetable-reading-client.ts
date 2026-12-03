@@ -69,8 +69,18 @@ function isUsedGrid(value: unknown): value is boolean | undefined {
   return value === undefined || typeof value === 'boolean';
 }
 
+// `times` holds three numbers, or is absent from a server before P06 ticket 213.
+function isTimes(value: unknown): boolean {
+  return (
+    value === undefined || ['findingMs', 'modelMs', 'checksMs'].every((name) => typeof field(value, name) === 'number')
+  );
+}
+
 export function isTimetableReading(value: unknown): value is ServerTimetableReading {
   const kind = field(value, 'kind');
+  if (!isTimes(field(value, 'times'))) {
+    return false;
+  }
   if (kind === 'none') {
     return true;
   }

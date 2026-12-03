@@ -104,6 +104,14 @@ describe('what the main server left out', () => {
     ]);
   });
 
+  // P06 ticket 213: where the server's time went, for the timing log of a development build.
+  it('takes `times` as three numbers or absent', () => {
+    const times = { findingMs: 98, modelMs: 7400, checksMs: 3 };
+    expect(isTimetableReading({ ...READ, times })).toBe(true);
+    expect(isTimetableReading({ kind: 'none', times })).toBe(true);
+    expect(isTimetableReading({ ...READ, times: { ...times, modelMs: 'slow' } })).toBe(false);
+  });
+
   it('takes `usedGrid` as a boolean or absent', () => {
     expect(isTimetableReading({ ...READ, usedGrid: true })).toBe(true);
     expect(isTimetableReading({ ...READ, usedGrid: 'yes' })).toBe(false);

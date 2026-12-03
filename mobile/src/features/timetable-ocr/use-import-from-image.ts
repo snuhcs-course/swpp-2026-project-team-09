@@ -22,6 +22,7 @@ import type { TimetableVersions } from '@/features/timetable/use-versions';
 import { MOST_VERSIONS, readVersions } from '@/features/timetable/versions';
 import { agreeToReading, readingAgreed } from '@/storage/reading-notice';
 import { type ImportPlan, importPlan, MOST_IMPORTED } from './import-plan';
+import { printReading, type ReadingTiming } from './reading-timing';
 import { type Reading, readingFromServer } from './server-reading';
 
 // `이미지로 불러오기` (P13 spec, "Importing"; P15-52): a screenshot of a timetable picked from the album is read and
@@ -115,22 +116,49 @@ function failureWords(error: unknown): string {
 }
 
 type Outcome = { kind: 'read'; reading: Reading } | { kind: 'failed'; words: string };
+type Timed = Outcome & Pick<ReadingTiming, 'usedGrid' | 'server'>;
 
 // The picked picture read by the main server, which finds the class blocks on it (P06 ticket 213).
 async function readPicked(
   asset: { uri: string; base64?: string | null },
   places: () => Promise<Place[]>,
-): Promise<Outcome> {
+): Promise<Timed> {
   forgetImage(asset.uri);
   if (asset.base64 === undefined || asset.base64 === null) {
-    return { kind: 'failed', words: CANNOT_READ };
+    return { kind: 'failed', words: CANNOT_READ, usedGrid: null, server: null };
   }
   try {
     const answer = await apiClient.readTimetableImage(asset.base64);
-    return { kind: 'read', reading: readingFromServer(answer, await places()) };
+    const usedGrid = answer.kind === 'read' ? answer.usedGrid === true : null;
+    const reading = readingFromServer(answer, await places());
+    return { kind: 'read', reading, usedGrid, server: answer.times ?? null };
   } catch (error) {
-    return { kind: 'failed', words: failureWords(error) };
+    return { kind: 'failed', words: failureWords(error), usedGrid: null, server: null };
   }
+}
+
+// The result shown: what was made from the reading, or why nothing was; how it ended, for the timing log.
+async function shownOutcome(
+  outcome: Outcome,
+  versions: TimetableVersions,
+  show: Steps['show'],
+): Promise<ReadingTiming['ended']> {
+  if (outcome.kind === 'failed') {
+    show(outcome.words, { icon: 'failure' });
+    return 'failed';
+  }
+  const plan = importPlan(outcome.reading, await versionNames(versions));
+  if (plan === null) {
+    show(NOTHING_READ, { icon: 'failure' });
+    return 'no class';
+  }
+  const made = await versions.make(plan.name, plan.classes);
+  // Null: the versions' own toast said why.
+  if (made === null) {
+    return 'not made';
+  }
+  show(madeWords(plan, plan.leftOut + made.dropped.classes + made.dropped.times + made.refused));
+  return 'made';
 }
 
 async function importImage({ versions, places, show, picked, agreesToSend }: Steps): Promise<void> {
@@ -152,21 +180,10 @@ async function importImage({ versions, places, show, picked, agreesToSend }: Ste
     return;
   }
   picked();
+  const pickedAt = Date.now();
   const outcome = await readPicked(asset, places);
-  if (outcome.kind === 'failed') {
-    show(outcome.words, { icon: 'failure' });
-    return;
-  }
-  const plan = importPlan(outcome.reading, await versionNames(versions));
-  if (plan === null) {
-    show(NOTHING_READ, { icon: 'failure' });
-    return;
-  }
-  const made = await versions.make(plan.name, plan.classes);
-  // Null: the versions' own toast said why.
-  if (made !== null) {
-    show(madeWords(plan, plan.leftOut + made.dropped.classes + made.dropped.times + made.refused));
-  }
+  const ended = await shownOutcome(outcome, versions, show);
+  printReading({ shownMs: Date.now() - pickedAt, ended, usedGrid: outcome.usedGrid, server: outcome.server });
 }
 
 // The notice before the first send: `agreesToSend` shows it and settles with the User's answer.

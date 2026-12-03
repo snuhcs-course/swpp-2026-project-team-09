@@ -39,7 +39,16 @@ export type ServerTimetableReading =
       title: string | null;
       classes: ServerReadClass[];
       leftOut: ServerLeftOut[];
-      // Whether the blocks were placed on the grid the phone sent; absent from an older server, read as false.
+      // Whether the blocks were placed on a grid; absent from an older server, read as false.
       usedGrid?: boolean;
+      times?: ServerReadingTimes;
     }
-  | { kind: 'none' };
+  | { kind: 'none'; times?: ServerReadingTimes };
+
+// Where the server's time went (P06 ticket 213), for the phone's timing log in a development build; absent from an
+// older server.
+export interface ServerReadingTimes {
+  findingMs: number;
+  modelMs: number;
+  checksMs: number;
+}

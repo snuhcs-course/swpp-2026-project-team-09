@@ -22,7 +22,9 @@ import { imageOf, namesOf, scoreReading, truthOf } from './score.ts';
 // its tokens, calls and time; prints each reading's score and the cost, and the reasoning tokens the provider reports,
 // which show whether the model thought first.
 //
-//   READ_MODE=picture the server finds the label-free grid on the picture alone (P06 ticket 213), as the route does
+//   READ_MODE=picture the new method (P06 ticket 213): the picture alone, the server finding the label-free grid on it
+//   READ_MODE=phone   the method before it: the same finding run here, as the phone ran it, and its blocks sent as a
+//                     client sends them (the finding's time is this computer's, not a phone's)
 //   READ_MODE=grid    the phone's saved label-free grid is sent (grids/), the model reads labels, text and rough times
 //   READ_MODE=blocks  the earlier design: blocks placed with ML Kit's labels (blocks/), the model reads their text
 //   READ_MODE=whole   the picture alone
@@ -103,18 +105,81 @@ interface Run {
   mode: string;
   usage: Usage;
   prices: { input: number; output: number };
+  // Each reading's time, by stage.
+  times: Times[];
+}
+
+interface Times {
+  findingMs: number;
+  modelMs: number;
+  checksMs: number;
 }
 
 // What is sent with the picture in each mode: the grid the server finds on it, the phone's saved grid or blocks, or
 // nothing.
 async function foundFor(mode: string, name: string, picture: Uint8Array): Promise<Parameters<typeof readAnswer>[2]> {
-  if (mode === 'picture') {
+  if (mode === 'picture' || mode === 'phone') {
     return { grid: (await pictureGrid(picture, MOST_BLOCKS))?.grid ?? null };
   }
   if (mode === 'grid') {
     return { grid: gridOf(name) };
   }
   return mode === 'blocks' ? { blocks: blocksOf(name) } : {};
+}
+
+function quantile(values: readonly number[], q: number): number {
+  const sorted = values.toSorted((one, other) => one - other);
+  return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(q * sorted.length) - 1))] ?? 0;
+}
+
+// The scorecard's times: each stage's median and 95th percentile over the run's readings. The finding is measured on
+// this computer, not on a phone.
+function stageLine(label: string, values: number[]): string {
+  return `${label} median ${quantile(values, 0.5)} ms, p95 ${quantile(values, 0.95)} ms`;
+}
+
+function scorecardTimes(times: readonly Times[]): string {
+  return [
+    `Times over ${times.length} readings:`,
+    stageLine(
+      '  (a) decode and block finding, on this computer, not on a phone:',
+      times.map(({ findingMs }) => findingMs),
+    ),
+    stageLine(
+      '  (b) model calls:',
+      times.map(({ modelMs }) => modelMs),
+    ),
+    stageLine(
+      '  (c) checks and grouping:',
+      times.map(({ checksMs }) => checksMs),
+    ),
+    stageLine(
+      '  whole reading:',
+      times.map(({ findingMs, modelMs, checksMs }) => findingMs + modelMs + checksMs),
+    ),
+  ].join('\n');
+}
+
+// One reading, timed by stage: the decoding and finding of the blocks (0 for a saved grid), the model's calls, and the
+// checks and grouping.
+async function timedReading(
+  { model, mode }: Run,
+  name: string,
+  image: { data: Uint8Array; mediaType: string },
+): Promise<Awaited<ReturnType<typeof readAnswer>> & { reading: ReturnType<typeof checkedReading>; times: Times }> {
+  const started = performance.now();
+  const found = await foundFor(mode, name, image.data);
+  const finding = performance.now();
+  const read = await readAnswer(model, image, found, LIMITS, OPTIONS);
+  const modelled = performance.now();
+  const reading = checkedReading(read.answer);
+  const checked = performance.now();
+  const times = {
+    findingMs: Math.round(finding - started),
+    modelMs: Math.round(modelled - finding),
+    checksMs: Math.round(checked - modelled),
+  };
+  return { ...read, reading, times };
 }
 
 // One reading of one screenshot: saved, scored and logged; its cost in USD.
@@ -124,23 +189,10 @@ async function readOnce(
   n: number,
   image: { data: Uint8Array; mediaType: string },
 ): Promise<number> {
-  const { model, modelId, mode, usage, prices } = run;
+  const { modelId, mode, usage, prices } = run;
   const before = { ...usage };
-  const started = performance.now();
-  const found = await foundFor(mode, name, image.data);
-  const finding = performance.now();
-  const { answer, mapped, raw } = await readAnswer(model, image, found, LIMITS, OPTIONS);
-  const modelled = performance.now();
-  const reading = checkedReading(answer);
-  const checked = performance.now();
-  const ms = Math.round(checked - started);
-  // Where the time went: the server's decoding and finding of the blocks (0 for a saved grid), the model's calls, and
-  // the checks.
-  const times = {
-    findingMs: Math.round(finding - started),
-    modelMs: Math.round(modelled - finding),
-    checksMs: Math.round(checked - modelled),
-  };
+  const { answer, mapped, raw, reading, times } = await timedReading(run, name, image);
+  const ms = times.findingMs + times.modelMs + times.checksMs;
   const [input, output, calls] = [usage.input - before.input, usage.output - before.output, usage.calls - before.calls];
   const [reasoning, thought] = [usage.reasoning - before.reasoning, usage.thought - before.thought];
   const spent = input * prices.input + output * prices.output;
@@ -160,6 +212,7 @@ async function readOnce(
     answer,
     raw,
   };
+  run.times.push(times);
   writeFileSync(new URL(`${name}.${n}.json`, ANSWERS), `${JSON.stringify(saved, null, 2)}\n`);
   const { wrong, ...counts } = scoreReading(reading, truthOf(name));
   const faults = wrong.length === 0 ? '' : `\n  ${wrong.join('\n  ')}`;
@@ -179,6 +232,7 @@ it('reads the screenshots', async () => {
     modelId,
     mode: process.env.READ_MODE ?? 'grid',
     usage,
+    times: [],
     prices: prices ?? { input: 0, output: 0 },
   };
   const reads = Number(process.env.READS ?? '3');
@@ -198,5 +252,6 @@ it('reads the screenshots', async () => {
       cost += await readOnce(run, name, n, image);
     }
   }
+  say(scorecardTimes(run.times));
   say(`Total USD ${cost.toFixed(4)}`);
 });

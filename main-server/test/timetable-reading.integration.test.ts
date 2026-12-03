@@ -4,6 +4,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -137,6 +138,13 @@ beforeEach(() => {
   calls.length = 0;
 });
 
+// The reading without where the server's time went (P06 ticket 213), which must be there as three numbers.
+const TIMES = z.object({ findingMs: z.number(), modelMs: z.number(), checksMs: z.number() });
+function withoutTimes(body: unknown): unknown {
+  const { times: _times, ...rest } = z.looseObject({ times: TIMES }).parse(body);
+  return rest;
+}
+
 function post(accessToken: string | null, body: Record<string, unknown>): request.Test {
   const test = request(app.getHttpServer()).post('/timetable/readings').send(body);
   return accessToken === null ? test : test.set('Authorization', `Bearer ${accessToken}`);
@@ -146,7 +154,7 @@ describe('reading a timetable screenshot', () => {
   it('answers the checked classes: the 12-hour axis on past noon, equal names one class, each time with its room', async () => {
     const { accessToken } = await signInUser(app);
     const response = await post(accessToken, { image: PNG }).expect(200);
-    expect(response.body).toEqual({
+    expect(withoutTimes(response.body)).toEqual({
       kind: 'read',
       title: '2022년 1학기',
       classes: [
@@ -172,7 +180,7 @@ describe('reading a timetable screenshot with the grid the phone found', () => {
   it('places the blocks from the pixels and takes their text from the model', async () => {
     const { accessToken } = await signInUser(app);
     const response = await post(accessToken, { image: PNG, grid: GRID }).expect(200);
-    expect(response.body).toEqual({
+    expect(withoutTimes(response.body)).toEqual({
       kind: 'read',
       title: '2022년 1학기',
       classes: [

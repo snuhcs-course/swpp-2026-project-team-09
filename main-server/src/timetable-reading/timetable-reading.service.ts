@@ -72,8 +72,18 @@ export function imageTypeOf(bytes: Uint8Array): string | null {
 
 // The reading as the route answers it: whether the blocks were placed on the grid the phone sent (`usedGrid`), so that
 // the phone counts the blocks it kept back only then; on the whole picture's reading the model saw those itself.
-export type ServedReading =
-  (Extract<TimetableReading, { kind: 'read' }> & { usedGrid: boolean }) | Extract<TimetableReading, { kind: 'none' }>;
+// With it, where the server's time went, in milliseconds (P06 ticket 213): finding the blocks on the picture (0 when the
+// phone sent them), the model's calls, and the checks and grouping. For the phone's own timing log; nothing of the
+// picture.
+export interface ReadingTimes {
+  findingMs: number;
+  modelMs: number;
+  checksMs: number;
+}
+
+export type ServedReading = (
+  (Extract<TimetableReading, { kind: 'read' }> & { usedGrid: boolean }) | Extract<TimetableReading, { kind: 'none' }>
+) & { times: ReadingTimes };
 
 @Injectable()
 export class TimetableReadingService {
@@ -111,13 +121,7 @@ export class TimetableReadingService {
       this.logger.warn('A timetable was not read: the server has no key by the name llm.key gives');
       throw unavailable();
     }
-    const key = `timetable-readings:${userId}:${koreaDate(this.clock.now())}`;
-    const count = await this.redis.incr(key);
-    await this.redis.expire(key, COUNT_LIFETIME_SECONDS);
-    if (count > this.daily) {
-      this.logger.log(`A User reached the daily limit of ${this.daily} timetable readings`);
-      throw new HttpException("Today's timetable readings are used up", HttpStatus.TOO_MANY_REQUESTS);
-    }
+    await this.countReading(userId);
     try {
       const limits = { ...this.limits, signal: AbortSignal.timeout(this.limits.timeoutMs) };
       const started = performance.now();
@@ -137,22 +141,38 @@ export class TimetableReadingService {
         checked.kind === 'read' && placed && found !== null
           ? { ...checked, leftOut: [...checked.leftOut, ...skippedLeftOut(found)] }
           : checked;
-      const times = `finding ${ms(finding - started)}, model ${ms(modelled - finding)}, checks ${ms(performance.now() - modelled)}`;
+      const times: ReadingTimes = {
+        findingMs: Math.round(finding - started),
+        modelMs: Math.round(modelled - finding),
+        checksMs: Math.round(performance.now() - modelled),
+      };
       const whose = found === null ? "the phone's grid" : "the server's grid";
       const how = grid === null ? 'the whole picture' : mapped === true ? whose : `${whose}, its mapping refused`;
       this.logReading(reading, how, times);
       return reading.kind === 'read'
-        ? { ...reading, leftOut: servedLeftOut(reading.leftOut), usedGrid: mapped === true }
-        : reading;
+        ? { ...reading, leftOut: servedLeftOut(reading.leftOut), usedGrid: mapped === true, times }
+        : { ...reading, times };
     } catch (error) {
       this.logger.warn(`A timetable was not read: ${causeOf(error)}`);
       throw unavailable();
     }
   }
 
+  // One more reading of the User's day, refused with 429 past the daily limit.
+  private async countReading(userId: string): Promise<void> {
+    const key = `timetable-readings:${userId}:${koreaDate(this.clock.now())}`;
+    const count = await this.redis.incr(key);
+    await this.redis.expire(key, COUNT_LIFETIME_SECONDS);
+    if (count > this.daily) {
+      this.logger.log(`A User reached the daily limit of ${this.daily} timetable readings`);
+      throw new HttpException("Today's timetable readings are used up", HttpStatus.TOO_MANY_REQUESTS);
+    }
+  }
+
   // Each block left out as a WARN line, and the reading's summary: what it was read from, its counts and where the time
   // went. Anything left out makes the summary a warning too (P05 ticket 90).
-  private logReading(reading: TimetableReading, how: string, times: string): void {
+  private logReading(reading: TimetableReading, how: string, { findingMs, modelMs, checksMs }: ReadingTimes): void {
+    const times = `finding ${findingMs} ms, model ${modelMs} ms, checks ${checksMs} ms`;
     const counts =
       reading.kind === 'read'
         ? `${reading.classes.length} classes, ${reading.leftOut.length} blocks left out`
@@ -179,10 +199,6 @@ export class TimetableReadingService {
       return null;
     }
   }
-}
-
-function ms(value: number): string {
-  return `${Math.round(value)} ms`;
 }
 
 function skippedLeftOut({ skipped }: PictureGrid): LeftOut[] {

@@ -92,13 +92,17 @@ function listedBlocks(): number {
 }
 
 describe('a picture sent alone', () => {
-  it('is read on the blocks the server finds on it, as many as the phone found', async () => {
+  it('is read on the blocks the server finds on it, as many as the phone found, and says where the time went', async () => {
     const { accessToken } = await signInUser(app);
 
-    await post(accessToken, { image: PICTURE }).expect(200);
+    const response = await post(accessToken, { image: PICTURE }).expect(200);
 
     expect(SAVED.blocks.length).toBeGreaterThan(0);
     expect(listedBlocks()).toBe(SAVED.blocks.length);
+    const times = z
+      .object({ findingMs: z.number(), modelMs: z.number(), checksMs: z.number() })
+      .parse(z.object({ times: z.unknown() }).parse(response.body).times);
+    expect(times.findingMs).toBeGreaterThan(0);
   });
 
   it('is read whole when the server finds no grid on it', async () => {
