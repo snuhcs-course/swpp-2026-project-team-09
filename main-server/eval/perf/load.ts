@@ -201,6 +201,7 @@ const result = {
       samples.filter((sample) => sample.status === status).length,
     ]),
   ),
+  requestsPerSecond: Math.round((samples.length / (durationMs / 1000)) * 10) / 10,
   overall: summary(samples),
   routes: Object.fromEntries(routes.map((route) => [route, summary(samples.filter((s) => s.route === route))])),
 };

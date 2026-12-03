@@ -11,9 +11,11 @@
 //   kubectl exec -i <main-server pod> -- node --input-type=module-typescript - remove < eval/perf/accounts.ts
 //
 // `create <n>` makes n onboarded Users `perf-1` … `perf-n` with the Master Switch on, one open Session each, and makes
-// perf-1 and perf-2, perf-3 and perf-4, … Friends at 'exact' both ways. It prints their ids and access tokens as JSON.
+// perf-1 and perf-2, perf-3 and perf-4, … Friends at 'exact' both ways, or with `create <n> star` perf-1 and each of
+// the others. It prints their ids and access tokens as JSON.
 // `remove` deletes every row that points at a perf- User or at their Sessions, then the Users, and their positions in
-// Redis, and prints the counts.
+// Redis, and prints the counts with the number of other Users before and after. `count` prints how many perf- and
+// other Users there are.
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- the built server's own modules, loaded by path from its folder */
 import { createRequire } from 'node:module';
@@ -87,12 +89,13 @@ function friendId(index: number): string {
   return `PF${digits}`;
 }
 
-// perf-1 and perf-2, perf-3 and perf-4, …: Friends at 'exact' both ways.
-function friendPairs(users: { id: string }[], now: Date): Prisma.FriendshipCreateManyInput[] {
+// perf-1 and perf-2, perf-3 and perf-4, …, or with `star` perf-1 and each of the others: Friends at 'exact' both ways.
+function friendPairs(users: { id: string }[], now: Date, star: boolean): Prisma.FriendshipCreateManyInput[] {
   const pairs: Prisma.FriendshipCreateManyInput[] = [];
-  for (let index = 0; index + 1 < users.length; index += 2) {
-    const one = users[index];
-    const other = users[index + 1];
+  const step = star ? 1 : 2;
+  for (let index = star ? 1 : 0; index < users.length; index += step) {
+    const one = star ? users[0] : users[index];
+    const other = star ? users[index] : users[index + 1];
     if (one !== undefined && other !== undefined) {
       const [userAId, userBId] = one.id < other.id ? [one.id, other.id] : [other.id, one.id];
       pairs.push({
@@ -108,7 +111,7 @@ function friendPairs(users: { id: string }[], now: Date): Prisma.FriendshipCreat
   return pairs;
 }
 
-async function create(prisma: Client, count: number): Promise<void> {
+async function create(prisma: Client, count: number, star: boolean): Promise<void> {
   const existing = await prisma.user.count({ where: { googleSubject: { startsWith: SUBJECT_PREFIX } } });
   if (existing > 0) {
     throw new Error(`${existing} perf- Users exist already: run remove first`);
@@ -142,7 +145,7 @@ async function create(prisma: Client, count: number): Promise<void> {
     // oxlint-disable-next-line no-await-in-loop -- signed in order
     users.push({ key, id: user.id, token: await jwt.signAsync({ sub: user.id, sid: session.id }) });
   }
-  const pairs = friendPairs(users, now);
+  const pairs = friendPairs(users, now, star);
   await prisma.friendship.createMany({ data: pairs });
   process.stdout.write(`${JSON.stringify({ createdAt: now.toISOString(), users })}\n`);
 }
@@ -187,7 +190,16 @@ async function deleteReferencing(prisma: Client, references: Reference[], ids: s
   throw new Error('Some rows that point at the perf- Users could not be deleted');
 }
 
+const notPerf = { NOT: { googleSubject: { startsWith: SUBJECT_PREFIX } } };
+
+async function countUsers(prisma: Client): Promise<void> {
+  const perfUsers = await prisma.user.count({ where: { googleSubject: { startsWith: SUBJECT_PREFIX } } });
+  const otherUsers = await prisma.user.count({ where: notPerf });
+  process.stdout.write(`${JSON.stringify({ perfUsers, otherUsers })}\n`);
+}
+
 async function remove(prisma: Client): Promise<void> {
+  const otherBefore = await prisma.user.count({ where: notPerf });
   const users = await prisma.user.findMany({
     where: { googleSubject: { startsWith: SUBJECT_PREFIX }, email: { endsWith: EMAIL_DOMAIN } },
     select: { id: true },
@@ -201,21 +213,24 @@ async function remove(prisma: Client): Promise<void> {
   const removedUsers = await prisma.user.deleteMany({ where: { id: { in: userIds } } });
   const positions = await deletePositions(userIds);
   const left = await prisma.user.count({ where: { googleSubject: { startsWith: SUBJECT_PREFIX } } });
-  const counts = Object.fromEntries([...bySession, ...byUser].filter(([, count]) => count > 0));
+  const otherAfter = await prisma.user.count({ where: notPerf });
+  const rows = Object.fromEntries([...bySession, ...byUser].filter(([, deleted]) => deleted > 0));
   process.stdout.write(
-    `${JSON.stringify({ users: removedUsers.count, rows: counts, positions, perfUsersLeft: left })}\n`,
+    `${JSON.stringify({ users: removedUsers.count, rows, positions, perfUsersLeft: left, otherBefore, otherAfter })}\n`,
   );
 }
 
-const [command, argument] = process.argv.slice(2);
+const [command, argument, shape] = process.argv.slice(2);
 const prisma = await connect();
 try {
   if (command === 'create') {
-    await create(prisma, Number(argument));
+    await create(prisma, Number(argument), shape === 'star');
+  } else if (command === 'count') {
+    await countUsers(prisma);
   } else if (command === 'remove') {
     await remove(prisma);
   } else {
-    throw new Error('Usage: accounts.ts create <count> | remove');
+    throw new Error('Usage: accounts.ts create <count> [star] | count | remove');
   }
 } finally {
   await prisma.$disconnect();
