@@ -52,3 +52,62 @@ describe('a field drawn in capitals', () => {
     expect(screen.getByLabelText('ID')).toHaveProp('placeholderTextColor', 'rgba(255, 255, 255, 0)');
   });
 });
+
+// A cell of the even font, as the field lays it out here, and the words' padding.
+const CELL = 10;
+const PAD = 16;
+
+async function focused(takes?: (text: string) => boolean): Promise<void> {
+  await render(<InputBox accessibilityLabel="ID" capitals onChangeText={ignore} takes={takes} value="" />);
+  await fireEvent(screen.getByLabelText('ID'), 'focus');
+  await fireEvent(screen.getByTestId('input-cell'), 'layout', { nativeEvent: { layout: { width: CELL * 10 } } });
+}
+
+async function select(start: number, end = start): Promise<void> {
+  await fireEvent(screen.getByLabelText('ID'), 'selectionChange', { nativeEvent: { selection: { start, end } } });
+}
+
+// P06-205: on the owner's phone the phone's own caret ran a cell ahead of the drawn capitals for a frame on every key,
+// and out and back on every key the field refused. The caret is drawn with the letters now.
+describe("a field drawn in capitals' caret", () => {
+  it("hides the phone's own caret", async () => {
+    await focused();
+
+    expect(screen.getByLabelText('ID')).toHaveProp('caretHidden', true);
+  });
+
+  it('stands after the letters after each of several quick keys', async () => {
+    await focused();
+
+    await fireEvent.changeText(screen.getByLabelText('ID'), 'y');
+    expect(screen.getByTestId('input-caret')).toHaveStyle({ left: PAD + CELL });
+    await fireEvent.changeText(screen.getByLabelText('ID'), 'yj');
+    expect(screen.getByTestId('input-caret')).toHaveStyle({ left: PAD + 2 * CELL });
+    await fireEvent.changeText(screen.getByLabelText('ID'), 'yj7');
+    expect(screen.getByTestId('input-caret')).toHaveStyle({ left: PAD + 3 * CELL });
+  });
+
+  it('moves with neither the letters nor its place on a refused key', async () => {
+    await focused((text) => !text.includes('ㅁ'));
+    await fireEvent.changeText(screen.getByLabelText('ID'), 'yj');
+    await select(2);
+
+    await fireEvent.changeText(screen.getByLabelText('ID'), 'yjㅁ');
+    await select(3);
+
+    expect(within(screen.getByTestId('input-capitals')).getByText('YJ')).toBeVisible();
+    expect(screen.getByTestId('input-caret')).toHaveStyle({ left: PAD + 2 * CELL });
+  });
+
+  it('stands at the selection after an edit in the middle', async () => {
+    await focused();
+    await fireEvent.changeText(screen.getByLabelText('ID'), 'yj7a');
+    await select(2);
+
+    await fireEvent.changeText(screen.getByLabelText('ID'), 'yjk7a');
+
+    expect(screen.getByTestId('input-caret')).toHaveStyle({ left: PAD + 3 * CELL });
+    await select(3);
+    expect(screen.getByTestId('input-caret')).toHaveStyle({ left: PAD + 3 * CELL });
+  });
+});

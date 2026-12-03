@@ -8,6 +8,7 @@
 import { type ReactElement, type ReactNode, useState } from 'react';
 import { Platform, type StyleProp, StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
 import { Text } from './scaled-text';
+import { type Caret, CaretMark, CELLS, useCaret } from './input-caret';
 import { TextEntry, type TextEntryProps } from './text-entry';
 import { color, radius, size, space, text } from './tokens';
 
@@ -44,38 +45,47 @@ export function capitalsOf(typed: string): string {
 }
 
 // A field that only looks capital: rewriting its value to capitals while a keyboard composes typed each letter twice
-// (P06 ticket 194), and so does `textTransform` on Android. Its own letters are hidden and the capitals drawn over them
-// in a font of even widths, so that the caret, the selection and its handles stand where they would (P06 ticket 205).
-// The field keeps that font while empty too, as a change of font moved the caret; its placeholder is drawn here in the
-// app's own font instead.
+// (P06 ticket 194), and so does `textTransform` on Android. Its own letters and caret are hidden, and the capitals and a
+// caret drawn over them in one render, in a font of even widths, so that a selection and its handles stand where they
+// would (P06 ticket 205). The field keeps that font while empty too, as a change of font moved the caret; its
+// placeholder is drawn here in the app's own font instead.
 function Capitals({
   typed,
   placeholder,
   inset,
   disabled,
+  caret,
 }: {
   typed: string;
   placeholder: string | undefined;
   inset: InputBoxProps['inset'];
   disabled: boolean;
-}): ReactElement | null {
+  // Where the caret stands while the field has the focus, else null.
+  caret: number | null;
+}): ReactElement {
   const empty = typed === '';
-  if (empty && placeholder === undefined) {
-    return null;
-  }
+  const sides = inset ? { paddingLeft: inset.left, paddingRight: inset.right } : null;
   return (
     <View style={styles.over} testID={empty ? 'input-placeholder' : 'input-capitals'}>
-      <Text
-        numberOfLines={1}
-        style={[
-          styles.words,
-          empty ? styles.placeholder : styles.even,
-          disabled && styles.disabledWords,
-          inset && { paddingLeft: inset.left, paddingRight: inset.right },
-        ]}
-      >
-        {empty ? placeholder : capitalsOf(typed)}
-      </Text>
+      <View>
+        <Text
+          numberOfLines={1}
+          style={[styles.words, empty ? styles.placeholder : styles.even, disabled && styles.disabledWords, sides]}
+        >
+          {empty ? (placeholder ?? '') : capitalsOf(typed)}
+        </Text>
+        {caret === null ? null : (
+          <CaretMark
+            at={caret}
+            left={inset?.left ?? space[4]}
+            measure={(onLayout) => (
+              <Text onLayout={onLayout} style={[styles.words, styles.even, styles.measure]} testID="input-cell">
+                {CELLS}
+              </Text>
+            )}
+          />
+        )}
+      </View>
     </View>
   );
 }
@@ -86,6 +96,7 @@ function Capitals({
 function useShown(
   value: string | undefined,
   onChangeText: ((text: string) => void) | undefined,
+  caret: Caret,
 ): { words: string; onChangeText: (text: string) => void } {
   const [words, setWords] = useState(value ?? '');
   const [given, setGiven] = useState(value);
@@ -96,6 +107,7 @@ function useShown(
     if (echo === -1) {
       setWords(value ?? '');
       setSent([]);
+      caret.given(value ?? '');
     } else {
       setSent(sent.slice(echo + 1));
     }
@@ -103,9 +115,52 @@ function useShown(
   return {
     words,
     onChangeText: (next) => {
+      caret.typed(next);
       setWords(next);
       setSent((before) => [...before, next]);
       onChangeText?.(next);
+    },
+  };
+}
+
+// Whether the field has the focus, told on to its owner too.
+function useFocused(
+  onFocus: TextEntryProps['onFocus'],
+  onBlur: TextEntryProps['onBlur'],
+): { focused: boolean } & Pick<TextEntryProps, 'onFocus' | 'onBlur'> {
+  const [focused, setFocused] = useState(false);
+  return {
+    focused,
+    onFocus: (event) => {
+      setFocused(true);
+      onFocus?.(event);
+    },
+    onBlur: (event) => {
+      setFocused(false);
+      onBlur?.(event);
+    },
+  };
+}
+
+// The field's own caret is hidden and the drawn one follows its keys, refusals and selections.
+function ownCaret(
+  field: TextEntryProps,
+  shown: { words: string; onChangeText: (text: string) => void },
+  caret: Caret,
+): Partial<TextEntryProps> {
+  return {
+    caretHidden: true,
+    onChangeText: shown.onChangeText,
+    takes: (next) => {
+      const taken = field.takes?.(next) ?? true;
+      if (!taken) {
+        caret.refused();
+      }
+      return taken;
+    },
+    onSelectionChange: (event) => {
+      caret.selected(event.nativeEvent.selection);
+      field.onSelectionChange?.(event);
     },
   };
 }
@@ -166,34 +221,35 @@ export function InputBox({
   onBlur,
   ...field
 }: InputBoxProps): ReactElement {
-  const [focused, setFocused] = useState(false);
+  const { focused, ...focus } = useFocused(onFocus, onBlur);
   const entry = look === 'entry';
   const looks = { entry, fixed: entry ? size.touchMin : height, multiline, disabled };
   const beside = leading !== undefined || trailing !== undefined;
-  const shown = useShown(field.value, field.onChangeText);
+  const caret = useCaret(field.value ?? '');
+  const shown = useShown(field.value, field.onChangeText, caret);
   const typed = capitals ? shown.words : '';
   return (
     <View style={[boxLook(looks, { invalid, focused, beside }), boxStyle]}>
       {leading}
       <TextEntry
         {...field}
-        {...(capitals ? { onChangeText: shown.onChangeText } : {})}
+        {...(capitals ? ownCaret(field, shown, caret) : {})}
         accessibilityState={{ disabled }}
         editable={!disabled}
         multiline={multiline}
-        onBlur={(event) => {
-          setFocused(false);
-          onBlur?.(event);
-        }}
-        onFocus={(event) => {
-          setFocused(true);
-          onFocus?.(event);
-        }}
+        {...focus}
         placeholderTextColor={capitals ? HIDDEN : entry ? color.inkSubtle : color.inkMuted}
-        {...(capitals ? { cursorColor: color.ink } : {})}
         style={[wordsLook(looks, inset), capitals && styles.hidden]}
       />
-      {capitals ? <Capitals disabled={disabled} inset={inset} placeholder={field.placeholder} typed={typed} /> : null}
+      {capitals ? (
+        <Capitals
+          caret={focused && !disabled ? caret.at : null}
+          disabled={disabled}
+          inset={inset}
+          placeholder={field.placeholder}
+          typed={typed}
+        />
+      ) : null}
       {trailing}
     </View>
   );
@@ -245,4 +301,6 @@ const styles = StyleSheet.create({
   // From the start, so that the caret never moves with a change of font.
   hidden: { fontFamily: EVEN_FONT, color: HIDDEN },
   placeholder: { flexGrow: 0, color: color.inkMuted },
+  // A line of ten cells, laid out unseen, so that the drawn caret knows a cell's width.
+  measure: { position: 'absolute', flexGrow: 0, paddingHorizontal: 0, opacity: 0 },
 });
