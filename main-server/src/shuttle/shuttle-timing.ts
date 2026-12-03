@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -23,6 +24,9 @@ export const shuttleTimingSchema = z.strictObject({
   waits: z.record(z.string(), bandSeconds),
   // Per boarding stop, alighting stop and band, the median ride.
   rides: z.record(z.string(), z.record(z.string(), bandSeconds)),
+  // The same at the 25th percentile, which the arrival estimate counts from the stop a car is at, so that a car seldom
+  // comes before the time said (P04 ticket 100). A pair it lacks takes the median ride.
+  arrivalRides: z.record(z.string(), z.record(z.string(), bandSeconds)).optional(),
 });
 
 export type ShuttleTiming = z.output<typeof shuttleTimingSchema>;
