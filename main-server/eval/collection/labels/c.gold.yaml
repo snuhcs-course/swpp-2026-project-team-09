@@ -609,7 +609,7 @@ items:
     evidence:
       - '■ 일시: 2026년 11월 20일(금) 14:00~17:00 (13:30부터 등록·네트워킹, 다과 제공)'
       - '■ 장소: 서울대학교 500동 1층 목암홀'
-    note: "Audit 2026-12-03: the sitting starts at the 일시 line's 14:00, not at registration (13:30). Registration from 13:30 is part of the sitting (outer span 13:30-17:00). The optional 17:00~18:00 student meet-up at 나인온스버거(500동) is a separate optional gathering and is not added to the span."
+    note: "Audit 2026-12-03: the sitting starts at the 일시 line's 14:00, not at registration (13:30). The optional 17:00~18:00 student meet-up at 나인온스버거(500동) is a separate optional gathering and is not added to the span."
     settledBy: audit-2026-12-03
     needsHuman: false
     reason: null
@@ -984,7 +984,7 @@ items:
       - '- 일시: 2026년 12월 3일(목) 15:00~18:00'
       - '- 14:50~15:00 참가자 등록 및 네트워킹'
       - '- 장소: 서울대학교 연구공원 943동 1층 대형 세미나실'
-    note: "Audit 2026-12-03: the sitting starts at the 일시 line's 15:00, not at registration (14:50). The 일시 line says 15:00~18:00 but the programme starts with registration at 14:50; by rule 5 the session takes the outer span 14:50-18:00. Building 943 in the 연구공원 is the places.tsv row 943."
+    note: "Audit 2026-12-03: the sitting starts at the 일시 line's 15:00, not at registration (14:50). Building 943 in the 연구공원 is the places.tsv row 943."
     settledBy: audit-2026-12-03
     needsHuman: false
     reason: null
@@ -1649,7 +1649,7 @@ items:
     isEvent: true
     sessions:
       - n: 1
-        start: 2026-12-16T09:30
+        start: 2026-12-16T10:00
         end: 2026-12-16T16:00
         place: 125-1 컨벤션센타
         online: false
@@ -1660,8 +1660,8 @@ items:
     evidence:
       - '○ 일시 : 2026년 12월 16일(수) 10:00 ~ 16:00 (9:30등록 시작)'
       - '○ 장소 : 서울대학교 호암교수회관 삼성컨벤션센터 베리타스홀'
-    note: Registration from 9:30 is folded into the outer span. 호암교수회관 삼성컨벤션센터 taken as row 125-1 컨벤션센타 (the 125 row the text names).
-    settledBy: agreement
+    note: 'Audit 2026-12-03 (review): the sitting starts at the 일시 line''s 10:00, not at registration ("9:30등록 시작"). 호암교수회관 삼성컨벤션센터 taken as row 125-1 컨벤션센타 (the 125 row the text names).'
+    settledBy: audit-2026-12-03
     needsHuman: false
     reason: null
   - id: c-071
