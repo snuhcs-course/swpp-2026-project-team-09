@@ -3,6 +3,7 @@
  *
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { ApiError } from '@/api/errors';
@@ -13,7 +14,8 @@ import type { ClassSave } from '@/api/types';
 
 const MOST_CLASSES = 15;
 const MOST_TIMES = 10;
-const NAME_LENGTH = 30;
+// The most characters of a class's name (P06 ticket 211), which the form and both readers keep to.
+export const CLASS_NAME_LENGTH = 100;
 const ROOM_LENGTH = 20;
 const CLOCK = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
 
@@ -88,14 +90,14 @@ function keptTimes(times: readonly Time[]): { kept: Time[]; dropped: number } {
   return { kept, dropped };
 }
 
-// The classes the main server takes, at most 15, each named in 1 to 30 characters with at least one time. The rest is
+// The classes the main server takes, at most 15, each named in 1 to 100 characters with at least one time. The rest is
 // left out, and counted, rather than refused, so that an import keeps what it can.
 export function checkedClasses(classes: readonly ClassSave[]): { classes: ClassSave[]; dropped: Dropped } {
   const kept: ClassSave[] = [];
   const dropped: Dropped = { classes: 0, times: 0 };
   for (const lesson of classes) {
-    // A name past 30 characters is cut to 30, as both readers cut it (P05 ticket 92).
-    const courseName = Array.from(lesson.courseName.trim()).slice(0, NAME_LENGTH).join('').trim();
+    // A name past 100 characters is cut to 100, as both readers cut it (P05 ticket 92).
+    const courseName = Array.from(lesson.courseName.trim()).slice(0, CLASS_NAME_LENGTH).join('').trim();
     const { kept: times, dropped: timesDropped } = keptTimes(lesson.times);
     if (kept.length >= MOST_CLASSES || courseName === '' || times.length === 0) {
       dropped.classes += 1;
