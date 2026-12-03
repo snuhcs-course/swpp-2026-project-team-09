@@ -6,7 +6,8 @@
 
 // The one place a post's sittings get their titles, whichever Source the post came from and whether the rules or a
 // Judgement read them. One sitting is the post's title. Of several, a sitting with a name of its own is "title · name",
-// and the rest "title (n회차)", n counting them among themselves by start order.
+// and the rest "title (n회차)", n counting them among themselves by start order. A name several sittings share, as the
+// days of a period do, is counted the same way within it: "title · name (n회차)".
 
 export interface TitledSitting {
   // The sitting's own name, as extra.snu's 강좌명. A name the post's title already says, or one every sitting shares,
@@ -33,14 +34,21 @@ export function sittingTitles(title: string, sittings: TitledSitting[]): string[
   const order = sittings
     .map(({ start }, index) => ({ at: start?.getTime() ?? Number.POSITIVE_INFINITY, index }))
     .toSorted((one, other) => one.at - other.at || one.index - other.index);
+  const shared = new Map<string | null, number>();
+  for (const name of names) {
+    shared.set(name, (shared.get(name) ?? 0) + 1);
+  }
+  const rounds = new Map<string | null, number>();
   const titles: string[] = [];
-  let round = 0;
   for (const { index } of order) {
     const name = names[index] ?? null;
+    const round = (rounds.get(name) ?? 0) + 1;
+    rounds.set(name, round);
     if (name === null) {
-      round += 1;
+      titles[index] = `${title} (${round}회차)`;
+    } else {
+      titles[index] = (shared.get(name) ?? 0) > 1 ? `${title} · ${name} (${round}회차)` : `${title} · ${name}`;
     }
-    titles[index] = name === null ? `${title} (${round}회차)` : `${title} · ${name}`;
   }
   return titles;
 }

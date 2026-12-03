@@ -90,11 +90,8 @@ describe('checkedSessions: a period with its weekdays and hours', () => {
   const thursdays = { weekdays: ['목' as const], hours: { start: '19:00', end: '22:00' }, except: [] };
   const period = { start: '2026-10-08', end: '2026-11-26', lines };
 
-  it('passes when its lines write each weekday and hour, and is stored as over a period', () => {
-    const result = judged([span, weekly], { ...period, period: thursdays });
-
-    expect(failing(result)).toEqual([]);
-    expect(result.overPeriod).toBe(true);
+  it('passes when its lines write each weekday and hour', () => {
+    expect(failing(judged([span, weekly], { ...period, period: thursdays }))).toEqual([]);
   });
 
   it.each([
@@ -110,7 +107,10 @@ describe('checkedSessions: a period with its weekdays and hours', () => {
     const quoted = { ...lines, period: [closed] };
     const everyDay = { weekdays: null, hours: { start: null, end: null }, except: [] };
 
-    expect(failing(judged([span, closed], { ...period, lines: quoted, period: everyDay }))).toEqual(['periodInLines']);
+    expect(failing(judged([span, closed], { ...period, lines: quoted, period: everyDay }))).toEqual([
+      'hasTimeOfDay',
+      'periodInLines',
+    ]);
   });
 });
 

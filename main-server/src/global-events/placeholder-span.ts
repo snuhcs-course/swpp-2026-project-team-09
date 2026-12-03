@@ -5,7 +5,9 @@
  ******************************************************************************/
 
 import { isApplicationAt } from './application-lines.js';
+import { type AnsweredSession } from './judgement-answer.js';
 import { type JudgedTime } from './judgement-time.js';
+import { enclosingLines } from './quoted-lines.js';
 
 // extra.snu's row of a session, as the worker writes it into the description: "[1회차] 기간: … / 장소: …".
 const SESSION_ROW = /^\[\d+회차\]/u;
@@ -40,4 +42,16 @@ export function isPlaceholderSpan(
     (line, index) =>
       index > 0 && !SESSION_ROW.test(line) && !isApplicationAt(lines, index) && WEEKDAY_OR_HOUR.test(line),
   );
+}
+
+// Each day a period is held becomes a sitting of its own, which needs the period's hours, and a placeholder span is no
+// period at all.
+export function periodHasTime(
+  { period, lines: quoted }: AnsweredSession,
+  start: JudgedTime | null,
+  end: JudgedTime | null,
+  lines: string[],
+): boolean {
+  const spanLines = enclosingLines([...quoted.start, ...quoted.end], lines);
+  return period !== null && period.hours.start !== null && !isPlaceholderSpan(start, end, spanLines, lines);
 }

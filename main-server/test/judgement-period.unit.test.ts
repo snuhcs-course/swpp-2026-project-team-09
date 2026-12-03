@@ -11,9 +11,15 @@ import { POST_SOURCES } from '../src/global-events/post-sources.js';
 
 const PLACES = [{ id: 'b', name: '제1공학관', number: '301', latitude: 37.45, longitude: 126.95 }];
 const PLACE_LINE = '- 장소: 301동 117호';
+const HOURS_LINE = '관람 시간: 10:00~18:00';
+
+function quoted(line: string): AnsweredSession['lines'] {
+  return { start: [line], end: [line], place: [PLACE_LINE], name: [], period: [] };
+}
 
 // The failing checks of a session against a post of `postLines` and the place line. Its quotes default to the first line.
-function failingOn(postLines: string[], changes: Partial<AnsweredSession>): string[] {
+// The post also writes HOURS_LINE, the period's hours, unless `hours` is false.
+function failingOn(postLines: string[], changes: Partial<AnsweredSession>, hours = true): string[] {
   const line = postLines[0] ?? '';
   const [result]: JudgedSession[] = checkedSessions(
     {
@@ -24,14 +30,20 @@ function failingOn(postLines: string[], changes: Partial<AnsweredSession>): stri
           end: '2026-11-30',
           place: '301동 117호',
           name: null,
-          period: { weekdays: null, hours: { start: null, end: null }, except: [] },
-          lines: { start: [line], end: changes.end === null ? [] : [line], place: [PLACE_LINE], name: [], period: [] },
+          period: { weekdays: null, hours: { start: '10:00', end: '18:00' }, except: [] },
+          lines: {
+            start: [line],
+            end: changes.end === null ? [] : [line],
+            place: [PLACE_LINE],
+            name: [],
+            period: [HOURS_LINE],
+          },
           ...changes,
         },
       ],
     },
     {
-      post: { title: '전시', text: [...postLines, PLACE_LINE].join('\n') },
+      post: { title: '전시', text: [...postLines, ...(hours ? [HOURS_LINE] : []), PLACE_LINE].join('\n') },
       source: POST_SOURCES.snu_events,
       places: PLACES,
       now: new Date('2026-11-01T12:00:00+09:00'),
@@ -81,7 +93,7 @@ describe('checkedSessions: a session over a period that fails the length', () =>
       end: ['종료일: 11월 30일'],
       place: [PLACE_LINE],
       name: [],
-      period: [],
+      period: [HOURS_LINE],
     };
 
     expect(failingOn(['시작일: 11월 5일', '종료일: 11월 30일'], { lines })).toEqual(['length']);
@@ -124,10 +136,11 @@ describe('checkedSessions: a placeholder span, which is no period', () => {
     const application = '신청기간: 2026.10.20. 09:00 ~ 2026.10.30. 18:00';
 
     expect(
-      failingOn([row, application, '스피치 실습 프로그램입니다.'], {
-        start: '2026-11-05T10:00',
-        end: '2026-11-30T18:00',
-      }),
+      failingOn(
+        [row, application, '스피치 실습 프로그램입니다.'],
+        { start: '2026-11-05T10:00', end: '2026-11-30T18:00', lines: { ...quoted(row), period: [row] } },
+        false,
+      ),
     ).toEqual(['hasTimeOfDay']);
   });
 });

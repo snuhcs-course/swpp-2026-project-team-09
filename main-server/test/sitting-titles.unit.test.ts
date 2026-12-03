@@ -73,3 +73,26 @@ describe('sittingTitles, of several sittings with names that differ', () => {
     expect(sittingTitles(TITLE, sittings)).toEqual([`${TITLE} (2회차)`, `${TITLE} · 특강`, `${TITLE} (1회차)`]);
   });
 });
+
+// A period is published one event per day it is held (P05-129), so its days are sittings that share its name.
+describe('sittingTitles, of the days of a period among other sittings', () => {
+  it('counts the days of a named period "(n회차)" within its name, by start order', () => {
+    const sittings = [
+      { name: '토크콘서트', start: at(3) },
+      { name: '부스행사', start: at(5) },
+      { name: '부스행사', start: at(4) },
+    ];
+
+    expect(sittingTitles(TITLE, sittings)).toEqual([
+      `${TITLE} · 토크콘서트`,
+      `${TITLE} · 부스행사 (2회차)`,
+      `${TITLE} · 부스행사 (1회차)`,
+    ]);
+  });
+
+  it('counts the days of an unnamed period among the unnamed sittings, open days only', () => {
+    const days = [at(13), at(15), at(16)].map((start) => ({ name: null, start }));
+
+    expect(sittingTitles(TITLE, days)).toEqual([`${TITLE} (1회차)`, `${TITLE} (2회차)`, `${TITLE} (3회차)`]);
+  });
+});

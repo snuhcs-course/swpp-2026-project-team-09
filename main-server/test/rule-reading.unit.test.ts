@@ -60,3 +60,18 @@ describe('ruleReading, of a generic name alone', () => {
     expect(ruleReading('snu_events', session('한빛고등학교 체육관'), places).named).toBeNull();
   });
 });
+
+// A Global Event is one sitting within one day: the rules cannot tell on which days of a span the event is held.
+describe('ruleReading, of a session over several days', () => {
+  it('is not read by the rules, and waits for the Judgement, which splits it by day', () => {
+    const span = session('21동 113호', { end: { at: new Date('2026-09-30T09:00:00Z'), hasTimeOfDay: true } });
+
+    expect(ruleReading('snu_events', span, places)).toEqual({ named: places[0], readByRules: false });
+  });
+
+  it('is read within 24 hours', () => {
+    const evening = session('21동 113호', { end: { at: new Date('2026-09-16T08:00:00Z'), hasTimeOfDay: true } });
+
+    expect(ruleReading('snu_events', evening, places).readByRules).toBe(true);
+  });
+});

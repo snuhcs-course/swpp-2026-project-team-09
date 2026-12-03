@@ -1011,16 +1011,22 @@ its start ([Assistant](#assistant)); the AI's choice reads it for each call.
   the session's day writes another start, or another end; a line of sittings each written from start to end,
   `14:00~16:00, 17:00~18:00`, needs only one of them to be the session's. A line with a start alone leaves the end to
   one that has it, and `오후 2시` is `14:00`. A session failing only this check still fills its Draft with the time it was
-  read at. A session read as running over a period needs no time of day and may last longer than 24 hours, but it must
-  end on two different days, with one quoted line holding both of them. The lines' ranges may be written with `~`, `부터`
+  read at. A session read as running over a period (one with a `period`) may last longer than 24 hours, but it must
+  end on two different days, with one quoted line holding both of them, and it needs its daily hours, since each day it
+  is held becomes a sitting of its own. The lines' ranges may be written with `~`, `부터`
   or a hyphen. A placeholder span is no period and fails `hasTimeOfDay`: both its ends at 00:00, which extra.snu writes
   where it has no time, or extra.snu's `[n회차]` row over several days when no other line of the body (the title and the
   application period apart) writes a weekday or an hour, since such a row often stands for a series of sittings.
 - **What it publishes:** each passing session becomes its own Global Event with the route `judgement`, at version 1,
   taking the post's Draft with its start, or else a free one, or else a new event linked as another own session of the
-  post. A post called no event stays as it is, with the outcome `no_event`. A session over a period whose end is a day
-  alone, or the 00:00 extra.snu writes where it has no time, is stored as ending at 23:59 of that day in Korea, so that
-  it stays listed through its last day and its card names that day. Failing sessions are never published
+  post. A post called no event stays as it is, with the outcome `no_event`. A Global Event is one sitting within one day,
+  so a passing session over a period is stored, after the checks, as one session per day it is held: each day of its
+  span on one of its weekdays and not left out, from its start to its end hour (`period-days.ts`); each is new unless
+  the rules read its start, and each becomes its own event, titled `title (n회차)` over the open days, or
+  `title · name (n회차)` (P05-129). Each day is compared with the events that exist, held for an Administrator or
+  published on its own, as any session is. A failing session over a period stays whole in its Draft; one whose end is
+  a day alone, or the 00:00 extra.snu writes where it has no time, is stored as ending at 23:59 of that day in Korea.
+  Failing sessions are never published
   (`session-verdict.ts`,
   [ADR 0014](../docs/adr/0014-a-session-whose-place-fails-is-still-compared-as-the-same-event.md)):
   - one that fails only `length`, `placeInLines`, `placeMatches` or `timesConsistent` is compared with the events that
@@ -1079,6 +1085,8 @@ A collected event is published, with no person involved, when the rules read bot
 - its start comes from the post's own statement of the event's time, its body's time line or extra.snu's session field
   (`readFrom` is `body`), and has a time of day. A start read from the header's date does not count, because that date is
   often the application period;
+- it ends within 24 hours of its start: a span over several days is left to the Judgement, which reads on which days
+  it is held;
 - its place names exactly one Place of the [list](#places). Its position is that Place's coordinates.
 
 Any other collected event stays a Draft with whatever was read: an event online or off campus, one whose place

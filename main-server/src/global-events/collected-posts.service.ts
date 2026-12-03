@@ -19,10 +19,14 @@ import { namedPlace } from './named-place.js';
 import { POST_SOURCES, type PostSource } from './post-sources.js';
 import { sittingTitles } from './sitting-titles.js';
 
+const A_DAY_MS = 24 * 60 * 60 * 1000;
+
 // The body's time line gave a time of day and the place names one Place. The header's date is often the application
-// period.
+// period. A session over more than 24 hours is no sitting within one day: the Judgement reads on which days it is held.
 export function isReadByRules(session: CollectedSession, named: PlaceDto | null): boolean {
-  return session.readFrom === 'body' && session.start?.hasTimeOfDay === true && named !== null;
+  const { start, end } = session;
+  const withinADay = end === null || start === null || end.at.getTime() - start.at.getTime() <= A_DAY_MS;
+  return session.readFrom === 'body' && start?.hasTimeOfDay === true && withinADay && named !== null;
 }
 
 // The Place a session's place names, on the Source's campus unless it names another, as a Judgement reads it: "21동

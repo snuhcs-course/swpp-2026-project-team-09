@@ -29,7 +29,8 @@ import {
 } from './judgement-time.js';
 import { isElsewhere, namedPlace } from './named-place.js';
 import { nameInLines, periodInLines, periodQuoted } from './names-and-periods.js';
-import { isPlaceholderSpan } from './placeholder-span.js';
+import { openDays } from './period-days.js';
+import { periodHasTime } from './placeholder-span.js';
 import { enclosingLines, normalised, quotedPieces } from './quoted-lines.js';
 import { type PostSourceSettings } from './post-sources.js';
 import { verdictOf } from './session-verdict.js';
@@ -132,7 +133,7 @@ function hasTimeOfDay(
   lines: string[],
 ): boolean {
   if (session.period !== null) {
-    return !isPlaceholderSpan(start, end, enclosingLines([...session.lines.start, ...session.lines.end], lines), lines);
+    return periodHasTime(session, start, end, lines);
   }
   const startClock = start?.clock ?? null;
   return startClock !== null && (startClock.hour !== 0 || startClock.minute !== 0) && end?.clock !== null;
@@ -232,9 +233,10 @@ function checksOf(
 
 // The sessions of an answer with each check. A session is not new when the rules read its start, or when the answer
 // already gave its start and place.
+// A passing session over a period becomes one session for each day it is held (`period-days.ts`).
 export function checkedSessions({ announcesEvent, sessions }: JudgementAnswer, context: CheckContext): JudgedSession[] {
   const seen = new Set<string>();
-  return sessions.map((session, position) => {
+  const checked = sessions.map((session, position): JudgedSession => {
     const at = session.start === null ? null : (readJudgedTime(session.start)?.at ?? null);
     const key = `${at?.toISOString() ?? session.start}|${normalised(session.place ?? '')}`;
     const isNew = !seen.has(key) && !context.readStarts.some((read) => read.getTime() === at?.getTime());
@@ -251,6 +253,9 @@ export function checkedSessions({ announcesEvent, sessions }: JudgementAnswer, c
       globalEventId: null,
     };
   });
+  const isNew = (start: string): boolean =>
+    !context.readStarts.some((read) => read.getTime() === readJudgedTime(start)?.at.getTime());
+  return checked.flatMap((session) => openDays(session, isNew));
 }
 
 // Whether a Draft is the one the worker read this session into: it has the session's start, or its day alone.
