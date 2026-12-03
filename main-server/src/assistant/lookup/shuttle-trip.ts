@@ -28,6 +28,9 @@ export interface ShuttleTrip {
   passed: string | null;
   // At the stop, for a User who sets out now.
   waitMinutes: number;
+  // From the time the caught car is said to come to when it is expected by the median rides, waited at the stop, so
+  // that comes + extraWaitMinutes + rideMinutes + fromStopMinutes is the arrival (P04 ticket 102); 0 by the average wait.
+  extraWaitMinutes: number;
   // Now, or in time for the shuttle reported.
   leave: Date;
   arrival: Date;
@@ -74,6 +77,7 @@ export function shuttleTrip(legs: ShuttleWay, reported: readonly ReportedShuttle
     .filter(({ comes }) => comes.getTime() >= atStop.getTime())
     .toSorted((one, other) => one.comes.getTime() - other.comes.getTime())[0];
   const comes = caught?.comes ?? plusMinutes(atStop, shownMinutes(legs.waitSeconds));
+  const boards = caught === undefined ? comes : reaches(caught.car, expected, comes.getTime());
   return {
     stops: legs.stops,
     toStopMinutes,
@@ -83,9 +87,7 @@ export function shuttleTrip(legs: ShuttleWay, reported: readonly ReportedShuttle
     passed: caught?.car.stop ?? null,
     waitMinutes: (comes.getTime() - atStop.getTime()) / MINUTE_MS,
     leave: caught === undefined ? now : plusMinutes(comes, -toStopMinutes),
-    arrival: plusMinutes(
-      caught === undefined ? comes : reaches(caught.car, expected, comes.getTime()),
-      rideMinutes + fromStopMinutes,
-    ),
+    extraWaitMinutes: (boards.getTime() - comes.getTime()) / MINUTE_MS,
+    arrival: plusMinutes(boards, rideMinutes + fromStopMinutes),
   };
 }

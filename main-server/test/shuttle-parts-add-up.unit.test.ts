@@ -11,7 +11,7 @@ import { questWay } from '../src/assistant/lookup/quest-way.js';
 import { shuttleTrip } from '../src/assistant/lookup/shuttle-trip.js';
 import { type WayArgs } from '../src/assistant/lookup/way.js';
 import { shuttleTimingSchema } from '../src/shuttle/shuttle-timing.js';
-import { type ShuttleWay, type TravelProvider } from '../src/travel/travel.js';
+import { type ShuttleWay } from '../src/travel/travel.js';
 import { CARD, positionOf } from './tutorial-example.js';
 import { classAt, id, ME, numbered, position, readCampus, reporting, TUESDAY, wayArgs, wayFor } from './way-example.js';
 
@@ -56,9 +56,8 @@ describe('The seed example: a car at stop 0 at 10:00, boarding at stop 6 in 08-1
 });
 
 // The travel the examples use, with every car said to reach the boarding stop a minute sooner than expected.
-function sooner(travel: TravelProvider): TravelProvider {
+function sooner(travel: WayArgs['travel']): WayArgs['travel'] {
   return {
-    travel: (from, to, at) => travel.travel(from, to, at),
     walkingSeconds: (from, to) => travel.walkingSeconds(from, to),
     shuttleWay: (from, to, at) => {
       const way = travel.shuttleWay?.(from, to, at) ?? null;

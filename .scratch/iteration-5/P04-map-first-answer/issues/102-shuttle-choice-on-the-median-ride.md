@@ -23,12 +23,19 @@ out, so no test saw it.
    `arrivalRidesToBoarding` and `arrivalLapSeconds` at the 25th percentile (the median ones where absent).
 2. `shuttleTrip` picks the car and says `comes` by the arrival rides; the same car's arrival at the boarding stop by
    the median rides, never before `comes`, gives `arrival`, and so `taken` and `lateMinutes`.
+3. The times a User sees add up. When the car is said to come sooner than the median expects it, the minutes
+   between are a wait at the stop (`extraWaitMinutes`): the way's basis shows "기다림 약 n분" before the ride, and the
+   quest card's basis "기다림 n분" after the shuttle's time, each only when it is at least a minute. The time said
+   for the car stays on the 25th percentile, so that the User is at the stop in time.
 
 ## Acceptance criteria
 
 - [x] A test fails on the merged code first: `test/shuttle-arrival-rides.unit.test.ts`, "says when the car reaches
       the stop by the arrival ride, and the arrival at the destination by the median" (a car 30 s away by the 25th
       percentile and 200 s by the median: `comes` 10:00, the arrival counted from 10:03).
+- [x] A test fails first on the seed example (`test/shuttle-parts-add-up.unit.test.ts`): a car at stop 0 at 10:00,
+      boarding at stop 6 in 08-11, is said at 10:08 and expected at 10:09; the basis and the quest card's parts add up
+      to the arrival.
 - [x] The evaluation's copy of the way (`eval/shuttle-arrival/arrival.ts`) gives both ride sets as the product does;
       the held-out figures of `results/held-out-2026-11-03-ade10983a.md` come out the same (rerun, not kept), since
       only `comes` is scored.
