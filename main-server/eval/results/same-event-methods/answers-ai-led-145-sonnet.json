@@ -1,0 +1,619 @@
+{
+ "calls": {
+  "judgements": {},
+  "choices": {
+   "extra-PGM012002091": {
+    "choices": [
+     {
+      "startsAt": "2026-10-27T10:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002071#1",
+      "reason": "같은 정리 수업이 2026-10-27 19:00에 906동 3층 세미나실에서 열려 신청 대상과 기간만 다른 중복 게시입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "extra-PGM012002138": {
+    "choices": [
+     {
+      "startsAt": "2026-09-15T10:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002073#1",
+      "reason": "제목의 주제(퐁피두 예술 이야기 특강)와 시작 시각(9/15 19:00), 장소(906동 3층 세미나실)가 같아 LnL 학생용과 전체 공개용으로 올라온 같은 행사로 판단됨.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "extra-PGM012002139": {
+    "choices": [
+     {
+      "startsAt": "2026-09-19T05:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002074#1",
+      "reason": "2026-09-19 14:00 퐁피두센터 한화 현장 관람이며 9/15 특강 연계 프로그램이라는 점도 같아 한 행사를 두 사이트에 올린 공고로 보인다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "extra-PGM012002234": {
+    "choices": [
+     {
+      "startsAt": "2026-10-19T10:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002075#1",
+      "reason": "같은 10월 19일 19:00 906동 3층 세미나실에서 열리는 언론고시·기자 직무 특강으로, 내용도 채용 과정과 수습·취재기자 실무로 같고 신청 대상과 기간만 다릅니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "extra-PGM012002322": {
+    "choices": [
+     {
+      "startsAt": "2026-11-06T01:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "시작 시각은 같지만 후보는 18동 101호에서 열리는 첨단융합학부 창업 특강이고, 본 공지는 학부대학 61동 321호의 스피치 훈련이라 장소와 프로그램이 다릅니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "extra-PGM012002347": {
+    "choices": [
+     {
+      "startsAt": "2026-11-03T08:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "시작 시각만 같고 프로그램(동문 리더십 특강 vs 베이킹 수업)과 장소(222동 701호 vs 920동 공용주방)가 달라 다른 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "extra-PGM012002392": {
+    "choices": [
+     {
+      "startsAt": "2026-11-05T02:40:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "후보 1은 11월 4일 회차라 다르지만, 후보 2는 제목과 본문이 11월 4일인데 시작 시각만 11월 5일 11:40으로 되어 있어 같은 회차인지 확신할 수 없습니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "extra-PGM012002393": {
+    "choices": [
+     {
+      "startsAt": "2026-11-05T04:30:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보는 11월 4일 13:30 회차이고 이 공지는 11월 5일 13:30 회차라 날짜가 다른 별개의 회차입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "extra-PGM012002394": {
+    "choices": [
+     {
+      "startsAt": "2026-11-05T06:30:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "후보 2는 시작 시각이 11월 5일 15:30으로 일치하지만 제목과 본문은 11월 4일이라 모순되고, 후보 1은 11월 4일 회차라 확신할 수 없습니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "extra-PGM012002398": {
+    "choices": [
+     {
+      "startsAt": "2026-11-12T06:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보는 제8회 특강으로 날짜(11/13 10:30), 장소(대면 양두석홀), 강사와 주제가 달라 11/12 온라인 제7회 특강과 다른 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "extra-PGM012002412": {
+    "choices": [
+     {
+      "startsAt": "2026-11-26T10:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보는 11/25 기초 과정이고 이 공지는 11/26 심화 과정이어서 날짜와 내용이 다른 별개의 수업입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-176924": {
+    "choices": [
+     {
+      "startsAt": "2026-10-14T01:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "시작 시각은 같지만 후보는 Zoom 비대면 영어글쓰기 워크숍이고, 신규 공지는 삼익홀 대면 심리학특강으로 주제와 장소가 모두 다릅니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-176972": {
+    "choices": [
+     {
+      "startsAt": "2026-10-27T06:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "시작 시각은 같지만 후보는 학부대학의 온라인(ZOOM) AI 역량 강화 강좌로, 주제·강사·장소가 규장각 한국학 워크숍과 완전히 다른 별개 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-176978": {
+    "choices": [
+     {
+      "startsAt": "2026-10-16T01:30:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012001958#4",
+      "reason": "후보는 8회 시리즈 안내이며 그중 4회차(10/16 10:30, 61동 320호, 박진호 교수, Agentic AI 주제)가 이 공지의 강연과 시작 시각·장소가 일치합니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-177131": {
+    "choices": [
+     {
+      "startsAt": "2026-10-19T04:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "시작 시각은 같지만 일본진단세미나(국제대학원 GL룸)와 SNUBIC 강연(501동 목암홀)은 주제, 연사, 장소가 모두 다른 별개의 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-177314": {
+    "choices": [
+     {
+      "startsAt": "2026-10-23T01:30:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012001958#5",
+      "reason": "후보는 시리즈 전체 안내이며 그 5회차가 천현득 교수의 같은 특강으로 2026-10-23 10:30, 43-1동 201호에서 열려 동일한 행사이다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-177533": {
+    "choices": [
+     {
+      "startsAt": "2026-10-26T07:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "시작 시각은 같지만 장소(규장각 103동 444호 vs 222동 목련홀)와 강연 주제·연사가 완전히 달라 별개의 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-177626": {
+    "choices": [
+     {
+      "startsAt": "2026-10-26T05:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보는 학부대학의 ZOOM 온라인 AI 데이터 분석 강좌로, 같은 시각이지만 주제·연사·장소가 달라 다른 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-177692": {
+    "choices": [
+     {
+      "startsAt": "2026-10-26T05:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "시작 시각은 같지만 연사·주제·장소(환경대학원 115호 대 우석경제관 108호)가 달라 별개의 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-177710": {
+    "choices": [
+     {
+      "startsAt": "2026-11-05T04:30:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "시작 시각은 같지만 후보는 행정관 앞 잔디광장의 건강댄스 프로그램이고, 본 공지는 환경대학원 113호의 콜로키움이라 프로그램과 장소가 다릅니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-177764": {
+    "choices": [
+     {
+      "startsAt": "2026-11-04T02:40:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "후보 4가 11/4 11:40 필라테스와 일치하지만, 후보 5도 제목과 본문은 11/4인데 시작 시각만 11/5로 달라 둘 중 무엇인지 확신할 수 없습니다.",
+      "failure": null
+     },
+     {
+      "startsAt": "2026-11-05T02:40:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "후보 1은 11/5 11:40 필라테스로 일치하지만, 후보 5도 시작이 11/5 11:40이라 둘 중 무엇인지 확신할 수 없습니다.",
+      "failure": null
+     },
+     {
+      "startsAt": "2026-11-04T04:30:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002390#1",
+      "reason": "11/4 13:30 건강댄스, 같은 장소로 후보 3과 일치하고 다른 후보는 날짜나 종목이 다릅니다.",
+      "failure": null
+     },
+     {
+      "startsAt": "2026-11-05T04:30:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002393#1",
+      "reason": "11/5 13:30 건강댄스, 같은 장소로 후보 8과 일치하고 다른 후보는 날짜나 종목이 다릅니다.",
+      "failure": null
+     },
+     {
+      "startsAt": "2026-11-04T06:30:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "후보 2가 11/4 15:30 태극권과 일치하지만, 후보 7도 제목과 본문은 11/4인데 시작 시각만 11/5라 둘 중 무엇인지 확신할 수 없습니다.",
+      "failure": null
+     },
+     {
+      "startsAt": "2026-11-05T06:30:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "후보 6이 11/5 15:30 태극권과 일치하지만, 후보 7도 시작이 11/5 15:30이라 둘 중 무엇인지 확신할 수 없습니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-177848": {
+    "choices": [
+     {
+      "startsAt": "2026-10-28T08:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002396#1",
+      "reason": "같은 20회 세미나(송지영 CEO, 동일 주제)가 2026-10-28 17:00에 같은 장소(스마트교육센터)에서 열리는 같은 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-177869": {
+    "choices": [
+     {
+      "startsAt": "2026-11-11T08:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보는 920동 공용주방에서 열리는 베이킹 수업이고, 본 공지는 이냐스 글로리외의 온라인 Zoom 세미나라서 프로그램과 장소가 전혀 다른 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-177893": {
+    "choices": [
+     {
+      "startsAt": "2026-11-06T01:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "시작 시각은 같지만 인문대학 심포지엄(인문대 4동 302호)과 학부대학 스피치 훈련 워크숍(학부대학 61동 321호)은 프로그램과 장소가 완전히 다른 별개의 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-177902": {
+    "choices": [
+     {
+      "startsAt": "2026-11-04T04:30:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "시작 시각만 같을 뿐, 북토크(우석경제관 504호)와 건강댄스(행정관 앞 잔디광장)는 프로그램과 장소가 다른 별개의 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-177920": {
+    "choices": [
+     {
+      "startsAt": "2026-10-30T01:30:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012001958#6",
+      "reason": "후보는 시리즈 전체 안내이며 6회차(10/30 10:30, 61동 320호, 임용 교수 리걸 AI 거버넌스)가 이 공지와 시작 시각·장소·강연이 같습니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-178016": {
+    "choices": [
+     {
+      "startsAt": "2026-11-11T05:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012001882#1",
+      "reason": "제6회 특강으로 강사, 주제, 시작 시각(11/11 14:00), 장소(양두석홀)가 후보 1과 일치함.",
+      "failure": null
+     },
+     {
+      "startsAt": "2026-11-12T06:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002398#1",
+      "reason": "제7회 온라인 특강으로 주제, 강사 이름, 시작 시각(11/12 15:00)이 후보 2와 일치함.",
+      "failure": null
+     },
+     {
+      "startsAt": "2026-11-13T01:30:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002397#1",
+      "reason": "제8회 특강으로 강사, 주제, 시작 시각(11/13 10:30), 장소(양두석홀)가 후보 3과 일치함.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-178064": {
+    "choices": [
+     {
+      "startsAt": "2026-11-04T07:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002395#1",
+      "reason": "프로그램명, 일시(11/4 16:00), 장소(롯데국제교육관 303호)가 후보 1과 일치하는 같은 특강이다. 후보 2는 장소와 주제가 다른 별개 행사이다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-178085": {
+    "choices": [
+     {
+      "startsAt": "2026-11-03T15:00:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "11월 4일 행정관 앞 잔디광장에서 열리는 건강체험 부스와 여러 운동 프로그램(필라테스, 댄스, 태극권)이 후보와 겹쳐 하나로 특정할 수 없다.",
+      "failure": null
+     },
+     {
+      "startsAt": "2026-11-06T06:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보 2와 4는 잔디 위 태극권(11/4 또는 11/5 15:30)이고, 이 세션은 11월 6일 15:00 건강샤인 2080 걷기라 다른 행사이다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-178103": {
+    "choices": [
+     {
+      "startsAt": "2026-11-04T03:30:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "시작 시각은 같지만 연사·주제·장소(법학전문대학원 84동 vs 공과대학 38동)가 완전히 다른 별개의 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-178136": {
+    "choices": [
+     {
+      "startsAt": "2026-11-09T05:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보 1은 같은 날 14시에 열리지만 학부대학의 온라인(Zoom) 프레젠테이션 워크숍이고, 심포지엄은 중앙도서관 양두석홀 대면 행사라 별개의 행사이며 후보 2는 다음 날이다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-178151": {
+    "choices": [
+     {
+      "startsAt": "2026-11-06T06:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "같은 날 같은 시각이지만 걷기 행사(잔디광장 야외무대)와 첨단융합학부 18동 312호의 포럼은 프로그램과 장소가 완전히 다른 별개 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-178223": {
+    "choices": [
+     {
+      "startsAt": "2026-11-18T04:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002404#1",
+      "reason": "같은 버크만 X NCS 워크숍으로 시작 시각(2026-11-18 13:00)과 장소(롯데국제교육관 207호)가 동일하며 모집기간도 일치한다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-178328": {
+    "choices": [
+     {
+      "startsAt": "2026-11-03T02:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보 1은 같은 시각이지만 71-1동 308호의 토크콘서트이고 후보 2는 11월 4일 부스행사로, 잔디밭 다양성 책 나눔 행사와는 프로그램과 장소가 모두 다릅니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-178349": {
+    "choices": [
+     {
+      "startsAt": "2026-11-02T02:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "시작 시각은 같지만 후보는 152동 세미나실에서 열리는 Peter Yeadon의 바이오디자인 특강이고, 본 공지는 친절교육을 주제로 한 ZOOM 온라인 특강이라 주제·강연자·장소가 모두 다르다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   },
+   "snu-178427": {
+    "choices": [
+     {
+      "startsAt": "2026-11-03T08:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "시작 시각은 같지만 건축학과 한옥 강연(39동 소우재홀)과 의류학과 동문 리더십 특강(222동 목련홀)은 주제와 장소가 다른 별개 행사임.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-sonnet-5.5"
+   }
+  }
+ },
+ "hangsha": {},
+ "raw": {
+  "extra-PGM012002091": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"같은 정리 수업이 2026-10-27 19:00에 906동 3층 세미나실에서 열려 신청 대상과 기간만 다른 중복 게시입니다.\"}]}"
+  ],
+  "extra-PGM012002138": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"제목의 주제(퐁피두 예술 이야기 특강)와 시작 시각(9/15 19:00), 장소(906동 3층 세미나실)가 같아 LnL 학생용과 전체 공개용으로 올라온 같은 행사로 판단됨.\"}]}"
+  ],
+  "extra-PGM012002139": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"2026-09-19 14:00 퐁피두센터 한화 현장 관람이며 9/15 특강 연계 프로그램이라는 점도 같아 한 행사를 두 사이트에 올린 공고로 보인다.\"}]}"
+  ],
+  "extra-PGM012002234": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"같은 10월 19일 19:00 906동 3층 세미나실에서 열리는 언론고시·기자 직무 특강으로, 내용도 채용 과정과 수습·취재기자 실무로 같고 신청 대상과 기간만 다릅니다.\"}]}"
+  ],
+  "extra-PGM012002322": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"시작 시각은 같지만 후보는 18동 101호에서 열리는 첨단융합학부 창업 특강이고, 본 공지는 학부대학 61동 321호의 스피치 훈련이라 장소와 프로그램이 다릅니다.\"}]}"
+  ],
+  "extra-PGM012002347": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"시작 시각만 같고 프로그램(동문 리더십 특강 vs 베이킹 수업)과 장소(222동 701호 vs 920동 공용주방)가 달라 다른 행사입니다.\"}]}"
+  ],
+  "extra-PGM012002392": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"unsure\",\"candidate\":null,\"reason\":\"후보 1은 11월 4일 회차라 다르지만, 후보 2는 제목과 본문이 11월 4일인데 시작 시각만 11월 5일 11:40으로 되어 있어 같은 회차인지 확신할 수 없습니다.\"}]}"
+  ],
+  "extra-PGM012002393": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 11월 4일 13:30 회차이고 이 공지는 11월 5일 13:30 회차라 날짜가 다른 별개의 회차입니다.\"}]}"
+  ],
+  "extra-PGM012002394": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"unsure\",\"candidate\":null,\"reason\":\"후보 2는 시작 시각이 11월 5일 15:30으로 일치하지만 제목과 본문은 11월 4일이라 모순되고, 후보 1은 11월 4일 회차라 확신할 수 없습니다.\"}]}"
+  ],
+  "extra-PGM012002398": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 제8회 특강으로 날짜(11/13 10:30), 장소(대면 양두석홀), 강사와 주제가 달라 11/12 온라인 제7회 특강과 다른 행사입니다.\"}]}"
+  ],
+  "extra-PGM012002412": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 11/25 기초 과정이고 이 공지는 11/26 심화 과정이어서 날짜와 내용이 다른 별개의 수업입니다.\"}]}"
+  ],
+  "snu-176924": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"시작 시각은 같지만 후보는 Zoom 비대면 영어글쓰기 워크숍이고, 신규 공지는 삼익홀 대면 심리학특강으로 주제와 장소가 모두 다릅니다.\"}]}"
+  ],
+  "snu-176972": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"시작 시각은 같지만 후보는 학부대학의 온라인(ZOOM) AI 역량 강화 강좌로, 주제·강사·장소가 규장각 한국학 워크숍과 완전히 다른 별개 행사입니다.\"}]}"
+  ],
+  "snu-176978": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"후보는 8회 시리즈 안내이며 그중 4회차(10/16 10:30, 61동 320호, 박진호 교수, Agentic AI 주제)가 이 공지의 강연과 시작 시각·장소가 일치합니다.\"}]}"
+  ],
+  "snu-177131": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"시작 시각은 같지만 일본진단세미나(국제대학원 GL룸)와 SNUBIC 강연(501동 목암홀)은 주제, 연사, 장소가 모두 다른 별개의 행사입니다.\"}]}"
+  ],
+  "snu-177314": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"후보는 시리즈 전체 안내이며 그 5회차가 천현득 교수의 같은 특강으로 2026-10-23 10:30, 43-1동 201호에서 열려 동일한 행사이다.\"}]}"
+  ],
+  "snu-177533": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"시작 시각은 같지만 장소(규장각 103동 444호 vs 222동 목련홀)와 강연 주제·연사가 완전히 달라 별개의 행사입니다.\"}]}"
+  ],
+  "snu-177626": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 학부대학의 ZOOM 온라인 AI 데이터 분석 강좌로, 같은 시각이지만 주제·연사·장소가 달라 다른 행사입니다.\"}]}"
+  ],
+  "snu-177692": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"시작 시각은 같지만 연사·주제·장소(환경대학원 115호 대 우석경제관 108호)가 달라 별개의 행사입니다.\"}]}"
+  ],
+  "snu-177710": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"시작 시각은 같지만 후보는 행정관 앞 잔디광장의 건강댄스 프로그램이고, 본 공지는 환경대학원 113호의 콜로키움이라 프로그램과 장소가 다릅니다.\"}]}"
+  ],
+  "snu-177764": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"unsure\",\"candidate\":null,\"reason\":\"후보 4가 11/4 11:40 필라테스와 일치하지만, 후보 5도 제목과 본문은 11/4인데 시작 시각만 11/5로 달라 둘 중 무엇인지 확신할 수 없습니다.\"},{\"session\":2,\"answer\":\"unsure\",\"candidate\":null,\"reason\":\"후보 1은 11/5 11:40 필라테스로 일치하지만, 후보 5도 시작이 11/5 11:40이라 둘 중 무엇인지 확신할 수 없습니다.\"},{\"session\":3,\"answer\":\"same\",\"candidate\":3,\"reason\":\"11/4 13:30 건강댄스, 같은 장소로 후보 3과 일치하고 다른 후보는 날짜나 종목이 다릅니다.\"},{\"session\":4,\"answer\":\"same\",\"candidate\":8,\"reason\":\"11/5 13:30 건강댄스, 같은 장소로 후보 8과 일치하고 다른 후보는 날짜나 종목이 다릅니다.\"},{\"session\":5,\"answer\":\"unsure\",\"candidate\":null,\"reason\":\"후보 2가 11/4 15:30 태극권과 일치하지만, 후보 7도 제목과 본문은 11/4인데 시작 시각만 11/5라 둘 중 무엇인지 확신할 수 없습니다.\"},{\"session\":6,\"answer\":\"unsure\",\"candidate\":null,\"reason\":\"후보 6이 11/5 15:30 태극권과 일치하지만, 후보 7도 시작이 11/5 15:30이라 둘 중 무엇인지 확신할 수 없습니다.\"}]}"
+  ],
+  "snu-177848": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"같은 20회 세미나(송지영 CEO, 동일 주제)가 2026-10-28 17:00에 같은 장소(스마트교육센터)에서 열리는 같은 행사입니다.\"}]}"
+  ],
+  "snu-177869": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 920동 공용주방에서 열리는 베이킹 수업이고, 본 공지는 이냐스 글로리외의 온라인 Zoom 세미나라서 프로그램과 장소가 전혀 다른 행사입니다.\"}]}"
+  ],
+  "snu-177893": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"시작 시각은 같지만 인문대학 심포지엄(인문대 4동 302호)과 학부대학 스피치 훈련 워크숍(학부대학 61동 321호)은 프로그램과 장소가 완전히 다른 별개의 행사입니다.\"}]}"
+  ],
+  "snu-177902": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"시작 시각만 같을 뿐, 북토크(우석경제관 504호)와 건강댄스(행정관 앞 잔디광장)는 프로그램과 장소가 다른 별개의 행사입니다.\"}]}"
+  ],
+  "snu-177920": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"후보는 시리즈 전체 안내이며 6회차(10/30 10:30, 61동 320호, 임용 교수 리걸 AI 거버넌스)가 이 공지와 시작 시각·장소·강연이 같습니다.\"}]}"
+  ],
+  "snu-178016": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"제6회 특강으로 강사, 주제, 시작 시각(11/11 14:00), 장소(양두석홀)가 후보 1과 일치함.\"},{\"session\":2,\"answer\":\"same\",\"candidate\":2,\"reason\":\"제7회 온라인 특강으로 주제, 강사 이름, 시작 시각(11/12 15:00)이 후보 2와 일치함.\"},{\"session\":3,\"answer\":\"same\",\"candidate\":3,\"reason\":\"제8회 특강으로 강사, 주제, 시작 시각(11/13 10:30), 장소(양두석홀)가 후보 3과 일치함.\"}]}"
+  ],
+  "snu-178064": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"프로그램명, 일시(11/4 16:00), 장소(롯데국제교육관 303호)가 후보 1과 일치하는 같은 특강이다. 후보 2는 장소와 주제가 다른 별개 행사이다.\"}]}"
+  ],
+  "snu-178085": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"unsure\",\"candidate\":null,\"reason\":\"11월 4일 행정관 앞 잔디광장에서 열리는 건강체험 부스와 여러 운동 프로그램(필라테스, 댄스, 태극권)이 후보와 겹쳐 하나로 특정할 수 없다.\"},{\"session\":2,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보 2와 4는 잔디 위 태극권(11/4 또는 11/5 15:30)이고, 이 세션은 11월 6일 15:00 건강샤인 2080 걷기라 다른 행사이다.\"}]}"
+  ],
+  "snu-178103": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"시작 시각은 같지만 연사·주제·장소(법학전문대학원 84동 vs 공과대학 38동)가 완전히 다른 별개의 행사입니다.\"}]}"
+  ],
+  "snu-178136": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보 1은 같은 날 14시에 열리지만 학부대학의 온라인(Zoom) 프레젠테이션 워크숍이고, 심포지엄은 중앙도서관 양두석홀 대면 행사라 별개의 행사이며 후보 2는 다음 날이다.\"}]}"
+  ],
+  "snu-178151": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"같은 날 같은 시각이지만 걷기 행사(잔디광장 야외무대)와 첨단융합학부 18동 312호의 포럼은 프로그램과 장소가 완전히 다른 별개 행사입니다.\"}]}"
+  ],
+  "snu-178223": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"같은 버크만 X NCS 워크숍으로 시작 시각(2026-11-18 13:00)과 장소(롯데국제교육관 207호)가 동일하며 모집기간도 일치한다.\"}]}"
+  ],
+  "snu-178328": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보 1은 같은 시각이지만 71-1동 308호의 토크콘서트이고 후보 2는 11월 4일 부스행사로, 잔디밭 다양성 책 나눔 행사와는 프로그램과 장소가 모두 다릅니다.\"}]}"
+  ],
+  "snu-178349": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"시작 시각은 같지만 후보는 152동 세미나실에서 열리는 Peter Yeadon의 바이오디자인 특강이고, 본 공지는 친절교육을 주제로 한 ZOOM 온라인 특강이라 주제·강연자·장소가 모두 다르다.\"}]}"
+  ],
+  "snu-178427": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"시작 시각은 같지만 건축학과 한옥 강연(39동 소우재홀)과 의류학과 동문 리더십 특강(222동 목련홀)은 주제와 장소가 다른 별개 행사임.\"}]}"
+  ]
+ },
+ "usage": {
+  "calls": 36,
+  "tokens": {
+   "inputTokens": 110905,
+   "outputTokens": 6545,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0
+  },
+  "costUsd": 0.28725999999999996
+ },
+ "modelIds": [
+  "anthropic/claude-sonnet-5.5"
+ ]
+}

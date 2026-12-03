@@ -15,11 +15,11 @@ import {
   type SessionToCompare,
   type StoredChoice,
 } from '../../src/global-events/same-event-choice.js';
-import { candidatesLeft, type ComparedSession, namedPosts, refusalOf } from '../../src/global-events/same-event.js';
-import { attachesWithoutPlace } from '../../src/global-events/session-comparison.js';
+import { type ComparedSession, namedPosts, refusalOf } from '../../src/global-events/same-event.js';
 import { GlobalEventState, SessionHold } from '../../src/generated/prisma/client.js';
+import { candidateWindow } from '../../src/global-events/same-event-candidates.js';
 import { type PostReading } from './reading.ts';
-import { type StepOptions, titleMatch, titleSimilarity } from './step-titles.ts';
+import { leftBy, type StepOptions, titleMatch, titleSimilarity, withinNarrowTerms } from './step-titles.ts';
 
 // The same-event step over one new post with no database (metrics document, 2 B), in the order of the step and from the
 // functions it uses: the link rule, the refusing rules, the title rule, then the AI's choice. Nothing it decides stays:
@@ -30,8 +30,6 @@ export type StepMode = 'naive' | 'rules' | 'ai';
 export { type StepOptions, titleSimilarity } from './step-titles.ts';
 
 export const NAIVE_SIMILARITY = 0.5;
-
-const A_DAY = 24 * 60 * 60 * 1000;
 
 export type Attachment = 'link' | 'title' | 'similar' | 'ai';
 
@@ -53,9 +51,9 @@ export interface ComparableSession extends ComparedSession {
 }
 
 export function comparableSessions({ outputs }: PostReading): ComparableSession[] {
-  return outputs.flatMap(({ passed, comparable, number, start, title, place }) =>
+  return outputs.flatMap(({ passed, comparable, number, start, end, title, place }) =>
     comparable && number !== null && start !== null
-      ? [{ number, title, startsAt: start, place, publishable: passed }]
+      ? [{ number, title, startsAt: start, endsAt: end, place, publishable: passed }]
       : [],
   );
 }
@@ -102,13 +100,14 @@ function storedSessions(reading: PostReading, { candidates = 'published' }: Step
 // The sessions of the partners within a day of the session's start, each once.
 function candidatesOf(
   { partners }: NewPost,
-  { startsAt }: ComparableSession,
+  { startsAt, endsAt }: ComparableSession,
   options: StepOptions = {},
 ): CandidateEvent[] {
   const events = new Map<string, CandidateEvent>();
+  const { gte, lte } = candidateWindow(startsAt, options.periodWindow === true ? (endsAt ?? null) : null);
   for (const { reading, sessions } of partners) {
     for (const session of storedSessions(reading, options)) {
-      if (isIn(sessions, session.number) && Math.abs(session.startsAt.getTime() - startsAt.getTime()) <= A_DAY) {
+      if (isIn(sessions, session.number) && session.startsAt >= gte && session.startsAt <= lte) {
         const event = candidateOf(reading, session);
         events.set(event.id, event);
       }
@@ -235,15 +234,6 @@ function storedChoiceOf(session: ComparableSession, { question, choices }: Settl
       };
 }
 
-// The candidates the refusing rules leave, or all of them for a method without the rules.
-function leftBy<T extends ComparedSession>(
-  session: ComparedSession,
-  events: T[],
-  { refusals = true }: StepOptions,
-): T[] {
-  return refusals ? candidatesLeft(session, events) : events;
-}
-
 // What the step does with a session it compares, as `compared` in session-comparison.ts does. One that would not be
 // published is attached only on ADR 0014's terms, and held where one that would be is its own.
 function comparedFate(
@@ -283,8 +273,8 @@ function comparedFate(
     return held(applied.heldFor);
   }
   const chosen = applied.kind === 'attach' ? events.find(({ id }) => id === applied.globalEventId) : undefined;
-  const narrow = options.placeTerms !== false;
-  if (!publishable && (chosen === undefined || (narrow && !attachesWithoutPlace(session, chosen)))) {
+  const narrow = options.placeTerms === true;
+  if (!publishable && (chosen === undefined || (narrow && !withinNarrowTerms(session, chosen)))) {
     return held(SessionHold.place_unchecked);
   }
   if (applied.kind === 'own') {

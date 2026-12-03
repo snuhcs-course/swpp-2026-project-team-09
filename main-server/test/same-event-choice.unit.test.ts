@@ -149,6 +149,8 @@ describe("chooseSameEvent's instructions (P05-143)", () => {
     expect(sent).toContain('once for one group of applicants and once for everyone');
     expect(sent).toContain('once as a whole series and once as one of its sessions');
     expect(sent).toContain('held in person against held online');
+    // P05-145: two notices of one sitting may differ in all but the programme, its start and its place.
+    expect(sent).toContain('who may apply and even the end they give can differ');
     expect(sent).not.toContain('another group of participants');
   });
 });

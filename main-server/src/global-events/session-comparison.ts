@@ -11,7 +11,6 @@ import {
   candidatesLeft,
   type ComparedSession,
   matchAmong,
-  normalisedTitle,
   TITLE_RULE,
   TITLE_RULE_WITHOUT_PLACE,
 } from './same-event.js';
@@ -19,8 +18,6 @@ import { sameEventCandidates } from './same-event-candidates.js';
 import { appliedChoice, type CandidateEvent } from './same-event-choice.js';
 
 // What the step makes of a session against the events that exist: the title rule, then the answer the AI gave.
-
-const A_MINUTE = 60 * 1000;
 
 // What the settings let the step do. Each may be off while the step still runs.
 export interface StepSwitches {
@@ -46,16 +43,6 @@ export type Compared =
 export const OWN: Compared = { kind: 'own' };
 const SEVERAL: Compared = { kind: 'hold', heldFor: SessionHold.several_matches };
 const UNCHECKED: Compared = { kind: 'hold', heldFor: SessionHold.place_unchecked };
-
-// Whether the AI's choice may attach a session whose place failed the checks (ADR 0014): the starts are equal to the
-// minute, and one normalised title holds the other.
-export function attachesWithoutPlace(session: ComparedSession, chosen: ComparedSession): boolean {
-  const [title, other] = [normalisedTitle(session.title), normalisedTitle(chosen.title)];
-  return (
-    Math.floor(session.startsAt.getTime() / A_MINUTE) === Math.floor(chosen.startsAt.getTime() / A_MINUTE) &&
-    (title.includes(other) || other.includes(title))
-  );
-}
 
 // One event cannot take two sessions of a post, whichever way each came to it.
 async function holdsOneOf(tx: Prisma.TransactionClient, sourcePostId: string, globalEventId: string): Promise<boolean> {
@@ -97,7 +84,7 @@ async function chosenByAi(
     return applied;
   }
   const chosen = applied.kind === 'attach' ? events.find(({ id }) => id === applied.globalEventId) : undefined;
-  if (!publishable && (chosen === undefined || !attachesWithoutPlace(session, chosen))) {
+  if (!publishable && chosen === undefined) {
     return UNCHECKED;
   }
   if (applied.kind !== 'attach') {
@@ -129,7 +116,7 @@ export async function compared(
   if (!comparesTitles && !choosesByAi) {
     return OWN;
   }
-  const events = await sameEventCandidates(tx, session.startsAt, sourcePostId);
+  const events = await sameEventCandidates(tx, session.startsAt, sourcePostId, session.endsAt ?? null);
   const match = comparesTitles ? matchAmong(session, events) : { kind: 'none' as const };
   if (match.kind === 'one') {
     const { globalEventId } = match;

@@ -26,9 +26,12 @@ export interface StepOptions {
   asks?: 'left' | 'every';
   // Whether the refusing rules leave out candidates before the AI is asked; without them the AI decides every pair.
   refusals?: boolean;
-  // Whether a session whose place failed is attached by the AI only on ADR 0014's narrow terms, or whenever it answers
-  // same (an ADR change, measured only).
+  // Whether a session whose place failed is attached by the AI only on ADR 0014's terms before P05-144 (the same minute,
+  // one title within the other), or whenever it answers same, as since.
   placeTerms?: boolean;
+  // Whether a session read over a period of days meets the events of its days (P05-146), not only those within a day
+  // of its start.
+  periodWindow?: boolean;
 }
 
 function pairsOfLetters(title: string): string[] {
@@ -79,4 +82,23 @@ export function titleMatch(
   return next?.similarity === best.similarity
     ? { kind: 'several', globalEventIds: scored.map(({ id }) => id) }
     : { kind: 'one', globalEventId: best.id };
+}
+
+// ADR 0014's terms before P05-144, for the rows measured with them: the starts equal to the minute, and one normalised
+// title within the other.
+export function withinNarrowTerms(session: ComparedSession, chosen: ComparedSession): boolean {
+  const [title, other] = [normalisedTitle(session.title), normalisedTitle(chosen.title)];
+  return (
+    Math.floor(session.startsAt.getTime() / 60_000) === Math.floor(chosen.startsAt.getTime() / 60_000) &&
+    (title.includes(other) || other.includes(title))
+  );
+}
+
+// The candidates the refusing rules leave, or all of them for a method without the rules.
+export function leftBy<T extends ComparedSession>(
+  session: ComparedSession,
+  events: T[],
+  { refusals = true }: StepOptions,
+): T[] {
+  return refusals ? candidatesLeft(session, events) : events;
 }

@@ -7,12 +7,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { type Model } from '../../src/assistant/adapter.js';
 import { modelThrough } from '../../src/assistant/model-port.js';
-import { MODEL_IDS } from '../../src/common/llm-keys.ts';
+import { type LlmProvider, MODEL_IDS } from '../../src/common/llm-keys.ts';
 import { type SameEventQuestion, type SessionChoice } from '../../src/global-events/same-event-choice.js';
 import { type Prices, pricesOf } from '../cost.ts';
 import { dotEnv, EVAL_KEYS, evalProviderOf } from '../options.ts';
 import { type GoldPair, goldPairs } from './gold.ts';
-import { BEFORE_P05_143_INSTRUCTIONS } from './same-event-prompts.ts';
+import { BEFORE_P05_143_INSTRUCTIONS, P05_143_INSTRUCTIONS } from './same-event-prompts.ts';
 import { hangshaStep, namesExtraSnu } from './hangsha-way.ts';
 import { ModelCalls } from './model-calls.ts';
 import { type PostReading } from './reading.ts';
@@ -54,6 +54,8 @@ interface Method {
   hangsha?: boolean;
   // The same-event choice's instructions, when not today's.
   instructions?: string;
+  // Another model on the provider's path, for a row one tier up.
+  modelId?: string;
 }
 
 const TODAY_ANSWERS = new URL(
@@ -62,48 +64,92 @@ const TODAY_ANSWERS = new URL(
 );
 
 // With the step's fixes: Drafts a Judgement read are candidates, a post with no time of its own read takes the one
-// programme it links, and a title's day refuses another day.
+// programme it links, and a title's day refuses another day. `placeTerms` marks the rows measured with ADR 0014's terms
+// before P05-144.
 const FIXED: StepOptions = { candidates: 'read', linkUnread: true };
+
+// The AI decides: no title rule and no refusing rule before it.
+const AI_LED: StepOptions = { ...FIXED, titles: 'off', asks: 'every', refusals: false };
 
 export const METHODS: Method[] = [
   { name: 'links', mode: 'rules', options: { titles: 'off' } },
   { name: 'links-title', mode: 'rules', options: {} },
   { name: 'links-dice-0.3', mode: 'rules', options: { titles: 0.3 } },
-  { name: 'today', mode: 'ai', options: {}, reads: TODAY_ANSWERS },
-  { name: 'ai-every', mode: 'ai', options: { asks: 'every' }, reads: TODAY_ANSWERS },
+  { name: 'today', mode: 'ai', options: { placeTerms: true }, reads: TODAY_ANSWERS },
+  { name: 'ai-every', mode: 'ai', options: { asks: 'every', placeTerms: true }, reads: TODAY_ANSWERS },
   { name: 'hangsha', mode: 'ai', options: {}, hangsha: true },
   { name: 'fixed-links', mode: 'rules', options: { ...FIXED, titles: 'off' } },
   { name: 'fixed-links-title', mode: 'rules', options: FIXED },
   { name: 'fixed-links-dice-0.3', mode: 'rules', options: { ...FIXED, titles: 0.3 } },
-  { name: 'fixed-title-ai', mode: 'ai', options: FIXED, instructions: BEFORE_P05_143_INSTRUCTIONS },
+  {
+    name: 'fixed-title-ai',
+    mode: 'ai',
+    options: { ...FIXED, placeTerms: true },
+    instructions: BEFORE_P05_143_INSTRUCTIONS,
+  },
   {
     name: 'fixed-ai-every',
     mode: 'ai',
-    options: { ...FIXED, asks: 'every' },
+    options: { ...FIXED, asks: 'every', placeTerms: true },
     instructions: BEFORE_P05_143_INSTRUCTIONS,
   },
   // The AI decides: candidates within a day, the link rule kept, no title rule and no refusing rule.
   {
     name: 'ai-led',
     mode: 'ai',
-    options: { ...FIXED, titles: 'off', asks: 'every', refusals: false },
+    options: { ...FIXED, titles: 'off', asks: 'every', refusals: false, placeTerms: true },
+    instructions: P05_143_INSTRUCTIONS,
   },
   // The same, with the refusing rules and the title rule on top: what the hand-written rules add.
-  { name: 'ai-led-with-rules', mode: 'ai', options: FIXED },
-  // Either, with the AI's same trusted for a session whose place failed, beyond ADR 0014's terms: no new call.
+  {
+    name: 'ai-led-with-rules',
+    mode: 'ai',
+    options: { ...FIXED, placeTerms: true },
+    instructions: P05_143_INSTRUCTIONS,
+  },
+  // Either, with the AI's same enough for a session whose place failed (P05-144): no new call.
   {
     name: 'ai-led-trusted',
     mode: 'ai',
-    options: { ...FIXED, titles: 'off', asks: 'every', refusals: false, placeTerms: false },
+    options: { ...FIXED, titles: 'off', asks: 'every', refusals: false },
     reads: new URL('../results/same-event-methods/answers-ai-led.json', import.meta.url),
+    instructions: P05_143_INSTRUCTIONS,
   },
   {
     name: 'ai-led-with-rules-trusted',
     mode: 'ai',
-    options: { ...FIXED, placeTerms: false },
+    options: FIXED,
     reads: new URL('../results/same-event-methods/answers-ai-led-with-rules.json', import.meta.url),
+    instructions: P05_143_INSTRUCTIONS,
+  },
+  // With a period's days as candidates (P05-146); the answers of ai-led where the question is unchanged.
+  {
+    name: 'ai-led-147',
+    mode: 'ai',
+    options: { ...AI_LED, periodWindow: true },
+    reads: new URL('../results/same-event-methods/answers-ai-led.json', import.meta.url),
+    instructions: P05_143_INSTRUCTIONS,
+  },
+  { name: 'ai-led-145', mode: 'ai', options: { ...AI_LED, periodWindow: true } },
+  {
+    name: 'ai-led-145-sonnet',
+    mode: 'ai',
+    options: { ...AI_LED, periodWindow: true },
+    modelId: 'anthropic/claude-sonnet-5.5',
+  },
+  // As production runs with every fix: the refusing rules before the AI, the title rule switched off.
+  {
+    name: 'production-145',
+    mode: 'ai',
+    options: { ...FIXED, titles: 'off', periodWindow: true },
   },
 ];
+
+// The provider's path, and its models by id when a key is given.
+interface Path {
+  provider: LlmProvider;
+  modelOf: ((modelId: string) => Model) | null;
+}
 
 interface Scored {
   name: string;
@@ -166,14 +212,15 @@ async function scored(
   method: Method,
   pairs: GoldPair[],
   readings: Map<string, PostReading>,
-  model: Model | null,
+  path: Path,
   budget: { left: () => number },
-  prices: Prices,
 ): Promise<Scored> {
   const kept = keptOf(method.name);
   const before = kept.usage.costUsd;
   const current = { post: '' };
-  const recorded = model === null ? null : recording(model, kept, current, prices);
+  const modelId = method.modelId ?? MODEL_IDS[path.provider];
+  const prices = await pricesOf(path.provider, modelId);
+  const recorded = path.modelOf === null ? null : recording(path.modelOf(modelId), kept, current, prices);
   const asking: Asking = {
     kept,
     model: recorded,
@@ -224,8 +271,12 @@ it('compares the methods on set B', async () => {
   const provider = evalProviderOf(process.env.SAME_EVENT_PROVIDER);
   const key = dotEnv()[EVAL_KEYS[provider]] ?? '';
   const modelId = MODEL_IDS[provider];
-  const model =
-    key === '' ? null : modelThrough(provider, key, modelId, provider === 'anthropic' ? 'breakpoints' : 'off');
+  const cache = provider === 'anthropic' ? 'breakpoints' : 'off';
+  const path: Path = {
+    provider,
+    modelOf: key === '' ? null : (id: string): Model => modelThrough(provider, key, id, cache),
+  };
+  const model = path.modelOf?.(modelId) ?? null;
   const prices = await pricesOf(provider, modelId);
   const names = (process.env.SAME_EVENT_METHODS ?? '').split(',').filter((name) => name !== '');
   const methods = names.length === 0 ? METHODS : METHODS.filter(({ name }) => names.includes(name));
@@ -244,7 +295,7 @@ it('compares the methods on set B', async () => {
   for (const method of methods) {
     const earlier = keptOf(method.name).usage.costUsd;
     // oxlint-disable-next-line no-await-in-loop -- one method at a time, so that the budget is checked between them
-    const result = await scored(method, pairs, readings, model, left, prices);
+    const result = await scored(method, pairs, readings, path, left);
     spending.now += result.kept.usage.costUsd - earlier;
     keep(method.name, result.kept);
     const posts = new Set(pairs.map((pair) => storedAndNew(pair).fresh.post)).size;

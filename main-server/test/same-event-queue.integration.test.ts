@@ -52,7 +52,9 @@ describe('Listing the queue', () => {
     await world.prisma.globalEvent.delete({ where: { id: eventId } });
     expect((await world.queuedOf(post)).candidates.map(({ id }) => id)).not.toContain(eventId);
   });
+});
 
+describe('The queue of a session the link rule held', () => {
   // A post with no time of its own read takes one programme it links (P05-142): one that links two is held.
   it('gives a session the link rule held the events of the linked posts, with no time read', async () => {
     const [linked, other] = [

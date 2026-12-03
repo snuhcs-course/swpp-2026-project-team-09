@@ -238,12 +238,12 @@ export class SameEventQueueService {
   // their times: that was the reason for a link that did not match one to one.
   private async candidatesOf(
     tx: Prisma.TransactionClient,
-    { sourcePost, sourcePostId, globalEvent: { title, description, startsAt } }: QueuedSession,
+    { sourcePost, sourcePostId, globalEvent: { title, description, startsAt, endsAt } }: QueuedSession,
   ): Promise<QueueCandidateDto[]> {
     const near =
       startsAt === null
         ? []
-        : candidatesLeft({ title, startsAt }, await sameEventCandidates(tx, startsAt, sourcePostId));
+        : candidatesLeft({ title, startsAt }, await sameEventCandidates(tx, startsAt, sourcePostId, endsAt));
     const named = namedPosts(sourcePost, description);
     const linked =
       named.length === 0

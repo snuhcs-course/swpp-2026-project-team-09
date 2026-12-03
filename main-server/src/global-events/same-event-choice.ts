@@ -19,8 +19,9 @@ import { maskedPost, type JudgedPost } from './judgement-post.js';
 // here touches the database, so that the evaluation can give a post and its candidates and read the choices. It sits
 // apart from the Assistant's adapter for the reason a Judgement's call does (ADR 0005).
 
-// Since P05-143 it says what is one sitting posted twice, and what is not a duplicate, as the refusing rules say it.
-const INSTRUCTIONS = `You compare one new notice from a Korean university's websites with events that already exist, and say for each session of the notice whether it is the same event as one of its candidates. Two notices are the same event when they announce one sitting: the same gathering, at the same time and place, posted twice. That happens when it is posted once on each website, once for one group of applicants and once for everyone, or once as a whole series and once as one of its sessions. A wrong match hides an event from students, while saying unsure only asks a person to look, so answer same only when you are certain.
+// Since P05-143 it says what is one sitting posted twice, and what is not a duplicate, as the refusing rules say it;
+// since P05-145, that two notices of one sitting may differ in all but the programme, its start and its place.
+const INSTRUCTIONS = `You compare one new notice from a Korean university's websites with events that already exist, and say for each session of the notice whether it is the same event as one of its candidates. Two notices are the same event when they announce one sitting: the same gathering, at the same time and place, posted twice. That happens when it is posted once on each website, once for one group of applicants and once for everyone, or once as a whole series and once as one of its sessions. Such notices are often written by different offices or for different readers, so their titles, wording, application periods, who may apply and even the end they give can differ: what decides is whether the same programme (its speaker, topic or activity) is held at the same start and place. A wrong match hides an event from students, while saying unsure only asks a person to look, so answer same only when you are certain.
 
 For each session give one entry:
 - session: the session's number.

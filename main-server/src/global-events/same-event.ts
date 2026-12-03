@@ -25,10 +25,10 @@ export const KOREA_OFFSET = 9 * 60 * 60 * 1000;
 // The names of the rules, as a link's reason records them.
 export const LINK_RULE = 'link';
 export const TITLE_RULE = 'equal_title_and_start';
-// The terms that attach a session whose place failed the checks (ADR 0014): the title rule, or the AI's choice with the
-// start to the minute and one title within the other.
+// How a session whose place failed the checks was attached (ADR 0014): by the title rule, or by the AI's same. Rows
+// before P05-144 say 'same_minute_and_contained_title', the narrower terms of then.
 export const TITLE_RULE_WITHOUT_PLACE = 'equal_title_and_start_without_place';
-export const AI_TERMS_WITHOUT_PLACE = 'same_minute_and_contained_title';
+export const AI_TERMS_WITHOUT_PLACE = 'same_by_ai_without_place';
 
 // The day of Asia/Seoul a time falls on, counted from the epoch.
 function dayOf(at: Date): number {
@@ -93,6 +93,8 @@ function sayApart(first: string[], second: string[]): boolean {
 export interface ComparedSession {
   title: string;
   startsAt: Date;
+  // A session read over a period of days ends on a later day, and meets the events of its days (P05-146).
+  endsAt?: Date | null;
 }
 
 export type Refusal = 'different_times' | 'different_days' | 'different_rounds' | 'different_modes' | 'different_roles';

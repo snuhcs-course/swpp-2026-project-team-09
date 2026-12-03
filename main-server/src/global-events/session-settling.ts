@@ -98,7 +98,8 @@ async function settleOneReadByRules(
   switches: StepSwitches,
 ): Promise<boolean> {
   const { id, title } = session.globalEvent;
-  const decision = await compared(tx, { title, startsAt }, session.sourcePostId, switches);
+  const { endsAt } = session.globalEvent;
+  const decision = await compared(tx, { title, startsAt, endsAt }, session.sourcePostId, switches);
   if (decision.kind === 'attach' && !decision.adopts) {
     if (session.timeStated) {
       await flagIfTimesDiffer(tx, decision, startsAt);
@@ -253,7 +254,8 @@ export async function settleJudgedSession(
 ): Promise<{ globalEventId: string | null; published: boolean }> {
   const { title, description } = draft?.globalEvent ?? post.sessions[0]?.globalEvent ?? EMPTY_POST;
   const { startsAt } = values;
-  const decision = startsAt === null ? OWN : await compared(tx, { title, startsAt }, post.id, switches);
+  const decision =
+    startsAt === null ? OWN : await compared(tx, { title, startsAt, endsAt: values.endsAt }, post.id, switches);
   if (decision.kind === 'attach' && !decision.adopts && startsAt !== null) {
     await flagIfTimesDiffer(tx, decision, startsAt);
     await attachJudged(tx, post.id, draft, number, decision, ownDraftOf({ ...values, title, description }));
@@ -308,7 +310,9 @@ export async function settleUnpublishedSession(
   const { title, description } = draft?.globalEvent ?? post.sessions[0]?.globalEvent ?? EMPTY_POST;
   const { startsAt } = values;
   const decision =
-    !comparable || startsAt === null ? OWN : await compared(tx, { title, startsAt }, post.id, switches, false);
+    !comparable || startsAt === null
+      ? OWN
+      : await compared(tx, { title, startsAt, endsAt: values.endsAt }, post.id, switches, false);
   if (decision.kind === 'attach') {
     await attachJudged(tx, post.id, draft, number, decision, ownDraftOf({ ...values, title, description }));
     return decision.globalEventId;
