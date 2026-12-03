@@ -20,8 +20,8 @@ function period(changes: Partial<AnsweredSession> = {}): AnsweredSession {
   return answeredSession({
     start: '2099-11-05',
     end: '2099-11-30',
-    overPeriod: true,
-    lines: { start: [PERIOD_LINE], end: [PERIOD_LINE], place: [PLACE_LINE] },
+    period: { weekdays: null, hours: { start: null, end: null }, except: [] },
+    lines: { start: [PERIOD_LINE], end: [PERIOD_LINE], place: [PLACE_LINE], name: [], period: [] },
     ...changes,
   });
 }
@@ -70,7 +70,7 @@ describe('A session over a period that passes', () => {
 
   it('keeps an end the line gives a time', async () => {
     const line = '- 전시 기간: 2099.11.05 10:00 - 2099.11.30 18:00';
-    const lines = { start: [line], end: [line], place: [PLACE_LINE] };
+    const lines = { start: [line], end: [line], place: [PLACE_LINE], name: [], period: [] };
 
     const event = await judged(period({ start: '2099-11-05T10:00', end: '2099-11-30T18:00', lines }), line);
 
@@ -81,7 +81,7 @@ describe('A session over a period that passes', () => {
 describe('A session over a period that is refused', () => {
   it('stays a Draft when both its ends are the 00:00 extra.snu writes for no time', async () => {
     const line = '기간: 2099.11.02. 00:00 ~ 2099.11.30. 00:00';
-    const lines = { start: [line], end: [line], place: [PLACE_LINE] };
+    const lines = { start: [line], end: [line], place: [PLACE_LINE], name: [], period: [] };
 
     const event = await judged(period({ start: '2099-11-02T00:00', end: '2099-11-30T00:00', lines }), line);
 
@@ -93,7 +93,7 @@ describe('A session over a period that is refused', () => {
   it('stays a Draft out of the list when no line holds both its days, with the check stored', async () => {
     const first = '- 전시 시작: 2099.11.05';
     const last = '- 전시 종료: 2099.11.30';
-    const lines = { start: [first], end: [last], place: [PLACE_LINE] };
+    const lines = { start: [first], end: [last], place: [PLACE_LINE], name: [], period: [] };
 
     const event = await judged(period({ lines }), first, last);
 
@@ -104,9 +104,9 @@ describe('A session over a period that is refused', () => {
   });
 
   it('stays a Draft when read as one sitting on its first day', async () => {
-    const session = period({ start: '2099-11-05T10:00', end: '2099-11-05T18:00', overPeriod: false });
+    const session = period({ start: '2099-11-05T10:00', end: '2099-11-05T18:00', period: null });
     const line = `${PERIOD_LINE} 10:00-18:00`;
-    const lines = { start: [line], end: [line], place: [PLACE_LINE] };
+    const lines = { start: [line], end: [line], place: [PLACE_LINE], name: [], period: [] };
 
     const event = await judged({ ...session, lines }, line);
 

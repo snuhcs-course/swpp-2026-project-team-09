@@ -33,6 +33,7 @@ function outputOf(number: number, title: string, start: Date, placeFailed: boole
     end: null,
     place: '장소',
     placeId: placeFailed ? null : 'p',
+    name: null,
     overPeriod: false,
     passed: !placeFailed,
     comparable: true,

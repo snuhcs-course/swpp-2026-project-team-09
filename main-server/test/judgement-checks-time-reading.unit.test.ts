@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type AnsweredSession, type JudgementCheck } from '../src/global-events/judgement-answer.js';
@@ -18,8 +19,9 @@ function failing(timeLine: string, changes: Partial<AnsweredSession>, quoted = t
     start: '2027-03-09T14:00',
     end: '2027-03-09T17:00',
     place: '301동 117호',
-    overPeriod: false,
-    lines: { start: [quoted], end: [quoted], place: ['301동 117호'] },
+    name: null,
+    period: null,
+    lines: { start: [quoted], end: [quoted], place: ['301동 117호'], name: [], period: [] },
     ...changes,
   };
   const [result] = checkedSessions(

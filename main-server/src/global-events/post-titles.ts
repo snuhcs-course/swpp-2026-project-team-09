@@ -5,6 +5,7 @@
  ******************************************************************************/
 
 import { type GlobalEvent, GlobalEventState, type Prisma, SessionAttachment } from '../generated/prisma/client.js';
+import { storedSessions } from './judgement-answer.js';
 import { sittingTitles } from './sitting-titles.js';
 
 export interface OwnSitting {
@@ -40,13 +41,14 @@ export function retitled(postTitle: string, sittings: OwnSitting[], since: Date)
   return changed;
 }
 
-// Gives the post's own events the titles of the post's sittings as they now stand. A post stored before its title was
-// kept is left as it is.
+// Gives the post's own events the titles of the post's sittings as they now stand. A session without a name of its own
+// on the Source takes the one its Judgement read. A post stored before its title was kept is left as it is.
 export async function retitleOwnEvents(tx: Prisma.TransactionClient, sourcePostId: string, since: Date): Promise<void> {
-  const { title, sessions } = await tx.sourcePost.findUniqueOrThrow({
+  const { title, sessions, judgement } = await tx.sourcePost.findUniqueOrThrow({
     where: { id: sourcePostId },
     select: {
       title: true,
+      judgement: { select: { sessions: true } },
       sessions: {
         where: { attachedBy: SessionAttachment.own },
         orderBy: { number: 'asc' },
@@ -62,7 +64,14 @@ export async function retitleOwnEvents(tx: Prisma.TransactionClient, sourcePostI
   if (title === null) {
     return;
   }
-  for (const [id, changed] of retitled(title, sessions, since)) {
+  const judged = new Map(
+    storedSessions(judgement?.sessions ?? null).map(({ globalEventId, name }) => [globalEventId, name]),
+  );
+  const named = sessions.map(({ name, globalEvent }) => ({
+    globalEvent,
+    name: name ?? judged.get(globalEvent.id) ?? null,
+  }));
+  for (const [id, changed] of retitled(title, named, since)) {
     // oxlint-disable-next-line no-await-in-loop -- one transaction runs one statement at a time
     await tx.globalEvent.updateMany({ where: { id, version: 1 }, data: { title: changed } });
   }

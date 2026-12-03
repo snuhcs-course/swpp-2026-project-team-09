@@ -983,8 +983,13 @@ its start ([Assistant](#assistant)); the AI's choice reads it for each call.
 - **What leaves the server:** the post's title and text and the Source's name, with e-mail addresses and phone numbers
   starting with 0 masked (`judgement-post.ts`), and today's date, by which the model chooses the year of a date written
   without one. The checks compare the quoted lines with the masked text.
-- **What the model answers:** whether the post announces an event, and per session the start, end, place, whether it runs
-  over a period, and the lines each came from (`judgement-answer.ts`). The call is limited by `JUDGEMENT_TIMEOUT_MS` (60,000)
+- **What the model answers:** whether the post announces an event, and per session the start, end, place, its own name
+  where the post gives each session one, and for a session over several days its `period`: the weekdays it is held
+  (`null` for every day), the daily hours and the days left out; and the lines each came from (`judgement-answer.ts`,
+  prompt variant `period-and-names`, P05-128). A stored Judgement of before keeps `overPeriod` and has no name or period.
+  A name is checked by `nameInLines` (in its quoted line, not the post's title, not a round's number alone such as
+  `[1회차]`), a period by `periodInLines` (each weekday, hour and day left out written on its lines; held every day only
+  when no line leaves a weekday out, `names-and-periods.ts`). The call is limited by `JUDGEMENT_TIMEOUT_MS` (60,000)
   and `JUDGEMENT_MAX_OUTPUT_TOKENS` (4,000), is not sent again, and runs outside any transaction, after the Collection's
   answer. It uses the key `llm.key` names, as the Assistant does, so it spends the same credit. `judgement-model.ts` calls the
   model library itself, because the Assistant's adapter runs a User's tools and stays as the chat's evaluations measured it.
@@ -1066,7 +1071,7 @@ DTO the app receives carries any of it. An entry of that list:
 
 The `judgement` of an event's page holds `outcome` (`judged`, `no_event` for a post called no event, `failed` for one that
 could not be made, `null` while a try runs), `failure`, `attempts`, `announcesEvent`, `modelId`, `judgedAt` and `sessions`,
-each with `start`, `end`, `place`, `overPeriod`, `lines`, `placeId`, `checks` (each `name` and `passed`), `passed` and
+each with `start`, `end`, `place`, `name`, `period`, `overPeriod` (whether it has a period), `lines`, `placeId`, `checks` (each `name` and `passed`), `passed` and
 `globalEventId`, the event it was published as or attached to, or the Draft it fills or waits in.
 
 A collected event is published, with no person involved, when the rules read both its time and its place:

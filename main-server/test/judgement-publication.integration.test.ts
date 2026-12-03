@@ -3,6 +3,7 @@
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { collectedPost, eventsMessage, postNumbersFrom } from './global-events.js';
@@ -142,7 +143,12 @@ describe('Another Source', () => {
   it('is read the same, with its setting for a building number alone', async () => {
     const place = '132동 103호';
     world.scripted.script(
-      answer([answeredSession({ place, lines: { start: [TIME_LINE], end: [TIME_LINE], place: [place] } })]),
+      answer([
+        answeredSession({
+          place,
+          lines: { start: [TIME_LINE], end: [TIME_LINE], place: [place], name: [], period: [] },
+        }),
+      ]),
     );
     const key = String(newPost());
     const post = draftPost(Number(key), {

@@ -23,8 +23,9 @@ function failingOn(postLines: string[], changes: Partial<AnsweredSession>): stri
           start: '2026-11-05',
           end: '2026-11-30',
           place: '301동 117호',
-          overPeriod: true,
-          lines: { start: [line], end: changes.end === null ? [] : [line], place: [PLACE_LINE] },
+          name: null,
+          period: { weekdays: null, hours: { start: null, end: null }, except: [] },
+          lines: { start: [line], end: changes.end === null ? [] : [line], place: [PLACE_LINE], name: [], period: [] },
           ...changes,
         },
       ],
@@ -75,7 +76,13 @@ describe('checkedSessions: a session over a period that passes', () => {
 
 describe('checkedSessions: a session over a period that fails the length', () => {
   it('quotes its days from two lines', () => {
-    const lines = { start: ['시작일: 11월 5일'], end: ['종료일: 11월 30일'], place: [PLACE_LINE] };
+    const lines = {
+      start: ['시작일: 11월 5일'],
+      end: ['종료일: 11월 30일'],
+      place: [PLACE_LINE],
+      name: [],
+      period: [],
+    };
 
     expect(failingOn(['시작일: 11월 5일', '종료일: 11월 30일'], { lines })).toEqual(['length']);
   });
@@ -140,7 +147,7 @@ describe('checkedSessions: a session over a period and the other checks', () => 
 });
 
 describe('checkedSessions: a period not read as one', () => {
-  const sitting = { start: '2026-11-05T10:00', end: '2026-11-05T18:00', overPeriod: false };
+  const sitting = { start: '2026-11-05T10:00', end: '2026-11-05T18:00', period: null };
 
   it.each([
     '2026.11.05 - 2026.11.30 10:00-18:00',

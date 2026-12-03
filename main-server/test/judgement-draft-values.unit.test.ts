@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { JUDGEMENT_CHECKS, type JudgedSession } from '../src/global-events/judgement-answer.js';
@@ -24,8 +25,10 @@ function failing(...names: string[]): JudgedSession {
     start: '2085-11-05T14:00',
     end: '2085-11-05T16:00',
     place: '목공실',
+    name: null,
+    period: null,
     overPeriod: false,
-    lines: { start: [], end: [], place: [] },
+    lines: { start: [], end: [], place: [], name: [], period: [] },
     placeId: 'p',
     passed: false,
     globalEventId: null,

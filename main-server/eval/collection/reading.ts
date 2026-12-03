@@ -31,6 +31,8 @@ export interface OutputSession {
   end: Date | null;
   place: string | null;
   placeId: string | null;
+  // The name the Judgement read, none for the rules.
+  name: string | null;
   overPeriod: boolean;
   passed: boolean;
   // Compared with the events that exist, as the step's verdict says: every session that passed, and some that did not.
@@ -57,6 +59,7 @@ function ofRules({ number, title, startsAt, endsAt, place, placeId }: ReadSessio
     end: endsAt,
     place,
     placeId,
+    name: null,
     overPeriod: false,
     passed: true,
     comparable: true,
@@ -121,6 +124,7 @@ function ofJudgement(judgement: StoredJudgement, post: ReadPost, places: PlaceDt
         end: judgedEnd(session),
         place: session.place,
         placeId: session.placeId,
+        name: session.name,
         overPeriod: session.overPeriod,
         passed: session.passed,
         comparable: verdictOf(session.checks).comparable,
@@ -136,13 +140,11 @@ function retitled(post: ReadPost, outputs: OutputSession[]): OutputSession[] {
   const settled = new Map(outputs.flatMap((output) => (output.number === null ? [] : [[output.number, output]])));
   const own = post.sessions.map(({ number, name, startsAt }) => ({
     number,
-    name,
+    name: name ?? settled.get(number)?.name ?? null,
     start: settled.get(number)?.start ?? startsAt,
   }));
-  const added = outputs.flatMap(({ number, start }) =>
-    number === null || post.sessions.some((session) => session.number === number)
-      ? []
-      : [{ number, name: null, start }],
+  const added = outputs.flatMap(({ number, start, name }) =>
+    number === null || post.sessions.some((session) => session.number === number) ? [] : [{ number, name, start }],
   );
   const sittings = [...own, ...added];
   const titles = new Map(sittingTitles(post.title, sittings).map((title, index) => [sittings[index]?.number, title]));

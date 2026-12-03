@@ -28,7 +28,9 @@ import {
   writtenDays,
 } from './judgement-time.js';
 import { isElsewhere, namedPlace } from './named-place.js';
+import { nameInLines, periodInLines, periodQuoted } from './names-and-periods.js';
 import { isPlaceholderSpan } from './placeholder-span.js';
+import { enclosingLines, normalised, quotedPieces } from './quoted-lines.js';
 import { type PostSourceSettings } from './post-sources.js';
 import { verdictOf } from './session-verdict.js';
 import { sessionNumber, timesConsistent } from './times-consistent.js';
@@ -37,14 +39,6 @@ import { sessionNumber, timesConsistent } from './times-consistent.js';
 // check passes, and a check that cannot tell fails.
 
 const HOURS_24_MS = 24 * 60 * 60 * 1000;
-
-// A soft hyphen, a zero-width space and a byte-order mark show nothing, and a quote may have them or not.
-function normalised(text: string): string {
-  return text
-    .replaceAll(/[\u00AD\u200B\uFEFF]/gu, '')
-    .replaceAll(/[\s ]+/gu, ' ')
-    .trim();
-}
 
 // What is being checked: the post as the model read it, one line each, the Source's setting, the Places, and the time.
 export interface CheckContext {
@@ -60,22 +54,19 @@ function postLines({ title, text }: JudgedPost): string[] {
   return [title, ...text.split('\n')].map((line) => normalised(line)).filter((line) => line !== '');
 }
 
-// A quote the model broke over lines counts as each of its lines.
-function quotedPieces(quotes: string[]): string[] {
-  return quotes.flatMap((quote) => quote.split('\n')).map((piece) => normalised(piece));
-}
-
 function allLines({ lines }: AnsweredSession): string[] {
-  return quotedPieces([...lines.start, ...lines.end, ...lines.place]);
+  return quotedPieces([...lines.start, ...lines.end, ...lines.place, ...lines.name, ...lines.period]);
 }
 
 function linesInPost(session: AnsweredSession, lines: string[]): boolean {
-  const { start, end, place } = session;
+  const { start, end, place, name } = session;
   const { lines: quoted } = session;
   const answersEach =
     (start === null || quoted.start.length > 0) &&
     (end === null || quoted.end.length > 0) &&
-    (place === null || quoted.place.length > 0);
+    (place === null || quoted.place.length > 0) &&
+    (name === null || quoted.name.length > 0) &&
+    periodQuoted(session);
   return answersEach && allLines(session).every((piece) => piece !== '' && lines.some((line) => line.includes(piece)));
 }
 
@@ -115,12 +106,6 @@ function clockIn(quotes: string[], time: JudgedTime | null): boolean {
   return clock === null || quotedPieces(quotes).some((piece) => isWrittenClock(piece, clock));
 }
 
-// The whole lines the quotes come from: the model chooses what it quotes, so a check of what surrounds a value reads them.
-function enclosingLines(quotes: string[], lines: string[]): string[] {
-  const pieces = quotedPieces(quotes);
-  return lines.filter((line) => pieces.some((piece) => piece !== '' && line.includes(piece)));
-}
-
 // Reads the whole line a quote comes from and the short label above it, so that quoting only the dates of "신청 기간:
 // 11/5 14:00" does not pass.
 function notApplicationPeriod(session: AnsweredSession, lines: string[]): boolean {
@@ -146,7 +131,7 @@ function hasTimeOfDay(
   end: JudgedTime | null,
   lines: string[],
 ): boolean {
-  if (session.overPeriod) {
+  if (session.period !== null) {
     return !isPlaceholderSpan(start, end, enclosingLines([...session.lines.start, ...session.lines.end], lines), lines);
   }
   const startClock = start?.clock ?? null;
@@ -183,9 +168,9 @@ function length(
   if (!endsAsWritten) {
     return false;
   }
-  return session.overPeriod
-    ? holdsBothDays(session, start, end, now)
-    : end === null || end.at.getTime() - start.at.getTime() <= HOURS_24_MS;
+  return session.period === null
+    ? end === null || end.at.getTime() - start.at.getTime() <= HOURS_24_MS
+    : holdsBothDays(session, start, end, now);
 }
 
 function placeInLines({ place, lines }: AnsweredSession): boolean {
@@ -236,6 +221,12 @@ function checksOf(
       lines,
       now,
     ),
+    nameInLines: nameInLines(session, post.title),
+    periodInLines: periodInLines(
+      session.period,
+      enclosingLines([...session.lines.period, ...session.lines.start, ...session.lines.end], lines),
+      now,
+    ),
   };
 }
 
@@ -253,6 +244,7 @@ export function checkedSessions({ announcesEvent, sessions }: JudgementAnswer, c
     const results = JUDGEMENT_CHECKS.map((name) => ({ name, passed: passes[name] }));
     return {
       ...session,
+      overPeriod: session.period !== null,
       placeId: named?.id ?? null,
       checks: results,
       passed: results.every(({ passed }) => passed),

@@ -3,6 +3,7 @@
  *
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -45,8 +46,9 @@ function session(changes: Partial<AnsweredSession> = {}): AnsweredSession {
     start: '2085-11-05T14:00',
     end: '2085-11-05T16:00',
     place: NOWHERE,
-    overPeriod: false,
-    lines: { start: [TIME_LINE], end: [TIME_LINE], place: [NOWHERE_LINE] },
+    name: null,
+    period: null,
+    lines: { start: [TIME_LINE], end: [TIME_LINE], place: [NOWHERE_LINE], name: [], period: [] },
     ...changes,
   };
 }
@@ -224,7 +226,7 @@ describe('A session whose time fails and whose place passes', () => {
         session({
           start: '2085-11-05T15:00',
           place: PLACE,
-          lines: { start: [TIME_LINE], end: [TIME_LINE], place: [PLACE_LINE] },
+          lines: { start: [TIME_LINE], end: [TIME_LINE], place: [PLACE_LINE], name: [], period: [] },
         }),
       ]),
     );
@@ -248,7 +250,12 @@ describe('A session that passes every check', () => {
   it('is published as before', async () => {
     const post = judgedPost(world.uniqueTitle(), PLACE_LINE);
     world.scripted.script(
-      answer([session({ place: PLACE, lines: { start: [TIME_LINE], end: [TIME_LINE], place: [PLACE_LINE] } })]),
+      answer([
+        session({
+          place: PLACE,
+          lines: { start: [TIME_LINE], end: [TIME_LINE], place: [PLACE_LINE], name: [], period: [] },
+        }),
+      ]),
     );
 
     await world.collectedOf('snu_events', post);
@@ -270,8 +277,8 @@ describe('With automatic publication off', () => {
       place: null,
       description: `${TIME_LINE}\n${later}\n${PLACE_LINE}\n${NOWHERE_LINE}`,
     });
-    const placed = { start: [TIME_LINE], end: [TIME_LINE], place: [PLACE_LINE] };
-    const unplaced = { start: [later], end: [later], place: [NOWHERE_LINE] };
+    const placed = { start: [TIME_LINE], end: [TIME_LINE], place: [PLACE_LINE], name: [], period: [] };
+    const unplaced = { start: [later], end: [later], place: [NOWHERE_LINE], name: [], period: [] };
     world.scripted.script(
       answer([
         session({ place: PLACE, lines: placed }),
