@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { draftPost } from './judgements.js';
@@ -52,13 +53,19 @@ describe('Listing the queue', () => {
     expect((await world.queuedOf(post)).candidates.map(({ id }) => id)).not.toContain(eventId);
   });
 
-  it('gives a session the link rule held the events of the linked post, with no time read', async () => {
-    const linked = world.programme(world.uniqueTitle(), {
-      sessions: sessionsOf(2),
-    });
+  // A post with no time of its own read takes one programme it links (P05-142): one that links two is held.
+  it('gives a session the link rule held the events of the linked posts, with no time read', async () => {
+    const [linked, other] = [
+      world.programme(world.uniqueTitle(), { sessions: sessionsOf(2) }),
+      world.snuPost(world.uniqueTitle()),
+    ];
     await world.collectedOf('extra_snu', linked);
-    const { sessions } = await world.sourcePostOf('extra_snu', linked);
-    const post = draftPost(world.postNumber(), { description: linkTo(linked), start: null });
+    await world.collectedOf('snu_events', other);
+    const sessions = [
+      ...(await world.sourcePostOf('extra_snu', linked)).sessions,
+      ...(await world.sourcePostOf('snu_events', other)).sessions,
+    ];
+    const post = draftPost(world.postNumber(), { description: `${linkTo(linked)}\n${linkTo(other)}`, start: null });
     world.scripted.script();
 
     await world.collectedOf('snu_events', post);
@@ -155,11 +162,13 @@ describe('Publishing a queued session as its own', () => {
   });
 
   it('refuses a Draft without a time or a place, and takes it once they are filled in', async () => {
-    const linked = world.programme(world.uniqueTitle(), {
-      sessions: sessionsOf(2),
-    });
+    const [linked, other] = [
+      world.programme(world.uniqueTitle(), { sessions: sessionsOf(2) }),
+      world.snuPost(world.uniqueTitle()),
+    ];
     await world.collectedOf('extra_snu', linked);
-    const post = draftPost(world.postNumber(), { description: linkTo(linked), start: null });
+    await world.collectedOf('snu_events', other);
+    const post = draftPost(world.postNumber(), { description: `${linkTo(linked)}\n${linkTo(other)}`, start: null });
     world.scripted.script();
     await world.collectedOf('snu_events', post);
     const queued = await world.queuedOf(post);
