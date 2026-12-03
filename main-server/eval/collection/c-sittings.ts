@@ -13,18 +13,18 @@ import { type goldCSchema } from './sets-c.ts';
 export type GoldItemC = z.infer<typeof goldCSchema>['items'][number];
 
 // Today's policy needs a time of day and one Place; the other also publishes a day alone. A sitting with no Place is
-// never published. A span, a period whose open days are unknown, needs its first and last day, which it always has.
+// never published.
 export const POLICIES = ['time-and-place', 'day-alone'] as const;
 export type Policy = (typeof POLICIES)[number];
 
-// One sitting: a session, one open day of a period, or the span of a period whose open days are unknown.
+// One sitting: a session, or one open day of a period.
 export interface GoldUnit {
   id: string;
   key: string;
-  kind: 'session' | 'day' | 'span';
+  kind: 'session' | 'day';
   // `YYYY-MM-DD`, or null for a session whose day the post does not give.
   day: string | null;
-  // The span's last day; the day itself otherwise.
+  // The same day; a system's sitting is on it when it starts on it.
   lastDay: string | null;
   // Minutes after midnight in Seoul, or null with no time of day.
   startMinute: number | null;
@@ -94,10 +94,6 @@ type Row = Omit<GoldUnit, 'title'> & Titled;
 function periodRows(item: GoldItemC): Row[] {
   return item.periods.flatMap((period): Row[] => {
     const where = { id: item.id, place: period.place, online: period.online, name: period.name ?? null };
-    if (period.weekdays === 'unknown') {
-      const span = { day: period.from, lastDay: period.to, startMinute: null, start: period.from, end: period.to };
-      return [{ ...where, ...span, key: `p${period.n}`, kind: 'span', period: null }];
-    }
     const { weekdays } = period;
     const [from, to] = period.hours === 'none' ? [null, null] : period.hours.split('-');
     const rows: Row[] = [];
@@ -142,5 +138,5 @@ export function mayPublish(unit: GoldUnit, isEvent: boolean, policy: Policy): bo
   if (!isEvent || unit.place === 'none' || unit.day === null) {
     return false;
   }
-  return unit.kind === 'span' || policy === 'day-alone' || unit.startMinute !== null;
+  return policy === 'day-alone' || unit.startMinute !== null;
 }

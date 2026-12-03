@@ -66,17 +66,6 @@ describe('The sittings of a gold post', () => {
     expect(units[0]).toEqual(expect.objectContaining({ start: '2026-10-01T19:00', end: '2026-10-01T22:00' }));
   });
 
-  it('a period whose open days are unknown stays one span', () => {
-    const span = item({
-      periods: [
-        { n: 1, from: '2026-11-09', to: '2026-11-13', weekdays: 'unknown', hours: 'none', except: [], ...where },
-      ],
-    });
-    expect(goldUnits(span)).toEqual([
-      expect.objectContaining({ kind: 'span', day: '2026-11-09', lastDay: '2026-11-13' }),
-    ]);
-  });
-
   it('titles: one sitting is the title, named or not; named ones "title · name"; the rest "(n회차)" by start', () => {
     expect(titlesOf('Talk', [{ name: null, period: null, start: '2026-11-02' }])).toEqual(['Talk']);
     expect(titlesOf('Talk', [{ name: '토크콘서트', period: null, start: '2026-11-02' }])).toEqual(['Talk']);

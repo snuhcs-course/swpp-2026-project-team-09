@@ -90,12 +90,12 @@ function isOnDay(sitting: Expanded, unit: GoldUnit): boolean {
   return unit.day !== null && unit.lastDay !== null && sitting.day >= unit.day && sitting.day <= unit.lastDay;
 }
 
-// Published right: on the sitting's day (within a span), at its Place, at its minute or with no time when it has none.
+// Published right: on the sitting's day, at its Place, at its minute or with no time when it has none.
 export function isRightFor(sitting: Expanded, unit: GoldUnit, placeIds: Map<string, string>): boolean {
   if (!isOnDay(sitting, unit) || sitting.placeId !== placeIds.get(unit.place)) {
     return false;
   }
-  return unit.kind === 'span' ? sitting.start.length === 10 : sitting.start === unit.start;
+  return sitting.start === unit.start;
 }
 
 export interface Rate {
