@@ -4,155 +4,29 @@
  * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { type Consistency, consistencyOf } from './score.ts';
 import {
-  added,
-  type Cells,
-  type Consistency,
-  consistencyOf,
-  type Counts,
-  countsOf,
-  macro,
-  NO_COUNTS,
-  type Score,
-  scoreOf,
-  shownBy,
-  wilson,
-} from './score.ts';
+  type Efficiency,
+  type Group,
+  type Kind,
+  type Method,
+  type MethodRun,
+  pooled,
+  type Pooled,
+  precisionText,
+  recallText,
+  type ReportInput,
+  shown,
+  shownOf,
+  type Threshold,
+} from './runs.ts';
+import { chosenMethods, sweepLines, sweepOf } from './sweep.ts';
+
+export { type Efficiency, type Method, type ScoredMethod, shownOf } from './runs.ts';
 
 // The run's report (README.md, Reading the report): per method, the score of the list topics and of the free words
 // over the events, the 파티 and both, pooled over its runs, with intervals; how steady its answers are over the runs;
 // each interest's score and balance; what each call costs; and, for a scored method, the trade-off of its threshold.
-
-// One run of a method: topics matched by an equal topic, or the interests judged to fit each item.
-export interface MethodRun {
-  itemTopics: ReadonlyMap<string, readonly string[]> | null;
-  interestTopics: ReadonlyMap<string, readonly string[]> | null;
-  judged: ReadonlyMap<string, ReadonlySet<string>> | null;
-}
-
-export interface Efficiency {
-  calls: number;
-  failures: number;
-  costUsd: number;
-  inputTokensPerItem: number | null;
-  outputTokensPerItem: number | null;
-  tokensCounted: number;
-  p50Ms: number | null;
-  p95Ms: number | null;
-}
-
-export interface Method {
-  method: string;
-  runs: MethodRun[];
-  efficiency: Efficiency | null;
-}
-
-// A method that scores every pair: matched when the score reaches a threshold, chosen on the development parts.
-export interface ScoredMethod {
-  method: string;
-  unit: string;
-  runs: ReadonlyMap<string, ReadonlyMap<string, number>>[];
-  efficiency: Efficiency;
-}
-
-export interface Threshold {
-  metric: 'precision' | 'recall';
-  interests: 'topics' | 'words';
-  floor: number;
-  target: number;
-}
-
-export interface ReportInput {
-  methods: Method[];
-  scored: ScoredMethod[];
-  cells: Cells;
-  events: string[];
-  parties: string[];
-  topics: string[];
-  words: string[];
-  thresholds: Threshold[];
-  meta: Record<string, unknown>;
-}
-
-export function shownOf(run: MethodRun, interest: string): Set<string> {
-  if (run.judged !== null) {
-    return new Set([...run.judged].filter(([, fits]) => fits.has(interest)).map(([id]) => id));
-  }
-  if (run.itemTopics === null || run.interestTopics === null) {
-    throw new Error('A run gives neither topics nor judgements');
-  }
-  return shownBy(run.itemTopics, run.interestTopics.get(interest) ?? []);
-}
-
-export function atThreshold(scores: ReadonlyMap<string, ReadonlyMap<string, number>>, threshold: number): MethodRun {
-  const judged = new Map(
-    [...scores].map(([id, byInterest]) => [
-      id,
-      new Set([...byInterest].filter(([, value]) => value >= threshold).map(([interest]) => interest)),
-    ]),
-  );
-  return { itemTopics: null, interestTopics: null, judged };
-}
-
-// Events a week on the sources' volume: SNU Now listed 243 posts, nine in ten of them events, over about six weeks;
-// extra.snu had 48 new programmes in about five (eval/collection/SET-C.md, The posts). README.md, The volume.
-export const EVENTS_PER_WEEK = 50;
-
-const GRIDS: Record<string, readonly number[]> = {
-  score: [10, 20, 30, 40, 50, 60, 70, 80, 90],
-  embed: [0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6],
-};
-
-type Kind = 'topics' | 'words';
-type Group = 'events' | '파티' | 'all';
-
-interface Pooled {
-  counts: Counts;
-  runs: number;
-  score: Score;
-  macroPrecision: number | null;
-  macroRecall: number | null;
-}
-
-// The counts of all runs together; the score is theirs, and the interval is drawn on one run's worth of cells.
-function pooled(cells: Cells, items: readonly string[], interests: readonly string[], runs: MethodRun[]): Pooled {
-  const each = interests.map((interest) =>
-    runs
-      .map((run) => countsOf(cells, items, interest, shownOf(run, interest)))
-      .reduce((sum, counts) => added(sum, counts), NO_COUNTS),
-  );
-  const scores = each.map((counts) => scoreOf(counts));
-  const counts = each.reduce((sum, interest) => added(sum, interest), NO_COUNTS);
-  return {
-    counts,
-    runs: runs.length,
-    score: scoreOf(counts),
-    macroPrecision: macro(scores.map(({ precision }) => precision)).mean,
-    macroRecall: macro(scores.map(({ recall }) => recall)).mean,
-  };
-}
-
-function shown(value: number | null): string {
-  return value === null ? '–' : value.toFixed(2);
-}
-
-// "0.81 [0.70, 0.89] N=60": the estimate, its 95% interval and the cells it rests on, per run.
-function estimate(successes: number, n: number, runs: number): string {
-  if (n === 0) {
-    return '–';
-  }
-  const perRun = Math.round(n / runs);
-  const interval = wilson(Math.round(successes / runs), perRun);
-  return `${(successes / n).toFixed(2)} [${shown(interval?.[0] ?? null)}, ${shown(interval?.[1] ?? null)}] N=${perRun}`;
-}
-
-function precisionText({ counts, runs }: Pooled): string {
-  return estimate(counts.shownFit, counts.shownFit + counts.shownNotFit, runs);
-}
-
-function recallText({ counts, runs }: Pooled): string {
-  return estimate(counts.shownFit, counts.shownFit + counts.notShownFit, runs);
-}
 
 interface Row {
   method: string;
@@ -236,7 +110,11 @@ function steadinessOf(input: ReportInput, { method, runs }: Method): Steadiness 
   const { cells, events, parties, topics, words } = input;
   const items = [...events, ...parties];
   const interests = [...topics, ...words];
-  const shownFns = runs.map((run) => (interest: string) => shownOf(run, interest));
+  const shownFns = runs.map(
+    (run) =>
+      (interest: string): Set<string> =>
+        shownOf(run, interest),
+  );
   const shownSet = (run: MethodRun, id: string): string[] =>
     interests.filter((interest) => shownOf(run, interest).has(id));
   const share = (test: (id: string) => boolean): number => items.filter((id) => test(id)).length / items.length;
@@ -252,9 +130,11 @@ function steadinessOf(input: ReportInput, { method, runs }: Method): Steadiness 
   };
 }
 
+function triple({ p, passAtK, passHatK }: Consistency): string {
+  return `${shown(p)} / ${shown(passAtK)} / ${shown(passHatK)}`;
+}
+
 function steadinessLines(steadiness: Steadiness[]): string[] {
-  const triple = ({ p, passAtK, passHatK }: Consistency): string =>
-    `${shown(p)} / ${shown(passAtK)} / ${shown(passHatK)}`;
   return [
     '## Steadiness over the runs (p / pass@k / pass^k per cell; posts whose answer is the same in every run)',
     '',
@@ -287,8 +167,11 @@ function perInterestLines(input: ReportInput, methods: Method[]): string[] {
   ];
 }
 
+function whole(value: number | null): string {
+  return value === null ? '–' : value.toFixed(0);
+}
+
 function efficiencyLines(methods: { method: string; efficiency: Efficiency | null }[]): string[] {
-  const number = (value: number | null): string => (value === null ? '–' : value.toFixed(0));
   return [
     '## Efficiency (every saved call; tokens and times per item reading)',
     '',
@@ -298,7 +181,7 @@ function efficiencyLines(methods: { method: string; efficiency: Efficiency | nul
       efficiency === null
         ? []
         : [
-            `| ${method} | ${efficiency.calls} | ${efficiency.failures} | ${efficiency.costUsd.toFixed(4)} | ${number(efficiency.inputTokensPerItem)} | ${number(efficiency.outputTokensPerItem)} | ${efficiency.tokensCounted} | ${number(efficiency.p50Ms)} | ${number(efficiency.p95Ms)} |`,
+            `| ${method} | ${efficiency.calls} | ${efficiency.failures} | ${efficiency.costUsd.toFixed(4)} | ${whole(efficiency.inputTokensPerItem)} | ${whole(efficiency.outputTokensPerItem)} | ${efficiency.tokensCounted} | ${whole(efficiency.p50Ms)} | ${whole(efficiency.p95Ms)} |`,
           ],
     ),
   ];
@@ -317,88 +200,6 @@ function wordTopicsLines(methods: Method[], words: string[]): string[] {
       return `| ${word} | ${given.join(' | ')} |`;
     }),
   ];
-}
-
-interface SweepRow {
-  threshold: number;
-  all: Score;
-  topics: Score;
-  words: Score;
-  // Events shown a week for one interest, the mean over the interests and the runs.
-  eventsPerWeek: number;
-  partiesPerTen: number;
-}
-
-function f1({ precision, recall }: Score): number {
-  return precision === null || recall === null || precision + recall === 0
-    ? 0
-    : (2 * precision * recall) / (precision + recall);
-}
-
-function sweepOf(input: ReportInput, scored: ScoredMethod): SweepRow[] {
-  const { cells, events, parties, topics, words } = input;
-  const items = [...events, ...parties];
-  const interests = [...topics, ...words];
-  return (GRIDS[scored.method] ?? []).map((threshold) => {
-    const runs = scored.runs.map((scores) => atThreshold(scores, threshold));
-    const shownIn = (part: readonly string[]): number =>
-      runs.reduce(
-        (total, run) =>
-          total +
-          interests.reduce((sum, interest) => sum + part.filter((id) => shownOf(run, interest).has(id)).length, 0),
-        0,
-      ) /
-      (interests.length * runs.length);
-    return {
-      threshold,
-      all: pooled(cells, items, interests, runs).score,
-      topics: pooled(cells, items, topics, runs).score,
-      words: pooled(cells, items, words, runs).score,
-      eventsPerWeek: (shownIn(events) / events.length) * EVENTS_PER_WEEK,
-      partiesPerTen: (shownIn(parties) / parties.length) * 10,
-    };
-  });
-}
-
-// The threshold with the best F1 over all interests and items of the development parts.
-export function chosenThreshold(rows: readonly { threshold: number; all: Score }[]): number | null {
-  let best: { threshold: number; all: Score } | null = null;
-  for (const row of rows) {
-    if (best === null || f1(row.all) > f1(best.all)) {
-      best = row;
-    }
-  }
-  return best?.threshold ?? null;
-}
-
-function sweepLines(scored: ScoredMethod, rows: SweepRow[]): string[] {
-  return [
-    `## ${scored.method}: ${scored.unit}, by threshold (pooled over ${scored.runs.length} run(s), all items)`,
-    '',
-    '| Threshold | Precision | Recall | Topics P / R | Words P / R | Events shown a week, one interest | 파티 shown of 10 |',
-    '| --- | --- | --- | --- | --- | --- | --- |',
-    ...rows.map(
-      ({ threshold, all, topics, words, eventsPerWeek, partiesPerTen }) =>
-        `| ${threshold} | ${shown(all.precision)} | ${shown(all.recall)} | ${shown(topics.precision)} / ${shown(topics.recall)} | ${shown(words.precision)} / ${shown(words.recall)} | ${eventsPerWeek.toFixed(1)} | ${partiesPerTen.toFixed(1)} |`,
-    ),
-    '',
-    `Chosen on the development parts (best F1): ${chosenThreshold(rows) ?? '–'}.`,
-  ];
-}
-
-function chosenMethods(sweeps: { scored: ScoredMethod; rows: SweepRow[] }[]): Method[] {
-  return sweeps.flatMap(({ scored, rows }) => {
-    const threshold = chosenThreshold(rows);
-    return threshold === null
-      ? []
-      : [
-          {
-            method: `${scored.method} ≥ ${threshold}`,
-            runs: scored.runs.map((scores) => atThreshold(scores, threshold)),
-            efficiency: scored.efficiency,
-          },
-        ];
-  });
 }
 
 export function report(input: ReportInput): { markdown: string; json: unknown } {
@@ -433,7 +234,7 @@ export function report(input: ReportInput): { markdown: string; json: unknown } 
   ];
   const json = {
     meta,
-    rows: rows.map(({ method, kind, group, pooled: score }) => ({ method, kind, group, ...score })),
+    rows: rows.map(({ method, kind, group, pooled: score }) => ({ method, kind, group, pooled: score })),
     steadiness,
     sweeps: sweeps.map(({ scored, rows: sweep }) => ({ method: scored.method, unit: scored.unit, rows: sweep })),
     efficiency: [...input.methods, ...input.scored].map(({ method, efficiency }) => ({ method, efficiency })),
