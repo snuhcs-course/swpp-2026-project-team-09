@@ -5,6 +5,7 @@
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -254,6 +255,34 @@ describe('a refused save', () => {
     expect(screen.getByTestId('toast-layer')).toHaveTextContent(words);
     expect(screen.getByRole('header', { name: '수업 추가' })).toBeVisible();
     expect(screen.getByRole('button', { name: '저장' })).toBeEnabled();
+  });
+});
+
+describe('the 과목명 field', () => {
+  // P06 ticket 211: a course name with its bracketed subtitle runs past the 30 characters the field took.
+  it('takes a course name of 60 characters and no more', async () => {
+    const user = await openTimetable();
+
+    await user.press(screen.getByRole('button', { name: '수업 추가' }));
+    await pass(500);
+    await user.type(screen.getByLabelText('과목명'), '가'.repeat(61));
+
+    expect(screen.getByLabelText('과목명')).toHaveDisplayValue('가'.repeat(60));
+  });
+});
+
+describe('a save refused for its course name', () => {
+  it('says how long a course name may be, and stays open', async () => {
+    const refusal = { statusCode: 400, message: ['courseName: Too big: expected string to have <=60 characters'] };
+    jest.spyOn(mockClient, 'addClass').mockRejectedValue(new ApiError(400, null, refusal));
+    const user = await openTimetable();
+
+    await fillClass(user, ['토']);
+    await user.press(screen.getByRole('button', { name: '저장' }));
+    await pass(500);
+
+    expect(screen.getByTestId('toast-layer')).toHaveTextContent('과목명은 60자까지 쓸 수 있어요');
+    expect(screen.getByRole('header', { name: '수업 추가' })).toBeVisible();
   });
 });
 

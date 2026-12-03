@@ -4,8 +4,10 @@
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-22  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { CLASS_NAME_LENGTH } from '@/features/timetable/version-checks';
 import { centreY, clipWord, type Word } from './words';
 
 // ④ A block's name and room, from the OCR lines inside it.
@@ -13,7 +15,6 @@ import { centreY, clipWord, type Word } from './words';
 // A room as SNUTT and 에브리타임 print it: a building number and up to three more parts (`302-311-1`, `43-2-B101`,
 // `500-L308`, `43-1`, `26-404`).
 export const ROOM_PATTERN = /^\d{1,3}(?:-[A-Z]?\d{1,4}){0,3}$/u;
-export const NAME_LENGTH = 30;
 
 // One OCR line as far as it lies inside a block.
 export interface BlockLine {
@@ -108,7 +109,7 @@ const JOINS_WITH_SPACE = /[A-Za-z0-9]/u;
 
 // The name lines joined: Korean lines without a space, a join where either side is a Latin letter or a digit with one
 // (`공학수학` + `2` → `공학수학 2`). A name cut with `…` keeps the part read; a stray `|` (a block's edge read as a
-// letter) is dropped. At most 30 characters.
+// letter) is dropped. At most 60 characters.
 export function joinName(lines: readonly string[]): string {
   let name = '';
   for (const line of lines) {
@@ -120,7 +121,7 @@ export function joinName(lines: readonly string[]): string {
     }
   }
   const cleaned = name.replace(/(?:…|\.{2,})\s*$/u, '').trim();
-  return Array.from(cleaned).slice(0, NAME_LENGTH).join('').trim();
+  return Array.from(cleaned).slice(0, CLASS_NAME_LENGTH).join('').trim();
 }
 
 // A line of a room part holds only what rooms are written with: digits, capitals, hyphens, and the `/` or `,` between

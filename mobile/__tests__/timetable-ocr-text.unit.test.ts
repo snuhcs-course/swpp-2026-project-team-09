@@ -4,6 +4,7 @@
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-22  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Place } from '@/api/types';
@@ -100,10 +101,10 @@ describe('a block’s text', () => {
     expect(joinName(['|인공지능 이론', '|및 응용 세미나'])).toBe('인공지능 이론및 응용 세미나');
   });
 
-  it('keeps a name cut with … as read, without the …, and cuts a name at 30 characters', () => {
+  it('keeps a name cut with … as read, without the …, and cuts a name at 60 characters', () => {
     expect(joinName(['컴퓨팅 살펴…'])).toBe('컴퓨팅 살펴');
     expect(joinName(['컴퓨팅 살펴...'])).toBe('컴퓨팅 살펴');
-    expect(Array.from(joinName(['가'.repeat(40)]))).toHaveLength(30);
+    expect(Array.from(joinName(['가'.repeat(70)]))).toHaveLength(60);
   });
 });
 

@@ -3,6 +3,7 @@
  *
  * 2026-10-04  Fable 5.1  prompted by fyoon46
  * 2026-10-06  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -48,7 +49,7 @@ describe('A class with an invalid field', () => {
   it.each([
     ['courseName', 'an empty course name', aClass(null, { courseName: '' })],
     ['courseName', 'a blank course name', aClass(null, { courseName: '   ' })],
-    ['courseName', 'a course name longer than 30 characters', aClass(null, { courseName: 'a'.repeat(31) })],
+    ['courseName', 'a course name longer than 60 characters', aClass(null, { courseName: 'a'.repeat(61) })],
     ['times', 'no times', aClass(null, { times: [] })],
     [
       'times',
@@ -112,7 +113,7 @@ describe('A class at a limit', () => {
     const { accessToken } = await signIn(app);
     // Ten times, in the order they are answered.
     const sent = {
-      courseName: 'a'.repeat(30),
+      courseName: 'a'.repeat(60),
       times: [
         early('monday'),
         late('monday'),
@@ -130,6 +131,17 @@ describe('A class at a limit', () => {
     const added = await addClass(app, accessToken, sent);
 
     expect(withoutIds(added)).toEqual(sent);
+  });
+
+  // P06 ticket 211: a real SNU course name with its bracketed subtitle, past the 30 characters a class had.
+  it('is accepted with a course name of 31 to 60 characters', async () => {
+    const { accessToken } = await signIn(app);
+    const courseName = '인공지능특강 (멀티모달 인공지능을 위한 파운데이션 모델과 피지컬 월드)';
+    expect(courseName.length).toBeGreaterThan(30);
+
+    const added = await addClass(app, accessToken, aClass(placeId, { courseName }));
+
+    expect(added).toMatchObject({ courseName });
   });
 });
 

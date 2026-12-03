@@ -3,6 +3,7 @@
  *
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { lesson, read } from './support/timetable-import';
@@ -74,12 +75,19 @@ describe('a class the main server would refuse as read', () => {
     expect(plan?.classes[0]?.times[0]?.room).toBeNull();
   });
 
-  it('cuts a name past 30 characters to 30', () => {
+  it('keeps a name of up to 60 characters whole and cuts a longer one to 60 (P06 ticket 211)', () => {
     const name = '인공지능특강 (멀티모달 인공지능을 위한 파운데이션 모델과 피지컬 월';
-    const plan = importPlan(read(null, [lesson(name, 'friday', '13:00', '15:50')]), []);
+    const longer = `${name} ${'가'.repeat(30)}`;
+    const plan = importPlan(
+      read(null, [lesson(name, 'friday', '13:00', '15:50'), lesson(longer, 'monday', '13:00', '15:50')]),
+      [],
+    );
 
     expect(plan?.leftOut).toBe(0);
-    expect(plan?.classes[0]?.courseName).toBe(Array.from(name).slice(0, 30).join('').trim());
+    expect(plan?.classes.map(({ courseName }) => courseName)).toEqual([
+      Array.from(longer).slice(0, 60).join('').trim(),
+      name,
+    ]);
   });
 
   it('merges two crossing times of one class into one', () => {
