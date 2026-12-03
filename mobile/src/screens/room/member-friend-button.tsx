@@ -5,6 +5,7 @@
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -14,9 +15,10 @@ import { friendRequestsQuery, friendsQuery } from '@/api/queries';
 import type { Friend } from '@/api/types';
 import type { FriendRequests } from '@/api/waiting-types';
 import { Button, useToast } from '@/design-system';
+import { useBefriend } from '@/features/friends/friend-sheet-asked';
 import { useFriendChanges } from '@/features/friends/use-friend-changes';
 import type { MemberView } from '@/features/quests/room-adapter';
-import { becameFriends, NO_ANSWER } from '../friends/words';
+import { NO_ANSWER } from '../friends/words';
 
 // Where the User stands with another member: a Friend, a request one of them sent, or neither.
 export type MemberFriendship =
@@ -47,28 +49,32 @@ function refusedWords(error: unknown): string {
   return (error instanceof ApiError && error.code !== null ? REFUSED[error.code] : undefined) ?? NO_ANSWER;
 }
 
-// Sends a member a Friend Request, or accepts theirs, and toasts what came of it.
+// Sends a member a Friend Request, or accepts theirs: a request sent is toasted, and a friendship made opens the new
+// Friend's sheet.
 export function useFriendPresses(): {
   send: (member: MemberView) => void;
   accept: (member: MemberView, requestId: string) => void;
 } {
   const changes = useFriendChanges();
   const showToast = useToast();
+  const befriend = useBefriend();
   const refusedToast = (error: unknown): void => {
     showToast(refusedWords(error), { icon: 'failure' });
   };
   return {
     send: (member) => {
-      changes.sendFriendRequestToUser(member.id).then(({ status }) => {
-        showToast(status === 'friends' ? becameFriends(member.name) : `${member.name}님에게 친구 요청을 보냈어요`, {
-          icon: 'success',
-        });
+      befriend(
+        member.name,
+        () => changes.sendFriendRequestToUser(member.id),
+        ({ status }) => status === 'friends',
+      ).then(({ status }) => {
+        if (status !== 'friends') {
+          showToast(`${member.name}님에게 친구 요청을 보냈어요`, { icon: 'success' });
+        }
       }, refusedToast);
     },
     accept: (member, requestId) => {
-      changes.acceptFriendRequest(requestId).then(() => {
-        showToast(becameFriends(member.name), { icon: 'success' });
-      }, refusedToast);
+      befriend(member.name, () => changes.acceptFriendRequest(requestId)).catch(refusedToast);
     },
   };
 }

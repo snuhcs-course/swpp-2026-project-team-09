@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -58,7 +59,7 @@ function shownFriends(): string[] {
 // The groups' heads over the Friends, not the received requests' above the chips.
 function sectionHeaders(): unknown[] {
   return within(screen.getByTestId('friend-panel-list'))
-    .getAllByRole('header')
+    .queryAllByRole('header')
     .map((header) => header.props.children as unknown)
     .filter((words) => typeof words === 'string' && words.includes(' · '));
 }
@@ -138,7 +139,7 @@ describe("the friend panel's search and chips", () => {
     await user.press(screen.getByRole('button', { name: '지우기' }));
     await user.type(screen.getByLabelText(SEARCH), '김민');
     expect(shownFriends()).toEqual(['김민준']);
-    expect(sectionHeaders()).toEqual(['위치 켜짐 · 1']);
+    expect(sectionHeaders()).toEqual([]);
 
     await user.press(screen.getByRole('button', { name: '지우기' }));
     await user.type(screen.getByLabelText(SEARCH), '서지');
@@ -216,5 +217,16 @@ describe("the friend panel's footer and buttons", () => {
 
     expect(screen.queryByRole('header', { name: '친구 12' })).toBeNull();
     expect(shownAddress()).toBe('/me/friends/add');
+  });
+});
+
+// P06-205: the owner found "위치 꺼짐 · 2" under the chip 위치 꺼짐 saying it again.
+describe("the friend panel's group heads", () => {
+  it('show in no chip of one group', async () => {
+    const user = await openPanel();
+
+    await user.press(screen.getByRole('button', { name: '위치 꺼짐 2' }));
+
+    expect(sectionHeaders()).toEqual([]);
   });
 });

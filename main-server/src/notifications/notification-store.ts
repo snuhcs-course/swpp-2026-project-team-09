@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Injectable } from '@nestjs/common';
@@ -35,13 +36,14 @@ function fieldsOf({ at, title, ahead, line, body, rings }: Kept): Fields {
 export class NotificationStore {
   constructor(private readonly prisma: PrismaService) {}
 
-  // A schedule makes it to be sent again, even when it was sent, and unread again.
-  async keep(userId: string, kept: Kept): Promise<void> {
+  // A schedule makes it to be sent again, even when it was sent, and unread again, unless it is kept as read at its time.
+  async keep(userId: string, kept: Kept, read = false): Promise<void> {
     const key = keyOf(userId, kept.kind, kept.card, kept.about);
+    const readAt = read ? kept.at : null;
     await this.prisma.notification.upsert({
       where: { userId_kind_cardKind_cardId_about: key },
-      create: { ...key, ...fieldsOf(kept) },
-      update: { ...fieldsOf(kept), sentAt: null, readAt: null },
+      create: { ...key, ...fieldsOf(kept), readAt },
+      update: { ...fieldsOf(kept), sentAt: null, readAt },
     });
   }
 

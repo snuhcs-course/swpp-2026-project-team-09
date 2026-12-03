@@ -5,6 +5,7 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { userEvent } from '@testing-library/react-native';
@@ -143,7 +144,7 @@ describe('the accept screen reached from the stopped app on Android', () => {
     await pass(1000);
 
     expect(screen.queryByRole('header', { name: INVITE })).toBeNull();
-    expect(screen.getByText('유지안님과 친구가 됐어요')).toBeVisible();
+    expect(screen.getByRole('header', { name: '유지안님과 친구가 됐어요' })).toBeVisible();
     expect(mockFriendships.listFriends().map(({ name }) => name)).toContain('유지안');
   });
 

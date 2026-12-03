@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -83,14 +84,13 @@ export function ReceivedRequests({ onLeave }: { onLeave: () => void }): ReactEle
 }
 
 const styles = StyleSheet.create({
-  // A tinted band across the panel, its rows inside the Friends' insets.
+  // On the panel's own ground, its rows inside the Friends' insets, a hairline under it (P06 ticket 205).
   block: {
     marginTop: space[3],
-    marginLeft: 0,
-    marginRight: 0,
     paddingLeft: FRIEND_PANEL_INSET.left,
     paddingRight: FRIEND_PANEL_INSET.right,
-    backgroundColor: color.blue50,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.border,
   },
   buttons: { flexDirection: 'row', gap: space[2] },
   more: { alignItems: 'center', paddingVertical: space[3] },
