@@ -192,11 +192,11 @@ describe("the friend panel's rows and footer", () => {
     expect(list.getByText('심리학과')).toBeVisible();
   });
 
-  it('has "위치 공유 설정" and "친구 추가" as two buttons of one width on the footer floor', async () => {
+  it('has "공유 설정" and "친구 추가" as two buttons of one width on the footer floor', async () => {
     await openPanel();
 
     const floor = within(screen.getByTestId('footer-floor'));
-    const share = floor.getByRole('button', { name: '위치 공유 설정' });
+    const share = floor.getByRole('button', { name: '공유 설정' });
     const add = floor.getByRole('button', { name: '친구 추가' });
     expect(screen.getByTestId('friend-panel-share')).toHaveStyle({ flex: 1 });
     expect(screen.getByTestId('friend-panel-add')).toHaveStyle({ flex: 1 });

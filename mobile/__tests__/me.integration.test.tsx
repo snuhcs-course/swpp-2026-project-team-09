@@ -11,7 +11,6 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Fable 5.2  prompted by fyoon46
- * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import * as Location from 'expo-location';
@@ -202,12 +201,12 @@ describe('the 위치 공유 card', () => {
     expect(screen.getByText('화면이 꺼져도 30초마다 위치를 보내요')).toBeVisible();
   });
 
-  it('is outlined when the friend panel\'s "위치 공유 설정" shows it, and the outline goes after 1.2 s', async () => {
+  it('is outlined when the friend panel\'s "공유 설정" shows it, and the outline goes after 1.2 s', async () => {
     const user = await openMain();
     await user.press(screen.getByRole('button', { name: FRIEND_PILL }));
     await pass(300);
 
-    await user.press(screen.getByRole('button', { name: '위치 공유 설정' }));
+    await user.press(screen.getByRole('button', { name: '공유 설정' }));
     await pass(500);
 
     expect(screen.getByRole('tab', { name: '내 정보' })).toBeSelected();

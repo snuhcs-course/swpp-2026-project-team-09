@@ -129,7 +129,7 @@ function Groups({ friends, onMeet, onShow }: GroupsProps): ReactElement {
   );
 }
 
-// "위치 공유 설정" and "＋ 친구 추가", two buttons of one width on the footer floor (P06 ticket 191): each closes the panel and
+// "공유 설정" and "＋ 친구 추가", two buttons of one width on the footer floor (P06 ticket 191): each closes the panel and
 // shows its screen.
 function Footer({ onLeave, more }: { onLeave: () => void; more: boolean }): ReactElement {
   const { bottom } = useSafeAreaInsets();
@@ -146,7 +146,7 @@ function Footer({ onLeave, more }: { onLeave: () => void; more: boolean }): Reac
       <View style={styles.buttons}>
         <View style={styles.half} testID="friend-panel-share">
           <Button full onPress={onShare} size="lg" variant="secondary">
-            위치 공유 설정
+            공유 설정
           </Button>
         </View>
         <View style={styles.half} testID="friend-panel-add">

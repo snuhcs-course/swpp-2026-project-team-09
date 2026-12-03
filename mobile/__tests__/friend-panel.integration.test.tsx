@@ -189,21 +189,21 @@ describe("the friend panel's footer and buttons", () => {
   it.each([
     ["the frame's twelve Friends", undefined],
     ['no Friends', 'listFriends'],
-  ])('has "위치 공유 설정" and "친구 추가" but no banner of how many share, with %s', async (_, empty) => {
+  ])('has "공유 설정" and "친구 추가" but no banner of how many share, with %s', async (_, empty) => {
     if (empty !== undefined) {
       process.env.EXPO_PUBLIC_MOCK_EMPTY = empty;
     }
     await openPanel();
 
     expect(screen.queryByText(/명과 위치 공유 중$/u)).toBeNull();
-    expect(screen.getByRole('button', { name: '위치 공유 설정' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '공유 설정' })).toBeVisible();
     expect(screen.getByRole('button', { name: '친구 추가' })).toBeVisible();
   });
 
-  it('closes and shows 내 정보 at its 위치 공유 card from "위치 공유 설정"', async () => {
+  it('closes and shows 내 정보 at its 위치 공유 card from "공유 설정"', async () => {
     const user = await openPanel();
 
-    await user.press(screen.getByRole('button', { name: '위치 공유 설정' }));
+    await user.press(screen.getByRole('button', { name: '공유 설정' }));
 
     expect(screen.queryByRole('header', { name: '친구 12' })).toBeNull();
     expect(screen.getByRole('tab', { name: '내 정보' })).toBeSelected();
