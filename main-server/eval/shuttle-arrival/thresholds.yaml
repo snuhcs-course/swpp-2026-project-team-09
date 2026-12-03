@@ -25,5 +25,5 @@ reasoning: >-
   the held-out day is expected to do somewhat worse. The bars keep the development day's ±2-minute share and allow two
   more points of early arrivals, since missing the car costs the User more than waiting for it. The 5-minute lead is
   the one a User acts on when deciding to set out for the stop. Everything else (the other leads, MAE, the late share,
-  the bands, the reference methods) is reported without a threshold. The margins were set by the orchestrating session
-  under the user's delegation.
+  the bands, the reference methods) is reported without a threshold. The margins were set before the held-out day was
+  read.

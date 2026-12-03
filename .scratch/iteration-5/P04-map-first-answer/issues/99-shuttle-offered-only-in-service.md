@@ -27,7 +27,7 @@ and the operator page's text, collected into `shuttle_routes.service_hours` and 
 The fallback waits have a source after all: 210 s is half the 7-minute interval and 600 s half the 20-minute one,
 the operator's stated intervals. The development day's logs (`eval/shuttle-arrival/results/methods-*.md`) give longer
 average waits: 336 / 293 / 355 / 340 s for 08–11 / 11–14 / 14–17 / 17–19, since cars bunch and Σh²/2Σh exceeds half
-the mean interval; and no car moved in 19–21. The PM decided on 2026-11-05 (#201) to ship no logged wait until a
+the mean interval; and no car moved in 19–21. It was decided on 2026-11-05 (#201) to ship no logged wait until a
 third logged day agrees.
 
 ## Tests that fail first
@@ -45,8 +45,7 @@ changes with the fix.
 ## The smallest fix
 
 1. **Now:** in `shuttleOf`, no reported car → no shuttle. The words the product has, `NOT_RUNNING`, say "(평일
-   8–21시)", which is wrong inside those hours; a line such as "지금 다니는 셔틀이 없어요" is missing and needs your
-   wording.
+   8–21시)", which is wrong inside those hours; a line such as "지금 다니는 셔틀이 없어요" is missing and needs wording.
 2. **Later:** `serviceBand` also reads a seed calendar (`seed/shuttle-calendar.json`): the public holidays and
    개교기념일 of the year, and the term and vacation dates (vacation runs 08–18). The term dates need a person to fill
    them from the academic calendar.
