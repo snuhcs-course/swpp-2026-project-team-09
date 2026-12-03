@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -22,9 +23,8 @@ import { TopicsModel } from './topics-model.js';
 
 export const JOB_FAIR = '2026 하반기 채용박람회';
 export const BADMINTON = '배드민턴 칠 사람';
-// Read alike: the second is 테니스 when 테니스 is in use, and a word of its own when it is not.
-export const TENNIS_LESSON = '테니스 원데이 클래스';
-export const TENNIS_CLUB = '테니스 동아리 설명회';
+// A post no list topic fits.
+export const KARAOKE = '코노 갈 사람';
 
 // The app with the topics stand-in, and the step the tests run themselves.
 export class InterestsStage {
@@ -37,12 +37,13 @@ export class InterestsStage {
   private step!: TopicsStep;
 
   async start(): Promise<void> {
-    this.topics.answer(JOB_FAIR, ['채용']);
-    this.topics.answer(BADMINTON, ['배드민턴', '운동']);
-    this.topics.answer('채용 관련 행사', ['채용']);
-    this.topics.answer('배드민턴', ['배드민턴']);
-    this.topics.answer(TENNIS_LESSON, ['테니스']);
-    this.topics.answer(TENNIS_CLUB, (inUse) => (inUse.includes('테니스') ? ['테니스'] : ['테니스동아리']));
+    this.topics.answer(JOB_FAIR, ['진로·취업']);
+    this.topics.answer(BADMINTON, ['운동', '친목·축제']);
+    this.topics.answer(KARAOKE, []);
+    this.topics.answer('채용 관련 행사', ['진로·취업']);
+    this.topics.answer('채용', ['진로·취업']);
+    this.topics.answer('배드민턴', ['운동']);
+    this.topics.answer('노래방', []);
     this.app = await startApp(inject('settings'), [], undefined, this.topics.model);
     this.prisma = connectToDatabase();
     this.step = this.app.get((await import('../src/interests/topics-step.service.js')).TopicsStep);

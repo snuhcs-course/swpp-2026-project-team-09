@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -50,27 +51,27 @@ describe('watchInterest', () => {
 
     const response = await send(user, '채용 관련 행사 뜨면 알려 줘', [
       { tool: 'watchInterest', input: { words: '채용 관련 행사' } },
-      topics('채용'),
+      topics('진로·취업'),
       { text: '채용 관련 행사를 지켜볼게요.' },
     ]);
 
     expect(response.status).toBe(200);
-    expect(model.toolResults()).toEqual([{ result: 'watching', words: '채용 관련 행사', topics: ['채용'] }]);
-    expect((await interestsOf(user)).body).toMatchObject([{ words: '채용 관련 행사', topics: ['채용'] }]);
+    expect(model.toolResults()).toEqual([{ result: 'watching', words: '채용 관련 행사', topics: ['진로·취업'] }]);
+    expect((await interestsOf(user)).body).toMatchObject([{ words: '채용 관련 행사', topics: ['진로·취업'] }]);
   });
 });
 
 describe('unwatchInterest', () => {
   it('removes the interest whose topic is the words', async () => {
     const user = await signInUser(app);
-    model.script(topics('배드민턴'));
+    model.script(topics('운동'));
     await withAccessToken(request(app.getHttpServer()).post('/interests'), user.accessToken).send({
       words: '배드민턴 모임',
     });
 
-    const response = await send(user, '배드민턴 이제 그만 알려 줘', [
-      { tool: 'unwatchInterest', input: { words: '배드민턴' } },
-      { text: '이제 배드민턴은 알려 드리지 않아요.' },
+    const response = await send(user, '운동 이제 그만 알려 줘', [
+      { tool: 'unwatchInterest', input: { words: '운동' } },
+      { text: '이제 운동은 알려 드리지 않아요.' },
     ]);
 
     expect(response.status).toBe(200);

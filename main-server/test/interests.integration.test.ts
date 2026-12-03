@@ -32,20 +32,26 @@ describe('POST /interests', () => {
     const second = await stage.watch(user, '배드민턴');
 
     expect(first.status).toBe(201);
-    expect(interestSchema.parse(first.body)).toMatchObject({ words: '채용 관련 행사', topics: ['채용'] });
+    expect(interestSchema.parse(first.body)).toMatchObject({ words: '채용 관련 행사', topics: ['진로·취업'] });
     const listed = z.array(interestSchema).parse((await stage.get(user, '/interests')).body);
     expect(listed.map(({ words }) => words)).toEqual(['배드민턴', '채용 관련 행사']);
     expect(listed[1]).toEqual(first.body);
     expect(second.status).toBe(201);
   });
 
-  it('keeps the words as one topic when the model gives none', async () => {
+  it('keeps the words as one topic when the call fails', async () => {
     stage.topics.answer('#고장 난 말', 'fail');
     const user = await stage.user();
 
     const response = await stage.watch(user, '#고장 난 말');
 
     expect(response.body).toMatchObject({ words: '#고장 난 말', topics: ['고장난말'] });
+  });
+
+  it('keeps words no list topic fits with no topics', async () => {
+    const response = await stage.watch(await stage.user(), '노래방');
+
+    expect(response.body).toMatchObject({ words: '노래방', topics: [] });
   });
 
   it('keeps nothing new for the same words, written another way', async () => {

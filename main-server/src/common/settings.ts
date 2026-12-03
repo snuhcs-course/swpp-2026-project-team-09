@@ -25,6 +25,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { createPrivateKey, createPublicKey } from 'node:crypto';
@@ -199,6 +200,13 @@ export const settingsSchema = z
     // How often, in seconds, the topics of new events and recruiting Quests are read (README.md: Interests). 0 never,
     // so an empty value is refused rather than read as 0.
     TOPICS_TICK_SECONDS: z.string().regex(/^\d+$/u).default('60').pipe(z.coerce.number<string>().max(3600)),
+    // Whether each topics step also reads again, a few at a time, what was given free topics before the fixed list
+    // (README.md: Interests): the watched interests, and the live events and recruiting Quests, without telling anyone.
+    // It rewrites stored topics, so it is "off" until the user turns it on.
+    TOPICS_RELIST: z
+      .enum(['on', 'off'])
+      .default('off')
+      .transform((value) => value === 'on'),
     // How the server prints its log: "text" is NestJS's coloured text, "json" one JSON line per entry, as Production's
     // log collector reads them (README.md: Logging). src/common/logger.ts reads it before the application is created.
     LOG_FORMAT: z.enum(['text', 'json']).default('text'),
