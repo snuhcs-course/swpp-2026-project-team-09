@@ -34,6 +34,7 @@ import { hasTimeOfDay } from './time-of-day.js';
 import { enclosingLines, normalised, quotedPieces } from './quoted-lines.js';
 import { type PostSourceSettings } from './post-sources.js';
 import { verdictOf } from './session-verdict.js';
+import { roughEndDropped } from './rough-ends.js';
 import { sessionNumber, timesConsistent } from './times-consistent.js';
 
 // The server's checks of a Judgement (ADR 0008). The model decides nothing: a session is published only when every
@@ -241,7 +242,7 @@ export function checkedSessions({ announcesEvent, sessions }: JudgementAnswer, c
   });
   const isNew = (start: string): boolean =>
     !context.readStarts.some((read) => read.getTime() === readJudgedTime(start)?.at.getTime());
-  return checked.flatMap((session) => openDays(session, isNew));
+  return checked.flatMap((session) => openDays(roughEndDropped(session, context.post), isNew));
 }
 
 // Whether a Draft is the one the worker read this session into: it has the session's start, or its day alone.
