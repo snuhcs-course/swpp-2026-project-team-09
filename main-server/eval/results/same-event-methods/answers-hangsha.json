@@ -1,0 +1,61 @@
+{
+ "calls": {
+  "judgements": {},
+  "choices": {}
+ },
+ "hangsha": {
+  "snu-177848": {
+   "items": [
+    {
+     "id": "1",
+     "duplicateOfEventId": "extra-PGM012002396#1",
+     "confidence": "high",
+     "reason": "Same seminar: SNU AI.MED Talks 26 20th seminar, same speaker (Soundable Health CEO Song Ji-young), same topic, same date and time 17:00-18:30 KST (08:00Z), same venue and organiser."
+    }
+   ]
+  },
+  "snu-178016": {
+   "items": [
+    {
+     "id": "2",
+     "duplicateOfEventId": "extra-PGM012001882#1",
+     "confidence": "high",
+     "reason": "Both describe the 6th session, 「횡단의 비교사회학」, with the same start time (2026-11-11 14:00 KST), the same in-person venue (중앙도서관 관정관 3층 양두석홀) and the same lecturer, 김란."
+    },
+    {
+     "id": "1",
+     "duplicateOfEventId": "extra-PGM012002398#1",
+     "confidence": "high",
+     "reason": "Both describe the 7th session, 「저널 편집자의 관심을 끄는 논문 구조화 방법」, with the same start time (2026-11-12 15:00 KST), the same online format and the same lecturer, 이미경 박사, whose affiliation is phrased differently in the two sources."
+    },
+    {
+     "id": "3",
+     "duplicateOfEventId": "extra-PGM012002397#1",
+     "confidence": "high",
+     "reason": "Both describe the 8th session, 「디자인 개발 연구, 어떻게 논문이 되는가」, with the same start time (2026-11-13 10:30 KST), the same in-person venue and the same lecturer, 이소현."
+    }
+   ]
+  }
+ },
+ "raw": {
+  "snu-177848": [
+   "{\"items\":[{\"id\":\"1\",\"duplicateOfEventId\":\"extra-PGM012002396#1\",\"confidence\":\"high\",\"reason\":\"Same seminar: SNU AI.MED Talks 26 20th seminar, same speaker (Soundable Health CEO Song Ji-young), same topic, same date and time 17:00-18:30 KST (08:00Z), same venue and organiser.\"}]}"
+  ],
+  "snu-178016": [
+   "{\"items\":[{\"id\":\"2\",\"duplicateOfEventId\":\"extra-PGM012001882#1\",\"confidence\":\"high\",\"reason\":\"Both describe the 6th session, 「횡단의 비교사회학」, with the same start time (2026-11-11 14:00 KST), the same in-person venue (중앙도서관 관정관 3층 양두석홀) and the same lecturer, 김란.\"},{\"id\":\"1\",\"duplicateOfEventId\":\"extra-PGM012002398#1\",\"confidence\":\"high\",\"reason\":\"Both describe the 7th session, 「저널 편집자의 관심을 끄는 논문 구조화 방법」, with the same start time (2026-11-12 15:00 KST), the same online format and the same lecturer, 이미경 박사, whose affiliation is phrased differently in the two sources.\"},{\"id\":\"3\",\"duplicateOfEventId\":\"extra-PGM012002397#1\",\"confidence\":\"high\",\"reason\":\"Both describe the 8th session, 「디자인 개발 연구, 어떻게 논문이 되는가」, with the same start time (2026-11-13 10:30 KST), the same in-person venue and the same lecturer, 이소현.\"}]}"
+  ]
+ },
+ "usage": {
+  "calls": 2,
+  "tokens": {
+   "inputTokens": 8087,
+   "outputTokens": 1153,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0
+  },
+  "costUsd": 0.0013852
+ },
+ "modelIds": [
+  "anthropic/claude-haiku-5.5"
+ ]
+}

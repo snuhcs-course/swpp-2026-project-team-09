@@ -5,6 +5,8 @@
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -20,6 +22,7 @@ import { type JudgedSession } from './judgement-answer.js';
 import { periodEndAt, readJudgedTime } from './judgement-time.js';
 import { type PostWithOwnSessions } from './judgements.service.js';
 import { attachSession, type OwnDraft, ownDraftOf, type PostSession, startsDiffer } from './same-event.js';
+import { adoptDraft } from './same-event-candidates.js';
 import { type Compared, compared, OWN, type StepSwitches } from './session-comparison.js';
 import { type SessionVerdict } from './session-verdict.js';
 
@@ -96,8 +99,9 @@ async function settleOneReadByRules(
   switches: StepSwitches,
 ): Promise<boolean> {
   const { id, title } = session.globalEvent;
-  const decision = await compared(tx, { title, startsAt }, session.sourcePostId, switches);
-  if (decision.kind === 'attach') {
+  const { endsAt } = session.globalEvent;
+  const decision = await compared(tx, { title, startsAt, endsAt }, session.sourcePostId, switches);
+  if (decision.kind === 'attach' && !decision.adopts) {
     if (session.timeStated) {
       await flagIfTimesDiffer(tx, decision, startsAt);
     }
@@ -116,6 +120,9 @@ async function settleOneReadByRules(
     where: { id, state: GlobalEventState.draft, version: 1 },
     data: { state: GlobalEventState.published, publicationRoute: PublicationRoute.rule, publishedAt: new Date() },
   });
+  if (count > 0 && decision.kind === 'attach') {
+    await adoptDraft(tx, decision.globalEventId, id, decision.reason, decision.attachedBy);
+  }
   return count > 0;
 }
 
@@ -248,8 +255,9 @@ export async function settleJudgedSession(
 ): Promise<{ globalEventId: string | null; published: boolean }> {
   const { title, description } = draft?.globalEvent ?? post.sessions[0]?.globalEvent ?? EMPTY_POST;
   const { startsAt } = values;
-  const decision = startsAt === null ? OWN : await compared(tx, { title, startsAt }, post.id, switches);
-  if (decision.kind === 'attach' && startsAt !== null) {
+  const decision =
+    startsAt === null ? OWN : await compared(tx, { title, startsAt, endsAt: values.endsAt }, post.id, switches);
+  if (decision.kind === 'attach' && !decision.adopts && startsAt !== null) {
     await flagIfTimesDiffer(tx, decision, startsAt);
     await attachJudged(tx, post.id, draft, number, decision, ownDraftOf({ ...values, title, description }));
     return { globalEventId: decision.globalEventId, published: false };
@@ -264,6 +272,9 @@ export async function settleJudgedSession(
   const globalEventId = await (draft === undefined
     ? createEvent(tx, post, number, values)
     : publishDraft(tx, draft.globalEventId, values));
+  if (globalEventId !== null && decision.kind === 'attach') {
+    await adoptDraft(tx, decision.globalEventId, globalEventId, decision.reason, decision.attachedBy);
+  }
   return { globalEventId, published: globalEventId !== null };
 }
 
@@ -300,8 +311,13 @@ export async function settleUnpublishedSession(
   const { title, description } = draft?.globalEvent ?? post.sessions[0]?.globalEvent ?? EMPTY_POST;
   const { startsAt } = values;
   const decision =
-    !comparable || startsAt === null ? OWN : await compared(tx, { title, startsAt }, post.id, switches, false);
+    !comparable || startsAt === null
+      ? OWN
+      : await compared(tx, { title, startsAt, endsAt: values.endsAt }, post.id, switches, false);
   if (decision.kind === 'attach') {
+    if (startsAt !== null) {
+      await flagIfTimesDiffer(tx, decision, startsAt);
+    }
     await attachJudged(tx, post.id, draft, number, decision, ownDraftOf({ ...values, title, description }));
     return decision.globalEventId;
   }

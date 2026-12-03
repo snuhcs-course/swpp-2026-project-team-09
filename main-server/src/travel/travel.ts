@@ -4,6 +4,7 @@
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { existsSync } from 'node:fs';
@@ -37,7 +38,8 @@ export interface ShuttleWay {
   // The timing's average wait at the boarding stop.
   waitSeconds: number;
   walkFromStopSeconds: number;
-  // The ride to the boarding stop from each stop of the loop, in loop order, 0 from the boarding stop itself.
+  // The ride to the boarding stop from each stop of the loop, in loop order, 0 from the boarding stop itself, at the
+  // arrival estimate's percentile (P04 ticket 100).
   ridesToBoarding: number[];
   // One lap of the loop from the boarding stop back to it.
   lapSeconds: number;
@@ -132,8 +134,8 @@ export class SeedTravel implements TravelProvider {
       walkToStopSeconds: walkToStop,
       waitSeconds: wait,
       walkFromStopSeconds: walkFromStop,
-      ridesToBoarding: stops.map((_, order) => this.ride(order, boarding, band)),
-      lapSeconds: this.ride(boarding, before, band) + this.ride(before, boarding, band),
+      ridesToBoarding: stops.map((_, order) => this.arrivalRide(order, boarding, band)),
+      lapSeconds: this.arrivalRide(boarding, before, band) + this.arrivalRide(before, boarding, band),
     };
   }
 
@@ -148,6 +150,11 @@ export class SeedTravel implements TravelProvider {
   // From a stop to another along the loop, 0 from a stop to itself.
   private ride(from: number, to: number, band: ShuttleBand): number {
     return this.timing.rides[from]?.[to]?.[band] ?? fallbackRideSeconds(from, to);
+  }
+
+  // The ride the arrival estimate counts from the stop a car is at: the 25th percentile, else the median.
+  private arrivalRide(from: number, to: number, band: ShuttleBand): number {
+    return this.timing.arrivalRides?.[from]?.[to]?.[band] ?? this.ride(from, to, band);
   }
 
   // Over every boarding stop the User reaches in service hours and every stop ahead on the loop.
