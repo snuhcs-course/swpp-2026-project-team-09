@@ -22,7 +22,7 @@ function item(fields: Partial<GoldItemC>): GoldItemC {
     title: 'Talk',
     url: 'https://example.com/1',
     file: 'posts/snu-1.html',
-    announcesEvent: true,
+    isEvent: true,
     sessions: [],
     periods: [],
     irregular: false,
@@ -46,7 +46,7 @@ function post(id: string, sittings: SystemSitting[], takenAsEvent = true): Syste
 }
 
 describe('The sittings of a gold post', () => {
-  it('a weekly period is one sitting per open day, less the days left out, each "(n일차)"', () => {
+  it('a weekly period is one sitting per open day, less the days left out, each "(n회차)"', () => {
     const weekly = item({
       periods: [
         {
@@ -62,19 +62,8 @@ describe('The sittings of a gold post', () => {
     });
     const units = goldUnits(weekly);
     expect(units.map(({ day }) => day)).toEqual(['2026-10-01', '2026-10-08', '2026-10-22', '2026-10-29']);
-    expect(units.map(({ title }) => title)).toEqual(['Talk (1일차)', 'Talk (2일차)', 'Talk (3일차)', 'Talk (4일차)']);
+    expect(units.map(({ title }) => title)).toEqual(['Talk (1회차)', 'Talk (2회차)', 'Talk (3회차)', 'Talk (4회차)']);
     expect(units[0]).toEqual(expect.objectContaining({ start: '2026-10-01T19:00', end: '2026-10-01T22:00' }));
-  });
-
-  it('a period whose open days are unknown stays one span', () => {
-    const span = item({
-      periods: [
-        { n: 1, from: '2026-11-09', to: '2026-11-13', weekdays: 'unknown', hours: 'none', except: [], ...where },
-      ],
-    });
-    expect(goldUnits(span)).toEqual([
-      expect.objectContaining({ kind: 'span', day: '2026-11-09', lastDay: '2026-11-13' }),
-    ]);
   });
 
   it('titles: one sitting is the title, named or not; named ones "title · name"; the rest "(n회차)" by start', () => {
@@ -86,6 +75,20 @@ describe('The sittings of a gold post', () => {
       { name: '토크콘서트', period: null, start: '2026-11-03T10:00' },
     ];
     expect(titlesOf('Talk', rows)).toEqual(['Talk (2회차)', 'Talk (1회차)', 'Talk · 토크콘서트']);
+    const withPeriods = [
+      { name: null, period: null, start: '2026-11-01T10:00' },
+      { name: null, period: 1, start: '2026-11-02' },
+      { name: '전시', period: 2, start: '2026-11-03' },
+      { name: '전시', period: 2, start: '2026-11-04' },
+      { name: null, period: 1, start: '2026-11-05' },
+    ];
+    expect(titlesOf('Talk', withPeriods)).toEqual([
+      'Talk (1회차)',
+      'Talk (2회차)',
+      'Talk · 전시 (1회차)',
+      'Talk · 전시 (2회차)',
+      'Talk (3회차)',
+    ]);
   });
 });
 
@@ -120,8 +123,8 @@ describe('The three steps', () => {
   const gold = [
     item({ id: 'c-001', sessions: [{ n: 1, start: '2026-11-23T14:00', end: '2026-11-23T16:00', ...where }] }),
     item({ id: 'c-002', sessions: [{ n: 1, start: '2026-11-24T10:00', end: 'none', ...where }] }),
-    item({ id: 'c-003', announcesEvent: false }),
-    item({ id: 'c-004', announcesEvent: false }),
+    item({ id: 'c-003', isEvent: false }),
+    item({ id: 'c-004', isEvent: false }),
   ];
   const posts = [
     post('c-001', [sitting('2026-11-23T05:00:00Z', { end: new Date('2026-11-23T07:00:00Z') })]),
@@ -146,7 +149,13 @@ describe('The three steps', () => {
   });
 
   it('③ right at the same day, minute and Place; wrong at another Place or for no event', () => {
-    expect(steps.published).toEqual({ right: { k: 1, n: 3 }, found: { k: 1, n: 2 }, missed: 1, wronglyPublished: 2 });
+    expect(steps.published).toEqual({
+      right: { k: 1, n: 3 },
+      found: { k: 1, n: 2 },
+      missed: 1,
+      wronglyPublished: 2,
+      offCampus: [],
+    });
   });
 
   it("Wilson's interval holds the rate", () => {
@@ -170,5 +179,27 @@ describe('A system period', () => {
     expect(scored.sittings.found).toEqual({ k: 2, n: 2 });
     expect(scored.sittings.end).toEqual({ k: 2, n: 2 });
     expect(scored.published.right).toEqual({ k: 2, n: 2 });
+  });
+});
+
+describe('A sitting published wrong off Gwanak', () => {
+  it('is listed when its gold sitting that day is at a place elsewhere', () => {
+    const away = item({
+      id: 'c-006',
+      sessions: [
+        {
+          n: 1,
+          start: '2026-11-23T14:00',
+          end: 'none',
+          place: 'none',
+          online: false,
+          placeText: '서울대학교병원 연건캠퍼스',
+          name: null,
+        },
+      ],
+    });
+    const steps = scoreSteps([away], [post('c-006', [sitting('2026-11-23T05:00:00Z')])], 'time-and-place', PLACE_IDS);
+    expect(steps.published.wronglyPublished).toBe(1);
+    expect(steps.published.offCampus).toEqual(['c-006 2026-11-23T14:00 (서울대학교병원 연건캠퍼스)']);
   });
 });

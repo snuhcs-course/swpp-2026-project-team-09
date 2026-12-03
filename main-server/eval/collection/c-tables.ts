@@ -56,5 +56,10 @@ export function stepTables(rows: { label: string; steps: Steps }[]): string {
     '| | Published right | Found | Missed | Wrongly published |',
     '| --- | --- | --- | --- | --- |',
     ...published,
+    '',
+    ...rows.map(({ label, steps: { published: p } }) => {
+      const list = p.offCampus.length === 0 ? '' : `: ${p.offCampus.join('; ')}`;
+      return `Off Gwanak among the wrongly published, ${label}: ${p.offCampus.length}${list}`;
+    }),
   ].join('\n');
 }
