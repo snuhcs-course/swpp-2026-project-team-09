@@ -7,6 +7,7 @@
 
 import { eventsCollectedSchema } from '../../src/global-events/dto/events-collected.dto.js';
 import { ruleReading } from '../../src/global-events/collected-posts.service.js';
+import { sittingTitles } from '../../src/global-events/sitting-titles.js';
 import { type PlaceDto } from '../../src/places/dto/place.dto.js';
 import { type SavedPost } from './gold.ts';
 
@@ -15,6 +16,8 @@ import { type SavedPost } from './gold.ts';
 
 export interface ReadSession {
   number: number;
+  // Its name on the Source, as extra.snu's 강좌명.
+  name: string | null;
   title: string;
   startsAt: Date | null;
   endsAt: Date | null;
@@ -28,7 +31,7 @@ export interface ReadPost {
   source: SavedPost['source'];
   key: string;
   now: Date;
-  // What a Judgement reads: the first session's title, as the post's first Draft holds it.
+  // The post's own title, which a Judgement reads and the sittings' titles are made from.
   title: string;
   description: string;
   links: string[];
@@ -100,11 +103,16 @@ export function readPost(saved: SavedPost, html: string, parsers: PostParsers, p
   if (post === undefined) {
     throw new Error(`${saved.post} was read as no post`);
   }
-  const sessions = post.sessions.map((session) => {
+  const titles = sittingTitles(
+    post.title,
+    post.sessions.map(({ name, start }) => ({ name: name ?? null, start: start?.at ?? null })),
+  );
+  const sessions = post.sessions.map((session, index) => {
     const { named, readByRules } = ruleReading(saved.source, session, places);
     return {
       number: session.number,
-      title: session.title ?? post.title,
+      name: session.name ?? null,
+      title: titles[index] ?? post.title,
       startsAt: session.start?.at ?? null,
       endsAt: session.end?.at ?? null,
       place: session.place,
@@ -117,7 +125,7 @@ export function readPost(saved: SavedPost, html: string, parsers: PostParsers, p
     source: saved.source,
     key: saved.key,
     now: saved.fetchedAt,
-    title: sessions[0]?.title ?? post.title,
+    title: post.title,
     description: post.description,
     links: post.links,
     sessions,

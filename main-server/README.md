@@ -875,8 +875,13 @@ The worker sends each post of the events list as one event, all those of a Colle
 - `skippedPosts`, which extra.snu's Collection sends and SNU Now's does not, counts the posts it skipped, needing a
   sign-in or never reaching their page. They are not stored, and it is not a failure: `CollectionService.recordSkippedPosts()` keeps the number in
   the same transaction as `lastSkippedPosts`.
-- A session's `title`, which is optional, names its Global Event in place of the post's title, when a post of several
-  sessions could not tell them apart otherwise.
+- A session's `name`, which is optional, is its own name on its Source, as extra.snu's 강좌명. The main server titles
+  every session's Global Event itself (`sitting-titles.ts`), from the post's title, which it keeps on the Source Post,
+  and these names: one sitting is the post's title; of several, one with a name of its own is `title · name` and the rest
+  `title (n회차)`, counted among themselves by start order. A name the post's title already says, or one every sitting
+  shares, is not used. The publication step gives the post's own events these titles again once a Judgement has added
+  sittings, but only Drafts nobody has edited and the events that step published; an event published before keeps its
+  title. A worker before P05-127 sends a session `title` of its own, which is not used.
 - `start` and `end` are each a time with its offset, or a day when no time of day was read. `readFrom` says where they
   were read: `body` for the post's own statement of the event's time, its body's time line or extra.snu's session field,
   `header` for the header's date. All three are `null` when no day was read. A time may come with `readFrom` `null`, when

@@ -5,6 +5,7 @@
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -309,4 +310,26 @@ export async function settleUnpublishedSession(
     return holdJudged(tx, post, draft, number, values, decision.heldFor);
   }
   return fillDraft(tx, post, draft, number, values);
+}
+
+// With automatic publication off, a passing session stays in a Draft of the post. Should attaching the others have
+// taken every Draft, the session gets one, or nothing would be left of it.
+export async function keepLeftSessions(
+  tx: Prisma.TransactionClient,
+  post: PostWithOwnSessions,
+  written: JudgedSession[],
+  places: Map<string, PlaceDto>,
+  first: number,
+): Promise<void> {
+  const own = await tx.sourcePostSession.count({ where: { sourcePostId: post.id, attachedBy: SessionAttachment.own } });
+  let number = first;
+  for (const [index, session] of written.entries()) {
+    const place = places.get(session.placeId ?? '');
+    if (own === 0 && session.passed && session.globalEventId === null && place !== undefined) {
+      // oxlint-disable-next-line no-await-in-loop -- one transaction runs one statement at a time
+      const globalEventId = await createDraft(tx, post, number, publishedValues(session, place));
+      written[index] = { ...session, globalEventId };
+      number += 1;
+    }
+  }
 }

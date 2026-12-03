@@ -347,11 +347,11 @@ page's session tables (`[1] 회차`):
   day, so a start at 00:00 is sent as a day, and its end takes the same form. A session of more than 24 hours is often a period to apply or to take part
   in, and one with no end may not be one sitting, so both are sent with `readFrom` null: the time stays for an
   Administrator and the Judgement.
-- When a programme has several sessions, each has a `title` of the programme's title and its number:
-  `영어 스피치 (2회차)`. It names that session's Global Event.
+- Each session's 강좌명 is sent as its `name`, unless it is the programme's title or `-`. The main server makes the
+  sessions' titles from the programme's title and these names.
 
 The links are those of the programme's main text, as on the events list. The description is the programme's summary, one line for each session as the page writes it,
-`[1회차] 기간: … / 장소: …`, since a Judgement reads a post's text alone and quotes it, a line `신청기간: …` with its
+`[1회차] 기간: … / 장소: …`, with ` / 강좌명: …` at its end when the sessions' 강좌명s differ and it is not the programme's title, since a Judgement reads a post's text alone and quotes it, a line `신청기간: …` with its
 application period, and its main text, one line of the page per line. E-mail addresses, there and in every other value of the page, are replaced by `[이메일]` before anything leaves the worker: the
 site's footer refuses the automatic collection of the addresses it shows. The address sent is the `view.do` one, since
 the programme's page has an address of its own that names no key.

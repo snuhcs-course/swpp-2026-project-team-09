@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type JudgedSession } from '../../src/global-events/judgement-answer.js';
@@ -11,6 +12,7 @@ import { checkedSessions, placedSessions } from '../../src/global-events/judgeme
 import { maskedPost } from '../../src/global-events/judgement-post.js';
 import { periodEndAt, readJudgedTime } from '../../src/global-events/judgement-time.js';
 import { POST_SOURCES } from '../../src/global-events/post-sources.js';
+import { sittingTitles } from '../../src/global-events/sitting-titles.js';
 import { verdictOf } from '../../src/global-events/session-verdict.js';
 import { type PlaceDto } from '../../src/places/dto/place.dto.js';
 import { type StoredJudgement } from './model-calls.ts';
@@ -128,13 +130,32 @@ function ofJudgement(judgement: StoredJudgement, post: ReadPost, places: PlaceDt
     });
 }
 
+// The titles as the step gives them once a Judgement has settled (`post-titles.ts`): every own sitting of the post
+// counts, its Drafts with the start the Judgement read where it filled them, and the events it made.
+function retitled(post: ReadPost, outputs: OutputSession[]): OutputSession[] {
+  const settled = new Map(outputs.flatMap((output) => (output.number === null ? [] : [[output.number, output]])));
+  const own = post.sessions.map(({ number, name, startsAt }) => ({
+    number,
+    name,
+    start: settled.get(number)?.start ?? startsAt,
+  }));
+  const added = outputs.flatMap(({ number, start }) =>
+    number === null || post.sessions.some((session) => session.number === number)
+      ? []
+      : [{ number, name: null, start }],
+  );
+  const sittings = [...own, ...added];
+  const titles = new Map(sittingTitles(post.title, sittings).map((title, index) => [sittings[index]?.number, title]));
+  return outputs.map((output) => ({ ...output, title: titles.get(output.number ?? Number.NaN) ?? output.title }));
+}
+
 export function readingOf(post: ReadPost, judgement: StoredJudgement | null, places: PlaceDto[]): PostReading {
   return {
     post,
     judgement,
-    outputs: [
+    outputs: retitled(post, [
       ...post.sessions.filter(({ readByRules }) => readByRules).map((session) => ofRules(session)),
       ...(judgement === null ? [] : ofJudgement(judgement, post, places)),
-    ],
+    ]),
   };
 }

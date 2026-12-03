@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type CheerioAPI, load } from 'cheerio';
@@ -58,6 +59,8 @@ interface SessionFields {
   // As the page writes them, "" when it writes none. The site shows a place it was not given as "-".
   period: string;
   place: string;
+  // The 강좌명, "" when the page writes none or "-".
+  name: string;
 }
 
 // The rows of the page's session tables, each with a label and its value. A row whose head reads "[1] 회차" starts a
@@ -87,11 +90,18 @@ function sessionFieldsOf($: CheerioAPI): SessionFields[] {
     const place = field('장소');
     // A period of only its "~" says nothing.
     const period = field('기간');
-    return { number, period: /\d/u.test(period) ? period : '', place: place === '-' ? '' : place };
+    const name = field('강좌명');
+    return {
+      number,
+      period: /\d/u.test(period) ? period : '',
+      place: place === '-' ? '' : place,
+      name: name === '-' ? '' : name,
+    };
   });
 }
 
-function toSession({ number, period, place }: SessionFields, title: string | null): CollectedSession {
+// The main server makes the session's title from the programme's and the 강좌명, which it uses where the sessions' differ.
+function toSession({ number, period, place, name }: SessionFields, title: string): CollectedSession {
   const { start, end, readFrom } = timeOf(period);
   const session: CollectedSession = {
     number: Number(number),
@@ -100,30 +110,39 @@ function toSession({ number, period, place }: SessionFields, title: string | nul
     readFrom,
     place: place === '' ? null : place,
   };
-  if (title !== null) {
-    session.title = `${title} (${number}회차)`;
+  if (name !== '' && name !== title) {
+    session.name = name;
   }
   return session;
 }
 
 // A session's fields as a line of the description, since a Judgement reads a post's title and text alone, and quotes
-// them. Null when the page gives neither.
-function sessionLine({ number, period, place }: SessionFields): string | null {
+// them. Its 강좌명 comes last, and only where the sessions' differ. Null when the page gives neither time nor place.
+function sessionLine(
+  { number, period, place, name }: SessionFields,
+  title: string,
+  namesDiffer: boolean,
+): string | null {
   const parts = [period === '' ? '' : `기간: ${period}`, place === '' ? '' : `장소: ${place}`].filter(
     (part) => part !== '',
   );
-  return parts.length === 0 ? null : `[${number}회차] ${parts.join(' / ')}`;
+  if (parts.length === 0) {
+    return null;
+  }
+  const named = namesDiffer && name !== '' && name !== title ? [`강좌명: ${name}`] : [];
+  return `[${number}회차] ${[...parts, ...named].join(' / ')}`;
 }
 
 const MAIN_TEXT = '.cont_box:has(.cont_tit:contains("주요내용")) .td_box';
 
 // The programme's summary, its sessions, its application period and its main text, one line per line of the page. The
 // sessions come before the application period, so that a Judgement does not take a session's line for that period.
-function descriptionOf($: CheerioAPI, sessions: SessionFields[]): string {
+function descriptionOf($: CheerioAPI, title: string, sessions: SessionFields[]): string {
   const applicationPeriod = oneLine($('dl.date dd').first().text());
+  const namesDiffer = new Set(sessions.map(({ name }) => name)).size > 1;
   return [
     oneLine($('.text_wrap .desc').first().text()),
-    ...sessions.flatMap((session) => sessionLine(session) ?? []),
+    ...sessions.flatMap((session) => sessionLine(session, title, namesDiffer) ?? []),
     `신청기간: ${applicationPeriod}`,
     ...bodyLines($, MAIN_TEXT).map((line) => maskEmails(line)),
   ]
@@ -157,8 +176,8 @@ export function parseExtraSnuPage(html: string, key: string): CollectedPost {
     key,
     address,
     title,
-    description: descriptionOf($, sessions),
+    description: descriptionOf($, title, sessions),
     links,
-    sessions: sessions.map((session) => toSession(session, sessions.length > 1 ? title : null)),
+    sessions: sessions.map((session) => toSession(session, title)),
   };
 }

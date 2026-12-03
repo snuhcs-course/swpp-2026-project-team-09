@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
@@ -183,10 +184,11 @@ export class JudgementsService {
     return claimed ?? null;
   }
 
+  // The model reads the post's own title where it was kept, not its first sitting's "title (1회차)".
   private async judge(post: PostWithOwnSessions, claim: Judgement, model: Model): Promise<Judgement> {
     const now = this.clock.now();
     const event = post.sessions[0]?.globalEvent;
-    const masked = maskedPost({ title: event?.title ?? '', text: event?.description ?? '' });
+    const masked = maskedPost({ title: post.title ?? event?.title ?? '', text: event?.description ?? '' });
     const source = POST_SOURCE_NAMES.find((name) => name === post.source);
     if (source === undefined) {
       throw new Error(`Source ${post.source} has no settings for its posts`);

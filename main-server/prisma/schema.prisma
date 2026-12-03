@@ -436,6 +436,9 @@ model SourcePost {
   // extra.snu's `dataSeq`.
   key              String
   address          String
+  // The post's own title, from which its sittings' titles are computed (`sitting-titles.ts`). Empty for a post stored
+  // before it was kept, whose events keep the titles they were stored with.
+  title            String?
   // Where the links of the post's body lead. A link hidden behind words is not in its text.
   links            String[]            @default([])
   // When the step after the Collection's answer finished with the post. Empty until then, so that the next Collection
@@ -457,6 +460,8 @@ model SourcePostSession {
   id            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   sourcePostId  String            @map("source_post_id") @db.Uuid
   number        Int
+  // The session's own name on its Source, as extra.snu's 강좌명, from which its title is computed.
+  name          String?
   globalEventId String            @map("global_event_id") @db.Uuid
   attachedBy    SessionAttachment @map("attached_by")
   // The rule's name or the AI's choice; empty for an event's own session.
