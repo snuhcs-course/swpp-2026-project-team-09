@@ -1,0 +1,115 @@
+{
+  "screenshot": "everytime-s07-save-light-android-기본.jpg",
+  "app": "에브리타임",
+  "title": null,
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "12:30",
+      "end": "13:45",
+      "name": "영상예술의 이해",
+      "roomLine": "43-1-401(무선랜제공)",
+      "building": "43-1",
+      "room": "401(무선랜제공)"
+    },
+    {
+      "weekday": "monday",
+      "start": "14:00",
+      "end": "15:15",
+      "name": "자료구조",
+      "roomLine": "302-105(무선랜제공)",
+      "building": "302",
+      "room": "105(무선랜제공)"
+    },
+    {
+      "weekday": "monday",
+      "start": "17:00",
+      "end": "18:15",
+      "name": "자연언어처리개론",
+      "roomLine": "301-203",
+      "building": "301",
+      "room": "203"
+    },
+    {
+      "weekday": "monday",
+      "start": "19:00",
+      "end": "20:50",
+      "name": "컴퓨터프로그래밍",
+      "roomLine": "302-105(무선랜제공)",
+      "building": "302",
+      "room": "105(무선랜제공)"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "공학수학 2",
+      "roomLine": "302-105(무선랜제공)",
+      "building": "302",
+      "room": "105(무선랜제공)"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "19:00",
+      "end": "20:50",
+      "name": "시스템프로그래밍",
+      "roomLine": "302-105(무선랜제공)",
+      "building": "302",
+      "room": "105(무선랜제공)"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "12:30",
+      "end": "13:45",
+      "name": "영상예술의 이해",
+      "roomLine": "43-1-401(무선랜제공)",
+      "building": "43-1",
+      "room": "401(무선랜제공)"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "14:00",
+      "end": "15:15",
+      "name": "자료구조",
+      "roomLine": "302-105(무선랜제공)",
+      "building": "302",
+      "room": "105(무선랜제공)"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "17:00",
+      "end": "18:15",
+      "name": "자연언어처리개론",
+      "roomLine": "301-203",
+      "building": "301",
+      "room": "203"
+    },
+    {
+      "weekday": "thursday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "공학수학 2",
+      "roomLine": "302-105(무선랜제공)",
+      "building": "302",
+      "room": "105(무선랜제공)"
+    },
+    {
+      "weekday": "thursday",
+      "start": "14:00",
+      "end": "15:50",
+      "name": "컴퓨터프로그래밍",
+      "roomLine": "302-105(무선랜제공)",
+      "building": "302",
+      "room": "105(무선랜제공)"
+    },
+    {
+      "weekday": "thursday",
+      "start": "16:00",
+      "end": "17:50",
+      "name": "시스템프로그래밍",
+      "roomLine": "302-105(무선랜제공)",
+      "building": "302",
+      "room": "105(무선랜제공)"
+    }
+  ]
+}

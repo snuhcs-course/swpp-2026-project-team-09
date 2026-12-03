@@ -1,0 +1,88 @@
+{
+  "screenshot": "snutt-s02-save-dark-android-기본.png",
+  "app": "SNUTT",
+  "title": null,
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "09:00",
+      "end": "11:50",
+      "name": "서양철학의 이해",
+      "roomLine": "7-202",
+      "building": "7",
+      "room": "202"
+    },
+    {
+      "weekday": "monday",
+      "start": "12:00",
+      "end": "13:50",
+      "name": "생물학실험",
+      "roomLine": "26-402",
+      "building": "26",
+      "room": "402"
+    },
+    {
+      "weekday": "monday",
+      "start": "15:00",
+      "end": "17:50",
+      "name": "생물학",
+      "roomLine": "500-L305",
+      "building": "500",
+      "room": "L305"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "09:00",
+      "end": "11:50",
+      "name": "서양철학의 이해",
+      "roomLine": "7-202",
+      "building": "7",
+      "room": "202"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "12:00",
+      "end": "13:50",
+      "name": "생물학실험",
+      "roomLine": "26-402",
+      "building": "26",
+      "room": "402"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "15:00",
+      "end": "17:50",
+      "name": "생물학",
+      "roomLine": "500-L305",
+      "building": "500",
+      "room": "L305"
+    },
+    {
+      "weekday": "friday",
+      "start": "09:00",
+      "end": "11:50",
+      "name": "서양철학의 이해",
+      "roomLine": "7-202",
+      "building": "7",
+      "room": "202"
+    },
+    {
+      "weekday": "friday",
+      "start": "12:00",
+      "end": "13:50",
+      "name": "생물학실험",
+      "roomLine": "26-402",
+      "building": "26",
+      "room": "402"
+    },
+    {
+      "weekday": "friday",
+      "start": "15:00",
+      "end": "17:50",
+      "name": "생물학",
+      "roomLine": "500-L305",
+      "building": "500",
+      "room": "L305"
+    }
+  ]
+}

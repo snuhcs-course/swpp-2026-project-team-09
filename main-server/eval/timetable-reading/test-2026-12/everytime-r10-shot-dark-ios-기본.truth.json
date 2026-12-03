@@ -1,0 +1,97 @@
+{
+  "screenshot": "everytime-r10-shot-dark-ios-기본.png",
+  "app": "에브리타임",
+  "title": "R10",
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "식품미생물학",
+      "roomLine": "200-8112(무선랜제공)",
+      "building": "200",
+      "room": "8112(무선랜제공)"
+    },
+    {
+      "weekday": "monday",
+      "start": "12:30",
+      "end": "13:45",
+      "name": "식품생화학 2",
+      "roomLine": "203-101(무선랜제공)",
+      "building": "203",
+      "room": "101(무선랜제공)"
+    },
+    {
+      "weekday": "monday",
+      "start": "15:30",
+      "end": "19:20",
+      "name": "식품미생물실험",
+      "roomLine": "200-1021(무선랜제공)",
+      "building": "200",
+      "room": "1021(무선랜제공)"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "식품효소공학",
+      "roomLine": "200-1021(무선랜제공)",
+      "building": "200",
+      "room": "1021(무선랜제공)"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "12:30",
+      "end": "13:45",
+      "name": "식품위생학",
+      "roomLine": "200-8112(무선랜제공)",
+      "building": "200",
+      "room": "8112(무선랜제공)"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "식품미생물학",
+      "roomLine": "200-8112(무선랜제공)",
+      "building": "200",
+      "room": "8112(무선랜제공)"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "12:30",
+      "end": "13:45",
+      "name": "식품생화학 2",
+      "roomLine": "203-101(무선랜제공)",
+      "building": "203",
+      "room": "101(무선랜제공)"
+    },
+    {
+      "weekday": "thursday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "식품효소공학",
+      "roomLine": "200-8112(무선랜제공)",
+      "building": "200",
+      "room": "8112(무선랜제공)"
+    },
+    {
+      "weekday": "thursday",
+      "start": "12:30",
+      "end": "13:45",
+      "name": "식품위생학",
+      "roomLine": "200-8112(무선랜제공)",
+      "building": "200",
+      "room": "8112(무선랜제공)"
+    },
+    {
+      "weekday": "thursday",
+      "start": "15:30",
+      "end": "19:20",
+      "name": "식품분석실험",
+      "roomLine": "200-8112(무선랜제공)",
+      "building": "200",
+      "room": "8112(무선랜제공)"
+    }
+  ]
+}

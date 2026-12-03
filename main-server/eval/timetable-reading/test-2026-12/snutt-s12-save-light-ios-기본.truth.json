@@ -1,0 +1,61 @@
+{
+  "screenshot": "snutt-s12-save-light-ios-기본.png",
+  "app": "SNUTT",
+  "title": null,
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "시스템소프트웨어특강 (기계학습에 쓰인 확률적 방법론…",
+      "roomLine": "301-302",
+      "building": "301",
+      "room": "302"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "12:30",
+      "end": "13:45",
+      "name": "해석개론 2",
+      "roomLine": "28-102",
+      "building": "28",
+      "room": "102"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "시스템소프트웨어특강 (기계학습에 쓰인 확률적 방법론…",
+      "roomLine": "301-302",
+      "building": "301",
+      "room": "302"
+    },
+    {
+      "weekday": "thursday",
+      "start": "12:30",
+      "end": "13:45",
+      "name": "해석개론 2",
+      "roomLine": "28-102",
+      "building": "28",
+      "room": "102"
+    },
+    {
+      "weekday": "friday",
+      "start": "13:00",
+      "end": "13:50",
+      "name": "스튜디오 뮤직 메이킹 (로직, 사운드 디자인) 입문",
+      "roomLine": "220-413",
+      "building": "220",
+      "room": "413"
+    },
+    {
+      "weekday": "friday",
+      "start": "14:00",
+      "end": "15:50",
+      "name": "스튜디오 뮤직 메이킹 (로직, 사운드 디자인) 입문",
+      "roomLine": "220-413",
+      "building": "220",
+      "room": "413"
+    }
+  ]
+}

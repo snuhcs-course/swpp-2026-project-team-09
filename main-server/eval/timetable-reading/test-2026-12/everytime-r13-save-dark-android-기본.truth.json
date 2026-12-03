@@ -1,0 +1,97 @@
+{
+  "screenshot": "everytime-r13-save-dark-android-기본.jpg",
+  "app": "에브리타임",
+  "title": null,
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "핵연료주기공학",
+      "roomLine": "36-106A(무선랜제공)",
+      "building": "36",
+      "room": "106A(무선랜제공)"
+    },
+    {
+      "weekday": "monday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "원자로 수치해석과 설계",
+      "roomLine": "36-106A(무선",
+      "building": "36",
+      "room": "106A(무선"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "핵계측",
+      "roomLine": "36-106A(무선랜제공)",
+      "building": "36",
+      "room": "106A(무선랜제공)"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "13:30",
+      "end": "15:20",
+      "name": "원자핵공학 학사논문연구 1",
+      "roomLine": "36-106A(무선랜제공)",
+      "building": "36",
+      "room": "106A(무선랜제공)"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "15:30",
+      "end": "16:45",
+      "name": "핵공학개론 2",
+      "roomLine": "36-208",
+      "building": "36",
+      "room": "208"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "핵연료주기공학",
+      "roomLine": "36-106A(무선랜제공)",
+      "building": "36",
+      "room": "106A(무선랜제공)"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "원자로 수치해석과 설계",
+      "roomLine": "36-106A(무선",
+      "building": "36",
+      "room": "106A(무선"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "17:00",
+      "end": "17:50",
+      "name": "원자핵공학세미나 1",
+      "roomLine": null,
+      "building": null,
+      "room": null
+    },
+    {
+      "weekday": "thursday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "핵계측",
+      "roomLine": "36-106A(무선랜제공)",
+      "building": "36",
+      "room": "106A(무선랜제공)"
+    },
+    {
+      "weekday": "thursday",
+      "start": "15:30",
+      "end": "16:45",
+      "name": "핵공학개론 2",
+      "roomLine": "36-208",
+      "building": "36",
+      "room": "208"
+    }
+  ]
+}
