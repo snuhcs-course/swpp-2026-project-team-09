@@ -43,6 +43,7 @@
     "eval:collection:status": "node eval/collection/status-cli.ts",
     "eval:collection": "node eval/collection/run-cli.ts",
     "eval:collection:c": "vitest run --config eval/collection/vitest.c.config.ts eval/collection/c.run.ts",
+    "eval:collection:c-today": "vitest run --config eval/collection/vitest.c.config.ts eval/collection/c-today.run.ts",
     "eval:collection:c-experiments": "vitest run --config eval/collection/vitest.c.config.ts eval/collection/c-experiments.run.ts",
     "eval:cross-minute": "vitest run --config eval/cross-minute/vitest.config.ts",
     "shuttle:derive": "node scripts/shuttle-derive.ts",

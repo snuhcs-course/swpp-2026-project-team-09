@@ -13,7 +13,7 @@ export default defineConfig({
   test: {
     name: 'eval-collection-c',
     root: fileURLToPath(new URL('../..', import.meta.url)),
-    include: ['eval/collection/c.run.ts', 'eval/collection/c-experiments.run.ts'],
+    include: ['eval/collection/c.run.ts', 'eval/collection/c-today.run.ts', 'eval/collection/c-experiments.run.ts'],
     testTimeout: 60 * 60 * 1000,
     globals: true,
   },
