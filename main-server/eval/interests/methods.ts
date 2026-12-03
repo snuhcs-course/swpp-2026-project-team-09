@@ -158,12 +158,14 @@ export async function judgedFits(
 const SCORE_INSTRUCTIONS = `You read a short Korean text: the title and description of a campus event or of a party recruiting members. Then a numbered list of interests that Users named, each a topic with its meaning or the words a User typed. Score from 0 to 100 how well the text fits each interest: how glad a User who named it would be to be told of this text.
 
 - 100: it is mainly about the interest. 50: a large, plain part of it is, or it is a close kin of the interest. 0: it has nothing to do with it, or names it only in passing, as the venue, the organiser, the audience or a free extra.
-- Answer with one score per interest, in the list's order.
+- Answer with one entry per interest: its number and its score.
 - ${DATA}`;
 
-const scoresSchema = z.object({ scores: z.array(z.number()) });
+const scoresSchema = z.object({ scores: z.array(z.object({ n: z.number(), score: z.number() })) });
 
-// A 0–100 score per interest, in the interests' order, or none when the answer has another length or range.
+// A 0–100 score per interest, in the interests' order, or none when an interest has no score in range. The first
+// score given for a number counts. (The first version asked for a bare list in order, and a quarter of its answers
+// had 43 or 44 scores for 42 interests: README.md, Failure analysis.)
 export async function scoredFits(
   model: Model,
   text: string,
@@ -180,8 +182,15 @@ export async function scoredFits(
     output: Output.object({ schema: scoresSchema }),
     ...settings(limits),
   });
-  const valid = output.scores.length === interests.length && output.scores.every((score) => score >= 0 && score <= 100);
-  return { value: valid ? output.scores : [], raw: output };
+  const byNumber = new Map<number, number>();
+  for (const { n, score } of output.scores) {
+    if (!byNumber.has(n)) {
+      byNumber.set(n, score);
+    }
+  }
+  const scores = interests.map((_, index) => byNumber.get(index + 1) ?? -1);
+  const valid = scores.every((score) => score >= 0 && score <= 100);
+  return { value: valid ? scores : [], raw: output };
 }
 
 export const EMBEDDING_MODEL = 'openai/text-embedding-3-small';

@@ -62,7 +62,7 @@ const EMBEDDING_USD_PER_TOKEN = 0.02e-6;
 const K = 3;
 const SEED = 20_261_203;
 const IN_USE_MAX = 200;
-const METHODS = ['today', 'list', 'judge', 'score', 'embed'] as const;
+const METHODS = ['today', 'list', 'judge', 'score', 'embed', 'score-v1'] as const;
 
 interface Saved {
   value: unknown;
