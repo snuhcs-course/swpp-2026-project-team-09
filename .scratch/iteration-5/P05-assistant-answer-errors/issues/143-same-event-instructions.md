@@ -25,3 +25,10 @@ The wording before is kept in `main-server/eval/collection/same-event-prompts.ts
 
 - [x] `main-server/test/same-event-choice.unit.test.ts`: the sent instructions say the two kinds of one sitting posted twice and in person against online, and no longer "another group of participants".
 - [x] Set B (README, "Same-event misses"): with 140–142, 11/32 merged with no title or refusing rule, 12/32 with them, against 7/32 with the wording before; no wrong merge.
+
+## Comments
+
+### Agent usage (2026-12-03)
+
+- Agent time: about 2.5 h for P05-140 to P05-143 together (an estimate), one session (same-event-misses), no subagents.
+- Tokens: the app does not report the split for this session. Estimate for the four tickets together: about 12M input, nearly all of it cache reads, about 0.4M cache writes, and about 120,000 output. Model calls for set B: USD 0.0585 through OpenRouter.

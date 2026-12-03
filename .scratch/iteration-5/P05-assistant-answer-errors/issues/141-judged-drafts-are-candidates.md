@@ -24,3 +24,10 @@ A session is compared only with published events, Drafts an Administrator made, 
 
 - [x] `main-server/test/same-event-read-drafts.integration.test.ts`: a later unplaced session goes to the Draft; a later publishable one is published and takes the Draft; two new posts of one Collection end as one.
 - [x] Set B: pairs reached 10/32 → 26/32, no wrong merge with 140.
+
+## Comments
+
+### Agent usage (2026-12-03)
+
+- Agent time: about 2.5 h for P05-140 to P05-143 together (an estimate), one session (same-event-misses), no subagents.
+- Tokens: the app does not report the split for this session. Estimate for the four tickets together: about 12M input, nearly all of it cache reads, about 0.4M cache writes, and about 120,000 output. Model calls for set B: USD 0.0585 through OpenRouter.
