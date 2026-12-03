@@ -1,7 +1,7 @@
 # 210: A way from the friend panel to the sent Friend Requests
 
 Parent: [P06 spec](../spec.md)
-Status: in-progress
+Status: ready-for-human (built; the PR waits for review)
 
 Native files: none. Releases: an app OTA update only; no server change.
 
@@ -26,10 +26,15 @@ Not changed: the received requests with 거절 and 수락, the friend moment ove
 
 ## Acceptance
 
-- [ ] With received and sent requests, "보낸 요청 n ›" stands on the "받은 요청 · n" line, n the sent count.
-- [ ] With sent requests only, it stands alone under the search.
-- [ ] With no sent request, it is absent.
-- [ ] A press closes the panel and opens 친구 요청.
-- [ ] Each of the above has a test that failed before the change.
+- [x] With received and sent requests, "보낸 요청 n ›" stands on the "받은 요청 · n" line, n the sent count.
+- [x] With sent requests only, it stands alone under the search.
+- [x] With no sent request, it is absent.
+- [x] A press closes the panel and opens 친구 요청.
+- [x] Each of the above has a test that failed before the change.
 
 ## Comments
+
+### Agent usage (2026-12-03)
+
+- Agent time: about 40 min in one session (an estimate), from 14:33 to about 15:10 KST, the emulator pictures included; no subagents.
+- Tokens, from the session's transcript up to the pictures (14:33–14:55 KST): input 86, output 23,163; cache reads 15,825,030, cache writes 39,934. The minutes after that, opening the PR, are not counted.
