@@ -8,36 +8,36 @@
       "start": "09:30",
       "end": "10:45",
       "name": "핵연료주기공학",
-      "roomLine": "36-106A(무선랜제공)",
+      "roomLine": "36-106A",
       "building": "36",
-      "room": "106A(무선랜제공)"
+      "room": "106A"
     },
     {
       "weekday": "monday",
       "start": "11:00",
       "end": "12:15",
       "name": "원자로 수치해석과 설계",
-      "roomLine": "36-106A(무선",
+      "roomLine": "36-106A",
       "building": "36",
-      "room": "106A(무선"
+      "room": "106A"
     },
     {
       "weekday": "tuesday",
       "start": "11:00",
       "end": "12:15",
       "name": "핵계측",
-      "roomLine": "36-106A(무선랜제공)",
+      "roomLine": "36-106A",
       "building": "36",
-      "room": "106A(무선랜제공)"
+      "room": "106A"
     },
     {
       "weekday": "tuesday",
       "start": "13:30",
       "end": "15:20",
       "name": "원자핵공학 학사논문연구 1",
-      "roomLine": "36-106A(무선랜제공)",
+      "roomLine": "36-106A",
       "building": "36",
-      "room": "106A(무선랜제공)"
+      "room": "106A"
     },
     {
       "weekday": "tuesday",
@@ -53,18 +53,18 @@
       "start": "09:30",
       "end": "10:45",
       "name": "핵연료주기공학",
-      "roomLine": "36-106A(무선랜제공)",
+      "roomLine": "36-106A",
       "building": "36",
-      "room": "106A(무선랜제공)"
+      "room": "106A"
     },
     {
       "weekday": "wednesday",
       "start": "11:00",
       "end": "12:15",
       "name": "원자로 수치해석과 설계",
-      "roomLine": "36-106A(무선",
+      "roomLine": "36-106A",
       "building": "36",
-      "room": "106A(무선"
+      "room": "106A"
     },
     {
       "weekday": "wednesday",
@@ -80,9 +80,9 @@
       "start": "11:00",
       "end": "12:15",
       "name": "핵계측",
-      "roomLine": "36-106A(무선랜제공)",
+      "roomLine": "36-106A",
       "building": "36",
-      "room": "106A(무선랜제공)"
+      "room": "106A"
     },
     {
       "weekday": "thursday",

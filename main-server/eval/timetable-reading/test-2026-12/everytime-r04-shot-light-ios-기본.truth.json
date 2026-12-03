@@ -8,90 +8,90 @@
       "start": "11:00",
       "end": "12:15",
       "name": "철학개론",
-      "roomLine": "9-119(무선랜제공)",
+      "roomLine": "9-119",
       "building": "9",
-      "room": "119(무선랜제공)"
+      "room": "119"
     },
     {
       "weekday": "monday",
       "start": "14:00",
       "end": "15:15",
       "name": "현대사회와 윤리",
-      "roomLine": "14-208(무선랜제공)",
+      "roomLine": "14-208",
       "building": "14",
-      "room": "208(무선랜제공)"
+      "room": "208"
     },
     {
       "weekday": "monday",
       "start": "15:30",
       "end": "16:45",
       "name": "서양철학의 이해",
-      "roomLine": "8-101(무선랜제공)",
+      "roomLine": "8-101",
       "building": "8",
-      "room": "101(무선랜제공)"
+      "room": "101"
     },
     {
       "weekday": "monday",
       "start": "17:00",
       "end": "18:15",
       "name": "인공지능과 철학",
-      "roomLine": "1-103(무선랜제공)",
+      "roomLine": "1-103",
       "building": "1",
-      "room": "103(무선랜제공)"
+      "room": "103"
     },
     {
       "weekday": "tuesday",
       "start": "14:00",
       "end": "15:15",
       "name": "성의 철학과 성윤리",
-      "roomLine": "43-1-201(무선랜제공)",
+      "roomLine": "43-1-201",
       "building": "43-1",
-      "room": "201(무선랜제공)"
+      "room": "201"
     },
     {
       "weekday": "wednesday",
       "start": "11:00",
       "end": "12:15",
       "name": "철학개론",
-      "roomLine": "9-119(무선랜제공)",
+      "roomLine": "9-119",
       "building": "9",
-      "room": "119(무선랜제공)"
+      "room": "119"
     },
     {
       "weekday": "wednesday",
       "start": "14:00",
       "end": "15:15",
       "name": "현대사회와 윤리",
-      "roomLine": "14-208(무선랜제공)",
+      "roomLine": "14-208",
       "building": "14",
-      "room": "208(무선랜제공)"
+      "room": "208"
     },
     {
       "weekday": "wednesday",
       "start": "15:30",
       "end": "16:45",
       "name": "서양철학의 이해",
-      "roomLine": "8-101(무선랜제공)",
+      "roomLine": "8-101",
       "building": "8",
-      "room": "101(무선랜제공)"
+      "room": "101"
     },
     {
       "weekday": "wednesday",
       "start": "17:00",
       "end": "18:15",
       "name": "인공지능과 철학",
-      "roomLine": "1-103(무선랜제공)",
+      "roomLine": "1-103",
       "building": "1",
-      "room": "103(무선랜제공)"
+      "room": "103"
     },
     {
       "weekday": "thursday",
       "start": "14:00",
       "end": "15:15",
       "name": "성의 철학과 성윤리",
-      "roomLine": "43-1-201(무선랜제공)",
+      "roomLine": "43-1-201",
       "building": "43-1",
-      "room": "201(무선랜제공)"
+      "room": "201"
     }
   ]
 }

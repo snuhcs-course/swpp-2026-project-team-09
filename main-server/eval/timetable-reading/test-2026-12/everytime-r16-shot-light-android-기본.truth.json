@@ -8,81 +8,81 @@
       "start": "09:30",
       "end": "10:45",
       "name": "한국사의 새로운 해석",
-      "roomLine": "9-119(무선랜제공)",
+      "roomLine": "9-119",
       "building": "9",
-      "room": "119(무선랜제공)"
+      "room": "119"
     },
     {
       "weekday": "monday",
       "start": "12:30",
       "end": "13:45",
       "name": "한국의 문화유산",
-      "roomLine": "14-208(무선랜제공)",
+      "roomLine": "14-208",
       "building": "14",
-      "room": "208(무선랜제공)"
+      "room": "208"
     },
     {
       "weekday": "monday",
       "start": "14:00",
       "end": "15:15",
       "name": "한국사",
-      "roomLine": "14-B101(무선랜제공)",
+      "roomLine": "14-B101",
       "building": "14",
-      "room": "B101(무선랜제공)"
+      "room": "B101"
     },
     {
       "weekday": "tuesday",
       "start": "11:00",
       "end": "12:15",
       "name": "현대서양의 형성",
-      "roomLine": "14-204(무선랜제공)",
+      "roomLine": "14-204",
       "building": "14",
-      "room": "204(무선랜제공)"
+      "room": "204"
     },
     {
       "weekday": "tuesday",
       "start": "16:00",
       "end": "18:50",
       "name": "한국고대사",
-      "roomLine": "14-203(무선랜제공)",
+      "roomLine": "14-203",
       "building": "14",
-      "room": "203(무선랜제공)"
+      "room": "203"
     },
     {
       "weekday": "wednesday",
       "start": "09:30",
       "end": "10:45",
       "name": "한국사의 새로운 해석",
-      "roomLine": "9-119(무선랜제공)",
+      "roomLine": "9-119",
       "building": "9",
-      "room": "119(무선랜제공)"
+      "room": "119"
     },
     {
       "weekday": "wednesday",
       "start": "12:30",
       "end": "13:45",
       "name": "한국의 문화유산",
-      "roomLine": "14-208(무선랜제공)",
+      "roomLine": "14-208",
       "building": "14",
-      "room": "208(무선랜제공)"
+      "room": "208"
     },
     {
       "weekday": "wednesday",
       "start": "14:00",
       "end": "15:15",
       "name": "한국사",
-      "roomLine": "14-B101(무선랜제공)",
+      "roomLine": "14-B101",
       "building": "14",
-      "room": "B101(무선랜제공)"
+      "room": "B101"
     },
     {
       "weekday": "thursday",
       "start": "11:00",
       "end": "12:15",
       "name": "현대서양의 형성",
-      "roomLine": "14-204(무선랜제공)",
+      "roomLine": "14-204",
       "building": "14",
-      "room": "204(무선랜제공)"
+      "room": "204"
     }
   ]
 }

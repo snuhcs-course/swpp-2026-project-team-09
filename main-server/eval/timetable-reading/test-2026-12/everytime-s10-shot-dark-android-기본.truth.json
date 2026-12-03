@@ -8,18 +8,18 @@
       "start": "13:00",
       "end": "14:15",
       "name": "음악과 사회",
-      "roomLine": "220-203(무선랜제공)",
+      "roomLine": "220-203",
       "building": "220",
-      "room": "203(무선랜제공)"
+      "room": "203"
     },
     {
       "weekday": "monday",
       "start": "15:30",
       "end": "16:45",
       "name": "소프트웨어 개발의 원리와 실습",
-      "roomLine": "302-311-1(무",
+      "roomLine": "302-311-1",
       "building": "302",
-      "room": "311-1(무"
+      "room": "311-1"
     },
     {
       "weekday": "tuesday",
@@ -35,27 +35,27 @@
       "start": "13:00",
       "end": "14:15",
       "name": "음악과 사회",
-      "roomLine": "220-203(무선랜제공)",
+      "roomLine": "220-203",
       "building": "220",
-      "room": "203(무선랜제공)"
+      "room": "203"
     },
     {
       "weekday": "wednesday",
       "start": "15:30",
       "end": "16:45",
       "name": "소프트웨어 개발의 원리와 실습",
-      "roomLine": "302-311-1(무",
+      "roomLine": "302-311-1",
       "building": "302",
-      "room": "311-1(무"
+      "room": "311-1"
     },
     {
       "weekday": "wednesday",
       "start": "19:00",
       "end": "20:50",
       "name": "소프트웨어 개발의 원리와 실습",
-      "roomLine": "302-311-1(무선랜제공)",
+      "roomLine": "302-311-1",
       "building": "302",
-      "room": "311-1(무선랜제공)"
+      "room": "311-1"
     },
     {
       "weekday": "thursday",
