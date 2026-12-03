@@ -1,7 +1,7 @@
 # 205: Friend polish after the owner's look at the friend pictures
 
 Parent: [P06 spec](../spec.md)
-Status: ready-for-human (built; waits for the owner's look at the emulator pictures)
+Status: done (merged in #998 on 2026-12-03, with P06-182)
 
 Native files: none. Releases: an app OTA update and a main-server deploy (no migration).
 
@@ -66,4 +66,11 @@ Not verified:
 ### Agent usage (2026-12-03)
 
 - Agent time: about 2 h 30 min in one session (an estimate), of which about 1 h on the emulator under heavy load; no subagents.
-- Tokens: not read out in this session.
+- Tokens, read afterwards from the session's transcript (02:27–05:42 KST): input 514, output 113,257; cache reads 60,700,290, cache writes 348,179.
+
+### Agent usage, later rounds (2026-12-03)
+
+The owner's and reviewers' rounds from 11:40 to 14:33 KST, up to the merge of #998: the dot on the shared part, the caret (fixed font from the start, no 9th key, then the field's own drawn caret), the panel's requests on its own ground, the group heads, the own ID's font and copy button, the label kept "공유 설정", the review fixes in tests and the Maestro flow, and the pictures.
+
+- Agent time: about 2 h 30 min in one session (an estimate), with one Explore subagent of about 1 min.
+- Tokens, from the session's transcript with the subagent's: input 496, output 142,136; cache reads 56,807,349, cache writes 406,411.
