@@ -115,6 +115,14 @@ Spent on this comparison: USD 0.0585 (OpenRouter's listed prices for Haiku 5.5).
 
 What is left (13): 6 readings with no time or one period (b-002, b-003, b-089, b-108, b-100, b-110); the health-week overview 178085 against its programmes (b-004, b-017, b-081, b-098), where the overview's reading is a period the AI calls unsure; LnL ↔ OpenLnL b-029 and b-096 (unsure, a place off campus); b-117, the 대면 and 비대면 posts of one hybrid lecture, which the instructions call different and an Administrator decides.
 
+### The ADR 0014 point, for the user's decision
+
+The sentence it changes (ADR 0014, first paragraph): "It is attached on its own only when its title and start equal the event's, or when the AI answers that they are the same event, the starts are equal to the minute, and one normalised title holds the other; anything else waits in the Same-event queue." The change would attach such a session whenever the AI answers same, as a session that passed every check is.
+
+A wrong merge there needs the AI to answer "same" for a session whose place named no Place, against another event within a day, which the narrow terms would have stopped because its start is another minute or neither title holds the other: two health-week programmes on the same lawn at different hours, or a talk whose place did not parse against another talk that day.
+
+Set B (AI-led): the narrow terms held 18 sessions whose place failed. On 8 of them the AI answered same, all 8 right (b-035, b-048, b-075, b-090, b-093, b-094, b-105, b-109: the health-week posts against their programmes, AI.MED Talks 20th, 연구자 커리어 멘토링 7th), 0 wrong; on the other 10 it answered unsure or none, and they stay queued. 8 sessions is little evidence: none of them was a hard negative the AI called same.
+
 ### What a wrong merge would look like
 
 - **Series rounds** (`another-round`, 40 pairs): SHINE AI's 5th lecture (10-23, 43-1동) taken into the 6th (10-30, 61동), or the health week's 태극권 of 11-04 into that of 11-05. Students see one date and miss the other session; the merged event keeps one post's time and place. b-086 and b-111 are exactly this, and P05-140 is what stops it for the title rule.
