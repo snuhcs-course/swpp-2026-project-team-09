@@ -149,7 +149,13 @@ describe('The three steps', () => {
   });
 
   it('③ right at the same day, minute and Place; wrong at another Place or for no event', () => {
-    expect(steps.published).toEqual({ right: { k: 1, n: 3 }, found: { k: 1, n: 2 }, missed: 1, wronglyPublished: 2 });
+    expect(steps.published).toEqual({
+      right: { k: 1, n: 3 },
+      found: { k: 1, n: 2 },
+      missed: 1,
+      wronglyPublished: 2,
+      offCampus: [],
+    });
   });
 
   it("Wilson's interval holds the rate", () => {
@@ -173,5 +179,27 @@ describe('A system period', () => {
     expect(scored.sittings.found).toEqual({ k: 2, n: 2 });
     expect(scored.sittings.end).toEqual({ k: 2, n: 2 });
     expect(scored.published.right).toEqual({ k: 2, n: 2 });
+  });
+});
+
+describe('A sitting published wrong off Gwanak', () => {
+  it('is listed when its gold sitting that day is at a place elsewhere', () => {
+    const away = item({
+      id: 'c-006',
+      sessions: [
+        {
+          n: 1,
+          start: '2026-11-23T14:00',
+          end: 'none',
+          place: 'none',
+          online: false,
+          placeText: '서울대학교병원 연건캠퍼스',
+          name: null,
+        },
+      ],
+    });
+    const steps = scoreSteps([away], [post('c-006', [sitting('2026-11-23T05:00:00Z')])], 'time-and-place', PLACE_IDS);
+    expect(steps.published.wronglyPublished).toBe(1);
+    expect(steps.published.offCampus).toEqual(['c-006 2026-11-23T14:00 (서울대학교병원 연건캠퍼스)']);
   });
 });

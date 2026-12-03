@@ -32,6 +32,8 @@ export interface GoldUnit {
   start: string;
   end: string;
   place: string;
+  // The place as written when `place` is none.
+  placeText: string | null;
   online: boolean;
   title: string;
 }
@@ -94,7 +96,13 @@ type Row = Omit<GoldUnit, 'title'> & Titled;
 
 function periodRows(item: GoldItemC): Row[] {
   return item.periods.flatMap((period): Row[] => {
-    const where = { id: item.id, place: period.place, online: period.online, name: period.name ?? null };
+    const where = {
+      id: item.id,
+      place: period.place,
+      placeText: period.placeText,
+      online: period.online,
+      name: period.name ?? null,
+    };
     const { weekdays } = period;
     const [from, to] = period.hours === 'none' ? [null, null] : period.hours.split('-');
     const rows: Row[] = [];
@@ -122,6 +130,7 @@ export function goldUnits(item: GoldItemC): GoldUnit[] {
     start: session.start,
     end: session.end,
     place: session.place,
+    placeText: session.placeText,
     online: session.online,
     name: session.name ?? null,
     period: null,

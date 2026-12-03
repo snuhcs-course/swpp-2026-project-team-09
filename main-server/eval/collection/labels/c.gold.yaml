@@ -4831,24 +4831,17 @@ items:
     title: 2026 SNUTI to Silicon Valley 동계 Field Trip 2차 사전교육
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002267
     file: posts/extra-PGM012002267.html
-    isEvent: true
-    sessions:
-      - n: 1
-        start: 2026-10-14T17:00
-        end: 2026-10-14T18:30
-        place: 18 자연과학관1
-        online: false
-        placeText: null
-        name: null
+    isEvent: false
+    sessions: []
     periods: []
     irregular: false
     evidence:
       - '-일시: 2026. 10. 14. (목) 17:00 ~ 18:30'
       - '[1회차] 기간: 2026.10.14. 17:00 ~ 2026.10.14. 18:30 / 장소: 18동 101호'
-    note: Reading B. The page is not a recruiting notice but the announcement of one set sitting with its own sign-up; its audience is the trip's participants ("참가자 대상으로 진행되는 2차 사전교육"). The guide's "선발된 사람만의 모임은 세지 않는다" sits under recruiting notices, so it is read as not covering this page. 2026-10-14 is a Wednesday though the body writes (목); table and body agree on the date.
-    settledBy: third-reading
-    needsHuman: true
-    reason: Whether a sitting announced only for already-selected participants counts as an event when the page is not a recruiting notice.
+    note: 'Ruling 2026-12-03: a sitting only for participants already chosen (this Field Trip''s pre-session) is no event. Reading B. The page is not a recruiting notice but the announcement of one set sitting with its own sign-up; its audience is the trip''s participants ("참가자 대상으로 진행되는 2차 사전교육"). The guide''s "선발된 사람만의 모임은 세지 않는다" sits under recruiting notices, so it is read as not covering this page. 2026-10-14 is a Wednesday though the body writes (목); table and body agree on the date.'
+    settledBy: ruling-2026-12-03
+    needsHuman: false
+    reason: null
   - id: c-200
     title: '[글로벌사회공헌단] 2026 8~9차 사회공헌아카데미: 세상을 바꾸는 가슴, 따뜻한 나눔(대면 강연 안내)'
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002439

@@ -36,6 +36,14 @@
 | e | 42/107 [0.31, 0.49] | 42/62 [0.55, 0.78] | 20 | 65 |
 | f | 32/79 [0.30, 0.52] | 32/62 [0.39, 0.64] | 30 | 47 |
 
+Off Gwanak among the wrongly published, r0: 0
+Off Gwanak among the wrongly published, a: 0
+Off Gwanak among the wrongly published, b: 0
+Off Gwanak among the wrongly published, c: 0
+Off Gwanak among the wrongly published, d: 0
+Off Gwanak among the wrongly published, e: 0
+Off Gwanak among the wrongly published, f: 0
+
 ## day-alone, both Sources
 
 ① Is it an event (per post)
@@ -74,6 +82,14 @@
 | e | 42/107 [0.31, 0.49] | 42/67 [0.51, 0.73] | 25 | 65 |
 | f | 37/79 [0.36, 0.58] | 37/67 [0.43, 0.67] | 30 | 42 |
 
+Off Gwanak among the wrongly published, r0: 0
+Off Gwanak among the wrongly published, a: 0
+Off Gwanak among the wrongly published, b: 0
+Off Gwanak among the wrongly published, c: 0
+Off Gwanak among the wrongly published, d: 0
+Off Gwanak among the wrongly published, e: 0
+Off Gwanak among the wrongly published, f: 0
+
 ## (r0) per Source, time-and-place
 
 ① Is it an event (per post)
@@ -99,6 +115,10 @@
 | SNU Now | 9/11 [0.52, 0.95] | 9/27 [0.19, 0.52] | 18 | 2 |
 | extra.snu | 0/0 | 0/35 [0.00, 0.10] | 35 | 0 |
 | Both | 9/11 [0.52, 0.95] | 9/62 [0.08, 0.25] | 53 | 2 |
+
+Off Gwanak among the wrongly published, SNU Now: 0
+Off Gwanak among the wrongly published, extra.snu: 0
+Off Gwanak among the wrongly published, Both: 0
 
 ## (a) per Source, time-and-place
 
@@ -126,6 +146,10 @@
 | extra.snu | 14/59 [0.15, 0.36] | 14/35 [0.26, 0.56] | 21 | 45 |
 | Both | 32/79 [0.30, 0.52] | 32/62 [0.39, 0.64] | 30 | 47 |
 
+Off Gwanak among the wrongly published, SNU Now: 0
+Off Gwanak among the wrongly published, extra.snu: 0
+Off Gwanak among the wrongly published, Both: 0
+
 ## (b) per Source, time-and-place
 
 ① Is it an event (per post)
@@ -151,6 +175,10 @@
 | SNU Now | 19/20 [0.76, 0.99] | 19/27 [0.52, 0.84] | 8 | 1 |
 | extra.snu | 14/59 [0.15, 0.36] | 14/35 [0.26, 0.56] | 21 | 45 |
 | Both | 33/79 [0.32, 0.53] | 33/62 [0.41, 0.65] | 29 | 46 |
+
+Off Gwanak among the wrongly published, SNU Now: 0
+Off Gwanak among the wrongly published, extra.snu: 0
+Off Gwanak among the wrongly published, Both: 0
 
 ## (c) per Source, time-and-place
 
@@ -178,6 +206,10 @@
 | extra.snu | 14/59 [0.15, 0.36] | 14/35 [0.26, 0.56] | 21 | 45 |
 | Both | 33/80 [0.31, 0.52] | 33/62 [0.41, 0.65] | 29 | 47 |
 
+Off Gwanak among the wrongly published, SNU Now: 0
+Off Gwanak among the wrongly published, extra.snu: 0
+Off Gwanak among the wrongly published, Both: 0
+
 ## (d) per Source, time-and-place
 
 ① Is it an event (per post)
@@ -203,6 +235,10 @@
 | SNU Now | 10/12 [0.55, 0.95] | 10/27 [0.22, 0.56] | 17 | 2 |
 | extra.snu | 13/13 [0.77, 1.00] | 13/35 [0.23, 0.54] | 22 | 0 |
 | Both | 23/25 [0.75, 0.98] | 23/62 [0.26, 0.50] | 39 | 2 |
+
+Off Gwanak among the wrongly published, SNU Now: 0
+Off Gwanak among the wrongly published, extra.snu: 0
+Off Gwanak among the wrongly published, Both: 0
 
 ## (e) per Source, time-and-place
 
@@ -230,6 +266,10 @@
 | extra.snu | 23/86 [0.19, 0.37] | 23/35 [0.49, 0.79] | 12 | 63 |
 | Both | 42/107 [0.31, 0.49] | 42/62 [0.55, 0.78] | 20 | 65 |
 
+Off Gwanak among the wrongly published, SNU Now: 0
+Off Gwanak among the wrongly published, extra.snu: 0
+Off Gwanak among the wrongly published, Both: 0
+
 ## (f) per Source, time-and-place
 
 ① Is it an event (per post)
@@ -255,3 +295,7 @@
 | SNU Now | 18/20 [0.70, 0.97] | 18/27 [0.48, 0.81] | 9 | 2 |
 | extra.snu | 14/59 [0.15, 0.36] | 14/35 [0.26, 0.56] | 21 | 45 |
 | Both | 32/79 [0.30, 0.52] | 32/62 [0.39, 0.64] | 30 | 47 |
+
+Off Gwanak among the wrongly published, SNU Now: 0
+Off Gwanak among the wrongly published, extra.snu: 0
+Off Gwanak among the wrongly published, Both: 0

@@ -4,6 +4,7 @@
  * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { isElsewhere } from '../../src/global-events/named-place.js';
 import { daysFrom, type GoldItemC, type GoldUnit, goldUnits, mayPublish, type Policy, titlesOf } from './c-sittings.ts';
 
 // Set C's scores (README, Set C) in three steps: ① is the post an event, ② is each sitting read right, ③ what the app
@@ -109,7 +110,7 @@ export interface Steps {
   // ② Per sitting of the posts that announce an event; start, end, place and title among those found.
   sittings: { found: Rate; start: Rate; end: Rate; place: Rate; title: Rate; invented: number; everyRight: Rate };
   // ③ What the app publishes.
-  published: { right: Rate; found: Rate; missed: number; wronglyPublished: number };
+  published: { right: Rate; found: Rate; missed: number; wronglyPublished: number; offCampus: string[] };
 }
 
 function matchOnDays(units: GoldUnit[], sittings: Expanded[]): Map<GoldUnit, Expanded> {
@@ -139,6 +140,7 @@ class Counts {
   right = 0;
   published = 0;
   publishable = 0;
+  readonly offCampus: string[] = [];
 
   sittings(units: GoldUnit[], sittings: Expanded[], placeIds: Map<string, string>): void {
     const matched = matchOnDays(units, sittings);
@@ -162,13 +164,23 @@ class Counts {
     this.everyRight += every ? 1 : 0;
   }
 
-  publication(publishable: GoldUnit[], sittings: Expanded[], placeIds: Map<string, string>): void {
+  // A sitting published wrong whose gold sitting that day is off Gwanak: another campus or outside, as the product's own
+  // isElsewhere reads the place the post writes.
+  publication(publishable: GoldUnit[], units: GoldUnit[], sittings: Expanded[], placeIds: Map<string, string>): void {
     const open = new Set(publishable);
     this.publishable += open.size;
     for (const sitting of sittings.filter(({ published }) => published)) {
       this.published += 1;
       const unit = [...open].find((candidate) => isRightFor(sitting, candidate, placeIds));
-      if (unit !== undefined) {
+      if (unit === undefined) {
+        const away = units.find(
+          (candidate) =>
+            candidate.day === sitting.day && candidate.placeText !== null && isElsewhere(candidate.placeText),
+        );
+        if (away !== undefined) {
+          this.offCampus.push(`${away.id} ${sitting.start} (${away.placeText})`);
+        }
+      } else {
         open.delete(unit);
         this.right += 1;
       }
@@ -201,6 +213,7 @@ class Counts {
         found: { k: this.right, n: this.publishable },
         missed: this.publishable - this.right,
         wronglyPublished: this.published - this.right,
+        offCampus: this.offCampus,
       },
     };
   }
@@ -226,7 +239,7 @@ export function scoreSteps(
       counts.invented += sittings.length;
     }
     const publishable = units.filter((unit) => mayPublish(unit, item.isEvent, policy));
-    counts.publication(publishable, sittings, placeIds);
+    counts.publication(publishable, units, sittings, placeIds);
   }
   return counts.steps();
 }
