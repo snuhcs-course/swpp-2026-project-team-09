@@ -52,6 +52,12 @@ has a quota of 1,000 routes a day shared with the Users, so keep a run to the si
 policy does not allow keeping routes, so the file holds only each answer's status, total time and total distance,
 not the path.
 
+`WALKING_COMPARE_ROUTE_MODE=SHORTEST` asks Kakao's SHORTEST route mode instead of its default, BROAD_FIRST, by adding
+`route_mode` to the product's own request on its way out (the product sends none, so it gets BROAD_FIRST); those
+answers go to `kakao/<date>-shortest.json`. `pnpm walking:agreement` then reads both files, calls nothing, and reports
+where our paths agree with Kakao's in each mode, the walker's and Kakao's paces, the 30 walks against both, and the
+pairs whose paths still differ.
+
 What the figures cannot say: the 30 walks are one walker's, at night on empty paths, 30 pairs, and the table was
 revised while looking at them (`results/2026-12-03-111ea0dcb.md`). Kakao is not a ground truth: on the sample it is
 compared with the table, not with a walk.

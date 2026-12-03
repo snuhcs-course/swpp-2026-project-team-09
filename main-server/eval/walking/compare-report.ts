@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { WALKING_METRES_PER_SECOND } from '../../src/travel/walking-graph.js';
@@ -49,7 +50,7 @@ const pct = (share: number): string => `${(share * 100).toFixed(0)}%`;
 const shareOf = (values: readonly number[], holds: (value: number) => boolean): string =>
   pct(values.filter((value) => holds(value)).length / values.length);
 
-function median(values: readonly number[]): number {
+export function median(values: readonly number[]): number {
   const sorted = values.toSorted((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 === 1
