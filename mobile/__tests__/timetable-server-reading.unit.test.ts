@@ -2,16 +2,17 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { isTimetableReading } from '@/api/server/timetable-reading-client';
 import type { ServerTimetableReading } from '@/api/timetable-reading-types';
 import type { Place } from '@/api/types';
-import type { Reading } from '@/features/timetable-ocr/read-timetable';
-import { chosenReading, readingFromServer } from '@/features/timetable-ocr/server-reading';
+import { buildingOf } from '@/features/timetable-ocr/building';
+import { readingFromServer } from '@/features/timetable-ocr/server-reading';
 import { agreeToReading, forgetReadingAgreement, readingAgreed } from '@/storage/reading-notice';
 
-// P15-52: the main server's reading of a screenshot, checked as it comes and turned into the phone reader's shape.
+// P15-52: the main server's reading of a screenshot, checked as it comes and turned into the import's shape.
 
 function place(number: string): Place {
   return { id: `place-${number}`, number, name: number, latitude: 37.45, longitude: 126.95 };
@@ -116,37 +117,16 @@ describe('the main server’s reading with what the phone kept back', () => {
   });
 });
 
-describe('the reading the import takes', () => {
-  const server = readingFromServer(READ, PLACES);
-  const own: Reading = {
-    kind: 'read',
-    title: null,
-    classes: [
-      { name: '수학 1', times: [{ weekday: 'monday', start: '09:00', end: '10:15', room: null, placeId: null }] },
-    ],
-    leftOut: [],
-  };
-  const empty: Reading = { kind: 'read', title: null, classes: [], leftOut: [] };
-  const none: Reading = { kind: 'none', reason: 'no-hours' };
+describe('the building of a room', () => {
+  const places = ['43', '43-1', '43-2', '301', '302', '500', '25-1', '25'].map((number) => place(number));
 
-  it("is the server's when it holds a class, without the phone's own being read", async () => {
-    const phone = jest.fn(() => Promise.resolve(own));
-    await expect(chosenReading(server, phone)).resolves.toBe(server);
-    expect(phone).not.toHaveBeenCalled();
-  });
-
-  it("is the phone's own when the server found no timetable, or no class", async () => {
-    for (const fromServer of [readingFromServer({ kind: 'none' }, PLACES), empty]) {
-      // oxlint-disable-next-line no-await-in-loop -- one case after the other
-      await expect(chosenReading(fromServer, () => Promise.resolve(own))).resolves.toBe(own);
-    }
-  });
-
-  it("is the server's none when the phone found none either, so the User is told no timetable was found", async () => {
-    const fromServer = readingFromServer({ kind: 'none' }, PLACES);
-    await expect(chosenReading(fromServer, () => Promise.resolve(none))).resolves.toBe(fromServer);
-    await expect(chosenReading(fromServer, () => Promise.resolve(null))).resolves.toBe(fromServer);
-    await expect(chosenReading(null, () => Promise.resolve(null))).resolves.toBeNull();
+  it('is the longest leading run of parts that is a Place’s number', () => {
+    expect(buildingOf('43-1-304', places)).toEqual({ placeId: 'place-43-1', building: '43-1', room: '304' });
+    expect(buildingOf('302-311-1', places)).toEqual({ placeId: 'place-302', building: '302', room: '311-1' });
+    expect(buildingOf('43-2-B101', places)).toEqual({ placeId: 'place-43-2', building: '43-2', room: 'B101' });
+    expect(buildingOf('25-105', places)).toEqual({ placeId: 'place-25', building: '25', room: '105' });
+    expect(buildingOf('43-1', places)).toEqual({ placeId: 'place-43-1', building: '43-1', room: null });
+    expect(buildingOf('999-101', places)).toBeNull();
   });
 });
 

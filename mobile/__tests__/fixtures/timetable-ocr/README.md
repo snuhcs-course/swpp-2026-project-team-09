@@ -1,7 +1,7 @@
 # Timetable OCR fixtures
 
 The four reference screenshots of P13, the five of P15-52 and the one of P05 ticket 92 (below), and what the native OCR module (`modules/snu-now-ocr`) returned for each, saved
-from the Android emulator. The reading pipeline's tests (P13 ticket 02) read them. Their owner agreed on 2026-10-18 that
+from the Android emulator. The phone's own reading pipeline (P13 ticket 02), removed in P06 ticket 212, was tested on them; the grid the phone sends and the server's evaluation still use them. Their owner agreed on 2026-10-18 that
 they be committed to this public repository.
 
 | Screenshot        | App        | Original file                         | Lines | Words |
@@ -50,28 +50,9 @@ the pipeline's output with them; `.scratch/iteration-2/P13-timetable-ocr/accurac
 
 ## Making them again
 
-With the emulator running, the development build installed and Metro running (`pnpm start`), in `mobile/`:
-
-```bash
-P=com.bonnieandclaude.snunow
-F=__tests__/fixtures/timetable-ocr
-adb reverse tcp:8081 tcp:8081
-adb shell run-as $P mkdir -p files
-for n in everytime-1 snutt-1 snutt-2 snutt-3; do
-  adb push $F/$n.png /data/local/tmp/$n.png
-  adb shell run-as $P cp /data/local/tmp/$n.png files/$n.png
-  adb shell am start -a android.intent.action.VIEW \
-    -d "'snunow://ocr-check?uri=file:///data/data/$P/files/$n.png&name=$n'" $P
-  sleep 20 # until the screen lists the lines
-  adb exec-out run-as $P cat files/$n.json > $F/$n.json
-done
-pnpm prettier --write $F
-```
-
-Open the app once before the first link, so that the bundle is loaded. The same screen can pick a screenshot from the
-album instead (`snunow://ocr-check`, "사진 고르기"). Kakao's map has no x86_64 library, so on the emulator the map
-stays blank; the rest of the app runs. The build needs `KAKAO_NATIVE_APP_KEY` set to some value (these were made with
-a placeholder), or Kakao's SDK stops the app at its start.
+They cannot be made again from the app any more: the developer screen `/ocr-check` that saved the module's answer was
+removed with the phone's own reader (P06 ticket 212). The files stay as they were saved; the phone's grid and the
+server's reading are tested on them.
 
 ## The five screenshots of P15-52
 

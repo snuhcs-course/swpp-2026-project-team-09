@@ -1078,10 +1078,9 @@ count is on 오늘 (A04 tickets 09 and 10):
   (`GET /timetable/classes`, with `GET /places` for the numbers) in the colour of the class's place in the timetable
   (`classColors`), reading "운영체제" over "301-118", "301동" or "118호". A press on a block opens its class's 수업
   수정, as the class's row in 시간표 does. Under the week, two tiles of one width: "직접 입력/수정" opens 시간표, and
-  "이미지로 불러오기" reads a timetable screenshot from the album on the phone (`use-import-from-image.ts`), makes a
+  "이미지로 불러오기" has the main server read a timetable screenshot from the album (`use-import-from-image.ts`), makes a
   new version of the timetable from it, switches to it and stays on 내 정보 with "시간표를 만들었어요" or "N개 중
-  15개만 넣었어요", ending in "· M개는 넣지 못했어요" when some could not be put in; it says "준비 중이에요" where the
-  build has no text recognition;
+  15개만 넣었어요", ending in "· M개는 넣지 못했어요" when some could not be put in;
 - 위치 공유 (`sharing-card.tsx`): the switch "위치 공유", which is the Master Switch. While the Master Switch is off,
   the Friends' levels on 위치 공유 and the room's "내 위치 공유" show off and disabled under "전체 위치 공유가 꺼져
   있어요 · 켜기", keeping their stored values; and "캠퍼스 밖이라 위치가 공유되지 않아요" while the last upload was off
@@ -2098,8 +2097,9 @@ app does not show it. The native modules are checked on it.
 
 ## Text recognition (OCR)
 
-`modules/snu-now-ocr` is a local Expo module around Google ML Kit Text Recognition v2 with the Korean recogniser, for
-reading a timetable screenshot on the phone (P13). Android uses `com.google.mlkit:text-recognition-korean`, whose
+`modules/snu-now-ocr` is a local Expo module around Google ML Kit Text Recognition v2 with the Korean recogniser, made
+for reading a timetable screenshot on the phone (P13). The phone no longer reads one itself (P06 ticket 212): the module
+is kept for the small copy of the pixels it gives, and its text is not used. Android uses `com.google.mlkit:text-recognition-korean`, whose
 model is bundled in the app, so no download is needed at first use; iOS uses the pod `GoogleMLKit/TextRecognitionKorean`.
 
 `src/features/timetable-ocr/native-ocr.ts` is the one file that touches it. `readImageText(uri)` takes a `file://` or
@@ -2111,40 +2111,30 @@ model is bundled in the app, so no download is needed at first use; iOS uses the
 - `unavailable` where the build has no module: Expo Go, the web and the tests;
 - `failed`, with a message, when the image could not be opened or ML Kit failed.
 
-ML Kit gives a confidence on Android only; on iOS every `confidence` is null. Nothing reads it (P15-52).
-
-`/ocr-check` (`snunow://ocr-check` in a development build) picks an image from the album (`expo-image-picker`, images
-only, no editing), reads it, lists the lines and saves the module's whole answer as JSON in the app's documents folder.
-It is for developers: a released app does not show it. The address can name the image and the file, which is how the
-fixtures in `__tests__/fixtures/timetable-ocr/` were made on the emulator (see their README):
-
-```bash
-adb push snutt-1.png /data/local/tmp/
-adb shell run-as com.bonnieandclaude.snunow cp /data/local/tmp/snutt-1.png files/
-adb shell am start -a android.intent.action.VIEW \
-  -d "'snunow://ocr-check?uri=file:///data/data/com.bonnieandclaude.snunow/files/snutt-1.png&name=snutt-1'"
-adb exec-out run-as com.bonnieandclaude.snunow cat files/snutt-1.json > snutt-1.json
-```
+ML Kit gives a confidence on Android only; on iOS every `confidence` is null. Nothing reads the text or the confidence.
 
 ### Reading a timetable screenshot (`이미지로 불러오기`)
 
 From P15-52 the main server's AI reads the picked screenshot
 ([ADR 0015](../docs/adr/0015-a-timetable-screenshot-is-read-by-the-ai-with-the-phones-blocks.md)). Before the first
-send the app asks once, in a dialog: "시간표 사진을 AI로 읽어요" / "더 정확하게 읽도록 사진을 서버를 거쳐 외부 AI 서비스에
-보내요. 우리 서버에는 저장하지 않아요." with "보내기" and "휴대폰에서 읽기"; a yes is remembered on the phone until a
+send the app asks once, in a confirm sheet: "시간표 사진을 AI로 읽어요" / "더 정확하게 읽도록 사진을 서버를 거쳐 외부 AI
+서비스에 보내요. 우리 서버에는 저장하지 않아요." with "취소" and "보내기"; "취소" ends the import with nothing read, and a
+yes is remembered on the phone until a
 sign-out or the end of the Session (`src/storage/reading-notice.ts`). Then `use-import-from-image.ts`:
 
-1. runs the native module on the picture, as before, for its small copy of the pixels (`readImageText`; the copy comes
-   with ML Kit's answer, which is otherwise not used on this path);
+1. runs the native module on the picture for its small copy of the pixels (`readImageText`; the copy comes with ML
+   Kit's answer, which is not used);
 2. finds the grid from those pixels alone (`grid-geometry.ts`): how many day columns, and each class block's column,
    top and bottom, colour, and whether its bottom fades out. No OCR'd label is used, so a label ML Kit misreads cannot
    misplace a block;
 3. sends the picture in base64 with that grid to `POST /timetable/readings` (`apiClient.readTimetableImage`); the
    server's AI reads the labels and the text, and the server places the blocks. The answer's rooms are linked to
    buildings on the phone (`server-reading.ts`);
-4. reads it with the phone's own pipeline, as P13 did, when the User said no, the main server does not answer within
-   25 s or refuses (a server without the route answers 404), the server's reading has no class, or the build does not
-   ask the main server (the mock build); when neither reading has a class, the User is told 시간표를 찾지 못했어요.
+4. when the server gives no reading, tells the User in a toast, with the way on: "오늘은 사진으로 더 읽을 수 없어요.
+   내일 다시 시도하거나 직접 입력해 주세요" for the daily limit (429), "이 사진은 읽을 수 없어요. 다른 사진으로 시도하거나 직접
+   입력해 주세요" for a picture the model cannot take (422), and "지금은 시간표를 읽을 수 없어요. 잠시 후 다시 시도하거나 직접
+   입력해 주세요" for no answer within 25 s, any other refusal, a server without the route (404) and the mock build;
+   a reading with no class says 시간표를 찾지 못했어요. The phone never reads the picture itself (P06 ticket 212).
    Without the native module, or when no grid is found, the server's AI reads the whole picture.
 
 ## Push notifications

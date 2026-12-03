@@ -4,6 +4,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { gridGeometry } from '@/features/timetable-ocr/grid-geometry';
@@ -20,7 +21,7 @@ import snuttDark1 from '../../main-server/eval/timetable-reading/grids/snutt-dar
 import snuttGrey1 from '../../main-server/eval/timetable-reading/grids/snutt-grey-1.json';
 import { ocrOutput, SCREENSHOTS, truth } from './support/timetable-ocr';
 import { BLUE, COLUMN, DARK, GREEN, gridCanvas, LEFT, ORANGE, rowOf } from './support/timetable-ocr-synthetic';
-import { gridOnly, NEW_SCREENSHOTS, newTruth } from './support/timetable-ocr-new';
+import { NEW_SCREENSHOTS, newPixels, newTruth } from './support/timetable-ocr-new';
 
 // P15-52: the grid the phone sends with a screenshot (`gridGeometry`), from the picture's small copy alone: no ML Kit
 // text and no hand-placed label is used. On the nine screenshots it finds every class block, and marks the three that
@@ -43,11 +44,7 @@ const FADING: Record<string, number> = { 'snutt-2': 1, 'snutt-3': 1, 'snutt-grey
 
 const CASES: [string, OcrPixels, number][] = [
   ...SCREENSHOTS.map((name): [string, OcrPixels, number] => [name, ocrOutput(name).pixels, truth(name).times.length]),
-  ...NEW_SCREENSHOTS.map((name): [string, OcrPixels, number] => [
-    name,
-    gridOnly(name).pixels,
-    newTruth(name).times.length,
-  ]),
+  ...NEW_SCREENSHOTS.map((name): [string, OcrPixels, number] => [name, newPixels(name), newTruth(name).times.length]),
 ];
 
 describe.each(CASES)('the grid of %s', (name, pixels, count) => {

@@ -2,19 +2,45 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ServerTimetableReading } from '@/api/timetable-reading-types';
-import type { Place } from '@/api/types';
+import type { Place, Weekday } from '@/api/types';
 
 import { buildingOf } from './building';
 import type { ReadClass } from './classes';
 import type { SkippedBlock } from './grid-geometry';
-import type { LeftOut, Reading } from './read-timetable';
 
-// P15-52: the main server's reading of a screenshot as the phone's reader gives one, so that the import treats both
-// alike, with the blocks the phone's pixels found and did not send counted among what was left out. Each room, read as printed, is linked to the building whose number leads it (`buildingOf`); a room no
-// building leads keeps its printed text and links to none.
+// Why a block was left out of a reading rather than guessed.
+export type LeftOutReason =
+  // The block's end is cut: it runs under a bar or past the picture's end.
+  | 'end-uncertain'
+  // The block's top is cut by the picture's top or a bar over it, or fades in: the timetable was scrolled.
+  | 'start-uncertain'
+  // The block is one of two classes drawn side by side in one column, each narrower than it: they overlap in time.
+  | 'too-narrow'
+  // The main server's reader (P15-52) left it out: its day, time or name failed a check there.
+  | 'unchecked';
+
+export interface LeftOut {
+  // Null for a block whose day was not read.
+  weekday: Weekday | null;
+  name: string;
+  // The times as far as they were read, "13:00", or null.
+  start: string | null;
+  end: string | null;
+  reason: LeftOutReason;
+}
+
+export type Reading =
+  | { kind: 'read'; title: string | null; classes: ReadClass[]; leftOut: LeftOut[] }
+  // No timetable in the picture.
+  | { kind: 'none'; reason: 'no-hours' };
+
+// P15-52: the main server's reading of a screenshot, with the blocks the phone's pixels found and did not send counted
+// among what was left out. Each room, read as printed, is linked to the building whose number leads it
+// (`buildingOf`); a room no building leads keeps its printed text and links to none.
 
 export function readingFromServer(
   server: ServerTimetableReading,
@@ -39,9 +65,9 @@ export function readingFromServer(
       end,
       reason: reason === 'cut' ? 'end-uncertain' : 'unchecked',
     })),
-    // What the phone's pixels found and did not send, counted as the phone's own reader counts it: only when the
-    // server placed the blocks on the grid. On the whole picture's reading the model saw those blocks itself, and they
-    // are in its own answer already; an answer that does not say counts nothing, so nothing is counted twice.
+    // What the phone's pixels found and did not send, counted only when the server placed the blocks on the grid. On
+    // the whole picture's reading the model saw those blocks itself, and they are in its own answer already; an answer
+    // that does not say counts nothing, so nothing is counted twice.
     ...(server.usedGrid === true ? skipped : []).map(({ reason }): LeftOut => ({
       weekday: null,
       name: '',
@@ -51,25 +77,4 @@ export function readingFromServer(
     })),
   ];
   return { kind: 'read', title: server.title, classes, leftOut };
-}
-
-function holdsClass(reading: Reading): boolean {
-  return reading.kind === 'read' && reading.classes.length > 0;
-}
-
-// The reading to import (P15-52 review): the server's when it holds a class; else the phone's own, read only then,
-// when it holds one, so that a picture the phone read before the server was asked does not now fail; else whichever
-// there is, the server's first, and the User is told that no timetable was found. Null when neither gave a reading.
-export async function chosenReading(
-  server: Reading | null,
-  phone: () => Promise<Reading | null>,
-): Promise<Reading | null> {
-  if (server !== null && holdsClass(server)) {
-    return server;
-  }
-  const own = await phone();
-  if (own !== null && holdsClass(own)) {
-    return own;
-  }
-  return server ?? own;
 }
