@@ -2141,6 +2141,9 @@ without an offset, stops the command. Stops are named by `loop_order`, their pla
 wait, Σh² / (2Σh) over the observed headways h, and per pair of stops and band the median ride. What the file lacks,
 the fallback in that module covers. The 75% of R11 decides only what the score counts.
 
+`pnpm eval:shuttle-arrival` scores the arrival estimate itself, "when does the next car reach this stop", by
+replaying one logged day through `shuttleTrip`; `eval/shuttle-arrival/README.md` says how.
+
 The file holds less than is derived, as the PM decided on 2026-11-05. It holds no wait, so the fallback answers every
 wait; waits come back only by a later change, once a third logged day agrees. It holds a ride only for a pair and band
 logged on at least two days.
@@ -3736,6 +3739,9 @@ Each exported file keeps, at its top, where it came from and the day of the expo
   (ADR 0010, P04 ticket 77). A way up takes longer than the way down. The server's tests about plans and ways bind a
   frozen copy of the table from before the slope (`test/fixtures/walking/walking-table-before-climb.json`), so that
   their numbers stay when the walking model changes.
+- **Drawing the second walking set**: `pnpm walking:draw` draws the pairs of a new walking test set from the seed's
+  Places by a seeded draw and writes `eval/walking/second-set.json`. How it chooses and how the walks are recorded is in
+  `eval/walking/README.md`; the score of the committed table on the first set is in `eval/walking/results/`.
 - **Exporting**: `pnpm seed:export <name>…` repeats the export of the files it names and overwrites them; run without
   a name, it lists the names. An export over the network is one request, sent with a User-Agent that names the
   project, as OpenStreetMap asks. When Overpass answers 504 it is busy: wait some minutes before trying again.

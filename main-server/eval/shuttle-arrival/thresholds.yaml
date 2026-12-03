@@ -1,0 +1,29 @@
+# The thresholds of the shuttle arrival estimate (eval/shuttle-arrival/README.md). `proposed` until a person rules on
+# them; the scorer refuses the held-out day 2026-11-03 until `status` is `ruled`. Written on 2026-12-03 after the
+# development day 2026-11-02 was scored, before 2026-11-03 was read by this scorer.
+status: proposed
+
+# What is scored on the held-out day.
+predictor: product, development-day rides # shuttleTrip over rides derived from 2026-11-02 alone
+samples: lead # the 10-, 5- and 2-minute samples before each arrival, 08:00-19:00
+hours: '08-19' # 2026-11-03 was logged only to 19:03, and 2026-11-02 shows no car moving after 19:00
+
+thresholds:
+  # 1. Better than both baselines on the same samples.
+  maeBelowPositionsPlusDistance: true # dev: 86 s against 99 s
+  maeBelowAverageWait: true # dev: 86 s against 136 s
+  # 2. Most estimates are usable for deciding when to leave.
+  withinTwoMinutesAtLeast: 0.75 # dev: 78.5%
+  # 3. The harm that matters most: the User comes at the minute said and the car has gone.
+  goneAtMostShare: 0.20 # dev: 18.8%
+
+reasoning: >-
+  The development figures are in-sample twice over: the rides were derived from that same day, and the samples were
+  looked at while the scorer was built. So the bars are a little below what the development day reached (78.5% within
+  two minutes, 18.8% gone) rather than at it, and the relative test (beating both baselines) carries most of the weight,
+  since it does not depend on how the held-out day's traffic happened to run. The 2-minute window and the "gone" share
+  are what a User feels: told "3분 후 도착", they need the car to be there within about two minutes and not to have left.
+  The shipped seed is not the predictor scored, because its rides were derived from both logged days, 2026-11-03
+  included, so on that day it would not be held out. 19:00-21:00 has no threshold: the development day shows every car
+  parked at 신소재공동연구소 from 19:00, and the held-out day ends at 19:03; it is reported as a fault instead
+  (P04 ticket 98, .scratch/iteration-5/P04-map-first-answer/issues/98-shuttle-estimate-trusts-standing-cars.md).
