@@ -17,6 +17,8 @@ export interface AskingMark {
   id: string;
   position: LatLng;
   ink: string;
+  // A live 파티's (P06-209): the halo's stronger look, a ring and a wider glow.
+  live?: boolean;
 }
 
 // The same, with the box its look is drawn in, around which its halo lies.
@@ -52,12 +54,12 @@ export function AskingLayer({ marks, camera, moving, size }: AskingLayerProps): 
     <Animated.View style={[styles.layer, fade]} testID="asking-layer">
       {camera === null
         ? null
-        : marks.map(({ id, position, ink, box, lift = 0 }) => {
+        : marks.map(({ id, position, ink, live, box, lift = 0 }) => {
             const at = inView(position, camera, size);
             const place = { left: at.x - box.width / 2, top: at.y - lift - box.height / 2, ...box };
             return (
               <View key={id} style={[styles.halo, place]} testID={`asking-halo-${id}`}>
-                <AskingHalo height={box.height} ink={ink} width={box.width} />
+                <AskingHalo height={box.height} ink={ink} live={live} width={box.width} />
               </View>
             );
           })}

@@ -60,7 +60,7 @@ describe('the green halo of a live 파티', () => {
   it("is in the 활성 파티 pill's green, at the 파티's place, chosen or not", () => {
     const cards = activated('open');
 
-    expect(liveMarks(cards)).toEqual([{ id: cards[0]?.id, position: HALL, ink: onKey.live }]);
+    expect(liveMarks(cards)).toEqual([{ id: cards[0]?.id, position: HALL, ink: onKey.live, live: true }]);
   });
 
   it('is named in the look, chosen or not, so that the chosen picture draws no navy halo', async () => {
@@ -95,11 +95,40 @@ describe('a chosen live 파티', () => {
   });
 });
 
+// The owner's phone (2026-12-03): the first green halo, the asking halo's measures, was hard to see on the light map.
+describe('the live halo, stronger than the asking halo', () => {
+  it('has a solid green ring of 2 right around the mark, which stays', async () => {
+    await render(<AskingHalo height={32} ink={onKey.live} live testID="halo" width={32} />);
+
+    expect(screen.getByTestId('halo-ring')).toHaveStyle({
+      borderWidth: 2,
+      borderColor: onKey.live,
+      left: -2,
+      top: -2,
+      width: 36,
+      height: 36,
+    });
+  });
+
+  it('glows wider and brighter than the asking halo', async () => {
+    await render(<AskingHalo height={32} ink={onKey.live} live testID="halo" width={32} />);
+
+    expect(screen.getByTestId('halo')).toHaveStyle({ boxShadow: '0 0 14px 4px rgba(95, 224, 168, 0.9)' });
+  });
+
+  it('leaves the asking halo as it was, with no ring', async () => {
+    await render(<AskingHalo height={32} ink={onKey.live} testID="halo" width={32} />);
+
+    expect(screen.getByTestId('halo')).toHaveStyle({ boxShadow: '0 0 9px 2px rgba(95, 224, 168, 0.6)' });
+    expect(screen.queryByTestId('halo-ring')).toBeNull();
+  });
+});
+
 describe('the breath of the green halo', () => {
   it('breathes in green', async () => {
     mockMotion = true;
     jest.useFakeTimers();
-    await render(<AskingHalo height={32} ink={onKey.live} testID="halo" width={32} />);
+    await render(<AskingHalo height={32} ink={onKey.live} live testID="halo" width={32} />);
     expect(JSON.stringify(screen.getByTestId('halo').props.style)).toContain('rgba(95, 224, 168');
     const first = getAnimatedStyle(screen.getByTestId('halo'));
     await act(() => {
@@ -111,7 +140,7 @@ describe('the breath of the green halo', () => {
 
   it('stands still while the phone asks for less motion', async () => {
     jest.useFakeTimers();
-    await render(<AskingHalo height={32} ink={onKey.live} testID="still" width={32} />);
+    await render(<AskingHalo height={32} ink={onKey.live} live testID="still" width={32} />);
     const still = getAnimatedStyle(screen.getByTestId('still'));
     await act(() => {
       jest.advanceTimersByTime(1300);

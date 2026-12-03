@@ -194,7 +194,7 @@ export function askingMarks(cards: readonly CardView[]): AskingMark[] {
 export function liveMarks(cards: readonly CardView[]): AskingMark[] {
   return cards
     .filter(({ within, mark }) => within === undefined && mark.type === 'place' && mark.live === true)
-    .map((card) => ({ id: card.id, position: card.position, ink: onKey.live }));
+    .map((card) => ({ id: card.id, position: card.position, ink: onKey.live, live: true }));
 }
 
 // A group's pill sits on its centre as every place's mark (P06-129), so its halo lies around the pill. The pill's size
