@@ -19,7 +19,7 @@ import {
   color,
   Icon,
   MAP_CHIP_MARK,
-  MAP_CHIP_SLOP,
+  MAP_CHIP_SLOP_Y,
   MapChip,
   type MapChipLook,
   size,
@@ -69,7 +69,7 @@ export function TutorialPill({
           accessibilityRole="button"
           accessibilityState={{ disabled: hiding, busy: hiding }}
           disabled={hiding}
-          hitSlop={{ top: MAP_CHIP_SLOP, right: size.touchMin - HIDE, bottom: MAP_CHIP_SLOP }}
+          hitSlop={{ top: MAP_CHIP_SLOP_Y, right: size.touchMin - HIDE, bottom: MAP_CHIP_SLOP_Y }}
           onPress={hidePill}
           style={({ pressed }) => [styles.hide, pressed && styles.pressed]}
         >

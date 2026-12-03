@@ -49,8 +49,14 @@ interface MapChipProps {
   children?: ReactNode;
 }
 
-// Each side of the chip's touch area reaches the touch minimum.
+// The space between two chips stacked over the map, the same for every pair.
+export const MAP_CHIP_STACK_GAP = 4;
+
+// The touch area reaches the touch minimum at the sides, but above and below only to the middle of the stack's gap,
+// so that a press between two chips goes to the nearer one and never past it.
 export const MAP_CHIP_SLOP = (size.touchMin - MAP_CHIP.height) / 2;
+export const MAP_CHIP_SLOP_Y = MAP_CHIP_STACK_GAP / 2;
+const SLOP = { top: MAP_CHIP_SLOP_Y, right: MAP_CHIP_SLOP, bottom: MAP_CHIP_SLOP_Y, left: MAP_CHIP_SLOP } as const;
 
 function Lead({ lead }: { lead: MapChipLead }): ReactElement {
   if ('icon' in lead) {
@@ -88,7 +94,7 @@ export function MapChip(props: MapChipProps): ReactElement {
       <Pressable
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
-        hitSlop={MAP_CHIP_SLOP}
+        hitSlop={SLOP}
         onPress={onPress}
         style={({ pressed: down }) => [styles.chip, styles.padded, groundOf(look), place, down && pressed]}
         testID={testID}
@@ -103,7 +109,7 @@ export function MapChip(props: MapChipProps): ReactElement {
       <Pressable
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
-        hitSlop={{ top: MAP_CHIP_SLOP, bottom: MAP_CHIP_SLOP }}
+        hitSlop={{ top: MAP_CHIP_SLOP_Y, bottom: MAP_CHIP_SLOP_Y }}
         onPress={onPress}
         style={({ pressed: down }) => [styles.part, styles.padded, down && pressed]}
       >

@@ -67,6 +67,8 @@ export {
   MAP_CHIP_GAP,
   MAP_CHIP_MARK,
   MAP_CHIP_SLOP,
+  MAP_CHIP_SLOP_Y,
+  MAP_CHIP_STACK_GAP,
   MAP_CHIP_WORDS,
   MapChip,
   type MapChipLead,
