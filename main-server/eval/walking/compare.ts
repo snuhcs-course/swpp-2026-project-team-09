@@ -117,12 +117,12 @@ export function bootstrap(
 
 // The share of walks whose |error| is at most x minutes, from 0 to `upTo`, for each estimate: an SVG of plain lines.
 export function cumulativeSvg(series: { name: string; colour: string; errors: readonly number[] }[], upTo = 6): string {
-  const width = 560;
+  const width = 640;
   const height = 300;
   const left = 50;
   const bottom = 40;
   const top = 20;
-  const right = 150;
+  const right = 230;
   const x = (minutes: number): number => left + (minutes / upTo) * (width - left - right);
   const y = (share: number): number => top + (1 - share) * (height - top - bottom);
   const steps = Array.from({ length: upTo * 12 + 1 }, (_, index) => index / 12);
