@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { launchImageLibraryAsync } from 'expo-image-picker';
@@ -110,36 +111,50 @@ describe('the notice before the first send', () => {
   });
 });
 
+// Each way the main server gives no reading, and the words the User is told.
+const NO_READING: [string, ApiError, string][] = [
+  [
+    'no answer in time',
+    new ApiError(0, null, null, 'timeout'),
+    '지금은 시간표를 읽을 수 없어요. 잠시 후 다시 시도하거나 직접 입력해 주세요',
+  ],
+  ['no answer at all', new ApiError(0), '지금은 시간표를 읽을 수 없어요. 잠시 후 다시 시도하거나 직접 입력해 주세요'],
+  [
+    'a refusal of the service (503)',
+    new ApiError(503),
+    '지금은 시간표를 읽을 수 없어요. 잠시 후 다시 시도하거나 직접 입력해 주세요',
+  ],
+  [
+    'a server without the route (404)',
+    new ApiError(404),
+    '지금은 시간표를 읽을 수 없어요. 잠시 후 다시 시도하거나 직접 입력해 주세요',
+  ],
+  [
+    'the daily limit (429)',
+    new ApiError(429),
+    '오늘은 사진으로 더 읽을 수 없어요. 내일 다시 시도하거나 직접 입력해 주세요',
+  ],
+  [
+    'a picture the model cannot take (422)',
+    new ApiError(422),
+    '이 사진은 읽을 수 없어요. 다른 사진으로 시도하거나 직접 입력해 주세요',
+  ],
+  // PR 1001's review: a camera photo from the album can be larger than the route takes.
+  [
+    'a picture too large for the route (400)',
+    new ApiError(400),
+    '이 사진은 읽을 수 없어요. 다른 사진으로 시도하거나 직접 입력해 주세요',
+  ],
+  [
+    'a picture over the body limit (413)',
+    new ApiError(413),
+    '이 사진은 읽을 수 없어요. 다른 사진으로 시도하거나 직접 입력해 주세요',
+  ],
+];
+
 describe('the main server gives no reading', () => {
   // Each case says so in the app's words, with the way on, and the phone does not read the picture itself.
-  it.each([
-    [
-      'no answer in time',
-      new ApiError(0, null, null, 'timeout'),
-      '지금은 시간표를 읽을 수 없어요. 잠시 후 다시 시도하거나 직접 입력해 주세요',
-    ],
-    ['no answer at all', new ApiError(0), '지금은 시간표를 읽을 수 없어요. 잠시 후 다시 시도하거나 직접 입력해 주세요'],
-    [
-      'a refusal of the service (503)',
-      new ApiError(503),
-      '지금은 시간표를 읽을 수 없어요. 잠시 후 다시 시도하거나 직접 입력해 주세요',
-    ],
-    [
-      'a server without the route (404)',
-      new ApiError(404),
-      '지금은 시간표를 읽을 수 없어요. 잠시 후 다시 시도하거나 직접 입력해 주세요',
-    ],
-    [
-      'the daily limit (429)',
-      new ApiError(429),
-      '오늘은 사진으로 더 읽을 수 없어요. 내일 다시 시도하거나 직접 입력해 주세요',
-    ],
-    [
-      'a picture the model cannot take (422)',
-      new ApiError(422),
-      '이 사진은 읽을 수 없어요. 다른 사진으로 시도하거나 직접 입력해 주세요',
-    ],
-  ])('says so on %s, and makes no version', async (_case, error, words) => {
+  it.each(NO_READING)('says so on %s, and makes no version', async (_case, error, words) => {
     sent.mockRejectedValue(error);
     mockRead = twoClasses;
     const user = await openMe();
