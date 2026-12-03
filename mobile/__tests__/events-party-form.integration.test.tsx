@@ -137,15 +137,16 @@ describe('another event over the one chosen', () => {
 
 describe('관련 행사', () => {
   // The user's phone, 2026-12-02 (P06 ticket 180): an event without an end read "10:00–11:00" here and "10:00" in the
-  // 모집글 and the room. The step follows the event: its own time, with no end made up.
-  it('writes the step of an event without an end at its start alone, as the room and the 모집글 do', async () => {
+  // P06 ticket 214, 나: an event without an end gives its step an end an hour later, which may be changed.
+  it('writes the step of an event without an end an hour from its start, and says the end may change', async () => {
     const user = await openAt('/party-form');
 
     await user.press(screen.getByRole('button', { name: '관련 행사 고르기' }));
     await pickEvent(user, MAJOR);
 
     const step = within(screen.getAllByTestId('plan-step')[0] ?? screen.getByTestId('plan-steps'));
-    expect(step.getByText(`17:00 · ${MAJOR.place ?? ''}`)).toBeVisible();
+    expect(step.getByText(`17:00–18:00 · ${MAJOR.place ?? ''}`)).toBeVisible();
+    expect(step.getByText('행사는 17:00 시작 · 끝은 바꿀 수 있어요')).toBeVisible();
   });
 
   it('chooses an event with its sheet’s 이 행사 선택, which gives the form its day and its step and leaves the title empty', async () => {
@@ -162,7 +163,7 @@ describe('관련 행사', () => {
     expect(screen.getByLabelText(/^날짜 오늘 · 10월 6일/u)).toBeVisible();
     const step = within(screen.getAllByTestId('plan-step')[0] ?? screen.getByTestId('plan-steps'));
     expect(step.getByText(/^18:00.* · 301동 대강당$/u)).toBeVisible();
-    expect(step.getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
+    expect(step.getByText('행사 시간 그대로예요')).toBeVisible();
   });
 
   it('keeps a title of the User’s when another event is chosen or the event is taken out', async () => {

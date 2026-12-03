@@ -120,7 +120,7 @@ describe("the event's step on the 모집글 sheet", () => {
     server.on('GET /global-events', { status: 200, body: [JAZZ_SHOW] });
     const user = await openSheet(JAZZ.title);
     const row = sheet().getByRole('button', { name: EVENT_STEP });
-    expect(within(row).getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
+    expect(within(row).getByText('행사 시간 그대로예요')).toBeVisible();
     expect(within(row).getByText('시간 미정 · 장소 미정')).toHaveStyle({ color: color.blue600 });
 
     await user.press(row);

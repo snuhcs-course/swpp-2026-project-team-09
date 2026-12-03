@@ -11,7 +11,8 @@ import type { Quest, SubQuest } from '@/api/types';
 import type { PickedPlace } from '@/features/places/picked-place';
 import type { PlanStepView } from '@/features/quests/room-adapter';
 import { stepWhen } from '@/korea-time';
-import type { FormStep, PlanChange } from './making';
+import { eventNoteOf } from '@/features/quests/event-step';
+import type { EventStepTime, FormStep, PartyForm, PlanChange } from './making';
 import { storedEnd } from './stored-end';
 
 // The 일정 that 파티 만들기 holds below its time and place until the 파티 is posted (P06 ticket 161).
@@ -139,4 +140,47 @@ export function stepChangesOf(quest: Pick<Quest, 'subQuests'>, steps: readonly F
     .filter(({ id }) => !steps.some(({ shown }) => shown.id === id))
     .map(({ id }) => ({ cancel: id }));
   return [...added, ...changed, ...cancelled];
+}
+
+// The event's step of an edited Quest (P06 ticket 214), the one not cancelled.
+function attendingOf(quest: Pick<Quest, 'subQuests'>): SubQuest | null {
+  return quest.subQuests.find(({ attending, cancelled }) => attending && !cancelled) ?? null;
+}
+
+// The time the event's step of an edited Quest shows: none while its event gives only the day and none was set.
+export function storedEventTimeOf(quest: Pick<Quest, 'subQuests'>): EventStepTime | null {
+  const step = attendingOf(quest);
+  if (step === null || step.startsAt === null || eventNoteOf(step).needsTime) {
+    return null;
+  }
+  return { startsAt: step.startsAt, endsAt: step.endsAt };
+}
+
+// The time of the event's step sent by an edit, when the form changed it: its title and place stay the event's.
+export function eventTimeChangeOf(quest: Pick<Quest, 'subQuests'>, form: Pick<PartyForm, 'eventTime'>): PlanChange[] {
+  const step = attendingOf(quest);
+  const time = form.eventTime;
+  const was = storedEventTimeOf(quest);
+  if (step === null || time === null) {
+    return [];
+  }
+  if (
+    was !== null &&
+    instant(was.startsAt) === instant(time.startsAt) &&
+    instant(was.endsAt) === instant(time.endsAt)
+  ) {
+    return [];
+  }
+  return [{ subQuestId: step.id, content: { title: step.title, startsAt: time.startsAt, endsAt: time.endsAt } }];
+}
+
+// The time of the event's step a new Quest sends after attending: none while it is the event's own.
+export function ownEventTimeOf(form: Pick<PartyForm, 'event' | 'eventTime'>): EventStepTime | null {
+  const { event, eventTime } = form;
+  if (event === null || eventTime === null) {
+    return null;
+  }
+  const same =
+    instant(eventTime.startsAt) === instant(event.startsAt) && instant(eventTime.endsAt) === instant(event.endsAt);
+  return same && event.timeOfDayKnown !== false ? null : eventTime;
 }

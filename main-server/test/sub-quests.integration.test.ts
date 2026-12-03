@@ -7,6 +7,7 @@
  * 2026-10-17  Fable 5.1  prompted by TaeHyun79
  * 2026-10-17  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -206,13 +207,7 @@ describe('Editing a Sub Quest', () => {
     });
   });
 
-  it('is refused for the attending Sub Quest', async () => {
-    const { user, questId, attendingId } = await attendingUser();
-
-    const response = await editSubQuest(app, user, { questId, subQuestId: attendingId }, cafe);
-
-    expect(response.body).toMatchObject(refused(409, 'ATTENDING_SUB_QUEST'));
-  });
+  // The attending Sub Quest's own time: attending-time.integration.test.ts (P06 ticket 214).
 
   it('is refused for a Sub Quest of another Quest, and to a User who is not a Holder', async () => {
     const { user, questId } = await attendingUser();

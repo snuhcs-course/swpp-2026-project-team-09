@@ -138,7 +138,7 @@ describe('the event’s step on 파티 모집글', () => {
     await openPostOn(JAZZ.id);
 
     expect(screen.queryByRole('button', { name: EVENT_STEP })).toBeNull();
-    expect(within(screen.getByTestId('plan-step')).getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
+    expect(within(screen.getByTestId('plan-step')).getByText('행사 시간 그대로예요')).toBeVisible();
   });
 });
 
