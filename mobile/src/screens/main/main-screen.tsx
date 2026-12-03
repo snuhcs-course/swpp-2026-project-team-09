@@ -28,6 +28,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
@@ -36,6 +37,7 @@ import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, SurfaceBehind } from '@/design-system';
 import type { ShuttleLayer } from '@/features/shuttle/use-shuttle';
+import { useLaunchTiming } from '@/telemetry/launch-timing';
 import { useEventSheetsOver } from '@/screens/events/event-sheets';
 import { FriendList } from './friend-list';
 import { OffMapFriendCard, useOffMapFriends } from './friend-profile';
@@ -209,6 +211,7 @@ function useMainParts(): MainParts {
   const me = useMe(map);
   const layers = useMainLayers(inFront, map, me);
   const { shuttle, cards, ready, chat, route } = layers;
+  useLaunchTiming(ready);
   const selection = useSelection(cards, inFront, me.position !== null, useOffMapFriends());
   const party = useActivePartyRoom();
   useAskedByAddress(ready ? cards : null, map, selection, chat);

@@ -5,12 +5,14 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import { type ReactElement, type RefObject, useCallback, useImperativeHandle, useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { CAMPUS_CAMERA, Map, type MapCamera, type MapHandle } from '@/map';
+import { launchMapDrawn } from '@/telemetry/launch-timing';
 import { useNavCoverOnMain } from '../shell/main-tab-bar';
 import { AskingLayer, type MapRest, useMapRest } from './asking-layer';
 import { mapInset, type Room } from './layout';
@@ -45,6 +47,7 @@ export function MainMapView({ map, contents, room, around, onPress, ...limits }:
   const idle = useCallback(
     (camera: MapCamera) => {
       rested();
+      launchMapDrawn();
       onCameraIdle(camera);
     },
     [rested, onCameraIdle],
