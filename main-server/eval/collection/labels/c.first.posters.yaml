@@ -6,7 +6,7 @@ items:
     title: '[제도혁신위원회]제7회 SNU 혁신 포럼 개최 안내'
     url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179411
     file: posts/snu-179411.html
-    announcesEvent: true
+    isEvent: true
     sessions:
       - n: 1
         start: 2026-11-23T14:30
@@ -27,7 +27,7 @@ items:
     title: HPOD(하버드장애프로젝트) 온오프라인 공개 강연 안내
     url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179822
     file: posts/snu-179822.html
-    announcesEvent: true
+    isEvent: true
     sessions:
       - n: 1
         start: 2026-11-24T12:30
@@ -47,7 +47,7 @@ items:
     title: '[중앙도서관]논문 준비부터 투고까지! 2026학년도 2학기 논문작성 집중주간 안내(11. 9.~11. 13.)'
     url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178514
     file: posts/snu-178514.html
-    announcesEvent: true
+    isEvent: true
     sessions:
       - n: 1
         start: 2026-11-09T10:00
@@ -118,7 +118,7 @@ items:
     title: 2027 서울대학교 대학원생 주도 국제 심포지엄 “Intergenerational Learning in East Asia” 안내
     url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=180209
     file: posts/snu-180209.html
-    announcesEvent: true
+    isEvent: true
     sessions:
       - n: 1
         start: 2027-01-07T10:00
@@ -140,7 +140,7 @@ items:
     title: 서울공대 80주년 「이슈&보이스 포럼」
     url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178562
     file: posts/snu-178562.html
-    announcesEvent: true
+    isEvent: true
     sessions:
       - n: 1
         start: 2026-11-17T13:30
@@ -159,7 +159,7 @@ items:
     title: '[아시아산업노동전환프로그램]콜로키움 안내 - 자동차 산업의 피지컬 AI 전환 실태와 쟁점'
     url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179087
     file: posts/snu-179087.html
-    announcesEvent: true
+    isEvent: true
     sessions:
       - n: 1
         start: 2026-11-13T17:00
@@ -180,7 +180,7 @@ items:
     title: '"연애의 따뜻한 참견" TCI커플상담 신청 및 부스 안내'
     url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178649
     file: posts/snu-178649.html
-    announcesEvent: true
+    isEvent: true
     sessions: []
     periods:
       - n: 1
@@ -202,7 +202,7 @@ items:
     title: 제31회 중앙도서관 작은 전시회 「ALTER AIM」 개최
     url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=180224
     file: posts/snu-180224.html
-    announcesEvent: true
+    isEvent: true
     sessions: []
     periods:
       - n: 1
@@ -225,7 +225,7 @@ items:
     title: ChatGPT Edu 고급활용법(AI 기업 초청 세미나(10차))
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002430
     file: posts/extra-PGM012002430.html
-    announcesEvent: true
+    isEvent: true
     sessions:
       - n: 1
         start: 2026-11-17T13:30
@@ -243,7 +243,7 @@ items:
     title: 2026 Career Camp for International Students
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002401
     file: posts/extra-PGM012002401.html
-    announcesEvent: true
+    isEvent: true
     sessions:
       - n: 1
         start: 2026-11-09T11:00
@@ -285,7 +285,7 @@ items:
     title: '[LnL 학생만 신청가능] LnL 째깍째깍! 1분 개념 브리핑'
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002221
     file: posts/extra-PGM012002221.html
-    announcesEvent: true
+    isEvent: true
     sessions: []
     periods:
       - n: 1
@@ -308,7 +308,7 @@ items:
     title: '[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치'
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002064
     file: posts/extra-PGM012002064.html
-    announcesEvent: true
+    isEvent: true
     sessions:
       - n: 1
         start: 2026-09-16
@@ -350,7 +350,7 @@ items:
     title: '[2026 AI Native Campus Journey] AI 기업 초청 세미나(9차)'
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002306
     file: posts/extra-PGM012002306.html
-    announcesEvent: true
+    isEvent: true
     sessions:
       - n: 1
         start: 2026-10-20T14:00
@@ -369,7 +369,7 @@ items:
     title: '[2026 전공탐색주간] The SNU Major Universe 전공소개 코너 시간표 (9월 18일/ 금요일)'
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002210
     file: posts/extra-PGM012002210.html
-    announcesEvent: true
+    isEvent: true
     sessions:
       - n: 1
         start: 2026-09-18T10:00
@@ -391,7 +391,7 @@ items:
     title: 대학원생을 위한 연구 미루기 탈출 프로젝트
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002386
     file: posts/extra-PGM012002386.html
-    announcesEvent: true
+    isEvent: true
     sessions: []
     periods:
       - n: 1
@@ -415,7 +415,7 @@ items:
     title: '[LnL 학생만 신청가능] 9/17, 10/1, 10/8, 10/15 어반드로잉'
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002069
     file: posts/extra-PGM012002069.html
-    announcesEvent: true
+    isEvent: true
     sessions:
       - n: 1
         start: 2026-09-17T19:00
@@ -452,7 +452,7 @@ items:
     title: '[정원 30명] 대학원생 현직자 커리어코칭 프로그램'
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002028
     file: posts/extra-PGM012002028.html
-    announcesEvent: false
+    isEvent: false
     sessions: []
     periods: []
     irregular: false
@@ -462,7 +462,7 @@ items:
     title: '[LnL 학생만 신청가능] LnL 내 돈 사용 설명서'
     url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002223
     file: posts/extra-PGM012002223.html
-    announcesEvent: true
+    isEvent: true
     sessions: []
     periods:
       - n: 1

@@ -1767,7 +1767,8 @@
         "n": 92
        },
        "missed": 58,
-       "wronglyPublished": 6
+       "wronglyPublished": 6,
+       "offCampus": []
       }
      }
     },
@@ -1776,12 +1777,12 @@
      "steps": {
       "events": {
        "found": 4,
-       "missed": 73,
+       "missed": 72,
        "wronglyTaken": 2,
-       "rightlyLeft": 21,
+       "rightlyLeft": 22,
        "recall": {
         "k": 4,
-        "n": 77
+        "n": 76
        },
        "precision": {
         "k": 4,
@@ -1791,7 +1792,7 @@
       "sittings": {
        "found": {
         "k": 9,
-        "n": 176
+        "n": 175
        },
        "start": {
         "k": 9,
@@ -1812,7 +1813,7 @@
        "invented": 17,
        "everyRight": {
         "k": 4,
-        "n": 77
+        "n": 76
        }
       },
       "published": {
@@ -1822,10 +1823,11 @@
        },
        "found": {
         "k": 9,
-        "n": 115
+        "n": 114
        },
-       "missed": 106,
-       "wronglyPublished": 17
+       "missed": 105,
+       "wronglyPublished": 17,
+       "offCampus": []
       }
      }
     },
@@ -1834,12 +1836,12 @@
      "steps": {
       "events": {
        "found": 43,
-       "missed": 127,
+       "missed": 126,
        "wronglyTaken": 3,
-       "rightlyLeft": 27,
+       "rightlyLeft": 28,
        "recall": {
         "k": 43,
-        "n": 170
+        "n": 169
        },
        "precision": {
         "k": 43,
@@ -1849,7 +1851,7 @@
       "sittings": {
        "found": {
         "k": 47,
-        "n": 296
+        "n": 295
        },
        "start": {
         "k": 44,
@@ -1870,7 +1872,7 @@
        "invented": 19,
        "everyRight": {
         "k": 37,
-        "n": 170
+        "n": 169
        }
       },
       "published": {
@@ -1880,10 +1882,11 @@
        },
        "found": {
         "k": 43,
-        "n": 207
+        "n": 206
        },
-       "missed": 164,
-       "wronglyPublished": 23
+       "missed": 163,
+       "wronglyPublished": 23,
+       "offCampus": []
       }
      }
     }
@@ -1946,7 +1949,8 @@
         "n": 92
        },
        "missed": 58,
-       "wronglyPublished": 6
+       "wronglyPublished": 6,
+       "offCampus": []
       }
      }
     },
@@ -1955,12 +1959,12 @@
      "steps": {
       "events": {
        "found": 4,
-       "missed": 73,
+       "missed": 72,
        "wronglyTaken": 2,
-       "rightlyLeft": 21,
+       "rightlyLeft": 22,
        "recall": {
         "k": 4,
-        "n": 77
+        "n": 76
        },
        "precision": {
         "k": 4,
@@ -1970,7 +1974,7 @@
       "sittings": {
        "found": {
         "k": 9,
-        "n": 176
+        "n": 175
        },
        "start": {
         "k": 9,
@@ -1991,7 +1995,7 @@
        "invented": 17,
        "everyRight": {
         "k": 4,
-        "n": 77
+        "n": 76
        }
       },
       "published": {
@@ -2001,10 +2005,11 @@
        },
        "found": {
         "k": 9,
-        "n": 120
+        "n": 119
        },
-       "missed": 111,
-       "wronglyPublished": 17
+       "missed": 110,
+       "wronglyPublished": 17,
+       "offCampus": []
       }
      }
     },
@@ -2013,12 +2018,12 @@
      "steps": {
       "events": {
        "found": 43,
-       "missed": 127,
+       "missed": 126,
        "wronglyTaken": 3,
-       "rightlyLeft": 27,
+       "rightlyLeft": 28,
        "recall": {
         "k": 43,
-        "n": 170
+        "n": 169
        },
        "precision": {
         "k": 43,
@@ -2028,7 +2033,7 @@
       "sittings": {
        "found": {
         "k": 47,
-        "n": 296
+        "n": 295
        },
        "start": {
         "k": 44,
@@ -2049,7 +2054,7 @@
        "invented": 19,
        "everyRight": {
         "k": 37,
-        "n": 170
+        "n": 169
        }
       },
       "published": {
@@ -2059,10 +2064,11 @@
        },
        "found": {
         "k": 43,
-        "n": 212
+        "n": 211
        },
-       "missed": 169,
-       "wronglyPublished": 23
+       "missed": 168,
+       "wronglyPublished": 23,
+       "offCampus": []
       }
      }
     }
