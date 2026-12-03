@@ -38,8 +38,13 @@ ADR 0015 still names the phone's reader. Changing it is raised with the owner, n
 
 ## Acceptance
 
-- [ ] `mobile/__tests__/timetable-import.integration.test.tsx`: the notice has 취소 and 보내기 and no 휴대폰에서 읽기; 취소 reads nothing and asks again; each case without a reading (timeout, no answer, 503, 404, 429, 422) shows its words and makes no version; a build without the native module sends the picture with no grid.
-- [ ] The kept grid, import-plan, and server-reading tests pass.
-- [ ] Pictures of the notice and the could-not-read message, for the owner's look.
+- [x] `mobile/__tests__/timetable-import-no-reading.integration.test.tsx` (with `timetable-import.integration.test.tsx`): the notice has 취소 and 보내기 and no 휴대폰에서 읽기; 취소 reads nothing and asks again; each case without a reading (timeout, no answer, 503, 404, 429, 422) shows its words and makes no version; a build without the native module sends the picture with no grid.
+- [x] The kept grid, import-plan, and server-reading tests pass. On the code before this ticket, 17 of the two files' 21 tests fail, among them every case without a reading and the notice.
+- [x] Pictures of the notice and the could-not-read message, for the owner's look (emulator, mock data).
 
 ## Comments
+
+### Agent usage (2026-12-03)
+
+- Agent time: about 1 h 10 min (an estimate): this session and one subagent that removed the phone's reading modules and their tests, much of it waiting on test runs and the emulator.
+- Tokens: the app does not report the split for this session. Estimate: about 8M input in total, nearly all of it cache reads, about 0.3M cache writes, and about 60,000 output; the subagent about 170,000 tokens.
