@@ -29,3 +29,8 @@ Candidates start within a day of the session's start. The health-week overview (
 
 - Agent time: about 1.5 h for P05-144 to P05-146 together (an estimate), one session (same-event-misses), no subagents.
 - Tokens: the app does not report the split for this session. Estimate for the three tickets together: about 8M input, nearly all of it cache reads, about 0.3M cache writes, and about 80,000 output. Model calls for set B: USD 0.317 through OpenRouter (Sonnet's row USD 0.29 of it).
+
+### Agent usage (2026-12-04)
+
+- Agent time: about 1.5 h for the three runs of the chosen method on set B, the course-rule figures and the calibration sheet (2026-12-03), and about 0.5 h for the PR (merging 5.0/Main, checking that the new tests fail on 5.0/Main's code, all checks). Both are estimates. One session (same-event-misses), no subagents.
+- Tokens: the app does not report the split for this session. Estimate: about 6M input, nearly all of it cache reads, about 0.2M cache writes, and about 50,000 output. Model calls: USD 0.10 for the three runs through OpenRouter. Set B's total so far is USD 0.42.
