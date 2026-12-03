@@ -1,0 +1,2538 @@
+{
+ "spentUsd": 0,
+ "results": [
+  {
+   "variant": "r0",
+   "costUsd": 0,
+   "medianMs": null,
+   "scores": [
+    {
+     "policy": "time-and-place",
+     "groups": [
+      {
+       "group": "SNU Now",
+       "score": {
+        "publishedRight": {
+         "k": 9,
+         "n": 11
+        },
+        "found": {
+         "k": 9,
+         "n": 27
+        },
+        "missed": 18,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 11,
+          "n": 11
+         },
+         "recall": {
+          "k": 11,
+          "n": 29
+         }
+        }
+       }
+      },
+      {
+       "group": "extra.snu",
+       "score": {
+        "publishedRight": {
+         "k": 0,
+         "n": 0
+        },
+        "found": {
+         "k": 0,
+         "n": 35
+        },
+        "missed": 35,
+        "wronglyPublished": 0,
+        "events": {
+         "precision": {
+          "k": 0,
+          "n": 0
+         },
+         "recall": {
+          "k": 0,
+          "n": 25
+         }
+        }
+       }
+      },
+      {
+       "group": "Both",
+       "score": {
+        "publishedRight": {
+         "k": 9,
+         "n": 11
+        },
+        "found": {
+         "k": 9,
+         "n": 62
+        },
+        "missed": 53,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 11,
+          "n": 11
+         },
+         "recall": {
+          "k": 11,
+          "n": 54
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "policy": "day-alone",
+     "groups": [
+      {
+       "group": "SNU Now",
+       "score": {
+        "publishedRight": {
+         "k": 9,
+         "n": 11
+        },
+        "found": {
+         "k": 9,
+         "n": 27
+        },
+        "missed": 18,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 11,
+          "n": 11
+         },
+         "recall": {
+          "k": 11,
+          "n": 29
+         }
+        }
+       }
+      },
+      {
+       "group": "extra.snu",
+       "score": {
+        "publishedRight": {
+         "k": 0,
+         "n": 0
+        },
+        "found": {
+         "k": 0,
+         "n": 40
+        },
+        "missed": 40,
+        "wronglyPublished": 0,
+        "events": {
+         "precision": {
+          "k": 0,
+          "n": 0
+         },
+         "recall": {
+          "k": 0,
+          "n": 25
+         }
+        }
+       }
+      },
+      {
+       "group": "Both",
+       "score": {
+        "publishedRight": {
+         "k": 9,
+         "n": 11
+        },
+        "found": {
+         "k": 9,
+         "n": 67
+        },
+        "missed": 58,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 11,
+          "n": 11
+         },
+         "recall": {
+          "k": 11,
+          "n": 54
+         }
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "sessions": [
+    {
+     "id": "c-003",
+     "number": 1,
+     "startsAt": "2026-11-20T04:00:00.000Z",
+     "placeId": "63185fa4-2b2f-573c-956c-d6e9c1766283"
+    },
+    {
+     "id": "c-013",
+     "number": 1,
+     "startsAt": "2026-11-25T09:00:00.000Z",
+     "placeId": "0d9cbe77-a4dd-5a83-8646-9f680be515ab"
+    },
+    {
+     "id": "c-020",
+     "number": 1,
+     "startsAt": "2026-12-09T03:30:00.000Z",
+     "placeId": "6c8a4291-b1d2-5fc2-a2e8-9252798ca2d2"
+    },
+    {
+     "id": "c-022",
+     "number": 1,
+     "startsAt": "2026-11-30T04:00:00.000Z",
+     "placeId": "b38b9df6-bbc3-5dab-93dc-fdbb1a86b46b"
+    },
+    {
+     "id": "c-024",
+     "number": 1,
+     "startsAt": "2026-11-20T05:00:00.000Z",
+     "placeId": "7d9530c7-5b40-5916-8ac7-9dac878eefd3"
+    },
+    {
+     "id": "c-047",
+     "number": 1,
+     "startsAt": "2026-11-25T05:00:00.000Z",
+     "placeId": "25a808d1-23d1-5192-8a9a-2a54da89bea6"
+    },
+    {
+     "id": "c-055",
+     "number": 1,
+     "startsAt": "2026-11-24T07:30:00.000Z",
+     "placeId": "44b64312-1122-5bb0-8cfc-25f5b185a11c"
+    },
+    {
+     "id": "c-068",
+     "number": 1,
+     "startsAt": "2026-12-09T07:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658"
+    },
+    {
+     "id": "c-075",
+     "number": 1,
+     "startsAt": "2026-12-02T01:00:00.000Z",
+     "placeId": "7af605cb-1cc1-5647-be70-ab054fa12173"
+    },
+    {
+     "id": "c-078",
+     "number": 1,
+     "startsAt": "2026-11-10T05:00:00.000Z",
+     "placeId": "fb701d23-697e-506b-b4cb-148b05348461"
+    },
+    {
+     "id": "c-088",
+     "number": 1,
+     "startsAt": "2026-12-11T07:00:00.000Z",
+     "placeId": "a0d034af-e5b5-566f-b8a3-5f3cd037dc12"
+    }
+   ]
+  },
+  {
+   "variant": "a",
+   "costUsd": 0.029124999999999998,
+   "medianMs": 4162,
+   "scores": [
+    {
+     "policy": "time-and-place",
+     "groups": [
+      {
+       "group": "SNU Now",
+       "score": {
+        "publishedRight": {
+         "k": 18,
+         "n": 20
+        },
+        "found": {
+         "k": 18,
+         "n": 27
+        },
+        "missed": 9,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 19,
+          "n": 19
+         },
+         "recall": {
+          "k": 19,
+          "n": 29
+         }
+        }
+       }
+      },
+      {
+       "group": "extra.snu",
+       "score": {
+        "publishedRight": {
+         "k": 14,
+         "n": 17
+        },
+        "found": {
+         "k": 14,
+         "n": 35
+        },
+        "missed": 21,
+        "wronglyPublished": 3,
+        "events": {
+         "precision": {
+          "k": 8,
+          "n": 9
+         },
+         "recall": {
+          "k": 8,
+          "n": 25
+         }
+        }
+       }
+      },
+      {
+       "group": "Both",
+       "score": {
+        "publishedRight": {
+         "k": 32,
+         "n": 37
+        },
+        "found": {
+         "k": 32,
+         "n": 62
+        },
+        "missed": 30,
+        "wronglyPublished": 5,
+        "events": {
+         "precision": {
+          "k": 27,
+          "n": 28
+         },
+         "recall": {
+          "k": 27,
+          "n": 54
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "policy": "day-alone",
+     "groups": [
+      {
+       "group": "SNU Now",
+       "score": {
+        "publishedRight": {
+         "k": 18,
+         "n": 20
+        },
+        "found": {
+         "k": 18,
+         "n": 27
+        },
+        "missed": 9,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 19,
+          "n": 19
+         },
+         "recall": {
+          "k": 19,
+          "n": 29
+         }
+        }
+       }
+      },
+      {
+       "group": "extra.snu",
+       "score": {
+        "publishedRight": {
+         "k": 15,
+         "n": 17
+        },
+        "found": {
+         "k": 15,
+         "n": 40
+        },
+        "missed": 25,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 8,
+          "n": 9
+         },
+         "recall": {
+          "k": 8,
+          "n": 25
+         }
+        }
+       }
+      },
+      {
+       "group": "Both",
+       "score": {
+        "publishedRight": {
+         "k": 33,
+         "n": 37
+        },
+        "found": {
+         "k": 33,
+         "n": 67
+        },
+        "missed": 34,
+        "wronglyPublished": 4,
+        "events": {
+         "precision": {
+          "k": 27,
+          "n": 28
+         },
+         "recall": {
+          "k": 27,
+          "n": 54
+         }
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "sessions": [
+    {
+     "id": "c-003",
+     "number": 1,
+     "startsAt": "2026-11-20T04:00:00.000Z",
+     "placeId": "63185fa4-2b2f-573c-956c-d6e9c1766283"
+    },
+    {
+     "id": "c-013",
+     "number": 1,
+     "startsAt": "2026-11-25T09:00:00.000Z",
+     "placeId": "0d9cbe77-a4dd-5a83-8646-9f680be515ab"
+    },
+    {
+     "id": "c-020",
+     "number": 1,
+     "startsAt": "2026-12-09T03:30:00.000Z",
+     "placeId": "6c8a4291-b1d2-5fc2-a2e8-9252798ca2d2"
+    },
+    {
+     "id": "c-022",
+     "number": 1,
+     "startsAt": "2026-11-30T04:00:00.000Z",
+     "placeId": "b38b9df6-bbc3-5dab-93dc-fdbb1a86b46b"
+    },
+    {
+     "id": "c-024",
+     "number": 1,
+     "startsAt": "2026-11-20T05:00:00.000Z",
+     "placeId": "7d9530c7-5b40-5916-8ac7-9dac878eefd3"
+    },
+    {
+     "id": "c-029",
+     "number": 1,
+     "startsAt": "2026-12-02T05:00:00.000Z",
+     "placeId": "365e548c-8c98-583c-b1cb-9882f4b8019f"
+    },
+    {
+     "id": "c-031",
+     "number": 1,
+     "startsAt": "2026-12-10T03:30:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-031",
+     "number": 2,
+     "startsAt": "2026-12-10T01:00:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-036",
+     "number": 1,
+     "startsAt": "2026-11-23T04:00:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-037",
+     "number": 1,
+     "startsAt": "2026-11-24T07:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658"
+    },
+    {
+     "id": "c-047",
+     "number": 1,
+     "startsAt": "2026-11-25T05:00:00.000Z",
+     "placeId": "25a808d1-23d1-5192-8a9a-2a54da89bea6"
+    },
+    {
+     "id": "c-055",
+     "number": 1,
+     "startsAt": "2026-11-24T07:30:00.000Z",
+     "placeId": "44b64312-1122-5bb0-8cfc-25f5b185a11c"
+    },
+    {
+     "id": "c-058",
+     "number": 1,
+     "startsAt": "2026-11-30T09:30:00.000Z",
+     "placeId": "75280140-f0f3-5a5d-97c7-9e7581e5f0a3"
+    },
+    {
+     "id": "c-067",
+     "number": 1,
+     "startsAt": "2026-11-12T03:30:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-068",
+     "number": 1,
+     "startsAt": "2026-12-09T07:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658"
+    },
+    {
+     "id": "c-075",
+     "number": 1,
+     "startsAt": "2026-12-02T01:00:00.000Z",
+     "placeId": "7af605cb-1cc1-5647-be70-ab054fa12173"
+    },
+    {
+     "id": "c-078",
+     "number": 1,
+     "startsAt": "2026-11-10T05:00:00.000Z",
+     "placeId": "fb701d23-697e-506b-b4cb-148b05348461"
+    },
+    {
+     "id": "c-081",
+     "number": 1,
+     "startsAt": "2026-11-27T04:30:00.000Z",
+     "placeId": "75603b55-0960-5e45-8834-132204abb65b"
+    },
+    {
+     "id": "c-088",
+     "number": 1,
+     "startsAt": "2026-12-11T07:00:00.000Z",
+     "placeId": "a0d034af-e5b5-566f-b8a3-5f3cd037dc12"
+    },
+    {
+     "id": "c-094",
+     "number": 1,
+     "startsAt": "2026-12-01T06:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658"
+    },
+    {
+     "id": "c-111",
+     "number": 1,
+     "startsAt": "2026-09-15T15:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-113",
+     "number": 2,
+     "startsAt": "2026-11-19T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-115",
+     "number": 1,
+     "startsAt": "2026-09-16T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-153",
+     "number": 1,
+     "startsAt": "2026-11-25T03:15:00.000Z",
+     "placeId": "3cd56d26-dcc7-513c-adb7-dc4ca0e46d37"
+    },
+    {
+     "id": "c-154",
+     "number": 1,
+     "startsAt": "2026-09-18T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-157",
+     "number": 1,
+     "startsAt": "2026-09-15T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 2,
+     "startsAt": "2026-09-22T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 3,
+     "startsAt": "2026-09-29T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 4,
+     "startsAt": "2026-10-06T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 5,
+     "startsAt": "2026-10-13T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 6,
+     "startsAt": "2026-10-20T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 7,
+     "startsAt": "2026-10-27T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 8,
+     "startsAt": "2026-11-03T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-171",
+     "number": 1,
+     "startsAt": "2026-09-14T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-180",
+     "number": 1,
+     "startsAt": "2026-09-15T09:30:00.000Z",
+     "placeId": "85171921-3d6e-53c7-b25a-134d12852246"
+    },
+    {
+     "id": "c-180",
+     "number": 2,
+     "startsAt": "2026-09-16T09:30:00.000Z",
+     "placeId": "85171921-3d6e-53c7-b25a-134d12852246"
+    },
+    {
+     "id": "c-181",
+     "number": 1,
+     "startsAt": "2026-09-09T10:00:00.000Z",
+     "placeId": "1733f7bd-b30b-5b38-8ced-25d4d5dde2a9"
+    }
+   ]
+  },
+  {
+   "variant": "b",
+   "costUsd": 0.034224199999999996,
+   "medianMs": 3817,
+   "scores": [
+    {
+     "policy": "time-and-place",
+     "groups": [
+      {
+       "group": "SNU Now",
+       "score": {
+        "publishedRight": {
+         "k": 18,
+         "n": 19
+        },
+        "found": {
+         "k": 18,
+         "n": 27
+        },
+        "missed": 9,
+        "wronglyPublished": 1,
+        "events": {
+         "precision": {
+          "k": 18,
+          "n": 18
+         },
+         "recall": {
+          "k": 18,
+          "n": 29
+         }
+        }
+       }
+      },
+      {
+       "group": "extra.snu",
+       "score": {
+        "publishedRight": {
+         "k": 14,
+         "n": 17
+        },
+        "found": {
+         "k": 14,
+         "n": 35
+        },
+        "missed": 21,
+        "wronglyPublished": 3,
+        "events": {
+         "precision": {
+          "k": 8,
+          "n": 9
+         },
+         "recall": {
+          "k": 8,
+          "n": 25
+         }
+        }
+       }
+      },
+      {
+       "group": "Both",
+       "score": {
+        "publishedRight": {
+         "k": 32,
+         "n": 36
+        },
+        "found": {
+         "k": 32,
+         "n": 62
+        },
+        "missed": 30,
+        "wronglyPublished": 4,
+        "events": {
+         "precision": {
+          "k": 26,
+          "n": 27
+         },
+         "recall": {
+          "k": 26,
+          "n": 54
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "policy": "day-alone",
+     "groups": [
+      {
+       "group": "SNU Now",
+       "score": {
+        "publishedRight": {
+         "k": 18,
+         "n": 19
+        },
+        "found": {
+         "k": 18,
+         "n": 27
+        },
+        "missed": 9,
+        "wronglyPublished": 1,
+        "events": {
+         "precision": {
+          "k": 18,
+          "n": 18
+         },
+         "recall": {
+          "k": 18,
+          "n": 29
+         }
+        }
+       }
+      },
+      {
+       "group": "extra.snu",
+       "score": {
+        "publishedRight": {
+         "k": 15,
+         "n": 17
+        },
+        "found": {
+         "k": 15,
+         "n": 40
+        },
+        "missed": 25,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 8,
+          "n": 9
+         },
+         "recall": {
+          "k": 8,
+          "n": 25
+         }
+        }
+       }
+      },
+      {
+       "group": "Both",
+       "score": {
+        "publishedRight": {
+         "k": 33,
+         "n": 36
+        },
+        "found": {
+         "k": 33,
+         "n": 67
+        },
+        "missed": 34,
+        "wronglyPublished": 3,
+        "events": {
+         "precision": {
+          "k": 26,
+          "n": 27
+         },
+         "recall": {
+          "k": 26,
+          "n": 54
+         }
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "sessions": [
+    {
+     "id": "c-003",
+     "number": 1,
+     "startsAt": "2026-11-20T04:00:00.000Z",
+     "placeId": "63185fa4-2b2f-573c-956c-d6e9c1766283"
+    },
+    {
+     "id": "c-013",
+     "number": 1,
+     "startsAt": "2026-11-25T09:00:00.000Z",
+     "placeId": "0d9cbe77-a4dd-5a83-8646-9f680be515ab"
+    },
+    {
+     "id": "c-020",
+     "number": 1,
+     "startsAt": "2026-12-09T03:30:00.000Z",
+     "placeId": "6c8a4291-b1d2-5fc2-a2e8-9252798ca2d2"
+    },
+    {
+     "id": "c-022",
+     "number": 1,
+     "startsAt": "2026-11-30T04:00:00.000Z",
+     "placeId": "b38b9df6-bbc3-5dab-93dc-fdbb1a86b46b"
+    },
+    {
+     "id": "c-029",
+     "number": 1,
+     "startsAt": "2026-12-02T05:00:00.000Z",
+     "placeId": "365e548c-8c98-583c-b1cb-9882f4b8019f"
+    },
+    {
+     "id": "c-031",
+     "number": 1,
+     "startsAt": "2026-12-10T03:30:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-031",
+     "number": 2,
+     "startsAt": "2026-12-10T01:00:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-036",
+     "number": 1,
+     "startsAt": "2026-11-23T04:00:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-037",
+     "number": 1,
+     "startsAt": "2026-11-24T07:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658"
+    },
+    {
+     "id": "c-047",
+     "number": 1,
+     "startsAt": "2026-11-25T05:00:00.000Z",
+     "placeId": "25a808d1-23d1-5192-8a9a-2a54da89bea6"
+    },
+    {
+     "id": "c-055",
+     "number": 1,
+     "startsAt": "2026-11-24T07:30:00.000Z",
+     "placeId": "44b64312-1122-5bb0-8cfc-25f5b185a11c"
+    },
+    {
+     "id": "c-058",
+     "number": 1,
+     "startsAt": "2026-11-30T09:30:00.000Z",
+     "placeId": "75280140-f0f3-5a5d-97c7-9e7581e5f0a3"
+    },
+    {
+     "id": "c-067",
+     "number": 1,
+     "startsAt": "2026-11-12T03:30:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-068",
+     "number": 1,
+     "startsAt": "2026-12-09T07:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658"
+    },
+    {
+     "id": "c-075",
+     "number": 2,
+     "startsAt": "2026-12-02T01:00:00.000Z",
+     "placeId": "7af605cb-1cc1-5647-be70-ab054fa12173"
+    },
+    {
+     "id": "c-078",
+     "number": 1,
+     "startsAt": "2026-11-10T05:00:00.000Z",
+     "placeId": "fb701d23-697e-506b-b4cb-148b05348461"
+    },
+    {
+     "id": "c-081",
+     "number": 1,
+     "startsAt": "2026-11-27T04:30:00.000Z",
+     "placeId": "75603b55-0960-5e45-8834-132204abb65b"
+    },
+    {
+     "id": "c-088",
+     "number": 1,
+     "startsAt": "2026-12-11T07:00:00.000Z",
+     "placeId": "a0d034af-e5b5-566f-b8a3-5f3cd037dc12"
+    },
+    {
+     "id": "c-094",
+     "number": 1,
+     "startsAt": "2026-12-01T06:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658"
+    },
+    {
+     "id": "c-111",
+     "number": 1,
+     "startsAt": "2026-09-15T15:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-113",
+     "number": 2,
+     "startsAt": "2026-11-19T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-115",
+     "number": 1,
+     "startsAt": "2026-09-16T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-153",
+     "number": 1,
+     "startsAt": "2026-11-25T03:15:00.000Z",
+     "placeId": "3cd56d26-dcc7-513c-adb7-dc4ca0e46d37"
+    },
+    {
+     "id": "c-154",
+     "number": 1,
+     "startsAt": "2026-09-18T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-157",
+     "number": 1,
+     "startsAt": "2026-09-15T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 2,
+     "startsAt": "2026-09-22T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 3,
+     "startsAt": "2026-09-29T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 4,
+     "startsAt": "2026-10-06T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 5,
+     "startsAt": "2026-10-13T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 6,
+     "startsAt": "2026-10-20T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 7,
+     "startsAt": "2026-10-27T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 8,
+     "startsAt": "2026-11-03T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-171",
+     "number": 1,
+     "startsAt": "2026-09-14T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-180",
+     "number": 1,
+     "startsAt": "2026-09-15T09:30:00.000Z",
+     "placeId": "85171921-3d6e-53c7-b25a-134d12852246"
+    },
+    {
+     "id": "c-180",
+     "number": 2,
+     "startsAt": "2026-09-16T09:30:00.000Z",
+     "placeId": "85171921-3d6e-53c7-b25a-134d12852246"
+    },
+    {
+     "id": "c-181",
+     "number": 1,
+     "startsAt": "2026-09-09T10:00:00.000Z",
+     "placeId": "1733f7bd-b30b-5b38-8ced-25d4d5dde2a9"
+    }
+   ]
+  },
+  {
+   "variant": "c",
+   "costUsd": 0.034224199999999996,
+   "medianMs": 3817,
+   "scores": [
+    {
+     "policy": "time-and-place",
+     "groups": [
+      {
+       "group": "SNU Now",
+       "score": {
+        "publishedRight": {
+         "k": 18,
+         "n": 20
+        },
+        "found": {
+         "k": 18,
+         "n": 27
+        },
+        "missed": 9,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 19,
+          "n": 19
+         },
+         "recall": {
+          "k": 19,
+          "n": 29
+         }
+        }
+       }
+      },
+      {
+       "group": "extra.snu",
+       "score": {
+        "publishedRight": {
+         "k": 14,
+         "n": 17
+        },
+        "found": {
+         "k": 14,
+         "n": 35
+        },
+        "missed": 21,
+        "wronglyPublished": 3,
+        "events": {
+         "precision": {
+          "k": 8,
+          "n": 9
+         },
+         "recall": {
+          "k": 8,
+          "n": 25
+         }
+        }
+       }
+      },
+      {
+       "group": "Both",
+       "score": {
+        "publishedRight": {
+         "k": 32,
+         "n": 37
+        },
+        "found": {
+         "k": 32,
+         "n": 62
+        },
+        "missed": 30,
+        "wronglyPublished": 5,
+        "events": {
+         "precision": {
+          "k": 27,
+          "n": 28
+         },
+         "recall": {
+          "k": 27,
+          "n": 54
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "policy": "day-alone",
+     "groups": [
+      {
+       "group": "SNU Now",
+       "score": {
+        "publishedRight": {
+         "k": 18,
+         "n": 20
+        },
+        "found": {
+         "k": 18,
+         "n": 27
+        },
+        "missed": 9,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 19,
+          "n": 19
+         },
+         "recall": {
+          "k": 19,
+          "n": 29
+         }
+        }
+       }
+      },
+      {
+       "group": "extra.snu",
+       "score": {
+        "publishedRight": {
+         "k": 15,
+         "n": 17
+        },
+        "found": {
+         "k": 15,
+         "n": 40
+        },
+        "missed": 25,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 8,
+          "n": 9
+         },
+         "recall": {
+          "k": 8,
+          "n": 25
+         }
+        }
+       }
+      },
+      {
+       "group": "Both",
+       "score": {
+        "publishedRight": {
+         "k": 33,
+         "n": 37
+        },
+        "found": {
+         "k": 33,
+         "n": 67
+        },
+        "missed": 34,
+        "wronglyPublished": 4,
+        "events": {
+         "precision": {
+          "k": 27,
+          "n": 28
+         },
+         "recall": {
+          "k": 27,
+          "n": 54
+         }
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "sessions": [
+    {
+     "id": "c-003",
+     "number": 1,
+     "startsAt": "2026-11-20T04:00:00.000Z",
+     "placeId": "63185fa4-2b2f-573c-956c-d6e9c1766283"
+    },
+    {
+     "id": "c-013",
+     "number": 1,
+     "startsAt": "2026-11-25T09:00:00.000Z",
+     "placeId": "0d9cbe77-a4dd-5a83-8646-9f680be515ab"
+    },
+    {
+     "id": "c-020",
+     "number": 1,
+     "startsAt": "2026-12-09T03:30:00.000Z",
+     "placeId": "6c8a4291-b1d2-5fc2-a2e8-9252798ca2d2"
+    },
+    {
+     "id": "c-022",
+     "number": 1,
+     "startsAt": "2026-11-30T04:00:00.000Z",
+     "placeId": "b38b9df6-bbc3-5dab-93dc-fdbb1a86b46b"
+    },
+    {
+     "id": "c-024",
+     "number": 1,
+     "startsAt": "2026-11-20T05:00:00.000Z",
+     "placeId": "7d9530c7-5b40-5916-8ac7-9dac878eefd3"
+    },
+    {
+     "id": "c-029",
+     "number": 1,
+     "startsAt": "2026-12-02T05:00:00.000Z",
+     "placeId": "365e548c-8c98-583c-b1cb-9882f4b8019f"
+    },
+    {
+     "id": "c-031",
+     "number": 1,
+     "startsAt": "2026-12-10T03:30:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-031",
+     "number": 2,
+     "startsAt": "2026-12-10T01:00:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-036",
+     "number": 1,
+     "startsAt": "2026-11-23T04:00:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-037",
+     "number": 1,
+     "startsAt": "2026-11-24T07:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658"
+    },
+    {
+     "id": "c-047",
+     "number": 1,
+     "startsAt": "2026-11-25T05:00:00.000Z",
+     "placeId": "25a808d1-23d1-5192-8a9a-2a54da89bea6"
+    },
+    {
+     "id": "c-055",
+     "number": 1,
+     "startsAt": "2026-11-24T07:30:00.000Z",
+     "placeId": "44b64312-1122-5bb0-8cfc-25f5b185a11c"
+    },
+    {
+     "id": "c-058",
+     "number": 1,
+     "startsAt": "2026-11-30T09:30:00.000Z",
+     "placeId": "75280140-f0f3-5a5d-97c7-9e7581e5f0a3"
+    },
+    {
+     "id": "c-067",
+     "number": 1,
+     "startsAt": "2026-11-12T03:30:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-068",
+     "number": 1,
+     "startsAt": "2026-12-09T07:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658"
+    },
+    {
+     "id": "c-075",
+     "number": 2,
+     "startsAt": "2026-12-02T01:00:00.000Z",
+     "placeId": "7af605cb-1cc1-5647-be70-ab054fa12173"
+    },
+    {
+     "id": "c-078",
+     "number": 1,
+     "startsAt": "2026-11-10T05:00:00.000Z",
+     "placeId": "fb701d23-697e-506b-b4cb-148b05348461"
+    },
+    {
+     "id": "c-081",
+     "number": 1,
+     "startsAt": "2026-11-27T04:30:00.000Z",
+     "placeId": "75603b55-0960-5e45-8834-132204abb65b"
+    },
+    {
+     "id": "c-088",
+     "number": 1,
+     "startsAt": "2026-12-11T07:00:00.000Z",
+     "placeId": "a0d034af-e5b5-566f-b8a3-5f3cd037dc12"
+    },
+    {
+     "id": "c-094",
+     "number": 1,
+     "startsAt": "2026-12-01T06:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658"
+    },
+    {
+     "id": "c-111",
+     "number": 1,
+     "startsAt": "2026-09-15T15:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-113",
+     "number": 2,
+     "startsAt": "2026-11-19T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-115",
+     "number": 1,
+     "startsAt": "2026-09-16T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-153",
+     "number": 1,
+     "startsAt": "2026-11-25T03:15:00.000Z",
+     "placeId": "3cd56d26-dcc7-513c-adb7-dc4ca0e46d37"
+    },
+    {
+     "id": "c-154",
+     "number": 1,
+     "startsAt": "2026-09-18T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-157",
+     "number": 1,
+     "startsAt": "2026-09-15T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 2,
+     "startsAt": "2026-09-22T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 3,
+     "startsAt": "2026-09-29T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 4,
+     "startsAt": "2026-10-06T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 5,
+     "startsAt": "2026-10-13T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 6,
+     "startsAt": "2026-10-20T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 7,
+     "startsAt": "2026-10-27T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 8,
+     "startsAt": "2026-11-03T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-171",
+     "number": 1,
+     "startsAt": "2026-09-14T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-180",
+     "number": 1,
+     "startsAt": "2026-09-15T09:30:00.000Z",
+     "placeId": "85171921-3d6e-53c7-b25a-134d12852246"
+    },
+    {
+     "id": "c-180",
+     "number": 2,
+     "startsAt": "2026-09-16T09:30:00.000Z",
+     "placeId": "85171921-3d6e-53c7-b25a-134d12852246"
+    },
+    {
+     "id": "c-181",
+     "number": 1,
+     "startsAt": "2026-09-09T10:00:00.000Z",
+     "placeId": "1733f7bd-b30b-5b38-8ced-25d4d5dde2a9"
+    }
+   ]
+  },
+  {
+   "variant": "d",
+   "costUsd": 0,
+   "medianMs": null,
+   "scores": [
+    {
+     "policy": "time-and-place",
+     "groups": [
+      {
+       "group": "SNU Now",
+       "score": {
+        "publishedRight": {
+         "k": 10,
+         "n": 12
+        },
+        "found": {
+         "k": 10,
+         "n": 27
+        },
+        "missed": 17,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 12,
+          "n": 12
+         },
+         "recall": {
+          "k": 12,
+          "n": 29
+         }
+        }
+       }
+      },
+      {
+       "group": "extra.snu",
+       "score": {
+        "publishedRight": {
+         "k": 13,
+         "n": 13
+        },
+        "found": {
+         "k": 13,
+         "n": 35
+        },
+        "missed": 22,
+        "wronglyPublished": 0,
+        "events": {
+         "precision": {
+          "k": 6,
+          "n": 6
+         },
+         "recall": {
+          "k": 6,
+          "n": 25
+         }
+        }
+       }
+      },
+      {
+       "group": "Both",
+       "score": {
+        "publishedRight": {
+         "k": 23,
+         "n": 25
+        },
+        "found": {
+         "k": 23,
+         "n": 62
+        },
+        "missed": 39,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 18,
+          "n": 18
+         },
+         "recall": {
+          "k": 18,
+          "n": 54
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "policy": "day-alone",
+     "groups": [
+      {
+       "group": "SNU Now",
+       "score": {
+        "publishedRight": {
+         "k": 10,
+         "n": 12
+        },
+        "found": {
+         "k": 10,
+         "n": 27
+        },
+        "missed": 17,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 12,
+          "n": 12
+         },
+         "recall": {
+          "k": 12,
+          "n": 29
+         }
+        }
+       }
+      },
+      {
+       "group": "extra.snu",
+       "score": {
+        "publishedRight": {
+         "k": 13,
+         "n": 13
+        },
+        "found": {
+         "k": 13,
+         "n": 40
+        },
+        "missed": 27,
+        "wronglyPublished": 0,
+        "events": {
+         "precision": {
+          "k": 6,
+          "n": 6
+         },
+         "recall": {
+          "k": 6,
+          "n": 25
+         }
+        }
+       }
+      },
+      {
+       "group": "Both",
+       "score": {
+        "publishedRight": {
+         "k": 23,
+         "n": 25
+        },
+        "found": {
+         "k": 23,
+         "n": 67
+        },
+        "missed": 44,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 18,
+          "n": 18
+         },
+         "recall": {
+          "k": 18,
+          "n": 54
+         }
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "sessions": [
+    {
+     "id": "c-003",
+     "number": 1,
+     "startsAt": "2026-11-20T04:00:00.000Z",
+     "placeId": "63185fa4-2b2f-573c-956c-d6e9c1766283"
+    },
+    {
+     "id": "c-013",
+     "number": 1,
+     "startsAt": "2026-11-25T09:00:00.000Z",
+     "placeId": "0d9cbe77-a4dd-5a83-8646-9f680be515ab"
+    },
+    {
+     "id": "c-020",
+     "number": 1,
+     "startsAt": "2026-12-09T03:30:00.000Z",
+     "placeId": "6c8a4291-b1d2-5fc2-a2e8-9252798ca2d2"
+    },
+    {
+     "id": "c-022",
+     "number": 1,
+     "startsAt": "2026-11-30T04:00:00.000Z",
+     "placeId": "b38b9df6-bbc3-5dab-93dc-fdbb1a86b46b"
+    },
+    {
+     "id": "c-024",
+     "number": 1,
+     "startsAt": "2026-11-20T05:00:00.000Z",
+     "placeId": "7d9530c7-5b40-5916-8ac7-9dac878eefd3"
+    },
+    {
+     "id": "c-029",
+     "number": 1,
+     "startsAt": "2026-12-02T05:00:00.000Z",
+     "placeId": "365e548c-8c98-583c-b1cb-9882f4b8019f"
+    },
+    {
+     "id": "c-047",
+     "number": 1,
+     "startsAt": "2026-11-25T05:00:00.000Z",
+     "placeId": "25a808d1-23d1-5192-8a9a-2a54da89bea6"
+    },
+    {
+     "id": "c-055",
+     "number": 1,
+     "startsAt": "2026-11-24T07:30:00.000Z",
+     "placeId": "44b64312-1122-5bb0-8cfc-25f5b185a11c"
+    },
+    {
+     "id": "c-068",
+     "number": 1,
+     "startsAt": "2026-12-09T07:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658"
+    },
+    {
+     "id": "c-075",
+     "number": 1,
+     "startsAt": "2026-12-02T01:00:00.000Z",
+     "placeId": "7af605cb-1cc1-5647-be70-ab054fa12173"
+    },
+    {
+     "id": "c-078",
+     "number": 1,
+     "startsAt": "2026-11-10T05:00:00.000Z",
+     "placeId": "fb701d23-697e-506b-b4cb-148b05348461"
+    },
+    {
+     "id": "c-088",
+     "number": 1,
+     "startsAt": "2026-12-11T07:00:00.000Z",
+     "placeId": "a0d034af-e5b5-566f-b8a3-5f3cd037dc12"
+    },
+    {
+     "id": "c-115",
+     "number": 1,
+     "startsAt": "2026-09-16T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-153",
+     "number": 1,
+     "startsAt": "2026-11-25T03:15:00.000Z",
+     "placeId": "3cd56d26-dcc7-513c-adb7-dc4ca0e46d37"
+    },
+    {
+     "id": "c-154",
+     "number": 1,
+     "startsAt": "2026-09-18T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-157",
+     "number": 1,
+     "startsAt": "2026-09-15T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 2,
+     "startsAt": "2026-09-22T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 3,
+     "startsAt": "2026-09-29T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 4,
+     "startsAt": "2026-10-06T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 5,
+     "startsAt": "2026-10-13T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 6,
+     "startsAt": "2026-10-20T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 7,
+     "startsAt": "2026-10-27T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 8,
+     "startsAt": "2026-11-03T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-171",
+     "number": 1,
+     "startsAt": "2026-09-14T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-181",
+     "number": 1,
+     "startsAt": "2026-09-09T10:00:00.000Z",
+     "placeId": "1733f7bd-b30b-5b38-8ced-25d4d5dde2a9"
+    }
+   ]
+  },
+  {
+   "variant": "e",
+   "costUsd": 0.54138,
+   "medianMs": 3758,
+   "scores": [
+    {
+     "policy": "time-and-place",
+     "groups": [
+      {
+       "group": "SNU Now",
+       "score": {
+        "publishedRight": {
+         "k": 18,
+         "n": 20
+        },
+        "found": {
+         "k": 18,
+         "n": 27
+        },
+        "missed": 9,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 19,
+          "n": 19
+         },
+         "recall": {
+          "k": 19,
+          "n": 29
+         }
+        }
+       }
+      },
+      {
+       "group": "extra.snu",
+       "score": {
+        "publishedRight": {
+         "k": 19,
+         "n": 22
+        },
+        "found": {
+         "k": 19,
+         "n": 35
+        },
+        "missed": 16,
+        "wronglyPublished": 3,
+        "events": {
+         "precision": {
+          "k": 10,
+          "n": 11
+         },
+         "recall": {
+          "k": 10,
+          "n": 25
+         }
+        }
+       }
+      },
+      {
+       "group": "Both",
+       "score": {
+        "publishedRight": {
+         "k": 37,
+         "n": 42
+        },
+        "found": {
+         "k": 37,
+         "n": 62
+        },
+        "missed": 25,
+        "wronglyPublished": 5,
+        "events": {
+         "precision": {
+          "k": 29,
+          "n": 30
+         },
+         "recall": {
+          "k": 29,
+          "n": 54
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "policy": "day-alone",
+     "groups": [
+      {
+       "group": "SNU Now",
+       "score": {
+        "publishedRight": {
+         "k": 18,
+         "n": 20
+        },
+        "found": {
+         "k": 18,
+         "n": 27
+        },
+        "missed": 9,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 19,
+          "n": 19
+         },
+         "recall": {
+          "k": 19,
+          "n": 29
+         }
+        }
+       }
+      },
+      {
+       "group": "extra.snu",
+       "score": {
+        "publishedRight": {
+         "k": 19,
+         "n": 22
+        },
+        "found": {
+         "k": 19,
+         "n": 40
+        },
+        "missed": 21,
+        "wronglyPublished": 3,
+        "events": {
+         "precision": {
+          "k": 10,
+          "n": 11
+         },
+         "recall": {
+          "k": 10,
+          "n": 25
+         }
+        }
+       }
+      },
+      {
+       "group": "Both",
+       "score": {
+        "publishedRight": {
+         "k": 37,
+         "n": 42
+        },
+        "found": {
+         "k": 37,
+         "n": 67
+        },
+        "missed": 30,
+        "wronglyPublished": 5,
+        "events": {
+         "precision": {
+          "k": 29,
+          "n": 30
+         },
+         "recall": {
+          "k": 29,
+          "n": 54
+         }
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "sessions": [
+    {
+     "id": "c-003",
+     "number": 1,
+     "startsAt": "2026-11-20T04:00:00.000Z",
+     "placeId": "63185fa4-2b2f-573c-956c-d6e9c1766283"
+    },
+    {
+     "id": "c-013",
+     "number": 1,
+     "startsAt": "2026-11-25T09:00:00.000Z",
+     "placeId": "0d9cbe77-a4dd-5a83-8646-9f680be515ab"
+    },
+    {
+     "id": "c-020",
+     "number": 1,
+     "startsAt": "2026-12-09T03:30:00.000Z",
+     "placeId": "6c8a4291-b1d2-5fc2-a2e8-9252798ca2d2"
+    },
+    {
+     "id": "c-022",
+     "number": 1,
+     "startsAt": "2026-11-30T04:00:00.000Z",
+     "placeId": "b38b9df6-bbc3-5dab-93dc-fdbb1a86b46b"
+    },
+    {
+     "id": "c-024",
+     "number": 1,
+     "startsAt": "2026-11-20T05:00:00.000Z",
+     "placeId": "7d9530c7-5b40-5916-8ac7-9dac878eefd3"
+    },
+    {
+     "id": "c-029",
+     "number": 1,
+     "startsAt": "2026-12-02T05:00:00.000Z",
+     "placeId": "365e548c-8c98-583c-b1cb-9882f4b8019f"
+    },
+    {
+     "id": "c-031",
+     "number": 1,
+     "startsAt": "2026-12-10T03:30:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-031",
+     "number": 2,
+     "startsAt": "2026-12-10T01:00:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-036",
+     "number": 1,
+     "startsAt": "2026-11-23T04:00:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-037",
+     "number": 1,
+     "startsAt": "2026-11-24T07:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658"
+    },
+    {
+     "id": "c-047",
+     "number": 1,
+     "startsAt": "2026-11-25T05:00:00.000Z",
+     "placeId": "25a808d1-23d1-5192-8a9a-2a54da89bea6"
+    },
+    {
+     "id": "c-055",
+     "number": 1,
+     "startsAt": "2026-11-24T07:30:00.000Z",
+     "placeId": "44b64312-1122-5bb0-8cfc-25f5b185a11c"
+    },
+    {
+     "id": "c-058",
+     "number": 1,
+     "startsAt": "2026-11-30T09:30:00.000Z",
+     "placeId": "75280140-f0f3-5a5d-97c7-9e7581e5f0a3"
+    },
+    {
+     "id": "c-067",
+     "number": 1,
+     "startsAt": "2026-11-12T03:30:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-068",
+     "number": 1,
+     "startsAt": "2026-12-09T07:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658"
+    },
+    {
+     "id": "c-075",
+     "number": 1,
+     "startsAt": "2026-12-02T01:00:00.000Z",
+     "placeId": "7af605cb-1cc1-5647-be70-ab054fa12173"
+    },
+    {
+     "id": "c-078",
+     "number": 1,
+     "startsAt": "2026-11-10T05:00:00.000Z",
+     "placeId": "fb701d23-697e-506b-b4cb-148b05348461"
+    },
+    {
+     "id": "c-081",
+     "number": 1,
+     "startsAt": "2026-11-27T04:30:00.000Z",
+     "placeId": "75603b55-0960-5e45-8834-132204abb65b"
+    },
+    {
+     "id": "c-088",
+     "number": 1,
+     "startsAt": "2026-12-11T07:00:00.000Z",
+     "placeId": "a0d034af-e5b5-566f-b8a3-5f3cd037dc12"
+    },
+    {
+     "id": "c-094",
+     "number": 1,
+     "startsAt": "2026-12-01T06:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658"
+    },
+    {
+     "id": "c-104",
+     "number": 1,
+     "startsAt": "2026-12-22T05:00:00.000Z",
+     "placeId": "c92fdc59-fdb7-55a6-be60-3b17a370b2a7"
+    },
+    {
+     "id": "c-104",
+     "number": 2,
+     "startsAt": "2026-12-23T05:00:00.000Z",
+     "placeId": "c92fdc59-fdb7-55a6-be60-3b17a370b2a7"
+    },
+    {
+     "id": "c-104",
+     "number": 3,
+     "startsAt": "2026-12-29T05:00:00.000Z",
+     "placeId": "c92fdc59-fdb7-55a6-be60-3b17a370b2a7"
+    },
+    {
+     "id": "c-104",
+     "number": 4,
+     "startsAt": "2026-12-30T05:00:00.000Z",
+     "placeId": "c92fdc59-fdb7-55a6-be60-3b17a370b2a7"
+    },
+    {
+     "id": "c-113",
+     "number": 2,
+     "startsAt": "2026-11-19T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-115",
+     "number": 1,
+     "startsAt": "2026-09-16T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-137",
+     "number": 1,
+     "startsAt": "2026-09-14T00:00:00.000Z",
+     "placeId": "fb701d23-697e-506b-b4cb-148b05348461"
+    },
+    {
+     "id": "c-153",
+     "number": 1,
+     "startsAt": "2026-11-25T03:15:00.000Z",
+     "placeId": "3cd56d26-dcc7-513c-adb7-dc4ca0e46d37"
+    },
+    {
+     "id": "c-154",
+     "number": 1,
+     "startsAt": "2026-09-18T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-157",
+     "number": 1,
+     "startsAt": "2026-09-15T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 2,
+     "startsAt": "2026-09-22T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 3,
+     "startsAt": "2026-09-29T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 4,
+     "startsAt": "2026-10-06T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 5,
+     "startsAt": "2026-10-13T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 6,
+     "startsAt": "2026-10-20T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 7,
+     "startsAt": "2026-10-27T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 8,
+     "startsAt": "2026-11-03T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-171",
+     "number": 1,
+     "startsAt": "2026-09-14T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-180",
+     "number": 1,
+     "startsAt": "2026-09-15T09:30:00.000Z",
+     "placeId": "85171921-3d6e-53c7-b25a-134d12852246"
+    },
+    {
+     "id": "c-180",
+     "number": 2,
+     "startsAt": "2026-09-16T09:30:00.000Z",
+     "placeId": "85171921-3d6e-53c7-b25a-134d12852246"
+    },
+    {
+     "id": "c-181",
+     "number": 1,
+     "startsAt": "2026-09-09T10:00:00.000Z",
+     "placeId": "1733f7bd-b30b-5b38-8ced-25d4d5dde2a9"
+    },
+    {
+     "id": "c-196",
+     "number": 1,
+     "startsAt": "2026-06-21T15:00:00.000Z",
+     "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf"
+    }
+   ]
+  },
+  {
+   "variant": "f",
+   "costUsd": 0.024652900000000002,
+   "medianMs": 4148,
+   "scores": [
+    {
+     "policy": "time-and-place",
+     "groups": [
+      {
+       "group": "SNU Now",
+       "score": {
+        "publishedRight": {
+         "k": 18,
+         "n": 20
+        },
+        "found": {
+         "k": 18,
+         "n": 27
+        },
+        "missed": 9,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 19,
+          "n": 19
+         },
+         "recall": {
+          "k": 19,
+          "n": 29
+         }
+        }
+       }
+      },
+      {
+       "group": "extra.snu",
+       "score": {
+        "publishedRight": {
+         "k": 14,
+         "n": 17
+        },
+        "found": {
+         "k": 14,
+         "n": 35
+        },
+        "missed": 21,
+        "wronglyPublished": 3,
+        "events": {
+         "precision": {
+          "k": 8,
+          "n": 9
+         },
+         "recall": {
+          "k": 8,
+          "n": 25
+         }
+        }
+       }
+      },
+      {
+       "group": "Both",
+       "score": {
+        "publishedRight": {
+         "k": 32,
+         "n": 37
+        },
+        "found": {
+         "k": 32,
+         "n": 62
+        },
+        "missed": 30,
+        "wronglyPublished": 5,
+        "events": {
+         "precision": {
+          "k": 27,
+          "n": 28
+         },
+         "recall": {
+          "k": 27,
+          "n": 54
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "policy": "day-alone",
+     "groups": [
+      {
+       "group": "SNU Now",
+       "score": {
+        "publishedRight": {
+         "k": 18,
+         "n": 20
+        },
+        "found": {
+         "k": 18,
+         "n": 27
+        },
+        "missed": 9,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 19,
+          "n": 19
+         },
+         "recall": {
+          "k": 19,
+          "n": 29
+         }
+        }
+       }
+      },
+      {
+       "group": "extra.snu",
+       "score": {
+        "publishedRight": {
+         "k": 15,
+         "n": 17
+        },
+        "found": {
+         "k": 15,
+         "n": 40
+        },
+        "missed": 25,
+        "wronglyPublished": 2,
+        "events": {
+         "precision": {
+          "k": 8,
+          "n": 9
+         },
+         "recall": {
+          "k": 8,
+          "n": 25
+         }
+        }
+       }
+      },
+      {
+       "group": "Both",
+       "score": {
+        "publishedRight": {
+         "k": 33,
+         "n": 37
+        },
+        "found": {
+         "k": 33,
+         "n": 67
+        },
+        "missed": 34,
+        "wronglyPublished": 4,
+        "events": {
+         "precision": {
+          "k": 27,
+          "n": 28
+         },
+         "recall": {
+          "k": 27,
+          "n": 54
+         }
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "sessions": [
+    {
+     "id": "c-003",
+     "number": 1,
+     "startsAt": "2026-11-20T04:00:00.000Z",
+     "placeId": "63185fa4-2b2f-573c-956c-d6e9c1766283"
+    },
+    {
+     "id": "c-013",
+     "number": 1,
+     "startsAt": "2026-11-25T09:00:00.000Z",
+     "placeId": "0d9cbe77-a4dd-5a83-8646-9f680be515ab"
+    },
+    {
+     "id": "c-020",
+     "number": 1,
+     "startsAt": "2026-12-09T03:30:00.000Z",
+     "placeId": "6c8a4291-b1d2-5fc2-a2e8-9252798ca2d2"
+    },
+    {
+     "id": "c-022",
+     "number": 1,
+     "startsAt": "2026-11-30T04:00:00.000Z",
+     "placeId": "b38b9df6-bbc3-5dab-93dc-fdbb1a86b46b"
+    },
+    {
+     "id": "c-024",
+     "number": 1,
+     "startsAt": "2026-11-20T05:00:00.000Z",
+     "placeId": "7d9530c7-5b40-5916-8ac7-9dac878eefd3"
+    },
+    {
+     "id": "c-029",
+     "number": 1,
+     "startsAt": "2026-12-02T05:00:00.000Z",
+     "placeId": "365e548c-8c98-583c-b1cb-9882f4b8019f"
+    },
+    {
+     "id": "c-031",
+     "number": 1,
+     "startsAt": "2026-12-10T03:30:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-031",
+     "number": 2,
+     "startsAt": "2026-12-10T01:00:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-036",
+     "number": 1,
+     "startsAt": "2026-11-23T04:00:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-037",
+     "number": 1,
+     "startsAt": "2026-11-24T07:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658"
+    },
+    {
+     "id": "c-047",
+     "number": 1,
+     "startsAt": "2026-11-25T05:00:00.000Z",
+     "placeId": "25a808d1-23d1-5192-8a9a-2a54da89bea6"
+    },
+    {
+     "id": "c-055",
+     "number": 1,
+     "startsAt": "2026-11-24T07:30:00.000Z",
+     "placeId": "44b64312-1122-5bb0-8cfc-25f5b185a11c"
+    },
+    {
+     "id": "c-058",
+     "number": 1,
+     "startsAt": "2026-11-30T09:30:00.000Z",
+     "placeId": "75280140-f0f3-5a5d-97c7-9e7581e5f0a3"
+    },
+    {
+     "id": "c-067",
+     "number": 1,
+     "startsAt": "2026-11-12T03:30:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88"
+    },
+    {
+     "id": "c-068",
+     "number": 1,
+     "startsAt": "2026-12-09T07:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658"
+    },
+    {
+     "id": "c-075",
+     "number": 1,
+     "startsAt": "2026-12-02T01:00:00.000Z",
+     "placeId": "7af605cb-1cc1-5647-be70-ab054fa12173"
+    },
+    {
+     "id": "c-078",
+     "number": 1,
+     "startsAt": "2026-11-10T05:00:00.000Z",
+     "placeId": "fb701d23-697e-506b-b4cb-148b05348461"
+    },
+    {
+     "id": "c-081",
+     "number": 1,
+     "startsAt": "2026-11-27T04:30:00.000Z",
+     "placeId": "75603b55-0960-5e45-8834-132204abb65b"
+    },
+    {
+     "id": "c-088",
+     "number": 1,
+     "startsAt": "2026-12-11T07:00:00.000Z",
+     "placeId": "a0d034af-e5b5-566f-b8a3-5f3cd037dc12"
+    },
+    {
+     "id": "c-094",
+     "number": 1,
+     "startsAt": "2026-12-01T06:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658"
+    },
+    {
+     "id": "c-111",
+     "number": 1,
+     "startsAt": "2026-09-15T15:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-113",
+     "number": 2,
+     "startsAt": "2026-11-19T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-115",
+     "number": 1,
+     "startsAt": "2026-09-16T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-153",
+     "number": 1,
+     "startsAt": "2026-11-25T03:15:00.000Z",
+     "placeId": "3cd56d26-dcc7-513c-adb7-dc4ca0e46d37"
+    },
+    {
+     "id": "c-154",
+     "number": 1,
+     "startsAt": "2026-09-18T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-157",
+     "number": 1,
+     "startsAt": "2026-09-15T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 2,
+     "startsAt": "2026-09-22T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 3,
+     "startsAt": "2026-09-29T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 4,
+     "startsAt": "2026-10-06T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 5,
+     "startsAt": "2026-10-13T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 6,
+     "startsAt": "2026-10-20T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 7,
+     "startsAt": "2026-10-27T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-157",
+     "number": 8,
+     "startsAt": "2026-11-03T09:30:00.000Z",
+     "placeId": "63df9392-6580-5f64-9eed-97c1a32210bf"
+    },
+    {
+     "id": "c-171",
+     "number": 1,
+     "startsAt": "2026-09-14T10:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550"
+    },
+    {
+     "id": "c-180",
+     "number": 1,
+     "startsAt": "2026-09-15T09:30:00.000Z",
+     "placeId": "85171921-3d6e-53c7-b25a-134d12852246"
+    },
+    {
+     "id": "c-180",
+     "number": 2,
+     "startsAt": "2026-09-16T09:30:00.000Z",
+     "placeId": "85171921-3d6e-53c7-b25a-134d12852246"
+    },
+    {
+     "id": "c-181",
+     "number": 1,
+     "startsAt": "2026-09-09T10:00:00.000Z",
+     "placeId": "1733f7bd-b30b-5b38-8ced-25d4d5dde2a9"
+    }
+   ]
+  }
+ ]
+}
