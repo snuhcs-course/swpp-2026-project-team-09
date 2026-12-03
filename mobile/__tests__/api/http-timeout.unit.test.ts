@@ -2,10 +2,11 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // P15-52 review: a request with a timeout is given up as no answer (status 0) once the time is past, so that the
-// timetable reading falls back to the phone's own reader instead of keeping the User on the sheet.
+// timetable reading tells the User it cannot read now instead of keeping them on the sheet.
 
 import { READING_TIMEOUT_MS, timetableReadingClient } from '@/api/server/timetable-reading-client';
 

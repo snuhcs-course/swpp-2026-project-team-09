@@ -3,6 +3,7 @@
  *
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { launchImageLibraryAsync } from 'expo-image-picker';
@@ -14,11 +15,13 @@ import { ApiError } from '@/api/errors';
 import { mockClient } from '@/api/mock/client';
 import type { Place } from '@/api/types';
 import type { OcrReading } from '@/features/timetable-ocr/native-ocr';
-import type { Reading } from '@/features/timetable-ocr/read-timetable';
+import type { Reading } from '@/features/timetable-ocr/server-reading';
 import { addEmptyVersion, readVersions } from '@/features/timetable/versions';
+import { agreeToReading } from '@/storage/reading-notice';
 
-// `이미지로 불러오기` on 내 정보's week card (P13-04), with a fake native OCR module, a fake picker and a fake reading
-// pipeline, against the mocks, which start from one version, `2026-2학기`, with the frame's four classes.
+// `이미지로 불러오기` on 내 정보's week card (P13-04, P15-52), with a fake native module, a fake picker and a fake main
+// server's reading, against the mocks, which start from one version, `2026-2학기`, with the frame's four classes. The
+// phone never reads the picture itself (P06 ticket 212).
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -40,32 +43,33 @@ jest.mock('expo-file-system', () => ({
   })),
 }));
 
-let mockNative = true;
 let mockReading: () => Promise<OcrReading> = () => Promise.resolve({ kind: 'read', result: OCR });
 jest.mock('@/features/timetable-ocr/native-ocr', () => ({
-  hasNativeOcr: (): boolean => mockNative,
   readImageText: (): Promise<OcrReading> => mockReading(),
 }));
 
+// The main server's answer, as the app makes it a reading.
 let mockRead: (places: readonly Place[]) => Reading = () => read(null, []);
-jest.mock('@/features/timetable-ocr/read-timetable', () => ({
-  readTimetable: (_ocr: unknown, places: readonly Place[]): Reading => mockRead(places),
+jest.mock('@/features/timetable-ocr/server-reading', () => ({
+  readingFromServer: (_answer: unknown, places: readonly Place[]): Reading => mockRead(places),
 }));
 
 const pick = jest.mocked(launchImageLibraryAsync);
+let sent: jest.SpiedFunction<typeof mockClient.readTimetableImage>;
 
 beforeEach(async () => {
   jest.useFakeTimers();
   await startFresh();
   givePhone({ permission: 'granted', position: ON_CAMPUS });
-  mockNative = true;
+  await agreeToReading();
   mockReading = (): Promise<OcrReading> => Promise.resolve({ kind: 'read', result: OCR });
   mockRead = (): Reading => read(null, []);
   mockDeleted.length = 0;
+  sent = jest.spyOn(mockClient, 'readTimetableImage').mockResolvedValue({ kind: 'none' });
   pick.mockReset();
   pick.mockResolvedValue({
     canceled: false,
-    assets: [{ uri: 'file:///picked/timetable.png', width: 1320, height: 2868 }],
+    assets: [{ uri: 'file:///picked/timetable.png', width: 1320, height: 2868, base64: 'cGljdHVyZQ==' }],
   });
 });
 
@@ -77,12 +81,14 @@ afterEach(() => {
 // A reading that waits until the test lets it finish.
 let release: (() => void) | null = null;
 function holdReading(): void {
-  mockReading = (): Promise<OcrReading> =>
-    new Promise((resolve) => {
-      release = (): void => {
-        resolve({ kind: 'read', result: OCR });
-      };
-    });
+  sent.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        release = (): void => {
+          resolve({ kind: 'none' });
+        };
+      }),
+  );
 }
 
 describe('reading', () => {
@@ -92,7 +98,9 @@ describe('reading', () => {
 
     await user.press(tile());
     await pass(500);
-    expect(pick).toHaveBeenCalledWith(expect.objectContaining({ mediaTypes: ['images'], allowsEditing: false }));
+    expect(pick).toHaveBeenCalledWith(
+      expect.objectContaining({ mediaTypes: ['images'], allowsEditing: false, base64: true }),
+    );
     expect(screen.getByTestId('timetable-reading')).toHaveTextContent('시간표를 읽고 있어요');
     await user.press(tile());
     expect(pick).toHaveBeenCalledTimes(1);
@@ -100,6 +108,16 @@ describe('reading', () => {
     release?.();
     await untilToast();
     expect(screen.queryByTestId('timetable-reading')).toBeNull();
+  });
+
+  it('sends the picture with the grid its pixels give, and without the native module sends it with none', async () => {
+    mockReading = (): Promise<OcrReading> => Promise.resolve({ kind: 'unavailable' });
+    const user = await openMe();
+
+    await user.press(tile());
+    await untilToast();
+
+    expect(sent).toHaveBeenCalledWith('cGljdHVyZQ==', null);
   });
 });
 
@@ -152,7 +170,7 @@ describe('more than 15 classes', () => {
     expect(screen.getByLabelText('월요일 09:00–09:50 monday 09')).toBeVisible();
   });
 
-  it('adds what the pipeline left out to the toast', async () => {
+  it('adds what the server left out to the toast', async () => {
     mockRead = (): Reading => read('많은 수업', sixteen(), 2);
     const user = await openMe();
 
@@ -188,16 +206,6 @@ describe('the picked image', () => {
 });
 
 describe('failures', () => {
-  it('says 시간표를 찾지 못했어요 when the OCR failed', async () => {
-    mockReading = (): Promise<OcrReading> => Promise.resolve({ kind: 'failed', message: 'ML Kit failed' });
-    const user = await openMe();
-
-    await user.press(tile());
-    await untilToast();
-
-    expect(toast()).toHaveTextContent('시간표를 찾지 못했어요');
-  });
-
   it('says 저장하지 못했어요 when the album cannot open', async () => {
     pick.mockRejectedValue(new Error('no permission'));
     const user = await openMe();
@@ -222,7 +230,7 @@ describe('failures', () => {
 });
 
 describe('when nothing is made', () => {
-  it('makes no version when no class is read', async () => {
+  it('makes no version when the server reads no class', async () => {
     const user = await openMe();
 
     await user.press(tile());
@@ -256,17 +264,6 @@ describe('when nothing is made', () => {
     await pass(500);
 
     expect(toast()).toHaveTextContent('시간표는 10개까지 저장할 수 있어요');
-    expect(pick).not.toHaveBeenCalled();
-  });
-
-  it('says 준비 중이에요 where the build has no native OCR (Expo Go, the web)', async () => {
-    mockNative = false;
-    const user = await openMe();
-
-    await user.press(tile());
-    await pass(500);
-
-    expect(toast()).toHaveTextContent('준비 중이에요');
     expect(pick).not.toHaveBeenCalled();
   });
 });

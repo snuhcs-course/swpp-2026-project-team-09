@@ -170,8 +170,8 @@ Production runs everything below.
   reaches the servers or the model, and it ends when the User signs out.
 - **Timetable**: classes entered with their times and Places, or imported from an SNUTT or 에브리타임 screenshot.
   After the User agrees once, the phone finds the class blocks and the server's AI reads them, keeping no copy
-  ([ADR 0015](docs/adr/0015-a-timetable-screenshot-is-read-by-the-ai-with-the-phones-blocks.md)); with 휴대폰에서
-  읽기, or when the server gives nothing, the phone reads the picture itself. Up to 10 timetable versions on the
+  ([ADR 0015](docs/adr/0015-a-timetable-screenshot-is-read-by-the-ai-with-the-phones-blocks.md)); when the server
+  gives nothing, the app says it cannot read the timetable now. Up to 10 timetable versions on the
   phone; a week grid from 09 to 22 on 내 정보, where a block opens its class; today's classes appear on the map's
   to-do list.
 - **Global Events and the admin site**: events collected four times a day from the university's events list and
@@ -376,8 +376,7 @@ What the demo cannot show, and what is known not to work yet:
   tutorial's 관정 quest is completed by its button; the phone's check of the User's bookings is off. The iOS side of
   the library login is not built.
 - **Timetable reading.** The AI reading needs the User's agreement and a connection, and a User gets 10 a day;
-  otherwise the phone reads the picture, and that reader misses photos of a screen, a professor's name printed inside
-  a block and two overlapping classes drawn side by side.
+  otherwise nothing is read, and the classes are entered by hand.
 - **The Dev Server is behind.** It follows `development`, which is at `871886a7` of 2026-11-01 and holds none of
   Iteration 4 ([Deployment](#deployment)).
 - **Left in the code.** The `quests.match_id` column of AI 매칭, which was removed in Iteration 4 (A04), stays,
@@ -933,8 +932,7 @@ Assistant's benchmark may spend. Where something was wrong, the agent rewrote it
 AI also runs inside the product: SNU Now AI calls Claude Haiku 5.5 through OpenRouter or the Anthropic API, with the
 key an Administrator chooses on the admin site's Settings page ([ADR 0013](docs/adr/0013-the-ai-calls-claude-through-the-anthropic-api-or-openrouter.md)),
 and so do the timetable reading and the topics of watched interests; Judgements and the same-event choice, which are
-off in Production, would too. When the AI does not read a timetable, the phone reads it with Google ML Kit's text
-recognizer.
+off in Production, would too.
 
 Not AI-generated:
 
@@ -970,7 +968,7 @@ tell how the work went, with the prompts in each iteration's Prompt Log.
 | 관정도서관's booking site, `k-rsv.snu.ac.kr`, called from the phone with the User's own session                       | Free seats, seat maps and the User's bookings; nothing reaches our servers                                                          | The library's terms                             |
 | SNU's public pages for students, read by hand                                                                         | The tutorial's quests, the study spaces and the facility booking links                                                              | Facts checked by hand, with their sources       |
 | The shuttle's vehicle positions, logged on the Dev Server on 2026-11-02 and 11-03                                     | The shuttle's ride times                                                                                                            | Collected from public pages                     |
-| Google ML Kit Text Recognition v2 (Korean), bundled in the app                                                        | Reading a timetable screenshot on the phone, when the AI does not read it                                                           | ML Kit's terms                                  |
+| Google ML Kit Text Recognition v2 (Korean), bundled in the app                                                        | Bundled in the app's OCR module, which gives the timetable reading its small copy of a screenshot's pixels; its text is not used    | ML Kit's terms                                  |
 | Expo's push service and Firebase Cloud Messaging                                                                      | Push notifications on Android; a push carries a title, a body and the card to open, never a position                                | Expo's and Firebase's terms                     |
 
 The app shows "© OpenStreetMap · 국토지리정보원" on every map, with a screen (지도 데이터 출처) that names its three

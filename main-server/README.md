@@ -2326,7 +2326,7 @@ blocks itself.
 or `{ "kind": "none" }` for a picture with no timetable. Refused with 400 for a body of another shape, 413 above the
 limit, 422 `UNREADABLE_IMAGE` for bytes that are no picture the model takes, 429 once a User has asked
 `TIMETABLE_READING_DAILY` times that day in Korea (a setting, 10 unless set), and 503 when the model fails or the server has no key by the
-name `llm.key` gives; the app then reads the picture on the phone. The picture and the words read (names and rooms)
+name `llm.key` gives; the app then says the timetable cannot be read now. The picture and the words read (names and rooms)
 are neither stored nor logged, and the route's bodies are left off its request line (`BODILESS_ROUTES`). What is
 logged is the left-out blocks' day, time and reason (P05 ticket 90): one WARN line for each, with its day, its start
 and end, the reason and the numbers behind it ("name lines 14, at most 12"); a WARN for each call whose failure left

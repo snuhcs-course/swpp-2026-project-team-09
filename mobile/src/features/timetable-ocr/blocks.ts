@@ -5,12 +5,13 @@
  * 2026-10-22  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Column } from './grid';
 import { blockMask, closeMask, components } from './mask';
 import { columnCoverages, cutAtColumns, narrowRuns, type Part, sideBySide } from './parts';
-import { BLOCK, type Colour, colourDistance, FAINT, INK, PLAIN, type PixelImage, rowColour, rowMedian } from './pixels';
+import { BLOCK, colourDistance, FAINT, PLAIN, type PixelImage, rowColour, rowMedian } from './pixels';
 
 // ② The coloured blocks, in the small copy's pixels: x1 and y1 are exclusive.
 
@@ -270,12 +271,6 @@ function fades(image: PixelImage, block: Block, side: 'top' | 'bottom'): boolean
   return edge.every((colour) => colourDistance(colour, fill) > FADE_DISTANCE);
 }
 
-// The day header's band and the row of the first hour's line, right under it.
-export interface HeaderBand {
-  colour: Colour;
-  firstHourRow: number;
-}
-
 // Whether a row of a block's width is plain: most of its pixels (4 in 5) are the background or faint, as a grid line
 // is. An opaque bar with icons is not, even when its mean colour is a plain grey; a letter or two of a label is.
 function plainRow(image: PixelImage, y: number, x0: number, x1: number): boolean {
@@ -287,36 +282,12 @@ function plainRow(image: PixelImage, y: number, x0: number, x1: number): boolean
   return plain >= (x1 - x0) * 0.8;
 }
 
-// Whether one of the three rows beyond an edge is plain, or, above a block whose top is on the first hour's line, the
-// day header's band. Only there: a block cut under a sticky header in a scrolled timetable starts elsewhere.
-function plainBeyond(image: PixelImage, block: Block, side: 'top' | 'bottom', band: HeaderBand | null): boolean {
-  const onFirstHour = band !== null && Math.abs(block.y0 - band.firstHourRow) <= 2;
+// Whether one of the three rows beyond an edge is plain.
+function plainBeyond(image: PixelImage, block: Block, side: 'top' | 'bottom'): boolean {
   return [0, 1, 2].some((step) => {
     const y = side === 'bottom' ? block.y1 + step : block.y0 - 1 - step;
-    if (y < 0 || y >= image.height) {
-      return false;
-    }
-    const colour = rowColour(image, y, block.x0, block.x1, () => true);
-    return (
-      plainRow(image, y, block.x0, block.x1) ||
-      (onFirstHour && colour !== null && colourDistance(colour, band.colour) <= FADE_DISTANCE)
-    );
+    return y >= 0 && y < image.height && plainRow(image, y, block.x0, block.x1);
   });
-}
-
-// The colour of the day header's band: its row's mean without the letters, between x0 and x1. Null when the row is
-// outside the picture.
-export function headerBandOf(image: PixelImage, y: number, x0: number, x1: number): Colour | null {
-  const row = Math.round(y);
-  return row < 0 || row >= image.height
-    ? null
-    : rowColour(
-        image,
-        row,
-        Math.max(0, Math.round(x0)),
-        Math.min(image.width, Math.round(x1)),
-        (index) => image.kind[index] !== INK,
-      );
 }
 
 // ③ Whether a block's end can be trusted. It cannot when the block reaches the picture's bottom, when what is right
@@ -326,24 +297,18 @@ export function endIsUncertain(image: PixelImage, block: Block, blocks: readonly
   if (block.y1 + 2 >= image.height) {
     return true;
   }
-  if (!meetsAnother(block, blocks, block.y1, 'below') && !plainBeyond(image, block, 'bottom', null)) {
+  if (!meetsAnother(block, blocks, block.y1, 'below') && !plainBeyond(image, block, 'bottom')) {
     return true;
   }
   return fades(image, block, 'bottom');
 }
 
-// The same for a block's start: a timetable scrolled down cuts the blocks at the picture's top or under a bar. A block
-// on the first hour's line, right under a shaded day header, has the header's band above it: that is no bar.
-export function startIsUncertain(
-  image: PixelImage,
-  block: Block,
-  blocks: readonly Block[] = [],
-  headerBand: HeaderBand | null = null,
-): boolean {
+// The same for a block's start: a timetable scrolled down cuts the blocks at the picture's top or under a bar.
+export function startIsUncertain(image: PixelImage, block: Block, blocks: readonly Block[] = []): boolean {
   if (block.y0 <= 2) {
     return true;
   }
-  if (!meetsAnother(block, blocks, block.y0, 'above') && !plainBeyond(image, block, 'top', headerBand)) {
+  if (!meetsAnother(block, blocks, block.y0, 'above') && !plainBeyond(image, block, 'top')) {
     return true;
   }
   return fades(image, block, 'top');
