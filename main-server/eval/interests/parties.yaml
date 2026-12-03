@@ -1,0 +1,429 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-03  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# Written for this set, not collected: 60 파티 posts written by one agent (README.md, The 파티). `part`: 20 for
+# development, drawn with the seed 20261203; the held-out part is read by no evaluated model until the user says so.
+parties:
+  - id: p-001
+    part: held-out
+    kind: meal
+    title: 학식같이드실분
+    description: 혼밥 싫어서요 그냥 밥만 먹고 헤어져요
+    place: 학관 2층 식당
+    time: 오늘 12:10
+  - id: p-002
+    part: development
+    kind: study
+    title: 관정 저녁 스터디 구함
+    description: 각자 공부하다가 9시에 같이 편의점 가요. 기말 대비
+    place: 관정 6층 열람실
+    time: 내일 18:00
+  - id: p-003
+    part: held-out
+    kind: karaoke
+    title: 코노 ㄱ?
+    description: 발라드 위주로 부를 예정 🎤
+    place: 녹두 별빛코노
+    time: 오늘 21:30
+  - id: p-004
+    part: held-out
+    kind: sport
+    title: 배드민턴 칠 사람
+    description: 라켓 하나 더 있어요 초보 환영
+    place: 포스코 체육관
+    time: 토 10:00
+  - id: p-005
+    part: held-out
+    kind: drink
+    title: 치맥하실분
+    description: 시험 끝난 기념으로 가볍게 한잔해요
+    place: 녹두 꼬꼬치킨
+    time: 금 20:00
+  - id: p-006
+    part: held-out
+    kind: event
+    title: 진로특강 같이 들으실 분 구합니다
+    description: 현직 개발자분이 오시는 특강이라 끝나고 질문 같이 정리해봐요. 혼자 가기 어색하신 분 환영합니다.
+    place: 문화관 중강당
+    time: 12/9(화) 16:00
+  - id: p-007
+    part: held-out
+    kind: game
+    title: 롤 내전 5명 구함
+    description: 실버~골드 실력 무관 즐겜러만
+    place: 설입 블루PC방
+    time: 오늘 22:00
+  - id: p-008
+    part: held-out
+    kind: film
+    title: 영화 보실분
+    description: 이번에 나온 SF 영화 보려는데 혼자 보기 심심해서요
+    place: 서울대입구 시네마타워
+    time: 일 15:20
+  - id: p-009
+    part: development
+    kind: taxi
+    title: 서울대입구역 택시 쉐어
+    description: 버스 너무 막혀서요 2명 더
+    place: 301동 앞 정류장
+    time: 오늘 08:40
+  - id: p-010
+    part: development
+    kind: hobby
+    title: 베이킹 같이 하실 분
+    description: 쿠키 굽는 원데이 공방 2인 예약했는데 한 명 빠졌어요 재료비 반띵해요
+    place: 샤로수길 달콤공방
+    time: 토 13:00
+  - id: p-011
+    part: held-out
+    kind: meal
+    title: 마라탕ㄱㄱ
+    description: 3단계 먹을 수 있는 분
+    place: 설입 마라정원
+    time: 오늘 18:30
+  - id: p-012
+    part: development
+    kind: gym
+    title: 헬스 메이트 구함 (22학번 이상)
+    description: 주 3회 저녁에 하체 루틴 같이 해요. 서로 보조만 해주면 됩니다
+    place: 학생회관 헬스장
+    time: 월 19:00
+  - id: p-013
+    part: held-out
+    kind: exhibition
+    title: 성수 팝업 같이 가요
+    description: 캐릭터 굿즈 팝업이라 웨이팅 있을 수도 있어요 ㅠ
+    place: 성수역 4번 출구
+    time: 이번주 토 11:00
+  - id: p-014
+    part: development
+    kind: study
+    title: 정처기 실기 스터디원 모집합니다
+    description: 시험까지 3주 남아서 기출 위주로 하루 두 회차씩 풀고 서로 채점해요. 비전공자도 괜찮습니다.
+    place: 녹두 스터디카페 공감
+    time: 화 19:00
+  - id: p-015
+    part: held-out
+    kind: match
+    title: 야구직관 같이갈사람
+    description: 1루 응원석 2자리 있어요 같이 소리지를 분
+    place: 잠실종합운동장역 5번 출구
+    time: 토 17:00
+  - id: p-016
+    part: held-out
+    kind: drink
+    title: 술 한잔 할 사람~
+    description: 그냥 가볍게 수다 떨면서 마셔요 여자만
+    place: 녹두 달빛포차
+    time: 오늘 20:30
+  - id: p-017
+    part: development
+    kind: event
+    title: 축제 공연 같이봐요
+    description: 마지막날 메인 공연이요! 자리 일찍 잡으러 갈 거예요
+    place: 버들골
+    time: 금 18:00
+  - id: p-018
+    part: held-out
+    kind: game
+    title: 보드게임 하실분
+    description: 스플렌더 카탄 둘 다 가져가요 룰 몰라도 알려드림
+    place: 학관 4층 라운지
+    time: 목 17:00
+  - id: p-019
+    part: held-out
+    kind: sport
+    title: 러닝크루
+    description: 5km 6분 페이스 천천히 뛰어요
+    place: 정문 앞
+    time: 내일 07:00
+  - id: p-020
+    part: held-out
+    kind: meal
+    title: 자하연 점심
+    description: 공대생인데 같은 수업 듣는 분 있으면 좋겠어요 ㅎㅎ
+    place: 자하연 식당
+    time: 수 11:50
+  - id: p-021
+    part: development
+    kind: hobby
+    title: 뜨개질 모임 해요 🧶
+    description: 목도리 뜨는 중인데 같이 앉아서 떠요. 실은 각자 가져오기
+    place: 중도 앞 카페 느린오후
+    time: 일 14:00
+  - id: p-022
+    part: held-out
+    kind: karaoke
+    title: 노래방 가실분 구해요
+    description: 아이돌 노래 부를 사람 환영 음치여도 괜찮아요
+    place: 설입 럭키노래연습장
+    time: 토 19:30
+  - id: p-023
+    part: held-out
+    kind: film
+    title: 심야영화 ㄱ?
+    description: 공포영화임 무서운거 잘보는분
+    place: 신림 시네큐브라
+    time: 금 23:10
+  - id: p-024
+    part: held-out
+    kind: travel
+    title: 종강 후 부산 여행 동행 구합니다
+    description: 12월 셋째 주에 2박 3일로 부산 갑니다. 숙소는 해운대 쪽 게스트하우스로 생각하고 있고, 일정은 같이 정해요. 동성 동행 원해요.
+    place: 서울역 3번 플랫폼
+    time: 12/20(토) 09:00
+  - id: p-025
+    part: held-out
+    kind: study
+    title: 코테 스터디
+    description: 백준 골드 문제 하루 2개씩 풀고 코드리뷰
+    place: 301동 1층 스터디룸
+    time: 수 20:00
+  - id: p-026
+    part: development
+    kind: meal
+    title: 샤로수길 파스타 먹을 사람
+    description: 2인 세트가 더 싸서요 ㅋㅋ
+    place: 샤로수길 로제키친
+    time: 내일 18:00
+  - id: p-027
+    part: held-out
+    kind: event
+    title: 취업박람회 같이 둘러보실 분
+    description: 부스 많아서 동선 나눠서 돌아보고 자료 공유해요
+    place: 학생회관 앞 광장
+    time: 12/10(수) 13:00
+  - id: p-028
+    part: development
+    kind: gym
+    title: 운동같이하실분 초보환영
+    description: 저도 헬린이에요 기구 사용법 같이 배워요
+    place: 체육관 웨이트장
+    time: 화 18:30
+  - id: p-029
+    part: held-out
+    kind: game
+    title: 발로란트 대회 팀원 구함
+    description: 교내 e스포츠 대회 나갈 팀 2명 구합니다 다이아 이상
+    place: 녹두 게이밍존
+    time: 일 20:00
+  - id: p-030
+    part: held-out
+    kind: drink
+    title: 카페ㄱ
+    description: 과제하다 지쳐서 커피 수혈하러 가요
+    place: 자하연 옆 카페 그루터기
+    time: 오늘 15:00
+  - id: p-031
+    part: development
+    kind: sport
+    title: 풋살 한명 급구
+    description: 인원 하나 비어요 포지션 상관없어요 실력 무관
+    place: 대운동장 풋살장
+    time: 오늘 21:00
+  - id: p-032
+    part: held-out
+    kind: hobby
+    title: 사진 출사 같이 가실 분 구합니다
+    description: 필름카메라든 디카든 폰카든 상관없어요. 캠퍼스 단풍 끝물 찍으러 천천히 걸어 다닐 예정이에요. 끝나고 찍은 사진 같이 구경해요.
+    place: 규장각 앞
+    time: 토 15:00
+  - id: p-033
+    part: development
+    kind: match
+    title: 축구 펍 응원
+    description: 국대 경기 큰 화면으로 같이 봐요 ⚽
+    place: 설입 킥오프펍
+    time: 화 22:00
+  - id: p-034
+    part: development
+    kind: exhibition
+    title: 미술관 전시 보러가실분
+    description: 현대미술 전시인데 학생할인 돼요 끝나고 커피 한잔
+    place: 서울대 미술관 입구
+    time: 목 14:00
+  - id: p-035
+    part: held-out
+    kind: meal
+    title: 국밥 먹을 사람 구함
+    description: 해장하러 갑니다
+    place: 녹두 할매국밥
+    time: 내일 11:30
+  - id: p-036
+    part: held-out
+    kind: study
+    title: 토익 스터디 같이 하실분
+    description: 850 목표 매주 모의고사 1회씩 풀어요
+    place: 설입 스터디카페 온
+    time: 토 10:00
+  - id: p-037
+    part: held-out
+    kind: karaoke
+    title: 코노갈 사람
+    description: 1시간만 ㄱ
+    place: 학관 지하 코인노래방
+    time: 오늘 13:00
+  - id: p-038
+    part: held-out
+    kind: event
+    title: 오케스트라 정기공연 같이 가요
+    description: 무료 공연이고 좌석 선착순이라 30분 일찍 모여요. 클래식 잘 몰라도 괜찮아요 🎻
+    place: 문화관 대강당
+    time: 12/12(금) 19:00
+  - id: p-039
+    part: development
+    kind: film
+    title: 애니 영화 같이봐요
+    description: 극장판 개봉했는데 같이 볼 덕후 구합니다
+    place: 신림 메가박스
+    time: 토 13:40
+  - id: p-040
+    part: held-out
+    kind: game
+    title: 보겜카페 ㄱ?
+    description: 4명 모이면 갑니다 마피아류 좋아요
+    place: 설입 다이스카페
+    time: 금 19:00
+  - id: p-041
+    part: development
+    kind: taxi
+    title: 기숙사→서울대입구 택시
+    description: 새벽 첫차 놓쳐서요 나눠타요
+    place: 919동 기숙사 앞
+    time: 내일 06:20
+  - id: p-042
+    part: held-out
+    kind: drink
+    title: 종강파티 술모임
+    description: 같은 과 아니어도 괜찮아요 22학번 이상
+    place: 녹두 청춘포차
+    time: 12/19(금) 20:00
+  - id: p-043
+    part: held-out
+    kind: hobby
+    title: 독서모임 하실분 있나요
+    description: 이번달 책은 단편소설집이에요 한 편만 읽어와도 되요
+    place: 중앙도서관 세미나실 3
+    time: 수 19:00
+  - id: p-044
+    part: held-out
+    kind: sport
+    title: 테니스 랠리 상대 구해요
+    description: 구력 1년 정도에요 공은 제가 가져갈게요
+    place: 교내 테니스장 2번 코트
+    time: 일 09:00
+  - id: p-045
+    part: held-out
+    kind: meal
+    title: 저녁 같이 드실 분 구합니다
+    description: 대학원생인데 연구실 사람들 다 퇴근해서 혼자 먹기 그렇네요. 학교 근처 백반집 생각 중이고, 메뉴는 같이 골라도 좋습니다.
+    place: 302동 식당
+    time: 오늘 18:20
+  - id: p-046
+    part: development
+    kind: study
+    title: 모각코 하실 분
+    description: 각자 작업하고 막히면 서로 물어봐요
+    place: 샤로수길 카페 코드커피
+    time: 일 13:00
+  - id: p-047
+    part: held-out
+    kind: match
+    title: 롤드컵 뷰잉파티 같이갈사람
+    description: 단체 응원 가실 분 굿즈는 각자
+    place: 설입 3번 출구
+    time: 토 18:00
+  - id: p-048
+    part: development
+    kind: gym
+    title: 아침 헬스 같이해요 여자만
+    description: 수업 전에 1시간 유산소 + 상체
+    place: 학생회관 헬스장
+    time: 목 07:30
+  - id: p-049
+    part: held-out
+    kind: event
+    title: 창업 토크콘서트 가실분
+    description: 선배 창업가들 이야기 듣는 행사에요 신청은 각자 해주세요
+    place: 엔지니어링하우스 강당
+    time: 목 18:30
+  - id: p-050
+    part: development
+    kind: karaoke
+    title: 노래방 2차
+    description: 밥 먹고 바로 노래방 가요 ㅎㅎ 랩 하시는분 환영
+    place: 녹두 스타노래타운
+    time: 금 21:00
+  - id: p-051
+    part: development
+    kind: exhibition
+    title: 사진전 같이 보러 가실 분
+    description: 이번 주까지라서 주말에 가려고요. 끝나고 근처에서 점심 먹어요
+    place: 광화문역 2번 출구
+    time: 일 11:00
+  - id: p-052
+    part: held-out
+    kind: game
+    title: 배그 스쿼드 구함
+    description: 마이크 필수 오늘 밤 치킨 먹어봐요
+    place: 녹두 블루PC방
+    time: 오늘 23:00
+  - id: p-053
+    part: held-out
+    kind: film
+    title: 독립영화 상영회 같이 볼사람
+    description: 감독 GV 있는 회차예요 영화 얘기 좋아하시는 분
+    place: 설입 씨네아지트
+    time: 수 19:30
+  - id: p-054
+    part: development
+    kind: travel
+    title: 강릉 당일치기 동행
+    description: 바다 보고 커피 마시고 와요 KTX 각자 예매
+    place: 청량리역 대합실
+    time: 12/13(토) 08:00
+  - id: p-055
+    part: development
+    kind: drink
+    title: 와인 한잔 하실 분
+    description: 조용히 얘기하면서 마실 분 시끄러운 술자리 x
+    place: 샤로수길 와인바 밤결
+    time: 토 20:00
+  - id: p-056
+    part: held-out
+    kind: meal
+    title: 떡볶이ㄱ
+    description: 매운거 잘먹는사람
+    place: 설입 엽기분식
+    time: 오늘 17:30
+  - id: p-057
+    part: held-out
+    kind: hobby
+    title: 밴드 합주 베이스 구합니다
+    description: 드럼 기타 보컬 있고 베이스만 비어요. 커버곡 3곡 정도 맞춰볼 예정이고 합주실비는 n분의 1입니다. 실력보다 꾸준히 나오실 분이면 좋겠어요.
+    place: 녹두 사운드합주실 B룸
+    time: 토 16:00
+  - id: p-058
+    part: held-out
+    kind: study
+    title: 기말 벼락치기 같이해요
+    description: 선대 시험 같이 보는 사람 문제 같이 풀어요 ㅜㅜ
+    place: 관정 7층 그룹스터디룸
+    time: 내일 14:00
+  - id: p-059
+    part: held-out
+    kind: event
+    title: 동아리 박람회 같이 구경가요
+    description: 신입생인데 혼자 돌아다니기 뻘쭘해서요 ㅎ
+    place: 아크로
+    time: 월 12:00
+  - id: p-060
+    part: held-out
+    kind: sport
+    title: 관악산 등산 가실분
+    description: 초보 코스로 천천히 올라가요 물 챙겨오세요 ⛰
+    place: 관악산 입구 매표소
+    time: 일 08:30
