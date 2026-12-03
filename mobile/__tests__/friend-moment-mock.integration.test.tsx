@@ -10,7 +10,7 @@ import { router } from 'expo-router';
 import { mockClient } from '@/api/mock/client';
 import { pass, screen } from './support/app';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
-import { startFresh } from './support/mocks';
+import { answered, startFresh } from './support/mocks';
 
 // 친구가 된 순간 (P06 ticket 182) against the mocks: as the main server does, the mock keeps 오늘's record of a new
 // friendship, so that the app run on the mock shows it (the owner checks friend requests on the mock alone).
@@ -74,7 +74,7 @@ describe("the mock's record of a new friendship", () => {
     await user.press(first);
     await pass(1500);
 
-    const made = (await mockClient.listNotifications()).filter(({ kind }) => kind === 'friends-made');
+    const made = (await answered(mockClient.listNotifications())).filter(({ kind }) => kind === 'friends-made');
     expect(made.map(({ read }) => read)).toEqual([true]);
   });
 });

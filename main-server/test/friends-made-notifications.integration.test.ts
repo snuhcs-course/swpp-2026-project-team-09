@@ -31,11 +31,13 @@ afterAll(async () => {
 });
 
 async function madeOf(user: TestUser): Promise<unknown[]> {
-  return (await keptNotifications(app, user.id)).filter(({ kind }) => kind === 'friends-made');
+  return (await keptNotifications(app, user.id, { friendsMade: true })).filter(({ kind }) => kind === 'friends-made');
 }
 
 async function readOf(user: TestUser): Promise<boolean[]> {
-  return (await keptNotifications(app, user.id)).filter(({ kind }) => kind === 'friends-made').map(({ read }) => read);
+  return (await keptNotifications(app, user.id, { friendsMade: true }))
+    .filter(({ kind }) => kind === 'friends-made')
+    .map(({ read }) => read);
 }
 
 async function ringsOf(user: TestUser): Promise<boolean[]> {
