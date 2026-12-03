@@ -163,8 +163,35 @@ const byLead = (scored: readonly Scored[], lead: number | null): Scored[] => sco
 const stoodBetween = (scored: readonly Scored[], from: number, to: number): Scored[] =>
   scored.filter(({ stoodMinutes }) => stoodMinutes !== null && stoodMinutes >= from && stoodMinutes < to);
 
+const MINUTES = [1, 2, 3, 5];
+
+// The error as a distribution: within ±1, ±2, ±3 and ±5 minutes, and which way the rest fell.
+const share = (scored: readonly Scored[], holds: (error: number) => boolean): string =>
+  percent(scored.filter(({ error }) => holds(error)).length / scored.length);
+
+function distribution(groups: [string, readonly Scored[]][]): string[] {
+  return [
+    `| Group | n | ${MINUTES.map((minutes) => `within ±${minutes} min`).join(' | ')} | car >1 min before the time said | car >1 min after it |`,
+    `| --- | --: |${MINUTES.map(() => ' --: |').join('')} --: | --: |`,
+    ...groups
+      .filter(([, scored]) => scored.length > 0)
+      .map(
+        ([name, scored]) =>
+          `| ${name} | ${scored.length} | ${MINUTES.map((minutes) => share(scored, (error) => Math.abs(error) <= minutes * 60)).join(' | ')} | ${share(scored, (error) => error > 60)} | ${share(scored, (error) => error < -60)} |`,
+      ),
+  ];
+}
+
 function breakdown({ name, leads: scored, grid: gridScored }: Result): string[] {
   return [
+    `## ${name}: the error as a distribution, by how far ahead`,
+    '',
+    ...distribution([
+      ...LEADS_MINUTES.map((lead): [string, Scored[]] => [`${lead} min before`, byLead(scored, lead)]),
+      ['all lead samples', scored],
+      ['every minute', gridScored],
+    ]),
+    '',
     `## ${name}: by lead`,
     '',
     ...table([

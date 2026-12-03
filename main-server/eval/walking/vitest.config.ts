@@ -13,7 +13,7 @@ export default defineConfig({
   test: {
     name: 'eval-walking-draw',
     root: fileURLToPath(new URL('../..', import.meta.url)),
-    include: ['eval/walking/draw.run.ts'],
+    include: ['eval/walking/*.run.ts'],
     globals: true,
     fileParallelism: false,
     maxWorkers: 1,
