@@ -2,11 +2,11 @@
  * AI-generated with Claude
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { eventsCollectedSchema } from '../../src/global-events/dto/events-collected.dto.js';
-import { isReadByRules } from '../../src/global-events/collected-posts.service.js';
-import { namedPlace } from '../../src/global-events/named-place.js';
+import { ruleReading } from '../../src/global-events/collected-posts.service.js';
 import { type PlaceDto } from '../../src/places/dto/place.dto.js';
 import { type SavedPost } from './gold.ts';
 
@@ -101,7 +101,7 @@ export function readPost(saved: SavedPost, html: string, parsers: PostParsers, p
     throw new Error(`${saved.post} was read as no post`);
   }
   const sessions = post.sessions.map((session) => {
-    const named = namedPlace(session.place, places);
+    const { named, readByRules } = ruleReading(saved.source, session, places);
     return {
       number: session.number,
       title: session.title ?? post.title,
@@ -109,7 +109,7 @@ export function readPost(saved: SavedPost, html: string, parsers: PostParsers, p
       endsAt: session.end?.at ?? null,
       place: session.place,
       placeId: named?.id ?? null,
-      readByRules: isReadByRules(session, named),
+      readByRules,
     };
   });
   return {

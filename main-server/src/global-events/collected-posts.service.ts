@@ -3,6 +3,7 @@
  *
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Injectable } from '@nestjs/common';
@@ -15,11 +16,23 @@ import { PlacesService } from '../places/places.service.js';
 import { type CollectedPost, type CollectedSession, type EventsCollectedMessage } from './dto/events-collected.dto.js';
 import { type StoredEventPostsDto, type StoredEventPostsQuestion } from './dto/stored-event-posts.dto.js';
 import { namedPlace } from './named-place.js';
+import { POST_SOURCES, type PostSource } from './post-sources.js';
 
 // The body's time line gave a time of day and the place names one Place. The header's date is often the application
 // period.
 export function isReadByRules(session: CollectedSession, named: PlaceDto | null): boolean {
   return session.readFrom === 'body' && session.start?.hasTimeOfDay === true && named !== null;
+}
+
+// The Place a session's place names, on the Source's campus unless it names another, as a Judgement reads it: "21동
+// 113호" is Gwanak's 21동.
+export function ruleReading(
+  source: PostSource,
+  session: CollectedSession,
+  places: PlaceDto[],
+): { named: PlaceDto | null; readByRules: boolean } {
+  const named = namedPlace(session.place, places, POST_SOURCES[source].campusDefault);
+  return { named, readByRules: isReadByRules(session, named) };
 }
 
 // Every session is stored as a Draft: PublicationStepService publishes after the Collection's answer.
@@ -78,19 +91,19 @@ export class CollectedPostsService {
               session,
               sourcePostId,
               globalEventId: randomUUID(),
-              named: namedPlace(session.place, places),
+              ...ruleReading(source, session, places),
             }));
       });
       await tx.globalEvent.createMany({
         data: sessions.map(({ globalEventId, post, session, named }) => toDraft(globalEventId, post, session, named)),
       });
       await tx.sourcePostSession.createMany({
-        data: sessions.map(({ sourcePostId, session, globalEventId, named }) => ({
+        data: sessions.map(({ sourcePostId, session, globalEventId, readByRules }) => ({
           sourcePostId,
           number: session.number,
           globalEventId,
           attachedBy: SessionAttachment.own,
-          readByRules: isReadByRules(session, named),
+          readByRules,
           timeStated: session.start !== null && session.readFrom !== 'header',
         })),
       });

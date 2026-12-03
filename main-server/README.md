@@ -1090,10 +1090,10 @@ account for makes a Draft:
   name inside a longer one that the place also names does not count, so `서울대 유전공학연구소 신관` is 105-2동 and not also
   105동. A name without a letter, such as OpenStreetMap's `901`, is matched by number only. The university's name
   written onto a name, as in `서울대학교미술관`, is taken apart.
-- Neither a number nor a name alone shows that the place is on this campus: another university has its 체육관, and a
-  government complex its 1동. A number counts when the place also writes `서울대`, `관악캠퍼스`, `SNU` or
-  `Seoul National University`, or a name of that Place beside it, as in `뉴미디어통신공동연구소 이충웅홀(132동 103호)`. A name counts only with the
-  university's.
+- A place is on the Source's campus, Gwanak for both Sources (`campusDefault` in `post-sources.ts`), unless it says
+  otherwise, as a Judgement reads it: `21동 113호` and `906동 3층 세미나실` are 21동 and 906동, and `체육관 2층` is 71동.
+  A place that does not write `서울대`, `관악캠퍼스`, `SNU` or `Seoul National University` counts only when it writes
+  nothing beside a Place's name or number but a floor or a room, so `한빛고등학교 체육관` and `고려대 문화관` name none.
 - A number decides the Place, and a name beside it has to agree: one of the Places the name names, its series
   included, has the same number before the hyphen. `(관악사)학부 생활관 919동` is 919동 only, `국제대학원(140-2동)`
   140-2동, and `302동 학생회관` names none.
