@@ -5,6 +5,7 @@
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-01  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { LARGE_WORLD } from './p5/large-world/world-data.ts';
@@ -24,6 +25,7 @@ import {
   totalFailures,
 } from './run-score.ts';
 import { type CaseScore } from './score.ts';
+import { estimateText, kRates, percentile, rateText } from './stats.ts';
 import { type FailureKind, type TurnTrace } from './trace.ts';
 
 // The scorecard (spec P19, "The scorecard"): a scored run as Markdown, its headline the action recall per kind.
@@ -207,16 +209,21 @@ function categoriesSection(score: RunScore): string[] {
   const rows = Object.entries(score.categories).map(([name, category]) =>
     [name, ratio(category.passed, category.runs), `${category.knownPassed}/${category.knownRuns}`].concat(
       FAILURE_KINDS.map((kind) => String(category.failures[kind])),
+      [rateText(category.passed, category.runs)],
     ),
   );
   const total = ['**All**', ratio(all.passed, all.runs), `${all.knownPassed}/${all.knownRuns}`];
   const known = passedById(score);
   return [
     '## Pass rate per category',
-    'Known failures are counted apart and never as regressions. Failure kinds count the scored turns that failed so.',
+    'Known failures are counted apart and never as regressions. Failure kinds count the scored turns that failed so. ' +
+      'The interval is the Wilson 95% interval over the case runs (N), which treats the runs of one case as independent.',
     table(
-      ['Category', 'Passed', 'Known failures passed', ...FAILURE_KINDS],
-      [...rows, [...total, ...FAILURE_KINDS.map((kind) => String(totalFailures(score, kind)))]],
+      ['Category', 'Passed', 'Known failures passed', ...FAILURE_KINDS, 'Pass rate [95% CI] (N)'],
+      [
+        ...rows,
+        [...total, ...FAILURE_KINDS.map((kind) => String(totalFailures(score, kind))), rateText(all.passed, all.runs)],
+      ],
     ),
     score.knownNowPassing.length === 0
       ? ''
@@ -232,9 +239,14 @@ function passKSection({ passK }: RunScore): string[] {
   if (passK.cases.length === 0) {
     return ['## pass^k', 'No case ran more than once.'];
   }
+  const k = Math.min(...passK.cases.map(({ runs }) => runs));
+  const rates = kRates(passK.cases, k);
   return [
     `## pass^${passK.k}`,
     `${ratio(passK.passedAll, passK.cases.length)} of the repeated cases passed every run.`,
+    `Over the ${rates.cases} cases run at least ${k} times, the unbiased estimates are pass@${k} ` +
+      `${estimateText(rates.passAtK, rates.cases)} and pass^${k} ${estimateText(rates.passHatK, rates.cases)}, ` +
+      'each a Wilson 95% interval over the cases (N).',
     table(
       ['Case', 'Runs passed'],
       passK.cases.map(({ id, runs, passed }) => [id, `${passed}/${runs}`]),
@@ -245,6 +257,8 @@ function passKSection({ passK }: RunScore): string[] {
 function usageSection(score: RunScore): string[] {
   const { steps, latency } = averages(score);
   const { turns, tokens } = score.usage;
+  const latencies = score.saved.cases.flatMap((run) => run.turns.map(({ latencyMs }) => latencyMs));
+  const seconds = (value: number | null): string => (value === null ? '—' : `${(value / 1000).toFixed(1)} s`);
   return [
     '## Steps, latency and cost',
     table(
@@ -257,6 +271,8 @@ function usageSection(score: RunScore): string[] {
         'Cache write',
         'Tokens out',
         'Estimated cost',
+        'Latency p50',
+        'Latency p95',
       ],
       [
         [
@@ -268,6 +284,8 @@ function usageSection(score: RunScore): string[] {
           count(tokens.cacheWriteTokens),
           count(tokens.outputTokens),
           cost(score),
+          seconds(percentile(latencies, 50)),
+          seconds(percentile(latencies, 95)),
         ],
       ],
     ),

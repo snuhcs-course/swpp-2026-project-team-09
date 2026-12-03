@@ -6,6 +6,7 @@
  * 2026-11-01  Opus 5.5   prompted by TaeHyun79
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { boardOf, clockOf, dayOf, isRecord, momentOf, windowOf, wordsOf } from './readers.ts';
@@ -79,6 +80,8 @@ const TOOLS: Record<string, ToolRule> = {
   resolveFriend: { role: 'resolver', fields: { name: words } },
   resolvePlace: { role: 'resolver', fields: { words } },
   resolveGlobalEvent: { role: 'resolver', fields: { words, from: day, to: day } },
+  // Reads one event whole, such as one asked from its card (P05 ticket 124): its answer is in words.
+  readGlobalEvent: { role: 'lookup', fields: { id: ID } },
   proposeQuest: {
     role: 'proposer',
     fields: {

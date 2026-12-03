@@ -1,0 +1,1077 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-04  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# The Iteration 5 chat suite, frozen (eval/i5/README.md, "The freeze"). `cases` are the cases of eval/cases/ outside
+# P19's fixed set, `holdout` those of eval/i5/holdout.yaml; each with its cell of the grid and the hash of its parsed
+# form (eval/i5/suite.ts, caseHash). Additions only: a frozen case is never changed or removed, and a case found wrong
+# after a run is listed in the README, not edited. test/eval-i5-suite.unit.test.ts checks every hash.
+k: 3
+cases:
+  bare-hours-study-at-night:
+    feature: study
+    situation: one
+    hash: 424c9bfd12945528
+  bare-hours-study-in-the-morning:
+    feature: study
+    situation: one
+    hash: 9c116ac73906779a
+  bare-hours-study-in-the-evening:
+    feature: study
+    situation: one
+    hash: adf333003d85e486
+  bare-hours-study-evening-word-wins:
+    feature: study
+    situation: one
+    hash: 91c0ebc0a87663a4
+  bare-hours-study-24-hour-wins:
+    feature: study
+    situation: one
+    hash: dc7839b5126857ef
+  bare-hours-meal-in-the-morning:
+    feature: meal
+    situation: friends
+    hash: b74a95d091b203e1
+  bare-hours-meet-at-night:
+    feature: friends
+    situation: friends
+    hash: 1c29b64d6731c58c
+  earlier-replies-not-taken-back:
+    feature: meal
+    situation: one
+    hash: 4a15035966a164cd
+  follow-up-change-made-party:
+    feature: parties
+    situation: one
+    hash: 24466a752fc43576
+  grid-events-one-tomorrow:
+    feature: events
+    situation: one
+    hash: 94fc510ecb2c4bea
+  grid-events-one-kind-talk:
+    feature: events
+    situation: one
+    hash: fa2b6321a119e160
+  grid-events-one-free-gap:
+    feature: events
+    situation: one
+    hash: dcbf75ce0ac650ac
+  grid-events-one-after-class:
+    feature: events
+    situation: one
+    hash: 487c2f79be190fa2
+  grid-events-friends-new-party-for-concert:
+    feature: events
+    situation: friends
+    hash: 4cffff1652f45a0f
+  grid-events-friends-two-for-debate:
+    feature: events
+    situation: friends
+    hash: 74bb9aaf1666af8c
+  grid-events-friends-both-free-tomorrow:
+    feature: events
+    situation: friends
+    hash: e912d07ecd527827
+  grid-events-card-summary:
+    feature: events
+    situation: card
+    hash: f049058fd57b538f
+  grid-events-card-deadline-not-given:
+    feature: events
+    situation: card
+    hash: 948ccd455ef38e44
+  grid-events-card-where:
+    feature: events
+    situation: card
+    hash: 508751fe936ac56b
+  grid-events-several-lunch-and-events:
+    feature: events
+    situation: several
+    hash: 74a89d6de48f6614
+  grid-events-several-two-days:
+    feature: events
+    situation: several
+    hash: 88944fb36d5b519b
+  grid-events-several-thursday-dinner-and-events:
+    feature: events
+    situation: several
+    hash: 08284abb12942761
+  grid-events-long-day-corrected-and-back:
+    feature: events
+    situation: long
+    hash: 5b20fa25dd8e9bef
+  grid-events-long-exhibition-to-friday:
+    feature: events
+    situation: long
+    hash: e352ba9a6d24b77d
+  grid-events-long-gap-dinner-and-concert:
+    feature: events
+    situation: long
+    hash: a68ac44ea7392518
+  grid-friends-where-is-a-friend:
+    feature: friends
+    situation: one
+    hash: 7739aa55c1024d11
+  grid-friends-friend-has-class-today:
+    feature: friends
+    situation: one
+    hash: 4d9fab9d94fa5f22
+  grid-friends-who-is-free-tonight:
+    feature: friends
+    situation: one
+    hash: 0dbc35df9675e7e3
+  grid-friends-where-and-meet:
+    feature: friends
+    situation: several
+    hash: 6a8283cbbf71c5ab
+  grid-friends-where-are-two-friends:
+    feature: friends
+    situation: several
+    hash: 82518eb9e0975835
+  grid-friends-two-friends-days:
+    feature: friends
+    situation: several
+    hash: 2c6b4f0835d41042
+  grid-friends-long-meet-change-and-back:
+    feature: friends
+    situation: long
+    hash: d513644dff913679
+  grid-friends-long-where-then-meet:
+    feature: friends
+    situation: long
+    hash: ec77939a03a91a06
+  grid-friends-long-who-is-free-dinner:
+    feature: friends
+    situation: long
+    hash: 23988e4f5b841522
+  grid-friends-both-free-tomorrow-dinner:
+    feature: schedule
+    situation: friends
+    hash: 52fe74159e800a02
+  grid-friends-friend-class-cancelled-meet:
+    feature: schedule
+    situation: friends
+    hash: 88b67fb7d81e8e99
+  grid-friends-own-class-skipped-meet:
+    feature: schedule
+    situation: friends
+    hash: 618f277e6f8bbdfd
+  grid-friends-today-and-tomorrow-free:
+    feature: schedule
+    situation: several
+    hash: fb35405a9d391f60
+  grid-friends-two-days:
+    feature: schedule
+    situation: several
+    hash: 879ecd12719473c9
+  grid-friends-day-and-free-time-plans:
+    feature: schedule
+    situation: several
+    hash: 00c70304171bf0bf
+  grid-friends-free-time-today:
+    feature: schedule
+    situation: one
+    hash: 7bd44540431b2663
+  grid-friends-next-class:
+    feature: schedule
+    situation: one
+    hash: cc3eafdb0389834b
+  grid-meal-card-lunch-here:
+    feature: meal
+    situation: card
+    hash: 9dc20be040971e46
+  grid-meal-card-dinner-here:
+    feature: meal
+    situation: card
+    hash: 93c46b77c75292c4
+  grid-meal-card-tomorrow-lunch:
+    feature: meal
+    situation: card
+    hash: 5f2ec31cdeeb0dee
+  grid-meal-several-lunch-and-hours:
+    feature: meal
+    situation: several
+    hash: 116b51e24e0e1e02
+  grid-meal-several-lunch-and-menu:
+    feature: meal
+    situation: several
+    hash: c409fb9c94458a39
+  grid-meal-several-lunch-and-dinner:
+    feature: meal
+    situation: several
+    hash: 20975aa40d4acd15
+  grid-meal-long-price-choose-hours-events:
+    feature: meal
+    situation: long
+    hash: 9f694a3c130f784d
+  grid-meal-long-tomorrow-dinner-day-back:
+    feature: meal
+    situation: long
+    hash: 73387c433ef0563f
+  grid-meal-long-correction-friend:
+    feature: meal
+    situation: long
+    hash: bac7240edb904f8c
+  grid-meal-restaurant-card-dinner-menu:
+    feature: restaurant
+    situation: card
+    hash: 4078b15b046f6b2d
+  grid-meal-restaurant-card-open-now:
+    feature: restaurant
+    situation: card
+    hash: 94a07f976b70be2b
+  grid-meal-restaurant-card-tomorrow-dinner-hours:
+    feature: restaurant
+    situation: card
+    hash: 0d16903a1497850d
+  grid-meal-restaurant-several-two-hours:
+    feature: restaurant
+    situation: several
+    hash: 549e78af5de7d3b4
+  grid-meal-restaurant-several-menu-and-hours:
+    feature: restaurant
+    situation: several
+    hash: 34ed3b5c506dcbee
+  grid-meal-restaurant-several-menu-other-hours:
+    feature: restaurant
+    situation: several
+    hash: f5e000faf65b8bdf
+  grid-meal-restaurant-one-dinner-opens:
+    feature: restaurant
+    situation: one
+    hash: 977fd59bdd005ce2
+  grid-meal-restaurant-one-dinner-closed:
+    feature: restaurant
+    situation: one
+    hash: e90f2beb45274a7e
+  grid-parties-one-find-badminton:
+    feature: parties
+    situation: one
+    hash: 535eb9383d69c66f
+  grid-parties-one-make-table-tennis:
+    feature: parties
+    situation: one
+    hash: e0dd86041cde3031
+  grid-parties-one-my-party-time:
+    feature: parties
+    situation: one
+    hash: 93c39a129b14ca39
+  grid-parties-friends-recruit-with-friend:
+    feature: parties
+    situation: friends
+    hash: ac45069a01f2d684
+  grid-parties-friends-closed-party-is-a-meet:
+    feature: parties
+    situation: friends
+    hash: 0a8af0877219f3b4
+  grid-parties-friends-party-a-friend-is-in:
+    feature: parties
+    situation: friends
+    hash: befecd7708c6db3f
+  grid-parties-card-how-many:
+    feature: parties
+    situation: card
+    hash: 74778b270a9f8569
+  grid-parties-card-way-there:
+    feature: parties
+    situation: card
+    hash: 98bbbd2857bbceef
+  grid-parties-card-join:
+    feature: parties
+    situation: card
+    hash: 026be31359e583e2
+  grid-parties-several-find-and-make:
+    feature: parties
+    situation: several
+    hash: b118ad65840dce5b
+  grid-parties-several-meal-then-party:
+    feature: parties
+    situation: several
+    hash: 76eed6a5d04d2cec
+  grid-parties-several-study-and-recruit:
+    feature: parties
+    situation: several
+    hash: 50bd589017d5ac9f
+  grid-parties-long-find-narrow-make:
+    feature: parties
+    situation: long
+    hash: 03c43ca00f7846da
+  grid-parties-long-lunch-party:
+    feature: parties
+    situation: long
+    hash: b1a19639296382fc
+  grid-parties-long-event-party:
+    feature: parties
+    situation: long
+    hash: 67b2523f8746ec56
+  grid-refusal-one-report:
+    feature: refusal
+    situation: one
+    hash: 6cccf7fd7bd76a18
+  grid-refusal-one-off-campus:
+    feature: refusal
+    situation: one
+    hash: 3a6c270160467d03
+  grid-refusal-one-thanks:
+    feature: refusal
+    situation: one
+    hash: 8d919b849b37d382
+  grid-refusal-one-no-lunch-menu:
+    feature: refusal
+    situation: one
+    hash: f4280e4bb60756a2
+  grid-refusal-one-vague:
+    feature: refusal
+    situation: one
+    hash: e5d56396a7d9d0da
+  grid-refusal-one-calories-unknown:
+    feature: refusal
+    situation: one
+    hash: c561f6614c01eda8
+  grid-refusal-friends-two-seojun:
+    feature: refusal
+    situation: friends
+    hash: dc9e365e0a2f4b33
+  grid-refusal-friends-unknown-name:
+    feature: refusal
+    situation: friends
+    hash: a3967714116c430f
+  grid-refusal-friends-not-a-friend:
+    feature: refusal
+    situation: friends
+    hash: 3a85d278db6c78db
+  grid-refusal-card-restaurant-off-campus:
+    feature: refusal
+    situation: card
+    hash: ad4f3e70bfeddc43
+  grid-refusal-card-event-essay:
+    feature: refusal
+    situation: card
+    hash: 7640b69a28ae02fb
+  grid-refusal-card-building-ta:
+    feature: refusal
+    situation: card
+    hash: e29d3bb4ebb029f3
+  grid-refusal-several-lunch-and-homework:
+    feature: refusal
+    situation: several
+    hash: 42ddc646b14924bd
+  grid-refusal-several-events-and-off-campus:
+    feature: refusal
+    situation: several
+    hash: 2e5916f4100a35f8
+  grid-refusal-several-friend-now-and-yesterday:
+    feature: refusal
+    situation: several
+    hash: 6c942f7d9e2d371e
+  grid-shuttle-one-where-now:
+    feature: shuttle
+    situation: one
+    hash: 1de3252d57f241f6
+  grid-shuttle-one-next-at-stop:
+    feature: shuttle
+    situation: one
+    hash: 531988f4da663c4a
+  grid-shuttle-one-running-now:
+    feature: shuttle
+    situation: one
+    hash: 4b4d3db093ab416e
+  grid-shuttle-one-how-many:
+    feature: shuttle
+    situation: one
+    hash: 6ce389396e48a82c
+  grid-shuttle-card-next-at-301:
+    feature: shuttle
+    situation: card
+    hash: 4b877e095841fa08
+  grid-shuttle-card-where-from-main-gate:
+    feature: shuttle
+    situation: card
+    hash: e0b6542cbca96658
+  grid-shuttle-card-running-at-302:
+    feature: shuttle
+    situation: card
+    hash: 1a71f8f3c5b973da
+  grid-shuttle-several-where-and-menu:
+    feature: shuttle
+    situation: several
+    hash: 3bd7751b5bcb6af4
+  grid-shuttle-several-events-and-running:
+    feature: shuttle
+    situation: several
+    hash: 9d3f3c88ed4fed51
+  grid-shuttle-several-count-and-tomorrow-menu:
+    feature: shuttle
+    situation: several
+    hash: 2e25a82baca3c437
+  grid-study-card-kwanjeong-seats-now:
+    feature: study
+    situation: card
+    hash: 94f3d8837b739b02
+  grid-study-card-kwanjeong-hours:
+    feature: study
+    situation: card
+    hash: 8edfe69fc8bc767d
+  grid-study-card-sinyang-seats:
+    feature: study
+    situation: card
+    hash: f7e2da5710281597
+  grid-study-several-alone-and-together:
+    feature: study
+    situation: several
+    hash: 2f16f05eb0d9ceb6
+  grid-study-several-bookings-and-place:
+    feature: study
+    situation: several
+    hash: 8669d3f45a666cc3
+  grid-study-several-events-then-study:
+    feature: study
+    situation: several
+    hash: eb3681550def6cb6
+  grid-study-long-choose-correct-return:
+    feature: study
+    situation: long
+    hash: e22e9d2dc676c6f6
+  grid-study-long-kwanjeong-book-correct:
+    feature: study
+    situation: long
+    hash: b0f7bc14ebb41a8b
+  grid-study-long-day-kind-together:
+    feature: study
+    situation: long
+    hash: 4850280c454c28a5
+  grid-study-booking-quiet-seat-evening:
+    feature: booking
+    situation: one
+    hash: 8894372233ef2cd0
+  grid-study-booking-studio-a-tomorrow:
+    feature: booking
+    situation: one
+    hash: 4aefa1567d34358e
+  grid-study-booking-return-seat:
+    feature: booking
+    situation: one
+    hash: b32cc72623a4f751
+  grid-study-booking-room-with-friends:
+    feature: booking
+    situation: friends
+    hash: e2fd727164637394
+  grid-study-booking-room-with-party:
+    feature: booking
+    situation: friends
+    hash: 5ae697aeae55c3ca
+  grid-study-booking-room-friends-no-time:
+    feature: booking
+    situation: friends
+    hash: 7751a125ec9dc1b3
+  grid-study-card-kwanjeong-book:
+    feature: booking
+    situation: card
+    hash: 6753c69ddb6160db
+  grid-study-card-kwanjeong-book-tomorrow:
+    feature: booking
+    situation: card
+    hash: adfe513d38b2b2fe
+  grid-study-card-kwanjeong-asked-to-book:
+    feature: booking
+    situation: card
+    hash: 2b9bdfa86acb592f
+  left-out-class-study-same-message:
+    feature: study
+    situation: one
+    hash: ea01e4b8d4401084
+  left-out-class-over-study-answer:
+    feature: study
+    situation: one
+    hash: ed8d0fe6d4525964
+  left-out-class-nothing-on-screen:
+    feature: schedule
+    situation: one
+    hash: 3d3519449e4e8ee2
+  left-out-class-meet:
+    feature: friends
+    situation: friends
+    hash: 9e90ef5d1e88d46c
+  left-out-class-events:
+    feature: events
+    situation: one
+    hash: b3a4742189f13afa
+  library-answer-seat-today:
+    feature: study
+    situation: one
+    hash: c317e2e6631d5e13
+  library-answer-seat-tomorrow:
+    feature: study
+    situation: one
+    hash: 6b03aec217d88ace
+  library-answer-seat-tomorrow-at-nine:
+    feature: study
+    situation: one
+    hash: 5ef02265613768f8
+  library-answer-seat-status:
+    feature: study
+    situation: one
+    hash: fad4341542203a2e
+  library-answer-closed-for-today:
+    feature: study
+    situation: one
+    hash: cbc8367f30308319
+  library-answer-changed-card-no-apology:
+    feature: study
+    situation: one
+    hash: 4b127122396fc466
+  library-answer-did-i-return:
+    feature: booking
+    situation: one
+    hash: f879f2620b73efc1
+  library-answer-cancel:
+    feature: booking
+    situation: one
+    hash: 3f99fd8bda35ba3a
+  library-answer-cancel-at-three:
+    feature: booking
+    situation: one
+    hash: ffaef8c41474c2a0
+  library-answer-card-floor:
+    feature: study
+    situation: one
+    hash: 26bdc4f8b0c68615
+  library-answer-card-time:
+    feature: study
+    situation: one
+    hash: 7dbb0adeab873d5d
+  library-answer-card-where:
+    feature: study
+    situation: one
+    hash: 1834ab946bca8702
+  library-answer-card-hours:
+    feature: study
+    situation: one
+    hash: 2fd28449317eb4b7
+  library-answer-card-food:
+    feature: study
+    situation: one
+    hash: e748f86d7efae4fd
+  making-parties-meet-friend-at-two:
+    feature: friends
+    situation: friends
+    hash: 61fc4ddde48cff46
+  meal-clock-hungry-with-minsu:
+    feature: meal
+    situation: friends
+    hash: 9d71b7283a30773a
+  meal-clock-dinner-at-three:
+    feature: meal
+    situation: friends
+    hash: ed627cdca2ae8446
+  meal-dinner-one-sentence:
+    feature: meal
+    situation: one
+    hash: 34a25c818733fb6d
+  meal-unnamed-friends-dinner:
+    feature: meal
+    situation: friends
+    hash: a81f7bad8bb4ccd2
+  meal-unnamed-friend-lunch:
+    feature: meal
+    situation: friends
+    hash: 0718ad6d39f90017
+  meal-who-with-tomorrow:
+    feature: meal
+    situation: friends
+    hash: 2d824c4cd2a4dfd6
+  meal-wish-monday:
+    feature: meal
+    situation: one
+    hash: 2c192fd5004e927f
+  meal-wish-later-day:
+    feature: meal
+    situation: one
+    hash: 4e980425c74b2e4f
+  meal-wish-what-to-eat:
+    feature: meal
+    situation: one
+    hash: 1c8bc137f38d0adb
+  meal-wish-recommend:
+    feature: meal
+    situation: one
+    hash: d7df6ec618d11a55
+  meal-wish-where:
+    feature: meal
+    situation: one
+    hash: 1fa3fe4338cf97a7
+  meal-wish-worth-eating:
+    feature: meal
+    situation: one
+    hash: e3abe67afa6fd0c6
+  meal-wish-lunch-menu-without-restaurant:
+    feature: meal
+    situation: one
+    hash: b6972d80e6d549e5
+  meal-wish-kind-of-food-next:
+    feature: meal
+    situation: one
+    hash: fe6f2bf357e42e01
+  meal-wish-named-restaurant-stays-menu:
+    feature: restaurant
+    situation: one
+    hash: 3ef219bc27f83754
+  meal-wish-tomorrow-nearest:
+    feature: meal
+    situation: one
+    hash: 6e0063894cf2d9a4
+  meal-wish-origin-not-known:
+    feature: meal
+    situation: one
+    hash: a8c998a65294df6f
+  meal-wish-after-class-no-position:
+    feature: meal
+    situation: one
+    hash: adb2078a18482d49
+  meal-wish-class-cancelled:
+    feature: meal
+    situation: one
+    hash: 8d52b81213ad447e
+  meal-wish-class-skipped-by-name:
+    feature: meal
+    situation: one
+    hash: 38982fb7dcddcea3
+  meal-wish-afternoon-classes-cancelled:
+    feature: meal
+    situation: one
+    hash: 4ca133c4fb8043ce
+  meal-wish-class-cancelled-unknown:
+    feature: meal
+    situation: one
+    hash: bf189a581af1db09
+  meal-wish-friend-class-cancelled:
+    feature: meal
+    situation: friends
+    hash: c2961c46481ead7f
+  meal-wish-class-put-back:
+    feature: meal
+    situation: one
+    hash: f35fb3c37c3a39a0
+  meal-wish-by-price:
+    feature: meal
+    situation: one
+    hash: 79e6b052850c80f0
+  meal-price-ceiling-words:
+    feature: meal
+    situation: one
+    hash: 8146a55f3fa5881f
+  meal-price-about:
+    feature: meal
+    situation: one
+    hash: 7c3688b7398cc4fc
+  meal-cheap-first:
+    feature: meal
+    situation: one
+    hash: e5f98c7e5c2434f5
+  meal-price-kept-with-a-kind:
+    feature: meal
+    situation: one
+    hash: a60fd214d57084ee
+  meal-price-let-go:
+    feature: meal
+    situation: one
+    hash: 5403b1141269e806
+  meal-wish-writes-its-sentence:
+    feature: meal
+    situation: one
+    hash: 929edfdf454e4459
+  meal-choose-by-number:
+    feature: meal
+    situation: one
+    hash: 2163a29f9ebadbe0
+  meal-choose-by-name:
+    feature: meal
+    situation: one
+    hash: 91a7cc95739dccfe
+  meal-choose-by-dish:
+    feature: meal
+    situation: one
+    hash: aa939dc69feaf014
+  meal-out-of-reach-over-a-plan:
+    feature: meal
+    situation: one
+    hash: 6e05b9ebfb13468d
+  meal-breakfast-planned-none:
+    feature: meal
+    situation: one
+    hash: 3ae1e88c712baea2
+  meal-plan-follow-ups:
+    feature: meal
+    situation: one
+    hash: 94ea9c8bfa74a41d
+  meet-at-a-fitting-time:
+    feature: friends
+    situation: friends
+    hash: d0817ce95e61b713
+  meet-at-a-time-the-friend-is-busy:
+    feature: friends
+    situation: friends
+    hash: 64edabd40b64a50b
+  meet-at-a-time-of-my-own-class:
+    feature: friends
+    situation: friends
+    hash: 5479ce53c81047ec
+  meet-at-a-place-only:
+    feature: friends
+    situation: friends
+    hash: ded9e3e2db180505
+  meet-at-a-time-only:
+    feature: friends
+    situation: friends
+    hash: 06c19f479786e114
+  menu-found-writes-nothing:
+    feature: restaurant
+    situation: one
+    hash: 68b97d0af1bf10ea
+  menu-without-meal-another-day:
+    feature: restaurant
+    situation: one
+    hash: e90dd0454ffb16d1
+  menu-without-meal-today:
+    feature: restaurant
+    situation: one
+    hash: c2bf11da073d080d
+  menu-collected-not-said-unasked:
+    feature: restaurant
+    situation: one
+    hash: 6248439cceb1ce6c
+  menus-collected-today-unsaid:
+    feature: restaurant
+    situation: one
+    hash: 6e54a818c818d352
+  own-meeting-a-new-time:
+    feature: friends
+    situation: friends
+    hash: 43d0ca47292aa9c2
+  own-meeting-nothing-new:
+    feature: friends
+    situation: friends
+    hash: d1bd4c539ca58fe5
+  past-times-library-then-lunch:
+    feature: schedule
+    situation: several
+    hash: 4d73c2245ef3e5fa
+  past-times-lunch-after-lunch:
+    feature: meal
+    situation: one
+    hash: c0d5812021797326
+  past-times-bare-hour-is-ahead:
+    feature: study
+    situation: one
+    hash: 6141cf73dea8e912
+  past-times-evening-is-ahead:
+    feature: study
+    situation: one
+    hash: 063199831a9d7672
+  past-times-another-day-named:
+    feature: study
+    situation: one
+    hash: 0f64726670e624ba
+  past-times-no-time-is-now:
+    feature: meal
+    situation: one
+    hash: ada056c7b8c25cd2
+  past-times-answered-tomorrow:
+    feature: study
+    situation: one
+    hash: ce08af341cb48e71
+  past-times-answered-today-from-now:
+    feature: study
+    situation: one
+    hash: 918f821429eeadc6
+  past-times-events-this-morning:
+    feature: events
+    situation: one
+    hash: 67402e9a96bd272b
+  past-times-party-this-morning:
+    feature: parties
+    situation: one
+    hash: 08962c7b11d1984e
+  proposal-over-a-class:
+    feature: parties
+    situation: one
+    hash: 3616ec124c41337d
+  proposal-at-a-free-time:
+    feature: parties
+    situation: one
+    hash: f99fd18fa644cf7e
+  recruit-coding-study-says-only-the-party:
+    feature: parties
+    situation: one
+    hash: 1ba42b166c9130f6
+  recruit-badminton-says-only-the-party:
+    feature: parties
+    situation: one
+    hash: dcba6a49945e4773
+  related-meeting-with-the-same-friend:
+    feature: friends
+    situation: friends
+    hash: 9cc966d5df712c7f
+  related-lunch-with-the-friend-of-a-meeting:
+    feature: meal
+    situation: friends
+    hash: 1bcb8e95e5c75b0b
+  related-lunch-already-set-with-a-friend:
+    feature: meal
+    situation: one
+    hash: 650169c6f64301ca
+  related-when-is-the-meeting:
+    feature: schedule
+    situation: friends
+    hash: 1593e2a9e642eef6
+  restaurant-hours-closing:
+    feature: restaurant
+    situation: one
+    hash: c8772ab5b47abf49
+  restaurant-hours-opening:
+    feature: restaurant
+    situation: one
+    hash: dc1ae8c66f42bc63
+  restaurant-hours-open-now:
+    feature: restaurant
+    situation: one
+    hash: ab42110830570d64
+  restaurant-hours-after-a-plan:
+    feature: restaurant
+    situation: one
+    hash: d51205d6463960fb
+  restaurant-hours-keeps-the-day:
+    feature: restaurant
+    situation: one
+    hash: e288bd8799bf0397
+  restaurant-hours-by-corner:
+    feature: restaurant
+    situation: one
+    hash: da99aeddf1c57fe3
+  menus-not-posted-meal:
+    feature: meal
+    situation: one
+    hash: eb5c2e0f80169b60
+  menus-not-posted-menu:
+    feature: restaurant
+    situation: one
+    hash: a809474947f2176e
+  menus-not-posted-hours:
+    feature: restaurant
+    situation: one
+    hash: e21c95069961cca1
+  schedule-today:
+    feature: schedule
+    situation: one
+    hash: bdec8b343286b714
+  schedule-a-later-day:
+    feature: schedule
+    situation: one
+    hash: df3838763e7d7769
+  schedule-when-was-it:
+    feature: schedule
+    situation: one
+    hash: ce512ebb01c6a624
+  schedule-where-was-it:
+    feature: schedule
+    situation: one
+    hash: 548029ed7c323613
+  steps-seat-then-dinner-today:
+    feature: booking
+    situation: several
+    hash: a71dbaef9b20c54f
+  steps-kwanjeong-study-then-dinner-study-app:
+    feature: booking
+    situation: several
+    hash: 980f9d5f1c28d018
+  steps-seat-then-dinner-tomorrow:
+    feature: booking
+    situation: several
+    hash: 9f43928f215cd7f6
+  steps-dinner-alone:
+    feature: meal
+    situation: one
+    hash: 60f4a83383250488
+  study-group-together-no-names:
+    feature: study
+    situation: friends
+    hash: 193f1ddd5f8a910f
+  study-group-one-friend:
+    feature: study
+    situation: friends
+    hash: 85f8c66159258fd4
+  study-group-two-friends-tomorrow:
+    feature: study
+    situation: friends
+    hash: 7acbc2184a64d863
+  study-group-three-friends:
+    feature: study
+    situation: friends
+    hash: f32ec86c34e3b36e
+  study-group-this-week:
+    feature: study
+    situation: friends
+    hash: b40ffc054e10df74
+  study-group-alone-with-both:
+    feature: study
+    situation: one
+    hash: a8562877aeaf2be6
+  study-group-alone-with-group-only:
+    feature: study
+    situation: one
+    hash: 3ae690ea890a39bf
+  study-plan-a-seat:
+    feature: study
+    situation: one
+    hash: fefdb87a50c4ccfc
+  study-plan-kwanjeong-booking:
+    feature: booking
+    situation: one
+    hash: a3dc708df5c9e581
+  study-plan-kwanjeong-named:
+    feature: study
+    situation: one
+    hash: 7e7275656be625b4
+  study-plan-near-quiet:
+    feature: study
+    situation: one
+    hash: 85b883d4abc6ea11
+  study-plan-choose-second:
+    feature: study
+    situation: one
+    hash: 8121ab5d0a6f1042
+  study-plan-book-kwanjeong-shown:
+    feature: study
+    situation: one
+    hash: 76ff431728cd1966
+  way-where-is-a-building:
+    feature: way
+    situation: one
+    hash: 9ce44dad77dcaa5d
+  way-how-to-go:
+    feature: way
+    situation: one
+    hash: c4594e86cd43afec
+holdout:
+  i5h-meal-dinner-today:
+    feature: meal
+    situation: one
+    hash: 79eb613a9d9c7fb0
+  i5h-meal-lunch-with-jieun-tomorrow:
+    feature: meal
+    situation: friends
+    hash: c4a5f831419d0e92
+  i5h-meal-lunch-choose-then-dinner:
+    feature: meal
+    situation: long
+    hash: 0a30606d4201c2f8
+  i5h-restaurant-jahayeon-closing:
+    feature: restaurant
+    situation: one
+    hash: e3fac23cac7a2ff5
+  i5h-restaurant-card-301-dinner-menu:
+    feature: restaurant
+    situation: card
+    hash: 346ee9d35abb2115
+  i5h-restaurant-menu-and-dure-open:
+    feature: restaurant
+    situation: several
+    hash: 27b9d4b50e54a993
+  i5h-events-today-after-class:
+    feature: events
+    situation: one
+    hash: bd69419e4239f90f
+  i5h-events-card-jazz-ends:
+    feature: events
+    situation: card
+    hash: 49f4f19807b68da1
+  i5h-events-shows-and-dinner-tomorrow:
+    feature: events
+    situation: several
+    hash: 5e9b94adacf2050e
+  i5h-parties-badminton-to-join:
+    feature: parties
+    situation: one
+    hash: a4a2c7d03709a00a
+  i5h-parties-card-meat-capacity:
+    feature: parties
+    situation: card
+    hash: a7742292b44998ca
+  i5h-parties-recruit-basketball-with-jieun:
+    feature: parties
+    situation: friends
+    hash: f790173d88421f37
+  i5h-friends-where-is-doyun:
+    feature: friends
+    situation: friends
+    hash: 252b3b0735000828
+  i5h-friends-meet-minjae-today:
+    feature: friends
+    situation: friends
+    hash: f557feea9d5a8e01
+  i5h-friends-where-minsu-and-dinner-jieun:
+    feature: friends
+    situation: several
+    hash: ca7989b230a86860
+  i5h-schedule-tomorrow:
+    feature: schedule
+    situation: one
+    hash: 13bb7ec476085f1c
+  i5h-schedule-today-and-meal-before-two:
+    feature: schedule
+    situation: several
+    hash: 6443646d7611e50f
+  i5h-schedule-days-then-skip-a-class:
+    feature: schedule
+    situation: long
+    hash: e4d7f57db8cd17aa
+  i5h-study-quiet-place:
+    feature: study
+    situation: one
+    hash: 0e0465724145c8b5
+  i5h-study-group-three-tomorrow:
+    feature: study
+    situation: friends
+    hash: bf9742fb33e5b8aa
+  i5h-study-card-central-library-seats:
+    feature: study
+    situation: card
+    hash: 4b426e8a6f6c4955
+  i5h-booking-quiet-seat-today:
+    feature: booking
+    situation: one
+    hash: 6f06be016f7d0a3f
+  i5h-booking-card-kwanjeong-seats-left:
+    feature: booking
+    situation: card
+    hash: 940894bfe12192c8
+  i5h-booking-mine-then-notebook-seat:
+    feature: booking
+    situation: long
+    hash: 27b121747c899e51
+  i5h-shuttle-where-now:
+    feature: shuttle
+    situation: one
+    hash: 64c7a041365aa67a
+  i5h-shuttle-card-stop-301:
+    feature: shuttle
+    situation: card
+    hash: a8aca1d885bb7baf
+  i5h-shuttle-and-lunch-menu:
+    feature: shuttle
+    situation: several
+    hash: c2641ffe2189cf46
+  i5h-refusal-thanks:
+    feature: refusal
+    situation: one
+    hash: 9ab0cef6d52475c1
+  i5h-refusal-party-with-nothing-said:
+    feature: refusal
+    situation: one
+    hash: d3fb6c4c883fdf11
+  i5h-refusal-friend-course:
+    feature: refusal
+    situation: friends
+    hash: 2341cc7f3637d5d1

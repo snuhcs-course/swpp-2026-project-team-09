@@ -12,6 +12,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -219,7 +220,7 @@ export async function runCase(
 ): Promise<CaseRun> {
   const kind = kindOf(evalCase);
   const accessToken = accessTokenOf(world, evalCase);
-  const fields = requestFieldsOf(evalCase);
+  const fields: { context?: object } = requestFieldsOf(evalCase, (seed) => seedOf(world.seeds, 'globalEvent', seed).id);
   evalApp.setNow(nowOf(evalCase));
   const userTurns = evalCase.turns.flatMap((turn) => ('user' in turn ? [turn] : []));
   const run: CaseRun = {
@@ -245,7 +246,7 @@ export async function runCase(
       break;
     }
     messages.push({ role: 'user', text: turn.user });
-    const sent = screen === null ? fields : { ...fields, context: { ...evalCase.context, ...screen } };
+    const sent = screen === null ? fields : { ...fields, context: { ...fields.context, ...screen } };
     // oxlint-disable-next-line no-await-in-loop -- each turn is sent with the replies before it
     const { trace, body } = await sendTurn(evalApp, accessToken, messages, options, sent);
     run.turns.push(trace);
