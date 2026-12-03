@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type JudgedSession } from './judgement-answer.js';
@@ -43,6 +44,20 @@ export function openDays(session: JudgedSession, isNew: (start: string) => boole
   return held.map(({ day }) => dayOf(session, day, isNew));
 }
 
+function nextDay(day: string): string {
+  const at = readJudgedTime(day)?.at.getTime() ?? Number.NaN;
+  return new Date(at + A_DAY_MS + KOREA_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+// Daily hours that close at or before they open, a 주점's "18:00~02:00", end on the next day.
+function endOf(day: string, hours: { start: string | null; end: string | null }): string | null {
+  if (hours.end === null) {
+    return null;
+  }
+  const overnight = hours.start !== null && hours.end <= hours.start;
+  return `${overnight ? nextDay(day) : day}T${hours.end}`;
+}
+
 function dayOf(session: JudgedSession, day: string, isNew: (start: string) => boolean): JudgedSession {
   const { hours } = session.period ?? { hours: { start: null, end: null } };
   const start = hours.start === null ? day : `${day}T${hours.start}`;
@@ -51,7 +66,7 @@ function dayOf(session: JudgedSession, day: string, isNew: (start: string) => bo
   return {
     ...session,
     start,
-    end: hours.end === null ? null : `${day}T${hours.end}`,
+    end: endOf(day, hours),
     overPeriod: false,
     checks,
     passed: checks.every(({ passed }) => passed),

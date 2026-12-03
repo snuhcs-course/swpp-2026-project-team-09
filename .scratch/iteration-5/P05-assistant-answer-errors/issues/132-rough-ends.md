@@ -13,21 +13,21 @@ The 「정책&지식」 forum posts write "시간: 오전 11시 50분 발제 시
 
 ## What changes
 
-| | Was | Now |
-| --- | --- | --- |
+|                                                                  | Was                                                      | Now                                                                                                                                       |
+| ---------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | A time with 경, 쯤 or 무렵 ("오후 1시경", "1시쯤", "13:00 무렵") | Read as any time: a second start fails `timesConsistent` | Not read by `timesConsistent`: a rough time is an end the post guesses, never another start (`APPROXIMATE_TIME` in `times-consistent.ts`) |
-| A session whose end is written only roughly | — | Published with its start and no end (`rough-ends.ts`), as a post that gives none |
-| An end also written exactly | Kept | Kept |
-| Another start on the same day ("오후 1시 시작(변경)") | Fails `timesConsistent` | Fails, unchanged |
+| A session whose end is written only roughly                      | —                                                        | Published with its start and no end (`rough-ends.ts`), as a post that gives none                                                          |
+| An end also written exactly                                      | Kept                                                     | Kept                                                                                                                                      |
+| Another start on the same day ("오후 1시 시작(변경)")            | Fails `timesConsistent`                                  | Fails, unchanged                                                                                                                          |
 
 ## Measured: set C, development part, policy time-and-place, both Sources (saved answers, no call)
 
-| Run | ③ published right | ③ found | ③ wrong |
-| --- | --- | --- | --- |
-| Rules + saved base answers, before | 40/44 | 40/62 | 4 |
-| Rules + saved base answers, after | 42/46 | 42/62 | 4 |
-| Rules + saved `period-and-names` answers, before | 46/50 | 46/62 | 4 |
-| Rules + saved `period-and-names` answers, after | 49/53 | 49/62 | 4 |
+| Run                                              | ③ published right | ③ found | ③ wrong |
+| ------------------------------------------------ | ----------------- | ------- | ------- |
+| Rules + saved base answers, before               | 40/44             | 40/62   | 4       |
+| Rules + saved base answers, after                | 42/46             | 42/62   | 4       |
+| Rules + saved `period-and-names` answers, before | 46/50             | 46/62   | 4       |
+| Rules + saved `period-and-names` answers, after  | 49/53             | 49/62   | 4       |
 
 ## Acceptance
 

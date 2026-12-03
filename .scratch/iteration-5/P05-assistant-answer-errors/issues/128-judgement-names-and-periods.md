@@ -66,7 +66,7 @@ The admin site is unchanged: it still shows "Over a period". Showing the name an
 - [x] The answer builders of the unit and integration tests take `name`, `period` and the two new line lists. The eight integration files that build answers were run once: 71 passed (the admin API's Judgement still lists only the start, end and place lines).
 - [x] `main-server/README.md` says what the model answers and the two checks.
 
-## Second revision (2026-12-03, the user's rulings through the orchestrator)
+## Second revision (2026-12-03, rulings on what an event is)
 
 Measured once, together:
 

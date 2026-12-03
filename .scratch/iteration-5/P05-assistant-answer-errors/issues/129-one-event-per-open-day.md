@@ -13,13 +13,13 @@ A Judgement's session over a period is published as one Global Event from its fi
 
 ## What changes
 
-| | Was | Now |
-| --- | --- | --- |
-| A passing session with a `period` | One event over the span | After the checks, one stored session per day it is held (`period-days.ts`): each day of the span on one of its weekdays and not in `except`, from `hours.start` to `hours.end` that day; `overPeriod: false` on each; each new unless the rules read that start |
-| `hasTimeOfDay` of a period | Passes (unless a placeholder span) | Needs `hours.start`: a period without hours would make days with no time of day, so it stays one Draft (ticket 130 then decides when day-only sittings are published) |
-| The rules (`isReadByRules`) | Any length | A session over more than 24 hours is left to the Judgement |
-| Titles | — | Each day is a sitting: unnamed days `title (n회차)` counted over the open days only, a named period's days `title · name (n회차)` within the name (`sitting-titles.ts`: a name several sittings share is counted) |
-| A failing session over a period | One Draft | One Draft, unchanged, for an Administrator |
+|                                   | Was                                | Now                                                                                                                                                                                                                                                             |
+| --------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A passing session with a `period` | One event over the span            | After the checks, one stored session per day it is held (`period-days.ts`): each day of the span on one of its weekdays and not in `except`, from `hours.start` to `hours.end` that day; `overPeriod: false` on each; each new unless the rules read that start |
+| `hasTimeOfDay` of a period        | Passes (unless a placeholder span) | Needs `hours.start`: a period without hours would make days with no time of day, so it stays one Draft (ticket 130 then decides when day-only sittings are published)                                                                                           |
+| The rules (`isReadByRules`)       | Any length                         | A session over more than 24 hours is left to the Judgement                                                                                                                                                                                                      |
+| Titles                            | —                                  | Each day is a sitting: unnamed days `title (n회차)` counted over the open days only, a named period's days `title · name (n회차)` within the name (`sitting-titles.ts`: a name several sittings share is counted)                                               |
+| A failing session over a period   | One Draft                          | One Draft, unchanged, for an Administrator                                                                                                                                                                                                                      |
 
 The decisions page (event-model, as of 21:04 on 2026-12-03) titles the days "(n회차)" and drops "(n일차)"; this ticket follows it.
 
@@ -33,12 +33,12 @@ The decisions page (event-model, as of 21:04 on 2026-12-03) titles the days "(n�
 ## Measured: set C, development part, rules then the Judgement where they miss, saved `period-and-names` answers (no new call)
 
 | Policy time-and-place, both Sources | ② sittings found | ② title right | ② invented | ② posts all right | ③ published right | ③ found | ③ wrong |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| After 128 | 91/104 | 38/91 | 42 | 22/54 | 38/78 | 38/62 | 40 |
-| After 129 | 91/104 | 38/91 | 6 | 22/54 | 38/42 | 38/62 | 4 |
+| ----------------------------------- | ---------------- | ------------- | ---------- | ----------------- | ----------------- | ------- | ------- |
+| After 128                           | 91/104           | 38/91         | 42         | 22/54             | 38/78             | 38/62   | 40      |
+| After 129                           | 91/104           | 38/91         | 6          | 22/54             | 38/42             | 38/62   | 4       |
 
 - c-113's seven Thursdays are now seven events at 19:00–22:00 instead of one six-week event: wrong 40 → 4 (the label doubts c-024, c-068 and two days of c-180), invented 42 → 6.
-- The seven are titled "(1회차)" … "(7회차)", which the scorer counts wrong because it still titles a period's days "(n일차)"; told to collection-set-2.
+- The seven are titled "(1회차)" … "(7회차)", which the scorer counts wrong because it still titles a period's days "(n일차)" (set C's scorer, `c-sittings.ts`, since changed to "(n회차)").
 - Rules alone: no change (no rules-read span in the development part). The saved answers of the prompt before 128 (`base`) also score as before 129: they give no hours, so their periods stay Drafts as before.
 
 ## Acceptance

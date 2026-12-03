@@ -30,6 +30,7 @@ The app should offer one chip per kind of food that the candidates' dishes hold 
 - **The switch to the other meal** needs no server change. The app recalculates the kept input with `meal` switched, and with the people's constraints, the window, the Place and the kind cleared.
 
 Cost and size, measured through OpenRouter on 2026-11-21:
+
 - 25 names took 8.7 s and wrote 1,767 tokens, 1,341 of them the model's reasoning, which counts in the output limit. That is USD 0.001.
 - 80 names took 12.9 s and wrote 3,462 tokens, near the 4,000 the Assistant's limit allows.
 - The first release read 100 names per call, all at once. In Production every part of 100 was cut off (`AI_NoObjectGeneratedError`, `AI_NoOutputGeneratedError`), and only the shorter parts were kept.

@@ -47,11 +47,18 @@ The first try let the rules publish a day alone; then a post whose day the rules
 - [x] `mobile/__tests__/features/event-time-of-day.unit.test.ts`: "시간 미정" for a day alone, 00:00 when known or left out, "내일 시간 미정" in `eventTime`. Two of the four failed before the change.
 - [x] `main-server/README.md`, `.env.example`: the field, the setting.
 
-## Amendment (2026-12-03, the user's clarification through the orchestrator)
+## Amendment (2026-12-03)
 
 A day alone and a period without hours ARE to be published as "시간 미정" with no Administrator step; only a place that names no Place keeps a sitting unpublished. The setting holds this back only until P06-214's app is released, and turning it on is the target. So, with `DAY_ONLY_PUBLICATION=on`, a day alone the worker read from the post's own time line, within one day and at a Place, is also published by the step as the rules' own session (route `rule`) once no Judgement will settle the post (`settleDaysAlone` in `day-only-sittings.ts`). A post a Judgement read is left to the Judgement, which publishes a day alone too where it finds no time. The rules still do not take such a session before a Judgement (the measurement above).
 
 - [x] `main-server/test/day-only-publication.integration.test.ts`: with the setting on and Judgements off, a day alone from the post's own line is published, route `rule`, `timeOfDayKnown: false` (a Draft before this change); one from the header's date, at no Place, or over several days stays a Draft; with the setting off it stays a Draft. 5 passed.
+
+## Before `DAY_ONLY_PUBLICATION` is turned on (review of PR 1010, 2026-12-04)
+
+The admin site always sends `startsAt`: a day-only Draft's time field is filled as "00:00", and both Save and Publish send it. So "an edit without one leaves it" never happens through the admin site, and any admin save of a published "시간 미정" event would mark its time known at 00:00. Harmless while the setting is off, since no such event is published. Before it is turned on:
+
+- [ ] `global-events.service.ts`: set `timeOfDayKnown: true` only when the sent start differs from the stored one, with a test of an admin save that keeps a "시간 미정" event unknown.
+- [ ] The admin site shows when an event's time of day is unknown.
 
 ## Comments
 

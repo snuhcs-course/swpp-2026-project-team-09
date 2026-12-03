@@ -17,6 +17,7 @@ P03 ticket 17 refused any invitation into a Quest taken alone, and any change of
   - a change of its capacity to more than one (`PATCH /quests/:questId`): it is no longer taken alone, takes the capacity given, and its `leave-by` goes. A change of its title alone keeps it taken alone.
 
   This holds whether it was made with `POST /quests/own` or from a Plan.
+
 - **The exception.** A seat's stay (`seatStay`) is one person's booking, so an invitation and a change of its settings are still refused with `QUEST_TAKEN_ALONE`. While taken alone, a Quest still switches no Party on. The Assistant's "+ 같이" (`better-plan`) is unchanged.
 - **Docs.** P03 ticket 17's rule 5 and the README's `takenAlone` and usage sections say so. The refusal reads "This Quest taken alone gathers nobody."
 

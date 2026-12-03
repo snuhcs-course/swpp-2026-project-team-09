@@ -2,10 +2,11 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions of a session a Judgement reads over several days: held on some weekdays or every day, with days left out,
-// with hours or none, failing a check, and with a day the rules already read.
+// with hours or none, with hours past midnight, failing a check, and with a day the rules already read.
 
 import { type AnsweredSession, type JudgedSession } from '../src/global-events/judgement-answer.js';
 import { checkedSessions } from '../src/global-events/judgement-checks.js';
@@ -90,6 +91,23 @@ describe('checkedSessions: a passing session over a period', () => {
     const days = judged([SPAN, WEEKLY], {}, [new Date('2026-10-15T19:00:00+09:00')]);
 
     expect(days.filter(({ passed }) => !passed).map(({ start }) => start)).toEqual(['2026-10-15T19:00']);
+  });
+});
+
+describe('checkedSessions: a period whose hours run past midnight', () => {
+  it('ends each day on the next, across a month too', () => {
+    const span = '주점 기간: 2026.11.29 ~ 2026.12.01';
+    const hours = '운영 시간: 18:00~02:00';
+    const lines = { start: [span], end: [span], place: [PLACE_LINE], name: [], period: [hours] };
+    const period = { weekdays: null, hours: { start: '18:00', end: '02:00' }, except: [] };
+
+    const days = judged([span, hours], { start: '2026-11-29', end: '2026-12-01', lines, period });
+
+    expect(days.map(({ start, end }) => [start, end])).toEqual([
+      ['2026-11-29T18:00', '2026-11-30T02:00'],
+      ['2026-11-30T18:00', '2026-12-01T02:00'],
+      ['2026-12-01T18:00', '2026-12-02T02:00'],
+    ]);
   });
 });
 
