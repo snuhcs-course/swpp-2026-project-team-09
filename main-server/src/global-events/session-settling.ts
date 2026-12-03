@@ -106,7 +106,7 @@ async function flagIfTimesDiffer(
 }
 
 // Gives whether it published the session.
-async function settleOneReadByRules(
+export async function settleOneReadByRules(
   tx: Prisma.TransactionClient,
   session: PostSession,
   startsAt: Date,

@@ -34,6 +34,7 @@ import {
 import { retitleOwnEvents } from './post-titles.js';
 import { attachLinked } from './same-event.js';
 import { SameEventChoicesService } from './same-event-choices.service.js';
+import { settleDaysAlone } from './day-only-sittings.js';
 import { keepLeftSessions } from './kept-sessions.js';
 import {
   draftValues,
@@ -142,7 +143,7 @@ export class PublicationStepService {
   // published one. An event an Administrator has changed or discarded meanwhile is left as it is. With automatic
   // publication off, what is not attached stays a Draft. The version stays: it counts an Administrator's changes.
   publishPost(sourcePostId: string): Promise<boolean> {
-    const { judges, switches } = this.stepSwitches.current();
+    const { judges, switches, daysAlone } = this.stepSwitches.current();
     return this.locked(async (tx) => {
       if (await this.isBeingAsked(tx, sourcePostId, switches)) {
         return false;
@@ -159,7 +160,9 @@ export class PublicationStepService {
       });
       // With Judgements turned off meanwhile, no try will come.
       if (!judges || post.judgement === null || !waitsForAJudgement(post, post.judgement)) {
+        const alone = daysAlone && (await settleDaysAlone(tx, post, switches));
         await this.finish(tx, sourcePostId);
+        return byRules || judged || alone;
       }
       return byRules || judged;
     });
