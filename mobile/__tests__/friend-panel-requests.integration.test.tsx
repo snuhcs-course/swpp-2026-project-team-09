@@ -9,7 +9,8 @@
 import { act, fireEvent, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { FRIEND_PANEL_INSET } from '@/screens/main/friend-panel-inset';
-import { color, font } from '@/design-system';
+import { LISTS } from '@/screens/main/layout';
+import { color, font, mapMark } from '@/design-system';
 import { glass } from '@/design-system/tokens';
 import { pass, screen } from './support/app';
 import { FRIEND_PILL } from './support/lists';
@@ -28,7 +29,7 @@ jest.mock('@/hooks/use-reduce-motion', () => ({
 
 const SEARCH = '친구 검색';
 const REQUESTS = '받은 요청 · 3';
-const DOT = 'friend-request-dot';
+const DOT = 'friend-request:dot';
 
 beforeEach(async () => {
   jest.useFakeTimers();
@@ -234,12 +235,20 @@ describe("the friend panel's list over the footer floor", () => {
 });
 
 describe("the dot on the map's 친구 button", () => {
-  // P06-205: the owner found the dot unclear at the pill's outer corner beside "›".
-  it("sits on the people icon's shoulder inside the pill, rimmed in the pill's colour", async () => {
+  // P06-205: the pill drew its own dot, further onto the pill than any other red dot; the owner wants the map marks' one.
+  it("is the map marks' red dot at the pill's upper right, half over its edge", async () => {
     await openMain();
 
-    const dot = within(screen.getByTestId('friend-pill-icon')).getByTestId(DOT);
-    expect(dot).toHaveStyle({ position: 'absolute', borderColor: color.snuBlue, backgroundColor: color.danger });
+    const pill = screen.getByRole('button', { name: FRIEND_PILL });
+    const onEdge = (1 - Math.SQRT1_2) * (LISTS.header / 2) - mapMark.badge.dot.side / 2;
+    expect(within(pill).getByTestId(DOT)).toHaveStyle({
+      position: 'absolute',
+      top: onEdge,
+      right: onEdge,
+      width: mapMark.badge.dot.side,
+      borderColor: color.surface,
+      backgroundColor: color.danger,
+    });
   });
 
   it('shows while a received request waits, with 오늘 counting the same requests', async () => {

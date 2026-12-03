@@ -18,8 +18,8 @@ import {
   color,
   font,
   Icon,
-  mapMark,
   mapText,
+  MarkBadges,
   onKey,
   presence,
   radius,
@@ -58,8 +58,8 @@ function pillValue(count: number | null, waits: boolean): { text: string } | und
 }
 
 // The pill at the list's head: "친구" and the number of Friends in the list. It opens the friend panel. Until the
-// Friends are known it has no number. A red dot without a number sits on the people icon's shoulder while a Friend
-// Request sent to the User waits for an answer (P06 tickets 191, 205).
+// Friends are known it has no number. While a Friend Request sent to the User waits for an answer the pill wears the
+// map marks' red dot at its rounded upper right, half over the edge, from the same shared part (P06 tickets 191, 205).
 function FriendPill({ count, onPress }: { count: number | null; onPress: () => void }): ReactElement {
   const waits = useRequestWaits();
   return (
@@ -71,10 +71,7 @@ function FriendPill({ count, onPress }: { count: number | null; onPress: () => v
       onPress={onPress}
       style={({ pressed }) => [styles.pill, pressed && styles.pillPressed]}
     >
-      <View testID="friend-pill-icon">
-        <Icon color={color.onPrimary} name="users" size={16} />
-        {waits ? <View style={styles.requestDot} testID="friend-request-dot" /> : null}
-      </View>
+      <Icon color={color.onPrimary} name="users" size={16} />
       <Text style={styles.pillLabel}>친구</Text>
       {count === null ? null : (
         <Text style={styles.pillCount} testID="friend-count">
@@ -82,6 +79,7 @@ function FriendPill({ count, onPress }: { count: number | null; onPress: () => v
         </Text>
       )}
       <Icon color={color.onPrimary} name="chevronRight" size={16} />
+      <MarkBadges dot={waits} round={LISTS.header / 2} testID="friend-request" />
     </Pressable>
   );
 }
@@ -193,9 +191,6 @@ export function FriendList({ map, selection, room }: FriendListProps): ReactElem
 const PILL_REACH = { top: space[1], bottom: space[1] } as const;
 const HEADER_GAP = 6;
 const DOT = 10;
-// The red dot of a waiting request: the map marks' dot badge at the people icon's upper right, its rim in the pill's
-// colour, as a mark's badge is rimmed in the colour it stands on.
-const REQUEST_DOT = mapMark.badge.dot;
 
 const styles = StyleSheet.create({
   list: { position: 'absolute', left: LISTS.side, gap: LISTS.gap, pointerEvents: 'box-none' },
@@ -210,17 +205,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     backgroundColor: color.snuBlue,
     boxShadow: shadow.float,
-  },
-  requestDot: {
-    position: 'absolute',
-    top: REQUEST_DOT.inset,
-    right: REQUEST_DOT.inset,
-    width: REQUEST_DOT.side,
-    height: REQUEST_DOT.side,
-    borderWidth: mapMark.badge.edge,
-    borderColor: color.snuBlue,
-    borderRadius: radius.full,
-    backgroundColor: color.danger,
   },
   pillPressed: { backgroundColor: color.snuBluePressed },
   pillLabel: { ...text.label, color: color.onPrimary },

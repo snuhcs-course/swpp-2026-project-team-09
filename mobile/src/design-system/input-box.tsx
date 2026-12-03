@@ -71,6 +71,36 @@ function Capitals({
   );
 }
 
+// The words the field holds as each key lands, until its owner gives others: the owner's value comes a commit or more
+// behind the keys, and capitals drawn from it stood short of the caret (P06 ticket 205). A value the field itself sent
+// is an echo, never a step back.
+function useShown(
+  value: string | undefined,
+  onChangeText: ((text: string) => void) | undefined,
+): { words: string; onChangeText: (text: string) => void } {
+  const [words, setWords] = useState(value ?? '');
+  const [given, setGiven] = useState(value);
+  const [sent, setSent] = useState<readonly string[]>([]);
+  if (value !== given) {
+    setGiven(value);
+    const echo = sent.indexOf(value ?? '');
+    if (echo === -1) {
+      setWords(value ?? '');
+      setSent([]);
+    } else {
+      setSent(sent.slice(echo + 1));
+    }
+  }
+  return {
+    words,
+    onChangeText: (next) => {
+      setWords(next);
+      setSent((before) => [...before, next]);
+      onChangeText?.(next);
+    },
+  };
+}
+
 const MULTILINE_HEIGHT = 96;
 
 interface Looks {
@@ -129,12 +159,14 @@ export function InputBox({
   const entry = look === 'entry';
   const looks = { entry, fixed: entry ? size.touchMin : height, multiline, disabled };
   const beside = leading !== undefined || trailing !== undefined;
-  const typed = capitals ? (field.value ?? '') : '';
+  const shown = useShown(field.value, field.onChangeText);
+  const typed = capitals ? shown.words : '';
   return (
     <View style={[boxLook(looks, { invalid, focused, beside }), boxStyle]}>
       {leading}
       <TextEntry
         {...field}
+        {...(capitals ? { onChangeText: shown.onChangeText } : {})}
         accessibilityState={{ disabled }}
         editable={!disabled}
         multiline={multiline}
@@ -148,7 +180,7 @@ export function InputBox({
         }}
         placeholderTextColor={entry ? color.inkSubtle : color.inkMuted}
         {...(capitals ? { cursorColor: color.ink } : {})}
-        style={[wordsLook(looks, inset), typed !== '' && styles.hidden]}
+        style={[wordsLook(looks, inset), capitals && styles.hidden]}
       />
       {typed === '' ? null : <Capitals disabled={disabled} inset={inset} typed={typed} />}
       {trailing}
@@ -199,6 +231,7 @@ const styles = StyleSheet.create({
   over: { ...StyleSheet.absoluteFill, justifyContent: 'center', pointerEvents: 'none' },
   // As tall as its line, centred in the box as the field's own words are.
   even: { flexGrow: 0, fontFamily: EVEN },
-  // Android draws a field whose colour is 'transparent' in its default ink: white at no alpha hides the words.
+  // From the start, so that the caret never moves with a change of font. Android draws a field whose colour is
+  // 'transparent' in its default ink: white at no alpha hides the words.
   hidden: { fontFamily: EVEN, color: 'rgba(255, 255, 255, 0)' },
 });

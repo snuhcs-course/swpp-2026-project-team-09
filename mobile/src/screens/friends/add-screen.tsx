@@ -203,6 +203,10 @@ function FriendIdField({
   error: string | undefined;
   type: (typed: string) => void;
 }): ReactElement {
+  // A whole ID takes no further key at the field itself: a key `takes` refused reached the field first, and the caret
+  // stepped out and back. A selection can still be replaced, by a pasted ID with its separators.
+  const [selecting, setSelecting] = useState(false);
+  const whole = !selecting && friendIdIn(typed).length === FRIEND_ID_LENGTH;
   return (
     <InputBox
       accessibilityHint={error}
@@ -212,7 +216,11 @@ function FriendIdField({
       autoCapitalize="characters"
       capitals
       keyboardType={friendIdKeyboard()}
+      maxLength={whole ? typed.length : undefined}
       onChangeText={type}
+      onSelectionChange={({ nativeEvent: { selection } }) => {
+        setSelecting(selection.start !== selection.end);
+      }}
       placeholder="친구 ID 8자리"
       takes={takesFriendId}
       value={typed}

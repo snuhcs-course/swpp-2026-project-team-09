@@ -12,7 +12,7 @@
 
 import * as Clipboard from 'expo-clipboard';
 import { Platform, Share } from 'react-native';
-import { within } from '@testing-library/react-native';
+import { fireEvent, within } from '@testing-library/react-native';
 import { pass, screen, shownAddress } from './support/app';
 import { openFriendScreen } from './support/friends';
 import { FRIEND_PILL } from './support/lists';
@@ -144,6 +144,18 @@ describe("the 친구 ID field's limits", () => {
 
     expect(field).toHaveDisplayValue(' yj7a 4y6z ');
     expect(screen.getByRole('button', { name: '찾기' })).toBeEnabled();
+  });
+
+  // P06-205: past eight the field took the key and gave it back a round trip later, and the caret stepped out and back.
+  it('takes no further key once the ID is whole, and lets a selection be replaced', async () => {
+    const user = await openFriendScreen('/me/friends/add');
+    const field = screen.getByLabelText('친구 ID');
+
+    await user.type(field, 'yj7a4y6z');
+    expect(field).toHaveProp('maxLength', 8);
+    await fireEvent(field, 'selectionChange', { nativeEvent: { selection: { start: 0, end: 8 } } });
+
+    expect(field).not.toHaveProp('maxLength', 8);
   });
 
   it('never shows Hangul, typed or pasted, alone or among letters', async () => {
