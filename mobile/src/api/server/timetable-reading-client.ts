@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -85,9 +86,9 @@ export function isTimetableReading(value: unknown): value is ServerTimetableRead
   );
 }
 
-// How long the phone waits for the server's reading before it reads the picture itself (P15-52 review): above the
-// server's own deadline over all its model calls (24 s, `TIMETABLE_READING_TIMEOUT_MS`), so that a slow provider never
-// keeps the User on the sheet longer.
+// How long the phone waits for the server's reading before it says the timetable cannot be read now (P15-52 review,
+// P06 ticket 212): above the server's own deadline over all its model calls (24 s, `TIMETABLE_READING_TIMEOUT_MS`), so
+// that a slow provider never keeps the User on the sheet longer.
 export const READING_TIMEOUT_MS = 25_000;
 
 export const timetableReadingClient: Pick<ApiClient, 'readTimetableImage'> = {
