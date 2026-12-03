@@ -89,7 +89,22 @@ A second set for the whole collection step, the rules and the AI together, repor
 
 - **SNU Now posts with several sittings and one session:** one post has more than one line labelled with 일시, 일정, 일자 or 날짜 (not an application period): 178760, three programmes on three `교육일자` lines. Three more name several sittings on one line: 178496 (two dates), 178556 and 179330 (weekly). A `시간:` line under an `일시:` line, as in the 「정책&지식」 forum posts, is one sitting and is not counted.
 - **Across Sources:** two SNU Now posts link to a programme in the set: 178760 → `PGM012002417` and 178520 → `PGM012002409`. Several programmes are rounds of one series (힐링요가, OpenLnL, Field Connection, SNU AI.MED Talks), each its own programme.
-- **Labels** take the shape of `labels/a.owner.yaml` (`labelsASchema`), with `c-` ids.
+- **Labels, made by agents, not by people** (2026-12-03). No person has checked them yet. Two passes of Claude agents (Opus 5.5), eight agents each over 25 posts, read the same plain-text packet of each post without seeing the other pass: `labels/c.first.yaml` (`claude-agent-1`) and `labels/c.second.yaml` (`claude-agent-2`), never edited afterwards. A third agent re-read the 9 items where they differ and settled them in `labels/c.gold.yaml` (`settledBy: agreement | third-reading`). The rules are in `labels/GUIDE.md`, "Set C". The shape is `labelsCSchema`: sessions within one day, periods over many days, `online`, `irregular`, and the quoted `evidence` of every time and place; it has no `mayPublish` and no `overPeriod`, which the scoring will compute. **The scorer for this shape is not written yet.** The agents read no images: 18 items say `poster: unread`. 3 items are `needsHuman` (c-105: the camp's days are only in an image; c-191: the body says 10/21, the title and table 10/28; c-199: a sitting only for selected people on a page that is not a recruiting notice). 10 items are `irregular`.
+- **Agreement of the two passes** (sessions and periods compared by position where both passes have as many). Both passes are the same model with the same brief, so this agreement says less than two people's would:
+
+  | Field              | Compared | Agreement       |
+  | ------------------ | -------- | --------------- |
+  | announcesEvent     | 200      | 0.985 (κ 0.906) |
+  | number of sessions | 200      | 0.970           |
+  | number of periods  | 200      | 0.980           |
+  | session start      | 216      | 0.986           |
+  | session end        | 216      | 0.995           |
+  | session place      | 216      | 0.991           |
+  | session online     | 216      | 0.995           |
+  | period weekdays    | 23       | 1.000           |
+  | irregular          | 200      | 0.985           |
+
+- **What the gold file holds:** 182 posts announce an event (SNU Now 94, extra.snu 88), 18 do not. 233 sessions (98 and 135), 11 of them hybrid and 33 online, 14 without a time of day. 23 periods (6 and 17): weekdays `unknown` 15, `all` 4, a list 4.
 
 ## 평가 A
 

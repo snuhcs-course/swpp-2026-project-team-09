@@ -20,6 +20,8 @@ import {
   setASchema,
   setBSchema,
   setCSchema,
+  goldCSchema,
+  labelsCSchema,
   thresholdsSchema,
 } from '../eval/collection/sets.ts';
 
@@ -149,6 +151,44 @@ describe('Set C', () => {
     expect(new Set(setC.map(({ post }) => post)).size).toBe(setC.length);
     const earlier = new Set([...setA.map(({ post }) => post), ...setB.flatMap(({ a, b }) => [a.post, b.post])]);
     expect(setC.filter(({ post }) => earlier.has(post))).toEqual([]);
+  });
+});
+
+describe('The labels of set C', () => {
+  const gold = readCollectionFile(LABEL_FILES.cGold, goldCSchema);
+  const files = [
+    readCollectionFile(LABEL_FILES.cFirst, labelsCSchema),
+    readCollectionFile(LABEL_FILES.cSecond, labelsCSchema),
+    gold,
+  ];
+  const places = placeLabels();
+
+  it('each file covers c-001 to c-200, in order', () => {
+    for (const { items } of files) {
+      expect(ids(items)).toEqual(ids(setC));
+    }
+  });
+
+  it('every place is a row of labels/places.tsv or none, and placeText only stands in for none', () => {
+    for (const { items } of files) {
+      const rows = items.flatMap(({ sessions, periods }) => [sessions, periods]).flat();
+      expect(rows.filter(({ place }) => place !== 'none' && !places.has(place))).toEqual([]);
+      expect(rows.filter(({ place, placeText }) => place !== 'none' && placeText !== null)).toEqual([]);
+    }
+  });
+
+  it('a post that announces no event has no sitting', () => {
+    for (const { items } of files) {
+      expect(
+        items.filter(
+          ({ announcesEvent, sessions, periods }) => !announcesEvent && sessions.length + periods.length > 0,
+        ),
+      ).toEqual([]);
+    }
+  });
+
+  it('the gold file says why a person must decide an item', () => {
+    expect(gold.items.filter(({ needsHuman, reason }) => needsHuman !== (reason !== null))).toEqual([]);
   });
 });
 

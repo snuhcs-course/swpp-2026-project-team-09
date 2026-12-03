@@ -132,6 +132,65 @@ export const labelsBSchema = z.strictObject({
   ),
 });
 
+// Set C's labels, written by agents (README, Set C). A sitting within one day is a session; one line that stands for many
+// days is a period. Whether a session may be published is computed by the scoring, not labelled.
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
+const dayOrTime = z.string().regex(/^(?:none|\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2})?)$/u);
+// A row of labels/places.tsv, or `none`.
+const placeOrNone = z.string().min(1);
+const whereC = {
+  place: placeOrNone,
+  online: z.boolean(),
+  // The place as written when `place` is none and something is written.
+  placeText: z.string().min(1).nullable(),
+};
+
+export const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'] as const;
+
+const labelCItem = z.strictObject({
+  id: z.string().regex(/^c-\d{3}$/u),
+  title: z.string(),
+  url: z.url(),
+  file: z.string(),
+  announcesEvent: z.boolean(),
+  sessions: z.array(z.strictObject({ n: z.int().positive(), start: dayOrTime, end: dayOrTime, ...whereC })),
+  periods: z.array(
+    z.strictObject({
+      n: z.int().positive(),
+      from: day,
+      to: day,
+      weekdays: z.union([z.enum(['all', 'unknown']), z.array(z.enum(WEEKDAYS)).min(1)]),
+      hours: z.string().regex(/^(?:none|\d{2}:\d{2}-\d{2}:\d{2})$/u),
+      // Days or ranges of days left out: 2026-11-03 or 2026-11-03..2026-11-05.
+      except: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}(?:\.\.\d{4}-\d{2}-\d{2})?$/u)),
+      ...whereC,
+    }),
+  ),
+  irregular: z.boolean(),
+  // The lines of the post each time and place was read from, quoted.
+  evidence: z.array(z.string()),
+  note: z.string().nullable(),
+});
+
+export const labelsCSchema = z.strictObject({
+  labeller: z.string(),
+  labelledOn: z.iso.date(),
+  items: z.array(labelCItem),
+});
+
+export const goldCSchema = z.strictObject({
+  labeller: z.string(),
+  labelledOn: z.iso.date(),
+  items: z.array(
+    labelCItem.extend({
+      settledBy: z.enum(['agreement', 'third-reading']),
+      needsHuman: z.boolean(),
+      // Why a person has to decide, when needsHuman is true.
+      reason: z.string().nullable(),
+    }),
+  ),
+});
+
 const comparatorSchema = z.enum(['>=', '<=', '=']);
 
 export const thresholdsSchema = z.strictObject({
@@ -177,6 +236,9 @@ export const LABEL_FILES = {
   bSecond: 'labels/b.second.yaml',
   aGold: 'labels/a.gold.yaml',
   bGold: 'labels/b.gold.yaml',
+  cFirst: 'labels/c.first.yaml',
+  cSecond: 'labels/c.second.yaml',
+  cGold: 'labels/c.gold.yaml',
 } as const;
 
 // The Places a label can name, one a line after the header: label, number, name, id.
