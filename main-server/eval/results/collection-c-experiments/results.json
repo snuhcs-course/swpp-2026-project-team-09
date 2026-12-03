@@ -44,12 +44,12 @@
           "n": 11
          },
          "title": {
-          "k": 7,
+          "k": 10,
           "n": 11
          },
          "invented": 0,
          "everyRight": {
-          "k": 5,
+          "k": 8,
           "n": 29
          }
         },
@@ -160,12 +160,12 @@
           "n": 11
          },
          "title": {
-          "k": 7,
+          "k": 10,
           "n": 11
          },
          "invented": 0,
          "everyRight": {
-          "k": 5,
+          "k": 8,
           "n": 49
          }
         },
@@ -223,12 +223,12 @@
           "n": 11
          },
          "title": {
-          "k": 7,
+          "k": 10,
           "n": 11
          },
          "invented": 0,
          "everyRight": {
-          "k": 5,
+          "k": 8,
           "n": 29
          }
         },
@@ -339,12 +339,12 @@
           "n": 11
          },
          "title": {
-          "k": 7,
+          "k": 10,
           "n": 11
          },
          "invented": 0,
          "everyRight": {
-          "k": 5,
+          "k": 8,
           "n": 49
          }
         },
@@ -636,7 +636,7 @@
     },
     {
      "id": "c-104",
-     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 (1회차)",
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법",
      "takenAsEvent": false,
      "sittings": []
     },
@@ -720,7 +720,7 @@
     },
     {
      "id": "c-151",
-     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사 (1회차)",
+     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사",
      "takenAsEvent": false,
      "sittings": []
     },
@@ -738,13 +738,13 @@
     },
     {
      "id": "c-157",
-     "title": "Group Counseling Program <Rethinking Relationships> (1회차)",
+     "title": "Group Counseling Program <Rethinking Relationships>",
      "takenAsEvent": false,
      "sittings": []
     },
     {
      "id": "c-160",
-     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov) (1회차)",
+     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov)",
      "takenAsEvent": false,
      "sittings": []
     },
@@ -859,12 +859,12 @@
           "n": 34
          },
          "title": {
-          "k": 16,
+          "k": 26,
           "n": 34
          },
          "invented": 0,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -917,12 +917,12 @@
           "n": 56
          },
          "title": {
-          "k": 33,
+          "k": 35,
           "n": 56
          },
          "invented": 223,
          "everyRight": {
-          "k": 9,
+          "k": 11,
           "n": 20
          }
         },
@@ -975,12 +975,12 @@
           "n": 90
          },
          "title": {
-          "k": 49,
+          "k": 61,
           "n": 90
          },
          "invented": 223,
          "everyRight": {
-          "k": 21,
+          "k": 33,
           "n": 49
          }
         },
@@ -1038,12 +1038,12 @@
           "n": 34
          },
          "title": {
-          "k": 16,
+          "k": 26,
           "n": 34
          },
          "invented": 0,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -1096,12 +1096,12 @@
           "n": 56
          },
          "title": {
-          "k": 33,
+          "k": 35,
           "n": 56
          },
          "invented": 223,
          "everyRight": {
-          "k": 9,
+          "k": 11,
           "n": 20
          }
         },
@@ -1154,12 +1154,12 @@
           "n": 90
          },
          "title": {
-          "k": 49,
+          "k": 61,
           "n": 90
          },
          "invented": 223,
          "everyRight": {
-          "k": 21,
+          "k": 33,
           "n": 49
          }
         },
@@ -1602,7 +1602,7 @@
     },
     {
      "id": "c-104",
-     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 (1회차)",
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -1894,7 +1894,7 @@
     },
     {
      "id": "c-151",
-     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사 (1회차)",
+     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -1943,7 +1943,7 @@
     },
     {
      "id": "c-157",
-     "title": "Group Counseling Program <Rethinking Relationships> (1회차)",
+     "title": "Group Counseling Program <Rethinking Relationships>",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -2006,7 +2006,7 @@
     },
     {
      "id": "c-160",
-     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov) (1회차)",
+     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov)",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -2270,12 +2270,12 @@
           "n": 36
          },
          "title": {
-          "k": 17,
+          "k": 27,
           "n": 36
          },
          "invented": 0,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -2328,12 +2328,12 @@
           "n": 56
          },
          "title": {
-          "k": 33,
+          "k": 35,
           "n": 56
          },
          "invented": 223,
          "everyRight": {
-          "k": 9,
+          "k": 11,
           "n": 20
          }
         },
@@ -2386,12 +2386,12 @@
           "n": 92
          },
          "title": {
-          "k": 50,
+          "k": 62,
           "n": 92
          },
          "invented": 223,
          "everyRight": {
-          "k": 21,
+          "k": 33,
           "n": 49
          }
         },
@@ -2449,12 +2449,12 @@
           "n": 36
          },
          "title": {
-          "k": 17,
+          "k": 27,
           "n": 36
          },
          "invented": 0,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -2507,12 +2507,12 @@
           "n": 56
          },
          "title": {
-          "k": 33,
+          "k": 35,
           "n": 56
          },
          "invented": 223,
          "everyRight": {
-          "k": 9,
+          "k": 11,
           "n": 20
          }
         },
@@ -2565,12 +2565,12 @@
           "n": 92
          },
          "title": {
-          "k": 50,
+          "k": 62,
           "n": 92
          },
          "invented": 223,
          "everyRight": {
-          "k": 21,
+          "k": 33,
           "n": 49
          }
         },
@@ -3020,7 +3020,7 @@
     },
     {
      "id": "c-104",
-     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 (1회차)",
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -3312,7 +3312,7 @@
     },
     {
      "id": "c-151",
-     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사 (1회차)",
+     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -3361,7 +3361,7 @@
     },
     {
      "id": "c-157",
-     "title": "Group Counseling Program <Rethinking Relationships> (1회차)",
+     "title": "Group Counseling Program <Rethinking Relationships>",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -3424,7 +3424,7 @@
     },
     {
      "id": "c-160",
-     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov) (1회차)",
+     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov)",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -3688,12 +3688,12 @@
           "n": 36
          },
          "title": {
-          "k": 16,
+          "k": 26,
           "n": 36
          },
          "invented": 1,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -3746,12 +3746,12 @@
           "n": 56
          },
          "title": {
-          "k": 33,
+          "k": 35,
           "n": 56
          },
          "invented": 223,
          "everyRight": {
-          "k": 9,
+          "k": 11,
           "n": 20
          }
         },
@@ -3804,12 +3804,12 @@
           "n": 92
          },
          "title": {
-          "k": 49,
+          "k": 61,
           "n": 92
          },
          "invented": 224,
          "everyRight": {
-          "k": 21,
+          "k": 33,
           "n": 49
          }
         },
@@ -3867,12 +3867,12 @@
           "n": 36
          },
          "title": {
-          "k": 16,
+          "k": 26,
           "n": 36
          },
          "invented": 1,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -3925,12 +3925,12 @@
           "n": 56
          },
          "title": {
-          "k": 33,
+          "k": 35,
           "n": 56
          },
          "invented": 223,
          "everyRight": {
-          "k": 9,
+          "k": 11,
           "n": 20
          }
         },
@@ -3983,12 +3983,12 @@
           "n": 92
          },
          "title": {
-          "k": 49,
+          "k": 61,
           "n": 92
          },
          "invented": 224,
          "everyRight": {
-          "k": 21,
+          "k": 33,
           "n": 49
          }
         },
@@ -4445,7 +4445,7 @@
     },
     {
      "id": "c-104",
-     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 (1회차)",
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -4737,7 +4737,7 @@
     },
     {
      "id": "c-151",
-     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사 (1회차)",
+     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -4786,7 +4786,7 @@
     },
     {
      "id": "c-157",
-     "title": "Group Counseling Program <Rethinking Relationships> (1회차)",
+     "title": "Group Counseling Program <Rethinking Relationships>",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -4849,7 +4849,7 @@
     },
     {
      "id": "c-160",
-     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov) (1회차)",
+     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov)",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -5113,12 +5113,12 @@
           "n": 12
          },
          "title": {
-          "k": 7,
+          "k": 11,
           "n": 12
          },
          "invented": 0,
          "everyRight": {
-          "k": 5,
+          "k": 9,
           "n": 29
          }
         },
@@ -5229,12 +5229,12 @@
           "n": 25
          },
          "title": {
-          "k": 20,
+          "k": 24,
           "n": 25
          },
          "invented": 0,
          "everyRight": {
-          "k": 11,
+          "k": 15,
           "n": 49
          }
         },
@@ -5292,12 +5292,12 @@
           "n": 12
          },
          "title": {
-          "k": 7,
+          "k": 11,
           "n": 12
          },
          "invented": 0,
          "everyRight": {
-          "k": 5,
+          "k": 9,
           "n": 29
          }
         },
@@ -5408,12 +5408,12 @@
           "n": 25
          },
          "title": {
-          "k": 20,
+          "k": 24,
           "n": 25
          },
          "invented": 0,
          "everyRight": {
-          "k": 11,
+          "k": 15,
           "n": 49
          }
         },
@@ -5713,7 +5713,7 @@
     },
     {
      "id": "c-104",
-     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 (1회차)",
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법",
      "takenAsEvent": false,
      "sittings": []
     },
@@ -5805,7 +5805,7 @@
     },
     {
      "id": "c-151",
-     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사 (1회차)",
+     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사",
      "takenAsEvent": false,
      "sittings": []
     },
@@ -5839,7 +5839,7 @@
     },
     {
      "id": "c-157",
-     "title": "Group Counseling Program <Rethinking Relationships> (1회차)",
+     "title": "Group Counseling Program <Rethinking Relationships>",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -5902,7 +5902,7 @@
     },
     {
      "id": "c-160",
-     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov) (1회차)",
+     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov)",
      "takenAsEvent": false,
      "sittings": []
     },
@@ -6033,12 +6033,12 @@
           "n": 38
          },
          "title": {
-          "k": 15,
+          "k": 25,
           "n": 38
          },
          "invented": 1,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -6091,12 +6091,12 @@
           "n": 59
          },
          "title": {
-          "k": 41,
+          "k": 43,
           "n": 59
          },
          "invented": 347,
          "everyRight": {
-          "k": 12,
+          "k": 14,
           "n": 20
          }
         },
@@ -6149,12 +6149,12 @@
           "n": 97
          },
          "title": {
-          "k": 56,
+          "k": 68,
           "n": 97
          },
          "invented": 348,
          "everyRight": {
-          "k": 24,
+          "k": 36,
           "n": 49
          }
         },
@@ -6212,12 +6212,12 @@
           "n": 38
          },
          "title": {
-          "k": 15,
+          "k": 25,
           "n": 38
          },
          "invented": 1,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -6270,12 +6270,12 @@
           "n": 59
          },
          "title": {
-          "k": 41,
+          "k": 43,
           "n": 59
          },
          "invented": 347,
          "everyRight": {
-          "k": 12,
+          "k": 14,
           "n": 20
          }
         },
@@ -6328,12 +6328,12 @@
           "n": 97
          },
          "title": {
-          "k": 56,
+          "k": 68,
           "n": 97
          },
          "invented": 348,
          "everyRight": {
-          "k": 24,
+          "k": 36,
           "n": 49
          }
         },
@@ -6831,7 +6831,7 @@
     },
     {
      "id": "c-104",
-     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 (1회차)",
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -7201,7 +7201,7 @@
     },
     {
      "id": "c-151",
-     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사 (1회차)",
+     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -7250,7 +7250,7 @@
     },
     {
      "id": "c-157",
-     "title": "Group Counseling Program <Rethinking Relationships> (1회차)",
+     "title": "Group Counseling Program <Rethinking Relationships>",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -7313,7 +7313,7 @@
     },
     {
      "id": "c-160",
-     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov) (1회차)",
+     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov)",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -7585,12 +7585,12 @@
           "n": 34
          },
          "title": {
-          "k": 16,
+          "k": 26,
           "n": 34
          },
          "invented": 0,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -7643,12 +7643,12 @@
           "n": 56
          },
          "title": {
-          "k": 33,
+          "k": 35,
           "n": 56
          },
          "invented": 223,
          "everyRight": {
-          "k": 9,
+          "k": 11,
           "n": 20
          }
         },
@@ -7701,12 +7701,12 @@
           "n": 90
          },
          "title": {
-          "k": 49,
+          "k": 61,
           "n": 90
          },
          "invented": 223,
          "everyRight": {
-          "k": 21,
+          "k": 33,
           "n": 49
          }
         },
@@ -7764,12 +7764,12 @@
           "n": 34
          },
          "title": {
-          "k": 16,
+          "k": 26,
           "n": 34
          },
          "invented": 0,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -7822,12 +7822,12 @@
           "n": 56
          },
          "title": {
-          "k": 33,
+          "k": 35,
           "n": 56
          },
          "invented": 223,
          "everyRight": {
-          "k": 9,
+          "k": 11,
           "n": 20
          }
         },
@@ -7880,12 +7880,12 @@
           "n": 90
          },
          "title": {
-          "k": 49,
+          "k": 61,
           "n": 90
          },
          "invented": 223,
          "everyRight": {
-          "k": 21,
+          "k": 33,
           "n": 49
          }
         },
@@ -8328,7 +8328,7 @@
     },
     {
      "id": "c-104",
-     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 (1회차)",
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -8620,7 +8620,7 @@
     },
     {
      "id": "c-151",
-     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사 (1회차)",
+     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -8669,7 +8669,7 @@
     },
     {
      "id": "c-157",
-     "title": "Group Counseling Program <Rethinking Relationships> (1회차)",
+     "title": "Group Counseling Program <Rethinking Relationships>",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -8732,7 +8732,7 @@
     },
     {
      "id": "c-160",
-     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov) (1회차)",
+     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov)",
      "takenAsEvent": true,
      "sittings": [
       {

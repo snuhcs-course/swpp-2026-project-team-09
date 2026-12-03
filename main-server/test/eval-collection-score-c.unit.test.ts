@@ -77,8 +77,9 @@ describe('The sittings of a gold post', () => {
     ]);
   });
 
-  it('titles: one sitting is the title; named ones "title · name"; the rest "(n회차)" by start', () => {
+  it('titles: one sitting is the title, named or not; named ones "title · name"; the rest "(n회차)" by start', () => {
     expect(titlesOf('Talk', [{ name: null, period: null, start: '2026-11-02' }])).toEqual(['Talk']);
+    expect(titlesOf('Talk', [{ name: '토크콘서트', period: null, start: '2026-11-02' }])).toEqual(['Talk']);
     const rows = [
       { name: null, period: null, start: '2026-11-09T10:00' },
       { name: null, period: null, start: '2026-11-02T10:00' },

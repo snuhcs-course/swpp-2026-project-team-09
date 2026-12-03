@@ -16,7 +16,7 @@ Set C measures the collection step as a whole, the rules and the AI together, on
 
 - **Labels, made by agents, not by people** (2026-12-03). No person has checked them yet. Two passes of Claude agents (Opus 5.5), eight agents each over 25 posts, read the same plain-text packet of each post without seeing the other pass: `labels/c.first.yaml` (`claude-agent-1`) and `labels/c.second.yaml` (`claude-agent-2`), never edited afterwards. A third agent re-read the 9 items where they differ. The rules are in `labels/GUIDE.md`, "Set C". The shape is `labelsCSchema`: sessions within one day, periods over many days, `online`, `irregular`, and the quoted `evidence` of every time and place; it has no `mayPublish` and no `overPeriod`, which the scoring computes.
 - **Posters.** The text passes read no images, and 18 items said `poster: unread` (c-105's days were also only in an image). Their 25 poster images, only those the saved pages reference, were fetched on 2026-12-03 one at a time, two seconds apart (SNU Now's attachments need the post as referer; extra.snu's in the browser after its page), into `posters/` (18 MB) with `posters.yaml`. Two agents read them separately, each completing its own pass's items: `labels/c.first.posters.yaml` and `labels/c.second.posters.yaml`. They agree on every time, place and sitting, so no third reading was needed. The posters filled times or places in 12 items; 6 add nothing the text lacks.
-- **Names** (2026-12-03). Each session and period has `name`: the sitting's own name as the post writes it (a talk title, a programme, a class), or null. The app computes each sitting's title from it: one sitting is the post's title; a named sitting "title · name"; the open days of a period "title (n일차)"; other sittings "title (n회차)" by start order. Labelled by the same process: two agents each over the 182 posts that had a sitting before the ruling below, in four batches (`labels/c.first.names.yaml`, `labels/c.second.names.yaml`); they agree on 237 of 264 rows (0.898), mostly differing on whether one talk of a numbered series has a name; a third agent settled the 26 posts that differ. 78 rows have a name.
+- **Names** (2026-12-03). Each session and period has `name`: the sitting's own name as the post writes it (a talk title, a programme, a class), or null. The app computes each sitting's title from it: one sitting is the post's title, named or not; among several, a named sitting "title · name"; the open days of a period "title (n일차)"; other sittings "title (n회차)" by start order. Labelled by the same process: two agents each over the 182 posts that had a sitting before the ruling below, in four batches (`labels/c.first.names.yaml`, `labels/c.second.names.yaml`); they agree on 237 of 264 rows (0.898), mostly differing on whether one talk of a numbered series has a name; a third agent settled the 26 posts that differ. 78 rows have a name.
 - **The gold file**, `labels/c.gold.yaml`: an item both passes agree on is the first pass's (`settledBy: agreement`, 177), the third reading's where they differ (`third-reading`, 9), the poster reading where there is one, 12 changed by the user's ruling below (`ruling-2026-12-03`), and two items `ruled` by a rule given for them: c-068's "인문관 6동" takes the row whose name matches, `7 인문관6` (by its number it would be `6 인문관5`); c-137 is the exhibition week 9/14–9/18 09:00–18:00 its body describes, though its title and poster name only that page's 9/18 corner. 2 items are `needsHuman`: c-191 (the body says 10/21, the title and table 10/28) and c-199 (a sitting only for selected people on a page that is not a recruiting notice). 8 items are `irregular`.
 - **The user's rulings of 2026-12-03.** (1) A post announces an event only when it (text or poster) gives at least one day people gather; a span alone is no evidence of an event ("동아리 활동이지 행사라는 근거는 없잖아"). Applied mechanically to the gold file: the 12 items whose only content was a period with unknown open days became `announcesEvent: false`, their span kept in the note (`settledBy: ruling-2026-12-03`); no item had such a period beside real sittings. They are summer LnL clubs and classes (c-125, c-126, c-128, c-134, c-140, c-141, c-169, c-182, c-195, c-196, c-198) and **c-100, the library's small exhibition (12/4–12/19), whose open days the post does not give**: the rule as written takes it too. The first files are unchanged. (2) A time or place found only in a poster is publishable truth, as the gold already has it; the product is to get a path that reads posters.
 - **Agreement of the two passes** (sessions and periods compared by position where both passes have as many). Both passes are the same model with the same brief, so this agreement says less than two people's would:
@@ -40,7 +40,7 @@ Set C measures the collection step as a whole, the rules and the AI together, on
 `score-c.ts` (with `c-sittings.ts` for the gold side and `c-tables.ts`), run by `pnpm eval:collection:c` from main-server with no model; unit tests in `test/eval-collection-score-c.unit.test.ts`. It follows the user's decisions of 2026-12-03:
 
 - **Sittings.** A period is one event per open day: its weekdays, less the days it leaves out. A period whose open days are unknown stays one span. A system's sitting over several days is likewise one per day.
-- **Titles** are computed from the facts on both sides, as above. The systems have no names yet, so a named gold sitting's title is never right: title right is low on purpose until they do.
+- **Titles** are computed from the facts on both sides, as above, from the post's own title (the worker's "(n회차)" on each session of an extra.snu post is taken off; 14 gold titles that carried it from the packets were corrected on 2026-12-03, `set-c/own-titles.mjs`). The systems have no names yet, so a named sitting among several is never titled right until they do.
 - **Publication** is computed, not labelled, under two policies side by side: `time-and-place` (today's: a time of day and one Place; a span needs its first and last day) and `day-alone` (a day alone also). A sitting with no Place on the map is never published.
 - **Three steps**, per Source and combined, with Wilson 95% intervals:
   - ① Is it an event, per post: found, missed, wrongly taken, rightly left. The rules take a post when they publish a sitting of it; a Judgement says so itself.
@@ -61,9 +61,9 @@ Set C measures the collection step as a whole, the rules and the AI together, on
 
 |           | Found               | Start right        | End right          | Place right        | Title right        | Invented | Posts with every sitting right |
 | --------- | ------------------- | ------------------ | ------------------ | ------------------ | ------------------ | -------- | ------------------------------ |
-| SNU Now   | 38/120 [0.24, 0.40] | 35/38 [0.79, 0.97] | 38/38 [0.91, 1.00] | 36/38 [0.83, 0.99] | 24/38 [0.47, 0.77] | 2        | 20/93 [0.14, 0.31]             |
-| extra.snu | 9/176 [0.03, 0.09]  | 9/9 [0.70, 1.00]   | 9/9 [0.70, 1.00]   | 9/9 [0.70, 1.00]   | 8/9 [0.57, 0.98]   | 17       | 3/77 [0.01, 0.11]              |
-| Both      | 47/296 [0.12, 0.20] | 44/47 [0.83, 0.98] | 47/47 [0.92, 1.00] | 45/47 [0.86, 0.99] | 32/47 [0.54, 0.80] | 19       | 23/170 [0.09, 0.19]            |
+| SNU Now   | 38/120 [0.24, 0.40] | 35/38 [0.79, 0.97] | 38/38 [0.91, 1.00] | 36/38 [0.83, 0.99] | 37/38 [0.87, 1.00] | 2        | 33/93 [0.27, 0.46]             |
+| extra.snu | 9/176 [0.03, 0.09]  | 9/9 [0.70, 1.00]   | 9/9 [0.70, 1.00]   | 9/9 [0.70, 1.00]   | 9/9 [0.70, 1.00]   | 17       | 4/77 [0.02, 0.13]              |
+| Both      | 47/296 [0.12, 0.20] | 44/47 [0.83, 0.98] | 47/47 [0.92, 1.00] | 45/47 [0.86, 0.99] | 46/47 [0.89, 1.00] | 19       | 37/170 [0.16, 0.29]            |
 
 **③ What the app publishes**
 
@@ -131,13 +131,13 @@ Variants: r0 the rules alone; (a) today: the rules, the Judgement only for a pos
 
 |     | Found              | Start right        | End right          | Place right        | Title right        | Invented | Posts with every sitting right |
 | --- | ------------------ | ------------------ | ------------------ | ------------------ | ------------------ | -------- | ------------------------------ |
-| r0  | 11/99 [0.06, 0.19] | 10/11 [0.62, 0.98] | 11/11 [0.74, 1.00] | 10/11 [0.62, 0.98] | 7/11 [0.35, 0.85]  | 0        | 5/49 [0.04, 0.22]              |
-| a   | 90/99 [0.84, 0.95] | 83/90 [0.85, 0.96] | 77/90 [0.77, 0.91] | 78/90 [0.78, 0.92] | 49/90 [0.44, 0.64] | 223      | 21/49 [0.30, 0.57]             |
-| b   | 92/99 [0.86, 0.97] | 85/92 [0.85, 0.96] | 77/92 [0.75, 0.90] | 79/92 [0.77, 0.92] | 50/92 [0.44, 0.64] | 223      | 21/49 [0.30, 0.57]             |
-| c   | 92/99 [0.86, 0.97] | 85/92 [0.85, 0.96] | 77/92 [0.75, 0.90] | 79/92 [0.77, 0.92] | 49/92 [0.43, 0.63] | 224      | 21/49 [0.30, 0.57]             |
-| d   | 25/99 [0.18, 0.35] | 24/25 [0.80, 0.99] | 25/25 [0.87, 1.00] | 24/25 [0.80, 0.99] | 20/25 [0.61, 0.91] | 0        | 11/49 [0.13, 0.36]             |
-| e   | 97/99 [0.93, 0.99] | 95/97 [0.93, 0.99] | 94/97 [0.91, 0.99] | 90/97 [0.86, 0.96] | 56/97 [0.48, 0.67] | 348      | 24/49 [0.36, 0.63]             |
-| f   | 90/99 [0.84, 0.95] | 83/90 [0.85, 0.96] | 77/90 [0.77, 0.91] | 78/90 [0.78, 0.92] | 49/90 [0.44, 0.64] | 223      | 21/49 [0.30, 0.57]             |
+| r0  | 11/99 [0.06, 0.19] | 10/11 [0.62, 0.98] | 11/11 [0.74, 1.00] | 10/11 [0.62, 0.98] | 10/11 [0.62, 0.98] | 0        | 8/49 [0.09, 0.29]              |
+| a   | 90/99 [0.84, 0.95] | 83/90 [0.85, 0.96] | 77/90 [0.77, 0.91] | 78/90 [0.78, 0.92] | 61/90 [0.58, 0.77] | 223      | 33/49 [0.53, 0.79]             |
+| b   | 92/99 [0.86, 0.97] | 85/92 [0.85, 0.96] | 77/92 [0.75, 0.90] | 79/92 [0.77, 0.92] | 62/92 [0.57, 0.76] | 223      | 33/49 [0.53, 0.79]             |
+| c   | 92/99 [0.86, 0.97] | 85/92 [0.85, 0.96] | 77/92 [0.75, 0.90] | 79/92 [0.77, 0.92] | 61/92 [0.56, 0.75] | 224      | 33/49 [0.53, 0.79]             |
+| d   | 25/99 [0.18, 0.35] | 24/25 [0.80, 0.99] | 25/25 [0.87, 1.00] | 24/25 [0.80, 0.99] | 24/25 [0.80, 0.99] | 0        | 15/49 [0.20, 0.45]             |
+| e   | 97/99 [0.93, 0.99] | 95/97 [0.93, 0.99] | 94/97 [0.91, 0.99] | 90/97 [0.86, 0.96] | 68/97 [0.60, 0.78] | 348      | 36/49 [0.60, 0.84]             |
+| f   | 90/99 [0.84, 0.95] | 83/90 [0.85, 0.96] | 77/90 [0.77, 0.91] | 78/90 [0.78, 0.92] | 61/90 [0.58, 0.77] | 223      | 33/49 [0.53, 0.79]             |
 
 **③ What the app publishes**
 
@@ -179,9 +179,9 @@ With a day alone also published:
 
 |           | Found              | Start right        | End right          | Place right        | Title right        | Invented | Posts with every sitting right |
 | --------- | ------------------ | ------------------ | ------------------ | ------------------ | ------------------ | -------- | ------------------------------ |
-| SNU Now   | 34/40 [0.71, 0.93] | 27/34 [0.63, 0.90] | 28/34 [0.66, 0.92] | 32/34 [0.81, 0.98] | 16/34 [0.31, 0.63] | 0        | 12/29 [0.26, 0.59]             |
-| extra.snu | 56/59 [0.86, 0.98] | 56/56 [0.94, 1.00] | 49/56 [0.76, 0.94] | 46/56 [0.70, 0.90] | 33/56 [0.46, 0.71] | 223      | 9/20 [0.26, 0.66]              |
-| Both      | 90/99 [0.84, 0.95] | 83/90 [0.85, 0.96] | 77/90 [0.77, 0.91] | 78/90 [0.78, 0.92] | 49/90 [0.44, 0.64] | 223      | 21/49 [0.30, 0.57]             |
+| SNU Now   | 34/40 [0.71, 0.93] | 27/34 [0.63, 0.90] | 28/34 [0.66, 0.92] | 32/34 [0.81, 0.98] | 26/34 [0.60, 0.88] | 0        | 22/29 [0.58, 0.88]             |
+| extra.snu | 56/59 [0.86, 0.98] | 56/56 [0.94, 1.00] | 49/56 [0.76, 0.94] | 46/56 [0.70, 0.90] | 35/56 [0.49, 0.74] | 223      | 11/20 [0.34, 0.74]             |
+| Both      | 90/99 [0.84, 0.95] | 83/90 [0.85, 0.96] | 77/90 [0.77, 0.91] | 78/90 [0.78, 0.92] | 61/90 [0.58, 0.77] | 223      | 33/49 [0.53, 0.79]             |
 
 **③ What the app publishes**
 
@@ -204,7 +204,7 @@ With a day alone also published:
 60 posts: the intervals are wide, and a difference of a few sittings is within them; the labels are agents', unchecked.
 
 - **① Events.** The Judgement takes all 49 announcing posts against the rules' 11, and wrongly takes 5: four summer clubs that give only a span (c-125, c-126, c-128, c-140; no events since the ruling) and c-180. Sonnet (e) wrongly takes 7.
-- **② Sittings.** It finds 90 of 99 gold sittings (a) and 97 on Sonnet (e). Start and place are right for about nine in ten found; end for eight or nine in ten. Title right is about half, because the system has no names. Invented sittings are mostly the clubs' long placeholder periods, reported but not published (c-125, c-126, c-128, c-140).
+- **② Sittings.** It finds 90 of 99 gold sittings (a) and 97 on Sonnet (e). Start and place are right for about nine in ten found; end for eight or nine in ten. Title right is about two in three; the rest are named sittings among several, which the system cannot title without names. Invented sittings are mostly the clubs' long placeholder periods, reported but not published (c-125, c-126, c-128, c-140).
 - **③ Publication.** Found 32 of 62 (a), 42 on Sonnet (e), against the rules' 9; asking the Judgement on every post (b, c) adds one. Published right is low only because of the period fault: without c-111, (a) would publish 32 right of 36. The bare-number rule (d) is right 23 of 25 with no call, and before the Judgement (f) it changes no score and saves 15% of the calls.
 - **The day-alone policy** adds five sittings found, all days of LnL series with no hour.
 

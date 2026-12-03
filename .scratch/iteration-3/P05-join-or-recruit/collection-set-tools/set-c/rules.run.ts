@@ -24,6 +24,7 @@ it('reads set C with the rules', async () => {
       const read = readPost(record, html, parsers, places);
       // What the worker's parser wrote, before the message's schema: where each time was read, and as what.
       const raw = (record.source === 'snu_events' ? parsers.snuEvents(html, record.key) : parsers.extraSnu(html, record.key)) as {
+        title: string;
         sessions: { start: string | null; end: string | null; readFrom: string | null }[];
       };
       return {
@@ -31,6 +32,8 @@ it('reads set C with the rules', async () => {
         post,
         source: record.source,
         title: read.title,
+        // The post's own title, before the worker adds "(n회차)" to each session's.
+        postTitle: raw.title,
         descriptionLength: read.description.length,
         description: read.description,
         sessions: read.sessions.map(({ number, startsAt, endsAt, place, placeId, readByRules }, index) => ({
