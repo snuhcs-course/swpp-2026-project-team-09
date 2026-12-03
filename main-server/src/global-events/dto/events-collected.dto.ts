@@ -7,6 +7,7 @@
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -22,8 +23,10 @@ const boundSchema = z
 
 const collectedSessionSchema = z.strictObject({
   number: z.int32().positive(),
-  // The session's own title, when the post's title alone would not tell it from the post's other sessions.
+  // A worker before ticket P05-127 sends a title it made itself, "title (n회차)", which the main server does not use.
   title: z.string().min(1).optional(),
+  // The session's own name on its Source, as extra.snu's 강좌명. The main server computes the title (`sitting-titles.ts`).
+  name: z.string().min(1).optional(),
   start: boundSchema,
   end: boundSchema,
   // Where the start and end were read: `body` for the post's own statement of the event's time, its body's time line or

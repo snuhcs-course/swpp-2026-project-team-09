@@ -58,7 +58,7 @@ function systemPost(
   judgement: StoredJudgement | null,
 ): SystemPost {
   const takenByRules = sittings.some(({ published }) => published);
-  return { id, title: ownTitle(post), takenAsEvent: judgement?.answer?.announcesEvent ?? takenByRules, sittings };
+  return { id, title: ownTitle(post), takenAsEvent: judgement?.answer?.isEvent ?? takenByRules, sittings };
 }
 
 export function rulesAlone(id: string, post: ReadPost): SystemPost {

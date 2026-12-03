@@ -18,7 +18,7 @@ Production's log said only `A timetable was read from the grid: 5 classes, 1 blo
 Found by running the phone's grid finder and the server's reading on his picture.
 
 1. **The phone never sent the block.** `gridGeometry` (app, `features/timetable-ocr/blocks.ts`) found it but skipped it as `start-uncertain`.
-   - An edge counts as fading when the rows next to it are more than 12 (RGB) from the block's colour. That colour is the median of each row's *mean*.
+   - An edge counts as fading when the rows next to it are more than 12 (RGB) from the block's colour. That colour is the median of each row's _mean_.
    - The block's letters cover most of its rows. Their edges blend the teal with white, so the mean of most rows is lighter: (106, 197, 189) against the clean fill (93, 193, 184), about 14 apart.
    - So both its clean top and its clean bottom read as fading, and the block was dropped on the phone. The app counted it among what it could not add.
    - The same lightening cut Thursday's 공학수학 2 block in two (a colour change of 45 inside it). The server left out its "fading" upper part, which was the `1 blocks left out`; the class still came through from Tuesday.
@@ -29,7 +29,7 @@ The model is part of the reading, but no prompt changed: the model read the bloc
 
 ## What to build
 
-- **App, `blocks.ts`:** a row's colour for the fade and colour-split checks is the *median* of its block pixels (`rowMedian`, `pixels.ts`), which letters' edges do not move while they cover under half the row. A fade is judged against the block's fill, the median of those rows. The colour a block is sent with stays as it was, so the nine saved grids are unchanged.
+- **App, `blocks.ts`:** a row's colour for the fade and colour-split checks is the _median_ of its block pixels (`rowMedian`, `pixels.ts`), which letters' edges do not move while they cover under half the row. A fade is judged against the block's fill, the median of those rows. The colour a block is sent with stays as it was, so the nine saved grids are unchanged.
 - **Main server, `reading-checks.ts`:**
   - A block may have up to 12 name lines: a three-hour block holds seven or eight.
   - A name past 30 characters is cut to 30, its `…` taken off (`fittedName`), after cut names are completed, as the phone does. It is no longer left out.

@@ -24,15 +24,15 @@ The server logs one HTTP line for such a turn: `POST /assistant/messages`, with 
 
 ## The whole class
 
-| Asked bare | Was | Now |
-|---|---|---|
-| 관정스터디룸 / 그룹스터디룸 예약해줘 (study-group app) | Room list and a question; no tool | planStudyGroup: the plan on the map |
-| 관정스터디룸 예약해줘 (answer app without study-group) | Room list and a question | Unchanged (proposeStudyRoom is for studying with Friends) |
-| 스튜디오 A / 미디어캐럴 / XR 예약해줘, today | "몇 시부터 몇 시까지?"; no tool | The book card, filled from the next time the User can be there |
-| The same room on a later day | Question | Question (unchanged) |
-| 스튜디오 (two media spaces fit) | Asks which one | Asks which one (unchanged, different spaces) |
-| 자리 / 7층 열람실 예약해줘 | Filled seat card (P05 ticket 61, 70) | Unchanged |
-| 세미나실 예약해줘 | Not in the 관정 catalogue: answered from findLibrarySpace's none | Unchanged |
+| Asked bare                                             | Was                                                              | Now                                                            |
+| ------------------------------------------------------ | ---------------------------------------------------------------- | -------------------------------------------------------------- |
+| 관정스터디룸 / 그룹스터디룸 예약해줘 (study-group app) | Room list and a question; no tool                                | planStudyGroup: the plan on the map                            |
+| 관정스터디룸 예약해줘 (answer app without study-group) | Room list and a question                                         | Unchanged (proposeStudyRoom is for studying with Friends)      |
+| 스튜디오 A / 미디어캐럴 / XR 예약해줘, today           | "몇 시부터 몇 시까지?"; no tool                                  | The book card, filled from the next time the User can be there |
+| The same room on a later day                           | Question                                                         | Question (unchanged)                                           |
+| 스튜디오 (two media spaces fit)                        | Asks which one                                                   | Asks which one (unchanged, different spaces)                   |
+| 자리 / 7층 열람실 예약해줘                             | Filled seat card (P05 ticket 61, 70)                             | Unchanged                                                      |
+| 세미나실 예약해줘                                      | Not in the 관정 catalogue: answered from findLibrarySpace's none | Unchanged                                                      |
 
 ## Acceptance
 

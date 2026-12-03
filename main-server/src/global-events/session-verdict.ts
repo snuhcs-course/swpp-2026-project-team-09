@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type JudgementCheck } from './judgement-answer.js';
@@ -17,7 +18,7 @@ interface CheckResult {
 
 // By name, so that a check added later counts towards publication only, until it is added here.
 const COMPARABLE: JudgementCheck[] = [
-  'announcesEvent',
+  'isEvent',
   'linesInPost',
   'dateAgrees',
   'weekdayAgrees',

@@ -17,6 +17,8 @@ export interface SystemSitting {
   placeId: string | null;
   overPeriod: boolean;
   published: boolean;
+  // The title the system stores, each day of a period having the period's; computed as the decisions say when absent.
+  title?: string;
 }
 
 export interface SystemPost {
@@ -73,18 +75,19 @@ function daysOf(sitting: SystemSitting): Omit<Expanded, 'title'>[] {
   }));
 }
 
-// The system has no names: one sitting is the post's title; several, and the days of a period, "(n회차)" by date.
+// A system without titles of its own has no names: one sitting is the post's title; several, and the days of a period,
+// "(n회차)" by date. One that gives its titles is scored on them.
 export function expandedSittings(post: SystemPost): Expanded[] {
   const rows = post.sittings.flatMap((sitting, index) => {
     const days = daysOf(sitting);
     const period = days.length === 1 ? null : index;
-    return days.map((day) => ({ row: day, titled: { name: null, period, start: day.start } }));
+    return days.map((day) => ({ row: day, own: sitting.title, titled: { name: null, period, start: day.start } }));
   });
   const titles = titlesOf(
     post.title,
     rows.map(({ titled }) => titled),
   );
-  return rows.map(({ row }, index) => Object.assign(row, { title: titles[index] }));
+  return rows.map(({ row, own }, index) => Object.assign(row, { title: own ?? titles[index] }));
 }
 
 function isOnDay(sitting: Expanded, unit: GoldUnit): boolean {

@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Logger } from '@nestjs/common';
@@ -34,7 +35,7 @@ describe('A Judgement that could not be made', () => {
   it.each<[string, Step, string]>([
     ['a model error', providerFailure, 'Error'],
     ['an answer that is no JSON', { text: 'I think it is at 2' }, 'AI_NoObjectGeneratedError'],
-    ['an answer off the schema', { text: '{"announcesEvent":"yes","sessions":[]}' }, 'AI_NoObjectGeneratedError'],
+    ['an answer off the schema', { text: '{"isEvent":"yes","sessions":[]}' }, 'AI_NoObjectGeneratedError'],
     ['a timeout', { stall: true }, 'TimeoutError: the time per message ran out'],
   ])(
     'publishes nothing on %s, and is tried once more at the next Collection, then not again',

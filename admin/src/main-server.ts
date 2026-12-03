@@ -7,6 +7,7 @@
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-23  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import 'server-only';
@@ -81,7 +82,7 @@ export interface Judgement {
   outcome: 'judged' | 'no_event' | 'failed' | null;
   failure: string | null;
   attempts: number;
-  announcesEvent: boolean | null;
+  isEvent: boolean | null;
   sessions: JudgedSession[];
   modelId: string | null;
   judgedAt: string | null;

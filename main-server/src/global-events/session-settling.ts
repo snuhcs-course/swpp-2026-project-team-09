@@ -10,69 +10,19 @@
  ******************************************************************************/
 
 import {
-  type GlobalEvent,
   GlobalEventState,
   type Prisma,
   PublicationRoute,
   SessionAttachment,
   type SessionHold,
 } from '../generated/prisma/client.js';
-import { type PlaceDto } from '../places/dto/place.dto.js';
-import { type JudgedSession } from './judgement-answer.js';
-import { periodEndAt, readJudgedTime } from './judgement-time.js';
+import { type DraftValues, type JudgedValues } from './draft-values.js';
 import { type PostWithOwnSessions } from './judgements.service.js';
 import { attachSession, type OwnDraft, ownDraftOf, type PostSession, startsDiffer } from './same-event.js';
 import { adoptDraft } from './same-event-candidates.js';
 import { type Compared, compared, OWN, type StepSwitches } from './session-comparison.js';
-import { type SessionVerdict } from './session-verdict.js';
 
 const EMPTY_POST = { title: '', description: '' };
-
-// What a Draft holds of a session's time and place.
-export type DraftValues = Pick<GlobalEvent, 'startsAt' | 'endsAt' | 'place' | 'latitude' | 'longitude'>;
-
-// What a Judgement read of a session, as it would publish it.
-export type JudgedValues = DraftValues & {
-  state: typeof GlobalEventState.published;
-  publicationRoute: typeof PublicationRoute.judgement;
-};
-
-function judgedTimes({ start, end, overPeriod }: JudgedSession): Pick<DraftValues, 'startsAt' | 'endsAt'> {
-  const judgedEnd = readJudgedTime(end ?? '');
-  return {
-    startsAt: readJudgedTime(start ?? '')?.at ?? null,
-    endsAt: judgedEnd !== null && overPeriod ? periodEndAt(judgedEnd) : (judgedEnd?.at ?? null),
-  };
-}
-
-export function publishedValues(session: JudgedSession, { latitude, longitude }: PlaceDto): JudgedValues {
-  return {
-    ...judgedTimes(session),
-    place: session.place,
-    latitude,
-    longitude,
-    state: GlobalEventState.published,
-    publicationRoute: PublicationRoute.judgement,
-  };
-}
-
-// What a Judgement read of a session it does not publish, over what its Draft holds: the time, when the checks of the
-// time pass or the session is compared, and the place, when the checks of the place pass and it is not compared.
-export function draftValues(
-  session: JudgedSession,
-  { comparable, timeRead, placeRead }: SessionVerdict,
-  place: PlaceDto | undefined,
-  draft: DraftValues | undefined,
-): DraftValues {
-  const { startsAt, endsAt } = judgedTimes(session);
-  const kept = draft ?? { startsAt: null, endsAt: null, place: null, latitude: null, longitude: null };
-  const time = comparable || timeRead ? { startsAt, endsAt } : { startsAt: kept.startsAt, endsAt: kept.endsAt };
-  const placed =
-    !comparable && placeRead && place !== undefined
-      ? { place: session.place, latitude: place.latitude, longitude: place.longitude }
-      : { place: kept.place, latitude: kept.latitude, longitude: kept.longitude };
-  return { ...time, ...placed };
-}
 
 // A session the rules read that the step has yet to compare.
 export function awaitsComparison({ readByRules, heldFor, globalEvent }: PostSession): boolean {
@@ -92,7 +42,7 @@ async function flagIfTimesDiffer(
 }
 
 // Gives whether it published the session.
-async function settleOneReadByRules(
+export async function settleOneReadByRules(
   tx: Prisma.TransactionClient,
   session: PostSession,
   startsAt: Date,
@@ -179,14 +129,16 @@ export async function createDraft(
   tx: Prisma.TransactionClient,
   post: PostWithOwnSessions,
   number: number,
-  { startsAt, endsAt, place, latitude, longitude }: DraftValues,
+  values: DraftValues,
   heldFor: SessionHold | null = null,
 ): Promise<string> {
   const { title, description } = post.sessions[0]?.globalEvent ?? EMPTY_POST;
+  const { startsAt, endsAt, timeOfDayKnown, place, latitude, longitude } = values;
   const { id } = await tx.globalEvent.create({
     data: {
       startsAt,
       endsAt,
+      timeOfDayKnown,
       place,
       latitude,
       longitude,
@@ -210,11 +162,11 @@ async function holdJudged(
   if (draft === undefined) {
     return createDraft(tx, post, number, values, heldFor);
   }
-  const { startsAt, endsAt, place, latitude, longitude } = values;
+  const { startsAt, endsAt, timeOfDayKnown, place, latitude, longitude } = values;
   await tx.sourcePostSession.update({ where: { id: draft.id }, data: { heldFor } });
   await tx.globalEvent.update({
     where: { id: draft.globalEventId },
-    data: { startsAt, endsAt, place, latitude, longitude },
+    data: { startsAt, endsAt, timeOfDayKnown, place, latitude, longitude },
   });
   return draft.globalEventId;
 }

@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type GoldPost, type GoldSession } from '../eval/collection/gold.ts';
@@ -44,6 +45,7 @@ function output(changes: Partial<OutputSession> = {}): OutputSession {
     end: new Date('2026-11-02T15:00:00+09:00'),
     place: '장소',
     placeId: 'p1',
+    name: null,
     overPeriod: false,
     passed: true,
     comparable: true,

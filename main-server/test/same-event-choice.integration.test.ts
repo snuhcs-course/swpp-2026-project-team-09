@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -268,7 +269,7 @@ describe('A Judgement of several sessions', () => {
     );
     const line = '- 일시: 2076. 11. 5.(목) 14:00~16:00, 2076. 12. 5.(토) 14:00~16:00';
     const post = draftPost(world.postNumber(), { title: world.uniqueTitle(), description: `${line}\n${PLACE_LINE}` });
-    const lines = { start: [line], end: [line], place: [PLACE_LINE] };
+    const lines = { start: [line], end: [line], place: [PLACE_LINE], name: [], period: [] };
     world.scripted.script(
       answer([
         answeredSession({ lines }),

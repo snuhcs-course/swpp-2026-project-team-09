@@ -716,6 +716,7 @@ start, then by title. The app fetches it again on `global-events-changed`.
     "description": "안녕하세요.\n…",
     "startsAt": "2026-10-13T08:00:00.000Z",
     "endsAt": null,
+    "timeOfDayKnown": true,
     "place": "뉴미디어통신공동연구소 이충웅홀(132동 103호)",
     "latitude": 37.45487,
     "longitude": 126.95407,
@@ -727,6 +728,8 @@ start, then by title. The app fetches it again on `global-events-changed`.
 ```
 
 - A Draft, a cancelled, a discarded and an ended event are never in it.
+- `timeOfDayKnown` is `false` when only the event's day is known, its `startsAt` that day's 00:00 in Korea: the app
+  says "시간 미정" (P05-130). An app before it ignores the field.
 - `sourceUrl` is `null` for an event an Administrator created.
 - `publishedAt` is when the event was published, `null` for an event published before it was recorded. It is recorded
   by each of the four writes that publish: the rules and a Judgement, when the step after a Collection settles a post,
@@ -754,6 +757,7 @@ needs beside them through a controller of their own feature. Each route needs an
     "title": "[연합전공 지능형통신] 2027학년도 1학기 선발 및 설명회 안내",
     "startsAt": null,
     "endsAt": null,
+    "timeOfDayKnown": true,
     "place": "뉴미디어통신공동연구소 이충웅홀(132동 103호)",
     "latitude": 37.45487,
     "longitude": 126.95407,
@@ -875,8 +879,13 @@ The worker sends each post of the events list as one event, all those of a Colle
 - `skippedPosts`, which extra.snu's Collection sends and SNU Now's does not, counts the posts it skipped, needing a
   sign-in or never reaching their page. They are not stored, and it is not a failure: `CollectionService.recordSkippedPosts()` keeps the number in
   the same transaction as `lastSkippedPosts`.
-- A session's `title`, which is optional, names its Global Event in place of the post's title, when a post of several
-  sessions could not tell them apart otherwise.
+- A session's `name`, which is optional, is its own name on its Source, as extra.snu's 강좌명. The main server titles
+  every session's Global Event itself (`sitting-titles.ts`), from the post's title, which it keeps on the Source Post,
+  and these names: one sitting is the post's title; of several, one with a name of its own is `title · name` and the rest
+  `title (n회차)`, counted among themselves by start order. A name the post's title already says, or one every sitting
+  shares, is not used. The publication step gives the post's own events these titles again once a Judgement has added
+  sittings, but only Drafts nobody has edited and the events that step published; an event published before keeps its
+  title. A worker before P05-127 sends a session `title` of its own, which is not used.
 - `start` and `end` are each a time with its offset, or a day when no time of day was read. `readFrom` says where they
   were read: `body` for the post's own statement of the event's time, its body's time line or extra.snu's session field,
   `header` for the header's date. All three are `null` when no day was read. A time may come with `readFrom` `null`, when
@@ -898,6 +907,17 @@ Administrator edited or discarded before the step ran is left as it is. A worker
 stored does not stop the step. When the step fails on a post, or the server restarts before it ran, the post stays as it
 is, and the next Collection of its Source takes it up; a Collection whose list holds nothing new still sends its
 message, so at the latest at that Source's next scheduled Collection.
+
+A Global Event's `timeOfDayKnown` is false when only its day is known: its start is that day's 00:00 in Korea, and the
+app says "시간 미정" instead of the hours. A session the worker read as a day alone is stored so; a Judgement's session
+with a day alone, or at the 00:00 extra.snu writes, is false, one with a time true. Every event stored before is true.
+Such a sitting fails `hasTimeOfDay` and stays a Draft unless `DAY_ONLY_PUBLICATION=on` (default `off`), which
+publishes it as "시간 미정" with no Administrator step, as long as its place names a Place: a Judgement then publishes a
+day alone and the days of a period without hours; and a day alone the worker read from the post's own time line is
+published as the rules' own session once no Judgement will settle the post (Judgements off, or none could be made;
+`day-only-sittings.ts`). The rules do not take such a session before a Judgement, since the post may give its time
+elsewhere, which a Judgement reads. The setting is to be turned on when the app that lets a 파티 set the time of such an
+event (P06 ticket 214) is released (P05-130).
 
 With the setting `AUTOMATIC_PUBLICATION=off` (default `on`) the step publishes nothing: it still stores Judgements and
 attachments, every other session stays a Draft for an Administrator, and turning it on again does not publish those. [infra/production/README.md](../infra/production/README.md)
@@ -988,8 +1008,13 @@ its start ([Assistant](#assistant)); the AI's choice reads it for each call.
 - **What leaves the server:** the post's title and text and the Source's name, with e-mail addresses and phone numbers
   starting with 0 masked (`judgement-post.ts`), and today's date, by which the model chooses the year of a date written
   without one. The checks compare the quoted lines with the masked text.
-- **What the model answers:** whether the post announces an event, and per session the start, end, place, whether it runs
-  over a period, and the lines each came from (`judgement-answer.ts`). The call is limited by `JUDGEMENT_TIMEOUT_MS` (60,000)
+- **What the model answers:** whether the post announces an event, and per session the start, end, place, its own name
+  where the post gives each session one, and for a session over several days its `period`: the weekdays it is held
+  (`null` for every day), the daily hours and the days left out; and the lines each came from (`judgement-answer.ts`,
+  prompt variant `period-and-names`, P05-128). A stored Judgement of before keeps `overPeriod` and has no name or period.
+  A name is checked by `nameInLines` (in its quoted line, not the post's title, not a round's number alone such as
+  `[1회차]`), a period by `periodInLines` (each weekday, hour and day left out written on its lines; held every day only
+  when no line leaves a weekday out, `names-and-periods.ts`). The call is limited by `JUDGEMENT_TIMEOUT_MS` (60,000)
   and `JUDGEMENT_MAX_OUTPUT_TOKENS` (4,000), is not sent again, and runs outside any transaction, after the Collection's
   answer. It uses the key `llm.key` names, as the Assistant does, so it spends the same credit. `judgement-model.ts` calls the
   model library itself, because the Assistant's adapter runs a User's tools and stays as the chat's evaluations measured it.
@@ -1011,14 +1036,22 @@ its start ([Assistant](#assistant)); the AI's choice reads it for each call.
   the session's day writes another start, or another end; a line of sittings each written from start to end,
   `14:00~16:00, 17:00~18:00`, needs only one of them to be the session's. A line with a start alone leaves the end to
   one that has it, and `오후 2시` is `14:00`. A session failing only this check still fills its Draft with the time it was
-  read at. A session read as running over a period needs no time of day and may last longer than 24 hours, but it must
-  end on two different days, with one quoted line holding both of them. The lines' ranges may be written with `~`, `부터`
-  or a hyphen.
+  read at. A session read as running over a period (one with a `period`) may last longer than 24 hours, but it must
+  end on two different days, with one quoted line holding both of them, and it needs its daily hours, since each day it
+  is held becomes a sitting of its own. The lines' ranges may be written with `~`, `부터`
+  or a hyphen. A placeholder span is no period and fails `hasTimeOfDay`: both its ends at 00:00, which extra.snu writes
+  where it has no time, or extra.snu's `[n회차]` row over several days when no other line of the body (the title and the
+  application period apart) writes a weekday or an hour, since such a row often stands for a series of sittings.
 - **What it publishes:** each passing session becomes its own Global Event with the route `judgement`, at version 1,
   taking the post's Draft with its start, or else a free one, or else a new event linked as another own session of the
-  post. A post called no event stays as it is, with the outcome `no_event`. A session over a period whose end is a day
-  alone, or the 00:00 extra.snu writes where it has no time, is stored as ending at 23:59 of that day in Korea, so that
-  it stays listed through its last day and its card names that day. Failing sessions are never published
+  post. A post called no event stays as it is, with the outcome `no_event`. A Global Event is one sitting within one day,
+  so a passing session over a period is stored, after the checks, as one session per day it is held: each day of its
+  span on one of its weekdays and not left out, from its start to its end hour (`period-days.ts`); each is new unless
+  the rules read its start, and each becomes its own event, titled `title (n회차)` over the open days, or
+  `title · name (n회차)` (P05-129). Each day is compared with the events that exist, held for an Administrator or
+  published on its own, as any session is. A failing session over a period stays whole in its Draft; one whose end is
+  a day alone, or the 00:00 extra.snu writes where it has no time, is stored as ending at 23:59 of that day in Korea.
+  Failing sessions are never published
   (`session-verdict.ts`,
   [ADR 0014](../docs/adr/0014-a-session-whose-place-fails-is-still-compared-as-the-same-event.md)):
   - one that fails only `length`, `placeInLines`, `placeMatches` or `timesConsistent` is compared with the events that
@@ -1068,8 +1101,8 @@ DTO the app receives carries any of it. An entry of that list:
 ```
 
 The `judgement` of an event's page holds `outcome` (`judged`, `no_event` for a post called no event, `failed` for one that
-could not be made, `null` while a try runs), `failure`, `attempts`, `announcesEvent`, `modelId`, `judgedAt` and `sessions`,
-each with `start`, `end`, `place`, `overPeriod`, `lines`, `placeId`, `checks` (each `name` and `passed`), `passed` and
+could not be made, `null` while a try runs), `failure`, `attempts`, `isEvent` (stored in the column `announces_event`), `modelId`, `judgedAt` and `sessions`,
+each with `start`, `end`, `place`, `name`, `period`, `overPeriod` (whether it has a period), `lines`, `placeId`, `checks` (each `name` and `passed`), `passed` and
 `globalEventId`, the event it was published as or attached to, or the Draft it fills or waits in.
 
 A collected event is published, with no person involved, when the rules read both its time and its place:
@@ -1077,6 +1110,8 @@ A collected event is published, with no person involved, when the rules read bot
 - its start comes from the post's own statement of the event's time, its body's time line or extra.snu's session field
   (`readFrom` is `body`), and has a time of day. A start read from the header's date does not count, because that date is
   often the application period;
+- it ends within 24 hours of its start: a span over several days is left to the Judgement, which reads on which days
+  it is held;
 - its place names exactly one Place of the [list](#places). Its position is that Place's coordinates.
 
 Any other collected event stays a Draft with whatever was read: an event online or off campus, one whose place
@@ -1100,10 +1135,10 @@ account for makes a Draft:
   name inside a longer one that the place also names does not count, so `서울대 유전공학연구소 신관` is 105-2동 and not also
   105동. A name without a letter, such as OpenStreetMap's `901`, is matched by number only. The university's name
   written onto a name, as in `서울대학교미술관`, is taken apart.
-- Neither a number nor a name alone shows that the place is on this campus: another university has its 체육관, and a
-  government complex its 1동. A number counts when the place also writes `서울대`, `관악캠퍼스`, `SNU` or
-  `Seoul National University`, or a name of that Place beside it, as in `뉴미디어통신공동연구소 이충웅홀(132동 103호)`. A name counts only with the
-  university's.
+- A place is on the Source's campus, Gwanak for both Sources (`campusDefault` in `post-sources.ts`), unless it says
+  otherwise, as a Judgement reads it: `21동 113호` and `906동 3층 세미나실` are 21동 and 906동, and `체육관 2층` is 71동.
+  A place that does not write `서울대`, `관악캠퍼스`, `SNU` or `Seoul National University` counts only when it writes
+  nothing beside a Place's name or number but a floor or a room, so `한빛고등학교 체육관` and `고려대 문화관` name none.
 - A number decides the Place, and a name beside it has to agree: one of the Places the name names, its series
   included, has the same number before the hyphen. `(관악사)학부 생활관 919동` is 919동 only, `국제대학원(140-2동)`
   140-2동, and `302동 학생회관` names none.
