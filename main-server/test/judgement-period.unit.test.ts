@@ -23,7 +23,7 @@ function failingOn(postLines: string[], changes: Partial<AnsweredSession>, hours
   const line = postLines[0] ?? '';
   const [result]: JudgedSession[] = checkedSessions(
     {
-      announcesEvent: true,
+      isEvent: true,
       sessions: [
         {
           start: '2026-11-05',

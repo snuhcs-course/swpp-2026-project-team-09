@@ -232,8 +232,8 @@ export class JudgementsService {
         readStarts: readStartsOf(post, attached),
       });
       answered = {
-        outcome: answer.announcesEvent ? JudgementOutcome.judged : JudgementOutcome.no_event,
-        announcesEvent: answer.announcesEvent,
+        outcome: answer.isEvent ? JudgementOutcome.judged : JudgementOutcome.no_event,
+        isEvent: answer.isEvent,
         sessions,
         modelId,
         judgedAt: now,

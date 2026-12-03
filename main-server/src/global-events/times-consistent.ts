@@ -47,7 +47,7 @@ export function sessionNumber(pieces: string[], position: number, lines: string[
 const TIME_FIELD = /^[\s\-*·•※■□●○▶>]*(?:(?:진행|행사|강의|교육|수업|활동|운영)\s*)?(?:시간|time)\s*[:：]/iu;
 
 // The line as read, and the index of its first line: a time field under a line of a day alone is read after that day.
-function readLine(lines: string[], index: number): { line: string; from: number } {
+export function readLine(lines: string[], index: number): { line: string; from: number } {
   const line = lines[index] ?? '';
   const above = lines[index - 1];
   const dayAlone = above !== undefined && writtenDays(above).length > 0 && writtenTimes(above).length === 0;

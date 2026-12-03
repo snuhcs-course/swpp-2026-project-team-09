@@ -18,7 +18,7 @@ const PLACE = '장소: 서울대학교 행정대학원 57동 203호(하이브리
 function judged(time: string, changes: Partial<AnsweredSession> = {}): JudgedSession {
   const [result] = checkedSessions(
     {
-      announcesEvent: true,
+      isEvent: true,
       sessions: [
         {
           start: '2026-12-01T11:50',
@@ -75,3 +75,14 @@ describe('checkedSessions: an end written exactly, or another start', () => {
     expect(failing(judged(other, { end: null }))).toContain('timesConsistent');
   });
 });
+
+// Set C's c-091 and c-096: the second revision of the prompt quoted only the time field, not the day line above it.
+describe('checkedSessions: a time field quoted without the day line above it', () => {
+  it('reads the day from that line, as timesConsistent does', () => {
+    const time = '시간: 오전 11시 50분 ~ 오후 1시';
+    const lines = { start: [time], end: [time], place: [PLACE], name: [], period: [] };
+
+    expect(failing(judged(time, { lines }))).toEqual([]);
+  });
+});
+

@@ -555,7 +555,8 @@ model Judgement {
   outcome        JudgementOutcome?
   // Why it could not be made: the error's name, never the post or the answer.
   failure        String?
-  announcesEvent Boolean?          @map("announces_event")
+  // Whether the model took the post for an event; the column keeps its name from before P05-128.
+  isEvent        Boolean?          @map("announces_event")
   // Per session the values, the quoted lines, each check and the event it was published as: JudgedSession. Dropped
   // when no answer came.
   sessions       Json?

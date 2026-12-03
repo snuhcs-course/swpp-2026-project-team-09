@@ -21,7 +21,7 @@ const WEEKLY = '매주 목요일 19:00~22:00';
 function judged(postLines: string[], session: Partial<AnsweredSession>, readStarts: Date[] = []): JudgedSession[] {
   return checkedSessions(
     {
-      announcesEvent: true,
+      isEvent: true,
       sessions: [
         {
           start: '2026-10-08',

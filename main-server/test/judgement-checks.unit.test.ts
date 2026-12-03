@@ -54,10 +54,10 @@ function session(changes: Partial<AnsweredSession> = {}): AnsweredSession {
 
 function checked(
   answered: AnsweredSession,
-  { announcesEvent = true, readStarts = [] as Date[], source = POST_SOURCES.snu_events } = {},
+  { isEvent = true, readStarts = [] as Date[], source = POST_SOURCES.snu_events } = {},
 ): JudgedSession {
   const [result] = checkedSessions(
-    { announcesEvent, sessions: [answered] },
+    { isEvent, sessions: [answered] },
     { post: POST, source, places: PLACES, now: new Date('2026-11-01T12:00:00+09:00'), readStarts },
   );
   if (result === undefined) {
@@ -72,7 +72,7 @@ function checkedOn(line: string, changes: Partial<AnsweredSession>, placeLine = 
     placeLine.includes('301동 117호') ? '301동 117호' : placeLine,
   ]);
   const [result] = checkedSessions(
-    { announcesEvent: true, sessions: [session({ ...changes, lines })] },
+    { isEvent: true, sessions: [session({ ...changes, lines })] },
     {
       post: { title: '설명회', text: `${line}\n${placeLine}` },
       source: POST_SOURCES.snu_events,
@@ -162,7 +162,7 @@ describe('checkedSessions: the day and time of a session', () => {
 
 describe('checkedSessions: what a post says beyond the session', () => {
   it('fails every session of a post called no event', () => {
-    expect(failing(checked(session(), { announcesEvent: false }))).toEqual(['announcesEvent']);
+    expect(failing(checked(session(), { isEvent: false }))).toEqual(['isEvent']);
   });
 
   it('sees through a quote of only the dates of an application line', () => {
@@ -231,7 +231,7 @@ describe('checkedSessions: whether a session is new', () => {
 
   it('fails a session the answer repeats', () => {
     const results = checkedSessions(
-      { announcesEvent: true, sessions: [session(), session()] },
+      { isEvent: true, sessions: [session(), session()] },
       { post: POST, source: POST_SOURCES.snu_events, places: PLACES, now: new Date(), readStarts: [] },
     );
 

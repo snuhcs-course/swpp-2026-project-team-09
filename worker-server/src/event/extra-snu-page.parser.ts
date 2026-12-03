@@ -51,6 +51,11 @@ function timeOf(period: string): Pick<CollectedSession, 'start' | 'end' | 'readF
   }
   const startDay = time.start.slice(0, 10);
   const endDay = time.end?.slice(0, 10) ?? null;
+  // 00:00 at both ends over several days is a placeholder span, which names no day people gather: no time at all, so
+  // that no Draft holds it (the user's ruling of 2026-12-03). Its line stays in the description for the Judgement.
+  if (endDay !== null && endDay > startDay && time.end?.endsWith(MIDNIGHT) === true) {
+    return { start: null, end: null, readFrom: null };
+  }
   return { start: startDay, end: endDay !== null && endDay > startDay ? endDay : null, readFrom };
 }
 

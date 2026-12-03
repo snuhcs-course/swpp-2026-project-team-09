@@ -25,7 +25,7 @@ function failing(timeLine: string, changes: Partial<AnsweredSession>, quoted = t
     ...changes,
   };
   const [result] = checkedSessions(
-    { announcesEvent: true, sessions: [session] },
+    { isEvent: true, sessions: [session] },
     {
       post: { title: '공개 세미나', text: `${timeLine}\n${PLACE_LINE}` },
       source: POST_SOURCES.snu_events,

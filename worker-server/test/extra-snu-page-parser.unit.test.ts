@@ -147,6 +147,18 @@ describe('A session whose fields the rules should not publish as they stand', ()
     ]);
   });
 
+  // The user's ruling of 2026-12-03: a span with no day people gather is no event (set C's c-111).
+  it('over several days at 00:00 at both ends, a placeholder, gives no time at all, and keeps its line for the Judgement', () => {
+    const page = programme('PGM012002414').replace(
+      '2026.11.02. 10:00 ~ 2026.11.02. 11:00</td>',
+      '2026.09.16. 00:00 ~ 2026.10.28. 00:00</td>',
+    );
+    const { sessions, description } = parseExtraSnuPage(page, 'PGM012002414');
+
+    expect(sessions).toMatchObject([{ start: null, end: null, readFrom: null }]);
+    expect(description).toContain('[1회차] 기간: 2026.09.16. 00:00 ~ 2026.10.28. 00:00');
+  });
+
   it('starting at 00:00, which stands for no time of day, gives its start as a day', () => {
     expect(parsed('PGM012002188').sessions).toMatchObject([{ start: '2026-11-21', end: null, readFrom: 'body' }]);
   });

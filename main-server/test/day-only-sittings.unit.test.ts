@@ -21,7 +21,7 @@ const DAY_LINE = '- 일시: 2026. 11. 23.(월) 오후';
 function judged(dayOnly: boolean, lines: string[], changes: Partial<AnsweredSession> = {}): JudgedSession[] {
   return checkedSessions(
     {
-      announcesEvent: true,
+      isEvent: true,
       sessions: [
         {
           start: '2026-11-23',

@@ -67,7 +67,7 @@ async function postsOf(): Promise<{
       title,
     }));
     const takenByRules = sittings.some(({ published }) => published);
-    posts.push({ id, title: read.title, takenAsEvent: asked?.answer?.announcesEvent ?? takenByRules, sittings });
+    posts.push({ id, title: read.title, takenAsEvent: asked?.answer?.isEvent ?? takenByRules, sittings });
   }
   return { posts, sources, outputs };
 }

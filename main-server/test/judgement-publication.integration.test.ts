@@ -67,7 +67,7 @@ describe('A stored Judgement', () => {
       outcome: 'judged',
       failure: null,
       attempts: 1,
-      announcesEvent: true,
+      isEvent: true,
       modelId: 'scripted',
     });
     expect(judgement.judgedAt).not.toBeNull();
@@ -132,7 +132,7 @@ describe('A session that does not pass', () => {
     expect((await world.onlyEvent(postNumber)).state).toBe('draft');
     expect(await world.judgementOf(postNumber)).toMatchObject({
       outcome: 'no_event',
-      announcesEvent: false,
+      isEvent: false,
       attempts: 1,
     });
     expect((await world.sourcePost(postNumber)).stepFinishedAt).not.toBeNull();

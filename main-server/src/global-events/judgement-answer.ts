@@ -41,9 +41,18 @@ const answeredSessionSchema = z.strictObject({
 });
 
 export const judgementAnswerSchema = z.strictObject({
-  announcesEvent: z.boolean(),
+  isEvent: z.boolean(),
   sessions: z.array(answeredSessionSchema),
 });
+
+// An answer as saved before P05-128 renamed `announcesEvent` to `isEvent` (the evaluation's saved runs), read as now.
+export function renamedAnswer(answer: unknown): unknown {
+  if (typeof answer !== 'object' || answer === null || !('announcesEvent' in answer)) {
+    return answer;
+  }
+  const { announcesEvent, ...rest } = answer;
+  return { ...rest, isEvent: announcesEvent };
+}
 
 export type AnsweredSession = z.infer<typeof answeredSessionSchema>;
 
@@ -51,7 +60,7 @@ export type JudgementAnswer = z.infer<typeof judgementAnswerSchema>;
 
 // What the server checks, each on its own, for each session.
 export const JUDGEMENT_CHECKS = [
-  'announcesEvent',
+  'isEvent',
   'linesInPost',
   'dateAgrees',
   'weekdayAgrees',
@@ -82,7 +91,13 @@ const judgedSessionSchema = answeredSessionSchema.extend({
     period: z.array(z.string()).default([]),
   }),
   placeId: z.string().nullable(),
-  checks: z.array(z.strictObject({ name: z.enum(JUDGEMENT_CHECKS), passed: z.boolean() })),
+  // A Judgement stored before P05-128 names the first check `announcesEvent`.
+  checks: z.array(
+    z.strictObject({
+      name: z.preprocess((name) => (name === 'announcesEvent' ? 'isEvent' : name), z.enum(JUDGEMENT_CHECKS)),
+      passed: z.boolean(),
+    }),
+  ),
   passed: z.boolean(),
   globalEventId: z.string().nullable(),
 });

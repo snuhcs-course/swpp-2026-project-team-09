@@ -1091,7 +1091,7 @@ DTO the app receives carries any of it. An entry of that list:
 ```
 
 The `judgement` of an event's page holds `outcome` (`judged`, `no_event` for a post called no event, `failed` for one that
-could not be made, `null` while a try runs), `failure`, `attempts`, `announcesEvent`, `modelId`, `judgedAt` and `sessions`,
+could not be made, `null` while a try runs), `failure`, `attempts`, `isEvent` (stored in the column `announces_event`), `modelId`, `judgedAt` and `sessions`,
 each with `start`, `end`, `place`, `name`, `period`, `overPeriod` (whether it has a period), `lines`, `placeId`, `checks` (each `name` and `passed`), `passed` and
 `globalEventId`, the event it was published as or attached to, or the Draft it fills or waits in.
 
