@@ -5,12 +5,22 @@
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
-import { MAP_CHIP, MAP_CHIP_MARK, MAP_CHIP_WORDS, MapChip } from '@/design-system';
+import { MAP_CHIP, MAP_CHIP_MARK, MAP_CHIP_SLOP_Y, MAP_CHIP_STACK_GAP, MAP_CHIP_WORDS, MapChip } from '@/design-system';
 import type { ActivePartyView } from '@/features/parties/adapter';
 import { BottomControls } from '@/screens/main/bottom-controls';
 import type { ChatSheetControl } from '@/screens/main/chat-sheet';
 import { InterestsHint } from '@/screens/main/first-run/interests-hint';
-import { INTERESTS_HINT, MADE_LINE, PAST_CHATS, TUTORIAL_START } from '@/screens/main/layout';
+import {
+  INTERESTS_HINT,
+  interestsHintBottom,
+  MADE_LINE,
+  madeLineBottom,
+  PAST_CHATS,
+  pastChatsBottom,
+  type Room,
+  TUTORIAL_START,
+  tutorialStartBottom,
+} from '@/screens/main/layout';
 import { MadeQuestLine } from '@/screens/main/made-quest-line';
 import { PastChats } from '@/screens/main/past-chats';
 import { TutorialPill } from '@/screens/main/tutorial/tutorial-pill';
@@ -57,6 +67,45 @@ describe('the map chip', () => {
     for (const place of [PAST_CHATS, TUTORIAL_START, INTERESTS_HINT, MADE_LINE]) {
       expect(place.height).toBe(MAP_CHIP.height);
     }
+  });
+});
+
+// Partitions: the gap between two chips, and the touch areas over it.
+describe('the stack of map chips', () => {
+  it('stacks every chip pair the same 4 apart, the 활성 파티 chip included', () => {
+    const room: Room = {
+      stage: null,
+      cardHeight: null,
+      answerHeight: null,
+      buttonRow: true,
+      tutorialStart: true,
+      interestsHint: true,
+      madeLine: true,
+      pastChats: true,
+    };
+    // The 활성 파티 chip is centred in the row of 48 that stands 78 up.
+    const party = 78 + (48 + MAP_CHIP.height) / 2;
+    const bottoms = [party, tutorialStartBottom(room), interestsHintBottom(room), madeLineBottom(room)];
+    const gaps = bottoms.slice(1).map((bottom, i) => bottom - (i === 0 ? party : bottoms[i] + MAP_CHIP.height));
+    gaps.push(pastChatsBottom(room) - (madeLineBottom(room) + MAP_CHIP.height));
+
+    expect(MAP_CHIP_STACK_GAP).toBe(4);
+    expect(gaps).toEqual([4, 4, 4, 4]);
+  });
+
+  it("reaches above and below only to the middle of the gap, so no chip takes its neighbour's press", async () => {
+    expect(2 * MAP_CHIP_SLOP_Y).toBeLessThanOrEqual(MAP_CHIP_STACK_GAP);
+    await render(
+      <MapChip
+        look={{ ground: '#ffffff', line: null, words: '#000000', pressed: '#eeeeee' }}
+        onPress={nothing}
+        place={{}}
+        testID="chip"
+        words="칩"
+      />,
+    );
+
+    expect(screen.getByTestId('chip').props.hitSlop).toMatchObject({ top: 2, bottom: 2 });
   });
 });
 

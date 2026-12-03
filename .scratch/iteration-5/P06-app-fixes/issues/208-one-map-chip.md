@@ -30,6 +30,19 @@ their height from it.
 | 관심을 맡기면 맞는 행사를 알려 드려요 (first run) | 34; 10/12; bell 14; glass, light blue line | On `MapChip`: the same colours, the part's padding 12/10 |
 | A made Quest's line ({title} · …) | 34; 10/12; flag 14; glass, 파티 soft line and ink | On `MapChip`: the same colours, the part's padding 12/10 |
 
+The owner, from the phone, then asked for less space between the stacked chips. The gap is one shared value,
+`MAP_CHIP_STACK_GAP`, which the layout uses for every pair:
+
+| Pair | Was | Now |
+| --- | --- | --- |
+| Two chips at the left (이어서, 가이드, the interests line, a made Quest's line) | 8 (`space[2]`) | 4 |
+| The 활성 파티 chip and the chip above it | 15: 8 over the 48-high row, whose 34-high chip is centred in it | 4, counted from the chip's own top |
+
+The touch areas used to reach 7 above and below each chip (to the 48 minimum), so with a gap of 4 they would cross
+into the neighbouring chip. Above and below they now reach only 2, the middle of the gap, so each press in the stack
+goes to the nearest chip. At the sides they still reach 7. Each chip's touch area is 38 high, but the stack has no
+dead space between its chips.
+
 Left as they are, and why:
 
 - "편의기능에서 다시 켤 수 있어요" after the guide's ✕: a hint line (`NoticeLine`), translucent and one line by the hint
@@ -46,7 +59,9 @@ must read `MAP_CHIP.height` and the compass instead.
 ## Tests
 
 - `map-chip-measure.unit.test.tsx`: the part's measures; every chip place at the left has its height; 활성 파티, 이어서,
-  the interests line, the made Quest's line and 새내기 가이드 each draw the part's frame and words.
+  the interests line, the made Quest's line and 새내기 가이드 each draw the part's frame and words; every pair in the
+  stack is 4 apart, the 활성 파티 chip included; the touch areas above and below reach only to the gap's middle.
+- `main-layout.unit.test.ts`: the stacked places at 4 apart.
 
 ## Comments
 

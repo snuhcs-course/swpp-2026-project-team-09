@@ -22,7 +22,7 @@
  * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { MAP_CHIP, space } from '@/design-system';
+import { MAP_CHIP, MAP_CHIP_STACK_GAP, space } from '@/design-system';
 import { CREDIT_ROOM, type FitPadding } from '@/map';
 
 // Where the `Main` frame puts what floats over the map. The frame counts from its bottom edge, where its navigation
@@ -159,24 +159,30 @@ export function aiInputTop({ inputHeight = AI_INPUT.height }: Room): number {
 export const BUTTON_ROW = { left: space[4], right: 70, bottom: 78, height: 48, gap: 6 } as const;
 
 // The 새내기 가이드's chip, the first run's line that asks for interests, and the line of a Quest made from a
-// Plan stand at the left in that order, 16 from the left and 8 above the one under it, each a map chip (P06-208). The lowest stands 8 above the row of buttons while that is drawn, else in the
-// row's place: 16 above the AI input's top, in line with the 편의기능 button.
+// Plan stand at the left in that order, 16 from the left, each a map chip `MAP_CHIP_STACK_GAP` above the one under it
+// (P06-208). The lowest stands that gap above the 활성 파티 chip while the row of buttons is drawn, else in the row's
+// place: 16 above the AI input's top, in line with the 편의기능 button.
 export const TUTORIAL_START = { left: space[4], height: MAP_CHIP.height } as const;
 export const INTERESTS_HINT = { left: space[4], height: MAP_CHIP.height } as const;
 export const MADE_LINE = { left: space[4], height: MAP_CHIP.height } as const;
 
-// The bottom of the next one at the left: 8 over `top`, the top of what stands under it, or the row's place while
-// nothing does.
+// The bottom of the next one at the left: the stack's gap over `top`, the top of the chip under it, or the row's place
+// while nothing stands there.
 function bottomOver(top: number | null): number {
-  return top === null ? BUTTON_ROW.bottom : top + space[2];
+  return top === null ? BUTTON_ROW.bottom : top + MAP_CHIP_STACK_GAP;
 }
 
 function rowTop({ buttonRow = false }: Room): number | null {
   return buttonRow ? BUTTON_ROW.bottom + BUTTON_ROW.height : null;
 }
 
+// The top of the 활성 파티 chip, centred in the row.
+function rowChipTop({ buttonRow = false }: Room): number | null {
+  return buttonRow ? BUTTON_ROW.bottom + (BUTTON_ROW.height + MAP_CHIP.height) / 2 : null;
+}
+
 export function tutorialStartBottom(room: Room): number {
-  return bottomOver(rowTop(room));
+  return bottomOver(rowChipTop(room));
 }
 
 function tutorialStartTop(room: Room): number | null {

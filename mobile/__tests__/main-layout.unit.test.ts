@@ -60,11 +60,11 @@ describe('what stands at the left above the AI input in no Party', () => {
   );
 
   it.each([
-    ['the start button and the line that asks for interests', { ...START, interestsHint: true }, [78, 120, null], 154],
-    ['the start button and the line of a made Quest', { ...START, madeLine: true }, [78, null, 120], 154],
-    ['both lines', { ...HINT, madeLine: true }, [null, 78, 120], 154],
-    ['all three', { tutorialStart: true, interestsHint: true, madeLine: true }, [78, 120, 162], 196],
-  ] as const)('stacks %s in that order, 8 apart from the lowest up', (_shown, left, [start, hint, made], top) => {
+    ['the start button and the line that asks for interests', { ...START, interestsHint: true }, [78, 116, null], 150],
+    ['the start button and the line of a made Quest', { ...START, madeLine: true }, [78, null, 116], 150],
+    ['both lines', { ...HINT, madeLine: true }, [null, 78, 116], 150],
+    ['all three', { tutorialStart: true, interestsHint: true, madeLine: true }, [78, 116, 154], 188],
+  ] as const)('stacks %s in that order, 4 apart from the lowest up', (_shown, left, [start, hint, made], top) => {
     const room = { ...NO_PARTY, ...left };
 
     expect([
@@ -82,18 +82,18 @@ describe('what stands at the left above the AI input in a Party', () => {
     expect(mapInset(IN_PARTY)).toEqual({ bottom: 126, left: 8, right: 62 });
   });
 
-  it('stands the start button 8 above the row, and the credit over it', () => {
+  it('stands the start button 4 above the 활성 파티 chip, and the credit over it', () => {
     const room = { ...IN_PARTY, ...START };
 
-    expect(tutorialStartBottom(room)).toBe(134);
-    expect(mapInset(room).bottom).toBe(168);
+    expect(tutorialStartBottom(room)).toBe(123);
+    expect(mapInset(room).bottom).toBe(157);
   });
 
-  it('stacks all three over the row, 8 apart', () => {
+  it('stacks all three over the 활성 파티 chip, 4 apart', () => {
     const room = { ...IN_PARTY, tutorialStart: true, interestsHint: true, madeLine: true };
 
-    expect([tutorialStartBottom(room), interestsHintBottom(room), madeLineBottom(room)]).toEqual([134, 176, 218]);
-    expect(mapInset(room).bottom).toBe(252);
+    expect([tutorialStartBottom(room), interestsHintBottom(room), madeLineBottom(room)]).toEqual([123, 161, 199]);
+    expect(mapInset(room).bottom).toBe(233);
   });
 });
 
@@ -143,7 +143,7 @@ describe("the friend list's window on a low screen", () => {
   it.each([
     ['in no Party with nothing at the left', NO_PARTY, 364],
     ['in no Party with the start button', { ...NO_PARTY, ...START }, 414],
-    ['in no Party with all three', { ...NO_PARTY, tutorialStart: true, interestsHint: true, madeLine: true }, 498],
+    ['in no Party with all three', { ...NO_PARTY, tutorialStart: true, interestsHint: true, madeLine: true }, 490],
     ['in a Party', IN_PARTY, 428],
     ['over a taller input', { ...NO_PARTY, inputHeight: 130 }, 444],
     ['over an open card', { ...NO_PARTY, cardHeight: 180 }, 554],
