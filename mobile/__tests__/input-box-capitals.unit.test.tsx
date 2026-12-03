@@ -41,4 +41,14 @@ describe('a field drawn in capitals', () => {
 
     expect(within(screen.getByTestId('input-capitals')).getByText('YJ')).toBeVisible();
   });
+
+  // The owner found the placeholder spread out in the even font, which the field keeps from the start.
+  it("draws its placeholder in the app's own font over the field, whose own is hidden", async () => {
+    await render(
+      <InputBox accessibilityLabel="ID" capitals onChangeText={ignore} placeholder="친구 ID 8자리" value="" />,
+    );
+
+    expect(screen.getByText('친구 ID 8자리')).not.toHaveStyle({ fontFamily: EVEN });
+    expect(screen.getByLabelText('ID')).toHaveProp('placeholderTextColor', 'rgba(255, 255, 255, 0)');
+  });
 });

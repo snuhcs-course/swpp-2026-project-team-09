@@ -46,27 +46,35 @@ export function capitalsOf(typed: string): string {
 // A field that only looks capital: rewriting its value to capitals while a keyboard composes typed each letter twice
 // (P06 ticket 194), and so does `textTransform` on Android. Its own letters are hidden and the capitals drawn over them
 // in a font of even widths, so that the caret, the selection and its handles stand where they would (P06 ticket 205).
+// The field keeps that font while empty too, as a change of font moved the caret; its placeholder is drawn here in the
+// app's own font instead.
 function Capitals({
   typed,
+  placeholder,
   inset,
   disabled,
 }: {
   typed: string;
+  placeholder: string | undefined;
   inset: InputBoxProps['inset'];
   disabled: boolean;
-}): ReactElement {
+}): ReactElement | null {
+  const empty = typed === '';
+  if (empty && placeholder === undefined) {
+    return null;
+  }
   return (
-    <View style={styles.over} testID="input-capitals">
+    <View style={styles.over} testID={empty ? 'input-placeholder' : 'input-capitals'}>
       <Text
         numberOfLines={1}
         style={[
           styles.words,
-          styles.even,
+          empty ? styles.placeholder : styles.even,
           disabled && styles.disabledWords,
           inset && { paddingLeft: inset.left, paddingRight: inset.right },
         ]}
       >
-        {capitalsOf(typed)}
+        {empty ? placeholder : capitalsOf(typed)}
       </Text>
     </View>
   );
@@ -103,6 +111,8 @@ function useShown(
 }
 
 const MULTILINE_HEIGHT = 96;
+// Android draws a field whose colour is 'transparent' in its default ink: white at no alpha hides the words.
+const HIDDEN = 'rgba(255, 255, 255, 0)';
 
 interface Looks {
   entry: boolean;
@@ -179,11 +189,11 @@ export function InputBox({
           setFocused(true);
           onFocus?.(event);
         }}
-        placeholderTextColor={entry ? color.inkSubtle : color.inkMuted}
+        placeholderTextColor={capitals ? HIDDEN : entry ? color.inkSubtle : color.inkMuted}
         {...(capitals ? { cursorColor: color.ink } : {})}
         style={[wordsLook(looks, inset), capitals && styles.hidden]}
       />
-      {typed === '' ? null : <Capitals disabled={disabled} inset={inset} typed={typed} />}
+      {capitals ? <Capitals disabled={disabled} inset={inset} placeholder={field.placeholder} typed={typed} /> : null}
       {trailing}
     </View>
   );
@@ -232,7 +242,7 @@ const styles = StyleSheet.create({
   over: { ...StyleSheet.absoluteFill, justifyContent: 'center', pointerEvents: 'none' },
   // As tall as its line, centred in the box as the field's own words are.
   even: { flexGrow: 0, fontFamily: EVEN_FONT },
-  // From the start, so that the caret never moves with a change of font. Android draws a field whose colour is
-  // 'transparent' in its default ink: white at no alpha hides the words.
-  hidden: { fontFamily: EVEN_FONT, color: 'rgba(255, 255, 255, 0)' },
+  // From the start, so that the caret never moves with a change of font.
+  hidden: { fontFamily: EVEN_FONT, color: HIDDEN },
+  placeholder: { flexGrow: 0, color: color.inkMuted },
 });
