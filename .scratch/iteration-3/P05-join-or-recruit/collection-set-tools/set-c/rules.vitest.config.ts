@@ -12,6 +12,7 @@ export default defineConfig({
     root: fileURLToPath(new URL('../../../../../main-server', import.meta.url)),
     include: [fileURLToPath(new URL('rules.run.ts', import.meta.url))],
     globals: true,
+    testTimeout: 120_000,
   },
   server: { fs: { strict: false } },
 });

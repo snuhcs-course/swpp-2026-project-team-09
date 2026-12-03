@@ -44,12 +44,12 @@
           "n": 11
          },
          "title": {
-          "k": 7,
+          "k": 10,
           "n": 11
          },
          "invented": 0,
          "everyRight": {
-          "k": 5,
+          "k": 8,
           "n": 29
          }
         },
@@ -72,12 +72,12 @@
        "steps": {
         "events": {
          "found": 0,
-         "missed": 25,
+         "missed": 20,
          "wronglyTaken": 0,
-         "rightlyLeft": 5,
+         "rightlyLeft": 10,
          "recall": {
           "k": 0,
-          "n": 25
+          "n": 20
          },
          "precision": {
           "k": 0,
@@ -87,7 +87,7 @@
         "sittings": {
          "found": {
           "k": 0,
-          "n": 64
+          "n": 59
          },
          "start": {
           "k": 0,
@@ -108,7 +108,7 @@
          "invented": 0,
          "everyRight": {
           "k": 0,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -130,12 +130,12 @@
        "steps": {
         "events": {
          "found": 11,
-         "missed": 43,
+         "missed": 38,
          "wronglyTaken": 0,
-         "rightlyLeft": 6,
+         "rightlyLeft": 11,
          "recall": {
           "k": 11,
-          "n": 54
+          "n": 49
          },
          "precision": {
           "k": 11,
@@ -145,7 +145,7 @@
         "sittings": {
          "found": {
           "k": 11,
-          "n": 104
+          "n": 99
          },
          "start": {
           "k": 10,
@@ -160,13 +160,13 @@
           "n": 11
          },
          "title": {
-          "k": 7,
+          "k": 10,
           "n": 11
          },
          "invented": 0,
          "everyRight": {
-          "k": 5,
-          "n": 54
+          "k": 8,
+          "n": 49
          }
         },
         "published": {
@@ -223,12 +223,12 @@
           "n": 11
          },
          "title": {
-          "k": 7,
+          "k": 10,
           "n": 11
          },
          "invented": 0,
          "everyRight": {
-          "k": 5,
+          "k": 8,
           "n": 29
          }
         },
@@ -251,12 +251,12 @@
        "steps": {
         "events": {
          "found": 0,
-         "missed": 25,
+         "missed": 20,
          "wronglyTaken": 0,
-         "rightlyLeft": 5,
+         "rightlyLeft": 10,
          "recall": {
           "k": 0,
-          "n": 25
+          "n": 20
          },
          "precision": {
           "k": 0,
@@ -266,7 +266,7 @@
         "sittings": {
          "found": {
           "k": 0,
-          "n": 64
+          "n": 59
          },
          "start": {
           "k": 0,
@@ -287,7 +287,7 @@
          "invented": 0,
          "everyRight": {
           "k": 0,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -309,12 +309,12 @@
        "steps": {
         "events": {
          "found": 11,
-         "missed": 43,
+         "missed": 38,
          "wronglyTaken": 0,
-         "rightlyLeft": 6,
+         "rightlyLeft": 11,
          "recall": {
           "k": 11,
-          "n": 54
+          "n": 49
          },
          "precision": {
           "k": 11,
@@ -324,7 +324,7 @@
         "sittings": {
          "found": {
           "k": 11,
-          "n": 104
+          "n": 99
          },
          "start": {
           "k": 10,
@@ -339,13 +339,13 @@
           "n": 11
          },
          "title": {
-          "k": 7,
+          "k": 10,
           "n": 11
          },
          "invented": 0,
          "everyRight": {
-          "k": 5,
-          "n": 54
+          "k": 8,
+          "n": 49
          }
         },
         "published": {
@@ -636,7 +636,7 @@
     },
     {
      "id": "c-104",
-     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 (1회차)",
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법",
      "takenAsEvent": false,
      "sittings": []
     },
@@ -720,7 +720,7 @@
     },
     {
      "id": "c-151",
-     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사 (1회차)",
+     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사",
      "takenAsEvent": false,
      "sittings": []
     },
@@ -738,13 +738,13 @@
     },
     {
      "id": "c-157",
-     "title": "Group Counseling Program <Rethinking Relationships> (1회차)",
+     "title": "Group Counseling Program <Rethinking Relationships>",
      "takenAsEvent": false,
      "sittings": []
     },
     {
      "id": "c-160",
-     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov) (1회차)",
+     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov)",
      "takenAsEvent": false,
      "sittings": []
     },
@@ -859,12 +859,12 @@
           "n": 34
          },
          "title": {
-          "k": 16,
+          "k": 26,
           "n": 34
          },
          "invented": 0,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -886,44 +886,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 24,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 4,
+         "found": 20,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 5,
          "recall": {
-          "k": 24,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 24,
+          "k": 20,
           "n": 25
          }
         },
         "sittings": {
          "found": {
-          "k": 60,
-          "n": 64
+          "k": 56,
+          "n": 59
          },
          "start": {
-          "k": 60,
-          "n": 60
+          "k": 56,
+          "n": 56
          },
          "end": {
           "k": 49,
-          "n": 60
+          "n": 56
          },
          "place": {
-          "k": 50,
-          "n": 60
+          "k": 46,
+          "n": 56
          },
          "title": {
-          "k": 33,
-          "n": 60
+          "k": 35,
+          "n": 56
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
-          "k": 9,
-          "n": 25
+          "k": 11,
+          "n": 20
          }
         },
         "published": {
@@ -944,44 +944,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 5,
+         "found": 49,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 6,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 49,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 49,
           "n": 54
          }
         },
         "sittings": {
          "found": {
-          "k": 94,
-          "n": 104
+          "k": 90,
+          "n": 99
          },
          "start": {
-          "k": 87,
-          "n": 94
+          "k": 83,
+          "n": 90
          },
          "end": {
           "k": 77,
-          "n": 94
+          "n": 90
          },
          "place": {
-          "k": 82,
-          "n": 94
+          "k": 78,
+          "n": 90
          },
          "title": {
-          "k": 49,
-          "n": 94
+          "k": 61,
+          "n": 90
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
-          "k": 21,
-          "n": 54
+          "k": 33,
+          "n": 49
          }
         },
         "published": {
@@ -1038,12 +1038,12 @@
           "n": 34
          },
          "title": {
-          "k": 16,
+          "k": 26,
           "n": 34
          },
          "invented": 0,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -1065,44 +1065,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 24,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 4,
+         "found": 20,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 5,
          "recall": {
-          "k": 24,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 24,
+          "k": 20,
           "n": 25
          }
         },
         "sittings": {
          "found": {
-          "k": 60,
-          "n": 64
+          "k": 56,
+          "n": 59
          },
          "start": {
-          "k": 60,
-          "n": 60
+          "k": 56,
+          "n": 56
          },
          "end": {
           "k": 49,
-          "n": 60
+          "n": 56
          },
          "place": {
-          "k": 50,
-          "n": 60
+          "k": 46,
+          "n": 56
          },
          "title": {
-          "k": 33,
-          "n": 60
+          "k": 35,
+          "n": 56
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
-          "k": 9,
-          "n": 25
+          "k": 11,
+          "n": 20
          }
         },
         "published": {
@@ -1123,44 +1123,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 5,
+         "found": 49,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 6,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 49,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 49,
           "n": 54
          }
         },
         "sittings": {
          "found": {
-          "k": 94,
-          "n": 104
+          "k": 90,
+          "n": 99
          },
          "start": {
-          "k": 87,
-          "n": 94
+          "k": 83,
+          "n": 90
          },
          "end": {
           "k": 77,
-          "n": 94
+          "n": 90
          },
          "place": {
-          "k": 82,
-          "n": 94
+          "k": 78,
+          "n": 90
          },
          "title": {
-          "k": 49,
-          "n": 94
+          "k": 61,
+          "n": 90
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
-          "k": 21,
-          "n": 54
+          "k": 33,
+          "n": 49
          }
         },
         "published": {
@@ -1602,7 +1602,7 @@
     },
     {
      "id": "c-104",
-     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 (1회차)",
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -1894,7 +1894,7 @@
     },
     {
      "id": "c-151",
-     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사 (1회차)",
+     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -1943,7 +1943,7 @@
     },
     {
      "id": "c-157",
-     "title": "Group Counseling Program <Rethinking Relationships> (1회차)",
+     "title": "Group Counseling Program <Rethinking Relationships>",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -2006,7 +2006,7 @@
     },
     {
      "id": "c-160",
-     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov) (1회차)",
+     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov)",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -2270,12 +2270,12 @@
           "n": 36
          },
          "title": {
-          "k": 17,
+          "k": 27,
           "n": 36
          },
          "invented": 0,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -2297,44 +2297,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 24,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 4,
+         "found": 20,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 5,
          "recall": {
-          "k": 24,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 24,
+          "k": 20,
           "n": 25
          }
         },
         "sittings": {
          "found": {
-          "k": 60,
-          "n": 64
+          "k": 56,
+          "n": 59
          },
          "start": {
-          "k": 60,
-          "n": 60
+          "k": 56,
+          "n": 56
          },
          "end": {
           "k": 49,
-          "n": 60
+          "n": 56
          },
          "place": {
-          "k": 50,
-          "n": 60
+          "k": 46,
+          "n": 56
          },
          "title": {
-          "k": 33,
-          "n": 60
+          "k": 35,
+          "n": 56
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
-          "k": 9,
-          "n": 25
+          "k": 11,
+          "n": 20
          }
         },
         "published": {
@@ -2355,44 +2355,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 5,
+         "found": 49,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 6,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 49,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 49,
           "n": 54
          }
         },
         "sittings": {
          "found": {
-          "k": 96,
-          "n": 104
+          "k": 92,
+          "n": 99
          },
          "start": {
-          "k": 89,
-          "n": 96
+          "k": 85,
+          "n": 92
          },
          "end": {
           "k": 77,
-          "n": 96
+          "n": 92
          },
          "place": {
-          "k": 83,
-          "n": 96
+          "k": 79,
+          "n": 92
          },
          "title": {
-          "k": 50,
-          "n": 96
+          "k": 62,
+          "n": 92
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
-          "k": 21,
-          "n": 54
+          "k": 33,
+          "n": 49
          }
         },
         "published": {
@@ -2449,12 +2449,12 @@
           "n": 36
          },
          "title": {
-          "k": 17,
+          "k": 27,
           "n": 36
          },
          "invented": 0,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -2476,44 +2476,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 24,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 4,
+         "found": 20,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 5,
          "recall": {
-          "k": 24,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 24,
+          "k": 20,
           "n": 25
          }
         },
         "sittings": {
          "found": {
-          "k": 60,
-          "n": 64
+          "k": 56,
+          "n": 59
          },
          "start": {
-          "k": 60,
-          "n": 60
+          "k": 56,
+          "n": 56
          },
          "end": {
           "k": 49,
-          "n": 60
+          "n": 56
          },
          "place": {
-          "k": 50,
-          "n": 60
+          "k": 46,
+          "n": 56
          },
          "title": {
-          "k": 33,
-          "n": 60
+          "k": 35,
+          "n": 56
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
-          "k": 9,
-          "n": 25
+          "k": 11,
+          "n": 20
          }
         },
         "published": {
@@ -2534,44 +2534,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 5,
+         "found": 49,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 6,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 49,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 49,
           "n": 54
          }
         },
         "sittings": {
          "found": {
-          "k": 96,
-          "n": 104
+          "k": 92,
+          "n": 99
          },
          "start": {
-          "k": 89,
-          "n": 96
+          "k": 85,
+          "n": 92
          },
          "end": {
           "k": 77,
-          "n": 96
+          "n": 92
          },
          "place": {
-          "k": 83,
-          "n": 96
+          "k": 79,
+          "n": 92
          },
          "title": {
-          "k": 50,
-          "n": 96
+          "k": 62,
+          "n": 92
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
-          "k": 21,
-          "n": 54
+          "k": 33,
+          "n": 49
          }
         },
         "published": {
@@ -3020,7 +3020,7 @@
     },
     {
      "id": "c-104",
-     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 (1회차)",
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -3312,7 +3312,7 @@
     },
     {
      "id": "c-151",
-     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사 (1회차)",
+     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -3361,7 +3361,7 @@
     },
     {
      "id": "c-157",
-     "title": "Group Counseling Program <Rethinking Relationships> (1회차)",
+     "title": "Group Counseling Program <Rethinking Relationships>",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -3424,7 +3424,7 @@
     },
     {
      "id": "c-160",
-     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov) (1회차)",
+     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov)",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -3688,12 +3688,12 @@
           "n": 36
          },
          "title": {
-          "k": 16,
+          "k": 26,
           "n": 36
          },
          "invented": 1,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -3715,44 +3715,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 24,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 4,
+         "found": 20,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 5,
          "recall": {
-          "k": 24,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 24,
+          "k": 20,
           "n": 25
          }
         },
         "sittings": {
          "found": {
-          "k": 60,
-          "n": 64
+          "k": 56,
+          "n": 59
          },
          "start": {
-          "k": 60,
-          "n": 60
+          "k": 56,
+          "n": 56
          },
          "end": {
           "k": 49,
-          "n": 60
+          "n": 56
          },
          "place": {
-          "k": 50,
-          "n": 60
+          "k": 46,
+          "n": 56
          },
          "title": {
-          "k": 33,
-          "n": 60
+          "k": 35,
+          "n": 56
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
-          "k": 9,
-          "n": 25
+          "k": 11,
+          "n": 20
          }
         },
         "published": {
@@ -3773,44 +3773,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 5,
+         "found": 49,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 6,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 49,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 49,
           "n": 54
          }
         },
         "sittings": {
          "found": {
-          "k": 96,
-          "n": 104
+          "k": 92,
+          "n": 99
          },
          "start": {
-          "k": 89,
-          "n": 96
+          "k": 85,
+          "n": 92
          },
          "end": {
           "k": 77,
-          "n": 96
+          "n": 92
          },
          "place": {
-          "k": 83,
-          "n": 96
+          "k": 79,
+          "n": 92
          },
          "title": {
-          "k": 49,
-          "n": 96
+          "k": 61,
+          "n": 92
          },
-         "invented": 220,
+         "invented": 224,
          "everyRight": {
-          "k": 21,
-          "n": 54
+          "k": 33,
+          "n": 49
          }
         },
         "published": {
@@ -3867,12 +3867,12 @@
           "n": 36
          },
          "title": {
-          "k": 16,
+          "k": 26,
           "n": 36
          },
          "invented": 1,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -3894,44 +3894,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 24,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 4,
+         "found": 20,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 5,
          "recall": {
-          "k": 24,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 24,
+          "k": 20,
           "n": 25
          }
         },
         "sittings": {
          "found": {
-          "k": 60,
-          "n": 64
+          "k": 56,
+          "n": 59
          },
          "start": {
-          "k": 60,
-          "n": 60
+          "k": 56,
+          "n": 56
          },
          "end": {
           "k": 49,
-          "n": 60
+          "n": 56
          },
          "place": {
-          "k": 50,
-          "n": 60
+          "k": 46,
+          "n": 56
          },
          "title": {
-          "k": 33,
-          "n": 60
+          "k": 35,
+          "n": 56
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
-          "k": 9,
-          "n": 25
+          "k": 11,
+          "n": 20
          }
         },
         "published": {
@@ -3952,44 +3952,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 5,
+         "found": 49,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 6,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 49,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 49,
           "n": 54
          }
         },
         "sittings": {
          "found": {
-          "k": 96,
-          "n": 104
+          "k": 92,
+          "n": 99
          },
          "start": {
-          "k": 89,
-          "n": 96
+          "k": 85,
+          "n": 92
          },
          "end": {
           "k": 77,
-          "n": 96
+          "n": 92
          },
          "place": {
-          "k": 83,
-          "n": 96
+          "k": 79,
+          "n": 92
          },
          "title": {
-          "k": 49,
-          "n": 96
+          "k": 61,
+          "n": 92
          },
-         "invented": 220,
+         "invented": 224,
          "everyRight": {
-          "k": 21,
-          "n": 54
+          "k": 33,
+          "n": 49
          }
         },
         "published": {
@@ -4445,7 +4445,7 @@
     },
     {
      "id": "c-104",
-     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 (1회차)",
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -4737,7 +4737,7 @@
     },
     {
      "id": "c-151",
-     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사 (1회차)",
+     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -4786,7 +4786,7 @@
     },
     {
      "id": "c-157",
-     "title": "Group Counseling Program <Rethinking Relationships> (1회차)",
+     "title": "Group Counseling Program <Rethinking Relationships>",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -4849,7 +4849,7 @@
     },
     {
      "id": "c-160",
-     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov) (1회차)",
+     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov)",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -5113,12 +5113,12 @@
           "n": 12
          },
          "title": {
-          "k": 7,
+          "k": 11,
           "n": 12
          },
          "invented": 0,
          "everyRight": {
-          "k": 5,
+          "k": 9,
           "n": 29
          }
         },
@@ -5141,12 +5141,12 @@
        "steps": {
         "events": {
          "found": 6,
-         "missed": 19,
+         "missed": 14,
          "wronglyTaken": 0,
-         "rightlyLeft": 5,
+         "rightlyLeft": 10,
          "recall": {
           "k": 6,
-          "n": 25
+          "n": 20
          },
          "precision": {
           "k": 6,
@@ -5156,7 +5156,7 @@
         "sittings": {
          "found": {
           "k": 13,
-          "n": 64
+          "n": 59
          },
          "start": {
           "k": 13,
@@ -5177,7 +5177,7 @@
          "invented": 0,
          "everyRight": {
           "k": 6,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -5199,12 +5199,12 @@
        "steps": {
         "events": {
          "found": 18,
-         "missed": 36,
+         "missed": 31,
          "wronglyTaken": 0,
-         "rightlyLeft": 6,
+         "rightlyLeft": 11,
          "recall": {
           "k": 18,
-          "n": 54
+          "n": 49
          },
          "precision": {
           "k": 18,
@@ -5214,7 +5214,7 @@
         "sittings": {
          "found": {
           "k": 25,
-          "n": 104
+          "n": 99
          },
          "start": {
           "k": 24,
@@ -5229,13 +5229,13 @@
           "n": 25
          },
          "title": {
-          "k": 20,
+          "k": 24,
           "n": 25
          },
          "invented": 0,
          "everyRight": {
-          "k": 11,
-          "n": 54
+          "k": 15,
+          "n": 49
          }
         },
         "published": {
@@ -5292,12 +5292,12 @@
           "n": 12
          },
          "title": {
-          "k": 7,
+          "k": 11,
           "n": 12
          },
          "invented": 0,
          "everyRight": {
-          "k": 5,
+          "k": 9,
           "n": 29
          }
         },
@@ -5320,12 +5320,12 @@
        "steps": {
         "events": {
          "found": 6,
-         "missed": 19,
+         "missed": 14,
          "wronglyTaken": 0,
-         "rightlyLeft": 5,
+         "rightlyLeft": 10,
          "recall": {
           "k": 6,
-          "n": 25
+          "n": 20
          },
          "precision": {
           "k": 6,
@@ -5335,7 +5335,7 @@
         "sittings": {
          "found": {
           "k": 13,
-          "n": 64
+          "n": 59
          },
          "start": {
           "k": 13,
@@ -5356,7 +5356,7 @@
          "invented": 0,
          "everyRight": {
           "k": 6,
-          "n": 25
+          "n": 20
          }
         },
         "published": {
@@ -5378,12 +5378,12 @@
        "steps": {
         "events": {
          "found": 18,
-         "missed": 36,
+         "missed": 31,
          "wronglyTaken": 0,
-         "rightlyLeft": 6,
+         "rightlyLeft": 11,
          "recall": {
           "k": 18,
-          "n": 54
+          "n": 49
          },
          "precision": {
           "k": 18,
@@ -5393,7 +5393,7 @@
         "sittings": {
          "found": {
           "k": 25,
-          "n": 104
+          "n": 99
          },
          "start": {
           "k": 24,
@@ -5408,13 +5408,13 @@
           "n": 25
          },
          "title": {
-          "k": 20,
+          "k": 24,
           "n": 25
          },
          "invented": 0,
          "everyRight": {
-          "k": 11,
-          "n": 54
+          "k": 15,
+          "n": 49
          }
         },
         "published": {
@@ -5713,7 +5713,7 @@
     },
     {
      "id": "c-104",
-     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 (1회차)",
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법",
      "takenAsEvent": false,
      "sittings": []
     },
@@ -5805,7 +5805,7 @@
     },
     {
      "id": "c-151",
-     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사 (1회차)",
+     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사",
      "takenAsEvent": false,
      "sittings": []
     },
@@ -5839,7 +5839,7 @@
     },
     {
      "id": "c-157",
-     "title": "Group Counseling Program <Rethinking Relationships> (1회차)",
+     "title": "Group Counseling Program <Rethinking Relationships>",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -5902,7 +5902,7 @@
     },
     {
      "id": "c-160",
-     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov) (1회차)",
+     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov)",
      "takenAsEvent": false,
      "sittings": []
     },
@@ -6033,12 +6033,12 @@
           "n": 38
          },
          "title": {
-          "k": 15,
+          "k": 25,
           "n": 38
          },
          "invented": 1,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -6060,44 +6060,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 25,
+         "found": 20,
          "missed": 0,
-         "wronglyTaken": 2,
+         "wronglyTaken": 7,
          "rightlyLeft": 3,
          "recall": {
-          "k": 25,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 25,
+          "k": 20,
           "n": 27
          }
         },
         "sittings": {
          "found": {
-          "k": 64,
-          "n": 64
+          "k": 59,
+          "n": 59
          },
          "start": {
-          "k": 64,
-          "n": 64
+          "k": 59,
+          "n": 59
          },
          "end": {
           "k": 58,
-          "n": 64
+          "n": 59
          },
          "place": {
-          "k": 57,
-          "n": 64
+          "k": 53,
+          "n": 59
          },
          "title": {
-          "k": 41,
-          "n": 64
+          "k": 43,
+          "n": 59
          },
-         "invented": 342,
+         "invented": 347,
          "everyRight": {
-          "k": 12,
-          "n": 25
+          "k": 14,
+          "n": 20
          }
         },
         "published": {
@@ -6118,44 +6118,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
+         "found": 48,
          "missed": 1,
-         "wronglyTaken": 2,
+         "wronglyTaken": 7,
          "rightlyLeft": 4,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 48,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 48,
           "n": 55
          }
         },
         "sittings": {
          "found": {
-          "k": 102,
-          "n": 104
+          "k": 97,
+          "n": 99
          },
          "start": {
-          "k": 100,
-          "n": 102
+          "k": 95,
+          "n": 97
          },
          "end": {
           "k": 94,
-          "n": 102
+          "n": 97
          },
          "place": {
-          "k": 94,
-          "n": 102
+          "k": 90,
+          "n": 97
          },
          "title": {
-          "k": 56,
-          "n": 102
+          "k": 68,
+          "n": 97
          },
-         "invented": 343,
+         "invented": 348,
          "everyRight": {
-          "k": 24,
-          "n": 54
+          "k": 36,
+          "n": 49
          }
         },
         "published": {
@@ -6212,12 +6212,12 @@
           "n": 38
          },
          "title": {
-          "k": 15,
+          "k": 25,
           "n": 38
          },
          "invented": 1,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -6239,44 +6239,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 25,
+         "found": 20,
          "missed": 0,
-         "wronglyTaken": 2,
+         "wronglyTaken": 7,
          "rightlyLeft": 3,
          "recall": {
-          "k": 25,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 25,
+          "k": 20,
           "n": 27
          }
         },
         "sittings": {
          "found": {
-          "k": 64,
-          "n": 64
+          "k": 59,
+          "n": 59
          },
          "start": {
-          "k": 64,
-          "n": 64
+          "k": 59,
+          "n": 59
          },
          "end": {
           "k": 58,
-          "n": 64
+          "n": 59
          },
          "place": {
-          "k": 57,
-          "n": 64
+          "k": 53,
+          "n": 59
          },
          "title": {
-          "k": 41,
-          "n": 64
+          "k": 43,
+          "n": 59
          },
-         "invented": 342,
+         "invented": 347,
          "everyRight": {
-          "k": 12,
-          "n": 25
+          "k": 14,
+          "n": 20
          }
         },
         "published": {
@@ -6297,44 +6297,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
+         "found": 48,
          "missed": 1,
-         "wronglyTaken": 2,
+         "wronglyTaken": 7,
          "rightlyLeft": 4,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 48,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 48,
           "n": 55
          }
         },
         "sittings": {
          "found": {
-          "k": 102,
-          "n": 104
+          "k": 97,
+          "n": 99
          },
          "start": {
-          "k": 100,
-          "n": 102
+          "k": 95,
+          "n": 97
          },
          "end": {
           "k": 94,
-          "n": 102
+          "n": 97
          },
          "place": {
-          "k": 94,
-          "n": 102
+          "k": 90,
+          "n": 97
          },
          "title": {
-          "k": 56,
-          "n": 102
+          "k": 68,
+          "n": 97
          },
-         "invented": 343,
+         "invented": 348,
          "everyRight": {
-          "k": 24,
-          "n": 54
+          "k": 36,
+          "n": 49
          }
         },
         "published": {
@@ -6831,7 +6831,7 @@
     },
     {
      "id": "c-104",
-     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 (1회차)",
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -7201,7 +7201,7 @@
     },
     {
      "id": "c-151",
-     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사 (1회차)",
+     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -7250,7 +7250,7 @@
     },
     {
      "id": "c-157",
-     "title": "Group Counseling Program <Rethinking Relationships> (1회차)",
+     "title": "Group Counseling Program <Rethinking Relationships>",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -7313,7 +7313,7 @@
     },
     {
      "id": "c-160",
-     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov) (1회차)",
+     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov)",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -7585,12 +7585,12 @@
           "n": 34
          },
          "title": {
-          "k": 16,
+          "k": 26,
           "n": 34
          },
          "invented": 0,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -7612,44 +7612,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 24,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 4,
+         "found": 20,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 5,
          "recall": {
-          "k": 24,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 24,
+          "k": 20,
           "n": 25
          }
         },
         "sittings": {
          "found": {
-          "k": 60,
-          "n": 64
+          "k": 56,
+          "n": 59
          },
          "start": {
-          "k": 60,
-          "n": 60
+          "k": 56,
+          "n": 56
          },
          "end": {
           "k": 49,
-          "n": 60
+          "n": 56
          },
          "place": {
-          "k": 50,
-          "n": 60
+          "k": 46,
+          "n": 56
          },
          "title": {
-          "k": 33,
-          "n": 60
+          "k": 35,
+          "n": 56
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
-          "k": 9,
-          "n": 25
+          "k": 11,
+          "n": 20
          }
         },
         "published": {
@@ -7670,44 +7670,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 5,
+         "found": 49,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 6,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 49,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 49,
           "n": 54
          }
         },
         "sittings": {
          "found": {
-          "k": 94,
-          "n": 104
+          "k": 90,
+          "n": 99
          },
          "start": {
-          "k": 87,
-          "n": 94
+          "k": 83,
+          "n": 90
          },
          "end": {
           "k": 77,
-          "n": 94
+          "n": 90
          },
          "place": {
-          "k": 82,
-          "n": 94
+          "k": 78,
+          "n": 90
          },
          "title": {
-          "k": 49,
-          "n": 94
+          "k": 61,
+          "n": 90
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
-          "k": 21,
-          "n": 54
+          "k": 33,
+          "n": 49
          }
         },
         "published": {
@@ -7764,12 +7764,12 @@
           "n": 34
          },
          "title": {
-          "k": 16,
+          "k": 26,
           "n": 34
          },
          "invented": 0,
          "everyRight": {
-          "k": 12,
+          "k": 22,
           "n": 29
          }
         },
@@ -7791,44 +7791,44 @@
        "group": "extra.snu",
        "steps": {
         "events": {
-         "found": 24,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 4,
+         "found": 20,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 5,
          "recall": {
-          "k": 24,
-          "n": 25
+          "k": 20,
+          "n": 20
          },
          "precision": {
-          "k": 24,
+          "k": 20,
           "n": 25
          }
         },
         "sittings": {
          "found": {
-          "k": 60,
-          "n": 64
+          "k": 56,
+          "n": 59
          },
          "start": {
-          "k": 60,
-          "n": 60
+          "k": 56,
+          "n": 56
          },
          "end": {
           "k": 49,
-          "n": 60
+          "n": 56
          },
          "place": {
-          "k": 50,
-          "n": 60
+          "k": 46,
+          "n": 56
          },
          "title": {
-          "k": 33,
-          "n": 60
+          "k": 35,
+          "n": 56
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
-          "k": 9,
-          "n": 25
+          "k": 11,
+          "n": 20
          }
         },
         "published": {
@@ -7849,44 +7849,44 @@
        "group": "Both",
        "steps": {
         "events": {
-         "found": 53,
-         "missed": 1,
-         "wronglyTaken": 1,
-         "rightlyLeft": 5,
+         "found": 49,
+         "missed": 0,
+         "wronglyTaken": 5,
+         "rightlyLeft": 6,
          "recall": {
-          "k": 53,
-          "n": 54
+          "k": 49,
+          "n": 49
          },
          "precision": {
-          "k": 53,
+          "k": 49,
           "n": 54
          }
         },
         "sittings": {
          "found": {
-          "k": 94,
-          "n": 104
+          "k": 90,
+          "n": 99
          },
          "start": {
-          "k": 87,
-          "n": 94
+          "k": 83,
+          "n": 90
          },
          "end": {
           "k": 77,
-          "n": 94
+          "n": 90
          },
          "place": {
-          "k": 82,
-          "n": 94
+          "k": 78,
+          "n": 90
          },
          "title": {
-          "k": 49,
-          "n": 94
+          "k": 61,
+          "n": 90
          },
-         "invented": 219,
+         "invented": 223,
          "everyRight": {
-          "k": 21,
-          "n": 54
+          "k": 33,
+          "n": 49
          }
         },
         "published": {
@@ -8328,7 +8328,7 @@
     },
     {
      "id": "c-104",
-     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 (1회차)",
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -8620,7 +8620,7 @@
     },
     {
      "id": "c-151",
-     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사 (1회차)",
+     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -8669,7 +8669,7 @@
     },
     {
      "id": "c-157",
-     "title": "Group Counseling Program <Rethinking Relationships> (1회차)",
+     "title": "Group Counseling Program <Rethinking Relationships>",
      "takenAsEvent": true,
      "sittings": [
       {
@@ -8732,7 +8732,7 @@
     },
     {
      "id": "c-160",
-     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov) (1회차)",
+     "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov)",
      "takenAsEvent": true,
      "sittings": [
       {

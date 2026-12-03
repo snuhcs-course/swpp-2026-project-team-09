@@ -66,11 +66,11 @@ function isLeftOut(day: string, except: string[]): boolean {
   });
 }
 
-// One sitting is the post's title. Several: "title · name" for a sitting with a name of its own, "title (n일차)" for
-// the open days of a period, counted within it, and "title (n회차)" by start order for the rest.
+// One sitting is the post's title, named or not. Several: "title · name" for a sitting with a name of its own, "title
+// (n일차)" for the open days of a period, counted within it, and "title (n회차)" by start order for the unnamed rest.
 export function titlesOf(title: string, rows: Titled[]): string[] {
   if (rows.length === 1) {
-    return [rows[0].name === null ? title : `${title} · ${rows[0].name}`];
+    return [title];
   }
   const order = rows.map((row, index) => ({ row, index })).toSorted((x, y) => x.row.start.localeCompare(y.row.start));
   const titles: string[] = [];

@@ -40,6 +40,15 @@ function ofOutputs(outputs: OutputSession[]): SystemSitting[] {
   }));
 }
 
+// The post's own title: the worker gives each session of a post with several "title (n회차)", and the read post the
+// first session's.
+export function ownTitle({ title, sessions }: ReadPost): string {
+  const suffix = ` (${sessions[0]?.number ?? 1}회차)`;
+  const base = title.endsWith(suffix) ? title.slice(0, -suffix.length) : title;
+  const isEachRound = sessions.every((session) => session.title === `${base} (${session.number}회차)`);
+  return sessions.length > 1 && isEachRound ? base : title;
+}
+
 function systemPost(
   id: string,
   post: ReadPost,
@@ -47,7 +56,7 @@ function systemPost(
   judgement: StoredJudgement | null,
 ): SystemPost {
   const takenByRules = sittings.some(({ published }) => published);
-  return { id, title: post.title, takenAsEvent: judgement?.answer?.announcesEvent ?? takenByRules, sittings };
+  return { id, title: ownTitle(post), takenAsEvent: judgement?.answer?.announcesEvent ?? takenByRules, sittings };
 }
 
 export function rulesAlone(id: string, post: ReadPost): SystemPost {
