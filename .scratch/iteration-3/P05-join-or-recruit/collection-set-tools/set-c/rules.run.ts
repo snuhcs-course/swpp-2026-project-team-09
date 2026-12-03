@@ -19,14 +19,23 @@ it('reads set C with the rules', async () => {
     const record = saved.get(post);
     if (record === undefined) throw new Error(`${post} is not in posts.yaml`);
     try {
-      const read = readPost(record, savedPage(post), parsers, places);
+      const html = savedPage(post);
+      const read = readPost(record, html, parsers, places);
+      // What the worker's parser wrote, before the message's schema: where each time was read, and as what.
+      const raw = (record.source === 'snu_events' ? parsers.snuEvents(html, record.key) : parsers.extraSnu(html, record.key)) as {
+        sessions: { start: string | null; end: string | null; readFrom: string | null }[];
+      };
       return {
         id,
         post,
         source: record.source,
         title: read.title,
         descriptionLength: read.description.length,
-        sessions: read.sessions.map(({ number, startsAt, endsAt, place, placeId, readByRules }) => ({
+        description: read.description,
+        sessions: read.sessions.map(({ number, startsAt, endsAt, place, placeId, readByRules }, index) => ({
+          start: raw.sessions[index]?.start ?? null,
+          end: raw.sessions[index]?.end ?? null,
+          readFrom: raw.sessions[index]?.readFrom ?? null,
           number,
           startsAt,
           endsAt,

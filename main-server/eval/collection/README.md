@@ -67,6 +67,27 @@ A second set for the whole collection step, the rules and the AI together, repor
   | extra.snu | 100   | 5                       | 95               | 0          | 159 (26)             |
   | Both      | 200   | 45                      | 155              | 0          | 259 (66)             |
 
+- **Why the rules leave a session unpublished**, by the first check it fails (`isReadByRules`: a time read from the body, with a time of day, and a place that names a Place). The kinds of place were set by hand from the place lines (`set-c/reasons.py`):
+
+  | First failing check                              | SNU Now | extra.snu |
+  | ------------------------------------------------ | ------- | --------- |
+  | No time read at all                              | 0       | 4         |
+  | Time read from the header only                   | 27      | —         |
+  | A day without a time of day                      | 11      | 0         |
+  | Over a day, or no end                            | —       | 60        |
+  | Time fine, place names no Place                  | 22      | 69        |
+  | — online                                         | 2       | 8         |
+  | — off campus                                     | 2       | 4         |
+  | — a campus place the list lacks                  | 0       | 3         |
+  | — a Place written oddly: a building number alone | 1       | 40        |
+  | — a Place written oddly: otherwise               | 11      | 12        |
+  | — no place given (or "추후 공지")                | 6       | 2         |
+  | Other                                            | 0       | 0         |
+  | Unpublished sessions                             | 60      | 133       |
+
+  "A building number alone" is a Place's number with no 서울대 (`906동 3층 세미나실`), which the rule refuses on purpose. "Otherwise" is a Place with other words around it (`SNU Commons 학생회관 2층 라운지`, `국제처 1층 라운지(152동, CJ International Center)`, `서울대학교 콘서트홀`). The off-campus ones include `의학연구원` on the Yeongeon campus. `—`: extra.snu reads no time from a header, and an SNU Now post gets no over-a-day check.
+
+- **SNU Now posts with several sittings and one session:** one post has more than one line labelled with 일시, 일정, 일자 or 날짜 (not an application period): 178760, three programmes on three `교육일자` lines. Three more name several sittings on one line: 178496 (two dates), 178556 and 179330 (weekly). A `시간:` line under an `일시:` line, as in the 「정책&지식」 forum posts, is one sitting and is not counted.
 - **Across Sources:** two SNU Now posts link to a programme in the set: 178760 → `PGM012002417` and 178520 → `PGM012002409`. Several programmes are rounds of one series (힐링요가, OpenLnL, Field Connection, SNU AI.MED Talks), each its own programme.
 - **Labels** take the shape of `labels/a.owner.yaml` (`labelsASchema`), with `c-` ids.
 
