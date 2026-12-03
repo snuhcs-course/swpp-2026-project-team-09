@@ -38,6 +38,8 @@ export interface Kept {
   raw: Record<string, string[]>;
   usage: { calls: number; tokens: Tokens; costUsd: number };
   modelIds: string[];
+  // Milliseconds of each call, in the order asked. Files before 2026-12-03's k runs have none.
+  ms?: number[];
 }
 
 const EMPTY: Kept = {
@@ -78,7 +80,9 @@ export function recording(model: Model, kept: Kept, current: { post: string }, p
   const middleware: LanguageModelMiddleware = {
     specificationVersion: 'v3',
     wrapGenerate: async ({ doGenerate }) => {
+      const startedAt = performance.now();
       const result = await doGenerate();
+      kept.ms = [...(kept.ms ?? []), Math.round(performance.now() - startedAt)];
       const text = result.content.flatMap((part) => (part.type === 'text' ? [part.text] : [])).join('');
       kept.raw[current.post] = [...(kept.raw[current.post] ?? []), text];
       const { inputTokens, outputTokens } = result.usage;

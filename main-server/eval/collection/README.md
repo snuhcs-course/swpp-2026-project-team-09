@@ -137,6 +137,50 @@ A wrong merge there needs the AI to answer "same" for a session whose place name
 
 Set B (AI-led): the narrow terms held 18 sessions whose place failed. On 8 of them the AI answered same, all 8 right (b-035, b-048, b-075, b-090, b-093, b-094, b-105, b-109: the health-week posts against their programmes, AI.MED Talks 20th, 연구자 커리어 멘토링 7th), 0 wrong; on the other 10 it answered unsure or none, and they stay queued. 8 sessions is little evidence: none of them was a hard negative the AI called same.
 
+### How this follows the course
+
+The course's rules for evaluating an AI feature (Testing Documentation Guidelines p. 3; W8-1 "Testing (Part III)" pp. 28, 29, 33, 36; W11-1 p. 49; W11-2 "Alpha, Beta, and Release" p. 45), applied to the same-event step.
+
+1. **k = 3 independent runs** of the AI choice per pair, for the chosen method (`chosen-r1` to `chosen-r3`, each asked afresh). Per kind of pair: p, the share of the N × 3 decisions that were right; pass@3, the pairs right at least once; and pass^3, the pairs right in all three. **pass^3 is the one that counts here**: a pair must be decided the same right way every time, and a merge in one run of three is still a wrong merge.
+2. **Settings.** Model `anthropic/claude-haiku-5.5` through OpenRouter, as production calls it (`MODEL_IDS.openrouter`); the response names the dated model (`modelIds` in each `answers-*.json`). Temperature, top-p and seed are not sent, so the provider's defaults apply: OpenRouter takes no seed for this model, and each run is a sample. Structured output by the schema in `same-event-choice.ts`, at most 4,000 output tokens and 60 s per call, no retry but one on 429 or 529. Prompt: `INSTRUCTIONS` in `src/global-events/same-event-choice.ts` as of P05-145 (earlier wordings in `same-event-prompts.ts`). Reading: the Anthropic Judgements of A02's baseline (`collection-held-out-judgement-anthropic-cachebreakpoints-edd356ae.json`). Command, from `main-server/`, with the key exported for that command only:
+   `SAME_EVENT_PROVIDER=openrouter SAME_EVENT_BUDGET=3 SAME_EVENT_METHODS=chosen-r1,chosen-r2,chosen-r3 pnpm eval:collection:same-event`.
+3. **Balance.** Set B's held-out part: 32 true pairs against 64 others, of which 62 are hard negatives (34 another round, 21 same time another event, 7 in person or online) and 2 are other false pairs. Apart from it, 15 hard negatives written by hand are unit tests (`test/same-event-hard-negatives.unit.test.ts`), with 4 cases the candidates' window leaves out: they are written, not collected, so they are counted apart and never in a rate.
+4. **Efficiency**: calls per post, tokens and latency per call, in the table below (latency is the call's time as the run measured it, one call at a time).
+5. **Intervals.** Every rate below is k/N with its 95% Wilson interval, over set B's held-out part on the conditions in 2. Set B is small: an interval of 0.90–1.00 on 34 hard negatives is what "none merged" can show.
+6. **Raw answers for audit**: `eval/results/same-event-methods/answers-<method>.json` keep each call's choices, the model's raw text by post (`raw`), its tokens, cost and latency; `pairs-<method>.json` each pair's result. A rerun reads them and asks nothing.
+7. **Provenance.** Set B's labels are two people's, agreed (above, "정답의 출처"). Set D's are agents' (`SET-C.md`); before set D's figures are relied on, a person labels a calibration sample blind: `labels/d.calibration.md`, the 6 pairs the agents call the same event and 24 of the other 109 drawn with a fixed seed, with both posts' links. No one has been asked yet.
+8. **Freeze.** After its freeze a set's cases may be added, never removed or edited. Set B froze at the tag `eval-freeze-iter3-collection` (commit `e53fe85b`); set D at `111ea0dcb` (#1002), its last change; the written hard negatives at `47fdfb51b`.
+9. **Results per run, against thresholds** (`proposed`, not yet ruled): wrong merges = 0 in all 3 runs; true pairs merged or queued in all 3 runs ≥ 26/32 (0.8, the target `d2.recall-with-queue` already has in `thresholds.yaml`, which the step can reach: of the 32, 4 have no event or no time on a side to compare).
+
+| Kind                                                | N pairs | p (decisions right of N × 3) | pass@3            | pass^3            |
+| --------------------------------------------------- | ------- | ---------------------------- | ----------------- | ----------------- |
+| True pairs, merged                                  | 32      | 62/96 (0.55–0.73)            | 21/32 (0.48–0.80) | 20/32 (0.45–0.77) |
+| True pairs, merged or queued                        | 32      | 84/96 (0.79–0.93)            | 28/32 (0.72–0.95) | 28/32 (0.72–0.95) |
+| Hard negatives, another-round: not merged           | 34      | 102/102 (0.96–1.00)          | 34/34 (0.90–1.00) | 34/34 (0.90–1.00) |
+| Hard negatives, same-time-another-event: not merged | 21      | 63/63 (0.94–1.00)            | 21/21 (0.85–1.00) | 21/21 (0.85–1.00) |
+| Hard negatives, in-person-or-online: not merged     | 7       | 21/21 (0.85–1.00)            | 7/7 (0.65–1.00)   | 7/7 (0.65–1.00)   |
+| Other false pairs: not merged                       | 2       | 6/6 (0.61–1.00)              | 2/2 (0.34–1.00)   | 2/2 (0.34–1.00)   |
+
+Wrong merges per run (D1, strays included): 0, 0, 0.
+
+| Per run                                                | Value                         |
+| ------------------------------------------------------ | ----------------------------- |
+| New posts                                              | 71                            |
+| Calls                                                  | 31.0 (0.44 per new post)      |
+| Tokens in / out                                        | 95836 / 8833                  |
+| USD                                                    | 0.0140 (0.00020 per new post) |
+| Latency per call, p50 / p95 (N = 93 calls over 3 runs) | 1679 ms / 5700 ms             |
+
+| Run       | Date       | Commit                       | Wrong merges = 0 (proposed) | Merged or queued ≥ 26/32 (proposed) | Merged |
+| --------- | ---------- | ---------------------------- | --------------------------- | ----------------------------------- | ------ |
+| chosen-r1 | 2026-12-04 | `47fdfb51b` + the k-run code | PASS (0)                    | PASS (28/32)                        | 21/32  |
+| chosen-r2 | 2026-12-04 | the same                     | PASS (0)                    | PASS (28/32)                        | 21/32  |
+| chosen-r3 | 2026-12-04 | the same                     | PASS (0)                    | PASS (28/32)                        | 20/32  |
+
+Failure analysis: b-029 (LnL residents only ↔ OpenLnL, 10/19) was merged in 2 runs of 3 and queued in the third, where the AI said unsure, which pass^3 counts as not merged; the 4 never merged or queued are those of "The choice" above (no event, or no time, on a side). What changed since today's step is P05-140 to P05-146.
+
+**Set D, the plan for its one run:** the same command with `SAME_EVENT_SET=d`, after set C's held-out Judgements are saved, reusing them (no Judgement call of its own), the chosen method asked 3 times, the same table and thresholds, and the calibration sheet's answers compared with the agents' before its rates are read.
+
 ### What a wrong merge would look like
 
 - **Series rounds** (`another-round`, 40 pairs): SHINE AI's 5th lecture (10-23, 43-1동) taken into the 6th (10-30, 61동), or the health week's 태극권 of 11-04 into that of 11-05. Students see one date and miss the other session; the merged event keeps one post's time and place. b-086 and b-111 are exactly this, and P05-140 is what stops it for the title rule.
