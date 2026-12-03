@@ -4,8 +4,10 @@
  * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type CaseRuns, flickering, sliceOf } from '../eval/i5/report.ts';
+import { type CaseRuns, caseRunsOf, currentScores, flickering, sliceOf } from '../eval/i5/report.ts';
+import { scoreRun } from '../eval/run-score.ts';
 import { choose, kRates, passAtK, passHatK, percentile, rateText, wilson } from '../eval/stats.ts';
+import { badMenus, caseRun, goodMenus, savedRun } from './eval-traces.ts';
 
 // The arithmetic of the scorecards' rates (eval/stats.ts) and the Iteration 5 report's slices (eval/i5/report.ts).
 
@@ -99,6 +101,17 @@ describe('The slices of the Iteration 5 report', () => {
   it('sums runs over cases and takes pass@k and pass^k per case', () => {
     const slice = sliceOf('meal', [caseRuns('a', 3, 3), caseRuns('b', 3, 2), caseRuns('c', 3, 0)], 3);
     expect(slice).toEqual({ name: 'meal', cases: 3, runs: 9, passed: 5, passAtK: 2 / 3, passHatK: 1 / 3 });
+  });
+
+  it('counts a case run again in a later file by that file alone', () => {
+    const id = 'grid-meal-card-lunch-here';
+    const first = scoreRun(savedRun([1, 2, 3].map((repetition) => caseRun({ id, repetition, turns: [badMenus] }))));
+    const rerun = scoreRun(savedRun([1, 2, 3].map((repetition) => caseRun({ id, repetition, turns: [goodMenus] }))));
+    const suite = { k: 3, cases: { [id]: meal }, holdout: {} };
+    expect(caseRunsOf([first, rerun], suite)).toEqual([
+      { id, cell: meal, holdout: false, knownFailure: null, runs: 3, passed: 3 },
+    ]);
+    expect(currentScores([first, rerun]).map(({ cases }) => cases.length)).toEqual([0, 3]);
   });
 
   it('lists as flickering only the cases that both passed and failed', () => {

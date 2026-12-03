@@ -43,10 +43,25 @@ export interface Slice {
   passHatK: number;
 }
 
-// The cases of the scored runs that are in the suite, each with its runs summed over the files.
+// The runs that count: a case run again in a later file counts only by that file's runs, which supersede the earlier
+// ones (a rerun after a fault of the evaluation was fixed).
+export function currentScores(scores: readonly RunScore[]): RunScore[] {
+  const lastFile = new Map<string, number>();
+  scores.forEach((score, index) => {
+    for (const { run } of score.cases) {
+      lastFile.set(run.id, index);
+    }
+  });
+  return scores.map((score, index) => ({
+    ...score,
+    cases: score.cases.filter(({ run }) => lastFile.get(run.id) === index),
+  }));
+}
+
+// The cases of the scored runs that are in the suite, each with its runs summed over the files that count.
 export function caseRunsOf(scores: readonly RunScore[], suite: I5Suite): CaseRuns[] {
   const byId = new Map<string, CaseRuns>();
-  for (const score of scores) {
+  for (const score of currentScores(scores)) {
     for (const [id, runs] of runsById(score.cases)) {
       const cell = cellOf(id, suite);
       if (cell === null) {
@@ -216,7 +231,9 @@ function sliceSections(all: readonly CaseRuns[], k: number): string[] {
 }
 
 function layerSections(scores: readonly RunScore[], all: readonly CaseRuns[]): string[] {
-  const layers = scores.flatMap((score) => score.cases.flatMap((scored) => turnLayersOf(scored, score.saved.seeds)));
+  const layers = currentScores(scores).flatMap((score) =>
+    score.cases.flatMap((scored) => turnLayersOf(scored, score.saved.seeds)),
+  );
   const holdoutIds = new Set(all.filter(({ holdout }) => holdout).map(({ id }) => id));
   return [
     '## Per layer',
@@ -257,12 +274,13 @@ function caseSections(all: readonly CaseRuns[]): string[] {
 // The combined scorecard in Markdown.
 export function i5Report(input: ReportInput): string {
   const all = caseRunsOf(input.scores, input.suite);
-  const caseRuns = all.reduce((total, { runs }) => total + runs, 0);
+  const caseRuns = input.scores.reduce((total, { cases }) => total + cases.length, 0);
   const sections = [
     ...headerSections(input, all),
     ...sliceSections(all, input.suite.k),
     ...layerSections(input.scores, all),
     '## Steps, tokens, latency and cost',
+    'Over every turn sent in the runs named, those of runs a later run supersedes included.',
     usageTable(usageOfScores(input.scores), caseRuns),
     ...caseSections(all),
   ];
