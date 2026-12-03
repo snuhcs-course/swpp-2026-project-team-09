@@ -29,7 +29,7 @@ Activated means the Quest has a Party, open or closed (`partyOf` finds one). A Q
 How the three halos now differ:
 
 - Asking for the User's answer (a received invitation): the mark's own colour, breathing.
-- A live 파티: green (`onKey.live`), breathing; chosen or not.
+- A live 파티: green (`onKey.live`), breathing; chosen or not. After the owner's phone found the first one hard to see (2026-12-03), it has its own, stronger measures in `AskingHalo`'s `live` look: a solid ring of 2 right around the mark that stays, and outside it a glow of blur 14, spread 4 at alpha 0.9 that grows 2.5 out at the full breath (the asking halo: blur 9, spread 2, alpha 0.6, 1.28, no ring). Under reduced motion the ring and a steady glow stay.
 - Chosen: the kind's own colour, still. A live 파티 chosen leaves it out and keeps the green breath; it is told as chosen by its size (32) and its open card.
 
 Where: `quest-cards.ts` marks the card `live` and drops the count; `use-things.ts` adds `liveMarks` to the halos the map's halo layer draws; the look carries `live` (`marker-looks.tsx`), and `MapTag`/`MapMark` draw a chosen live mark without the chosen halo (`haloless`).
