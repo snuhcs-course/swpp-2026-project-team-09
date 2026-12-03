@@ -5,6 +5,7 @@
  * 2026-11-05  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-15  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { generateText, Output } from 'ai';
@@ -21,7 +22,7 @@ import { type JudgedPost } from './judgement-post.js';
 // rulings of 2026-12-03 on what an event is.
 export const INSTRUCTIONS = `You read one notice from a Korean university's website and report the events it announces. A server checks every value you give against the notice, so report only what the notice writes, and copy it exactly.
 
-Decide first whether the notice gives an event: a set time and place on campus that people could go to together. A talk, a class, a performance, an exhibition, an open recruiting talk or a job fair is one, and so is the open briefing of a contest or of a recruitment. The contest itself, the recruitment, interviews, a scholarship, sittings only for those already chosen, and a notice that names no day people gather are not: a notice that gives only a span, such as an application or activity period "2026.09.16. 00:00 ~ 2026.10.28. 00:00", with no day of it on which people meet, is not an event. When it is not, set isEvent to false and give no sessions.
+Decide first whether the notice gives an event: a set time and place on campus that people could go to together. A talk, a class, a performance, an exhibition, an open recruiting talk or a job fair is one, and so is the open briefing of a contest or of a recruitment. An event held only online, or whose place is not settled yet, is still one: give its sessions with place null. The contest itself, the recruitment, interviews, a scholarship, sittings only for those already chosen, and a notice that names no day people gather are not: a notice that gives only a span, such as an application or activity period "2026.09.16. 00:00 ~ 2026.10.28. 00:00", with no day of it on which people meet, is not an event. When it is not, set isEvent to false and give no sessions.
 
 Give one session for each separate time the event takes place.
 - start and end: the time the event itself takes place, in Korea, written YYYY-MM-DDTHH:mm, or YYYY-MM-DD when the notice gives a day and no time. Use null for what the notice does not give. Never report a period for applying or registering as the event's time, even when it is the only period in the notice.

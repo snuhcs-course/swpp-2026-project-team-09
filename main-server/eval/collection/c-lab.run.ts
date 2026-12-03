@@ -52,6 +52,11 @@ export const VARIANTS: Variant[] = [
   { name: 'F-sonnet-posters', model: SONNET, prompt: 'examples', posters: true },
   { name: 'F-opus', model: OPUS, prompt: 'examples' },
   { name: 'F-opus-posters', model: OPUS, prompt: 'examples', posters: true },
+  // The product prompt after its wording fix of 2026-12-04 (an event only online or not yet placed is still one), on
+  // the development part, k = 3, against A-k1..A-k3 of the prompt before it.
+  { name: 'A2-k1', model: HAIKU, prompt: 'base' },
+  { name: 'A2-k2', model: HAIKU, prompt: 'base' },
+  { name: 'A2-k3', model: HAIKU, prompt: 'base' },
   // The one read of the held-out part (2026-12-04, after the user ruled the thresholds): the product's Judgement, as A,
   // k = 3 as on the development part. Kept in eval/results/collection-c-held-out/.
   { name: 'held-out-A-k1', model: HAIKU, prompt: 'base', part: 'held-out' },

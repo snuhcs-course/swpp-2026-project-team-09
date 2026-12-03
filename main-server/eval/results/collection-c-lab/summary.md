@@ -1,6 +1,6 @@
 # Set C's lab, development part (60 posts), today's publish policy
 
-Product head 14ab64cf0 (claude/collection-rules-3d8089, merged at 911c64bee); gold `c.gold.yaml` at dd5625415 (after the audit). Spent in the last run: USD 0.187. Cost is for the 60 posts (the Judgement is asked where the rules miss); time is the median per call.
+Product head ?; gold `c.gold.yaml` at ?. Spent in the last run: USD 0.091. Cost is for the 60 posts (the Judgement is asked where the rules miss); time is the median per call.
 
 | Variant | Model | ③ Found (SNU · extra) | ③ Wrong | ① Precision | ① Recall | ② Start · end · place · title right | ② Found | Cost | Time | Failed calls |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -10,6 +10,9 @@ Product head 14ab64cf0 (claude/collection-rules-3d8089, merged at 911c64bee); go
 | A-today-r2 | haiku-5.5 | 40/50 (24/27 · 16/23) | 14 | 47/50 | 47/47 | 71/78 · 66/78 · 76/78 · 52/78 | 78/87 | $0.032 | 4.4 s | 0 |
 | A-today-r3 | haiku-5.5 | 41/50 (24/27 · 17/23) | 14 | 46/49 | 46/47 | 71/77 · 67/77 · 75/77 · 54/77 | 77/87 | $0.031 | 4.3 s | 0 |
 | A-today | haiku-5.5 | 39/50 (22/27 · 17/23) | 14 | 46/49 | 46/47 | 67/73 · 57/73 · 71/73 · 58/73 | 73/87 | $0.030 | 4.1 s | 0 |
+| A2-k1 | haiku-5.5 | 39/50 (23/27 · 16/23) | 12 | 47/50 | 47/47 | 66/73 · 57/73 · 71/73 · 54/73 | 73/87 | $0.031 | 4.2 s | 0 |
+| A2-k2 | haiku-5.5 | 41/50 (24/27 · 17/23) | 14 | 46/49 | 46/47 | 75/81 · 71/81 · 75/81 · 51/81 | 81/87 | $0.030 | 3.7 s | 0 |
+| A2-k3 | haiku-5.5 | 40/50 (24/27 · 16/23) | 12 | 46/49 | 46/47 | 60/73 · 56/73 · 71/73 · 54/73 | 73/87 | $0.030 | 3.9 s | 0 |
 | B1-criterion-r2 | haiku-5.5 | 40/50 (24/27 · 16/23) | 12 | 46/48 | 46/47 | 70/81 · 65/81 · 75/81 · 43/81 | 81/87 | $0.030 | 4.0 s | 0 |
 | B1-criterion | haiku-5.5 | 40/50 (24/27 · 16/23) | 12 | 45/47 | 45/47 | 66/72 · 62/72 · 70/72 · 49/72 | 72/87 | $0.032 | 4.0 s | 0 |
 | B1-k1 | haiku-5.5 | 40/50 (24/27 · 16/23) | 12 | 45/47 | 45/47 | 59/76 · 50/76 · 74/76 · 47/76 | 76/87 | $0.032 | 3.8 s | 0 |
@@ -37,6 +40,9 @@ Product head 14ab64cf0 (claude/collection-rules-3d8089, merged at 911c64bee); go
 - **A-today-r2** (14): c-157: no event ×8; c-160: no event ×4; c-180: no event ×2
 - **A-today-r3** (14): c-157: no event ×8; c-160: no event ×4; c-180: no event ×2
 - **A-today** (14): c-157: no event ×8; c-160: no event ×4; c-180: no event ×2
+- **A2-k1** (12): c-157: no event ×8; c-160: no event ×4
+- **A2-k2** (14): c-157: no event ×8; c-160: no event ×4; c-180: no event ×2
+- **A2-k3** (12): c-157: no event ×8; c-160: no event ×4
 - **B1-criterion-r2** (12): c-157: no event ×8; c-160: no event ×4
 - **B1-criterion** (12): c-157: no event ×8; c-160: no event ×4
 - **B1-k1** (12): c-157: no event ×8; c-160: no event ×4

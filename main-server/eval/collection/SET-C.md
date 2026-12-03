@@ -418,6 +418,32 @@ So 26 of the 29 come from posts only for those chosen, and 25 of those are publi
 
 No person has checked the gold: two agent passes, a third reading and an agent audit on another model. The human check of 30 is prepared and not done.
 
+### The prompt after the held-out read: a wording fix (2026-12-04)
+
+A review of the product code found that the Judgement's instructions contradicted themselves. They defined an event as "a set time and place on campus", while the place rule asked for a null place when an event is only online or its place is not settled. The gold counts such notices as events: of set C's 164 events, 19 are online-only and 17 more have no settled place. The instructions now add: "An event held only online, or whose place is not settled yet, is still one: give its sessions with place null." `test/judgement-instructions.unit.test.ts` failed before the change and passes after it. The prompt hash goes from `e9c9256a9637` to `240535135647`.
+
+**The held-out read above is of the prompt before this fix (hash `e9c9256a9637`). No second held-out read is made.** The new prompt was run on the development part only, k = 3 (variants `A2-k1`…`A2-k3`, saved in `eval/results/collection-c-lab/`), against A's three runs of the old prompt. Same settings and scorer; development part, 60 posts:
+
+| Measure                          | Old prompt (A, `e9c9256a9637`)  | New prompt (A2, `240535135647`) |
+| -------------------------------- | ------------------------------- | ------------------------------- |
+| ③ Found, per run (of 50)         | 37, 37, 40                      | 39, 41, 40                      |
+| ③ Published right, per run       | 37/51, 37/51, 40/54 (0.73–0.74) | 39/51, 41/55, 40/52 (0.75–0.77) |
+| Wrong sittings, per run          | 14, 14, 14                      | 12, 14, 12                      |
+| ① Events recall, per run (of 47) | 46, 47, 46                      | 47, 46, 46                      |
+| ① Events precision, per run      | 46/49, 47/50, 46/49             | 47/50, 46/49, 46/49             |
+| pass^3 [95% CI]                  | 0.833 [0.72, 0.91]              | 0.850 [0.74, 0.92]              |
+| pass@3                           | 0.850                           | 0.883                           |
+| Latency p50 / p95, cost          | 4.4 s / 12.5 s, USD 0.092       | 3.9 s / 10.7 s, USD 0.091       |
+
+No measure is worse. Posts whose published sittings changed in any run:
+
+- **c-009** (an online-only course week): taken as an event in all three runs, not two of three. Nothing may be published from it, so ③ is unchanged; this is the case the fix is for.
+- **c-031** (a recruiting talk and a consultation on one day, at 301): both sittings published in all three runs, not one of three.
+- **c-104** (four lectures at 61): four sittings published in one run, not three in every run.
+- **c-180** (a programme only for those chosen): its two wrong sittings published in one run, not all three.
+
+c-031, c-104 and c-180 are neither online nor unplaced. Their changes are within the run-to-run spread the lab measured (up to 7 sittings between runs of one prompt). The development run cost USD 0.091.
+
 ## Set D: same-event pairs from set C
 
 (`set-d.yaml`, 2026-12-03): 115 pairs of posts that announce an event, drawn from fixed pools with the seed 20261203 (`set-c/pairs.mjs`): every pair linked by a body link (2), every pair with a sitting on the same day at the same Place (35), every same-day pair with similar titles (title-bigram Dice ≥ 0.3; 3 more), then series rounds that look alike on other days (35), same-day pairs across Sources (25) and within one Source (15). Labelled as set C is, by agents: `labels/d.first.yaml`, `labels/d.second.yaml` (each pass three agents over about 38 pairs, quoting the evidence), and `labels/d.gold.yaml`. The passes agree on all 115 (κ 1.000), so no third reading was needed. **Only 6 pairs are the same event** (5%): the two body links (178760 → `PGM012002417`, 178520 → `PGM012002409`), two LnL student-only ↔ OpenLnL classes at the same time and room, the 9/18 corner within the Major Universe week, and an OpenLnL 9/14 talk posted twice. Set C, a random draw of 200 posts from two Sources over three months, holds too few true pairs to measure the same-event step on its own. More can come from production's stored `snu_events` posts against the extra.snu programmes of the same weeks (the body links and the shared titles of a week), and set B's 43 true pairs remain; nothing was fetched for this yet.
