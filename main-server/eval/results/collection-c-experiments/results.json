@@ -63,7 +63,8 @@
           "n": 27
          },
          "missed": 18,
-         "wronglyPublished": 2
+         "wronglyPublished": 2,
+         "offCampus": []
         }
        }
       },
@@ -121,7 +122,8 @@
           "n": 35
          },
          "missed": 35,
-         "wronglyPublished": 0
+         "wronglyPublished": 0,
+         "offCampus": []
         }
        }
       },
@@ -179,7 +181,8 @@
           "n": 62
          },
          "missed": 53,
-         "wronglyPublished": 2
+         "wronglyPublished": 2,
+         "offCampus": []
         }
        }
       }
@@ -242,7 +245,8 @@
           "n": 27
          },
          "missed": 18,
-         "wronglyPublished": 2
+         "wronglyPublished": 2,
+         "offCampus": []
         }
        }
       },
@@ -300,7 +304,8 @@
           "n": 40
          },
          "missed": 40,
-         "wronglyPublished": 0
+         "wronglyPublished": 0,
+         "offCampus": []
         }
        }
       },
@@ -358,7 +363,8 @@
           "n": 67
          },
          "missed": 58,
-         "wronglyPublished": 2
+         "wronglyPublished": 2,
+         "offCampus": []
         }
        }
       }
@@ -878,7 +884,8 @@
           "n": 27
          },
          "missed": 9,
-         "wronglyPublished": 2
+         "wronglyPublished": 2,
+         "offCampus": []
         }
        }
       },
@@ -917,12 +924,12 @@
           "n": 56
          },
          "title": {
-          "k": 35,
+          "k": 43,
           "n": 56
          },
          "invented": 223,
          "everyRight": {
-          "k": 11,
+          "k": 12,
           "n": 20
          }
         },
@@ -936,7 +943,8 @@
           "n": 35
          },
          "missed": 21,
-         "wronglyPublished": 45
+         "wronglyPublished": 45,
+         "offCampus": []
         }
        }
       },
@@ -975,12 +983,12 @@
           "n": 90
          },
          "title": {
-          "k": 61,
+          "k": 69,
           "n": 90
          },
          "invented": 223,
          "everyRight": {
-          "k": 33,
+          "k": 34,
           "n": 49
          }
         },
@@ -994,7 +1002,8 @@
           "n": 62
          },
          "missed": 30,
-         "wronglyPublished": 47
+         "wronglyPublished": 47,
+         "offCampus": []
         }
        }
       }
@@ -1057,7 +1066,8 @@
           "n": 27
          },
          "missed": 9,
-         "wronglyPublished": 2
+         "wronglyPublished": 2,
+         "offCampus": []
         }
        }
       },
@@ -1096,12 +1106,12 @@
           "n": 56
          },
          "title": {
-          "k": 35,
+          "k": 43,
           "n": 56
          },
          "invented": 223,
          "everyRight": {
-          "k": 11,
+          "k": 12,
           "n": 20
          }
         },
@@ -1115,7 +1125,8 @@
           "n": 40
          },
          "missed": 21,
-         "wronglyPublished": 40
+         "wronglyPublished": 40,
+         "offCampus": []
         }
        }
       },
@@ -1154,12 +1165,12 @@
           "n": 90
          },
          "title": {
-          "k": 61,
+          "k": 69,
           "n": 90
          },
          "invented": 223,
          "everyRight": {
-          "k": 33,
+          "k": 34,
           "n": 49
          }
         },
@@ -1173,7 +1184,8 @@
           "n": 67
          },
          "missed": 30,
-         "wronglyPublished": 42
+         "wronglyPublished": 42,
+         "offCampus": []
         }
        }
       }
@@ -2270,7 +2282,7 @@
           "n": 36
          },
          "title": {
-          "k": 27,
+          "k": 26,
           "n": 36
          },
          "invented": 0,
@@ -2289,7 +2301,8 @@
           "n": 27
          },
          "missed": 8,
-         "wronglyPublished": 1
+         "wronglyPublished": 1,
+         "offCampus": []
         }
        }
       },
@@ -2328,12 +2341,12 @@
           "n": 56
          },
          "title": {
-          "k": 35,
+          "k": 43,
           "n": 56
          },
          "invented": 223,
          "everyRight": {
-          "k": 11,
+          "k": 12,
           "n": 20
          }
         },
@@ -2347,7 +2360,8 @@
           "n": 35
          },
          "missed": 21,
-         "wronglyPublished": 45
+         "wronglyPublished": 45,
+         "offCampus": []
         }
        }
       },
@@ -2386,12 +2400,12 @@
           "n": 92
          },
          "title": {
-          "k": 62,
+          "k": 69,
           "n": 92
          },
          "invented": 223,
          "everyRight": {
-          "k": 33,
+          "k": 34,
           "n": 49
          }
         },
@@ -2405,7 +2419,8 @@
           "n": 62
          },
          "missed": 29,
-         "wronglyPublished": 46
+         "wronglyPublished": 46,
+         "offCampus": []
         }
        }
       }
@@ -2449,7 +2464,7 @@
           "n": 36
          },
          "title": {
-          "k": 27,
+          "k": 26,
           "n": 36
          },
          "invented": 0,
@@ -2468,7 +2483,8 @@
           "n": 27
          },
          "missed": 8,
-         "wronglyPublished": 1
+         "wronglyPublished": 1,
+         "offCampus": []
         }
        }
       },
@@ -2507,12 +2523,12 @@
           "n": 56
          },
          "title": {
-          "k": 35,
+          "k": 43,
           "n": 56
          },
          "invented": 223,
          "everyRight": {
-          "k": 11,
+          "k": 12,
           "n": 20
          }
         },
@@ -2526,7 +2542,8 @@
           "n": 40
          },
          "missed": 21,
-         "wronglyPublished": 40
+         "wronglyPublished": 40,
+         "offCampus": []
         }
        }
       },
@@ -2565,12 +2582,12 @@
           "n": 92
          },
          "title": {
-          "k": 62,
+          "k": 69,
           "n": 92
          },
          "invented": 223,
          "everyRight": {
-          "k": 33,
+          "k": 34,
           "n": 49
          }
         },
@@ -2584,7 +2601,8 @@
           "n": 67
          },
          "missed": 29,
-         "wronglyPublished": 41
+         "wronglyPublished": 41,
+         "offCampus": []
         }
        }
       }
@@ -3688,7 +3706,7 @@
           "n": 36
          },
          "title": {
-          "k": 26,
+          "k": 25,
           "n": 36
          },
          "invented": 1,
@@ -3707,7 +3725,8 @@
           "n": 27
          },
          "missed": 8,
-         "wronglyPublished": 2
+         "wronglyPublished": 2,
+         "offCampus": []
         }
        }
       },
@@ -3746,12 +3765,12 @@
           "n": 56
          },
          "title": {
-          "k": 35,
+          "k": 43,
           "n": 56
          },
          "invented": 223,
          "everyRight": {
-          "k": 11,
+          "k": 12,
           "n": 20
          }
         },
@@ -3765,7 +3784,8 @@
           "n": 35
          },
          "missed": 21,
-         "wronglyPublished": 45
+         "wronglyPublished": 45,
+         "offCampus": []
         }
        }
       },
@@ -3804,12 +3824,12 @@
           "n": 92
          },
          "title": {
-          "k": 61,
+          "k": 68,
           "n": 92
          },
          "invented": 224,
          "everyRight": {
-          "k": 33,
+          "k": 34,
           "n": 49
          }
         },
@@ -3823,7 +3843,8 @@
           "n": 62
          },
          "missed": 29,
-         "wronglyPublished": 47
+         "wronglyPublished": 47,
+         "offCampus": []
         }
        }
       }
@@ -3867,7 +3888,7 @@
           "n": 36
          },
          "title": {
-          "k": 26,
+          "k": 25,
           "n": 36
          },
          "invented": 1,
@@ -3886,7 +3907,8 @@
           "n": 27
          },
          "missed": 8,
-         "wronglyPublished": 2
+         "wronglyPublished": 2,
+         "offCampus": []
         }
        }
       },
@@ -3925,12 +3947,12 @@
           "n": 56
          },
          "title": {
-          "k": 35,
+          "k": 43,
           "n": 56
          },
          "invented": 223,
          "everyRight": {
-          "k": 11,
+          "k": 12,
           "n": 20
          }
         },
@@ -3944,7 +3966,8 @@
           "n": 40
          },
          "missed": 21,
-         "wronglyPublished": 40
+         "wronglyPublished": 40,
+         "offCampus": []
         }
        }
       },
@@ -3983,12 +4006,12 @@
           "n": 92
          },
          "title": {
-          "k": 61,
+          "k": 68,
           "n": 92
          },
          "invented": 224,
          "everyRight": {
-          "k": 33,
+          "k": 34,
           "n": 49
          }
         },
@@ -4002,7 +4025,8 @@
           "n": 67
          },
          "missed": 29,
-         "wronglyPublished": 42
+         "wronglyPublished": 42,
+         "offCampus": []
         }
        }
       }
@@ -5132,7 +5156,8 @@
           "n": 27
          },
          "missed": 17,
-         "wronglyPublished": 2
+         "wronglyPublished": 2,
+         "offCampus": []
         }
        }
       },
@@ -5190,7 +5215,8 @@
           "n": 35
          },
          "missed": 22,
-         "wronglyPublished": 0
+         "wronglyPublished": 0,
+         "offCampus": []
         }
        }
       },
@@ -5248,7 +5274,8 @@
           "n": 62
          },
          "missed": 39,
-         "wronglyPublished": 2
+         "wronglyPublished": 2,
+         "offCampus": []
         }
        }
       }
@@ -5311,7 +5338,8 @@
           "n": 27
          },
          "missed": 17,
-         "wronglyPublished": 2
+         "wronglyPublished": 2,
+         "offCampus": []
         }
        }
       },
@@ -5369,7 +5397,8 @@
           "n": 40
          },
          "missed": 27,
-         "wronglyPublished": 0
+         "wronglyPublished": 0,
+         "offCampus": []
         }
        }
       },
@@ -5427,7 +5456,8 @@
           "n": 67
          },
          "missed": 44,
-         "wronglyPublished": 2
+         "wronglyPublished": 2,
+         "offCampus": []
         }
        }
       }
@@ -6052,7 +6082,8 @@
           "n": 27
          },
          "missed": 8,
-         "wronglyPublished": 2
+         "wronglyPublished": 2,
+         "offCampus": []
         }
        }
       },
@@ -6091,12 +6122,12 @@
           "n": 59
          },
          "title": {
-          "k": 43,
+          "k": 50,
           "n": 59
          },
          "invented": 347,
          "everyRight": {
-          "k": 14,
+          "k": 15,
           "n": 20
          }
         },
@@ -6110,7 +6141,8 @@
           "n": 35
          },
          "missed": 12,
-         "wronglyPublished": 63
+         "wronglyPublished": 63,
+         "offCampus": []
         }
        }
       },
@@ -6149,12 +6181,12 @@
           "n": 97
          },
          "title": {
-          "k": 68,
+          "k": 75,
           "n": 97
          },
          "invented": 348,
          "everyRight": {
-          "k": 36,
+          "k": 37,
           "n": 49
          }
         },
@@ -6168,7 +6200,8 @@
           "n": 62
          },
          "missed": 20,
-         "wronglyPublished": 65
+         "wronglyPublished": 65,
+         "offCampus": []
         }
        }
       }
@@ -6231,7 +6264,8 @@
           "n": 27
          },
          "missed": 8,
-         "wronglyPublished": 2
+         "wronglyPublished": 2,
+         "offCampus": []
         }
        }
       },
@@ -6270,12 +6304,12 @@
           "n": 59
          },
          "title": {
-          "k": 43,
+          "k": 50,
           "n": 59
          },
          "invented": 347,
          "everyRight": {
-          "k": 14,
+          "k": 15,
           "n": 20
          }
         },
@@ -6289,7 +6323,8 @@
           "n": 40
          },
          "missed": 17,
-         "wronglyPublished": 63
+         "wronglyPublished": 63,
+         "offCampus": []
         }
        }
       },
@@ -6328,12 +6363,12 @@
           "n": 97
          },
          "title": {
-          "k": 68,
+          "k": 75,
           "n": 97
          },
          "invented": 348,
          "everyRight": {
-          "k": 36,
+          "k": 37,
           "n": 49
          }
         },
@@ -6347,7 +6382,8 @@
           "n": 67
          },
          "missed": 25,
-         "wronglyPublished": 65
+         "wronglyPublished": 65,
+         "offCampus": []
         }
        }
       }
@@ -7604,7 +7640,8 @@
           "n": 27
          },
          "missed": 9,
-         "wronglyPublished": 2
+         "wronglyPublished": 2,
+         "offCampus": []
         }
        }
       },
@@ -7643,12 +7680,12 @@
           "n": 56
          },
          "title": {
-          "k": 35,
+          "k": 43,
           "n": 56
          },
          "invented": 223,
          "everyRight": {
-          "k": 11,
+          "k": 12,
           "n": 20
          }
         },
@@ -7662,7 +7699,8 @@
           "n": 35
          },
          "missed": 21,
-         "wronglyPublished": 45
+         "wronglyPublished": 45,
+         "offCampus": []
         }
        }
       },
@@ -7701,12 +7739,12 @@
           "n": 90
          },
          "title": {
-          "k": 61,
+          "k": 69,
           "n": 90
          },
          "invented": 223,
          "everyRight": {
-          "k": 33,
+          "k": 34,
           "n": 49
          }
         },
@@ -7720,7 +7758,8 @@
           "n": 62
          },
          "missed": 30,
-         "wronglyPublished": 47
+         "wronglyPublished": 47,
+         "offCampus": []
         }
        }
       }
@@ -7783,7 +7822,8 @@
           "n": 27
          },
          "missed": 9,
-         "wronglyPublished": 2
+         "wronglyPublished": 2,
+         "offCampus": []
         }
        }
       },
@@ -7822,12 +7862,12 @@
           "n": 56
          },
          "title": {
-          "k": 35,
+          "k": 43,
           "n": 56
          },
          "invented": 223,
          "everyRight": {
-          "k": 11,
+          "k": 12,
           "n": 20
          }
         },
@@ -7841,7 +7881,8 @@
           "n": 40
          },
          "missed": 21,
-         "wronglyPublished": 40
+         "wronglyPublished": 40,
+         "offCampus": []
         }
        }
       },
@@ -7880,12 +7921,12 @@
           "n": 90
          },
          "title": {
-          "k": 61,
+          "k": 69,
           "n": 90
          },
          "invented": 223,
          "everyRight": {
-          "k": 33,
+          "k": 34,
           "n": 49
          }
         },
@@ -7899,7 +7940,8 @@
           "n": 67
          },
          "missed": 30,
-         "wronglyPublished": 42
+         "wronglyPublished": 42,
+         "offCampus": []
         }
        }
       }
