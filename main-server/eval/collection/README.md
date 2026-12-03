@@ -56,6 +56,137 @@
 
 A second set, 100 posts of each Source drawn at random and scored on the rules and the AI together, with agent-made labels, a scorer in three steps and the experiments on how to use the AI: `SET-C.md`.
 
+## Same-event misses (2026-12-03)
+
+Why the same-event step missed most of set B's true pairs, what code removed, and the methods compared. Set B is the development set for this; set D is the test set, run once with the chosen method. Runner: `same-event-methods.run.ts` (`pnpm eval:collection:same-event`), every answer kept in `eval/results/same-event-methods/` (`answers-*.json`, with the model's raw text under `raw`; `pairs-*.json`; `table.md`). A rerun reads the kept answers and asks nothing.
+
+### What happened to the 32 true pairs (held-out part, today's step, from the saved runs of A02's baseline, no call)
+
+| First cause                                                                                                                  | Pairs | Examples                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Merged (the AI)                                                                                                              | 1     | b-023 버크만 x NCS 워크숍                                                                                                                 |
+| The earlier post's session is a Draft a Judgement read (its place, or `timesConsistent`, failed), so it is never a candidate | 16    | b-064 취업역량강화특강 (SNU Now 178064 ↔ extra.snu Draft failing `timesConsistent`); b-096 OpenLnL ↔ LnL 퐁피두 탐방 (a place off campus) |
+| Queued: the AI unsure                                                                                                        | 6     | b-029 LnL residents only ↔ OpenLnL, 10/19 언론 특강 ("신청 대상이 달라"); b-038 SHINE AI 4회차 ↔ the series overview's 4th session        |
+| Queued: the link rule, not one to one                                                                                        | 3     | b-008 (SNU Now 177707 links a programme of 6 sessions; its own one session is the header's date); b-117 (links 15 posts of the series)    |
+| No comparable time read on a side                                                                                            | 4     | b-003 모의직무적성검사 (the extra.snu post gives no time); b-108 면접 전략 특강 (neither post)                                            |
+| Times more than a day apart                                                                                                  | 2     | b-100, b-110: the health-week overview 178085 read as one period 11-04..05 at 00:00 against programmes at 11:40 and 13:30 on 11-05        |
+
+The 2 "times apart" and 4 "no time" pairs are readings (the Judgement's), not the step's: one event per day of a period (P05-129, branch `claude/collection-rules-3d8089`) is what would give b-100 and b-110 a candidate.
+
+### What code changed (P05-140 to P05-146)
+
+- **P05-140**, a title's day refuses another day: "(11월 4일 수요일)", "[2시간, 10/19]", "2026.10.28(수)"; not a range's first day nor a deadline. Without it P05-141 made 2 wrong merges (b-086, b-111: a Judgement read one health-week programme on 11-04 and 11-05, and the 11-05 reading met the next day's post of the same title).
+- **P05-141**, Drafts a Judgement read are candidates, when the stored Judgement's checks let the session be compared (ADR 0014's bar): reached pairs 10/32 → 26/32. A later session that would be published is published and takes the Draft, so a publishable post is never hidden behind a Draft.
+- **P05-142**, a post whose own time no rule read (one session, the header's date) and that links one programme of several sessions goes to the programme's first session. A linked Draft that only a Judgement read takes no post by link: it is never published, so the post goes on to the comparison, which takes that Draft into it.
+- **P05-143**, the AI's instructions say what one sitting posted twice is (once on each website, once for one group of applicants and once for all, once as a series and once as its session) and what is no duplicate (another round, date or time; another cohort; a separate event the same day, even in the same room; in person against online; another role). The wording before is kept in `same-event-prompts.ts` for the rows asked with it.
+- **P05-144**, ADR 0014 amended: a session whose place named no Place is attached when the AI answers same, not only when the starts are equal to the minute and one title holds the other. 15 hard negatives set B lacks are unit tests of what the rules keep apart before the AI is asked (`test/same-event-hard-negatives.unit.test.ts`).
+- **P05-145**, the instructions add that two notices of one sitting may differ in title, wording, application period, who may apply and even the end they give: what decides is the same programme at the same start and place.
+- **P05-146**, a session read over a period of days meets the events of its days, up to a week, not only those within a day of its start.
+- The refusing rules no longer read the round a title is composed with ("title (n회차)", the worker's row number today and a count by start after P05-127): two posts of one event number their sittings apart. A round in the post's own words ("4회차 특강") still refuses.
+
+### Methods on set B (held-out, 32 true pairs, 64 others; OpenRouter, Haiku 5.5)
+
+"Merged" counts a pair whose new post's session went to the stored one, or the reverse (P05-141's adoption). "Fixed" is P05-140 to P05-142. Calls and cost are this comparison's own; `today` and `ai-every` read A02's saved Anthropic answers. 71 new posts. Measured again on 2026-12-04 after the link rule stopped attaching to a Draft a Judgement read, which is never published (b-008 had been counted merged though its post would have been hidden; now it reaches the AI); answers kept from before were reused, and only new questions were asked.
+
+| Method                                                                                       | Merged       | Merged or queued | Wrong merges           | Reached (D3) | Queue (D4) | Calls            | USD per new post |
+| -------------------------------------------------------------------------------------------- | ------------ | ---------------- | ---------------------- | ------------ | ---------- | ---------------- | ---------------- |
+| Links only                                                                                   | 0/32         | 3/32             | 0                      | 10/32        | 8/83       | 0                | 0                |
+| Links + today's title rule                                                                   | 0/32         | 3/32             | 0                      | 10/32        | 8/83       | 0                | 0                |
+| Links + title Dice ≥ 0.3 (looser)                                                            | 5/32         | 8/32             | 0                      | 10/32        | 8/83       | 0                | 0                |
+| Today (links, title rule, AI on what is left)                                                | 1/32         | 10/32            | 0                      | 10/32        | 16/83      | (saved)          | 0.0001           |
+| AI on every candidate pair                                                                   | 1/32         | 10/32            | 0                      | 10/32        | 16/83      | (saved)          | 0.0001           |
+| hangsha-server's way                                                                         | 21/32 caught | 21/32            | **11** (posts dropped) | 4/32         | 0/4        | 2                | 0.00002          |
+| Fixed + links                                                                                | 1/32         | 2/32             | 0                      | 26/32        | 6/84       | 0                | 0                |
+| Fixed + links + title rule                                                                   | 1/32         | 2/32             | 0                      | 26/32        | 6/84       | 0                | 0                |
+| Fixed + links + Dice ≥ 0.3                                                                   | 17/32        | 18/32            | 0                      | 26/32        | 6/84       | 0                | 0                |
+| Fixed + title rule + AI, wording before 143                                                  | 6/32         | 25/32            | 0                      | 26/32        | 29/84      | 32               | 0.00022          |
+| Fixed + AI on every pair, wording before 143                                                 | 5/32         | 25/32            | 0                      | 26/32        | 30/84      | 32               | 0.00021          |
+| **AI-led**: fixed candidates, links, no title rule, no refusing rule, wording 143            | 10/32        | 26/32            | 0                      | 26/32        | 31/84      | 37               | 0.00026          |
+| AI-led with the refusing rules and the title rule                                            | 11/32        | 25/32            | 0                      | 26/32        | 24/84      | 32               | 0.00022          |
+| **AI-led, the AI's "same" trusted for a session whose place failed**                         | **19/32**    | 26/32            | 0                      | 26/32        | 21/84      | (as AI-led)      | 0.00026          |
+| The same with the rules                                                                      | 21/32        | 25/32            | 0                      | 26/32        | 13/84      | (as with rules)  | 0.00022          |
+| AI-led, trusted, a period's days as candidates (P05-146)                                     | 19/32        | 28/32            | 0                      | 28/32        | 21/84      | 0 (answers kept) | 0.00026          |
+| AI-led, trusted, P05-146, wording 145                                                        | 17/32        | 28/32            | 0                      | 28/32        | 23/84      | 37               | 0.00026          |
+| The same, one tier up (Sonnet 5.5)                                                           | 17/32        | 28/32            | 0                      | 28/32        | 23/84      | 37               | 0.00449          |
+| **As production runs: fixed, refusing rules, title rule off, P05-144, P05-146, wording 145** | **21/32**    | **28/32**        | 0                      | 28/32        | 13/84      | 32               | 0.00022          |
+
+Spent on this comparison: USD 0.3756 in all (OpenRouter's listed prices; the Sonnet row USD 0.29 of it).
+
+- **What the hand-written rules add on top of the AI:** no wrong merge prevented (0 with and without), 5 fewer calls of 36 and 7 fewer queued sessions. The pairs that differ (b-029, b-096 merged only with the rules; b-017 queued only without) are the AI's answers to different candidate lists, not a rule's decision.
+- **hangsha-server's way** drops a whole SNU Now post whose body says 비교과 or names extra.snu.ac.kr. That catches 17 of the 21, and drops 11 posts of false pairs with them, each an event that stays only if extra.snu holds it under another post (set B does not say). Its candidate filter (same day, pair-of-letters Jaccard ≥ 0.16 at the same start, ≥ 0.58 at another hour) reaches 4 pairs; the AI with high confidence merged none that was wrong.
+- **The Dice ≥ 0.3 title rule** reaches 17/32 with no call and no wrong merge, but its bar is tuned on these pairs: b-086's titles score 0.6 against the next day's programme and only P05-140 stops it.
+
+### The choice
+
+**As production runs, with P05-140 to P05-146**: 21/32 merged, 28/32 merged or queued, no wrong merge on set B, USD 0.00019 per new post. The candidates are those within a day, or within a period's days, including Drafts a Judgement read; the link rule is a free shortcut; the refusing rules leave out what they can tell apart; and the AI decides the rest, its "same" enough also for a session whose place failed (ADR 0014 as amended, P05-144). `SAME_EVENT_TITLE_RULE` stays off.
+
+The AI-led rows without the refusing rules were measured to see what the rules add. They prevented no wrong merge, but they did add recall: without them each of the health-week post 177764's six sessions meets all six programmes of its two days, and with the wording of 145 the AI held four of them (b-035, b-048, b-075, b-109) that the rules' `different_times` leaves with one candidate each. The rules stay.
+
+The wording of P05-145 turned LnL ↔ OpenLnL (b-029, b-096) from unsure to same. One tier up (Sonnet 5.5) answered as Haiku did, at 18 times the cost: not worth it.
+
+The 11 left of 32:
+
+- **Queued (7).** The health-week overview 178085 against its programmes (b-004, b-017, b-081, b-098, and with P05-146 b-100, b-110): its Judgement reads the programmes of 11-04 and 11-05 as one period at 00:00, so one session stands for six events and the AI answers unsure, rightly. Reading the overview per programme is the Judgement's work, not the step's. b-117: the 대면 and 비대면 posts of one SHINE AI lecture, linking 15 posts of the series; the label says same, while b-119, the same two kinds of post for the series' next lecture, says different. One of the two labels is wrong; the rule follows the labelling guide, where 대면 and 비대면 are not the same event. Pairing a link by start when the counts differ was considered for it and not built: on set B it would merge only b-117, and b-119 if its posts link each other.
+- **Missed (4).** b-002 (리포트 집중지도) and b-003 (online mock aptitude test, taken any time over 10.16–10.25): both posts of each are no event to the Judgement, a span with no day people gather, which the labelling guide counts as no event; there is nothing to publish to merge. b-089: the SNU Now post recruits participants for the counselling group and is no event to the Judgement, while the extra.snu programme reads six sessions. b-108 (면접 전략 특강): neither post writes the talk's time ("일시 2026.11.09 00:00 이후" is when applications open). No safe rule exists without a time: equal titles alone cannot tell this talk from the same talk next semester, a hard negative in the unit tests. Each stays a Draft for an Administrator.
+
+### The ADR 0014 change (P05-144)
+
+The sentence it changes (ADR 0014, first paragraph): "It is attached on its own only when its title and start equal the event's, or when the AI answers that they are the same event, the starts are equal to the minute, and one normalised title holds the other; anything else waits in the Same-event queue." The change would attach such a session whenever the AI answers same, as a session that passed every check is.
+
+A wrong merge there needs the AI to answer "same" for a session whose place named no Place, against another event within a day, which the narrow terms would have stopped because its start is another minute or neither title holds the other: two health-week programmes on the same lawn at different hours, or a talk whose place did not parse against another talk that day.
+
+Set B (AI-led): the narrow terms held 18 sessions whose place failed. On 8 of them the AI answered same, all 8 right (b-035, b-048, b-075, b-090, b-093, b-094, b-105, b-109: the health-week posts against their programmes, AI.MED Talks 20th, 연구자 커리어 멘토링 7th), 0 wrong; on the other 10 it answered unsure or none, and they stay queued. 8 sessions is little evidence: none of them was a hard negative the AI called same.
+
+### How this follows the course
+
+The course's rules for evaluating an AI feature (Testing Documentation Guidelines p. 3; W8-1 "Testing (Part III)" pp. 28, 29, 33, 36; W11-1 p. 49; W11-2 "Alpha, Beta, and Release" p. 45), applied to the same-event step.
+
+1. **k = 3 independent runs** of the AI choice per pair, for the chosen method (`chosen-r1` to `chosen-r3`, each asked afresh). Per kind of pair: p, the share of the N × 3 decisions that were right; pass@3, the pairs right at least once; and pass^3, the pairs right in all three. **pass^3 is the one that counts here**: a pair must be decided the same right way every time, and a merge in one run of three is still a wrong merge.
+2. **Settings.** Model `anthropic/claude-haiku-5.5` through OpenRouter, as production calls it (`MODEL_IDS.openrouter`); the response names the dated model (`modelIds` in each `answers-*.json`). Temperature, top-p and seed are not sent, so the provider's defaults apply: OpenRouter takes no seed for this model, and each run is a sample. Structured output by the schema in `same-event-choice.ts`, at most 4,000 output tokens and 60 s per call, no retry but one on 429 or 529. Prompt: `INSTRUCTIONS` in `src/global-events/same-event-choice.ts` as of P05-145 (earlier wordings in `same-event-prompts.ts`). Reading: the Anthropic Judgements of A02's baseline (`collection-held-out-judgement-anthropic-cachebreakpoints-edd356ae.json`). Command, from `main-server/`, with the key exported for that command only:
+   `SAME_EVENT_PROVIDER=openrouter SAME_EVENT_BUDGET=3 SAME_EVENT_METHODS=chosen-r1,chosen-r2,chosen-r3 pnpm eval:collection:same-event`.
+3. **Balance.** Set B's held-out part: 32 true pairs against 64 others, of which 62 are hard negatives (34 another round, 21 same time another event, 7 in person or online) and 2 are other false pairs. Apart from it, 15 hard negatives written by hand are unit tests (`test/same-event-hard-negatives.unit.test.ts`), with 4 cases the candidates' window leaves out: they are written, not collected, so they are counted apart and never in a rate.
+4. **Efficiency**: calls per post, tokens and latency per call, in the table below (latency is the call's time as the run measured it, one call at a time).
+5. **Intervals.** Every rate below is k/N with its 95% Wilson interval, over set B's held-out part on the conditions in 2. Set B is small: an interval of 0.90–1.00 on 34 hard negatives is what "none merged" can show.
+6. **Raw answers for audit**: `eval/results/same-event-methods/answers-<method>.json` keep each call's choices, the model's raw text by post (`raw`), its tokens, cost and latency; `pairs-<method>.json` each pair's result. A rerun reads them and asks nothing.
+7. **Provenance.** Set B's labels are two people's, agreed (above, "정답의 출처"). Set D's are agents' (`SET-C.md`); before set D's figures are relied on, a person labels a calibration sample blind: `labels/d.calibration.md`, the 6 pairs the agents call the same event and 24 of the other 109 drawn with a fixed seed, with both posts' links. It has not been filled in yet.
+8. **Freeze.** After its freeze a set's cases may be added, never removed or edited. Set B froze at the tag `eval-freeze-iter3-collection` (commit `e53fe85b`); set D at `111ea0dcb` (#1002), its last change; the written hard negatives at `47fdfb51b`.
+9. **Results per run, against thresholds** (`proposed`, not yet ruled): wrong merges = 0 in all 3 runs; true pairs merged or queued in all 3 runs ≥ 26/32 (0.8, the target `d2.recall-with-queue` already has in `thresholds.yaml`, which the step can reach: of the 32, 4 have no event or no time on a side to compare).
+
+| Kind                                                | N pairs | p (decisions right of N × 3) | pass@3            | pass^3            |
+| --------------------------------------------------- | ------- | ---------------------------- | ----------------- | ----------------- |
+| True pairs, merged                                  | 32      | 62/96 (0.55–0.73)            | 21/32 (0.48–0.80) | 20/32 (0.45–0.77) |
+| True pairs, merged or queued                        | 32      | 84/96 (0.79–0.93)            | 28/32 (0.72–0.95) | 28/32 (0.72–0.95) |
+| Hard negatives, another-round: not merged           | 34      | 102/102 (0.96–1.00)          | 34/34 (0.90–1.00) | 34/34 (0.90–1.00) |
+| Hard negatives, same-time-another-event: not merged | 21      | 63/63 (0.94–1.00)            | 21/21 (0.85–1.00) | 21/21 (0.85–1.00) |
+| Hard negatives, in-person-or-online: not merged     | 7       | 21/21 (0.85–1.00)            | 7/7 (0.65–1.00)   | 7/7 (0.65–1.00)   |
+| Other false pairs: not merged                       | 2       | 6/6 (0.61–1.00)              | 2/2 (0.34–1.00)   | 2/2 (0.34–1.00)   |
+
+Wrong merges per run (D1, strays included): 0, 0, 0.
+
+| Per run                                                | Value                         |
+| ------------------------------------------------------ | ----------------------------- |
+| New posts                                              | 71                            |
+| Calls                                                  | 32.0 (0.45 per new post)      |
+| Tokens in / out                                        | 110782 / 9970                 |
+| USD                                                    | 0.0161 (0.00023 per new post) |
+| Latency per call, p50 / p95 (N = 96 calls over 3 runs) | 1690 ms / 5791 ms             |
+
+| Run       | Date       | Commit                                                                       | Wrong merges = 0 (proposed) | Merged or queued ≥ 26/32 (proposed) | Merged |
+| --------- | ---------- | ---------------------------------------------------------------------------- | --------------------------- | ----------------------------------- | ------ |
+| chosen-r1 | 2026-12-04 | `47fdfb51b` + the k-run code, again with the link fix of the review of #1009 | PASS (0)                    | PASS (28/32)                        | 21/32  |
+| chosen-r2 | 2026-12-04 | the same                                                                     | PASS (0)                    | PASS (28/32)                        | 21/32  |
+| chosen-r3 | 2026-12-04 | the same                                                                     | PASS (0)                    | PASS (28/32)                        | 20/32  |
+
+Failure analysis: b-029 (LnL residents only ↔ OpenLnL, 10/19) was merged in 2 runs of 3 and queued in the third, where the AI said unsure, which pass^3 counts as not merged; the 4 never merged or queued are those of "The choice" above (no event, or no time, on a side). What changed since today's step is P05-140 to P05-146.
+
+**Set D, the plan for its one run:** the same command with `SAME_EVENT_SET=d`, after set C's held-out Judgements are saved, reusing them (no Judgement call of its own), the chosen method asked 3 times, the same table and thresholds, and the calibration sheet's answers compared with the agents' before its rates are read.
+
+### What a wrong merge would look like
+
+- **Series rounds** (`another-round`, 40 pairs): SHINE AI's 5th lecture (10-23, 43-1동) taken into the 6th (10-30, 61동), or the health week's 태극권 of 11-04 into that of 11-05. Students see one date and miss the other session; the merged event keeps one post's time and place. b-086 and b-111 are exactly this, and P05-140 is what stops it for the title rule.
+- **Same day, same room, different talks** (`same-time-another-event`, 28 pairs): a CTMS seminar and an OpenLnL baking class at one hour (b-027), or a 규장각 workshop and an AI connector class (b-036). One talk disappears from the map behind the other's title.
+- **대면 against 비대면** (8 pairs): SHINE AI's 「데이터가 여는 생명의 지도」 posted once for the room and once for Zoom (b-119), or SNU Now 177707 (비대면) against extra.snu PGM012002382 (대면). A merge shows one way to attend; people who need the other lose its link or its room.
+
 ## 평가 A
 
 - **고정 세트:** 규칙이 발행하지 못한 글 60건. SNU Now 35건, 비교과 25건(P05 담당 결정, 2026-10-31). 라벨 결과 행사 49건, 행사 아님 11건, **회차 85개**입니다(앱에 올려도 됨 64, 안 됨 21). 메트릭 문서의 약 70–80개보다 조금 많습니다.
