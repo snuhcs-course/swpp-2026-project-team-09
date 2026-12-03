@@ -150,7 +150,7 @@ function promised({ sets, unanswered }: Replay, estimator: Estimator): Map<strin
   const counts = new Map<string, number>();
   for (const { stop, at } of unanswered) {
     const set = sets.get(at);
-    if (set !== undefined && estimator(set, stop).car !== null) {
+    if (set !== undefined && estimator(set, stop, new Map()).car !== null) {
       const band = bandOfTime(at) ?? '08-11';
       counts.set(band, (counts.get(band) ?? 0) + 1);
     }

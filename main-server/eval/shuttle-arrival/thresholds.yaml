@@ -27,3 +27,14 @@ reasoning: >-
   included, so on that day it would not be held out. 19:00-21:00 has no threshold: the development day shows every car
   parked at 신소재공동연구소 from 19:00, and the held-out day ends at 19:03; it is reported as a fault instead
   (P04 ticket 98, .scratch/iteration-5/P04-map-first-answer/issues/98-shuttle-estimate-trusts-standing-cars.md).
+
+# A stricter alternative suggested on 2026-12-03, weighed against the development day (results/methods-2026-11-02-*.md):
+# for the estimate made 5 minutes ahead, at least 80% within ±2 minutes and at most 10% early by more than a minute.
+# On 2026-11-02 today's estimate reaches 76.9% and 16.1% (fails both); the median ride from now with 25th-percentile
+# rides, which needs no new state, 75.3% and 10.2%; the ride from the car's first set at its stop, capped by the usual
+# dwell and leaving out cars parked 10 minutes or more, 82.8% and 6.5% (passes, but needs per-car state the server
+# does not keep). Not adopted while status is proposed.
+alternative:
+  lead: 5
+  withinTwoMinutesAtLeast: 0.80
+  earlyAtMostShare: 0.10

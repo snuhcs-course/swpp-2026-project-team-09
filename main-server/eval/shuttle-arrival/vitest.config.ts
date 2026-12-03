@@ -13,7 +13,7 @@ export default defineConfig({
   test: {
     name: 'eval-shuttle-arrival',
     root: fileURLToPath(new URL('../..', import.meta.url)),
-    include: ['eval/shuttle-arrival/score.run.ts'],
+    include: ['eval/shuttle-arrival/*.run.ts'],
     globals: true,
     fileParallelism: false,
     maxWorkers: 1,

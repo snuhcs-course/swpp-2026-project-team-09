@@ -44,7 +44,8 @@ export interface Estimate {
   car: string | null;
 }
 
-export type Estimator = (set: ShuttleSet, stop: number) => Estimate;
+// `since`: for each car of the set, when it was first seen at the stop it is at, which only the replay knows.
+export type Estimator = (set: ShuttleSet, stop: number, since: ReadonlyMap<string, number>) => Estimate;
 
 export interface StopVisit {
   arrives: number;
@@ -214,7 +215,7 @@ export function scoreAsks(
     if (set === undefined) {
       throw new Error(`No set at ${clockTime(ask.at)}`);
     }
-    const { comes, car } = estimate(set, ask.stop);
+    const { comes, car } = estimate(set, ask.stop, since.get(ask.at) ?? new Map());
     const band = bandOfTime(ask.at) ?? '08-11';
     const from = car === null ? undefined : since.get(ask.at)?.get(car);
     const stoodMinutes = from === undefined ? null : (ask.at - from) / MINUTE;

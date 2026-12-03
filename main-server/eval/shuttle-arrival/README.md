@@ -66,3 +66,11 @@ answers only from the university's network. From there, read-only:
 `ssh swpp-b systemctl is-active snu-now-shuttle-log` and `ls /srv/team/shuttle-log`. If it stopped after 11-03, one
 more week of weekdays, installed as that section says, would give five more held-out days, an evening answer and a
 Friday.
+
+## Other methods and the waits
+
+`pnpm eval:shuttle-methods` reads only the development day. It compares today's estimate with ways that use the
+same logs: the ride counted from when the car was first seen at its stop (the server keeps only the latest set, so this
+needs a per-car "at this stop since" it does not keep), a floor of now + ride − the stop's usual dwell, leaving out cars
+parked 10 minutes or more at 정문, 38동 or 신소재공동연구소, and lower ride quantiles. It also sets the waits the day
+shows against the fallback's 210 s and 600 s. Every figure is in-sample.
