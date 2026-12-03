@@ -1008,6 +1008,15 @@ its start ([Assistant](#assistant)); the AI's choice reads it for each call.
   and `JUDGEMENT_MAX_OUTPUT_TOKENS` (4,000), is not sent again, and runs outside any transaction, after the Collection's
   answer. It uses the key `llm.key` names, as the Assistant does, so it spends the same credit. `judgement-model.ts` calls the
   model library itself, because the Assistant's adapter runs a User's tools and stays as the chat's evaluations measured it.
+- **Posters** (P05-134, `poster-images.ts`, `poster-reading.ts`): the worker sends each post's image addresses (SNU
+  Now's image attachments, extra.snu's images of the programme), stored on the Source Post. Only where the text's
+  answer calls the post an event and no session of it has both a time of day and a place, the server fetches at most 3
+  of them, one at a time, with the post's address as referer, none over 8 MB, and makes each a JPEG no longer than 1568
+  px. It then asks for two readings apart, each with the text and the images. A value read from a picture has no
+  quoted line, so the checks of a quoted line are answered by `postersAgree`: the second reading gives the session at
+  the same start, end and Place. The other checks still apply (the post is an event in both, start before end, a time
+  of day, within a day, a Place on the campus, a new session). A passing poster session takes the place of the text's
+  failing session on its day. An image that cannot be fetched, or a reading that fails, adds nothing.
 - **What the server checks** (`judgement-checks.ts`), each on its own: the post is called an event, each quoted line is
   in the post, the date, weekday and time agree with the lines, the whole line and a short label above it are not an
   application period, the start is before the end, it has a time of day, it lasts at most 24 hours and ends where a time

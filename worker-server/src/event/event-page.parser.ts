@@ -6,6 +6,7 @@
  * 2026-10-04  Opus 5.5   prompted by TaeHyun79
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type CheerioAPI, load } from 'cheerio';
@@ -46,6 +47,28 @@ export function bodyLines($: CheerioAPI, selector: string): string[] {
 
 // Where the links of a post's body lead, from the page at `address`, each once. Words can hide the address, so the text
 // alone may not hold it. Only web addresses, so that no mail address leaves with them.
+// At most this many images of a post are sent: a poster is rarely more.
+export const MOST_IMAGES = 5;
+
+const IMAGE_NAME = /\.(?:jpe?g|png|gif|webp)$/iu;
+
+// An SNU Now post's image attachments, "md=down" links whose file name is an image's, and the images of its body.
+function postImages($: CheerioAPI, address: string): string[] {
+  const attachments = $('a[href*="md=down"]')
+    .toArray()
+    // The name is the span's own text: its size, "(465 KB)", is a span within it.
+    .filter((link) => IMAGE_NAME.test($(link).find('.filename').first().contents().first().text().trim()))
+    .map((link) => $(link).attr('href') ?? '');
+  const inBody = $('.board-view .content img[src]')
+    .toArray()
+    .map((image) => $(image).attr('src') ?? '');
+  const urls = [...attachments, ...inBody].flatMap((href) => {
+    const url = URL.parse(href, address);
+    return url?.protocol === 'https:' || url?.protocol === 'http:' ? [url.href] : [];
+  });
+  return [...new Set(urls)].slice(0, MOST_IMAGES);
+}
+
 export function bodyLinks($: CheerioAPI, selector: string, address: string): string[] {
   const links = $(selector)
     .first()
@@ -96,6 +119,8 @@ export interface EventPost {
   description: string;
   // Where the links of the body lead.
   links: string[];
+  // The addresses of its poster images, which the main server's Judgement may read (P05-134).
+  images: string[];
   start: string | null;
   end: string | null;
   readFrom: 'body' | 'header' | null;
@@ -136,6 +161,7 @@ export function parseEventPage(html: string, postNumber: number): EventPost {
     title,
     description: lines.join('\n'),
     links,
+    images: postImages($, sourceUrl),
     ...timeOf(
       firstValue(lines, (label) => TIME_LABELS.has(label)),
       view.find('.header .date').text(),

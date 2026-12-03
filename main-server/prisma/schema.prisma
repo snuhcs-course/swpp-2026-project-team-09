@@ -443,6 +443,8 @@ model SourcePost {
   title            String?
   // Where the links of the post's body lead. A link hidden behind words is not in its text.
   links            String[]            @default([])
+  // The addresses of its poster images, read by a Judgement only where the text gives no time or place (P05-134).
+  images           String[]            @default([])
   // When the step after the Collection's answer finished with the post. Empty until then, so that the next Collection
   // of its Source takes up a post that a failure or a restart left.
   stepFinishedAt   DateTime?           @map("step_finished_at")

@@ -85,4 +85,3 @@ describe('checkedSessions: a time field quoted without the day line above it', (
     expect(failing(judged(time, { lines }))).toEqual([]);
   });
 });
-

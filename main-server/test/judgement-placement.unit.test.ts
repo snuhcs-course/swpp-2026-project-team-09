@@ -17,6 +17,7 @@ function judged(start: string, passed: boolean, isNew = true): JudgedSession {
     name: null,
     period: null,
     overPeriod: false,
+    fromPoster: false,
     lines: { start: [], end: [], place: [], name: [], period: [] },
     placeId: 'b',
     passed,

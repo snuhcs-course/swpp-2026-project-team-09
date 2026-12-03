@@ -6,6 +6,8 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { SavedAnswers } from './c-answers.ts';
+import { SavedPosterReadings } from './c-posters.ts';
+import { needsPosters } from '../../src/global-events/poster-reading.js';
 import { type GoldItemC, POLICIES } from './c-sittings.ts';
 import { stepTables } from './c-tables.ts';
 import { labelledPlaces, savedPage, savedPosts } from './gold.ts';
@@ -24,11 +26,25 @@ import { goldCSchema, setCSchema } from './sets-c.ts';
 
 const RESULTS = new URL('../results/', import.meta.url);
 const VARIANT = process.env.SET_C_ANSWERS ?? 'base';
+// SET_C_POSTERS=1 also reads the posters of a post whose text gives no time or place (P05-134).
+const POSTERS = process.env.SET_C_POSTERS === '1' ? new SavedPosterReadings(process.env.SET_C_ASK === '1', 1) : null;
 const ANSWERS = new SavedAnswers(
   VARIANT,
   process.env.SET_C_ASK === '1',
   Number(process.env.EXPERIMENT_BUDGET_USD ?? '5'),
 );
+
+function postersLines(): string[] {
+  if (POSTERS === null) {
+    return [];
+  }
+  const costs = POSTERS.costs();
+  const all = costs.reduce((sum, each) => sum + each, 0);
+  return [
+    '',
+    `Posters read twice for ${costs.length} posts, USD ${all.toFixed(4)} in all (USD ${POSTERS.spentUsd().toFixed(4)} in this run).`,
+  ];
+}
 
 function seoul(at: Date | null): string {
   return at === null ? 'none' : new Date(at.getTime() + 9 * 3600 * 1000).toISOString().slice(0, 16);
@@ -56,7 +72,10 @@ async function postsOf(): Promise<{
     const read = readPost(record, savedPage(post), parsers, places);
     // oxlint-disable-next-line no-await-in-loop -- one call at a time, so that the budget stops the run in time
     const asked = isJudged(read) ? (await ANSWERS.of(read)).judgement : null;
-    const reading = readingOf(read, asked, places).outputs;
+    const answer = asked?.answer ?? null;
+    // oxlint-disable-next-line no-await-in-loop -- one call at a time, so that the budget stops the run in time
+    const posters = POSTERS === null || answer === null || !needsPosters(answer) ? null : await POSTERS.of(read);
+    const reading = readingOf(read, asked, places, posters).outputs;
     outputs.set(id, reading);
     const sittings = reading.map(({ start, end, placeId, overPeriod, passed, title }) => ({
       start,
@@ -94,6 +113,7 @@ it("scores set C's development part with the rules and the saved Judgements", as
     `# Set C, development part: the rules, then the Judgement where they miss (${VARIANT})`,
     '',
     `The answers are those of collection-c-experiments/${VARIANT}.json; USD ${ANSWERS.spentUsd().toFixed(3)} spent on new ones in this run. Rates with Wilson 95% intervals.`,
+    ...postersLines(),
     '',
     ...scores.map(
       ({ policy, groups: rows }) =>
@@ -112,7 +132,7 @@ it("scores set C's development part with the rules and the saved Judgements", as
     ...published,
   ];
   mkdirSync(RESULTS, { recursive: true });
-  const name = `collection-c-today-${VARIANT}${DAY_ONLY ? '-day-only' : ''}`;
+  const name = `collection-c-today-${VARIANT}${DAY_ONLY ? '-day-only' : ''}${POSTERS === null ? '' : '-posters'}`;
   writeFileSync(new URL(`${name}.json`, RESULTS), JSON.stringify({ posts, scores }, null, 1));
   writeFileSync(new URL(`${name}.md`, RESULTS), `${markdown.join('\n')}\n`);
   expect(scores).toHaveLength(POLICIES.length);

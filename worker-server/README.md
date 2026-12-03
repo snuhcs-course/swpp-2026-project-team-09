@@ -352,6 +352,10 @@ page's session tables (`[1] 회차`):
 - Each session's 강좌명 is sent as its `name`, unless it is the programme's title or `-`. The main server makes the
   sessions' titles from the programme's title and these names.
 
+`images` are the addresses of the programme's images (`/comm/cmfile/download.do`), at most five, which the main
+server's Judgement may read (P05-134). An SNU Now post's are its image attachments (`md=down` links whose file name is an
+image's) and the images in its body.
+
 The links are those of the programme's main text, as on the events list. The description is the programme's summary, one line for each session as the page writes it,
 `[1회차] 기간: … / 장소: …`, with ` / 강좌명: …` at its end when the sessions' 강좌명s differ and it is not the programme's title, since a Judgement reads a post's text alone and quotes it, a line `신청기간: …` with its
 application period, and its main text, one line of the page per line. E-mail addresses, there and in every other value of the page, are replaced by `[이메일]` before anything leaves the worker: the

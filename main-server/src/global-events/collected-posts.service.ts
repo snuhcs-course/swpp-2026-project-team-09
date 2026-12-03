@@ -122,7 +122,7 @@ export class CollectedPostsService {
         await this.collection.recordSkippedPosts(tx, source, skippedPosts);
       }
       const created = await tx.sourcePost.createManyAndReturn({
-        data: posts.map(({ key, address, title, links }) => ({ source, key, address, title, links })),
+        data: posts.map(({ key, address, title, links, images }) => ({ source, key, address, title, links, images })),
         skipDuplicates: true,
         select: { id: true, key: true },
       });

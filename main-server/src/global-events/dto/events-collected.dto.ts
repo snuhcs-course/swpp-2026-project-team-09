@@ -44,6 +44,12 @@ const collectedPostSchema = z.strictObject({
   description: z.string(),
   // Where the links of the body lead, whatever their words say. A worker of an earlier Release sends none.
   links: z.array(z.string()).default([]),
+  // The addresses of its poster images, which a Judgement reads where the text gives no time or place (P05-134). A
+  // worker of an earlier Release sends none.
+  images: z
+    .array(z.url({ protocol: /^https?$/u }))
+    .max(5)
+    .default([]),
   sessions: z
     .array(collectedSessionSchema)
     .min(1)

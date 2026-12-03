@@ -7,7 +7,7 @@
 
 import { type CheerioAPI, load } from 'cheerio';
 import { type CollectedPost, type CollectedSession } from './dto/events-collected.dto.js';
-import { bodyLines, bodyLinks, clean } from './event-page.parser.js';
+import { bodyLines, bodyLinks, clean, MOST_IMAGES } from './event-page.parser.js';
 import { readEventTime } from './event-time.js';
 import { programmeAddress } from './extra-snu-list.js';
 
@@ -155,6 +155,17 @@ function descriptionOf($: CheerioAPI, title: string, sessions: SessionFields[]):
     .join('\n');
 }
 
+// The programme's images, which the site serves from its file store; the main server's Judgement may read them.
+function programmeImages($: CheerioAPI, address: string): string[] {
+  const urls = $('img[src*="/comm/cmfile/download.do"]')
+    .toArray()
+    .flatMap((image) => {
+      const url = URL.parse($(image).attr('src') ?? '', address);
+      return url === null ? [] : [url.href];
+    });
+  return [...new Set(urls)].slice(0, MOST_IMAGES);
+}
+
 // One Source Post with one session per 회차, from a programme's page.
 export function parseExtraSnuPage(html: string, key: string): CollectedPost {
   const $ = load(html);
@@ -183,6 +194,7 @@ export function parseExtraSnuPage(html: string, key: string): CollectedPost {
     title,
     description: descriptionOf($, title, sessions),
     links,
+    images: programmeImages($, address),
     sessions: sessions.map((session) => toSession(session, title)),
   };
 }

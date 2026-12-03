@@ -215,6 +215,8 @@ function checksOf(
       now,
     ),
     nameInLines: nameInLines(session, post.title),
+    // Read from the text: the posters' agreement is the check of a session read from them.
+    postersAgree: true,
     periodInLines: periodInLines(
       session.period,
       enclosingLines([...session.lines.period, ...session.lines.start, ...session.lines.end], lines),
@@ -239,6 +241,7 @@ export function checkedSessions({ isEvent, sessions }: JudgementAnswer, context:
     return {
       ...session,
       overPeriod: session.period !== null,
+      fromPoster: false,
       placeId: named?.id ?? null,
       checks: results,
       passed: results.every(({ passed }) => passed),

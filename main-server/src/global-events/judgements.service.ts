@@ -23,10 +23,13 @@ import {
 } from '../generated/prisma/client.js';
 import { PlacesService } from '../places/places.service.js';
 import { CLOCK, type Clock } from '../quests/clock.js';
-import { type JudgedSession } from './judgement-answer.js';
-import { checkedSessions, placedSessions } from './judgement-checks.js';
+import { type JudgedSession, type JudgementAnswer } from './judgement-answer.js';
+import { type CheckContext, checkedSessions, placedSessions } from './judgement-checks.js';
 import { askForJudgement, type JudgementLimits } from './judgement-model.js';
 import { maskedPost } from './judgement-post.js';
+import { readJudgedTime } from './judgement-time.js';
+import { posterImages } from './poster-images.js';
+import { agreedPosterSessions, askPosterReading, needsPosters, withPosterSessions } from './poster-reading.js';
 import { namesOtherDays } from './other-days.js';
 import { POST_SOURCE_NAMES, POST_SOURCES } from './post-sources.js';
 
@@ -208,6 +211,34 @@ export class JudgementsService {
   }
 
   // The model reads the post's own title where it was kept, not its first sitting's "title (1회차)".
+  // Where the text gives no time or place, the sessions two readings of the post's posters agree on (P05-134). A poster
+  // that cannot be fetched or read, or a reading that fails, adds nothing: the text's sessions stand.
+  private async fromPosters(
+    post: PostWithOwnSessions,
+    answer: JudgementAnswer,
+    sessions: JudgedSession[],
+    context: CheckContext,
+    model: Model,
+  ): Promise<JudgedSession[]> {
+    if (post.images.length === 0 || !needsPosters(answer)) {
+      return [];
+    }
+    const images = await posterImages(post.images, post.address);
+    if (images.length === 0) {
+      return [];
+    }
+    try {
+      const read = async (): Promise<JudgementAnswer> =>
+        (await askPosterReading(model, context.post, images, context.now, this.limits)).answer;
+      const [first, second] = [await read(), await read()];
+      const taken = sessions.flatMap(({ start, passed }) => (passed ? (readJudgedTime(start ?? '')?.at ?? []) : []));
+      return agreedPosterSessions(first, second, context, taken);
+    } catch (error) {
+      this.logger.warn(`The posters of Source Post ${post.id} could not be read: ${causeOf(error)}`);
+      return [];
+    }
+  }
+
   private async judge(post: PostWithOwnSessions, claim: Judgement, model: Model): Promise<Judgement> {
     const now = this.clock.now();
     const event = post.sessions[0]?.globalEvent;
@@ -223,14 +254,16 @@ export class JudgementsService {
     let answered: Prisma.JudgementUpdateManyMutationInput;
     try {
       const { answer, modelId } = await askForJudgement(model, masked, source, now, this.limits);
-      const sessions = checkedSessions(answer, {
+      const context = {
         post: masked,
         source: POST_SOURCES[source],
         places: await this.places.list(),
         now,
         dayOnly: this.dayOnly,
         readStarts: readStartsOf(post, attached),
-      });
+      };
+      const text = checkedSessions(answer, context);
+      const sessions = withPosterSessions(text, await this.fromPosters(post, answer, text, context, model));
       answered = {
         outcome: answer.isEvent ? JudgementOutcome.judged : JudgementOutcome.no_event,
         isEvent: answer.isEvent,

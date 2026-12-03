@@ -48,6 +48,8 @@ export interface CollectedPost {
   description: string;
   // Where the links of the body lead, whatever their words say.
   links: string[];
+  // The addresses of the post's poster images, at most five (P05-134).
+  images: string[];
   sessions: CollectedSession[];
 }
 

@@ -29,6 +29,7 @@ function failing(...names: string[]): JudgedSession {
     name: null,
     period: null,
     overPeriod: false,
+    fromPoster: false,
     lines: { start: [], end: [], place: [], name: [], period: [] },
     placeId: 'p',
     passed: false,

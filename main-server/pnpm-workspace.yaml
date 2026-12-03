@@ -7,3 +7,5 @@ allowBuilds:
   cpu-features: false
   protobufjs: false
   ssh2: false
+  # sharp downscales poster images with its prebuilt @img binaries; it needs no build of its own.
+  sharp: false

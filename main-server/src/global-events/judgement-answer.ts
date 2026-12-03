@@ -75,6 +75,7 @@ export const JUDGEMENT_CHECKS = [
   'timesConsistent',
   'nameInLines',
   'periodInLines',
+  'postersAgree',
 ] as const;
 
 export type JudgementCheck = (typeof JUDGEMENT_CHECKS)[number];
@@ -86,6 +87,8 @@ const judgedSessionSchema = answeredSessionSchema.extend({
   name: z.string().nullable().default(null),
   period: periodSchema.nullable().default(null),
   overPeriod: z.boolean(),
+  // Read from the post's posters, by two readings that agree, not from a line of its text (P05-134).
+  fromPoster: z.boolean().default(false),
   lines: answeredSessionSchema.shape.lines.extend({
     name: z.array(z.string()).default([]),
     period: z.array(z.string()).default([]),

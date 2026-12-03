@@ -7,7 +7,8 @@
  * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { type JudgedSession } from '../../src/global-events/judgement-answer.js';
+import { type JudgedSession, type JudgementAnswer } from '../../src/global-events/judgement-answer.js';
+import { agreedPosterSessions, needsPosters, withPosterSessions } from '../../src/global-events/poster-reading.js';
 import { checkedSessions, placedSessions } from '../../src/global-events/judgement-checks.js';
 import { maskedPost } from '../../src/global-events/judgement-post.js';
 import { periodEndAt, readJudgedTime } from '../../src/global-events/judgement-time.js';
@@ -103,11 +104,22 @@ function isNew({ checks }: JudgedSession): boolean {
   return checks.some(({ name, passed }) => name === 'newSession' && passed);
 }
 
-function ofJudgement(judgement: StoredJudgement, post: ReadPost, places: PlaceDto[]): OutputSession[] {
+// Two readings of the post's posters (P05-134), added as the step adds them.
+export interface PosterReadings {
+  first: JudgementAnswer;
+  second: JudgementAnswer;
+}
+
+function ofJudgement(
+  judgement: StoredJudgement,
+  post: ReadPost,
+  places: PlaceDto[],
+  posters: PosterReadings | null,
+): OutputSession[] {
   if (judgement.answer === null) {
     return [];
   }
-  const sessions = checkedSessions(judgement.answer, {
+  const context = {
     post: maskedPost({ title: post.title, text: post.description }),
     source: POST_SOURCES[post.source],
     places,
@@ -116,7 +128,13 @@ function ofJudgement(judgement: StoredJudgement, post: ReadPost, places: PlaceDt
     readStarts: post.sessions.flatMap(({ readByRules, startsAt }) =>
       readByRules && startsAt !== null ? [startsAt] : [],
     ),
-  });
+  };
+  const text = checkedSessions(judgement.answer, context);
+  const taken = text.flatMap(({ start, passed }) => (passed ? (readJudgedTime(start ?? '')?.at ?? []) : []));
+  const sessions =
+    posters === null || !needsPosters(judgement.answer)
+      ? text
+      : withPosterSessions(text, agreedPosterSessions(posters.first, posters.second, context, taken));
   const numbers = numbersOf(sessions, post);
   // One that is not new repeats a session already read, and never settles.
   return sessions
@@ -157,13 +175,18 @@ function retitled(post: ReadPost, outputs: OutputSession[]): OutputSession[] {
   return outputs.map((output) => ({ ...output, title: titles.get(output.number ?? Number.NaN) ?? output.title }));
 }
 
-export function readingOf(post: ReadPost, judgement: StoredJudgement | null, places: PlaceDto[]): PostReading {
+export function readingOf(
+  post: ReadPost,
+  judgement: StoredJudgement | null,
+  places: PlaceDto[],
+  posters: PosterReadings | null = null,
+): PostReading {
   return {
     post,
     judgement,
     outputs: retitled(post, [
       ...post.sessions.filter(({ readByRules }) => readByRules).map((session) => ofRules(session)),
-      ...(judgement === null ? [] : ofJudgement(judgement, post, places)),
+      ...(judgement === null ? [] : ofJudgement(judgement, post, places, posters)),
     ]),
   };
 }
