@@ -40,11 +40,12 @@ describe('A normalised title', () => {
 describe('The refusing rules', () => {
   it.each<[string, string, Refusal]>([
     ['특강 1차', '특강 2차', 'different_rounds'],
-    ['특강 (1회차)', '특강 2차', 'different_rounds'],
+    ['특강 1회차', '특강 2차', 'different_rounds'],
     ['특강 대면', '특강 비대면', 'different_modes'],
     ['행사 헬퍼', '행사 디자이너', 'different_roles'],
     ['멘토 모집', '멘티 모집', 'different_roles'],
-    ['4차 산업혁명 특강 (1회차)', '4차 산업혁명 특강 (2회차)', 'different_rounds'],
+    ['4차 산업혁명 특강 1회차', '4차 산업혁명 특강 2회차', 'different_rounds'],
+    ['「SHINE AI」4회차 특강', '「SHINE AI」5회차 특강', 'different_rounds'],
     ['세미나 (１차)', '세미나 (2차)', 'different_rounds'],
     ['[비 대면] 특강', '[대면] 특강', 'different_modes'],
   ])('tell %s from %s', (first, second, refusal) => {
@@ -80,6 +81,24 @@ describe('The refusing rules', () => {
 function at(iso: string): Date {
   return new Date(`${iso}+09:00`);
 }
+
+describe('The round a title is composed with', () => {
+  it.each([
+    ['알렉산더테크닉 2026년 11-12월 (2회차)', '알렉산더테크닉 2026년 11-12월 (1회차)'],
+    ['특강 · 박진호 교수 (3회차)', '특강 (1회차)'],
+    ['특강 (2회차)', '특강 1회차'],
+  ])('is not read by the refusing rules: %s against %s', (first, second) => {
+    expect(refusalOf({ title: first, startsAt: AT_TWO }, { title: second, startsAt: AT_TWO })).toBeNull();
+  });
+
+  it('leaves two composed titles of one start equal for the title rule', () => {
+    expect(
+      matchAmong({ title: '정리 수업 (2회차)', startsAt: AT_TWO }, [
+        { id: 'other post', title: '정리 수업 (1회차)', startsAt: AT_TWO },
+      ]),
+    ).toEqual({ kind: 'one', globalEventId: 'other post' });
+  });
+});
 
 describe('The day a title names', () => {
   it.each<[string, string, string, string]>([

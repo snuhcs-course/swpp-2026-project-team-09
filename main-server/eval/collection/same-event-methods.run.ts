@@ -12,6 +12,7 @@ import { type SameEventQuestion, type SessionChoice } from '../../src/global-eve
 import { type Prices, pricesOf } from '../cost.ts';
 import { dotEnv, EVAL_KEYS, evalProviderOf } from '../options.ts';
 import { type GoldPair, goldPairs } from './gold.ts';
+import { BEFORE_P05_143_INSTRUCTIONS } from './same-event-prompts.ts';
 import { hangshaStep, namesExtraSnu } from './hangsha-way.ts';
 import { ModelCalls } from './model-calls.ts';
 import { type PostReading } from './reading.ts';
@@ -51,6 +52,8 @@ interface Method {
   // Kept answers of an earlier run that this method may read before asking.
   reads?: URL;
   hangsha?: boolean;
+  // The same-event choice's instructions, when not today's.
+  instructions?: string;
 }
 
 const TODAY_ANSWERS = new URL(
@@ -72,8 +75,34 @@ export const METHODS: Method[] = [
   { name: 'fixed-links', mode: 'rules', options: { ...FIXED, titles: 'off' } },
   { name: 'fixed-links-title', mode: 'rules', options: FIXED },
   { name: 'fixed-links-dice-0.3', mode: 'rules', options: { ...FIXED, titles: 0.3 } },
-  { name: 'fixed-title-ai', mode: 'ai', options: FIXED },
-  { name: 'fixed-ai-every', mode: 'ai', options: { ...FIXED, asks: 'every' } },
+  { name: 'fixed-title-ai', mode: 'ai', options: FIXED, instructions: BEFORE_P05_143_INSTRUCTIONS },
+  {
+    name: 'fixed-ai-every',
+    mode: 'ai',
+    options: { ...FIXED, asks: 'every' },
+    instructions: BEFORE_P05_143_INSTRUCTIONS,
+  },
+  // The AI decides: candidates within a day, the link rule kept, no title rule and no refusing rule.
+  {
+    name: 'ai-led',
+    mode: 'ai',
+    options: { ...FIXED, titles: 'off', asks: 'every', refusals: false },
+  },
+  // The same, with the refusing rules and the title rule on top: what the hand-written rules add.
+  { name: 'ai-led-with-rules', mode: 'ai', options: FIXED },
+  // Either, with the AI's same trusted for a session whose place failed, beyond ADR 0014's terms: no new call.
+  {
+    name: 'ai-led-trusted',
+    mode: 'ai',
+    options: { ...FIXED, titles: 'off', asks: 'every', refusals: false, placeTerms: false },
+    reads: new URL('../results/same-event-methods/answers-ai-led.json', import.meta.url),
+  },
+  {
+    name: 'ai-led-with-rules-trusted',
+    mode: 'ai',
+    options: { ...FIXED, placeTerms: false },
+    reads: new URL('../results/same-event-methods/answers-ai-led-with-rules.json', import.meta.url),
+  },
 ];
 
 interface Scored {
@@ -110,6 +139,7 @@ function askerOf(
       limits: { timeoutMs: 60_000, maxOutputTokens: 4000 },
       prices,
       budgetUsd: Number.POSITIVE_INFINITY,
+      ...(method.instructions === undefined ? {} : { sameEventInstructions: method.instructions }),
     },
     { judgements: {}, choices: kept },
   );

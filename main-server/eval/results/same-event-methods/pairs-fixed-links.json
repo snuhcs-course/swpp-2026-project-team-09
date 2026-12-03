@@ -1,0 +1,1031 @@
+{
+ "pairs": [
+  {
+   "id": "b-001",
+   "sameEvent": false,
+   "newPost": "snu-176978",
+   "stored": "extra-PGM012001976",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-002",
+   "sameEvent": true,
+   "newPost": "snu-177017",
+   "stored": "extra-PGM012002307",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-003",
+   "sameEvent": true,
+   "newPost": "snu-177026",
+   "stored": "extra-PGM012002309",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-004",
+   "sameEvent": true,
+   "newPost": "snu-178085",
+   "stored": "extra-PGM012002390",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-005",
+   "sameEvent": false,
+   "newPost": "snu-178328",
+   "stored": "snu-178250",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-008",
+   "sameEvent": true,
+   "newPost": "snu-177707",
+   "stored": "extra-PGM012002381",
+   "result": "attached",
+   "reached": true,
+   "by": "link"
+  },
+  {
+   "id": "b-009",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002084",
+   "stored": "extra-PGM012002082",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-011",
+   "sameEvent": false,
+   "newPost": "snu-177017",
+   "stored": "extra-PGM012002415",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-012",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002333",
+   "stored": "extra-PGM012002332",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-013",
+   "sameEvent": true,
+   "newPost": "snu-178016",
+   "stored": "extra-PGM012002397",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-015",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002355",
+   "stored": "extra-PGM012002354",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-016",
+   "sameEvent": false,
+   "newPost": "snu-177017",
+   "stored": "extra-PGM012002211",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-017",
+   "sameEvent": true,
+   "newPost": "snu-178085",
+   "stored": "extra-PGM012002394",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-018",
+   "sameEvent": false,
+   "newPost": "snu-176924",
+   "stored": "extra-PGM012002195",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-019",
+   "sameEvent": false,
+   "newPost": "snu-177314",
+   "stored": "extra-PGM012001958",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-020",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002335",
+   "stored": "extra-PGM012002334",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-021",
+   "sameEvent": false,
+   "newPost": "snu-178103",
+   "stored": "snu-177821",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-022",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002088",
+   "stored": "extra-PGM012002084",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-023",
+   "sameEvent": true,
+   "newPost": "snu-178223",
+   "stored": "extra-PGM012002404",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-025",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002393",
+   "stored": "extra-PGM012002390",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-026",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002398",
+   "stored": "extra-PGM012002397",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-027",
+   "sameEvent": false,
+   "newPost": "snu-177869",
+   "stored": "extra-PGM012002332",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-028",
+   "sameEvent": false,
+   "newPost": "snu-177317",
+   "stored": "extra-PGM012002398",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-029",
+   "sameEvent": true,
+   "newPost": "extra-PGM012002234",
+   "stored": "extra-PGM012002075",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-030",
+   "sameEvent": false,
+   "newPost": "snu-178349",
+   "stored": "snu-178346",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-032",
+   "sameEvent": false,
+   "newPost": "snu-177317",
+   "stored": "extra-PGM012001882",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-033",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002356",
+   "stored": "extra-PGM012002355",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-034",
+   "sameEvent": false,
+   "newPost": "snu-177533",
+   "stored": "extra-PGM012002349",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-035",
+   "sameEvent": true,
+   "newPost": "snu-177764",
+   "stored": "extra-PGM012002392",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-036",
+   "sameEvent": false,
+   "newPost": "snu-176972",
+   "stored": "extra-PGM012002272",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-037",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002412",
+   "stored": "extra-PGM012002411",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-038",
+   "sameEvent": true,
+   "newPost": "snu-176978",
+   "stored": "extra-PGM012001958",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-039",
+   "sameEvent": false,
+   "newPost": "snu-177920",
+   "stored": "extra-PGM012001958",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-040",
+   "sameEvent": true,
+   "newPost": "snu-178016",
+   "stored": "extra-PGM012001882",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-042",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002368",
+   "stored": "extra-PGM012002367",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-043",
+   "sameEvent": false,
+   "newPost": "snu-178151",
+   "stored": "extra-PGM012002406",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-044",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002175",
+   "stored": "extra-PGM012002174",
+   "result": "held",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-045",
+   "sameEvent": false,
+   "newPost": "snu-177707",
+   "stored": "extra-PGM012002382",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-046",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002177",
+   "stored": "extra-PGM012002176",
+   "result": "held",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-047",
+   "sameEvent": true,
+   "newPost": "snu-177920",
+   "stored": "extra-PGM012001958",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-048",
+   "sameEvent": true,
+   "newPost": "snu-177764",
+   "stored": "extra-PGM012002394",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-049",
+   "sameEvent": false,
+   "newPost": "snu-178097",
+   "stored": "snu-177473",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-051",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002347",
+   "stored": "extra-PGM012002331",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-054",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002358",
+   "stored": "extra-PGM012002357",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-055",
+   "sameEvent": false,
+   "newPost": "snu-177131",
+   "stored": "snu-177122",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-056",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002322",
+   "stored": "extra-PGM012002304",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-057",
+   "sameEvent": true,
+   "newPost": "snu-178079",
+   "stored": "extra-PGM012002382",
+   "result": "attached",
+   "reached": true,
+   "by": "link"
+  },
+  {
+   "id": "b-060",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002357",
+   "stored": "extra-PGM012002356",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-061",
+   "sameEvent": false,
+   "newPost": "snu-178079",
+   "stored": "extra-PGM012002381",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-063",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002398",
+   "stored": "extra-PGM012001882",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-064",
+   "sameEvent": true,
+   "newPost": "snu-178064",
+   "stored": "extra-PGM012002395",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-065",
+   "sameEvent": false,
+   "newPost": "snu-178427",
+   "stored": "extra-PGM012002347",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-067",
+   "sameEvent": true,
+   "newPost": "extra-PGM012002091",
+   "stored": "extra-PGM012002071",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-068",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002176",
+   "stored": "extra-PGM012002175",
+   "result": "held",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-070",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002364",
+   "stored": "extra-PGM012002363",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-071",
+   "sameEvent": false,
+   "newPost": "snu-177626",
+   "stored": "extra-PGM012002271",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-072",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002309",
+   "stored": "extra-PGM012002277",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-073",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002332",
+   "stored": "extra-PGM012002331",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-074",
+   "sameEvent": false,
+   "newPost": "snu-177893",
+   "stored": "extra-PGM012002322",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-075",
+   "sameEvent": true,
+   "newPost": "snu-177764",
+   "stored": "extra-PGM012002391",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-076",
+   "sameEvent": false,
+   "newPost": "snu-177692",
+   "stored": "snu-177626",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-078",
+   "sameEvent": false,
+   "newPost": "snu-177026",
+   "stored": "extra-PGM012002277",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-080",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002090",
+   "stored": "extra-PGM012002088",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-081",
+   "sameEvent": true,
+   "newPost": "snu-178085",
+   "stored": "extra-PGM012002391",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-082",
+   "sameEvent": false,
+   "newPost": "snu-177113",
+   "stored": "extra-PGM012002205",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-084",
+   "sameEvent": false,
+   "newPost": "snu-178079",
+   "stored": "extra-PGM012002146",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-085",
+   "sameEvent": false,
+   "newPost": "snu-178064",
+   "stored": "extra-PGM012002377",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-086",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002394",
+   "stored": "extra-PGM012002391",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-089",
+   "sameEvent": true,
+   "newPost": "snu-177458",
+   "stored": "extra-PGM012002264",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-090",
+   "sameEvent": true,
+   "newPost": "snu-177764",
+   "stored": "extra-PGM012002393",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-091",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002365",
+   "stored": "extra-PGM012002364",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-092",
+   "sameEvent": true,
+   "newPost": "snu-177314",
+   "stored": "extra-PGM012001958",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-093",
+   "sameEvent": true,
+   "newPost": "snu-177848",
+   "stored": "extra-PGM012002396",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-094",
+   "sameEvent": true,
+   "newPost": "snu-177764",
+   "stored": "extra-PGM012002390",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-095",
+   "sameEvent": false,
+   "newPost": "snu-177902",
+   "stored": "extra-PGM012002390",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-096",
+   "sameEvent": true,
+   "newPost": "extra-PGM012002139",
+   "stored": "extra-PGM012002074",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-098",
+   "sameEvent": true,
+   "newPost": "snu-178085",
+   "stored": "extra-PGM012002389",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-099",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002326",
+   "stored": "extra-PGM012002322",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-100",
+   "sameEvent": true,
+   "newPost": "snu-178085",
+   "stored": "extra-PGM012002392",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-101",
+   "sameEvent": false,
+   "newPost": "snu-177668",
+   "stored": "snu-177323",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-102",
+   "sameEvent": false,
+   "newPost": "snu-177710",
+   "stored": "extra-PGM012002393",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-104",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002146",
+   "stored": "extra-PGM012002144",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-105",
+   "sameEvent": true,
+   "newPost": "snu-178016",
+   "stored": "extra-PGM012002398",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-107",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002179",
+   "stored": "extra-PGM012002177",
+   "result": "held",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-108",
+   "sameEvent": true,
+   "newPost": "snu-178013",
+   "stored": "extra-PGM012002403",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-109",
+   "sameEvent": true,
+   "newPost": "snu-177764",
+   "stored": "extra-PGM012002389",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-110",
+   "sameEvent": true,
+   "newPost": "snu-178085",
+   "stored": "extra-PGM012002393",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-111",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002392",
+   "stored": "extra-PGM012002389",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-113",
+   "sameEvent": true,
+   "newPost": "extra-PGM012002138",
+   "stored": "extra-PGM012002073",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-114",
+   "sameEvent": false,
+   "newPost": "snu-178136",
+   "stored": "extra-PGM012002328",
+   "result": "none",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-115",
+   "sameEvent": false,
+   "newPost": "snu-177707",
+   "stored": "extra-PGM012002144",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-116",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002317",
+   "stored": "extra-PGM012002315",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-117",
+   "sameEvent": true,
+   "newPost": "extra-PGM012001977",
+   "stored": "extra-PGM012001976",
+   "result": "held",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-118",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002382",
+   "stored": "extra-PGM012002381",
+   "result": "none",
+   "reached": false,
+   "by": null
+  },
+  {
+   "id": "b-119",
+   "sameEvent": false,
+   "newPost": "extra-PGM012001975",
+   "stored": "extra-PGM012001974",
+   "result": "held",
+   "reached": true,
+   "by": null
+  },
+  {
+   "id": "b-120",
+   "sameEvent": false,
+   "newPost": "extra-PGM012002334",
+   "stored": "extra-PGM012002333",
+   "result": "none",
+   "reached": false,
+   "by": null
+  }
+ ],
+ "rows": [
+  {
+   "id": "b-002",
+   "failed": "못 붙음 (none)",
+   "cause": "후보 단계 누락"
+  },
+  {
+   "id": "b-003",
+   "failed": "못 붙음 (none)",
+   "cause": "후보 단계 누락"
+  },
+  {
+   "id": "b-004",
+   "failed": "못 붙음 (none)",
+   "cause": "금지 규칙"
+  },
+  {
+   "id": "b-013",
+   "failed": "못 붙음 (none)",
+   "cause": "금지 규칙"
+  },
+  {
+   "id": "b-017",
+   "failed": "못 붙음 (none)",
+   "cause": "금지 규칙"
+  },
+  {
+   "id": "b-023",
+   "failed": "못 붙음 (none)",
+   "cause": "제목 규칙 밖 (AI의 몫)"
+  },
+  {
+   "id": "b-029",
+   "failed": "못 붙음 (none)",
+   "cause": "제목 규칙 밖 (AI의 몫)"
+  },
+  {
+   "id": "b-035",
+   "failed": "못 붙음 (none)",
+   "cause": "금지 규칙"
+  },
+  {
+   "id": "b-038",
+   "failed": "못 붙음 (none)",
+   "cause": "다대일"
+  },
+  {
+   "id": "b-040",
+   "failed": "못 붙음 (none)",
+   "cause": "금지 규칙"
+  },
+  {
+   "id": "b-047",
+   "failed": "못 붙음 (none)",
+   "cause": "다대일"
+  },
+  {
+   "id": "b-048",
+   "failed": "못 붙음 (none)",
+   "cause": "금지 규칙"
+  },
+  {
+   "id": "b-064",
+   "failed": "못 붙음 (none)",
+   "cause": "금지 규칙"
+  },
+  {
+   "id": "b-067",
+   "failed": "못 붙음 (none)",
+   "cause": "제목 규칙 밖 (AI의 몫)"
+  },
+  {
+   "id": "b-075",
+   "failed": "못 붙음 (none)",
+   "cause": "금지 규칙"
+  },
+  {
+   "id": "b-081",
+   "failed": "못 붙음 (none)",
+   "cause": "금지 규칙"
+  },
+  {
+   "id": "b-089",
+   "failed": "못 붙음 (none)",
+   "cause": "후보 단계 누락"
+  },
+  {
+   "id": "b-090",
+   "failed": "못 붙음 (none)",
+   "cause": "금지 규칙"
+  },
+  {
+   "id": "b-092",
+   "failed": "못 붙음 (none)",
+   "cause": "다대일"
+  },
+  {
+   "id": "b-093",
+   "failed": "못 붙음 (none)",
+   "cause": "금지 규칙"
+  },
+  {
+   "id": "b-094",
+   "failed": "못 붙음 (none)",
+   "cause": "금지 규칙"
+  },
+  {
+   "id": "b-096",
+   "failed": "못 붙음 (none)",
+   "cause": "금지 규칙"
+  },
+  {
+   "id": "b-098",
+   "failed": "못 붙음 (none)",
+   "cause": "금지 규칙"
+  },
+  {
+   "id": "b-100",
+   "failed": "못 붙음 (none)",
+   "cause": "후보 단계 누락"
+  },
+  {
+   "id": "b-105",
+   "failed": "못 붙음 (none)",
+   "cause": "금지 규칙"
+  },
+  {
+   "id": "b-108",
+   "failed": "못 붙음 (none)",
+   "cause": "후보 단계 누락"
+  },
+  {
+   "id": "b-109",
+   "failed": "못 붙음 (none)",
+   "cause": "금지 규칙"
+  },
+  {
+   "id": "b-110",
+   "failed": "못 붙음 (none)",
+   "cause": "후보 단계 누락"
+  },
+  {
+   "id": "b-113",
+   "failed": "못 붙음 (none)",
+   "cause": "제목 규칙 밖 (AI의 몫)"
+  },
+  {
+   "id": "b-117",
+   "failed": "못 붙음 (held)",
+   "cause": "금지 규칙"
+  }
+ ],
+ "dropped": {
+  "truePairs": [],
+  "otherPairs": []
+ },
+ "d4": {
+  "k": 6,
+  "n": 83,
+  "byHold": {
+   "link_not_one_to_one": 6
+  }
+ }
+}

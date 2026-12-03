@@ -195,7 +195,7 @@ function questionOf(
     const same = asked.get(at);
     const events = candidatesOf(newPost, session, options);
     if (same === undefined) {
-      const left = candidatesLeft(session, events);
+      const left = leftBy(session, events, options);
       const ruled = options.asks === 'every' ? false : titleMatch(session, events, options).kind !== 'none';
       if (!ruled && left.length > 0) {
         asked.set(at, { ...session, candidates: left });
@@ -235,6 +235,15 @@ function storedChoiceOf(session: ComparableSession, { question, choices }: Settl
       };
 }
 
+// The candidates the refusing rules leave, or all of them for a method without the rules.
+function leftBy<T extends ComparedSession>(
+  session: ComparedSession,
+  events: T[],
+  { refusals = true }: StepOptions,
+): T[] {
+  return refusals ? candidatesLeft(session, events) : events;
+}
+
 // What the step does with a session it compares, as `compared` in session-comparison.ts does. One that would not be
 // published is attached only on ADR 0014's terms, and held where one that would be is its own.
 function comparedFate(
@@ -261,7 +270,7 @@ function comparedFate(
   if (match.kind === 'several') {
     return held(SessionHold.several_matches);
   }
-  const left = candidatesLeft(session, events);
+  const left = leftBy(session, events, options);
   const asked = settled.question?.sessions.find(({ startsAt }) => startsAt.getTime() === session.startsAt.getTime());
   if (!isAi || (asked === undefined && left.length === 0)) {
     return { number, kind: 'own', candidates };
@@ -274,7 +283,8 @@ function comparedFate(
     return held(applied.heldFor);
   }
   const chosen = applied.kind === 'attach' ? events.find(({ id }) => id === applied.globalEventId) : undefined;
-  if (!publishable && (chosen === undefined || !attachesWithoutPlace(session, chosen))) {
+  const narrow = options.placeTerms !== false;
+  if (!publishable && (chosen === undefined || (narrow && !attachesWithoutPlace(session, chosen)))) {
     return held(SessionHold.place_unchecked);
   }
   if (applied.kind === 'own') {

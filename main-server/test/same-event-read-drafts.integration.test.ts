@@ -100,3 +100,20 @@ describe('A Draft whose time a Judgement read', () => {
     expect(await world.prisma.globalEvent.count({ where: { id: draftId } })).toBe(0);
   });
 });
+
+describe('Two new posts of one Collection, the first a Draft a Judgement read', () => {
+  it('end as one event: the first stays, and the second comes to it', async () => {
+    const title = world.uniqueTitle();
+    const [first, second] = [world.programme(title, judged(NOWHERE)), world.programme(title, judged(NOWHERE))];
+    world.scripted.script(answer([session(NOWHERE)]), answer([session(NOWHERE)]));
+
+    await world.collectedOf('extra_snu', first, second);
+
+    const own = await world.onlySession('extra_snu', first);
+    expect(own).toMatchObject({ attachedBy: 'own', globalEvent: { state: 'draft' } });
+    expect(await world.onlySession('extra_snu', second)).toMatchObject({
+      globalEventId: own.globalEventId,
+      attachedBy: 'rule',
+    });
+  });
+});

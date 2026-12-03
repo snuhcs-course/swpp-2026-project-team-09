@@ -24,6 +24,11 @@ export interface StepOptions {
   linkUnread?: boolean;
   // Which sessions the AI is asked about: those the title rule left, or every one with a candidate, before the rule.
   asks?: 'left' | 'every';
+  // Whether the refusing rules leave out candidates before the AI is asked; without them the AI decides every pair.
+  refusals?: boolean;
+  // Whether a session whose place failed is attached by the AI only on ADR 0014's narrow terms, or whenever it answers
+  // same (an ADR change, measured only).
+  placeTerms?: boolean;
 }
 
 function pairsOfLetters(title: string): string[] {

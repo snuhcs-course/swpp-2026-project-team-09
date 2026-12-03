@@ -69,8 +69,13 @@ const REMOTE = /비\s*대면/u;
 // What a participant does there, not who it is for: 학생용 and 일반용 can be one event.
 const ROLE = /헬퍼|디자이너|멘토(?!링)|멘티|튜터(?!링)|튜티|스태프/gu;
 
+// The round titles are composed with, "title (n회차)" or "title · name (n회차)": the worker's row number on extra.snu, and
+// after P05-127 a count by start within the post. Two posts of one event number their sittings apart, so it says
+// nothing of the event; a round in the post's own words, "4회차 특강", still does.
+const COMPOSED_ROUND = /\s\(\d+회차\)$/u;
+
 function roundsOf(title: string): string[] {
-  return [...title.matchAll(ROUND)].flatMap((match) => match[1].split(/\D+/u));
+  return [...title.replace(COMPOSED_ROUND, '').matchAll(ROUND)].flatMap((match) => match[1].split(/\D+/u));
 }
 
 function modesOf(title: string): string[] {

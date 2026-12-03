@@ -1,0 +1,537 @@
+{
+ "calls": {
+  "judgements": {},
+  "choices": {
+   "extra-PGM012002091": {
+    "choices": [
+     {
+      "startsAt": "2026-10-27T10:00:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "날짜, 시간, 장소는 같지만 후보는 LnL 학생만 신청 가능한 특강이고 신청 기간도 달라 같은 행사인지 확인할 수 없습니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "extra-PGM012002138": {
+    "choices": [
+     {
+      "startsAt": "2026-09-15T10:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002073#1",
+      "reason": "제목, 일시(2026-09-15 19:00~21:00), 장소(906동 3층 세미나실)가 후보와 일치하는 같은 특강이다. 다만 신청기간 표기는 서로 달라 확인이 필요하다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "extra-PGM012002139": {
+    "choices": [
+     {
+      "startsAt": "2026-09-19T05:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "장소와 시작 시각은 같지만 후보는 1시간짜리 LnL 학생 전용 연계 프로그램이고 신청기간도 달라 같은 행사가 아니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "extra-PGM012002234": {
+    "choices": [
+     {
+      "startsAt": "2026-10-19T10:00:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "날짜, 시간, 장소는 같지만 제목, 신청기간, 강연 구성이 달라 같은 행사인지 확신할 수 없습니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "extra-PGM012002347": {
+    "choices": [
+     {
+      "startsAt": "2026-11-03T08:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보는 베이킹 수업으로 행사명, 장소(920동 공용주방), 종료 시간이 달라 같은 행사가 아닙니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "extra-PGM012002398": {
+    "choices": [
+     {
+      "startsAt": "2026-11-12T06:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보는 제8회 다른 회차이고 시간과 장소도 다르므로 같은 행사가 아니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-176924": {
+    "choices": [
+     {
+      "startsAt": "2026-10-14T01:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보는 온라인 Zoom으로 열리는 영어글쓰기 워크숍이라 대면 강연인 이 세션과 다른 행사이다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-176972": {
+    "choices": [
+     {
+      "startsAt": "2026-10-27T06:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보는 같은 날 같은 시간이지만 온라인 AI 강좌로 주제와 주최가 달라 같은 행사가 아니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-176978": {
+    "choices": [
+     {
+      "startsAt": "2026-10-16T01:30:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "후보는 8회차를 모두 담은 시리즈 안내 페이지라서, 4회차 일시와 장소가 같더라도 이 특강과 같은 게시물인지 확정하기 어렵습니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177131": {
+    "choices": [
+     {
+      "startsAt": "2026-10-19T04:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "제목, 주최, 강연 내용이 다르고 장소도 서울대 국제대학원 GL룸과 501동 목암홀로 달라 같은 행사가 아닙니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177314": {
+    "choices": [
+     {
+      "startsAt": "2026-10-23T01:30:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "후보는 8회차 전체를 다루는 시리즈 안내 게시물이라 이 한 회차 특강과 같은 행사인지 확실하지 않아 사람의 확인이 필요합니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177533": {
+    "choices": [
+     {
+      "startsAt": "2026-10-26T07:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보 1은 식품영양학과 동문 특강으로 주제, 주최, 장소(222동 목련홀)가 모두 달라 같은 행사가 아닙니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177626": {
+    "choices": [
+     {
+      "startsAt": "2026-10-26T05:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보는 같은 날 같은 시간이지만 온라인 ZOOM 데이터 분석 강좌로 대미투자 세미나와 다른 행사이다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177692": {
+    "choices": [
+     {
+      "startsAt": "2026-10-26T05:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "같은 날 시간이지만 주제, 연사, 장소(우석경제관 108호)가 달라 다른 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177710": {
+    "choices": [
+     {
+      "startsAt": "2026-11-05T04:30:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보는 행정관 앞 야외 건강댄스 행사로 장소와 주최가 달라 같은 콜로키움이 아니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177764": {
+    "choices": [
+     {
+      "startsAt": "2026-11-04T02:40:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002389#1",
+      "reason": "11월 4일 11:40 맨몸 필라테스 행사로 장소와 시간이 같습니다.",
+      "failure": null
+     },
+     {
+      "startsAt": "2026-11-05T02:40:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002392#1",
+      "reason": "11월 5일 11:40 맨몸 필라테스 행사로 장소와 시간이 같습니다.",
+      "failure": null
+     },
+     {
+      "startsAt": "2026-11-04T04:30:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002390#1",
+      "reason": "11월 4일 13:30 건강댄스 행사로 장소와 시간이 같습니다.",
+      "failure": null
+     },
+     {
+      "startsAt": "2026-11-05T04:30:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002393#1",
+      "reason": "11월 5일 13:30 건강댄스 행사로 장소와 시간이 같습니다.",
+      "failure": null
+     },
+     {
+      "startsAt": "2026-11-04T06:30:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002391#1",
+      "reason": "11월 4일 15:30 태극권 행사로 장소와 시간이 같습니다.",
+      "failure": null
+     },
+     {
+      "startsAt": "2026-11-05T06:30:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002394#1",
+      "reason": "11월 5일 15:30 태극권 행사로 장소와 시간이 같습니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177848": {
+    "choices": [
+     {
+      "startsAt": "2026-10-28T08:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002396#1",
+      "reason": "같은 세미나(20th, 2026-10-28 17:00, 같은 오프라인 장소)이며 제목과 내용이 일치합니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177869": {
+    "choices": [
+     {
+      "startsAt": "2026-11-11T08:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "세미나는 온라인 Zoom 강연이고 후보는 920동 공용주방에서 열리는 베이킹 수업이라 같은 행사가 아니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177893": {
+    "choices": [
+     {
+      "startsAt": "2026-11-06T01:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보는 학부대학의 스피치 훈련 강좌로 다른 행사이며, 인문대 심포지엄과 장소와 참가자 대상이 다르다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177902": {
+    "choices": [
+     {
+      "startsAt": "2026-11-04T04:30:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보는 행정관 앞 야외 건강댄스 행사이고, 공지의 북토크는 우석경제관 강의실에서 열리는 다른 행사라 장소와 내용이 다릅니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-177920": {
+    "choices": [
+     {
+      "startsAt": "2026-10-30T01:30:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "후보는 8회차 전체를 안내하는 시리즈 페이지이고, 6회차의 날짜·시간·장소는 일치하지만 이 공지의 리걸 AI 강연 주제와 강연자는 나타나지 않아 같은 행사라고 확정할 수 없습니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-178016": {
+    "choices": [
+     {
+      "startsAt": "2026-11-11T05:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012001882#1",
+      "reason": "제6회 제목, 일시(2026-11-11 14:00), 대면 장소가 모두 일치합니다.",
+      "failure": null
+     },
+     {
+      "startsAt": "2026-11-12T06:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002398#1",
+      "reason": "제7회 제목, 일시(2026-11-12 15:00), 온라인 형식과 강사 이미경 박사가 일치합니다.",
+      "failure": null
+     },
+     {
+      "startsAt": "2026-11-13T01:30:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002397#1",
+      "reason": "제8회 제목, 일시(2026-11-13 10:30), 대면 장소가 모두 일치합니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-178064": {
+    "choices": [
+     {
+      "startsAt": "2026-11-04T07:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002395#1",
+      "reason": "일시, 장소, 프로그램명이 모두 같고 후보 1은 같은 특강의 중복 게시물이다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-178085": {
+    "choices": [
+     {
+      "startsAt": "2026-11-03T15:00:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "공지에는 건강체험 부스와 시간이 다른 세 운동 프로그램이 같은 날 같은 장소에서 열리는데, 세션에는 시간이 없어 어느 행사인지 특정할 수 없습니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-178103": {
+    "choices": [
+     {
+      "startsAt": "2026-11-04T03:30:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보 1은 에너지신산업 세미나로 주최, 주제, 장소가 모두 달라 같은 행사가 아니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-178136": {
+    "choices": [
+     {
+      "startsAt": "2026-11-09T05:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보는 온라인으로 진행되는 학부대학 발표자료 워크숍이라 대면 심포지엄 행사와 다른 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-178151": {
+    "choices": [
+     {
+      "startsAt": "2026-11-06T06:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보는 같은 날 15시에 시작하지만 장소와 행사 내용이 달라 같은 행사가 아닙니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-178223": {
+    "choices": [
+     {
+      "startsAt": "2026-11-18T04:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002404#1",
+      "reason": "같은 워크숍으로 일시(2026-11-18 13:00)와 장소(롯데국제교육관 207호)가 동일합니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-178328": {
+    "choices": [
+     {
+      "startsAt": "2026-11-03T02:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보 행사는 장애인식개선주간 프로그램으로 책 나눔 행사와 다른 행사이며, 후보의 일정과 장소도 맞지 않습니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-178349": {
+    "choices": [
+     {
+      "startsAt": "2026-11-02T02:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "같은 날 같은 시각이지만 주제, 주최, 강연자, 장소가 모두 달라 다른 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-178427": {
+    "choices": [
+     {
+      "startsAt": "2026-11-03T08:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "같은 날 같은 시각이지만 장소와 강연 내용이 다른 의류학과 동문 특강이다.",
+      "failure": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   }
+  }
+ },
+ "hangsha": {},
+ "raw": {
+  "extra-PGM012002091": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"unsure\",\"candidate\":null,\"reason\":\"날짜, 시간, 장소는 같지만 후보는 LnL 학생만 신청 가능한 특강이고 신청 기간도 달라 같은 행사인지 확인할 수 없습니다.\"}]}"
+  ],
+  "extra-PGM012002138": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"제목, 일시(2026-09-15 19:00~21:00), 장소(906동 3층 세미나실)가 후보와 일치하는 같은 특강이다. 다만 신청기간 표기는 서로 달라 확인이 필요하다.\"}]}"
+  ],
+  "extra-PGM012002139": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"장소와 시작 시각은 같지만 후보는 1시간짜리 LnL 학생 전용 연계 프로그램이고 신청기간도 달라 같은 행사가 아니다.\"}]}"
+  ],
+  "extra-PGM012002234": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"unsure\",\"candidate\":null,\"reason\":\"날짜, 시간, 장소는 같지만 제목, 신청기간, 강연 구성이 달라 같은 행사인지 확신할 수 없습니다.\"}]}"
+  ],
+  "extra-PGM012002347": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 베이킹 수업으로 행사명, 장소(920동 공용주방), 종료 시간이 달라 같은 행사가 아닙니다.\"}]}"
+  ],
+  "extra-PGM012002398": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 제8회 다른 회차이고 시간과 장소도 다르므로 같은 행사가 아니다.\"}]}"
+  ],
+  "snu-176924": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 온라인 Zoom으로 열리는 영어글쓰기 워크숍이라 대면 강연인 이 세션과 다른 행사이다.\"}]}"
+  ],
+  "snu-176972": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 같은 날 같은 시간이지만 온라인 AI 강좌로 주제와 주최가 달라 같은 행사가 아니다.\"}]}"
+  ],
+  "snu-176978": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"unsure\",\"candidate\":null,\"reason\":\"후보는 8회차를 모두 담은 시리즈 안내 페이지라서, 4회차 일시와 장소가 같더라도 이 특강과 같은 게시물인지 확정하기 어렵습니다.\"}]}"
+  ],
+  "snu-177131": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"제목, 주최, 강연 내용이 다르고 장소도 서울대 국제대학원 GL룸과 501동 목암홀로 달라 같은 행사가 아닙니다.\"}]}"
+  ],
+  "snu-177314": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"unsure\",\"candidate\":null,\"reason\":\"후보는 8회차 전체를 다루는 시리즈 안내 게시물이라 이 한 회차 특강과 같은 행사인지 확실하지 않아 사람의 확인이 필요합니다.\"}]}"
+  ],
+  "snu-177533": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보 1은 식품영양학과 동문 특강으로 주제, 주최, 장소(222동 목련홀)가 모두 달라 같은 행사가 아닙니다.\"}]}"
+  ],
+  "snu-177626": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 같은 날 같은 시간이지만 온라인 ZOOM 데이터 분석 강좌로 대미투자 세미나와 다른 행사이다.\"}]}"
+  ],
+  "snu-177692": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"같은 날 시간이지만 주제, 연사, 장소(우석경제관 108호)가 달라 다른 행사입니다.\"}]}"
+  ],
+  "snu-177710": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 행정관 앞 야외 건강댄스 행사로 장소와 주최가 달라 같은 콜로키움이 아니다.\"}]}"
+  ],
+  "snu-177764": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"11월 4일 11:40 맨몸 필라테스 행사로 장소와 시간이 같습니다.\"},{\"session\":2,\"answer\":\"same\",\"candidate\":3,\"reason\":\"11월 5일 11:40 맨몸 필라테스 행사로 장소와 시간이 같습니다.\"},{\"session\":3,\"answer\":\"same\",\"candidate\":4,\"reason\":\"11월 4일 13:30 건강댄스 행사로 장소와 시간이 같습니다.\"},{\"session\":4,\"answer\":\"same\",\"candidate\":5,\"reason\":\"11월 5일 13:30 건강댄스 행사로 장소와 시간이 같습니다.\"},{\"session\":5,\"answer\":\"same\",\"candidate\":6,\"reason\":\"11월 4일 15:30 태극권 행사로 장소와 시간이 같습니다.\"},{\"session\":6,\"answer\":\"same\",\"candidate\":8,\"reason\":\"11월 5일 15:30 태극권 행사로 장소와 시간이 같습니다.\"}]}"
+  ],
+  "snu-177848": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"같은 세미나(20th, 2026-10-28 17:00, 같은 오프라인 장소)이며 제목과 내용이 일치합니다.\"}]}"
+  ],
+  "snu-177869": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"세미나는 온라인 Zoom 강연이고 후보는 920동 공용주방에서 열리는 베이킹 수업이라 같은 행사가 아니다.\"}]}"
+  ],
+  "snu-177893": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 학부대학의 스피치 훈련 강좌로 다른 행사이며, 인문대 심포지엄과 장소와 참가자 대상이 다르다.\"}]}"
+  ],
+  "snu-177902": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 행정관 앞 야외 건강댄스 행사이고, 공지의 북토크는 우석경제관 강의실에서 열리는 다른 행사라 장소와 내용이 다릅니다.\"}]}"
+  ],
+  "snu-177920": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"unsure\",\"candidate\":null,\"reason\":\"후보는 8회차 전체를 안내하는 시리즈 페이지이고, 6회차의 날짜·시간·장소는 일치하지만 이 공지의 리걸 AI 강연 주제와 강연자는 나타나지 않아 같은 행사라고 확정할 수 없습니다.\"}]}"
+  ],
+  "snu-178016": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"제6회 제목, 일시(2026-11-11 14:00), 대면 장소가 모두 일치합니다.\"},{\"session\":2,\"answer\":\"same\",\"candidate\":3,\"reason\":\"제7회 제목, 일시(2026-11-12 15:00), 온라인 형식과 강사 이미경 박사가 일치합니다.\"},{\"session\":3,\"answer\":\"same\",\"candidate\":2,\"reason\":\"제8회 제목, 일시(2026-11-13 10:30), 대면 장소가 모두 일치합니다.\"}]}"
+  ],
+  "snu-178064": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"일시, 장소, 프로그램명이 모두 같고 후보 1은 같은 특강의 중복 게시물이다.\"}]}"
+  ],
+  "snu-178085": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"unsure\",\"candidate\":null,\"reason\":\"공지에는 건강체험 부스와 시간이 다른 세 운동 프로그램이 같은 날 같은 장소에서 열리는데, 세션에는 시간이 없어 어느 행사인지 특정할 수 없습니다.\"}]}"
+  ],
+  "snu-178103": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보 1은 에너지신산업 세미나로 주최, 주제, 장소가 모두 달라 같은 행사가 아니다.\"}]}"
+  ],
+  "snu-178136": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 온라인으로 진행되는 학부대학 발표자료 워크숍이라 대면 심포지엄 행사와 다른 행사입니다.\"}]}"
+  ],
+  "snu-178151": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 같은 날 15시에 시작하지만 장소와 행사 내용이 달라 같은 행사가 아닙니다.\"}]}"
+  ],
+  "snu-178223": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"같은 워크숍으로 일시(2026-11-18 13:00)와 장소(롯데국제교육관 207호)가 동일합니다.\"}]}"
+  ],
+  "snu-178328": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보 행사는 장애인식개선주간 프로그램으로 책 나눔 행사와 다른 행사이며, 후보의 일정과 장소도 맞지 않습니다.\"}]}"
+  ],
+  "snu-178349": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"같은 날 같은 시각이지만 주제, 주최, 강연자, 장소가 모두 달라 다른 행사입니다.\"}]}"
+  ],
+  "snu-178427": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"같은 날 같은 시각이지만 장소와 강연 내용이 다른 의류학과 동문 특강이다.\"}]}"
+  ]
+ },
+ "usage": {
+  "calls": 31,
+  "tokens": {
+   "inputTokens": 87657,
+   "outputTokens": 9057,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0
+  },
+  "costUsd": 0.013294199999999999
+ },
+ "modelIds": [
+  "anthropic/claude-haiku-5.5"
+ ]
+}
