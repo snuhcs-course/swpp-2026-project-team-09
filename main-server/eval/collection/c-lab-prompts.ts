@@ -31,13 +31,13 @@ export const EXAMPLES = `
 Worked examples (from other notices; the answers are abridged to the fields that decide):
 
 1. Title: 2026 SNU X Croche AI 앱 해커톤. Lines: "본선 선발: 20팀", "2026년 10월 17일(토) 10:00~18:00" (the final for selected teams).
-   Answer: announcesEvent false, no sessions: the teams are chosen.
+   Answer: isEvent false, no sessions: the teams are chosen.
 
 2. Title: (사)서울대출판문화원 마케팅팀 직원 채용 공고. Lines: "접수 마감일: 2026년 11월 4일(수)".
-   Answer: announcesEvent false: a job posting with no gathering.
+   Answer: isEvent false: a job posting with no gathering.
 
 3. Title: [연합전공 지능형통신] 2027학년도 1학기 선발 및 설명회 안내. Lines: "□ 신청 기간: 2026. 10. 12.(월) 09:00 ~ 10. 16.(금) 18:00", "- 일시: 2026. 10. 13.(화) 17:00", "- 장소: 뉴미디어통신공동연구소 이충웅홀(132동 103호)".
-   Answer: announcesEvent true, one session: start 2026-10-13T17:00, end null, place "뉴미디어통신공동연구소 이충웅홀(132동 103호)". The selection is not a session; the open briefing is.
+   Answer: isEvent true, one session: start 2026-10-13T17:00, end null, place "뉴미디어통신공동연구소 이충웅홀(132동 103호)". The selection is not a session; the open briefing is.
 
 4. Title: jamovi를 활용한 통계분석: 이론·실습. Lines: "[1회차] 기간: 2026.11.11. 13:30 ~ 2026.11.11. 15:30 / 장소: zoom을 활용한 비대면 강의", "[2회차] 기간: 2026.11.25. 13:30 ~ 2026.11.25. 15:30 / 장소: zoom을 활용한 비대면 강의", "1일차: 이론편 (2026. 11. 11.)", "2일차: 실습편 (2026. 11. 25. )".
    Answer: two sessions, 2026-11-11T13:30–15:30 named "이론편" and 2026-11-25T13:30–15:30 named "실습편", place null (online only).
@@ -79,8 +79,15 @@ A simple parser read these sittings from the notice; confirm them where the noti
 ${readings.join('\n')}`;
 }
 
+// B4: one more example, written by hand (no set C post), for a programme whose participants are screened.
+export const SCREENING = `
+
+8. Title: Group Counseling Program for Graduate Students. Lines: "After applying, each applicant has a short phone interview, and participants are selected for fit.", "Tuesdays 18:30–20:00, 4 sessions".
+   Answer: isEvent false, no sessions: the participants are chosen, so no one could simply go. A 면담, an interview or a screening before taking part counts the same in any language.`;
+
 export const PROMPTS = {
   base: INSTRUCTIONS,
   criterion: INSTRUCTIONS + CRITERION,
   examples: INSTRUCTIONS + CRITERION + EXAMPLES,
+  screening: INSTRUCTIONS + CRITERION + EXAMPLES + SCREENING,
 };

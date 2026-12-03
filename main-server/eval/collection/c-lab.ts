@@ -29,7 +29,7 @@ export const OPUS = 'anthropic/claude-opus-5.5';
 export interface Variant {
   name: string;
   model: string;
-  prompt: 'base' | 'criterion' | 'examples';
+  prompt: 'base' | 'criterion' | 'examples' | 'screening';
   // The model names the campus Place from the whole list (C1) or by a tool (C2).
   place?: 'list' | 'tool';
   effort?: 'low' | 'medium' | 'high';
@@ -57,11 +57,11 @@ export interface LabContext {
 }
 
 const withPlaceSchema = z.strictObject({
-  announcesEvent: z.boolean(),
+  isEvent: z.boolean(),
   sessions: z.array(judgementAnswerSchema.shape.sessions.element.extend({ placeLabel: z.string().nullable() })),
 });
 
-const linesSchema = z.strictObject({ announcesEvent: z.boolean(), lines: z.array(z.string()) });
+const linesSchema = z.strictObject({ isEvent: z.boolean(), lines: z.array(z.string()) });
 
 const LIMITS = { timeoutMs: 120_000, maxOutputTokens: 6000 };
 
@@ -160,6 +160,15 @@ function asAnswer(output: unknown): { answer: JudgementAnswer; placeLabels: (str
   return { answer, placeLabels: answer.sessions.map(() => null) };
 }
 
+// An answer saved before the product renamed `announcesEvent` to `isEvent` (P05, 2026-12-03): the same answer.
+function renamed(answer: JudgementAnswer | null): JudgementAnswer | null {
+  if (answer === null || 'isEvent' in answer) {
+    return answer;
+  }
+  const { announcesEvent, ...rest } = answer as JudgementAnswer & { announcesEvent: boolean };
+  return { ...rest, isEvent: announcesEvent };
+}
+
 export class Lab {
   private spent = 0;
   private readonly prices = new Map<string, Prices>();
@@ -179,7 +188,7 @@ export class Lab {
     const saved = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Record<string, LabAnswer>) : {};
     const before = saved[post.post];
     if (before !== undefined) {
-      return before;
+      return { ...before, answer: renamed(before.answer) };
     }
     if (this.key === '' || this.spent >= this.budgetUsd) {
       throw new Error(`${variant.name} has no answer for ${post.post}, and the lab may not ask (key or budget)`);
@@ -202,8 +211,8 @@ export class Lab {
       if (variant.twoCalls === true) {
         const first = await linesOf(model, post);
         costUsd += costFrom(first.usage, prices);
-        if (!first.output.announcesEvent || first.output.lines.length === 0) {
-          const none = { announcesEvent: first.output.announcesEvent, sessions: [] };
+        if (!first.output.isEvent || first.output.lines.length === 0) {
+          const none = { isEvent: first.output.isEvent, sessions: [] };
           return { answer: none, placeLabels: [], failure: null, costUsd, ms: Date.now() - startedAt };
         }
         text = first.output.lines.join('\n');

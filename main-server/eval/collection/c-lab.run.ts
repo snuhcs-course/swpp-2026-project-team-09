@@ -26,18 +26,23 @@ export const VARIANTS: Variant[] = [
   { name: 'B1-criterion', model: HAIKU, prompt: 'criterion' },
   { name: 'B2-examples', model: HAIKU, prompt: 'examples' },
   { name: 'B3-effort', model: HAIKU, prompt: 'criterion', effort: 'medium' },
+  { name: 'B4-screening', model: HAIKU, prompt: 'screening' },
   { name: 'C1-place-list', model: HAIKU, prompt: 'criterion', place: 'list' },
   { name: 'C2-place-tool', model: HAIKU, prompt: 'criterion', place: 'tool' },
   { name: 'E1-two-calls', model: HAIKU, prompt: 'criterion', twoCalls: true },
-  { name: 'E2-second', model: HAIKU, prompt: 'criterion' },
+  // E2: a second, independent call of B2's prompt, for the self-check `B2-examples+E2-second`.
+  { name: 'E2-second', model: HAIKU, prompt: 'examples' },
   { name: 'G-rules-hints', model: HAIKU, prompt: 'criterion', hints: true },
-  { name: 'F-sonnet', model: SONNET, prompt: 'criterion' },
-  { name: 'F-sonnet-posters', model: SONNET, prompt: 'criterion', posters: true },
-  { name: 'F-opus', model: OPUS, prompt: 'criterion' },
-  { name: 'F-haiku-posters', model: HAIKU, prompt: 'criterion', posters: true },
-  { name: 'F-sonnet-place-list', model: SONNET, prompt: 'criterion', place: 'list' },
-  { name: 'F-opus-place-list', model: OPUS, prompt: 'criterion', place: 'list' },
-  { name: 'F-haiku-examples-place-list', model: HAIKU, prompt: 'examples', place: 'list' },
+  // Repeats, to see how much one run of the same prompt differs from another.
+  { name: 'A-today-r2', model: HAIKU, prompt: 'base' },
+  { name: 'A-today-r3', model: HAIKU, prompt: 'base' },
+  { name: 'B1-criterion-r2', model: HAIKU, prompt: 'criterion' },
+  { name: 'B2-examples-r3', model: HAIKU, prompt: 'examples' },
+  { name: 'F-haiku-posters', model: HAIKU, prompt: 'examples', posters: true },
+  { name: 'F-sonnet', model: SONNET, prompt: 'examples' },
+  { name: 'F-sonnet-posters', model: SONNET, prompt: 'examples', posters: true },
+  { name: 'F-opus', model: OPUS, prompt: 'examples' },
+  { name: 'F-opus-posters', model: OPUS, prompt: 'examples', posters: true },
 ];
 
 const labels = labelledPlaces();
@@ -106,7 +111,7 @@ async function runVariant(variant: Variant, lab: Lab): Promise<VariantResult> {
       costs.push(asked.costUsd);
       times.push(asked.ms);
       failures += asked.answer === null ? 1 : 0;
-      announces = asked.answer?.announcesEvent ?? null;
+      announces = asked.answer?.isEvent ?? null;
       const judgement = { answer: asked.answer, failure: asked.failure, modelId: null };
       outputs = readingOf(read, judgement, labels).outputs;
       outputs = variant.place === undefined ? outputs : withNamedPlaces(outputs, asked);

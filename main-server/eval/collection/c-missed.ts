@@ -25,7 +25,7 @@ export function missedRows(
   for (const item of gold) {
     const post = posts.find(({ id }) => id === item.id);
     const published = post === undefined ? [] : expandedSittings(post).filter((sitting) => sitting.published);
-    for (const unit of goldUnits(item).filter((each) => mayPublish(each, item.announcesEvent, 'time-and-place'))) {
+    for (const unit of goldUnits(item).filter((each) => mayPublish(each, item.isEvent, 'time-and-place'))) {
       if (published.some((sitting) => isRightFor(sitting, unit, placeIds))) {
         continue;
       }

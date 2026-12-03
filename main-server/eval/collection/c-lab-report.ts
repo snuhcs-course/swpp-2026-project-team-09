@@ -95,7 +95,7 @@ export function summaryOf(spentUsd: number): string {
   return [
     "# Set C's lab, development part (60 posts), today's publish policy",
     '',
-    `Spent in the last run: USD ${spentUsd.toFixed(3)}. Cost is for the 60 posts (the Judgement is asked where the rules miss); time is the median per call.`,
+    `Product head ${process.env.LAB_HEAD ?? '?'}; gold \`c.gold.yaml\` at ${process.env.LAB_GOLD ?? '?'}. Spent in the last run: USD ${spentUsd.toFixed(3)}. Cost is for the 60 posts (the Judgement is asked where the rules miss); time is the median per call.`,
     '',
     '| Variant | Model | ③ Found (SNU · extra) | ③ Wrong | ① Precision | ① Recall | ② Start · end · place · title right | ② Found | Cost | Time | Failed calls |',
     '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
