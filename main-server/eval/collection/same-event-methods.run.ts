@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -28,7 +29,7 @@ import {
   savedJudgements,
   savedRun,
   SET,
-  setDJudgements,
+  setCJudgements,
   setDPairs,
 } from './same-event-runs.ts';
 import { efficiency, passTable } from './same-event-passk.ts';
@@ -195,17 +196,17 @@ function pathOf(): Path {
 
 it('compares the methods on set B', async () => {
   const path = pathOf();
-  const { provider } = path;
-  const modelId = MODEL_IDS[provider];
-  const model = path.modelOf?.(modelId) ?? null;
-  const prices = await pricesOf(provider, modelId);
   const names = (process.env.SAME_EVENT_METHODS ?? '').split(',').filter((name) => name !== '');
   const methods = names.length === 0 ? METHODS : METHODS.filter(({ name }) => names.includes(name));
   const budget = Number(process.env.SAME_EVENT_BUDGET ?? '3');
   mkdirSync(RESULTS, { recursive: true });
   const pairs = SET === '' ? goldPairs('held-out') : setDPairs();
-  const judgements = SET === '' ? savedJudgements(READING) : setDJudgements(model, prices, budget);
+  const missing: string[] = [];
+  const judgements = SET === '' ? savedJudgements(READING) : setCJudgements(missing);
   const readings = await readingsOf(pairs, judgements);
+  if (missing.length > 0) {
+    console.log(`Read with no Judgement, none saved: ${missing.join(', ')}`);
+  }
   const spentBefore = [...METHODS.map(({ name }) => name), 'judgements'].reduce(
     (sum, name) => sum + keptOf(name).usage.costUsd,
     0,
