@@ -3689,6 +3689,12 @@ thresholds and subsets and pins the hashes of its world and cases, which `test/e
 checks the server's recall against what `intended.yaml` expects today. `pnpm eval:compare` refuses two runs of different
 worlds. The record is in `eval/p5/README.md`.
 
+#### The Iteration 5 chat suite
+
+`pnpm eval --suite i5 --world <world>` runs that world's cases of the Iteration 5 suite, every one 3 times, and
+`--suite i5-holdout` its holdout; `pnpm eval:i5 <runs…>` writes their combined scorecard. The grid of features and
+situations, the freeze, the runs and their analysis are in `eval/i5/README.md`.
+
 #### Scoring
 
 `pnpm eval` writes the scorecard beside the raw JSON, as `<run>.md`. Scoring never calls the model:
@@ -3728,8 +3734,9 @@ trimmed, Boards by name, ids by seed name.
 
 The scorecard (`eval/run-score.ts`, `eval/scorecard.ts`) gives action recall per kind first, then tool selection and
 argument accuracy, over- and under-calling, the pass rate per category with known failures apart and those now
-passing listed, STEP_LIMIT/TIMEOUT/ERROR per category over every turn that ran, pass^k of the cases run more than once, average steps and
-latency, tokens with cache reads and writes and the estimated cost, the settings, each failed case with its trace and
+passing listed, STEP_LIMIT/TIMEOUT/ERROR per category over every turn that ran, each pass rate with its Wilson 95% interval and N,
+pass^k of the cases run more than once with the unbiased pass@k and pass^k estimates (`eval/stats.ts`), average steps
+and latency with the latency's p50 and p95, tokens with cache reads and writes and the estimated cost, the settings, each failed case with its trace and
 the full text and length of every reply of a case that accepts REFUSE or CHAT and of the `ambiguous-intent` category. The comparison (`eval/compare.ts`) lists
 regressions apart from known failures, which never count as one.
 

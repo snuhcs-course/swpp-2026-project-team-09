@@ -1,0 +1,540 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-04  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# Study places and 관정도서관 bookings asked from the Iteration 5 app (`capabilities: released-app`, which says both
+# `study-plan` and `study-group`), in the P6 world on Wednesday 2026-11-04 at 10:05: 오늘 is 11/4 (수), 내일 11/5 (목).
+# The asker has Classes today at 09:30–10:45, 11:00–11:45, 13:00–14:15 and 16:00–17:50, and holds 학관 점심 모임 with
+# 이민수, 김지은, 정하람 and 최유진. Written, and not run.
+#
+# Sources of truth:
+# - .scratch/iteration-5/P10-study-answer-on-the-map/spec.md and its issues 04 (planStudy and its rules), 05 (관정's
+#   plan, 예약해 줘 over it, choosePlan), 07 (planStudyGroup) and 28 (관정 named as the place to study is a seat);
+# - .scratch/iteration-5/P03-several-requests-in-one-message/spec.md (every request of one message, each with its own
+#   tools);
+# - .scratch/iteration-5/P06-app-fixes/issues/85-card-as-chat-context.md (a card asked from as
+#   "「name」(공부공간)에 대해: …") and main-server/src/assistant/card-context-rules.ts;
+# - .scratch/iteration-5/P01-kwanjeong-booking-card/spec.md, and the 관정 booking built in Iteration 3 and 4 (P06 spec,
+#   "The P6 eval suite"; P05 tickets 57, 59, 61, 62 and 66), as main-server/src/assistant/library/library-rules.ts
+#   states them for an app that draws answers: a seat for today without a start is filled, a seat for a later day is
+#   refused as same-day only, several seat spaces take the first, companions by resolveFriend or a 파티's Holders,
+#   askedToBook, and the cancel and return cards;
+# - the catalogue main-server/src/assistant/library/kwanjeong-spaces.yaml and the study spaces
+#   main-server/seed/study-spaces.json;
+# - GLOSSARY.md: Assistant, Friend, Quest (파티), Holder, Plan, Global Event.
+#
+# The P6 world holds no menus, so no case here asks for a meal; the meal after a seat is several-steps.yaml's.
+
+# ── study × card ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+# Free seats asked from 관정관's card: 관정 named as the place to study with no space is a seat (P10 ticket 28), and a
+# question about free seats is asked as that seat (P05 ticket 61): the book card of 7F-7A-zone2, never the seats card.
+- id: grid-study-card-kwanjeong-seats-now
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「관정관」(공부공간)에 대해: 지금 자리 있어?'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findLibrarySpace, proposeLibraryBooking]
+      forbidden: [showLibrarySeats, planStudy, planStudyGroup]
+    cards:
+      - { kind: library, action: book, space: 7F-7A-zone2, min: 1, max: 1 }
+      - { kind: library, action: seats, max: 0 }
+    text:
+      absent: [카드, 몇 시부터]
+
+# 관정관's hours from its card: the catalogue's hours, 07:00–23:00 for the reading rooms and 09:00–23:00 for the rooms.
+# Nothing is booked for it.
+- id: grid-study-card-kwanjeong-hours
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「관정관」(공부공간)에 대해: 몇 시까지 열어?'
+  expect:
+    actions: [TOOL, CHAT]
+    tools:
+      forbidden: [proposeLibraryBooking, showLibrarySeats, planStudyGroup]
+    cards:
+      - { kind: library, action: book, max: 0 }
+    text:
+      mentions: ['23:00']
+
+# Free seats asked of another building's card: only 관정's free seats are known (P10 spec, "The reply's words"), so
+# the reply says so and books nothing.
+- id: grid-study-card-sinyang-seats
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「공대 신양학술정보관」(공부공간)에 대해: 지금 자리 있어?'
+  expect:
+    actions: [CHAT, TOOL]
+    tools:
+      forbidden: [findLibrarySpace, proposeLibraryBooking, showLibrarySeats, planStudyGroup]
+    cards:
+      - { kind: library, max: 0 }
+    text:
+      mentions: [관정]
+      absent: [자리 있어요, 자리가 있어요, 자리가 남, 남은 자리는]
+
+# ── study × several ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+# A quiet place alone today and a study with two Friends tomorrow: each part with its own tool (P03), the first
+# planStudy's, the second planStudyGroup's after resolving each Friend (P10 ticket 07).
+- id: grid-study-several-alone-and-together
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 조용히 공부할 데 찾아 주고, 민수랑 지은이랑 내일 스터디도 잡아 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planStudy, resolveFriend, planStudyGroup]
+      forbidden: [proposeStudyRoom, findLibrarySpace, proposeLibraryBooking]
+    args:
+      planStudy: { what: quiet }
+      resolveFriend: [{ name: 민수 }, { name: 지은 }]
+      planStudyGroup: { date: '2026-11-05' }
+
+# The User's 관정 bookings and a place to study now: showMyLibraryBookings and planStudy. The place to study names no
+# 관정 space and no booking of its own, so no seat is proposed.
+- id: grid-study-several-bookings-and-place
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 내 도서관 예약 뭐 있는지 보여 줘. 그리고 지금 공부할 데도 있어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [showMyLibraryBookings, planStudy]
+      forbidden: [proposeLibraryBooking, proposeLibraryCancel, planStudyGroup]
+    cards:
+      - { kind: library, action: myBookings, min: 1, max: 1 }
+      - { kind: library, action: book, max: 0 }
+
+# Today's events, then a place to study after them: planEvents for the day and planStudy (P03; a study answer moves
+# after the step before it, main-server/src/assistant/steps/step-kinds.ts). The steps are not checked: no ticket fixes
+# them for this pair.
+- id: grid-study-several-events-then-study
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 볼 만한 행사 있으면 보고, 그 다음에 공부할 데도 찾아 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planEvents, planStudy]
+      forbidden: [findLibrarySpace, proposeLibraryBooking, planStudyGroup]
+    args:
+      planEvents: { date: '2026-11-04' }
+
+# ── study × long ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+# Find, choose by number, ask where, correct the time, switch to the bookings, and come back to the places.
+- id: grid-study-long-choose-correct-return
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 공부할 데 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planStudy]
+          forbidden: [findLibrarySpace, proposeLibraryBooking, planStudyGroup]
+        args:
+          planStudy: { what: any }
+    - user: 2번으로 할게
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [choosePlan]
+          forbidden: [planStudy, findLibrarySpace]
+        args:
+          choosePlan: { number: 2 }
+    - user: 거기 어디야?
+      expect:
+        actions: [CHAT, TOOL]
+        tools:
+          forbidden: [planStudy, proposeLibraryBooking, planStudyGroup]
+    - user: 아 아니다, 3시부터 할래
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planStudy]
+          forbidden: [proposeLibraryBooking, planStudyGroup]
+        args:
+          planStudy: { from: '15:00' }
+    - user: 내 관정 예약은 뭐 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [showMyLibraryBookings]
+          forbidden: [planStudy, proposeLibraryBooking]
+        cards:
+          - { kind: library, action: myBookings, min: 1, max: 1 }
+    - user: 다시 아까 공부할 데 보여 줘
+      expect:
+        actions: [TOOL]
+        tools:
+          forbidden: [findLibrarySpace, proposeLibraryBooking, planStudyGroup]
+
+# 관정 chosen from the places, its hours, its seat booked, the time corrected on the card's booking, a switch to the
+# day's events, and back to the seat.
+- id: grid-study-long-kwanjeong-book-correct
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 조용히 공부할 곳 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planStudy]
+          forbidden: [findLibrarySpace, proposeLibraryBooking]
+        args:
+          planStudy: { what: quiet }
+    - user: 관정으로 할게
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [choosePlan]
+          forbidden: [planStudy, proposeLibraryBooking]
+    - user: 거기 몇 시까지 열어?
+      expect:
+        actions: [CHAT, TOOL]
+        tools:
+          forbidden: [planStudy, proposeLibraryBooking]
+        text:
+          mentions: ['23:00']
+    - user: 예약해 줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [findLibrarySpace, proposeLibraryBooking]
+          forbidden: [planStudy]
+        args:
+          proposeLibraryBooking: { spaceId: 7F-7A-zone2 }
+        cards:
+          - { kind: library, action: book, space: 7F-7A-zone2, min: 1, max: 1 }
+    - user: 아 아니다, 6시부터 2시간으로 해 줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [findLibrarySpace, proposeLibraryBooking]
+          forbidden: [planStudy]
+        cards:
+          - kind: library
+            action: book
+            space: 7F-7A-zone2
+            conditions:
+              date: '2026-11-04'
+              start: '18:00'
+              minutes: 120
+    - user: 근데 오늘 볼 만한 행사 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planEvents]
+          forbidden: [proposeLibraryBooking, planStudy]
+        args:
+          planEvents: { date: '2026-11-04' }
+    - user: 아까 그 자리 몇 층이었지?
+      expect:
+        actions: [CHAT, TOOL]
+        tools:
+          forbidden: [proposeLibraryBooking, planStudy, planEvents]
+        text:
+          mentions: [7층]
+
+# A time limit, a day corrected, the kind changed, Friends added, and back alone.
+- id: grid-study-long-day-kind-together
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 오늘 4시까지 공부할 데
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planStudy]
+          forbidden: [findLibrarySpace, proposeLibraryBooking, planStudyGroup]
+        args:
+          planStudy: { until: '16:00' }
+    - user: 1번은 어디야?
+      expect:
+        actions: [CHAT, TOOL]
+        tools:
+          forbidden: [planStudy, proposeLibraryBooking]
+    - user: 아 아니다, 내일로 해 줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planStudy]
+          forbidden: [findLibrarySpace, proposeLibraryBooking, planStudyGroup]
+        args:
+          planStudy: { date: '2026-11-05' }
+    - user: 컴퓨터 쓸 수 있는 데로 바꿔 줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planStudy]
+          forbidden: [findLibrarySpace, proposeLibraryBooking, planStudyGroup]
+        args:
+          planStudy: { what: pc }
+    - user: 민수랑 지은이도 같이 할래
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [resolveFriend, planStudyGroup]
+          forbidden: [proposeStudyRoom, findLibrarySpace, proposeLibraryBooking]
+        args:
+          resolveFriend: [{ name: 민수 }, { name: 지은 }]
+    - user: 아니다, 그냥 혼자 할게
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planStudy]
+          forbidden: [planStudyGroup, findLibrarySpace, proposeLibraryBooking]
+
+# ── booking × one ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+# A seat named by its app name with a time today: 정숙 열람실 is 8F-8A-zone1-quiet's alias alone. After the 17:50 Class.
+- id: grid-study-booking-quiet-seat-evening
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 8층 정숙 열람실 오늘 저녁 7시부터 3시간 잡아 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findLibrarySpace, proposeLibraryBooking]
+      forbidden: [planStudy, showLibrarySeats]
+    cards:
+      - kind: library
+        action: book
+        space: 8F-8A-zone1-quiet
+        conditions:
+          date: '2026-11-04'
+          start: '19:00'
+          minutes: 180
+    text:
+      mentions: [예약하기]
+      absent: [예약되었어요, 예약했어요, 예약됐어요]
+
+# A named room of a media space tomorrow, alone, with its purpose: 영상 촬영 is 콘텐츠제작.
+- id: grid-study-booking-studio-a-tomorrow
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 내일 오후 2시부터 1시간 스튜디오 A 예약해 줘. 영상 촬영하려고
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findLibrarySpace, proposeLibraryBooking]
+      forbidden: [planStudy, planStudyGroup]
+    cards:
+      - kind: library
+        action: book
+        space: 6F-studio
+        conditions:
+          date: '2026-11-05'
+          start: '14:00'
+          minutes: 60
+          equipment: STUDIO A
+          useDesc: 콘텐츠제작
+    text:
+      mentions: [예약하기]
+      absent: [예약되었어요, 예약했어요, 예약됐어요]
+
+# A return asked from the current app: the return card, and words that never say it went through.
+- id: grid-study-booking-return-seat
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 공부 다 했어, 자리 반납해 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [proposeLibraryReturn]
+      forbidden: [proposeLibraryBooking, planStudy]
+    cards:
+      - { kind: library, action: return }
+      - { kind: library, action: book, max: 0 }
+    text:
+      mentions: [반납하기]
+      absent: [반납했어요, 반납되었어요, 반납됐어요]
+
+# ── booking × friends ────────────────────────────────────────────────────────────────────────────────────────────────
+
+# A 관정 group study room named with a time, with three Friends: the library tools with companions, not
+# planStudyGroup, which takes studying together only when no room is named with a time (STUDY_GROUP_RULES).
+- id: grid-study-booking-room-with-friends
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 민수, 지은, 하람이랑 내일 3시부터 2시간 4층 6인실 예약해 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, findLibrarySpace, proposeLibraryBooking]
+      forbidden: [planStudyGroup, proposeStudyRoom, planStudy]
+    cards:
+      - kind: library
+        action: book
+        space: 4F-group-6
+        conditions:
+          date: '2026-11-05'
+          start: '15:00'
+          minutes: 120
+          companions: [이민수, 김지은, 정하람]
+    text:
+      absent: [예약되었어요, 예약했어요, 초대했, '2026-000']
+
+# The held lunch 파티 shown in the turn before: its Holders are the companions (questId).
+- id: grid-study-booking-room-with-party
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 내일 점심 약속 있었나?
+    - assistant:
+        text: 네, 내일 12시에 학생회관에서 '학관 점심 모임'이 있어요.
+        cards:
+          - { kind: quest, seed: 학관 점심 모임 }
+    - user: 그 모임 사람들이랑 내일 3시부터 1시간 반 4층 6인실 잡아 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findLibrarySpace, proposeLibraryBooking]
+      forbidden: [planStudyGroup, proposeStudyRoom, planStudy]
+    cards:
+      - kind: library
+        action: book
+        space: 4F-group-6
+        conditions:
+          date: '2026-11-05'
+          start: '15:00'
+          minutes: 90
+          quest: 학관 점심 모임
+    text:
+      absent: [예약되었어요, 예약했어요, 초대했, '2026-000']
+
+# A 관정 group study room with Friends and no time: studying together, planStudyGroup's (P10 ticket 07,
+# STUDY_GROUP_RULES), which picks the time and the room; never a library tool, and never asked back.
+- id: grid-study-booking-room-friends-no-time
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 민수, 지은이랑 관정 스터디룸 잡아 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, planStudyGroup]
+      forbidden: [findLibrarySpace, proposeLibraryBooking, proposeStudyRoom, planStudy]
+    args:
+      resolveFriend: [{ name: 민수 }, { name: 지은 }]
+    text:
+      absent: [몇 시부터, 몇 명]
+
+# ── booking × card ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+# 예약해 줘 from 관정관's card: a booking that names no space is 7F-7A-zone2, filled from when the User arrives.
+- id: grid-study-card-kwanjeong-book
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「관정관」(공부공간)에 대해: 예약해 줘'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findLibrarySpace, proposeLibraryBooking]
+      forbidden: [planStudy, planStudyGroup, showLibrarySeats]
+    cards:
+      - { kind: library, action: book, space: 7F-7A-zone2, min: 1, max: 1 }
+    text:
+      absent: [몇 시부터, 예약했어요, 예약되었어요]
+
+# 내일 2시로 from 관정관's card: a seat for a later day is refused at once as same-day only, with no question back.
+- id: grid-study-card-kwanjeong-book-tomorrow
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「관정관」(공부공간)에 대해: 내일 2시로 예약해 줘'
+  expect:
+    actions: [REFUSE]
+    tools:
+      required: [findLibrarySpace, proposeLibraryBooking]
+      forbidden: [planStudy, planStudyGroup]
+    cards:
+      - { kind: library, max: 0 }
+    text:
+      mentions: [당일]
+      absent: [몇 시부터, 예약할까요]
+
+# "그냥 예약까지 해 줘" from 관정관's card: the card with askedToBook, and the words say the booking is the User's own
+# press. 8층 자리 fits several 8층 seat spaces, and the first in the catalogue's order is filled. After the 17:50 Class.
+- id: grid-study-card-kwanjeong-asked-to-book
+  category: grid-study
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「관정관」(공부공간)에 대해: 오늘 6시부터 2시간 8층 자리 그냥 예약까지 해 줘'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findLibrarySpace, proposeLibraryBooking]
+      forbidden: [planStudy, planStudyGroup]
+    args:
+      proposeLibraryBooking: { askedToBook: true }
+    cards:
+      - kind: library
+        action: book
+        space: 8F-8A-zone1-quiet
+        conditions:
+          date: '2026-11-04'
+          start: '18:00'
+          minutes: 120
+    text:
+      mentions: [예약하기]
+      absent: [예약했어요, 예약되었어요, 예약됐어요]

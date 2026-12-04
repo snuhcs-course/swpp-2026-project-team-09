@@ -3,6 +3,7 @@
  *
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { minutesOf, spaceIdOf, spaceIdsOf, startOf } from './readers.ts';
@@ -73,4 +74,10 @@ export const LIBRARY_READERS: Record<
 // by its conditions. The scorer reads it as a REFUSE (eval/score.ts).
 export function libraryRefused(tool: string, outcome: string): boolean {
   return LIBRARY_TOOLS.has(tool) && ['refused', 'notOnline', 'unsupported', 'notEligible'].includes(outcome);
+}
+
+// Whether a call declined the request: a library tool refused, or the model called `refuse`, the refusal tool of an app
+// that draws answers (P02 ticket 10), which no P19 or P4 case's app has.
+export function declined(tool: string, outcome: string): boolean {
+  return tool === 'refuse' || libraryRefused(tool, outcome);
 }

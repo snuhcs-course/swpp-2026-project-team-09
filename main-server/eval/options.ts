@@ -7,6 +7,7 @@
  * 2026-11-05  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-15  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -17,6 +18,7 @@ import { LLM_PROVIDERS, type LlmProvider, MODEL_IDS } from '../src/common/llm-ke
 import { MODEL_CACHE_MODES, settingsSchema } from '../src/common/settings.ts';
 import { WORLDS } from './cases.ts';
 import { pricesSchema } from './cost.ts';
+import { SUITES } from './i5/suite.ts';
 
 // The options of a run (spec P19, "Where it lives and how it runs"): the model and its hyperparameters from the
 // command line, each left out taking the value of the branch's settings, which main-server/.env gives or else the
@@ -50,6 +52,8 @@ export const runOptionsSchema = z.strictObject({
   world: z.enum(WORLDS),
   // Runs the world's holdout in place of its cases. Only the P4 suite has one.
   holdout: z.literal(true).optional(),
+  // Runs the world's cases of the Iteration 5 suite or of its holdout (eval/i5/), each the suite's k times.
+  suite: z.enum(SUITES).optional(),
   prices: pricesSchema,
   // The commit measured, and whether files were changed on top of it.
   commit: z.string().min(1),
@@ -146,6 +150,7 @@ export function parseFlags(argv: string[], env: Record<string, string | undefine
       budget: { type: 'string' },
       world: { type: 'string' },
       holdout: { type: 'boolean', default: false },
+      suite: { type: 'string' },
       yes: { type: 'boolean', default: false },
     },
   });
@@ -165,14 +170,23 @@ export function parseFlags(argv: string[], env: Record<string, string | undefine
     budgetUsd: number('budget', values.budget) ?? DEFAULT_BUDGET_USD,
     world: values.world ?? 'small',
     ...(values.holdout ? { holdout: true } : {}),
+    ...(values.suite === undefined ? {} : { suite: values.suite }),
   });
+  refuseConflicts(options);
+  return { options, yes: values.yes };
+}
+
+// Throws on flags that cannot go together.
+function refuseConflicts(options: Flags['options']): void {
+  if (options.suite !== undefined && options.holdout === true) {
+    throw new Error('--suite and --holdout each choose the cases: give one');
+  }
   if (options.provider === 'anthropic' && (options.temperature !== null || options.topP !== null)) {
     throw new Error('--temperature and --top-p are for --provider openrouter: the Anthropic API refuses them');
   }
   if (options.holdout === true && options.world !== 'p4') {
     throw new Error(`--holdout runs the P4 suite's, and ${options.world} has none`);
   }
-  return { options, yes: values.yes };
 }
 
 // The options `pnpm eval` handed over.
@@ -198,5 +212,8 @@ export function runName(options: RunOptions, startedAt: Date): string {
   const model = options.model.replaceAll(/[^\w.-]/gu, '_');
   const path = options.provider === undefined ? model : `${options.provider}-${model}`;
   const name = `${koreaDate(startedAt)}-${options.commit}-${path}-${settingsSlug(options)}`;
+  if (options.suite !== undefined) {
+    return `${name}-${options.suite}-${options.world}`;
+  }
   return options.holdout === true ? `${name}-holdout` : name;
 }
