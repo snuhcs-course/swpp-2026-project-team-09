@@ -128,6 +128,12 @@ describe('The labels of set C', () => {
     }
   });
 
+  it('the gold file says why a person must decide an item', () => {
+    expect(gold.items.filter(({ needsHuman, reason }) => needsHuman !== (reason !== null))).toEqual([]);
+  });
+});
+
+describe('The poster readings of set C', () => {
   it.each([
     [LABEL_FILES.cFirstPosters, LABEL_FILES.cSecondPosters],
     [LABEL_FILES.cFirstFreshPosters, LABEL_FILES.cSecondFreshPosters],
@@ -138,10 +144,6 @@ describe('The labels of set C', () => {
     expect(ids(second.items)).toEqual(ids(first.items));
     const known = new Set(ids(setC));
     expect(ids(first.items).filter((id) => !known.has(id))).toEqual([]);
-  });
-
-  it('the gold file says why a person must decide an item', () => {
-    expect(gold.items.filter(({ needsHuman, reason }) => needsHuman !== (reason !== null))).toEqual([]);
   });
 });
 
