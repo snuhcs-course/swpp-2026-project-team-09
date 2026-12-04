@@ -3,6 +3,7 @@
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { eventsCollectedSchema } from '../../src/global-events/dto/events-collected.dto.js';
@@ -111,7 +112,7 @@ export function readPost(saved: SavedPost, html: string, parsers: PostParsers, p
     post.sessions.map(({ name, start }) => ({ name: name ?? null, start: start?.at ?? null })),
   );
   const sessions = post.sessions.map((session, index) => {
-    const { named, readByRules } = ruleReading(saved.source, session, places);
+    const { named, readByRules } = ruleReading(saved.source, session, places, post);
     return {
       number: session.number,
       name: session.name ?? null,

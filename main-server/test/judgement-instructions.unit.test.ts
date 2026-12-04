@@ -16,4 +16,12 @@ describe('The Judgement instructions', () => {
     expect(placeRule).toMatch(/only online/u);
     expect(INSTRUCTIONS).toMatch(/An event held only online, or whose place is not settled yet, is still one/u);
   });
+
+  it('count a programme whose participants are picked from applicants as no event, and first come as open', () => {
+    expect(INSTRUCTIONS).toMatch(
+      /A programme whose participants are picked from those who apply is only for those chosen/u,
+    );
+    expect(INSTRUCTIONS).toMatch(/screens applicants/u);
+    expect(INSTRUCTIONS).toMatch(/First come \(선착순\), a capacity or a draw still leaves it open/u);
+  });
 });

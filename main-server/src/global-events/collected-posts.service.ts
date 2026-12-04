@@ -4,6 +4,7 @@
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Injectable } from '@nestjs/common';
@@ -14,6 +15,7 @@ import { type Prisma, SessionAttachment } from '../generated/prisma/client.js';
 import { PlaceDto } from '../places/dto/place.dto.js';
 import { PlacesService } from '../places/places.service.js';
 import { type CollectedPost, type CollectedSession, type EventsCollectedMessage } from './dto/events-collected.dto.js';
+import { choosesParticipants } from './chosen-participants.js';
 import { type StoredEventPostsDto, type StoredEventPostsQuestion } from './dto/stored-event-posts.dto.js';
 import { namedPlace } from './named-place.js';
 import { POST_SOURCES, type PostSource } from './post-sources.js';
@@ -31,14 +33,16 @@ export function isReadByRules(session: CollectedSession, named: PlaceDto | null)
 }
 
 // The Place a session's place names, on the Source's campus unless it names another, as a Judgement reads it: "21동
-// 113호" is Gwanak's 21동.
+// 113호" is Gwanak's 21동. A post that says its participants are chosen is left to the Judgement whatever its sessions.
 export function ruleReading(
   source: PostSource,
   session: CollectedSession,
   places: PlaceDto[],
+  post: { title: string; description: string },
 ): { named: PlaceDto | null; readByRules: boolean } {
   const named = namedPlace(session.place, places, POST_SOURCES[source].campusDefault);
-  return { named, readByRules: isReadByRules(session, named) };
+  const chosen = choosesParticipants(`${post.title}\n${post.description}`);
+  return { named, readByRules: !chosen && isReadByRules(session, named) };
 }
 
 // Every session is stored as a Draft: PublicationStepService publishes after the Collection's answer.
@@ -94,7 +98,7 @@ function toStore(
           sourcePostId,
           title: titles[index] ?? post.title,
           globalEventId: randomUUID(),
-          ...ruleReading(source, session, places),
+          ...ruleReading(source, session, places, post),
         }));
   });
 }

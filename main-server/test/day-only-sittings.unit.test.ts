@@ -109,6 +109,11 @@ describe('A day alone read by the rules', () => {
       place: '21동 113호',
     };
 
-    expect(ruleReading('snu_events', dayAlone, [{ ...PLACE, number: '21', id: 'p21' }]).readByRules).toBe(false);
+    expect(
+      ruleReading('snu_events', dayAlone, [{ ...PLACE, number: '21', id: 'p21' }], {
+        title: 'Talk',
+        description: '',
+      }).readByRules,
+    ).toBe(false);
   });
 });

@@ -1,0 +1,39 @@
+/*******************************************************************************
+ * AI-generated with Claude
+ *
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
+ ******************************************************************************/
+
+import { choosesParticipants } from '../src/global-events/chosen-participants.js';
+
+// Partitions by the labelling guide's own definition (eval/collection/labels/GUIDE.md): participants picked by a review,
+// an interview, a screening or a stated number to select are chosen; first come, a capacity or a draw is open; the
+// words used for a contest's prizes or a seminar's subject are no choice of participants.
+
+describe('choosesParticipants', () => {
+  it.each([
+    ['a phone screening', 'A brief phone screening will be conducted with those who apply.'],
+    ['a pre-screening', 'We will call you for a brief pre-screening to confirm your availability.'],
+    ['selected participants', 'Participants for the group program will be selected based on application order.'],
+    ['a review of papers', '서류 심사 후 최종 합격자 발표'],
+    ['an interview', '면접 후 최종 참여자를 선정합니다.'],
+    ['a number to select', '38명 내외 선발 예정'],
+    ['a selection method', '선발방법: 신청자 중 선발'],
+    ['a selection announced', '▶ 선발 발표: 2026. 10. 5.(월)'],
+    ['a counselling interview', '전화 면담 후 참여 여부를 안내합니다.'],
+  ])('is true for %s', (_, text) => {
+    expect(choosesParticipants(text)).toBe(true);
+  });
+
+  it.each([
+    ['first come', '선발 방법: 선착순 선발'],
+    ['first come by number', '선착순으로 선발하며 정원은 30명입니다.'],
+    ['a capacity', '정원 30명, 넘치면 추첨'],
+    ['a contest final', '심사를 통해 선정된 7팀이 최종 발표를 진행합니다.'],
+    ['a seminar on screening', 'AI-based screening and management of chronic disease'],
+    ['an interview skills class', '발표, 면접, 일상 대화에서도 나를 표현하는 법'],
+    ['a recruiting talk', '✅ 선발혜택 : 인턴십 우대'],
+  ])('is false for %s', (_, text) => {
+    expect(choosesParticipants(text)).toBe(false);
+  });
+});

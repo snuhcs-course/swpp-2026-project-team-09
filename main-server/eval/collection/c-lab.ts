@@ -25,10 +25,12 @@ import { type ReadPost } from './read-post.ts';
 
 export const LAB = new URL('../results/collection-c-lab/', import.meta.url);
 export const HELD_OUT = new URL('../results/collection-c-held-out/', import.meta.url);
+export const HELD_OUT_FRESH = new URL('../results/collection-c-held-out-fresh/', import.meta.url);
 
 // Where a variant's answers and results are kept: the held-out read apart from the lab's development runs.
 export function folderOf(variant: Pick<Variant, 'part'>): URL {
-  return variant.part === 'held-out' ? HELD_OUT : LAB;
+  if (variant.part === 'held-out') return HELD_OUT;
+  return variant.part === 'held-out-fresh' ? HELD_OUT_FRESH : LAB;
 }
 export const HAIKU = 'anthropic/claude-haiku-5.5';
 export const SONNET = 'anthropic/claude-sonnet-5.5';
@@ -47,7 +49,8 @@ export interface Variant {
   // G: the rules' reading as hints.
   hints?: boolean;
   // The part of set C it reads; the held-out part only once the thresholds are ruled (SET-C.md, "The held-out read").
-  part?: 'development' | 'held-out';
+  // `held-out-fresh` is the sample drawn after the first held-out part was analysed (SET-C.md, "A fresh held-out part").
+  part?: 'development' | 'held-out' | 'held-out-fresh';
 }
 
 export interface LabAnswer {
@@ -196,6 +199,7 @@ export class Lab {
   constructor(private readonly budgetUsd: number) {
     mkdirSync(LAB, { recursive: true });
     mkdirSync(HELD_OUT, { recursive: true });
+    mkdirSync(HELD_OUT_FRESH, { recursive: true });
   }
 
   spentUsd(): number {

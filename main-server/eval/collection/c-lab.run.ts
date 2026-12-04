@@ -67,6 +67,21 @@ export const VARIANTS: Variant[] = [
   { name: 'held-out-merged-k1', model: HAIKU, prompt: 'base', part: 'held-out' },
   { name: 'held-out-merged-k2', model: HAIKU, prompt: 'base', part: 'held-out' },
   { name: 'held-out-merged-k3', model: HAIKU, prompt: 'base', part: 'held-out' },
+  // The fixes of SET-C.md, "Fixes by cause", each on the development part, k = 3, with the product as it is at that fix.
+  { name: 'fix1-k1', model: HAIKU, prompt: 'base' },
+  { name: 'fix1-k2', model: HAIKU, prompt: 'base' },
+  { name: 'fix1-k3', model: HAIKU, prompt: 'base' },
+  { name: 'fix2-k1', model: HAIKU, prompt: 'base' },
+  { name: 'fix2-k2', model: HAIKU, prompt: 'base' },
+  { name: 'fix2-k3', model: HAIKU, prompt: 'base' },
+  // The product with the fixes: once on the fresh held-out part, frozen before this read, and again on the first held-out
+  // part, which was analysed before the fixes and so gives no test figure.
+  { name: 'held-out-fresh-k1', model: HAIKU, prompt: 'base', part: 'held-out-fresh' },
+  { name: 'held-out-fresh-k2', model: HAIKU, prompt: 'base', part: 'held-out-fresh' },
+  { name: 'held-out-fresh-k3', model: HAIKU, prompt: 'base', part: 'held-out-fresh' },
+  { name: 'held-out-rerun-k1', model: HAIKU, prompt: 'base', part: 'held-out' },
+  { name: 'held-out-rerun-k2', model: HAIKU, prompt: 'base', part: 'held-out' },
+  { name: 'held-out-rerun-k3', model: HAIKU, prompt: 'base', part: 'held-out' },
 ];
 
 function thresholdsRuled(): boolean {
@@ -121,7 +136,7 @@ async function runVariant(variant: Variant, lab: Lab): Promise<VariantResult> {
   const times: number[] = [];
   let failures = 0;
   const wanted = variant.part ?? 'development';
-  if (wanted === 'held-out' && !thresholdsRuled()) {
+  if (wanted !== 'development' && !thresholdsRuled()) {
     throw new Error('The held-out part is read only once the user has ruled thresholds-c.yaml');
   }
   for (const { id, post } of readCollectionFile('set-c.yaml', setCSchema).filter(({ part }) => part === wanted)) {
@@ -188,7 +203,7 @@ function agreed(first: VariantResult, second: VariantResult): VariantResult {
   };
 }
 
-it("runs set C's lab on the development part, or the one held-out read", async () => {
+it("runs set C's lab on the development part, or a held-out read", async () => {
   const lab = new Lab(Number(process.env.LAB_BUDGET_USD ?? '1'));
   const byName = new Map(VARIANTS.map((variant) => [variant.name, variant]));
   const gold = readCollectionFile(LABEL_FILES.cGold, goldCSchema).items;
