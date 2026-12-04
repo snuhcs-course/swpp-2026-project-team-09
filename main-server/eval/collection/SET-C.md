@@ -370,7 +370,7 @@ Per 100 posts in production that is about 72 calls (the share the rules leave), 
 
 ## The held-out read (2026-12-04)
 
-The one read of the 140 held-out posts, after the user ruled the thresholds (commit 71ced9f8e precedes these results). **Method:** the product's Judgement as it runs today, variant A (Haiku 5.5, prompt hash `e9c9256a9637`, the same as the development runs), k = 3 independent runs, the same settings and rubric as "How this follows the course". **B1, the prompt chosen on the development part, was not run on the held-out part:** the part is read once, and that read was A's. **Gold:** `c.gold.yaml` after the audit (PR 1004's branch at 1661353e8, merged here as 7d84117d3). **Product code:** `src` at c9a6eade9, the parent of f021c4783; the two differ only in the poster reading, which A does not use. Commands, from main-server with the OpenRouter key in the environment: `LAB_VARIANTS=held-out-A-k1,held-out-A-k2,held-out-A-k3 LAB_BUDGET_USD=5 pnpm eval:collection:c-lab`, then `COURSE_PART=held-out pnpm eval:collection:c-course` (`eval/results/collection-c-held-out-course.md`). Every answer is in `eval/results/collection-c-held-out/held-out-A-k<n>.json`, and what each run published and its scores in `held-out-A-k<n>.result.json`. **Spent: USD 0.197**, 267 calls, none failed. Nothing was changed after the read: no prompt, gold or set.
+The first read of the 140 held-out posts, after the user ruled the thresholds (commit 71ced9f8e precedes these results). **Method:** the product's Judgement as it runs today, variant A (Haiku 5.5, prompt hash `e9c9256a9637`, the same as the development runs), k = 3 independent runs, the same settings and rubric as "How this follows the course". **B1, the prompt chosen on the development part, was not run on the held-out part.** **Gold:** `c.gold.yaml` after the audit (PR 1004's branch at 1661353e8, merged here as 7d84117d3). **Product code:** `src` at c9a6eade9, the parent of f021c4783; the two differ only in the poster reading, which A does not use. Commands, from main-server with the OpenRouter key in the environment: `LAB_VARIANTS=held-out-A-k1,held-out-A-k2,held-out-A-k3 LAB_BUDGET_USD=5 pnpm eval:collection:c-lab`, then `COURSE_PART=held-out pnpm eval:collection:c-course` (`eval/results/collection-c-held-out-course.md`). Every answer is in `eval/results/collection-c-held-out/held-out-A-k<n>.json`, and what each run published and its scores in `held-out-A-k<n>.result.json`. **Spent: USD 0.197**, 267 calls, none failed. Nothing was changed after the read: no prompt, gold or set.
 
 **Balance:** 140 posts; 92 should publish at least one sitting, 48 none (23 not events, 6 of them programmes for those chosen; 25 events with no sitting that may be published).
 
@@ -422,7 +422,7 @@ No person has checked the gold: two agent passes, a third reading and an agent a
 
 A review of the product code found that the Judgement's instructions contradicted themselves. They defined an event as "a set time and place on campus", while the place rule asked for a null place when an event is only online or its place is not settled. The gold counts such notices as events: of set C's 164 events, 19 are online-only and 17 more have no settled place. The instructions now add: "An event held only online, or whose place is not settled yet, is still one: give its sessions with place null." `test/judgement-instructions.unit.test.ts` failed before the change and passes after it. The prompt hash goes from `e9c9256a9637` to `240535135647`.
 
-**The held-out read above is of the prompt before this fix (hash `e9c9256a9637`). No second held-out read is made.** The new prompt was run on the development part only, k = 3 (variants `A2-k1`…`A2-k3`, saved in `eval/results/collection-c-lab/`), against A's three runs of the old prompt. Same settings and scorer; development part, 60 posts:
+**The held-out read above is of the prompt before this fix (hash `e9c9256a9637`).** The new prompt was first run on the development part, k = 3 (variants `A2-k1`…`A2-k3`, saved in `eval/results/collection-c-lab/`), against A's three runs of the old prompt. Same settings and scorer; development part, 60 posts:
 
 | Measure                          | Old prompt (A, `e9c9256a9637`)  | New prompt (A2, `240535135647`) |
 | -------------------------------- | ------------------------------- | ------------------------------- |
@@ -443,6 +443,43 @@ No measure is worse. Posts whose published sittings changed in any run:
 - **c-180** (a programme only for those chosen): its two wrong sittings published in one run, not all three.
 
 c-031, c-104 and c-180 are neither online nor unplaced. Their changes are within the run-to-run spread the lab measured (up to 7 sittings between runs of one prompt). The development run cost USD 0.091.
+
+### A second read of the held-out part with the merged prompt (2026-12-04)
+
+The held-out read above is of the prompt before the wording fix; the product runs the prompt after it. So the same 140 held-out posts were read again, three runs, with the prompt as merged into 5.0/Main (hash `240535135647`), to give a figure for the prompt the product runs. **This is a second read of posts already read and analysed once, with a prompt changed after the first read; it is not a fresh test.** Nothing else differs: same model and route, the product's rules and checks as on 5.0/Main (`src/global-events` and `src/collection` unchanged since PR 1010's merge, c1e10d5a5), the same gold, the same scorer, `thresholds-c.yaml` unchanged. No prompt, rule, gold or threshold was changed after this read.
+
+**How the one-line change came about.** A review of PR 1010's product code (2026-12-03 22:01 UTC, 25 minutes after the first held-out results were committed in eb6582725) pointed out that the event line ("a set time and place on campus") contradicted the place rule (null place for an online-only or unsettled event) and offered two fixes; the first was taken (1dc612ca0). **Was anything in the change chosen by looking at held-out results? No.** The review cites the code and the balance line of this file; the fix commit cites the development runs only. One input did span both parts: the reply counted the gold's online-only and unplaced events over all of set C (19 and 17 of 164), labels rather than system results.
+
+Commands, from main-server with the OpenRouter key in the environment: `LAB_VARIANTS=held-out-merged-k1,held-out-merged-k2,held-out-merged-k3 LAB_BUDGET_USD=1 pnpm eval:collection:c-lab`, then `COURSE_PART=held-out COURSE_SETS="A (e9c9256a9637)=held-out-A-k1,held-out-A-k2,held-out-A-k3;merged (240535135647)=held-out-merged-k1,held-out-merged-k2,held-out-merged-k3" COURSE_OUT=collection-c-held-out-merged-course.md pnpm eval:collection:c-course`. The answers are in `eval/results/collection-c-held-out/held-out-merged-k<n>.json` and `.result.json`, beside the first read's files, which are unchanged; both reads' figures, per Source and efficiency are in `eval/results/collection-c-held-out-merged-course.md`. **Spent: USD 0.200**, 267 calls, none failed.
+
+| Measure (Wilson 95%)       | First read, A (`e9c9256a9637`), k1 / k2 / k3                                 | Second read, merged (`240535135647`), k1 / k2 / k3                       | Threshold (ruled)       |
+| -------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------- |
+| ③ Published right          | 85/114 = 0.746 [0.66, 0.82]; 86/115 = 0.748 [0.66, 0.82]; 85/114 = 0.746     | 84/118 = 0.712 [0.62, 0.79]; 84/118 = 0.712; 85/114 = 0.746 [0.66, 0.82] | floor 0.95, target 0.98 |
+| ③ Found                    | 85/136 = 0.625 [0.54, 0.70]; 86/136 = 0.632 [0.55, 0.71]; 85/136 = 0.625     | 84/136 = 0.618 [0.53, 0.70]; 84/136 = 0.618; 85/136 = 0.625 [0.54, 0.70] | floor 0.70, target 0.85 |
+| ① Events recall            | 111/117 = 0.949 [0.89, 0.98]; 113/117 = 0.966; 112/117 = 0.957               | 113/117 = 0.966 [0.92, 0.99] in each run                                 | target 0.60             |
+| ① Events precision         | 111/117 = 0.949 [0.89, 0.98]; 113/119 = 0.9496; 112/120 = 0.933 [0.87, 0.97] | 113/121 = 0.934 [0.88, 0.97] in each run                                 | floor 0.95              |
+| pass^3 [95% CI]            | 0.757 [0.68, 0.82]                                                           | 0.743 [0.66, 0.81]                                                       | —                       |
+| SNU Now: published right   | 0.938 [0.83, 0.98]; 0.939; 0.938                                             | 0.849 [0.73, 0.92]; 0.849; 0.938                                         | —                       |
+| SNU Now: found (of 65)     | 45, 46, 45 (0.69–0.71)                                                       | 45, 45, 45 (0.692 [0.57, 0.79])                                          | —                       |
+| extra.snu: published right | 0.606 [0.49, 0.71] in each run                                               | 0.600 [0.48, 0.71]; 0.600; 0.606                                         | —                       |
+| extra.snu: found (of 71)   | 40, 40, 40 (0.563 [0.45, 0.67])                                              | 39, 39, 40 (0.55–0.56)                                                   | —                       |
+| Latency p50 / p95, cost    | 4.1 s / 11.7 s, USD 0.197                                                    | 4.2 s / 11.3 s, USD 0.200                                                | —                       |
+
+Met: events recall in every run of both reads; nothing else, in either read.
+
+**Does the merged prompt differ from A beyond noise? No.** Every interval overlaps the other read's. Paired by post, no post is right in all three runs under the merged prompt and not under A; two are right in all three under A and not under the merged prompt: c-061 (below) and c-131, where one run held one of four yoga sittings as a Draft. The whole difference is c-061, a post the first read also judged an event in one run of three (A-k3, where a check held its sittings), and the second in two of three.
+
+**Every wrong sitting of the second read** (34, 34 and 29 per run):
+
+| Cause                                                     | k1  | k2  | k3  | Posts                                                 | Read by   |
+| --------------------------------------------------------- | --- | --- | --- | ----------------------------------------------------- | --------- |
+| A programme only for those chosen, published by the rules | 25  | 25  | 25  | c-167 (16), c-110 (6), c-159, c-172, c-199            | the rules |
+| A programme only for those chosen, published by the AI    | 6   | 6   | 1   | c-061 (5: a CBT programme, "최종 참여자 선발"), c-049 | the AI    |
+| A registration of those who already took part             | 1   | 1   | 1   | c-146                                                 | the rules |
+| Another Place                                             | 1   | 1   | 1   | c-070                                                 | the rules |
+| Another day (the post contradicts itself)                 | 1   | 1   | 1   | c-082                                                 | the AI    |
+
+So 31, 31 and 26 of the wrong sittings come from programmes only for those chosen (26 of 29 in each run of the first read). The missed sittings are as in the first read (the found counts differ by at most two sittings per run).
 
 ## Set D: same-event pairs from set C
 

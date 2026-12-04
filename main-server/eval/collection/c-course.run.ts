@@ -19,7 +19,7 @@ import { goldCSchema, setCSchema } from './sets-c.ts';
 // The course's figures for set C's development part (SET-C.md, "How this follows the course"), from runs already saved
 // by the lab: no model is called. `pnpm eval:collection:c-course` prints them into eval/results/collection-c-course.md.
 // COURSE_SETS names each variant's k runs: `A=A-k1,A-k2,A-k3;B1=B1-k1,B1-k2,B1-k3`. COURSE_PART=held-out prints the
-// one held-out read instead, into eval/results/collection-c-held-out-course.md.
+// held-out part instead, into eval/results/collection-c-held-out-course.md, or into COURSE_OUT when given.
 
 const PART = process.env.COURSE_PART === 'held-out' ? 'held-out' : 'development';
 const FOLDER = folderOf({ part: PART });
@@ -210,7 +210,8 @@ it("prints the course's figures for set C's development part or its held-out rea
     ),
     '',
   ];
-  const out = PART === 'held-out' ? 'collection-c-held-out-course.md' : 'collection-c-course.md';
+  const out =
+    process.env.COURSE_OUT ?? (PART === 'held-out' ? 'collection-c-held-out-course.md' : 'collection-c-course.md');
   writeFileSync(new URL(`../results/${out}`, import.meta.url), markdown.join('\n'));
   expect(pass).toHaveLength(sets.length);
 });
