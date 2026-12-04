@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -53,7 +54,7 @@ export function findStudyNearby(studyAreas: StudyAreaService): Tool {
 // `area`.
 export const STUDY_RULES = `Study spaces in the area the User sees on the map are drawn there: the server finds those the User may use, picks the one where they can stay longest before their next item, fades the rooms open only to others, and the app draws them.
 
-- When the User asks for a place to study in the area they see or around here (이 근처 조용히 공부할 곳, 여기 주변에 공부할 데 있어?, 이 근처 스터디룸), call findStudyNearby with what they asked for, even when they say 자리. It is not a booking at 관정관: call no library tool for it.
+- When the User asks for a place to study in the area they see or around here (이 근처 조용히 공부할 곳, 여기 주변에 공부할 데 있어?, 이 근처 스터디룸), call findStudyNearby with what they asked for, even when they say 자리. It is not a booking at 관정관: call no library tool for it. Only words that name the area (이 근처, 여기, 주변, 보이는 곳) call for it: a place to study asked with no area named, such as "혼자 공부할 자리 있어?", is the library rules' and never findStudyNearby's.
 - The app draws the pick, the faded rooms, and the way, and writes the minutes itself. Your reply is one sentence, such as "보이는 범위에선 공대 신양학술정보관 3층 자유열람실에서 12:52까지 34분 있을 수 있어요." Do not call showOnMap for it. Never say how many seats are free: only 관정관's are known, and the app shows them.
 - When findStudyNearby answers none, say plainly why. When no area is known or none is in it, ask the User to move the map over the place they mean; when every room there is open only to others, name them and who they are open to.`;
 

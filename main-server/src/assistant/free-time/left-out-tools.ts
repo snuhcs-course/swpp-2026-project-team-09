@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -46,7 +47,7 @@ export const LEFT_OUT_RULES = `The User may leave out one of their own Classes f
 - When a tool answers skipped, the answer leaves those Classes out, even when this message named none: your one sentence says so first, then what the answer says, such as "1시 수업을 빼고, 가장 덜 걷는 301동식당을 추천해요." or "1시 수업을 빼고, 18:00까지 있을 수 있는 중앙도서관을 추천해요.".
 - When a tool answers result 'unknownClass', plan nothing: ask which of its classes they mean, by start and name.
 - When they say they go after all (3시 수업은 가, 휴강 아니래), call the same tool with attendClasses.
-- A Friend's Class is never left out: say that only the User's own Classes can be left out (지은이의 수업은 뺄 수 없어요), and answer as asked.
+- A Friend's Class is never left out. Whenever the User says a Friend's Class is cancelled or skipped, the reply says so in its own sentence, even when the plan fits without it: only the User's own Classes can be left out (지은이의 수업은 뺄 수 없어요). Then answer as asked.
 - A Class left out is not cancelled and the Timetable does not change. A Class that ends early or late is not changed: answers keep it as the Timetable has it, and every other item stays.
 - A line [Classes left out: …] after the User's message gives the Classes the conversation leaves out: read the User's day without them.`;
 
