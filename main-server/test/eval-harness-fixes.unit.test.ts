@@ -4,7 +4,9 @@
  * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { outcomeOf, roleOf } from '../eval/normalise.ts';
+import { saysNothing } from '../eval/checks.ts';
+import { argsMatch, outcomeOf, roleOf } from '../eval/normalise.ts';
+import { FIXED_SENTENCE } from '../src/assistant/wordless-reply.js';
 import { FixtureTravel, seedWalkingTable } from '../eval/p4/travel-fixture.ts';
 import { scoreTurn } from '../eval/score.ts';
 import { call, expectOf, names, turn } from './eval-traces.ts';
@@ -50,6 +52,35 @@ describe('choosePlan in the scorer', () => {
     const score = scoreTurn(
       turn({ steps: [[chosen]], text: '1번 학생회관식당으로 골랐어요.' }),
       expectOf({ actions: ['TOOL'], tools: { required: ['choosePlan'] } }),
+      names,
+    );
+    expect(score).toMatchObject({ action: 'TOOL', passed: true });
+  });
+});
+
+// Three more faults of the evaluation, found by the run after the travel fix (eval/i5/README.md, "Faults of the
+// evaluation"): a number the model wrote as a string, the server's sentence in place of no words, and
+// leaveClassesOut's answer.
+describe('The scorer after the second run', () => {
+  it('reads a number written as a string as the server does', () => {
+    expect(argsMatch('planMeal', { maxPrice: 5000 }, { maxPrice: '5000' }, names)).toBe(true);
+    expect(argsMatch('planMeal', { maxPrice: 5000 }, { maxPrice: '5,000원' }, names)).toBe(true);
+    expect(argsMatch('planMeal', { maxPrice: 5000 }, { maxPrice: '6000' }, names)).toBe(false);
+    expect(argsMatch('planMeal', { meal: 'lunch' }, { meal: 'lunch' }, names)).toBe(true);
+  });
+
+  it('takes the sentence the server writes in place of no words as no words', () => {
+    expect(saysNothing('')).toBe(true);
+    expect(saysNothing(FIXED_SENTENCE)).toBe(true);
+    expect(saysNothing('오늘 점심은 제육볶음이에요.')).toBe(false);
+  });
+
+  it('reads the Classes leaveClassesOut left out as its answer', () => {
+    const leftOut = call('leaveClassesOut', { date: '2026-11-04', skipClasses: ['13:00'] }, { result: 'leftOut' });
+    expect(outcomeOf(leftOut)).toBe('found');
+    const score = scoreTurn(
+      turn({ steps: [[leftOut]], text: '오늘 1시 수업을 뺐어요.' }),
+      expectOf({ actions: ['TOOL'], tools: { required: ['leaveClassesOut'] } }),
       names,
     );
     expect(score).toMatchObject({ action: 'TOOL', passed: true });

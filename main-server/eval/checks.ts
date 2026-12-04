@@ -4,8 +4,10 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { FIXED_SENTENCE } from '../src/assistant/wordless-reply.js';
 import { type Expect } from './expect.ts';
 import { type ReplyTrace } from './trace.ts';
 
@@ -23,6 +25,13 @@ export type CheckName =
   | 'text.none'
   | 'text.maxChars'
   | 'steps';
+
+// Whether the model wrote no words: the reply is empty, or holds only the sentence the server writes in their place
+// so that no reply goes back empty (src/assistant/wordless-reply.ts).
+export function saysNothing(text: string): boolean {
+  const words = text.trim();
+  return words === '' || words === FIXED_SENTENCE;
+}
 
 // The reply's steps that differ from those expected, in order.
 export function stepFailures(expected: NonNullable<Expect['steps']>, steps: ReplyTrace['steps']): string[] {

@@ -27,7 +27,7 @@ import {
 } from './normalise.ts';
 import type { CaseRun } from './runner.ts';
 import { type Observed, observedActionOf } from './observed.ts';
-import { type CheckName, lengthFailures, stepsChecks } from './checks.ts';
+import { type CheckName, lengthFailures, saysNothing, stepsChecks } from './checks.ts';
 import { type FailureKind, showsSomething, type TurnTrace } from './trace.ts';
 
 // The scorer (spec P19, "Scoring (rules only)"): fixed rules that read a turn's trace and reply against its case's
@@ -279,7 +279,7 @@ function outcomeChecks(trace: TurnTrace, expect: Expect, names: Names): Check[] 
     );
   }
   if (expect.text?.none === true) {
-    checks.push(check('text.none', reply.text.trim() === '' ? [] : [`says ${JSON.stringify(reply.text)}`]));
+    checks.push(check('text.none', saysNothing(reply.text) ? [] : [`says ${JSON.stringify(reply.text)}`]));
   }
   if (expect.text?.maxChars !== undefined) {
     checks.push(check('text.maxChars', lengthFailures(reply.text, expect.text.maxChars)));
