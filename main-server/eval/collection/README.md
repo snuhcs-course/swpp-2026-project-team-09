@@ -181,6 +181,38 @@ Failure analysis: b-029 (LnL residents only ↔ OpenLnL, 10/19) was merged in 2 
 
 **Set D, the plan for its one run:** the same command with `SAME_EVENT_SET=d`, after set C's held-out Judgements are saved, reusing them (no Judgement call of its own), the chosen method asked 3 times, the same table and thresholds, and the calibration sheet's answers compared with the agents' before its rates are read.
 
+### Set D, the test run: declared before it (2026-12-04)
+
+Written and pushed before any same-event call on set D. At this commit no method result on set D exists: there is no `set-d-*` file in `eval/results/same-event-methods/`, and no model has been asked about a set D pair.
+
+- **Method under test:** the step as shipped in `5.0/Main` at `386996e71`, which holds #1009 (`cf16301c2`: P05-140 to P05-146 with the link-rule fix from its review). The options are `production-145`'s, run as `chosen-r1` to `chosen-r3` (`same-event-method-list.ts`):
+  - candidates within a day, or within a period's days, including Drafts a Judgement read;
+  - the link rule;
+  - the refusing rules;
+  - the title rule off;
+  - the AI's choice with `INSTRUCTIONS` of `src/global-events/same-event-choice.ts`;
+  - ADR 0014 as amended.
+
+  The same-event files are the same as at `7fa7675ae`, where set B was measured; #1010 changed the Judgement's reading since then, not the step.
+
+- **Model and route, as the server calls them:** `anthropic/claude-haiku-5.5` through OpenRouter (`MODEL_IDS.openrouter`), with structured output, at most 4,000 output tokens and 60 s per call. Temperature, top-p and seed are not sent. There is no retry, except one on 429 or 529.
+- **k = 3:** `chosen-r1`, `chosen-r2` and `chosen-r3`, each asked afresh.
+- **Reading:** set D asks no Judgement of its own. Each post's Judgement is the first of set C's three reads with the merged prompt (hash `240535135647`): `eval/results/collection-c-held-out/held-out-merged-k1.json` for held-out posts and `eval/results/collection-c-lab/A2-k1.json` for development posts. The rules read with today's parsers. If the step would ask a Judgement about a post that neither file holds, that post is read as if its Judgement failed, and it is listed.
+- **Command,** from `main-server/`, with the OpenRouter key exported for that one command:
+  `SAME_EVENT_SET=d SAME_EVENT_PROVIDER=openrouter SAME_EVENT_BUDGET=3 SAME_EVENT_METHODS=chosen-r1,chosen-r2,chosen-r3 pnpm eval:collection:same-event`. Budget USD 3.
+- **Thresholds,** as proposed on 2026-12-04 for set B. They are applied unchanged and are still `proposed`:
+  - wrong merges = 0 in each of the 3 runs;
+  - true pairs merged or queued in all 3 runs (pass^3) ≥ 0.8 of N. With set D's 6 true pairs that is ≥ 5/6 (0.8 × 6 = 4.8).
+- **A failed call** is stored as the product stores it, with or without a status: outcome `failed`, the session held for `ai_failed`. It counts as queued, not merged, as production holds it, and the number of failed calls is reported. It is not asked again. The run happens once, and no answer is replaced by asking again.
+- **After the run** no rule, prompt, label, threshold or set changes, whatever the run shows. Misses and any wrong merge are reported by cause.
+- **Labels:** made by agents (`labels/d.first.yaml`, `labels/d.second.yaml`, `labels/d.gold.yaml`). Two passes of three agents each agreed on all 115 pairs. No person has checked any of them. The calibration sheet `labels/d.calibration.md` is not filled in, so the comparison it was meant to give before the rates are read is not done. The figures are against agents' labels.
+- **What of set D was seen while building the method:**
+  - No pair or post of set D is in set B: 0 shared posts and 0 shared pairs, checked by post id.
+  - No step code, test or ticket reads set D.
+  - The method was settled at `47fdfb51b` (2026-12-03 23:36 KST). After that, the agent that built it wrote the calibration sheet (`e8be33cf2`, 2026-12-04 00:01 KST). Writing it showed 30 pairs' titles and links, and which of them the agents call the same event; all 6 true pairs are among those 30.
+  - One product change came after the sheet: the link-rule fix from the code review (`7fa7675ae`). The body-link pairs d-001 and d-002 go through that rule.
+  - These 30 pairs are reported apart as the subset "seen". The other 85, "unseen", hold no true pair. So set D measures wrong merges on unseen pairs, but recall only on pairs seen after the method was settled.
+
 ### What a wrong merge would look like
 
 - **Series rounds** (`another-round`, 40 pairs): SHINE AI's 5th lecture (10-23, 43-1동) taken into the 6th (10-30, 61동), or the health week's 태극권 of 11-04 into that of 11-05. Students see one date and miss the other session; the merged event keeps one post's time and place. b-086 and b-111 are exactly this, and P05-140 is what stops it for the title rule.
