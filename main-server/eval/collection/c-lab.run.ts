@@ -232,7 +232,11 @@ it("runs set C's lab on the development part, or a held-out read", async () => {
     // oxlint-disable-next-line no-await-in-loop -- the variants one after another, within one budget
     const results = await Promise.all(parts.map((part) => runVariant(part, lab)));
     const result = results.length === 2 ? agreed(results[0], results[1]) : results[0];
-    const sources = new Map(result.posts.map(({ id }) => [id, id <= 'c-100' ? 'snu_events' : 'extra_snu']));
+    // By the post's key: the posts added after c-200 hold both Sources again.
+    const keys = new Map(readCollectionFile('set-c.yaml', setCSchema).map(({ id, post }) => [id, post]));
+    const sources = new Map(
+      result.posts.map(({ id }) => [id, keys.get(id)?.startsWith('extra-') === true ? 'extra_snu' : 'snu_events']),
+    );
     const items = gold.filter(({ id }) => sources.has(id));
     const groups: [string, GoldItemC[]][] = [
       ['SNU Now', items.filter(({ id }) => sources.get(id) === 'snu_events')],
