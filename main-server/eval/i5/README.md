@@ -738,8 +738,8 @@ rerun cases on `504269031`, and the other 181 cases on `0be9fb9d1`. Round three 
 app that draws answers reads, not only the rerun features': the refusal rules (`withRefusals` in
 `chat/chat-assistant.ts` adds them to every such chat; the small-talk line, and "answer only another part of the
 message"), `resolveFriend`'s description, and the library rule. The 181 cases were never read with the round-three
-prompt, so a change in them is unmeasured: the column can gain only from the rerun features, and a loss elsewhere
-could not show. Its gain over round two is an upper reading until a full run on `504269031`.
+prompt, so a change in them, a gain or a loss, could not show. The column's difference from round two is unmeasured in
+either direction until a full run on `504269031`.
 
 The comparison the run supports is the same 90 rerun cases in both rounds, their round-two runs on `0be9fb9d1`
 against their runs on `504269031`:
