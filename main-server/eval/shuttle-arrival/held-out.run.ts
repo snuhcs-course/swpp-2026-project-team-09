@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { execFileSync } from 'node:child_process';
@@ -25,9 +26,9 @@ import {
 } from './arrival.ts';
 import { dwellByStop, methodEstimator } from './methods.ts';
 
-// `pnpm eval:shuttle-held-out`: the declared measure on the held-out day 2026-11-03, run once after thresholds.yaml
-// was declared. Every ride, percentile and dwell comes from the development day 2026-11-02 alone. Only estimates made
-// while at least one car is reported are scored.
+// `pnpm eval:shuttle-held-out`: the declared measure on the held-out day 2026-11-03, the adopted method against the
+// thresholds of thresholds.yaml. Every ride, percentile and dwell comes from the development day 2026-11-02 alone. Only
+// estimates made while at least one car is reported are scored.
 
 const DEVELOPMENT_DAY = '2026-11-02';
 const HELD_OUT_DAY = '2026-11-03';
@@ -61,12 +62,16 @@ function loggedDay(date: string): ShuttleDay {
 }
 
 function methods(development: CleanedDay): [string, Estimator][] {
-  const { days, rides, arrivalRides } = deriveTiming([development]);
+  const { days, rides, arrivalRides, dwells } = deriveTiming([development]);
   return [
-    ["today's estimate (median ride from now)", productEstimator({ days, waits: {}, rides })],
-    ['adopted, P04-100 (25th-percentile ride from now)', productEstimator({ days, waits: {}, rides, arrivalRides })],
+    ['before P04-100 (median ride from now)', productEstimator({ days, waits: {}, rides })],
+    ['first, P04-100 (25th-percentile ride from now)', productEstimator({ days, waits: {}, rides, arrivalRides })],
     [
-      'reference, P04-101 (from arrival at the stop, dwell floor, parked left out)',
+      'adopted, P04-101 (shuttleTrip from each car’s first sight at its stop)',
+      productEstimator({ days, waits: {}, rides, arrivalRides, dwells }, { firstSeen: true }),
+    ],
+    [
+      'reference rebuild of P04-101 (from arrival at the stop, dwell floor, parked left out)',
       methodEstimator({
         rides: (from, to, band) => rides[from]?.[to]?.[band] ?? fallbackRideSeconds(from, to),
         fromArrival: true,
@@ -170,15 +175,22 @@ interface ReportArgs {
 
 function report(args: ReportArgs): string[] {
   const { run, name, declared, asks, five, withinHolds, earlyHolds, limits, results } = args;
+  const shipped = results[2]?.scored ?? [];
+  const rebuilt = results[3]?.scored ?? [];
+  const same = shipped.length === rebuilt.length && shipped.every((one, index) => one.comes === rebuilt[index]?.comes);
   const { withinTwoMinutesAtLeast, earlyAtMostShare } = limits;
   return [
     `# Shuttle arrival estimate on the held-out day ${HELD_OUT_DAY}`,
     '',
-    `Run ${new Date().toISOString()} at commit ${run}, once, after thresholds.yaml was declared on ${declared}. ${asks} lead samples (08:00–19:03, a car reported at the moment of the estimate). Rides, the 25th-percentile rides and the dwells come from ${DEVELOPMENT_DAY} alone, so nothing of ${HELD_OUT_DAY} leaks into the estimates.`,
+    `Run ${new Date().toISOString()} at commit ${run}. The thresholds were declared on ${declared}. ${asks} lead samples (08:00–19:03, a car reported at the moment of the estimate). Rides, the 25th-percentile rides and the dwells come from ${DEVELOPMENT_DAY} alone, so nothing of ${HELD_OUT_DAY}'s positions enters the estimates.`,
     '',
     '## Verdict',
     '',
-    `The adopted method, 5 minutes ahead (n = ${five.n}): ${pct(five.within[1] ?? 0)} within ±2 minutes (threshold ≥ ${pct(withinTwoMinutesAtLeast)}: **${withinHolds ? 'met' : 'missed'}**), ${pct(five.early)} early by more than a minute (threshold ≤ ${pct(earlyAtMostShare)}: **${earlyHolds ? 'met' : 'missed'}**).`,
+    `The adopted method, P04-101, 5 minutes ahead (n = ${five.n}): ${pct(five.within[1] ?? 0)} within ±2 minutes (threshold ≥ ${pct(withinTwoMinutesAtLeast)}: **${withinHolds ? 'met' : 'missed'}**), ${pct(five.early)} early by more than a minute (threshold ≤ ${pct(earlyAtMostShare)}: **${earlyHolds ? 'met' : 'missed'}**), on a day used in choosing the method, so not a held-out test. The first method, P04-100, on its first run on this day: 71.5% within ±2 minutes (**missed**) and 7.6% early (**met**).`,
+    '',
+    `The first method, P04-100, scored 71.5% and 7.6% early on this day (results/held-out-2026-11-03-ade10983a.md), missing the ±2-minute bar. The cause, found on the development day (P04 ticket 98), was cars standing at their stop, which it counted as on their way; so the method was changed to count from each car's first report at its stop and to leave parked cars out, and this day was measured again. Both logged days were used in choosing the method, so a new test needs a day no method was chosen on.`,
+    '',
+    `The adopted P04-101 row runs the product's own \`shuttleTrip\` with each car's first sight at its stop, as the server keeps it. ${same ? "Its estimates are the same as the reference rebuild's at every sample." : "**Its estimates differ from the reference rebuild's**; see the rows."}`,
     '',
     `![Cumulative share within x minutes, 5 minutes ahead](${name}.svg)`,
     '',
@@ -200,14 +212,14 @@ function report(args: ReportArgs): string[] {
     '',
     '- Two term weekdays, a Monday and a Tuesday in November; the held-out day ends at 19:03. No Friday, rain, exam week or vacation.',
     "- The truth is the operator's own feed: the stop a car is drawn nearest to, in 15-second sets. Where the car really was was not checked on the ground.",
-    '- The adopted method was chosen on the development day, among methods compared there; the held-out day was read once, after the thresholds were declared.',
+    "- The replay knows each car's first sight from the log's start; the server knows it only from the first set after a deploy or a gap in the reports, and a car still at its stop since then is counted from now.",
     '- Only estimates made while a car is reported are scored. The average wait used when none is (P04 ticket 99, backlog) is not part of this measure.',
     '',
   ];
 }
 
 function chart(results: readonly { name: string; scored: Scored[] }[]): string {
-  const colours = ['#888888', '#1f6feb', '#2da44e'];
+  const colours = ['#888888', '#1f6feb', '#2da44e', '#8250df'];
   return cumulativeSvg(
     results.map(({ name, scored }, index) => ({
       name: name.split(' (')[0] ?? name,
@@ -237,7 +249,7 @@ test('the shuttle arrival estimate on the held-out day', () => {
     name,
     scored: scoreAsks(asks, sets, since, estimator),
   }));
-  const adopted = results[1];
+  const adopted = results[2];
   if (adopted === undefined) {
     throw new Error('No adopted method');
   }

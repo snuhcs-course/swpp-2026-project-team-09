@@ -2,13 +2,19 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { bandAt, fallbackRideSeconds, type ShuttleBand, SHUTTLE_STOP_COUNT } from '../../src/shuttle/shuttle-timing.js';
+import {
+  bandAt,
+  fallbackRideSeconds,
+  PARKING_STOPS,
+  type ShuttleBand,
+  SHUTTLE_STOP_COUNT,
+} from '../../src/shuttle/shuttle-timing.js';
 import { clockTime } from '../../scripts/shuttle/clock.ts';
 import { type CleanedDay } from '../../scripts/shuttle/departures.ts';
-import { ridesOf } from '../../scripts/shuttle/timing.ts';
-import { arrival, lastSet } from '../../scripts/shuttle/visits.ts';
+import { atShare, dwellsOf, ridesOf } from '../../scripts/shuttle/timing.ts';
 import { type Estimator } from './arrival.ts';
 
 // Other ways to estimate the next arrival from the same logged positions, for comparison only: none is in the product.
@@ -16,9 +22,6 @@ import { type Estimator } from './arrival.ts';
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
-
-// 정문, 38동 and 신소재공동연구소, where cars stand between rounds.
-const PARKING_STOPS = new Set([0, 4, 5]);
 
 export type Rides = (from: number, to: number, band: ShuttleBand) => number;
 
@@ -33,11 +36,6 @@ export interface Method {
   parkedAfterMinutes: number | null;
 }
 
-function quantile(values: readonly number[], share: number): number {
-  const sorted = values.toSorted((a, b) => a - b);
-  return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(share * sorted.length) - 1))] ?? Number.NaN;
-}
-
 // The rides of a day as a quantile per pair and band, with the along-loop fallback where the day has none.
 export function quantileRides(day: CleanedDay, share: number): Rides {
   const samples = new Map<string, number[]>();
@@ -45,21 +43,14 @@ export function quantileRides(day: CleanedDay, share: number): Rides {
     const key = `${from} ${to} ${band}`;
     samples.set(key, [...(samples.get(key) ?? []), seconds]);
   }
-  const values = new Map([...samples].map(([key, list]) => [key, quantile(list, share)]));
+  const values = new Map([...samples].map(([key, list]) => [key, atShare(list, share)]));
   return (from, to, band) => values.get(`${from} ${to} ${band}`) ?? fallbackRideSeconds(from, to);
 }
 
-// Per stop, the median time from a car's first set at the stop to its last, over the day's visits in service.
+// Per stop, the usual time a car stands there: the timing's dwells, which the product ships (P04 ticket 101).
 export function dwellByStop(day: CleanedDay): number[] {
-  const byStop: number[][] = Array.from({ length: SHUTTLE_STOP_COUNT }, () => []);
-  for (const visits of day.visits.values()) {
-    for (const visit of visits) {
-      if (bandAt(Number(clockTime(arrival(visit)).slice(0, 2))) !== null && visit.next !== null) {
-        byStop[visit.stop]?.push((lastSet(visit) - arrival(visit)) / SECOND);
-      }
-    }
-  }
-  return byStop.map((list) => (list.length === 0 ? 0 : quantile(list, 0.5)));
+  const dwells = dwellsOf([day]);
+  return Array.from({ length: SHUTTLE_STOP_COUNT }, (_, stop) => dwells[stop] ?? 0);
 }
 
 const minuteOf = (time: number): number => Math.floor(time / MINUTE) * MINUTE;

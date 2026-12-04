@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -70,7 +71,11 @@ export class WayService {
       travel: this.travel,
       shuttle: {
         stops,
-        reported: (vehicles ?? []).map(({ stop, receivedAt }) => ({ stop: stop.name, at: new Date(receivedAt) })),
+        reported: (vehicles ?? []).map(({ stop, receivedAt, arrivedAt }) => ({
+          stop: stop.name,
+          at: new Date(receivedAt),
+          arrivedAt: arrivedAt === undefined || arrivedAt === null ? null : new Date(arrivedAt),
+        })),
       },
       placeOf: (placeId) => this.placeOf(placeId),
     };

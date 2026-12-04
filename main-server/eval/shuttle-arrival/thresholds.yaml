@@ -11,7 +11,7 @@ status: declared
 declared: '2026-12-03'
 
 # What the thresholds judge.
-method: the adopted estimate of P04 ticket 100 # shuttleTrip, the 25th-percentile ride from the stop a car is at
+method: the adopted estimate, P04 ticket 101 since 2026-12-04, first P04 ticket 100 # shuttleTrip
 rides: derived from 2026-11-02 alone # so that nothing of the held-out day leaks into the estimate
 samples: estimates made 5 minutes before a car's arrival, while at least one car is reported # 08:00-19:00
 excluded: the average wait when no car is reported (P04 ticket 99, backlog), and 19:00-21:00
@@ -38,3 +38,9 @@ adoption: >-
   seed/shuttle-timing.json come from both logged days, so they have no held-out score of their own. P04 ticket 101 (the
   estimate counted from when a car reached its stop, parked cars left out) is the planned improvement: on the same
   held-out day it gave 85.1% within ±2 minutes and 6.2% early, meeting both bars.
+shipped: >-
+  Recorded on 2026-12-04: P04 ticket 101 is the adopted method, shipped as the product's shuttleTrip with each car's
+  first report at its stop kept in Redis. The thresholds are unchanged. On 2026-11-03, 5 minutes ahead, it gives 85.1%
+  within ±2 minutes and 6.2% early, meeting both on a day used in choosing the method, so not a held-out test. The
+  first method's score above was measured first; the cause was
+  found, the method changed, and the same day measured again. Both logged days were used in choosing the method.

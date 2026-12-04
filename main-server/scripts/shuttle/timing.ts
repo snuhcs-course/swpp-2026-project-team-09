@@ -4,6 +4,7 @@
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-05  Opus 5.5   prompted by TaeHyun79
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -15,7 +16,7 @@ import {
 import { bandOf, SECOND } from './clock.ts';
 import { type CleanedDay } from './departures.ts';
 import { type ReportLine } from './sets.ts';
-import { ALL_STOPS, arrival, baselineDriveMs, type Visit } from './visits.ts';
+import { ALL_STOPS, arrival, baselineDriveMs, lastSet, type Visit } from './visits.ts';
 
 // Rules R11 and R12 of the shuttle log (the P04 spec), and the times `shuttle-timing.json` holds.
 
@@ -170,12 +171,31 @@ function medianRides(rides: Ride[]): ShuttleTiming['rides'] {
 // The arrival estimate's share (P04 ticket 100).
 export const ARRIVAL_RIDE_SHARE = 0.25;
 
-// Each pair and band's ride at a percentile: the sample at rank ⌈share × n⌉, rounded.
+// The sample at rank ⌈share × n⌉.
+export function atShare(samples: readonly number[], share: number): number {
+  const sorted = samples.toSorted((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(share * sorted.length) - 1))] ?? 0;
+}
+
+// Each pair and band's ride at a percentile, rounded.
 export function ridesAt(rides: Ride[], share: number): ShuttleTiming['rides'] {
-  return ridesBy(rides, (samples) => {
-    const sorted = samples.toSorted((a, b) => a - b);
-    return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(share * sorted.length) - 1))] ?? 0;
-  });
+  return ridesBy(rides, (samples) => atShare(samples, share));
+}
+
+// Per stop, the time from a car's first set at the stop to its last, at the sample of rank ⌈n / 2⌉, over the visits
+// that arrive in service hours and are followed by another; 0 for a stop with none (P04 ticket 101).
+export function dwellsOf(days: readonly CleanedDay[]): Record<string, number> {
+  const byStop: number[][] = Array.from({ length: SHUTTLE_STOP_COUNT }, () => []);
+  for (const day of days) {
+    for (const visits of day.visits.values()) {
+      for (const visit of visits) {
+        if (bandOf(arrival(visit)) !== null && visit.next !== null) {
+          byStop[visit.stop]?.push((lastSet(visit) - arrival(visit)) / SECOND);
+        }
+      }
+    }
+  }
+  return Object.fromEntries(byStop.map((samples, stop) => [stop, samples.length === 0 ? 0 : atShare(samples, 0.5)]));
 }
 
 // All the times derived from these days, which the score reads. R11's 75% decides what is scored: a wait here takes any
@@ -193,6 +213,7 @@ export function deriveTiming(days: CleanedDay[]): ShuttleTiming {
     waits,
     rides: medianRides(rides),
     arrivalRides: ridesAt(rides, ARRIVAL_RIDE_SHARE),
+    dwells: dwellsOf(days),
   };
 }
 
@@ -226,5 +247,6 @@ export function shippedTiming(days: CleanedDay[]): ShuttleTiming {
     waits: {},
     rides: twoDays(timing.rides),
     arrivalRides: twoDays(timing.arrivalRides ?? {}),
+    dwells: timing.dwells,
   };
 }
