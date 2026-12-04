@@ -12,7 +12,7 @@ import { MODEL_IDS } from '../../src/common/llm-keys.ts';
 import { pictureGrid } from '../../src/timetable-reading/picture-grid.ts';
 import { MOST_BLOCKS } from '../../src/timetable-reading/reading-checks.ts';
 import { imageTypeOf, MOST_IMAGE_BYTES, readAnswer } from '../../src/timetable-reading/timetable-reading.service.ts';
-import { READS } from './metric.ts';
+import { groupBy, READS } from './metric.ts';
 import { resultsMarkdown } from './metric-report.ts';
 import {
   ANSWERS,
@@ -61,6 +61,8 @@ interface Calls {
   output: number;
   calls: number;
   modelIds: string[];
+  // The platform OpenRouter routed each call to (ADR 0013), as its response names it.
+  platforms: string[];
   systemPrompts: string[];
 }
 
@@ -76,6 +78,8 @@ function countedModel(calls: Calls): ReturnType<typeof wrapLanguageModel> {
         calls.input += result.usage.inputTokens.total ?? 0;
         calls.output += result.usage.outputTokens.total ?? 0;
         calls.modelIds.push(result.response?.modelId ?? 'not reported');
+        const platform = result.providerMetadata?.openrouter?.provider;
+        calls.platforms.push(typeof platform === 'string' && platform !== '' ? platform : 'not reported');
         return result;
       },
     },
@@ -122,27 +126,17 @@ interface Run {
   log: URL;
 }
 
-interface Usage {
-  input: number;
-  output: number;
-  calls: number;
-  times: number[];
-}
-
-// Reads one picture once, saves the answer with its calls, tokens and time, and adds them to `usage`.
-async function readAndSave(run: Run, picture: string, n: number, usage: Usage): Promise<void> {
-  const calls: Calls = { input: 0, output: 0, calls: 0, modelIds: [], systemPrompts: [] };
+// Reads one picture once and saves the answer with its calls, tokens and time; `reread` marks a reading made again.
+async function readAndSave(run: Run, picture: string, n: number, reread: boolean): Promise<void> {
+  const calls: Calls = { input: 0, output: 0, calls: 0, modelIds: [], platforms: [], systemPrompts: [] };
   const started = performance.now();
   const record = await readOnce(picture, calls);
   const ms = Math.round(performance.now() - started);
-  usage.times.push(ms);
-  usage.input += calls.input;
-  usage.output += calls.output;
-  usage.calls += calls.calls;
   const saved = {
     screenshot: picture,
     model: MODEL_IDS.openrouter,
     modelIds: [...new Set(calls.modelIds)],
+    platforms: calls.platforms,
     systemPrompts: [...new Set(calls.systemPrompts)],
     promptVersion: run.prompt.hash,
     commit: run.commit,
@@ -150,6 +144,7 @@ async function readAndSave(run: Run, picture: string, n: number, usage: Usage): 
     inputTokens: calls.input,
     outputTokens: calls.output,
     calls: calls.calls,
+    ...(reread ? { reread: true } : {}),
     ...record,
   };
   await writeFormatted(savedFile(run.name, picture, n), JSON.stringify(saved));
@@ -161,14 +156,25 @@ function at(sorted: readonly number[], q: number): number {
   return sorted[Math.min(sorted.length - 1, Math.ceil(q * sorted.length) - 1)] ?? 0;
 }
 
-function setupLines(run: Run, usage: Usage, saved: readonly Saved[], pictures: number): string[] {
+function platformLine(saved: readonly Saved[]): string {
+  const platforms = saved.flatMap((one) => one.platforms ?? []);
+  const unrecorded = saved.filter((one) => one.platforms === undefined).length;
+  const counts = [...groupBy(platforms, (one) => one)].map(([name, list]) => `${name} ×${list.length}`).join(', ');
+  return `- Platforms OpenRouter routed the calls to: ${counts === '' ? 'none recorded' : counts}${unrecorded === 0 ? '' : `; not recorded for ${unrecorded} readings, made before the runner recorded it`}.`;
+}
+
+function setupLines(run: Run, saved: readonly Saved[], pictures: number): string[] {
   const reported = [...new Set(saved.flatMap((one) => one.modelIds ?? []))].join(', ');
   const sent = [...new Set(saved.flatMap((one) => one.systemPrompts ?? []))].join(', ');
+  const sum = (field: 'inputTokens' | 'outputTokens' | 'calls'): number =>
+    saved.reduce((total, one) => total + (one[field] ?? 0), 0);
+  const usage = { input: sum('inputTokens'), output: sum('outputTokens'), calls: sum('calls') };
   const cost = usage.input * PRICES.input + usage.output * PRICES.output;
-  const sorted = usage.times.toSorted((a, b) => a - b);
+  const sorted = saved.map((one) => one.ms ?? 0).toSorted((a, b) => a - b);
   return [
     `- Model: \`${MODEL_IDS.openrouter}\` (Claude Haiku 5.5) through OpenRouter, as the server calls it with its \`default\` key (\`modelThrough('openrouter', …)\`): no temperature, top-p or top-k, the provider's default thinking and effort, OpenRouter's \`require_parameters\` and \`data_collection: deny\`; OpenRouter reported the model as ${reported === '' ? 'nothing' : reported}.`,
     `- Reading: \`READ_MODE=picture\`, the server's \`DEFAULT_GRID_OPTIONS\` (layout thinking, text in parallel, a fading end asked again), at most 7 calls, one deadline of ${SERVER_LIMITS.timeoutMs} ms over the finding and the calls, ${SERVER_LIMITS.maxOutputTokens} output tokens a call; a reading that fails counts as no block read.`,
+    platformLine(saved),
     `- Prompt version: \`${run.prompt.hash}\` over ${run.prompt.names.join(', ')}; the system prompts sent, by hash: ${sent}.`,
     `- k = ${READS} readings per picture, one after another; ${pictures} pictures.`,
     `- Usage: ${usage.calls} calls, ${usage.input} input and ${usage.output} output tokens, USD ${cost.toFixed(4)} at USD 0.10 and 0.50 per million, the provider's price OpenRouter passes on; a reading's median ${at(sorted, 0.5)} ms, p90 ${at(sorted, 0.9)} ms, on this computer's network.`,
@@ -186,20 +192,23 @@ it('reads the frozen test set for the metric', { timeout: 4 * 60 * 60 * 1000 }, 
   const run: Run = { name, commit, prompt: promptVersion(), log: new URL(`${name}/log.txt`, ANSWERS) };
   say(`Run ${name} at ${commit}, prompt version ${run.prompt.hash} (${run.prompt.names.join(', ')})`, run.log);
   const names = testNames();
-  const usage: Usage = { input: 0, output: 0, calls: 0, times: [] };
+  // REREAD=<picture>.<n>,… reads only those readings again, into the run named by RUN, after a technical failure.
+  const reread = process.env.REREAD?.split(',') ?? null;
   for (const picture of names) {
     for (let n = 1; n <= READS; n += 1) {
-      // oxlint-disable-next-line no-await-in-loop -- one reading after another, as one User's would be, each timed alone
-      await readAndSave(run, picture, n, usage);
+      if (reread === null || reread.includes(`${picture}.${n}`)) {
+        // oxlint-disable-next-line no-await-in-loop -- one reading after another, as one User's would be, each timed alone
+        await readAndSave(run, picture, n, reread !== null);
+      }
     }
   }
   const { scores, saved } = await scoredRun(name, names);
   const markdown = resultsMarkdown({
     heading: `Timetable reading metric, ${date}`,
     preface: [
-      `**The metric run of P06 ticket 217**, at commit \`${commit}\`: every picture of \`test-2026-12/\` read ${READS} times as the server reads it, the answers in \`answers/${name}/\`.`,
+      `**The metric run of P06 ticket 217**: every picture of \`test-2026-12/\` read ${READS} times as the server reads it, the answers in \`answers/${name}/\`, at commit ${[...new Set(saved.map((one) => `\`${one.commit ?? '?'}\``))].join(' and ')}.${reread === null ? '' : ` The readings ${reread.join(', ')} were read again at \`${commit}\` after a technical failure (an OpenRouter call that returned no HTTP status); each is marked \`reread\` in its file.`}`,
     ],
-    setup: setupLines(run, usage, saved, names.length),
+    setup: setupLines(run, saved, names.length),
     scores,
     pictures: picturesOf(names),
   });

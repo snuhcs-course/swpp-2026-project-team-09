@@ -90,6 +90,9 @@ export const savedSchema = z.object({
   outputTokens: z.number().optional(),
   calls: z.number().optional(),
   modelIds: z.array(z.string()).optional(),
+  platforms: z.array(z.string()).optional(),
+  commit: z.string().optional(),
+  reread: z.boolean().optional(),
   systemPrompts: z.array(z.string()).optional(),
 });
 
