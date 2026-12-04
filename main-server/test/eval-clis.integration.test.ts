@@ -16,6 +16,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CLIS = [
   ['eval/i5/report-cli.ts', 'Name the runs of the suite'],
   ['eval/i5/sheets-cli.ts', 'node eval/i5/sheets-cli.ts truth | answers'],
+  ['eval/i5/unerred-cli.ts', 'node eval/i5/unerred-cli.ts <run.json>'],
 ] as const;
 
 describe('The Iteration 5 CLIs, started in plain Node', () => {

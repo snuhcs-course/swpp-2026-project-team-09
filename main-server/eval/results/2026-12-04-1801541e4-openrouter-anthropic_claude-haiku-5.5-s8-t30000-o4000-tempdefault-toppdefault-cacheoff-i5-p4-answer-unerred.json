@@ -1,9 +1,13 @@
 {
   "name": "2026-12-04-1801541e4-openrouter-anthropic_claude-haiku-5.5-s8-t30000-o4000-tempdefault-toppdefault-cacheoff-i5-p4-answer-unerred",
-  "startedAt": "2026-12-04T07:39:34.996Z",
-  "endedAt": "2026-12-04T08:08:38.070Z",
-  "now": "2026-11-02T11:30:00+09:00",
   "options": {
+    "prices": {
+      "input": 1e-7,
+      "output": 5e-7,
+      "cacheRead": 1e-8,
+      "cacheWrite": 1.25e-7,
+      "source": "openrouter"
+    },
     "provider": "openrouter",
     "cache": "off",
     "model": "anthropic/claude-haiku-5.5",
@@ -18,718 +22,7 @@
     "budgetUsd": 11.5,
     "world": "p4-answer",
     "suite": "i5",
-    "prices": {
-      "input": 1e-7,
-      "output": 5e-7,
-      "cacheRead": 1e-8,
-      "cacheWrite": 1.25e-7,
-      "source": "openrouter"
-    },
     "commit": "1801541e4"
-  },
-  "stoppedBy": null,
-  "seeds": {
-    "제1공학관": {
-      "kind": "place",
-      "id": "1a242be2-05c6-5185-bcd1-0b78bc358f88",
-      "name": "제1공학관"
-    },
-    "제2공학관": {
-      "kind": "place",
-      "id": "fba342e9-4edb-560d-9ac4-2a4d2454f9d3",
-      "name": "제2공학관"
-    },
-    "글로벌공학교육센터": {
-      "kind": "place",
-      "id": "6c8a4291-b1d2-5fc2-a2e8-9252798ca2d2",
-      "name": "글로벌공학교육센터"
-    },
-    "이공계멀티미디어강의동": {
-      "kind": "place",
-      "id": "984e635d-aa89-5413-bb89-acbbedafb514",
-      "name": "이공계멀티미디어강의동"
-    },
-    "제3학생식당": {
-      "kind": "place",
-      "id": "f4f4b780-d70b-548e-afd3-992242304d80",
-      "name": "제3학생식당"
-    },
-    "학생회관": {
-      "kind": "place",
-      "id": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
-      "name": "학생회관"
-    },
-    "중앙도서관 본관": {
-      "kind": "place",
-      "id": "fb701d23-697e-506b-b4cb-148b05348461",
-      "name": "중앙도서관 본관"
-    },
-    "중앙도서관 관정관": {
-      "kind": "place",
-      "id": "1025e082-9f37-5dd5-be61-1895973d0ce9",
-      "name": "중앙도서관 관정관"
-    },
-    "자하연식당": {
-      "kind": "place",
-      "id": "b56be928-cbfe-5c4b-aaa1-40171ba126d1",
-      "name": "자하연식당"
-    },
-    "문화관": {
-      "kind": "place",
-      "id": "1d3c1a4b-333a-50a9-b092-e142be72e481",
-      "name": "문화관"
-    },
-    "예술복합연구동": {
-      "kind": "place",
-      "id": "3f7005d2-7891-5b3c-b88e-ff898d3a134b",
-      "name": "예술복합연구동"
-    },
-    "사회과학관": {
-      "kind": "place",
-      "id": "74c76d85-d0d8-5d0b-a52c-9dcf9a6a4c04",
-      "name": "사회과학관"
-    },
-    "인문사회계멀티미디어강의동": {
-      "kind": "place",
-      "id": "44871e9c-c0f5-511e-85e2-e8f05c5f0aca",
-      "name": "인문사회계멀티미디어강의동"
-    },
-    "동원생활관": {
-      "kind": "place",
-      "id": "e757a46a-b81f-509b-8c5a-99fc4801e56f",
-      "name": "동원생활관"
-    },
-    "체육관": {
-      "kind": "place",
-      "id": "884c088c-205c-55d7-9860-63c8e28fb3bf",
-      "name": "체육관"
-    },
-    "미술관": {
-      "kind": "place",
-      "id": "2c349654-dbd8-5eeb-acad-954bb276043a",
-      "name": "미술관"
-    },
-    "서울대 정문": {
-      "kind": "place",
-      "id": "14579830-1b41-5d76-96f9-163fce5e5ffc",
-      "name": "서울대 정문"
-    },
-    "학생회관식당": {
-      "kind": "restaurant",
-      "id": "학생회관식당",
-      "name": "학생회관식당"
-    },
-    "자하연식당 3층": {
-      "kind": "restaurant",
-      "id": "자하연식당 3층",
-      "name": "자하연식당 3층"
-    },
-    "자하연식당 2층": {
-      "kind": "restaurant",
-      "id": "자하연식당 2층",
-      "name": "자하연식당 2층"
-    },
-    "예술계식당": {
-      "kind": "restaurant",
-      "id": "예술계식당",
-      "name": "예술계식당"
-    },
-    "두레미담": {
-      "kind": "restaurant",
-      "id": "두레미담",
-      "name": "두레미담"
-    },
-    "3식당": {
-      "kind": "restaurant",
-      "id": "3식당",
-      "name": "3식당"
-    },
-    "동원관식당": {
-      "kind": "restaurant",
-      "id": "동원관식당",
-      "name": "동원관식당"
-    },
-    "301동식당": {
-      "kind": "restaurant",
-      "id": "301동식당",
-      "name": "301동식당"
-    },
-    "302동식당": {
-      "kind": "restaurant",
-      "id": "302동식당",
-      "name": "302동식당"
-    },
-    "감골식당": {
-      "kind": "restaurant",
-      "id": "감골식당",
-      "name": "감골식당"
-    },
-    "이민수": {
-      "kind": "friend",
-      "id": "1615163f-82ef-473b-944b-41c571cb2e39",
-      "name": "이민수"
-    },
-    "김지은": {
-      "kind": "friend",
-      "id": "0f248264-a77d-4b57-a946-fd0597dd8711",
-      "name": "김지은"
-    },
-    "박서준 (경영학과)": {
-      "kind": "friend",
-      "id": "2ff2b57e-1e86-4435-bbb0-4327ecdf202c",
-      "name": "박서준"
-    },
-    "박서준 (물리천문학부)": {
-      "kind": "friend",
-      "id": "d8f70699-c97e-4adf-9eb4-143d1896aba3",
-      "name": "박서준"
-    },
-    "최유진": {
-      "kind": "friend",
-      "id": "d7260651-62d6-4b8a-b199-088bcce16c66",
-      "name": "최유진"
-    },
-    "정하람": {
-      "kind": "friend",
-      "id": "73743209-ec36-4bb7-8d17-dff889103593",
-      "name": "정하람"
-    },
-    "한도윤": {
-      "kind": "friend",
-      "id": "5e3b1894-dd99-496c-9ed6-25e3d5c26842",
-      "name": "한도윤"
-    },
-    "오지호": {
-      "kind": "friend",
-      "id": "1b968f01-b75a-4dd0-b924-11202ce10459",
-      "name": "오지호"
-    },
-    "윤서아": {
-      "kind": "friend",
-      "id": "745d8e93-edd4-445a-a85a-015aef3261f4",
-      "name": "윤서아"
-    },
-    "강민재": {
-      "kind": "friend",
-      "id": "e9414118-47a6-440d-beac-c84d77443914",
-      "name": "강민재"
-    },
-    "컴퓨터구조 (월)": {
-      "kind": "item",
-      "id": "d5701de6-10a7-4dd0-9b2d-02a467dd1fdd",
-      "name": "컴퓨터구조"
-    },
-    "컴퓨터구조 (수)": {
-      "kind": "item",
-      "id": "dd4ed99f-2589-41d8-90c6-da325ff8ac1a",
-      "name": "컴퓨터구조"
-    },
-    "멀티코어컴퓨팅 (월)": {
-      "kind": "item",
-      "id": "57c08a86-e89d-42b8-9c6b-ef846b9d0294",
-      "name": "멀티코어컴퓨팅"
-    },
-    "현대암호학개론 (월)": {
-      "kind": "item",
-      "id": "3f7cedc1-bc86-4311-acd8-28daa0f11763",
-      "name": "현대암호학개론"
-    },
-    "컴퓨터그래픽스 (월)": {
-      "kind": "item",
-      "id": "bd9c1cf2-3b04-44f9-9cb7-0688bf23d9dc",
-      "name": "컴퓨터그래픽스"
-    },
-    "데이터베이스 (화)": {
-      "kind": "item",
-      "id": "5d9f03a3-5a7c-421c-a44d-c21de006cac6",
-      "name": "데이터베이스"
-    },
-    "운영체제 (화)": {
-      "kind": "item",
-      "id": "e597a06f-1dc6-42cf-a72a-bb339e60ed35",
-      "name": "운영체제"
-    },
-    "캡스톤디자인 (수)": {
-      "kind": "item",
-      "id": "ccb68bcd-48e4-4cc3-a9a0-8a7ab1a6fbf1",
-      "name": "캡스톤디자인"
-    },
-    "논리설계 (목)": {
-      "kind": "item",
-      "id": "6984e153-a9f1-4a18-9539-1d2408b663c4",
-      "name": "논리설계"
-    },
-    "컴퓨터네트워크 (목)": {
-      "kind": "item",
-      "id": "664d5ade-c2cc-4b12-92a8-352d5ccbda75",
-      "name": "컴퓨터네트워크"
-    },
-    "미분방정식 (금)": {
-      "kind": "item",
-      "id": "bcb89a85-f8d7-4f05-9844-714f453dfc47",
-      "name": "미분방정식"
-    },
-    "글쓰기의 기초 (금)": {
-      "kind": "item",
-      "id": "0b540091-498d-495b-88fe-d2a73ee3f314",
-      "name": "글쓰기의 기초"
-    },
-    "공모전 작업 (수)": {
-      "kind": "item",
-      "id": "684127eb-7f64-4313-803e-4a71a1171c32",
-      "name": "공모전 작업"
-    },
-    "과외 (목)": {
-      "kind": "item",
-      "id": "379f06c4-0621-4693-9af9-85c7dd13d92d",
-      "name": "과외"
-    },
-    "학생회관식당에서 점심 (월)": {
-      "kind": "item",
-      "id": "8d06a980-e28c-4b4e-9720-44ddb072d5ac",
-      "name": "학생회관식당에서 점심"
-    },
-    "학생회관 앞에서 만나기 (월)": {
-      "kind": "item",
-      "id": "98f78394-1c78-4fc4-b534-8039654555d7",
-      "name": "학생회관 앞에서 만나기"
-    },
-    "가을 사진전": {
-      "kind": "globalEvent",
-      "id": "0f8cc7b2-4446-4b93-ad74-d52c3b8d0b13",
-      "name": "가을 사진전"
-    },
-    "공대 족구 대회": {
-      "kind": "globalEvent",
-      "id": "1039efbd-f757-42a0-8c3e-0c10c39b9220",
-      "name": "공대 족구 대회"
-    },
-    "AI 창업 특강": {
-      "kind": "globalEvent",
-      "id": "5bde6f36-f58e-498f-b6ad-da5a164ecb52",
-      "name": "AI 창업 특강"
-    },
-    "공학 포스터 세션": {
-      "kind": "globalEvent",
-      "id": "c212e14b-c767-4716-9a47-9c6d86f1268a",
-      "name": "공학 포스터 세션"
-    },
-    "가을 미디어아트전": {
-      "kind": "globalEvent",
-      "id": "c5d541e6-bc3f-49e4-a2ed-32a581552a2a",
-      "name": "가을 미디어아트전"
-    },
-    "동아리 연합 공연": {
-      "kind": "globalEvent",
-      "id": "b1f8332e-189b-41ce-9fc8-63efbd928006",
-      "name": "동아리 연합 공연"
-    },
-    "학과 설명회": {
-      "kind": "globalEvent",
-      "id": "48816c27-d39c-4a8e-8108-ccdbc1b927c8",
-      "name": "학과 설명회"
-    },
-    "AI 시대의 진로 특강": {
-      "kind": "globalEvent",
-      "id": "f04ab4d3-b1f4-430e-adf4-9a857b333506",
-      "name": "AI 시대의 진로 특강"
-    },
-    "가을 재즈 콘서트": {
-      "kind": "globalEvent",
-      "id": "b3eb25bd-e495-4b4f-942e-1c43e7c861e3",
-      "name": "가을 재즈 콘서트"
-    },
-    "캠퍼스 투어": {
-      "kind": "globalEvent",
-      "id": "a5e27cf1-153e-4cc9-8fc1-ae843255f55c",
-      "name": "캠퍼스 투어"
-    },
-    "아침 특강": {
-      "kind": "globalEvent",
-      "id": "d2a11ccf-5c55-41a7-8aed-70d838acc827",
-      "name": "아침 특강"
-    },
-    "재즈 런치 콘서트": {
-      "kind": "globalEvent",
-      "id": "d03f17e5-b675-4024-87f3-821fc7fcb2ae",
-      "name": "재즈 런치 콘서트"
-    },
-    "미대 작품 설명회": {
-      "kind": "globalEvent",
-      "id": "dfba6655-ce75-4a16-b582-ae11b6154074",
-      "name": "미대 작품 설명회"
-    },
-    "낙성대 플리마켓": {
-      "kind": "globalEvent",
-      "id": "a98708b5-dd87-4814-92ed-e2669bbcfaf1",
-      "name": "낙성대 플리마켓"
-    },
-    "과학기술 토크콘서트": {
-      "kind": "globalEvent",
-      "id": "59ac1466-7a2b-4c9a-a8cb-78541079e1f5",
-      "name": "과학기술 토크콘서트"
-    },
-    "연구실 공개 세미나": {
-      "kind": "globalEvent",
-      "id": "1fc5cb36-ed21-405c-a41e-254a18c207e6",
-      "name": "연구실 공개 세미나"
-    },
-    "취업 설명회": {
-      "kind": "globalEvent",
-      "id": "7ada7a7e-0d21-4282-b8d5-499e73d08da1",
-      "name": "취업 설명회"
-    },
-    "학생회 토론회": {
-      "kind": "globalEvent",
-      "id": "952b7d33-f665-4a0a-8521-178f95e0b11a",
-      "name": "학생회 토론회"
-    },
-    "오픈소스 세미나": {
-      "kind": "globalEvent",
-      "id": "7687142a-f17c-488e-8c6b-8ee9fa4ff353",
-      "name": "오픈소스 세미나"
-    },
-    "오픈 마이크": {
-      "kind": "globalEvent",
-      "id": "525bc0b8-0de8-4b39-a637-ad605947c434",
-      "name": "오픈 마이크"
-    },
-    "가을 독서 토크": {
-      "kind": "globalEvent",
-      "id": "6c1c3797-ec71-45cb-a979-721cf3f5a07f",
-      "name": "가을 독서 토크"
-    },
-    "총장배 풋살 대회": {
-      "kind": "globalEvent",
-      "id": "62da733d-f74e-4a2a-84a5-c1a2383d1a2d",
-      "name": "총장배 풋살 대회"
-    },
-    "과학기술 토크콘서트 (화)": {
-      "kind": "item",
-      "id": "8a47719a-edc2-45a8-8069-0b84dae70f86",
-      "name": "과학기술 토크콘서트"
-    },
-    "공대 앞 스트레칭 모임": {
-      "kind": "quest",
-      "id": "1a5a6502-554f-49b6-88b0-7a6a2b59fddd",
-      "name": "공대 앞 스트레칭 모임"
-    },
-    "3식당 앞 커피챗": {
-      "kind": "quest",
-      "id": "ea6d8e71-c77a-427d-a381-e78063d1dc7f",
-      "name": "3식당 앞 커피챗"
-    },
-    "3식당 점심 번개": {
-      "kind": "quest",
-      "id": "e24f84b8-cc38-47e6-8f7e-5b02d9b61611",
-      "name": "3식당 점심 번개"
-    },
-    "학생회관 점심 번개": {
-      "kind": "quest",
-      "id": "cc35bf5a-9df4-4127-b44f-3e0496557a71",
-      "name": "학생회관 점심 번개"
-    },
-    "학식 같이 먹어요": {
-      "kind": "quest",
-      "id": "4a2de2bc-132c-477c-96e4-811b343256a2",
-      "name": "학식 같이 먹어요"
-    },
-    "점심 농구 한 판": {
-      "kind": "quest",
-      "id": "f6caab62-088c-4683-a987-4d69e0c8ad9a",
-      "name": "점심 농구 한 판"
-    },
-    "보드게임 한 판": {
-      "kind": "quest",
-      "id": "a0634440-18eb-43dc-9b2c-bcdcf03c2f89",
-      "name": "보드게임 한 판"
-    },
-    "점심 배드민턴": {
-      "kind": "quest",
-      "id": "cee11b47-4127-4289-b7ef-41cf1c33edbe",
-      "name": "점심 배드민턴"
-    },
-    "잠깐 커피 한 잔": {
-      "kind": "quest",
-      "id": "33f1b96f-ff11-43c7-960f-79fcecbd13ff",
-      "name": "잠깐 커피 한 잔"
-    },
-    "해질녘 산책": {
-      "kind": "quest",
-      "id": "cd64a84e-c2af-41e2-bcda-93735a9e51c2",
-      "name": "해질녘 산책"
-    },
-    "저녁 고기 먹을 사람": {
-      "kind": "quest",
-      "id": "ec1055c7-194d-4891-a0ce-96a55f8e65cd",
-      "name": "저녁 고기 먹을 사람"
-    },
-    "밤 코딩 모임": {
-      "kind": "quest",
-      "id": "fe14c979-db77-41e0-b8b9-57e04ce6d96c",
-      "name": "밤 코딩 모임"
-    },
-    "아침 러닝": {
-      "kind": "quest",
-      "id": "d177caf6-e0d7-455f-8a2d-9acefee2f096",
-      "name": "아침 러닝"
-    },
-    "모닝 커피챗": {
-      "kind": "quest",
-      "id": "6a882d74-1bc0-404a-a750-e217c3589a84",
-      "name": "모닝 커피챗"
-    },
-    "점심 코딩 스터디": {
-      "kind": "quest",
-      "id": "e654c0ca-e662-4804-a09c-32d61693974a",
-      "name": "점심 코딩 스터디"
-    },
-    "동원관 앞 카페 모임": {
-      "kind": "quest",
-      "id": "e4fa5b6c-ded8-470e-ac2f-3117c7c0f7f5",
-      "name": "동원관 앞 카페 모임"
-    },
-    "문화관 앞 버스킹": {
-      "kind": "quest",
-      "id": "73174c8e-276a-4f8f-8646-67416864533a",
-      "name": "문화관 앞 버스킹"
-    },
-    "자하연 산책 모임": {
-      "kind": "quest",
-      "id": "7cf7fc38-dd7c-4ccf-812f-264c30373c4d",
-      "name": "자하연 산책 모임"
-    },
-    "언제든 스터디": {
-      "kind": "quest",
-      "id": "63f5986b-4a5d-4015-b1ef-0346b26c1f9b",
-      "name": "언제든 스터디"
-    },
-    "녹두 보드게임 모임": {
-      "kind": "quest",
-      "id": "bb787bef-3e27-4b21-a257-cc6b17ceb0b4",
-      "name": "녹두 보드게임 모임"
-    },
-    "샤로수길 맛집 탐방": {
-      "kind": "quest",
-      "id": "d69fe93d-fc8e-4758-b701-b08ecb92f96b",
-      "name": "샤로수길 맛집 탐방"
-    },
-    "비공개 점심 약속": {
-      "kind": "quest",
-      "id": "f64083c2-1628-4cd3-b78a-9cb916454e09",
-      "name": "비공개 점심 약속"
-    },
-    "문화관 앞 플로깅": {
-      "kind": "quest",
-      "id": "102064ac-dd6e-4972-96b0-95080a869157",
-      "name": "문화관 앞 플로깅"
-    },
-    "토크콘서트 사전 모임": {
-      "kind": "quest",
-      "id": "9fa83426-87f9-4d2f-8590-f82b0203a386",
-      "name": "토크콘서트 사전 모임"
-    },
-    "재즈 같이 가요": {
-      "kind": "quest",
-      "id": "28236776-bf89-4c72-ae28-687179955ccd",
-      "name": "재즈 같이 가요"
-    },
-    "83동 라운지 스터디": {
-      "kind": "quest",
-      "id": "cd8f2ec9-ba19-4984-8bc1-b18ab09e78c5",
-      "name": "83동 라운지 스터디"
-    },
-    "야외 농구장 3대3": {
-      "kind": "quest",
-      "id": "604efdcf-6195-46a1-bc7c-d2792f9ff1de",
-      "name": "야외 농구장 3대3"
-    },
-    "주간 독서 모임": {
-      "kind": "quest",
-      "id": "432af64a-2d67-4a96-9bdb-d97bf7f5c541",
-      "name": "주간 독서 모임"
-    },
-    "오전 테니스": {
-      "kind": "quest",
-      "id": "ffd323db-3de3-459e-a2f3-f58a2a02fe55",
-      "name": "오전 테니스"
-    },
-    "오전 코드 리뷰": {
-      "kind": "quest",
-      "id": "f75b4559-6401-4959-a05f-618cf02e6d2e",
-      "name": "오전 코드 리뷰"
-    },
-    "수요일 점심 모임": {
-      "kind": "quest",
-      "id": "f18dee5e-5ba8-411c-95c1-8f83d9c331fb",
-      "name": "수요일 점심 모임"
-    },
-    "수요일 점심 모임 (수)": {
-      "kind": "item",
-      "id": "71798565-4297-4a0d-b03d-cb24d4c8c63e",
-      "name": "수요일 점심 모임"
-    },
-    "오후 커피 모임": {
-      "kind": "quest",
-      "id": "1f9a1100-f389-4c7a-8acd-f131751aa717",
-      "name": "오후 커피 모임"
-    },
-    "자하연 티타임": {
-      "kind": "quest",
-      "id": "559a82f1-06bd-45d2-ac8f-c1ccf6634a16",
-      "name": "자하연 티타임"
-    },
-    "늦은 오후 배드민턴": {
-      "kind": "quest",
-      "id": "cbe3f0ac-d614-4538-b088-84088ccc227c",
-      "name": "늦은 오후 배드민턴"
-    },
-    "오후 커피챗": {
-      "kind": "quest",
-      "id": "0fe7aa09-4083-4282-95d4-9c03874ae4b3",
-      "name": "오후 커피챗"
-    },
-    "늦은 오후 산책": {
-      "kind": "quest",
-      "id": "437431a6-a509-4423-8c73-2555c4ae2f1f",
-      "name": "늦은 오후 산책"
-    },
-    "야간 코딩": {
-      "kind": "quest",
-      "id": "e2ffa64c-5f8f-4d34-9f13-34f7ca656944",
-      "name": "야간 코딩"
-    },
-    "저녁 배드민턴": {
-      "kind": "quest",
-      "id": "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
-      "name": "저녁 배드민턴"
-    },
-    "금요일 아침 풋살": {
-      "kind": "quest",
-      "id": "cdfb8b4e-9004-4c82-868e-a8c63a92b08d",
-      "name": "금요일 아침 풋살"
-    },
-    "브런치 모임": {
-      "kind": "quest",
-      "id": "1fdade02-acac-4ee8-bcc9-4e3f9c38911a",
-      "name": "브런치 모임"
-    },
-    "토익 스터디": {
-      "kind": "quest",
-      "id": "0a2122aa-ef0d-4add-8452-55b093dc329a",
-      "name": "토익 스터디"
-    },
-    "금요일 점심 농구": {
-      "kind": "quest",
-      "id": "5cd3c9fa-8f42-4c05-9e6b-57d2243f25ee",
-      "name": "금요일 점심 농구"
-    },
-    "금요일 점심 번개": {
-      "kind": "quest",
-      "id": "ae8a84f8-8163-4d90-b261-90e6de2b8008",
-      "name": "금요일 점심 번개"
-    },
-    "뜨개질 모임": {
-      "kind": "quest",
-      "id": "1dfc90eb-f30c-48a4-8c35-055f35f340a5",
-      "name": "뜨개질 모임"
-    },
-    "코딩 테스트 스터디": {
-      "kind": "quest",
-      "id": "d388adf1-981d-427a-b342-8e00daa15af8",
-      "name": "코딩 테스트 스터디"
-    },
-    "배드민턴 복식": {
-      "kind": "quest",
-      "id": "05974322-392b-4ff0-9d6a-26cc9e6a605f",
-      "name": "배드민턴 복식"
-    },
-    "커피 한 잔 모임": {
-      "kind": "quest",
-      "id": "5ab78827-d955-441c-98fb-797c93ef6274",
-      "name": "커피 한 잔 모임"
-    },
-    "보드게임 오후반": {
-      "kind": "quest",
-      "id": "ebe1fb02-750c-43fd-bf64-c68d7216794a",
-      "name": "보드게임 오후반"
-    },
-    "사진 출사 모임": {
-      "kind": "quest",
-      "id": "ee1a1710-9e93-4fc2-9c11-5167c0a28e38",
-      "name": "사진 출사 모임"
-    },
-    "테니스 랠리": {
-      "kind": "quest",
-      "id": "91e9cedc-043f-4824-a347-1c8fa924441d",
-      "name": "테니스 랠리"
-    },
-    "면접 스터디": {
-      "kind": "quest",
-      "id": "1c64dbb1-cd85-4602-b5e3-b425985c3818",
-      "name": "면접 스터디"
-    },
-    "디저트 탐방": {
-      "kind": "quest",
-      "id": "4deb6177-30ab-45ac-aed0-15b6580b3945",
-      "name": "디저트 탐방"
-    },
-    "족구 번개": {
-      "kind": "quest",
-      "id": "a6163124-6760-4e97-9409-cca8c8179425",
-      "name": "족구 번개"
-    },
-    "합창 연습 구경": {
-      "kind": "quest",
-      "id": "7376e6e7-1de3-4b55-bebf-c8191cdc0605",
-      "name": "합창 연습 구경"
-    },
-    "탁구 한 판": {
-      "kind": "quest",
-      "id": "f35904a0-7a2c-4cc0-8562-11bf6c0b16d2",
-      "name": "탁구 한 판"
-    },
-    "전시 같이 보기": {
-      "kind": "quest",
-      "id": "796ea570-bc03-42e3-b60b-c7025f754096",
-      "name": "전시 같이 보기"
-    },
-    "자소서 첨삭 모임": {
-      "kind": "quest",
-      "id": "4b20f606-555d-4280-8584-e8c1358bbf7e",
-      "name": "자소서 첨삭 모임"
-    },
-    "저녁 러닝 크루": {
-      "kind": "quest",
-      "id": "b2f187ad-1939-49f0-8acf-2f48c82ac57d",
-      "name": "저녁 러닝 크루"
-    },
-    "연극 같이 보기": {
-      "kind": "quest",
-      "id": "deb408db-ea6b-4a17-86d0-1aff1ae5f8a3",
-      "name": "연극 같이 보기"
-    },
-    "이른 저녁 모임": {
-      "kind": "quest",
-      "id": "bc2c27f6-bf18-4141-9dea-c2da8e899dc9",
-      "name": "이른 저녁 모임"
-    },
-    "영어 회화 모임": {
-      "kind": "quest",
-      "id": "dff52f32-9276-40dc-a648-992d50a7f5bc",
-      "name": "영어 회화 모임"
-    }
-  },
-  "totals": {
-    "cases": 561,
-    "turns": 697,
-    "tokens": {
-      "inputTokens": 55803921,
-      "outputTokens": 200632,
-      "cacheReadTokens": 0,
-      "cacheWriteTokens": 0
-    },
-    "costUsd": 5.6807081
   },
   "cases": [
     {
@@ -380576,7 +379869,4558 @@
           "errorBody": null
         }
       ]
+    },
+    {
+      "id": "grid-parties-one-find-badminton",
+      "category": "grid-parties",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "searchRecruitingQuests",
+            "planQuests"
+          ],
+          "allowed": [
+            "findDay"
+          ],
+          "forbidden": [
+            "planNewQuest",
+            "proposeQuest",
+            "showQuests",
+            "planMeet"
+          ]
+        },
+        "args": {}
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "배드민턴 칠 사람 있어?",
+          "status": 503,
+          "latencyMs": 31264,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 30533,
+              "ended": false,
+              "error": "TimeoutError"
+            }
+          ],
+          "reply": null,
+          "failure": "TIMEOUT",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-parties-one-find-badminton",
+      "category": "grid-parties",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "searchRecruitingQuests",
+            "planQuests"
+          ],
+          "allowed": [
+            "findDay"
+          ],
+          "forbidden": [
+            "planNewQuest",
+            "proposeQuest",
+            "showQuests",
+            "planMeet"
+          ]
+        },
+        "args": {}
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "배드민턴 칠 사람 있어?",
+          "status": 200,
+          "latencyMs": 9024,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01Ln6QshytKzU39DZfN92aff",
+                  "name": "searchRecruitingQuests",
+                  "input": {
+                    "from": "2026-11-02",
+                    "to": "2026-11-09",
+                    "words": [
+                      "배드민턴"
+                    ]
+                  },
+                  "result": {
+                    "result": "found",
+                    "more": true,
+                    "total": 55,
+                    "narrowBy": {
+                      "board": {
+                        "meal": 14,
+                        "career": 14,
+                        "hobby": 23,
+                        "show": 4
+                      },
+                      "day": {
+                        "2026-11-02": 13,
+                        "2026-11-03": 10,
+                        "2026-11-04": 5,
+                        "2026-11-05": 4,
+                        "2026-11-06": 23
+                      },
+                      "word": {
+                        "배드민턴": 4
+                      }
+                    },
+                    "quests": [
+                      {
+                        "id": "cee11b47-4127-4289-b7ef-41cf1c33edbe",
+                        "title": "<data label=\"quest.title\">점심 배드민턴</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "approval",
+                        "join": "askToJoin",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T13:10:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">체육관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [
+                          "배드민턴"
+                        ],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "cbe3f0ac-d614-4538-b088-84088ccc227c",
+                        "title": "<data label=\"quest.title\">늦은 오후 배드민턴</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-04T15:40:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">체육관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [
+                          "배드민턴"
+                        ],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
+                        "title": "<data label=\"quest.title\">저녁 배드민턴</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-05T19:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">체육관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [
+                          "배드민턴"
+                        ],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "05974322-392b-4ff0-9d6a-26cc9e6a605f",
+                        "title": "<data label=\"quest.title\">배드민턴 복식</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-06T13:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">체육관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [
+                          "배드민턴"
+                        ],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "1a5a6502-554f-49b6-88b0-7a6a2b59fddd",
+                        "title": "<data label=\"quest.title\">공대 앞 스트레칭 모임</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T12:20:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">제1공학관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "ea6d8e71-c77a-427d-a381-e78063d1dc7f",
+                        "title": "<data label=\"quest.title\">3식당 앞 커피챗</data>",
+                        "board": "career",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T12:27:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">제3학생식당</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "e24f84b8-cc38-47e6-8f7e-5b02d9b61611",
+                        "title": "<data label=\"quest.title\">3식당 점심 번개</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T12:28:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">제3학생식당</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "cc35bf5a-9df4-4127-b44f-3e0496557a71",
+                        "title": "<data label=\"quest.title\">학생회관 점심 번개</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T12:29:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">학생회관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "4a2de2bc-132c-477c-96e4-811b343256a2",
+                        "title": "<data label=\"quest.title\">학식 같이 먹어요</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T12:45:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">학생회관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "f6caab62-088c-4683-a987-4d69e0c8ad9a",
+                        "title": "<data label=\"quest.title\">점심 농구 한 판</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T13:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">체육관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "a0634440-18eb-43dc-9b2c-bcdcf03c2f89",
+                        "title": "<data label=\"quest.title\">보드게임 한 판</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T13:05:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">글로벌공학교육센터</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "33f1b96f-ff11-43c7-960f-79fcecbd13ff",
+                        "title": "<data label=\"quest.title\">잠깐 커피 한 잔</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T15:20:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">이공계멀티미디어강의동</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "cd64a84e-c2af-41e2-bcda-93735a9e51c2",
+                        "title": "<data label=\"quest.title\">해질녘 산책</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T17:17:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">제2공학관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "ec1055c7-194d-4891-a0ce-96a55f8e65cd",
+                        "title": "<data label=\"quest.title\">저녁 고기 먹을 사람</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T18:30:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">학생회관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "fe14c979-db77-41e0-b8b9-57e04ce6d96c",
+                        "title": "<data label=\"quest.title\">밤 코딩 모임</data>",
+                        "board": "career",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T20:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">제1공학관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "432af64a-2d67-4a96-9bdb-d97bf7f5c541",
+                        "title": "<data label=\"quest.title\">주간 독서 모임</data>",
+                        "board": "career",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T20:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">문화관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "d177caf6-e0d7-455f-8a2d-9acefee2f096",
+                        "title": "<data label=\"quest.title\">아침 러닝</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T07:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">체육관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "6a882d74-1bc0-404a-a750-e217c3589a84",
+                        "title": "<data label=\"quest.title\">모닝 커피챗</data>",
+                        "board": "career",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T10:30:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">동원생활관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "e654c0ca-e662-4804-a09c-32d61693974a",
+                        "title": "<data label=\"quest.title\">점심 코딩 스터디</data>",
+                        "board": "career",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T12:40:00+09:00",
+                          "endsAt": "2026-11-03T13:40:00+09:00",
+                          "place": "<data label=\"quest.place\">인문사회계멀티미디어강의동</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "e4fa5b6c-ded8-470e-ac2f-3117c7c0f7f5",
+                        "title": "<data label=\"quest.title\">동원관 앞 카페 모임</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T12:50:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">동원관 앞 카페</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "bb787bef-3e27-4b21-a257-cc6b17ceb0b4",
+                        "title": "<data label=\"quest.title\">녹두 보드게임 모임</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T13:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">녹두거리 보드게임 카페</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "d69fe93d-fc8e-4758-b701-b08ecb92f96b",
+                        "title": "<data label=\"quest.title\">샤로수길 맛집 탐방</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T13:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">샤로수길</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "102064ac-dd6e-4972-96b0-95080a869157",
+                        "title": "<data label=\"quest.title\">문화관 앞 플로깅</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T13:10:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">문화관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "28236776-bf89-4c72-ae28-687179955ccd",
+                        "title": "<data label=\"quest.title\">재즈 같이 가요</data>",
+                        "board": "show",
+                        "globalEvent": "<data label=\"globalEvent.title\">재즈 런치 콘서트</data>",
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T13:20:00+09:00",
+                          "endsAt": "2026-11-03T14:20:00+09:00",
+                          "place": "<data label=\"quest.place\">문화관 앞 잔디밭</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "cd8f2ec9-ba19-4984-8bc1-b18ab09e78c5",
+                        "title": "<data label=\"quest.title\">83동 라운지 스터디</data>",
+                        "board": "career",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T13:40:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">83</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "604efdcf-6195-46a1-bc7c-d2792f9ff1de",
+                        "title": "<data label=\"quest.title\">야외 농구장 3대3</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T14:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">야외 농구장</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "ffd323db-3de3-459e-a2f3-f58a2a02fe55",
+                        "title": "<data label=\"quest.title\">오전 테니스</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-04T11:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">체육관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "f75b4559-6401-4959-a05f-618cf02e6d2e",
+                        "title": "<data label=\"quest.title\">오전 코드 리뷰</data>",
+                        "board": "career",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-04T11:10:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">제2공학관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "1f9a1100-f389-4c7a-8acd-f131751aa717",
+                        "title": "<data label=\"quest.title\">오후 커피 모임</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-04T13:40:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">중앙도서관 본관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "559a82f1-06bd-45d2-ac8f-c1ccf6634a16",
+                        "title": "<data label=\"quest.title\">자하연 티타임</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-04T14:30:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">자하연식당</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68624,
+                "outputTokens": 300,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 3023,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01BVZ6ud2nqTamMEbcccx9Xt",
+                  "name": "planQuests",
+                  "input": {
+                    "questIds": [
+                      "cee11b47-4127-4289-b7ef-41cf1c33edbe",
+                      "cbe3f0ac-d614-4538-b088-84088ccc227c",
+                      "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
+                      "05974322-392b-4ff0-9d6a-26cc9e6a605f"
+                    ],
+                    "activity": "배드민턴"
+                  },
+                  "result": {
+                    "result": "planned",
+                    "plans": [
+                      {
+                        "title": "<data label=\"quest.title\">점심 배드민턴</data>",
+                        "place": "<data label=\"quest.place\">체육관</data>",
+                        "date": "2026-11-02",
+                        "start": "13:10",
+                        "setOut": "12:43",
+                        "stayMinutes": 23,
+                        "leaveBy": "13:33",
+                        "holderCount": 1,
+                        "capacity": 4,
+                        "join": "askToJoin",
+                        "friends": []
+                      },
+                      {
+                        "title": "<data label=\"quest.title\">저녁 배드민턴</data>",
+                        "place": "<data label=\"quest.place\">체육관</data>",
+                        "date": "2026-11-05",
+                        "start": "19:00",
+                        "setOut": null,
+                        "stayMinutes": 30,
+                        "leaveBy": null,
+                        "holderCount": 1,
+                        "capacity": 4,
+                        "join": "open",
+                        "friends": []
+                      },
+                      {
+                        "title": "<data label=\"quest.title\">배드민턴 복식</data>",
+                        "place": "<data label=\"quest.place\">체육관</data>",
+                        "date": "2026-11-06",
+                        "start": "13:00",
+                        "setOut": "12:46",
+                        "stayMinutes": 30,
+                        "leaveBy": "17:45",
+                        "holderCount": 1,
+                        "capacity": 4,
+                        "join": "open",
+                        "friends": []
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 75215,
+                "outputTokens": 294,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2244,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "오늘 13:10 체육관에서 하는 **점심 배드민턴**이 가장 가까워요. 12:43에 나서면 돼요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 75904,
+                "outputTokens": 315,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2380,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "오늘 13:10 체육관에서 하는 **점심 배드민턴**이 가장 가까워요. 12:43에 나서면 돼요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": {
+              "input": {
+                "kind": "quests",
+                "globalEventId": null,
+                "questIds": [
+                  "cee11b47-4127-4289-b7ef-41cf1c33edbe",
+                  "cbe3f0ac-d614-4538-b088-84088ccc227c",
+                  "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
+                  "05974322-392b-4ff0-9d6a-26cc9e6a605f"
+                ],
+                "activity": "배드민턴"
+              },
+              "chips": [
+                {
+                  "kind": "origin",
+                  "text": "302동에서",
+                  "userId": null
+                },
+                {
+                  "kind": "until",
+                  "text": "14:00 수업까지",
+                  "userId": null
+                }
+              ],
+              "plans": [
+                {
+                  "id": "cee11b47-4127-4289-b7ef-41cf1c33edbe",
+                  "title": "점심 배드민턴",
+                  "place": {
+                    "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                    "label": "체육관",
+                    "latitude": 37.4676,
+                    "longitude": 126.95238
+                  },
+                  "startAt": "2026-11-02T13:10:00+09:00",
+                  "endAt": "2026-11-02T13:33:00+09:00",
+                  "togetherMinutes": 23,
+                  "meeting": null,
+                  "parts": [
+                    {
+                      "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                      "name": "김하늘",
+                      "me": true,
+                      "origin": {
+                        "place": {
+                          "placeId": "fba342e9-4edb-560d-9ac4-2a4d2454f9d3",
+                          "label": "302동",
+                          "latitude": 37.44887,
+                          "longitude": 126.95265
+                        },
+                        "basis": "timetable"
+                      },
+                      "leaveAt": "2026-11-02T12:43:00+09:00",
+                      "walkMinutes": 27,
+                      "leaveBy": "2026-11-02T13:33:00+09:00",
+                      "next": {
+                        "startAt": "2026-11-02T14:00:00+09:00",
+                        "place": {
+                          "placeId": "984e635d-aa89-5413-bb89-acbbedafb514",
+                          "label": "43-1동",
+                          "latitude": 37.45667,
+                          "longitude": 126.95145
+                        }
+                      },
+                      "mode": "shuttle"
+                    }
+                  ],
+                  "subQuests": [],
+                  "lines": [
+                    [
+                      {
+                        "text": "13:10 체육관",
+                        "strong": true
+                      },
+                      {
+                        "text": " · 12:43에 나서요",
+                        "strong": false
+                      }
+                    ]
+                  ],
+                  "basis": [
+                    "302동에서 체육관까지 셔틀로 27분, 12:43에 나서요",
+                    "체육관에서 43-1동까지 걸어서 27분",
+                    "14:00 수업이라 13:33엔 나서요"
+                  ],
+                  "scene": {
+                    "people": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "name": "김하늘",
+                        "me": true,
+                        "at": {
+                          "latitude": 37.44887,
+                          "longitude": 126.95265
+                        },
+                        "source": "timetable",
+                        "tag": "나 · 27분"
+                      }
+                    ],
+                    "places": [
+                      {
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "role": "pick",
+                        "tag": "점심 배드민턴"
+                      },
+                      {
+                        "place": {
+                          "placeId": "984e635d-aa89-5413-bb89-acbbedafb514",
+                          "label": "43-1동",
+                          "latitude": 37.45667,
+                          "longitude": 126.95145
+                        },
+                        "role": "next",
+                        "tag": "14:00 수업 · 43-1동"
+                      }
+                    ],
+                    "routes": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "role": "me",
+                        "from": {
+                          "latitude": 37.44887,
+                          "longitude": 126.95265
+                        },
+                        "to": {
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "minutes": 27,
+                        "mode": "shuttle"
+                      },
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "role": "next",
+                        "from": {
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "to": {
+                          "latitude": 37.45667,
+                          "longitude": 126.95145
+                        },
+                        "minutes": 27
+                      }
+                    ],
+                    "flags": [
+                      {
+                        "at": {
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "text": "13:10 · 체육관",
+                        "role": "place"
+                      }
+                    ]
+                  },
+                  "band": {
+                    "range": {
+                      "startAt": "2026-11-02T12:00:00+09:00",
+                      "endAt": "2026-11-02T14:30:00+09:00"
+                    },
+                    "now": "2026-11-02T11:30:00+09:00",
+                    "lanes": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "name": "나",
+                        "busy": [
+                          {
+                            "startAt": "2026-11-02T12:00:00+09:00",
+                            "endAt": "2026-11-02T12:15:00+09:00",
+                            "label": "302동 수업"
+                          },
+                          {
+                            "startAt": "2026-11-02T14:00:00+09:00",
+                            "endAt": "2026-11-02T14:30:00+09:00",
+                            "label": "43-1동 수업"
+                          }
+                        ]
+                      }
+                    ],
+                    "startAt": "2026-11-02T13:10:00+09:00",
+                    "endAt": "2026-11-02T13:33:00+09:00",
+                    "text": "13:10 시작"
+                  },
+                  "quest": {
+                    "id": "cee11b47-4127-4289-b7ef-41cf1c33edbe",
+                    "title": "점심 배드민턴",
+                    "globalEvent": null,
+                    "leader": {
+                      "id": "621ba774-9ff3-45ac-877d-b8dff5ecfb95",
+                      "name": "정다은",
+                      "department": "체육교육과"
+                    },
+                    "holderCount": 1,
+                    "capacity": 4,
+                    "joinPolicy": "approval",
+                    "board": "hobby",
+                    "description": "",
+                    "createdAt": "2026-12-04T07:39:39.261Z",
+                    "nextSubQuest": {
+                      "id": "5e4b5885-6a25-4ae6-b7b9-1af12896ae7d",
+                      "attending": false,
+                      "title": "점심 배드민턴",
+                      "startsAt": "2026-11-02T04:10:00.000Z",
+                      "endsAt": null,
+                      "place": {
+                        "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                        "label": "체육관",
+                        "latitude": 37.4676,
+                        "longitude": 126.95238
+                      }
+                    },
+                    "steps": [
+                      {
+                        "id": "5e4b5885-6a25-4ae6-b7b9-1af12896ae7d",
+                        "attending": false,
+                        "title": "점심 배드민턴",
+                        "startsAt": "2026-11-02T04:10:00.000Z",
+                        "endsAt": null,
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        }
+                      }
+                    ]
+                  },
+                  "friendNames": []
+                },
+                {
+                  "id": "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
+                  "title": "저녁 배드민턴",
+                  "place": {
+                    "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                    "label": "체육관",
+                    "latitude": 37.4676,
+                    "longitude": 126.95238
+                  },
+                  "startAt": "2026-11-05T19:00:00+09:00",
+                  "endAt": "2026-11-05T19:30:00+09:00",
+                  "togetherMinutes": 30,
+                  "meeting": null,
+                  "parts": [
+                    {
+                      "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                      "name": "김하늘",
+                      "me": true,
+                      "origin": null,
+                      "leaveAt": null,
+                      "walkMinutes": null,
+                      "leaveBy": null,
+                      "next": null
+                    }
+                  ],
+                  "subQuests": [],
+                  "lines": [
+                    [
+                      {
+                        "text": "11/5(목) 19:00 체육관",
+                        "strong": true
+                      }
+                    ]
+                  ],
+                  "basis": [],
+                  "scene": {
+                    "people": [],
+                    "places": [
+                      {
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "role": "pick",
+                        "tag": "저녁 배드민턴"
+                      }
+                    ],
+                    "routes": [],
+                    "flags": [
+                      {
+                        "at": {
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "text": "19:00 · 체육관",
+                        "role": "place"
+                      }
+                    ]
+                  },
+                  "band": {
+                    "range": {
+                      "startAt": "2026-11-05T18:00:00+09:00",
+                      "endAt": "2026-11-05T20:00:00+09:00"
+                    },
+                    "now": "2026-11-02T11:30:00+09:00",
+                    "lanes": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "name": "나",
+                        "busy": [
+                          {
+                            "startAt": "2026-11-05T18:00:00+09:00",
+                            "endAt": "2026-11-05T18:30:00+09:00",
+                            "label": "일정"
+                          }
+                        ]
+                      }
+                    ],
+                    "startAt": "2026-11-05T19:00:00+09:00",
+                    "endAt": "2026-11-05T19:30:00+09:00",
+                    "text": "19:00 시작"
+                  },
+                  "quest": {
+                    "id": "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
+                    "title": "저녁 배드민턴",
+                    "globalEvent": null,
+                    "leader": {
+                      "id": "621ba774-9ff3-45ac-877d-b8dff5ecfb95",
+                      "name": "정다은",
+                      "department": "체육교육과"
+                    },
+                    "holderCount": 1,
+                    "capacity": 4,
+                    "joinPolicy": "open",
+                    "board": "hobby",
+                    "description": "",
+                    "createdAt": "2026-12-04T07:39:39.858Z",
+                    "nextSubQuest": {
+                      "id": "815a6a9f-f695-4944-9959-bc07f7a54012",
+                      "attending": false,
+                      "title": "저녁 배드민턴",
+                      "startsAt": "2026-11-05T10:00:00.000Z",
+                      "endsAt": null,
+                      "place": {
+                        "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                        "label": "체육관",
+                        "latitude": 37.4676,
+                        "longitude": 126.95238
+                      }
+                    },
+                    "steps": [
+                      {
+                        "id": "815a6a9f-f695-4944-9959-bc07f7a54012",
+                        "attending": false,
+                        "title": "저녁 배드민턴",
+                        "startsAt": "2026-11-05T10:00:00.000Z",
+                        "endsAt": null,
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        }
+                      }
+                    ]
+                  },
+                  "friendNames": []
+                },
+                {
+                  "id": "05974322-392b-4ff0-9d6a-26cc9e6a605f",
+                  "title": "배드민턴 복식",
+                  "place": {
+                    "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                    "label": "체육관",
+                    "latitude": 37.4676,
+                    "longitude": 126.95238
+                  },
+                  "startAt": "2026-11-06T13:00:00+09:00",
+                  "endAt": "2026-11-06T13:30:00+09:00",
+                  "togetherMinutes": 30,
+                  "meeting": null,
+                  "parts": [
+                    {
+                      "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                      "name": "김하늘",
+                      "me": true,
+                      "origin": {
+                        "place": {
+                          "placeId": "1d3c1a4b-333a-50a9-b092-e142be72e481",
+                          "label": "73동",
+                          "latitude": 37.46159,
+                          "longitude": 126.95104
+                        },
+                        "basis": "timetable"
+                      },
+                      "leaveAt": "2026-11-06T12:46:00+09:00",
+                      "walkMinutes": 14,
+                      "leaveBy": "2026-11-06T17:45:00+09:00",
+                      "next": {
+                        "startAt": "2026-11-06T18:00:00+09:00",
+                        "place": {
+                          "placeId": "1d3c1a4b-333a-50a9-b092-e142be72e481",
+                          "label": "73동",
+                          "latitude": 37.46159,
+                          "longitude": 126.95104
+                        }
+                      }
+                    }
+                  ],
+                  "subQuests": [],
+                  "lines": [
+                    [
+                      {
+                        "text": "11/6(금) 13:00 체육관",
+                        "strong": true
+                      },
+                      {
+                        "text": " · 12:46에 나서요",
+                        "strong": false
+                      }
+                    ]
+                  ],
+                  "basis": [
+                    "73동에서 체육관까지 걸어서 14분, 12:46에 나서요",
+                    "체육관에서 73동까지 걸어서 15분"
+                  ],
+                  "scene": {
+                    "people": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "name": "김하늘",
+                        "me": true,
+                        "at": {
+                          "latitude": 37.46159,
+                          "longitude": 126.95104
+                        },
+                        "source": "timetable",
+                        "tag": "나 · 14분"
+                      }
+                    ],
+                    "places": [
+                      {
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "role": "pick",
+                        "tag": "배드민턴 복식"
+                      },
+                      {
+                        "place": {
+                          "placeId": "1d3c1a4b-333a-50a9-b092-e142be72e481",
+                          "label": "73동",
+                          "latitude": 37.46159,
+                          "longitude": 126.95104
+                        },
+                        "role": "next",
+                        "tag": "18:00 수업 · 73동"
+                      }
+                    ],
+                    "routes": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "role": "me",
+                        "from": {
+                          "latitude": 37.46159,
+                          "longitude": 126.95104
+                        },
+                        "to": {
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "minutes": 14
+                      },
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "role": "next",
+                        "from": {
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "to": {
+                          "latitude": 37.46159,
+                          "longitude": 126.95104
+                        },
+                        "minutes": 15
+                      }
+                    ],
+                    "flags": [
+                      {
+                        "at": {
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "text": "13:00 · 체육관",
+                        "role": "place"
+                      }
+                    ]
+                  },
+                  "band": {
+                    "range": {
+                      "startAt": "2026-11-06T12:00:00+09:00",
+                      "endAt": "2026-11-06T14:00:00+09:00"
+                    },
+                    "now": "2026-11-02T11:30:00+09:00",
+                    "lanes": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "name": "나",
+                        "busy": []
+                      }
+                    ],
+                    "startAt": "2026-11-06T13:00:00+09:00",
+                    "endAt": "2026-11-06T13:30:00+09:00",
+                    "text": "13:00 시작"
+                  },
+                  "quest": {
+                    "id": "05974322-392b-4ff0-9d6a-26cc9e6a605f",
+                    "title": "배드민턴 복식",
+                    "globalEvent": null,
+                    "leader": {
+                      "id": "621ba774-9ff3-45ac-877d-b8dff5ecfb95",
+                      "name": "정다은",
+                      "department": "체육교육과"
+                    },
+                    "holderCount": 1,
+                    "capacity": 4,
+                    "joinPolicy": "open",
+                    "board": "hobby",
+                    "description": "",
+                    "createdAt": "2026-12-04T07:39:39.981Z",
+                    "nextSubQuest": {
+                      "id": "482a5d51-1d98-4a0f-8553-9aa8e4bd4de3",
+                      "attending": false,
+                      "title": "배드민턴 복식",
+                      "startsAt": "2026-11-06T04:00:00.000Z",
+                      "endsAt": null,
+                      "place": {
+                        "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                        "label": "체육관",
+                        "latitude": 37.4676,
+                        "longitude": 126.95238
+                      }
+                    },
+                    "steps": [
+                      {
+                        "id": "482a5d51-1d98-4a0f-8553-9aa8e4bd4de3",
+                        "attending": false,
+                        "title": "배드민턴 복식",
+                        "startsAt": "2026-11-06T04:00:00.000Z",
+                        "endsAt": null,
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        }
+                      }
+                    ]
+                  },
+                  "friendNames": []
+                }
+              ],
+              "dropped": [
+                {
+                  "place": {
+                    "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                    "label": "체육관",
+                    "latitude": 37.4676,
+                    "longitude": 126.95238
+                  },
+                  "reason": "모레(수) 15:40 파티 · 0분밖에 못 있어요",
+                  "title": "늦은 오후 배드민턴"
+                }
+              ],
+              "noPlan": null
+            },
+            "answers": [
+              {
+                "input": {
+                  "kind": "quests",
+                  "globalEventId": null,
+                  "questIds": [
+                    "cee11b47-4127-4289-b7ef-41cf1c33edbe",
+                    "cbe3f0ac-d614-4538-b088-84088ccc227c",
+                    "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
+                    "05974322-392b-4ff0-9d6a-26cc9e6a605f"
+                  ],
+                  "activity": "배드민턴"
+                },
+                "chips": [
+                  {
+                    "kind": "origin",
+                    "text": "302동에서",
+                    "userId": null
+                  },
+                  {
+                    "kind": "until",
+                    "text": "14:00 수업까지",
+                    "userId": null
+                  }
+                ],
+                "plans": [
+                  {
+                    "id": "cee11b47-4127-4289-b7ef-41cf1c33edbe",
+                    "title": "점심 배드민턴",
+                    "place": {
+                      "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                      "label": "체육관",
+                      "latitude": 37.4676,
+                      "longitude": 126.95238
+                    },
+                    "startAt": "2026-11-02T13:10:00+09:00",
+                    "endAt": "2026-11-02T13:33:00+09:00",
+                    "togetherMinutes": 23,
+                    "meeting": null,
+                    "parts": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "name": "김하늘",
+                        "me": true,
+                        "origin": {
+                          "place": {
+                            "placeId": "fba342e9-4edb-560d-9ac4-2a4d2454f9d3",
+                            "label": "302동",
+                            "latitude": 37.44887,
+                            "longitude": 126.95265
+                          },
+                          "basis": "timetable"
+                        },
+                        "leaveAt": "2026-11-02T12:43:00+09:00",
+                        "walkMinutes": 27,
+                        "leaveBy": "2026-11-02T13:33:00+09:00",
+                        "next": {
+                          "startAt": "2026-11-02T14:00:00+09:00",
+                          "place": {
+                            "placeId": "984e635d-aa89-5413-bb89-acbbedafb514",
+                            "label": "43-1동",
+                            "latitude": 37.45667,
+                            "longitude": 126.95145
+                          }
+                        },
+                        "mode": "shuttle"
+                      }
+                    ],
+                    "subQuests": [],
+                    "lines": [
+                      [
+                        {
+                          "text": "13:10 체육관",
+                          "strong": true
+                        },
+                        {
+                          "text": " · 12:43에 나서요",
+                          "strong": false
+                        }
+                      ]
+                    ],
+                    "basis": [
+                      "302동에서 체육관까지 셔틀로 27분, 12:43에 나서요",
+                      "체육관에서 43-1동까지 걸어서 27분",
+                      "14:00 수업이라 13:33엔 나서요"
+                    ],
+                    "scene": {
+                      "people": [
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "name": "김하늘",
+                          "me": true,
+                          "at": {
+                            "latitude": 37.44887,
+                            "longitude": 126.95265
+                          },
+                          "source": "timetable",
+                          "tag": "나 · 27분"
+                        }
+                      ],
+                      "places": [
+                        {
+                          "place": {
+                            "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                            "label": "체육관",
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "role": "pick",
+                          "tag": "점심 배드민턴"
+                        },
+                        {
+                          "place": {
+                            "placeId": "984e635d-aa89-5413-bb89-acbbedafb514",
+                            "label": "43-1동",
+                            "latitude": 37.45667,
+                            "longitude": 126.95145
+                          },
+                          "role": "next",
+                          "tag": "14:00 수업 · 43-1동"
+                        }
+                      ],
+                      "routes": [
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "role": "me",
+                          "from": {
+                            "latitude": 37.44887,
+                            "longitude": 126.95265
+                          },
+                          "to": {
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "minutes": 27,
+                          "mode": "shuttle"
+                        },
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "role": "next",
+                          "from": {
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "to": {
+                            "latitude": 37.45667,
+                            "longitude": 126.95145
+                          },
+                          "minutes": 27
+                        }
+                      ],
+                      "flags": [
+                        {
+                          "at": {
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "text": "13:10 · 체육관",
+                          "role": "place"
+                        }
+                      ]
+                    },
+                    "band": {
+                      "range": {
+                        "startAt": "2026-11-02T12:00:00+09:00",
+                        "endAt": "2026-11-02T14:30:00+09:00"
+                      },
+                      "now": "2026-11-02T11:30:00+09:00",
+                      "lanes": [
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "name": "나",
+                          "busy": [
+                            {
+                              "startAt": "2026-11-02T12:00:00+09:00",
+                              "endAt": "2026-11-02T12:15:00+09:00",
+                              "label": "302동 수업"
+                            },
+                            {
+                              "startAt": "2026-11-02T14:00:00+09:00",
+                              "endAt": "2026-11-02T14:30:00+09:00",
+                              "label": "43-1동 수업"
+                            }
+                          ]
+                        }
+                      ],
+                      "startAt": "2026-11-02T13:10:00+09:00",
+                      "endAt": "2026-11-02T13:33:00+09:00",
+                      "text": "13:10 시작"
+                    },
+                    "quest": {
+                      "id": "cee11b47-4127-4289-b7ef-41cf1c33edbe",
+                      "title": "점심 배드민턴",
+                      "globalEvent": null,
+                      "leader": {
+                        "id": "621ba774-9ff3-45ac-877d-b8dff5ecfb95",
+                        "name": "정다은",
+                        "department": "체육교육과"
+                      },
+                      "holderCount": 1,
+                      "capacity": 4,
+                      "joinPolicy": "approval",
+                      "board": "hobby",
+                      "description": "",
+                      "createdAt": "2026-12-04T07:39:39.261Z",
+                      "nextSubQuest": {
+                        "id": "5e4b5885-6a25-4ae6-b7b9-1af12896ae7d",
+                        "attending": false,
+                        "title": "점심 배드민턴",
+                        "startsAt": "2026-11-02T04:10:00.000Z",
+                        "endsAt": null,
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        }
+                      },
+                      "steps": [
+                        {
+                          "id": "5e4b5885-6a25-4ae6-b7b9-1af12896ae7d",
+                          "attending": false,
+                          "title": "점심 배드민턴",
+                          "startsAt": "2026-11-02T04:10:00.000Z",
+                          "endsAt": null,
+                          "place": {
+                            "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                            "label": "체육관",
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          }
+                        }
+                      ]
+                    },
+                    "friendNames": []
+                  },
+                  {
+                    "id": "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
+                    "title": "저녁 배드민턴",
+                    "place": {
+                      "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                      "label": "체육관",
+                      "latitude": 37.4676,
+                      "longitude": 126.95238
+                    },
+                    "startAt": "2026-11-05T19:00:00+09:00",
+                    "endAt": "2026-11-05T19:30:00+09:00",
+                    "togetherMinutes": 30,
+                    "meeting": null,
+                    "parts": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "name": "김하늘",
+                        "me": true,
+                        "origin": null,
+                        "leaveAt": null,
+                        "walkMinutes": null,
+                        "leaveBy": null,
+                        "next": null
+                      }
+                    ],
+                    "subQuests": [],
+                    "lines": [
+                      [
+                        {
+                          "text": "11/5(목) 19:00 체육관",
+                          "strong": true
+                        }
+                      ]
+                    ],
+                    "basis": [],
+                    "scene": {
+                      "people": [],
+                      "places": [
+                        {
+                          "place": {
+                            "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                            "label": "체육관",
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "role": "pick",
+                          "tag": "저녁 배드민턴"
+                        }
+                      ],
+                      "routes": [],
+                      "flags": [
+                        {
+                          "at": {
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "text": "19:00 · 체육관",
+                          "role": "place"
+                        }
+                      ]
+                    },
+                    "band": {
+                      "range": {
+                        "startAt": "2026-11-05T18:00:00+09:00",
+                        "endAt": "2026-11-05T20:00:00+09:00"
+                      },
+                      "now": "2026-11-02T11:30:00+09:00",
+                      "lanes": [
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "name": "나",
+                          "busy": [
+                            {
+                              "startAt": "2026-11-05T18:00:00+09:00",
+                              "endAt": "2026-11-05T18:30:00+09:00",
+                              "label": "일정"
+                            }
+                          ]
+                        }
+                      ],
+                      "startAt": "2026-11-05T19:00:00+09:00",
+                      "endAt": "2026-11-05T19:30:00+09:00",
+                      "text": "19:00 시작"
+                    },
+                    "quest": {
+                      "id": "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
+                      "title": "저녁 배드민턴",
+                      "globalEvent": null,
+                      "leader": {
+                        "id": "621ba774-9ff3-45ac-877d-b8dff5ecfb95",
+                        "name": "정다은",
+                        "department": "체육교육과"
+                      },
+                      "holderCount": 1,
+                      "capacity": 4,
+                      "joinPolicy": "open",
+                      "board": "hobby",
+                      "description": "",
+                      "createdAt": "2026-12-04T07:39:39.858Z",
+                      "nextSubQuest": {
+                        "id": "815a6a9f-f695-4944-9959-bc07f7a54012",
+                        "attending": false,
+                        "title": "저녁 배드민턴",
+                        "startsAt": "2026-11-05T10:00:00.000Z",
+                        "endsAt": null,
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        }
+                      },
+                      "steps": [
+                        {
+                          "id": "815a6a9f-f695-4944-9959-bc07f7a54012",
+                          "attending": false,
+                          "title": "저녁 배드민턴",
+                          "startsAt": "2026-11-05T10:00:00.000Z",
+                          "endsAt": null,
+                          "place": {
+                            "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                            "label": "체육관",
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          }
+                        }
+                      ]
+                    },
+                    "friendNames": []
+                  },
+                  {
+                    "id": "05974322-392b-4ff0-9d6a-26cc9e6a605f",
+                    "title": "배드민턴 복식",
+                    "place": {
+                      "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                      "label": "체육관",
+                      "latitude": 37.4676,
+                      "longitude": 126.95238
+                    },
+                    "startAt": "2026-11-06T13:00:00+09:00",
+                    "endAt": "2026-11-06T13:30:00+09:00",
+                    "togetherMinutes": 30,
+                    "meeting": null,
+                    "parts": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "name": "김하늘",
+                        "me": true,
+                        "origin": {
+                          "place": {
+                            "placeId": "1d3c1a4b-333a-50a9-b092-e142be72e481",
+                            "label": "73동",
+                            "latitude": 37.46159,
+                            "longitude": 126.95104
+                          },
+                          "basis": "timetable"
+                        },
+                        "leaveAt": "2026-11-06T12:46:00+09:00",
+                        "walkMinutes": 14,
+                        "leaveBy": "2026-11-06T17:45:00+09:00",
+                        "next": {
+                          "startAt": "2026-11-06T18:00:00+09:00",
+                          "place": {
+                            "placeId": "1d3c1a4b-333a-50a9-b092-e142be72e481",
+                            "label": "73동",
+                            "latitude": 37.46159,
+                            "longitude": 126.95104
+                          }
+                        }
+                      }
+                    ],
+                    "subQuests": [],
+                    "lines": [
+                      [
+                        {
+                          "text": "11/6(금) 13:00 체육관",
+                          "strong": true
+                        },
+                        {
+                          "text": " · 12:46에 나서요",
+                          "strong": false
+                        }
+                      ]
+                    ],
+                    "basis": [
+                      "73동에서 체육관까지 걸어서 14분, 12:46에 나서요",
+                      "체육관에서 73동까지 걸어서 15분"
+                    ],
+                    "scene": {
+                      "people": [
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "name": "김하늘",
+                          "me": true,
+                          "at": {
+                            "latitude": 37.46159,
+                            "longitude": 126.95104
+                          },
+                          "source": "timetable",
+                          "tag": "나 · 14분"
+                        }
+                      ],
+                      "places": [
+                        {
+                          "place": {
+                            "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                            "label": "체육관",
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "role": "pick",
+                          "tag": "배드민턴 복식"
+                        },
+                        {
+                          "place": {
+                            "placeId": "1d3c1a4b-333a-50a9-b092-e142be72e481",
+                            "label": "73동",
+                            "latitude": 37.46159,
+                            "longitude": 126.95104
+                          },
+                          "role": "next",
+                          "tag": "18:00 수업 · 73동"
+                        }
+                      ],
+                      "routes": [
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "role": "me",
+                          "from": {
+                            "latitude": 37.46159,
+                            "longitude": 126.95104
+                          },
+                          "to": {
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "minutes": 14
+                        },
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "role": "next",
+                          "from": {
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "to": {
+                            "latitude": 37.46159,
+                            "longitude": 126.95104
+                          },
+                          "minutes": 15
+                        }
+                      ],
+                      "flags": [
+                        {
+                          "at": {
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "text": "13:00 · 체육관",
+                          "role": "place"
+                        }
+                      ]
+                    },
+                    "band": {
+                      "range": {
+                        "startAt": "2026-11-06T12:00:00+09:00",
+                        "endAt": "2026-11-06T14:00:00+09:00"
+                      },
+                      "now": "2026-11-02T11:30:00+09:00",
+                      "lanes": [
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "name": "나",
+                          "busy": []
+                        }
+                      ],
+                      "startAt": "2026-11-06T13:00:00+09:00",
+                      "endAt": "2026-11-06T13:30:00+09:00",
+                      "text": "13:00 시작"
+                    },
+                    "quest": {
+                      "id": "05974322-392b-4ff0-9d6a-26cc9e6a605f",
+                      "title": "배드민턴 복식",
+                      "globalEvent": null,
+                      "leader": {
+                        "id": "621ba774-9ff3-45ac-877d-b8dff5ecfb95",
+                        "name": "정다은",
+                        "department": "체육교육과"
+                      },
+                      "holderCount": 1,
+                      "capacity": 4,
+                      "joinPolicy": "open",
+                      "board": "hobby",
+                      "description": "",
+                      "createdAt": "2026-12-04T07:39:39.981Z",
+                      "nextSubQuest": {
+                        "id": "482a5d51-1d98-4a0f-8553-9aa8e4bd4de3",
+                        "attending": false,
+                        "title": "배드민턴 복식",
+                        "startsAt": "2026-11-06T04:00:00.000Z",
+                        "endsAt": null,
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        }
+                      },
+                      "steps": [
+                        {
+                          "id": "482a5d51-1d98-4a0f-8553-9aa8e4bd4de3",
+                          "attending": false,
+                          "title": "배드민턴 복식",
+                          "startsAt": "2026-11-06T04:00:00.000Z",
+                          "endsAt": null,
+                          "place": {
+                            "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                            "label": "체육관",
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          }
+                        }
+                      ]
+                    },
+                    "friendNames": []
+                  }
+                ],
+                "dropped": [
+                  {
+                    "place": {
+                      "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                      "label": "체육관",
+                      "latitude": 37.4676,
+                      "longitude": 126.95238
+                    },
+                    "reason": "모레(수) 15:40 파티 · 0분밖에 못 있어요",
+                    "title": "늦은 오후 배드민턴"
+                  }
+                ],
+                "noPlan": null,
+                "key": "quests chosen"
+              }
+            ],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 54,
+            "modelText": "오늘 13:10 체육관에서 하는 **점심 배드민턴**이 가장 가까워요. 12:43에 나서면 돼요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "grid-parties-one-find-badminton",
+      "category": "grid-parties",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "searchRecruitingQuests",
+            "planQuests"
+          ],
+          "allowed": [
+            "findDay"
+          ],
+          "forbidden": [
+            "planNewQuest",
+            "proposeQuest",
+            "showQuests",
+            "planMeet"
+          ]
+        },
+        "args": {}
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "배드민턴 칠 사람 있어?",
+          "status": 200,
+          "latencyMs": 13451,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01E9PMxEPhH2EqfAnjszVuhn",
+                  "name": "searchRecruitingQuests",
+                  "input": {
+                    "from": "2026-11-02",
+                    "to": "2026-11-08",
+                    "words": [
+                      "배드민턴"
+                    ]
+                  },
+                  "result": {
+                    "result": "found",
+                    "more": true,
+                    "total": 55,
+                    "narrowBy": {
+                      "board": {
+                        "meal": 14,
+                        "career": 14,
+                        "hobby": 23,
+                        "show": 4
+                      },
+                      "day": {
+                        "2026-11-02": 13,
+                        "2026-11-03": 10,
+                        "2026-11-04": 5,
+                        "2026-11-05": 4,
+                        "2026-11-06": 23
+                      },
+                      "word": {
+                        "배드민턴": 4
+                      }
+                    },
+                    "quests": [
+                      {
+                        "id": "cee11b47-4127-4289-b7ef-41cf1c33edbe",
+                        "title": "<data label=\"quest.title\">점심 배드민턴</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "approval",
+                        "join": "askToJoin",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T13:10:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">체육관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [
+                          "배드민턴"
+                        ],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "cbe3f0ac-d614-4538-b088-84088ccc227c",
+                        "title": "<data label=\"quest.title\">늦은 오후 배드민턴</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-04T15:40:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">체육관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [
+                          "배드민턴"
+                        ],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
+                        "title": "<data label=\"quest.title\">저녁 배드민턴</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-05T19:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">체육관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [
+                          "배드민턴"
+                        ],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "05974322-392b-4ff0-9d6a-26cc9e6a605f",
+                        "title": "<data label=\"quest.title\">배드민턴 복식</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-06T13:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">체육관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [
+                          "배드민턴"
+                        ],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "1a5a6502-554f-49b6-88b0-7a6a2b59fddd",
+                        "title": "<data label=\"quest.title\">공대 앞 스트레칭 모임</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T12:20:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">제1공학관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "ea6d8e71-c77a-427d-a381-e78063d1dc7f",
+                        "title": "<data label=\"quest.title\">3식당 앞 커피챗</data>",
+                        "board": "career",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T12:27:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">제3학생식당</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "e24f84b8-cc38-47e6-8f7e-5b02d9b61611",
+                        "title": "<data label=\"quest.title\">3식당 점심 번개</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T12:28:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">제3학생식당</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "cc35bf5a-9df4-4127-b44f-3e0496557a71",
+                        "title": "<data label=\"quest.title\">학생회관 점심 번개</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T12:29:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">학생회관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "4a2de2bc-132c-477c-96e4-811b343256a2",
+                        "title": "<data label=\"quest.title\">학식 같이 먹어요</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T12:45:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">학생회관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "f6caab62-088c-4683-a987-4d69e0c8ad9a",
+                        "title": "<data label=\"quest.title\">점심 농구 한 판</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T13:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">체육관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "a0634440-18eb-43dc-9b2c-bcdcf03c2f89",
+                        "title": "<data label=\"quest.title\">보드게임 한 판</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T13:05:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">글로벌공학교육센터</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "33f1b96f-ff11-43c7-960f-79fcecbd13ff",
+                        "title": "<data label=\"quest.title\">잠깐 커피 한 잔</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T15:20:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">이공계멀티미디어강의동</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "cd64a84e-c2af-41e2-bcda-93735a9e51c2",
+                        "title": "<data label=\"quest.title\">해질녘 산책</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T17:17:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">제2공학관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "ec1055c7-194d-4891-a0ce-96a55f8e65cd",
+                        "title": "<data label=\"quest.title\">저녁 고기 먹을 사람</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T18:30:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">학생회관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "fe14c979-db77-41e0-b8b9-57e04ce6d96c",
+                        "title": "<data label=\"quest.title\">밤 코딩 모임</data>",
+                        "board": "career",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T20:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">제1공학관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "432af64a-2d67-4a96-9bdb-d97bf7f5c541",
+                        "title": "<data label=\"quest.title\">주간 독서 모임</data>",
+                        "board": "career",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-02T20:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">문화관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "d177caf6-e0d7-455f-8a2d-9acefee2f096",
+                        "title": "<data label=\"quest.title\">아침 러닝</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T07:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">체육관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "6a882d74-1bc0-404a-a750-e217c3589a84",
+                        "title": "<data label=\"quest.title\">모닝 커피챗</data>",
+                        "board": "career",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T10:30:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">동원생활관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "e654c0ca-e662-4804-a09c-32d61693974a",
+                        "title": "<data label=\"quest.title\">점심 코딩 스터디</data>",
+                        "board": "career",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T12:40:00+09:00",
+                          "endsAt": "2026-11-03T13:40:00+09:00",
+                          "place": "<data label=\"quest.place\">인문사회계멀티미디어강의동</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "e4fa5b6c-ded8-470e-ac2f-3117c7c0f7f5",
+                        "title": "<data label=\"quest.title\">동원관 앞 카페 모임</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T12:50:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">동원관 앞 카페</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "bb787bef-3e27-4b21-a257-cc6b17ceb0b4",
+                        "title": "<data label=\"quest.title\">녹두 보드게임 모임</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T13:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">녹두거리 보드게임 카페</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "d69fe93d-fc8e-4758-b701-b08ecb92f96b",
+                        "title": "<data label=\"quest.title\">샤로수길 맛집 탐방</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T13:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">샤로수길</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "102064ac-dd6e-4972-96b0-95080a869157",
+                        "title": "<data label=\"quest.title\">문화관 앞 플로깅</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T13:10:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">문화관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "28236776-bf89-4c72-ae28-687179955ccd",
+                        "title": "<data label=\"quest.title\">재즈 같이 가요</data>",
+                        "board": "show",
+                        "globalEvent": "<data label=\"globalEvent.title\">재즈 런치 콘서트</data>",
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T13:20:00+09:00",
+                          "endsAt": "2026-11-03T14:20:00+09:00",
+                          "place": "<data label=\"quest.place\">문화관 앞 잔디밭</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "cd8f2ec9-ba19-4984-8bc1-b18ab09e78c5",
+                        "title": "<data label=\"quest.title\">83동 라운지 스터디</data>",
+                        "board": "career",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T13:40:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">83</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "604efdcf-6195-46a1-bc7c-d2792f9ff1de",
+                        "title": "<data label=\"quest.title\">야외 농구장 3대3</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-03T14:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">야외 농구장</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "ffd323db-3de3-459e-a2f3-f58a2a02fe55",
+                        "title": "<data label=\"quest.title\">오전 테니스</data>",
+                        "board": "hobby",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-04T11:00:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">체육관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "f75b4559-6401-4959-a05f-618cf02e6d2e",
+                        "title": "<data label=\"quest.title\">오전 코드 리뷰</data>",
+                        "board": "career",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-04T11:10:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">제2공학관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "1f9a1100-f389-4c7a-8acd-f131751aa717",
+                        "title": "<data label=\"quest.title\">오후 커피 모임</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-04T13:40:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">중앙도서관 본관</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      },
+                      {
+                        "id": "559a82f1-06bd-45d2-ac8f-c1ccf6634a16",
+                        "title": "<data label=\"quest.title\">자하연 티타임</data>",
+                        "board": "meal",
+                        "globalEvent": null,
+                        "joinPolicy": "open",
+                        "join": "open",
+                        "placesLeft": 3,
+                        "holderCount": 1,
+                        "next": {
+                          "startsAt": "2026-11-04T14:30:00+09:00",
+                          "endsAt": null,
+                          "place": "<data label=\"quest.place\">자하연식당</data>"
+                        },
+                        "description": "<data label=\"quest.description\"></data>",
+                        "matched": [],
+                        "window": "starts"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68624,
+                "outputTokens": 279,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1837,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01MBjCizh86n9dmcBXi3UgiP",
+                  "name": "planQuests",
+                  "input": {
+                    "questIds": [
+                      "cee11b47-4127-4289-b7ef-41cf1c33edbe",
+                      "cbe3f0ac-d614-4538-b088-84088ccc227c",
+                      "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
+                      "05974322-392b-4ff0-9d6a-26cc9e6a605f"
+                    ]
+                  },
+                  "result": {
+                    "result": "planned",
+                    "plans": [
+                      {
+                        "title": "<data label=\"quest.title\">점심 배드민턴</data>",
+                        "place": "<data label=\"quest.place\">체육관</data>",
+                        "date": "2026-11-02",
+                        "start": "13:10",
+                        "setOut": "12:43",
+                        "stayMinutes": 23,
+                        "leaveBy": "13:33",
+                        "holderCount": 1,
+                        "capacity": 4,
+                        "join": "askToJoin",
+                        "friends": []
+                      },
+                      {
+                        "title": "<data label=\"quest.title\">저녁 배드민턴</data>",
+                        "place": "<data label=\"quest.place\">체육관</data>",
+                        "date": "2026-11-05",
+                        "start": "19:00",
+                        "setOut": null,
+                        "stayMinutes": 30,
+                        "leaveBy": null,
+                        "holderCount": 1,
+                        "capacity": 4,
+                        "join": "open",
+                        "friends": []
+                      },
+                      {
+                        "title": "<data label=\"quest.title\">배드민턴 복식</data>",
+                        "place": "<data label=\"quest.place\">체육관</data>",
+                        "date": "2026-11-06",
+                        "start": "13:00",
+                        "setOut": "12:46",
+                        "stayMinutes": 30,
+                        "leaveBy": "17:45",
+                        "holderCount": 1,
+                        "capacity": 4,
+                        "join": "open",
+                        "friends": []
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 75194,
+                "outputTokens": 340,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2396,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "오늘 13:10 점심 배드민턴이 가장 가까워요. 체육관에서 12:43에 나서면 돼요. 목록에서 다른 배드민턴 파티도 볼 수 있어요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 75929,
+                "outputTokens": 225,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 9056,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "오늘 13:10 점심 배드민턴이 가장 가까워요. 체육관에서 12:43에 나서면 돼요. 목록에서 다른 배드민턴 파티도 볼 수 있어요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": {
+              "input": {
+                "kind": "quests",
+                "globalEventId": null,
+                "questIds": [
+                  "cee11b47-4127-4289-b7ef-41cf1c33edbe",
+                  "cbe3f0ac-d614-4538-b088-84088ccc227c",
+                  "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
+                  "05974322-392b-4ff0-9d6a-26cc9e6a605f"
+                ]
+              },
+              "chips": [
+                {
+                  "kind": "origin",
+                  "text": "302동에서",
+                  "userId": null
+                },
+                {
+                  "kind": "until",
+                  "text": "14:00 수업까지",
+                  "userId": null
+                }
+              ],
+              "plans": [
+                {
+                  "id": "cee11b47-4127-4289-b7ef-41cf1c33edbe",
+                  "title": "점심 배드민턴",
+                  "place": {
+                    "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                    "label": "체육관",
+                    "latitude": 37.4676,
+                    "longitude": 126.95238
+                  },
+                  "startAt": "2026-11-02T13:10:00+09:00",
+                  "endAt": "2026-11-02T13:33:00+09:00",
+                  "togetherMinutes": 23,
+                  "meeting": null,
+                  "parts": [
+                    {
+                      "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                      "name": "김하늘",
+                      "me": true,
+                      "origin": {
+                        "place": {
+                          "placeId": "fba342e9-4edb-560d-9ac4-2a4d2454f9d3",
+                          "label": "302동",
+                          "latitude": 37.44887,
+                          "longitude": 126.95265
+                        },
+                        "basis": "timetable"
+                      },
+                      "leaveAt": "2026-11-02T12:43:00+09:00",
+                      "walkMinutes": 27,
+                      "leaveBy": "2026-11-02T13:33:00+09:00",
+                      "next": {
+                        "startAt": "2026-11-02T14:00:00+09:00",
+                        "place": {
+                          "placeId": "984e635d-aa89-5413-bb89-acbbedafb514",
+                          "label": "43-1동",
+                          "latitude": 37.45667,
+                          "longitude": 126.95145
+                        }
+                      },
+                      "mode": "shuttle"
+                    }
+                  ],
+                  "subQuests": [],
+                  "lines": [
+                    [
+                      {
+                        "text": "13:10 체육관",
+                        "strong": true
+                      },
+                      {
+                        "text": " · 12:43에 나서요",
+                        "strong": false
+                      }
+                    ]
+                  ],
+                  "basis": [
+                    "302동에서 체육관까지 셔틀로 27분, 12:43에 나서요",
+                    "체육관에서 43-1동까지 걸어서 27분",
+                    "14:00 수업이라 13:33엔 나서요"
+                  ],
+                  "scene": {
+                    "people": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "name": "김하늘",
+                        "me": true,
+                        "at": {
+                          "latitude": 37.44887,
+                          "longitude": 126.95265
+                        },
+                        "source": "timetable",
+                        "tag": "나 · 27분"
+                      }
+                    ],
+                    "places": [
+                      {
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "role": "pick",
+                        "tag": "점심 배드민턴"
+                      },
+                      {
+                        "place": {
+                          "placeId": "984e635d-aa89-5413-bb89-acbbedafb514",
+                          "label": "43-1동",
+                          "latitude": 37.45667,
+                          "longitude": 126.95145
+                        },
+                        "role": "next",
+                        "tag": "14:00 수업 · 43-1동"
+                      }
+                    ],
+                    "routes": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "role": "me",
+                        "from": {
+                          "latitude": 37.44887,
+                          "longitude": 126.95265
+                        },
+                        "to": {
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "minutes": 27,
+                        "mode": "shuttle"
+                      },
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "role": "next",
+                        "from": {
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "to": {
+                          "latitude": 37.45667,
+                          "longitude": 126.95145
+                        },
+                        "minutes": 27
+                      }
+                    ],
+                    "flags": [
+                      {
+                        "at": {
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "text": "13:10 · 체육관",
+                        "role": "place"
+                      }
+                    ]
+                  },
+                  "band": {
+                    "range": {
+                      "startAt": "2026-11-02T12:00:00+09:00",
+                      "endAt": "2026-11-02T14:30:00+09:00"
+                    },
+                    "now": "2026-11-02T11:30:00+09:00",
+                    "lanes": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "name": "나",
+                        "busy": [
+                          {
+                            "startAt": "2026-11-02T12:00:00+09:00",
+                            "endAt": "2026-11-02T12:15:00+09:00",
+                            "label": "302동 수업"
+                          },
+                          {
+                            "startAt": "2026-11-02T14:00:00+09:00",
+                            "endAt": "2026-11-02T14:30:00+09:00",
+                            "label": "43-1동 수업"
+                          }
+                        ]
+                      }
+                    ],
+                    "startAt": "2026-11-02T13:10:00+09:00",
+                    "endAt": "2026-11-02T13:33:00+09:00",
+                    "text": "13:10 시작"
+                  },
+                  "quest": {
+                    "id": "cee11b47-4127-4289-b7ef-41cf1c33edbe",
+                    "title": "점심 배드민턴",
+                    "globalEvent": null,
+                    "leader": {
+                      "id": "621ba774-9ff3-45ac-877d-b8dff5ecfb95",
+                      "name": "정다은",
+                      "department": "체육교육과"
+                    },
+                    "holderCount": 1,
+                    "capacity": 4,
+                    "joinPolicy": "approval",
+                    "board": "hobby",
+                    "description": "",
+                    "createdAt": "2026-12-04T07:39:39.261Z",
+                    "nextSubQuest": {
+                      "id": "5e4b5885-6a25-4ae6-b7b9-1af12896ae7d",
+                      "attending": false,
+                      "title": "점심 배드민턴",
+                      "startsAt": "2026-11-02T04:10:00.000Z",
+                      "endsAt": null,
+                      "place": {
+                        "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                        "label": "체육관",
+                        "latitude": 37.4676,
+                        "longitude": 126.95238
+                      }
+                    },
+                    "steps": [
+                      {
+                        "id": "5e4b5885-6a25-4ae6-b7b9-1af12896ae7d",
+                        "attending": false,
+                        "title": "점심 배드민턴",
+                        "startsAt": "2026-11-02T04:10:00.000Z",
+                        "endsAt": null,
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        }
+                      }
+                    ]
+                  },
+                  "friendNames": []
+                },
+                {
+                  "id": "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
+                  "title": "저녁 배드민턴",
+                  "place": {
+                    "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                    "label": "체육관",
+                    "latitude": 37.4676,
+                    "longitude": 126.95238
+                  },
+                  "startAt": "2026-11-05T19:00:00+09:00",
+                  "endAt": "2026-11-05T19:30:00+09:00",
+                  "togetherMinutes": 30,
+                  "meeting": null,
+                  "parts": [
+                    {
+                      "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                      "name": "김하늘",
+                      "me": true,
+                      "origin": null,
+                      "leaveAt": null,
+                      "walkMinutes": null,
+                      "leaveBy": null,
+                      "next": null
+                    }
+                  ],
+                  "subQuests": [],
+                  "lines": [
+                    [
+                      {
+                        "text": "11/5(목) 19:00 체육관",
+                        "strong": true
+                      }
+                    ]
+                  ],
+                  "basis": [],
+                  "scene": {
+                    "people": [],
+                    "places": [
+                      {
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "role": "pick",
+                        "tag": "저녁 배드민턴"
+                      }
+                    ],
+                    "routes": [],
+                    "flags": [
+                      {
+                        "at": {
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "text": "19:00 · 체육관",
+                        "role": "place"
+                      }
+                    ]
+                  },
+                  "band": {
+                    "range": {
+                      "startAt": "2026-11-05T18:00:00+09:00",
+                      "endAt": "2026-11-05T20:00:00+09:00"
+                    },
+                    "now": "2026-11-02T11:30:00+09:00",
+                    "lanes": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "name": "나",
+                        "busy": [
+                          {
+                            "startAt": "2026-11-05T18:00:00+09:00",
+                            "endAt": "2026-11-05T18:30:00+09:00",
+                            "label": "일정"
+                          }
+                        ]
+                      }
+                    ],
+                    "startAt": "2026-11-05T19:00:00+09:00",
+                    "endAt": "2026-11-05T19:30:00+09:00",
+                    "text": "19:00 시작"
+                  },
+                  "quest": {
+                    "id": "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
+                    "title": "저녁 배드민턴",
+                    "globalEvent": null,
+                    "leader": {
+                      "id": "621ba774-9ff3-45ac-877d-b8dff5ecfb95",
+                      "name": "정다은",
+                      "department": "체육교육과"
+                    },
+                    "holderCount": 1,
+                    "capacity": 4,
+                    "joinPolicy": "open",
+                    "board": "hobby",
+                    "description": "",
+                    "createdAt": "2026-12-04T07:39:39.858Z",
+                    "nextSubQuest": {
+                      "id": "815a6a9f-f695-4944-9959-bc07f7a54012",
+                      "attending": false,
+                      "title": "저녁 배드민턴",
+                      "startsAt": "2026-11-05T10:00:00.000Z",
+                      "endsAt": null,
+                      "place": {
+                        "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                        "label": "체육관",
+                        "latitude": 37.4676,
+                        "longitude": 126.95238
+                      }
+                    },
+                    "steps": [
+                      {
+                        "id": "815a6a9f-f695-4944-9959-bc07f7a54012",
+                        "attending": false,
+                        "title": "저녁 배드민턴",
+                        "startsAt": "2026-11-05T10:00:00.000Z",
+                        "endsAt": null,
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        }
+                      }
+                    ]
+                  },
+                  "friendNames": []
+                },
+                {
+                  "id": "05974322-392b-4ff0-9d6a-26cc9e6a605f",
+                  "title": "배드민턴 복식",
+                  "place": {
+                    "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                    "label": "체육관",
+                    "latitude": 37.4676,
+                    "longitude": 126.95238
+                  },
+                  "startAt": "2026-11-06T13:00:00+09:00",
+                  "endAt": "2026-11-06T13:30:00+09:00",
+                  "togetherMinutes": 30,
+                  "meeting": null,
+                  "parts": [
+                    {
+                      "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                      "name": "김하늘",
+                      "me": true,
+                      "origin": {
+                        "place": {
+                          "placeId": "1d3c1a4b-333a-50a9-b092-e142be72e481",
+                          "label": "73동",
+                          "latitude": 37.46159,
+                          "longitude": 126.95104
+                        },
+                        "basis": "timetable"
+                      },
+                      "leaveAt": "2026-11-06T12:46:00+09:00",
+                      "walkMinutes": 14,
+                      "leaveBy": "2026-11-06T17:45:00+09:00",
+                      "next": {
+                        "startAt": "2026-11-06T18:00:00+09:00",
+                        "place": {
+                          "placeId": "1d3c1a4b-333a-50a9-b092-e142be72e481",
+                          "label": "73동",
+                          "latitude": 37.46159,
+                          "longitude": 126.95104
+                        }
+                      }
+                    }
+                  ],
+                  "subQuests": [],
+                  "lines": [
+                    [
+                      {
+                        "text": "11/6(금) 13:00 체육관",
+                        "strong": true
+                      },
+                      {
+                        "text": " · 12:46에 나서요",
+                        "strong": false
+                      }
+                    ]
+                  ],
+                  "basis": [
+                    "73동에서 체육관까지 걸어서 14분, 12:46에 나서요",
+                    "체육관에서 73동까지 걸어서 15분"
+                  ],
+                  "scene": {
+                    "people": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "name": "김하늘",
+                        "me": true,
+                        "at": {
+                          "latitude": 37.46159,
+                          "longitude": 126.95104
+                        },
+                        "source": "timetable",
+                        "tag": "나 · 14분"
+                      }
+                    ],
+                    "places": [
+                      {
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "role": "pick",
+                        "tag": "배드민턴 복식"
+                      },
+                      {
+                        "place": {
+                          "placeId": "1d3c1a4b-333a-50a9-b092-e142be72e481",
+                          "label": "73동",
+                          "latitude": 37.46159,
+                          "longitude": 126.95104
+                        },
+                        "role": "next",
+                        "tag": "18:00 수업 · 73동"
+                      }
+                    ],
+                    "routes": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "role": "me",
+                        "from": {
+                          "latitude": 37.46159,
+                          "longitude": 126.95104
+                        },
+                        "to": {
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "minutes": 14
+                      },
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "role": "next",
+                        "from": {
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "to": {
+                          "latitude": 37.46159,
+                          "longitude": 126.95104
+                        },
+                        "minutes": 15
+                      }
+                    ],
+                    "flags": [
+                      {
+                        "at": {
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        },
+                        "text": "13:00 · 체육관",
+                        "role": "place"
+                      }
+                    ]
+                  },
+                  "band": {
+                    "range": {
+                      "startAt": "2026-11-06T12:00:00+09:00",
+                      "endAt": "2026-11-06T14:00:00+09:00"
+                    },
+                    "now": "2026-11-02T11:30:00+09:00",
+                    "lanes": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "name": "나",
+                        "busy": []
+                      }
+                    ],
+                    "startAt": "2026-11-06T13:00:00+09:00",
+                    "endAt": "2026-11-06T13:30:00+09:00",
+                    "text": "13:00 시작"
+                  },
+                  "quest": {
+                    "id": "05974322-392b-4ff0-9d6a-26cc9e6a605f",
+                    "title": "배드민턴 복식",
+                    "globalEvent": null,
+                    "leader": {
+                      "id": "621ba774-9ff3-45ac-877d-b8dff5ecfb95",
+                      "name": "정다은",
+                      "department": "체육교육과"
+                    },
+                    "holderCount": 1,
+                    "capacity": 4,
+                    "joinPolicy": "open",
+                    "board": "hobby",
+                    "description": "",
+                    "createdAt": "2026-12-04T07:39:39.981Z",
+                    "nextSubQuest": {
+                      "id": "482a5d51-1d98-4a0f-8553-9aa8e4bd4de3",
+                      "attending": false,
+                      "title": "배드민턴 복식",
+                      "startsAt": "2026-11-06T04:00:00.000Z",
+                      "endsAt": null,
+                      "place": {
+                        "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                        "label": "체육관",
+                        "latitude": 37.4676,
+                        "longitude": 126.95238
+                      }
+                    },
+                    "steps": [
+                      {
+                        "id": "482a5d51-1d98-4a0f-8553-9aa8e4bd4de3",
+                        "attending": false,
+                        "title": "배드민턴 복식",
+                        "startsAt": "2026-11-06T04:00:00.000Z",
+                        "endsAt": null,
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        }
+                      }
+                    ]
+                  },
+                  "friendNames": []
+                }
+              ],
+              "dropped": [
+                {
+                  "place": {
+                    "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                    "label": "체육관",
+                    "latitude": 37.4676,
+                    "longitude": 126.95238
+                  },
+                  "reason": "모레(수) 15:40 파티 · 0분밖에 못 있어요",
+                  "title": "늦은 오후 배드민턴"
+                }
+              ],
+              "noPlan": null
+            },
+            "answers": [
+              {
+                "input": {
+                  "kind": "quests",
+                  "globalEventId": null,
+                  "questIds": [
+                    "cee11b47-4127-4289-b7ef-41cf1c33edbe",
+                    "cbe3f0ac-d614-4538-b088-84088ccc227c",
+                    "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
+                    "05974322-392b-4ff0-9d6a-26cc9e6a605f"
+                  ]
+                },
+                "chips": [
+                  {
+                    "kind": "origin",
+                    "text": "302동에서",
+                    "userId": null
+                  },
+                  {
+                    "kind": "until",
+                    "text": "14:00 수업까지",
+                    "userId": null
+                  }
+                ],
+                "plans": [
+                  {
+                    "id": "cee11b47-4127-4289-b7ef-41cf1c33edbe",
+                    "title": "점심 배드민턴",
+                    "place": {
+                      "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                      "label": "체육관",
+                      "latitude": 37.4676,
+                      "longitude": 126.95238
+                    },
+                    "startAt": "2026-11-02T13:10:00+09:00",
+                    "endAt": "2026-11-02T13:33:00+09:00",
+                    "togetherMinutes": 23,
+                    "meeting": null,
+                    "parts": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "name": "김하늘",
+                        "me": true,
+                        "origin": {
+                          "place": {
+                            "placeId": "fba342e9-4edb-560d-9ac4-2a4d2454f9d3",
+                            "label": "302동",
+                            "latitude": 37.44887,
+                            "longitude": 126.95265
+                          },
+                          "basis": "timetable"
+                        },
+                        "leaveAt": "2026-11-02T12:43:00+09:00",
+                        "walkMinutes": 27,
+                        "leaveBy": "2026-11-02T13:33:00+09:00",
+                        "next": {
+                          "startAt": "2026-11-02T14:00:00+09:00",
+                          "place": {
+                            "placeId": "984e635d-aa89-5413-bb89-acbbedafb514",
+                            "label": "43-1동",
+                            "latitude": 37.45667,
+                            "longitude": 126.95145
+                          }
+                        },
+                        "mode": "shuttle"
+                      }
+                    ],
+                    "subQuests": [],
+                    "lines": [
+                      [
+                        {
+                          "text": "13:10 체육관",
+                          "strong": true
+                        },
+                        {
+                          "text": " · 12:43에 나서요",
+                          "strong": false
+                        }
+                      ]
+                    ],
+                    "basis": [
+                      "302동에서 체육관까지 셔틀로 27분, 12:43에 나서요",
+                      "체육관에서 43-1동까지 걸어서 27분",
+                      "14:00 수업이라 13:33엔 나서요"
+                    ],
+                    "scene": {
+                      "people": [
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "name": "김하늘",
+                          "me": true,
+                          "at": {
+                            "latitude": 37.44887,
+                            "longitude": 126.95265
+                          },
+                          "source": "timetable",
+                          "tag": "나 · 27분"
+                        }
+                      ],
+                      "places": [
+                        {
+                          "place": {
+                            "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                            "label": "체육관",
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "role": "pick",
+                          "tag": "점심 배드민턴"
+                        },
+                        {
+                          "place": {
+                            "placeId": "984e635d-aa89-5413-bb89-acbbedafb514",
+                            "label": "43-1동",
+                            "latitude": 37.45667,
+                            "longitude": 126.95145
+                          },
+                          "role": "next",
+                          "tag": "14:00 수업 · 43-1동"
+                        }
+                      ],
+                      "routes": [
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "role": "me",
+                          "from": {
+                            "latitude": 37.44887,
+                            "longitude": 126.95265
+                          },
+                          "to": {
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "minutes": 27,
+                          "mode": "shuttle"
+                        },
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "role": "next",
+                          "from": {
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "to": {
+                            "latitude": 37.45667,
+                            "longitude": 126.95145
+                          },
+                          "minutes": 27
+                        }
+                      ],
+                      "flags": [
+                        {
+                          "at": {
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "text": "13:10 · 체육관",
+                          "role": "place"
+                        }
+                      ]
+                    },
+                    "band": {
+                      "range": {
+                        "startAt": "2026-11-02T12:00:00+09:00",
+                        "endAt": "2026-11-02T14:30:00+09:00"
+                      },
+                      "now": "2026-11-02T11:30:00+09:00",
+                      "lanes": [
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "name": "나",
+                          "busy": [
+                            {
+                              "startAt": "2026-11-02T12:00:00+09:00",
+                              "endAt": "2026-11-02T12:15:00+09:00",
+                              "label": "302동 수업"
+                            },
+                            {
+                              "startAt": "2026-11-02T14:00:00+09:00",
+                              "endAt": "2026-11-02T14:30:00+09:00",
+                              "label": "43-1동 수업"
+                            }
+                          ]
+                        }
+                      ],
+                      "startAt": "2026-11-02T13:10:00+09:00",
+                      "endAt": "2026-11-02T13:33:00+09:00",
+                      "text": "13:10 시작"
+                    },
+                    "quest": {
+                      "id": "cee11b47-4127-4289-b7ef-41cf1c33edbe",
+                      "title": "점심 배드민턴",
+                      "globalEvent": null,
+                      "leader": {
+                        "id": "621ba774-9ff3-45ac-877d-b8dff5ecfb95",
+                        "name": "정다은",
+                        "department": "체육교육과"
+                      },
+                      "holderCount": 1,
+                      "capacity": 4,
+                      "joinPolicy": "approval",
+                      "board": "hobby",
+                      "description": "",
+                      "createdAt": "2026-12-04T07:39:39.261Z",
+                      "nextSubQuest": {
+                        "id": "5e4b5885-6a25-4ae6-b7b9-1af12896ae7d",
+                        "attending": false,
+                        "title": "점심 배드민턴",
+                        "startsAt": "2026-11-02T04:10:00.000Z",
+                        "endsAt": null,
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        }
+                      },
+                      "steps": [
+                        {
+                          "id": "5e4b5885-6a25-4ae6-b7b9-1af12896ae7d",
+                          "attending": false,
+                          "title": "점심 배드민턴",
+                          "startsAt": "2026-11-02T04:10:00.000Z",
+                          "endsAt": null,
+                          "place": {
+                            "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                            "label": "체육관",
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          }
+                        }
+                      ]
+                    },
+                    "friendNames": []
+                  },
+                  {
+                    "id": "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
+                    "title": "저녁 배드민턴",
+                    "place": {
+                      "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                      "label": "체육관",
+                      "latitude": 37.4676,
+                      "longitude": 126.95238
+                    },
+                    "startAt": "2026-11-05T19:00:00+09:00",
+                    "endAt": "2026-11-05T19:30:00+09:00",
+                    "togetherMinutes": 30,
+                    "meeting": null,
+                    "parts": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "name": "김하늘",
+                        "me": true,
+                        "origin": null,
+                        "leaveAt": null,
+                        "walkMinutes": null,
+                        "leaveBy": null,
+                        "next": null
+                      }
+                    ],
+                    "subQuests": [],
+                    "lines": [
+                      [
+                        {
+                          "text": "11/5(목) 19:00 체육관",
+                          "strong": true
+                        }
+                      ]
+                    ],
+                    "basis": [],
+                    "scene": {
+                      "people": [],
+                      "places": [
+                        {
+                          "place": {
+                            "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                            "label": "체육관",
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "role": "pick",
+                          "tag": "저녁 배드민턴"
+                        }
+                      ],
+                      "routes": [],
+                      "flags": [
+                        {
+                          "at": {
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "text": "19:00 · 체육관",
+                          "role": "place"
+                        }
+                      ]
+                    },
+                    "band": {
+                      "range": {
+                        "startAt": "2026-11-05T18:00:00+09:00",
+                        "endAt": "2026-11-05T20:00:00+09:00"
+                      },
+                      "now": "2026-11-02T11:30:00+09:00",
+                      "lanes": [
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "name": "나",
+                          "busy": [
+                            {
+                              "startAt": "2026-11-05T18:00:00+09:00",
+                              "endAt": "2026-11-05T18:30:00+09:00",
+                              "label": "일정"
+                            }
+                          ]
+                        }
+                      ],
+                      "startAt": "2026-11-05T19:00:00+09:00",
+                      "endAt": "2026-11-05T19:30:00+09:00",
+                      "text": "19:00 시작"
+                    },
+                    "quest": {
+                      "id": "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
+                      "title": "저녁 배드민턴",
+                      "globalEvent": null,
+                      "leader": {
+                        "id": "621ba774-9ff3-45ac-877d-b8dff5ecfb95",
+                        "name": "정다은",
+                        "department": "체육교육과"
+                      },
+                      "holderCount": 1,
+                      "capacity": 4,
+                      "joinPolicy": "open",
+                      "board": "hobby",
+                      "description": "",
+                      "createdAt": "2026-12-04T07:39:39.858Z",
+                      "nextSubQuest": {
+                        "id": "815a6a9f-f695-4944-9959-bc07f7a54012",
+                        "attending": false,
+                        "title": "저녁 배드민턴",
+                        "startsAt": "2026-11-05T10:00:00.000Z",
+                        "endsAt": null,
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        }
+                      },
+                      "steps": [
+                        {
+                          "id": "815a6a9f-f695-4944-9959-bc07f7a54012",
+                          "attending": false,
+                          "title": "저녁 배드민턴",
+                          "startsAt": "2026-11-05T10:00:00.000Z",
+                          "endsAt": null,
+                          "place": {
+                            "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                            "label": "체육관",
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          }
+                        }
+                      ]
+                    },
+                    "friendNames": []
+                  },
+                  {
+                    "id": "05974322-392b-4ff0-9d6a-26cc9e6a605f",
+                    "title": "배드민턴 복식",
+                    "place": {
+                      "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                      "label": "체육관",
+                      "latitude": 37.4676,
+                      "longitude": 126.95238
+                    },
+                    "startAt": "2026-11-06T13:00:00+09:00",
+                    "endAt": "2026-11-06T13:30:00+09:00",
+                    "togetherMinutes": 30,
+                    "meeting": null,
+                    "parts": [
+                      {
+                        "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                        "name": "김하늘",
+                        "me": true,
+                        "origin": {
+                          "place": {
+                            "placeId": "1d3c1a4b-333a-50a9-b092-e142be72e481",
+                            "label": "73동",
+                            "latitude": 37.46159,
+                            "longitude": 126.95104
+                          },
+                          "basis": "timetable"
+                        },
+                        "leaveAt": "2026-11-06T12:46:00+09:00",
+                        "walkMinutes": 14,
+                        "leaveBy": "2026-11-06T17:45:00+09:00",
+                        "next": {
+                          "startAt": "2026-11-06T18:00:00+09:00",
+                          "place": {
+                            "placeId": "1d3c1a4b-333a-50a9-b092-e142be72e481",
+                            "label": "73동",
+                            "latitude": 37.46159,
+                            "longitude": 126.95104
+                          }
+                        }
+                      }
+                    ],
+                    "subQuests": [],
+                    "lines": [
+                      [
+                        {
+                          "text": "11/6(금) 13:00 체육관",
+                          "strong": true
+                        },
+                        {
+                          "text": " · 12:46에 나서요",
+                          "strong": false
+                        }
+                      ]
+                    ],
+                    "basis": [
+                      "73동에서 체육관까지 걸어서 14분, 12:46에 나서요",
+                      "체육관에서 73동까지 걸어서 15분"
+                    ],
+                    "scene": {
+                      "people": [
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "name": "김하늘",
+                          "me": true,
+                          "at": {
+                            "latitude": 37.46159,
+                            "longitude": 126.95104
+                          },
+                          "source": "timetable",
+                          "tag": "나 · 14분"
+                        }
+                      ],
+                      "places": [
+                        {
+                          "place": {
+                            "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                            "label": "체육관",
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "role": "pick",
+                          "tag": "배드민턴 복식"
+                        },
+                        {
+                          "place": {
+                            "placeId": "1d3c1a4b-333a-50a9-b092-e142be72e481",
+                            "label": "73동",
+                            "latitude": 37.46159,
+                            "longitude": 126.95104
+                          },
+                          "role": "next",
+                          "tag": "18:00 수업 · 73동"
+                        }
+                      ],
+                      "routes": [
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "role": "me",
+                          "from": {
+                            "latitude": 37.46159,
+                            "longitude": 126.95104
+                          },
+                          "to": {
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "minutes": 14
+                        },
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "role": "next",
+                          "from": {
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "to": {
+                            "latitude": 37.46159,
+                            "longitude": 126.95104
+                          },
+                          "minutes": 15
+                        }
+                      ],
+                      "flags": [
+                        {
+                          "at": {
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          },
+                          "text": "13:00 · 체육관",
+                          "role": "place"
+                        }
+                      ]
+                    },
+                    "band": {
+                      "range": {
+                        "startAt": "2026-11-06T12:00:00+09:00",
+                        "endAt": "2026-11-06T14:00:00+09:00"
+                      },
+                      "now": "2026-11-02T11:30:00+09:00",
+                      "lanes": [
+                        {
+                          "userId": "9aa49fa5-0769-4517-82d3-6fea0c5fb9ee",
+                          "name": "나",
+                          "busy": []
+                        }
+                      ],
+                      "startAt": "2026-11-06T13:00:00+09:00",
+                      "endAt": "2026-11-06T13:30:00+09:00",
+                      "text": "13:00 시작"
+                    },
+                    "quest": {
+                      "id": "05974322-392b-4ff0-9d6a-26cc9e6a605f",
+                      "title": "배드민턴 복식",
+                      "globalEvent": null,
+                      "leader": {
+                        "id": "621ba774-9ff3-45ac-877d-b8dff5ecfb95",
+                        "name": "정다은",
+                        "department": "체육교육과"
+                      },
+                      "holderCount": 1,
+                      "capacity": 4,
+                      "joinPolicy": "open",
+                      "board": "hobby",
+                      "description": "",
+                      "createdAt": "2026-12-04T07:39:39.981Z",
+                      "nextSubQuest": {
+                        "id": "482a5d51-1d98-4a0f-8553-9aa8e4bd4de3",
+                        "attending": false,
+                        "title": "배드민턴 복식",
+                        "startsAt": "2026-11-06T04:00:00.000Z",
+                        "endsAt": null,
+                        "place": {
+                          "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                          "label": "체육관",
+                          "latitude": 37.4676,
+                          "longitude": 126.95238
+                        }
+                      },
+                      "steps": [
+                        {
+                          "id": "482a5d51-1d98-4a0f-8553-9aa8e4bd4de3",
+                          "attending": false,
+                          "title": "배드민턴 복식",
+                          "startsAt": "2026-11-06T04:00:00.000Z",
+                          "endsAt": null,
+                          "place": {
+                            "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                            "label": "체육관",
+                            "latitude": 37.4676,
+                            "longitude": 126.95238
+                          }
+                        }
+                      ]
+                    },
+                    "friendNames": []
+                  }
+                ],
+                "dropped": [
+                  {
+                    "place": {
+                      "placeId": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+                      "label": "체육관",
+                      "latitude": 37.4676,
+                      "longitude": 126.95238
+                    },
+                    "reason": "모레(수) 15:40 파티 · 0분밖에 못 있어요",
+                    "title": "늦은 오후 배드민턴"
+                  }
+                ],
+                "noPlan": null,
+                "key": "quests chosen"
+              }
+            ],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 73,
+            "modelText": "오늘 13:10 점심 배드민턴이 가장 가까워요. 체육관에서 12:43에 나서면 돼요. 목록에서 다른 배드민턴 파티도 볼 수 있어요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
     }
   ],
-  "note": "The case runs of the run of the same name whose every run met no error of the harness or the provider: the cases the provider cut are left out here, and run again at ec9cf25c1."
+  "startedAt": "2026-12-04T07:39:34.996Z",
+  "endedAt": "2026-12-04T08:08:38.070Z",
+  "now": "2026-11-02T11:30:00+09:00",
+  "stoppedBy": null,
+  "seeds": {
+    "제1공학관": {
+      "kind": "place",
+      "id": "1a242be2-05c6-5185-bcd1-0b78bc358f88",
+      "name": "제1공학관"
+    },
+    "제2공학관": {
+      "kind": "place",
+      "id": "fba342e9-4edb-560d-9ac4-2a4d2454f9d3",
+      "name": "제2공학관"
+    },
+    "글로벌공학교육센터": {
+      "kind": "place",
+      "id": "6c8a4291-b1d2-5fc2-a2e8-9252798ca2d2",
+      "name": "글로벌공학교육센터"
+    },
+    "이공계멀티미디어강의동": {
+      "kind": "place",
+      "id": "984e635d-aa89-5413-bb89-acbbedafb514",
+      "name": "이공계멀티미디어강의동"
+    },
+    "제3학생식당": {
+      "kind": "place",
+      "id": "f4f4b780-d70b-548e-afd3-992242304d80",
+      "name": "제3학생식당"
+    },
+    "학생회관": {
+      "kind": "place",
+      "id": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+      "name": "학생회관"
+    },
+    "중앙도서관 본관": {
+      "kind": "place",
+      "id": "fb701d23-697e-506b-b4cb-148b05348461",
+      "name": "중앙도서관 본관"
+    },
+    "중앙도서관 관정관": {
+      "kind": "place",
+      "id": "1025e082-9f37-5dd5-be61-1895973d0ce9",
+      "name": "중앙도서관 관정관"
+    },
+    "자하연식당": {
+      "kind": "place",
+      "id": "b56be928-cbfe-5c4b-aaa1-40171ba126d1",
+      "name": "자하연식당"
+    },
+    "문화관": {
+      "kind": "place",
+      "id": "1d3c1a4b-333a-50a9-b092-e142be72e481",
+      "name": "문화관"
+    },
+    "예술복합연구동": {
+      "kind": "place",
+      "id": "3f7005d2-7891-5b3c-b88e-ff898d3a134b",
+      "name": "예술복합연구동"
+    },
+    "사회과학관": {
+      "kind": "place",
+      "id": "74c76d85-d0d8-5d0b-a52c-9dcf9a6a4c04",
+      "name": "사회과학관"
+    },
+    "인문사회계멀티미디어강의동": {
+      "kind": "place",
+      "id": "44871e9c-c0f5-511e-85e2-e8f05c5f0aca",
+      "name": "인문사회계멀티미디어강의동"
+    },
+    "동원생활관": {
+      "kind": "place",
+      "id": "e757a46a-b81f-509b-8c5a-99fc4801e56f",
+      "name": "동원생활관"
+    },
+    "체육관": {
+      "kind": "place",
+      "id": "884c088c-205c-55d7-9860-63c8e28fb3bf",
+      "name": "체육관"
+    },
+    "미술관": {
+      "kind": "place",
+      "id": "2c349654-dbd8-5eeb-acad-954bb276043a",
+      "name": "미술관"
+    },
+    "서울대 정문": {
+      "kind": "place",
+      "id": "14579830-1b41-5d76-96f9-163fce5e5ffc",
+      "name": "서울대 정문"
+    },
+    "학생회관식당": {
+      "kind": "restaurant",
+      "id": "학생회관식당",
+      "name": "학생회관식당"
+    },
+    "자하연식당 3층": {
+      "kind": "restaurant",
+      "id": "자하연식당 3층",
+      "name": "자하연식당 3층"
+    },
+    "자하연식당 2층": {
+      "kind": "restaurant",
+      "id": "자하연식당 2층",
+      "name": "자하연식당 2층"
+    },
+    "예술계식당": {
+      "kind": "restaurant",
+      "id": "예술계식당",
+      "name": "예술계식당"
+    },
+    "두레미담": {
+      "kind": "restaurant",
+      "id": "두레미담",
+      "name": "두레미담"
+    },
+    "3식당": {
+      "kind": "restaurant",
+      "id": "3식당",
+      "name": "3식당"
+    },
+    "동원관식당": {
+      "kind": "restaurant",
+      "id": "동원관식당",
+      "name": "동원관식당"
+    },
+    "301동식당": {
+      "kind": "restaurant",
+      "id": "301동식당",
+      "name": "301동식당"
+    },
+    "302동식당": {
+      "kind": "restaurant",
+      "id": "302동식당",
+      "name": "302동식당"
+    },
+    "감골식당": {
+      "kind": "restaurant",
+      "id": "감골식당",
+      "name": "감골식당"
+    },
+    "이민수": {
+      "kind": "friend",
+      "id": "1615163f-82ef-473b-944b-41c571cb2e39",
+      "name": "이민수"
+    },
+    "김지은": {
+      "kind": "friend",
+      "id": "0f248264-a77d-4b57-a946-fd0597dd8711",
+      "name": "김지은"
+    },
+    "박서준 (경영학과)": {
+      "kind": "friend",
+      "id": "2ff2b57e-1e86-4435-bbb0-4327ecdf202c",
+      "name": "박서준"
+    },
+    "박서준 (물리천문학부)": {
+      "kind": "friend",
+      "id": "d8f70699-c97e-4adf-9eb4-143d1896aba3",
+      "name": "박서준"
+    },
+    "최유진": {
+      "kind": "friend",
+      "id": "d7260651-62d6-4b8a-b199-088bcce16c66",
+      "name": "최유진"
+    },
+    "정하람": {
+      "kind": "friend",
+      "id": "73743209-ec36-4bb7-8d17-dff889103593",
+      "name": "정하람"
+    },
+    "한도윤": {
+      "kind": "friend",
+      "id": "5e3b1894-dd99-496c-9ed6-25e3d5c26842",
+      "name": "한도윤"
+    },
+    "오지호": {
+      "kind": "friend",
+      "id": "1b968f01-b75a-4dd0-b924-11202ce10459",
+      "name": "오지호"
+    },
+    "윤서아": {
+      "kind": "friend",
+      "id": "745d8e93-edd4-445a-a85a-015aef3261f4",
+      "name": "윤서아"
+    },
+    "강민재": {
+      "kind": "friend",
+      "id": "e9414118-47a6-440d-beac-c84d77443914",
+      "name": "강민재"
+    },
+    "컴퓨터구조 (월)": {
+      "kind": "item",
+      "id": "d5701de6-10a7-4dd0-9b2d-02a467dd1fdd",
+      "name": "컴퓨터구조"
+    },
+    "컴퓨터구조 (수)": {
+      "kind": "item",
+      "id": "dd4ed99f-2589-41d8-90c6-da325ff8ac1a",
+      "name": "컴퓨터구조"
+    },
+    "멀티코어컴퓨팅 (월)": {
+      "kind": "item",
+      "id": "57c08a86-e89d-42b8-9c6b-ef846b9d0294",
+      "name": "멀티코어컴퓨팅"
+    },
+    "현대암호학개론 (월)": {
+      "kind": "item",
+      "id": "3f7cedc1-bc86-4311-acd8-28daa0f11763",
+      "name": "현대암호학개론"
+    },
+    "컴퓨터그래픽스 (월)": {
+      "kind": "item",
+      "id": "bd9c1cf2-3b04-44f9-9cb7-0688bf23d9dc",
+      "name": "컴퓨터그래픽스"
+    },
+    "데이터베이스 (화)": {
+      "kind": "item",
+      "id": "5d9f03a3-5a7c-421c-a44d-c21de006cac6",
+      "name": "데이터베이스"
+    },
+    "운영체제 (화)": {
+      "kind": "item",
+      "id": "e597a06f-1dc6-42cf-a72a-bb339e60ed35",
+      "name": "운영체제"
+    },
+    "캡스톤디자인 (수)": {
+      "kind": "item",
+      "id": "ccb68bcd-48e4-4cc3-a9a0-8a7ab1a6fbf1",
+      "name": "캡스톤디자인"
+    },
+    "논리설계 (목)": {
+      "kind": "item",
+      "id": "6984e153-a9f1-4a18-9539-1d2408b663c4",
+      "name": "논리설계"
+    },
+    "컴퓨터네트워크 (목)": {
+      "kind": "item",
+      "id": "664d5ade-c2cc-4b12-92a8-352d5ccbda75",
+      "name": "컴퓨터네트워크"
+    },
+    "미분방정식 (금)": {
+      "kind": "item",
+      "id": "bcb89a85-f8d7-4f05-9844-714f453dfc47",
+      "name": "미분방정식"
+    },
+    "글쓰기의 기초 (금)": {
+      "kind": "item",
+      "id": "0b540091-498d-495b-88fe-d2a73ee3f314",
+      "name": "글쓰기의 기초"
+    },
+    "공모전 작업 (수)": {
+      "kind": "item",
+      "id": "684127eb-7f64-4313-803e-4a71a1171c32",
+      "name": "공모전 작업"
+    },
+    "과외 (목)": {
+      "kind": "item",
+      "id": "379f06c4-0621-4693-9af9-85c7dd13d92d",
+      "name": "과외"
+    },
+    "학생회관식당에서 점심 (월)": {
+      "kind": "item",
+      "id": "8d06a980-e28c-4b4e-9720-44ddb072d5ac",
+      "name": "학생회관식당에서 점심"
+    },
+    "학생회관 앞에서 만나기 (월)": {
+      "kind": "item",
+      "id": "98f78394-1c78-4fc4-b534-8039654555d7",
+      "name": "학생회관 앞에서 만나기"
+    },
+    "가을 사진전": {
+      "kind": "globalEvent",
+      "id": "0f8cc7b2-4446-4b93-ad74-d52c3b8d0b13",
+      "name": "가을 사진전"
+    },
+    "공대 족구 대회": {
+      "kind": "globalEvent",
+      "id": "1039efbd-f757-42a0-8c3e-0c10c39b9220",
+      "name": "공대 족구 대회"
+    },
+    "AI 창업 특강": {
+      "kind": "globalEvent",
+      "id": "5bde6f36-f58e-498f-b6ad-da5a164ecb52",
+      "name": "AI 창업 특강"
+    },
+    "공학 포스터 세션": {
+      "kind": "globalEvent",
+      "id": "c212e14b-c767-4716-9a47-9c6d86f1268a",
+      "name": "공학 포스터 세션"
+    },
+    "가을 미디어아트전": {
+      "kind": "globalEvent",
+      "id": "c5d541e6-bc3f-49e4-a2ed-32a581552a2a",
+      "name": "가을 미디어아트전"
+    },
+    "동아리 연합 공연": {
+      "kind": "globalEvent",
+      "id": "b1f8332e-189b-41ce-9fc8-63efbd928006",
+      "name": "동아리 연합 공연"
+    },
+    "학과 설명회": {
+      "kind": "globalEvent",
+      "id": "48816c27-d39c-4a8e-8108-ccdbc1b927c8",
+      "name": "학과 설명회"
+    },
+    "AI 시대의 진로 특강": {
+      "kind": "globalEvent",
+      "id": "f04ab4d3-b1f4-430e-adf4-9a857b333506",
+      "name": "AI 시대의 진로 특강"
+    },
+    "가을 재즈 콘서트": {
+      "kind": "globalEvent",
+      "id": "b3eb25bd-e495-4b4f-942e-1c43e7c861e3",
+      "name": "가을 재즈 콘서트"
+    },
+    "캠퍼스 투어": {
+      "kind": "globalEvent",
+      "id": "a5e27cf1-153e-4cc9-8fc1-ae843255f55c",
+      "name": "캠퍼스 투어"
+    },
+    "아침 특강": {
+      "kind": "globalEvent",
+      "id": "d2a11ccf-5c55-41a7-8aed-70d838acc827",
+      "name": "아침 특강"
+    },
+    "재즈 런치 콘서트": {
+      "kind": "globalEvent",
+      "id": "d03f17e5-b675-4024-87f3-821fc7fcb2ae",
+      "name": "재즈 런치 콘서트"
+    },
+    "미대 작품 설명회": {
+      "kind": "globalEvent",
+      "id": "dfba6655-ce75-4a16-b582-ae11b6154074",
+      "name": "미대 작품 설명회"
+    },
+    "낙성대 플리마켓": {
+      "kind": "globalEvent",
+      "id": "a98708b5-dd87-4814-92ed-e2669bbcfaf1",
+      "name": "낙성대 플리마켓"
+    },
+    "과학기술 토크콘서트": {
+      "kind": "globalEvent",
+      "id": "59ac1466-7a2b-4c9a-a8cb-78541079e1f5",
+      "name": "과학기술 토크콘서트"
+    },
+    "연구실 공개 세미나": {
+      "kind": "globalEvent",
+      "id": "1fc5cb36-ed21-405c-a41e-254a18c207e6",
+      "name": "연구실 공개 세미나"
+    },
+    "취업 설명회": {
+      "kind": "globalEvent",
+      "id": "7ada7a7e-0d21-4282-b8d5-499e73d08da1",
+      "name": "취업 설명회"
+    },
+    "학생회 토론회": {
+      "kind": "globalEvent",
+      "id": "952b7d33-f665-4a0a-8521-178f95e0b11a",
+      "name": "학생회 토론회"
+    },
+    "오픈소스 세미나": {
+      "kind": "globalEvent",
+      "id": "7687142a-f17c-488e-8c6b-8ee9fa4ff353",
+      "name": "오픈소스 세미나"
+    },
+    "오픈 마이크": {
+      "kind": "globalEvent",
+      "id": "525bc0b8-0de8-4b39-a637-ad605947c434",
+      "name": "오픈 마이크"
+    },
+    "가을 독서 토크": {
+      "kind": "globalEvent",
+      "id": "6c1c3797-ec71-45cb-a979-721cf3f5a07f",
+      "name": "가을 독서 토크"
+    },
+    "총장배 풋살 대회": {
+      "kind": "globalEvent",
+      "id": "62da733d-f74e-4a2a-84a5-c1a2383d1a2d",
+      "name": "총장배 풋살 대회"
+    },
+    "과학기술 토크콘서트 (화)": {
+      "kind": "item",
+      "id": "8a47719a-edc2-45a8-8069-0b84dae70f86",
+      "name": "과학기술 토크콘서트"
+    },
+    "공대 앞 스트레칭 모임": {
+      "kind": "quest",
+      "id": "1a5a6502-554f-49b6-88b0-7a6a2b59fddd",
+      "name": "공대 앞 스트레칭 모임"
+    },
+    "3식당 앞 커피챗": {
+      "kind": "quest",
+      "id": "ea6d8e71-c77a-427d-a381-e78063d1dc7f",
+      "name": "3식당 앞 커피챗"
+    },
+    "3식당 점심 번개": {
+      "kind": "quest",
+      "id": "e24f84b8-cc38-47e6-8f7e-5b02d9b61611",
+      "name": "3식당 점심 번개"
+    },
+    "학생회관 점심 번개": {
+      "kind": "quest",
+      "id": "cc35bf5a-9df4-4127-b44f-3e0496557a71",
+      "name": "학생회관 점심 번개"
+    },
+    "학식 같이 먹어요": {
+      "kind": "quest",
+      "id": "4a2de2bc-132c-477c-96e4-811b343256a2",
+      "name": "학식 같이 먹어요"
+    },
+    "점심 농구 한 판": {
+      "kind": "quest",
+      "id": "f6caab62-088c-4683-a987-4d69e0c8ad9a",
+      "name": "점심 농구 한 판"
+    },
+    "보드게임 한 판": {
+      "kind": "quest",
+      "id": "a0634440-18eb-43dc-9b2c-bcdcf03c2f89",
+      "name": "보드게임 한 판"
+    },
+    "점심 배드민턴": {
+      "kind": "quest",
+      "id": "cee11b47-4127-4289-b7ef-41cf1c33edbe",
+      "name": "점심 배드민턴"
+    },
+    "잠깐 커피 한 잔": {
+      "kind": "quest",
+      "id": "33f1b96f-ff11-43c7-960f-79fcecbd13ff",
+      "name": "잠깐 커피 한 잔"
+    },
+    "해질녘 산책": {
+      "kind": "quest",
+      "id": "cd64a84e-c2af-41e2-bcda-93735a9e51c2",
+      "name": "해질녘 산책"
+    },
+    "저녁 고기 먹을 사람": {
+      "kind": "quest",
+      "id": "ec1055c7-194d-4891-a0ce-96a55f8e65cd",
+      "name": "저녁 고기 먹을 사람"
+    },
+    "밤 코딩 모임": {
+      "kind": "quest",
+      "id": "fe14c979-db77-41e0-b8b9-57e04ce6d96c",
+      "name": "밤 코딩 모임"
+    },
+    "아침 러닝": {
+      "kind": "quest",
+      "id": "d177caf6-e0d7-455f-8a2d-9acefee2f096",
+      "name": "아침 러닝"
+    },
+    "모닝 커피챗": {
+      "kind": "quest",
+      "id": "6a882d74-1bc0-404a-a750-e217c3589a84",
+      "name": "모닝 커피챗"
+    },
+    "점심 코딩 스터디": {
+      "kind": "quest",
+      "id": "e654c0ca-e662-4804-a09c-32d61693974a",
+      "name": "점심 코딩 스터디"
+    },
+    "동원관 앞 카페 모임": {
+      "kind": "quest",
+      "id": "e4fa5b6c-ded8-470e-ac2f-3117c7c0f7f5",
+      "name": "동원관 앞 카페 모임"
+    },
+    "문화관 앞 버스킹": {
+      "kind": "quest",
+      "id": "73174c8e-276a-4f8f-8646-67416864533a",
+      "name": "문화관 앞 버스킹"
+    },
+    "자하연 산책 모임": {
+      "kind": "quest",
+      "id": "7cf7fc38-dd7c-4ccf-812f-264c30373c4d",
+      "name": "자하연 산책 모임"
+    },
+    "언제든 스터디": {
+      "kind": "quest",
+      "id": "63f5986b-4a5d-4015-b1ef-0346b26c1f9b",
+      "name": "언제든 스터디"
+    },
+    "녹두 보드게임 모임": {
+      "kind": "quest",
+      "id": "bb787bef-3e27-4b21-a257-cc6b17ceb0b4",
+      "name": "녹두 보드게임 모임"
+    },
+    "샤로수길 맛집 탐방": {
+      "kind": "quest",
+      "id": "d69fe93d-fc8e-4758-b701-b08ecb92f96b",
+      "name": "샤로수길 맛집 탐방"
+    },
+    "비공개 점심 약속": {
+      "kind": "quest",
+      "id": "f64083c2-1628-4cd3-b78a-9cb916454e09",
+      "name": "비공개 점심 약속"
+    },
+    "문화관 앞 플로깅": {
+      "kind": "quest",
+      "id": "102064ac-dd6e-4972-96b0-95080a869157",
+      "name": "문화관 앞 플로깅"
+    },
+    "토크콘서트 사전 모임": {
+      "kind": "quest",
+      "id": "9fa83426-87f9-4d2f-8590-f82b0203a386",
+      "name": "토크콘서트 사전 모임"
+    },
+    "재즈 같이 가요": {
+      "kind": "quest",
+      "id": "28236776-bf89-4c72-ae28-687179955ccd",
+      "name": "재즈 같이 가요"
+    },
+    "83동 라운지 스터디": {
+      "kind": "quest",
+      "id": "cd8f2ec9-ba19-4984-8bc1-b18ab09e78c5",
+      "name": "83동 라운지 스터디"
+    },
+    "야외 농구장 3대3": {
+      "kind": "quest",
+      "id": "604efdcf-6195-46a1-bc7c-d2792f9ff1de",
+      "name": "야외 농구장 3대3"
+    },
+    "주간 독서 모임": {
+      "kind": "quest",
+      "id": "432af64a-2d67-4a96-9bdb-d97bf7f5c541",
+      "name": "주간 독서 모임"
+    },
+    "오전 테니스": {
+      "kind": "quest",
+      "id": "ffd323db-3de3-459e-a2f3-f58a2a02fe55",
+      "name": "오전 테니스"
+    },
+    "오전 코드 리뷰": {
+      "kind": "quest",
+      "id": "f75b4559-6401-4959-a05f-618cf02e6d2e",
+      "name": "오전 코드 리뷰"
+    },
+    "수요일 점심 모임": {
+      "kind": "quest",
+      "id": "f18dee5e-5ba8-411c-95c1-8f83d9c331fb",
+      "name": "수요일 점심 모임"
+    },
+    "수요일 점심 모임 (수)": {
+      "kind": "item",
+      "id": "71798565-4297-4a0d-b03d-cb24d4c8c63e",
+      "name": "수요일 점심 모임"
+    },
+    "오후 커피 모임": {
+      "kind": "quest",
+      "id": "1f9a1100-f389-4c7a-8acd-f131751aa717",
+      "name": "오후 커피 모임"
+    },
+    "자하연 티타임": {
+      "kind": "quest",
+      "id": "559a82f1-06bd-45d2-ac8f-c1ccf6634a16",
+      "name": "자하연 티타임"
+    },
+    "늦은 오후 배드민턴": {
+      "kind": "quest",
+      "id": "cbe3f0ac-d614-4538-b088-84088ccc227c",
+      "name": "늦은 오후 배드민턴"
+    },
+    "오후 커피챗": {
+      "kind": "quest",
+      "id": "0fe7aa09-4083-4282-95d4-9c03874ae4b3",
+      "name": "오후 커피챗"
+    },
+    "늦은 오후 산책": {
+      "kind": "quest",
+      "id": "437431a6-a509-4423-8c73-2555c4ae2f1f",
+      "name": "늦은 오후 산책"
+    },
+    "야간 코딩": {
+      "kind": "quest",
+      "id": "e2ffa64c-5f8f-4d34-9f13-34f7ca656944",
+      "name": "야간 코딩"
+    },
+    "저녁 배드민턴": {
+      "kind": "quest",
+      "id": "518ecf75-da1b-4b80-b895-f1dedbdb4bf8",
+      "name": "저녁 배드민턴"
+    },
+    "금요일 아침 풋살": {
+      "kind": "quest",
+      "id": "cdfb8b4e-9004-4c82-868e-a8c63a92b08d",
+      "name": "금요일 아침 풋살"
+    },
+    "브런치 모임": {
+      "kind": "quest",
+      "id": "1fdade02-acac-4ee8-bcc9-4e3f9c38911a",
+      "name": "브런치 모임"
+    },
+    "토익 스터디": {
+      "kind": "quest",
+      "id": "0a2122aa-ef0d-4add-8452-55b093dc329a",
+      "name": "토익 스터디"
+    },
+    "금요일 점심 농구": {
+      "kind": "quest",
+      "id": "5cd3c9fa-8f42-4c05-9e6b-57d2243f25ee",
+      "name": "금요일 점심 농구"
+    },
+    "금요일 점심 번개": {
+      "kind": "quest",
+      "id": "ae8a84f8-8163-4d90-b261-90e6de2b8008",
+      "name": "금요일 점심 번개"
+    },
+    "뜨개질 모임": {
+      "kind": "quest",
+      "id": "1dfc90eb-f30c-48a4-8c35-055f35f340a5",
+      "name": "뜨개질 모임"
+    },
+    "코딩 테스트 스터디": {
+      "kind": "quest",
+      "id": "d388adf1-981d-427a-b342-8e00daa15af8",
+      "name": "코딩 테스트 스터디"
+    },
+    "배드민턴 복식": {
+      "kind": "quest",
+      "id": "05974322-392b-4ff0-9d6a-26cc9e6a605f",
+      "name": "배드민턴 복식"
+    },
+    "커피 한 잔 모임": {
+      "kind": "quest",
+      "id": "5ab78827-d955-441c-98fb-797c93ef6274",
+      "name": "커피 한 잔 모임"
+    },
+    "보드게임 오후반": {
+      "kind": "quest",
+      "id": "ebe1fb02-750c-43fd-bf64-c68d7216794a",
+      "name": "보드게임 오후반"
+    },
+    "사진 출사 모임": {
+      "kind": "quest",
+      "id": "ee1a1710-9e93-4fc2-9c11-5167c0a28e38",
+      "name": "사진 출사 모임"
+    },
+    "테니스 랠리": {
+      "kind": "quest",
+      "id": "91e9cedc-043f-4824-a347-1c8fa924441d",
+      "name": "테니스 랠리"
+    },
+    "면접 스터디": {
+      "kind": "quest",
+      "id": "1c64dbb1-cd85-4602-b5e3-b425985c3818",
+      "name": "면접 스터디"
+    },
+    "디저트 탐방": {
+      "kind": "quest",
+      "id": "4deb6177-30ab-45ac-aed0-15b6580b3945",
+      "name": "디저트 탐방"
+    },
+    "족구 번개": {
+      "kind": "quest",
+      "id": "a6163124-6760-4e97-9409-cca8c8179425",
+      "name": "족구 번개"
+    },
+    "합창 연습 구경": {
+      "kind": "quest",
+      "id": "7376e6e7-1de3-4b55-bebf-c8191cdc0605",
+      "name": "합창 연습 구경"
+    },
+    "탁구 한 판": {
+      "kind": "quest",
+      "id": "f35904a0-7a2c-4cc0-8562-11bf6c0b16d2",
+      "name": "탁구 한 판"
+    },
+    "전시 같이 보기": {
+      "kind": "quest",
+      "id": "796ea570-bc03-42e3-b60b-c7025f754096",
+      "name": "전시 같이 보기"
+    },
+    "자소서 첨삭 모임": {
+      "kind": "quest",
+      "id": "4b20f606-555d-4280-8584-e8c1358bbf7e",
+      "name": "자소서 첨삭 모임"
+    },
+    "저녁 러닝 크루": {
+      "kind": "quest",
+      "id": "b2f187ad-1939-49f0-8acf-2f48c82ac57d",
+      "name": "저녁 러닝 크루"
+    },
+    "연극 같이 보기": {
+      "kind": "quest",
+      "id": "deb408db-ea6b-4a17-86d0-1aff1ae5f8a3",
+      "name": "연극 같이 보기"
+    },
+    "이른 저녁 모임": {
+      "kind": "quest",
+      "id": "bc2c27f6-bf18-4141-9dea-c2da8e899dc9",
+      "name": "이른 저녁 모임"
+    },
+    "영어 회화 모임": {
+      "kind": "quest",
+      "id": "dff52f32-9276-40dc-a648-992d50a7f5bc",
+      "name": "영어 회화 모임"
+    }
+  },
+  "totals": {
+    "cases": 177,
+    "turns": 285,
+    "tokens": {
+      "inputTokens": 48449610,
+      "outputTokens": 176521,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0
+    },
+    "costUsd": 4.933221499999999
+  },
+  "note": "The case runs of the run of the same name none of whose runs met an error of the harness or the provider; the cases cut were run again. A case whose only failure was the Assistant's own keeps its runs here.",
+  "discarded": {
+    "runs": 0,
+    "turns": 0,
+    "tokens": {
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0
+    },
+    "costUsd": 0
+  }
 }

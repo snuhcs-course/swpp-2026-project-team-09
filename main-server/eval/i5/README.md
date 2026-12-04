@@ -387,7 +387,7 @@ stand-in's error) and in the one after the run at `cc1aaf80e`, where `i5h-schedu
 | ----- | ----: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | (a)   |     9 | a number written as a string 5, the server's sentence for no words 1, `leaveClassesOut`'s answer 1, a resolver's answer in words read as no action 2 (fixed in round two)                                                                                                                                                                                                                                                              |
 | (b)   |    19 | no list on screen at the world's clock 5, a date the tool takes as today when left out 2, a none answered in words with no words in the case to read it by 2, words a ticket allows forbidden 3, word lists that miss the reply's form 2, the world lacks a menu 1, two Restaurants answer a name 1, another library's refusal 1, the closed room's Place drawn beside its refusal 1, a Restaurant off the list is a change of place 1 |
-| (c)   |    47 | `showOnMap` beside an answer the app draws 14, the asker's own day told without `findDay` 6, a refusal beside an answer left unsaid 3, words beside a booking card 4 (not fixed), a Friend's cancelled Class passed over 2 (not fixed), single cases 18 (not fixed)                                                                                                                                                                    |
+| (c)   |    47 | `showOnMap` beside an answer the app draws 14, the asker's own day told without `findDay` 6, a refusal beside an answer left unsaid 3, words beside a booking card 4 (its apology part addressed in round two), a Friend's cancelled Class passed over 2 (fixed in round two), single cases 18                                                                                                                                         |
 
 By cell, as (a)/(b)/(c):
 
@@ -604,8 +604,9 @@ These runs are kept as they were, and none of them is a result:
 
 - `…-64497e562-…-i5-p4-answer` was stopped by hand: 464 of its 590 turns met the local database's connection
   timeouts while another evaluation loaded the same machine. Its scorecard says so in its first line.
-- `…-1801541e4-…-i5-p4-answer` met the provider's HTTP 429 in 375 of its 697 turns. Its 58 cases whose every run met
-  no such error count, in `…-1801541e4-…-i5-p4-answer-unerred.json`; the other 129 were run again.
+- `…-1801541e4-…-i5-p4-answer` met the provider's errors in 375 of its 697 turns: 4 with HTTP 429 and 371 with no
+  response at all. Its 59 cases none of whose runs met such an error count, in `…-1801541e4-…-i5-p4-answer-unerred.json`
+  (written by `eval/i5/unerred-cli.ts`, with totals of its own runs); the other 128 were run again.
 - `…-ec9cf25c1-…-i5-p4-answer` (those 129) and `…-c76a2fee0-…-i5-p6-answer` were stopped by their budgets, leaving 27
   and 2 cases unrun. Those were run at `18e97e2f0`.
 
@@ -619,25 +620,34 @@ the Assistant's own no-answer. The combined scorecard is `eval/results/2026-12-0
 
 | Set (what it counts)                                | Pass rate over runs          | pass@3                        | pass^3                       |
 | --------------------------------------------------- | ---------------------------- | ----------------------------- | ---------------------------- |
-| The 236 cases frozen first                          | 86.4% [83.7, 88.8] (N = 708) | 90.7% [86.3, 93.8] (N = 236)  | 81.4% [75.9, 85.8] (N = 236) |
-| The same 236 without the 19 wrong-expectation cases | 91.7% [89.3, 93.6] (N = 651) | 95.4% [91.7, 97.5] (N = 217)  | 87.1% [82.0, 90.9] (N = 217) |
-| The whole suite now: 236 + 9 + 6 + 20 twins (271)   | 85.5% [82.9, 87.7] (N = 813) | 90.4% [86.3, 93.4] (N = 271)  | 79.3% [74.1, 83.7] (N = 271) |
+| The 236 cases frozen first                          | 86.3% [83.6, 88.6] (N = 708) | 90.7% [86.3, 93.8] (N = 236)  | 80.9% [75.4, 85.4] (N = 236) |
+| The same 236 without the 19 wrong-expectation cases | 91.6% [89.2, 93.5] (N = 651) | 95.4% [91.7, 97.5] (N = 217)  | 86.6% [81.5, 90.5] (N = 217) |
+| The whole suite now: 236 + 9 + 6 + 20 twins (271)   | 85.4% [82.8, 87.6] (N = 813) | 90.4% [86.3, 93.4] (N = 271)  | 79.0% [73.7, 83.4] (N = 271) |
 | Long conversations of the whole suite (19 cases)    | 82.5% [70.6, 90.2] (N = 57)  | 89.5% [68.6, 97.1] (N = 19)   | 68.4% [46.0, 84.6] (N = 19)  |
 | The holdout, a later read (not a test figure)       | 94.4% [87.6, 97.6] (N = 90)  | 100.0% [88.6, 100.0] (N = 30) | 86.7% [70.3, 94.7] (N = 30)  |
 
 The middle row leaves out the cases found wrong after their answers were seen. It is not the suite's figure; the
 first and third rows are. Round by round, on the first 236 cases, read by today's scorer:
 
+A correction (comment of the review): `grid-parties-one-find-badminton` had been run again though its only
+failure at `1801541e4` was a TIMEOUT, the Assistant's own, which the retry rule never runs again. Its original three
+runs (2/3) are back in the figures above in place of the rerun (3/3). It moved the 236 from 86.4% to 86.3% and its
+pass^3 from 81.4% to 80.9%, the 217 from 91.7% to 91.6% (pass^3 87.1% to 86.6%), the 271 from 85.5% to 85.4% (pass^3
+79.3% to 79.0%), the parties feature from 92.8% to 91.3% and the one-question situation from 84.5% to 84.2%. No other
+case was run again without an error of the harness or the provider. The sheets drew no answer of that case.
+
+`study-group-alone-with-group-only`, the case of round one's regression, passes 3/3 in the final run.
+
 | Round                 | Commit                     | Pass rate       | pass^3 |
 | --------------------- | -------------------------- | --------------- | ------ |
 | After the harness fix | `cc1aaf80e`                | 78.4% (N = 708) | 70.3%  |
 | Round one             | `7225f748f`                | 84.2% (N = 708) | 78.4%  |
-| Round two             | `0be9fb9d1`'s product code | 86.4% (N = 708) | 81.4%  |
+| Round two             | `0be9fb9d1`'s product code | 86.3% (N = 708) | 80.9%  |
 
 The scorecard gives the cells, the features, the layers and the efficiency. Latency per turn: mean 4.9 s, p50 4.5 s,
 p95 9.5 s.
 
-**Stability.** 56 cases of the suite fail at least one run. 26 fail all three, and 30 flicker (10 pass one run, 20 pass
+**Stability.** 57 cases of the suite fail at least one run. 26 fail all three, and 31 flicker (10 pass one run, 21 pass
 two). The server sets no temperature or top-p for this model, because the API refuses them for Claude Haiku 5.5; the
 Anthropic path sends effort `medium`. So nothing in the sampling can be tightened from the server. Whether a higher
 effort would steady the flickering cases is a separate decision of the product's settings, not taken here.
