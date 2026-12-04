@@ -148,7 +148,7 @@ describe('The chat', () => {
 
 // P05 ticket 94: what matches the User's interests, read from the database at the Assistant's endpoint.
 describe('showInterestMatches', () => {
-  it('answers none, to offer to watch one, for a User with no hashtag who watches nothing, and draws nothing', async () => {
+  it('answers none, to offer to watch one, for a User who watches nothing, and draws nothing', async () => {
     const response = await send(await signInUser(app), '내 관심 행사 뭐 있어?', [
       { tool: 'showInterestMatches', input: { what: 'events' } },
       { text: '관심사를 알려 주시면 지켜볼게요.' },

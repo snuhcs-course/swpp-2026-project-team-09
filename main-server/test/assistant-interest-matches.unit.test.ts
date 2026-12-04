@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Mock, vi } from 'vitest';
@@ -18,7 +19,7 @@ import { INTEREST_RULES, showInterestMatches } from '../src/assistant/interests/
 import { type InterestMatches } from '../src/interests/interests.service.js';
 
 // P05 ticket 94: "내 관심 행사 뭐 있어?", "관심사에 맞는 파티 보여 줘", "내 관심사에 맞는 거 다 보여 줘" are answered in one go
-// with what matches the User's hashtags and watched interests, as the answers a press on an interest mark gives: the
+// with what matches the User's watched interests, as the answers a press on an interest mark gives: the
 // events of the earliest event's day, and the recruiting parties, by their ids.
 
 const ME = '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d';
@@ -217,7 +218,7 @@ describe('an event over several days', () => {
 });
 
 describe('a User without interests, or whose interests match nothing', () => {
-  it('answers none, to offer to watch one, when the User has no hashtag and watches nothing', async () => {
+  it('answers none, to offer to watch one, when the User watches nothing', async () => {
     const { plan, context, run } = setUp({ interested: false, events: [], questIds: [] });
 
     expect(await run('both')).toMatchObject({ result: 'none', reason: expect.stringContaining('watch') as unknown });

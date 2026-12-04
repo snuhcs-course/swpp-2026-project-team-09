@@ -31,6 +31,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type {
@@ -264,12 +265,15 @@ export interface ApiClient extends KeptNotificationsClient {
   enableTutorial: () => Promise<Tutorial>;
   // The User's watched interests, the newest first. Null from a main server that does not keep them yet.
   listInterests: () => Promise<WatchedInterest[] | null>;
-  // Keeps the words, 1 to 60 characters once trimmed, or answers the interest of the same words the User has. Refused
-  // with 400 for other words and with 409 INTERESTS_FULL for a 21st.
+  // The names of the main server's 22 interest topics, in its order. Null from a main server that does not answer it.
+  listInterestTopics: () => Promise<string[] | null>;
+  // Keeps the words, 1 to 60 characters once trimmed, or answers the interest of the same words the User has. Words
+  // that are a topic's name are kept as that topic. Refused with 400 for other words and with 409 INTERESTS_FULL for a
+  // 41st.
   watchInterest: (words: string) => Promise<WatchedInterest>;
   // Refused with 404 INTEREST_NOT_FOUND.
   removeInterest: (interestId: string) => Promise<void>;
-  // What matches the User's hashtags and watched interests. Null from a main server that does not answer it yet.
+  // What matches the User's watched interests. Null from a main server that does not answer it yet.
   listInterestMatches: () => Promise<InterestMatches | null>;
   // The User's Private Zones, the oldest first.
   privateZones: () => Promise<PrivateZone[]>;
@@ -393,6 +397,7 @@ export const apiClient: ShownClient = {
   stopTutorial: () => chosen().stopTutorial(),
   enableTutorial: () => chosen().enableTutorial(),
   listInterests: () => chosen().listInterests(),
+  listInterestTopics: () => chosen().listInterestTopics(),
   watchInterest: (words) => chosen().watchInterest(words),
   removeInterest: (interestId) => chosen().removeInterest(interestId),
   listInterestMatches: () => chosen().listInterestMatches(),
