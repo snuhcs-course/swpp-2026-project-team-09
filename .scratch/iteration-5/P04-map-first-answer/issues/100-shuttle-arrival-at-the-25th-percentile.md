@@ -42,6 +42,26 @@ The price is more estimates where the car comes more than a minute late: 25.3% a
 - [x] The tests about plans, ways and boards keep their numbers: the frozen travel of `test/frozen-travel.ts` leaves
       the arrival rides out, as it freezes the walking table.
 
+## Held-out result and adoption
+
+Declared before the held-out day was read (`main-server/eval/shuttle-arrival/thresholds.yaml`), and run once on
+2026-11-03 at ade10983a (`main-server/eval/shuttle-arrival/results/held-out-2026-11-03-ade10983a.md`), estimates made
+5 minutes ahead while a car is reported (n = 738):
+
+| Method                             | within ±2 min (95% CI)             | early > 1 min (95% CI)         | late > 1 min |
+| ---------------------------------- | ---------------------------------- | ------------------------------ | -----------: |
+| median ride (before)               | 72.8% (69.5–75.9)                  | 13.4% (11.1–15.9)              |        29.4% |
+| 25th-percentile ride (this ticket) | 71.5% (68.3–74.7), bar ≥ 75%: miss | 7.6% (5.7–9.6), bar ≤ 12%: met |        37.7% |
+| ticket 101's method (reference)    | 85.1% (82.5–87.7)                  | 6.2% (4.6–8.1)                 |        27.0% |
+
+The ±2-minute bar was missed by 3.5 points; the median ride misses it too, and the two intervals overlap. The method
+is kept because the early share is the one that costs a User the shuttle: it falls from 13.4% to 7.6%, while the
+late share, which costs a wait, rises from 29.4% to 37.7%. The rides shipped in the seed come from both logged days and
+have no held-out score of their own. Ticket 101 is the planned improvement; it met both bars on the same day. The same
+record is `adoption` in `thresholds.yaml`.
+
+The arrival at the destination and the choice of the shuttle over walking keep the median ride: ticket 102.
+
 ## Comments
 
 ### Agent usage (2026-12-04)

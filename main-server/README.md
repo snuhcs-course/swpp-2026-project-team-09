@@ -2186,7 +2186,8 @@ without an offset, stops the command. Stops are named by `loop_order`, their pla
 wait, Σh² / (2Σh) over the observed headways h, and per pair of stops and band the median ride. What the file lacks,
 the fallback in that module covers. The 75% of R11 decides only what the score counts. Beside the median rides it holds
 `arrivalRides`, each pair and band's ride at the 25th percentile under the same two-day rule, which the arrival
-estimate counts from the stop a car is at, so that a car seldom comes before the time said (P04 ticket 100).
+estimate counts from the stop a car is at, so that a car seldom comes before the time said (P04 ticket 100). The
+arrival at the destination, and so the choice of the shuttle over walking, still counts the median rides (ticket 102).
 
 `pnpm eval:shuttle-arrival` scores the arrival estimate itself, "when does the next car reach this stop", by
 replaying one logged day through `shuttleTrip`; `eval/shuttle-arrival/README.md` says how.

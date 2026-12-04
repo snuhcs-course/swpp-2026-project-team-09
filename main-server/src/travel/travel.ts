@@ -38,11 +38,15 @@ export interface ShuttleWay {
   // The timing's average wait at the boarding stop.
   waitSeconds: number;
   walkFromStopSeconds: number;
-  // The ride to the boarding stop from each stop of the loop, in loop order, 0 from the boarding stop itself, at the
-  // arrival estimate's percentile (P04 ticket 100).
+  // The median ride to the boarding stop from each stop of the loop, in loop order, 0 from the boarding stop itself,
+  // and one lap of the loop from the boarding stop back to it: when a car is expected there, for the arrival at the
+  // destination and so the choice of the shuttle.
   ridesToBoarding: number[];
-  // One lap of the loop from the boarding stop back to it.
   lapSeconds: number;
+  // The same at the 25th percentile, for when a car is said to reach the boarding stop (P04 tickets 100 and 102);
+  // the median ones where absent.
+  arrivalRidesToBoarding?: number[];
+  arrivalLapSeconds?: number;
 }
 
 // The one way to ask for a Travel Time. Injected by TRAVEL_PROVIDER, so that a fixture can stand in for the real table
@@ -134,8 +138,10 @@ export class SeedTravel implements TravelProvider {
       walkToStopSeconds: walkToStop,
       waitSeconds: wait,
       walkFromStopSeconds: walkFromStop,
-      ridesToBoarding: stops.map((_, order) => this.arrivalRide(order, boarding, band)),
-      lapSeconds: this.arrivalRide(boarding, before, band) + this.arrivalRide(before, boarding, band),
+      ridesToBoarding: stops.map((_, order) => this.ride(order, boarding, band)),
+      lapSeconds: this.ride(boarding, before, band) + this.ride(before, boarding, band),
+      arrivalRidesToBoarding: stops.map((_, order) => this.arrivalRide(order, boarding, band)),
+      arrivalLapSeconds: this.arrivalRide(boarding, before, band) + this.arrivalRide(before, boarding, band),
     };
   }
 

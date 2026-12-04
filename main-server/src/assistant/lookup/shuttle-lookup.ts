@@ -5,6 +5,7 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { shownMinutes } from '../../travel/travel.js';
@@ -112,13 +113,14 @@ export function shuttleLines(way: Way, { trip, lateMinutes }: ShuttleTaken): Ans
 }
 
 export function shuttleBasis(way: Way, { trip }: ShuttleTaken): string[] {
-  const { toStopMinutes, rideMinutes, fromStopMinutes, comes, passed, waitMinutes, leave } = trip;
+  const { toStopMinutes, rideMinutes, fromStopMinutes, comes, passed, waitMinutes, extraWaitMinutes, leave } = trip;
+  const extraWait = extraWaitMinutes > 0 ? `기다림 약 ${extraWaitMinutes}분 · ` : '';
   const late = way.deadline !== null && way.deadline.lateMinutes > 0 ? `, ${way.deadline.lateMinutes}분 늦어요` : '';
   return [
     passed === null
       ? `지금 나서 정류장까지 ${toStopMinutes}분 · 오는 셔틀이 안 잡혀 기다림은 이 시간대 평균 ${waitMinutes}분`
       : `${clockOf(leave)}에 나서 정류장까지 ${toStopMinutes}분 · ${clockOf(comes)} 셔틀, 약 ${minutesBetween(way.now, comes)}분 뒤`,
-    `타는 시간 ${rideMinutes}분 · 내려서 걷기 ${fromStopMinutes}분 · 모두 ${tripMinutes(trip)}분`,
+    `${extraWait}타는 시간 ${rideMinutes}분 · 내려서 걷기 ${fromStopMinutes}분 · 모두 ${tripMinutes(trip)}분`,
     `지금 걸어 나서면 ${way.walkMinutes}분 · ${clockOf(way.arrival)} 도착${late}`,
     RULE,
   ];
