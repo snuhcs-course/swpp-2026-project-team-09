@@ -47,7 +47,8 @@ import { filledSeat, type Filling } from './seat-fill.js';
 
 const words = (max: number): z.ZodString => z.string().trim().min(1).max(max);
 
-const input = z.object({
+// What the model gives a booking; exported for the test of its words.
+export const bookingInput = z.object({
   spaceId: spaceIdInput,
   date: dateInput,
   start: clockTime.optional().describe('When it starts, as HH:MM. Leave it out when the User gave no time.'),
@@ -74,7 +75,7 @@ const input = z.object({
 });
 
 // The input of an app that draws answers.
-const answeringInput = input.extend({
+const answeringInput = bookingInput.extend({
   askedToBook: z
     .boolean()
     .optional()
@@ -98,7 +99,7 @@ interface Party {
 // holds. Each by id and name only.
 async function partyOf(
   { friends, quests }: LibraryServices,
-  { friendIds = [], questId }: z.output<typeof input>,
+  { friendIds = [], questId }: z.output<typeof bookingInput>,
   context: ToolContext,
 ): Promise<Party | { refusal: Refusal }> {
   if (questId !== undefined && friendIds.length > 0) {
@@ -266,5 +267,5 @@ export function proposeLibraryBooking(services: LibraryServices, options?: Booki
   // The text chat's input stays as it was; only an app that draws answers is told of askedToBook.
   return options?.notesOwnPress === true
     ? defineTool({ description, input: answeringInput, run })
-    : defineTool({ description, input, run });
+    : defineTool({ description, input: bookingInput, run });
 }

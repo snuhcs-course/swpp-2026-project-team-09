@@ -3429,7 +3429,9 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
     time. For an app that says `study-group`, a group study room asked for with no time, such as "관정스터디룸
     예약해줘", goes to `planStudyGroup` instead, with or without Friends named.
     The User is ready now, or at the end of the item under way, and sets out from where a Plan would start (the
-    gathering's `originOf`); the arrival adds the walking minutes to Place 62-1. The start is the first step mark at or
+    gathering's `originOf`); the arrival adds the walking minutes to Place 62-1. A free time in which the shortest
+    booking does not fit before the User leaves for the next item, or before an end the User named, such as 15 minutes
+    between two Classes, is passed over for the next one; when none fits, the first is kept. The start is the first step mark at or
     after the arrival and not before opening, and the length the one given, or else the space's maximum cut to closing
     in whole steps. The filled request goes through the same check; the card's first note says what it was filled
     for, and `shown` adds `arrival` (`at`, the Place's name as `from`, `walkMinutes`) and `leaveBy` (when to leave

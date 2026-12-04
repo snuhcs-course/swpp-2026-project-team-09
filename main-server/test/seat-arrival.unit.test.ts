@@ -164,20 +164,23 @@ describe('The arrival', () => {
   });
 });
 
-describe('A gap too short to sit down in', () => {
-  // The suite's run at 10:45 on Wednesday: 15 minutes to the 11:00 Class, the seat filled 11:00–17:00 over it.
-  const gap = [item('09:30', '10:45', BUILDING_24), item('11:00', '11:45', DOOSAN), item('13:00', '13:50', FAR)];
+// The suite's run at 10:45 on Wednesday: 15 minutes to the 11:00 Class, and the seat was filled 11:00–17:00 over it.
+// PR 1016's review: "12시까지" then had its start moved to 12:00, its own end, and was refused; and a next Class at
+// 11:15 leaves 11 minutes, less than the shortest booking.
+const GAP = [item('09:30', '10:45', BUILDING_24), item('11:00', '11:45', DOOSAN), item('13:00', '13:50', FAR)];
+const SHORT = [item('09:30', '10:45', BUILDING_24), item('11:15', '12:00', DOOSAN)];
+const LATE = [item('09:30', '10:45', BUILDING_24), item('11:00', '23:00', DOOSAN)];
 
-  it('is passed over: the seat fills from after the next Class, not over it', () => {
-    const filled = fillSeat(facts('10:45', { items: gap }), seat, {});
-
-    expect(filled).toMatchObject({ arrival: { at: '11:49', fromPlaceId: DOOSAN }, start: '12:00' });
-  });
-
-  it('is kept when nothing later can be used either', () => {
-    const late = [item('09:30', '10:45', BUILDING_24), item('11:00', '23:00', DOOSAN)];
-
-    expect(fillSeat(facts('10:45', { items: late }), seat, {})).toMatchObject({ start: '11:00' });
+describe('A free time too short to sit down in', () => {
+  it.each([
+    ['is passed over for the next one', GAP, {}, '12:00'],
+    ['is kept for a named end, 12:00, before any later one', GAP, { end: '12:00' }, '11:00'],
+    ['is kept for a named end, 11:30, before any later one', GAP, { end: '11:30' }, '11:00'],
+    ['is passed over for a named end after the next one starts', GAP, { end: '12:30' }, '12:00'],
+    ['is passed over when shorter than the shortest booking', SHORT, {}, '12:30'],
+    ['is kept when nothing later can be used either', LATE, {}, '11:00'],
+  ])('%s', (_name, items, named, start) => {
+    expect(fillSeat(facts('10:45', { items }), seat, named)).toMatchObject({ start, ...named });
   });
 });
 

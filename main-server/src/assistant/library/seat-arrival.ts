@@ -94,36 +94,35 @@ function startFor(arrival: Arrival, { hours, stepMinutes }: SeatSpace): number {
   return Math.max(minutesOfClock(hours.open), Math.ceil(minutesOfClock(arrival.at) / stepMinutes) * stepMinutes);
 }
 
-// Whether a seat starting then fits the space's hours and can be sat in before the User leaves 관정관 for the item that
-// ends the free time.
+// Whether the shortest booking starting then fits before the space closes, before an end the User named, and before the
+// User leaves 관정관 for the item that ends the free time.
 function usableIn(
   { date, kwanjeongPlaceId, walkingMinutes }: SeatFacts,
   interval: FreeInterval,
   start: number,
   { hours, minMinutes }: SeatSpace,
+  end: string | undefined,
 ): boolean {
   const { next } = interval;
-  if (start + minMinutes > minutesOfClock(hours.close)) {
-    return false;
+  const bounds = [minutesOfClock(hours.close), ...(end === undefined ? [] : [minutesOfClock(end)])];
+  if (next !== null) {
+    const walk =
+      next.placeId === null || kwanjeongPlaceId === null || next.placeId === kwanjeongPlaceId
+        ? 0
+        : walkingMinutes(kwanjeongPlaceId, next.placeId);
+    bounds.push(minutesOfDay(date, interval.end) - walk);
   }
-  if (next === null) {
-    return true;
-  }
-  const walk =
-    next.placeId === null || kwanjeongPlaceId === null || next.placeId === kwanjeongPlaceId
-      ? 0
-      : walkingMinutes(kwanjeongPlaceId, next.placeId);
-  return start < minutesOfDay(date, interval.end) - walk;
+  return start + minMinutes <= Math.min(...bounds);
 }
 
-// The arrival in the first free time in which the seat can be used: a gap too short to sit down before the next item,
-// such as 15 minutes between two Classes, is passed over, as the leave time (leaveByOf) would come before the start.
-// With none usable, the first free time, or now.
-function arrivalOf(facts: SeatFacts, space: SeatSpace): Arrival {
+// The arrival in the first free time in which the seat can be used: a gap shorter than the shortest booking before the
+// next item, such as 15 minutes between two Classes, is passed over, as is a free time past an end the User named. With
+// none usable, the first free time, or now: a named end then keeps the seat in the first gap, as the User asked.
+function arrivalOf(facts: SeatFacts, space: SeatSpace, end: string | undefined): Arrival {
   const opensAt = space.hours.open;
   const free = freeTimeOf(facts.items, facts.date, facts.now);
   const usable = free.find((interval) =>
-    usableIn(facts, interval, startFor(arrivalIn(facts, interval, opensAt), space), space),
+    usableIn(facts, interval, startFor(arrivalIn(facts, interval, opensAt), space), space, end),
   );
   const first: FreeInterval = usable ?? free[0] ?? { start: facts.now, end: facts.now, previous: null, next: null };
   return arrivalIn(facts, first, opensAt);
@@ -152,7 +151,7 @@ function noteOf(arrival: Arrival, named: boolean, nowMinutes: number, start: str
 }
 
 export function fillSeat(facts: SeatFacts, space: SeatSpace, { minutes, end }: NamedLength): SeatFill {
-  const arrival = arrivalOf(facts, space);
+  const arrival = arrivalOf(facts, space, end);
   const { stepMinutes } = space;
   const start = startFor(arrival, space);
   const named = minutes !== undefined || end !== undefined;

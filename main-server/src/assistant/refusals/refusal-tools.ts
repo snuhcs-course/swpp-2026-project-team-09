@@ -121,6 +121,10 @@ function refusalFor(
   return friendWords(sources, kind, friendId, context);
 }
 
+// What refuse answers when the app draws the refusal.
+export const SHOWN_NOTE =
+  'The app shows the words and the buttons. Write no words of the refusal; answer only another part of the message that the app answers, as its rules say.';
+
 const CLEARING: ReadonlySet<string> = new Set([
   'off-campus',
   'general-work',
@@ -134,7 +138,7 @@ const CLEARING: ReadonlySet<string> = new Set([
 export function refuse(sources: RefusalSources): Tool {
   return defineTool({
     description:
-      "Refuses a request the app cannot or will not answer, one of the cases its rules list. The app shows the server's words for the case and buttons of what it can do instead; write nothing beside the call or after it.",
+      "Refuses a request the app cannot or will not answer, one of the cases its rules list. The app shows the server's words for the case and buttons of what it can do instead; write no words of the refusal, and answer only another part of the same message that the app answers, as its rules say.",
     input,
     run: async (asked, context) => {
       const { presented } = context;
@@ -162,7 +166,7 @@ export function refuse(sources: RefusalSources): Tool {
       return {
         result: 'shown',
         kind: refusal.kind,
-        note: 'The app shows the words and the buttons. Write nothing more.',
+        note: SHOWN_NOTE,
       };
     },
   });
@@ -171,8 +175,7 @@ export function refuse(sources: RefusalSources): Tool {
 // The rules of refuse, a fragment of the chat's system prompt for an app that draws answers.
 export const REFUSAL_RULES = `A request the app cannot or will not answer is refused with refuse: the server writes the words, and the app shows them with buttons of what it can do instead. These rules come before the lines above on declining general work, on small talk, on where a Friend is, and on asking which Friend.
 
-- Call refuse for each case below, in place of declining in your own words, and write nothing beside the call or after it. When the same message also asks for something the app answers, answer that part as its rules say: the refusal's words follow yours, so never decline in your own words.
-- Thanks, a greeting, or a word of how something went (고마워, 덕분에 잘 먹었어) is small talk, not any case below: answer it in one short sentence, with no tool.
+- Call refuse for each case below, in place of declining in your own words, and write no words of the refusal beside the call or after it. When the same message also asks for something the app answers, answer that part as its rules say: the refusal's words follow yours, so never decline in your own words.
   - off-campus: anything off campus, such as a restaurant, a place, or an event outside SNU (강남역 맛집 추천해 줘).
   - general-work: work that is not campus life, such as homework, a report, an essay, a translation, or code (자료구조 과제 풀어 줘).
   - vague: words that want something to do and name nothing (심심해, 뭐 하지).
@@ -189,7 +192,7 @@ export const REFUSAL_RULES = `A request the app cannot or will not answer is ref
 - For past-location, others-sharing, not-watched-friend, course-and-room and for-someone-else, first find the Friend with resolveFriend and give their userId, or take it from [Tapped: friend …]. When resolveFriend answers none, refuse with not-a-friend; when it answers several, ask which one.
 - When resolveFriend answers several with a note that the app asks which one, the app shows the question with a cell for each candidate: write nothing beside the call or after it, and call nothing else. The User's choice comes back as the Friend's full name with [Tapped: friend …], which gives their id.
 - course-and-room and other-library also answer, on the map, the part that can be answered, in the same message: for course-and-room, call findFriend with the Friend too; for other-library, find the library with resolvePlace, call findWay with it as to, and give it to refuse as placeId. The app draws the Friend or the way with the refusal's words, so write nothing there either, not even the one sentence the rules of findFriend and findWay ask for.
-- Greetings and thanks are answered in a short sentence, not refused.`;
+- Greetings, thanks, and a word of how something went (고마워, 덕분에 잘 먹었어) are small talk, not not-understood or any other case: answer them in one short sentence, with no tool.`;
 
 // An app that draws answers also gets refuse and its rules.
 export function withRefusals(

@@ -15,7 +15,8 @@
 #   where someone is when resolveFriend answers none, or someone named by a role such as a 조교, is not-a-friend; a
 #   Friend's past location is past-location, found with resolveFriend first.
 # - .scratch/iteration-4/P02-agentic-map-answer-screen/issues/15-refusal-over-what-is-shown.md: refuse after an answer
-#   or a Lookup answers "not shown", except the kinds that stand beside one; the answer stays.
+#   or a Lookup is not drawn, except the kinds that stand beside one; the answer stays, and the refusal's words follow
+#   the model's text whatever the order of the tools (PR 1016, round three).
 # - .scratch/iteration-4/P01-agentic-map-engine/issues/16-friends-of-the-same-name.md and
 #   20-which-friend-cells.md: words that fit several Friends are asked back (which-friend, "…가 두 명이에요." /
 #   "누구와 먹을까요?"), never picked; 박서준 names two Friends in this world.
