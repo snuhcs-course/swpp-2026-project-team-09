@@ -66,6 +66,20 @@ describe('chosen topics', () => {
   });
 });
 
+// PR 1015's review: the main server takes words equal once normalised as the same interest, so the grid does too.
+describe('chosen topics written another way', () => {
+  it('match a topic name with a leading #, spaces or another case, by the name', () => {
+    const running = { ...interest('#운동', ['운동']), id: 'running' };
+    const coding = { ...interest('ai · 코딩', ['AI·코딩']), id: 'coding' };
+
+    expect(isChosenTopic(running, NAMES)).toBe(true);
+    expect([...chosenTopics([running, coding], NAMES)]).toEqual([
+      ['운동', 'running'],
+      ['AI·코딩', 'coding'],
+    ]);
+  });
+});
+
 describe('hashtagChips', () => {
   it('writes each hashtag with its #', () => {
     expect(hashtagChips(['러닝', '재즈'])).toEqual(['#러닝', '#재즈']);

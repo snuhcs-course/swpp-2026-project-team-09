@@ -23,7 +23,9 @@ The main server matches interests to events and recruiting 파티 by a fixed lis
 | Matching (`matches()`, the tool) | Hashtags' topics and watched interests | Watched interests only; `hashtagTopics` and its per-pod memory removed                                                                                                                              |
 | `INTERESTS_MAX`                  | 20                                     | 40: all 22 topics and spoken interests                                                                                                                                                              |
 
-Limits: existing hashtags stop marking the map. Interests kept before the list keep their old topics (`TOPICS_RELIST` is not part of this change).
+Limits: existing hashtags stop marking the map. The app decides that a User watches something from the watched interests only, so a User with hashtags and no watched interest gets the map's "today" events, as a User with neither did. An installed app keeps counting hashtags until the over-the-air update reaches it: against the new server, such a User's map shows no events but their Favorite Events in that window. Interests kept before the list keep their old topics (`TOPICS_RELIST` is not part of this change).
+
+A topic counts as chosen when a watched interest's words equal its name once normalised as the server compares words (`#운동` is 운동), so an interest kept as `#운동` shows as the chosen 운동 cell.
 
 ## Acceptance
 
@@ -32,6 +34,8 @@ Limits: existing hashtags stop marking the map. Interests kept before the list k
 - [x] `main-server/test/interest-news.integration.test.ts`: a hashtag matches nothing.
 - [x] `mobile/__tests__/me-interests.integration.test.tsx`: the grid, choosing (cell disabled while in flight), dropping, a failed change going back, spoken interests listed apart.
 - [x] `mobile/__tests__/main-first-run-answers.integration.test.tsx`: the button opens 관심사; coming back with a topic answers the card; coming back with none keeps it; 나중에 passes.
+- [x] `mobile/__tests__/interest-marks.integration.test.tsx`: a User with a hashtag and no watched interest sees today's events, faded (failed before the fix).
+- [x] `mobile/__tests__/features/interests-adapter.unit.test.ts`: `#운동` and `ai · 코딩` are the chosen 운동 and AI·코딩 (failed before the fix).
 - [x] Emulator pictures at 360 x 800 dp: 관심사 with none chosen, with three chosen, scrolled down, and the first run's step 2.
 
 ## Comments
@@ -40,3 +44,4 @@ Limits: existing hashtags stop marking the map. Interests kept before the list k
 
 - Agent time: about 1.3 h (an estimate), one subagent session, including the emulator pictures.
 - Tokens: the session does not report its own split. Estimate: about 9M input, nearly all of it cache reads, about 0.4M cache writes, and about 60,000 output. No model calls outside the session.
+- Review fixes (2026-12-04): about 0.3 h more (an estimate), the same session; about 2M more input, nearly all cache reads, and about 15,000 more output (estimates).

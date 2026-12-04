@@ -30,14 +30,27 @@ export function interestRow({ id, words, topics }: WatchedInterest, names: reado
   return { id, title: words, topics: read.length === 0 ? null : read.join(' · ') };
 }
 
-// A chosen topic of 관심 주제: a watched interest whose words are exactly a topic's name.
-export function isChosenTopic({ words }: WatchedInterest, names: readonly string[]): boolean {
-  return names.includes(words);
+// The topic name a watched interest's words are, compared as the main server compares words (`#운동` is 운동), or
+// undefined for other words.
+export function topicOf({ words }: WatchedInterest, names: readonly string[]): string | undefined {
+  return names.find((name) => normalised(name) === normalised(words));
+}
+
+// A chosen topic of 관심 주제: a watched interest whose words are a topic's name.
+export function isChosenTopic(interest: WatchedInterest, names: readonly string[]): boolean {
+  return topicOf(interest, names) !== undefined;
 }
 
 // The topics chosen, by name, with the interest that holds each.
 export function chosenTopics(interests: readonly WatchedInterest[], names: readonly string[]): Map<string, string> {
-  return new Map(interests.filter((each) => isChosenTopic(each, names)).map(({ words, id }) => [words, id]));
+  const chosen = new Map<string, string>();
+  for (const interest of interests) {
+    const name = topicOf(interest, names);
+    if (name !== undefined) {
+      chosen.set(name, interest.id);
+    }
+  }
+  return chosen;
 }
 
 // The profile keeps its hashtags without the '#', which they are shown with.

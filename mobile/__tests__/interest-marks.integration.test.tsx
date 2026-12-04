@@ -8,6 +8,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -223,7 +224,7 @@ describe('the matches read again', () => {
   });
 });
 
-// Partitions: no hashtag and no watched interest. Expected values: the design's "First run", two or three of today's
+// Partitions: no watched interest, with no hashtag and with one. Expected values: the design's "First run", two or three of today's
 // events, faded.
 describe('a User who watches nothing', () => {
   it("sees the first three of today's events by their start, faded", async () => {
@@ -236,6 +237,19 @@ describe('a User who watches nothing', () => {
     expect(looks(MARK, 'faded')).toBe(true);
     expect(looks('동아리 정기공연', 'faded')).toBe(true);
     expect(drawn('AI 특강')).toBe(false);
+  });
+
+  // PR 1015's review: hashtags match nothing, so a User with Onboarding's hashtags and no watched interest watches
+  // nothing and gets today's events, not an empty map.
+  it("sees today's events too when the profile has hashtags", async () => {
+    server.on('POST /lobby', { status: 200, body: { ...LOBBY, profile: { ...LOBBY.profile, hashtags: ['러닝'] } } });
+    server.on('GET /interests', { status: 200, body: [] });
+    server.on('GET /interests/matches', { status: 200, body: { globalEvents: [], quests: [] } });
+
+    await openMain();
+
+    expect(looks(MARK, 'faded')).toBe(true);
+    expect(looks('동아리 정기공연', 'faded')).toBe(true);
   });
 });
 
