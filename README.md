@@ -2,11 +2,11 @@
 
 SNU Now is a social campus map app with a built-in AI assistant for students at Seoul National University's Gwanak
 campus. Students see where the Friends sharing their location are, and use parties (파티) to plan meetups with Friends
-or meet new people. Cafeteria menus, the shuttle, study spaces and campus events are on the same map. The assistant, SNU
+or meet new people. Cafeteria menus, the shuttle, study spaces, and campus events are on the same map. The assistant, SNU
 Now AI, finds parties and events that match what a student is looking for, and plans meals and meetups around timetables
 and walking times, drawing each plan on the map. The app's screens are in Korean.
 
-The system is an Android app, three servers (main, socket and worker) with PostgreSQL and Redis, and an admin site for
+The system is an Android app, three servers (main, socket, and worker) with PostgreSQL and Redis, and an admin site for
 Administrators. Production runs on Amazon EKS at `https://api.snunow.com`.
 
 This README describes the `iteration-5-demo` branch, cut from `5.0/Main` at the end of Iteration 5. The project's
@@ -14,7 +14,7 @@ documents are on the [wiki](https://github.com/snuhcs-course/swpp-2026-project-t
 [Requirements and Specifications](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/Requirements-and-Specifications),
 [Design Documentation](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/Design-Documentation),
 [Testing Documentation](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/Testing-Documentation),
-[DevOps Documentation](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/DevOps-Documentation) and
+[DevOps Documentation](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/DevOps-Documentation), and
 [Beta Testing Plan](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/Beta-Testing-Plan). The code uses
 the domain terms of [GLOSSARY.md](GLOSSARY.md); a party is a `Quest` in the code.
 
@@ -77,7 +77,7 @@ Production holds no demo data: its events are collected from the university, and
 - Docker with Docker Compose 2.24 or later, running, and `openssl`.
 - For the app: JDK 17 and Android Studio with Android SDK Platform and Build-Tools 36, and an ARM Android phone or an
   arm64 emulator with Google Play and a Google account signed in. Kakao's map SDK has ARM libraries only.
-- The team's Kakao keys (REST API, JavaScript and native app keys), which the team shares privately.
+- The team's Kakao keys (REST API, JavaScript, and native app keys), which the team shares privately.
 - An SNU Google account to sign in to the app.
 - For SNU Now AI only: an OpenRouter or Anthropic API key. Without one, every other feature runs.
 - About 30 GB of free disk space for the Android build and Docker's images.
@@ -136,10 +136,10 @@ Then fill in the settings below. Each `.env.example` explains every setting; the
 docker compose --profile demo up --build
 ```
 
-This starts PostgreSQL, Redis and the three servers, loads the campus's Places, the shuttle's stops and line, and adds
+This starts PostgreSQL, Redis, and the three servers, loads the campus's Places, the shuttle's stops and line, and adds
 the demo data: 8 demo Users and their friendships, events today and this week, recruiting parties on every Board, an
-active party and this week's menus. Once you finish Onboarding with an address in `DEMO_ACCOUNT_EMAILS`, you get demo
-Friends, two Friend Requests and a party invitation within 5 seconds. Without `--profile demo` the system starts with no
+active party, and this week's menus. Once you finish Onboarding with an address in `DEMO_ACCOUNT_EMAILS`, you get demo
+Friends, two Friend Requests, and a party invitation within 5 seconds. Without `--profile demo` the system starts with no
 demo data.
 
 - `http://localhost:3000/health/ready` answers 200 once the main server is ready. The socket server is on port 3001.
@@ -158,7 +158,7 @@ Open http://localhost:3100 and sign in with Google as an Administrator. The port
 
 #### Running the app
 
-Start an emulator with Android 16 (API 36), Google Play and `arm64-v8a`, or connect a phone with USB debugging on, then:
+Start an emulator with Android 16 (API 36), Google Play, and `arm64-v8a`, or connect a phone with USB debugging on, then:
 
 ```bash
 cd mobile
@@ -201,16 +201,16 @@ where its acceptance criteria are.
   places.
 - **Use free time between classes with SNU Now AI (US-08):** what fits in a gap between classes, and which Friends are
   free for a meal.
-- **Plan a meetup on the map and get there on time (US-09):** a Plan with the place, the time everyone is free and each
+- **Plan a meetup on the map and get there on time (US-09):** a Plan with the place, the time everyone is free, and each
   person's way there, sent as invitations in one step, with a notification when it is time to leave.
 
 **Campus information in one place**
 
-- **Menus, the shuttle, study spaces and the way to a place (US-10):** the map's 식당, 셔틀버스 and 공부공간 layers and
+- **Menus, the shuttle, study spaces, and the way to a place (US-10):** the map's 식당, 셔틀버스, and 공부공간 layers and
   walking routes, also answered by SNU Now AI.
 - **Book a seat or a group study room at the 관정도서관 (US-11):** through SNU Now AI, after logging in to the library
   in the app; a group study room is booked with Friends once each consents.
-- **The 새내기 가이드 (US-12):** a guide for new students to student IDs, lost and found, the health clinic and other
+- **The 새내기 가이드 (US-12):** a guide for new students to student IDs, lost and found, the health clinic, and other
   everyday matters, with each topic marked on the map.
 
 ### Major progress in Iteration 5
@@ -233,24 +233,57 @@ Iteration 5, "Release and Beta Testing", ran from 2026-11-21 to 2026-12-04.
   before the beta
   ([Testing Documentation, section 5](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/Testing-Documentation#5-alpha--beta-testing)).
 - **SNU Now AI:** several requests in one message, each answered in its own step; study plans, which rank places to
-  study and book a 관정도서관 seat or a group study room; meal plans by walking time, price and cuisine; and an hour
+  study and book a 관정도서관 seat or a group study room; meal plans by walking time, price, and cuisine; and an hour
   said without 오전 or 오후 read as its nearest upcoming time.
 - **The 새내기 가이드** replaces the 새내기 튜토리얼: information only, with facts and links from official pages, found
   from the map's 편의기능 tiles.
-- **Parties and Friends:** 파티 만들기 as a preview of its post, a party marked done as a whole, watched interests
+- **Parties and Friends:** 파티 만들기 as a preview of its post, a party that each member marks done for themselves, as a whole rather than step by step, watched interests
   matched against a fixed list of 22 topics, and Friend Requests shown in the friend panel.
-- **The admin site:** the AI's classification, same-event merging and extra collection switched on its Settings page,
+- **The admin site:** the AI's classification, same-event merging, and extra collection switched on its Settings page,
   without a Release.
 
 The beta test runs from 2026-12-07 to 2026-12-11; its results will be in the Testing Documentation.
 
 ## Demo video
 
-The Iteration 5 demo video: _(to be added)_.
+The Iteration 5 demo is three sets of videos in
+[this Google Drive folder](https://drive.google.com/drive/folders/1p2scDbODimdms7PVqRtX1_25s-P3nvya): a main video, "a
+student's day", which follows one student from a timetable screenshot in the morning to an active party in the evening;
+a video of what changed in Iteration 5; and short videos by feature. All were recorded on two Android phones against
+Production with the Release `snunow/all/26.12.04-4`.
+
+The raw screen recordings the videos were cut from are in
+[the `raw` folder](https://drive.google.com/drive/folders/1BZxetSOKePKFs0b4ME2_BllSqiBXaWdy), unedited, takes that were
+shot again included. "A" and "B" are the two phones:
+
+| Recording | What it shows                                                 |
+| --------- | ------------------------------------------------------------- |
+| A-01      | The tab tour, and the five tabs                               |
+| A-02      | A timetable screenshot read into classes                      |
+| A-03      | Interest topics chosen, and matching events marked on the map |
+| A-04      | A Friend Request sent by Friend ID                            |
+| A-05      | A meal planned with a Friend, and its invitation sent         |
+| A-06      | A meal plan changed by words: a cancelled class, a price      |
+| A-07      | Places to study, and a 관정도서관 seat booked                 |
+| A-08      | Two requests in one message, answered as two steps            |
+| A-10      | A party recruited from an event                               |
+| A-11      | A party joined from an event, and a 한마디 left in its room   |
+| A-12      | A party found by asking SNU Now AI, and joined                |
+| A-13      | 오늘 and 내 정보                                              |
+| A-16      | An activation notice, and joining the active party            |
+| B-01      | Consent asked again after the policies changed                |
+| B-02      | A Friend Request accepted                                     |
+| B-03      | An invitation arriving as a push notification, and accepted   |
+| B-05      | A party activated                                             |
+
+The earlier demos: Iteration 4 in
+[this Google Drive folder](https://drive.google.com/drive/folders/1wo-oUcbG4fUZ31gISO1c6KoxfBKiGgty), Iteration 3 as
+[Team09 iteration3 demo](https://www.youtube.com/watch?v=PB54HriEl-8) on YouTube, and Iterations 1 and 2 in
+[this Google Drive folder](https://drive.google.com/drive/folders/1LnGPIOsQbjt4Or9v-cogjmvhMoUhx7y6).
 
 ## Data sources and attribution
 
-The map data in `main-server/seed/` and on the app's maps, the map itself and the font come from these sources:
+The map data in `main-server/seed/` and on the app's maps, the map itself, and the font come from these sources:
 
 | Source                                                  | Used for                                                                     | Terms                                           |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------- |
@@ -261,6 +294,6 @@ The map data in `main-server/seed/` and on the app's maps, the map itself and th
 | Pretendard                                              | The app's font                                                               | SIL Open Font License 1.1                       |
 
 The app shows "© OpenStreetMap · 국토지리정보원" on every map, with a screen (지도 데이터 출처) that names its sources
-and their licences. The university's pages that the servers collect from (events, menus, the shuttle and the 관정도서관)
+and their licences. The university's pages that the servers collect from (events, menus, the shuttle, and the 관정도서관)
 are listed in the
 [Design Documentation](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/Design-Documentation).
