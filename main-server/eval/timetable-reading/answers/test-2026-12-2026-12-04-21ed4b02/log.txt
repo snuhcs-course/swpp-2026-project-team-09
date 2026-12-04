@@ -120,3 +120,13 @@ snutt-s12-save-light-ios-기본.1 198 ms, 2 calls, 0/0 tokens, failed: APICallEr
 snutt-s12-save-light-ios-기본.2 139 ms, 2 calls, 0/0 tokens, failed: APICallError: HTTP none from OpenRouter
 snutt-s12-save-light-ios-기본.3 136 ms, 2 calls, 0/0 tokens, failed: APICallError: HTTP none from OpenRouter
 Wrote /Users/fyoon/Developments/IdeaProjects/swpp-2026-project-team-09/.claude/worktrees/agent-a138cd169f28e4a03/main-server/eval/timetable-reading/results/2026-12-04-21ed4b02.md
+Run test-2026-12-2026-12-04-21ed4b02 at f13cc26b43d14e11858afbbca1e82b85566a9fca, prompt version 8d49a9bd2ea5 (BLOCK_INSTRUCTIONS, END_INSTRUCTIONS, GRID_INSTRUCTIONS, ID_TEXT_INSTRUCTIONS, WHOLE_INSTRUCTIONS)
+snutt-s09-shot-light-ios-기본.1 10030 ms, 2 calls, 10482/2872 tokens, mapped true
+snutt-s10-save-dark-android-기본.3 12298 ms, 2 calls, 8984/3001 tokens, mapped true
+snutt-s11-shot-dark-android-기본.1 13144 ms, 2 calls, 9124/4555 tokens, mapped true
+snutt-s11-shot-dark-android-기본.2 15664 ms, 2 calls, 9124/4116 tokens, mapped true
+snutt-s11-shot-dark-android-기본.3 11151 ms, 2 calls, 9124/3831 tokens, mapped true
+snutt-s12-save-light-ios-기본.1 9537 ms, 2 calls, 9306/2580 tokens, mapped true
+snutt-s12-save-light-ios-기본.2 10242 ms, 2 calls, 9306/3045 tokens, mapped true
+snutt-s12-save-light-ios-기본.3 8431 ms, 2 calls, 9306/2726 tokens, mapped true
+Wrote /Users/fyoon/Developments/IdeaProjects/swpp-2026-project-team-09/.claude/worktrees/agent-a138cd169f28e4a03/main-server/eval/timetable-reading/results/2026-12-04-f13cc26b.md

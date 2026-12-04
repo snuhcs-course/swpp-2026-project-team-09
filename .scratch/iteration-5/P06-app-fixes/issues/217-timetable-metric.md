@@ -1,7 +1,7 @@
 # 217: The timetable reading's metric on the frozen test set, declared before it is run
 
 Parent: [P06 spec](../spec.md)
-Status: in-progress (rules declared and built; PRs 1005 and 1006 are merged; the metric run is next)
+Status: in-progress (the metric run is made and recorded; the PR waits for review)
 
 Built on PR 1005 ([213](213-server-finds-blocks.md), the server finds the blocks) and PR 1006 ([215](215-timetable-test-set.md), the test set), both merged into `5.0/Main`, which is merged into this branch; the run is made on this branch's head, whose reading code is `5.0/Main`'s.
 
@@ -77,6 +77,51 @@ The check run of 2026-12-03 read all 40 pictures before the metric. Two things w
 
 Blocks found, times right, invented blocks and the readings that lost their grid were changed by nothing seen in that run; on the 30 untuned pictures they are test figures. The pass mark was set before the check run and committed after it (the set's README), and is unchanged here. The results say this in their own section.
 
+## The metric run (2026-12-04)
+
+Run `test-2026-12-2026-12-04-21ed4b02`: 120 readings through OpenRouter at `21ed4b02`, one after another, with no rule, truth, threshold or prompt changed afterwards. Results: `main-server/eval/timetable-reading/results/2026-12-04-f13cc26b.md`; the run's first results file as it came, before the reread, is `results/2026-12-04-21ed4b02.md`.
+
+**What went wrong, and what was read again.** Eight readings failed because OpenRouter calls returned no HTTP status and no tokens, within a second or so: snutt-s09.1, snutt-s10.3, all three of snutt-s11, and all three of snutt-s12. That is a technical failure, not the reading's outcome, so only those eight were read again, at `f13cc26b`. That commit adds the `REREAD` option and records the OpenRouter platform per call; how a reading is made did not change. Each of the eight files is marked `reread`. None of the eight failed again, so no reading was made a third time. Two readings hit the route's 24 s deadline (everytime-s10.3, and snutt-s10.2 after 47.6 s of wall time). They are the reading's own outcome, the route's 503, and are kept as failed, scored as no block read.
+
+**Which run is final.** The final figures are the run with the eight readings made again (`results/2026-12-04-f13cc26b.md`). The first pass, with those eight counted as no block read, gave 86.2% of blocks all right on all 40 pictures, below the pass mark, and 91.7% on the 30 untuned pictures (`results/2026-12-04-21ed4b02.md`, committed as it came in 953aefe6). Six of the eight are of tuned pictures and two of untuned ones (snutt-s12). The rule to read again only the readings a technical failure stopped, and never those the 24 s deadline cut, was set before the run. Nothing else was changed after the results were seen: no scorer rule, truth, threshold or prompt.
+
+**Readings that failed, by reason.**
+
+| Reason                                       | Readings                        | How they count                                    |
+| -------------------------------------------- | ------------------------------- | ------------------------------------------------- |
+| The route's 24 s deadline                    | 2: everytime-s10.3, snutt-s10.2 | Failed: no block read                             |
+| The provider's calls returned no HTTP status | 8                               | Read once more; all 8 succeeded and count as read |
+
+**Spend:** 249 calls, 1.13M input and 0.37M output tokens, USD 0.30 with the reread, at the provider's price that OpenRouter passes on. A reading's median was 9.6 s, p90 15.7 s.
+
+**Platforms:** OpenRouter does not say which platform served a call in the model id. This run's first 112 readings did not record the platform. The 8 readings made again did: 16 calls, 9 Anthropic, 5 Google, 2 Azure. So the run mixes platforms, as the server's calls do.
+
+|                                      | All 40 pictures                    | 30 untuned pictures                |
+| ------------------------------------ | ---------------------------------- | ---------------------------------- |
+| **Blocks all right** (pass mark 90%) | **92.9%** (86.7–97.4), at or above | **93.9%** (87.6–98.3), at or above |
+| Blocks found                         | 95.9% (90.0–100.0)                 | 97.7% (92.7–100.0)                 |
+| Times right (start and end ±5 min)   | 95.9% (90.0–100.0)                 | 97.7% (92.7–100.0)                 |
+| Names right                          | 93.2% (87.0–97.6)                  | 94.3% (87.9–98.6)                  |
+| Rooms right                          | 95.7% (89.8–99.7)                  | 97.3% (92.2–100.0)                 |
+| Whole timetables all right           | 77.5% (65.8–87.5), 93/120          | 76.7% (62.2–88.9), 69/90           |
+| pass@3                               | 85.0% (70.9–92.9)                  | 83.3% (66.4–92.7)                  |
+| pass^3                               | 65.0% (49.5–77.9)                  | 66.7% (48.8–80.8)                  |
+| SNUTT, blocks all right              | 94.3% (88.3–98.5), 30 pictures     | 93.5% (85.4–98.9), 23 pictures     |
+| 에브리타임, blocks all right         | 88.6% (70.6–98.2), 10 pictures     | 95.5% (91.1–98.9), 7 pictures      |
+| Invented / weekend blocks set aside  | 0 / 3 (snutt-s09)                  | 0 / 0                              |
+
+N is 1,128 truth blocks over 120 readings of 40 pictures, and 792 over 90 readings of 30 pictures. The intervals are 95%: a picture bootstrap for blocks and readings, Wilson for pass@3 and pass^3. By capture, blocks all right is 94.0% for exports and 91.9% for screenshots on all 40.
+
+**Failure analysis, by cause:**
+
+- **The grid's mapping refused:** 32 blocks missed in 5 readings of snutt-s03 and everytime-s10. Both pictures are scrolled with no day header, the whole picture's reading had no day labels, and every block was left out (`no-day`).
+- **The 24 s deadline:** 14 blocks missed in 2 failed readings, everytime-s10.3 and snutt-s10.2.
+- **Names where only the spaces differ:** 31 blocks in 17 readings of 10 pictures. A space is added where a line broke inside a word, or one is left out.
+- **Rooms:** 3 blocks of snutt-r02, whose printed `3-105/3-106` the app cannot store.
+- No time was wrong on a found block, and no block was invented.
+
+**Which figures are from pictures the reading had never met.** The 30 untuned pictures had not been used to choose any rule, prompt or check before the check run of 2026-12-03. On them, blocks found (97.7%), times right (97.7%), invented blocks (0) and the readings that lost their grid are test figures. Rooms and names are not. The room check of ticket 216 and this ticket's cut-mark rule for names were both chosen after the check run's results on these same 40 pictures were seen. So rooms right, names right, and blocks all right and whole timetables through them, are figures on pictures looked at once, on the 30 as on the 40. They pass the mark, but they are not a measure on unseen pictures.
+
 ## What this ticket builds
 
 - `eval/timetable-reading/test-set.ts`: the set's 40 pictures (PNG or JPEG), truth, each picture's app, timetable, capture, mode and device from its name, the tuned list and the weekend blocks each picture shows.
@@ -114,7 +159,18 @@ The failure analysis of the dry check: 39 blocks missed in the 6 readings of snu
 
 ## The check run is a different method
 
-The check run of 2026-12-03 (`answers/test-2026-12-t1/`) was made with `read.experiment.ts`, whose defaults are not the route's: the text read after the layout, not in parallel (`PARALLEL` off, `parallel: false`; the server's `DEFAULT_GRID_OPTIONS` has `parallel: true`), a 120 s timeout instead of one 24 s deadline over the whole reading, 6,000 output tokens a call instead of 16,000, the cache off, and its scores taken with `checkedReading` without the `placed` flag or the grid's sides. Its figures (`report.md`, and the dry check here) are therefore a different method's, not the reading Users get. The metric runner does not use those defaults: it reads as `TimetableReadingService.read` does. PR 1005's latest head keeps those defaults in `read.experiment.ts`; anything measured with them is the sequential method.
+The check run of 2026-12-03 (`answers/test-2026-12-t1/`) was made with `read.experiment.ts`, whose settings differ from the route the metric reads on. Checked against the code, the differences are exactly these:
+
+|                      | Check run (`read.experiment.ts` defaults)                        | Metric run, and the server on its `default` key                                                                                                                                                                                                 |
+| -------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Route                | Anthropic API, `claude-haiku-5-5` (`anthropicModel`)             | OpenRouter, `anthropic/claude-haiku-5.5` (`openRouterModel`)                                                                                                                                                                                    |
+| Effort               | `medium` sent on every call (`anthropicOptions` in `adapter.ts`) | none sent: `openRouterModel` has no effort option, and OpenRouter's provider reads only `providerOptions.openrouter` (`@openrouter/ai-sdk-provider`, `doGenerate`), so the model's default applies. The server on this route sends none either. |
+| Text call            | after the layout (`parallel: false`)                             | in parallel with the layout (`DEFAULT_GRID_OPTIONS`, `parallel: true`)                                                                                                                                                                          |
+| Deadline             | 120 s per call                                                   | one 24 s deadline over the finding and every call                                                                                                                                                                                               |
+| Output tokens a call | 6,000                                                            | 16,000                                                                                                                                                                                                                                          |
+| Scoring              | `checkedReading` without `placed` or the grid's sides            | with them, as the route serves                                                                                                                                                                                                                  |
+
+The cache is not a difference: the check run had it off, and the OpenRouter route caches nothing. ADR 0013 calls runs on the two routes different conditions, compared only when a run says so ("Runs on the two paths are different conditions"). So the check run's figures (`report.md`, and the dry check here) are a different method's and a different route's, not the reading Users get on the `default` key. PR 1005's latest head keeps those defaults in `read.experiment.ts`.
 
 ## What else to know before the run
 
@@ -128,11 +184,11 @@ The check run of 2026-12-03 (`answers/test-2026-12-t1/`) was made with `read.exp
 - [x] One command reads the frozen set 3 times per picture as the server does, saves every answer and writes the results file with both reports and a failure analysis; a second command scores saved answers without the model.
 - [x] Unit tests of the scorer's rules; those fixing a fault failed first.
 - [x] The dry check on the check run's answers, compared with its `report.md`, every difference explained.
-- [ ] The metric run at the commit where PR 1005 is merged into `5.0/Main` (PR 1006 is merged), its answers and results committed, in a follow-up PR.
+- [x] The metric run on this branch's head after PRs 1005 and 1006 merged, its answers and results committed in this PR.
 
 ## Comments
 
 ### Agent usage (2026-12-04)
 
-- Agent time: about 2 h 30 min (an estimate), this session alone: reading the two PRs and their reviews, the scorer and runner, the tests, the dry check and this ticket; then merging `5.0/Main` and PR 1005's latest head, the weekend rule (twice), the review fixes and the dry check again.
-- Tokens: the app does not report the split for this session. Estimate: about 12M input in total, nearly all of it cache reads, about 0.5M cache writes, and about 110,000 output; no subagents.
+- Agent time: about 3 h 15 min (an estimate), this session alone: reading the two PRs and their reviews, the scorer and runner, the tests, the dry check and this ticket; then merging `5.0/Main` and PR 1005's latest head, the weekend rule (twice), the review fixes and the dry check again; the route's change to OpenRouter, the metric run (about 25 minutes of it waiting on the model) and the reread.
+- Tokens: the app does not report the split for this session. Estimate: about 16M input in total, nearly all of it cache reads, about 0.6M cache writes, and about 140,000 output; no subagents.
