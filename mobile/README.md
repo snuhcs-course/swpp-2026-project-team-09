@@ -521,10 +521,10 @@ again. "로그아웃" signs out, with an answer or without.
 In the mock build the phone keeps the account's consent too, as `mockAccountConsent`, which a sign-out leaves and the
 mock's sign-in copies, so the screen asks once on the phone; the mock's Lobby leaves the copy as it is.
 
-The Onboarding screen (`src/screens/onboarding/`) starts from what the sign-in suggested: the name and the department,
-each with the badge "Google 계정에서 가져옴" until the User changes that field. The department is a name from the
-lists in `departments.ts`, found by a search. "저장하고 시작하기" is enabled once a name and a department are there: it
-calls `completeOnboarding` and then `finishOnboarding`, and a save that failed says so in a toast and leaves the form.
+The Onboarding screen (`src/screens/onboarding/`) shows the name and the department that the sign-in suggested as fixed
+fields, with the line "이름과 학과는 SNU 계정에서 가져와요"; a department the account does not give stays empty. The mock
+sign-in gives none. "저장하고 시작하기" calls `completeOnboarding` and then `finishOnboarding`, and a save that failed
+says so in a toast and leaves the form.
 "로그아웃" signs out. Nothing on the screen leads back.
 
 The main screen (`src/screens/main/`) is the `Main` wireframe and the first tab: the map on the whole campus with the
