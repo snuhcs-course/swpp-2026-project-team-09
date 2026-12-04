@@ -33,11 +33,11 @@ const SIGNS: RegExp[] = [
 
 // A draw or first come that a review of papers, an interview or a screening call follows on its line, or that follows
 // an interview, still picks: "선발방법: 추첨 후 면접", "선발 방법: 선착순 및 면접", "selected by lottery after an interview",
-// "After a short interview, participants will be selected by lottery". A contest's judging (본선 심사) or a film
-// screening after a draw picks nobody.
+// "After a short interview, participants will be selected by lottery", "면접 및 추첨으로 30명 선발". A contest's judging
+// (본선 심사) or a film screening after a draw picks nobody.
 const PICKING = String.raw`면접|면담|서류\s*(?:심사|검토|평가|전형)|interview|pre-?screening|phone\s+screening|screening\s+(?:call|interview)`;
 const THEN_PICKED = new RegExp(String.raw`(?:${FIRST_COME.source})[^\n]{0,20}?(?:${PICKING})`, 'iu');
-const PICKED_THEN = new RegExp(String.raw`\binterview\b[^\n]{0,40}?(?:${FIRST_COME.source})`, 'iu');
+const PICKED_THEN = new RegExp(String.raw`(?:\binterviews?\b|면접|면담)[^\n]{0,40}?(?:${FIRST_COME.source})`, 'iu');
 
 export function choosesParticipants(text: string): boolean {
   if (THEN_PICKED.test(text) || PICKED_THEN.test(text)) return true;
