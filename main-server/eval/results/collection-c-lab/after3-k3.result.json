@@ -1,0 +1,2025 @@
+{
+ "name": "after3-k3",
+ "model": "anthropic/claude-haiku-5.5",
+ "posts": [
+  {
+   "id": "c-003",
+   "title": "[환경대학원 제262차 콜로키움]Seeing Walkable Cities Through Street View Images and AI: Why",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-20T04:00:00.000Z",
+     "end": "2026-11-20T05:00:00.000Z",
+     "placeId": "63185fa4-2b2f-573c-956c-d6e9c1766283",
+     "overPeriod": false,
+     "published": true,
+     "title": "[환경대학원 제262차 콜로키움]Seeing Walkable Cities Through Street View Images and AI: Why"
+    }
+   ]
+  },
+  {
+   "id": "c-004",
+   "title": "HPOD(하버드장애프로젝트) 온오프라인 공개 강연 안내",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-24T03:30:00.000Z",
+     "end": "2026-11-24T05:30:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "HPOD(하버드장애프로젝트) 온오프라인 공개 강연 안내"
+    }
+   ]
+  },
+  {
+   "id": "c-009",
+   "title": "[중앙도서관]논문 준비부터 투고까지! 2026학년도 2학기 논문작성 집중주간 안내(11. 9.~11. 13.)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-08T15:00:00.000Z",
+     "end": "2026-11-13T14:59:00.000Z",
+     "placeId": null,
+     "overPeriod": true,
+     "published": false,
+     "title": "[중앙도서관]논문 준비부터 투고까지! 2026학년도 2학기 논문작성 집중주간 안내(11. 9.~11. 13.)"
+    }
+   ]
+  },
+  {
+   "id": "c-010",
+   "title": "헬스케어융합학과 11월 연구세미나 개최 안내 (11.9.월 12시-13시)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-09T03:00:00.000Z",
+     "end": "2026-11-09T04:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "헬스케어융합학과 11월 연구세미나 개최 안내 (11.9.월 12시-13시)"
+    }
+   ]
+  },
+  {
+   "id": "c-011",
+   "title": "2027 서울대학교 대학원생 주도 국제 심포지엄 “Intergenerational Learning in East Asia” 안내",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2027-01-06T15:00:00.000Z",
+     "end": null,
+     "placeId": "fb701d23-697e-506b-b4cb-148b05348461",
+     "overPeriod": false,
+     "published": false,
+     "title": "2027 서울대학교 대학원생 주도 국제 심포지엄 “Intergenerational Learning in East Asia” 안내"
+    }
+   ]
+  },
+  {
+   "id": "c-013",
+   "title": "「제1회 과학데이터혁신 경진대회」 최종 발표 · 시상식에 초대합니다",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-25T09:00:00.000Z",
+     "end": "2026-11-25T12:00:00.000Z",
+     "placeId": "0d9cbe77-a4dd-5a83-8646-9f680be515ab",
+     "overPeriod": false,
+     "published": true,
+     "title": "「제1회 과학데이터혁신 경진대회」 최종 발표 · 시상식에 초대합니다"
+    }
+   ]
+  },
+  {
+   "id": "c-020",
+   "title": "에너지신산업 혁신융합대학 Energy Up! 역량강화 세미나 Series '샤'랑해요, 10번째 이야기",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-09T03:30:00.000Z",
+     "end": "2026-12-09T04:30:00.000Z",
+     "placeId": "6c8a4291-b1d2-5fc2-a2e8-9252798ca2d2",
+     "overPeriod": false,
+     "published": true,
+     "title": "에너지신산업 혁신융합대학 Energy Up! 역량강화 세미나 Series '샤'랑해요, 10번째 이야기"
+    }
+   ]
+  },
+  {
+   "id": "c-022",
+   "title": "서울대-홋카이도대 학술교류워크숍 \"SDGs 달성을 향한 한일 신진 인문학연구자의 책임과 전망\"",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-30T04:00:00.000Z",
+     "end": "2026-11-30T09:00:00.000Z",
+     "placeId": "b38b9df6-bbc3-5dab-93dc-fdbb1a86b46b",
+     "overPeriod": false,
+     "published": true,
+     "title": "서울대-홋카이도대 학술교류워크숍 \"SDGs 달성을 향한 한일 신진 인문학연구자의 책임과 전망\""
+    }
+   ]
+  },
+  {
+   "id": "c-024",
+   "title": "SNU The Day After Forum —「우리가 몰랐던 북한」 (11/20 금)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-20T05:00:00.000Z",
+     "end": "2026-11-20T08:00:00.000Z",
+     "placeId": "7d9530c7-5b40-5916-8ac7-9dac878eefd3",
+     "overPeriod": false,
+     "published": true,
+     "title": "SNU The Day After Forum —「우리가 몰랐던 북한」 (11/20 금)"
+    }
+   ]
+  },
+  {
+   "id": "c-025",
+   "title": "서울대학교 데이터사이언스대학원 2027년도 겨울방학·상반기 Research Intern 모집",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-029",
+   "title": "제137차 월례집담회 역사연구소 \"고전의 탄생, 삼국유사\"",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-02T05:00:00.000Z",
+     "end": null,
+     "placeId": "365e548c-8c98-583c-b1cb-9882f4b8019f",
+     "overPeriod": false,
+     "published": true,
+     "title": "제137차 월례집담회 역사연구소 \"고전의 탄생, 삼국유사\""
+    }
+   ]
+  },
+  {
+   "id": "c-031",
+   "title": "HD현대 런치설명회 및 채용상담 안내(12/10)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-10T03:30:00.000Z",
+     "end": "2026-12-10T04:30:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88",
+     "overPeriod": false,
+     "published": true,
+     "title": "HD현대 런치설명회 및 채용상담 안내(12/10) · 런치설명회"
+    },
+    {
+     "start": "2026-12-10T01:00:00.000Z",
+     "end": "2026-12-10T08:00:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88",
+     "overPeriod": false,
+     "published": true,
+     "title": "HD현대 런치설명회 및 채용상담 안내(12/10) · 채용상담회"
+    }
+   ]
+  },
+  {
+   "id": "c-036",
+   "title": "[경력개발센터]국방과학연구소 채용설명회 안내(11/23)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-23T04:00:00.000Z",
+     "end": null,
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88",
+     "overPeriod": false,
+     "published": true,
+     "title": "[경력개발센터]국방과학연구소 채용설명회 안내(11/23)"
+    }
+   ]
+  },
+  {
+   "id": "c-037",
+   "title": "AI 강연시리즈「AI 시대의 삶을 다시 생각하기」제3회 콜로키움 개최-오민환 교수(서울대 데이터사이언스학과)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-24T07:00:00.000Z",
+     "end": "2026-11-24T09:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658",
+     "overPeriod": false,
+     "published": true,
+     "title": "AI 강연시리즈「AI 시대의 삶을 다시 생각하기」제3회 콜로키움 개최-오민환 교수(서울대 데이터사이언스학과)"
+    }
+   ]
+  },
+  {
+   "id": "c-046",
+   "title": "기업의 물리적 기후위험 관리와 기후보험의 역할",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-19T05:30:00.000Z",
+     "end": "2026-11-19T07:20:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "기업의 물리적 기후위험 관리와 기후보험의 역할"
+    }
+   ]
+  },
+  {
+   "id": "c-047",
+   "title": "[국가미래전략원 글로벌 한국 클러스터]\"광복 100주년, 한국의 중장기 외교안보전략\" 11/25 (수) 공개포럼 안내",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-25T05:00:00.000Z",
+     "end": "2026-11-25T06:50:00.000Z",
+     "placeId": "25a808d1-23d1-5192-8a9a-2a54da89bea6",
+     "overPeriod": false,
+     "published": true,
+     "title": "[국가미래전략원 글로벌 한국 클러스터]\"광복 100주년, 한국의 중장기 외교안보전략\" 11/25 (수) 공개포럼 안내"
+    }
+   ]
+  },
+  {
+   "id": "c-048",
+   "title": "제1178회「정책&지식」포럼 개최 안내",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-01T02:50:00.000Z",
+     "end": null,
+     "placeId": "35f320b9-1ee8-513d-bfdc-e313893a06bd",
+     "overPeriod": false,
+     "published": true,
+     "title": "제1178회「정책&지식」포럼 개최 안내"
+    }
+   ]
+  },
+  {
+   "id": "c-055",
+   "title": "[국가미래전략원 글로벌 한국 클러스터]\"미중패권전쟁의 진화과정과 한국의 당면과제\" 11/24 (화) 대담회 안내",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-24T07:30:00.000Z",
+     "end": "2026-11-24T09:00:00.000Z",
+     "placeId": "44b64312-1122-5bb0-8cfc-25f5b185a11c",
+     "overPeriod": false,
+     "published": true,
+     "title": "[국가미래전략원 글로벌 한국 클러스터]\"미중패권전쟁의 진화과정과 한국의 당면과제\" 11/24 (화) 대담회 안내"
+    }
+   ]
+  },
+  {
+   "id": "c-058",
+   "title": "[서울대학교 창업 동아리 SNAAC](선착순 마감!!) 🍕 Bluepoint in 피자파티 참가자 모집!!",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-30T09:30:00.000Z",
+     "end": null,
+     "placeId": "75280140-f0f3-5a5d-97c7-9e7581e5f0a3",
+     "overPeriod": false,
+     "published": true,
+     "title": "[서울대학교 창업 동아리 SNAAC](선착순 마감!!) 🍕 Bluepoint in 피자파티 참가자 모집!!"
+    }
+   ]
+  },
+  {
+   "id": "c-066",
+   "title": "10,000보 드림 챌린지 보조 봉사 - 대학생활문화원 이웃사랑 11월 1차 특별단기봉사활동 및 나눔교육 참여자 모집",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-19T00:00:00.000Z",
+     "end": "2026-11-19T04:30:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "10,000보 드림 챌린지 보조 봉사 - 대학생활문화원 이웃사랑 11월 1차 특별단기봉사활동 및 나눔교육 참여자 모집 · 봉사 활동"
+    },
+    {
+     "start": "2026-11-19T04:30:00.000Z",
+     "end": "2026-11-19T05:30:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "10,000보 드림 챌린지 보조 봉사 - 대학생활문화원 이웃사랑 11월 1차 특별단기봉사활동 및 나눔교육 참여자 모집 · 나눔 교육 및 식사 제공"
+    }
+   ]
+  },
+  {
+   "id": "c-067",
+   "title": "[창업지원단]베이스벤처스 이태양 대표 초청 창업 런치 토크",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-12T03:30:00.000Z",
+     "end": "2026-11-12T05:00:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88",
+     "overPeriod": false,
+     "published": true,
+     "title": "[창업지원단]베이스벤처스 이태양 대표 초청 창업 런치 토크"
+    }
+   ]
+  },
+  {
+   "id": "c-068",
+   "title": "불교철학 초청강연「불성(佛性)과 초목성불(草木成佛)설: 담연, 안연, 그리고 16자 게송」- 가광좌 교수(서남교통대학교)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-09T07:00:00.000Z",
+     "end": "2026-12-09T09:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658",
+     "overPeriod": false,
+     "published": true,
+     "title": "불교철학 초청강연「불성(佛性)과 초목성불(草木成佛)설: 담연, 안연, 그리고 16자 게송」- 가광좌 교수(서남교통대학교)"
+    }
+   ]
+  },
+  {
+   "id": "c-072",
+   "title": "SNUDataScienceSeminar 11.11(수) 9시: Self-Improving AI Agents and Domain Scaling",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-11T00:00:00.000Z",
+     "end": "2026-11-11T01:30:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "SNUDataScienceSeminar 11.11(수) 9시: Self-Improving AI Agents and Domain Scaling"
+    }
+   ]
+  },
+  {
+   "id": "c-075",
+   "title": "베리타스 실천: 눈과 마음 2026 《나란히 다르게》",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-02T01:00:00.000Z",
+     "end": null,
+     "placeId": "7af605cb-1cc1-5647-be70-ab054fa12173",
+     "overPeriod": false,
+     "published": true,
+     "title": "베리타스 실천: 눈과 마음 2026 《나란히 다르게》 (1회차)"
+    },
+    {
+     "start": "2026-12-03T01:00:00.000Z",
+     "end": "2026-12-03T09:00:00.000Z",
+     "placeId": "7af605cb-1cc1-5647-be70-ab054fa12173",
+     "overPeriod": false,
+     "published": true,
+     "title": "베리타스 실천: 눈과 마음 2026 《나란히 다르게》 (2회차)"
+    }
+   ]
+  },
+  {
+   "id": "c-078",
+   "title": "SNU Commons 융합 미디어 작품 공모전 참가 안내",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-10T05:00:00.000Z",
+     "end": null,
+     "placeId": "fb701d23-697e-506b-b4cb-148b05348461",
+     "overPeriod": false,
+     "published": true,
+     "title": "SNU Commons 융합 미디어 작품 공모전 참가 안내"
+    }
+   ]
+  },
+  {
+   "id": "c-081",
+   "title": "[언론정보연구소]11/27 (금) 국제학술대회 〈Technocultures of Futurity in East Asia〉 안내",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-27T04:30:00.000Z",
+     "end": "2026-11-27T08:40:00.000Z",
+     "placeId": "75603b55-0960-5e45-8834-132204abb65b",
+     "overPeriod": false,
+     "published": true,
+     "title": "[언론정보연구소]11/27 (금) 국제학술대회 〈Technocultures of Futurity in East Asia〉 안내"
+    }
+   ]
+  },
+  {
+   "id": "c-088",
+   "title": "미래팀 콜로키움 “Love’s Labor, or The Love Affair with Work”(12/11 Irving Goh 교수)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-11T07:00:00.000Z",
+     "end": "2026-12-11T09:00:00.000Z",
+     "placeId": "a0d034af-e5b5-566f-b8a3-5f3cd037dc12",
+     "overPeriod": false,
+     "published": true,
+     "title": "미래팀 콜로키움 “Love’s Labor, or The Love Affair with Work”(12/11 Irving Goh 교수)"
+    }
+   ]
+  },
+  {
+   "id": "c-091",
+   "title": "[한국정책지식센터]제1175회「정책&지식」포럼 개최 안내(11월 10일(화))",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-10T02:50:00.000Z",
+     "end": null,
+     "placeId": "35f320b9-1ee8-513d-bfdc-e313893a06bd",
+     "overPeriod": false,
+     "published": true,
+     "title": "[한국정책지식센터]제1175회「정책&지식」포럼 개최 안내(11월 10일(화))"
+    }
+   ]
+  },
+  {
+   "id": "c-094",
+   "title": "철학사상연구소 제263회 정례 콜로키움 개최(탄밍란(譚明冉) 교수-난카이대학교)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-01T06:00:00.000Z",
+     "end": "2026-12-01T08:00:00.000Z",
+     "placeId": "e5a2dbcd-63b2-593a-8202-d690a67ad658",
+     "overPeriod": false,
+     "published": true,
+     "title": "철학사상연구소 제263회 정례 콜로키움 개최(탄밍란(譚明冉) 교수-난카이대학교)"
+    }
+   ]
+  },
+  {
+   "id": "c-096",
+   "title": "[한국정책지식센터]제1177회「정책&지식」포럼 개최 안내(11월 24일(화))",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-24T02:50:00.000Z",
+     "end": null,
+     "placeId": "35f320b9-1ee8-513d-bfdc-e313893a06bd",
+     "overPeriod": false,
+     "published": true,
+     "title": "[한국정책지식센터]제1177회「정책&지식」포럼 개최 안내(11월 24일(화))"
+    }
+   ]
+  },
+  {
+   "id": "c-104",
+   "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-23T05:00:00.000Z",
+     "end": "2026-12-23T07:00:00.000Z",
+     "placeId": "c92fdc59-fdb7-55a6-be60-3b17a370b2a7",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 · 이공계열 대학원생을 위한 영어논문작성법· 2강: Methodology + Results"
+    },
+    {
+     "start": "2026-12-29T05:00:00.000Z",
+     "end": "2026-12-29T07:00:00.000Z",
+     "placeId": "c92fdc59-fdb7-55a6-be60-3b17a370b2a7",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 · 이공계열 대학원생을 위한 영어논문작성법 · 3강: Introduction + Discussion"
+    },
+    {
+     "start": "2026-12-30T05:00:00.000Z",
+     "end": "2026-12-30T07:00:00.000Z",
+     "placeId": "c92fdc59-fdb7-55a6-be60-3b17a370b2a7",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 · 이공계열 대학원생을 위한 영어논문작성법· 4강 : 투고 실무 (Cover letter, Response letter) + AI 활용"
+    },
+    {
+     "start": "2026-12-22T05:00:00.000Z",
+     "end": "2026-12-22T07:00:00.000Z",
+     "placeId": "c92fdc59-fdb7-55a6-be60-3b17a370b2a7",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법 · 이공계열 대학원생을 위한 영어논문작성법· 1강: 영어논문작성의 기초"
+    }
+   ]
+  },
+  {
+   "id": "c-106",
+   "title": "함께 만드는 디저트 베이킹",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-07-06T10:00:00.000Z",
+     "end": "2026-07-06T13:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "함께 만드는 디저트 베이킹 · 오리엔테이션 및 버터떡 만들기 (재료 계량·성형·굽기·포장, 함께 시식)"
+    },
+    {
+     "start": "2026-07-13T10:00:00.000Z",
+     "end": "2026-07-13T13:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "함께 만드는 디저트 베이킹 · 휘낭시에 만들기 및 함께 시식·나눔"
+    },
+    {
+     "start": "2026-07-20T10:00:00.000Z",
+     "end": "2026-07-20T13:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "함께 만드는 디저트 베이킹 · 헬로키티 마들렌 만들기 및 함께 시식·나눔"
+    },
+    {
+     "start": "2026-07-27T10:00:00.000Z",
+     "end": "2026-07-27T13:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "함께 만드는 디저트 베이킹 · 레드벨벳 청크 쿠키 만들기 (초코칩·견과·플레인 등), 포장·선물"
+    },
+    {
+     "start": "2026-08-03T10:00:00.000Z",
+     "end": "2026-08-03T13:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "함께 만드는 디저트 베이킹 · 미니 파운드케이크 만들기, 포장·선물 및 만족도 조사"
+    }
+   ]
+  },
+  {
+   "id": "c-111",
+   "title": "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-09-15T15:00:00.000Z",
+     "end": null,
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": false,
+     "title": "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치 (1회차)"
+    },
+    {
+     "start": "2026-09-22T15:00:00.000Z",
+     "end": null,
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": false,
+     "title": "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치 (2회차)"
+    },
+    {
+     "start": "2026-09-29T15:00:00.000Z",
+     "end": null,
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": false,
+     "title": "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치 (3회차)"
+    },
+    {
+     "start": "2026-10-13T15:00:00.000Z",
+     "end": null,
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": false,
+     "title": "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치 (4회차)"
+    },
+    {
+     "start": "2026-10-27T15:00:00.000Z",
+     "end": null,
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": false,
+     "title": "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치 (5회차)"
+    }
+   ]
+  },
+  {
+   "id": "c-113",
+   "title": "[LnL 학생만 신청가능] LnL 스토리텔링 기반 글로벌 시민교육 동화책 출판 프로젝트",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-08T10:00:00.000Z",
+     "end": "2026-10-08T13:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": true,
+     "title": "[LnL 학생만 신청가능] LnL 스토리텔링 기반 글로벌 시민교육 동화책 출판 프로젝트 (1회차)"
+    },
+    {
+     "start": "2026-10-15T10:00:00.000Z",
+     "end": "2026-10-15T13:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": true,
+     "title": "[LnL 학생만 신청가능] LnL 스토리텔링 기반 글로벌 시민교육 동화책 출판 프로젝트 (2회차)"
+    },
+    {
+     "start": "2026-10-22T10:00:00.000Z",
+     "end": "2026-10-22T13:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": true,
+     "title": "[LnL 학생만 신청가능] LnL 스토리텔링 기반 글로벌 시민교육 동화책 출판 프로젝트 (3회차)"
+    },
+    {
+     "start": "2026-10-29T10:00:00.000Z",
+     "end": "2026-10-29T13:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": true,
+     "title": "[LnL 학생만 신청가능] LnL 스토리텔링 기반 글로벌 시민교육 동화책 출판 프로젝트 (4회차)"
+    },
+    {
+     "start": "2026-11-05T10:00:00.000Z",
+     "end": "2026-11-05T13:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": true,
+     "title": "[LnL 학생만 신청가능] LnL 스토리텔링 기반 글로벌 시민교육 동화책 출판 프로젝트 (5회차)"
+    },
+    {
+     "start": "2026-11-12T10:00:00.000Z",
+     "end": "2026-11-12T13:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": true,
+     "title": "[LnL 학생만 신청가능] LnL 스토리텔링 기반 글로벌 시민교육 동화책 출판 프로젝트 (6회차)"
+    },
+    {
+     "start": "2026-11-19T10:00:00.000Z",
+     "end": "2026-11-19T13:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": true,
+     "title": "[LnL 학생만 신청가능] LnL 스토리텔링 기반 글로벌 시민교육 동화책 출판 프로젝트 (7회차)"
+    }
+   ]
+  },
+  {
+   "id": "c-115",
+   "title": "[2시간, 9/16] 스피치 OpenLnL 26년 2학기",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-09-16T10:00:00.000Z",
+     "end": "2026-09-16T12:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": true,
+     "title": "[2시간, 9/16] 스피치 OpenLnL 26년 2학기"
+    }
+   ]
+  },
+  {
+   "id": "c-116",
+   "title": "2026학년도 2학기 힐링요가 프로그램(6회차 11/20 금요일)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-20T02:40:00.000Z",
+     "end": "2026-11-20T03:40:00.000Z",
+     "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026학년도 2학기 힐링요가 프로그램(6회차 11/20 금요일)"
+    }
+   ]
+  },
+  {
+   "id": "c-120",
+   "title": "2026년 2학기 외국인 글쓰기지도 프로그램",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-123",
+   "title": "Gemini Enterprise 활용 체험단 2기 모집 (신청서 접수) - 2차",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-125",
+   "title": "서울대 왔는데, 관악산은 한 번 가봐야지",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-126",
+   "title": "K-POP 댄스",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-128",
+   "title": "테니스 강습",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-137",
+   "title": "[2026 전공탐색주간] The SNU Major Universe 전공소개 코너 시간표 (9월 18일/ 금요일)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-09-14T00:00:00.000Z",
+     "end": "2026-09-14T09:00:00.000Z",
+     "placeId": "fb701d23-697e-506b-b4cb-148b05348461",
+     "overPeriod": false,
+     "published": true,
+     "title": "[2026 전공탐색주간] The SNU Major Universe 전공소개 코너 시간표 (9월 18일/ 금요일) · [2026 전공탐색주간] SNU Major Universe 전공소개 코너 시간표"
+    },
+    {
+     "start": "2026-09-15T00:00:00.000Z",
+     "end": "2026-09-15T09:00:00.000Z",
+     "placeId": "fb701d23-697e-506b-b4cb-148b05348461",
+     "overPeriod": false,
+     "published": true,
+     "title": "[2026 전공탐색주간] The SNU Major Universe 전공소개 코너 시간표 (9월 18일/ 금요일) (1회차)"
+    },
+    {
+     "start": "2026-09-16T00:00:00.000Z",
+     "end": "2026-09-16T09:00:00.000Z",
+     "placeId": "fb701d23-697e-506b-b4cb-148b05348461",
+     "overPeriod": false,
+     "published": true,
+     "title": "[2026 전공탐색주간] The SNU Major Universe 전공소개 코너 시간표 (9월 18일/ 금요일) (2회차)"
+    },
+    {
+     "start": "2026-09-17T00:00:00.000Z",
+     "end": "2026-09-17T09:00:00.000Z",
+     "placeId": "fb701d23-697e-506b-b4cb-148b05348461",
+     "overPeriod": false,
+     "published": true,
+     "title": "[2026 전공탐색주간] The SNU Major Universe 전공소개 코너 시간표 (9월 18일/ 금요일) (3회차)"
+    },
+    {
+     "start": "2026-09-18T00:00:00.000Z",
+     "end": "2026-09-18T09:00:00.000Z",
+     "placeId": "fb701d23-697e-506b-b4cb-148b05348461",
+     "overPeriod": false,
+     "published": true,
+     "title": "[2026 전공탐색주간] The SNU Major Universe 전공소개 코너 시간표 (9월 18일/ 금요일) (4회차)"
+    }
+   ]
+  },
+  {
+   "id": "c-140",
+   "title": "향기로움, 마음 블렌드 (3차)",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-147",
+   "title": "LnL 메이커스 비교과 기초반",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-05-11T09:00:00.000Z",
+     "end": "2026-05-11T12:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "LnL 메이커스 비교과 기초반"
+    },
+    {
+     "start": "2026-05-18T09:00:00.000Z",
+     "end": "2026-05-18T12:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "LnL 메이커스 비교과 기초반"
+    },
+    {
+     "start": "2026-06-01T09:00:00.000Z",
+     "end": "2026-06-01T12:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "LnL 메이커스 비교과 기초반"
+    },
+    {
+     "start": "2026-06-15T09:00:00.000Z",
+     "end": "2026-06-15T12:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "LnL 메이커스 비교과 기초반 (1회차)"
+    }
+   ]
+  },
+  {
+   "id": "c-151",
+   "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-19T00:00:00.000Z",
+     "end": "2026-11-19T04:30:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사 · 특별단기봉사활동"
+    },
+    {
+     "start": "2026-11-19T04:30:00.000Z",
+     "end": "2026-11-19T05:30:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사 · 나눔 교육"
+    }
+   ]
+  },
+  {
+   "id": "c-153",
+   "title": "연계전공 리테일 특강",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-25T03:15:00.000Z",
+     "end": "2026-11-25T04:30:00.000Z",
+     "placeId": "3cd56d26-dcc7-513c-adb7-dc4ca0e46d37",
+     "overPeriod": false,
+     "published": true,
+     "title": "연계전공 리테일 특강"
+    }
+   ]
+  },
+  {
+   "id": "c-154",
+   "title": "[2시간, 9/18] 연기 OpenLnL 26년 2학기",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-09-18T10:00:00.000Z",
+     "end": "2026-09-18T12:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": true,
+     "title": "[2시간, 9/18] 연기 OpenLnL 26년 2학기"
+    }
+   ]
+  },
+  {
+   "id": "c-157",
+   "title": "Group Counseling Program <Rethinking Relationships>",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-160",
+   "title": "Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov)",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-165",
+   "title": "CALS 영어논문 작성법 강좌(2026-2)",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-166",
+   "title": "[정원30명] 대학원생 진로 맞춤형 영어역량 강화 프로그램(16기)",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-171",
+   "title": "[LnL 학생만 신청가능-특강] 9/14 선배와의 만남: 인공지능 '지니' 목소리의 주인공",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-09-14T10:00:00.000Z",
+     "end": "2026-09-14T12:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": true,
+     "title": "[LnL 학생만 신청가능-특강] 9/14 선배와의 만남: 인공지능 '지니' 목소리의 주인공"
+    }
+   ]
+  },
+  {
+   "id": "c-177",
+   "title": "[ SNU AI.MED Talks 26 ] 2026 의료 인공지능 융합인재 양성 사업단 세미나 시리즈 21st",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-04T08:00:00.000Z",
+     "end": "2026-11-04T09:30:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "[ SNU AI.MED Talks 26 ] 2026 의료 인공지능 융합인재 양성 사업단 세미나 시리즈 21st"
+    }
+   ]
+  },
+  {
+   "id": "c-180",
+   "title": "스누런 4기",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-181",
+   "title": "[2시간,9/9] 보컬 OpenLnL 26년 2학기",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-09-09T10:00:00.000Z",
+     "end": "2026-09-09T12:00:00.000Z",
+     "placeId": "1733f7bd-b30b-5b38-8ced-25d4d5dde2a9",
+     "overPeriod": false,
+     "published": true,
+     "title": "[2시간,9/9] 보컬 OpenLnL 26년 2학기"
+    }
+   ]
+  },
+  {
+   "id": "c-184",
+   "title": "나의 목소리 찾기: 보컬 클래스",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-06-24T10:00:00.000Z",
+     "end": "2026-06-24T12:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "나의 목소리 찾기: 보컬 클래스 · 소리의 기본 원리와 성대구조 이해"
+    },
+    {
+     "start": "2026-07-01T10:00:00.000Z",
+     "end": "2026-07-01T12:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "나의 목소리 찾기: 보컬 클래스 · 호흡의 중요성과 실전 적용"
+    },
+    {
+     "start": "2026-07-08T10:00:00.000Z",
+     "end": "2026-07-08T12:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "나의 목소리 찾기: 보컬 클래스 · 성대 접촉과 발성 균형 잡기"
+    },
+    {
+     "start": "2026-07-15T10:00:00.000Z",
+     "end": "2026-07-15T12:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "나의 목소리 찾기: 보컬 클래스 · 공명과 소리의 울림"
+    },
+    {
+     "start": "2026-07-22T10:00:00.000Z",
+     "end": "2026-07-22T12:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "나의 목소리 찾기: 보컬 클래스 · 감정표현과 보컬 퍼포먼스"
+    },
+    {
+     "start": "2026-07-29T10:00:00.000Z",
+     "end": "2026-07-29T12:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "나의 목소리 찾기: 보컬 클래스 · 고음발성의 원리와 확장 방법"
+    }
+   ]
+  },
+  {
+   "id": "c-188",
+   "title": "[ SNU AI.MED Talks 26 ] 2026 의료 인공지능 융합인재 양성 사업단 세미나 시리즈 22nd",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-11T08:00:00.000Z",
+     "end": "2026-11-11T09:30:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "[ SNU AI.MED Talks 26 ] 2026 의료 인공지능 융합인재 양성 사업단 세미나 시리즈 22nd"
+    }
+   ]
+  },
+  {
+   "id": "c-190",
+   "title": "2026학년도 겨울방학 비교과프로그램 인문사회계 SSCI, A&HCI 해외학술지 투고전략",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2027-01-21T04:30:00.000Z",
+     "end": "2027-01-21T07:30:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "2026학년도 겨울방학 비교과프로그램 인문사회계 SSCI, A&HCI 해외학술지 투고전략"
+    }
+   ]
+  },
+  {
+   "id": "c-193",
+   "title": "[중앙도서관 디지털 리터러시 아카데미] AI를 활용한 미디어아트 만들기",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-09-28T04:00:00.000Z",
+     "end": "2026-09-28T08:00:00.000Z",
+     "placeId": "fb701d23-697e-506b-b4cb-148b05348461",
+     "overPeriod": false,
+     "published": true,
+     "title": "[중앙도서관 디지털 리터러시 아카데미] AI를 활용한 미디어아트 만들기 · [중앙도서관 디지털 리터러시 아카데미] 숏폼영상 자동제작 AI PD 만들기"
+    },
+    {
+     "start": "2026-09-18T04:00:00.000Z",
+     "end": "2026-09-18T08:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "[중앙도서관 디지털 리터러시 아카데미] AI를 활용한 미디어아트 만들기 · 숏폼영상 자동제작 AI  PD 만들기"
+    },
+    {
+     "start": "2026-09-22T04:00:00.000Z",
+     "end": "2026-09-22T08:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "[중앙도서관 디지털 리터러시 아카데미] AI를 활용한 미디어아트 만들기 · AI를 활용한 로봇 코딩 클래스"
+    }
+   ]
+  },
+  {
+   "id": "c-196",
+   "title": "배드민턴",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-301",
+   "title": "AI 플랫폼 구축 경진대회 - 'AI Platform Build Challenge’ 참여자 모집(~10/25)",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-302",
+   "title": "[정보화본부]ChatGPT Edu 고급활용법(AI 기업 초청 세미나(10차), 비대면 강의)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-17T04:30:00.000Z",
+     "end": "2026-11-17T06:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "[정보화본부]ChatGPT Edu 고급활용법(AI 기업 초청 세미나(10차), 비대면 강의)"
+    }
+   ]
+  },
+  {
+   "id": "c-303",
+   "title": "SNU Pitcher's Day - 실리콘밸리 투자자 특별강연 및 창업팀 피칭 참가 안내",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-05T03:30:00.000Z",
+     "end": "2026-11-05T07:30:00.000Z",
+     "placeId": "f3111ece-879d-59fc-9da3-ac5ed8354626",
+     "overPeriod": false,
+     "published": true,
+     "title": "SNU Pitcher's Day - 실리콘밸리 투자자 특별강연 및 창업팀 피칭 참가 안내"
+    }
+   ]
+  },
+  {
+   "id": "c-304",
+   "title": "2027학년도 SNU 새내기 러닝캠프 멘토 모집 안내",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-305",
+   "title": "이별이 내 인생 최고의 터닝포인트가 되는 법 (월 저녁)",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-306",
+   "title": "2026년 제5기 바이오 창업과 기술사업화 교육프로그램 안내",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-27T08:00:00.000Z",
+     "end": "2026-10-27T11:00:00.000Z",
+     "placeId": "c10085fd-4835-518e-b688-bf0ccc920af9",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026년 제5기 바이오 창업과 기술사업화 교육프로그램 안내 (1회차)"
+    },
+    {
+     "start": "2026-11-03T08:00:00.000Z",
+     "end": "2026-11-03T11:00:00.000Z",
+     "placeId": "c10085fd-4835-518e-b688-bf0ccc920af9",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026년 제5기 바이오 창업과 기술사업화 교육프로그램 안내 (2회차)"
+    },
+    {
+     "start": "2026-11-10T08:00:00.000Z",
+     "end": "2026-11-10T11:00:00.000Z",
+     "placeId": "c10085fd-4835-518e-b688-bf0ccc920af9",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026년 제5기 바이오 창업과 기술사업화 교육프로그램 안내 (3회차)"
+    },
+    {
+     "start": "2026-11-17T08:00:00.000Z",
+     "end": "2026-11-17T11:00:00.000Z",
+     "placeId": "c10085fd-4835-518e-b688-bf0ccc920af9",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026년 제5기 바이오 창업과 기술사업화 교육프로그램 안내 (4회차)"
+    },
+    {
+     "start": "2026-11-24T08:00:00.000Z",
+     "end": "2026-11-24T11:00:00.000Z",
+     "placeId": "c10085fd-4835-518e-b688-bf0ccc920af9",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026년 제5기 바이오 창업과 기술사업화 교육프로그램 안내 (5회차)"
+    }
+   ]
+  },
+  {
+   "id": "c-307",
+   "title": "학업 미루기 개선을 위한 인지행동치료(CBT) 프로그램 참여자 모집 안내",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-308",
+   "title": "2026년 중앙유라시아연구소 해외 어학연수 기금 이슬람권 언어연수 지원 프로그램 모집",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-309",
+   "title": "[ 대학생활문화원 이웃사랑 11월 2차 특별단기봉사활동 및 나눔교육 참여자 모집 ]",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-20T00:00:00.000Z",
+     "end": "2026-11-20T03:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "[ 대학생활문화원 이웃사랑 11월 2차 특별단기봉사활동 및 나눔교육 참여자 모집 ] (1회차)"
+    },
+    {
+     "start": "2026-11-20T03:00:00.000Z",
+     "end": "2026-11-20T04:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "[ 대학생활문화원 이웃사랑 11월 2차 특별단기봉사활동 및 나눔교육 참여자 모집 ] (2회차)"
+    }
+   ]
+  },
+  {
+   "id": "c-310",
+   "title": "『파친코』 저자 이민진 작가 초청 북토크 개최",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-03T05:00:00.000Z",
+     "end": "2026-12-03T07:00:00.000Z",
+     "placeId": "1025e082-9f37-5dd5-be61-1895973d0ce9",
+     "overPeriod": false,
+     "published": true,
+     "title": "『파친코』 저자 이민진 작가 초청 북토크 개최"
+    }
+   ]
+  },
+  {
+   "id": "c-311",
+   "title": "2026 찾아가는 멘토링 단원 모집(~10/18)",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-312",
+   "title": "SNU 건강•돌봄 AI 웨비나 (10/12)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-12T05:00:00.000Z",
+     "end": "2026-10-12T06:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "SNU 건강•돌봄 AI 웨비나 (10/12)"
+    }
+   ]
+  },
+  {
+   "id": "c-313",
+   "title": "[국가미래전략원]AI 기반 경제안보 분석 에이전트 ARGUS 베타 공개 행사 (10/16)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-16T05:00:00.000Z",
+     "end": "2026-10-16T07:00:00.000Z",
+     "placeId": "25a808d1-23d1-5192-8a9a-2a54da89bea6",
+     "overPeriod": false,
+     "published": true,
+     "title": "[국가미래전략원]AI 기반 경제안보 분석 에이전트 ARGUS 베타 공개 행사 (10/16)"
+    }
+   ]
+  },
+  {
+   "id": "c-314",
+   "title": "[2026 MD Winners Talk 3회]12/1(화) 개최",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-01T09:00:00.000Z",
+     "end": "2026-12-01T10:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "[2026 MD Winners Talk 3회]12/1(화) 개최 (1회차)"
+    },
+    {
+     "start": "2026-12-01T10:10:00.000Z",
+     "end": null,
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "[2026 MD Winners Talk 3회]12/1(화) 개최 (2회차)"
+    }
+   ]
+  },
+  {
+   "id": "c-315",
+   "title": "2027학년도 LnL 멘토(학부 재학생) 모집 공고",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-316",
+   "title": "LnL 말하기의 기술",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-317",
+   "title": "2026학년도 하계 SNU人 취업캠프",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-318",
+   "title": "학술 영어 프레젠테이션 훈련(기초)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-07-28T04:00:00.000Z",
+     "end": "2026-07-28T07:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "학술 영어 프레젠테이션 훈련(기초)"
+    }
+   ]
+  },
+  {
+   "id": "c-319",
+   "title": "영어 과학 논문 발전시키기",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-07-30T04:00:00.000Z",
+     "end": "2026-07-30T07:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "영어 과학 논문 발전시키기"
+    }
+   ]
+  },
+  {
+   "id": "c-320",
+   "title": "ChatGPT Edu 활용 상시 공모전(12월)",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-321",
+   "title": "다양성 파이어니어즈 10기 모집 : 다양성위원회 학생 프로그램",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-322",
+   "title": "생성형 AI를 활용한 학술논문 작성 및 맞춤형 이미지 제작",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-28T01:00:00.000Z",
+     "end": "2026-10-28T03:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "생성형 AI를 활용한 학술논문 작성 및 맞춤형 이미지 제작 (1회차)"
+    },
+    {
+     "start": "2026-10-28T04:00:00.000Z",
+     "end": "2026-10-28T06:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "생성형 AI를 활용한 학술논문 작성 및 맞춤형 이미지 제작 (2회차)"
+    }
+   ]
+  },
+  {
+   "id": "c-323",
+   "title": "2026 SNUTI to Silicon Valley 동계 Field Trip 4차 사전교육",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-324",
+   "title": "동문선배특강- 알테오젠 현직자 특강",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-02T05:00:00.000Z",
+     "end": "2026-10-02T07:00:00.000Z",
+     "placeId": "594a5403-3109-50fe-8ded-d4efaa9461a1",
+     "overPeriod": false,
+     "published": true,
+     "title": "동문선배특강- 알테오젠 현직자 특강"
+    }
+   ]
+  },
+  {
+   "id": "c-325",
+   "title": "2026학년도 2학기 비교과프로그램 질적연구방법론 시리즈 특강 [2회차: 근거이론과 혼합연구 ]",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-21T04:30:00.000Z",
+     "end": "2026-10-21T07:30:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "2026학년도 2학기 비교과프로그램 질적연구방법론 시리즈 특강 [2회차: 근거이론과 혼합연구 ]"
+    }
+   ]
+  },
+  {
+   "id": "c-326",
+   "title": "(대학원생) 26-겨울학기 대인관계 향상 프로그램",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-327",
+   "title": "2026학년도 겨울방학 비교과프로그램 질적연구 실습 워크숍: 인터뷰 설계부터 MAXQDA 분석까지",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2027-01-12T04:30:00.000Z",
+     "end": "2027-01-12T07:30:00.000Z",
+     "placeId": "c92fdc59-fdb7-55a6-be60-3b17a370b2a7",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026학년도 겨울방학 비교과프로그램 질적연구 실습 워크숍: 인터뷰 설계부터 MAXQDA 분석까지 · 1회차: 인터뷰 질문지 만들기와 인터뷰 연습"
+    },
+    {
+     "start": "2027-01-13T04:30:00.000Z",
+     "end": "2027-01-13T07:30:00.000Z",
+     "placeId": "c92fdc59-fdb7-55a6-be60-3b17a370b2a7",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026학년도 겨울방학 비교과프로그램 질적연구 실습 워크숍: 인터뷰 설계부터 MAXQDA 분석까지 · 2회차: 코딩부터 테마 도출까지 실습"
+    },
+    {
+     "start": "2027-01-14T04:30:00.000Z",
+     "end": "2027-01-14T07:30:00.000Z",
+     "placeId": "c92fdc59-fdb7-55a6-be60-3b17a370b2a7",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026학년도 겨울방학 비교과프로그램 질적연구 실습 워크숍: 인터뷰 설계부터 MAXQDA 분석까지 · 3회차: MAXQDA 활용 실습"
+    }
+   ]
+  },
+  {
+   "id": "c-328",
+   "title": "2026학년도 3차 CALS 대학원생을 위한 학술대회 참가 지원 프로그램",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-329",
+   "title": "[LnL 학생만 신청가능] LnL Choir",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-12T10:00:00.000Z",
+     "end": "2026-10-12T12:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": true,
+     "title": "[LnL 학생만 신청가능] LnL Choir (1회차)"
+    },
+    {
+     "start": "2026-10-19T10:00:00.000Z",
+     "end": "2026-10-19T12:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": true,
+     "title": "[LnL 학생만 신청가능] LnL Choir (2회차)"
+    },
+    {
+     "start": "2026-10-26T10:00:00.000Z",
+     "end": "2026-10-26T12:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": true,
+     "title": "[LnL 학생만 신청가능] LnL Choir (3회차)"
+    },
+    {
+     "start": "2026-11-02T10:00:00.000Z",
+     "end": "2026-11-02T12:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "[LnL 학생만 신청가능] LnL Choir (4회차)"
+    },
+    {
+     "start": "2026-11-09T10:00:00.000Z",
+     "end": "2026-11-09T12:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": true,
+     "title": "[LnL 학생만 신청가능] LnL Choir (5회차)"
+    },
+    {
+     "start": "2026-11-16T10:00:00.000Z",
+     "end": "2026-11-16T12:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "[LnL 학생만 신청가능] LnL Choir (6회차)"
+    }
+   ]
+  },
+  {
+   "id": "c-330",
+   "title": "전문직 탐구생활-현직자에게 듣는 진로 이야기_변호사 편",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-08-07T05:00:00.000Z",
+     "end": "2026-08-07T07:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "전문직 탐구생활-현직자에게 듣는 진로 이야기_변호사 편"
+    }
+   ]
+  }
+ ],
+ "costs": [
+  0.0005495,
+  0.0008767,
+  0.0005103999999999999,
+  0.0005346,
+  0.0006724,
+  0.0003024,
+  0.0009299,
+  0.0004630999999999999,
+  0.0007696999999999999,
+  0.0005568,
+  0.0007704,
+  0.0006573999999999999,
+  0.0011017,
+  0.0006071,
+  0.0005323,
+  0.0010636999999999999,
+  0.0005579,
+  0.0006205,
+  0.0006050000000000001,
+  0.0005804,
+  0.0005457999999999999,
+  0.0022714,
+  0.0010823,
+  0.0012247,
+  0.000896,
+  0.0006131,
+  0.0003413,
+  0.0002958,
+  0.0003186,
+  0.0002873,
+  0.0009845,
+  0.0002849,
+  0.0008431999999999999,
+  0.0009456,
+  0.00034549999999999994,
+  0.0003535,
+  0.0003639,
+  0.00033370000000000003,
+  0.0005624,
+  0.00045969999999999995,
+  0.0010881,
+  0.0006054999999999999,
+  0.0007172999999999999,
+  0.0013833,
+  0.00029979999999999997,
+  0.00040009999999999997,
+  0.0005025,
+  0.0004318,
+  0.00033079999999999996,
+  0.0012291,
+  0.0003663,
+  0.00037370000000000003,
+  0.0009345,
+  0.0005862999999999999,
+  0.0004298,
+  0.0006276000000000001,
+  0.0010409999999999998,
+  0.000366,
+  0.00032169999999999996,
+  0.0004597,
+  0.000621,
+  0.0006879,
+  0.0005798,
+  0.0003819,
+  0.0007841999999999999,
+  0.0006213,
+  0.0009618000000000001,
+  0.00044839999999999995,
+  0.0003108,
+  0.0017607999999999999,
+  0.000812
+ ],
+ "times": [
+  3028,
+  6157,
+  2899,
+  2870,
+  4128,
+  1341,
+  5947,
+  2821,
+  6059,
+  3512,
+  6311,
+  3921,
+  9149,
+  3463,
+  2860,
+  7004,
+  3013,
+  3660,
+  4360,
+  3429,
+  2938,
+  13504,
+  9449,
+  8627,
+  5899,
+  4775,
+  2358,
+  1929,
+  1448,
+  1337,
+  7814,
+  1597,
+  7744,
+  5244,
+  1878,
+  1724,
+  1686,
+  1397,
+  3712,
+  2010,
+  8238,
+  3261,
+  3951,
+  11958,
+  1686,
+  1895,
+  2876,
+  3397,
+  1421,
+  8520,
+  1574,
+  1372,
+  7024,
+  3509,
+  2803,
+  3795,
+  9018,
+  2359,
+  1796,
+  2238,
+  4857,
+  4924,
+  1497,
+  1761,
+  6266,
+  4480,
+  6057,
+  1446,
+  1653,
+  11197,
+  6183
+ ],
+ "failures": 0,
+ "scores": [
+  {
+   "policy": "time-and-place",
+   "groups": [
+    {
+     "group": "SNU Now",
+     "steps": {
+      "events": {
+       "found": 29,
+       "missed": 0,
+       "wronglyTaken": 0,
+       "rightlyLeft": 1,
+       "recall": {
+        "k": 29,
+        "n": 29
+       },
+       "precision": {
+        "k": 29,
+        "n": 29
+       }
+      },
+      "sittings": {
+       "found": {
+        "k": 35,
+        "n": 40
+       },
+       "start": {
+        "k": 29,
+        "n": 35
+       },
+       "end": {
+        "k": 25,
+        "n": 35
+       },
+       "place": {
+        "k": 34,
+        "n": 35
+       },
+       "title": {
+        "k": 28,
+        "n": 35
+       },
+       "invented": 1,
+       "everyRight": {
+        "k": 21,
+        "n": 29
+       }
+      },
+      "published": {
+       "right": {
+        "k": 24,
+        "n": 24
+       },
+       "found": {
+        "k": 24,
+        "n": 27
+       },
+       "missed": 3,
+       "wronglyPublished": 0,
+       "offCampus": []
+      }
+     }
+    },
+    {
+     "group": "extra.snu",
+     "steps": {
+      "events": {
+       "found": 33,
+       "missed": 1,
+       "wronglyTaken": 1,
+       "rightlyLeft": 25,
+       "recall": {
+        "k": 33,
+        "n": 34
+       },
+       "precision": {
+        "k": 33,
+        "n": 34
+       }
+      },
+      "sittings": {
+       "found": {
+        "k": 70,
+        "n": 72
+       },
+       "start": {
+        "k": 70,
+        "n": 70
+       },
+       "end": {
+        "k": 67,
+        "n": 70
+       },
+       "place": {
+        "k": 69,
+        "n": 70
+       },
+       "title": {
+        "k": 45,
+        "n": 70
+       },
+       "invented": 10,
+       "everyRight": {
+        "k": 23,
+        "n": 34
+       }
+      },
+      "published": {
+       "right": {
+        "k": 33,
+        "n": 38
+       },
+       "found": {
+        "k": 33,
+        "n": 35
+       },
+       "missed": 2,
+       "wronglyPublished": 5,
+       "offCampus": []
+      }
+     }
+    },
+    {
+     "group": "Both",
+     "steps": {
+      "events": {
+       "found": 62,
+       "missed": 1,
+       "wronglyTaken": 1,
+       "rightlyLeft": 26,
+       "recall": {
+        "k": 62,
+        "n": 63
+       },
+       "precision": {
+        "k": 62,
+        "n": 63
+       }
+      },
+      "sittings": {
+       "found": {
+        "k": 105,
+        "n": 112
+       },
+       "start": {
+        "k": 99,
+        "n": 105
+       },
+       "end": {
+        "k": 92,
+        "n": 105
+       },
+       "place": {
+        "k": 103,
+        "n": 105
+       },
+       "title": {
+        "k": 73,
+        "n": 105
+       },
+       "invented": 11,
+       "everyRight": {
+        "k": 44,
+        "n": 63
+       }
+      },
+      "published": {
+       "right": {
+        "k": 57,
+        "n": 62
+       },
+       "found": {
+        "k": 57,
+        "n": 62
+       },
+       "missed": 5,
+       "wronglyPublished": 5,
+       "offCampus": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "policy": "day-alone",
+   "groups": [
+    {
+     "group": "SNU Now",
+     "steps": {
+      "events": {
+       "found": 29,
+       "missed": 0,
+       "wronglyTaken": 0,
+       "rightlyLeft": 1,
+       "recall": {
+        "k": 29,
+        "n": 29
+       },
+       "precision": {
+        "k": 29,
+        "n": 29
+       }
+      },
+      "sittings": {
+       "found": {
+        "k": 35,
+        "n": 40
+       },
+       "start": {
+        "k": 29,
+        "n": 35
+       },
+       "end": {
+        "k": 25,
+        "n": 35
+       },
+       "place": {
+        "k": 34,
+        "n": 35
+       },
+       "title": {
+        "k": 28,
+        "n": 35
+       },
+       "invented": 1,
+       "everyRight": {
+        "k": 21,
+        "n": 29
+       }
+      },
+      "published": {
+       "right": {
+        "k": 24,
+        "n": 24
+       },
+       "found": {
+        "k": 24,
+        "n": 27
+       },
+       "missed": 3,
+       "wronglyPublished": 0,
+       "offCampus": []
+      }
+     }
+    },
+    {
+     "group": "extra.snu",
+     "steps": {
+      "events": {
+       "found": 33,
+       "missed": 1,
+       "wronglyTaken": 1,
+       "rightlyLeft": 25,
+       "recall": {
+        "k": 33,
+        "n": 34
+       },
+       "precision": {
+        "k": 33,
+        "n": 34
+       }
+      },
+      "sittings": {
+       "found": {
+        "k": 70,
+        "n": 72
+       },
+       "start": {
+        "k": 70,
+        "n": 70
+       },
+       "end": {
+        "k": 67,
+        "n": 70
+       },
+       "place": {
+        "k": 69,
+        "n": 70
+       },
+       "title": {
+        "k": 45,
+        "n": 70
+       },
+       "invented": 10,
+       "everyRight": {
+        "k": 23,
+        "n": 34
+       }
+      },
+      "published": {
+       "right": {
+        "k": 33,
+        "n": 38
+       },
+       "found": {
+        "k": 33,
+        "n": 42
+       },
+       "missed": 9,
+       "wronglyPublished": 5,
+       "offCampus": []
+      }
+     }
+    },
+    {
+     "group": "Both",
+     "steps": {
+      "events": {
+       "found": 62,
+       "missed": 1,
+       "wronglyTaken": 1,
+       "rightlyLeft": 26,
+       "recall": {
+        "k": 62,
+        "n": 63
+       },
+       "precision": {
+        "k": 62,
+        "n": 63
+       }
+      },
+      "sittings": {
+       "found": {
+        "k": 105,
+        "n": 112
+       },
+       "start": {
+        "k": 99,
+        "n": 105
+       },
+       "end": {
+        "k": 92,
+        "n": 105
+       },
+       "place": {
+        "k": 103,
+        "n": 105
+       },
+       "title": {
+        "k": 73,
+        "n": 105
+       },
+       "invented": 11,
+       "everyRight": {
+        "k": 44,
+        "n": 63
+       }
+      },
+      "published": {
+       "right": {
+        "k": 57,
+        "n": 62
+       },
+       "found": {
+        "k": 57,
+        "n": 69
+       },
+       "missed": 12,
+       "wronglyPublished": 5,
+       "offCampus": []
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "wrong": [
+  "c-306 2026-10-27T17:00: no event",
+  "c-306 2026-11-03T17:00: no event",
+  "c-306 2026-11-10T17:00: no event",
+  "c-306 2026-11-17T17:00: no event",
+  "c-306 2026-11-24T17:00: no event"
+ ]
+}

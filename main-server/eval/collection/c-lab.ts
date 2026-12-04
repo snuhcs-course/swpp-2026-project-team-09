@@ -213,7 +213,9 @@ export class Lab {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the lab's own file, written below
     const saved = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Record<string, LabAnswer>) : {};
     const before = saved[post.post];
-    if (before !== undefined) {
+    // LAB_RETRY_FAILED=1 asks again a call that failed to reach the model, as the product retries a failed Judgement.
+    const retry = process.env.LAB_RETRY_FAILED === '1' && before?.answer === null;
+    if (before !== undefined && !retry) {
       return { ...before, answer: renamed(before.answer) };
     }
     if (this.key === '' || this.spent >= this.budgetUsd) {
