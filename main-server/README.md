@@ -1120,7 +1120,8 @@ A collected event is published, with no person involved, when the rules read bot
   First come and draws are taken out before the signs are looked for (`선착순 30명 선발`, `선발방법: 추첨`, "selected based
   on application order"), and so is `대상자 선정 후`, which only says who gets the link: those posts stay open, unless a
   review of papers, an interview or a screening call follows the draw or first come on the same line, or an interview
-  comes before it (`선발방법: 추첨 후 면접`, "After a short interview, participants will be selected by lottery").
+  comes before it on the same line (`선발방법: 추첨 후 면접`, `면접 및 추첨으로 30명 선발`, "After a short interview,
+  participants will be selected by lottery").
 
 Any other collected event stays a Draft with whatever was read: an event online or off campus, one whose place
 names no Place or several, and a post that is not an event, which mostly writes no such time and place. A rule that

@@ -27,6 +27,8 @@ describe('choosesParticipants', () => {
     ['a draw, then a talk', '추첨으로 선정 후 면담 진행'],
     ['a lottery, then an interview', 'Participants will be selected by lottery after an interview.'],
     ['an interview, then a lottery', 'After a short interview, participants will be selected by lottery.'],
+    ['interviews, then a lottery', 'After interviews, participants will be selected by lottery.'],
+    ['an interview and a draw', '면접 및 추첨으로 30명 선발'],
   ])('is true for %s', (_, text) => {
     expect(choosesParticipants(text)).toBe(true);
   });
