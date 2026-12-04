@@ -7,7 +7,7 @@
 import { type Weekday } from '../../src/timetable-reading/labels.ts';
 import { type LeftOut, type TimetableReading } from '../../src/timetable-reading/reading-checks.ts';
 import { comparedName, comparedRoom } from './compared.ts';
-import { type TestTruth, type TruthBlock } from './test-set.ts';
+import { type TestTruth, type TruthBlock, WEEKEND_BLOCKS_SHOWN } from './test-set.ts';
 
 // The timetable reading's metric on the frozen test set (P06 ticket 217): each block a reading serves is paired with
 // a truth block, and each pair is judged field by field. The rules are the ticket's, declared before the metric run.
@@ -226,20 +226,26 @@ function added(one: Counts, other: Counts): Counts {
   };
 }
 
-export const WEEKEND: readonly Weekday[] = ['saturday', 'sunday'];
-
-// The blocks read that pair with no truth block. One on Saturday or Sunday is outside the set's range (the set's
-// README: it covers Monday to Friday, and its truth leaves weekend blocks out), so it is set aside on every picture:
-// never right, never invented, counted on its own line. Every other is invented.
+// The blocks read that pair with no truth block. On a picture that shows a weekend column its truth leaves out, as many
+// blocks served on that day as the picture shows there are set aside: never right, never invented, counted on their
+// own line. Every other is invented, a weekend block on a picture with no weekend column included.
 function unpaired(
+  picture: string,
   read: readonly ReadBlock[],
   taken: ReadonlySet<number>,
 ): { invented: ReadBlock[]; weekend: ReadBlock[] } {
-  const left = read.filter((_, index) => !taken.has(index));
-  return {
-    invented: left.filter(({ weekday }) => !WEEKEND.includes(weekday)),
-    weekend: left.filter(({ weekday }) => WEEKEND.includes(weekday)),
-  };
+  const shown = { ...WEEKEND_BLOCKS_SHOWN[picture] };
+  const [invented, weekend]: [ReadBlock[], ReadBlock[]] = [[], []];
+  for (const one of read.filter((_, index) => !taken.has(index))) {
+    const day = one.weekday === 'saturday' || one.weekday === 'sunday' ? one.weekday : null;
+    if (day !== null && (shown[day] ?? 0) > 0) {
+      shown[day] = (shown[day] ?? 0) - 1;
+      weekend.push(one);
+    } else {
+      invented.push(one);
+    }
+  }
+  return { invented, weekend };
 }
 
 function missedCause(
@@ -261,6 +267,9 @@ function missedCause(
 }
 
 function inventedCause(one: ReadBlock, truth: TestTruth): string {
+  if (one.weekday === 'saturday' || one.weekday === 'sunday') {
+    return 'on a weekend day the picture does not show';
+  }
   return truth.times.some(({ name }) => comparedName(name) === comparedName(one.name))
     ? 'a true class at another day or time'
     : 'a class not on the picture';
@@ -273,7 +282,7 @@ export function scoreReading(reading: Reading, truth: TestTruth): ReadingScore {
     const [one, time] = [read[readIndex], truth.times[truthIndex]];
     return one === undefined || time === undefined ? [] : [judged(one, time)];
   });
-  const { invented, weekend } = unpaired(read, new Set(pairs.map(([readIndex]) => readIndex)));
+  const { invented, weekend } = unpaired(reading.picture, read, new Set(pairs.map(([readIndex]) => readIndex)));
   const truthTaken = new Set(pairs.map(([, truthIndex]) => truthIndex));
   const leftOut = reading.served?.kind === 'read' ? reading.served.leftOut : [];
   const missed = truth.times

@@ -7,7 +7,7 @@
 import { clusteredShare, wilson } from '../eval/timetable-reading/intervals.ts';
 import { measures } from '../eval/timetable-reading/measures.ts';
 import { type ReadingScore } from '../eval/timetable-reading/metric.ts';
-import { servedFrom } from '../eval/timetable-reading/metric-run.ts';
+import { localPath, servedFrom } from '../eval/timetable-reading/metric-run.ts';
 import { pictureOf, testNames } from '../eval/timetable-reading/test-set.ts';
 
 // P06 ticket 217: the metric's measures and intervals, the test set's pictures, and a saved answer served again.
@@ -119,5 +119,12 @@ describe('a saved answer, served', () => {
   it('is a failed reading when the run saved a failure', async () => {
     const one = await servedFrom(OTHER, 1, { failed: 'APICallError: HTTP 529' });
     expect([one.how, one.served, one.cause]).toEqual(['failed', null, 'APICallError: HTTP 529']);
+  });
+});
+
+describe('a file the run writes', () => {
+  // Prettier finds the project's settings only from the real folder; a percent-encoded one does not exist.
+  it('is named by its decoded path, spaces and Korean letters as they are', () => {
+    expect(localPath(new URL('file:///tmp/a%20run/%EA%B8%B0%EB%B3%B8.1.json'))).toBe('/tmp/a run/기본.1.json');
   });
 });

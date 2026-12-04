@@ -79,7 +79,7 @@ function measureRows(all: Measures, clean: Measures): string[] {
         'Weekend blocks set aside',
         String(all.setAside),
         String(clean.setAside),
-        'blocks served on Saturday or Sunday, outside the set; never right, never invented',
+        'blocks served on a weekend column the picture shows and its truth leaves out (snutt-s09)',
       ],
     ],
   );

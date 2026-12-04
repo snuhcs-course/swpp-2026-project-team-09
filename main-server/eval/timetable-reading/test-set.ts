@@ -19,6 +19,13 @@ export const TEST_SET = new URL('test-2026-12/', import.meta.url);
 // Each of their pictures, in either app, is tuned: ten pictures in all.
 export const TUNED_TIMETABLES = ['s01', 's05', 's06', 's07', 's09', 's10', 's11'] as const;
 
+// The weekend blocks each picture shows, which its truth leaves out (the set covers Monday to Friday), from the set's
+// Record: snutt-s09 has "a Saturday column with one block". On such a picture as many blocks served on that weekend
+// day are set aside, neither right nor invented; one more, or one on any other picture, is invented.
+export const WEEKEND_BLOCKS_SHOWN: Readonly<Record<string, Partial<Record<'saturday' | 'sunday', number>>>> = {
+  'snutt-s09-shot-light-ios-기본': { saturday: 1 },
+};
+
 export type App = 'SNUTT' | '에브리타임';
 export type Capture = 'shot' | 'save';
 

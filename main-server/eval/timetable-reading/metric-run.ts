@@ -7,6 +7,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 import { z } from 'zod';
 import { pictureGrid } from '../../src/timetable-reading/picture-grid.ts';
@@ -55,8 +56,13 @@ export function codeVersion(): { commit: string; changed: boolean } {
 // Writes a saved answer or a results file as the project's Prettier formats it, so that `pnpm format:check` passes on
 // what a run commits.
 export async function writeFormatted(file: URL, text: string): Promise<void> {
-  const options = (await resolveConfig(file.pathname)) ?? {};
-  writeFileSync(file, await format(text, { ...options, filepath: file.pathname }));
+  const options = (await resolveConfig(file)) ?? {};
+  writeFileSync(file, await format(text, { ...options, filepath: localPath(file) }));
+}
+
+// A file URL's path on this computer, decoded: a URL's `pathname` keeps a space or a Korean letter percent-encoded.
+export function localPath(file: URL): string {
+  return fileURLToPath(file);
 }
 
 export function koreaDate(now = new Date()): string {
