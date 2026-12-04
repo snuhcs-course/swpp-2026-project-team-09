@@ -76,6 +76,31 @@ export type OnboardingStep = 'onboarding_form' | 'interests' | 'first_run_questi
 // The kinds of a tapped push, from the main server's Notification kind.
 export type PushKind = 'invitation' | 'join_request' | 'holder_note' | 'party_news' | 'other';
 
+// The 새내기 가이드's 12 guides, by their keys in the main server's content (`main-server/content/tutorial.yaml`). A key
+// not here sends no `guide_viewed`.
+export const GUIDE_KEYS = [
+  's-card',
+  'thousand-won-meals',
+  'lost-and-found',
+  'laptop-rental',
+  'kwanjeong',
+  'admin-shuttle',
+  'night-shuttle',
+  'health-clinic',
+  'counseling-center',
+  'art-museum',
+  'dure-practice-room',
+  'gwanaksan-engineering-trail',
+] as const;
+
+export type GuideKey = (typeof GUIDE_KEYS)[number];
+
+// What of the 새내기 가이드 was viewed: its list, or one guide.
+export type GuideViewed = 'list' | GuideKey;
+
+// How the Assistant was opened: its input took the focus, or the bar's middle raised it.
+export type AssistantOpenedHow = 'input_focused' | 'sheet_raised';
+
 // What the timetable's import left out, by its counts.
 export interface ImportCounts {
   classes_added: number;
@@ -114,7 +139,7 @@ export interface UsageEvents {
   seat_booking_failed: Flow & Failure<LibraryCode>;
   api_request_failed: { route: ScrubbedRoute; method: Method; reason: Reason };
   friend_panel_opened: None;
-  assistant_opened: { how: 'input_focused' | 'sheet_raised' };
+  assistant_opened: { how: AssistantOpenedHow };
   onboarding_step: { step: OnboardingStep; skipped: boolean };
   timetable_import_requested: None;
   timetable_import_completed: ImportCounts & { duration_ms: number };
@@ -123,6 +148,7 @@ export interface UsageEvents {
   timetable_class_changed: { from_last_import: boolean };
   timetable_class_deleted: { from_last_import: boolean };
   push_opened: { kind: PushKind };
+  guide_viewed: { guide: GuideViewed };
 }
 
 export type EventName = keyof UsageEvents;

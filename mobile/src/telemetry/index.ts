@@ -32,8 +32,8 @@ export {
   takeOrigin,
 } from './flows';
 export type * from './events';
-export { scrubbedRoute, serverCode } from './events';
-export { noteSheet, type SheetRoute, useOpened } from './opened';
+export { GUIDE_KEYS, scrubbedRoute, serverCode } from './events';
+export { noteAssistantOpened, noteGuide, noteOnboardingStep, noteSheet, type SheetRoute, useOpened } from './opened';
 export { RouteBreadcrumb } from './route-breadcrumb';
 export { reportError, setSending, startTelemetry, type Where } from './sentry';
 export { allowUsage, holdUsage, track } from './usage';

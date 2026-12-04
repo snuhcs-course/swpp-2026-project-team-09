@@ -17,6 +17,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
@@ -26,6 +27,7 @@ import { USER_MESSAGE_MAX } from '@/api/assistant-types';
 import type { Mention } from '@/api/mention-types';
 import { color, Icon, radius, space, TextEntry, text, glassPanel } from '@/design-system';
 import type { Restore } from '@/features/assistant/restore';
+import { noteAssistantOpened } from '@/telemetry';
 import { AI_INPUT } from './layout';
 import { MentionList } from './mention-list';
 import { type MentionFriend, type Mentions, useMentions } from './use-mentions';
@@ -105,8 +107,15 @@ function useOwnFocus(
   mention: Pick<Mentions, 'mentionOnFocus' | 'dropUntouched'>,
 ): FieldProps['input'] {
   const focused = useRef(false);
+  // The Assistant's opening by its input (P08 ticket 18) was told: once from the focus until the keyboard goes down or
+  // the field lets the focus go, although both the focus and the keyboard coming up call `onFocus`.
+  const told = useRef(false);
   const onFocus = useRef((): void => undefined);
   onFocus.current = (): void => {
+    if (!told.current) {
+      told.current = true;
+      noteAssistantOpened('input_focused');
+    }
     mention.mentionOnFocus(props.onFocus?.() ?? null);
   };
   const onDown = useRef((): void => undefined);
@@ -115,6 +124,7 @@ function useOwnFocus(
     if (up && focused.current) {
       onFocus.current();
     } else if (!up) {
+      told.current = false;
       onDown.current();
     }
   }, [up]);
@@ -126,6 +136,7 @@ function useOwnFocus(
     },
     onBlur: () => {
       focused.current = false;
+      told.current = false;
     },
   };
 }

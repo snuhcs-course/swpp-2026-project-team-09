@@ -5,7 +5,7 @@
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
-import { allowUsage, identifyUser } from '@/telemetry';
+import { allowUsage, GUIDE_KEYS, identifyUser } from '@/telemetry';
 import type { Captured, FakeClient } from './posthog';
 import { fakePostHog } from './posthog';
 
@@ -97,6 +97,9 @@ const REGISTRY: Readonly<Record<string, Readonly<Record<string, Check>>>> = {
   timetable_class_changed: { from_last_import: FLAG },
   timetable_class_deleted: { from_last_import: FLAG },
   push_opened: { kind: oneOf('invitation', 'join_request', 'holder_note', 'party_news', 'other') },
+  assistant_opened: { how: oneOf('input_focused', 'sheet_raised') },
+  onboarding_step: { step: oneOf('onboarding_form', 'interests', 'first_run_question', 'tab_tour'), skipped: FLAG },
+  guide_viewed: { guide: oneOf('list', ...GUIDE_KEYS) },
   api_request_failed: {
     route: shaped(ROUTE),
     method: oneOf('GET', 'POST', 'PUT', 'PATCH', 'DELETE'),
@@ -150,6 +153,25 @@ export function lastClient(): FakeClient {
   return client;
 }
 
+// The events of reach (P08 ticket 18), which the main screen sends as it opens and as a test types into the AI input:
+// none of an action's.
+const REACH = new Set([
+  '$identify',
+  'app_opened',
+  'screen_viewed',
+  'assistant_opened',
+  'friend_panel_opened',
+  'onboarding_step',
+  'guide_viewed',
+]);
+
+// The properties of the events of this name, in order, without the six common ones.
+export function sentOf(client: FakeClient | null, name: string): Record<string, unknown>[] {
+  return (client === null ? [] : recorded(client))
+    .filter(({ event }) => event === name)
+    .map(({ properties }) => Object.fromEntries(Object.entries(properties).filter(([key]) => !COMMON.has(key))));
+}
+
 // What ties a flow's events together (P08 ticket 18), left out by `actionEvents`: `flowEvents` reads it.
 const FLOW_NAMES = new Set(['origin', 'context_id', 'turn', 'turns', 'duration_ms']);
 
@@ -157,7 +179,7 @@ const FLOW_NAMES = new Set(['origin', 'context_id', 'turn', 'turns', 'duration_m
 // ties a flow together.
 export function actionEvents(client: FakeClient): [string, Record<string, unknown>][] {
   return recorded(client)
-    .filter(({ event }) => event !== '$identify' && event !== 'app_opened' && event !== 'screen_viewed')
+    .filter(({ event }) => !REACH.has(event))
     .map(({ event, properties }) => [
       event,
       Object.fromEntries(Object.entries(properties).filter(([name]) => !COMMON.has(name) && !FLOW_NAMES.has(name))),
@@ -170,7 +192,7 @@ export function flowEvents(client: FakeClient | null): [string, Record<string, u
     return [];
   }
   return recorded(client)
-    .filter(({ event }) => event !== '$identify' && event !== 'app_opened' && event !== 'screen_viewed')
+    .filter(({ event }) => !REACH.has(event))
     .map(({ event, properties }) => [
       event,
       Object.fromEntries(Object.entries(properties).filter(([name]) => FLOW_NAMES.has(name) && name !== 'duration_ms')),
