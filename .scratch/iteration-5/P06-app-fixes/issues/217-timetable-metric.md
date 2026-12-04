@@ -1,11 +1,11 @@
 # 217: The timetable reading's metric on the frozen test set, declared before it is run
 
 Parent: [P06 spec](../spec.md)
-Status: in-progress (rules declared and built; PR 1006 is merged; the metric run waits for PR 1005 to merge)
+Status: in-progress (rules declared and built; PRs 1005 and 1006 are merged; the metric run is next)
 
-Blocked by: PR 1005 ([213](213-server-finds-blocks.md), the server finds the blocks). PR 1006 ([215](215-timetable-test-set.md), the test set) is merged into `5.0/Main`. This branch has `5.0/Main` and PR 1005's branch merged in; the run is made at the commit where PR 1005 is merged into `5.0/Main`.
+Built on PR 1005 ([213](213-server-finds-blocks.md), the server finds the blocks) and PR 1006 ([215](215-timetable-test-set.md), the test set), both merged into `5.0/Main`, which is merged into this branch; the run is made on this branch's head, whose reading code is `5.0/Main`'s.
 
-Native files: none. Releases: none. Evaluation code, tests and records only, once PR 1005 has merged: until then this branch also carries PR 1005's server and app change, so it is queued only after PR 1005 merges.
+Native files: none. Releases: none. Evaluation code, tests and records only: with PR 1005 merged, this branch's diff against `5.0/Main` touches no server, app or Production code.
 
 ## Why
 
