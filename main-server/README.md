@@ -234,6 +234,11 @@ none, and every Quest stored before the migration counts as sent. `location_shar
 `party` or `friend`, `on`, and a Friend's `level`) is sent only for a change. Properties are strings, numbers or
 booleans of closed lists, typed in `src/usage/usage-events.ts`; `test/usage-registry.unit.test.ts` refuses an open
 string or an id, name, title, text or place key. A push's data also carries its Notification's `kind`.
+The Party's spare events: `party_activated` for the opener (`holders`, the Quest's Holders with the opener, 0 for a
+Party without a Quest, and `strangers`, whether any two of them are not Friends), `party_entered` for each later
+member by any way in (`stranger_to_members`, from `PartiesService.entered`), and `holder_note_saved` for a 한마디
+saved, never cleared (`visibility`, and `strangers_in_party`, whether another Holder is not the writer's Friend), never
+the note. Each is read after the commit (`src/usage/party-counts.ts`).
 
 **`context_id`.** A request's `X-Context-Id` header, a UUID and nothing else (`src/common/request-context.middleware.ts`),
 is kept for the request, and every event sent while handling it for the signed-in User of that request carries it as

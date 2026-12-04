@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "with testers as (select person_id, min(timestamp) as first_open from events where event = 'app_opened' and {filters} group by person_id having first_open >= toDateTime('2026-12-06 15:00:00', 'UTC') and first_open < toDateTime('2026-12-09 15:00:00', 'UTC')) select multiIf(multiIf(e.event like 'solo_plan_creation_%', 'save', e.event like 'party_creation_%', 'create', e.event like 'party_join_%', 'join', e.event like 'seat_booking_%', 'book', '') = 'save', '1. 일정 추가 (save)', multiIf(e.event like 'solo_plan_creation_%', 'save', e.event like 'party_creation_%', 'create', e.event like 'party_join_%', 'join', e.event like 'seat_booking_%', 'book', '') = 'create', '2. 파티 생성 (create)', multiIf(e.event like 'solo_plan_creation_%', 'save', e.event like 'party_creation_%', 'create', e.event like 'party_join_%', 'join', e.event like 'seat_booking_%', 'book', '') = 'join', '3. 파티 참여 (join)', multiIf(e.event like 'solo_plan_creation_%', 'save', e.event like 'party_creation_%', 'create', e.event like 'party_join_%', 'join', e.event like 'seat_booking_%', 'book', '') = 'book', '4. 좌석 예약 (book)', toString(multiIf(e.event like 'solo_plan_creation_%', 'save', e.event like 'party_creation_%', 'create', e.event like 'party_join_%', 'join', e.event like 'seat_booking_%', 'book', ''))) as `태스크`, toInt(e.properties.turns) as `턴`, count() as `행동` from events e join testers t on e.person_id = t.person_id where e.event in ('solo_plan_creation_completed', 'party_creation_completed', 'party_join_completed', 'seat_booking_completed') and e.properties.source = 'app' and e.timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and e.timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and isNotNull(e.properties.origin) and e.properties.origin != 'none' and isNotNull(e.properties.turns) group by `태스크`, `턴` order by `태스크`, `턴`",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

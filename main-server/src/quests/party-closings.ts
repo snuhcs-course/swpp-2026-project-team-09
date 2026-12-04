@@ -122,6 +122,9 @@ export class PartyClosings {
     if (claimed.count === 0) {
       return;
     }
+    // Told closed by its time on this pod: a deletion that read it before this claim and rolled back, still looking
+    // for it to go, sends no second party_closed when another path deletes it (review, 2026-12-04).
+    this.sentDeleted.claim(questId, Date.now());
     const quest = await this.prisma.quest.findUnique({ where: { id: questId }, select: CLOSING_SELECT });
     if (quest === null) {
       return;

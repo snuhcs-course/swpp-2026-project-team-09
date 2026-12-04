@@ -281,7 +281,7 @@ Main server (integration tests through the started server, the clock moved where
       Link with no common Quest, false.
 - [x] Each of the three Location Sharing changes sends one event with the right words; a repeated value sends none; a
       User who chose no sends none.
-- [ ] (Spare) Opening a Party for a Quest of three, one pair not Friends, sends `holders` 3 and `strangers` true;
+- [x] (Spare) Opening a Party for a Quest of three, one pair not Friends, sends `holders` 3 and `strangers` true;
       entering by each way sends `party_entered`; a 한마디 saved sends its event, one cleared sends nothing.
 - [x] A push's data carries the Notification's `kind`.
 - [x] No property holds an id, a name, or a title. (Unit test on the registry's types.)
@@ -317,7 +317,7 @@ Dashboard:
 - [ ] The five text cards and their insights are below the six, in order, and the six are unchanged (their JSON equals
       `../references/16-*.json`).
 - [ ] Each insight runs and shows the beta's data, or says which part it waits for.
-- [ ] The queries are in `../references/`, none with a key or a User id.
+- [x] The queries are in `../references/`, none with a key or a User id.
 
 All: lint, format, types, and the migration's check pass.
 
@@ -334,8 +334,10 @@ All: lint, format, types, and the migration's check pass.
 
 The consent part shipped on its own in #1021, merged into `5.0/Main`. Built on branch `5.0/P08-18-beta-usage-data`,
 not yet merged: the main server's events with `context_id`, and the app's answer, action, origin, solo-plan, sheet, Friend panel, timetable and
-`push_opened` events with `context_id`. Not built yet: `assistant_opened`, `onboarding_step`, `guide_viewed`, the
-spare server events, the survey card and bug button events (blocked), and the dashboard. Boxes left open are either not
+`push_opened` events with `context_id`. Built after it on branch `5.0/P08-18-remaining-events`: `assistant_opened`,
+`onboarding_step`, `guide_viewed`, the spare server events (`party_activated`, `party_entered`, `holder_note_saved`),
+and the minute's check claiming its Quest in `SentClosings` too. Not built yet: the survey card and bug button events
+(blocked: neither feature exists). Boxes left open are either not
 built, or built without the integration test they name (unit tests only): the Plan with two Friends' `invited_count`
 2, crossed requests' and an Invite Link's `same_party`, the cancel's "nothing when no reply is awaited", the Proposal's
 origin and the form's 혼자 through the app, the sheets, and `push_opened` warm and cold. Where the code differs from
@@ -361,10 +363,38 @@ the text above:
 - `assistant_action_pressed` takes the kind of the latest answer that came, not of the bubble the button is under; in a
   conversation they differ only when the User presses a button of an earlier answer.
 - The guide's 퀘스트에 넣기 sends `solo_plan_creation_*`; the dock's events answer 여기로 sends `save`.
+- `assistant_opened` `sheet_raised` is the bar's middle raising a lowered AI (A04 ticket 09); the chat sheet the spec
+  names is gone. `input_focused` is sent once from the input's focus until the keyboard goes down or the focus goes.
+- `onboarding_step`: the Onboarding form and its interests are one screen with one save, so both are sent at the save
+  (`interests` skipped when none was chosen); signing out of Onboarding sends `onboarding_form` skipped.
+  `first_run_question` is sent once for each of the three first run cards that waited (나중에 skips it; an answer, also
+  one given elsewhere such as a Class added on 시간표, finishes it). `tab_tour` is sent for the tour after Onboarding
+  only, not a replay from 내 정보; 건너뛰기, 다시 보지 않기 and Android's back skip it.
+- `guide_viewed` takes a key only from the 12 in `GUIDE_KEYS` (a unit test checks them against
+  `main-server/content/tutorial.yaml`); a guide added later sends nothing until it is added there.
+- `party_activated`'s `holders` counts the opener too (the acceptance's Quest of three sends 3).
+  `party_entered` and `holder_note_saved` read the members and Holders after the commit, as the join counts do.
 
 ### Agent usage (2026-12-04, implementation)
 
 - Agent time: about 4 hours over two sessions of one agent (a VM restart cut the first), including waits for tests. It
   is an estimate.
 - Tokens: about 25 M input, of which about 23 M cache reads and 1.5 M cache writes, and about 250 k output. It is an
+  estimate.
+
+### Dashboard (2026-12-04)
+
+- Dashboard: https://us.posthog.com/project/769149/dashboard/2419982, 28 insights in 5 sections below ticket 16's six.
+  Their queries are `../references/18-*.json`, checked to hold no key and no User id.
+- The project's time zone is UTC: the owner is to set Asia/Seoul. The queries write the beta's days as UTC times.
+- The cohort "집계 대상 테스터" is not created: the key lacks `cohort:write`. Each insight carries the cohort's
+  definition itself (`18-cohort.json` is the cohort to create).
+- Team and test accounts are not yet marked in PostHog.
+
+### Agent usage (2026-12-04, remaining events)
+
+- Agent time: about 1.5 hours for `assistant_opened`, `onboarding_step`, `guide_viewed`, the three spare server
+  events, the closings' fix and their tests, in one session of one agent, including waits for tests. It is an
+  estimate.
+- Tokens: about 9 M input, of which about 8.5 M cache reads and 0.4 M cache writes, and about 80 k output. It is an
   estimate.

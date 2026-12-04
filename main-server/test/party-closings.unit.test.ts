@@ -49,7 +49,12 @@ const sent = vi.fn();
 
 async function closings(): Promise<{ partyClosings: PartyClosings; tx: Prisma.TransactionClient }> {
   const prisma = {
-    quest: { count: vi.fn().mockResolvedValue(0), findUnique: vi.fn().mockResolvedValue(quest) },
+    quest: {
+      count: vi.fn().mockResolvedValue(0),
+      findUnique: vi.fn().mockResolvedValue(quest),
+      findMany: vi.fn().mockResolvedValue([{ id: 'q1' }]),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+    },
     roomRequest: { count: vi.fn().mockResolvedValue(0) },
     friendship: { count: vi.fn().mockResolvedValue(1) },
   };
@@ -102,5 +107,18 @@ describe('PartyClosings.deleting', () => {
     await vi.advanceTimersByTimeAsync(1000);
 
     expect(sent).toHaveBeenCalledTimes(2);
+  });
+
+  it("sends no deletion's party_closed after the minute's check told the same Quest closed by its time", async () => {
+    const { partyClosings, tx } = await closings();
+
+    // A deletion read the Quest before the check claimed it, then rolled back and keeps looking for it to go.
+    await partyClosings.deleting('q1', tx);
+    await partyClosings.check();
+    // Another path deletes it meanwhile: the deletion sees it gone.
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(sent).toHaveBeenCalledTimes(1);
+    expect(sent).toHaveBeenCalledWith('leader', 'party_closed', expect.objectContaining({ ended: 'time_over' }));
   });
 });

@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { useRef, useState } from 'react';
@@ -14,6 +15,7 @@ import { useToast } from '@/design-system';
 import { useSession } from '@/session/session';
 import { startFirstRun } from '@/storage/first-run';
 import { startTabTour } from '@/storage/tab-tour';
+import { noteOnboardingStep } from '@/telemetry';
 import { answersOf, type Form } from './form';
 
 const NOT_SAVED = '저장하지 못했어요. 다시 시도해 주세요';
@@ -39,6 +41,10 @@ export function useOnboarding(): { working: boolean; save: (form: Form) => void;
     }
     apiClient.completeOnboarding(answersOf(form)).then(
       async () => {
+        // The set-up's first two steps left (P08 ticket 18): the form finished, and its interests skipped when none
+        // was chosen.
+        noteOnboardingStep('onboarding_form', false);
+        noteOnboardingStep('interests', form.interests.length === 0);
         // The first run's cards, and after them the tour of the tabs, are shown only to a User who finished Onboarding
         // on this phone.
         await startFirstRun().catch(() => null);
@@ -57,6 +63,8 @@ export function useOnboarding(): { working: boolean; save: (form: Form) => void;
     if (!begin()) {
       return;
     }
+    // Leaving the form by signing out skips it.
+    noteOnboardingStep('onboarding_form', true);
     void signOut()
       .catch(() => null)
       .then(leave);

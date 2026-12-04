@@ -5,7 +5,7 @@
  ******************************************************************************/
 
 import { useEffect } from 'react';
-import { scrubbedRoute } from './events';
+import { type AssistantOpenedHow, GUIDE_KEYS, type GuideKey, type OnboardingStep, scrubbedRoute } from './events';
 import { track } from './usage';
 
 // What a sheet or panel that is no route sends as it opens (P08 ticket 18): once per opening.
@@ -31,4 +31,25 @@ export function useOpened(open: boolean, send: () => void): void {
     // `send` is the caller's fixed event; only an opening sends it.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+}
+
+// The Assistant opened, at most once per opening: its input took the focus, or the bar's middle raised it.
+export function noteAssistantOpened(how: AssistantOpenedHow): void {
+  track('assistant_opened', { how });
+}
+
+// A set-up step left: finished, or skipped.
+export function noteOnboardingStep(step: OnboardingStep, skipped: boolean): void {
+  track('onboarding_step', { step, skipped });
+}
+
+function isGuideKey(key: string): key is GuideKey {
+  return (GUIDE_KEYS as readonly string[]).includes(key);
+}
+
+// The 새내기 가이드's list, or one of its 12 guides by its key, shown. A key not among the 12 sends nothing.
+export function noteGuide(guide: string): void {
+  if (guide === 'list' || isGuideKey(guide)) {
+    track('guide_viewed', { guide });
+  }
 }

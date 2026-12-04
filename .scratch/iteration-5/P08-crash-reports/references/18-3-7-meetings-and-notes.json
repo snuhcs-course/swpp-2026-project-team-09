@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "select * from ( select '1. 활성 파티 열림' as `무엇`, count() as `횟수`, countIf(properties.strangers = true) as `모르는 사이 있음`, round(countIf(properties.strangers = true) / nullIf(count(), 0), 3) as `비율` from events where event = 'party_activated' and properties.source = 'server' and timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and {filters} union all select '2. 활성 파티에 들어옴', count(), countIf(properties.stranger_to_members = true), round(countIf(properties.stranger_to_members = true) / nullIf(count(), 0), 3) from events where event = 'party_entered' and properties.source = 'server' and timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and {filters} union all select '3. 한마디 저장', count(), countIf(properties.strangers_in_party = true), round(countIf(properties.strangers_in_party = true) / nullIf(count(), 0), 3) from events where event = 'holder_note_saved' and properties.source = 'server' and timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and {filters}) order by `무엇`",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

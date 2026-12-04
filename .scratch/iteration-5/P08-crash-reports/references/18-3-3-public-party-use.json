@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "select uniqIf(person_id, event = 'app_opened') as `앱을 연 사용자`, countIf(event = 'party_creation_completed' and properties.visibility = 'public' and properties.source = 'server') as `공개 파티 만듦`, uniqIf(person_id, event = 'party_creation_completed' and properties.visibility = 'public' and properties.source = 'server') as `만든 사용자`, countIf(event = 'party_join_completed' and properties.how in ('joined_directly', 'request_accepted') and properties.source = 'server') as `공개 파티 참여`, uniqIf(person_id, event = 'party_join_completed' and properties.how in ('joined_directly', 'request_accepted') and properties.source = 'server') as `참여한 사용자`, round(`공개 파티 만듦` / nullIf(`앱을 연 사용자`, 0), 2) as `1인당 만듦`, round(`공개 파티 참여` / nullIf(`앱을 연 사용자`, 0), 2) as `1인당 참여` from events where event in ('app_opened', 'party_creation_completed', 'party_join_completed') and timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and {filters}",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

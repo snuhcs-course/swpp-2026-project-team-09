@@ -3,6 +3,7 @@
  *
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-10-06  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { Injectable, NotFoundException } from '@nestjs/common';
@@ -123,6 +124,7 @@ export class JoinRequestsService {
       return this.parties.admit(party, request.userId, tx);
     });
     this.signals.send(audience, 'party-changed');
+    this.parties.entered(partyId, request.userId);
   }
 
   async decline(leaderId: string, requestId: string): Promise<void> {

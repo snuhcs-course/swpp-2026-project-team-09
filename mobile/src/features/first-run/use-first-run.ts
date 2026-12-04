@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-18  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { type UseQueryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,6 +13,7 @@ import type { WatchedInterest } from '@/api/interest-types';
 import { classesQuery, friendsQuery, interestsQuery } from '@/api/queries';
 import { myUserId } from '@/auth/sign-in';
 import { answerFirstRunCard, readFirstRun } from '@/storage/first-run';
+import { noteOnboardingStep } from '@/telemetry';
 import { answeredElsewhere, asksForInterests, cardToShow, type FirstRunCard, type FirstRunFacts } from './rules';
 
 export interface FirstRun {
@@ -20,8 +22,8 @@ export interface FirstRun {
   // The line over the input that opens the interests card again.
   asksForInterests: boolean;
   openInterests: () => void;
-  // The card was answered or skipped: the phone remembers it.
-  answer: (card: FirstRunCard) => void;
+  // The card was answered, or skipped by 나중에: the phone remembers it.
+  answer: (card: FirstRunCard, skipped?: boolean) => void;
 }
 
 const FIRST_RUN_KEY = 'first-run';
@@ -58,9 +60,14 @@ export function useFirstRun(): FirstRun {
   const waiting = useQuery(query).data ?? null;
   const facts = useFirstRunFacts(waiting !== null);
   const [again, setAgain] = useState(false);
-  const answer = (card: FirstRunCard): void => {
+  const answer = (card: FirstRunCard, skipped = false): void => {
     if (card === 'interests') {
       setAgain(false);
+    }
+    // A set-up step left (P08 ticket 18), once for each card that waited: the interests card opened again by the line
+    // over the input waits no more.
+    if (waiting?.includes(card) === true) {
+      noteOnboardingStep('first_run_question', skipped);
     }
     queryClient.setQueryData<FirstRunCard[] | null>(key, (cards) => cards?.filter((each) => each !== card) ?? null);
     void answerFirstRunCard(card).catch(() => null);
