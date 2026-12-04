@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type FriendView } from '../../friends/dto/friend-view.dto.js';
@@ -130,6 +131,17 @@ export function keptRefusal({ answer, lookup, refusal }: Presented): Refusal | n
     return null;
   }
   return lookup === null || standsBeside(refusal.kind, lookup) ? refusal : null;
+}
+
+// The reply's text when a refusal was not kept (keptRefusal), such as one beside an answer for a message that asked
+// for two things: its first line, which says what is declined, follows the text, since refuse tells the model to write
+// nothing of it and the app draws no refusal there.
+export function withDroppedRefusal(text: string, presented: Refusal | null, kept: Refusal | null): string {
+  if (presented === null || kept !== null) {
+    return text;
+  }
+  const declined = (presented.lines[0] ?? []).map((part) => part.text).join('');
+  return [text.trim(), declined].filter((part) => part !== '').join(' ');
 }
 
 // The Lookup of a reply that keeps a refusal beside it: a Friend's beside the refusal of their course and room names
