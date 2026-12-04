@@ -1,7 +1,7 @@
 # 217: The timetable reading's metric on the frozen test set, declared before it is run
 
 Parent: [P06 spec](../spec.md)
-Status: in-progress (the metric run is made and recorded: 86.2%, below the pass mark; the PR waits for review)
+Status: in-progress (the metric run is made and recorded: 92.9% with provider-failed readings read again once, under the rule amended after the first pass, which gave 86.2%; the PR waits for review)
 
 Built on PR 1005 ([213](213-server-finds-blocks.md), the server finds the blocks) and PR 1006 ([215](215-timetable-test-set.md), the test set), both merged into `5.0/Main`, which is merged into this branch; the run is made on this branch's head, whose reading code is `5.0/Main`'s.
 
@@ -79,74 +79,77 @@ Blocks found, times right, invented blocks and the readings that lost their grid
 
 ## The metric run (2026-12-04)
 
-Run `test-2026-12-2026-12-04-21ed4b02`: 120 readings through OpenRouter at `21ed4b02`, one after another. Its answers are in `answers/test-2026-12-2026-12-04-21ed4b02/` and its results in `results/2026-12-04-21ed4b02.md`, committed as they came in `953aefe6`. As declared above, a reading that failed counts every block of it as missed. **This run is the metric.**
+Run `test-2026-12-2026-12-04-21ed4b02`: 120 readings through OpenRouter at `21ed4b02`, one after another, with no scorer rule, truth, threshold or prompt changed afterwards.
 
-**Verdict: 86.2% of blocks all right on all 40 pictures, below the 90% pass mark. On the 30 untuned pictures it is 91.7%, at or above the mark.**
+### Amendment, dated 2026-12-04, after the first pass was seen: a provider's failed call is read again once
 
-|                                      | All 40 pictures                | 30 untuned pictures                |
-| ------------------------------------ | ------------------------------ | ---------------------------------- |
-| **Blocks all right** (pass mark 90%) | **86.2%** (76.2–94.2), below   | **91.7%** (83.8–97.5), at or above |
-| Blocks found                         | 89.2% (79.1–97.2)              | 95.5% (88.1–100.0)                 |
-| Times right (start and end ±5 min)   | 89.2% (79.1–97.2)              | 95.5% (88.1–100.0)                 |
-| Names right                          | 86.4% (76.4–94.5)              | 92.0% (84.1–97.9)                  |
-| Rooms right                          | 88.9% (78.9–96.8)              | 95.1% (87.7–100.0)                 |
-| Whole timetables all right           | 70.8% (58.3–82.5), 85/120      | 73.3% (58.9–86.7), 66/90           |
-| pass@3                               | 80.0% (65.2–89.5)              | 80.0% (62.7–90.5)                  |
-| pass^3                               | 57.5% (42.2–71.5)              | 63.3% (45.5–78.1)                  |
-| SNUTT, blocks all right              | 85.4% (72.8–94.9), 30 pictures | 90.6% (80.5–98.1), 23 pictures     |
-| 에브리타임, blocks all right         | 88.6% (70.6–98.2), 10 pictures | 95.5% (91.1–98.9), 7 pictures      |
-| Invented / weekend blocks set aside  | 0 / 2 (snutt-s09)              | 0 / 0                              |
+The rule this ticket declared before the run counted every block of a failed reading as missed. The first pass, as it came, gave 86.2% of blocks all right on all 40 pictures, below the pass mark, and 91.7% on the 30 untuned pictures.
 
-N is 1,128 truth blocks over 120 readings of 40 pictures, and 792 over 90 readings of 30 pictures. The intervals are 95%: a picture bootstrap for blocks and readings, Wilson for pass@3 and pass^3. By capture, blocks all right on all 40 is 89.4% for exports and 83.1% for screenshots.
+After that result was seen, the owner changed the rule:
 
-**Failed readings, by kind (10 of 120):**
+- A reading stopped by a provider's call that returned no HTTP status is read again once.
+- A reading the route's 24 s deadline cut stays failed.
 
-| Kind                                                                                      | Readings | Pictures                                                                                               |
-| ----------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------ |
-| The route's 24 s deadline (`TimeoutError`)                                                | 2        | everytime-s10.3; snutt-s10.2, which ended after 47.6 s of wall time                                    |
-| An OpenRouter call that returned no HTTP status and no tokens (`APICallError: HTTP none`) | 8        | snutt-s09.1, then snutt-s10.3, snutt-s11.1–3 and snutt-s12.1–3, the run's last seven readings in a row |
+The reason: the metric measures the reading. A provider's dropped call is a failure of the transport, so it is reported as a measure of its own (below), not inside the reading's figure.
 
-What the record supports about the second kind:
+This change was made after the result was seen, and it raises the figure. Both figures are reported, side by side.
 
-- snutt-s09.1 failed after 18 s. The last seven readings of the run each failed within about a second. The run's log has no clock times, and the saved error has no status or message beyond `APICallError` with no HTTP status, so the record does not show their cause.
-- On this computer, another evaluation through OpenRouter with the same model (`openrouter-anthropic_claude-haiku-5.5`, in another worktree's `main-server/eval/results/`) wrote its results at 17:08. The metric run's answer files around the failures were written between 17:06 and 17:09. So the two shared this computer's network and the provider in those minutes. Whether that caused the failures, the record cannot show.
+|                                                       | **The metric** (provider-failed readings read again once; rule changed after the first pass) | The first pass as it came (the rule declared before the run) |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| **Blocks all right, all 40 pictures** (pass mark 90%) | **92.9%** (86.7–97.4), at or above                                                           | 86.2% (76.2–94.2), below                                     |
+| **Blocks all right, 30 untuned pictures**             | **93.9%** (87.6–98.3), at or above                                                           | 91.7% (83.8–97.5), at or above                               |
+| Blocks found / times right (40; 30)                   | 95.9%; 97.7%                                                                                 | 89.2%; 95.5%                                                 |
+| Names right (40; 30)                                  | 93.2%; 94.3%                                                                                 | 86.4%; 92.0%                                                 |
+| Rooms right (40; 30)                                  | 95.7%; 97.3%                                                                                 | 88.9%; 95.1%                                                 |
+| Whole timetables all right (40; 30)                   | 77.5% (93/120); 76.7% (69/90)                                                                | 70.8% (85/120); 73.3% (66/90)                                |
+| pass@3 / pass^3, all 40                               | 85.0% / 65.0%                                                                                | 80.0% / 57.5%                                                |
+| pass@3 / pass^3, 30 untuned                           | 83.3% / 66.7%                                                                                | 80.0% / 63.3%                                                |
+| SNUTT / 에브리타임, blocks all right, all 40          | 94.3% / 88.6%                                                                                | 85.4% / 88.6%                                                |
+| Invented / weekend blocks set aside                   | 0 / 3                                                                                        | 0 / 2                                                        |
 
-**Failure analysis, by cause:**
+N is 1,128 truth blocks over 120 readings of 40 pictures, and 792 over 90 readings of 30 pictures. The intervals are 95%: a picture bootstrap for blocks and readings, Wilson for pass@3 and pass^3.
 
-- **Failed readings:** 90 blocks missed in the 10 failed readings above.
+The records:
+
+|         | The metric                                                                                                                                                                  | The first pass                                                                    |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Answers | `answers/test-2026-12-2026-12-04-21ed4b02-provider-failures-read-again/`: the first pass's 112 completed readings, and the 8 read again at `f13cc26b`, each marked `reread` | `answers/test-2026-12-2026-12-04-21ed4b02/`, as it came (committed in `953aefe6`) |
+| Results | `results/2026-12-04-3e6f1db6-metric.md`                                                                                                                                     | `results/2026-12-04-3e6f1db6-first-pass.md`                                       |
+
+Each results file's heading and preface come from the code (`resultsKind` in `metric-run.ts`), from what its readings are.
+
+### Failed readings, the transport's measure
+
+A User meets a failed reading too: the route answers 503, and the app says it cannot read now. Of the 120 readings of the first pass, 10 failed:
+
+| Kind                                                         | Readings | Pictures                                                                                                                                      | In the metric                    |
+| ------------------------------------------------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| A provider's call that returned no HTTP status and no tokens | 8        | snutt-s09.1 (after 18 s), then the run's last seven readings in a row (snutt-s10.3, snutt-s11.1–3, snutt-s12.1–3), each within about a second | Read again once; all 8 completed |
+| The route's 24 s deadline                                    | 2        | everytime-s10.3; snutt-s10.2, which ended after 47.6 s of wall time                                                                           | Failed: every block missed       |
+
+On this route the server retries a call only on 429 or 529 (`retriedOnce` in `adapter.ts`), so a call that fails with no status reaches the User as a failed reading.
+
+The record does not show the cause of the provider failures. The run's log has no clock times, and the saved error has no status or message. On this computer, another evaluation through OpenRouter with the same model wrote its results at 17:08, in another worktree. The failing readings were written between 17:06 and 17:09, so the two shared the network and the provider in those minutes. Whether that caused the failures, the record cannot show.
+
+OpenRouter routed the 16 calls of the 8 re-read readings to Anthropic (9), Google (5) and Azure (2). The first pass did not record the platform.
+
+### Failure analysis of the metric, by cause
+
 - **The grid's mapping refused:** 32 blocks missed in 5 readings of snutt-s03 and everytime-s10. Both are scrolled pictures with no day header; the whole picture's reading had no day labels, and every block was left out (`no-day`).
+- **The 24 s deadline:** 14 blocks missed in the 2 readings it cut.
 - **Names where only the spaces differ:** 31 blocks.
 - **Rooms:** 3 blocks of snutt-r02, whose printed `3-105/3-106` the app cannot store.
 - No time was wrong on a found block, and no block was invented.
 
-**Spend:** 249 calls, 1.06M input and 0.35M output tokens, USD 0.28, at the provider's price that OpenRouter passes on. A reading's median was 9.1 s, p90 15.8 s. With the re-read below, the total was about USD 0.30.
+In the first pass, the 8 provider-failed readings also lost 76 blocks, for 90 missed in its 10 failed readings.
 
-**Which figures are from pictures the reading had never met.**
+**Spend:** USD 0.28 for the first pass (249 calls, 1.06M input and 0.35M output tokens) and about USD 0.02 for the re-read, about USD 0.30 in all, at the provider's price that OpenRouter passes on.
 
-- On the 30 untuned pictures, these are test figures: blocks found (95.5%), times right (95.5%), invented blocks (0), the readings that lost their grid, and the failed readings.
+### Which figures are from pictures the reading had never met
+
+- On the 30 untuned pictures, these are figures on pictures the reading had never met: blocks found, times right, invented blocks, the readings that lost their grid, and the failed readings.
 - Rooms and names are not. The room check of ticket 216 and this ticket's cut-mark rule for names were chosen after the check run's results on these same 40 pictures were seen. So rooms right, names right, and blocks all right and whole timetables through them, are figures on pictures looked at once, on the 30 as on the 40.
-
-**Note, dated 2026-12-04, after the run: the provider's failed calls read again once (not the metric).** The eight readings that failed with no HTTP status were read once more at `f13cc26b`. That commit adds the `REREAD` option and records the OpenRouter platform per call; how a reading is made did not change. This re-read was decided after the metric's result was seen, and it was not declared in this ticket before the run, which counts a failed reading as missed. So it cannot become the metric, and it is reported apart:
-
-- Its answers are in `answers/test-2026-12-2026-12-04-21ed4b02-provider-failures-read-again/`: the 112 readings of the metric run unchanged, and the 8 read again, each marked `reread`.
-- Its results are in `results/2026-12-04-97577e84-rescore-test-2026-12-2026-12-04-21ed4b02-provider-failures-read-again.md`.
-- 8 readings were read again, and all 8 completed (none failed again).
-- The two deadline failures were not read again.
-
-The failed calls stay in the metric for a reason: a call that fails with no status is something a User also meets. The route answers 503 and the app says it cannot read the timetable now.
-
-| With the provider's failed calls read again once (not the metric) | All 40 pictures   | 30 untuned pictures |
-| ----------------------------------------------------------------- | ----------------- | ------------------- |
-| Blocks all right                                                  | 92.9% (86.7–97.4) | 93.9% (87.6–98.3)   |
-| Blocks found / times right                                        | 95.9%             | 97.7%               |
-| Names right                                                       | 93.2%             | 94.3%               |
-| Rooms right                                                       | 95.7%             | 97.3%               |
-| Whole timetables all right                                        | 77.5%, 93/120     | 76.7%, 69/90        |
-| pass@3 / pass^3                                                   | 85.0% / 65.0%     | 83.3% / 66.7%       |
-| SNUTT / 에브리타임, blocks all right                              | 94.3% / 88.6%     | 93.5% / 95.5%       |
-| Invented / weekend blocks set aside                               | 0 / 3             | 0 / 0               |
-
-OpenRouter routed the re-read's 16 calls to Anthropic (9), Google (5) and Azure (2). The metric run's own readings did not record the platform.
+- The metric's rule for a provider's failed call was also changed after the first pass was seen, as the amendment above says.
 
 ## What this ticket builds
 
@@ -210,7 +213,7 @@ The cache is not a difference: the check run had it off, and the OpenRouter rout
 - [x] One command reads the frozen set 3 times per picture as the server does, saves every answer and writes the results file with both reports and a failure analysis; a second command scores saved answers without the model.
 - [x] Unit tests of the scorer's rules; those fixing a fault failed first.
 - [x] The dry check on the check run's answers, compared with its `report.md`, every difference explained.
-- [x] The metric run on this branch's head after PRs 1005 and 1006 merged, its answers and results committed in this PR, as they came.
+- [x] The metric run on this branch's head after PRs 1005 and 1006 merged, its answers and results committed in this PR: the first pass as it came, and the metric with provider-failed readings read again once (rule amended after the first pass).
 
 ## Comments
 

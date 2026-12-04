@@ -1,15 +1,19 @@
-# Timetable reading metric, 2026-12-04
+# Timetable reading metric: the first pass as it came (the rule declared before the run)
 
-**The metric run of P06 ticket 217**, at commit `21ed4b0298d3b4ab9fdf18b8fac42b07c7301599`: every picture of `test-2026-12/` read 3 times as the server reads it, the answers in `answers/test-2026-12-2026-12-04-21ed4b02/`.
+**The first pass as it came, under the rule ticket 217 declared before the run:** every block of a failed reading counts as missed. The metric is the figure with the provider-failed readings read again once, under the rule changed after this pass was seen.
+
+The answers in `answers/test-2026-12-2026-12-04-21ed4b02/` were scored on 2026-12-04 with the scorer and the server's checks at commit `3e6f1db6`; no model was called in this scoring.
 
 ## Setup
 
-- Model: `anthropic/claude-haiku-5.5` (Claude Haiku 5.5) through OpenRouter, as the server calls it with its `default` key (`modelThrough('openrouter', …)`): no temperature, top-p or top-k, the provider's default thinking and effort, OpenRouter's `require_parameters` and `data_collection: deny`; OpenRouter reported the model as anthropic/claude-haiku-5.5.
-- Reading: `READ_MODE=picture`, the server's `DEFAULT_GRID_OPTIONS` (layout thinking, text in parallel, a fading end asked again), at most 7 calls, one deadline of 24000 ms over the finding and the calls, 16000 output tokens a call; a reading that fails counts as no block read.
-- Prompt version: `8d49a9bd2ea5` over BLOCK_INSTRUCTIONS, END_INSTRUCTIONS, GRID_INSTRUCTIONS, ID_TEXT_INSTRUCTIONS, WHOLE_INSTRUCTIONS; the system prompts sent, by hash: 4f4fa3f09d45, 164650027269, 62c688df3c17, 07b1f8edaba0.
-- k = 3 readings per picture, one after another; 40 pictures.
-- Usage: 249 calls, 1059511 input and 346144 output tokens, USD 0.2790 at USD 0.10 and 0.50 per million, the provider's price OpenRouter passes on; a reading's median 9123 ms, p90 15781 ms, on this computer's network.
-- Command: `ENV_FILE=<.env with OPENROUTER_API_KEY> pnpm eval:timetable-metric` in `main-server/`; scored again with `RUN=test-2026-12-2026-12-04-21ed4b02 pnpm eval:timetable-metric:score`.
+- Model as saved: anthropic/claude-haiku-5.5 ×112, ×8.
+- Mode and options as saved: picture {} ×110, ? {} ×10.
+- System prompts sent, by hash: 4f4fa3f09d45 ×120, 164650027269 ×120, 62c688df3c17 ×6, 07b1f8edaba0 ×3.
+- Saved usage: 249 calls, 1059511 input and 346144 output tokens.
+- The prompt version the readings saved: 8d49a9bd2ea5.
+- The prompt version of the code now (not necessarily the run's): `8d49a9bd2ea5` over BLOCK_INSTRUCTIONS, END_INSTRUCTIONS, GRID_INSTRUCTIONS, ID_TEXT_INSTRUCTIONS, WHOLE_INSTRUCTIONS.
+- Served as the route serves it: `checkedReading` with `placed` and the grid's sides; where a run saved no sides, the grid is found again from the picture by the code now.
+- Command: `RUN=test-2026-12-2026-12-04-21ed4b02 pnpm eval:timetable-metric:score` in `main-server/`.
 
 ## Pass mark
 
@@ -17,6 +21,10 @@
 - The 30 untuned pictures: 91.7% of 792 truth blocks all right: at or above the pass mark of 90.0%.
 
 The pass mark, 90% of truth blocks all right over every reading of every picture, is the test set's README's, unchanged.
+
+## Failed readings
+
+Of 120 readings, 10 failed and count every block as missed: 2 cut by the route's 24 s deadline, 8 stopped by a provider's call that returned no HTTP status, 0 for another cause. 0 readings were read again once after a provider's failed call and are counted as read again (each marked `reread`). A User meets a failed reading too, as the route's 503; on this route the server retries a call only on 429 or 529.
 
 ## Measures
 
