@@ -1,7 +1,7 @@
 # 218: A timetable reading's call dropped with no HTTP status is tried once more, and the metric measured again
 
 Parent: [P06 spec](../spec.md)
-Status: in-progress (declared before the run; the fix and its unit tests are committed with this declaration)
+Status: in-progress (the run is made and recorded: 92.6% of blocks all right on all 40 pictures; no call was dropped in it, so the new rule never fired; the PR waits for review)
 
 Built on ticket [217](217-timetable-metric.md) (PR 1018, merged into `5.0/Main`): its metric, its runner and its first pass.
 
@@ -61,12 +61,66 @@ In the results file, here and in the PR:
 - **Which figures are test figures,** as ticket 217 states them: on the 30 untuned pictures, blocks found, times right, invented blocks, the readings that lost their grid, and the failed readings are figures on pictures the reading was not tuned on; rooms right and names right, and blocks all right and whole timetables through them, are not, since ticket 216's room check and ticket 217's cut-mark rule were chosen after the check run's results on these same pictures.
 - **Not a comparison of runs.** One run each, of a provider whose dropped calls come in bursts (ticket 217's 8 came in two bursts), so a difference between this run and ticket 217's first pass is not attributed to the fix alone. The run's own count of calls tried again, and how they ended, is what shows the rule at work.
 
+## The run (2026-12-04)
+
+Run `test-2026-12-2026-12-04-cd62c686`: 120 readings through OpenRouter at `cd62c686`, the commit that holds the fix and the declaration above, pushed before the run. Prompt version `8d49a9bd2ea5`, as declared. Made once; nothing in the code, scorer, truth or threshold was changed after it. No other evaluation through OpenRouter was running on this computer when it started (checked by process list); whether one ran during it was not watched.
+
+Answers: `main-server/eval/timetable-reading/answers/test-2026-12-2026-12-04-cd62c686/`. Results: `main-server/eval/timetable-reading/results/2026-12-04-cd62c686-dropped-call-retried.md`.
+
+### The figures, beside ticket 217's two
+
+All three were measured on the same frozen set of 40 pictures, which ticket 217's check run had read before any of them, so none of them is a first look at these pictures.
+
+|                                                       | **This run** (the fix; ticket 217's rule as first declared) | Ticket 217's first pass as it came (no fix; the same rule) | Ticket 217's metric (no fix; the 8 provider-failed readings read again once by the runner, a rule changed after the first pass was seen) |
+| ----------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Blocks all right, all 40 pictures** (pass mark 90%) | **92.6%** (86.3–97.1), at or above                          | 86.2% (76.2–94.2), below                                   | 92.9% (86.7–97.4), at or above                                                                                                            |
+| **Blocks all right, 30 untuned pictures**             | **92.8%** (86.1–97.6), at or above                          | 91.7% (83.8–97.5), at or above                             | 93.9% (87.6–98.3), at or above                                                                                                            |
+| Blocks found (40; 30)                                 | 96.5%; 97.7%                                                | 89.2%; 95.5%                                               | 95.9%; 97.7%                                                                                                                              |
+| Times right (40; 30)                                  | 96.0%; 97.0%                                                | 89.2%; 95.5%                                               | 95.9%; 97.7%                                                                                                                              |
+| Names right (40; 30)                                  | 93.4%; 93.9%                                                | 86.4%; 92.0%                                               | 93.2%; 94.3%                                                                                                                              |
+| Rooms right (40; 30)                                  | 96.3%; 97.3%                                                | 88.9%; 95.1%                                               | 95.7%; 97.3%                                                                                                                              |
+| Whole timetables all right (40; 30)                   | 75.8% (91/120); 74.4% (67/90)                               | 70.8% (85/120); 73.3% (66/90)                              | 77.5% (93/120); 76.7% (69/90)                                                                                                             |
+| pass@3 / pass^3, all 40                               | 85.0% / 67.5%                                               | 80.0% / 57.5%                                              | 85.0% / 65.0%                                                                                                                             |
+| pass@3 / pass^3, 30 untuned                           | 83.3% / 66.7%                                               | 80.0% / 63.3%                                              | 83.3% / 66.7%                                                                                                                             |
+| SNUTT / 에브리타임, blocks all right, all 40          | 93.8% / 88.6%                                               | 85.4% / 88.6%                                              | 94.3% / 88.6%                                                                                                                             |
+| Invented / weekend blocks set aside                   | 0 / 3                                                       | 0 / 2                                                      | 0 / 3                                                                                                                                     |
+| Readings failed: deadline / no HTTP status / other    | 2 / 0 / 0                                                   | 2 / 8 / 0                                                  | 2 / 0 (the 8 read again) / 0                                                                                                              |
+
+Intervals are 95%: a picture bootstrap for blocks and readings, Wilson for pass@3 and pass^3. N is 1,128 truth blocks over 120 readings of 40 pictures, and 792 over 90 readings of 30. Ticket 217's figures are from its results files (`2026-12-04-3e6f1db6-first-pass.md` and `-metric.md`).
+
+### Readings failed, and the calls the new rule tried again
+
+- **Failed:** 2 of 120, both of everytime-s10 (a tuned picture), readings 2 and 3, cut by the route's 24 s deadline (14 blocks missed). In both, every call's request was answered with HTTP 200, and the deadline ended the last call while its answer was still arriving. No reading failed for any other cause.
+- **Retried by the new rule: none.** The 251 model calls sent 251 HTTP requests, each answered with HTTP 200; no request got no status, so no call was sent twice, by the new rule or by the 429/529 rule. The provider dropped no call in this run (ticket 217's first pass had 8 readings stopped that way, in two bursts).
+
+So this run **does not exercise the fix**. Its figure is the product with the fix, on a run in which the fix had nothing to do. It does not show that a dropped call, tried again, completes on the live route; that rests on the unit tests (the SDK's own error through the server's OpenRouter model among them) and on ticket 217's runner re-read, in which all 8 provider-failed readings, read again whole, completed. The difference from ticket 217's first pass (92.6% against 86.2%) comes from the absence of dropped calls in this run, not from the fix at work. The difference from ticket 217's metric (92.6% against 92.9%) is within what one run against another can differ by.
+
+### Failure analysis (this run)
+
+- The grid's mapping refused on snutt-s03 and everytime-s10 (scrolled pictures with no day header), and the whole picture's reading had no day labels: 25 blocks missed in 4 readings.
+- The 24 s deadline: 14 blocks missed in 2 readings.
+- Names where only the spaces differ: 36 blocks in 19 readings.
+- Ends off: 6 blocks of snutt-r01 in 1 reading.
+- Rooms: 3 blocks of snutt-r02, whose printed `3-105/3-106` the app cannot store.
+- No block invented.
+
+### Which figures are from pictures the reading had never met
+
+As ticket 217 states them, unchanged by this run: on the 30 untuned pictures, blocks found, times right, invented blocks, the readings that lost their grid and the failed readings are figures on pictures the reading was not tuned on. Rooms right and names right, and blocks all right and whole timetables through them, are not, on the 30 as on the 40, because ticket 216's room check and ticket 217's cut-mark rule were chosen after the check run's results on these same pictures were seen. The whole set has now been read by ticket 217's check run, its metric run and this run: this is a new measurement of a changed product on a set already read.
+
+**Spend:** USD 0.30 (251 calls, 1.14M input and 0.36M output tokens, at the provider's price OpenRouter passes on), against a budget of USD 3. About 20 minutes.
+
 ## Acceptance
 
-- [ ] A reading's call that fails with no HTTP status is sent once more within the deadline, by `retriedOnce`; nothing else changes.
-- [ ] Unit tests of the rule, failing first.
-- [ ] `main-server/README.md` says the reading's retries.
-- [ ] The declaration above committed and pushed before the run.
-- [ ] One metric run at this branch's commit; its answers and results committed; the figures reported here beside ticket 217's two.
+- [x] A reading's call that fails with no HTTP status is sent once more within the deadline, by `retriedOnce`; nothing else changes.
+- [x] Unit tests of the rule, failing first.
+- [x] `main-server/README.md` says the reading's retries.
+- [x] The declaration above committed and pushed before the run (`cd62c686`).
+- [x] One metric run at this branch's commit; its answers and results committed; the figures reported here beside ticket 217's two.
 
 ## Comments
+
+### Agent usage (2026-12-04)
+
+- Agent time: about 1 h 10 min (an estimate), one session: reading ticket 217, the reading and the SDK's error handling, the fix and its tests, the runner's recording, the declaration, the metric run (about 20 minutes of it waiting on the model), the results and the PR.
+- Tokens: the app does not report the split for this session. Estimate: about 3M input in total, nearly all of it cache reads, about 0.2M cache writes, and about 45,000 output; no subagents.
