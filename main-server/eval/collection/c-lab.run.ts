@@ -97,6 +97,17 @@ export const VARIANTS: Variant[] = [
   { name: 'held-out-rerun-k1', model: HAIKU, prompt: 'base', part: 'held-out' },
   { name: 'held-out-rerun-k2', model: HAIKU, prompt: 'base', part: 'held-out' },
   { name: 'held-out-rerun-k3', model: HAIKU, prompt: 'base', part: 'held-out' },
+  // The same answers scored again after review narrowed fix 3 and the selection signs (SET-C.md, "After review"): each
+  // starts as a copy of the run above it, so only a post that now needs a Judgement it had no answer for is asked.
+  { name: 'final-k1', model: HAIKU, prompt: 'base' },
+  { name: 'final-k2', model: HAIKU, prompt: 'base' },
+  { name: 'final-k3', model: HAIKU, prompt: 'base' },
+  { name: 'held-out-fresh-final-k1', model: HAIKU, prompt: 'base', part: 'held-out-fresh' },
+  { name: 'held-out-fresh-final-k2', model: HAIKU, prompt: 'base', part: 'held-out-fresh' },
+  { name: 'held-out-fresh-final-k3', model: HAIKU, prompt: 'base', part: 'held-out-fresh' },
+  { name: 'held-out-rerun-final-k1', model: HAIKU, prompt: 'base', part: 'held-out' },
+  { name: 'held-out-rerun-final-k2', model: HAIKU, prompt: 'base', part: 'held-out' },
+  { name: 'held-out-rerun-final-k3', model: HAIKU, prompt: 'base', part: 'held-out' },
 ];
 
 function thresholdsRuled(): boolean {

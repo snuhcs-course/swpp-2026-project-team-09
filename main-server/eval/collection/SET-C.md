@@ -483,7 +483,7 @@ So 31, 31 and 26 of the wrong sittings come from programmes only for those chose
 
 ## Fixes by cause and a fresh held-out part (2026-12-04)
 
-**Which figures are test figures.** Only the fresh held-out part (c-201–c-300) gives a test figure: it was drawn, labelled, audited and committed (ff4523a58) before any product run read it, and it was read once, three runs, with the fixed product. The first held-out part (the 140 posts of part `held-out`) has been read and analysed; the fixes below were chosen knowing that its wrong sittings were mostly programmes for those chosen. Its figures with the fixed product are a **rerun on analysed posts, not a test**. The development figures are not test figures either.
+**Which figures are test figures, and what was seen before them.** Only the fresh held-out part (c-201–c-300) was drawn for a test: it was drawn, labelled, audited and committed (ff4523a58, 16:25) before any product run read it, and read once, three runs. But fixes 2b and 3 (3b6016a82 and e34e4f87d, 17:42) were written after the freeze, by the same agent session that had built the fresh labels. That session had seen fresh-part material while writing them: the labellers' closing notes (which named c-211's "선정" beside 선착순, c-213's 양두석홀, and c-267, c-288 and c-294's "서울대학교 중앙도서관" read as 본관), the audit differences with the posts' selection lines (c-211 "신청 순서와 참여 대상 적합성을 고려해 선정", c-302, c-317, c-322, c-325, c-327), and the gold. 2b's "or their fit" was written with c-211's line in view; fix 3's commit cites "the new posts' labellers". **So the fresh figures are not a clean test of fixes 2b and 3**: they test fix 1 and the rest of the product, and 2b and 3 were shaped partly on what the fresh part holds. Fix 3 adds 4 found sittings on the fresh part (c-222, c-267, c-288, c-294, all 본관 in the gold) and none on the development part (c-193 is found without it too); without fix 3, found on the fresh part would be 45/66 = 0.682 and 44/66 = 0.667, **under the 0.70 floor**. A clean figure needs a third sample, drawn and frozen before it is seen. The first held-out part (the 140 posts of part `held-out`) has been read and analysed; the fixes were chosen knowing that its wrong sittings were mostly programmes for those chosen. Its figures with the fixed product are a **rerun on analysed posts, not a test**. The development figures are not test figures either.
 
 ### Causes, by size
 
@@ -496,7 +496,7 @@ So 31, 31 and 26 of the wrong sittings come from programmes only for those chose
 
 1. **Fix 1, the rules leave a post whose participants are chosen to the Judgement** (06402bff2). `choosesParticipants` reads the labelling guide's definition in the post's text (a review of applications or fit, an interview, a screening, those who passed, a number to select; first come, a capacity, priority or a draw do not count); `ruleReading` then reads none of its sessions. `test/chosen-participants.unit.test.ts`, `test/rule-reading.unit.test.ts`.
 2. **Fix 2, the Judgement's instructions define such a programme** (06402bff2), then **2b narrowed it** (prompt hash `00a1ec921f6f`): chosen only when the notice says how applicants are picked or who passed; a link sent to "대상자 선정 후", priority when too many apply, or first come leave it open. 2b was made because the development posts added below showed fix 2 turning such open sign-ups into no events. `test/judgement-instructions.unit.test.ts`.
-3. **Fix 3, a building's name alone names its 본관** (the commit after 2b): "서울대학교 중앙도서관" names 62 중앙도서관 본관 when the Places hold only its halls, unless the text writes another hall (관정관). `test/named-place.unit.test.ts`.
+3. **Fix 3, a building's name alone names its 본관** (the commit after 2b): "서울대학교 중앙도서관" names 62 중앙도서관 본관 when the Places hold only its halls, unless the text writes another hall (관정관); narrowed after review to texts whose rest is the campus, a floor or a room ("After review", below). `test/named-place.unit.test.ts`.
 
 The miss causes on the first held-out part (checks, a day without its time, the AI's no-event on LnL-only posts) had no general fault on the development part to develop a fix on; they are left as they are. None of the fixes reads stored rows again: they apply to posts stored from now on, so nothing published is unpublished.
 
@@ -520,17 +520,17 @@ Listed and drawn on 2026-12-04 by set C's rule, every key already in `posts.yaml
 
 ### The fresh held-out read: the test figure
 
-One read, three runs, with the product at the fixes (prompt `00a1ec921f6f`), after the freeze (ff4523a58), thresholds unchanged. `LAB_RETRY_FAILED=1 LAB_VARIANTS=held-out-fresh-k1,held-out-fresh-k2,held-out-fresh-k3 pnpm eval:collection:c-lab`, then `COURSE_PART=held-out-fresh pnpm eval:collection:c-course` (`eval/results/collection-c-held-out-fresh-course.md`). Spent USD 0.154; one post (extra PGM012002236) got an answer the product could not parse in every run, counted as no answer.
+One read, three runs, with the product at the fixes (prompt `00a1ec921f6f`), after the freeze (ff4523a58), thresholds unchanged. `LAB_RETRY_FAILED=1 LAB_VARIANTS=held-out-fresh-k1,held-out-fresh-k2,held-out-fresh-k3 pnpm eval:collection:c-lab`, then `COURSE_PART=held-out-fresh pnpm eval:collection:c-course` (`eval/results/collection-c-held-out-fresh-course.md`). Spent USD 0.154; no call was asked again (`LAB_RETRY_FAILED=1` only re-asks a saved failure, and every call was answered on the first try); one post (extra PGM012002236) got an answer the product could not parse in every run, counted as no answer.
 
 **Balance:** 100 posts; 55 should publish at least one sitting, 45 none (24 not events, 9 of them programmes for those chosen; 21 events with nothing publishable).
 
-| Measure (Wilson 95%) | k1                           | k2            | k3                         | Threshold               | Met                  |
-| -------------------- | ---------------------------- | ------------- | -------------------------- | ----------------------- | -------------------- |
-| ③ Published right    | 49/63 = 0.778 [0.66, 0.86]   | 49/63 = 0.778 | 48/64 = 0.750 [0.63, 0.84] | floor 0.95              | no                   |
-| ③ Found              | 49/66 = 0.742 [0.63, 0.83]   | 49/66 = 0.742 | 48/66 = 0.727 [0.61, 0.82] | floor 0.70, target 0.85 | floor yes, target no |
-| ① Events recall      | 74/76 = 0.974 [0.91, 0.99]   | 74/76         | 74/76                      | target 0.60             | yes                  |
-| ① Events precision   | 74/76 = 0.974 [0.91, 0.99]   | 74/76         | 74/76                      | floor 0.95              | yes                  |
-| pass^3               | 0.850 [0.77, 0.91] (p 0.863) |               |                            | —                       | —                    |
+| Measure (Wilson 95%) | k1                           | k2            | k3                         | Threshold               | Met                                                       |
+| -------------------- | ---------------------------- | ------------- | -------------------------- | ----------------------- | --------------------------------------------------------- |
+| ③ Published right    | 49/63 = 0.778 [0.66, 0.86]   | 49/63 = 0.778 | 48/64 = 0.750 [0.63, 0.84] | floor 0.95              | no                                                        |
+| ③ Found              | 49/66 = 0.742 [0.63, 0.83]   | 49/66 = 0.742 | 48/66 = 0.727 [0.61, 0.82] | floor 0.70, target 0.85 | floor only with fix 3 (0.667–0.682 without it); target no |
+| ① Events recall      | 74/76 = 0.974 [0.91, 0.99]   | 74/76         | 74/76                      | target 0.60             | yes                                                       |
+| ① Events precision   | 74/76 = 0.974 [0.91, 0.99]   | 74/76         | 74/76                      | floor 0.95              | yes                                                       |
+| pass^3               | 0.850 [0.77, 0.91] (p 0.863) |               |                            | —                       | —                                                         |
 
 Per Source: SNU Now published right 0.94 [0.80, 0.98], found 0.77–0.80 [0.62, 0.89]; extra.snu published right 0.56–0.60 [0.39, 0.75], found 0.667 [0.48, 0.81].
 
@@ -554,6 +554,23 @@ Per Source in the rerun: SNU Now published right 0.957 [0.86, 0.99], extra.snu 0
 **Limits.** Every label is an agent's; no person has checked them (the human check of 30 is still to be done). The fresh part is 100 posts, so its intervals are wide (published right ±0.10). The development additions were chosen for their selection words, so they over-represent that cause. The two posts like c-167 and c-300, teams whose sittings are only for members, are not caught by any fix here.
 
 **Spend for this section:** about USD 0.79 development, 0.154 fresh read, 0.186 rerun; about USD 1.13 in all (the second held-out read above, 0.200, apart).
+
+### After review: fix 3 and the selection signs narrowed (2026-12-04)
+
+Review of PR 1023 found two faults, each confirmed by a test that failed before the change:
+
+- **Fix 3 placed a room of 관정관 at 본관.** c-213's place "서울대 중앙도서관 양두석홀+YouTube" named 62 중앙도서관 본관, though 양두석홀 is in 관정관 (62-1; the gold, c-050 and c-310 agree). The bare name now stands for the 본관 only when the rest of the place is the campus, a floor or a room; anything else leaves it no Place, a Draft. On the fresh part that wrong sitting (c-213, one per run) is gone.
+- **The selection signs read draws and numbered first come as a choice** ("추첨으로 30명 선발", "선착순 30명 선발", "선발방법: 추첨", "selected based on application order"). They are now taken out before the signs are looked for. This only moves posts between the rules and the Judgement; it publishes nothing by itself.
+
+The figures above that depend on these were recomputed from the saved answers with the product as it now stands (variants `final-k*`, `held-out-fresh-final-k*`, `held-out-rerun-final-k*`, each a copy of the run it rescores). A post that now needs a Judgement it had no answer for was asked: one post per run on the first held-out part, none elsewhere.
+
+| Part (k = 3)                                                        | Published right                                  | Found                                                 | Events recall / precision             | Wrong sittings                                     | pass^3                        |
+| ------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------- | ------------------------------------- | -------------------------------------------------- | ----------------------------- |
+| Development, 90 (`final-k*`)                                        | 53/58, 53/53, 57/62                              | 53, 53, 57 of 62                                      | 62, 61, 62 of 63; 62/64, 61/62, 62/63 | 5, 0, 5 (c-306)                                    | 0.922 [0.85, 0.96], unchanged |
+| Fresh held-out, 100 (`held-out-fresh-final-k*`)                     | 49/62 = 0.790 [0.67, 0.87], 49/62, 48/63 = 0.762 | 49, 49, 48 of 66 (0.727–0.742, with fix 3: see above) | 74/76 each                            | 13, 13, 15 (c-300 12, c-211 1, c-267 2 in one run) | 0.850 [0.77, 0.91], unchanged |
+| First held-out, rerun on analysed posts (`held-out-rerun-final-k*`) | 84/104 = 0.808 [0.72, 0.87], 84/104, 85/105      | 84, 84, 85 of 136 (one fewer than before review)      | 112/117; 112/115                      | 20 each (c-167 16)                                 | 0.779 [0.70, 0.84], was 0.786 |
+
+Per Source on the fresh part after review: SNU Now published right 0.969 [0.84, 0.99], found 0.77–0.80; extra.snu published right 0.56–0.60, found 0.667. Thresholds as before: published right misses its floor everywhere; found meets its floor on the fresh part only with fix 3, which was not a clean test (above).
 
 ## Set D: same-event pairs from set C
 
