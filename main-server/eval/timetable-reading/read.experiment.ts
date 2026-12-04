@@ -3,6 +3,7 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -23,9 +24,8 @@ import { imageOf, namesOf, scoreReading, truthOf } from './score.ts';
 // which show whether the model thought first.
 //
 //   READ_MODE=picture the new method (P06 ticket 213): the picture alone, the server finding the label-free grid on it
-//   READ_MODE=phone   the method before it: the same finding run here, as the phone ran it, and its blocks sent as a
-//                     client sends them (the finding's time is this computer's, not a phone's)
-//   READ_MODE=grid    the phone's saved label-free grid is sent (grids/), the model reads labels, text and rough times
+//   READ_MODE=grid    the method before it: the label-free grid a phone found and saved (grids/) is sent, and the model
+//                     reads labels, text and rough times. `grid` against `picture` is the before and after pair.
 //   READ_MODE=blocks  the earlier design: blocks placed with ML Kit's labels (blocks/), the model reads their text
 //   READ_MODE=whole   the picture alone
 //   ONLY=snutt-1,snutt-4   some screenshots; SYNTHETIC=1 the synthetic ones too
@@ -118,7 +118,7 @@ interface Times {
 // What is sent with the picture in each mode: the grid the server finds on it, the phone's saved grid or blocks, or
 // nothing.
 async function foundFor(mode: string, name: string, picture: Uint8Array): Promise<Parameters<typeof readAnswer>[2]> {
-  if (mode === 'picture' || mode === 'phone') {
+  if (mode === 'picture') {
     return { grid: (await pictureGrid(picture, MOST_BLOCKS))?.grid ?? null };
   }
   if (mode === 'grid') {

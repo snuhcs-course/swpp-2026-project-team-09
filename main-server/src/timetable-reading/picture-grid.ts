@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import sharp from 'sharp';
@@ -20,9 +21,18 @@ export interface PictureGrid {
   skipped: SkippedBlock[];
 }
 
-// The picture's pixels, upright, as RGBA bytes row by row.
+// The most pixels of a picture the server decodes. A decoded picture takes width x height x 4 bytes whatever its file's
+// size, and a pod has 512 MiB: a phone's or tablet's screenshot has about 5 million pixels. sharp refuses a larger one
+// before decoding it, and the model then reads the whole picture, which the server never decodes.
+export const MOST_PIXELS = 16_000_000;
+
+// The picture's pixels, upright, as RGBA bytes row by row. Throws for a picture of more than MOST_PIXELS.
 export async function decodedPicture(bytes: Uint8Array): Promise<{ width: number; height: number; rgba: Uint8Array }> {
-  const { data, info } = await sharp(bytes).rotate().ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(bytes, { limitInputPixels: MOST_PIXELS })
+    .rotate()
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
   return { width: info.width, height: info.height, rgba: new Uint8Array(data.buffer, data.byteOffset, data.length) };
 }
 
