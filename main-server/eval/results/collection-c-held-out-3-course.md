@@ -12,9 +12,9 @@ Balance: 70 posts: 41 should publish at least one sitting; 29 should publish non
 
 | Run | ③ Found | ③ Published right | Thresholds |
 | --- | --- | --- | --- |
-| held-out-3-k1 | 40/53 = 0.755 [0.62, 0.85] | 40/48 = 0.833 [0.70, 0.91] | c.published-right.floor FAIL (0.83 vs 0.95); c.published-right.target FAIL (0.83 vs 0.98); c.found.floor pass (0.75 vs 0.7); c.found.target FAIL (0.75 vs 0.85); c.events-recall.target pass (0.96 vs 0.6); c.events-precision.floor FAIL (0.93 vs 0.95) |
-| held-out-3-k2 | 36/53 = 0.679 [0.55, 0.79] | 36/43 = 0.837 [0.70, 0.92] | c.published-right.floor FAIL (0.84 vs 0.95); c.published-right.target FAIL (0.84 vs 0.98); c.found.floor FAIL (0.68 vs 0.7); c.found.target FAIL (0.68 vs 0.85); c.events-recall.target pass (0.96 vs 0.6); c.events-precision.floor FAIL (0.95 vs 0.95) |
-| held-out-3-k3 | 41/53 = 0.774 [0.64, 0.87] | 41/65 = 0.631 [0.51, 0.74] | c.published-right.floor FAIL (0.63 vs 0.95); c.published-right.target FAIL (0.63 vs 0.98); c.found.floor pass (0.77 vs 0.7); c.found.target FAIL (0.77 vs 0.85); c.events-recall.target pass (0.95 vs 0.6); c.events-precision.floor FAIL (0.92 vs 0.95) |
+| held-out-3-k1 | 40/53 = 0.755 [0.62, 0.85] | 40/48 = 0.833 [0.70, 0.91] | c.published-right.floor FAIL (0.833 vs 0.95); c.published-right.target FAIL (0.833 vs 0.98); c.found.floor pass (0.755 vs 0.7); c.found.target FAIL (0.755 vs 0.85); c.events-recall.target pass (0.965 vs 0.6); c.events-precision.floor FAIL (0.932 vs 0.95) |
+| held-out-3-k2 | 36/53 = 0.679 [0.55, 0.79] | 36/43 = 0.837 [0.70, 0.92] | c.published-right.floor FAIL (0.837 vs 0.95); c.published-right.target FAIL (0.837 vs 0.98); c.found.floor FAIL (0.679 vs 0.7); c.found.target FAIL (0.679 vs 0.85); c.events-recall.target pass (0.965 vs 0.6); c.events-precision.floor FAIL (0.948 vs 0.95) |
+| held-out-3-k3 | 41/53 = 0.774 [0.64, 0.87] | 41/65 = 0.631 [0.51, 0.74] | c.published-right.floor FAIL (0.631 vs 0.95); c.published-right.target FAIL (0.631 vs 0.98); c.found.floor pass (0.774 vs 0.7); c.found.target FAIL (0.774 vs 0.85); c.events-recall.target pass (0.947 vs 0.6); c.events-precision.floor FAIL (0.915 vs 0.95) |
 
 ## Each Source (diagnostic, not judged)
 

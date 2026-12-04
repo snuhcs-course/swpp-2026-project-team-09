@@ -532,8 +532,8 @@ file's.
 | `SAME_EVENT_TITLE_RULE`               | Optional: `on` lets that step attach a session by an equal title and start; `off` unless set. The default of `sameEvent.titleRule`.        |
 | `SAME_EVENT_AI_CHOICE`                | Optional: `on` lets that step ask the model about the candidates the rules leave; `off` unless set. The default of `sameEvent.aiChoice`.   |
 | `EXTRA_SNU_COLLECTION`                | Optional: `on` lets the worker's schedule start extra.snu's Collections; `off` unless set. The default of `collection.extraSnu`.           |
-| `JUDGEMENT_TIMEOUT_MS`                | Optional: the milliseconds of a Judgement's model call; 60000 unless set.                                                                  |
-| `JUDGEMENT_MAX_OUTPUT_TOKENS`         | Optional: the tokens the model may write in a Judgement; 4000 unless set.                                                                  |
+| `JUDGEMENT_TIMEOUT_MS`                | Optional: the milliseconds of a Judgement's model call; 120000 unless set.                                                                 |
+| `JUDGEMENT_MAX_OUTPUT_TOKENS`         | Optional: the tokens the model may write in a Judgement; 12000 unless set.                                                                 |
 | `LIBRARY_BOOKING_ENABLED`             | Optional: `false` answers library requests with the official site and no card; `true` unless set.                                          |
 | `TUTORIAL_KWANJEONG_CHECK`            | Optional: `true`, with `LIBRARY_BOOKING_ENABLED` on, completes the 관정 tutorial quest by the phone's booking check; `false` unless set.   |
 | `LOG_FORMAT`                          | Optional: `json` prints each log entry as one JSON line, as Production does (main-server README: Logging); `text` unless set.              |

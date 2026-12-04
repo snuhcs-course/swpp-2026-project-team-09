@@ -95,7 +95,7 @@ function runRows(runs: Run[]): string[] {
       if (got === null) return `${id} —`;
       const share = got.k / Math.max(got.n, 1);
       const passes = comparator === '>=' ? share >= value : share <= value;
-      return `${id} ${passes ? 'pass' : 'FAIL'} (${share.toFixed(2)} vs ${value})`;
+      return `${id} ${passes ? 'pass' : 'FAIL'} (${share.toFixed(3)} vs ${value})`;
     });
     return `| ${name} | ${rate(steps.published.found.k, steps.published.found.n)} | ${rate(steps.published.right.k, steps.published.right.n)} | ${verdicts.join('; ')} |`;
   });

@@ -142,13 +142,8 @@ describe('A session the rules read, held while the first try failed', () => {
       ],
     });
 
-    await send(world.judging, eventsMessage([post]));
-    await vi.waitFor(
-      async () => {
-        expect((await world.judgementOf(postNumber))?.outcome).toBe('failed');
-      },
-      { timeout: 5000, interval: 20 },
-    );
+    await world.sent(world.judging, eventsMessage([post]));
+    expect((await world.judgementOf(postNumber))?.outcome).toBe('failed');
     expect((await world.sourcePostOf('snu_events', post)).sessions[0].globalEventId).not.toBe(event.id);
 
     world.scripted.script(answer([answeredSession()]));

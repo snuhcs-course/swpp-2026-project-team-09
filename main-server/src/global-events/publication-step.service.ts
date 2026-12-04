@@ -159,9 +159,10 @@ export class PublicationStepService {
         where: { id: sourcePostId },
         include: { judgement: true, ...WITH_OWN_SESSIONS },
       });
-      // With Judgements turned off meanwhile, no try will come.
+      // With Judgements turned off meanwhile, no try will come. A post the Judgement holds keeps its days alone too.
       if (!judges || post.judgement === null || !waitsForAJudgement(post, post.judgement)) {
-        const alone = daysAlone && (await settleDaysAlone(tx, post, switches));
+        const holds = judges && holdsRulesReading(post, post.judgement);
+        const alone = daysAlone && !holds && (await settleDaysAlone(tx, post, switches));
         await this.finish(tx, sourcePostId);
         return byRules || judged || alone;
       }
