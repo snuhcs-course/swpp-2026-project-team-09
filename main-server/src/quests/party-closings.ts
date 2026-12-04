@@ -16,6 +16,7 @@ import { UsageService } from '../usage/usage.service.js';
 import { UsersService } from '../users/users.service.js';
 import { CLOCK, type Clock } from './clock.js';
 import { subQuestsAheadWhere } from './dto/quest.dto.js';
+import { SentClosings } from './sent-closings.js';
 import { aloneByCount } from './taken-alone.js';
 
 // How long a deletion's event waits for the deleting transaction to commit, and how often it looks.
@@ -55,6 +56,7 @@ const delay = (ms: number): Promise<void> =>
 export class PartyClosings {
   private readonly logger = new Logger(PartyClosings.name);
   private checking = false;
+  private readonly sentDeleted = new SentClosings();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -138,7 +140,8 @@ export class PartyClosings {
     db: Prisma.TransactionClient,
   ): Promise<Closing | null> {
     // Taken alone by the rule of what the Quest is now (a Plan whose invitations were all declined is, whatever its
-    // stored `takenAlone`), so a Closed 파티 left with its last Holder sends none either.
+    // stored `takenAlone`), so a Closed 파티 with no Global Event and no waiting invitation, left with its last Holder,
+    // sends none either: no meeting happened there.
     if (quest.closedSentAt !== null || aloneByCount(quest) || quest.seatStay) {
       return null;
     }
@@ -175,8 +178,10 @@ export class PartyClosings {
         await delay(DELETION_LOOK_MS);
         // oxlint-disable-next-line no-await-in-loop -- as above
         if ((await this.prisma.quest.count({ where: { id: questId } })) === 0) {
-          // oxlint-disable-next-line no-await-in-loop -- sent once, then the loop ends
-          await this.send(closing);
+          if (this.sentDeleted.claim(questId, Date.now())) {
+            // oxlint-disable-next-line no-await-in-loop -- sent once, then the loop ends
+            await this.send(closing);
+          }
           return;
         }
       }

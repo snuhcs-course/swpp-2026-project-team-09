@@ -126,6 +126,8 @@ any text. Each side's registry and README's "Usage data" gain every word below.
 
   There is no other close: a ✓ is only its presser's own (P06 ticket 190). A 파티 with no date sends only if deleted;
   its joins still carry their counts. When the last Holder leaves, `members` counts that Holder alone.
+  A private 파티 of the User's own, with no Global Event and no waiting invitation, left with only its last Holder is
+  taken alone (`aloneByCount`) and sends none: no meeting happened there (review, 2026-12-04).
 
 - **`same_party`** on `friendship_creation_completed`: whether the two hold one Quest when the friendship is stored,
   read in the same transaction and sent after the commit.
@@ -233,8 +235,8 @@ line, a log, or a screenshot.
   4. **AI 품질 신호 (시간표)**: 불러오기 성공률, 불러오기 시간, 빠진 수업 (by reason), 하루 안에 고치거나 지운 수업 ÷
      불러온 수업, and 하루 안에 직접 추가한 수업 ÷ (불러온 + 직접 추가).
   5. **피드백**: 설문 카드 (shown → opened → submitted), 버그 제보 화면, 알림 열기 by kind, and 새내기 가이드 조회.
-  Added on 2026-12-04: section 2 also has **AI 대화 턴 수**: for actions with `origin` other than `none`, the
-  distribution of `turns` by task. A flow's server and app events can now be joined on `context_id`.
+     Added on 2026-12-04: section 2 also has **AI 대화 턴 수**: for actions with `origin` other than `none`, the
+     distribution of `turns` by task. A flow's server and app events can now be joined on `context_id`.
 - No links section. Each query is kept as JSON under `../references/18-*.json` with no key; each insight's link is
   written under Comments. The API calls are ticket 16's.
 
@@ -330,8 +332,8 @@ All: lint, format, types, and the migration's check pass.
 
 ### Progress (2026-12-04)
 
-Built on branch `5.0/P08-18-beta-usage-data`, not yet merged: the consent part (its own two commits, first), the main
-server's events with `context_id`, and the app's answer, action, origin, solo-plan, sheet, Friend panel, timetable and
+The consent part shipped on its own in #1021, merged into `5.0/Main`. Built on branch `5.0/P08-18-beta-usage-data`,
+not yet merged: the main server's events with `context_id`, and the app's answer, action, origin, solo-plan, sheet, Friend panel, timetable and
 `push_opened` events with `context_id`. Not built yet: `assistant_opened`, `onboarding_step`, `guide_viewed`, the
 spare server events, the survey card and bug button events (blocked), and the dashboard. Boxes left open are either not
 built, or built without the integration test they name (unit tests only): the Plan with two Friends' `invited_count`
@@ -343,13 +345,17 @@ the text above:
 - `party_closed` at a deletion is sent once the deletion is seen committed (polled for at most 10 s), not threaded
   through the callers. Every Quest stored before the migration counts as sent and never sends one. One sent from a
   deletion inside a request carries that request's `context_id` only when it is told to the User who made the request.
+  A deletion that rolled back keeps looking for those 10 s; if another path deletes the same Quest meanwhile, both see
+  it gone, and a per-pod set of Quests already told (`SentClosings`, each kept 10 minutes) lets only the first send.
 - `context_id` goes only on the request's own User's events (review, 2026-12-04): the applicant's `party_join_completed`
   and any `party_closed` told to another Holder carry none.
 - `party_closed` leaves out `joined_directly`, `joined_by_request` and `joined_by_invitation` when any Holder's
   `joined_by` is null (a Holder added by a pod older than the column, during the rollout), rather than counting them
   as 0.
 - `party_closed` tells a Quest taken alone by the rule of what it is now (`aloneByCount`), not the stored `takenAlone`:
-  a Plan whose invitations were all declined sends none, and so does a Closed 파티 left with its last Holder.
+  a Plan whose invitations were all declined sends none, and so does a Closed 파티 of the User's own, with no Global
+  Event and no waiting invitation, left with its last Holder. A Closed 파티 for a Global Event, or one with an
+  invitation still waiting, is not taken alone and still sends `members` 1.
 - The minute's check of `party_closed` runs only while the setting `PARTY_CLOSED_CHECK` is `on` (the default); the
   tests set it `off` and call `PartyClosings.check()` themselves, so that another file's clock cannot close their 파티.
 - `assistant_action_pressed` takes the kind of the latest answer that came, not of the bubble the button is under; in a
