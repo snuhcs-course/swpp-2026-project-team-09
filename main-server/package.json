@@ -52,6 +52,8 @@
     "eval:collection:c-lab": "vitest run --config eval/collection/vitest.c.config.ts eval/collection/c-lab.run.ts",
     "eval:collection:c-experiments": "vitest run --config eval/collection/vitest.c.config.ts eval/collection/c-experiments.run.ts",
     "eval:collection:same-event": "vitest run --config eval/collection/vitest.same-event.config.ts",
+    "eval:interests": "vitest run --config eval/interests/vitest.config.ts",
+    "eval:interests:calibration": "node eval/interests/calibration-cli.ts",
     "eval:cross-minute": "vitest run --config eval/cross-minute/vitest.config.ts",
     "eval:shuttle-arrival": "vitest run --config eval/shuttle-arrival/vitest.config.ts eval/shuttle-arrival/score.run.ts",
     "eval:shuttle-methods": "vitest run --config eval/shuttle-arrival/vitest.config.ts eval/shuttle-arrival/methods.run.ts",

@@ -4744,13 +4744,19 @@ then on what matches it is answered as a match and a new one is told as a Notifi
 characters, trimmed), the topics they were read as, and when it was kept. A User keeps at most 20. Words whose
 normalised form equals an interest the User already has keep nothing new and answer that interest.
 
-**Topics.** A topic is one Korean word, compared normalised: lowercased, without spaces, and without a leading `#`, so
-`#채용 `, `채 용` and `채용` are one topic, as `AI` and `ai` are. `TopicsReader` asks the model of the key `llm.key`
-names, read for each text ([Assistant](#assistant)), with the Assistant's time and output limits, for one to five topics of a text, giving it the
-topics already in use (those of the watched interests, events and Quests, at most 200, the most used first) so that
-the same meaning gets the same word: 채용박람회, 커리어 페어 and 기업 설명회 are all 채용. Without the key `llm.key`
-names, on a failed call, or on an answer of another shape, it gives none and never throws. An interest whose words get none
-is kept with its normalised words as its one topic.
+**Topics.** A topic is one of the fixed list of 22 (`src/interests/list.ts`), shared by events and 파티: AI·코딩,
+진로·취업, 운동, 밥·맛집 and so on, each with a meaning the model reads. `TopicsReader` asks the model of the key
+`llm.key` names, read for each read ([Assistant](#assistant)), with the Assistant's time and output limits:
+
+- a post's title and description get zero to three list topics, or none when no topic fits;
+- a User's words, or a hashtag, get one or two list topics, or none: 채용 관련 행사 is 진로·취업, 축구 is 운동.
+
+An answer with a name outside the list or too many is none. Without the key `llm.key` names, or on a failed call, it
+gives null and never throws. The prompts are those `eval/interests` measured as its list method
+(`eval/interests/README.md`); a change to them, or to the list, changes what was measured. An interest whose words get
+none is kept with no topics and matches nothing; one whose read failed is kept with its normalised words as its one
+topic, as before the list, which matches no post the list tagged. A hashtag's topics are read when a match is asked
+for and kept in each pod's memory; a failed read is asked again next time.
 
 **The topics step.** `TopicsStep.run()` takes up to 10 published Global Events that have not ended and up to 10
 recruiting Quests (Open or Approval, on a Board, with a Sub Quest ahead) that were never read, or that have no topics,
@@ -4758,15 +4764,23 @@ were tried fewer than 2 times, and were last tried longer ago than the topics ca
 and a minute, so that no server asks about a text while another's call about it may still be running; a failed call is
 tried once more at a later step. For each it counts the try and its time (`topicsTries`, `topicsReadAt`) before it
 asks, and only while the count is unchanged and the text is still unread by that rule, so that two servers never ask
-for the same one. It then reads the topics of its title and description and stores them. The topics in use are read
-once a step, and each text's topics join that list, so that two texts of one step that mean the same get the same word.
+for the same one. It then reads the list topics of its title and description and stores them; an answer that no list
+topic fits is kept as read, with its tries used up, so that it is not asked about again.
 A Quest without a Sub Quest ahead is not loaded and no try is counted, so that it is read once a new Sub Quest makes it
 recruiting. An event or a Quest edited after its topics were stored keeps them: the step does not read it again. It
 never throws. `TopicsTimer` runs it every `TOPICS_TICK_SECONDS` seconds (0 to 3600, 60 by default; 0 never, as in the
 tests, which run the step themselves).
 
-**A match** is an event or a Quest whose topics share one with the User's interests: the profile's hashtags and the
-watched interests' topics. `watched` says whether a watched interest matched, not only a hashtag. Each new match of a
+**Free topics from before the list.** Posts and watched interests read before the list keep their free topics (채용,
+배드민턴). The topics step reads a post only once, so it does not give them list topics by itself: a post read before
+keeps its free topics until it ends or stops recruiting, and matches only an interest or hashtag of the same free word.
+A watched interest keeps its free topics, so it matches only those old posts, until it is read again.
+`TopicsRelist` reads them again, ten of each kind a step after the topics step, without telling anyone: the watched
+interests, the published events that have not ended and the recruiting Quests whose topics hold a word outside the
+list. It rewrites stored topics, so it runs only while `TOPICS_RELIST` is `on`; it is `off` by default.
+
+**A match** is an event or a Quest whose topics share one with the User's interests: the list topics of the profile's
+hashtags and the watched interests' topics. `watched` says whether a watched interest matched, not only a hashtag. Each new match of a
 watched interest is told as an `interest-new` Notification ([Notifications](#notifications)), except to a Holder of
 the Quest.
 
@@ -4779,7 +4793,7 @@ the Quest.
     {
       "id": "0b9f7c5e-2a4d-4e8b-9c1a-3f6e5d7a8b90",
       "words": "채용 관련 행사",
-      "topics": ["채용"],
+      "topics": ["진로·취업"],
       "createdAt": "2026-11-15T03:12:00.000Z"
     }
   ]
@@ -4801,7 +4815,8 @@ the Quest.
 **The Assistant's tools**, only for an app that draws answers, with their rules in `INTEREST_RULES`
 (`src/assistant/interests/interest-tools.ts`): `watchInterest({ words })` keeps an interest and answers
 `{ result: 'watching', words, topics }`, or result `none` when 20 are kept; `unwatchInterest({ words })` removes each
-interest whose normalised words, or one of whose topics, equal the normalised words and answers
+interest whose words, or one of whose space-split words, start with the words said, compared normalised (배드민턴
+removes 배드민턴 모임, kept under 운동; 술 leaves 미술 전시), or one of whose topics equals them normalised, and answers
 `{ result: 'removed', words }` with the words removed, or result `none`. The rules call neither for a Friend or the
 shuttle, which `refuse` answers (`not-watched-friend`, `not-watched-shuttle`), nor for a free seat ("지켜봐 드리는 것은
 행사와 모집뿐이에요"), nor for words too vague to match, which are asked about.

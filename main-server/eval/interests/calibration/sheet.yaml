@@ -1,0 +1,540 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-04  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# The calibration sheet (README.md, Calibrating the agents' labels): 40 cells drawn with the seed 20261203, 10 that fit
+# and 10 that do not in the gold for each of the events and the 파티, in a shuffled order that hides which. A person
+# reads GUIDE.md, then writes for each cell `person: fits`, `does not fit` or `unclear`. Item texts are cut at 700
+# characters; c-ids are posts of set C (eval/collection/posts/). Scored by `pnpm eval:interests:calibration`.
+seed: 20261203
+cells:
+  - cell: 1
+    item: p-030
+    interest: AI·코딩
+    meaning: AI, data science, programming
+    text: |-
+      카페ㄱ
+      과제하다 지쳐서 커피 수혈하러 가요
+      (자하연 옆 카페 그루터기, 오늘 15:00)
+    person: null
+  - cell: 2
+    item: p-060
+    interest: 등산
+    meaning: a word a User typed, in its plain sense
+    text: |-
+      관악산 등산 가실분
+      초보 코스로 천천히 올라가요 물 챙겨오세요 ⛰
+      (관악산 입구 매표소, 일 08:30)
+    person: null
+  - cell: 3
+    item: c-192
+    interest: 주식
+    meaning: a word a User typed, in its plain sense
+    text: |-
+      [LnL 학생만 신청가능] LnL 내 돈 사용 설명서
+      [1회차] 기간: 2026.10.19. 18:00 ~ 2026.11.16. 20:00
+      신청기간: 2026.09.18. 13:00 ~ 2026.09.23. 23:59
+      □ 투자는 미래를 맞히는 일이 아니라, 불확실한 미래 속에서 내가 감당할 수 있는 선택을 만드는 일입니다. 같은 시장에서도 누군가는 기회를 보고, 누군가는 위험을 봅니다. 이 비교과는 다양한 경제학적 사고실험과 투자 상황을 통해 금리·물가·환율, 주식·채권·지수·파생상품의 특성을 이해하고, 기대수익률과 위험, 분산투자와 자산배분의 원리를 익히도록 합니다. 궁극적으로 ‘무엇에 투자할 것인가’보다 ‘나는 어떤 기준으로 선택할 것인가’를 고민하는 것을 목적으로 합니다.
+    person: null
+  - cell: 4
+    item: c-028
+    interest: 등산
+    meaning: a word a User typed, in its plain sense
+    text: |-
+      기후·환경경제학 신진 학자 세미나 (12/4)
+      12월 4일(금) 환경대학원 지속가능경제·정책 연구실(LSEP)에서 "Frontiers in Climate and Environmental Economics"를 주제로 기후·환경경제학 신진 학자 세미나를 개최합니다.
+      기후·환경경제학 분야에서 활발한 연구를 펼치고 있는 국내외 신진 학자들을 초청하여 연구 성과를 공유하는 자리를 마련하였습니다. 전력 요금, 전기차 보조금, 에너지 가격과 기업 투자 등 다양한 주제에 대한 활발한 논의가 이루어질 예정입니다. 최신 연구 동향에 대한 이해를 넓히고, 의견을 교류할 수 있는 이번 행사에 많은 관심과 참여를 부탁드립니다.
+      ■ 행사 안내
+      - 일시: 2026년 12월 4일(금) 11:00 - 14:30
+      - 장소: 서울대학교 환경대학원(82동) 113호
+      - 사회: 환경관리학과 홍종호 교수
+      - 강연자: Heesun Jang (Korea University), Hyuksoo Kwon (University of Chicago), Minsu Kim (Pennsylvania State University)
+      ■ 사전등록 링크 : https://forms.gle/C2WaKNbBjQXwc9Gm8
+      ※ 원활한 식사 제공을 위해 사전등록을 반드시 진행해주시기 바랍니다.
+      ■ 안내사항
+      점심 도시락과 음료가 제공됩니다. 개인 텀블러를 지참하여 주시기 바랍니다.
+      ■ 문의: 안소린 연 …
+    person: null
+  - cell: 5
+    item: p-009
+    interest: 북한
+    meaning: a word a User typed, in its plain sense
+    text: |-
+      서울대입구역 택시 쉐어
+      버스 너무 막혀서요 2명 더
+      (301동 앞 정류장, 오늘 08:40)
+    person: null
+  - cell: 6
+    item: c-047
+    interest: 사회·정치
+    meaning: policy, politics, diplomacy, North Korea and unification, law, gender, education
+    text: |-
+      [국가미래전략원 글로벌 한국 클러스터]"광복 100주년, 한국의 중장기 외교안보전략" 11/25 (수) 공개포럼 안내
+      안녕하십니까.
+      서울대학교 국가미래전략원 글로벌 한국 클러스터는 2045년을 준비하는 「광복 100주년, 한국의 중장기 외교안보전략」 공개포럼을 개최합니다.
+      이번 포럼에서는 미·중 전략경쟁과 북한의 핵·미사일 위협, 공급망 재편과 지역 질서 변화에 대응하기 위한 대한민국의 중장기 외교안보 비전과 실행 과제를 논의하고자 합니다. 2045년 대한민국이 지향해야 할 국가 정체성을 제시하고, 그때까지 예상되는 미·중 경쟁의 진로와 한반도 통일 시나리오를 살펴봅니다. 특히 한국의 글로벌 국가역량 확충에 필요한 외교·국방·국제개발협력 분야의 재정수요와 투자 우선순위를 함께 검토하고, 정책 현장에서 참고할 수 있는 제언을 수렴할 예정입니다.
+      ■ 일시: 2026년 11월 25일(수) 14:00~15:50
+      ■ 장소: 서울대학교 우석경제관(223동) 504호
+      ■ 주최: 서울대학교 국가미래전략원 글로벌 한국 클러스터
+      ■ 문의: rebekah31@snu.ac.kr
+      사전등록: https://forms.gle/CJnGhGVy4pu1WZB68
+      자세한 행사 내용은 첨부한 포스터를 참조해 주시기 바랍니다. 많은 관심과 참석을 부탁드립니다
+    person: null
+  - cell: 7
+    item: c-004
+    interest: 공연·음악
+    meaning: concerts, theatre, dance; singing and playing
+    text: |-
+      HPOD(하버드장애프로젝트) 온오프라인 공개 강연 안내
+      서울대학교 법학전문대학원 공익법률센터에서 Harvard Project on Disability(HPOD), 현대차 정몽구 재단과 함께 강연을 준비했습니다.
+      HPOD는 하버드 로스쿨에 기반을 둔 국제 장애인권 프로젝트로서 장애인과 그 대변 조직, 비정부기구, 국가인권기구, 정부 등에 법률 자문과 인권 교육을 제공하며, 혁신적인 입법 및 정책 개발을 돕고 전략적 소송을 지원하는 역할을 수행하고 있습니다.
+      ◎ 연사: Paul Harpur (University of Queensland, Australia), 김재왕 (서울대학교 법학전문대학원)
+      ◎ 주제: Nothing About Us Without Us: From Access to Leadership in Higher Education
+      ◎ 일시: 2026년 11월 24일(화) 12:30 - 14:30
+      ◎ 줌 링크: [줌 링크 바로가기]
+      ◎ 신청 링크: [참가신청 바로가기]
+      ※ 한·영 동시통역, 문자통역 제공
+      폴 하퍼 교수는 호주 퀸즈랜드 대학 장애인 권리법 학자이자 HPOD 연계 연구원이며, 퀸즈랜드 대학 장애 포용 그룹(UQ Disability Inclusion Group)의 의장으로서 대학 내 장애인 포용 정책을 주도하고 있으며, 호주 고등교육 표준 패널(HESP)등 다양한 국가 차원의 위원회와 자문단에서 활동하고 있습니다. 김재왕  …
+    person: null
+  - cell: 8
+    item: c-105
+    interest: 진로·취업
+    meaning: jobs, internships, cover letters and interviews, choosing a major or graduate school
+    text: |-
+      2026 Career Camp for International Students
+      [1회차] 기간: 2026.11.09. 00:00 ~ 2026.11.13. 00:00
+      신청기간: 2026.10.27. 00:00 ~ 2026.11.04. 23:59
+      Hello, international students at Seoul National University. This is the SNU Career Development Center.
+      The SNU Career Development Center is pleased to offer the “2026 Career Camp for International Students” to support your job search in Korea. Through this camp, you can learn about employment trends and visa-related issues in Korea, practice writing a résumé, and take part in mock interviews to build your job-search skills.
+      ■ Program Overview
+      The camp consists of four sessions. You may apply for more than one session, and we encourage you to participate in m …
+    person: null
+  - cell: 9
+    item: p-030
+    interest: 재즈
+    meaning: a word a User typed, in its plain sense
+    text: |-
+      카페ㄱ
+      과제하다 지쳐서 커피 수혈하러 가요
+      (자하연 옆 카페 그루터기, 오늘 15:00)
+    person: null
+  - cell: 10
+    item: p-012
+    interest: 운동
+    meaning: running, ball games, the gym, yoga, hiking, any sport, watching a match
+    text: |-
+      헬스 메이트 구함 (22학번 이상)
+      주 3회 저녁에 하체 루틴 같이 해요. 서로 보조만 해주면 됩니다
+      (학생회관 헬스장, 월 19:00)
+    person: null
+  - cell: 11
+    item: p-022
+    interest: 노래방
+    meaning: a word a User typed, in its plain sense
+    text: |-
+      노래방 가실분 구해요
+      아이돌 노래 부를 사람 환영 음치여도 괜찮아요
+      (설입 럭키노래연습장, 토 19:30)
+    person: null
+  - cell: 12
+    item: c-015
+    interest: 의료·생명
+    meaning: medicine, health care, life sciences
+    text: |-
+      2026. 11. 18.(수) SNU AI.MED Talks 26 - 23rd Seminar( 가천의대 한창호 교수 )
+      의료 인공지능 융합인재 양성 사업단 세미나 시리즈 ‘SNU AI.MED Talks 26’의 스물세번째 세미나에 여러분을 초대합니다.
+      이번 세미나에서는 가천의대 한창호 교수의 「Harnessing Foundation Models for Trustworthy Opportunistic AI in Medicine」을 주제로 강연합니다.
+      - 일시 : 2026. 11. 18.(수) 17:00-18:30
+      - 온라인 ZOOM ID : 870 2829 8787(하단 포스터 QR 코드 접속 가능)
+      - https://snu-ac-kr.zoom.us/j/87028298787
+      Routine health check-ups generate vast numbers of retinal photographs, chest radiographs, and electrocardiograms, in which deep learning can find disease signals beyond their original purpose. With foundation models, the bottleneck of such opportunistic AI has shifted from building models to choosing among dozens of pu …
+    person: null
+  - cell: 13
+    item: c-133
+    interest: 만들기
+    meaning: cooking, baking, crafts, makers
+    text: |-
+      [2시간,11/2]Flowermaking OpenLnL 2026 2학기
+      학부생에게 열린 수업이며, 관악학생생활관에서 진행되고 있습니다. 대학원생은 별도 신청이 필요합니다.
+      [1회차] 기간: 2026.11.02. 19:00 ~ 2026.11.02. 21:00 / 장소: 906동 3층 세미나실 1,2,3호
+      신청기간: 2026.10.20. 09:00 ~ 2026.10.30. 23:59
+      꽃을 다듬어 직접 꽃다발을 만들어보는
+      Flower Making 클래스
+      장소: 906동 3층 세미나실
+      일시: 11월 2일
+      시간: 19:00-21:00
+      학부생에게 열린 수업이며, 관악학생생활관에서 진행되고 있습니다. 대학원생은 별도 신청이 필요합니다.
+      - 통학생및대학원생은여석이있는수업을신청을희망할경우, OpenLnL 수업조교 ([이메일])에게이름과학번을기재하여연락주세요.
+    person: null
+  - cell: 14
+    item: c-130
+    interest: AI·코딩
+    meaning: AI, data science, programming
+    text: |-
+      [2026 AI Native Campus Journey] AI 기업 초청 세미나(9차)
+      [1회차] 기간: ~ 2026.10.20. 14:00 / 장소: 정보화본부 2층 전산강의실(202호)
+      신청기간: 2026.10.08. 00:00 ~ 2026.10.19. 11:00
+    person: null
+  - cell: 15
+    item: c-163
+    interest: AI·코딩
+    meaning: AI, data science, programming
+    text: |-
+      생성형 AI 기반 프로그래밍을 위한 파이썬 핵심 문법 A-Z (1회차)
+      [1회차] 기간: 2026.12.16. 13:30 ~ 2026.12.16. 18:00 / 장소: 비대면 ZOOM
+      [2회차] 기간: 2026.12.17. 13:30 ~ 2026.12.17. 18:00 / 장소: 비대면 ZOOM
+      신청기간: 2026.11.25. 00:00 ~ 2026.12.09. 00:00
+      학부대학에서 학업역량 강화 교육의 일환으로 '생성형 AI 기반 프로그래밍을 위한 파이썬 핵심 문법 A-Z' 워크숍을 개최합니다.
+      본 페이지는 12월 16일(수), 12월 17일(목) 양일 간, 13시 30분-18시에 진행되는 "생성형 AI 기반 프로그래밍을 위한 파이썬 핵심 문법 A-Z" (조대연 파이썬 머신러닝 & 딥러닝 전문 강사) 강좌의 신청페이지입니다. 관심이 있는 많은 학생들의 참여 바랍니다.
+      <신청대상> 학부생, 대학원생
+      <모집기간> 2026년 11월 25일(수) ~ 인원 마감 (or 강연 3일 전까지)
+      <운영기간>
+      1차시(기초) 12.16.(수) 13:30 - 18:00
+      2차시(심화) 12.17.(목) 13:30 - 18:00
+      <강연방식(인원)> Zoom을 활용한 비대면 워크숍(70명)
+      <신청하기> 온라인 신청/ 본 페이지 아래 "신청하기" 기능을 통해 신청 바랍니다.
+      * 교육 대상 확정 후 사전등록자 대상 확인 메일 및 사전 설치 안내 메일 발송 예정 …
+    person: null
+  - cell: 16
+    item: p-025
+    interest: 스터디
+    meaning: studying together, exams, certificates
+    text: |-
+      코테 스터디
+      백준 골드 문제 하루 2개씩 풀고 코드리뷰
+      (301동 1층 스터디룸, 수 20:00)
+    person: null
+  - cell: 17
+    item: c-193
+    interest: 미술·사진
+    meaning: exhibitions, drawing, design, photo and video
+    text: |-
+      [중앙도서관 디지털 리터러시 아카데미] AI를 활용한 미디어아트 만들기
+      AI를 활용한 미디어아트 만들기
+      [1회차] 기간: 2026.09.28. 13:00 ~ 2026.09.28. 17:00 / 장소: 서울대학교 중앙도서관
+      신청기간: 2026.08.20. 00:00 ~ 2026.09.10. 23:00
+      * 신청하기:  https://forms.gle/jdtWEksgcPN7t9se8
+      * 교육내용
+      - 숏폼영상 자동제작 AI  PD 만들기 (9월 18일(금) 오후 1시~5시)
+      - AI를 활용한 로봇 코딩 클래스 (9월 22일(화) 오후 1시~5시)
+      - AI를 활용한 미디어아트 만들기 (9월 28일(월) 오후 1시~5시)
+      * 신청대상: 서울대학교 구성원 누구나
+      * 신청기간: 2026. 8. 20. ~ 9. 10.
+      * 교육인원: 20명 내외 (추첨 후 9.11.에 개별안내 예정)
+      * 교육수준: 처음 접하는 분도 누구나 콘텐츠를 창작할 수 있습니다.
+      * 관련문의: 880-2615, [이메일]
+    person: null
+  - cell: 18
+    item: c-026
+    interest: 영화
+    meaning: a word a User typed, in its plain sense
+    text: |-
+      2026 의학연구원 특별 R&D 세미나
+      서울대학교 의학연구원에서는 Harvard Medical School의 Andrew Wellman 교수님과 Daniel Vena 교수님을 모시고 특별 R&D 세미나를 개최합니다.
+      이번 세미나에서는 이번 세미나에서는 폐쇄성 수면무호흡증의 병태생리적 특성에 따른 치료 전략과, 비침습적 엔도타이핑(병태생리적 특성 분석)을 활용한 양압기 외 치료법의 반응 예측 연구를 소개합니다. 관련 분야의 최신 연구를 접할 수 있는 이번 세미나에 많은 관심과 참여를 부탁드립니다.
+      ■ 행사명: 의학연구원 특별 R&D 세미나
+      ■ 일시: 2026. 11. 19.(목) 17:00~18:30
+      ■ 장소: 서울대학교 의학연구원 디스커버리 라운지(의학도서관 7층)
+      ■ 연자
+      Prof. Andrew Wellman(Harvard Medical School)
+      Prof. Daniel Vena(Harvard Medical School)
+      ■ 주요 프로그램
+      - Endotype-specific therapy for Obstructive Sleep Apnea
+      - Predicting treatment response to non-PAP alternatives using non-invasive endotyping
+      ■ 사전 접수 신청: https://snumrc.snu.ac.kr/activity/seminars?md=view&confidx=55
+      ※ 현장  …
+    person: null
+  - cell: 19
+    item: p-055
+    interest: 친목·축제
+    meaning: festivals, mixers, meeting new people, a casual get-together
+    text: |-
+      와인 한잔 하실 분
+      조용히 얘기하면서 마실 분 시끄러운 술자리 x
+      (샤로수길 와인바 밤결, 토 20:00)
+    person: null
+  - cell: 20
+    item: p-018
+    interest: 게임
+    meaning: board games, video games, mystery games
+    text: |-
+      보드게임 하실분
+      스플렌더 카탄 둘 다 가져가요 룰 몰라도 알려드림
+      (학관 4층 라운지, 목 17:00)
+    person: null
+  - cell: 21
+    item: p-008
+    interest: 친목·축제
+    meaning: festivals, mixers, meeting new people, a casual get-together
+    text: |-
+      영화 보실분
+      이번에 나온 SF 영화 보려는데 혼자 보기 심심해서요
+      (서울대입구 시네마타워, 일 15:20)
+    person: null
+  - cell: 22
+    item: p-055
+    interest: 밥·맛집
+    meaning: eating or drinking together, restaurants
+    text: |-
+      와인 한잔 하실 분
+      조용히 얘기하면서 마실 분 시끄러운 술자리 x
+      (샤로수길 와인바 밤결, 토 20:00)
+    person: null
+  - cell: 23
+    item: p-059
+    interest: 노래방
+    meaning: a word a User typed, in its plain sense
+    text: |-
+      동아리 박람회 같이 구경가요
+      신입생인데 혼자 돌아다니기 뻘쭘해서요 ㅎ
+      (아크로, 월 12:00)
+    person: null
+  - cell: 24
+    item: p-044
+    interest: 봉사
+    meaning: volunteering
+    text: |-
+      테니스 랠리 상대 구해요
+      구력 1년 정도에요 공은 제가 가져갈게요
+      (교내 테니스장 2번 코트, 일 09:00)
+    person: null
+  - cell: 25
+    item: c-168
+    interest: 밥·맛집
+    meaning: eating or drinking together, restaurants
+    text: |-
+      2026학년도 2학기 싱잉볼 명상 프로그램(2회차 9/28 월요일)
+      구성원의 스트레스 완화와 심리적 안정을 위한 예방 중심 마음건강 명상·요가 프로그램 시범 운영으로 일상적 마음건강 관리 기반 마련
+      [1회차] 기간: 2026.09.28. 11:40 ~ 2026.09.28. 12:40 / 장소: SNU Commons 학생회관 2층 라운지
+      신청기간: 2026.09.01. 09:00 ~ 2026.09.22. 18:00
+      서울대학교 구성원의 스트레스 완화와 심리적 안정을 지원하고, 일상 속에서 스스로 몸과 마음을 돌볼 수 있도록 2026학년도 2학기 명상·요가 프로그램을 운영합니다.
+      싱잉볼 명상을 통해 스트레스를 완화하고, 몸과 마음의 이완을 경험해 보시기 바랍니다.
+      본 페이지는  2회차(2026.9.28. 월요일) 신청페이지입니다.
+      ❑ 신청 대상: 서울대학교 구성원
+      ❑ 참여 인원: 1회(타임)당 30~50명 선착순
+      ❑ 장소: SNU Commons 학생회관 2층 라운지
+      ❑ 2026학년도 2학기 프로그램 일정(싱잉볼)
+      ❍ 1회차: 2026. 09. 14.(월) 11:40 ~ 12:40 싱잉볼 명상 ☞ 1회차 신청 바로가기:클릭
+      ❍ 2회차: 2026. 09. 28.(월) 11:40 ~ 12:40 싱잉볼 명상 ☞ 2회차 신청 바로가기:클릭
+      ❍ 3회차: 2026. 10. 12.(월) 11:40 ~ 12:40 싱잉볼 명상 ☞ 3회차 신청 바로가기:클릭 …
+    person: null
+  - cell: 26
+    item: p-050
+    interest: 노래방
+    meaning: a word a User typed, in its plain sense
+    text: |-
+      노래방 2차
+      밥 먹고 바로 노래방 가요 ㅎㅎ 랩 하시는분 환영
+      (녹두 스타노래타운, 금 21:00)
+    person: null
+  - cell: 27
+    item: c-028
+    interest: 공연·음악
+    meaning: concerts, theatre, dance; singing and playing
+    text: |-
+      기후·환경경제학 신진 학자 세미나 (12/4)
+      12월 4일(금) 환경대학원 지속가능경제·정책 연구실(LSEP)에서 "Frontiers in Climate and Environmental Economics"를 주제로 기후·환경경제학 신진 학자 세미나를 개최합니다.
+      기후·환경경제학 분야에서 활발한 연구를 펼치고 있는 국내외 신진 학자들을 초청하여 연구 성과를 공유하는 자리를 마련하였습니다. 전력 요금, 전기차 보조금, 에너지 가격과 기업 투자 등 다양한 주제에 대한 활발한 논의가 이루어질 예정입니다. 최신 연구 동향에 대한 이해를 넓히고, 의견을 교류할 수 있는 이번 행사에 많은 관심과 참여를 부탁드립니다.
+      ■ 행사 안내
+      - 일시: 2026년 12월 4일(금) 11:00 - 14:30
+      - 장소: 서울대학교 환경대학원(82동) 113호
+      - 사회: 환경관리학과 홍종호 교수
+      - 강연자: Heesun Jang (Korea University), Hyuksoo Kwon (University of Chicago), Minsu Kim (Pennsylvania State University)
+      ■ 사전등록 링크 : https://forms.gle/C2WaKNbBjQXwc9Gm8
+      ※ 원활한 식사 제공을 위해 사전등록을 반드시 진행해주시기 바랍니다.
+      ■ 안내사항
+      점심 도시락과 음료가 제공됩니다. 개인 텀블러를 지참하여 주시기 바랍니다.
+      ■ 문의: 안소린 연 …
+    person: null
+  - cell: 28
+    item: p-051
+    interest: 미술·사진
+    meaning: exhibitions, drawing, design, photo and video
+    text: |-
+      사진전 같이 보러 가실 분
+      이번 주까지라서 주말에 가려고요. 끝나고 근처에서 점심 먹어요
+      (광화문역 2번 출구, 일 11:00)
+    person: null
+  - cell: 29
+    item: c-090
+    interest: 스터디
+    meaning: studying together, exams, certificates
+    text: |-
+      [언론정보연구소]11월 25일 (수) 세미나 〈AI 서비스와 아동·청소년 보호〉 안내
+      안녕하세요, 언론정보연구소입니다.
+      11월 25일(수) 열리는 세미나 < AI 서비스와 아동·청소년 보호 >에 대해 안내드립니다.
+      아래의 안내 사항을 참조하시어 관심 있는 분들의 많은 참여 바랍니다.
+      ● 주제: AI 서비스와 아동·청소년 보호
+      ● 일시: 2026년 11월 25일 (수) 13:30~17:40
+      ● 장소: 서울대학교 법학전문대학원 15-1동 303호
+      ● 참석신청링크: https://bit.ly/3UFP9AO
+      ● 주최:
+      · 서울대학교
+      - 언론정보연구소
+      - 포스트팬데믹 시기 디지털 소통과 지속가능성 SSK 연구단
+      - 인공지능신뢰성 연구센터
+      · 대한민국 국회
+      - 이주희 국회의원실
+      - 이훈기 국회의원실
+      - 조경태 국회의원실
+      ● 후원: 방송미디어통신위원회
+    person: null
+  - cell: 30
+    item: p-059
+    interest: 논문
+    meaning: a word a User typed, in its plain sense
+    text: |-
+      동아리 박람회 같이 구경가요
+      신입생인데 혼자 돌아다니기 뻘쭘해서요 ㅎ
+      (아크로, 월 12:00)
+    person: null
+  - cell: 31
+    item: p-031
+    interest: 운동
+    meaning: running, ball games, the gym, yoga, hiking, any sport, watching a match
+    text: |-
+      풋살 한명 급구
+      인원 하나 비어요 포지션 상관없어요 실력 무관
+      (대운동장 풋살장, 오늘 21:00)
+    person: null
+  - cell: 32
+    item: c-005
+    interest: 베이킹
+    meaning: a word a User typed, in its plain sense
+    text: |-
+      서울저널 펠로 컬로퀴엄: 김정현 | SJKS Fellow Colloquium: Claudia Junghyun Kim
+      안녕하세요,
+      2026년 12월 15일(화) 오후 2시, 규장각한국학연구원에서 서울저널 펠로 컬로퀴엄을 개최합니다. 이번 행사에서는 규장각 서울저널 펠로 김정현(City University of Hong Kong) 선생님께서 “The Great Victims’ Club: Korea, Japan, and the Pursuit of Status in the Indo-Pacific”이라는 주제로 발표해 주실 예정입니다.
+      서울대학교 규장각한국학연구원에서 발행하는 Seoul Journal of Korean Studies(SJKS)는 국내외 학자들이 진행한 한국 관련 중요 최신 연구 성과를 영문으로 널리 소개하고자 지속적으로 힘써오고 있습니다.
+      본 행사는 영어로 진행되는 하이브리드 행사입니다. 많은 관심과 참여를 부탁드립니다.
+      · 주 제: The Great Victims’ Club: Korea, Japan, and the Pursuit of Status in the Indo-Pacific
+      · 일 시: 2026년 12월 15일(화) 오후 2시
+      · 장 소: 서울대학교 규장각한국학연구원(103동) 444호 & Zoom 온라인 회의실(전날 이메일로 별도 안내 예정)
+      · 언 어: 영어
+      · 발표자: 김정현 (City University of  …
+    person: null
+  - cell: 33
+    item: p-050
+    interest: 채용
+    meaning: a word a User typed, in its plain sense
+    text: |-
+      노래방 2차
+      밥 먹고 바로 노래방 가요 ㅎㅎ 랩 하시는분 환영
+      (녹두 스타노래타운, 금 21:00)
+    person: null
+  - cell: 34
+    item: p-018
+    interest: 공연·음악
+    meaning: concerts, theatre, dance; singing and playing
+    text: |-
+      보드게임 하실분
+      스플렌더 카탄 둘 다 가져가요 룰 몰라도 알려드림
+      (학관 4층 라운지, 목 17:00)
+    person: null
+  - cell: 35
+    item: c-139
+    interest: 운동
+    meaning: running, ball games, the gym, yoga, hiking, any sport, watching a match
+    text: |-
+      2026학년도 2학기 힐링요가 프로그램(5회차 11/13 금요일)
+      구성원의 스트레스 완화와 심리적 안정을 위한 예방 중심 마음건강 명상·요가 프로그램 시범 운영으로 일상적 마음건강 관리 기반 마련
+      [1회차] 기간: 2026.11.13. 11:40 ~ 2026.11.13. 12:40 / 장소: SNU Commons 학생회관 2층 라운지
+      신청기간: 2026.09.04. 09:00 ~ 2026.11.11. 18:00
+      서울대학교 구성원의 스트레스 완화와 심리적 안정을 지원하고, 일상 속에서 스스로 몸과 마음을 돌볼 수 있도록 2026학년도 2학기 명상·요가 프로그램을 운영합니다.
+      힐링요가를 통해 스트레스를 완화하고, 몸과 마음의 이완을 경험해 보시기 바랍니다.
+      본 페이지는  5회차(2026.11.13. 금요일) 신청페이지입니다.
+      ❑ 신청 대상: 서울대학교 구성원
+      ❑ 참여 인원: 1회(타임)당 30~50명 선착순
+      ❑ 장소: SNU Commons 학생회관 2층 라운지
+      ❑ 2026학년도 2학기 프로그램 일정(힐링요가)
+      ❍ 1회차: 2026. 09. 18(금) 11:40 ~ 12:40 힐링요가 ☞ 1회차 신청 바로가기:클릭
+      ❍ 2회차: 2026. 10. 02.(금) 11:40 ~ 12:40 힐링요가 ☞ 2회차 신청 바로가기:클릭
+      ❍ 3회차: 2026. 10. 23.(금) 11:40 ~ 12:40 힐링요가 ☞ 3회차 신청 바로가기:클릭
+      ❍ 4회차:  …
+    person: null
+  - cell: 36
+    item: c-129
+    interest: 등산
+    meaning: a word a User typed, in its plain sense
+    text: |-
+      [2시간, 10/1] DIY Crafts OpenLnL 26년 2학기
+      [1회차] 기간: 2026.10.01. 19:00 ~ 2026.10.01. 21:00 / 장소: 906동 3층 세미나실
+      신청기간: 2026.09.03. 09:00 ~ 2026.09.24. 23:59
+      다양한 공예와 업사이클링을 직접 경험하며 세상에 하나뿐인 나만의 작품을 만들어보는 수업!
+      손으로 만들고 꾸미는 즐거움을 느끼며 창의력과 감각을 키우고, 버려지는 재료를 새롭게 활용하는 재미까지 경험할 수 있습니다.
+      일시: 10월 1일 목요일
+      시간: 19:00-21:00
+      장소: 906동 3층 세미나실
+    person: null
+  - cell: 37
+    item: c-082
+    interest: 노래방
+    meaning: a word a User typed, in its plain sense
+    text: |-
+      2026 Data Science Colloquium:11.27.(금)11:00 김동수 교수
+      안녕하세요.
+      서울대학교 데이터사이언스연구소에서 2026 Data Science Colloquium을 개최합니다.
+      11월 27일(금) 11시에 김동수(중앙대학교)와 함께 " Understanding consumer demand with a microeconomic model " 를 주제로 강연이 진행됩니다.
+      관심 있는 분들의 많은 참석을 부탁드립니다
+      일시: 2026년 11월 20일 금요일 오전 11시
+      장소: 서울대학교 43-2동 B102호
+      연사: 김동수
+      Associate Professor of Marketing
+      School of Business Administration
+      College of Business and Economics
+      Chung-Ang University
+      Title: Understanding consumer demand with a microeconomic model
+      Abstract:
+      Consumer demand arises from the trade-off between what is gained and what is given up in exchange. In both marketing and economics, it is commonly assumed that consumers make purchase decisions by m …
+    person: null
+  - cell: 38
+    item: c-074
+    interest: 외국어·교류
+    meaning: foreign languages, international students, exchange
+    text: |-
+      SNU OGA_HAPPY HOUR: 2026 FALL FIESTA (Nov. 26, Thu, 14:00–17:00)
+      2026학년도 2학기 OGA HAPPY HOUR 특별 행사 안내
+      이번 주 OGA HAPPY HOUR는 「2026 FALL FIESTA」로 특별하게 진행됩니다!
+      11월 26일(목) 오후 2시부터 5시까지, 평소보다 운영 시간을 확대하여 총 3시간 동안 진행합니다.
+      그동안 수업이나 다른 일정으로 Happy Hour에 참여하기 어려웠던 학생들도 이번에는 조금 더 여유롭게 방문해 보세요!
+      푸드트럭의 맛있는 간식과 네컷사진 촬영, 새로운 친구들과의 만남까지 즐길 수 있습니다.
+      외국인 유학생, 교환학생, 방문학생 및 한국인 학생 등 서울대학교 학생 누구나 참여할 수 있습니다.
+      ☆ OGA HAPPY HOUR: 2026 FALL FIESTA
+      □ 일시: 2026. 11. 26.(목) 14:00~17:00
+      □ 장소: 국제처 1층 라운지(152동, CJ International Center)
+      □ 주요 프로그램: 푸드트럭, 네컷사진 촬영, 학생 교류
+      ※ 준비된 음식과 간식은 수량이 한정되어 있어 조기 소진될 수 있으니 양해 부탁드립니다.
+    person: null
+  - cell: 39
+    item: p-057
+    interest: 맛집
+    meaning: a word a User typed, in its plain sense
+    text: |-
+      밴드 합주 베이스 구합니다
+      드럼 기타 보컬 있고 베이스만 비어요. 커버곡 3곡 정도 맞춰볼 예정이고 합주실비는 n분의 1입니다. 실력보다 꾸준히 나오실 분이면 좋겠어요.
+      (녹두 사운드합주실 B룸, 토 16:00)
+    person: null
+  - cell: 40
+    item: c-185
+    interest: 논문·연구
+    meaning: writing and submitting papers, research methods, statistics
+    text: |-
+      비폭력대화 워크숍(대학원생 역량강화) (1회차)
+      [1회차] 기간: 2026.10.29. 14:00 ~ 2026.10.29. 18:00 / 장소: 153동(우정원) 301호
+      [2회차] 기간: 2026.10.30. 14:00 ~ 2026.10.30. 18:00 / 장소: 153동(우정원) 301호
+      신청기간: 2026.10.12. 14:00 ~ 2026.10.28. 23:59
+      "상대를 비난하지 않으면서 자신을 솔직하게 표현하고 싶나요?"
+      "자신이 원하는 것을 편한 마음으로 부탁하고 싶나요?"
+      "모두의 필요를 존중하며 갈등을 평화롭게 해결하고 싶나요?"
+      상대방에게 상처가 될까봐, 괜한 갈등이 생길까봐 하고 싶은 말을 하지 못한 적이 있나요?
+      갈등조정과 효과적인 의사소통을 위한 문제해결 대화법을 연습하고 싶다면,
+      '2026 대학원생 비폭력대화 워크숍'을 신청하세요!
+      “타인과의 갈등을 관찰하여 나의 마음을 되돌아볼수 있었고, 상대를 비난하지 않으면서 자신을 솔직하게 표현하는 방법을 배웠습니다”
+      (대학원생 비폭력대화 워크숍 참여자의 후기)
+      일시 : 2026년 10월 29일 (목), 10월 30일(금) 14:00~18:00 (총 2회 교육 / 8시간)
+      장소 : 서울대학교 153동(우정원) 301호
+      대상자 : 대학원생 16명 (선착순 마감)
+      ※ 신청 후 미참여 시, 참여를 희망하시는 다른 분들이 참여 기회를 잃게 되실 수 있으니, 신중한 신청을 부탁 …
+    person: null
