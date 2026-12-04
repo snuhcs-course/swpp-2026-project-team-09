@@ -14,6 +14,22 @@ async function plainPng(width: number, height: number): Promise<Uint8Array> {
   return new Uint8Array(await picture.png().toBuffer());
 }
 
+// A white picture with one red pixel every six pixels: each is a block of its own to the finding, about fifteen
+// thousand of them on 330 x 1650.
+async function dottedPng(width: number, height: number): Promise<Uint8Array> {
+  const raw = Buffer.alloc(width * height * 3, 255);
+  for (let y = 3; y < height; y += 6) {
+    for (let x = 3; x < width; x += 6) {
+      raw.set([230, 30, 30], (y * width + x) * 3);
+    }
+  }
+  return new Uint8Array(
+    await sharp(raw, { raw: { width, height, channels: 3 } })
+      .png()
+      .toBuffer(),
+  );
+}
+
 describe('the pixels of a picture the server decodes', () => {
   it('refuses a picture of more pixels than the limit before decoding it', async () => {
     const side = Math.ceil(Math.sqrt(MOST_PIXELS)) + 100;
@@ -33,6 +49,12 @@ describe('the pixels of a picture the server decodes', () => {
   it('decodes a long screenshot four times taller than wide', async () => {
     const { width, height } = await decodedPicture(await plainPng(1080, 4320));
     expect([width, height]).toEqual([1080, 4320]);
+  });
+
+  it('finds no blocks on a picture of thousands of coloured specks, without arrays of their number', async () => {
+    const before = process.memoryUsage().arrayBuffers;
+    await expect(pictureGrid(await dottedPng(330, 1650), 80)).resolves.toBeNull();
+    expect(process.memoryUsage().arrayBuffers - before).toBeLessThan(64 * 1024 * 1024);
   });
 
   it('decodes a picture as large as a tablet screenshot', async () => {
