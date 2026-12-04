@@ -5,7 +5,7 @@ Status: in-progress (rules declared and built; PR 1006 is merged; the metric run
 
 Blocked by: PR 1005 ([213](213-server-finds-blocks.md), the server finds the blocks). PR 1006 ([215](215-timetable-test-set.md), the test set) is merged into `5.0/Main`. This branch has `5.0/Main` and PR 1005's branch merged in; the run is made at the commit where PR 1005 is merged into `5.0/Main`.
 
-Native files: none. Releases: none. Evaluation code, tests and records only.
+Native files: none. Releases: none. Evaluation code, tests and records only, once PR 1005 has merged: until then this branch also carries PR 1005's server and app change, so it is queued only after PR 1005 merges.
 
 ## Why
 
@@ -33,7 +33,7 @@ Why the name drops the cut mark: the truth keeps the "…" printed on a cut name
 
 **Missed:** a truth block paired with no served block, including every block of a reading that failed (the route's 503, a timeout) or served nothing. **Invented:** a served block paired with no truth block.
 
-**Saturday and Sunday.** The set covers Monday to Friday, and its truth leaves weekend blocks out (snutt-s09's picture shows one Saturday block). The set's README says the scorer drops a block read on Saturday or Sunday before it compares. The scorer does so on every picture: a block served on Saturday or Sunday is set aside, never counted right and never invented, and the results count the blocks set aside on a line of their own, by picture, with each one listed under its reading. No truth file is edited; the README got one sentence saying such a block is never counted right either. What this rule cannot see: a weekend block served on a picture that has no weekend column, which would be an invention. It shows on the set-aside line and in the list by reading, not in the invented count. A weekday class served on Saturday is still caught, since its true weekday block is then missed (cause: served at another day or time).
+**Saturday and Sunday.** The set covers Monday to Friday, and its truth leaves weekend blocks out. Only snutt-s09's picture shows a weekend column, with one Saturday block (the set's Record). `WEEKEND_BLOCKS_SHOWN` in `test-set.ts` holds, per picture, how many blocks each weekend day shows. On such a picture as many blocks served on that day are set aside: never counted right, never invented, counted on a line of their own and listed under their reading. A weekend block beyond what the picture shows (a second Saturday block on s09, or a Sunday block there), or any weekend block on a picture with no weekend column, is invented. No truth file is edited; the set's README says the same, reworded on 2026-12-04 and recorded in its list of changes. A weekday class served on Saturday is caught twice: the weekend block is invented and the true weekday block is missed (cause: served at another day or time). This replaces a looser rule committed on this branch earlier on 2026-12-04, which set aside every weekend block on every picture, before any metric run.
 
 ## The measures
 
@@ -76,15 +76,15 @@ Blocks found, times right, invented blocks and the readings that lost their grid
 
 ## What this ticket builds
 
-- `eval/timetable-reading/test-set.ts`: the set's 40 pictures (PNG or JPEG), truth, each picture's app, timetable, capture, mode and device from its name, and the tuned list.
+- `eval/timetable-reading/test-set.ts`: the set's 40 pictures (PNG or JPEG), truth, each picture's app, timetable, capture, mode and device from its name, the tuned list and the weekend blocks each picture shows.
 - `metric.ts` and `compared.ts`: the pairing and the field-by-field judgement above, with each fault's cause. `measures.ts` and `intervals.ts`: the measures, the picture bootstrap and the Wilson interval. `metric-report.ts`: the results file, with the measures, slices, a table by picture and the failure analysis (faults grouped by kind and cause, then every fault by reading).
 - `metric-run.ts`: a saved answer served again as the route serves it (a run saves the grid's sides; for an older run the grid is found again from the picture), the prompt hash, and Prettier-formatted writing so the saved answers and results pass `format:check`.
 - `metric.experiment.ts` (`pnpm eval:timetable-metric`) and `metric-score.run.ts` (`pnpm eval:timetable-metric:score`). `pnpm eval:timetable` now names `read.experiment.ts`, so it does not start the metric run as well.
-- `test/timetable-metric.unit.test.ts` and `test/timetable-metric-measures.unit.test.ts`: tolerances, name and room normalisation, pairing, missed and invented, weekend blocks, failed readings, pass@3 and pass^3, the intervals, the set, and a saved answer served with `placed`. The tests of the rules that fix a fault of `score.ts` (the cut mark, the pairing order, a Saturday block counted invented, `placed`, the cause of a cut name differing in spaces) failed first against the code without the fix.
+- `test/timetable-metric.unit.test.ts` and `test/timetable-metric-measures.unit.test.ts`: tolerances, name and room normalisation, pairing, missed and invented, weekend blocks, failed readings, pass@3 and pass^3, the intervals, the set, and a saved answer served with `placed`. The tests of the rules that fix a fault of `score.ts` (the cut mark, the pairing order, a Saturday block counted invented, a weekend block on a picture without that column set aside, `placed`, Prettier finding no settings from a percent-encoded path, the cause of a cut name differing in spaces) failed first against the code without the fix.
 
 ## The dry check (not the metric run)
 
-The check run's 120 saved answers (`answers/test-2026-12-t1/`, PR 1006) scored by the new scorer on the tree with `5.0/Main` (PR 1006 merged, its answers formatted) and PR 1005's latest head merged in, at `141a9edf`, with no model call: `results/2026-12-04-141a9edf-rescore-test-2026-12-t1.md`. These answers came from PR 1005's earlier head with other settings than the server's (see "The check run is a different method"), and the set was looked at through them, so they are not the metric. The figures are the same as before the merge: neither the formatting of the answers nor PR 1005's new commits changed a served block.
+The check run's 120 saved answers (`answers/test-2026-12-t1/`, PR 1006) scored by the new scorer on the tree with `5.0/Main` (PR 1006 merged, its answers formatted) and PR 1005's latest head merged in, at `2752e31c`, with no model call: `results/2026-12-04-2752e31c-rescore-test-2026-12-t1.md`. These answers came from PR 1005's earlier head with other settings than the server's (see "The check run is a different method"), and the set was looked at through them, so they are not the metric. The figures are the same as before the merge: neither the formatting of the answers nor PR 1005's new commits changed a served block.
 
 |                               | `report.md` (after) | New scorer         |
 | ----------------------------- | ------------------- | ------------------ |
@@ -104,7 +104,7 @@ Every difference is explained:
 
 - **Names +8 blocks, blocks all right +8:** the cut-mark rule. snutt-s05's two blocks of "대학 글쓰기 2: 과학기술글쓰…" in three readings (6) and snutt-s12's two blocks of "시스템소프트웨어특강 (기계학습에 쓰인 확률적 방법론…" in one reading (2), served without the mark as the app stores them. All 8 are SNUTT blocks, hence SNUTT +0.9 points.
 - **Whole timetables +7:** snutt-s05's three readings and snutt-s12's first reading (the cut mark), and snutt-s09's three readings, whose Saturday block is now set aside instead of invented.
-- **Invented 3 → 0, set aside 3:** the weekend rule; the three are snutt-s09's one Saturday block in each reading. No other reading served a weekend block.
+- **Invented 3 → 0, set aside 3:** the weekend rule; the three are snutt-s09's one Saturday block in each reading. No other reading served a weekend block, so the strict rule and the looser one give the same figures on these answers.
 - Nothing else changed: the pairing by largest overlap and the route's `placed` and sides gave the same pairs and the same served blocks on these answers.
 
 The failure analysis of the dry check: 39 blocks missed in the 6 readings of snutt-s03 and everytime-s10, both "grid scrolled (no day header)", where the grid's mapping was refused and the whole picture's reading had no day labels, so every block was left out (`no-day`); 35 names that differ only in spaces (a space added where a line broke inside a word, or the one before "(" left out), in 18 readings of 7 pictures; 3 rooms of snutt-r02 printed `3-105/3-106`, which `checkedRoom` cannot store.
@@ -131,5 +131,5 @@ The check run of 2026-12-03 (`answers/test-2026-12-t1/`) was made with `read.exp
 
 ### Agent usage (2026-12-04)
 
-- Agent time: about 2 h 10 min (an estimate), this session alone: reading the two PRs and their reviews, the scorer and runner, the tests, the dry check and this ticket; then merging `5.0/Main` and PR 1005's latest head, the weekend rule and the dry check again.
+- Agent time: about 2 h 30 min (an estimate), this session alone: reading the two PRs and their reviews, the scorer and runner, the tests, the dry check and this ticket; then merging `5.0/Main` and PR 1005's latest head, the weekend rule (twice), the review fixes and the dry check again.
 - Tokens: the app does not report the split for this session. Estimate: about 12M input in total, nearly all of it cache reads, about 0.5M cache writes, and about 110,000 output; no subagents.
