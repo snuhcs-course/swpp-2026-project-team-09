@@ -2,17 +2,18 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { gridGeometry } from '@/features/timetable-ocr/grid-geometry';
-import saved from './fixtures/timetable-ocr/everytime-dark-2.pixels.json';
+import { gridGeometry } from '../src/timetable-reading/grid-finding/grid-geometry.js';
+import { savedCopy } from './timetable-grid-screenshots.js';
 
 // P05 tickets 90 and 92: the user's 에브리타임 timetable (dark, 1032 × 2000). Friday's one class, a long name over seven
 // lines at the picture's right edge, was kept back as cut at its top, and Thursday's 공학수학 2 was cut in two. The
-// server's test of the same picture is main-server/test/timetable-reading-everytime-dark-2.unit.test.ts.
+// server's test of the same picture is timetable-reading-everytime-dark-2.unit.test.ts.
 
 describe('the grid of the user’s 에브리타임 timetable', () => {
-  const grid = gridGeometry(saved.pixels);
+  const grid = gridGeometry(savedCopy('everytime-dark-2'));
   const blocks = grid?.blocks.map(({ column, top, bottom, fades }) => [
     column,
     Math.round(top),

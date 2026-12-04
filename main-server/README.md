@@ -2314,8 +2314,14 @@ held today as a Class Quest, computed from these and never stored (see [Quests](
 `POST /timetable/readings` reads a screenshot of a weekly timetable with the AI's model (the key `llm.key` names, Claude
 Haiku 5.5), for `이미지로 불러오기` (P15-52,
 [ADR 0015](../docs/adr/0015-a-timetable-screenshot-is-read-by-the-ai-with-the-phones-blocks.md)). The body is the
-picture in base64 (PNG, JPEG, WebP or GIF, at most 5 MB; the route's JSON limit is 7 MB, every other route's 1 MB) and,
-when the phone found it from the pixels, the grid: how many day columns, and each class block's column (from 0 at the
+picture in base64 (PNG, JPEG, WebP or GIF, at most 5 MB; the route's JSON limit is 7 MB, every other route's 1 MB).
+Without a grid the server finds it on the picture (P06 ticket 213, `picture-grid.ts`): `sharp` decodes the picture
+upright, `grid-finding/small-copy.ts` makes the 330-pixel-wide copy the app's native module made, and
+`grid-finding/` finds the day columns and the class blocks on it, as the app did. With none found, or more than 80, the
+model reads the whole picture. So it does for a picture of more than 16 million pixels, or more than five times taller than wide, which the server
+does not decode (a decoded picture takes four bytes a pixel, whatever its file's size, and a narrow one is searched at
+its full height). An app before that ticket sends the grid it found itself, and it is read as sent;
+`"findOnServer": true` has the server find its own even then, for the evaluation's paired comparison. The grid: how many day columns, and each class block's column (from 0 at the
 left), top and bottom in the picture's pixels, fill colour, whether its bottom fades out, and, for one of two classes
 drawn side by side in its column, its `side` (`left` or `right`, P05 ticket 92), which the model is told. No label is in
 it.
@@ -2371,9 +2377,12 @@ with it within 5 minutes, with the layout or when asked once more about that blo
 }
 ```
 
-`usedGrid` says whether the blocks were placed on the grid the phone sent. Only then does the phone add the blocks it
-kept back (cut at the top) to what was left out; on the whole picture's reading the model saw those
-blocks itself.
+`usedGrid` says whether the blocks were placed on a grid. On the server's own grid, the blocks it found and did not
+read are in `leftOut` as `start-uncertain` (cut at the top) or `too-narrow` (two side by side that cannot be read
+apart); an app before P06 ticket 213 adds the ones it kept back itself, only when `usedGrid` is true. On the whole
+picture's reading the model saw those blocks itself. `times` says where the server's time went, in milliseconds:
+`findingMs` (decoding and finding the blocks, 0 when they were sent), `modelMs` and `checksMs`; the reading's log line
+says the same.
 
 or `{ "kind": "none" }` for a picture with no timetable. Refused with 400 for a body of another shape, 413 above the
 limit, 422 `UNREADABLE_IMAGE` for bytes that are no picture the model takes, 429 once a User has asked

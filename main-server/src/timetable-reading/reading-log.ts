@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Logger } from '@nestjs/common';
@@ -22,6 +23,8 @@ const WHY: Record<LeftOutReason, string> = {
   'no-name': 'no name with a letter or a digit was read for it',
   'too-long': 'its text is longer than a timetable block holds',
   'too-many-times': 'its class has ten times already, or it crosses another meeting of the same name',
+  'start-uncertain': 'its top is cut on the picture, so its start is not there',
+  'too-narrow': 'it is one of two classes side by side that cannot be read apart',
 };
 
 // The line of one block left out: `friday 13:00–15:50, too-long: its text is longer than a timetable block holds

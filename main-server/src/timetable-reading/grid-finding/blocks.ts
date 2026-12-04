@@ -6,12 +6,14 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import type { Column } from './grid';
-import { blockMask, closeMask, components } from './mask';
-import { columnCoverages, cutAtColumns, narrowRuns, type Part, sideBySide } from './parts';
-import { BLOCK, colourDistance, FAINT, PLAIN, type PixelImage, rowColour, rowMedian } from './pixels';
+import type { Column } from './grid.js';
+import { blockMask, closeMask, components } from './mask.js';
+import { columnCoverages, cutAtColumns, narrowRuns, type Part, sideBySide } from './parts.js';
+import { BLOCK, colourDistance, FAINT, PLAIN, type PixelImage, rowColour, rowMedian } from './pixels.js';
 
 // ② The coloured blocks, in the small copy's pixels: x1 and y1 are exclusive.
 
@@ -209,6 +211,9 @@ function blocksOf(
   });
 }
 
+// The most connected patches of colour a picture may hold for its blocks to be found.
+const MOST_COMPONENTS = 4000;
+
 // The blocks of the picture: the coloured pixels, closed, as connected components cut at the column edges, split
 // where their colour changes or a separator runs across, without what is too small. A part running up into the header
 // is cut at its bottom (`clippedTop`): the start check then judges it, so that a block under a tinted header band is
@@ -224,6 +229,11 @@ export function findBlocks(
   const mask = blockMask(image);
   const closed = closeMask(mask, width, height, 2);
   const { labels, count } = components(closed, width);
+  // The arrays below hold a row for every component. A timetable has tens of blocks; a picture of thousands of
+  // coloured specks is no timetable, and nothing is found on it.
+  if (count > MOST_COMPONENTS) {
+    return [];
+  }
   const top = Math.ceil(headerBottom);
   const coverages = columnCoverages(labels, count, width, height, columns);
   const parts = cutAtColumns(coverages, count, height);

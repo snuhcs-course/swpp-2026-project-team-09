@@ -2,9 +2,10 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { gridGeometry } from '@/features/timetable-ocr/grid-geometry';
+import { gridGeometry } from '../src/timetable-reading/grid-finding/grid-geometry.js';
 
 // P05 ticket 92: a drawn timetable of any layout, 330 wide as the native module's small copy, for the grid finder's
 // cases: how many day columns and how wide, where 9:00 is, how high an hour is and how high the picture, and its
@@ -37,23 +38,6 @@ export const LIGHT_LAYOUT: Layout = {
 };
 
 export const DARK_LAYOUT: Layout = { ...LIGHT_LAYOUT, background: [28, 28, 30], line: [44, 44, 46] };
-
-const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-
-function base64(bytes: Uint8Array): string {
-  const out: string[] = [];
-  for (let index = 0; index < bytes.length; index += 3) {
-    const triple = ((bytes[index] ?? 0) << 16) | ((bytes[index + 1] ?? 0) << 8) | (bytes[index + 2] ?? 0);
-    const left = bytes.length - index;
-    out.push(
-      ALPHABET[(triple >> 18) & 63] ?? '',
-      ALPHABET[(triple >> 12) & 63] ?? '',
-      left > 1 ? (ALPHABET[(triple >> 6) & 63] ?? '') : '=',
-      left > 2 ? (ALPHABET[triple & 63] ?? '') : '=',
-    );
-  }
-  return out.join('');
-}
 
 // The grid as the finder gives it: each block as "column top–bottom", with "fades" and its side when it has them, and
 // each skipped block as "column reason".
@@ -104,7 +88,12 @@ export class DrawnTimetable {
   }
 
   found(): Found | null {
-    const grid = gridGeometry({ width: WIDTH, height: this.layout.height, scale: 1, rgba: base64(this.rgba) });
+    const grid = gridGeometry({
+      width: WIDTH,
+      height: this.layout.height,
+      scale: 1,
+      rgba: Buffer.from(this.rgba).toString('base64'),
+    });
     if (grid === null) {
       return null;
     }

@@ -4,11 +4,11 @@
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-22  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { Weekday } from '@/api/types';
-
-import { BLOCK, FAINT, type PixelImage } from './pixels';
+import type { Weekday } from '../labels.js';
+import { BLOCK, FAINT, type PixelImage } from './pixels.js';
 
 // ① The grid's columns, in the small copy's pixels, found from its vertical lines.
 
