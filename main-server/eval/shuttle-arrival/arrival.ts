@@ -160,23 +160,27 @@ export function waysAt(timing: ShuttleTiming, stop: number, band: ShuttleBand): 
       arrivalRide(timing, order, stop, band),
     ),
     arrivalLapSeconds: arrivalRide(timing, stop, before, band) + arrivalRide(timing, before, stop, band),
+    ...(timing.dwells === undefined
+      ? {}
+      : { dwellSeconds: Array.from({ length: SHUTTLE_STOP_COUNT }, (_, order) => timing.dwells?.[order] ?? 0) }),
   };
 }
 
 // The product's estimate, `shuttleTrip`, over a timing file. Every car of the set was reported at the set's time, as
 // the server's latest set gives them. A car's id stands in for its stop's name, which shuttleTrip only hands back as
-// `passed`, so that the scorer knows which car gave the estimate.
-export function productEstimator(timing: ShuttleTiming): Estimator {
-  return ({ at, cars }, stop) => {
+// `passed`, so that the scorer knows which car gave the estimate. With `firstSeen`, each car also carries when it was
+// first seen at its stop, as the server keeps it in Redis (P04 ticket 101); without, none is known, as right after a
+// deploy.
+export function productEstimator(timing: ShuttleTiming, { firstSeen = false } = {}): Estimator {
+  return ({ at, cars }, stop, since) => {
     const band = bandOfTime(at);
     if (band === null) {
       throw new Error(`No service band at ${clockTime(at)}`);
     }
-    const reported: ReportedShuttle[] = [...cars].map(([car, order]) => ({
-      stop: car,
-      order,
-      at: new Date(at),
-    }));
+    const reported: ReportedShuttle[] = [...cars].map(([car, order]) => {
+      const arrived = firstSeen ? since.get(car) : undefined;
+      return { stop: car, order, at: new Date(at), arrivedAt: arrived === undefined ? null : new Date(arrived) };
+    });
     const trip = shuttleTrip(waysAt(timing, stop, band), reported, new Date(at));
     return { comes: trip.comes.getTime(), car: trip.passed };
   };

@@ -6,9 +6,12 @@
 
 import { onDay } from '../src/assistant/free-time/free-time.js';
 import { type ReportedShuttle, shuttleTrip } from '../src/assistant/lookup/shuttle-trip.js';
+import { type Lookup } from '../src/assistant/dto/answer.dto.js';
+import { type WayArgs } from '../src/assistant/lookup/way.js';
 import { arrivalsOf, type StoredVehicle } from '../src/shuttle/arrivals.js';
 import { type ShuttleVehicleDto } from '../src/shuttle/dto/shuttle-vehicle.dto.js';
 import { type ShuttleWay } from '../src/travel/travel.js';
+import { id, numbered, position, readCampus, reporting, TUESDAY, wayArgs, wayFor } from './way-example.js';
 
 // P04 ticket 101: the estimate counts a car's ride from when it was first reported at its stop, a car that has stood
 // longer than the stop's usual dwell comes no earlier than now + the ride − that dwell, and a car standing 10 minutes
@@ -49,7 +52,11 @@ describe('A car whose first report at its stop is known', () => {
   });
 
   it('that has stood longer than the usual dwell comes no earlier than now + the ride − the dwell', () => {
-    const trip = shuttleTrip({ ...legs, dwellSeconds: legs.dwellSeconds?.with(2, 60) }, [car(2, '10:03', '09:50')], at('10:03'));
+    const trip = shuttleTrip(
+      { ...legs, dwellSeconds: legs.dwellSeconds?.with(2, 60) },
+      [car(2, '10:03', '09:50')],
+      at('10:03'),
+    );
     expect(trip.comes).toEqual(at('10:12'));
   });
 
@@ -93,7 +100,7 @@ describe('A car whose first report is not known, as right after a deploy', () =>
   });
 });
 
-const stopOf = (name: string): ShuttleVehicleDto['stop'] => ({ name, latitude: 37.46, longitude: 126.95 });
+const stopOf = (name: string): ShuttleVehicleDto['stop'] => ({ id: name, name, latitude: 37.46, longitude: 126.95 });
 const vehicle = (carId: string, stop: string, receivedAt: string): ShuttleVehicleDto => ({
   carId,
   stop: stopOf(stop),
@@ -133,5 +140,41 @@ describe('When each car was first reported at its stop, carried from the set sto
     const second = arrivalsOf(first, [vehicle('a', '정문', now)]);
     const third = arrivalsOf(second, [vehicle('a', '경영대', '2026-11-17T01:00:30.000Z')]);
     expect([second[0]?.arrivedAt, third[0]?.arrivedAt]).toEqual([null, '2026-11-17T01:00:30.000Z']);
+  });
+});
+
+// The example's travel with a usual dwell of a minute at every stop, which the frozen timing lacks.
+function dwelling(travel: WayArgs['travel']): WayArgs['travel'] {
+  return {
+    walkingSeconds: (from, to) => travel.walkingSeconds(from, to),
+    shuttleWay: (from, to, departure) => {
+      const way = travel.shuttleWay?.(from, to, departure) ?? null;
+      return way === null ? null : { ...way, dwellSeconds: way.ridesToBoarding.map(() => 60) };
+    },
+  };
+}
+
+function basis(arrivedAt: Date | null): Lookup['basis'] {
+  const now = onDay(TUESDAY, '11:50');
+  const answer = wayFor(now, {
+    travel: dwelling(wayArgs(now, {}).travel),
+    location: { at: position('제1공학관'), placeId: id('제1공학관'), onCampus: true },
+    toPlaceId: numbered('67').id,
+    shuttle: reporting([{ stop: '신소재공동연구소', at: now, arrivedAt }]),
+  });
+  if (answer.result !== 'found' || answer.lookup === undefined) {
+    throw new Error(`No way: ${answer.result}`);
+  }
+  return answer.lookup.basis;
+}
+
+describe('The way', () => {
+  beforeAll(() => readCampus());
+
+  it('gives the estimate the first report of each car, so a car parked 20 minutes at 신소재공동연구소 is left out', () => {
+    expect(basis(null)[0]).toBe('11:53에 나서 정류장까지 2분 · 11:55 셔틀, 약 5분 뒤');
+    expect(basis(onDay(TUESDAY, '11:30'))[0]).toBe(
+      '지금 나서 정류장까지 2분 · 오는 셔틀이 안 잡혀 기다림은 이 시간대 평균 4분',
+    );
   });
 });

@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { existsSync } from 'node:fs';
@@ -47,6 +48,9 @@ export interface ShuttleWay {
   // the median ones where absent.
   arrivalRidesToBoarding?: number[];
   arrivalLapSeconds?: number;
+  // Per stop of the loop, in loop order, the usual time a car stands there, for a car whose first report at its stop
+  // is known (P04 ticket 101); absent when the timing has none, and every car is then counted from now.
+  dwellSeconds?: number[];
 }
 
 // The one way to ask for a Travel Time. Injected by TRAVEL_PROVIDER, so that a fixture can stand in for the real table
@@ -142,6 +146,9 @@ export class SeedTravel implements TravelProvider {
       lapSeconds: this.ride(boarding, before, band) + this.ride(before, boarding, band),
       arrivalRidesToBoarding: stops.map((_, order) => this.arrivalRide(order, boarding, band)),
       arrivalLapSeconds: this.arrivalRide(boarding, before, band) + this.arrivalRide(before, boarding, band),
+      ...(this.timing.dwells === undefined
+        ? {}
+        : { dwellSeconds: stops.map((_, order) => this.timing.dwells?.[order] ?? 0) }),
     };
   }
 

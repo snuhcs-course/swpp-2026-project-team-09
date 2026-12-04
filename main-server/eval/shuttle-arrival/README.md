@@ -1,9 +1,12 @@
 # The shuttle arrival estimate
 
 What is measured: when the app says "the next shuttle reaches stop S at hh:mm", how far that is from when a car next
-reaches S. The estimate is the product's own, `shuttleTrip` in `src/assistant/lookup/shuttle-trip.ts`: the stop each
-car was last reported at, plus the median ride from there to S for the time band, whole laps added, floored to the
-minute.
+reaches S. The estimate is the product's own, `shuttleTrip` in `src/assistant/lookup/shuttle-trip.ts`. Since P04
+ticket 101, for a car whose first report at its stop is known: the median ride from then to S for the time band, no
+earlier than now + the ride − the stop's usual dwell, whole laps added, floored to the minute, with a car standing 10
+minutes or more at 정문, 38동 or 신소재공동연구소 left out. For a car whose first report is not known, as right after a
+deploy, the 25th-percentile ride from now (ticket 100). `pnpm eval:shuttle-arrival` still scores the estimate with no
+first report known, and the two runs below score both.
 
 ```sh
 pnpm eval:shuttle-arrival                                # the development day, 2026-11-02
@@ -70,8 +73,26 @@ Friday.
 
 ## Other methods and the waits
 
-`pnpm eval:shuttle-methods` reads only the development day. It compares today's estimate with ways that use the
-same logs: the ride counted from when the car was first seen at its stop (the server keeps only the latest set, so this
-needs a per-car "at this stop since" it does not keep), a floor of now + ride − the stop's usual dwell, leaving out cars
-parked 10 minutes or more at 정문, 38동 or 신소재공동연구소, and lower ride quantiles. It also sets the waits the day
-shows against the fallback's 210 s and 600 s. Every figure is in-sample.
+`pnpm eval:shuttle-methods` reads only the development day. It compares the product's estimates with ways that use
+the same logs: the ride counted from when the car was first seen at its stop, a floor of now + ride − the stop's usual
+dwell, leaving out cars parked 10 minutes or more at 정문, 38동 or 신소재공동연구소, and lower ride quantiles. Rows named
+after a ticket run the product's `shuttleTrip`; the lettered rows are the file's own rebuilds, and two of them check that
+a rebuild and the product agree. It also sets the waits the day shows against the fallback's 210 s and 600 s. Every
+figure is in-sample.
+
+## The shipped method, P04 ticket 101, and what its figures are
+
+The declared method of `thresholds.yaml` is ticket 100's. Its first run on the held-out day,
+`results/held-out-2026-11-03-ade10983a.md`, is the only test: 71.5% within ±2 minutes (95% CI 68.3–74.7%) and 7.6%
+early (5.7–9.6%), 5 minutes ahead, missing the ±2-minute bar of 75%. In that same run the ticket 101 method gave 85.1%
+and 6.2% early. Ticket 101 was adopted afterwards, knowing that figure, so the held-out day no longer tests it.
+
+Ticket 101 is now the product's `shuttleTrip`, and both scorers run it: `eval:shuttle-methods` on the development day
+and `eval:shuttle-held-out` on the held-out day. Its estimates equal the reference rebuild's at every sample of both
+days, so the figures are those already reported. They are reruns on analysed days, describing the shipped code, and are
+not a test of it. A new test needs a day that no method was chosen on (`## More days`).
+
+The replay knows each car's first sight at its stop from the start of the log. The server knows it only from the first
+set after a deploy or a gap of a minute in the reports. Until a car moves to another stop, it is counted as by
+ticket 100, so right after a deploy the estimate is ticket 100's, and it reaches ticket 101's once each car has moved.
+A car parked since before the deploy is not left out until then.

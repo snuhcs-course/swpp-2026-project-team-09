@@ -38,3 +38,8 @@ adoption: >-
   seed/shuttle-timing.json come from both logged days, so they have no held-out score of their own. P04 ticket 101 (the
   estimate counted from when a car reached its stop, parked cars left out) is the planned improvement: on the same
   held-out day it gave 85.1% within ±2 minutes and 6.2% early, meeting both bars.
+shipped: >-
+  Recorded on 2026-12-04: P04 ticket 101 is shipped as the product's shuttleTrip, with each car's first report at its
+  stop kept in Redis. The thresholds and the declared method above are unchanged. The ticket 101 figures on 2026-11-03
+  (85.1% within ±2 minutes, 6.2% early, 5 minutes ahead) were read before it was adopted, so they are reruns on an
+  analysed day, not a test; the declared method's first score above stays the only test figure on that day.

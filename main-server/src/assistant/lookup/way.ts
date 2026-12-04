@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Position } from '../../common/geometry.js';
@@ -49,8 +50,12 @@ export interface WayArgs {
   // The main gate, where a way from off campus starts.
   gatePlaceId: string;
   travel: Pick<TravelProvider, 'walkingSeconds' | 'shuttleWay'>;
-  // The shuttle route's stops in loop order, and each shuttle reported at the stop it passed last, with when.
-  shuttle: { stops: readonly ShuttleStopDto[]; reported: readonly { stop: string; at: Date }[] };
+  // The shuttle route's stops in loop order, and each shuttle reported at the stop it passed last, with when, and when
+  // it was first reported there if known.
+  shuttle: {
+    stops: readonly ShuttleStopDto[];
+    reported: readonly { stop: string; at: Date; arrivedAt?: Date | null }[];
+  };
   placeOf: (placeId: string) => PlaceDto;
 }
 
@@ -117,9 +122,11 @@ const lateBy = (arrival: Date, due: Date | null): number =>
 const REPORT_LIFETIME_MS = 60 * 1000;
 
 function reportedNow({ shuttle, now }: WayArgs): ReportedShuttle[] {
-  return shuttle.reported.flatMap(({ stop, at }) => {
+  return shuttle.reported.flatMap(({ stop, at, arrivedAt = null }) => {
     const order = shuttle.stops.findIndex(({ name }) => name === stop);
-    return order === -1 || Math.abs(at.getTime() - now.getTime()) > REPORT_LIFETIME_MS ? [] : [{ stop, order, at }];
+    return order === -1 || Math.abs(at.getTime() - now.getTime()) > REPORT_LIFETIME_MS
+      ? []
+      : [{ stop, order, at, arrivedAt }];
   });
 }
 
