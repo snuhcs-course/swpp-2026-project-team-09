@@ -121,7 +121,8 @@ any text. Each side's registry and README's "Usage data" gain every word below.
     Global Event's 파티 still held by its maker alone when the maker enters another 파티 of the same event (a join, an
     accepted invitation or request) or posts a new recruiting Quest for it from a Plan (`taken-alone.ts`). Both delete
     paths, `end` and `removeHolder`, call one helper that reads the Holders in the deleting transaction, before the
-    rows go; the event is sent after the commit, unless `closed_sent_at` shows it was sent already.
+    rows go. `removeHolder` deletes the leaving Holder's row before the Quest's, so the helper is called at the top of
+    `removeHolder`, before its first `questHolder.delete`; the event is sent after the commit, unless `closed_sent_at` shows it was sent already.
 
   There is no other close: a ✓ is only its presser's own (P06 ticket 190). A 파티 with no date sends only if deleted;
   its joins still carry their counts. When the last Holder leaves, `members` counts that Holder alone.
