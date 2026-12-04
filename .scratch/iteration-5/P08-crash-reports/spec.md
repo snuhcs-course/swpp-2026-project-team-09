@@ -638,12 +638,14 @@ Where the code shows a row cannot work as written; the intent is kept. Each is a
 1. **Row 2, invitations at creation.** Every invitation goes to a Friend by rule (`InvitationsService.create` refuses
    `FRIEND_NOT_FOUND`), and the 파티 form invites nobody when it makes the Quest. So the property is `invited_count`,
    the Friends a Plan invited in the same request (0 for the form and a Global Event's Quest), and "made among Friends
-   only" is read from `party_closed` (`pairs_not_friends` 0).
+   only" is read from `party_closed` with `pairs_not_friends` 0 and at least two `members`.
 2. **Row 5, how each member joined, and when a 파티 closes.** A Holder row (`QuestHolder`) does not keep how it
    entered, so ticket 18 adds a column for it, written by the three ways in; Holders from before it count as none of
    the three. There is no whole-Quest done: a ✓ marks only the presser's own Holder row (P06 ticket 190). A 파티 has
    no close that keeps it either: the Leader's "퀘스트 없애기" (`LeaderService.end`) deletes it, and so does its last
-   Holder's "파티 나가기" (`QuestsService.removeHolder`). So `party_closed` is sent once per 파티 at the first of: its
+   Holder's "파티 나가기" (`QuestsService.removeHolder`), and `freeForSharedQuest` when the maker of a Global Event's
+   파티 still held alone enters another 파티 of that event. So `party_closed` is sent once per 파티, to one Holder who
+   chose usage data (the Leader if they did), at the first of: its
    last step's end passes (a minute check), `ended` `time_over`; or it is deleted, `ended` `deleted`, its Holders read
    in the deleting transaction before the rows go. A column on the Quest keeps that it was sent. When the last Holder
    leaves, `members` counts that Holder alone. A 파티 with no date (날짜 미정) has no end to pass, so it sends only if
@@ -651,6 +653,8 @@ Where the code shows a row cannot work as written; the intent is kept. Each is a
 3. **Rows 3 and 4, join requests.** Added on 2026-12-04. A request is stored by `JoinRequestsService.ask` and answered
    by `accept` or `decline`; `minutes` is read from the request's `sentAt`. A request withdrawn, or gone with its 파티,
    sends no answer.
+   The answer's buttons that keep a plan alone are 여기로 and 퀘스트에 넣기; a row's 추가 adds a Friend, so it is no
+   `save`. The 새내기 가이드's 퀘스트에 넣기 is a solo plan too.
 4. **Row 6, "were in the same Party".** Read when the friendship is stored: both hold one Quest. A 파티 deleted before
    the friendship is not seen.
 5. **Row 7, members at activation.** A Party is opened with its opener alone (`PartiesService.open`), so

@@ -109,15 +109,19 @@ any text. Each side's registry and README's "Usage data" gain every word below.
 - **A column `QuestHolder.joined_by`** (`created`, `directly`, `request`, `invitation`, or null for rows before it),
   written by the Quest's creation and the three ways in.
 - **`party_closed`**, once per 파티 (a Quest counted as a 파티 made: not taken alone, not a Class or Tutorial Quest, not
-  a Booking Party), sent for each Holder who chose usage data, with `members`, `pairs_not_friends`, `visibility`,
+  a Booking Party), sent once, to one Holder who chose usage data (the Leader if they did, else the earliest such
+  Holder; none sent if no Holder did), with `members`, `pairs_not_friends`, `visibility`,
   `joined_directly`, `joined_by_request`, `joined_by_invitation`, and `ended`, at the first of:
 
   - its time ending, `ended` `time_over`: its last Sub Quest's end passes, found by a check each minute (`@Cron`, as
     `GlobalSettingsService`'s), which claims each Quest with one `updateMany` on a new column `Quest.closed_sent_at`
     so that one pod sends it;
-  - its deletion, `ended` `deleted`: by the Leader's "퀘스트 없애기" or its last Holder leaving. The Holders are read
-    in the deleting transaction, before the rows go, and the event is sent after the commit, unless `closed_sent_at`
-    shows it was sent already.
+  - its deletion, `ended` `deleted`, wherever the row is deleted: the Leader's "퀘스트 없애기" (`LeaderService.end`,
+    its own `tx.quest.delete`); its last Holder leaving (`removeHolder`); and `freeForSharedQuest`, which deletes a
+    Global Event's 파티 still held by its maker alone when the maker enters another 파티 of the same event (a join, an
+    accepted invitation or request) or posts a new recruiting Quest for it from a Plan (`taken-alone.ts`). Both delete
+    paths, `end` and `removeHolder`, call one helper that reads the Holders in the deleting transaction, before the
+    rows go; the event is sent after the commit, unless `closed_sent_at` shows it was sent already.
 
   There is no other close: a ✓ is only its presser's own (P06 ticket 190). A 파티 with no date sends only if deleted;
   its joins still carry their counts. When the last Holder leaves, `members` counts that Holder alone.
@@ -141,14 +145,16 @@ any text. Each side's registry and README's "Usage data" gain every word below.
 - **`assistant_reply_cancelled`** with `how` (`stopped`, `new_conversation`, or `sent_again`), when one of these happens
   while a reply is awaited.
 - **`assistant_action_pressed`** with `button` and the `answer_kind` of the bubble it is under. The button word follows
-  the task it starts: `create` for a 파티 made with others, `save` for a plan kept alone (a Plan taken alone, a row's
-  추가), `join`, `book`, and `route` (가는 길, which starts no task).
+  the task it starts: `create` for a 파티 made with others, `save` for a plan kept alone (the answer's 여기로 and 퀘스트에
+  넣기, `plan-action.tsx`), `join`, `book`, and `route` (가는 길, which starts no task). A row's 추가 and the friend
+  chips under an answer add a Friend and save nothing, so they send no `assistant_action_pressed`.
 - **The origin**: the layer keeps the `answer_kind` of the last `assistant_action_pressed` for 10 minutes, or until the
   User opens another tab. The next `_requested` of `party_creation`, `party_join`, `seat_booking`, or
   `solo_plan_creation` takes it as `origin` and clears it; with none kept, `origin` is `none`. That action's
   `_completed` and `_failed` carry the same `origin`.
 - **`solo_plan_creation_requested`, `_completed`, and `_failed`** (with `reason` and `code`) through `trackAction`,
-  around a Plan taken alone and the 파티 form's 혼자 (a Quest made alone, and a Global Event attended alone). The form's
+  around a Plan taken alone, the 파티 form's 혼자 (a Quest made alone, and a Global Event attended alone), and the
+  새내기 가이드's 퀘스트에 넣기 (`use-guide-quest.ts`, taken alone). The form's
   혼자 sends these **instead of** `party_creation_*`, so a solo plan is counted once and the app's `party_creation_*`
   counts 파티 made with others only, as the main server's does.
 
@@ -207,7 +213,8 @@ line, a log, or a screenshot.
      button (`save`, `create`, `join`, and `book`), with that task's `_failed` of the same `origin` by `reason` and
      `code`.
   3. **파티와 만남 (O3)**: 모르는 사이가 있는 파티 (`party_closed` with `pairs_not_friends` > 0, and joins with
-     `strangers_in_party` > 0), 친구끼리만 만든 파티 비율, 공개 파티 이용 (public 파티 made and joined, per tester), 파티로
+     `strangers_in_party` > 0), 친구끼리만 만든 파티 비율 (over `party_closed` with `members` ≥ 2; a 파티 nobody joined is
+     shown apart), 공개 파티 이용 (public 파티 made and joined, per tester), 파티로
      생긴 친구 (`same_party`, halved), **합류 요청 승인 비율** (`party_join_answered` `approved` over all answered, with
      the requests never answered beside it), **리더 응답 시간** (the median and p90 of `minutes`), and, when the spare
      events ship, 만남과 한마디.
